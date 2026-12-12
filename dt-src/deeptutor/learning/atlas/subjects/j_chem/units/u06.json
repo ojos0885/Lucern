@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t01",
-      "name_zh": "金刚石、石墨、$\\text{C}_{60}$ 物理性质差异的微观本质（碳原子排列方式不同，非碳原子本身不同）",
+      "name_zh": "从碳原子的排列和连接方式解释金刚石、石墨与 $\\mathrm{C}_{60}$ 的性质差异",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -26,8 +26,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_carbon_allotrope_elem_mix",
-        "jc_phys_vs_chem_change",
-        "jc_element_vs_atom_macro_micro"
+        "jc_element_vs_atom_macro_micro",
+        "jc_atom_vs_molecule_div"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -35,8 +35,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":80,"o2":22,"fuel":0}
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {
+          "mode": "atom",
+          "z": 6,
+          "subtitle_zh": "先确定碳原子的核电荷数。石墨和金刚石都由碳原子构成，硬度差异能否归因于碳原子本身不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +49,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t01",
-      "name_zh": "木炭/活性炭疏松多孔吸附性与金刚石/石墨/石墨烯用途精准匹配",
+      "name_zh": "木炭与活性炭的吸附作用及不同碳单质的用途",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -63,9 +67,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_prop_vs_change_mix",
         "jc_carbon_allotrope_elem_mix",
-        "jc_water_purify_hard_soft",
-        "jc_prop_vs_change_mix"
+        "jc_water_purify_hard_soft"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -73,8 +77,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":80,"o2":22,"fuel":0}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 3,
+          "subtitle_zh": "在净水方法中找出利用活性炭的步骤。疏松多孔的结构为什么有利于吸附？它和过滤的作用相同吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -102,8 +111,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_carbon_allotrope_elem_mix",
-        "jc_phys_vs_chem_change",
-        "jc_pure_mix_elem_comp_mix"
+        "jc_pure_mix_elem_comp_mix",
+        "jc_phys_vs_chem_change"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -112,7 +121,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":80,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "找到位于两条燃烧路径起点的碳。若石墨在一定条件下转化成金刚石，组成元素相同能否说明没有新物质生成？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -140,9 +152,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_eq_atom_unbalanced",
+        "jc_o2_combust_vs_support",
         "jc_eq_missing_cond_arrow",
-        "jc_formula_subscript_mix"
+        "jc_eq_atom_unbalanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -151,7 +163,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":240,"o2":3}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "对照碳的两条燃烧路径，分别判断氧气供应情况。常温下碳较稳定，能否由此断言它不会发生反应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -160,7 +175,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t02",
-      "name_zh": "木炭高温还原氧化铜实验装置（试管口略向下倾、加网罩聚焰）、黑变红现象与方程式书写（得失氧初探）",
+      "name_zh": "木炭高温还原氧化铜的实验现象与得氧、失氧分析",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -180,7 +195,7 @@
       "misconception_codes": [
         "jc_eq_missing_cond_arrow",
         "jc_heating_tube_angle_err",
-        "jc_obs_conclusion_as_phenom"
+        "jc_o2_collect_stop_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -188,8 +203,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":240,"fuel":0,"o2":15}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "infer",
+          "step": 3,
+          "subtitle_zh": "先确认黑色固体是氧化铜。若用碳在高温下把它还原成铜，固体颜色怎样变化？氧元素转移到了哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -198,7 +217,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t02",
-      "name_zh": "木炭还原氧化铜结束先撤石灰水导管再熄灯防倒吸（同加热制氧“先离后熄”防炸管原理）及 $\\text{C}+\\text{CO}_2\\stackrel{\\text{高温}}{=}2\\text{CO}$（吸热反应）辨析",
+      "name_zh": "木炭还原氧化铜实验中的防倒吸措施及碳与二氧化碳的高温反应（$\\ce{C + CO2} \\xrightarrow{\\text{高温}} \\ce{2CO}$）",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -227,7 +246,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":22,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "对照图中一氧化碳和二氧化碳的位置。若高温下二氧化碳再与碳反应，产物会转向哪一个位置？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -256,7 +278,7 @@
       "misconception_codes": [
         "jc_co2_collect_water_err",
         "jc_phys_vs_chem_change",
-        "jc_prop_vs_change_mix"
+        "jc_obs_conclusion_as_phenom"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -264,8 +286,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":80,"fuel":1,"o2":21}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "观察二氧化碳从瓶底进入时排出空气的方向。联系阶梯蜡烛实验，解释较低处蜡烛为什么先熄灭。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -294,7 +320,7 @@
       "misconception_codes": [
         "jc_co2_water_acid_direct",
         "jc_exp_control_var_missing",
-        "jc_obs_conclusion_as_phenom"
+        "jc_co2_collect_water_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -302,8 +328,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":80,"o2":22,"fuel":1}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "二氧化碳能溶于水，也能与水反应。若要证明湿润纸花变红与二者共同作用有关，需要哪两组对照？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -333,7 +363,7 @@
       "misconception_codes": [
         "jc_eq_missing_cond_arrow",
         "jc_co2_water_acid_direct",
-        "jc_reversible_means_phys"
+        "jc_co2_collect_water_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -342,7 +372,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":20,"o2":22,"fuel":0}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "二氧化碳通入足量澄清石灰水，为什么出现浑浊？把生成的难溶物和碳酸受热分解放出的气体分开。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -351,7 +384,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t03",
-      "name_zh": "二氧化碳用途（灭火、光合作用、干冰人工降雨、制汽水）与温室效应（非空气污染物）辨析",
+      "name_zh": "二氧化碳的用途、温室效应和高浓度二氧化碳的危险",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -369,9 +402,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_prop_vs_change_mix",
+        "jc_co2_collect_water_err",
         "jc_co2_water_acid_direct",
-        "jc_phys_vs_chem_change"
+        "jc_prop_vs_change_mix"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -379,8 +412,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":20,"o2":23,"fuel":0}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "二氧化碳比空气密度大。联系低洼处的气体积聚，解释为什么不能用是否有气味判断通风是否充分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -389,7 +426,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t04",
-      "name_zh": "实验室制取 $\\text{CO}_2$ 药品选择及“三禁”（禁稀硫酸生成微溶 $\\text{CaSO}_4$、禁浓盐酸挥发 $\\text{HCl}$、禁纯碱粉末过快）",
+      "name_zh": "比较石灰石与稀盐酸、稀硫酸的反应，评价二氧化碳制取速率和纯度",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -409,7 +446,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_co2_reagent_h2so4_trap",
-        "jc_lab_apparatus_safety_err"
+        "jc_eq_missing_cond_arrow",
+        "jc_co2_collect_water_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -418,7 +456,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"CO2","ub_in":"long_in","title_zh":"实验室制取 CO₂ 药品选择及“三禁”（禁稀硫酸生成微溶 CaSO₄、禁浓盐酸挥发 HCl、禁纯碱粉末过快）"}
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "用石灰石制二氧化碳时，若把稀盐酸换成稀硫酸，石灰石表面生成的微溶物会怎样影响反应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -446,8 +488,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_co2_collect_water_err",
-        "jc_eq_missing_cond_arrow",
-        "jc_co2_reagent_h2so4_trap"
+        "jc_co2_reagent_h2so4_trap",
+        "jc_eq_missing_cond_arrow"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -456,7 +498,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"long_in","title_zh":"制取 CO₂ 规范化学方程式、向上排空气法收集及检验（石灰水）与验满（燃木条置瓶口）严格区分"}
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "在右图找到集气瓶排出空气的位置。用澄清石灰水检验气体和用燃着的木条判断是否集满，目的有什么不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -465,7 +511,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t04",
-      "name_zh": "实验室制取 $\\text{CO}_2$ 发生装置迭代改良设计（长颈漏斗液封、分液漏斗/注射器控速、多孔隔板“随开随停”气压原理，块状大理石不可换粉末；除 $\\text{HCl}$ 与浓硫酸干燥留置九下 `u10.t01`）",
+      "name_zh": "制取二氧化碳时长颈漏斗的液封、滴加速度与块状固体和液体的接触控制",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -483,9 +529,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_co2_reagent_h2so4_trap",
         "jc_airtight_check_no_seal",
-        "jc_exp_control_var_missing"
+        "jc_co2_reagent_h2so4_trap",
+        "jc_co2_collect_water_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -494,7 +540,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"H2","ub_in":"long_in","title_zh":"实验室制取 CO₂ 发生装置迭代改良设计（长颈漏斗液封、分液漏斗/注射器控速、多孔隔板“随开随停”气压原理，块状大理石不可换粉末；除 HCl 与浓硫酸干燥留置九下 `u10.t01`）"}
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "long_in",
+          "subtitle_zh": "结合左图的液面和导管，找出气体的出口。若长颈漏斗下端露出液面，气体还可能从哪里逸出？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -503,7 +553,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t05",
-      "name_zh": "气体发生装置选型决策树（固固加热 vs 固液常温；长颈漏斗液封、分液漏斗控速、多孔隔板随开随停）",
+      "name_zh": "根据反应条件、控速和启停要求选择气体发生装置",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 7,
@@ -523,8 +573,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_gas_apparatus_funnel_seal",
-        "jc_airtight_check_no_seal",
-        "jc_heating_tube_angle_err"
+        "jc_co2_collect_water_err",
+        "jc_o2_collect_stop_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -533,7 +583,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"long_in","title_zh":"气体发生装置选型决策树（固固加热 vs 固液常温；长颈漏斗液封、分液漏斗控速、多孔隔板随开随停）"}
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "依次选氧气与二氧化碳，观察发生装置。先从反应物状态和反应条件判断哪一种装置需要加热。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -542,7 +596,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t05",
-      "name_zh": "气体收集装置选型决策树（按水溶性判排水法、按相对分子质量与 $29$ 比大小判向上/向下排空气法）",
+      "name_zh": "根据气体的水溶性、密度及与水和空气的反应判断收集方法",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -573,7 +627,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_co2_collect_water_err",
-        "jc_gas_apparatus_funnel_seal"
+        "jc_gas_apparatus_funnel_seal",
+        "jc_o2_collect_stop_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -582,7 +637,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"CO2","ub_in":"long_in","title_zh":"气体收集装置选型决策树（按水溶性判排水法、按相对分子质量与 29 比大小判向上/向下排空气法）"}
+        "default_params": {
+          "target_gas": "CO2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "已知二氧化碳能溶于水并与水反应。重新选择适合的收集方法，再用它的密度解释选择。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -591,7 +650,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t05",
-      "name_zh": "多功能瓶（万能瓶）四大功能进出管判别（排空气长进短出/短进长出、排水短进长出、洗气干燥长进短出）",
+      "name_zh": "根据瓶的放置方向、瓶内介质与气体密度判断多功能瓶气体进出方向",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -610,7 +669,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_gas_apparatus_funnel_seal",
-        "jc_co2_collect_water_err"
+        "jc_co2_collect_water_err",
+        "jc_o2_collect_stop_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -619,7 +679,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"H2","ub_in":"long_in","title_zh":"多功能瓶（万能瓶）四大功能进出管判别（排空气长进短出/短进长出、排水短进长出、洗气干燥长进短出）"}
+        "default_params": {
+          "target_gas": "H2",
+          "ub_in": "short_in",
+          "subtitle_zh": "在直立双口瓶中分别装空气和装满水。收集氢气时，进气管是否要变？长管排出的物质有什么不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -628,7 +692,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t05",
-      "name_zh": "未知陌生气体（如 $\\text{NH}_3$、$\\text{CH}_4$、$\\text{H}_2\\text{S}$、$\\text{NO}$）依题给制取条件与密度水溶性迁移选装发生/收集装置",
+      "name_zh": "由题给气体的性质和反应条件选择制取与收集装置",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -646,9 +710,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_gas_apparatus_funnel_seal",
         "jc_co2_collect_water_err",
-        "jc_airtight_check_no_seal"
+        "jc_gas_apparatus_funnel_seal",
+        "jc_o2_collect_stop_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -657,7 +721,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"NH3","ub_in":"water_short_in"}
+        "default_params": {
+          "target_gas": "NH3",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "根据氨气的水溶性先排除一种方法，再比较它和空气的密度。换成陌生气体时需从题目读取哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -696,7 +764,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":80,"o2":2}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "一氧化碳和二氧化碳由相同的两种元素组成。比较它们的分子构成，解释为什么不能由元素种类推断毒性和可燃性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -705,7 +776,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t06",
-      "name_zh": "$\\text{CO}$ 还原 $\\text{CuO}$ 实验“通-点-熄-停”操作顺序、尾气点燃/收集处理及方程式书写",
+      "name_zh": "一氧化碳还原氧化铜的现象、反应条件及尾气处理",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -725,8 +796,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_co_reduction_order_tail",
-        "jc_eq_missing_cond_arrow",
-        "jc_co_vs_co2_limewater"
+        "jc_co_vs_co2_limewater",
+        "jc_eq_missing_cond_arrow"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -735,7 +806,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":80,"o2":3}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "沿一氧化碳变成二氧化碳的路径看氧元素。若氧由氧化铜提供，黑色固体将变成什么？尾气为什么不能直接排放？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -744,7 +818,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t06",
-      "name_zh": "$\\text{CO}$ 与 $\\text{CO}_2$ 鉴别多方案及互除杂质（除 $\\text{CO}_2$ 中少量 $\\text{CO}$ 禁点燃须过灼热 $\\text{CuO}$；除 $\\text{CO}$ 中少量 $\\text{CO}_2$ 过足量澄清石灰水，大量吸收用浓 $\\text{NaOH}$ 留置九下 `u09.t04`/`u10.t01`）",
+      "name_zh": "一氧化碳与二氧化碳的鉴别及用灼热氧化铜或足量碱液除杂的适用条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -772,8 +846,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":80,"o2":23,"fuel":1}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 3,
+          "subtitle_zh": "从图中找出二氧化碳也会被吸收的原因。若目标是除去一氧化碳中的二氧化碳，强碱溶液是否反而合适？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -782,7 +861,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t07",
-      "name_zh": "燃烧三条件（可燃物、与氧气接触、温度达到着火点，三者缺一不可）与着火点固有属性辨析",
+      "name_zh": "常见可燃物在空气中燃烧的条件与降低温度和改变着火点的区别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -811,7 +890,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":300,"o2":24}
+        "default_params": {
+          "mode": "fire",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "保持空气组成不变，降低样品温度。低于着火点和改变物质本身的着火点有什么区别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -820,7 +905,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t07",
-      "name_zh": "铜片白磷/红磷与热水下白磷双对照组分析及向水中白磷通氧改进装置的结论严谨推导",
+      "name_zh": "用白磷、红磷的对照实验分析氧气和温度对燃烧的影响",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 8,
@@ -839,8 +924,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_exp_control_var_missing",
-        "jc_obs_conclusion_as_phenom",
-        "jc_combustion_lower_ignition"
+        "jc_combustion_lower_ignition",
+        "jc_obs_conclusion_as_phenom"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -849,7 +934,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":80,"o2":22,"fuel":0}
+        "default_params": {
+          "mode": "fire",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "对照两种材料的着火点，再保持温度不变、把氧气量调到零。两次对比分别检验哪一个燃烧条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -858,7 +949,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t07",
-      "name_zh": "灭火三原理（隔绝氧气/移除可燃物/降温至着火点以下）与不同火情灭火器选型（油火/电器/图书禁水）",
+      "name_zh": "移走可燃物、隔绝氧气和降低温度的适用情境及油锅和带电设备起火的用水风险",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -877,7 +968,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_combustion_lower_ignition",
-        "jc_o2_combust_vs_support"
+        "jc_o2_combust_vs_support",
+        "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -886,7 +978,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":240,"o2":22,"fuel":0}
+        "default_params": {
+          "mode": "fire",
+          "temp": 250,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "分别改变可燃物、氧气和温度，比较三种灭火原理。为什么不能给油锅和仍带电的设备直接浇水？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -895,7 +993,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t08",
-      "name_zh": "爆炸极限与面粉/瓦斯粉尘爆炸实验原理及易燃易爆危险品安全标志识别",
+      "name_zh": "可燃粉尘与可燃气体的火灾风险及易燃易爆危险标志识别",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -913,9 +1011,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_change_phenom_as_proof",
-        "jc_combustion_lower_ignition",
-        "jc_o2_combust_vs_support"
+        "jc_lab_apparatus_safety_err",
+        "jc_o2_combust_vs_support",
+        "jc_combustion_lower_ignition"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -924,7 +1022,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":20,"o2":22,"fuel":0}
+        "default_params": {
+          "mode": "fire",
+          "temp": 20,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "可燃物、氧气和温度分别能怎样影响燃烧？在有可燃粉尘或气体的场所，哪些危险标志提醒人们远离火源？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -952,7 +1056,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_o2_combust_vs_support",
-        "jc_o2_burn_smoke_vs_fog"
+        "jc_o2_burn_smoke_vs_fog",
+        "jc_combustion_lower_ignition"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -961,7 +1066,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":240,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "比较供氧情况不同的两条燃烧路径。除了供氧充足，为什么还要让燃料与氧气充分接触？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -970,7 +1078,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t08",
-      "name_zh": "化学反应伴随吸放热现象（燃烧/生石灰遇水/金属与酸放热 vs 碳还原 $\\text{CO}_2$ 吸热）辨析",
+      "name_zh": "区分燃烧、生石灰与水反应及碳还原二氧化碳的热效应",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -990,8 +1098,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_change_phenom_as_proof",
-        "jc_obs_conclusion_as_phenom",
-        "jc_phys_vs_chem_change"
+        "jc_lab_apparatus_safety_err",
+        "jc_combustion_lower_ignition"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1000,7 +1108,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":240,"o2":23,"fuel":1}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "碳燃烧放出热量，碳酸钙分解要吸收热量。能否仅凭反应开始时需要加热就判断它是吸热反应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1029,8 +1140,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_phys_vs_chem_change",
-        "jc_eq_atom_unbalanced",
-        "jc_eq_missing_cond_arrow"
+        "jc_co_vs_co2_limewater",
+        "jc_combustion_lower_ignition"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1038,8 +1149,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":20,"o2":23,"fuel":1}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 2,
+          "subtitle_zh": "观察天然气主要成分充分燃烧后的产物。根据是否生成新物质，判断石油分馏和煤干馏分别属于哪类变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1048,7 +1165,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t09",
-      "name_zh": "实验室制取氢气原理（$\\text{Zn}+\\text{H}_2\\text{SO}_4$）、氢能优缺点及酸雨成因（$\\text{SO}_2/\\text{NO}_2$ 非 $\\text{CO}_2$）",
+      "name_zh": "氢气的制取、氢能的特点与酸雨的主要成因",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1067,8 +1184,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_gas_apparatus_funnel_seal",
-        "jc_eq_missing_cond_arrow"
+        "jc_o2_combust_vs_support",
+        "jc_eq_elem_infer_oxygen_miss",
+        "jc_co2_water_acid_direct"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1076,8 +1194,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":21,"o2":22,"fuel":0}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "H2",
+          "ub_in": "short_in",
+          "subtitle_zh": "读出氢气的密度和溶解性。若用锌与稀硫酸制氢，哪些是制取时的条件，哪些是氢气作为燃料的优缺点？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1086,7 +1208,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u06",
       "topic_id": "j_chem.u06.t09",
-      "name_zh": "基于“碳达峰、碳中和”的 $\\text{CO}_2$ 物理封存/催化加氢制甲醇化学利用与家庭能源低碳方案跨学科分析",
+      "name_zh": "二氧化碳的封存与转化及低碳生活方案的评价",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -1105,9 +1227,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_eq_atom_unbalanced",
-        "jc_phys_vs_chem_change",
-        "jc_prop_vs_change_mix"
+        "jc_prop_vs_change_mix",
+        "jc_eq_elem_infer_oxygen_miss",
+        "jc_co_vs_co2_limewater"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1116,7 +1238,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":80,"o2":23,"fuel":1}
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "比较二氧化碳转化为固体碳酸盐与只把气体压缩储存。两种处理都能减少直接排放，哪一种生成了新物质？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

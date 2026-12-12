@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t01",
-      "name_zh": "构成物质的三大微观粒子（分子、原子、离子）及常见物质对应微粒识别",
+      "name_zh": "识别常见物质由分子、原子还是离子构成",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -25,6 +25,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_atom_vs_molecule_div",
+        "jc_obs_conclusion_as_phenom",
         "jc_pure_mix_elem_comp_mix"
       ],
       "verifier_binding": {
@@ -34,7 +35,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"ion","z":11,"pair":2}
+        "default_params": {
+          "mode": "ion",
+          "z": 11,
+          "pair": 1,
+          "subtitle_zh": "氯化钠中相互结合的是钠离子和氯离子。比较水、金属铁与氯化钠，哪些物质分别由分子、原子、离子构成？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -43,7 +49,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t01",
-      "name_zh": "用分子质量体积小、不断运动（温度越高越快）、存在间隔解释常见宏观现象",
+      "name_zh": "分子的质量与体积、热运动和分子间隔对日常现象的解释",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -74,7 +80,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_molecule_expand_heat",
-        "jc_phys_vs_chem_change"
+        "jc_atom_vs_molecule_div",
+        "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -82,8 +89,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":11,"pair":2}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "purify",
+          "charge_q": 3,
+          "stage": 4,
+          "subtitle_zh": "从液态水到水蒸气，水分子本身是否变大？用分子间隔和运动解释这一变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -112,7 +124,7 @@
       "misconception_codes": [
         "jc_exp_control_var_missing",
         "jc_molecule_expand_heat",
-        "jc_obs_conclusion_as_phenom"
+        "jc_atom_vs_molecule_div"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -120,8 +132,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":11,"pair":3}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "NH3",
+          "ub_in": "short_in",
+          "subtitle_zh": "氨气极易溶于水。若浓氨水能使另一只烧杯里的酚酞溶液变红，怎样设置对照来排除空气本身的影响？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -150,8 +166,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_atom_vs_molecule_div",
-        "jc_molecule_expand_heat",
-        "jc_phys_vs_chem_change"
+        "jc_phys_vs_chem_change",
+        "jc_molecule_expand_heat"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -159,8 +175,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":1,"c3":2}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 2,
+          "subtitle_zh": "对照电解前后的分子示意图，哪些分子消失、哪些分子出现？把电解与水的蒸发比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -169,7 +189,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t02",
-      "name_zh": "分子与原子的本质区别（在化学变化中分子可分、原子不可再分）与大小比较反例",
+      "name_zh": "从化学反应中微粒的变化区分分子和原子",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -188,8 +208,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_atom_vs_molecule_div",
-        "jc_molecule_expand_heat",
-        "jc_phys_vs_chem_change"
+        "jc_pure_mix_elem_comp_mix",
+        "jc_molecule_expand_heat"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -198,7 +218,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":1,"c3":2}
+        "default_params": {
+          "reaction_id": "h2_o2",
+          "c1": 2,
+          "c2": 1,
+          "c3": 2,
+          "subtitle_zh": "从氢气和氧气生成水的过程中，原有的分子与原子分别发生了什么变化？能否据此比较所有分子和原子的大小？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -227,6 +253,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_pure_mix_elem_comp_mix",
+        "jc_atom_vs_molecule_div",
         "jc_phys_vs_chem_change"
       ],
       "verifier_binding": {
@@ -235,8 +262,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_micro_balance_v1",
-        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":1,"c3":2}
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {
+          "mode": "electrolysis",
+          "charge_q": 3,
+          "subtitle_zh": "图中两种气体分开收集。若把生成的两种分子画在同一容器里，这份气体样品属于纯净物还是混合物？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -245,7 +276,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t03",
-      "name_zh": "原子的构成（原子核：质子+中子；核外电子）及各微粒带电情况与氢原子无中子特例",
+      "name_zh": "原子核、核外电子及其电荷与氕原子核不含中子的特例",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -264,7 +295,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_atom_struct_proton_id",
-        "jc_atom_vs_molecule_div"
+        "jc_atom_vs_molecule_div",
+        "jc_obs_conclusion_as_phenom"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -273,7 +305,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":1,"pair":2}
+        "default_params": {
+          "mode": "atom",
+          "z": 1,
+          "subtitle_zh": "核电荷数为 1，核外有几个电子？若这个原子是氕，原子核里有没有中子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -301,6 +337,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_atom_struct_proton_id",
+        "jc_atom_vs_molecule_div",
         "jc_quant_ratio_unit_err"
       ],
       "verifier_binding": {
@@ -310,7 +347,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":6,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 6,
+          "subtitle_zh": "对照核内的正电荷数和核外小圆点的总数，解释碳原子整体为什么不显电性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -337,8 +378,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_obs_conclusion_as_phenom",
         "jc_atom_struct_proton_id",
-        "jc_obs_conclusion_as_phenom"
+        "jc_atom_vs_molecule_div"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -347,7 +389,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":1,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 13,
+          "subtitle_zh": "结构图只表示核电荷和电子分层。若少数带正电的粒子发生大角度偏转，可以推断原子核有什么特点？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -356,7 +402,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t04",
-      "name_zh": "核外电子分层排布初步规律（1–20 号元素各层最多电子数 2, 8, 8, 2）与原子结构示意图各部分含义",
+      "name_zh": "前20号元素的原子结构示意图与电子分层排布（以钙原子的 2、8、8、2 为例）",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -375,7 +421,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_electron_shell_rule_err",
-        "jc_ion_diagram_neutral_mix"
+        "jc_ion_diagram_neutral_mix",
+        "jc_atom_struct_proton_id"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -384,7 +431,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":2,"pair":2}
+        "default_params": {
+          "mode": "atom",
+          "z": 20,
+          "subtitle_zh": "从钙原子的第一层开始逐层数电子。把四层的电子数相加，和核内的正电荷数核对。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -393,7 +444,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t04",
-      "name_zh": "1–20 号元素原子结构示意图的规范绘制与由示意图确定元素类别（金属/非金属/稀有气体）",
+      "name_zh": "绘制前二十号元素的原子结构示意图并判断元素类别",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -422,7 +473,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":8,"pair":1}
+        "default_params": {
+          "mode": "atom",
+          "z": 8,
+          "subtitle_zh": "找到氧原子的最外层电子数，再将原子序数调到 10 和 11，比较三种元素的类别与最外层结构。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -431,7 +486,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t04",
-      "name_zh": "最外层电子数与元素化学性质关系及 $\\text{He}$ (2) vs $\\text{Mg}$ (2,8,2) 稳定结构反例辨析",
+      "name_zh": "以氦和镁为例分析最外层电子数与化学性质的关系",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -450,6 +505,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_electron_shell_rule_err",
+        "jc_atom_struct_proton_id",
         "jc_ion_diagram_neutral_mix"
       ],
       "verifier_binding": {
@@ -459,7 +515,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":2,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 2,
+          "subtitle_zh": "将原子序数调到 12。氦和镁最外层都有两个电子，为什么不能据此判断二者的化学性质相似？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -497,7 +557,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"ion","z":12,"pair":3}
+        "default_params": {
+          "mode": "ion",
+          "z": 13,
+          "pair": 3,
+          "subtitle_zh": "铝失去电子后，质子数与电子数之差怎样变化？若只给出核外电子总数，还缺哪项信息才能判断粒子类别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -506,7 +571,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t05",
-      "name_zh": "原子得失电子形成阳离子（$Z>e$）与阴离子（$Z<e$）的过程及氯化钠形成的微观解释",
+      "name_zh": "原子得失电子与氯化钠的形成",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -525,8 +590,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_ion_diagram_neutral_mix",
-        "jc_ion_charge_sign_pos",
-        "jc_electron_shell_rule_err"
+        "jc_electron_shell_rule_err",
+        "jc_ion_charge_sign_pos"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -535,7 +600,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"ion","z":16,"pair":1}
+        "default_params": {
+          "mode": "ion",
+          "z": 11,
+          "pair": 1,
+          "subtitle_zh": "观察钠原子失去的电子到了哪里。一个钠离子和一个氯离子相结合时，正负电荷总数有什么关系？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -544,7 +614,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t05",
-      "name_zh": "常见简单离子与五大原子团离子（$\\text{OH}^-/\\text{NO}_3^-/\\text{SO}_4^{2-}/\\text{CO}_3^{2-}/\\text{NH}_4^+$）符号规范书写",
+      "name_zh": "书写常见离子和铵根、硫酸根等原子团的符号",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -563,6 +633,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_ion_charge_sign_pos",
+        "jc_ion_diagram_neutral_mix",
         "jc_electron_shell_rule_err"
       ],
       "verifier_binding": {
@@ -572,7 +643,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"ion","z":1,"pair":1}
+        "default_params": {
+          "mode": "ion",
+          "z": 20,
+          "pair": 4,
+          "subtitle_zh": "比较钙离子和氯离子右上角的标记。若换成硫酸根，电荷符号应写在整个原子团的什么位置？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -601,7 +677,7 @@
       "misconception_codes": [
         "jc_ion_diagram_neutral_mix",
         "jc_ion_charge_sign_pos",
-        "jc_atom_struct_proton_id"
+        "jc_electron_shell_rule_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -610,7 +686,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"ion","z":11,"pair":3}
+        "default_params": {
+          "mode": "ion",
+          "z": 12,
+          "pair": 2,
+          "subtitle_zh": "从镁原子和氧原子出发，分别计算形成离子后的核外电子数。变成离子时，核内质子数是否改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -619,7 +700,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t05",
-      "name_zh": "等电子微粒（10 电子系 $\\text{Ne}/\\text{Na}^+/\\text{Mg}^{2+}/\\text{O}^{2-}/\\text{F}^-$）的结构对比与综合推断",
+      "name_zh": "比较氖原子和常见十电子离子的结构",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -637,9 +718,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_electron_shell_rule_err",
         "jc_ion_diagram_neutral_mix",
-        "jc_ion_charge_sign_pos",
-        "jc_electron_shell_rule_err"
+        "jc_ion_charge_sign_pos"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -648,7 +729,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":3,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 10,
+          "subtitle_zh": "先读出氖原子的电子层结构。再选钠、镁，算出它们分别失去多少个电子才能得到相同的排布。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -657,7 +742,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t06",
-      "name_zh": "相对原子质量定义（以 $\\text{C-12}$ 原子质量的 $1/12$ 为标准，单位为“1”省略不写）",
+      "name_zh": "相对原子质量的比较标准与含义",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -676,7 +761,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_atom_mass_unit_gram",
-        "jc_atom_struct_proton_id"
+        "jc_atom_struct_proton_id",
+        "jc_quant_ratio_unit_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -685,7 +771,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":3,"pair":2}
+        "default_params": {
+          "mode": "atom",
+          "z": 6,
+          "subtitle_zh": "图中能读出碳的核电荷数。计算相对原子质量的标准为什么是碳十二原子质量的十二分之一，而非它的质子数？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -694,7 +784,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t06",
-      "name_zh": "相对原子质量 $\\approx$ 质子数 $+$ 中子数及已知真实质量比求相对原子质量计算",
+      "name_zh": "由相对质量标准求相对原子质量及用质子数和中子数之和估算单个核素的相对原子质量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -724,7 +814,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":4,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 11,
+          "subtitle_zh": "钠原子的质子数从图中读取。若另知中子数为 12，怎样估算这种原子的相对原子质量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -752,6 +846,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_atom_mass_unit_gram",
+        "jc_atom_struct_proton_id",
         "jc_quant_ratio_unit_err"
       ],
       "verifier_binding": {
@@ -760,8 +855,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":11,"pair":4}
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 1,
+          "subtitle_zh": "切换到足量稀盐酸并保持档位相同。等质量的铁和锌中哪一种含有更多原子？用产生氢气的质量核对。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -770,7 +869,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t07",
-      "name_zh": "元素的定义（质子数/核电荷数相同的一类原子的总称）与宏-微语言严格隔离规范",
+      "name_zh": "用质子数区分元素，辨别宏观组成和微观构成的说法",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -799,7 +898,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":1,"pair":4}
+        "default_params": {
+          "mode": "atom",
+          "z": 17,
+          "subtitle_zh": "调节核电荷数，观察元素名称何时改变。若只让氯原子多得到一个电子，它还属于氯元素吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -827,6 +930,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_element_vs_atom_macro_micro",
+        "jc_atom_struct_proton_id",
         "jc_atom_vs_molecule_div"
       ],
       "verifier_binding": {
@@ -836,7 +940,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":5,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 12,
+          "subtitle_zh": "抄写镁和氯的元素符号，检查大小写。镁的元素符号既可表示一个镁原子，还能表示什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -845,7 +953,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t07",
-      "name_zh": "地壳（O Si Al Fe Ca）、生物细胞与空气中元素含量排序及含同元素不同微粒（$\\text{Fe}/\\text{Fe}^{2+}/\\text{Fe}^{3+}$）归属判定",
+      "name_zh": "地壳、生物体和空气中的元素分布及不同微粒的元素归属",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -864,6 +972,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_atom_struct_proton_id",
         "jc_element_vs_atom_macro_micro",
         "jc_ion_charge_sign_pos"
       ],
@@ -874,7 +983,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":4,"pair":2}
+        "default_params": {
+          "mode": "atom",
+          "z": 8,
+          "subtitle_zh": "观察氧原子的质子数。氧元素在地壳中的质量分数和氧气在空气中的体积分数可以直接比较吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -883,7 +996,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t08",
-      "name_zh": "元素周期表单元格 4 项信息（原子序数、元素符号、名称、相对原子质量）精准提取与金属/非金属偏旁判别",
+      "name_zh": "读取元素周期表中原子序数、元素符号、名称和相对原子质量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -902,8 +1015,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_atom_struct_proton_id",
         "jc_atom_mass_unit_gram",
-        "jc_element_vs_atom_macro_micro"
+        "jc_ion_diagram_neutral_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -912,7 +1026,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":7,"pair":3}
+        "default_params": {
+          "mode": "atom",
+          "z": 7,
+          "subtitle_zh": "将图中读出的氮元素名称、符号和原子序数与周期表核对。还要从周期表读取哪一个相对质量数据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -921,7 +1039,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t08",
-      "name_zh": "元素周期表同周期（电子层数同）与同族（最外层电子数同）排布规律的初中初步读取",
+      "name_zh": "同周期原子的电子层数与同主族原子的最外层电子数及氦的特例",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -942,7 +1060,7 @@
       "misconception_codes": [
         "jc_electron_shell_rule_err",
         "jc_ion_diagram_neutral_mix",
-        "jc_element_vs_atom_macro_micro"
+        "jc_atom_mass_unit_gram"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -951,7 +1069,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":5,"pair":2}
+        "default_params": {
+          "mode": "atom",
+          "z": 3,
+          "subtitle_zh": "先看锂、铍和硼，再看锂、钠和钾。分别比较电子层数与最外层电子数，哪组属于同一主族？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -960,7 +1082,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u03",
       "topic_id": "j_chem.u03.t08",
-      "name_zh": "结合周期表单元格与结构示意图的陌生元素（如镓、锂、硅）综合信息判断",
+      "name_zh": "结合元素周期表与结构示意图推断镓、锂、硅等元素的信息",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -978,9 +1100,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_atom_mass_unit_gram",
+        "jc_ion_diagram_neutral_mix",
         "jc_electron_shell_rule_err",
-        "jc_element_vs_atom_macro_micro"
+        "jc_atom_mass_unit_gram"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -989,7 +1111,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_atom_ion_valence_v1",
-        "default_params": {"mode":"atom","z":2,"pair":4}
+        "default_params": {
+          "mode": "atom",
+          "z": 14,
+          "subtitle_zh": "根据硅的质子数、电子层数和最外层电子数判断它在周期表中的位置。元素名称的偏旁还能提供什么信息？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

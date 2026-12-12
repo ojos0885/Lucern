@@ -10,7 +10,6 @@ from ..shell import (
     _defs_4layer,
     _defs_4layer_extra,
     _doc,
-    _js_str,
     _safe_float,
     _safe_int,
     _safe_str,
@@ -31,104 +30,143 @@ def _build_jchem_micro_balance(params: dict[str, Any]) -> str:
         "mb-rxn",
         "选择经典化学反应",
         [
-            ("h2_o2", "H2+O2→H2O"),
-            ("ch4_o2", "CH4+O2→CO2+H2O"),
-            ("kmno4", "KMnO4分解"),
+            ("h2_o2", "氢气燃烧"),
+            ("ch4_o2", "甲烷完全燃烧"),
+            ("kmno4", "高锰酸钾分解"),
         ],
         rxn,
     )
+    controls = "".join(
+        f'<label for="mb-c{i}"><span id="mb-name{i}">系数 {i}</span> '
+        f'<strong id="mb-v{i}">{v}</strong><input id="mb-c{i}" class="lk-slider" type="range" '
+        f'min="1" max="6" step="1" value="{v}" aria-label="调整第 {i} 个系数"></label>'
+        for i, v in enumerate((c1, c2, c3), 1)
+    )
     body = f"""<section class="ctrl-bar">
   {seg_rxn}
-  <label for="mb-c1">前系数1: <strong id="mb-v1">{c1}</strong><input id="mb-c1" class="lk-slider" type="range" min="1" max="6" value="{c1}" aria-label="系数1"></label>
-  <label for="mb-c2">前系数2: <strong id="mb-v2">{c2}</strong><input id="mb-c2" class="lk-slider" type="range" min="1" max="6" value="{c2}" aria-label="系数2"></label>
-  <label for="mb-c3">后系数: <strong id="mb-v3">{c3}</strong><input id="mb-c3" class="lk-slider" type="range" min="1" max="6" value="{c3}" aria-label="生成物系数"></label>
+  {controls}
   <button type="button" id="mb-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
-<div class="lk-kpi-bar">
-  <span class="lk-kpi" id="mb-out">H: 4 = 4 | O: 2 = 2 (原子守恒!)</span>
+<div class="lk-kpi-bar" aria-live="polite">
+  <span class="lk-kpi" id="mb-out">逐行检查原子数</span>
+  <span class="lk-kpi" id="mb-status">调整化学计量数</span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="微观粒子反应原子守恒配平天平">
-      <title>微观粒子反应动态配平器</title>
-      <desc>天平双盘展示反应前后双色球棍分子簇，元素守恒时点亮松翠锁定环</desc>
-      {_defs_4layer("jmb")}
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="按元素比较反应物和生成物中的原子数">
+      <title>化学方程式中的原子守恒</title>
+      <desc>每个圆点表示一个原子，反应物在左，生成物在右。同一行的点代表同一种元素，两侧数量要相等。</desc>
+      {_defs_4layer("mb")}
       <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-      <rect width="640" height="400" rx="10" fill="url(#jmb-dots)"/>
-      <circle id="mb-lock-ring" cx="320" cy="285" r="34" fill="none" stroke="var(--ok)" stroke-width="2.4" opacity="0.9"/>
-      <polygon points="306,320 334,320 320,285" fill="var(--text)"/>
-      <g id="mb-beam">
-        <line x1="75" y1="278" x2="565" y2="278" stroke="var(--text)" stroke-width="3.2"/>
-        <line x1="165" y1="246" x2="165" y2="278" stroke="var(--border-bright)" stroke-width="2"/>
-        <line x1="475" y1="246" x2="475" y2="278" stroke="var(--border-bright)" stroke-width="2"/>
-        <rect x="55" y="238" width="220" height="10" rx="4" fill="var(--surface)" stroke="var(--text)" stroke-width="1.8"/>
-        <rect x="365" y="238" width="220" height="10" rx="4" fill="var(--surface)" stroke="var(--text)" stroke-width="1.8"/>
-        <g id="mb-left-atoms"></g>
-        <g id="mb-right-atoms"></g>
+      <g data-s="1">
+        <rect x="30" y="24" width="252" height="70" rx="8" fill="url(#mb-g-info)"/>
+        <rect x="358" y="24" width="252" height="70" rx="8" fill="url(#mb-g-acc)"/>
+        <text x="156" y="49" class="ts" text-anchor="middle">反应物</text>
+        <text x="484" y="49" class="ts" text-anchor="middle">生成物</text>
+        <text id="mb-lhs" x="156" y="78" class="th" text-anchor="middle"></text>
+        <text id="mb-rhs" x="484" y="78" class="th" text-anchor="middle"></text>
+        <text id="mb-cond" x="320" y="65" class="ts" text-anchor="middle"></text>
+        <path d="M30 109 H610 M30 188 H610 M30 267 H610 M30 346 H610" stroke="var(--border)"/>
       </g>
-      <text class="th lk-halo" id="mb-svg-st" x="320" y="366" text-anchor="middle">只调前系数 严禁改动右下角标</text>
+      <g id="mb-counts" data-s="2">
+        {''.join(f'<g id="mb-row{i}"><text id="mb-el{i}" x="320" y="{y-9}" class="th" text-anchor="middle"></text><text id="mb-match{i}" x="320" y="{y+17}" class="th" text-anchor="middle"></text><text id="mb-l{i}" x="264" y="{y+5}" class="th" text-anchor="middle"></text><text id="mb-r{i}" x="376" y="{y+5}" class="th" text-anchor="middle"></text></g>' for i,y in enumerate((149,228,307)))}
+        <g id="mb-dots"></g>
+      </g>
+      <text id="mb-svg-st" class="th" x="320" y="379" text-anchor="middle" data-s="3"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>化学反应前后原子种类与数目守恒，分子种类一定改变。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="mb-help"></span> <strong id="mb-equation"></strong></figcaption>
   <ol class="ve-cap">
-    <li>先统计反应前各元素原子总个数（系数 &times; 角标）。</li>
-    <li>只能调节化学式前面计量系数，绝对禁止修改右下角标。</li>
-    <li>检查左右原子相等且各系数互质，再标注条件与符号。</li>
+    <li>每个圆点代表一个原子。用化学式前的系数乘相应元素的下标，某元素分布在几种物质中时还要相加。</li>
+    <li>配平时只改系数。改动下标会改变物质的组成。原子总数相同仍要逐种元素检查。</li>
+    <li>各行分别相等后，将全部系数化为最简整数比。补全反应条件和必要的生成物状态符号，系数 1 省略不写。</li>
   </ol>
 </figure>"""
     js = (
-        "(function(){var seg=document.getElementById('mb-rxn'),s1=document.getElementById('mb-c1'),s2=document.getElementById('mb-c2'),s3=document.getElementById('mb-c3'),"
-        "v1=document.getElementById('mb-v1'),v2=document.getElementById('mb-v2'),v3=document.getElementById('mb-v3'),"
-        "bm=document.getElementById('mb-beam'),lr=document.getElementById('mb-lock-ring'),"
-        "la=document.getElementById('mb-left-atoms'),ra=document.getElementById('mb-right-atoms'),"
-        "ss=document.getElementById('mb-svg-st'),out=document.getElementById('mb-out'),btn=document.getElementById('mb-reset');"
-        "var rk='" + rxn + "',curTilt=0,rafId=0,NS=(document.querySelector('svg')||{}).namespaceURI||'';"
-        "function mk(t,at){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,String(at[k]));return e;}"
-        "function drawMol(g,x,y,kind){"
-        "if(kind==='h2'){g.appendChild(mk('line',{x1:x-7,y1:y,x2:x+7,y2:y,stroke:'var(--border-bright)','stroke-width':'2'}));"
-        "g.appendChild(mk('circle',{cx:x-7,cy:y,r:6,fill:'var(--info)','fill-opacity':'0.25',stroke:'var(--info)','stroke-width':'1.6'}));"
-        "g.appendChild(mk('circle',{cx:x+7,cy:y,r:6,fill:'var(--info)','fill-opacity':'0.25',stroke:'var(--info)','stroke-width':'1.6'}));}"
-        "else if(kind==='o2'){g.appendChild(mk('line',{x1:x-8,y1:y,x2:x+8,y2:y,stroke:'var(--border-bright)','stroke-width':'2.2'}));"
-        "g.appendChild(mk('circle',{cx:x-8,cy:y,r:8,fill:'var(--risk)','fill-opacity':'0.24',stroke:'var(--risk)','stroke-width':'1.6'}));"
-        "g.appendChild(mk('circle',{cx:x+8,cy:y,r:8,fill:'var(--risk)','fill-opacity':'0.24',stroke:'var(--risk)','stroke-width':'1.6'}));}"
-        "else if(kind==='h2o'){g.appendChild(mk('line',{x1:x,y1:y,x2:x-10,y2:y+8,stroke:'var(--border-bright)','stroke-width':'1.8'}));"
-        "g.appendChild(mk('line',{x1:x,y1:y,x2:x+10,y2:y+8,stroke:'var(--border-bright)','stroke-width':'1.8'}));"
-        "g.appendChild(mk('circle',{cx:x,cy:y,r:8,fill:'var(--risk)','fill-opacity':'0.26',stroke:'var(--risk)','stroke-width':'1.6'}));"
-        "g.appendChild(mk('circle',{cx:x-10,cy:y+8,r:5.5,fill:'var(--info)','fill-opacity':'0.25',stroke:'var(--info)','stroke-width':'1.5'}));"
-        "g.appendChild(mk('circle',{cx:x+10,cy:y+8,r:5.5,fill:'var(--info)','fill-opacity':'0.25',stroke:'var(--info)','stroke-width':'1.5'}));}"
-        "else{g.appendChild(mk('circle',{cx:x,cy:y,r:9,fill:'var(--accent)','fill-opacity':'0.25',stroke:'var(--accent)','stroke-width':'1.8'}));"
-        "g.appendChild(mk('circle',{cx:x-11,cy:y+7,r:5,fill:'var(--info)','fill-opacity':'0.25',stroke:'var(--info)','stroke-width':'1.5'}));"
-        "g.appendChild(mk('circle',{cx:x+11,cy:y+7,r:5,fill:'var(--info)','fill-opacity':'0.25',stroke:'var(--info)','stroke-width':'1.5'}));}}"
-        "function drawTilt(tlt){if(bm)bm.setAttribute('transform','rotate('+tlt.toFixed(2)+' 320 285)');}"
-        "function updateScene(){var a=s1?+s1.value:2,b=s2?+s2.value:1,c=s3?+s3.value:2;"
-        "if(v1)v1.textContent=String(a);if(v2)v2.textContent=String(b);if(v3)v3.textContent=String(c);"
-        "var lTot=0,rTot=0,ok=false,msg='';"
-        "if(rk==='h2_o2'){var hL=2*a,oL=2*b,hR=2*c,oR=c;lTot=hL+oL;rTot=hR+oR;ok=(hL===hR&&oL===oR);msg='H: '+hL+' vs '+hR+' | O: '+oL+' vs '+oR;}"
-        "else if(rk==='ch4_o2'){var cL=a,hL2=4*a,oL2=2*b,cR=a,hR2=2*c,oR2=2*a+c;lTot=cL+hL2+oL2;rTot=cR+hR2+oR2;ok=(hL2===hR2&&oL2===oR2);msg='C:'+cL+'='+cR+' H:'+hL2+'v'+hR2+' O:'+oL2+'v'+oR2;}"
-        "else{var kL=a,oL3=4*a,kR=2*b,oR3=4*b+2*b+2*c;lTot=kL+oL3;rTot=kR+oR3;ok=(kL===kR&&oL3===oR3);msg='K/Mn:'+kL+'v'+kR+' O:'+oL3+'v'+oR3;}"
-        "if(la){while(la.firstChild)la.removeChild(la.firstChild);"
-        "for(var i=0;i<Math.min(6,a);i++)drawMol(la,90+(i%3)*46,208-Math.floor(i/3)*38,rk==='h2_o2'?'h2':'ch4');"
-        "for(var j=0;j<Math.min(6,b);j++)drawMol(la,90+(j%3)*46,128-Math.floor(j/3)*36,'o2');}"
-        "if(ra){while(ra.firstChild)ra.removeChild(ra.firstChild);"
-        "for(var p=0;p<Math.min(8,c);p++)drawMol(ra,405+(p%4)*44,208-Math.floor(p/4)*42,'h2o');}"
-        "if(lr)lr.setAttribute('opacity',ok?'0.95':'0');"
-        "if(ss){ss.textContent=ok?'原子守恒 天平水平!':'左右原子不等 天平倾斜';ss.setAttribute('fill',ok?'var(--ok)':'var(--warn)');}"
-        "if(out)out.textContent=msg+(ok?' (已配平!)':' (未配平)');"
-        "return ok?0:(lTot>rTot?-6.5:6.5);}"
-        "function animTo(targetTilt){if(rafId){cancelAnimationFrame(rafId);rafId=0;}"
-        "if(typeof requestAnimationFrame!=='function'||typeof window.__lkLerp!=='function'){curTilt=targetTilt;drawTilt(curTilt);return;}"
-        "function step(){curTilt=window.__lkLerp(curTilt,targetTilt,0.22);if(Math.abs(targetTilt-curTilt)<0.01){curTilt=targetTilt;drawTilt(curTilt);rafId=0;return;}drawTilt(curTilt);rafId=requestAnimationFrame(step);}step();}"
-        "function upd(){animTo(updateScene());}"
-        "if(seg){var btns=seg.querySelectorAll('button');for(var i=0;i<btns.length;i++){(function(bt){bt.addEventListener('click',function(){rk=bt.getAttribute('data-val')||bt.value;for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j]===bt?'true':'false');}upd();});})(btns[i]);}}"
-        "[s1,s2,s3].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        "if(btn)btn.addEventListener('click',function(){rk='" + rxn + "';if(s1)s1.value='" + str(c1) + "';if(s2)s2.value='" + str(c2) + "';if(s3)s3.value='" + str(c3) + "';"
-        "if(seg){var btns=seg.querySelectorAll('button');for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j].getAttribute('data-val')===rk?'true':'false');}}upd();});"
-        "curTilt=updateScene();drawTilt(curTilt);})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const key0='{rxn}',initial=[{c1},{c2},{c3}];"
+        + """
+        const el=id=>document.getElementById('mb-'+id);
+        const sliders=['mb-c1','mb-c2','mb-c3'].map(id=>document.getElementById(id));
+        const atoms={
+            'H₂':{H:2},'O₂':{O:2},'H₂O':{H:2,O:1},'CH₄':{C:1,H:4},'CO₂':{C:1,O:2},
+            'KMnO₄':{K:1,Mn:1,O:4},'K₂MnO₄':{K:2,Mn:1,O:4},'MnO₂':{Mn:1,O:2}
+        };
+        // A repeated index ties two coefficients, never the formula subscripts.
+        const reactions={
+            h2_o2:{left:[['H₂',0],['O₂',1]],right:[['H₂O',2]],cond:'点燃',
+                note:'分别清点氢、氧原子。反应物已有气体。'},
+            ch4_o2:{left:[['CH₄',0],['O₂',1]],right:[['CO₂',0],['H₂O',2]],cond:'点燃',
+                note:'碳原子只在甲烷和二氧化碳中出现，图中让它们的系数同步。氧气是反应物，二氧化碳后不标气体生成符号。'},
+            kmno4:{left:[['KMnO₄',0]],right:[['K₂MnO₄',1],['MnO₂',1],['O₂',2]],cond:'加热',
+                note:'先看钾和锰的原子数，锰酸钾和二氧化锰的系数应相同，图中已联动。反应物是固体，生成的氧气后要标 ↑。'}
+        };
+        const gcd=(a,b)=>b?gcd(b,a%b):a;
+        const dots=el('dots'),ns=document.querySelector('svg').namespaceURI;
+        function draw(n,row,left){
+            for(let i=0;i<n;i++){
+                const dot=document.createElementNS(ns,'circle');
+                dot.setAttribute('cx',left?225-15*(i%12):415+15*(i%12));
+                dot.setAttribute('cy',149+79*row+15*(Math.floor(i/12)-Math.floor((n-1)/12)/2));
+                dot.setAttribute('r',5.7);
+                dot.setAttribute('fill',['var(--info)','var(--accent)','var(--ok)'][row]);
+                dot.setAttribute('data-side',left?'left':'right');
+                dots.appendChild(dot);
+            }
+        }
+        function update(){
+            const key=_gs('mb-rxn',key0),r=reactions[key],coeff=sliders.map(s=>+s.value);
+            const names=coeff.map((v,i)=>[...r.left,...r.right].filter(a=>a[1]===i).map(a=>a[0]).join('、'));
+            names.forEach((name,i)=>{
+                el('name'+(i+1)).textContent=name+' 系数';
+                sliders[i].setAttribute('aria-label','调整 '+name+' 的系数');
+                el('v'+(i+1)).textContent=String(coeff[i]);
+            });
+            function side(terms){
+                const total={};
+                const text=terms.map(([f,i])=>{
+                    const n=coeff[i];
+                    for(const [e,m] of Object.entries(atoms[f]))total[e]=(total[e]||0)+n*m;
+                    return (n===1?'':String(n))+f;
+                }).join(' + ');
+                return [text,total];
+            }
+            const [left,a]=side(r.left),[right,b]=side(r.right);
+            el('lhs').textContent=left;el('rhs').textContent=right;
+            el('cond').textContent=r.cond;el('help').textContent=r.note;
+            while(dots.firstChild)dots.removeChild(dots.firstChild);
+            const keys=Array.from(new Set([...Object.keys(a),...Object.keys(b)]));
+            el('row2').style.display=keys.length===3?'inline':'none';
+            if(keys.length<3)el('el2').textContent=el('match2').textContent=el('l2').textContent=el('r2').textContent='';
+            const errors=[];
+            el('out').textContent=keys.map((e,i)=>{
+                const l=a[e]||0,h=b[e]||0;
+                draw(l,i,true);draw(h,i,false);
+                el('el'+i).textContent=e;el('l'+i).textContent=l;el('r'+i).textContent=h;
+                el('match'+i).textContent=l===h?'=':'≠';
+                if(l!==h)errors.push(e);
+                return e+'  '+l+(l===h?' = ':' ≠ ')+h;
+            }).join('，');
+            const div=coeff.reduce(gcd);
+            const status=errors.length?errors.join('、')+' 的原子数不等':
+                div>1?'原子数相等，系数还可同除以 '+div:'已配平，系数比最简';
+            el('svg-st').textContent=el('status').textContent=status;
+            el('equation').textContent=errors.length||div>1?'':left+' —'+r.cond+'→ '+right+(key==='kmno4'?'↑':'');
+        }
+        _bs('mb-rxn',update);
+        sliders.forEach(s=>s.addEventListener('input',update));
+        document.getElementById('mb-reset').addEventListener('click',()=>{
+            _ss('mb-rxn',key0);sliders.forEach((s,i)=>s.value=String(initial[i]));update();
+        });
+        update();
+        })();
+        """
     )
     return _doc(
         register="paper",
-        title="微观粒子反应动态配平器",
-        subtitle="锁定分子角标，以双臂原子计数验证质量守恒微观本质",
+        title="逐种元素配平化学方程式",
+        subtitle="分别调整化学式前的系数，让每一行左右两侧的原子数相等。",
         body_html=body,
         script_js=js,
     )
@@ -139,104 +177,121 @@ def _build_jchem_solubility_curve(params: dict[str, Any]) -> str:
     if solute not in ("KNO3", "NaCl", "Ca(OH)2"):
         solute = "KNO3"
     temp_c = _safe_int(params.get("temp_c", 40), 40, lo=0, hi=80)
-    solute_g = _safe_int(round(_safe_float(params.get("solute_g", 50), 50.0, lo=5.0, hi=120.0)), 50, lo=5, hi=120)
-    seg_sol = _seg_group("sc-sol", "切换溶质曲线", [("KNO3", "KNO3 (陡升)"), ("NaCl", "NaCl (平缓)"), ("Ca(OH)2", "Ca(OH)2 (升温降)")], solute)
+    solute_g = _safe_float(params.get("solute_g", 50.0), 50.0, lo=5.0, hi=120.0)
+    seg_sol = _seg_group(
+        "sc-sol",
+        "选择溶质",
+        [("KNO3", "硝酸钾"), ("NaCl", "氯化钠"), ("Ca(OH)2", "氢氧化钙")],
+        solute,
+    )
     body = f"""<section class="ctrl-bar">
-  <label>溶质: {seg_sol}</label>
-  <label for="sc-t">温度: <strong id="sc-tv">{temp_c}℃</strong>
-    <input class="lk-slider" id="sc-t" type="range" min="0" max="80" value="{temp_c}" aria-label="调整温度">
-  </label>
-  <label for="sc-m">加溶质(100g水): <strong id="sc-mv">{solute_g} g</strong>
-    <input class="lk-slider" id="sc-m" type="range" min="5" max="120" value="{solute_g}" aria-label="调整溶质质量">
-  </label>
+  {seg_sol}
+  {_slider("sc-t","温度","sc-tv",f"{temp_c} ℃",0,80,temp_c,"调节水温")}
+  {_slider("sc-m","向 100 g 水中加固体","sc-mv",f"{solute_g:g} g",0,170,solute_g,"调节加入的固体质量",step=0.00001)}
+  <button type="button" id="sc-sat">取当前温度的饱和量</button>
+  <button type="button" id="sc-small">取 0.10 g</button>
   <button type="button" id="sc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>溶解度 S</span><strong id="sc-k-s">65.0 g</strong></div>
-  <div class="lk-kpi"><span>杯底析晶</span><strong id="sc-k-c">0.0 g</strong></div>
-  <div class="lk-kpi"><span>质量分数 w</span><strong id="sc-k-w">33.3%</strong></div>
+  <div class="lk-kpi"><span>溶解度 S</span><strong id="sc-k-s"></strong></div>
+  <div class="lk-kpi"><span>剩余固体</span><strong id="sc-k-c"></strong></div>
+  <div class="lk-kpi"><span>溶质质量分数</span><strong id="sc-k-w"></strong></div>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="溶解度曲线与烧杯析晶同步模拟">
-      <title>溶解度曲线交互析晶模拟器</title>
-      <desc>对比陡升KNO3、平缓NaCl与反常Ca(OH)2溶解度随温度变化及质量分数分母</desc>
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="溶解度随温度变化和固体质量分配">
+      <title>同一温度下的溶解度和已溶质量</title>
+      <desc>蓝线表示溶解度随温度的变化，橙点表示已溶的质量。右图把加入的固体分成已溶和剩余两部分。</desc>
       {_defs_4layer("sc")}
-      <rect x="0" y="0" width="640" height="400" fill="url(#sc-dots)"></rect>
-      <line x1="68" y1="306" x2="394" y2="306" stroke="var(--text)" stroke-width="2" marker-end="url(#sc-ah-txt)"></line>
-      <line x1="68" y1="306" x2="68" y2="52" stroke="var(--text)" stroke-width="2" marker-end="url(#sc-ah-txt)"></line>
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <g data-s="1">
-        <path id="sc-c-kno3" fill="none" stroke="var(--accent)" stroke-width="3" d="M68 278 L368 72"></path>
-        <path id="sc-c-nacl" fill="none" stroke="var(--info)" stroke-width="2.4" d="M68 232 L368 224"></path>
-        <path id="sc-c-ca" fill="none" stroke="var(--border-bright)" stroke-dasharray="5 4" stroke-width="2.2" d="M68 182 L368 282"></path>
-        <line id="sc-vx" x1="218" y1="306" x2="218" y2="176" stroke="var(--border-bright)" stroke-dasharray="4 3"></line>
-        <line id="sc-hy" x1="68" y1="196" x2="218" y2="196" stroke="var(--border-bright)" stroke-dasharray="4 3"></line>
-        <circle id="sc-sat-pt" cx="218" cy="176" r="6" fill="var(--info)" filter="url(#sc-glow)"></circle>
-        <circle id="sc-pt" cx="218" cy="196" r="7.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" filter="url(#sc-glow)"></circle>
-        <text class="ve-el" x="376" y="76">KNO<tspan dy="0.28em" font-size="0.72em">3</tspan></text>
-        <text class="ts" x="376" y="228">NaCl</text>
+        <text class="th" x="54" y="42">S / g</text>
+        <text class="th" id="sc-title" x="221" y="42" text-anchor="middle"></text>
+        <path d="M65 65 V297 H375" fill="none" stroke="var(--text)" stroke-width="1.8"/>
+        {''.join(f'<text class="ts" id="sc-y{i}" x="54" y="{301-i*54}" text-anchor="end"></text><path d="M65 {297-i*54} H365" stroke="var(--border)" stroke-dasharray="3 3"/>' for i in range(5))}
+        {''.join(f'<text class="ts" x="{65+75*i}" y="316" text-anchor="middle">{20*i}</text>' for i in range(5))}
+        <text class="ts" x="215" y="345" text-anchor="middle">温度 / ℃</text>
+        <path id="sc-curve" fill="none" stroke="var(--info)" stroke-width="2.6" d=""/>
+        <line id="sc-vx" x1="215" y1="297" x2="215" y2="90" stroke="var(--text)" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <circle id="sc-sat-pt" cx="215" cy="176" r="8" fill="var(--surface)" stroke="var(--info)" stroke-width="2.5"/>
+        <circle id="sc-pt" cx="215" cy="196" r="4.5" fill="var(--accent)"/>
       </g>
       <g data-s="2">
-        <polyline points="452,102 452,298 588,298 588,102" fill="none" stroke="var(--text)" stroke-width="2.4"></polyline>
-        <rect id="sc-liq" x="456" y="164" width="128" height="130" rx="6" fill="url(#sc-g-info)"></rect>
-        <rect id="sc-cryst" x="466" y="276" width="108" height="18" rx="4" fill="var(--accent)" fill-opacity="0"></rect>
-        <line x1="452" y1="164" x2="588" y2="164" stroke="var(--accent)" stroke-width="2.4"></line>
-        <text class="ts" id="sc-beak-t" x="520" y="246" text-anchor="middle">杯底析晶</text>
+        <path d="M399 33 V350" stroke="var(--border-bright)"/>
+        <text class="th" x="513" y="43" text-anchor="middle">加入的固体</text>
+        <rect id="sc-diss" x="467" y="81" width="92" height="216" fill="url(#sc-g-acc)" stroke="var(--accent)"/>
+        <rect id="sc-cryst" x="467" y="297" width="92" height="0" fill="url(#sc-g-info)" stroke="var(--info)"/>
+        <text class="ts" id="sc-diss-t" x="513" y="321" text-anchor="middle"></text>
+        <text class="ts" id="sc-cryst-t" x="513" y="344" text-anchor="middle"></text>
       </g>
-      <g data-s="3">
-        <text class="th" x="320" y="362" text-anchor="middle">饱和 w = S/(100+S) 非 S/100</text>
-      </g>
+      <text class="th" id="sc-beak-t" x="320" y="380" text-anchor="middle" data-s="3"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>饱和溶液质量分数分母必须为 100+<i>S</i>；Ca(OH)<sub>2</sub> 降温溶解度增大不析晶。</figcaption>
+  <figcaption><span class="fig-n"></span>用 100 g 水，忽略蒸发和其他反应。蓝圈为溶解度，橙点为已溶质量。切换溶质时请看纵轴刻度。右图表示加入量中已溶和剩余的比例。</figcaption>
   <ol class="ve-cap">
-    <li>溶解度 <i>S</i> 指 100 g 溶剂水中最多溶解的溶质克数。</li>
-    <li>饱和质量分数公式为 <i>w</i> = <i>S</i> / (100 + <i>S</i>)，严禁除以 100。</li>
-    <li>KNO<sub>3</sub> 用降温结晶，NaCl 用蒸发结晶；Ca(OH)<sub>2</sub> 升温才变浑浊。</li>
+    <li>溶解度指一定温度下，某固态物质在 100 g 溶剂中达到饱和状态时所溶解的质量。图中用表列近似值，两个数据点间按直线估算。</li>
+    <li>先点“取当前温度的饱和量”，再改变温度。水量和加入的固体总量保持不变。分清原先未溶的固体与降温或升温后新析出的晶体。</li>
+    <li>溶液质量只包含水和已溶的溶质。充分溶解后，已溶质量恰好等于溶解度时，即使没有剩余固体，溶液也已饱和。</li>
   </ol>
 </figure>
-<div class="readout"><span class="pill" id="sc-out">S = 64 g | 状态: 不饱和 | w = 33.3%</span></div>"""
+<div class="readout"><span class="pill" id="sc-out"></span></div>"""
     js = (
-        "(function(){var sl=document.getElementById('sc-sol'),t=document.getElementById('sc-t'),m=document.getElementById('sc-m'),"
-        "tv=document.getElementById('sc-tv'),mv=document.getElementById('sc-mv'),out=document.getElementById('sc-out'),"
-        "ks=document.getElementById('sc-k-s'),kc=document.getElementById('sc-k-c'),kw=document.getElementById('sc-k-w'),"
-        "ck=document.getElementById('sc-c-kno3'),cn=document.getElementById('sc-c-nacl'),cc=document.getElementById('sc-c-ca'),"
-        "vx=document.getElementById('sc-vx'),hy=document.getElementById('sc-hy'),pt=document.getElementById('sc-pt'),spt=document.getElementById('sc-sat-pt'),"
-        "cryst=document.getElementById('sc-cryst'),bt=document.getElementById('sc-beak-t'),btn=document.getElementById('sc-reset'),kind="
-        + _js_str(solute)
-        + ";"
-        "function sync(){if(!sl)return;sl.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===kind?'true':'false');});}"
-        "function upd(){var tc=t?+t.value:40,mg=m?+m.value:50;"
-        "if(tv)tv.textContent=tc+'℃';if(mv)mv.textContent=mg+' g';"
-        "var s=kind==='KNO3'?(13+tc*1.3):(kind==='NaCl'?(35+tc*0.05):(0.18-tc*0.001));"
-        "var diss=Math.min(mg,s),crystM=Math.max(0,mg-s),w=100*diss/(100+diss);"
-        "if(ks)ks.textContent=s.toFixed(1)+' g';if(kc)kc.textContent=crystM.toFixed(1)+' g';if(kw)kw.textContent=w.toFixed(1)+'%';"
-        "if(ck){ck.setAttribute('stroke',kind==='KNO3'?'var(--accent)':'var(--border-bright)');ck.setAttribute('stroke-width',kind==='KNO3'?'3.5':'1.8');}"
-        "if(cn){cn.setAttribute('stroke',kind==='NaCl'?'var(--accent)':'var(--border-bright)');cn.setAttribute('stroke-width',kind==='NaCl'?'3.5':'1.8');}"
-        "if(cc){cc.setAttribute('stroke',kind==='Ca(OH)2'?'var(--accent)':'var(--border-bright)');cc.setAttribute('stroke-width',kind==='Ca(OH)2'?'3.5':'1.8');}"
-        "var px=68+(tc/80)*300,pyM=Math.max(60,Math.min(302,306-mg*1.95)),pyS=Math.max(60,Math.min(302,306-(kind==='Ca(OH)2'?(120-(tc/80)*65)*0.7:s*1.95)));"
-        "if(pt){pt.setAttribute('cx',px.toFixed(1));pt.setAttribute('cy',pyM.toFixed(1));}"
-        "if(spt){spt.setAttribute('cx',px.toFixed(1));spt.setAttribute('cy',pyS.toFixed(1));}"
-        "if(vx){vx.setAttribute('x1',px.toFixed(1));vx.setAttribute('x2',px.toFixed(1));vx.setAttribute('y2',Math.min(pyM,pyS).toFixed(1));}"
-        "if(hy){hy.setAttribute('y1',pyM.toFixed(1));hy.setAttribute('y2',pyM.toFixed(1));hy.setAttribute('x2',px.toFixed(1));}"
-        "var ch=Math.min(54,crystM*0.72);"
-        "if(cryst){cryst.setAttribute('y',(294-ch).toFixed(1));cryst.setAttribute('height',ch.toFixed(1));cryst.setAttribute('fill-opacity',crystM>0?'0.78':'0');}"
-        "if(bt)bt.textContent=crystM>0?('析晶 '+crystM.toFixed(1)+'g'):'完全溶解(不饱和)';"
-        "if(out)out.textContent='S='+s.toFixed(1)+'g | 析晶='+crystM.toFixed(1)+'g | w='+w.toFixed(1)+'%';}"
-        "if(sl)sl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;kind=b.getAttribute('data-val')||'KNO3';sync();upd();});"
-        "[t,m].forEach(function(el){if(el)el.addEventListener('input',upd);});"
-        "if(btn)btn.addEventListener('click',function(){kind="
-        + _js_str(solute)
-        + ";if(t)t.value="
-        + _js_str(str(temp_c))
-        + ";if(m)m.value="
-        + _js_str(str(solute_g))
-        + ";sync();upd();});sync();upd();})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const kind0='{solute}',temp0={temp_c},mass0={solute_g};"
+        + """
+        const el=id=>document.getElementById('sc-'+id);
+        const smallMass=document.getElementById('sc-small');
+        const temp=document.getElementById('sc-t'),mass=document.getElementById('sc-m');
+        const table={
+            KNO3:['KNO₃',180,[13.3,20.9,31.6,45.8,63.9,85.5,110,138,169]],
+            NaCl:['NaCl',40,[35.7,35.8,36.0,36.3,36.6,37.0,37.3,37.8,38.4]],
+            'Ca(OH)2':['Ca(OH)₂',.20,[.185,.176,.165,.153,.141,.1285,.116,.105,.094]]
+        };
+        const fmt=v=>String(+v.toFixed(5));
+        const x=t=>65+3.75*t;
+        function update(saturate=false){
+            const kind=_gs('sc-sol',kind0),[name,limit,data]=table[kind];
+            const t=+temp.value,i=Math.min(7,Math.floor(t/10));
+            const s=+fmt(data[i]+(t/10-i)*(data[i+1]-data[i]));
+            if(saturate)mass.value=fmt(s);
+            const m=+mass.value,d=Math.min(m,s),rem=m-d;
+            const y=v=>297-216*v/limit;
+            const state=m===0?'未加入溶质':m<s?'不饱和，全部溶解':m===s?'恰好饱和，无剩余固体':'已饱和，有剩余固体';
+            el('tv').textContent=t+' ℃';el('mv').textContent=fmt(m)+' g';
+            smallMass.style.display=kind==='Ca(OH)2'?'inline-flex':'none';
+            el('k-s').textContent=fmt(s)+' g';
+            el('k-c').textContent=fmt(rem)+' g';
+            const percent=100*d/(100+d);
+            el('k-w').textContent=percent.toFixed(d<1?4:2)+'%';
+            el('title').textContent=name+' 溶解度曲线';
+            for(let k=0;k<=4;k++)el('y'+k).textContent=fmt(limit*k/4);
+            document.getElementById('sc-curve').setAttribute('d','M'+data.map((v,k)=>x(k*10)+' '+y(v).toFixed(3)).join(' L'));
+            el('vx').setAttribute('x1',x(t));el('vx').setAttribute('x2',x(t));el('vx').setAttribute('y2',y(s));
+            el('sat-pt').setAttribute('cx',x(t));el('sat-pt').setAttribute('cy',y(s));
+            el('pt').setAttribute('cx',x(t));el('pt').setAttribute('cy',y(d));
+            const h=m?216*rem/m:0;
+            el('diss').setAttribute('height',m?216-h:0);
+            el('cryst').setAttribute('height',h);el('cryst').setAttribute('y',297-h);
+            el('diss-t').textContent='已溶 '+fmt(d)+' g';el('cryst-t').textContent='剩余 '+fmt(rem)+' g';
+            el('beak-t').textContent=state;
+            el('out').textContent='溶质质量分数 = '+fmt(d)+' g ÷ '+fmt(100+d)+' g，约为 '+el('k-w').textContent;
+        }
+        _bs('sc-sol',()=>update());
+        [temp,mass].forEach(s=>s.addEventListener('input',()=>update()));
+        document.getElementById('sc-sat').addEventListener('click',()=>update(true));
+        smallMass.addEventListener('click',()=>{mass.value='0.10';update();});
+        document.getElementById('sc-reset').addEventListener('click',()=>{
+            _ss('sc-sol',kind0);temp.value=String(temp0);mass.value=String(mass0);update();
+        });
+        update();
+        })();
+        """
     )
     return _doc(
         register="instrument",
-        title="溶解度曲线与交互析晶模拟器",
-        subtitle="同屏对比陡升、平缓与反常溶解度曲线及饱和质量分数计算",
+        title="溶解度曲线与溶质质量分数",
+        subtitle="在 100 g 水中加入固体，改变温度，比较溶解度、已溶质量和剩余固体。",
         body_html=body,
         script_js=js,
     )
@@ -253,36 +308,36 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
     seg_gas = _seg_group(
         "ga-gas",
         "选择目标气体",
-        [("O2", "O₂ 微溶"), ("CO2", "CO₂ 能溶"), ("H2", "H₂ 难溶"), ("NH3", "NH₃ 极易溶")],
+        [("O2", "O₂ 不易溶"), ("CO2", "CO₂ 能溶"), ("H2", "H₂ 难溶"), ("NH3", "NH₃ 极易溶")],
         gas,
     )
     seg_ub = _seg_group(
         "ga-ub",
         "选择万能瓶导气管",
-        [("long_in", "长进短出"), ("short_in", "短进长出"), ("water_short_in", "排水短进")],
+        [("long_in", "长进短出"), ("short_in", "短进长出"), ("water_short_in", "装满水，短进长出")],
         ub_mode,
     )
     body = f"""<section class="ctrl-bar">
-  <label>目标气体: {seg_gas}</label>
-  <label>万能瓶进气: {seg_ub}</label>
+  {seg_gas}
+  {seg_ub}
   <button type="button" id="ga-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
   <div class="lk-kpi"><span>目标气体</span><strong id="ga-k-g">{gas_display}</strong></div>
-  <div class="lk-kpi"><span>相对密度(对比空气29)</span><strong id="ga-k-d">Mr = 44 (偏重/能溶)</strong></div>
-  <div class="lk-kpi"><span>气密与收集判定</span><strong id="ga-k-s">匹配合法</strong></div>
+  <div class="lk-kpi"><span>相对分子质量与密度</span><strong id="ga-k-d">与同温同压的空气比较</strong></div>
+  <div class="lk-kpi"><span>收集方式</span><strong id="ga-k-s">判断依据</strong></div>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="气体发生净化收集与万能瓶拼装">
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="发生装置实例和直立双口瓶收集气体">
       <title>常见气体制取与万能瓶拼装自检台</title>
-      <desc>展示长颈漏斗液封、固固加热试管口略下倾、洗气瓶长进短出及万能瓶长短管决策</desc>
+      <desc>展示发生装置实例，以及密度和水溶性如何影响直立双口瓶的进气方向</desc>
       {_defs_4layer("ga")}
       <rect x="0" y="0" width="640" height="400" fill="url(#ga-dots)"></rect>
       <g id="ga-status-badge">
         <rect id="ga-badge-bg" x="506" y="16" width="114" height="26" rx="13" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.6"></rect>
         <circle id="ga-ok-dot" cx="523" cy="29" r="5" fill="var(--ok)"></circle>
-        <text id="ga-badge-txt" class="ts" x="535" y="33" font-weight="600">管路合法</text>
+        <text id="ga-badge-txt" class="ts" x="535" y="33" font-weight="600">判断收集法</text>
       </g>
       <g id="ga-gen-rt" data-s="1">
         <path d="M98 118 L98 142 L56 268 Q52 280 65 280 L171 280 Q184 280 180 268 L138 142 L138 118 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2.2" stroke-linejoin="round" filter="url(#ga-glow)"></path>
@@ -297,8 +352,8 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
         <path d="M98 58 L120 58 L112 76 L106 76 Z" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"></path>
         <line x1="109" y1="76" x2="109" y2="256" stroke="var(--accent)" stroke-width="2.6"></line>
         <text class="ts" x="64" y="213" font-size="11" fill="var(--info)">液封</text>
-        <path d="M128 140 L128 96 L292 96 L292 110" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"></path>
-        <text class="ts" x="118" y="314" text-anchor="middle">固液常温发生（长颈漏斗液封）</text>
+        <path d="M128 140 V96 H212" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"></path>
+        <text class="ts" x="118" y="314" text-anchor="middle">固液常温，长颈漏斗液封</text>
       </g>
       <g id="ga-gen-heat" data-s="1" style="display:none">
         <line x1="40" y1="284" x2="122" y2="284" stroke="var(--text)" stroke-width="3" stroke-linecap="round"></line>
@@ -310,111 +365,108 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
           <path d="M56 150 Q62 161 98 161 L96 151 Q76 149 56 150 Z" fill="var(--text-dim)" opacity="0.65"></path>
           <rect x="172" y="138" width="12" height="24" rx="2.5" fill="var(--text-dim)" opacity="0.65" stroke="var(--text)" stroke-width="1.4"></rect>
         </g>
-        <path d="M180 158 L206 162 L206 96 L292 96 L292 110" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"></path>
+        <path d="M166 157 L206 163 V96 H212" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"></path>
         <path d="M72 278 L112 278 L106 238 L78 238 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"></path>
         <path d="M76 276 L108 276 L105 256 L79 256 Z" fill="url(#ga-g-info)" opacity="0.75"></path>
         <rect x="86" y="229" width="12" height="9" rx="2" fill="var(--surface)" stroke="var(--text)" stroke-width="1.6"></rect>
         <line x1="92" y1="229" x2="92" y2="217" stroke="var(--text)" stroke-width="2"></line>
         <path d="M92 184 Q103 204 92 218 Q81 204 92 184 Z" fill="var(--warn)" opacity="0.88"></path>
         <path d="M92 197 Q97 207 92 216 Q87 207 92 197 Z" fill="#fff6d6"></path>
-        <text class="ts" x="118" y="314" text-anchor="middle">固固加热发生（管口略下倾）</text>
+        <text class="ts" x="118" y="314" text-anchor="middle">固体加热，管口略向下倾斜</text>
       </g>
       <g data-s="2">
-        <path d="M280 116 L280 132 L264 140 L264 270 Q264 280 274 280 L342 280 Q352 280 352 270 L352 140 L336 132 L336 116 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2.2" stroke-linejoin="round"></path>
-        <rect x="267" y="198" width="82" height="79" rx="5" fill="url(#ga-g-info)" opacity="0.85"></rect>
-        <line x1="267" y1="198" x2="349" y2="198" stroke="var(--info)" stroke-width="1.4" stroke-dasharray="4 3"></line>
-        <rect x="278" y="109" width="60" height="13" rx="3" fill="var(--text-dim)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
-        <line x1="292" y1="96" x2="292" y2="254" stroke="var(--accent)" stroke-width="2.6"></line>
-        <circle cx="292" cy="240" r="2.4" fill="var(--surface)" stroke="var(--info)" stroke-width="1.2"></circle>
-        <circle cx="298" cy="222" r="2.8" fill="var(--surface)" stroke="var(--info)" stroke-width="1.2"></circle>
-        <line x1="324" y1="96" x2="324" y2="148" stroke="var(--text)" stroke-width="2.4"></line>
-        <path id="ga-flow-mid" d="M214 96 L268 96" fill="none" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#ga-ah-acc)"></path>
-        <text class="ts" x="308" y="314" text-anchor="middle">洗气净化（长进短出）</text>
+        <text class="th" x="118" y="34" text-anchor="middle">发生装置举例</text>
+        <text class="ts" x="314" y="76" text-anchor="middle">净化环节省略</text>
+        <path d="M208 96 H363" fill="none" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#ga-ah-acc)"/>
+        <rect x="230" y="144" width="174" height="135" rx="7" fill="var(--surface)" stroke="var(--border-bright)"/>
+        <text class="th" x="317" y="177" text-anchor="middle" id="ga-compare"></text>
+        <text class="ts" x="317" y="216" text-anchor="middle" id="ga-water-sol"></text>
+        <text class="ts" x="317" y="253" text-anchor="middle" id="ga-collect"></text>
       </g>
       <g data-s="3">
-        <path id="ga-flow" d="M324 96 L324 80 L470 80 L470 112" fill="none" stroke="var(--ok)" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="6 3"></path>
         <path d="M452 116 L452 132 L434 140 L434 270 Q434 280 444 280 L548 280 Q558 280 558 270 L558 140 L540 132 L540 116 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2.3" stroke-linejoin="round" filter="url(#ga-glow)"></path>
-        <rect id="ga-water" x="437" y="146" width="118" height="131" rx="6" fill="url(#ga-g-info)" opacity="0.88" style="display:none"></rect>
+        <rect id="ga-water" x="437" y="193" width="118" height="84" rx="6" fill="url(#ga-g-info)" opacity="0.88" style="display:none"></rect>
         <rect x="450" y="109" width="92" height="13" rx="3" fill="var(--text-dim)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
-        <line id="ga-t-long" x1="470" y1="80" x2="470" y2="256" stroke="var(--ok)" stroke-width="3"></line>
-        <line id="ga-t-short" x1="522" y1="80" x2="522" y2="148" stroke="var(--text)" stroke-width="3"></line>
-        <text class="ts" x="458" y="103" text-anchor="end" font-size="11">a 长管</text>
-        <text class="ts" x="534" y="103" text-anchor="start" font-size="11">b 短管</text>
+        <line id="ga-t-long" x1="470" y1="96" x2="470" y2="256" stroke="var(--ok)" stroke-width="3"></line>
+        <line id="ga-t-short" x1="522" y1="96" x2="522" y2="148" stroke="var(--text)" stroke-width="3"></line>
+        <text class="ts" x="459" y="176" text-anchor="end">长</text>
+        <text class="ts" x="534" y="158">短</text>
+        <path id="ga-exit" d="M522 96 V61" stroke="var(--text)" stroke-width="2.4" fill="none" marker-end="url(#ga-ah-txt)"/>
         <g id="ga-beaker" style="display:none">
-          <path d="M470 80 L470 64 L592 64 L592 226" fill="none" stroke="var(--info)" stroke-width="2.4" stroke-linejoin="round"></path>
+          <path d="M470 96 V59 H592 V226" fill="none" stroke="var(--info)" stroke-width="2.4" stroke-linejoin="round"></path>
           <path d="M572 222 L576 278 L612 278 L616 222" fill="var(--surface)" stroke="var(--text)" stroke-width="1.8" stroke-linejoin="round"></path>
           <rect x="577" y="252" width="34" height="24" rx="2" fill="url(#ga-g-info)" opacity="0.85"></rect>
           <text class="ts" x="594" y="297" text-anchor="middle" font-size="11">接水</text>
         </g>
-        <text class="ts" id="ga-exhaust-lbl" x="522" y="68" text-anchor="middle" font-size="11" fill="var(--text-dim)">排空气 ↑</text>
-        <text class="ts" x="496" y="314" text-anchor="middle">万能瓶收集装置</text>
-        <text class="th" id="ga-svg-lbl" x="320" y="362" text-anchor="middle">CO₂ · 长进短出 匹配合法</text>
+        <path id="ga-hop" d="" fill="none" stroke="var(--surface)" stroke-width="9"/>
+        <path id="ga-flow" d="" fill="none" stroke="var(--ok)" stroke-width="2.8" stroke-linejoin="round"/>
+        <text class="ts" id="ga-exhaust-lbl" x="522" y="56" text-anchor="middle">空气</text>
+        <text class="ts" id="ga-jar" x="496" y="314" text-anchor="middle">直立双口瓶</text>
+        <text class="th" id="ga-svg-lbl" x="320" y="364" text-anchor="middle"></text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>多瓶串联净化须「先洗气除杂、后干燥」；排水集气必用短进长出；无水 CaCl<sub>2</sub> 严禁干燥 NH<sub>3</sub>。</figcaption>
+  <figcaption><span class="fig-n"></span>图中双口瓶直立放置。进气管伸到哪里，气体就先进入瓶内哪个区域。图中只判断收集原理，不能代替装置气密性检查。</figcaption>
   <ol class="ve-cap">
-    <li>长颈漏斗下端必液封；固固加热试管口略向下倾斜防止冷凝水倒流炸裂试管。</li>
-    <li>洗气与干燥瓶一律「长进短出」，且串联时先除杂再干燥，避免再次带入水蒸气。</li>
-    <li>排水收集 O<sub>2</sub> 结束应先撤导管再熄酒精灯防倒吸。</li>
+    <li>先检查装置气密性再装药品。使用长颈漏斗加液时，漏斗下端要浸入液面下。给试管里的固体加热时，管口略向下倾斜。</li>
+    <li>用双口瓶排空气时，比空气密度大的气体从长管进入，较小的从短管进入。装满水后用短管进气，水从长管排出。排水法适合不易溶于水且不与水反应的气体。</li>
+    <li>洗气时气体通常从长管进入洗液。用加热法制氧气并排水收集，结束时先把导管移出水面，再熄灭酒精灯。氢气易燃，氨气有刺激性，图中省略尾气处理。</li>
   </ol>
 </figure>
-<div class="readout"><span class="pill" id="ga-out">自检通过: CO₂ 密度大于空气，长进短出合法！</span></div>"""
+<div class="readout"><span class="pill" id="ga-out"></span></div>"""
     js = (
-        "(function(){var g=document.getElementById('ga-gas'),u=document.getElementById('ga-ub'),"
-        "grt=document.getElementById('ga-gen-rt'),gh=document.getElementById('ga-gen-heat'),"
-        "wat=document.getElementById('ga-water'),tl=document.getElementById('ga-t-long'),ts=document.getElementById('ga-t-short'),"
-        "dot=document.getElementById('ga-ok-dot'),bg=document.getElementById('ga-badge-bg'),bt=document.getElementById('ga-badge-txt'),"
-        "fl=document.getElementById('ga-flow'),bk=document.getElementById('ga-beaker'),ex=document.getElementById('ga-exhaust-lbl'),"
-        "slb=document.getElementById('ga-svg-lbl'),out=document.getElementById('ga-out'),"
-        "kg=document.getElementById('ga-k-g'),kd=document.getElementById('ga-k-d'),ks=document.getElementById('ga-k-s'),"
-        "btn=document.getElementById('ga-reset'),gv="
-        + _js_str(gas)
-        + ",uv="
-        + _js_str(ub_mode)
-        + ";"
-        "var gasMap={O2:'O₂',CO2:'CO₂',H2:'H₂',NH3:'NH₃'};"
-        "var modeMap={long_in:'长进短出',short_in:'短进长出',water_short_in:'排水短进'};"
-        "var mrMap={O2:'Mr = 32 (略重/微溶)',CO2:'Mr = 44 (偏重/能溶)',H2:'Mr = 2 (极轻/难溶)',NH3:'Mr = 17 (偏轻/极易溶)'};"
-        "var reasonMap={"
-        "'O2:short_in':'O₂ 密度大于空气，短进长出会直接逸散，请改用长进短出或排水短进',"
-        "'CO2:short_in':'CO₂ 密度大于空气，短进长出无法收集，请改用长进短出',"
-        "'CO2:water_short_in':'CO₂ 能溶于水并与水反应，不可用排水短进，请改用长进短出',"
-        "'H2:long_in':'H₂ 密度远小于空气，长进短出无法排尽空气，请改用短进长出或排水短进',"
-        "'NH3:long_in':'NH₃ 密度小于空气，应采用短进长出（向下排空气法）',"
-        "'NH3:water_short_in':'NH₃ 极易溶于水，排水法会剧烈倒吸，只能使用短进长出'"
-        "};"
-        "function sync(){if(g)g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===gv?'true':'false');});"
-        "if(u)u.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===uv?'true':'false');});}"
-        "function upd(){var isHeat=(gv==='O2'||gv==='NH3');"
-        "var gn=gasMap[gv]||gv,mn=modeMap[uv]||uv;"
-        "if(grt)grt.style.display=isHeat?'none':'inline';if(gh)gh.style.display=isHeat?'inline':'none';"
-        "if(wat)wat.style.display=(uv==='water_short_in')?'inline':'none';"
-        "if(bk)bk.style.display=(uv==='water_short_in')?'inline':'none';"
-        "var ok=(gv==='CO2'&&uv==='long_in')||(gv==='H2'&&(uv==='short_in'||uv==='water_short_in'))||"
-        "(gv==='O2'&&(uv==='long_in'||uv==='water_short_in'))||(gv==='NH3'&&uv==='short_in');"
-        "var col=ok?'var(--ok)':'var(--risk)';"
-        "if(fl){fl.setAttribute('d',uv==='long_in'?'M324 96 L324 80 L470 80 L470 112':'M324 96 L324 76 L522 76 L522 112');fl.setAttribute('stroke',col);}"
-        "if(tl)tl.setAttribute('stroke',uv==='long_in'?col:(uv==='water_short_in'?'var(--info)':'var(--text)'));"
-        "if(ts)ts.setAttribute('stroke',uv!=='long_in'?col:'var(--text)');"
-        "if(ex){if(uv==='water_short_in'){ex.style.display='none';}else{ex.style.display='inline';ex.setAttribute('x',uv==='long_in'?'522':'470');ex.textContent='排空气 ↑';}}"
-        "if(dot)dot.setAttribute('fill',col);if(bg)bg.setAttribute('stroke',col);if(bt){bt.textContent=ok?'管路合法':'管路冲突';bt.setAttribute('fill',col);}"
-        "if(slb)slb.textContent=ok?(gn+' · '+mn+' 收集管路匹配合法'):(gn+' 与「'+mn+'」收集冲突！');"
-        "if(kg)kg.textContent=gn;if(kd)kd.textContent=mrMap[gv]||'';if(ks)ks.textContent=ok?'匹配合法':'管路/溶解冲突';"
-        "var why=reasonMap[gv+':'+uv]||'存在密度倒置或溶解倒吸隐患';"
-        "if(out)out.textContent=ok?('自检通过: '+gn+' 采用「'+mn+'」管路与性质匹配！'):('警告: '+why+'！');}"
-        "if(g)g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;gv=b.getAttribute('data-val')||'CO2';sync();upd();});"
-        "if(u)u.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;uv=b.getAttribute('data-val')||'long_in';sync();upd();});"
-        "if(btn)btn.addEventListener('click',function(){gv="
-        + _js_str(gas)
-        + ";uv="
-        + _js_str(ub_mode)
-        + ";sync();upd();});sync();upd();})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const g0='{gas}',u0='{ub_mode}';"
+        + """
+        const el=id=>document.getElementById('ga-'+id);
+        const connection=document.getElementById('ga-flow');
+        const info={
+            O2:['O₂',32,'不易溶于水','向上排空气或排水','氧气略重于空气。排水收集时较纯，排空气收集时较干燥。'],
+            CO2:['CO₂',44,'能溶于水并与水反应','通常向上排空气','二氧化碳从瓶底进入，空气从上部排出。通常不采用排水法。'],
+            H2:['H₂',2,'难溶于水','向下排空气或排水','氢气密度比空气小，排空气时让氢气进入瓶的上部，空气从长管排出。'],
+            NH3:['NH₃',17,'极易溶于水','向下排空气','氨气从短管进入。不能用水洗气，也不能用排水法收集氨气。']
+        };
+        function update(){
+            const gas=_gs('ga-gas',g0),mode=_gs('ga-ub',u0);
+            const [name,mr,sol,method,why]=info[gas];
+            const heat=gas==='O2'||gas==='NH3',water=mode==='water_short_in',long=mode==='long_in';
+            const dense=mr>29,ok=water?gas==='H2'||gas==='O2':dense===long;
+            const color=ok?'var(--ok)':'var(--risk)';
+            el('gen-rt').style.display=heat?'none':'inline';
+            el('gen-heat').style.display=heat?'inline':'none';
+            el('water').style.display=el('beaker').style.display=water?'inline':'none';
+            el('exit').style.display=water?'none':'inline';
+            el('exit').setAttribute('d',long?'M522 96 V63':'M470 96 V63');
+            const path=long?'M363 96 H470':'M363 96 H460 Q470 78 480 96 H522';
+            document.getElementById('ga-hop').setAttribute('d',long?'':'M460 96 Q470 78 480 96');
+            connection.setAttribute('d',path);connection.setAttribute('stroke',color);
+            el('t-long').setAttribute('stroke',long?color:water?'var(--info)':'var(--text)');
+            el('t-short').setAttribute('stroke',long?'var(--text)':color);
+            el('exhaust-lbl').setAttribute('x',long?'522':'470');
+            el('exhaust-lbl').textContent=water?'排水':'排出空气';
+            el('jar').textContent=water?'排水过程示意':'瓶中原有空气';
+            el('badge-bg').setAttribute('stroke',color);el('ok-dot').setAttribute('fill',color);
+            el('badge-txt').textContent=el('k-s').textContent=ok?'收集法合适':'需重新选择';
+            el('k-g').textContent=name;
+            const density=dense?'比空气重':'比空气轻';
+            el('k-d').textContent='Mr ≈ '+mr+'，'+density;
+            el('compare').textContent=name+' '+density;
+            el('water-sol').textContent=sol;el('collect').textContent=method;
+            el('svg-lbl').textContent=water?(ok?'短管进气，水从长管排出':'气体易损失，通常不选排水法'):
+                ok?(long?'长管进气，向上排空气':'短管进气，向下排空气'):'进气位置与气体密度不匹配';
+            el('out').textContent=why;
+        }
+        _bs('ga-gas',update);_bs('ga-ub',update);
+        document.getElementById('ga-reset').addEventListener('click',()=>{_ss('ga-gas',g0);_ss('ga-ub',u0);update();});
+        update();
+        })();
+        """
     )
     return _doc(
         register="blueprint",
-        title="气体制取装置拼装与气密性自检器",
-        subtitle="覆盖发生液封、洗气长进短出与万能瓶长短管决策",
+        title="气体发生装置与双口瓶收集",
+        subtitle="切换气体，先看它与水的关系，再看它和空气的密度大小。",
         body_html=body,
         script_js=js,
     )
@@ -429,98 +481,112 @@ def _build_jchem_acid_base_salt_wheel(params: dict[str, Any]) -> str:
         "ab-pair",
         "选择酸碱盐试剂配对",
         [
-            ("CuSO4+NaOH", "CuSO4+NaOH"),
-            ("FeCl3+NaOH", "FeCl3+NaOH"),
-            ("BaCl2+H2SO4", "BaCl2+H2SO4"),
-            ("KNO3+NaCl", "KNO3+NaCl"),
+            ("CuSO4+NaOH", "CuSO₄ 和 NaOH"),
+            ("FeCl3+NaOH", "FeCl₃ 和 NaOH"),
+            ("BaCl2+H2SO4", "BaCl₂ 和 H₂SO₄"),
+            ("KNO3+NaCl", "KNO₃ 和 NaCl"),
         ],
         pair,
     )
     body = f"""<section class="ctrl-bar">
-  <label>复分解配对: {seg_pair}</label>
-  <label for="ab-v">滴加酸体积(中和): <strong id="ab-vv">{drop_v} mL</strong>
-    <input class="lk-slider" id="ab-v" type="range" min="0" max="30" value="{drop_v}" aria-label="调节滴加体积">
-  </label>
+  <div>左图混合的溶液 {seg_pair}</div>
+  {_slider("ab-v","右图滴加稀盐酸","ab-vv",f"{drop_v} mL",0,30,drop_v,"向氢氧化钠溶液滴加稀盐酸的体积",step=0.1)}
   <button type="button" id="ab-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>反应现象</span><strong id="ab-k-rxn">蓝色 Cu(OH)2↓</strong></div>
-  <div class="lk-kpi"><span>滴加体积 V</span><strong id="ab-k-v">{drop_v} mL</strong></div>
-  <div class="lk-kpi"><span>溶液酸碱阶段</span><strong id="ab-k-ph">OH- 过量 (pH&gt;7)</strong></div>
+  <div class="lk-kpi"><span>左图现象</span><strong id="ab-k-rxn"></strong></div>
+  <div class="lk-kpi"><span>右图加酸量</span><strong id="ab-k-v"></strong></div>
+  <div class="lk-kpi"><span>右图酸碱性</span><strong id="ab-k-ph"></strong></div>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="酸碱盐复分解色盘与中和pH曲线">
-      <title>酸碱盐复分解沉淀色盘与 pH 曲线</title>
-      <desc>展示八大沉淀特征颜色、溶稀硝酸检验及酸碱中和实时 pH 与溶质微粒</desc>
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="两个独立实验，左图观察沉淀，右图研究酸碱中和">
+      <title>沉淀反应与酸碱中和</title>
+      <desc>左侧根据所选试剂显示沉淀的颜色。右侧始终为 25 ℃ 下稀盐酸滴入氢氧化钠溶液的 pH 曲线。</desc>
       {_defs_4layer("ab")}
-      <rect x="0" y="0" width="640" height="400" fill="url(#ab-dots)"></rect>
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <path d="M284 28 V372" stroke="var(--border-bright)"/>
       <g data-s="1">
-        <rect x="64" y="68" width="102" height="206" rx="22" fill="var(--surface)" stroke="var(--text)" stroke-width="2.4" filter="url(#ab-glow)"></rect>
-        <rect id="ab-liq" x="68" y="132" width="94" height="136" rx="14" fill="var(--info)" fill-opacity="0.16"></rect>
-        <rect id="ab-ppt" x="74" y="226" width="82" height="36" rx="10" fill="var(--info)" fill-opacity="0.78"></rect>
-        <text class="t" id="ab-ppt-t" x="115" y="308" text-anchor="middle">蓝色 Cu(OH)<tspan dy="0.28em" font-size="0.72em">2</tspan></text>
+        <text class="th" x="142" y="40" text-anchor="middle">实验一  混合两种溶液</text>
+        <text class="ts" id="ab-pair-t" x="142" y="76" text-anchor="middle"></text>
+        <path d="M65 112 V270 Q65 282 77 282 H207 Q219 282 219 270 V112" stroke="var(--text)" stroke-width="2.4" fill="none"/>
+        <path d="M67 164 H217 V270 Q217 280 207 280 H77 Q67 280 67 270 Z" fill="url(#ab-g-info)" fill-opacity="0.32"/>
+        <path id="ab-precip" d="M67 239 Q82 223 100 238 T138 236 T174 235 T217 239 V270 Q217 280 207 280 H77 Q67 280 67 270 Z" stroke="var(--border-bright)" fill="var(--info)"/>
+        <text class="th" id="ab-color" x="142" y="318" text-anchor="middle"></text>
+        <text class="ts" id="ab-test" x="142" y="355" text-anchor="middle"></text>
       </g>
       <g data-s="2">
-        <line x1="238" y1="274" x2="588" y2="274" stroke="var(--text)" stroke-width="2" marker-end="url(#ab-ah-txt)"></line>
-        <line x1="238" y1="274" x2="238" y2="58" stroke="var(--text)" stroke-width="2" marker-end="url(#ab-ah-txt)"></line>
-        <line x1="238" y1="168" x2="580" y2="168" stroke="var(--border)" stroke-dasharray="4 4"></line>
-        <text class="ts" x="216" y="172">pH=7</text>
-        <path d="M254 88 Q380 96 418 168 Q456 244 574 252 L574 274 L254 274 Z" fill="url(#ab-g-acc)"></path>
-        <path class="ve-e" d="M254 88 Q380 96 418 168 Q456 244 574 252" stroke-width="3"></path>
-        <line id="ab-vx" x1="360" y1="274" x2="360" y2="118" stroke="var(--border-bright)" stroke-dasharray="4 3"></line>
-        <circle id="ab-pt" cx="360" cy="118" r="7.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" filter="url(#ab-glow)"></circle>
-        <text class="ve-el" id="ab-ph-t" x="490" y="74" text-anchor="middle">pH &gt; 7</text>
-      </g>
-      <g data-s="3">
-        <text class="th" x="320" y="358" text-anchor="middle">BaSO<tspan dy="0.28em" font-size="0.72em">4</tspan><tspan dy="-0.20em"> 与 AgCl 不溶于稀硝酸</tspan></text>
+        <text class="th" x="460" y="40" text-anchor="middle">实验二  盐酸滴入氢氧化钠溶液</text>
+        <text class="ts" x="460" y="71" text-anchor="middle">25 ℃，碱液初始体积 15 mL</text>
+        <path d="M346 100 V282 H611" stroke="var(--text)" fill="none" stroke-width="1.8"/>
+        <text class="ts" x="310" y="98">pH</text>
+        {''.join(f'<text x="332" y="{286-13*i}" class="ts" text-anchor="end">{i}</text>' for i in (0,7,14))}
+        {''.join(f'<text x="{346+8.5*i}" y="302" text-anchor="middle" class="ts">{i}</text>' for i in (0,5,10,15,20,25,30))}
+        <path d="M346 191 H601 M473.5 191 V282" fill="none" stroke="var(--ok)" stroke-dasharray="4 3"/>
+        <path d="" id="ab-curve" stroke="var(--accent)" stroke-width="2.8" fill="none"/>
+        <line id="ab-cur" x1="346" x2="346" y1="100" y2="282" stroke="var(--text)" stroke-dasharray="4 3"/>
+        <circle id="ab-dot" cx="346" cy="126" r="6" fill="var(--info)" stroke-width="2" stroke="var(--surface)"/>
+        <text class="ts" x="473" y="327" text-anchor="middle">滴加稀盐酸的体积 / mL</text>
+        <text class="th" id="ab-solutes" x="460" y="364" text-anchor="middle"></text>
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>复分解必须生成沉淀、气体或水；KNO<sub>3</sub> 与 NaCl 无驱动条件不反应。</figcaption>
+  <figcaption><span class="fig-n"></span>两图是独立实验。左图用常见浓度的溶液，按反应比例混合。右图始终在 25 ℃，盐酸和氢氧化钠溶液浓度均为 0.010 mol/L，假设体积可加。</figcaption>
   <ol class="ve-cap">
-    <li>BaSO<sub>4</sub>、AgCl 白色沉淀不溶于稀硝酸，CaCO<sub>3</sub> 溶酸冒气泡。</li>
-    <li>Cu(OH)<sub>2</sub> 为蓝色絮状沉淀，Fe(OH)<sub>3</sub> 为红褐色沉淀。</li>
-    <li>中和至过量段须点清烧杯中剩余溶质微粒。</li>
+    <li>氢氧化铜呈蓝色，氢氧化铁呈红褐色，硫酸钡呈白色。仅凭白色不能确定沉淀的成分，还要结合反应物和检验结果。</li>
+    <li>硝酸钾与氯化钠溶液混合时，不能生成沉淀、气体或水等，不发生复分解反应。无明显现象并不能普遍证明没有发生化学反应。</li>
+    <li>右图中酸碱恰好中和时溶质为氯化钠，pH 为 7。此前有氢氧化钠剩余，此后盐酸过量。其他酸和碱反应时的 pH 需结合生成的盐判断。</li>
   </ol>
 </figure>
-<div class="readout"><span class="pill" id="ab-out">现象: Cu(OH)2 蓝色沉淀 | pH 阶段: 恰好/微酸</span></div>"""
+<div class="readout" aria-live="polite">
+  <span id="ab-out" class="pill"></span>
+  <span class="pill">实验二  HCl + NaOH → NaCl + H₂O</span>
+</div>"""
     js = (
-        "(function(){var p=document.getElementById('ab-pair'),v=document.getElementById('ab-v'),"
-        "vv=document.getElementById('ab-vv'),out=document.getElementById('ab-out'),"
-        "ppt=document.getElementById('ab-ppt'),ptx=document.getElementById('ab-ppt-t'),"
-        "pt=document.getElementById('ab-pt'),vx=document.getElementById('ab-vx'),pht=document.getElementById('ab-ph-t'),"
-        "kr=document.getElementById('ab-k-rxn'),kv=document.getElementById('ab-k-v'),kp=document.getElementById('ab-k-ph'),"
-        "btn=document.getElementById('ab-reset'),pv="
-        + _js_str(pair)
-        + ";"
-        "function sync(){if(!p)return;p.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===pv?'true':'false');});}"
-        "function upd(){var dv=v?+v.value:10;if(vv)vv.textContent=dv+' mL';if(kv)kv.textContent=dv+' mL';"
-        "var pcol='var(--info)',pop='0.78',plbl='蓝色 Cu(OH)2';"
-        "if(pv==='FeCl3+NaOH'){pcol='var(--accent)';pop='0.84';plbl='红褐 Fe(OH)3';}"
-        "else if(pv==='BaCl2+H2SO4'){pcol='var(--border)';pop='0.95';plbl='白色 BaSO4';}"
-        "else if(pv==='KNO3+NaCl'){pop='0';plbl='无沉淀(不反应)';}"
-        "if(ppt){ppt.setAttribute('fill',pcol);ppt.setAttribute('fill-opacity',pop);}"
-        "if(ptx)ptx.textContent=plbl;if(kr)kr.textContent=plbl;"
-        "var px=254+(dv/30)*320,t=(dv-15)/15,py=168+78*(t/(0.25+Math.abs(t)));"
-        "if(pt){pt.setAttribute('cx',px.toFixed(1));pt.setAttribute('cy',py.toFixed(1));}"
-        "if(vx){vx.setAttribute('x1',px.toFixed(1));vx.setAttribute('x2',px.toFixed(1));vx.setAttribute('y2',py.toFixed(1));}"
-        "var ph=dv<15?'OH- 过量 (pH>7)':(dv===15?'pH=7 恰好中和':'H+ 过量 (pH<7)');"
-        "if(pht)pht.textContent=ph;if(kp)kp.textContent=ph;"
-        "var msg=pv==='KNO3+NaCl'?'无沉淀气体水生成(不反应)':(pv==='FeCl3+NaOH'?'生成红褐色Fe(OH)3↓':(pv==='BaCl2+H2SO4'?'生成不溶酸白色BaSO4↓':'生成蓝色Cu(OH)2↓'));"
-        "if(out)out.textContent='现象: '+msg+' | '+ph;}"
-        "if(v){v.addEventListener('input',upd);v.addEventListener('change',upd);}"
-        "if(p)p.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;pv=b.getAttribute('data-val')||'CuSO4+NaOH';sync();upd();});"
-        "if(btn)btn.addEventListener('click',function(){pv="
-        + _js_str(pair)
-        + ";if(v)v.value="
-        + _js_str(str(drop_v))
-        + ";sync();upd();});sync();upd();})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const pair0='{pair}',v0={drop_v};"
+        + """
+        const el=id=>document.getElementById('ab-'+id);
+        const slider=document.getElementById('ab-v');
+        const cases={
+            'CuSO4+NaOH':['CuSO₄ 和 NaOH','#247abc','蓝色氢氧化铜沉淀','能溶于稀盐酸','CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄'],
+            'FeCl3+NaOH':['FeCl₃ 和 NaOH','#994525','红褐色氢氧化铁沉淀','能溶于稀盐酸','FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl'],
+            'BaCl2+H2SO4':['BaCl₂ 和 H₂SO₄','#fdfdfd','白色硫酸钡沉淀','不溶于稀硝酸','BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl'],
+            'KNO3+NaCl':['KNO₃ 和 NaCl','','无沉淀','溶液仍澄清','不发生复分解反应']
+        };
+        const x=v=>346+8.5*v,y=p=>282-13*p;
+        // Solve [H+] − Kw/[H+] = (nHCl − nNaOH) / V, including at equivalence.
+        const pH=v=>7-Math.asinh(.01*(v-15)/(v+15)/2e-7)/Math.LN10;
+        const samples=Array.from({length:301},(_,i)=>i/10);
+        for(const d of [.01,.001,.0001,.00001])samples.push(15-d,15+d);
+        samples.sort((a,b)=>a-b);
+        el('curve').setAttribute('d','M'+samples.map(v=>x(v).toFixed(4)+' '+y(pH(v)).toFixed(3)).join(' L'));
+        function update(){
+            const [name,color,obs,extra,equation]=cases[_gs('ab-pair',pair0)];
+            el('color').textContent=el('k-rxn').textContent=obs;
+            el('precip').setAttribute('fill',color||'none');
+            el('precip').style.display=color?'inline':'none';
+            el('pair-t').textContent=name;el('test').textContent=extra;
+            el('out').textContent='实验一  '+equation;
+            const v=+slider.value,p=pH(v);
+            el('vv').textContent=el('k-v').textContent=v+' mL';
+            el('k-ph').textContent='pH ≈ '+p.toFixed(2)+(v<15?'，碱性':v===15?'，中性':'，酸性');
+            el('solutes').textContent='溶质  '+(v===0?'NaOH':v<15?'NaCl、NaOH':v===15?'NaCl':'NaCl、HCl');
+            el('cur').setAttribute('x1',x(v));el('cur').setAttribute('x2',x(v));
+            el('dot').setAttribute('cx',x(v));el('dot').setAttribute('cy',y(p));
+        }
+        _bs('ab-pair',update);
+        slider.addEventListener('input',update);
+        document.getElementById('ab-reset').addEventListener('click',()=>{_ss('ab-pair',pair0);slider.value=String(v0);update();});
+        update();
+        })();
+        """
     )
     return _doc(
         register="instrument",
-        title="酸碱盐复分解沉淀色盘与 pH 曲线",
-        subtitle="实时判定沉淀颜色、稀酸溶解性及中和滴加溶质微粒变化",
+        title="沉淀反应与酸碱中和",
+        subtitle="左侧选择混合的两种溶液，右侧单独调节中和实验的加酸量。",
         body_html=body,
         script_js=js,
     )
@@ -534,96 +600,124 @@ def _build_jchem_metal_activity_rack(params: dict[str, Any]) -> str:
     seg_m = _seg_group(
         "mr-m",
         "选择加入混盐的金属",
-        [("Zn", "Zn (先Ag后Cu)"), ("Fe", "Fe (生成Fe2+)")],
+        [("Zn", "锌 Zn"), ("Fe", "铁 Fe")],
         added_metal,
     )
     body = f"""<section class="ctrl-bar">
-  <label>加入金属: {seg_m}</label>
-  <label for="mr-z">加入量五区间 (1..5): <strong id="mr-zv">区 {mass_step}</strong>
-    <input class="lk-slider" id="mr-z" type="range" min="1" max="5" value="{mass_step}" aria-label="拖动加入金属量区间">
-  </label>
+  {seg_m}
+  {_slider("mr-z","加入金属的质量","mr-zv",f"第 {mass_step} 档",1,5,mass_step,"改变加入混合盐溶液的金属质量")}
+  <button type="button" id="mr-acid" aria-pressed="false">换成足量稀盐酸</button>
   <button type="button" id="mr-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <div class="lk-kpi"><span>投入金属</span><strong id="mr-k-m">{added_metal}</strong></div>
-  <div class="lk-kpi"><span>反应区间</span><strong id="mr-k-z">区 {mass_step}</strong></div>
-  <div class="lk-kpi"><span>滤液/滤渣结论</span><strong id="mr-k-s">滤渣Ag+Cu / 含Cu2+</strong></div>
+  <span class="lk-kpi" id="mr-k-m"></span>
+  <span class="lk-kpi" id="mr-k-z"></span>
+  <span class="lk-kpi" id="mr-k-s"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="金属与酸双曲线及混合盐五区间置换">
-      <title>金属活动性反应速率与五区间优先置换器</title>
-      <desc>展示产氢速率与平台高度对比及远距离优先五区间滤液滤渣</desc>
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="金属加入混合盐溶液或足量稀盐酸时的产物质量">
+      <title>置换出的银、铜或氢气的质量</title>
+      <desc>横轴是投入金属质量，纵轴是产物质量。选择混合盐时，实线表示银，虚线表示铜。右侧列出过滤后的物质。</desc>
       {_defs_4layer("mr")}
-      <rect x="0" y="0" width="640" height="400" fill="url(#mr-dots)"></rect>
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
       <g data-s="1">
-        <line x1="56" y1="286" x2="314" y2="286" stroke="var(--text)" stroke-width="2" marker-end="url(#mr-ah-txt)"></line>
-        <line x1="56" y1="286" x2="56" y2="62" stroke="var(--text)" stroke-width="2" marker-end="url(#mr-ah-txt)"></line>
-        <polygon points="56,286 118,116 292,116 292,286" fill="url(#mr-g-acc)"></polygon>
-        <polyline id="mr-c-zn" points="56,286 118,116 292,116" fill="none" stroke="var(--accent)" stroke-width="3"></polyline>
-        <polyline id="mr-c-fe" points="56,286 168,154 292,154" fill="none" stroke="var(--info)" stroke-width="2.2"></polyline>
-        <circle id="mr-z-dot" cx="192" cy="116" r="6.5" fill="var(--accent)" filter="url(#mr-glow)"></circle>
-        <text class="ve-el lk-halo" id="mr-rate-t" x="176" y="88" text-anchor="middle">Zn/Fe 产氢速率与平台</text>
-        <text class="ts" x="184" y="314" text-anchor="middle">加入金属量 / 时间</text>
+        <text class="th" x="320" y="38" text-anchor="middle" id="mr-heading"></text>
+        <text class="ts" x="35" y="78">产物质量 / g</text>
+        <path d="M72 92 V299 H369" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <text class="ts" x="65" y="317" text-anchor="end">0</text>
+        <text class="ts" x="210" y="345" text-anchor="middle">投入金属质量 / g</text>
+        {''.join(f'<text class="ts" x="{72+56*i}" y="317" text-anchor="middle" id="mr-x{i}"></text>' for i in range(1,6))}
+        <line id="mr-grid1" x1="72" y1="111" x2="352" y2="111" stroke="var(--border-bright)" stroke-dasharray="3 3"/>
+        <line id="mr-grid2" x1="72" y1="243" x2="352" y2="243" stroke="var(--border-bright)" stroke-dasharray="3 3"/>
+        <text class="ts" x="61" y="115" text-anchor="end" id="mr-y1"></text>
+        <text class="ts" x="61" y="247" text-anchor="end" id="mr-y2"></text>
+        <path id="mr-first" stroke="var(--info)" stroke-width="3" fill="none" d=""/>
+        <path id="mr-cu" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 3" fill="none" d=""/>
+        <line id="mr-cur" x1="240" x2="240" y1="92" y2="299" stroke="var(--text)" stroke-dasharray="3 3"/>
+        <circle id="mr-dot1" cx="240" cy="111" r="5" stroke="var(--surface)" fill="var(--info)"/>
+        <circle id="mr-dot2" cx="240" cy="299" r="5" stroke="var(--surface)" fill="var(--accent)"/>
       </g>
       <g data-s="2">
-        <polyline points="384,84 384,286 584,286 584,84" fill="none" stroke="var(--text)" stroke-width="2.4"></polyline>
-        <rect id="mr-sol" x="388" y="130" width="192" height="152" rx="6" fill="var(--info)" fill-opacity="0.22"></rect>
-        <rect id="mr-ag" x="392" y="266" width="184" height="14" rx="4" fill="var(--border-bright)" fill-opacity="0.88"></rect>
-        <rect id="mr-cu" x="392" y="254" width="184" height="12" rx="4" fill="var(--accent)" fill-opacity="0.78"></rect>
-        <circle id="mr-ex" cx="484" cy="236" r="10" fill="var(--text-2)" style="display:none" filter="url(#mr-glow)"></circle>
-        <text class="ts lk-halo" id="mr-sol-t" x="484" y="182" text-anchor="middle">AgNO<tspan dy="0.28em" font-size="0.72em">3</tspan><tspan dy="-0.20em"> + Cu(NO</tspan><tspan dy="0.28em" font-size="0.72em">3</tspan><tspan dy="-0.20em">)</tspan><tspan dy="0.28em" font-size="0.72em">2</tspan></text>
-        <text class="ve-el lk-halo" id="mr-dep-t" x="484" y="220" text-anchor="middle" fill="var(--text)">先析 Ag 后析 Cu</text>
+        <rect x="392" y="78" width="218" height="260" rx="7" fill="url(#mr-g-info)" stroke="var(--border)"/>
+        <text class="th" id="mr-status" x="501" y="115" text-anchor="middle"></text>
+        <path d="M412 134 H590 M412 234 H590" stroke="var(--border-bright)"/>
+        <text class="ts" id="mr-first-lbl" x="501" y="170" text-anchor="middle"></text>
+        <text class="th" id="mr-first-val" x="501" y="209" text-anchor="middle"></text>
+        <text class="ts" id="mr-next-lbl" x="501" y="268" text-anchor="middle"></text>
+        <text class="th" id="mr-next-val" x="501" y="307" text-anchor="middle"></text>
       </g>
-      <g data-s="3">
-        <text class="th lk-halo" x="320" y="358" text-anchor="middle">远距离优先 | 铁置换只生成 Fe<tspan dy="-0.40em" font-size="0.72em">2+</tspan></text>
-      </g>
+      <text class="ts" id="mr-note" x="320" y="380" text-anchor="middle" data-s="3"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>K/Ca/Na 先与水反应不置换金属盐；Fe 置换只生成 +2 价亚铁盐。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="mr-problem"></span> 相对原子质量取 H 1、N 14、O 16、Fe 56、Cu 64、Zn 65、Ag 108。</figcaption>
   <ol class="ve-cap">
-    <li>等质金属+足量酸比化合价/相对原子质量：Al &gt; Mg &gt; Fe &gt; Zn。</li>
-    <li>混合盐置换“远距离优先”：先将 Ag<sup>+</sup> 全部换出再置换 Cu<sup>2+</sup>。</li>
-    <li>滤渣加稀盐酸冒泡证明金属活动性强于 H 且过量。</li>
+    <li>按初中置换反应模型，锌和铁均生成二价盐，忽略副反应和亚铁离子的进一步氧化。先算银离子消耗的金属量，再算铜离子消耗的金属量。</li>
+    <li>银离子尚有剩余时，即使生成了铜，铜也能与硝酸银溶液继续反应。两种盐恰好都反应完时，滤渣中还没有过量的锌或铁。</li>
+    <li>钾、钙、钠等活泼金属加入常见盐的水溶液时先与水反应，不能机械套用置换顺序。等质量的锌和铁分别与足量稀盐酸反应，要按方程式比较产氢量。</li>
   </ol>
 </figure>
-<div class="readout"><span class="pill" id="mr-out">区间 3: 滤渣=Ag,Cu(部分) | 滤液=Cu2+,Zn2+</span></div>"""
+<div class="readout"><span class="pill" id="mr-out"></span></div>"""
     js = (
-        "(function(){var m=document.getElementById('mr-m'),z=document.getElementById('mr-z'),"
-        "zv=document.getElementById('mr-zv'),out=document.getElementById('mr-out'),"
-        "cz=document.getElementById('mr-c-zn'),cf=document.getElementById('mr-c-fe'),zd=document.getElementById('mr-z-dot'),"
-        "sol=document.getElementById('mr-sol'),ag=document.getElementById('mr-ag'),cu=document.getElementById('mr-cu'),"
-        "ex=document.getElementById('mr-ex'),st=document.getElementById('mr-sol-t'),dt=document.getElementById('mr-dep-t'),"
-        "km=document.getElementById('mr-k-m'),kz=document.getElementById('mr-k-z'),ks=document.getElementById('mr-k-s'),"
-        "btn=document.getElementById('mr-reset'),mv="
-        + _js_str(added_metal)
-        + ";"
-        "function sync(){if(!m)return;m.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-val')===mv?'true':'false');});}"
-        "function upd(){var zi=z?+z.value:3;if(zv)zv.textContent='区 '+zi;if(km)km.textContent=mv;if(kz)kz.textContent='区 '+zi;"
-        "if(cz)cz.setAttribute('stroke-width',mv==='Zn'?'3.4':'1.6');"
-        "if(cf)cf.setAttribute('stroke-width',mv==='Fe'?'3.4':'1.6');"
-        "if(zd){zd.setAttribute('cx',String(76+zi*42));zd.setAttribute('cy',mv==='Zn'?(zi<2?'196':'116'):(zi<2?'216':'154'));}"
-        "if(sol){sol.setAttribute('fill',zi<=3?'var(--info)':(mv==='Fe'?'var(--ok)':'var(--accent-dim)'));"
-        "sol.setAttribute('fill-opacity',zi<=3?'0.28':(mv==='Fe'?'0.22':'0.15'));}"
-        "if(ag)ag.setAttribute('height',zi>=2?'16':'9');"
-        "if(cu){cu.setAttribute('fill-opacity',zi>=3?'0.82':'0');cu.setAttribute('height',zi>=4?'14':'8');}"
-        "if(ex)ex.style.display=zi===5?'inline':'none';"
-        "if(st)st.textContent=zi<=3?'含 Cu2+ 蓝色溶液':(mv==='Fe'?'浅绿 Fe2+ 溶液':'无色 Zn2+ 溶液');"
-        "if(dt)dt.textContent=zi<=2?'仅析出银白色 Ag':(zi<5?'已析出 Ag 与红 Cu':'过量 '+mv+' 留存');"
-        "var desc=['滤渣:Ag | 滤液:Ag+,Cu2+,M2+','滤渣:Ag | 滤液:Cu2+,M2+','滤渣:Ag,Cu | 滤液:Cu2+,M2+','滤渣:Ag,Cu | 滤液:M2+','滤渣:Ag,Cu,'+mv+' | 滤液:M2+'];"
-        "if(ks)ks.textContent=desc[zi-1];if(out)out.textContent='区间 '+zi+' ('+mv+'): '+desc[zi-1];}"
-        "if(z){z.addEventListener('input',upd);z.addEventListener('change',upd);}"
-        "if(m)m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mv=b.getAttribute('data-val')||'Zn';sync();upd();});"
-        "if(btn)btn.addEventListener('click',function(){mv="
-        + _js_str(added_metal)
-        + ";if(z)z.value="
-        + _js_str(str(mass_step))
-        + ";sync();upd();});sync();upd();})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const m0='{added_metal}',s0={mass_step};"
+        + """
+        const el=id=>document.getElementById('mr-'+id);
+        const copperPath=document.getElementById('mr-cu');
+        const slider=document.getElementById('mr-z'),toggle=document.getElementById('mr-acid');
+        let acid=false;
+        const fmt=m=>String(+m.toFixed(4));
+        function update(){
+            const metal=_gs('mr-m',m0),z=+slider.value,ar=metal==='Zn'?65:56;
+            const unit=(acid?56:ar)/200,m=unit*z,h=2*m/ar,ion=metal+'²⁺',x=72+56*z;
+            const ag=1.08*Math.min(z,2),cu=.32*Math.min(2,Math.max(z-2,0));
+            const residue=z<3?'Ag':z<5?'Ag、Cu':'Ag、Cu、'+metal;
+            const solution=[ion,...(z===1?['Ag⁺']:[]),...(z<=3?['Cu²⁺']:[])].join('、');
+            const status=['银离子仍有剩余','银离子恰好耗尽','已析出部分铜','铜离子恰好耗尽','投入金属有剩余'][z-1];
+            const y=v=>299-188*v/(acid ? .05:2.16);
+            el('zv').textContent=fmt(m)+' g';
+            slider.setAttribute('aria-valuetext',fmt(m)+' g');
+            toggle.textContent=acid?'换成混合盐溶液':'换成足量稀盐酸';
+            toggle.setAttribute('aria-pressed',String(acid));
+            el('heading').textContent=acid?'金属与足量稀盐酸反应':'硝酸银与硝酸铜的混合溶液';
+            el('k-m').textContent='投入 '+metal+' '+fmt(m)+' g';
+            el('k-z').textContent=acid?'生成 H₂ '+fmt(h)+' g':'析出 Ag '+fmt(ag)+' g，Cu '+fmt(cu)+' g';
+            el('k-s').textContent=acid?'稀盐酸足量':status;
+            el('problem').textContent=acid?'金属完全反应。每档对应 0.28 g 金属，保持档位不变即可比较相同质量的锌和铁。':
+                '溶液中原有 3.40 g 硝酸银和 1.88 g 硝酸铜。投入金属，充分反应后过滤。';
+            for(let i=1;i<=5;i++)el('x'+i).textContent=fmt(unit*i);
+            el('y1').textContent=acid?'0.05':'2.16';
+            el('y2').textContent=acid?'0.02':'0.64';
+            const lower=y(acid ? .02:.64);
+            el('grid2').setAttribute('y1',lower);el('grid2').setAttribute('y2',lower);el('y2').setAttribute('y',lower+4);
+            document.getElementById('mr-first').setAttribute('d',acid?'M72 299 L352 '+y(10*unit/ar):'M72 299 L184 111 H352');
+            copperPath.setAttribute('d','M72 299 H184 L296 '+y(.64)+' H352');
+            copperPath.style.display=el('dot2').style.display=acid?'none':'inline';
+            el('cur').setAttribute('x1',x);el('cur').setAttribute('x2',x);
+            el('dot1').setAttribute('cx',x);el('dot1').setAttribute('cy',y(acid?h:ag));
+            el('dot2').setAttribute('cx',x);el('dot2').setAttribute('cy',acid?299:y(cu));
+            el('status').textContent=acid?'金属完全消耗':status;
+            el('first-lbl').textContent=acid?'剩余溶液的溶质':'滤液中的金属离子';
+            el('first-val').textContent=acid?metal+'Cl₂、HCl':solution;
+            el('next-lbl').textContent=acid?'每 1 g 金属产生氢气':'滤渣中的金属';
+            el('next-val').textContent=acid?'约 '+fmt(2/ar)+' g':residue;
+            el('note').textContent=acid?'斜率表示单位质量金属的产氢量':'实线为银，虚线为铜';
+            el('out').textContent=acid?metal+' + 2HCl → '+metal+'Cl₂ + H₂↑':
+                '剩余投入金属 '+fmt(Math.max(0,m-ar/50))+' g，滤渣总质量 '+fmt(ag+cu+Math.max(0,m-ar/50))+' g。';
+        }
+        _bs('mr-m',update);
+        slider.addEventListener('input',update);
+        toggle.addEventListener('click',()=>{acid=!acid;update();});
+        document.getElementById('mr-reset').addEventListener('click',()=>{_ss('mr-m',m0);slider.value=String(s0);acid=false;update();});
+        update();
+        })();
+        """
     )
     return _doc(
         register="instrument",
-        title="金属活动性双曲线与五区间置换器",
-        subtitle="实时模拟金属产氢斜率平台与混合盐远距离优先五区间",
+        title="金属与混合盐溶液、稀盐酸的反应",
+        subtitle="改变锌或铁的投入量，查明反应后留在溶液里和滤渣中的物质。",
         body_html=body,
         script_js=js,
     )
@@ -640,16 +734,16 @@ def _build_jchem_atom_ion_valence(
     z_v = _safe_int(params.get("z"), 11, 1, 20)
     pair_v = _safe_int(params.get("pair"), 1, 1, 4)
     body = f"""<section class="ctrl-bar">
-  {_seg_group_extra("jca-mode", "选择微观粒子与化合价模式", [("atom", "1-20 号原子结构"), ("ion", "离子形成迁移"), ("cross", "化合价十字交叉")], mode)}
-  {_slider("jca-z", "核电荷数 <i>Z</i>", "jca-zv", str(z_v), 1, 20, z_v, "选择 1 到 20 号元素质子数 Z")}
-  {_slider("jca-pair", "化合价组合", "jca-pv", str(pair_v), 1, 4, pair_v, "切换典型化合物十字交叉组合")}
+  {_seg_group_extra("jca-mode", "选择微观粒子与化合价模式", [("atom", "1-20 号原子结构"), ("ion", "离子形成"), ("cross", "化合价十字交叉")], mode)}
+  <div id="jca-atom-tool">{_slider("jca-z", "核电荷数 <i>Z</i>", "jca-zv", str(z_v), 1, 20, z_v, "选择 1 到 20 号元素质子数 Z")}</div>
+  <div id="jca-pair-tool">{_slider("jca-pair", "元素组合", "jca-pv", str(pair_v), 1, 4, pair_v, "切换典型化合物十字交叉组合")}</div>
   <button type="button" id="jca-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
-<div class="readout lk-kpi-bar">
-  <span class="pill lk-kpi" id="jca-k1">元素: 11 Na (钠)</span>
-  <span class="pill lk-kpi" id="jca-k2">核外电子排布: 2, 8, 1</span>
-  <span class="pill lk-kpi" id="jca-k3">最外层电子: 1 (易失 1e⁻)</span>
-  <span class="pill lk-kpi" id="jca-k4">化合价代数和 = 0</span>
+<div class="readout lk-kpi-bar" aria-live="polite">
+  <span class="pill lk-kpi" id="jca-k1"></span>
+  <span class="pill lk-kpi" id="jca-k2"></span>
+  <span class="pill lk-kpi" id="jca-k3"></span>
+  <span class="pill lk-kpi" id="jca-k4"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
@@ -668,16 +762,13 @@ def _build_jchem_atom_ion_valence(
         <g id="jca-dots"></g>
       </g>
       <g id="jca-ion-g" data-s="2" style="display:none">
-        <rect x="195" y="160" width="210" height="84" rx="14" fill="url(#jca-wash-i)"/>
-        <circle cx="136" cy="202" r="68" fill="none" stroke="var(--accent)" stroke-width="2"/>
-        <circle cx="136" cy="202" r="28" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="2"/>
-        <text class="ve-el lk-halo" fill="var(--text)" id="jca-iL" x="136" y="207" text-anchor="middle">+11 Na</text>
-        <circle cx="464" cy="202" r="76" fill="none" stroke="var(--ok)" stroke-width="2"/>
-        <circle cx="464" cy="202" r="28" fill="var(--accent-dim)" stroke="var(--ok)" stroke-width="2"/>
-        <text class="ve-el lk-halo" fill="var(--text)" id="jca-iR" x="464" y="207" text-anchor="middle">+17 Cl</text>
-        <path d="M210 184 Q300 132 384 184" fill="none" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#jca-ah-a)"/>
-        <text class="th lk-halo" id="jca-imsg" x="300" y="148" text-anchor="middle">转移电子达成 8 电子稳定!</text>
-        <text class="ve-el lk-halo" id="jca-ires" x="300" y="324" text-anchor="middle">Na<tspan dy="-0.40em" font-size="0.72em">+</tspan><tspan dy="0.29em"> + Cl</tspan><tspan dy="-0.40em" font-size="0.72em">-</tspan><tspan dy="0.29em"> → NaCl</tspan></text>
+        <rect x="30" y="94" width="220" height="198" rx="8" fill="url(#jca-wash-a)" stroke="var(--accent)"/>
+        <rect x="350" y="94" width="220" height="198" rx="8" fill="url(#jca-wash-i)" stroke="var(--info)"/>
+        <path d="M258 197 H342" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#jca-ah-a)"/>
+        <text id="jca-transfer" class="th" x="300" y="181" text-anchor="middle"></text>
+        {''.join(f'<text class="th" id="jca-{side}{i}" x="{x}" y="{132+43*i}" text-anchor="middle"></text>' for x,side in ((140,'donor'),(460,'accept')) for i in range(4))}
+        <text class="th" id="jca-ires" x="300" y="350" text-anchor="middle"></text>
+        <text class="ts" x="300" y="398" text-anchor="middle">按一个化学式单位计数</text>
       </g>
       <g id="jca-cross-g" data-s="3" style="display:none">
         <rect x="86" y="88" width="428" height="270" rx="12" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.4"/>
@@ -685,57 +776,118 @@ def _build_jchem_atom_ion_valence(
         <text class="t" id="jca-cR" x="400" y="176" text-anchor="middle">O (-2)</text>
         <line x1="216" y1="192" x2="384" y2="274" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#jca-ah-a)"/>
         <line x1="384" y1="192" x2="216" y2="274" stroke="var(--info)" stroke-width="2.4" marker-end="url(#jca-ah-i)"/>
-        <text class="ve-el lk-halo" id="jca-cF" x="300" y="316" text-anchor="middle">化学式: Al<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">O</tspan><tspan dy="0.28em" font-size="0.72em">3</tspan><tspan dy="-0.20em"> (代数和 = 0)</tspan></text>
+        <text class="th" id="jca-index1" x="200" y="289" text-anchor="middle"></text>
+        <text class="th" id="jca-index2" x="400" y="289" text-anchor="middle"></text>
+        <text class="th" id="jca-cF" x="300" y="334" text-anchor="middle"></text>
+        <text class="ts" id="jca-sum" x="300" y="395" text-anchor="middle"></text>
       </g>
       <text class="th lk-halo" id="jca-top" x="300" y="36" text-anchor="middle">1-20 号原子核外电子排布</text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>原子化学性质主要由<strong>最外层电子数</strong>决定；化合物中正负化合价代数和恒为零，可用十字交叉法快速写出化学式。</figcaption>
+  <figcaption><span class="fig-n"></span>原子的化学性质与最外层电子数关系密切。形成离子时质子数不变，失去电子带正电，得到电子带负电。</figcaption>
   <ol class="ve-cap">
-    <li>稀有气体与离子的最外层常呈现 8 电子（氦为 2 电子）相对稳定结构。</li>
-    <li>金属原子最外层一般少于 4 个电子，易失电子带正电；非金属原子多大于等于 4 个，易得电子带负电。</li>
-    <li>十字交叉法将化合价绝对值约简后交叉标作角标，再反验正负价总和是否为零。</li>
+    <li>这里画的是前 20 号元素的基态原子。圆点用于数电子，圆圈只示意电子层。氦的第一层有 2 个电子，氖、氩的最外层有 8 个电子，结构相对稳定。</li>
+    <li>离子形成图只按原子得失电子数记账。阴、阳离子间的静电作用形成离子键，晶体中各离子的个数比由电荷守恒确定。</li>
+    <li>写这些离子化合物的化学式时，将正负化合价的绝对值约简后交叉作下标，1 省略不写。最后用各元素化合价的代数和为零来检查。</li>
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var sz=document.getElementById('jca-z'),sp=document.getElementById('jca-pair'),zv=document.getElementById('jca-zv'),pv=document.getElementById('jca-pv'),"
-        "ag=document.getElementById('jca-atom-g'),ig=document.getElementById('jca-ion-g'),cg=document.getElementById('jca-cross-g'),"
-        "rok=document.getElementById('jca-ring-ok'),s1=document.getElementById('jca-s1'),s2=document.getElementById('jca-s2'),s3=document.getElementById('jca-s3'),s4=document.getElementById('jca-s4'),"
-        "nuc=document.getElementById('jca-nuc'),dg=document.getElementById('jca-dots'),"
-        "iL=document.getElementById('jca-iL'),iR=document.getElementById('jca-iR'),im=document.getElementById('jca-imsg'),ir=document.getElementById('jca-ires'),"
-        "cL=document.getElementById('jca-cL'),cR=document.getElementById('jca-cR'),cF=document.getElementById('jca-cF'),tp=document.getElementById('jca-top'),"
-        "k1=document.getElementById('jca-k1'),k2=document.getElementById('jca-k2'),k3=document.getElementById('jca-k3'),k4=document.getElementById('jca-k4'),"
-        "rst=document.getElementById('jca-reset'),ns=dg?dg.namespaceURI:'';"
-        "var syms=['','H 氢','He 氦','Li 锂','Be 铍','B 硼','C 碳','N 氮','O 氧','F 氟','Ne 氖','Na 钠','Mg 镁','Al 铝','Si 硅','P 磷','S 硫','Cl 氯','Ar 氩','K 钾','Ca 钙'];"
-        "var pairs=[['Na (+1)','Cl (-1)','NaCl','(+1)×1 + (-1)×1 = 0','+11 Na','+17 Cl','转移 1e⁻ 形成 Na⁺Cl⁻'],['Mg (+2)','O (-2)','MgO','(+2)×1 + (-2)×1 = 0 (约简!)','+12 Mg','+8 O','转移 2e⁻ 形成 Mg²⁺O²⁻'],['Al (+3)','O (-2)','Al₂O₃','(+3)×2 + (-2)×3 = 0','+13 Al','+8 O','共转移 6e⁻ 形成 Al₂O₃'],['Ca (+2)','Cl (-1)','CaCl₂','(+2)×1 + (-1)×2 = 0','+20 Ca','+17 Cl','转移 2e⁻ 给两个 Cl⁻']];"
-        "function upd(){var md=_gs('jca-mode','atom'),z=sz?+sz.value:11,pr=sp?+sp.value:1;"
-        "if(zv)zv.textContent=z;if(pv)pv.textContent=pr;"
-        "if(ag)ag.style.display=md==='atom'?'inline':'none';if(ig)ig.style.display=md==='ion'?'inline':'none';if(cg)cg.style.display=md==='cross'?'inline':'none';"
-        "var sh=[];var rem=z;if(rem>0){var k=Math.min(2,rem);sh.push(k);rem-=k;}if(rem>0){var l=Math.min(8,rem);sh.push(l);rem-=l;}if(rem>0){var m=Math.min(8,rem);sh.push(m);rem-=m;}if(rem>0){sh.push(rem);}"
-        "var rads=[56,92,128,160];[s1,s2,s3,s4].forEach(function(el,idx){if(el)el.style.display=idx<sh.length?'inline':'none';});"
-        "var outE=sh[sh.length-1],stable=(z===2)||(sh.length>=2&&outE===8);"
-        "if(rok){rok.setAttribute('r',String(rads[sh.length-1]+12));rok.style.display=stable?'inline':'none';}"
-        "if(nuc)nuc.textContent='+'+z;"
-        "if(dg){while(dg.firstChild)dg.removeChild(dg.firstChild);"
-        "for(var sIdx=0;sIdx<sh.length;sIdx++){var cnt=sh[sIdx],rr=rads[sIdx],isOuter=(sIdx===sh.length-1);"
-        "for(var e=0;e<cnt;e++){var ang=(e*2*Math.PI/cnt)-Math.PI/2,cx=300+rr*Math.cos(ang),cy=224+rr*Math.sin(ang);"
-        "var dt=document.createElementNS(ns,'circle');dt.setAttribute('cx',cx.toFixed(1));dt.setAttribute('cy',cy.toFixed(1));dt.setAttribute('r',isOuter?'5':'4');dt.setAttribute('fill',stable?'var(--ok)':(isOuter?'var(--accent)':'var(--info)'));dg.appendChild(dt);}}}"
-        "var pd=pairs[pr-1]||pairs[0];"
-        "if(iL)iL.textContent=pd[4];if(iR)iR.textContent=pd[5];if(im)im.textContent=pd[6];if(ir)ir.textContent='形成 '+pd[2]+' ('+pd[3]+')';"
-        "if(cL)cL.textContent=pd[0];if(cR)cR.textContent=pd[1];if(cF)cF.textContent='化学式: '+pd[2]+' ('+pd[3]+')';"
-        "if(tp)tp.textContent=md==='atom'?('Z='+z+' '+syms[z]+(stable?' · 稳定结构!':'')):(md==='ion'?'阴阳离子静电吸引构成化合物':'十字交叉写化学式 (约简再验零)');"
-        "var tend=stable?'稳定结构(不易得失)':(outE<4?('易失 '+outE+'e⁻ 显正价'):('易得 '+(8-outE)+'e⁻ 显负价'));"
-        "if(k1)k1.textContent=md==='atom'?('元素: '+z+' '+syms[z]):('组合: '+pd[0]+' & '+pd[1]);"
-        "if(k2)k2.textContent='电子排布: '+sh.join(', ');if(k3)k3.textContent='最外层: '+outE+' ('+tend+')';"
-        "if(k4)k4.textContent=md==='atom'?(stable?'8/2 电子稳定态 ✓':'最外层决定化学性质'):pd[3];}"
-        "_bs('jca-mode',upd);[sz,sp].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        f"if(rst)rst.addEventListener('click',function(){{_ss('jca-mode','{mode}');if(sz)sz.value='{z_v}';if(sp)sp.value='{pair_v}';upd();}});upd();}})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const m0='{mode}',z0={z_v},p0={pair_v};"
+        + """
+        const el=id=>document.getElementById('jca-'+id);
+        const sz=document.getElementById('jca-z'),sp=document.getElementById('jca-pair'),dots=el('dots');
+        const elements=['','H 氢','He 氦','Li 锂','Be 铍','B 硼','C 碳','N 氮','O 氧','F 氟','Ne 氖','Na 钠','Mg 镁','Al 铝','Si 硅','P 磷','S 硫','Cl 氯','Ar 氩','K 钾','Ca 钙'];
+        const pairs=[
+            ['Na','Cl',1,1,'Na⁺','Cl⁻','NaCl'],
+            ['Mg','O',2,2,'Mg²⁺','O²⁻','MgO'],
+            ['Al','O',3,2,'Al³⁺','O²⁻','Al₂O₃'],
+            ['Ca','Cl',2,1,'Ca²⁺','Cl⁻','CaCl₂']
+        ];
+        const radii=[56,92,128,160];
+        const gcd=(a,b)=>b?gcd(b,a%b):a;
+        function atom(z){
+            let rest=z;
+            const layers=[];
+            for(const capacity of [2,8,8,2]){
+                if(!rest)break;
+                const count=Math.min(capacity,rest);layers.push(count);rest-=count;
+            }
+            const outer=layers.length-1,stable=[2,10,18].includes(z);
+            el('nuc').textContent='+'+z;
+            el('ring-ok').setAttribute('r',radii[outer]+12);
+            el('ring-ok').style.display=stable?'inline':'none';
+            radii.forEach((r,i)=>el('s'+(i+1)).style.display=i<=outer?'inline':'none');
+            while(dots.firstChild)dots.removeChild(dots.firstChild);
+            layers.forEach((n,i)=>{
+                for(let e=0;e<n;e++){
+                    const a=2*Math.PI*e/n-Math.PI/2;
+                    const d=document.createElementNS(dots.namespaceURI,'circle');
+                    d.setAttribute('cx',300+radii[i]*Math.cos(a));
+                    d.setAttribute('cy',224+radii[i]*Math.sin(a));
+                    d.setAttribute('r',i===outer?5:4);
+                    d.setAttribute('fill',stable?'var(--ok)':i===outer?'var(--accent)':'var(--info)');
+                    d.setAttribute('data-layer',i+1);
+                    dots.appendChild(d);
+                }
+            });
+            let note='常以共用电子对的方式成键';
+            if(stable)note='稀有气体，结构相对稳定';
+            else if([3,11,12,13,19,20].includes(z))note='在常见离子化合物中失去 '+layers[outer]+' 个电子';
+            else if([8,9,16,17].includes(z))note='形成常见单原子阴离子时得到 '+(8-layers[outer])+' 个电子';
+            else if(z===1)note='第一层最多容纳 2 个电子';
+            else if(z===4)note='最外层是第二电子层';
+            el('top').textContent='中性原子  '+elements[z]+'，核电荷数 '+z;
+            return ['质子数 '+z,'各层电子数 '+layers.join('，'),'最外层 '+layers[outer]+' 个电子',note];
+        }
+        function compound(p,ion){
+            const [a,b,va,vb,cat,an,formula]=pairs[p-1];
+            const divisor=gcd(va,vb),na=vb/divisor,nb=va/divisor,total=na*va;
+            const check='(+'+va+') × '+na+' + (−'+vb+') × '+nb+' = 0';
+            const ratio=a+' 与 '+b+' 的个数比为 '+na+' : '+nb;
+            el('top').textContent=ion?'原子得失电子示意':'由常见化合价写化学式';
+            if(ion){
+                const left=[na+' 个 '+a+' 原子','每个失去 '+va+' 个电子','形成 '+na+' 个 '+cat,'正电荷数共 '+total];
+                const right=[nb+' 个 '+b+' 原子','每个得到 '+vb+' 个电子','形成 '+nb+' 个 '+an,'负电荷数共 '+total];
+                left.forEach((text,i)=>{el('donor'+i).textContent=text;el('accept'+i).textContent=right[i];});
+                el('transfer').textContent=total+'e⁻';
+                el('ires').textContent=cat+' 与 '+an+' 的个数比为 '+na+' : '+nb;
+                return [formula,'失电子数 '+total,'得电子数 '+total,'总电荷为零'];
+            }
+            el('cL').textContent=a+' (+'+va+')';el('cR').textContent=b+' (−'+vb+')';
+            el('index1').textContent=na;el('index2').textContent=nb;
+            el('cF').textContent=formula;el('sum').textContent=check;
+            return [formula,ratio,divisor===1?'两数互质':'先同除以 '+divisor,check];
+        }
+        function update(){
+            const mode=_gs('jca-mode',m0),z=+sz.value,p=+sp.value;
+            if(mode!=='ion'){
+                el('transfer').textContent=el('ires').textContent='';
+                for(let i=0;i<4;i++)el('donor'+i).textContent=el('accept'+i).textContent='';
+            }
+            if(mode!=='cross')for(const id of ['cL','cR','index1','index2','cF','sum'])el(id).textContent='';
+            if(mode!=='atom')el('nuc').textContent='';
+            document.getElementById('jca-atom-tool').style.display=mode==='atom'?'block':'none';
+            document.getElementById('jca-pair-tool').style.display=mode==='atom'?'none':'block';
+            el('zv').textContent=z;el('pv').textContent=pairs[p-1].slice(0,2).join('、');
+            ['atom','ion','cross'].forEach(k=>el(k+'-g').style.display=mode===k?'inline':'none');
+            const values=mode==='atom'?atom(z):compound(p,mode==='ion');
+            values.forEach((s,i)=>el('k'+(i+1)).textContent=s);
+        }
+        _bs('jca-mode',update);
+        [sz,sp].forEach(s=>s.addEventListener('input',update));
+        document.getElementById('jca-reset').addEventListener('click',()=>{
+            _ss('jca-mode',m0);sz.value=String(z0);sp.value=String(p0);update();
+        });
+        update();
+        })();
+        """
     )
     return doc_fn(
         register="paper",
-        title="原子结构(1-20号)、离子形成与化合价十字交叉",
-        subtitle="手调质子数 Z 排布电子层并点亮 8 电子稳定光环，切换演示离子迁移与十字交叉法",
+        title="原子结构、离子形成与化合价",
+        subtitle="选择一种元素看原子结构，再比较四组离子得失电子和化学式下标的关系。",
         body_html=body,
         script_js=js,
     )
@@ -753,105 +905,155 @@ def _build_jchem_combustion_carbon_cycle(
     o2_v = _safe_int(params.get("o2"), 21, 0, 25)
     fuel_v = _safe_int(params.get("fuel"), 1, 0, 1)
     body = f"""<section class="ctrl-bar">
-  {_seg_group_extra("jcc-mode", "选择燃烧与碳循环实验", [("fire", "燃烧三条件与灭火"), ("carbon", "碳家族转化闭环"), ("o2", "空气测氧误差分析")], mode)}
-  {_slider("jcc-temp", "温度 <i>T</i>", "jcc-tv", f"{temp_v} °C", 20, 300, temp_v, "调节热源或铜片温度")}
-  {_slider("jcc-o2", "氧含量", "jcc-ov", f"{o2_v}%", 0, 25, o2_v, "调节环境氧气浓度")}
-  {_slider("jcc-fuel", "可燃物/药量", "jcc-fv", "充足" if fuel_v == 1 else "撤去/不足", 0, 1, fuel_v, "切换可燃物或红磷是否充足")}
+  {_seg_group_extra("jcc-mode", "选择燃烧与碳转化主题", [("fire", "燃烧条件"), ("carbon", "碳的转化"), ("o2", "测氧与误差")], mode)}
+  <div id="jcc-thermal">{_slider("jcc-temp","样品温度","jcc-tv",f"{temp_v} ℃",20,300,temp_v,"调节模型中样品的温度")}</div>
+  <div id="jcc-atmosphere">{_slider("jcc-o2","氧气体积分数","jcc-ov",f"{o2_v}%",0,25,o2_v,"选择气体样本的氧气体积分数")}</div>
+  <div id="jcc-material">{_slider("jcc-fuel","<span id='jcc-mat'>可燃物</span>","jcc-fv","有" if fuel_v else "无",0,1,fuel_v,"改变可燃物有无或耗氧剂用量")}</div>
+  <button type="button" id="jcc-cool" aria-pressed="true">已冷却到初温</button>
   <button type="button" id="jcc-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
-<div class="readout lk-kpi-bar">
-  <span class="pill lk-kpi" id="jcc-k1">温度: 80 °C (白磷40°C / 红磷240°C)</span>
-  <span class="pill lk-kpi" id="jcc-k2">氧气浓度: 21%</span>
-  <span class="pill lk-kpi" id="jcc-k3">燃烧判定: 铜片白磷燃烧</span>
-  <span class="pill lk-kpi" id="jcc-k4">结论: 三条件缺一不可</span>
+<div class="readout lk-kpi-bar" aria-live="polite">
+  <span class="pill lk-kpi" id="jcc-k1"></span>
+  <span class="pill lk-kpi" id="jcc-k2"></span>
+  <span class="pill lk-kpi" id="jcc-k3"></span>
+  <span class="pill lk-kpi" id="jcc-k4"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="燃烧三条件铜片对比、碳家族转化网与空气测氧水位图">
-      <title>燃烧三条件、C-CO-CO2-CaCO3 转化闭环与空气测 O2 实验</title>
-      <desc>交互调控温度氧气与可燃物观察白磷红磷燃烧灭火，切换查看碳转化闭环与红磷测氧水位误差</desc>
-      {_defs_4layer_extra("jcc", 640, 400)}
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="燃烧条件对照、碳元素转化和耗氧法测氧">
+      <title>燃烧条件、含碳物质转化和氧气含量测定</title>
+      <desc>三个视图分别比较燃烧条件、追踪含碳物质的变化以及分析气体体积的减少量。</desc>
+      {_defs_4layer_extra("jcc",640,400)}
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <text class="th" id="jcc-top" x="320" y="37" text-anchor="middle"></text>
       <g id="jcc-fire-g" data-s="1">
-        <rect x="64" y="198" width="512" height="148" rx="10" fill="url(#jcc-wash-i)" stroke="var(--info)" stroke-width="1.6"/>
-        <rect x="78" y="182" width="484" height="18" rx="4" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="1.8"/>
-        <circle id="jcc-wp-top" cx="188" cy="170" r="13" fill="var(--warn)" stroke="var(--border-bright)"/>
-        <polygon id="jcc-fl-w" points="188,108 206,158 170,158" fill="url(#jcc-wash-a)" stroke="var(--accent)" stroke-width="2"/>
-        <circle id="jcc-rp-top" cx="452" cy="170" r="13" fill="var(--risk)" stroke="var(--border-bright)"/>
-        <polygon id="jcc-fl-r" points="452,108 470,158 434,158" fill="url(#jcc-wash-a)" stroke="var(--accent)" stroke-width="2" style="display:none"/>
-        <circle cx="320" cy="292" r="13" fill="var(--warn)" stroke="var(--border-bright)"/>
-        <text class="ts lk-halo" x="188" y="224" text-anchor="middle">铜片白磷 (着火点40°C)</text>
-        <text class="ts lk-halo" x="452" y="224" text-anchor="middle">铜片红磷 (着火点240°C)</text>
-        <text class="ts lk-halo" x="320" y="330" text-anchor="middle">水下白磷 (无氧气不燃)</text>
-        <text class="ve-el lk-halo" id="jcc-fmsg" x="320" y="76" text-anchor="middle">白磷燃烧 · 红磷温度未达着火点</text>
+        <rect x="50" y="74" width="540" height="224" rx="10" fill="url(#jcc-wash-i)"/>
+        <path d="M84 214 H556" stroke="var(--text)" stroke-width="5"/>
+        <g id="jcc-samples">
+          <circle cx="188" cy="198" r="13" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
+          <circle cx="452" cy="198" r="13" fill="var(--accent)" stroke="var(--border-bright)"/>
+          <path id="jcc-fl-w" d="M188 102 Q156 157 188 180 Q220 157 188 102 Z" fill="url(#jcc-wash-a)" stroke="var(--accent)" stroke-width="2"/>
+          <path id="jcc-fl-r" d="M452 102 Q420 157 452 180 Q484 157 452 102 Z" fill="url(#jcc-wash-a)" stroke="var(--accent)" stroke-width="2"/>
+        </g>
+        <text x="188" y="249" class="th" text-anchor="middle">样品甲</text>
+        <text x="452" y="249" class="th" text-anchor="middle">样品乙</text>
+        <text x="188" y="279" class="ts" text-anchor="middle">题设空气中着火点 40 ℃</text>
+        <text x="452" y="279" class="ts" text-anchor="middle">题设空气中着火点 240 ℃</text>
+        <text id="jcc-fmsg" class="th" x="320" y="349" text-anchor="middle"></text>
       </g>
       <g id="jcc-carb-g" data-s="2" style="display:none">
-        <rect x="96" y="78" width="110" height="54" rx="8" fill="url(#jcc-wash-i)" stroke="var(--info)" stroke-width="1.8"/>
-        <text class="t lk-halo" fill="var(--text)" x="151" y="111" text-anchor="middle">C (单质)</text>
-        <rect x="434" y="78" width="110" height="54" rx="8" fill="url(#jcc-wash-a)" stroke="var(--accent)" stroke-width="1.8"/>
-        <text class="t lk-halo" fill="var(--text)" x="489" y="111" text-anchor="middle">CO (还原性)</text>
-        <rect x="434" y="266" width="110" height="54" rx="8" fill="url(#jcc-wash-o)" stroke="var(--ok)" stroke-width="1.8"/>
-        <text class="t lk-halo" fill="var(--text)" x="489" y="299" text-anchor="middle">CO<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em"> (灭火/温室)</tspan></text>
-        <rect x="96" y="266" width="110" height="54" rx="8" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.8"/>
-        <text class="t" x="151" y="299" text-anchor="middle">CaCO<tspan dy="0.28em" font-size="0.72em">3</tspan><tspan dy="-0.20em"> (石灰石)</tspan></text>
-        <line x1="212" y1="105" x2="426" y2="105" stroke="var(--accent)" stroke-width="2" marker-end="url(#jcc-ah-a)"/>
-        <line x1="489" y1="138" x2="489" y2="258" stroke="var(--ok)" stroke-width="2" marker-end="url(#jcc-ah-o)"/>
-        <line x1="428" y1="293" x2="214" y2="293" stroke="var(--info)" stroke-width="2" marker-end="url(#jcc-ah-i)"/>
-        <line x1="210" y1="134" x2="430" y2="264" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#jcc-ah-o)"/>
-        <text class="ts lk-halo" x="320" y="92" text-anchor="middle">不充分燃烧 (+O<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">)</tspan></text>
-        <text class="ts lk-halo" x="352" y="128" text-anchor="middle">充分燃烧 (+O<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">)</tspan></text>
-        <text class="ts lk-halo" x="320" y="318" text-anchor="middle">使澄清石灰水变浑浊</text>
+        <rect x="68" y="79" width="118" height="62" rx="8" fill="url(#jcc-wash-i)" stroke="var(--info)"/>
+        <rect x="442" y="79" width="130" height="62" rx="8" fill="url(#jcc-wash-a)" stroke="var(--accent)"/>
+        <rect x="442" y="266" width="130" height="62" rx="8" fill="url(#jcc-wash-o)" stroke="var(--ok)"/>
+        <rect x="68" y="266" width="118" height="62" rx="8" fill="var(--bg)" stroke="var(--border-bright)"/>
+        <text class="th" x="127" y="115" text-anchor="middle">碳 C</text>
+        <text class="th" x="507" y="115" text-anchor="middle">一氧化碳 CO</text>
+        <text class="th" x="507" y="302" text-anchor="middle">二氧化碳 CO₂</text>
+        <text class="th" x="127" y="302" text-anchor="middle">碳酸钙 CaCO₃</text>
+        <path d="M190 110 H436" stroke="var(--accent)" stroke-width="2" marker-end="url(#jcc-ah-a)"/>
+        <path d="M507 146 V260" stroke="var(--ok)" stroke-width="2" marker-end="url(#jcc-ah-o)"/>
+        <path d="M437 279 H192" stroke="var(--info)" stroke-width="2" marker-end="url(#jcc-ah-i)"/>
+        <path d="M192 316 H437" stroke="var(--accent)" stroke-width="2" marker-end="url(#jcc-ah-a)"/>
+        <path d="M188 145 L437 255" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#jcc-ah-o)"/>
+        <text class="ts" x="314" y="96" text-anchor="middle">氧气不足时燃烧</text>
+        <text class="ts lk-halo" x="314" y="204" text-anchor="middle">在氧气中充分燃烧</text>
+        <text class="ts" x="520" y="202">在氧气中燃烧</text>
+        <text class="ts" x="314" y="266" text-anchor="middle">通入足量澄清石灰水</text>
+        <text class="ts" x="314" y="341" text-anchor="middle">高温分解</text>
       </g>
       <g id="jcc-o2-g" data-s="3" style="display:none">
-        <rect x="130" y="76" width="170" height="240" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="2"/>
-        <rect id="jcc-water" x="132" y="266" width="166" height="48" fill="url(#jcc-wash-i)"/>
-        <line x1="130" y1="266" x2="300" y2="266" stroke="var(--info)" stroke-width="1.8" stroke-dasharray="4 3"/>
-        <text class="ts lk-halo" x="215" y="256" text-anchor="middle">理论 1/5 刻度线</text>
-        <rect x="352" y="94" width="218" height="202" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-        <text class="th" x="461" y="130" text-anchor="middle">误差诊断仪表</text>
-        <text class="ve-el" id="jcc-o2-res" x="461" y="186" text-anchor="middle">倒吸体积 = 20% (≈1/5)</text>
-        <text class="ts" id="jcc-o2-note" x="461" y="236" text-anchor="middle">红磷足量 · 冷却后打开止水夹</text>
+        <rect x="93" y="72" width="190" height="251" fill="url(#jcc-wash-i)" stroke="var(--text)" stroke-width="2"/>
+        <rect id="jcc-water" x="94" y="271" width="188" height="51" fill="var(--info)" fill-opacity="0.53"/>
+        <path d="M83 72 H294 M83 272 H294 M83 322 H294" fill="none" stroke="var(--text)" stroke-dasharray="4 3"/>
+        <text class="ts" x="75" y="76" text-anchor="end">100</text>
+        <text class="ts" x="75" y="276" text-anchor="end">20</text>
+        <text class="ts" x="75" y="326" text-anchor="end">0</text>
+        <text class="ts" x="188" y="351" text-anchor="middle">体积 / mL</text>
+        <text class="th" x="188" y="170" text-anchor="middle">剩余气体</text>
+        <text class="th" x="451" y="107" text-anchor="middle">初始总体积 100 mL</text>
+        <text class="th" id="jcc-o2-theory" x="451" y="166" text-anchor="middle"></text>
+        <text class="th" id="jcc-o2-res" x="451" y="227" text-anchor="middle"></text>
+        <text class="ts" id="jcc-o2-note" x="451" y="287" text-anchor="middle"></text>
+        <text class="ts" x="451" y="343" text-anchor="middle">蓝色为同温同压下的进水量</text>
       </g>
-      <text class="th lk-halo" id="jcc-top" x="320" y="38" text-anchor="middle">燃烧三条件与碳转化实验室</text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>燃烧必须同时满足<strong>可燃物、氧气与温度达到着火点</strong>，灭火只需撤除任一条件（注意着火点是物质固有属性，不能“降低着火点”）。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="jcc-detail"></span></figcaption>
   <ol class="ve-cap">
-    <li>铜片白磷对比水下白磷说明燃烧需要氧气；对比铜片红磷说明温度必须达到着火点。</li>
-    <li>CO 具有可燃性与还原性（有毒），CO<sub>2</sub> 一般不燃烧不支持燃烧且可使澄清石灰水变浑浊。</li>
-    <li>测空气 O<sub>2</sub> 含量若红磷不足或未冷却读数会偏小；止水夹未夹紧或伸入过慢会使结果偏大。</li>
+    <li>讨论通常在空气中的燃烧，需要可燃物、与氧气接触、温度达到着火点。用水冷却可使温度降到着火点以下。教材中对比水下和铜片上的白磷，是为考察接触氧气的条件。</li>
+    <li>箭头只追踪碳元素的去向。二氧化碳通入足量澄清石灰水会产生白色沉淀。若继续通入过量二氧化碳，沉淀还可能溶解。</li>
+    <li>测氧的前提是装置气密性良好，耗氧剂足量，产物不占气体体积，恢复初温和初压后读数。若其他条件不变，耗氧不完全或未充分冷却均可能使结果偏小。</li>
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var st=document.getElementById('jcc-temp'),so=document.getElementById('jcc-o2'),sf=document.getElementById('jcc-fuel'),"
-        "tv=document.getElementById('jcc-tv'),ov=document.getElementById('jcc-ov'),fv=document.getElementById('jcc-fv'),"
-        "fg=document.getElementById('jcc-fire-g'),cg=document.getElementById('jcc-carb-g'),og=document.getElementById('jcc-o2-g'),"
-        "flW=document.getElementById('jcc-fl-w'),flR=document.getElementById('jcc-fl-r'),fm=document.getElementById('jcc-fmsg'),"
-        "wt=document.getElementById('jcc-water'),or2=document.getElementById('jcc-o2-res'),on2=document.getElementById('jcc-o2-note'),tp=document.getElementById('jcc-top'),"
-        "k1=document.getElementById('jcc-k1'),k2=document.getElementById('jcc-k2'),k3=document.getElementById('jcc-k3'),k4=document.getElementById('jcc-k4'),"
-        "rst=document.getElementById('jcc-reset');"
-        "function upd(){var md=_gs('jcc-mode','fire'),T=st?+st.value:80,O2=so?+so.value:21,fl=sf?+sf.value:1;"
-        "if(tv)tv.textContent=T+' °C';if(ov)ov.textContent=O2+'%';if(fv)fv.textContent=fl===1?'充足':'撤去/不足';"
-        "if(fg)fg.style.display=md==='fire'?'inline':'none';if(cg)cg.style.display=md==='carbon'?'inline':'none';if(og)og.style.display=md==='o2'?'inline':'none';"
-        "var wBurn=(fl===1&&O2>=12&&T>=40),rBurn=(fl===1&&O2>=12&&T>=240);"
-        "if(flW)flW.style.display=wBurn?'inline':'none';if(flR)flR.style.display=rBurn?'inline':'none';"
-        "var fStatus=fl===0?'撤去可燃物 → 全部熄灭':(O2<12?'隔绝氧气 → 熄灭':(rBurn?'温度≥240°C: 白磷与红磷均燃烧!':(wBurn?'40≤T<240°C: 仅铜片白磷燃烧':'T<40°C: 未达着火点不燃')));"
-        "if(fm)fm.textContent=fStatus;"
-        "var pct=fl===0?Math.min(18,Math.round(O2*0.6)):(T>120?Math.max(4,Math.round(O2*0.65)):O2),wH=Math.max(8,pct*2.4);"
-        "if(wt){wt.setAttribute('y',(314-wH).toFixed(1));wt.setAttribute('height',wH.toFixed(1));}"
-        "if(or2)or2.textContent='倒吸体积 = '+pct+'% ('+(pct<19?'偏小 ✗':(pct>23?'偏大 ✗':'≈1/5 准确 ✓'))+')';"
-        "if(on2)on2.textContent=fl===0?'红磷不足 → O₂ 未耗尽结果偏小':(T>120?'未冷却即打开止水夹 → 结果偏小':'红磷足量且气密性良好');"
-        "if(tp)tp.textContent=md==='fire'?'燃烧三条件控制实验':(md==='carbon'?'碳单质、氧化物与碳酸盐转化':'红磷测定空气中氧气含量');"
-        "if(k1)k1.textContent='温度: '+T+' °C';if(k2)k2.textContent='氧气浓度: '+O2+'%';"
-        "if(k3)k3.textContent=md==='fire'?fStatus:(md==='o2'?('倒吸占 '+pct+'%'):'C→CO→CO₂→CaCO₃ 闭环');"
-        "if(k4)k4.textContent=md==='fire'?'灭火本质: 破坏三条件之一':(md==='o2'?(pct<19?'误差: 气体未耗尽/未冷却偏小':(pct>23?'误差: 偏大':'误差可控')):'注意 CO₂ 与 CO 性质差异');}"
-        "_bs('jcc-mode',upd);[st,so,sf].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        f"if(rst)rst.addEventListener('click',function(){{_ss('jcc-mode','{mode}');if(st)st.value='{temp_v}';if(so)so.value='{o2_v}';if(sf)sf.value='{fuel_v}';upd();}});upd();}})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const m0='{mode}',t0={temp_v},o0={o2_v},f0={fuel_v};"
+        + """
+        const el=id=>document.getElementById('jcc-'+id);
+        const t=document.getElementById('jcc-temp'),o=document.getElementById('jcc-o2'),f=document.getElementById('jcc-fuel'),cool=document.getElementById('jcc-cool');
+        let cooled=true;
+        function update(){
+            const mode=_gs('jcc-mode',m0),temp=+t.value,oxygen=+o.value,material=+f.value===1;
+            const fire=mode==='fire',carbon=mode==='carbon';
+            document.getElementById('jcc-thermal').style.display=fire?'block':'none';
+            document.getElementById('jcc-atmosphere').style.display=document.getElementById('jcc-material').style.display=carbon?'none':'block';
+            cool.style.display=mode==='o2'?'inline-flex':'none';
+            cool.setAttribute('aria-pressed',String(cooled));
+            cool.textContent=cooled?'已冷却到初温':'尚未冷却';
+            el('tv').textContent=temp+' ℃';el('ov').textContent=oxygen+'%';
+            el('mat').textContent=fire?'可燃物':'耗氧剂';
+            el('fv').textContent=fire?(material?'有':'无'):(material?'足量':'限量');
+            for(const [id,name] of [['fire','fire'],['carb','carbon'],['o2','o2']])
+                el(id+'-g').style.display=mode===name?'inline':'none';
+            let kpis;
+            if(!fire)el('fmsg').textContent='';
+            if(mode!=='o2')el('o2-theory').textContent=el('o2-res').textContent=el('o2-note').textContent='';
+            if(fire){
+                el('top').textContent='同样条件下比较两种假想可燃物';
+                const air=oxygen===21,burn=material&&air;
+                el('samples').style.display=material?'inline':'none';
+                el('fl-w').style.display=burn&&temp>=40?'inline':'none';
+                el('fl-r').style.display=burn&&temp>=240?'inline':'none';
+                const status=!material?'无可燃物':oxygen===0?'无氧气，不能燃烧':
+                    !air?'非空气组成，条件不足以判定':temp<40?'两者均未达到着火点':
+                    temp<240?'只有甲达到着火点':'两者均达到着火点';
+                el('fmsg').textContent=status;
+                kpis=[temp+' ℃','氧气占 '+oxygen+'%',material?'有可燃物':'无可燃物',status];
+                el('detail').textContent='本题仅给出氧气体积分数为 21% 时的着火点。其他非零含氧量下不推定通用燃烧门槛，可调回 21% 作对照。';
+            }else if(carbon){
+                el('top').textContent='碳、两种氧化物和碳酸钙之间的转化';
+                kpis=['碳是单质','CO 有毒','CO₂ 一般不支持燃烧','碳酸钙是盐'];
+                el('detail').textContent='CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O。石灰石的主要成分是碳酸钙。CaCO₃ —高温→ CaO + CO₂↑。';
+            }else{
+                const removed=Math.min(oxygen,material?100:10),residual=oxygen-removed;
+                el('top').textContent='用体积减少量测定样品中的氧气';
+                const h=removed*2.5;
+                el('water').setAttribute('height',h);el('water').setAttribute('y',322-h);
+                el('o2-theory').textContent='样品含氧气 '+oxygen+' mL';
+                el('o2-res').textContent='冷却后进水 '+removed+' mL';
+                const note=!cooled?'恢复初温后再读数':residual?'仍有氧气，测定结果偏小':'耗氧完全，结果等于给定值';
+                el('o2-note').textContent=note;
+                kpis=['样品氧含量 '+oxygen+'%',material?'耗氧剂足量':'最多消耗 10 mL 氧气',
+                    cooled?'测得 '+removed+'%':'暂不读数',note];
+                el('detail').textContent='按 100 mL 气体样本计算。限量档最多消耗 10 mL 氧气。蓝色只画恢复初温和初压后的进水量。图中的 20 mL 刻度供空气样本作近似比较。';
+            }
+            kpis.forEach((text,i)=>el('k'+(i+1)).textContent=text);
+        }
+        _bs('jcc-mode',update);
+        [t,o,f].forEach(s=>s.addEventListener('input',update));
+        cool.addEventListener('click',()=>{cooled=!cooled;update();});
+        document.getElementById('jcc-reset').addEventListener('click',()=>{
+            _ss('jcc-mode',m0);t.value=String(t0);o.value=String(o0);f.value=String(f0);cooled=true;update();
+        });
+        update();
+        })();
+        """
     )
     return doc_fn(
         register="paper",
-        title="燃烧三条件、碳家族转化闭环与测氧误差分析",
-        subtitle="实时撤除温度/氧气/可燃物验证熄火条件，切换查看碳转化网与红磷测氧误差分析",
+        title="燃烧条件、碳的转化与测氧误差",
+        subtitle="改变一个条件，观察燃烧判断或测氧读数怎样变化。",
         body_html=body,
         script_js=js,
     )
@@ -868,16 +1070,15 @@ def _build_jchem_separation_inference_flow(
     step_v = _safe_int(params.get("step"), 2, 1, 4)
     reagent_v = _safe_int(params.get("reagent"), 1, 1, 3)
     body = f"""<section class="ctrl-bar">
-  {_seg_group_extra("jcs-mode", "选择分离除杂与推断模式", [("filter", "过滤与蒸发操作"), ("purify", "物质除杂三原则"), ("infer", "框图特征推断")], mode)}
-  {_slider("jcs-step", "流程步骤", "jcs-sv", str(step_v), 1, 4, step_v, "分步推进分离或框图推断流程")}
-  {_slider("jcs-reag", "除杂试剂方案", "jcs-rv", f"方案 {reagent_v}", 1, 3, reagent_v, "切换待检验除杂试剂组合")}
+  {_seg_group_extra("jcs-mode", "选择分离除杂与推断模式", [("filter", "粗盐去泥沙"), ("purify", "选择除杂试剂"), ("infer", "转化推断")], mode)}
+  <div id="jcs-step-control">{_slider("jcs-step", "流程步骤", "jcs-sv", str(step_v), 1, 4, step_v, "分步推进分离或框图推断流程")}</div>
+  <div id="jcs-plan-control">{_slider("jcs-reag", "除杂试剂方案", "jcs-rv", f"方案 {reagent_v}", 1, 3, reagent_v, "切换待检验除杂试剂组合")}</div>
   <button type="button" id="jcs-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
-<div class="readout lk-kpi-bar">
-  <span class="pill lk-kpi" id="jcs-k1">任务: NaCl(混有 Na₂CO₃)</span>
-  <span class="pill lk-kpi" id="jcs-k2">原则校验: 3/3 合规 ✓</span>
-  <span class="pill lk-kpi" id="jcs-k3">滤液/产物: 纯净 NaCl</span>
-  <span class="pill lk-kpi" id="jcs-k4">特征现象: 产生气泡无新杂</span>
+<div class="readout lk-kpi-bar" aria-live="polite">
+  <span class="pill lk-kpi" id="jcs-k1"></span>
+  <span class="pill lk-kpi" id="jcs-k2"></span>
+  <span class="pill lk-kpi" id="jcs-k3"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
@@ -886,28 +1087,41 @@ def _build_jchem_separation_inference_flow(
       <desc>演示过滤一贴二低三靠、除杂试剂不增不减易分校验及特征沉淀颜色突破口推断</desc>
       {_defs_4layer_extra("jcs", 640, 400)}
       <g id="jcs-flt-g" data-s="1" style="display:none">
-        <polygon points="130,90 250,90 202,190 178,190" fill="url(#jcs-wash-i)" stroke="var(--info)" stroke-width="2"/>
-        <line x1="168" y1="68" x2="195" y2="152" stroke="var(--accent)" stroke-width="2.6"/>
-        <rect x="136" y="216" width="108" height="106" rx="8" fill="url(#jcs-wash-i)" stroke="var(--border-bright)" stroke-width="1.8"/>
-        <path d="M366 150 Q460 218 554 150 Z" fill="url(#jcs-wash-a)" stroke="var(--accent)" stroke-width="2"/>
-        <text class="ts lk-halo" x="190" y="346" text-anchor="middle">一贴二低三靠 · 玻璃棒引流</text>
-        <text class="ts lk-halo" id="jcs-flttxt" x="460" y="256" text-anchor="middle">出现较多固体时停止加热</text>
+        <g id="jcs-funnel">
+          <path d="M78 94 L147 207 V271 L161 265 V207 L230 94" fill="none" stroke="var(--text)" stroke-width="2.2"/>
+          <path d="M94 114 L154 209 L214 114 Z" fill="var(--surface)" stroke="var(--info)" stroke-width="1.6"/>
+          <path d="M107 135 H201 L154 207 Z" fill="url(#jcs-wash-i)"/>
+          <path d="M169 182 L154 208 L141 184 Z" fill="var(--accent)" opacity=".72"/>
+          <path d="M58 69 L126 164" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M18 83 L47 57 L62 72 L57 96 L27 106" fill="none" stroke="var(--text)" stroke-width="2"/>
+          <path d="M146 235 V313 H263 V235" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+          <path d="M148 286 H261 V311 H148 Z" fill="url(#jcs-wash-i)"/>
+          <text class="ts" x="204" y="340" text-anchor="middle">漏斗下端紧靠烧杯内壁</text>
+        </g>
+        <g id="jcs-dish">
+          <path d="M352 186 Q461 284 570 186 Z" fill="url(#jcs-wash-a)" stroke="var(--text)" stroke-width="2"/>
+          <path d="M378 205 H544" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M405 114 L478 227" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M395 169 Q382 159 395 142 M466 169 Q453 159 466 142 M528 169 Q515 159 528 142" fill="none" stroke="var(--info)" stroke-width="2"/>
+          <text class="ts" x="461" y="267" text-anchor="middle">蒸发时用玻璃棒搅拌</text>
+          <text class="ts" id="jcs-flttxt" x="461" y="313" text-anchor="middle"></text>
+        </g>
       </g>
       <g id="jcs-pur-g" data-s="2">
-        <rect x="44" y="84" width="160" height="84" rx="10" fill="url(#jcs-wash-i)" stroke="var(--info)" stroke-width="1.8"/>
-        <text class="t lk-halo" fill="var(--text)" id="jcs-mix" x="124" y="132" text-anchor="middle">NaCl (Na<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">CO</tspan><tspan dy="0.28em" font-size="0.72em">3</tspan><tspan dy="-0.20em">)</tspan></text>
-        <line x1="210" y1="126" x2="310" y2="126" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#jcs-ah-a)"/>
-        <text class="ve-el lk-halo" id="jcs-rgt" x="260" y="106" text-anchor="middle">+ 适量稀盐酸</text>
-        <rect x="318" y="84" width="276" height="84" rx="10" fill="var(--surface)" stroke="var(--border-bright)" stroke-width="1.8"/>
-        <text class="t" id="jcs-out" x="456" y="132" text-anchor="middle">纯净 NaCl + CO<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">↑ + H</tspan><tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">O</tspan></text>
+        <rect x="34" y="86" width="172" height="82" rx="9" fill="url(#jcs-wash-i)" stroke="var(--info)"/>
+        <text class="th" id="jcs-mix" x="120" y="132" text-anchor="middle"></text>
+        <line x1="214" y1="127" x2="389" y2="127" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#jcs-ah-a)"/>
+        <text class="ts" id="jcs-rgt" x="302" y="108" text-anchor="middle"></text>
+        <rect x="396" y="86" width="212" height="82" rx="9" fill="var(--surface)" stroke="var(--border-bright)"/>
+        <text class="th" id="jcs-out" x="502" y="132" text-anchor="middle"></text>
         <rect id="jcs-p1" x="62" y="218" width="152" height="96" rx="10" fill="url(#jcs-wash-o)" stroke="var(--ok)" stroke-width="1.8"/>
         <rect id="jcs-p2" x="244" y="218" width="152" height="96" rx="10" fill="url(#jcs-wash-o)" stroke="var(--ok)" stroke-width="1.8"/>
         <rect id="jcs-p3" x="426" y="218" width="152" height="96" rx="10" fill="url(#jcs-wash-o)" stroke="var(--ok)" stroke-width="1.8"/>
-        <text class="th lk-halo" x="138" y="254" text-anchor="middle">1. 不增新杂</text>
+        <text class="th lk-halo" x="138" y="254" text-anchor="middle">有无新杂质</text>
         <text class="ts lk-halo" fill="var(--text)" id="jcs-p1t" x="138" y="286" text-anchor="middle">合乎要求 ✓</text>
-        <text class="th lk-halo" x="320" y="254" text-anchor="middle">2. 不减主质</text>
+        <text class="th lk-halo" x="320" y="254" text-anchor="middle">目标物损失</text>
         <text class="ts lk-halo" fill="var(--text)" id="jcs-p2t" x="320" y="286" text-anchor="middle">合乎要求 ✓</text>
-        <text class="th lk-halo" x="502" y="254" text-anchor="middle">3. 易分离</text>
+        <text class="th lk-halo" x="502" y="254" text-anchor="middle">能否分离</text>
         <text class="ts lk-halo" fill="var(--text)" id="jcs-p3t" x="502" y="286" text-anchor="middle">气体逸出 ✓</text>
       </g>
       <g id="jcs-infer-g" data-s="3" style="display:none">
@@ -916,60 +1130,104 @@ def _build_jchem_separation_inference_flow(
         <rect id="jcs-n3" x="458" y="148" width="126" height="72" rx="10" fill="url(#jcs-wash-o)" stroke="var(--ok)" stroke-width="2"/>
         <line x1="184" y1="184" x2="250" y2="184" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#jcs-ah-a)"/>
         <line x1="386" y1="184" x2="452" y2="184" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#jcs-ah-o)"/>
-        <text class="t lk-halo" fill="var(--text)" x="117" y="190" text-anchor="middle">蓝色 CuSO<tspan dy="0.28em" font-size="0.72em">4</tspan><tspan dy="-0.20em"> 液</tspan></text>
-        <text class="t lk-halo" fill="var(--text)" x="319" y="190" text-anchor="middle">Cu(OH)<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em"> 蓝沉</tspan></text>
-        <text class="t lk-halo" fill="var(--text)" x="521" y="190" text-anchor="middle">黑色 CuO 固体</text>
-        <text class="ve-el lk-halo" id="jcs-itip" x="320" y="288" text-anchor="middle">突破口: 蓝色沉淀确定为 Cu(OH)<tspan dy="0.28em" font-size="0.72em">2</tspan></text>
+        <text class="ts" x="320" y="87" text-anchor="middle">候选溶液为硫酸铜、氯化铁和氯化钠</text>
+        <text class="th" x="117" y="190" text-anchor="middle">蓝色溶液</text>
+        <text class="ts" x="217" y="168" text-anchor="middle">加碱</text>
+        <text class="th" x="319" y="190" text-anchor="middle">蓝色沉淀</text>
+        <text class="ts" x="419" y="168" text-anchor="middle">加热</text>
+        <text class="th" x="521" y="190" text-anchor="middle">黑色固体</text>
+        <text class="th" id="jcs-itip" x="320" y="288" text-anchor="middle"></text>
+        <text class="ts" x="320" y="346" text-anchor="middle">把推断结果代回每一步</text>
       </g>
-      <text class="th lk-halo" id="jcs-top" x="320" y="38" text-anchor="middle">物质除杂三原则校验仪</text>
+      <text class="th" id="jcs-top" x="320" y="38" text-anchor="middle"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>除杂须严守<strong>“不增、不减、易分”三原则</strong>（加入过量反应物后还需蒸发或补加试剂除去余量）；框图推断先抓特征颜色与沉淀。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="jcs-detail"></span></figcaption>
   <ol class="ve-cap">
-    <li>过滤遵守“一贴二低三靠”，蒸发结晶待出现较多固体时停止加热，利用余热蒸干防飞溅。</li>
-    <li>除去 NaCl 中 Na<sub>2</sub>CO<sub>3</sub> 若错用 Ba(NO<sub>3</sub>)<sub>2</sub> 会引入新杂质 NO<sub>3</sub><sup>&minus;</sup> 违背“不增”原则。</li>
-    <li>框图常见题眼：蓝色沉淀 Cu(OH)<sub>2</sub>、红褐色沉淀 Fe(OH)<sub>3</sub>、不溶于稀硝酸的白色沉淀 BaSO<sub>4</sub>/AgCl。</li>
+    <li>过滤时滤纸紧贴漏斗内壁，滤纸边缘低于漏斗边缘，液面低于滤纸边缘。烧杯口靠玻璃棒，玻璃棒下端靠三层滤纸，漏斗下端靠接收烧杯内壁。</li>
+    <li>除杂要检查目标物是否损失，原杂质能否去除，以及新生成的物质和过量试剂能否除去。只过滤不能除去溶液中的可溶性杂质。</li>
+    <li>推断物质时，先用题目给出的候选范围筛选，再用反应物、生成物和全部实验现象检查。蓝色溶液未必是硫酸铜溶液。</li>
   </ol>
 </figure>"""
     js = (
-        "(function(){" + _JS_SEG_HELPER +
-        "var ss=document.getElementById('jcs-step'),sr=document.getElementById('jcs-reag'),sv=document.getElementById('jcs-sv'),rv=document.getElementById('jcs-rv'),"
-        "fg=document.getElementById('jcs-flt-g'),pg=document.getElementById('jcs-pur-g'),ig=document.getElementById('jcs-infer-g'),"
-        "mx=document.getElementById('jcs-mix'),rg=document.getElementById('jcs-rgt'),ot=document.getElementById('jcs-out'),"
-        "p1=document.getElementById('jcs-p1'),p2=document.getElementById('jcs-p2'),p3=document.getElementById('jcs-p3'),"
-        "p1t=document.getElementById('jcs-p1t'),p2t=document.getElementById('jcs-p2t'),p3t=document.getElementById('jcs-p3t'),"
-        "n1=document.getElementById('jcs-n1'),n2=document.getElementById('jcs-n2'),n3=document.getElementById('jcs-n3'),"
-        "ft=document.getElementById('jcs-flttxt'),it=document.getElementById('jcs-itip'),tp=document.getElementById('jcs-top'),"
-        "k1=document.getElementById('jcs-k1'),k2=document.getElementById('jcs-k2'),k3=document.getElementById('jcs-k3'),k4=document.getElementById('jcs-k4'),"
-        "rst=document.getElementById('jcs-reset');"
-        "var plans=[{mix:'NaCl (Na₂CO₃)',rgt:'+ 适量稀盐酸',out:'纯净 NaCl + CO₂↑ + H₂O',ok:[1,1,1],msg:['无新杂质 ✓','NaCl 不减 ✓','气体逸出 ✓'],phen:'气泡逸出且多余HCl可挥发'},"
-        "{mix:'NaCl (Na₂CO₃)',rgt:'+ 过量 Ba(NO₃)₂',out:'引入新杂 NaNO₃ ✗',ok:[0,1,1],msg:['引入 NO₃⁻ ✗','NaCl 未减 ✓','过滤可除 ✓'],phen:'严重违规: 引入新杂质'},"
-        "{mix:'CO₂ (混有 HCl)',rgt:'+ 饱和 NaOH 溶液',out:'主质 CO₂ 也被吸收 ✗',ok:[1,0,1],msg:['无新杂 ✓','CO₂ 被消耗 ✗','易分 ✓'],phen:'应改用饱和 NaHCO₃ 溶液!'}];"
-        "function upd(){var md=_gs('jcs-mode','purify'),st=ss?+ss.value:2,ri=sr?+sr.value:1;"
-        "if(sv)sv.textContent=st;if(rv)rv.textContent='方案 '+ri;"
-        "if(fg)fg.style.display=md==='filter'?'inline':'none';if(pg)pg.style.display=md==='purify'?'inline':'none';if(ig)ig.style.display=md==='infer'?'inline':'none';"
-        "var pl=plans[ri-1]||plans[0];"
-        "if(mx)mx.textContent=pl.mix;if(rg)rg.textContent=pl.rgt;if(ot)ot.textContent=pl.out;"
-        "[[p1,p1t,0],[p2,p2t,1],[p3,p3t,2]].forEach(function(item){var box=item[0],tx=item[1],idx=item[2],good=pl.ok[idx]===1;"
-        "if(box){box.setAttribute('fill',good?'url(#jcs-wash-o)':'url(#jcs-wash-r)');box.setAttribute('stroke',good?'var(--ok)':'var(--risk)');}"
-        "if(tx)tx.textContent=pl.msg[idx];});"
-        "var fSteps=['1. 溶解: 玻璃棒搅拌加速','2. 过滤: 一贴二低三靠','3. 蒸发: 较多固体停火余热蒸干','4. 称量转移计算产率'];"
-        "var iSteps=['1. 抓特征色: 蓝色溶液含 Cu²⁺','2. 加碱沉淀: 蓝色 Cu(OH)₂↓','3. 加热分解: 生成黑色 CuO','4. 顺推逆推代入全网验证'];"
-        "if(ft)ft.textContent=fSteps[st-1]||fSteps[0];if(it)it.textContent=iSteps[st-1]||iSteps[0];"
-        "[n1,n2,n3].forEach(function(nd,idx){if(nd)nd.setAttribute('stroke-width',(st===4||st===idx+1)?'3':'1.6');});"
-        "if(tp)tp.textContent=md==='filter'?'粗盐分离提纯四步仪':(md==='purify'?'物质除杂三原则校验仪':'框图题眼特征沉淀推断网');"
-        "var score=pl.ok[0]+pl.ok[1]+pl.ok[2];"
-        "if(k1)k1.textContent=md==='purify'?('任务: '+pl.mix):(md==='filter'?'操作: 过滤与蒸发结晶':'框图: Cu²⁺ 蓝沉家族');"
-        "if(k2)k2.textContent=md==='purify'?('原则校验: '+score+'/3 '+(score===3?'合规 ✓':'违规 ✗')):('当前步骤: '+st+' / 4');"
-        "if(k3)k3.textContent=md==='purify'?('结果: '+pl.out):(md==='filter'?fSteps[st-1]:iSteps[st-1]);"
-        "if(k4)k4.textContent=md==='purify'?pl.phen:(md==='filter'?'严禁玻璃棒戳破滤纸':'特征色是最快突破口');}"
-        "_bs('jcs-mode',upd);[ss,sr].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        f"if(rst)rst.addEventListener('click',function(){{_ss('jcs-mode','{mode}');if(ss)ss.value='{step_v}';if(sr)sr.value='{reagent_v}';upd();}});upd();}})();"
+        "(function(){"
+        + _JS_SEG_HELPER
+        + f"const m0='{mode}',s0={step_v},r0={reagent_v};"
+        + """
+        const el=id=>document.getElementById('jcs-'+id);
+        const step=document.getElementById('jcs-step'),plan=document.getElementById('jcs-reag');
+        const filter=[
+            ['称量、溶解','搅拌加快溶解','称量粗盐，加入适量水并搅拌。若食盐未完全溶解就过滤，未溶食盐会被当作滤渣除去，产率偏低。'],
+            ['过滤','沿玻璃棒引流','过滤除去泥沙等难溶物。若滤液浑浊，检查滤纸是否破损、液面是否高过了滤纸边缘，并重新过滤。'],
+            ['蒸发','出现较多固体时停止加热','用玻璃棒不断搅拌，避免局部温度过高造成液滴飞溅。出现较多固体时停止加热，利用余热蒸干。'],
+            ['转移、称量','先冷却再称量','精盐产率为所得干燥精盐质量与实际使用的粗盐质量之比，通常用百分数表示。转移损失使结果偏低，混入泥沙或未干燥使结果偏高。']
+        ];
+        const inference=[
+            ['先看候选范围','蓝色溶液对应硫酸铜','候选中只有硫酸铜溶液呈蓝色。若还允许氯化铜等其他铜盐，单凭颜色不能确定阴离子。'],
+            ['加入氢氧化钠','蓝色沉淀是氢氧化铜','CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄。可用沉淀的颜色与候选盐相互印证。'],
+            ['加热蓝色沉淀','生成黑色氧化铜','Cu(OH)₂ —加热→ CuO + H₂O。加热时氢氧化铜分解，观察到固体颜色改变。'],
+            ['检验推断','黑色氧化铜能与稀硫酸反应','CuO + H₂SO₄ → CuSO₄ + H₂O。黑色固体溶解，溶液变蓝，与起点一致。']
+        ];
+        const plans=[
+            ['NaCl 中有 Na₂CO₃','恰好足量的稀盐酸','溶质为 NaCl',[true,true,true],['无新杂质','无损失','气体逸出'],
+                'Na₂CO₃ + 2HCl → 2NaCl + CO₂↑ + H₂O。目标是得到氯化钠溶液，控制酸的用量以免多余的酸留在溶液中。'],
+            ['NaCl 中有 Na₂CO₃','过量硝酸钡溶液','滤液仍含其他盐',[false,true,false],['引入硝酸盐','无损失','过滤只除沉淀'],
+                'Na₂CO₃ + Ba(NO₃)₂ → BaCO₃↓ + 2NaNO₃。滤去碳酸钡后，硝酸钠和过量硝酸钡仍留在滤液中。'],
+            ['CO₂ 中有 HCl','足量氢氧化钠溶液','二氧化碳也被吸收',[true,false,false],['未引入新气体','目标物被吸收','不能保留 CO₂'],
+                '两种气体都会与氢氧化钠反应。若只需除去氯化氢，可用饱和碳酸氢钠溶液洗气。需要干燥气体时另行干燥。']
+        ];
+        function update(){
+            const mode=_gs('jcs-mode',m0),i=+step.value-1,j=+plan.value-1;
+            const pur=mode==='purify',flt=mode==='filter';
+            document.getElementById('jcs-step-control').style.display=pur?'none':'block';
+            document.getElementById('jcs-plan-control').style.display=pur?'block':'none';
+            el('sv').textContent='第 '+(i+1)+' 步';el('rv').textContent='方案 '+(j+1);
+            el('flt-g').style.display=flt?'inline':'none';
+            el('pur-g').style.display=pur?'inline':'none';
+            el('infer-g').style.display=mode==='infer'?'inline':'none';
+            el('top').textContent=pur?'除杂方案比较':flt?'除去粗盐中的难溶性杂质':'根据连续现象推断物质';
+            if(!pur)for(const id of ['mix','rgt','out','p1t','p2t','p3t'])el(id).textContent='';
+            if(!flt)el('flttxt').textContent='';
+            if(mode!=='infer')el('itip').textContent='';
+            if(pur){
+                const [mix,reagent,result,ok,notes,reason]=plans[j];
+                el('mix').textContent=el('k1').textContent=mix;
+                el('rgt').textContent=el('k2').textContent=reagent;
+                el('out').textContent=result;el('detail').textContent=reason;
+                el('k3').textContent=ok.every(v=>v)?'方案可行':'需要更换试剂';
+                notes.forEach((note,k)=>{
+                    const id='p'+(k+1);
+                    el(id).setAttribute('fill',ok[k]?'url(#jcs-wash-o)':'url(#jcs-wash-r)');
+                    el(id).setAttribute('stroke',ok[k]?'var(--ok)':'var(--risk)');
+                    el(id+'t').textContent=note;
+                });
+            }else{
+                const [action,summary,reason]=(flt?filter:inference)[i];
+                el('k1').textContent='第 '+(i+1)+' 步';el('k2').textContent=action;el('k3').textContent=summary;
+                el('detail').textContent=reason;
+                if(flt){
+                    el('flttxt').textContent=i<2?'':summary;
+                    el('funnel').setAttribute('opacity',i<2?1:.52);
+                    el('dish').setAttribute('opacity',i<2 ? .52:1);
+                }else{
+                    el('itip').textContent=summary;
+                    for(let k=0;k<3;k++)el('n'+(k+1)).setAttribute('stroke-width',i===3||i===k?3:1.5);
+                }
+            }
+        }
+        _bs('jcs-mode',update);
+        [step,plan].forEach(s=>s.addEventListener('input',update));
+        document.getElementById('jcs-reset').addEventListener('click',()=>{
+            _ss('jcs-mode',m0);step.value=String(s0);plan.value=String(r0);update();
+        });
+        update();
+        })();
+        """
     )
     return doc_fn(
         register="instrument",
-        title="物质分离提纯、除杂三原则与框图推断流程",
-        subtitle="实时检验除杂试剂是否违背“不增、不减、易分”三原则，分步推演特征沉淀推断网",
+        title="粗盐提纯、物质除杂与转化推断",
+        subtitle="根据实验现象推断物质，检查除杂后哪些物质仍留在混合物中。",
         body_html=body,
         script_js=js,
     )

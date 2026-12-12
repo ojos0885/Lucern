@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t01",
-      "name_zh": "溶液的特征（均一、稳定的混合物）、溶质/溶剂判别规则（有水则水为溶剂，反应后溶质看生成物）",
+      "name_zh": "溶液的均一性和稳定性及水溶液中溶质与溶剂的判断",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -27,7 +27,7 @@
       "misconception_codes": [
         "jc_sol_uniform_colorless_err",
         "jc_pure_mix_elem_comp_mix",
-        "jc_phys_vs_chem_change"
+        "jc_prop_vs_change_mix"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -36,7 +36,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":10,"solute_g":20.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 20,
+          "solute_g": 20.0,
+          "subtitle_zh": "充分溶解后分别取上层和下层少量溶液。两份溶液的组成相同吗？温度不变且水不蒸发时会不会分层？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +50,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t01",
-      "name_zh": "常见有色离子溶液（$\\text{Cu}^{2+}$ 蓝、$\\text{Fe}^{2+}$ 浅绿、$\\text{Fe}^{3+}$ 黄、$\\text{MnO}_4^-$ 紫红）与溶液未必无色反例",
+      "name_zh": "从含铜、铁等离子的溶液认识溶液的颜色",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -64,6 +69,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_sol_uniform_colorless_err",
+        "jc_prop_vs_change_mix",
         "jc_metal_fe_fe3_in_acid"
       ],
       "verifier_binding": {
@@ -72,8 +78,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"NaCl","temp_c":20,"solute_g":30.0}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "infer",
+          "step": 1,
+          "subtitle_zh": "在图中找出蓝色溶液。溶液的均一性与有无颜色是同一个概念吗？再比较硫酸铜和氯化钠溶液。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -100,9 +110,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_prop_vs_change_mix",
         "jc_sol_uniform_colorless_err",
-        "jc_phys_vs_chem_change",
-        "jc_prop_vs_change_mix"
+        "jc_phys_vs_chem_change"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -111,7 +121,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"Ca(OH)2","temp_c":30,"solute_g":40.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 10.0,
+          "subtitle_zh": "观察氯化钠溶解后形成的均一溶液。洗洁精把油分散成小液滴时，油也像食盐一样形成溶液了吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -120,7 +135,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t02",
-      "name_zh": "常见固体/液体溶于水温度变化（$\\text{NaOH}$/浓 $\\text{H}_2\\text{SO}_4$ 放热、$\\text{NH}_4\\text{NO}_3$ 吸热、$\\text{NaCl}$ 几乎不变）",
+      "name_zh": "氢氧化钠、硝酸铵、氯化钠溶于水的温度变化与浓硫酸稀释放热",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -139,7 +154,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_dissolve_heat_sign_swap",
-        "jc_change_phenom_as_proof"
+        "jc_change_phenom_as_proof",
+        "jc_molecule_expand_heat"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -148,7 +164,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":50.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 20.0,
+          "subtitle_zh": "这里能设定水温。若要比较几种物质溶于水时的吸放热，除了统一初温，还要测量什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -157,7 +178,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t02",
-      "name_zh": "区分物理溶解放热（$\\text{NaOH}$）与化学反应放热（$\\text{CaO}+\\text{H}_2\\text{O}$、活泼金属+酸）",
+      "name_zh": "氢氧化钠的溶解放热与氧化钙和水反应放热的区别",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -177,8 +198,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_dissolve_heat_sign_swap",
-        "jc_phys_vs_chem_change",
-        "jc_change_phenom_as_proof"
+        "jc_change_phenom_as_proof",
+        "jc_molecule_expand_heat"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -187,7 +208,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"NaCl","temp_c":50,"solute_g":60.0}
+        "default_params": {
+          "solute": "Ca(OH)2",
+          "temp_c": 20,
+          "solute_g": 5.0,
+          "subtitle_zh": "图中直接把熟石灰放入水中。若从生石灰加水开始，除溶解外还发生了什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -237,8 +263,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_dissolve_heat_sign_swap",
-        "jc_airtight_check_no_seal",
-        "jc_obs_conclusion_as_phenom"
+        "jc_molecule_expand_heat",
+        "jc_airtight_check_no_seal"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -247,7 +273,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"Ca(OH)2","temp_c":60,"solute_g":70.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 25,
+          "solute_g": 15.0,
+          "subtitle_zh": "将图中烧杯看成一组对照。若另一组溶解时吸热，使密闭瓶内气体降温，瓶内压强和相连液柱怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -256,7 +287,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t03",
-      "name_zh": "饱和溶液与不饱和溶液的定义（须限定“一定温度、一定量溶剂、该溶质”）及与浓/稀溶液的无关性",
+      "name_zh": "饱和与不饱和的判断条件及浓溶液和稀溶液的区别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -275,6 +306,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_sat_vs_concentrated_mix",
+        "jc_dissolve_heat_sign_swap",
         "jc_sol_uniform_colorless_err"
       ],
       "verifier_binding": {
@@ -284,7 +316,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":25,"solute_g":97.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 20,
+          "solute_g": 31.6,
+          "subtitle_zh": "观察杯底没有剩余固体时的读数。再添加少量相同溶质，它还能继续溶解吗？判断饱和时需要固定哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -293,7 +330,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t03",
-      "name_zh": "常见固体（如 $\\text{KNO}_3$）与反常固体（$\\text{Ca(OH)}_2$）饱和/不饱和溶液相互转化路径对照",
+      "name_zh": "升温与降温对硝酸钾溶液和石灰水饱和状态的影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -322,7 +359,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":39.5}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 40,
+          "solute_g": 63.9,
+          "subtitle_zh": "先升温，再恢复原温度并改选氢氧化钙。每次先取当前温度的饱和量，再升温，两种溶液的变化方向相同吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -349,8 +391,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_sol_curve_no_mass_compare",
         "jc_caoh2_cooling_precipitate",
-        "jc_sol_curve_no_mass_compare"
+        "jc_sat_vs_concentrated_mix"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -359,7 +402,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"NaCl","temp_c":60,"solute_g":49.8}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 80,
+          "solute_g": 38.4,
+          "subtitle_zh": "把这份饱和氯化钠溶液降到 20 ℃。比较同样操作下硝酸钾的析出量，思考为什么晒盐要蒸发水分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -387,6 +435,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_solubility_per_100g_solution",
+        "jc_sol_curve_no_mass_compare",
         "jc_sat_vs_concentrated_mix"
       ],
       "verifier_binding": {
@@ -396,7 +445,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":85.5}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 20,
+          "solute_g": 31.6,
+          "subtitle_zh": "找出温度、水的质量、是否饱和和已溶质量。读数单位是克，能不能把它直接当作溶质质量分数？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -405,7 +459,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t04",
-      "name_zh": "溶解度曲线读图核心：点（饱和/不饱和/过饱和）、交点（等温等 $S$ 且饱和 $w\\%$ 相等）、线型与降温状态变化",
+      "name_zh": "溶解度曲线上的点和交点及超出溶解度的投料与实际溶解量的区别",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -434,7 +488,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":97.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 40,
+          "solute_g": 85.5,
+          "subtitle_zh": "在图中分别读出加入量、溶解度和实际溶解量。若投料超过溶解度，多出的固体去了哪里？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -443,7 +502,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t04",
-      "name_zh": "$\\text{Ca(OH)}_2$ 反常曲线（升温变浑浊、降温变不饱和 $w\\%$ 不变）与气体溶解度（温升减小、压增增大）",
+      "name_zh": "澄清饱和石灰水升温或降温的变化及温度和压强对常见气体溶解度的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -462,8 +521,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_caoh2_cooling_precipitate",
-        "jc_sat_vs_concentrated_mix",
-        "jc_sol_curve_no_mass_compare"
+        "jc_sol_curve_no_mass_compare",
+        "jc_sat_vs_concentrated_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -472,7 +531,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"Ca(OH)2","temp_c":60,"solute_g":50.2}
+        "default_params": {
+          "solute": "Ca(OH)2",
+          "temp_c": 20,
+          "solute_g": 5.0,
+          "subtitle_zh": "先点取当前温度的饱和量，得到没有剩余固体的饱和石灰水。再升温，解释溶液为什么可能变浑浊。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -481,7 +545,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t04",
-      "name_zh": "溶解度曲线中由“等质量饱和溶液”vs“未指明等质量/未饱和溶液”降温比较析晶量与最终 $w\\%$ 排序",
+      "name_zh": "结合起始质量、饱和状态和溶解度比较降温后的析晶量与质量分数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -500,8 +564,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_sol_curve_no_mass_compare",
-        "jc_caoh2_cooling_precipitate",
-        "jc_solubility_per_100g_solution"
+        "jc_solubility_per_100g_solution",
+        "jc_caoh2_cooling_precipitate"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -510,7 +574,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":70,"solute_g":40.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 60,
+          "solute_g": 110.0,
+          "subtitle_zh": "图中固定的是水的质量。比较等质量的两份饱和溶液时，要先分别算出哪两种物质的质量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -519,7 +588,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t05",
-      "name_zh": "溶质质量分数定义 $w = \\frac{m_{\\text{质}}}{m_{\\text{质}}+m_{\\text{剂}}}\\times 100\\%$（未溶解沉淀不计溶质）及已知两量求第三量",
+      "name_zh": "由溶质和溶液质量计算溶质质量分数，扣除未溶固体",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -539,7 +608,7 @@
       "misconception_codes": [
         "jc_dilute_solvent_not_solution",
         "jc_solubility_per_100g_solution",
-        "jc_sat_vs_concentrated_mix"
+        "jc_formula_mass_frac_100"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -548,7 +617,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":100.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 40,
+          "solute_g": 100.0,
+          "subtitle_zh": "用右图两部分质量核对计算式。杯底未溶的固体能不能计入溶质质量和溶液质量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -588,7 +662,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_solubility_per_100g_solution",
-        "jc_sat_vs_concentrated_mix"
+        "jc_dilute_solvent_not_solution",
+        "jc_formula_mass_frac_100"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -597,7 +672,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":60.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 40,
+          "solute_g": 63.9,
+          "subtitle_zh": "先读饱和时溶质的质量，再算溶液总质量。为什么计算饱和溶液质量分数时，分母要比水的质量大？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -625,7 +705,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_dilute_solvent_not_solution",
-        "jc_quant_ratio_unit_err"
+        "jc_solubility_per_100g_solution",
+        "jc_formula_mass_frac_100"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -634,7 +715,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"NaCl","temp_c":50,"solute_g":20.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 20.0,
+          "subtitle_zh": "由已溶的氯化钠质量出发。若再加水稀释，哪些量不变？若让水蒸发，什么时候不再继续变浓？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -672,9 +758,9 @@
       ],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_quant_ratio_unit_err",
         "jc_dilute_solvent_not_solution",
-        "jc_cylinder_read_inverted",
-        "jc_quant_ratio_unit_err"
+        "jc_solubility_per_100g_solution"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -683,7 +769,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":4,"solute_g":49.8}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 25.0,
+          "subtitle_zh": "先读出这份溶液的质量分数。若改用量筒取一定体积的浓溶液，需要哪项数据才能求出其中的溶质质量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -692,7 +783,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t06",
-      "name_zh": "固体 $\\text{NaCl}$ 配制一定质量分数溶液五步流程（计算→称量→量取→溶解→装瓶贴签）与玻璃棒搅拌作用",
+      "name_zh": "配制一定溶质质量分数的氯化钠溶液与玻璃棒的作用",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -713,8 +804,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_prep_solution_error_dir",
-        "jc_cylinder_read_inverted",
-        "jc_balance_left_right_swap"
+        "jc_dilute_solvent_not_solution",
+        "jc_cylinder_read_inverted"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -723,7 +814,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"Ca(OH)2","temp_c":40,"solute_g":100.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 10.0,
+          "subtitle_zh": "由图中的水和氯化钠质量算出标签上应写的质量分数。搅拌能否改变最后的溶质质量分数？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -732,7 +828,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t06",
-      "name_zh": "配制溶液 8 类典型操作失误（左码右物、砝码生锈、量水俯仰视、烧杯内有水、溶质不纯、装瓶洒液）对 $w\\%$ 偏差判定",
+      "name_zh": "称量、量水、溶解和装瓶操作对溶质质量分数的影响",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -753,8 +849,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_prep_solution_error_dir",
-        "jc_cylinder_read_inverted",
-        "jc_balance_left_right_swap"
+        "jc_dilute_solvent_not_solution",
+        "jc_cylinder_read_inverted"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -763,7 +859,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":50,"solute_g":20.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 12.5,
+          "subtitle_zh": "若称量时将药品与砝码放反且使用了游码，图中的加入量应调大还是调小？水量不变时结果会怎样？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -791,8 +892,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_prep_solution_error_dir",
         "jc_dilute_solvent_not_solution",
+        "jc_prep_solution_error_dir",
         "jc_cylinder_read_inverted"
       ],
       "verifier_binding": {
@@ -802,7 +903,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"NaCl","temp_c":60,"solute_g":30.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 30.0,
+          "subtitle_zh": "若用图中溶液配制较稀的食盐水，需要先量取哪些液体？为什么不必再称取固体氯化钠？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -829,8 +935,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_dilute_solvent_not_solution",
         "jc_prep_solution_error_dir",
-        "jc_dilute_solvent_not_solution"
+        "jc_quant_ratio_unit_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -839,7 +946,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"Ca(OH)2","temp_c":70,"solute_g":40.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 5.0,
+          "subtitle_zh": "保持水量不变，逐渐增加氯化钠，用读数核对补加量。若目标浓度超过同温饱和浓度，继续加盐有用吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -848,7 +960,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t07",
-      "name_zh": "粗盐中难溶性杂质去除完整步骤（称量→溶解→过滤→蒸发→计算产率）及三步玻璃棒不同作用",
+      "name_zh": "除去粗盐中难溶性杂质及玻璃棒在三个操作中的不同作用",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -868,7 +980,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_crude_salt_glass_rod_role",
-        "jc_lab_apparatus_safety_err"
+        "jc_prep_solution_error_dir",
+        "jc_eq_stoich_impurity_raw"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -876,8 +989,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_salt_purify_lab_v1",
-        "default_params": {"mode":"brine_purify","step":2,"reagent":"NaOH"}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "filter",
+          "step": 1,
+          "subtitle_zh": "依次查看溶解、过滤、蒸发和转移。玻璃棒在前三步各起什么作用？哪一步真正除去了泥沙？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -886,7 +1003,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t07",
-      "name_zh": "蒸发结晶关键规范（不断搅拌防液滴飞溅、出现较多固体即停热靠余热蒸干、陶土网放热蒸发皿）",
+      "name_zh": "蒸发结晶中搅拌和停止加热的时机及热蒸发皿的安全放置",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -905,7 +1022,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_crude_salt_glass_rod_role",
-        "jc_lab_apparatus_safety_err"
+        "jc_prep_solution_error_dir",
+        "jc_eq_stoich_impurity_raw"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -914,7 +1032,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":1,"reagent":2}
+        "default_params": {
+          "mode": "filter",
+          "step": 3,
+          "subtitle_zh": "观察蒸发皿内固体逐渐增多的阶段。为什么要边加热边搅拌，出现较多固体时就停止加热？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -923,7 +1045,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t07",
-      "name_zh": "粗盐提纯精盐产率偏低（未全溶解/洒液/飞溅/转移残留）与偏高（滤液浑浊/未蒸干）归因分析",
+      "name_zh": "由精盐产率偏低或偏高分析提纯实验的误差",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -941,8 +1063,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_prep_solution_error_dir",
         "jc_crude_salt_glass_rod_role",
-        "jc_quant_ratio_unit_err"
+        "jc_eq_stoich_impurity_raw"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -950,8 +1073,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_salt_purify_lab_v1",
-        "default_params": {"mode":"brine_purify","step":4,"reagent":"HCl"}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "filter",
+          "step": 4,
+          "subtitle_zh": "对照每一步检查质量损失。若精盐未干燥就称量，或转移时有少量精盐洒落，产率分别会怎么偏？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -960,7 +1087,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t08",
-      "name_zh": "定量计算一定质量饱和溶液由初温 $t_1$（溶解度 $S_1$）降至终温 $t_2$（溶解度 $S_2$）析出晶体质量 $m_{\\text{析}} = m_{\\text{液}}\\cdot\\frac{S_1-S_2}{100+S_1}$",
+      "name_zh": "无水分损失、析出无水晶体且 $S_1>S_2$ 时饱和溶液降温析晶量的计算",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -981,7 +1108,7 @@
       "misconception_codes": [
         "jc_sol_curve_no_mass_compare",
         "jc_solubility_per_100g_solution",
-        "jc_dilute_solvent_not_solution"
+        "jc_sat_vs_concentrated_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -990,7 +1117,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":60,"solute_g":60.0}
+        "default_params": {
+          "solute": "KNO3",
+          "temp_c": 60,
+          "solute_g": 110.0,
+          "subtitle_zh": "把这份饱和溶液降到 20 ℃，假设水量不变且没有结晶水。用前后的溶解度差核对析晶质量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -999,7 +1131,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t08",
-      "name_zh": "恒温蒸发部分溶剂后析晶量判断（先判是否原已饱和，未饱和须扣减达饱和耗水量）与结晶水合物提示",
+      "name_zh": "区分恒温蒸发至饱和与继续蒸发析晶，考虑结晶水的影响",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1017,9 +1149,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_solubility_per_100g_solution",
         "jc_sol_curve_no_mass_compare",
-        "jc_sat_vs_concentrated_mix",
-        "jc_solubility_per_100g_solution"
+        "jc_sat_vs_concentrated_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1028,7 +1160,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"NaCl","temp_c":60,"solute_g":100.0}
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 30.0,
+          "subtitle_zh": "这份食盐水起初是否饱和？恒温蒸发时，先计算最多能失去多少克水而不析晶，再判断继续蒸发的后果。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1037,7 +1174,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u08",
       "topic_id": "j_chem.u08.t08",
-      "name_zh": "化学方程式与溶质质量分数联算：反应后溶液质量 $= m_{\\text{加入总}} - m_{\\text{气}} - m_{\\text{沉}} - m_{\\text{不溶杂}}$",
+      "name_zh": "结合反应方程式计算溶质质量分数并核算逸出气体和残余固体的质量",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1058,7 +1195,7 @@
       "misconception_codes": [
         "jc_dilute_solvent_not_solution",
         "jc_eq_stoich_impurity_raw",
-        "jc_mass_conserv_open_gas"
+        "jc_solubility_per_100g_solution"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1066,8 +1203,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_solubility_curve_v1",
-        "default_params": {"solute":"KNO3","temp_c":60,"solute_g":15.0}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 1,
+          "subtitle_zh": "反应后只有二氧化碳逸出且无其他损失。如何由投入总质量求最后的溶液质量？原有和新生成的氯化钠都要计入吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     }

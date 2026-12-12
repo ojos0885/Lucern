@@ -12,7 +12,6 @@ from ..shell import (
     _JS_SEG_HELPER,
     _defs_4layer_extra,
     _doc,
-    _js_str,
     _safe_int,
     _safe_str,
     _seg_group,
@@ -34,154 +33,165 @@ def _build_jchem_water_electrolysis_lab(params: dict[str, Any]) -> str:
         "选择水的组成与净化实验模式",
         [
             ("electrolysis", "电解水 2:1 体积"),
-            ("purify", "水的四步净化"),
+            ("purify", "净水方法"),
             ("hard_soft", "硬水软水检验"),
         ],
         mode,
     )
+    water = "".join(
+        f'<circle data-atom="O" cx="{x}" cy="129" r="15" fill="var(--accent)"/>'
+        f'<circle data-atom="H" cx="{x-18}" cy="144" r="9" fill="var(--info)"/>'
+        f'<circle data-atom="H" cx="{x+18}" cy="144" r="9" fill="var(--info)"/>'
+        for x in (419, 524)
+    )
+    products = "".join(
+        f'<circle data-atom="H" cx="{x}" cy="249" r="9" fill="var(--info)"/>'
+        for x in (383, 401, 439, 457)
+    ) + "".join(
+        f'<circle data-atom="O" cx="{x}" cy="249" r="15" fill="var(--accent)"/>' for x in (514, 544)
+    )
     body = f"""<section class="ctrl-bar">
   {seg_mode}
-  {_slider("wel-q", "通电电量 Q", "wel-qv", f"{charge_q} 份", 1, 6, charge_q, "调节电解通电电量")}
-  {_slider("wel-st", "净化步骤", "wel-sv", f"第 {stage} 步", 1, 4, stage, "切换净化处理阶段")}
+  <div id="wel-charge">{_slider("wel-q","通电量","wel-qv",f"{charge_q} 份",1,6,charge_q,"按相同份数调节通过的电荷量")}</div>
+  <div id="wel-stage">{_slider("wel-st","净水环节","wel-sv",f"第 {stage} 项",1,4,stage,"查看各净水环节的作用")}</div>
   <button type="button" id="wel-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <span class="lk-kpi" id="wel-k1">负极(H₂) : 正极(O₂) = 2 : 1</span>
-  <span class="lk-kpi" id="wel-k2">体积读数: H₂ 6 mL | O₂ 3 mL</span>
-  <span class="lk-kpi" id="wel-k3">质量比: m(H₂):m(O₂) = 1:8</span>
+  <span class="lk-kpi" id="wel-k1"></span>
+  <span class="lk-kpi" id="wel-k2"></span>
+  <span class="lk-kpi" id="wel-k3"></span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="电解水霍夫曼实验、净水四步流程与硬水软水鉴别仪">
-      <title>电解水 2:1、净水流程与硬水软水实验台</title>
-      <desc>直观对比电解水正负两极气体体积比 1:2 与分子拆分本质、明矾过滤吸附蒸馏四步净水及肥皂水检验</desc>
-      {_defs_4layer_extra("wel", 640, 400, '<clipPath id="wel-clip"><rect x="30" y="34" width="580" height="328" rx="6"/></clipPath>')}
-      <g clip-path="url(#wel-clip)">
-        <g id="wel-g-el" data-s="1">
-          <rect x="64" y="64" width="260" height="260" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect x="116" y="88" width="44" height="196" rx="6" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
-          <rect x="228" y="88" width="44" height="196" rx="6" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
-          <rect id="wel-h2-liq" x="118" y="160" width="40" height="122" rx="4" fill="url(#wel-wash-i)"/>
-          <rect id="wel-o2-liq" x="230" y="124" width="40" height="158" rx="4" fill="url(#wel-wash-i)"/>
-          <rect id="wel-h2-gas" x="118" y="90" width="40" height="70" rx="4" fill="url(#wel-wash-a)" stroke="var(--accent)" stroke-width="1.4"/>
-          <rect id="wel-o2-gas" x="230" y="90" width="40" height="34" rx="4" fill="url(#wel-wash-o)" stroke="var(--ok)" stroke-width="1.4"/>
-          <line x1="138" y1="284" x2="138" y2="306" stroke="var(--info)" stroke-width="3"/>
-          <line x1="250" y1="284" x2="250" y2="306" stroke="var(--risk)" stroke-width="3"/>
-          <line x1="138" y1="306" x2="250" y2="306" stroke="var(--text)" stroke-width="2"/>
-          <rect x="350" y="64" width="246" height="260" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <circle cx="430" cy="148" r="14" fill="url(#wel-wash-r)" stroke="var(--risk)" stroke-width="1.8"/>
-          <circle cx="412" cy="164" r="8" fill="url(#wel-wash-i)" stroke="var(--info)" stroke-width="1.5"/>
-          <circle cx="448" cy="164" r="8" fill="url(#wel-wash-i)" stroke="var(--info)" stroke-width="1.5"/>
-          <line x1="468" y1="154" x2="500" y2="154" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#wel-ah-a)"/>
-          <circle cx="526" cy="134" r="8" fill="url(#wel-wash-i)" stroke="var(--info)" stroke-width="1.5"/>
-          <circle cx="544" cy="134" r="8" fill="url(#wel-wash-i)" stroke="var(--info)" stroke-width="1.5"/>
-          <circle cx="535" cy="176" r="13" fill="url(#wel-wash-r)" stroke="var(--risk)" stroke-width="1.8"/>
-        </g>
-        <g id="wel-g-pur" style="display:none" data-s="2">
-          <rect x="44" y="66" width="552" height="256" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect x="64" y="114" width="110" height="88" rx="7" fill="url(#wel-wash-i)" stroke="var(--info)" stroke-width="1.6"/>
-          <rect x="198" y="114" width="110" height="88" rx="7" fill="url(#wel-wash-a)" stroke="var(--accent)" stroke-width="1.6"/>
-          <rect x="332" y="114" width="110" height="88" rx="7" fill="url(#wel-wash-o)" stroke="var(--ok)" stroke-width="1.6"/>
-          <rect x="466" y="114" width="110" height="88" rx="7" fill="url(#wel-wash-i)" stroke="var(--info)" stroke-width="1.6"/>
-          <rect id="wel-pur-hl" x="194" y="110" width="118" height="96" rx="9" fill="none" stroke="var(--accent)" stroke-width="2.8"/>
-        </g>
-        <g id="wel-g-hs" style="display:none" data-s="3">
-          <rect x="64" y="66" width="240" height="256" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect x="336" y="66" width="240" height="256" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect x="134" y="138" width="100" height="140" rx="8" fill="url(#wel-wash-o)" stroke="var(--ok)" stroke-width="2"/>
-          <rect id="wel-foam-soft" x="134" y="102" width="100" height="36" rx="6" fill="url(#wel-wash-i)" stroke="var(--info)" stroke-width="1.6"/>
-          <rect x="406" y="138" width="100" height="140" rx="8" fill="url(#wel-wash-r)" stroke="var(--risk)" stroke-width="2"/>
-          <rect id="wel-scum-hard" x="406" y="128" width="100" height="10" rx="3" fill="url(#wel-wash-a)" stroke="var(--accent)" stroke-width="1.4"/>
-        </g>
+    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="电解水的气体体积与分子数、净水方法和硬水鉴别">
+      <title>电解水、水的净化与硬水鉴别</title>
+      <desc>电解水视图中，两管截面相等，氢气体积是氧气的两倍。右图用两个水分子表示氢、氧原子如何重新组合。</desc>
+      {_defs_4layer_extra("wel",640,400)}
+      <rect width="640" height="400" rx="10" fill="var(--surface)" stroke="var(--border)"/>
+      <text class="th" id="wel-title" x="320" y="35" text-anchor="middle"></text>
+      <g id="wel-g-el" data-s="1">
+        <path d="M320 62 V350" stroke="var(--border-bright)"/>
+        <text class="th" x="102" y="75" text-anchor="middle">氢气 H₂</text>
+        <text class="th" x="233" y="75" text-anchor="middle">氧气 O₂</text>
+        <path d="M76 296 V96 H128 V262 H207 V96 H259 V296 Z" fill="url(#wel-wash-i)" stroke="var(--text)" stroke-width="2"/>
+        <rect id="wel-h2-gas" x="78" y="98" width="48" height="72" fill="var(--surface)"/>
+        <rect id="wel-o2-gas" x="209" y="98" width="48" height="36" fill="var(--surface)"/>
+        <rect id="wel-h2-liq" x="78" y="170" width="48" height="90" fill="var(--info)" fill-opacity=".24"/>
+        <rect id="wel-o2-liq" x="209" y="134" width="48" height="126" fill="var(--info)" fill-opacity=".24"/>
+        <line id="wel-h2-mark" x1="78" x2="126" y1="170" y2="170" stroke="var(--info)" stroke-width="2"/>
+        <line id="wel-o2-mark" x1="209" x2="257" y1="134" y2="134" stroke="var(--accent)" stroke-width="2"/>
+        {''.join(f'<path d="M68 {98+6*i} H80 M255 {98+6*i} H267" stroke="var(--text)"/><text x="60" y="{102+6*i}" class="ts" text-anchor="end">{i}</text><text x="275" y="{102+6*i}" class="ts">{i}</text>' for i in range(0,25,4))}
+        <text class="ts" x="168" y="86" text-anchor="middle">mL</text>
+        <rect x="98" y="264" width="8" height="32" fill="var(--text)"/>
+        <rect x="229" y="264" width="8" height="32" fill="var(--text)"/>
+        <path d="M102 296 V330 H116 M233 296 V330 H219" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <rect x="116" y="314" width="103" height="32" rx="5" fill="var(--bg)" stroke="var(--text)"/>
+        <text x="168" y="335" class="ts" text-anchor="middle">−  直流电源  ＋</text>
+        <text class="ts" x="472" y="83" text-anchor="middle">两个水分子</text>
+        <g id="wel-before">{water}</g>
+        <path d="M472 171 V208" stroke="var(--text)" stroke-width="1.8" marker-end="url(#wel-ah-t)"/>
+        <text class="ts" x="490" y="194">通电</text>
+        <g id="wel-after">{products}</g>
+        <text x="420" y="292" class="ts" text-anchor="middle">两个氢分子</text>
+        <text x="529" y="292" class="ts" text-anchor="middle">一个氧分子</text>
+        <text x="472" y="335" class="ts" text-anchor="middle">蓝色为氢原子，橙色为氧原子</text>
       </g>
-      <text class="th lk-halo" id="wel-tit" x="320" y="42" text-anchor="middle">电解水 2H<tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">O→2H</tspan><tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">↑+O</tspan><tspan dy="0.28em" font-size="0.72em">2</tspan><tspan dy="-0.20em">↑ (2:1)</tspan></text>
-      <text class="ts lk-halo" id="wel-el-l1" x="138" y="320" text-anchor="middle">负极(-) H<tspan dy="0.28em" font-size="0.72em">2</tspan></text>
-      <text class="ts lk-halo" id="wel-el-l2" x="250" y="320" text-anchor="middle">正极(+) O<tspan dy="0.28em" font-size="0.72em">2</tspan></text>
-      <text class="ve-el lk-halo" id="wel-el-r1" x="473" y="232" text-anchor="middle">水分子拆分成 H 和 O 原子</text>
-      <text class="ts lk-halo" id="wel-el-r2" x="473" y="264" text-anchor="middle">正氧负氢 体积 1:2</text>
-      <text class="ts lk-halo" id="wel-pur-t1" x="119" y="162" text-anchor="middle" style="display:none">1.明矾吸附沉降</text>
-      <text class="ts lk-halo" id="wel-pur-t2" x="253" y="162" text-anchor="middle" style="display:none">2.过滤除不溶物</text>
-      <text class="ts lk-halo" id="wel-pur-t3" x="387" y="162" text-anchor="middle" style="display:none">3.活性炭除异味</text>
-      <text class="ts lk-halo" id="wel-pur-t4" x="521" y="162" text-anchor="middle" style="display:none">4.蒸馏得纯水</text>
-      <text class="ve-el lk-halo" id="wel-pur-note" x="320" y="268" text-anchor="middle" style="display:none">一贴二低三靠，仅除不溶性杂质</text>
-      <text class="th lk-halo" id="wel-hs-t1" x="184" y="90" text-anchor="middle" style="display:none">软水 + 肥皂水</text>
-      <text class="th lk-halo" id="wel-hs-t2" x="456" y="90" text-anchor="middle" style="display:none">硬水 + 肥皂水</text>
-      <text class="ts lk-halo" id="wel-hs-v1" x="184" y="302" text-anchor="middle" style="display:none">泡沫丰富、浮渣少</text>
-      <text class="ts lk-halo" id="wel-hs-v2" x="456" y="302" text-anchor="middle" style="display:none">泡沫少、大量浮渣</text>
-      <text class="ts lk-halo" id="wel-foot" x="320" y="368" text-anchor="middle">结论: 水由氢元素与氧元素组成</text>
+      <g id="wel-g-pur" data-s="2" style="display:none">
+        {''.join(f'<rect x="{42+i*142}" y="94" width="130" height="85" rx="8" fill="url(#wel-wash-i)" stroke="var(--border-bright)"/><text class="th" x="{107+i*142}" y="142" text-anchor="middle">{name}</text>' for i,name in enumerate(('絮凝沉降','过滤','活性炭吸附','蒸馏')))}
+        <rect id="wel-pur-hl" x="42" y="94" width="130" height="85" rx="8" stroke="var(--accent)" fill="none" stroke-width="2.8"/>
+        <text id="wel-pur-what" x="320" y="236" text-anchor="middle" class="th"></text>
+        <text id="wel-pur-how" x="320" y="285" text-anchor="middle" class="th"></text>
+        <text id="wel-pur-limit" x="320" y="331" text-anchor="middle" class="ts"></text>
+      </g>
+      <g id="wel-g-hs" data-s="3" style="display:none">
+        <path d="M113 99 V286 H257 V99 M383 99 V286 H527 V99" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <path d="M115 179 H255 V284 H115 Z M385 179 H525 V284 H385 Z" fill="url(#wel-wash-i)"/>
+        <g id="wel-foam-soft" stroke="var(--info)" fill="var(--surface)">
+          {''.join(f'<circle cx="{126+i*19+(row%2)*5}" cy="{171-row*16}" r="9"/>' for row in range(3) for i in range(7))}
+        </g>
+        <g id="wel-scum-hard" stroke="var(--info)" fill="var(--surface)">
+          <circle cx="406" cy="173" r="7"/><circle cx="426" cy="172" r="8"/><circle cx="490" cy="174" r="6"/>
+          <path d="M386 185 L413 180 L422 187 L449 179 L468 189 L491 184 L523 188" stroke="var(--accent)" stroke-width="6" fill="none"/>
+        </g>
+        <text class="th" x="185" y="76" text-anchor="middle">软水</text>
+        <text class="th" x="455" y="76" text-anchor="middle">硬水</text>
+        <text class="ts" x="185" y="319" text-anchor="middle">泡沫较多，浮渣较少</text>
+        <text class="ts" x="455" y="319" text-anchor="middle">泡沫较少，浮渣较多</text>
+      </g>
+      <text class="th" id="wel-foot" x="320" y="377" text-anchor="middle"></text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>电解水口诀<strong>“正氧负氢，氢二氧一”</strong>；净水按沉降&rarr;过滤&rarr;吸附&rarr;蒸馏依次提升纯度，仅蒸馏得纯水。</figcaption>
+  <figcaption><span class="fig-n"></span><span id="wel-detail"></span></figcaption>
   <ol class="ve-cap">
-    <li>电解水加入少量 Na<sub>2</sub>SO<sub>4</sub> 或 NaOH 仅增强导电性；正极 O<sub>2</sub> 使带火星木条复燃，负极 H<sub>2</sub> 产生淡蓝火焰。</li>
-    <li>过滤操作遵守“一贴二低三靠”，仍含可溶性钙镁离子（硬水），不可直接软化硬水。</li>
-    <li>生活中用煮沸降低水硬度，实验室用蒸馏制取纯水，鉴别硬水与软水用肥皂水。</li>
+    <li>用惰性电极电解水，可加少量硫酸钠增强导电性。接电源负极的电极产生氢气，接电源正极的电极产生氧气。实际收集的气体体积比会受溶解、漏气等因素影响。</li>
+    <li>过滤可除去不溶性杂质。活性炭能吸附部分有色、有异味的物质。蒸馏能分离水和许多难挥发的溶质，不能将各地自来水处理流程一概归为含蒸馏的四步。</li>
+    <li>取等体积的水样，加入等量肥皂水，振荡后比较现象。煮沸可降低部分硬水的硬度，不能除去所有可溶性钙、镁化合物。</li>
   </ol>
 </figure>"""
-
     js = (
         "(function(){"
         + _JS_SEG_HELPER
-        + "var sq=document.getElementById('wel-q'),sst=document.getElementById('wel-st'),"
-        + "qv=document.getElementById('wel-qv'),sv=document.getElementById('wel-sv'),"
-        + "k1=document.getElementById('wel-k1'),k2=document.getElementById('wel-k2'),k3=document.getElementById('wel-k3'),"
-        + "gEl=document.getElementById('wel-g-el'),gPur=document.getElementById('wel-g-pur'),gHs=document.getElementById('wel-g-hs'),"
-        + "h2g=document.getElementById('wel-h2-gas'),o2g=document.getElementById('wel-o2-gas'),"
-        + "h2l=document.getElementById('wel-h2-liq'),o2l=document.getElementById('wel-o2-liq'),"
-        + "elL1=document.getElementById('wel-el-l1'),elL2=document.getElementById('wel-el-l2'),"
-        + "elR1=document.getElementById('wel-el-r1'),elR2=document.getElementById('wel-el-r2'),"
-        + "purHl=document.getElementById('wel-pur-hl'),purNote=document.getElementById('wel-pur-note'),"
-        + "pTs=[document.getElementById('wel-pur-t1'),document.getElementById('wel-pur-t2'),document.getElementById('wel-pur-t3'),document.getElementById('wel-pur-t4')],"
-        + "hsEls=[document.getElementById('wel-hs-t1'),document.getElementById('wel-hs-t2'),document.getElementById('wel-hs-v1'),document.getElementById('wel-hs-v2')],"
-        + "tit=document.getElementById('wel-tit'),ft=document.getElementById('wel-foot'),rst=document.getElementById('wel-reset');"
-        + "var purMsgs=['1.明矾胶体吸附悬浮颗粒加速沉降','2.过滤一贴二低三靠除不溶性杂质','3.活性炭多孔结构物理吸附色素异味','4.蒸馏按沸点分离得纯净物(可软化)'];"
-        + "function upd(){var md=_gs('wel-mode','electrolysis'),qvNum=sq?+sq.value:3,stNum=sst?+sst.value:2;"
-        + "if(qv)qv.textContent=qvNum+' 份';if(sv)sv.textContent='第 '+stNum+' 步';"
-        + "if(gEl)gEl.style.display=md==='electrolysis'?'inline':'none';"
-        + "if(gPur)gPur.style.display=md==='purify'?'inline':'none';"
-        + "if(gHs)gHs.style.display=md==='hard_soft'?'inline':'none';"
-        + "var elShow=md==='electrolysis'?'inline':'none';"
-        + "[elL1,elL2,elR1,elR2].forEach(function(e){if(e)e.style.display=elShow;});"
-        + "var purShow=md==='purify'?'inline':'none';"
-        + "pTs.concat([purNote]).forEach(function(e){if(e)e.style.display=purShow;});"
-        + "var hsShow=md==='hard_soft'?'inline':'none';"
-        + "hsEls.forEach(function(e){if(e)e.style.display=hsShow;});"
-        + "var h2Vol=2*qvNum,o2Vol=qvNum,h2H=Math.min(168,24*h2Vol),o2H=Math.min(168,24*o2Vol);"
-        + "if(h2g)h2g.setAttribute('height',String(h2H));"
-        + "if(h2l){h2l.setAttribute('y',String(90+h2H));h2l.setAttribute('height',String(192-h2H));}"
-        + "if(o2g)o2g.setAttribute('height',String(o2H));"
-        + "if(o2l){o2l.setAttribute('y',String(90+o2H));o2l.setAttribute('height',String(192-o2H));}"
-        + "if(purHl)purHl.setAttribute('x',String(60+(stNum-1)*134));"
-        + "if(purNote)purNote.textContent=purMsgs[stNum-1];"
-        + "var fH=Math.min(54,18+qvNum*6),sH=Math.min(34,6+qvNum*4);"
-        + "var fEl=document.getElementById('wel-foam-soft'),sEl=document.getElementById('wel-scum-hard');"
-        + "if(fEl){fEl.setAttribute('y',String(138-fH));fEl.setAttribute('height',String(fH));}"
-        + "if(sEl){sEl.setAttribute('y',String(138-sH));sEl.setAttribute('height',String(sH));}"
-        + "if(md==='electrolysis'){if(tit)tit.textContent='电解水 2H₂O → 2H₂↑ + O₂↑ (2:1)';"
-        + "if(ft)ft.textContent='结论: 水由氢、氧元素组成 (正氧负氢)';"
-        + "if(k1)k1.textContent='负极(H₂) : 正极(O₂) = 2 : 1';"
-        + "if(k2)k2.textContent='体积读数: H₂ '+(h2Vol*2)+' mL | O₂ '+(o2Vol*2)+' mL';"
-        + "if(k3)k3.textContent='质量比: m(H₂):m(O₂) = 1:8';}"
-        + "else if(md==='purify'){if(tit)tit.textContent='自然界水的四步净化流程';"
-        + "if(ft)ft.textContent=purMsgs[stNum-1];"
-        + "if(k1)k1.textContent='当前工序: '+purMsgs[stNum-1];"
-        + "if(k2)k2.textContent='变化类型: 均为物理变化 (消毒才化学)';"
-        + "if(k3)k3.textContent='纯度结果: '+(stNum===4?'纯净物(蒸馏水)':'仍为混合物');}"
-        + "else{if(tit)tit.textContent='硬水与软水检验及软化方法';"
-        + "if(ft)ft.textContent='肥皂水区分硬软水; 煮沸/蒸馏降硬度';"
-        + "if(k1)k1.textContent='检验试剂: 肥皂水 (振荡观察泡沫)';"
-        + "if(k2)k2.textContent='软水泡沫多 | 硬水浮渣多';"
-        + "if(k3)k3.textContent='软化方式: 生活煮沸 / 实验室蒸馏';}}"
-        + "_bs('wel-mode',upd);"
-        + "[sq,sst].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        + f"if(rst)rst.addEventListener('click',function(){{_ss('wel-mode',{_js_str(mode)});"
-        + f"if(sq)sq.value='{charge_q}';if(sst)sst.value='{stage}';upd();}});"
-        + "upd();})();"
+        + f"const mode0='{mode}',q0={charge_q},stage0={stage};"
+        + """
+        const el=id=>document.getElementById('wel-'+id);
+        const charge=document.getElementById('wel-q'),stage=document.getElementById('wel-st');
+        const methods=[
+            ['絮凝沉降','明矾入水形成絮状物','吸附悬浮颗粒并促使其沉降','其中有化学变化','明矾在水中形成的絮状物可吸附悬浮在水中的细小杂质，使其聚集沉降。'],
+            ['过滤','固体颗粒被滤材截留','可溶性钙、镁盐可随滤液通过','仍可能是硬水','滤液澄清只说明较大的悬浮颗粒已被去除，不能据此断定水中没有溶质。'],
+            ['活性炭吸附','吸附部分色素和异味物质','利用活性炭的多孔结构','仍可能含可溶性盐','吸附和过滤作用不同。活性炭去除异味后，水中仍可能存在无色无味的杂质。'],
+            ['蒸馏','水汽化后再冷凝','分离水与难挥发的盐','可降低水的硬度','在只含不挥发杂质的理想实验中，可通过蒸馏得到纯水。水的汽化和液化是物理变化。']
+        ];
+        function update(){
+            const mode=_gs('wel-mode',mode0),q=+charge.value,s=+stage.value;
+            const electro=mode==='electrolysis',pur=mode==='purify';
+            document.getElementById('wel-charge').style.display=electro?'block':'none';
+            document.getElementById('wel-stage').style.display=pur?'block':'none';
+            el('g-el').style.display=electro?'inline':'none';
+            el('g-pur').style.display=pur?'inline':'none';
+            el('g-hs').style.display=mode==='hard_soft'?'inline':'none';
+            el('qv').textContent=q+' 份';el('sv').textContent='第 '+s+' 项';
+            let kpis;
+            if(!pur)el('pur-what').textContent=el('pur-how').textContent=el('pur-limit').textContent='';
+            if(electro){
+                el('title').textContent='2H₂O —通电→ 2H₂↑ + O₂↑';
+                for(const [id,v] of [['h2',4*q],['o2',2*q]]){
+                    const h=v*6,water=98+h;
+                    el(id+'-gas').setAttribute('height',h);
+                    el(id+'-liq').setAttribute('height',162-h);
+                    el(id+'-liq').setAttribute('y',water);
+                    el(id+'-mark').setAttribute('y1',water);el(id+'-mark').setAttribute('y2',water);
+                }
+                kpis=['氢气与氧气的体积比 2 : 1','H₂ '+4*q+' mL | O₂ '+2*q+' mL','氢气与氧气的质量比 1 : 8'];
+                el('foot').textContent='水由氢元素和氧元素组成';
+                el('detail').textContent='左图示意同温同压下的理论读数，每份电量对应 4 mL 氢气和 2 mL 氧气。右图按最简分子数比画出反应前后各 4 个氢原子、2 个氧原子。';
+            }else if(pur){
+                const [name,what,how,limit,detail]=methods[s-1];
+                el('title').textContent='比较四种净水方法的作用';
+                el('pur-hl').setAttribute('x',42+(s-1)*142);
+                el('pur-what').textContent=what;el('pur-how').textContent=how;el('pur-limit').textContent=limit;
+                el('foot').textContent='根据杂质的性质选择净水方法';
+                el('detail').textContent=detail;kpis=[name,what,limit];
+            }else{
+                el('title').textContent='用肥皂水鉴别硬水和软水';
+                kpis=['等体积水样','等量肥皂水','振荡条件相同'];
+                el('foot').textContent='比较泡沫和浮渣的相对多少';
+                el('detail').textContent='硬水中含有较多可溶性钙、镁化合物。肥皂中的某些成分与钙、镁离子结合形成难溶物，故硬水中浮渣较多、泡沫较少。';
+            }
+            kpis.forEach((v,i)=>el('k'+(i+1)).textContent=v);
+        }
+        _bs('wel-mode',update);
+        [charge,stage].forEach(s=>s.addEventListener('input',update));
+        document.getElementById('wel-reset').addEventListener('click',()=>{
+            _ss('wel-mode',mode0);charge.value=String(q0);stage.value=String(stage0);update();
+        });
+        update();
+        })();
+        """
     )
     return _doc(
         register="paper",
-        title="电解水 2:1、水的净化与硬水软水实验台",
-        subtitle="定量演示正氧负氢 1:2 体积比、分子拆合本质与四步净水硬水软化",
+        title="水的组成、净化与硬水鉴别",
+        subtitle="对照两极气体体积，追踪原子怎样重新组合，比较不同净水方法的作用。",
         body_html=body,
         script_js=js,
     )

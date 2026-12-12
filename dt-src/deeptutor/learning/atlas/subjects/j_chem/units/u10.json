@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t01",
-      "name_zh": "七大常见气体（$\\text{O}_2/\\text{CO}_2/\\text{H}_2/\\text{CO}/\\text{CH}_4/\\text{NH}_3/\\text{H}_2\\text{O}$）特征检验试剂与现象速查",
+      "name_zh": "氧气、二氧化碳、氢气、水蒸气等常见气体的检验",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -28,8 +28,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_co_vs_co2_limewater",
-        "jc_o2_burn_smoke_vs_fog",
-        "jc_obs_conclusion_as_phenom"
+        "jc_co2_water_acid_direct",
+        "jc_o2_burn_smoke_vs_fog"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -38,7 +38,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"CO2","ub_in":"long_in","title_zh":"七大常见气体（O₂/CO₂/H₂/CO/CH₄/NH₃/H₂O）特征检验试剂与现象速查"}
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "long_in",
+          "subtitle_zh": "在四种气体间切换。先按性质选检验方法，再用密度和溶解性判断收集方法。两步的目的有什么不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -47,7 +51,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t01",
-      "name_zh": "气体净化“先除杂后干燥”铁律与酸/碱/中性干燥剂（浓硫酸、$\\text{NaOH}$/$\\text{CaO}$、$\\text{CaCl}_2$）禁混表",
+      "name_zh": "气体净化中除杂和干燥的顺序与干燥剂的选择条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -69,7 +73,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_gas_dry_alkali_acid_mix",
-        "jc_gas_apparatus_funnel_seal"
+        "jc_co_vs_co2_limewater",
+        "jc_co2_water_acid_direct"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -77,8 +82,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"long_in","title_zh":"气体净化“先除杂后干燥”铁律与酸/碱/中性干燥剂（浓硫酸、NaOH/CaO、CaCl₂）禁混表"}
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {
+          "gas": "CO2",
+          "order": "dry_first",
+          "tube": "long_in",
+          "dryer": "CaCl2",
+          "tail": "funnel",
+          "subtitle_zh": "若二氧化碳中混有氯化氢和水蒸气，图中的洗气与干燥步骤能否交换？检查干燥剂会不会损失目标气体。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -87,7 +99,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t01",
-      "name_zh": "混合气体（如含 $\\text{H}_2\\text{O}/\\text{CO}_2/\\text{CO}/\\text{H}_2$）检验链顺序设计（无水 $\\text{CuSO}_4$ 必首位，防溶液带水干扰）",
+      "name_zh": "混合气体的检验顺序与先检验原有水蒸气的原因",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -106,8 +118,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_gas_dry_alkali_acid_mix",
-        "jc_co_reduction_order_tail",
-        "jc_obs_conclusion_as_phenom"
+        "jc_co_vs_co2_limewater",
+        "jc_co_reduction_order_tail"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -116,7 +128,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"H2","ub_in":"long_in","title_zh":"混合气体（如含 H₂O/CO₂/CO/H₂）检验链顺序设计（无水 CuSO₄ 必首位，防溶液带水干扰）"}
+        "default_params": {
+          "target_gas": "H2",
+          "ub_in": "water_short_in",
+          "subtitle_zh": "比较排水和排空气两种收集方法。气体若已通过水，怎样判断原来是否含有水蒸气？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -125,7 +141,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t02",
-      "name_zh": "初中八大特征离子（$\\text{H}^+/\\text{OH}^-/\\text{CO}_3^{2-}/\\text{Cl}^-/\\text{SO}_4^{2-}/\\text{NH}_4^+/\\text{Cu}^{2+}/\\text{Fe}^{3+}$）抗干扰标准检验程序",
+      "name_zh": "选择试剂检验常见离子并排除其他离子的干扰",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -145,7 +161,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_salt_precipitate_color_err",
-        "jc_ion_coexist_hidden_jchem"
+        "jc_ion_coexist_hidden_jchem",
+        "jc_double_disp_no_driving"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -154,7 +171,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":6}
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 6,
+          "subtitle_zh": "比较铜盐、铁盐与氢氧化钠反应的现象。若要接着检验另一种离子，必须先检查加入的试剂带来了什么。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -182,8 +203,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_indicator_acid_alkali_swap",
-        "jc_dissolve_heat_sign_swap",
-        "jc_salt_precipitate_color_err"
+        "jc_salt_precipitate_color_err",
+        "jc_ion_coexist_hidden_jchem"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -192,7 +213,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":13}
+        "default_params": {
+          "pair": "FeCl3+NaOH",
+          "drop_vol_ml": 13,
+          "subtitle_zh": "先看铁盐和氢氧化钠的反应，再把铁盐换成铜盐。若第三瓶是氯化钠溶液，一种试剂能区分三者吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -201,7 +226,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t02",
-      "name_zh": "不另加任何试剂的“看色先行→两两混合矩阵法”鉴别四种无标签溶液",
+      "name_zh": "通过颜色和两两混合的现象鉴别无标签溶液",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -221,7 +246,7 @@
       "misconception_codes": [
         "jc_salt_precipitate_color_err",
         "jc_sol_uniform_colorless_err",
-        "jc_double_disp_no_driving"
+        "jc_ion_coexist_hidden_jchem"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -229,8 +254,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_acid_base_salt_wheel_v1",
-        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":8}
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {
+          "mode": "infer",
+          "step": 1,
+          "subtitle_zh": "不另加试剂时先看颜色。若再给一瓶无色的氢氧化钠溶液，怎样利用已识别的有色溶液区分两种无色溶液？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -239,7 +268,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t03",
-      "name_zh": "物质除杂三大原则（不增新杂、不减主物、易分离）与固体/溶液常见物理化学除杂方法匹配",
+      "name_zh": "根据保护目标物、不引入新杂质和便于分离的要求选择除杂方法",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -269,7 +298,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"purify","step":2,"reagent":3}
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 3,
+          "subtitle_zh": "目标是保留二氧化碳。逐项检查试剂能否除去氯化氢、是否消耗目标气体、会不会引入新杂质。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -278,7 +312,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t03",
-      "name_zh": "判断常见酸碱盐/金属/气体除杂方案正误并修正试剂（如除 $\\text{NaOH}$ 中 $\\text{Na}_2\\text{CO}_3$ 用适量 $\\text{Ca(OH)}_2$ 非 $\\text{BaCl}_2$）",
+      "name_zh": "评价除杂方案并选择合适试剂除去氢氧化钠中的碳酸钠",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -297,8 +331,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_impurity_intro_new_ion",
-        "jc_alkali_deterioration_test",
-        "jc_co_vs_co2_limewater"
+        "jc_carbonate_bicarbonate_mix",
+        "jc_alkali_deterioration_test"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -307,7 +341,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"purify","step":2,"reagent":1}
+        "default_params": {
+          "mode": "purify",
+          "step": 2,
+          "reagent": 2,
+          "subtitle_zh": "看滤液中还剩哪些盐。若目标改为除去氢氧化钠中的碳酸钠，为什么换成适量石灰水更合适？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -316,7 +355,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t03",
-      "name_zh": "粗盐去除可溶性杂质（$\\text{MgCl}_2/\\text{CaCl}_2/\\text{Na}_2\\text{SO}_4$）三试剂过量加入约束（$\\text{Na}_2\\text{CO}_3$ 必在 $\\text{BaCl}_2$ 后）",
+      "name_zh": "去除粗盐中可溶性杂质时氯化钡、氢氧化钠与碳酸钠的加入顺序",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
@@ -336,8 +375,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_impurity_intro_new_ion",
-        "jc_double_disp_no_driving",
-        "jc_crude_salt_glass_rod_role"
+        "jc_carbonate_bicarbonate_mix",
+        "jc_salt_precipitate_color_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -345,8 +384,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"粗盐去除可溶性杂质（MgCl₂/CaCl₂/Na₂SO₄）三试剂过量加入约束（Na₂CO₃ 必在 BaCl₂ 后）"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 3,
+          "subtitle_zh": "先从这一步往回看。碳酸钠除了除去原有的钙离子，还要除去前面多加的哪种离子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -355,7 +398,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t03",
-      "name_zh": "粗盐深度提纯过滤后加适量稀盐酸调至中性再蒸发（除过量 $\\text{OH}^-/\\text{CO}_3^{2-}$，过量 $\\text{HCl}$ 蒸发挥发不残留）",
+      "name_zh": "粗盐提纯中过滤后用适量稀盐酸除去过量碳酸钠与氢氧化钠的原因",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -374,8 +417,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_impurity_intro_new_ion",
-        "jc_neutralization_heat_vs_ph",
-        "jc_crude_salt_glass_rod_role"
+        "jc_crude_salt_glass_rod_role",
+        "jc_carbonate_bicarbonate_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -383,8 +426,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"purify","step":4,"reagent":3}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 4,
+          "subtitle_zh": "先列出滤液中可能剩余的两种过量试剂。若未过滤就直接加稀盐酸，为什么已沉淀的杂质可能重回溶液？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -393,7 +440,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t04",
-      "name_zh": "氧三角（$\\text{O}_2/\\text{H}_2\\text{O}/\\text{H}_2\\text{O}_2$）与碳三角（$\\text{C}/\\text{CO}/\\text{CO}_2/\\text{CaCO}_3$）一步双向转化方程式网络",
+      "name_zh": "氧气、水、过氧化氢及碳单质和碳的氧化物之间的转化条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -412,9 +459,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_flowchart_anchor_miss",
         "jc_eq_missing_cond_arrow",
-        "jc_co_vs_co2_limewater"
+        "jc_double_disp_no_driving",
+        "jc_flowchart_anchor_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -422,8 +469,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"氧三角（O₂/H₂O/H₂O₂）与碳三角（C/CO/CO₂/CaCO₃）一步双向转化方程式网络"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "对照两种碳的氧化物之间的转化。再用水生成氧气、氧气与氢气反应生成水作比较，写出各自需要的条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -432,7 +482,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t04",
-      "name_zh": "钙三角（$\\text{CaO}/\\text{Ca(OH)}_2/\\text{CaCO}_3$）、钠三角与铜/铁元素转化圈（重点区别 $\\text{Fe}^{2+}$ 与 $\\text{Fe}^{3+}$ 路径）",
+      "name_zh": "钙、钠、铜和铁的常见物质转化及二价铁与三价铁的区别",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -452,8 +502,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_flowchart_anchor_miss",
-        "jc_alkali_deterioration_test",
-        "jc_metal_fe_fe3_in_acid"
+        "jc_eq_missing_cond_arrow",
+        "jc_double_disp_no_driving"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -462,7 +512,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":2,"title_zh":"钙三角（CaO/Ca(OH)₂/CaCO₃）、钠三角与铜/铁元素转化圈（重点区别 Fe²⁺ 与 Fe³⁺ 路径）"}
+        "default_params": {
+          "mode": "infer",
+          "step": 4,
+          "subtitle_zh": "从黑色氧化铜回到起点的蓝色溶液，需要哪一种酸？换成稀盐酸后，溶质还是原来的那种盐吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -490,8 +544,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_double_disp_no_driving",
         "jc_flowchart_anchor_miss",
-        "jc_double_disp_no_driving"
+        "jc_metal_fe_fe3_in_acid"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -500,7 +555,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":1,"title_zh":"酸碱盐“八类一步转化通图”查漏判别（特别注意 Fe₂O₃/CuO 不直接溶于水得对应碱）"}
+        "default_params": {
+          "mode": "infer",
+          "step": 3,
+          "subtitle_zh": "图中蓝色氢氧化铜可以受热分解成黑色氧化铜。反过来，只给氧化铜加水就能制得氢氧化铜吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -509,7 +568,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t05",
-      "name_zh": "框图推断“六大黄金突破口”（物质特征色、之最用途、常见反应条件高温/通电、特殊质量比、三角关系）",
+      "name_zh": "根据特征颜色、反应条件、用途和质量比推断框图中的物质",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 8,
@@ -528,8 +587,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_flowchart_anchor_miss",
-        "jc_salt_precipitate_color_err",
-        "jc_carbonate_bicarbonate_mix"
+        "jc_double_disp_no_driving",
+        "jc_salt_precipitate_color_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -538,7 +597,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":3,"reagent":2}
+        "default_params": {
+          "mode": "infer",
+          "step": 1,
+          "subtitle_zh": "先找颜色线索。在图示候选范围内能否初步确定溶质？若删除候选范围，为什么还要更多证据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -547,7 +610,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t05",
-      "name_zh": "典型线型/环型/网状框图推断四步法（锁突破口→顺逆双推→试探验证→代回全部箭头 100% 闭环）",
+      "name_zh": "根据特征反应推断物质并逐项验证框图中的转化",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -566,7 +629,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_flowchart_anchor_miss",
-        "jc_eq_atom_unbalanced",
+        "jc_double_disp_no_driving",
         "jc_salt_precipitate_color_err"
       ],
       "verifier_binding": {
@@ -576,7 +639,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":3,"reagent":3}
+        "default_params": {
+          "mode": "infer",
+          "step": 3,
+          "subtitle_zh": "从黑色固体倒推蓝色沉淀，再回到蓝色溶液。将猜出的物质代回每一步，核对颜色和反应条件。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -585,7 +652,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t05",
-      "name_zh": "开放性多解框图推断（分类检验 $\\text{HCl}/\\text{H}_2\\text{SO}_4$ 或 $\\text{NaOH}/\\text{Ca(OH)}_2$ 等价替换）与方程式规范书写",
+      "name_zh": "由不同反应条件判断框图中可能的多种答案并书写方程式",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -604,8 +671,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_flowchart_anchor_miss",
-        "jc_eq_missing_cond_arrow",
-        "jc_double_disp_no_driving"
+        "jc_double_disp_no_driving",
+        "jc_salt_precipitate_color_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -614,7 +681,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":2,"reagent":2}
+        "default_params": {
+          "mode": "infer",
+          "step": 4,
+          "subtitle_zh": "图中用稀硫酸溶解黑色固体。若任务只要求得到可溶性铜盐，试剂可否更换？写出对应的方程式。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -623,7 +694,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t06",
-      "name_zh": "数字化压强传感器曲线解读（升温放热/产气升压 vs 耗气/吸热降压，综合红磷、$\\text{CO}_2+\\text{NaOH}$、生锈与酸碱）",
+      "name_zh": "用压强传感器曲线区分温度变化和气体消耗或生成的影响",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -643,9 +714,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_co2_alkali_pressure_proof",
+        "jc_exp_control_var_missing",
         "jc_red_p_water_level_err",
-        "jc_dissolve_heat_sign_swap"
+        "jc_ph_curve_add_order_swap"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -653,8 +724,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"数字化压强传感器曲线解读（升温放热/产气升压 vs 耗气/吸热降压，综合红磷、CO₂+NaOH、生锈与酸碱）"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "切换冷却状态。若用传感器记录密闭容器中的压强，哪些变化来自温度，哪些来自氧气消耗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -663,7 +740,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t06",
-      "name_zh": "数字化 pH、电导率与氧气/二氧化碳浓度传感器曲线拐点与化学反应阶段精准对应",
+      "name_zh": "从 pH、电导率和气体浓度曲线的拐点判断反应阶段",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -683,8 +760,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_ph_curve_add_order_swap",
-        "jc_neutralization_heat_vs_ph",
-        "jc_obs_conclusion_as_phenom"
+        "jc_ion_coexist_hidden_jchem",
+        "jc_neutralization_heat_vs_ph"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -692,8 +769,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":2,"title_zh":"数字化 pH、电导率与氧气/二氧化碳浓度传感器曲线拐点与化学反应阶段精准对应"}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "从右图 pH 突变处前后各取一个点。哪种反应物已经耗尽，哪种还有剩余？用溶质组成核对。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -702,7 +783,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t06",
-      "name_zh": "反应后废液/陌生固体成分猜想与验证（合理排除互不共存组合、设计分步检验证明猜想成立）",
+      "name_zh": "对废液和未知固体的成分提出猜想并设计分步检验",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -724,7 +805,7 @@
       "misconception_codes": [
         "jc_ion_coexist_hidden_jchem",
         "jc_alkali_deterioration_test",
-        "jc_exp_control_var_missing"
+        "jc_ph_curve_add_order_swap"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -732,8 +813,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":4,"reagent":1}
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 3,
+          "subtitle_zh": "让铁的投入量逐档变化。观察哪些离子和金属不能同时大量剩余，再设计一个实验判断滤渣里有没有铁。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -761,9 +846,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_sol_curve_no_mass_compare",
         "jc_impurity_intro_new_ion",
-        "jc_carbonate_bicarbonate_mix",
-        "jc_flowchart_anchor_miss"
+        "jc_carbonate_bicarbonate_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -772,7 +857,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"海水晒盐（蒸发结晶母液饱和）、海水制镁与侯氏制碱法微缩流程图核心操作与循环利用物质识别"}
+        "default_params": {
+          "mode": "filter",
+          "step": 3,
+          "subtitle_zh": "从粗盐蒸发结晶联想到海水晒盐。析出食盐后，母液中还含不含食盐？可溶性镁盐主要留在哪一部分？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -781,7 +870,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t07",
-      "name_zh": "实验室/工业废液回收金属铜和硫酸亚铁晶体流程（加过量铁粉→过滤→滤渣加稀硫酸→合并滤液蒸发浓缩降温结晶）",
+      "name_zh": "从含硫酸铜的废液中回收铜和硫酸亚铁晶体",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -802,7 +891,7 @@
       "misconception_codes": [
         "jc_metal_fe_fe3_in_acid",
         "jc_impurity_intro_new_ion",
-        "jc_metal_filtrate_order_err"
+        "jc_sol_curve_no_mass_compare"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -810,8 +899,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":2,"title_zh":"实验室/工业废液回收金属铜和硫酸亚铁晶体流程（加过量铁粉→过滤→滤渣加稀硫酸→合并滤液蒸发浓缩降温结晶）"}
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 5,
+          "subtitle_zh": "看铁过量时滤渣中还剩哪些金属。若原料换成只含硫酸铜的废液，怎样用稀硫酸分离铜并回收含铁溶液？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -820,7 +913,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t07",
-      "name_zh": "流程题常考通用工程问法（粉碎增大接触面积、控温防分解、过量试剂完全转化、酸浸/洗涤目的）精准作答",
+      "name_zh": "解释流程图中粉碎、控温、酸浸、过量加料和洗涤的目的",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -839,8 +932,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_exp_control_var_missing",
-        "jc_impurity_intro_new_ion"
+        "jc_impurity_intro_new_ion",
+        "jc_sol_curve_no_mass_compare",
+        "jc_flowchart_anchor_miss"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -848,8 +942,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":1,"title_zh":"流程题常考通用工程问法（粉碎增大接触面积、控温防分解、过量试剂完全转化、酸浸/洗涤目的）精准作答"}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 1,
+          "subtitle_zh": "追踪过量试剂的去向。怎样验证杂质离子已基本沉淀完全？原料粉碎、沉淀过滤和固体洗涤的目的分别是什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -858,7 +956,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t08",
-      "name_zh": "六大基本营养素（蛋白质/糖类/油脂/维生素/无机盐/水）食物来源、三大供能物质辨析及合理膳食",
+      "name_zh": "识别六类基本营养素及其食物来源，区分供能物质",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -877,7 +975,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_material_nutrient_mix",
-        "jc_element_vs_atom_macro_micro"
+        "jc_element_vs_atom_macro_micro",
+        "jc_lab_apparatus_safety_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -885,8 +984,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":3,"reagent":2,"title_zh":"六大基本营养素（蛋白质/糖类/油脂/维生素/无机盐/水）食物来源、三大供能物质辨析及合理膳食"}
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {
+          "solute": "NaCl",
+          "temp_c": 20,
+          "solute_g": 5.0,
+          "subtitle_zh": "从食盐水找出水和一种无机盐。将它们与糖类、油脂、蛋白质比较，哪三类营养物质是人体主要的供能物质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -895,7 +999,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t08",
-      "name_zh": "人体常量元素（Ca）与微量元素（Fe 贫血、Zn 发育、I 甲状腺、Se 防癌、F 龋齿）缺乏症及“适量为宜”观",
+      "name_zh": "钙、铁、锌、碘、硒等常量或微量元素的作用与适量摄入",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -915,7 +1019,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_material_nutrient_mix",
-        "jc_element_vs_atom_macro_micro"
+        "jc_element_vs_atom_macro_micro",
+        "jc_lab_apparatus_safety_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -923,8 +1028,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":3,"reagent":3,"title_zh":"人体常量元素（Ca）与微量元素（Fe 贫血、Zn 发育、I 甲状腺、Se 防癌、F 龋齿）缺乏症及“适量为宜”观"}
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {
+          "mode": "atom",
+          "z": 20,
+          "subtitle_zh": "读出钙的元素符号和原子序数。食品标签上的钙含量指元素还是金属单质？常量与微量按什么标准区分？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -933,7 +1042,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t08",
-      "name_zh": "食品安全红线（禁甲醛泡海鲜、禁工业盐 $\\text{NaNO}_2$ 烹调、禁霉变黄曲霉素、区分 $\\text{CaCO}_3$ 补钙元素与 $\\text{CO}$ 中毒）",
+      "name_zh": "食品安全与化学物质的辨别（亚硝酸钠不能代替食盐、甲醛不能用于食品保鲜）",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -953,7 +1062,7 @@
       "misconception_codes": [
         "jc_material_nutrient_mix",
         "jc_element_vs_atom_macro_micro",
-        "jc_prop_vs_change_mix"
+        "jc_lab_apparatus_safety_err"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -962,7 +1071,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"食品安全红线（禁甲醛泡海鲜、禁工业盐 NaNO₂ 烹调、禁霉变黄曲霉素、区分 CaCO₃ 补钙元素与 CO 中毒）"}
+        "default_params": {
+          "mode": "filter",
+          "step": 4,
+          "subtitle_zh": "过滤能除去泥沙，能否凭白色晶体的外观确认它可以食用？亚硝酸钠不能代替食盐，未知固体切勿品尝。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -971,7 +1084,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t09",
-      "name_zh": "有机化合物（含碳，除 $\\text{CO}/\\text{CO}_2/\\text{H}_2\\text{CO}_3$/碳酸盐）与三大合成材料（塑料/合成纤维/合成橡胶）及复合材料辨析",
+      "name_zh": "常见有机化合物与含碳无机物的辨析及合成材料和复合材料的区别",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -991,7 +1104,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_material_nutrient_mix",
-        "jc_pure_mix_elem_comp_mix",
+        "jc_oxide_def_three_elem",
         "jc_alloy_pure_metal_prop"
       ],
       "verifier_binding": {
@@ -1000,8 +1113,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":3,"reagent":2,"title_zh":"有机化合物（含碳，除 CO/CO₂/H₂CO₃/碳酸盐）与三大合成材料（塑料/合成纤维/合成橡胶）及复合材料辨析"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "图中两种碳的氧化物和碳酸钙都含碳。把它们与甲烷比较，解释为什么含碳不能作为判定有机物的唯一依据。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1010,7 +1126,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u10",
       "topic_id": "j_chem.u10.t09",
-      "name_zh": "天然纤维（棉烧纸味灰烬散、羊毛/蚕丝烧焦羽毛味）与合成纤维（涤纶熔成黑球难捏碎）灼烧鉴别及热塑/热固塑料",
+      "name_zh": "比较天然纤维与合成纤维的燃烧现象及热塑性和热固性塑料的差异",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1029,8 +1145,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_material_nutrient_mix",
-        "jc_obs_conclusion_as_phenom",
-        "jc_phys_vs_chem_change"
+        "jc_oxide_def_three_elem",
+        "jc_carbon_allotrope_elem_mix"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1038,8 +1154,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"infer","step":1,"reagent":1}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "fire",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "图中比较的是假想材料。分析已给的纤维鉴别记录时，除是否燃烧外还应看哪些现象？不要自行点燃未知材料。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1067,8 +1189,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_prop_vs_change_mix",
         "jc_material_nutrient_mix",
-        "jc_phys_vs_chem_change"
+        "jc_carbon_allotrope_elem_mix"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1077,7 +1200,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_separation_inference_flow_v1",
-        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"“白色污染”治理、垃圾四分类（可回收/有害/厨余/其他）与绿色化学原子经济性跨学科实践"}
+        "default_params": {
+          "mode": "filter",
+          "step": 4,
+          "subtitle_zh": "看转移、称量过程中哪些材料会损失。联系废旧物品的分类回收，区分减少操作损失与提高反应原子利用率。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

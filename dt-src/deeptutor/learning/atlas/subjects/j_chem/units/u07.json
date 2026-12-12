@@ -6,7 +6,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t01",
-      "name_zh": "常见金属物理性质共性（导电导热延展）与特性（汞液态、铜紫红、金黄、钨高熔点、银最导电）",
+      "name_zh": "从导电、导热、延展性、颜色和熔点认识金属的性质",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -24,8 +24,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_prop_vs_change_mix",
         "jc_alloy_pure_metal_prop",
-        "jc_prop_vs_change_mix"
+        "jc_exp_control_var_missing"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -34,7 +35,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":1}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 4,
+          "subtitle_zh": "图中析出两种金属。若按颜色和导电性区分铜、银，应记录哪些物理性质？哪一种常用于电线？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -43,7 +48,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t01",
-      "name_zh": "合金定义（混合物，至少含一种金属）、生铁与钢含碳量差异及合金硬度更大/熔点更低/更耐蚀优势",
+      "name_zh": "合金的组成与性能、生铁和钢的含碳量及常见合金和纯金属的硬度比较",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -73,7 +78,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":2}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 2,
+          "subtitle_zh": "图中按纯铁计算。若改成含碳量不同的生铁和钢，同质量样品中能参加置换反应的铁还一样多吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -111,7 +120,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":3}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 2,
+          "subtitle_zh": "换到足量稀盐酸，观察锌生成氢气。黄铜含锌而真金不含锌，哪种现象可以提供鉴别证据？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -120,7 +133,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t02",
-      "name_zh": "$\\text{Mg}/\\text{Al}$ 常温氧化、$\\text{Fe}/\\text{Cu}$ 加热/高温氧化及 $\\text{Au}$ 高温不反应的活动性阶梯对比",
+      "name_zh": "镁、铝、铁、铜、金与氧气反应的条件及表面氧化膜的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -139,8 +152,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_prop_vs_change_mix",
         "jc_o2_iron_wire_no_water",
-        "jc_eq_missing_cond_arrow"
+        "jc_decomp_vs_comb_type"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -149,7 +163,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":4}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 4,
+          "subtitle_zh": "观察铁与铜、银的活动性差别。改用氧气作反应物时，为什么还要说明温度和金属表面状态？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -158,7 +176,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t02",
-      "name_zh": "铝比铁活泼却更抗腐蚀的原因（表面生成致密 $\\text{Al}_2\\text{O}_3$ 保护膜，故实验前须打磨且禁钢丝球刷铝锅）",
+      "name_zh": "铝的致密氧化膜对耐腐蚀性和实验现象的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -177,7 +195,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_prop_vs_change_mix",
-        "jc_phys_vs_chem_change"
+        "jc_mass_conserv_open_gas",
+        "jc_o2_iron_wire_no_water"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -186,7 +205,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":5}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 2,
+          "subtitle_zh": "图中假设金属表面能接触溶液。若表面有致密氧化膜，只看金属活动性就能预言反应快慢吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -214,9 +237,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_eq_atom_unbalanced",
         "jc_mass_conserv_open_gas",
-        "jc_eq_missing_cond_arrow"
+        "jc_decomp_vs_comb_type",
+        "jc_o2_iron_wire_no_water"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -224,8 +247,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":1}
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {
+          "mode": "cross",
+          "z": 13,
+          "pair": 3,
+          "subtitle_zh": "先确定氧化铝的化学式，再配平铝与氧气的反应。若铝完全转化，固体增加的质量来自哪一种物质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -234,7 +262,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t03",
-      "name_zh": "置换反应定义（$A + BC \\to B + AC$，单质换单质，严辨 $\\text{CO}+\\text{CuO}$ 非置换）与化合/分解反应精准区分",
+      "name_zh": "置换反应的反应物和生成物类别及一氧化碳还原氧化铜的反例",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -264,7 +292,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":2}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 2,
+          "subtitle_zh": "逐项看锌与硝酸银反应前后的单质和化合物。比较一氧化碳还原氧化铜，哪一项不满足置换反应的条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -273,7 +305,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t03",
-      "name_zh": "$\\text{Mg}/\\text{Zn}/\\text{Fe}/\\text{Cu}$ 与稀盐酸/稀硫酸反应现象、产气速率排序及 $\\text{Fe}\\to\\text{Fe}^{2+}$（浅绿色）规范方程式",
+      "name_zh": "镁、锌、铁、铜与稀盐酸或稀硫酸的反应及二价铁盐溶液的颜色",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -293,7 +325,7 @@
       "misconception_codes": [
         "jc_metal_fe_fe3_in_acid",
         "jc_metal_activity_cu_acid",
-        "jc_eq_missing_cond_arrow"
+        "jc_decomp_vs_comb_type"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -302,7 +334,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":3}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 3,
+          "subtitle_zh": "将反应液改为足量稀盐酸。写出铁和稀盐酸的反应，说明形成的是哪一种铁盐以及溶液通常呈什么颜色。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -311,7 +347,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t03",
-      "name_zh": "判断金属与稀酸能否置换出 $\\text{H}_2$ 的边界陷阱（排 H 后不反应；浓硫酸/硝酸具强氧化性不产 $\\text{H}_2$）",
+      "name_zh": "用活动性顺序判断金属能否从稀盐酸或稀硫酸中置换出氢气的适用范围",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -331,7 +367,7 @@
       "misconception_codes": [
         "jc_metal_activity_cu_acid",
         "jc_metal_fe_fe3_in_acid",
-        "jc_eq_missing_cond_arrow"
+        "jc_decomp_vs_comb_type"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -340,7 +376,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":5}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 3,
+          "subtitle_zh": "比较铁、锌与足量稀盐酸反应的结果。若换成铜或换用硝酸，能直接照用图中产氢的规律吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -349,7 +389,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t03",
-      "name_zh": "未打磨氧化膜铝片/镁条投入稀酸时前期无气泡、随后气泡剧烈并放热的压强/温度双曲线解释",
+      "name_zh": "用温度和压强曲线解释有氧化膜的金属与稀酸反应时的现象",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -369,8 +409,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_exp_control_var_missing",
-        "jc_obs_conclusion_as_phenom",
-        "jc_metal_activity_cu_acid"
+        "jc_metal_activity_cu_acid",
+        "jc_metal_fe_fe3_in_acid"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -379,7 +419,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":4}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 1,
+          "subtitle_zh": "图中按反应结束后的质量计量。若有氧化膜的金属刚放入稀酸时没有气泡，这能否说明金属一定不与酸反应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -388,7 +432,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t04",
-      "name_zh": "金属活动性顺序表（$\\text{K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au}$）精准记忆与三推论",
+      "name_zh": "金属活动性顺序及判断金属与稀酸、盐溶液反应的条件",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 8,
@@ -406,8 +450,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_metal_k_ca_na_salt_trap",
         "jc_metal_activity_cu_acid",
+        "jc_metal_k_ca_na_salt_trap",
         "jc_metal_fe_fe3_in_acid"
       ],
       "verifier_binding": {
@@ -417,7 +461,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":1,"title_zh":"金属活动性顺序表（K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au）精准记忆与三推论"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 3,
+          "subtitle_zh": "从滤液和滤渣找出铁能置换的两种金属。要确定铜和银的相对活动性，还可以用哪一个反应验证？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -426,7 +474,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t04",
-      "name_zh": "金属与盐溶液置换三前提（前换后、盐可溶、除 $\\text{K/Ca/Na}$）及 $\\text{Fe}+\\text{CuSO}_4$、$\\text{Cu}+\\text{AgNO}_3$ 现象与方程式",
+      "name_zh": "铁与硫酸铜、铜与硝酸银的反应及钾、钙、钠遇水的特殊情况",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -455,7 +503,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":2,"title_zh":"金属与盐溶液置换三前提（前换后、盐可溶、除 K/Ca/Na）及 Fe+CuSO₄、Cu+AgNO₃ 现象与方程式"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 4,
+          "subtitle_zh": "图中铁能够置换铜和银。若换成钠，先与水反应还是照样直接析出铜？使用活动性顺序还有哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -484,7 +536,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_mass_change_sol",
-        "jc_metal_fe_fe3_in_acid"
+        "jc_metal_fe_fe3_in_acid",
+        "jc_metal_k_ca_na_salt_trap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -493,7 +546,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"单一金属置换单一盐溶液前后金属片质量与溶液质量增减方向及定量差量计算"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 1,
+          "subtitle_zh": "选铁只置换银的一段，比较溶解的铁和析出的银的质量。若无其他损失，溶液的质量如何改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -502,7 +559,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t05",
-      "name_zh": "验证三种金属（如 $\\text{Fe}/\\text{Cu}/\\text{Ag}$ 或 $\\text{Zn}/\\text{Fe}/\\text{Cu}$）活动性的“两金夹一盐”方案设计",
+      "name_zh": "用两种金属和一种盐溶液验证三种金属的活动性顺序",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -521,8 +578,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_activity_exp_design",
-        "jc_metal_k_ca_na_salt_trap",
-        "jc_exp_control_var_missing"
+        "jc_metal_activity_cu_acid",
+        "jc_metal_k_ca_na_salt_trap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -531,7 +588,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"验证三种金属（如 Fe/Cu/Ag 或 Zn/Fe/Cu）活动性的“两金夹一盐”方案设计"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 3,
+          "subtitle_zh": "对照铁、铜和银的活动性顺序。如果只用两种金属和中间金属的一种可溶性盐，分别应怎样选择？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -540,7 +601,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t05",
-      "name_zh": "“两盐夹一金”方案设计与借助稀酸辅助判断氢前/氢后金属的极简试剂优化",
+      "name_zh": "用一种金属和两种盐溶液比较活动性，判断稀酸能否替代盐溶液",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -559,8 +620,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_activity_exp_design",
-        "jc_metal_k_ca_na_salt_trap",
-        "jc_exp_control_var_missing"
+        "jc_metal_activity_cu_acid",
+        "jc_metal_k_ca_na_salt_trap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -569,7 +630,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":5,"title_zh":"“两盐夹一金”方案设计与借助稀酸辅助判断氢前/氢后金属的极简试剂优化"}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 4,
+          "subtitle_zh": "图中两种盐混在一起。若分开试验，检验锌、铜、银的活动性顺序时，应选哪种金属分别与哪两种盐接触？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -596,8 +661,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_exp_control_var_missing",
         "jc_metal_activity_exp_design",
-        "jc_exp_control_var_missing"
+        "jc_metal_activity_cu_acid"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -606,7 +672,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":1,"title_zh":"金属活动性对比实验控制变量审查（金属表面打磨、形状颗粒度、酸种类与浓度、温度统一）"}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 1,
+          "subtitle_zh": "在足量稀盐酸一栏用相同质量的锌和铁比较产氢量。若要比较反应快慢，还须控制哪些变量和测量什么量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -615,7 +685,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t06",
-      "name_zh": "等质量金属 + 足量酸产氢“质量-时间”曲线：斜率定速率（活动性）、平台定产量（$m_{\\text{H}_2}\\propto \\text{价}/A_r$，$\\text{Al}>\\text{Mg}>\\text{Fe}>\\text{Zn}$）",
+      "name_zh": "等质量金属与足量同种稀酸的产氢曲线，区分斜率和平台高度",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -635,8 +705,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_acid_curve_slope_h2",
-        "jc_metal_fe_fe3_in_acid",
-        "jc_eq_stoich_ratio_coef_miss"
+        "jc_eq_table_mass_excess",
+        "jc_eq_stoich_impurity_raw"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -645,7 +715,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"等质量金属 + 足量酸产氢“质量-时间”曲线：斜率定速率（活动性）、平台定产量（m(H₂) 价/Aᵣ，Al＞Mg＞Fe＞Zn）"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 5,
+          "subtitle_zh": "切到稀盐酸，比较等质量的铁和锌。横轴是投入金属的质量，图线斜率能不能当作反应速率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -654,7 +728,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t06",
-      "name_zh": "足量金属 + 等质量等浓度酸产氢曲线：斜率仍看活动性，但最终平台等高（由酸中氢质量决定）",
+      "name_zh": "足量金属与等量同浓度稀盐酸充分反应时的产氢量及影响反应速率的条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -673,7 +747,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_acid_curve_slope_h2",
-        "jc_eq_table_mass_excess"
+        "jc_eq_table_mass_excess",
+        "jc_eq_stoich_impurity_raw"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -682,7 +757,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":4,"title_zh":"足量金属 + 等质量等浓度酸产氢曲线：斜率仍看活动性，但最终平台等高（由酸中氢质量决定）"}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 4,
+          "subtitle_zh": "图中稀盐酸足量。若反过来使同样多的稀盐酸都被完全消耗，决定产氢量的物质换成了什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -691,7 +770,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t06",
-      "name_zh": "产氢量-加金属质量（或加酸质量）折线图及不纯金属样品（含 $\\text{Mg}/\\text{Al}/\\text{Cu}$ 杂质）平均值极值判断",
+      "name_zh": "加入金属或酸的质量与产氢量的关系及含杂质样品的极值判断",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -710,9 +789,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_eq_table_mass_excess",
         "jc_metal_acid_curve_slope_h2",
-        "jc_eq_stoich_impurity_raw",
-        "jc_metal_fe_fe3_in_acid"
+        "jc_eq_stoich_impurity_raw"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -721,7 +800,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":2,"title_zh":"产氢量-加金属质量（或加酸质量）折线图及不纯金属样品（含 Mg/Al/Cu 杂质）平均值极值判断"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 3,
+          "subtitle_zh": "换成稀盐酸，从直线读出每克铁生成的氢气质量。若等质量样品中含有不与酸反应的杂质，读数会怎样变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -730,7 +813,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t07",
-      "name_zh": "“远距离优先置换”原则：一种金属入两种盐溶液（如 $\\text{Zn}$ 入 $\\text{AgNO}_3+\\text{Cu(NO}_3)_2$）反应先后顺序",
+      "name_zh": "锌与硝酸银、硝酸铜混合溶液充分反应时的产物与用量关系",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -749,8 +832,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_filtrate_order_err",
-        "jc_metal_k_ca_na_salt_trap",
-        "jc_metal_fe_fe3_in_acid"
+        "jc_metal_mass_change_sol",
+        "jc_metal_k_ca_na_salt_trap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -759,7 +842,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":3,"title_zh":"“远距离优先置换”原则：一种金属入两种盐溶液（如 Zn 入 AgNO₃+Cu(NO₃)₂）反应先后顺序"}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 3,
+          "subtitle_zh": "从少量锌开始逐档增加，找出银离子和铜离子恰好耗尽的位置。为什么滤液中还有银离子时滤渣不含铜？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -768,7 +855,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t07",
-      "name_zh": "单一金属入双盐溶液的滤渣/滤液五区间成分分段推断及结合现象（加稀盐酸冒泡/滤液蓝色）锁区间",
+      "name_zh": "依据滤液颜色和滤渣与酸的反应判断混合盐溶液中金属的置换进度",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -787,7 +874,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_metal_filtrate_order_err",
-        "jc_metal_fe_fe3_in_acid",
+        "jc_metal_mass_change_sol",
         "jc_metal_activity_cu_acid"
       ],
       "verifier_binding": {
@@ -797,7 +884,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"单一金属入双盐溶液的滤渣/滤液五区间成分分段推断及结合现象（加稀盐酸冒泡/滤液蓝色）锁区间"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 5,
+          "subtitle_zh": "逐档比较滤渣和滤液。若滤渣中加稀盐酸有气泡，哪些金属一定在滤渣里？滤液中还会有铜离子吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -826,7 +917,7 @@
       "misconception_codes": [
         "jc_metal_filtrate_order_err",
         "jc_metal_fe_fe3_in_acid",
-        "jc_metal_k_ca_na_salt_trap"
+        "jc_metal_mass_change_sol"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -835,7 +926,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":2,"title_zh":"两种金属入单一盐溶液（如 Zn+Fe 入 CuSO₄）先后置换区间推断与滤渣滴酸验证"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 3,
+          "subtitle_zh": "图中投入一种金属、溶液里有两种盐。若改为铁和锌一起加入硫酸铜溶液，如何判断先消耗哪种金属？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -865,7 +960,7 @@
       "misconception_codes": [
         "jc_metal_mass_change_sol",
         "jc_metal_filtrate_order_err",
-        "jc_metal_fe_fe3_in_acid"
+        "jc_metal_k_ca_na_salt_trap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -874,7 +969,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":5,"title_zh":"金属入混合盐溶液过程中溶液质量随加入金属质量变化的折线拐点定量分析"}
+        "default_params": {
+          "added_metal": "Zn",
+          "added_mass_step": 4,
+          "subtitle_zh": "找出银、铜两条线各自转为水平的位置。要画溶液质量的变化，还需把哪种金属的溶解量加回来？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -902,8 +1001,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_co_reduction_order_tail",
-        "jc_eq_missing_cond_arrow",
-        "jc_obs_conclusion_as_phenom"
+        "jc_eq_stoich_impurity_raw",
+        "jc_eq_stoich_ratio_coef_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -911,8 +1010,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"常见铁矿石（赤铁矿 Fe₂O₃、磁铁矿 Fe₃O₄）与一氧化碳还原氧化铁实验装置、现象与尾气处理"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "先看一氧化碳变为二氧化碳。若氧由氧化铁提供，铁矿石失去了什么？尾气为什么仍可能有毒？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -921,7 +1023,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t08",
-      "name_zh": "工业高炉炼铁原料（铁矿石、焦炭造 $\\text{CO}$ 与供热、石灰石造渣）及含杂质赤铁矿炼得生铁的双向纯度计算",
+      "name_zh": "高炉炼铁中原料的作用及从铁矿石纯度换算生铁质量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -942,8 +1044,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_eq_stoich_impurity_raw",
-        "jc_eq_stoich_ratio_coef_miss",
-        "jc_alloy_pure_metal_prop"
+        "jc_co_reduction_order_tail",
+        "jc_eq_stoich_ratio_coef_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -951,8 +1053,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":5,"title_zh":"工业高炉炼铁原料（铁矿石、焦炭造 CO 与供热、石灰石造渣）及含杂质赤铁矿炼得生铁的双向纯度计算"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "carbon",
+          "subtitle_zh": "看碳生成一氧化碳的路径，再找碳酸钙受热后的含碳产物。焦炭和石灰石在高炉里的作用有什么不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -961,7 +1066,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t08",
-      "name_zh": "炼铁实验还原产物（$\\text{Fe}$ 与 $\\text{Fe}_3\\text{O}_4$ 均可被磁铁吸引）加硫酸铜溶液或稀盐酸的成分鉴别",
+      "name_zh": "区分铁和四氧化三铁，检验还原产物中是否含铁",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -980,9 +1085,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jc_metal_fe_fe3_in_acid",
+        "jc_obs_conclusion_as_phenom",
         "jc_co_reduction_order_tail",
-        "jc_exp_control_var_missing"
+        "jc_metal_fe_fe3_in_acid"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -991,7 +1096,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":1,"title_zh":"炼铁实验还原产物（Fe 与 Fe₃O₄ 均可被磁铁吸引）加硫酸铜溶液或稀盐酸的成分鉴别"}
+        "default_params": {
+          "added_metal": "Fe",
+          "added_mass_step": 3,
+          "subtitle_zh": "对照铁与铜盐溶液、稀盐酸的不同反应。还原产物能被磁铁吸引时，怎样进一步检查其中是否有铁单质？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1000,7 +1109,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t09",
-      "name_zh": "铁钉锈蚀三支试管控制变量探究（蒸馏水煮沸除氧+植物油液封、干燥剂除水、水氧共存对照）",
+      "name_zh": "通过对照实验研究水和氧气对铁锈蚀的影响",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -1018,8 +1127,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jc_exp_control_var_missing",
         "jc_iron_rust_single_factor",
-        "jc_exp_control_var_missing"
+        "jc_mass_conserv_open_gas"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1027,8 +1137,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":2,"title_zh":"铁钉锈蚀三支试管控制变量探究（蒸馏水煮沸除氧+植物油液封、干燥剂除水、水氧共存对照）"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "铁生锈会消耗氧气。若要分别检验氧气和水的作用，应让哪一组只缺氧，哪一组只缺水？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1037,7 +1153,7 @@
       "subject_id": "j_chem",
       "unit_id": "j_chem.u07",
       "topic_id": "j_chem.u07.t09",
-      "name_zh": "铁锈主要成分（$\\text{Fe}_2\\text{O}_3\\cdot x\\text{H}_2\\text{O}$ 疏松多孔加速锈蚀）、防锈三大措施与金属资源保护四途径",
+      "name_zh": "铁锈的成分和结构、防锈措施与金属资源保护",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1057,7 +1173,7 @@
       "misconception_codes": [
         "jc_iron_rust_single_factor",
         "jc_alloy_pure_metal_prop",
-        "jc_prop_vs_change_mix"
+        "jc_mass_conserv_open_gas"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1065,8 +1181,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Fe","added_mass_step":3,"title_zh":"铁锈主要成分（Fe₂O₃· xH₂O 疏松多孔加速锈蚀）、防锈三大措施与金属资源保护四途径"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 0,
+          "subtitle_zh": "图中耗氧不完全时气体还有剩余。联系铁锈的疏松结构，解释铁锈为何不能阻止水和氧气继续接触铁。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1095,8 +1217,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jc_iron_rust_single_factor",
-        "jc_airtight_check_no_seal",
-        "jc_exp_control_var_missing"
+        "jc_mass_conserv_open_gas",
+        "jc_airtight_check_no_seal"
       ],
       "verifier_binding": {
         "plugin": "rubric",
@@ -1104,8 +1226,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_metal_activity_rack_v1",
-        "default_params": {"added_metal":"Zn","added_mass_step":4,"title_zh":"暖宝宝铁粉吸氧放热、食盐水/酸加速锈蚀数字化压强与氧浓度曲线分析"}
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 21,
+          "fuel": 1,
+          "subtitle_zh": "铁粉包吸氧时还会放热。若用密闭容器测量压强，为什么应把温度变化和氧气减少的作用分开考虑？"
+        }
       },
       "template_quality": "dedicated_verified"
     }
