@@ -2085,7 +2085,7 @@ export const UserMessage = memo(function UserMessage({
         ) : (
           <div
             data-turn-bubble="true"
-            className="rounded-2xl border border-border/60 bg-[var(--secondary)] px-4 py-2.5 text-[14.5px] leading-[1.62] text-[var(--foreground)]"
+            className="rounded-2xl border border-border/60 bg-secondary px-4 py-2.5 text-sm leading-relaxed text-foreground"
           >
             {snap?.readingSelection ? (
               <ReadingPassageQuote

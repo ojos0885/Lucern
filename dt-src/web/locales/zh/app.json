@@ -12185,5 +12185,8 @@
   "reader.margin.example": "举例子",
   "reader.margin.trap": "易错点",
   "reader.margin.whyPrompt": "请根据当前页，说明关键结论成立的条件和推导过程。",
-  "reader.margin.trapPrompt": "请指出这页最容易混淆的两个概念，并说明如何区分。"
+  "reader.margin.trapPrompt": "请指出这页最容易混淆的两个概念，并说明如何区分。",
+  "settings.studyPreview.problem": "第 Ⅲ 问　以 8 Hz 采样 9 Hz 余弦波，为什么它和 1 Hz 的波形有相同的采样值？",
+  "settings.studyPreview.sequence": "离散序列（discrete sequence）$x[n]=\\delta[n+1]$ 只在 $n=-1$ 时取值 1。",
+  "settings.studyPreview.unsaved": "本次显示已更改，尚未保存。"
 }

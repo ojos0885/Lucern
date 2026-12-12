@@ -271,6 +271,12 @@
     --dt-text-reading: 17px;
     --dt-leading-reading: 1.75;
     --dt-weight-reading: 400;
+    --dt-text-reading-serif: 18px;
+    --dt-leading-reading-serif: 1.75;
+    --dt-weight-reading-serif: 400;
+    --dt-text-lesson-section: 20px;
+    --dt-leading-lesson-section: 28px;
+    --dt-weight-lesson-section: 600;
     --dt-text-reading-h1: 1.28em;
     --dt-leading-reading-h1: 1.32;
     --dt-weight-reading-h1: 600;

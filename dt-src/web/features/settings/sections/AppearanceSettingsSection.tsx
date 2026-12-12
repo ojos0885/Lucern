@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import {
   CONTENT_FONT_SCALES,
   CONTENT_LINE_SPACING,
@@ -16,6 +16,7 @@ import { useComposerPetEnabled } from "@/components/chat/home/ComposerPet";
 import { writeComposerPetEnabled, writeComposerPetPosition } from "@/lib/composer-pet";
 import { useUiSettings } from "@/features/settings/store";
 import { themeChoices } from "@/features/settings/theme-choices";
+import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
 import { ThemePreviewCard } from "@/components/settings/ThemePreviewCard";
 import { useStudioSettingsCopy } from "@/hooks/useStudioSettingsCopy";
 import type { ProseFont, Theme } from "@/lib/theme";
@@ -42,6 +43,11 @@ summary = f"First twenty Fibonacci values rendered with the selected syntax them
 print(summary)
 `;
 
+const MixedText = dynamic(() =>
+  import("@/shared/ui/InlineMathText").then(module => module.InlineMathText),
+  { loading: () => <span className="inline-block min-h-12" aria-busy /> },
+);
+
 const RichCodeBlockPreview = dynamic(
   () => import("@/components/common/RichCodeBlock"),
   { ssr: false },
@@ -60,6 +66,7 @@ export default function AppearanceSettingsPage() {
     updateContentFontScale,
     updateContentLineSpacing,
     resetLearningText,
+    retryLearningText,
     codeBlockTheme,
     codeBlockShowLineNumbers,
     codeBlockWrapLongLines,
@@ -71,6 +78,11 @@ export default function AppearanceSettingsPage() {
     updateCodeBlockShowLineNumbers,
     updateCodeBlockWrapLongLines,
   } = useUiSettings();
+  // Preview the nearest rung during a drag. Persist just the final value.
+  const [previewScale, setPreviewScale] = useState<ContentFontScale | null>(null);
+  const scale = previewScale ?? contentFontScale;
+  const scaleIndex = CONTENT_FONT_SCALES.indexOf(scale);
+  const maxIndex = CONTENT_FONT_SCALES.length - 1;
   const composerPetEnabled = useComposerPetEnabled();
 
   const paletteOptions: ReadonlyArray<{ id: Theme; label: string }> = [
@@ -209,108 +221,99 @@ export default function AppearanceSettingsPage() {
             "Scale learning content while keeping navigation and controls the same size.",
           )}
           control={
-            <select
-              aria-label={t("Learning text size")}
-              value={contentFontScale}
-              onChange={(event) =>
-                void updateContentFontScale(
-                  Number(event.target.value) as ContentFontScale,
-                )
-              }
-              className={selectClass}
-            >
-              {CONTENT_FONT_SCALES.map((scale) => (
-                <option key={scale} value={scale} className={selectOptionClass}>
-                  {scale}%
-                </option>
-              ))}
-            </select>
+            <div className="flex w-64 max-w-full items-center gap-4">
+              <input
+                className="lk-slider min-h-11 min-w-0 cursor-pointer"
+                type="range"
+                aria-label={t("Learning text size")}
+                aria-valuetext={`${scale}%`}
+                min={0} max={maxIndex} step={1} value={scaleIndex}
+                style={{ "--pct": `${scaleIndex / maxIndex * 100}%` } as CSSProperties}
+                onPointerDown={event => {
+                  if (event.button !== 0) return;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  setPreviewScale(contentFontScale);
+                }}
+                onPointerUp={event => {
+                  const value = CONTENT_FONT_SCALES[event.currentTarget.valueAsNumber];
+                  setPreviewScale(null);
+                  if (value !== contentFontScale) void updateContentFontScale(value);
+                }}
+                onLostPointerCapture={() => setPreviewScale(null)}
+                onPointerCancel={() => setPreviewScale(null)}
+                onChange={event => {
+                  const value = CONTENT_FONT_SCALES[event.currentTarget.valueAsNumber];
+                  if (previewScale !== null) setPreviewScale(value);
+                  else void updateContentFontScale(value);
+                }}
+              />
+              <output className="w-14 shrink-0 text-right text-sm font-medium tabular-nums">{scale}%</output>
+            </div>
           }
         />
         <SettingRow
           title={t("Line spacing")}
           description={t("Choose the space between lines of learning text.")}
           control={
-            <select
-              aria-label={t("Learning line spacing")}
+            <SegmentedChoice<ContentLineSpacing>
+              label={t("Learning line spacing")}
               value={contentLineSpacing}
-              onChange={(event) =>
-                void updateContentLineSpacing(
-                  event.target.value as ContentLineSpacing,
-                )
-              }
-              className={selectClass}
-            >
-              <option value="compact" className={selectOptionClass}>
-                {t("Compact")}
-              </option>
-              <option value="normal" className={selectOptionClass}>
-                {t("Normal")}
-              </option>
-              <option value="relaxed" className={selectOptionClass}>
-                {t("Relaxed")}
-              </option>
-            </select>
+              options={[
+                { value: "compact", label: t("Compact") },
+                { value: "normal", label: t("Normal") },
+                { value: "relaxed", label: t("Relaxed") },
+              ]}
+              onChange={value => void updateContentLineSpacing(value)}
+            />
           }
         />
         <SettingRow
           title={studioCopy("prose_font_title")}
           description={studioCopy("prose_font_desc")}
           control={
-            <select
-              aria-label={studioCopy("prose_font_title")}
+            <SegmentedChoice<ProseFont>
+              label={studioCopy("prose_font_title")}
               value={proseFont}
-              onChange={(event) =>
-                void updateProseFont(event.target.value as ProseFont)
-              }
-              className={selectClass}
-            >
-              <option value="sans" className={selectOptionClass}>
-                {studioCopy("prose_font_sans")}
-              </option>
-              <option value="serif" className={selectOptionClass}>
-                {studioCopy("prose_font_serif")}
-              </option>
-            </select>
+              options={[
+                { value: "sans", label: studioCopy("prose_font_sans") },
+                { value: "serif", label: studioCopy("prose_font_serif") },
+              ]}
+              onChange={value => void updateProseFont(value)}
+            />
           }
         />
-        <div className="border-t border-border/50 py-4">
-          <div className="mb-3 text-[13.5px] font-medium">
-            {t("Learning text preview")}
+        <div className="border-t border-border py-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-medium">{t("Learning text preview")}</h3>
+            <button
+              type="button"
+              onClick={() => void resetLearningText()}
+              className="min-h-11 rounded-md px-2 text-sm font-medium text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t("Reset learning text")}
+            </button>
           </div>
+          {retryLearningText && (
+            <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+              {t("settings.studyPreview.unsaved")}
+              <button type="button" onClick={() => void retryLearningText()}
+                className="min-h-11 px-2 font-medium text-primary hover:underline">
+                {t("Retry")}
+              </button>
+            </div>
+          )}
           <div
             data-testid="learning-text-preview"
             data-prose-font={proseFont}
-            className={`learning-text dt-learning-prose space-y-3 rounded-xl border border-border/60 bg-muted/45 p-4 [overflow-wrap:anywhere] ${
-              proseFont === "serif" ? "font-serif" : "font-sans"
-            }`}
-            style={
-              {
-                "--learning-text-base": "16px",
-                "--learning-font-scale": contentFontScale / 100,
-                "--learning-line-height":
-                  CONTENT_LINE_SPACING[contentLineSpacing],
-              } as CSSProperties
-            }
+            className="learning-text dt-learning-prose dt-study-prose space-y-2 border-l-2 border-primary/60 pl-5"
+            style={{
+              "--learning-font-scale": scale / 100,
+              "--learning-line-height": CONTENT_LINE_SPACING[contentLineSpacing],
+            } as CSSProperties}
           >
-            <p lang="en">
-              {
-                "Learning starts with a question. Explore an idea, connect it to what you know, and explain it in your own words."
-              }
-            </p>
-            <p lang="zh">
-              {
-                "学习从一个问题开始。探索新的想法，将它与已有的知识联系起来，再用自己的语言解释。"
-              }
-            </p>
+            <p><MixedText text={t("settings.studyPreview.problem")} /></p>
+            <p><MixedText text={t("settings.studyPreview.sequence")} /></p>
           </div>
-          <button
-            type="button"
-            onClick={() => void resetLearningText()}
-            className="mt-4 rounded-md border border-[var(--border)] px-3 py-2 text-[13px] font-medium transition-colors hover:bg-[var(--muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-          >
-            {t("Reset learning text")}
-          </button>
         </div>
       </SettingSection>
 

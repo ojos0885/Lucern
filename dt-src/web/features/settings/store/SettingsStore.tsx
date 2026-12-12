@@ -72,7 +72,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     loadSettings, updateTheme, updateSystemLightTheme, updateSystemDarkTheme,
     updateProseFont, updateLanguage, updateResponseLanguage, updateCodeBlockTheme,
     updateCodeBlockShowLineNumbers, updateCodeBlockWrapLongLines,
-    updateContentFontScale, updateContentLineSpacing, resetLearningText, editedUi,
+    updateContentFontScale, updateContentLineSpacing, resetLearningText, retryLearningText, editedUi,
   } = appearance;
   const {
     mutateCatalog, embeddingDefaultDim, addProfile, removeActiveProfile, addModel,
@@ -113,6 +113,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       updateContentFontScale,
       updateContentLineSpacing,
       resetLearningText,
+      retryLearningText,
       toast,
       setToast,
       focusModel,
@@ -238,6 +239,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       updateContentFontScale,
       updateContentLineSpacing,
       resetLearningText,
+      retryLearningText,
       updateTheme,
       updateSystemLightTheme,
       updateSystemDarkTheme,

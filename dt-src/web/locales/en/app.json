@@ -12185,5 +12185,8 @@
   "reader.margin.example": "Example",
   "reader.margin.trap": "Pitfalls",
   "reader.margin.whyPrompt": "Using the current page, explain the conditions and steps behind the main result.",
-  "reader.margin.trapPrompt": "Which two ideas on this page are easy to confuse, and how can I tell them apart?"
+  "reader.margin.trapPrompt": "Which two ideas on this page are easy to confuse, and how can I tell them apart?",
+  "settings.studyPreview.problem": "Part Ⅲ　When sampled at 8 Hz, why do 9 Hz and 1 Hz cosine waves have the same samples?",
+  "settings.studyPreview.sequence": "In the discrete sequence $x[n]=\\delta[n+1]$, only the sample at $n=-1$ equals 1.",
+  "settings.studyPreview.unsaved": "Your preference is active in this view. It hasn’t been saved."
 }
