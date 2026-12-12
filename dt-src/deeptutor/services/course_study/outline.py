@@ -165,7 +165,7 @@ def propose_outline(store: StudyStore, body: ProposeStudyOutline) -> StudyOutlin
                     topics=[body.goal[:80]],
                 )
             )
-    seen: set[tuple[str, int]] = set()
+    seen: set[tuple[str, int | None, str | None]] = set()
     for source in body.sources:
         manifest = check_excerpt(store, settings, source)
         if span := body.page_range:
@@ -199,9 +199,11 @@ def propose_outline(store: StudyStore, body: ProposeStudyOutline) -> StudyOutlin
         except (OSError, ReadingError) as exc:
             raise StudyError("outline_unavailable", 409) from exc
         fallback = manifest.title or manifest.filename
-        for locator, title in rows or [(source.locator or 1, fallback)]:
-            key = (source.material_id, locator)
-            if not 1 <= locator <= manifest.unit_count or key in seen:
+        # A file without headings is a whole-file reference. The reader may
+        # open at its beginning, but this is not evidence for page one.
+        for locator, title in rows or [(source.locator, fallback)]:
+            key = (source.material_id, locator, source.quote)
+            if key in seen or (locator is not None and not 1 <= locator <= manifest.unit_count):
                 continue
             seen.add(key)
             anchor = source.model_copy(update={"locator": locator})

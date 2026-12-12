@@ -917,3 +917,17 @@ def test_consultation_replay_does_not_reserve_or_settle_twice(study, tmp_path, m
         assert conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone() == (2,)
         assert conn.execute("SELECT COUNT(*) FROM usage_reservations").fetchone() == (0,)
         assert conn.execute("SELECT COUNT(*) FROM llm_call_starts").fetchone() == (0,)
+
+
+def test_a_course_file_with_no_headings_does_not_assert_page_one(study, monkeypatch):
+    s = study
+    monkeypatch.setattr(s.reader, "outline", lambda *_: [])
+    draft = s.client.post(s.url + "/outline/preview", json={"sources": s.sources[:1]}).json()
+    (lesson,) = draft["lessons"]
+    assert lesson["source"]["material_id"] == s.sources[0]["material_id"]
+    assert lesson["source"]["locator"] is None
+    specific = s.client.post(
+        s.url + "/outline/preview", json={"sources": [{**s.sources[0], "locator": 1}]}
+    ).json()
+    assert specific["lessons"][0]["source"]["locator"] == 1
+    assert s.client.get(s.url).json()["outline"]["lessons"] == []
