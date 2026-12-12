@@ -636,18 +636,19 @@ export const PdfDocumentView = memo(function PdfDocumentView({
   const captureAnchor = useCallback(() => {
     const root = scrollRef.current;
     if (!root || !doc || resizeAnchorRef.current) return;
-    const anchor = layoutIndexRef.current.anchorAt(root.scrollTop);
+    const anchor = layoutIndexRef.current.anchorAt(root.scrollTop, root.clientHeight);
     if (anchor) resizeAnchorRef.current = { doc, ...anchor };
   }, [doc]);
 
-  // Scale around the line at the top of the viewport, not the beginning of
-  // a potentially thousand-page spacer. Read the *old* layout just before
-  // committing, including any scrolling during a burst of zoom changes.
+  // Preview and commit around the same line on the active page. Read
+  // the old layout again at commit in case the user scrolled during zoom.
   useLayoutEffect(() => {
     const preview = previewRef.current;
     const root = scrollRef.current;
     if (!preview || !root || safeZoom === committedZoom) return;
-    preview.style.transformOrigin = `center ${root.scrollTop - PAGE_GAP}px`;
+    const anchor = layoutIndexRef.current.anchorAt(root.scrollTop, root.clientHeight);
+    const origin = root.scrollTop - PAGE_GAP + (anchor?.viewportOffset ?? 0);
+    preview.style.transformOrigin = `center ${origin}px`;
     return () => { preview.style.transformOrigin = ""; };
   }, [safeZoom, committedZoom, doc, effectivePageWidth]);
   useEffect(() => {

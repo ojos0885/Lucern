@@ -217,6 +217,30 @@ describe("PDF reading position during layout changes", () => {
     expect(view.onVisibleLocatorChange.mock.calls.every(([locator]) => locator === 99)).toBe(true);
   });
 
+  it("keeps the active page and its margin when a previous page tail is still visible", async () => {
+    const view = await openReader();
+    const { root, onVisibleLocatorChange } = view;
+    await scrollTo(root, 98, 0.8);
+    expect(onVisibleLocatorChange).toHaveBeenLastCalledWith(99);
+    const margin = () => pageTop(pageAt(root, 99)) - root.scrollTop;
+    const initial = margin();
+    expect(initial).toBeGreaterThan(GAP);
+    expect(initial).toBeLessThan(viewportHeight / 2);
+    onVisibleLocatorChange.mockClear();
+
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={2.25} />);
+    const preview = root.querySelector<HTMLElement>("[data-layout-revision]")!;
+    expect(preview.style.transformOrigin).toContain(String(pageTop(pageAt(root, 99)) - GAP));
+    await waitFor(() => expect(pageAt(root, 99).style.width).toBe("1350px"));
+    expect(margin()).toBeCloseTo(initial, 5);
+    await resize(848);
+    expect(margin()).toBeCloseTo(initial, 5);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1} />);
+    await waitFor(() => expect(pageAt(root, 99).style.width).toBe("800px"));
+    expect(margin()).toBeCloseTo(initial, 5);
+    expect(onVisibleLocatorChange.mock.calls.every(([locator]) => locator === 99)).toBe(true);
+  });
+
   it("uses the latest scroll for rapid zoom changes and clears cancelled zoom previews", async () => {
     const view = await openReader();
     await scrollTo(view.root, 33);

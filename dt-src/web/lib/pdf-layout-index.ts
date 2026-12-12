@@ -45,10 +45,13 @@ export class PageLayoutIndex {
   }
   /** Capture against the committed geometry. A CSS zoom preview already
    * changes DOM rects, and a new layout can clamp scrollTop before paint. */
-  anchorAt(scrollTop: number) {
+  anchorAt(scrollTop: number, viewportHeight: number) {
     if (!this.count || !this.width) return null;
     const y = scrollTop - this.gap;
-    let locator = this.locatorAt(y);
+    // The reader reports the page under the viewport centre. If only the
+    // tail of its predecessor remains above it, pin the current page's top
+    // at the same screen offset instead of enlarging that tail.
+    let locator = this.locatorAt(y <= 0 ? y : y + viewportHeight / 2);
     if (locator < this.count && y >= this.tops[locator] + this.height(locator)) {
       locator += 1;
     }
