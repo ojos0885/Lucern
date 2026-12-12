@@ -42,6 +42,9 @@ logger = logging.getLogger(__name__)
 # Default subpath under the user root for library files
 _LIBRARY_FILES_SUBDIR = ("workspace", "library", "files")
 _LIBRARY_DB_SUBDIR = ("workspace", "library")
+# Bound the lock table independently of the number of documents. Hot hits
+# on unrelated digests can stream their verification without a SQLite writer.
+_DIGEST_LOCKS = tuple(threading.Lock() for _ in range(256))
 
 
 def _sha256(data: bytes) -> str:
@@ -107,10 +110,6 @@ class FileLibraryStore:
             root = get_path_service().get_user_root().joinpath(*_LIBRARY_FILES_SUBDIR).resolve()
         self._root = root
         self._db_path = db_path
-        # Serializes the check-then-write-then-insert sequence in
-        # _add_file_sync so concurrent uploads of identical content cannot
-        # both miss the dedup lookup and create duplicate rows/files.
-        self._add_lock = threading.Lock()
         self._init_db()
 
     # ------------------------------------------------------------------
@@ -155,8 +154,7 @@ class FileLibraryStore:
             )
             # A plain index isn't enough to prevent duplicate active rows for
             # the same content — enforce it at the DB layer too (belt and
-            # suspenders alongside the _add_lock in _add_file_sync, which is
-            # the primary guard within a single process).
+            # suspenders alongside the write transaction in _add_file_sync).
             conn.execute("DROP INDEX IF EXISTS idx_library_sha256")
             try:
                 conn.execute(
@@ -180,7 +178,10 @@ class FileLibraryStore:
 
     def _file_path(self, library_path: str) -> Path:
         """Return the absolute Path for a relative library_path."""
-        return (self._root / library_path).resolve()
+        path = self._root / library_path
+        if path.is_symlink() or not path.resolve().is_relative_to(self._root.resolve()):
+            raise ValueError("Invalid file library path")
+        return path.resolve()
 
     def _ensure_root(self) -> None:
         self._root.mkdir(parents=True, exist_ok=True)
@@ -189,10 +190,13 @@ class FileLibraryStore:
         target = self._file_path(library_path)
         self._ensure_root()
         target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_suffix(target.suffix + ".tmp")
+        tmp = target.with_name(f".{uuid.uuid4().hex}.tmp")
         try:
-            with tmp.open("wb") as fh:
-                fh.write(data)
+            with tmp.open("xb") as fh:
+                if fh.write(data) != len(data):
+                    raise OSError("Incomplete library file write")
+                fh.flush()
+                os.fsync(fh.fileno())
             os.replace(tmp, target)
         finally:
             if tmp.exists():
@@ -243,29 +247,47 @@ class FileLibraryStore:
         filename: str,
         mime_type: str,
     ) -> dict[str, Any]:
-
         sha = _sha256(data)
-        now = time.time()
+        new_path = None
+        try:
+            # Serialize lookup, verification and repair across store instances
+            # and processes, including the case where no row exists yet.
+            with _DIGEST_LOCKS[int(sha[:2], 16)], self._connect() as conn:
+                hit = conn.execute(
+                    "SELECT * FROM library_files WHERE sha256 = ? AND is_deleted = 0",
+                    (sha,),
+                ).fetchone()
+                if (
+                    hit is not None
+                    and hit["size_bytes"] == len(data)
+                    and self._matches(self._file_path(hit["library_path"]), len(data), sha)
+                ):
+                    return self._row_to_entry(dict(hit))
 
-        with self._add_lock, self._connect() as conn:
-            # Check for existing active entry with same hash
-            existing = conn.execute(
-                "SELECT * FROM library_files WHERE sha256 = ? AND is_deleted = 0",
-                (sha,),
-            ).fetchone()
-            if existing is not None:
-                return self._row_to_entry(dict(existing))
+                # Re-read under the writer lock. Another process may have
+                # inserted or repaired the entity during our initial read.
+                conn.execute("BEGIN IMMEDIATE")
+                existing = conn.execute(
+                    "SELECT * FROM library_files WHERE sha256 = ? AND is_deleted = 0",
+                    (sha,),
+                ).fetchone()
+                if existing is not None:
+                    row = dict(existing)
+                    path = self._file_path(row["library_path"])
+                    if not self._matches(path, len(data), sha):
+                        self._write_file(row["library_path"], data)
+                    if row["size_bytes"] != len(data):
+                        conn.execute(
+                            "UPDATE library_files SET size_bytes=? WHERE id=?",
+                            (len(data), row["id"]),
+                        )
+                        row["size_bytes"] = len(data)
+                    return self._row_to_entry(row)
 
-            # Generate unique id and path
-            file_id = str(uuid.uuid4())
-            ext = Path(filename).suffix or ""
-            library_path = f"{file_id}{ext}"
-
-            # Ensure directory exists and write atomically
-            self._ensure_root()
-            self._write_file(library_path, data)
-
-            try:
+                file_id = str(uuid.uuid4())
+                new_path = f"{file_id}{Path(filename).suffix}"
+                self._write_file(new_path, data)
+                now = time.time()
                 conn.execute(
                     """
                     INSERT INTO library_files
@@ -273,35 +295,38 @@ class FileLibraryStore:
                          created_at, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (file_id, sha, filename, mime_type, len(data), library_path, now, now),
+                    (file_id, sha, filename, mime_type, len(data), new_path, now, now),
                 )
+                row = conn.execute("SELECT * FROM library_files WHERE id=?", (file_id,)).fetchone()
                 conn.commit()
-            except sqlite3.IntegrityError:
-                # Lost a race against the partial unique index — the
-                # in-process _add_lock only serializes this process, so a
-                # second worker process could still get here first. Discard
-                # the file we just wrote and return the winning entry.
-                self._delete_file(library_path)
-                winner = conn.execute(
-                    "SELECT * FROM library_files WHERE sha256 = ? AND is_deleted = 0",
-                    (sha,),
-                ).fetchone()
-                if winner is not None:
-                    return self._row_to_entry(dict(winner))
-                raise
+                return self._row_to_entry(dict(row))
+        except BaseException:
+            if new_path is not None:
+                self._discard_unreferenced(new_path)
+            raise
 
-            return {
-                "id": file_id,
-                "sha256": sha,
-                "filename": filename,
-                "mime_type": mime_type,
-                "size_bytes": len(data),
-                "library_path": library_path,
-                "created_at": now,
-                "updated_at": now,
-                "is_deleted": False,
-                "deleted_at": None,
-            }
+    @staticmethod
+    def _matches(path: Path, size: int, digest: str) -> bool:
+        try:
+            if path.stat().st_size != size:
+                return False
+            with path.open("rb") as stream:
+                return hashlib.file_digest(stream, "sha256").hexdigest() == digest
+        except FileNotFoundError:
+            return False
+
+    def _discard_unreferenced(self, library_path: str) -> None:
+        # A COMMIT can succeed before its acknowledgement fails. Check on
+        # a fresh transaction after closing the writer, including deleted rows.
+        try:
+            with self._connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                if not conn.execute(
+                    "SELECT 1 FROM library_files WHERE library_path=?", (library_path,)
+                ).fetchone():
+                    self._delete_file(library_path)
+        except Exception:
+            logger.exception("Could not establish library file ownership for %s", library_path)
 
     async def get_file(self, file_id: str) -> dict[str, Any] | None:
         """Return the entry for *file_id*, or None if not found."""

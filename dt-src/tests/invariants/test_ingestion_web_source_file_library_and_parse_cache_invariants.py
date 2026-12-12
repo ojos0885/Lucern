@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
+import sqlite3
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -16,6 +18,8 @@ import pytest
 from deeptutor.knowledge import add_documents as documents
 from deeptutor.knowledge.manager import KnowledgeBaseManager
 from deeptutor.multi_user.context import get_current_user
+from deeptutor.services.parsing import cache, service, signature
+from deeptutor.services.storage.file_library import FileLibraryStore
 from deeptutor.services.web_source import crawler, robots, sync
 from deeptutor.services.web_source.repository import SQLiteWebSourceSyncRepository
 from deeptutor.tools import web_fetch
@@ -480,3 +484,122 @@ async def test_byte_and_char_flags_and_heading_describe_saved_prefix(site, monke
     monkeypatch.setattr(crawler, "MAX_RESPONSE_BYTES", 5)
     limited, _ = await site({"": "abcde文"})
     assert limited.pages[0].bytes_truncated and "�" not in limited.pages[0].markdown
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("damage", [None, b"bad", b"BAD DATA"])
+async def test_file_library_reupload_repairs_one_entity_across_stores(tmp_path, damage):
+    root, db = tmp_path / "files", tmp_path / "library.db"
+    stores = [FileLibraryStore(db, root), FileLibraryStore(db, root)]
+    data = b"original"
+    first = await stores[0].add_file(data=data, filename="a.md")
+    path = root / first["library_path"]
+    if damage is None:
+        path.unlink()
+    else:
+        path.write_bytes(damage)
+    results = await asyncio.gather(
+        *(stores[i % 2].add_file(data=data, filename=f"copy{i}.txt") for i in range(8))
+    )
+    assert all(result == first for result in results)
+    assert list(root.iterdir()) == [path]
+    assert path.read_bytes() == data
+    assert len(await stores[1].list_files()) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("committed", [False, True])
+async def test_library_unknown_commit_rechecks_references_before_cleanup(
+    tmp_path, monkeypatch, committed
+):
+    root = tmp_path / "files"
+    store = FileLibraryStore(tmp_path / "library.db", root)
+    connect = store._connect
+
+    @contextmanager
+    def inject():
+        with connect() as conn:
+
+            def fail_commit():
+                if committed:
+                    conn.commit()
+                raise sqlite3.OperationalError("commit interrupted")
+
+            yield SimpleNamespace(execute=conn.execute, commit=fail_commit)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "_connect", inject)
+        with pytest.raises(sqlite3.OperationalError, match="commit interrupted"):
+            await store.add_file(data=b"safe", filename="a.md")
+    rows = await store.list_files()
+    assert len(rows) == int(committed) == len(list(root.iterdir()))
+    if committed:
+        assert (root / rows[0]["library_path"]).read_bytes() == b"safe"
+
+
+class Parser:
+    name = "fixture"
+    needs_local_models = False
+
+    def __init__(self, structure):
+        self.structure = structure
+        self.calls = 0
+
+    def supported_formats(self):
+        return frozenset({".md"})
+
+    def signature(self, config):
+        return signature.ParserSignature.build(self.name, "1", {})
+
+    def resolve_config(self):
+        return {}
+
+    def is_ready(self, config):
+        return SimpleNamespace(ready=True)
+
+    def parse(self, source_path, workdir, **kwargs):
+        self.calls += 1
+        (workdir / "doc.md").write_text("usable", encoding="utf-8")
+        if self.structure is not None:
+            (workdir / "doc_content_list.json").write_bytes(self.structure)
+
+
+@pytest.mark.parametrize("structure", [b"{", b"{}", b"[]", b'[null,42,{},{"text":""}]', None])
+def test_degraded_cache_does_not_certify_broken_structure(tmp_path, monkeypatch, structure):
+    parser = Parser(structure)
+    monkeypatch.setattr(service, "get_parser", lambda name: parser)
+    source = tmp_path / "doc.md"
+    source.write_text("source", encoding="utf-8")
+    root = tmp_path / "cache"
+    for _ in range(2):
+        result = service.ParseService(root).parse(source, engine="fixture")
+        assert result.markdown == "usable" and result.blocks is None
+        manifest = cache.read_manifest(result.workdir)
+        assert manifest["content_mode"] == "text_only"
+        assert "content_list_sha256" not in manifest
+        assert not list(result.workdir.rglob("*_content_list.json"))
+        if structure is not None:
+            assert manifest["degraded_reason"] == "invalid_content_list"
+            assert next(result.workdir.glob("*.invalid-*")).read_bytes() == structure
+        digest = cache.source_digest_from_path(source)
+        assert cache.lookup_best_ready(digest, cache_roots=[root]) == result.workdir
+    assert parser.calls == 1
+
+
+def test_post_verification_tamper_never_degrades_to_markdown(tmp_path, monkeypatch):
+    parser = Parser(b'[{"text":"verified"}]')
+    monkeypatch.setattr(service, "get_parser", lambda name: parser)
+    source = tmp_path / "doc.md"
+    source.write_text("source", encoding="utf-8")
+    root = tmp_path / "cache"
+    result = service.ParseService(root).parse(source, engine="fixture")
+    (result.workdir / "doc_content_list.json").write_bytes(b'[{"text":"tampered"}]')
+    with pytest.raises(ValueError, match="Invalid structured"):
+        cache.load_ir(result.workdir)
+    assert (
+        cache.lookup_best_ready(cache.source_digest_from_path(source), cache_roots=[root]) is None
+    )
+    assert service.ParseService(root).parse(source, engine="fixture").blocks == [
+        {"text": "verified"}
+    ]
+    assert parser.calls == 2

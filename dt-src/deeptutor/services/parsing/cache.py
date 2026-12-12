@@ -135,48 +135,12 @@ def read_manifest(workdir: Optional[Path]) -> dict[str, Any] | None:
     return None
 
 
-def _has_non_empty_content(sig_dir: Path, manifest: dict[str, Any]) -> bool:
+def _has_non_empty_content(sig_dir: Path) -> bool:
     try:
-        resolved_sig = sig_dir.resolve()
-        content_dir = find_content_dir(sig_dir)
-        if not content_dir.resolve().is_relative_to(resolved_sig):
-            return False
-    except (OSError, ValueError):
+        markdown, blocks, _ = load_ir(sig_dir)
+        return bool(markdown.strip() or blocks)
+    except (OSError, ValueError, UnicodeError):
         return False
-
-    json_files = list(content_dir.glob("*_content_list.json"))
-    if not json_files:
-        json_files = list(sig_dir.rglob("*_content_list.json"))
-
-    expected_cl_sha = manifest.get("content_list_sha256")
-    if expected_cl_sha:
-        if len(json_files) != 1:
-            return False
-        try:
-            if not json_files[0].resolve().is_relative_to(resolved_sig):
-                return False
-            if source_digest_from_path(json_files[0]) != expected_cl_sha:
-                return False
-        except OSError:
-            return False
-
-    for md_path in sorted(content_dir.glob("*.md")):
-        try:
-            if md_path.resolve().is_relative_to(resolved_sig) and md_path.read_text(encoding="utf-8").strip():
-                return True
-        except (OSError, UnicodeError):
-            continue
-
-    for cl_path in sorted(json_files):
-        try:
-            if not cl_path.resolve().is_relative_to(resolved_sig):
-                continue
-            loaded = json.loads(cl_path.read_bytes())
-            if isinstance(loaded, list) and any(isinstance(b, dict) for b in loaded):
-                return True
-        except (OSError, ValueError, UnicodeError):
-            continue
-    return False
 
 
 def lookup(cache_root: Path, source_hash: str, sig_hash: str) -> Optional[Path]:
@@ -237,7 +201,7 @@ def lookup_best_ready(
                     continue
             elif not manifest_hash or manifest_hash != source_hash:
                 continue
-            if not _has_non_empty_content(sig_dir, manifest):
+            if not _has_non_empty_content(sig_dir):
                 continue
 
             rank = _engine_priority(manifest.get("engine"))
@@ -272,9 +236,17 @@ def write_manifest(workdir: Path, meta: dict[str, Any]) -> None:
         **meta,
         "created_at": datetime.now(timezone.utc).replace(tzinfo=None).isoformat() + "Z",
     }
-    files = list(find_content_dir(workdir).glob("*_content_list.json"))
-    if len(files) == 1:
-        payload["content_list_sha256"] = source_digest_from_path(files[0])
+    # Only sign bytes that passed the same validation as a warm read.
+    if "content_mode" not in payload:
+        load_ir(workdir, receipt=payload)
+    files = list(workdir.rglob("*_content_list.json"))
+    if payload["content_mode"] == "structured":
+        if len(files) != 1 or source_digest_from_path(files[0]) != payload.get(
+            "content_list_sha256"
+        ):
+            raise ValueError("Page content changed before cache publication.")
+    elif files or "content_list_sha256" in payload:
+        raise ValueError("Unexpected structure in a text-only cache entry.")
     atomic_write_json(workdir / MANIFEST_FILENAME, payload)
 
 
@@ -346,45 +318,82 @@ def _absolutize_img_paths(blocks: list[dict], content_dir: Path) -> list[dict]:
     return blocks
 
 
-def load_ir(workdir: Path, *, source_pdf: Path | None = None) -> tuple[str, Optional[list[dict]], Optional[Path]]:
-    """Load ``(markdown, blocks, asset_dir)`` from a parsed/cached dir.
+def _read_blocks(path: Path, expected: str | None) -> tuple[list[dict], str]:
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if expected and digest != expected:
+        raise ValueError("The cached page content list has changed.")
+    items = json.loads(raw)
+    if not isinstance(items, list):
+        raise ValueError("Expected a list of page blocks.")
+    blocks = [item for item in items if isinstance(item, dict) and item]
+    if not any(
+        any(
+            isinstance(block.get(key), str) and block[key].strip()
+            for key in ("text", "img_path", "table_body", "html", "latex", "content")
+        )
+        or isinstance(block.get("list_items"), list)
+        and block["list_items"]
+        for block in blocks
+    ):
+        raise ValueError("No usable page blocks.")
+    return blocks, digest
 
-    ``markdown`` is "" if no ``.md`` exists; ``blocks`` is the parsed
-    ``*_content_list.json`` or ``None``; ``asset_dir`` is the ``images/`` dir if
-    present.
-    """
+
+def load_ir(
+    workdir: Path,
+    *,
+    source_pdf: Path | None = None,
+    receipt: dict[str, Any] | None = None,
+) -> tuple[str, Optional[list[dict]], Optional[Path]]:
+    """Read a cache entry. Only the parser holding the entry lock supplies a receipt."""
     content_dir = find_content_dir(workdir)
-
-    markdown = ""
-    md_files = list(content_dir.glob("*.md"))
-    if md_files:
-        markdown = md_files[0].read_text(encoding="utf-8")
-
-    blocks: Optional[list[dict]] = None
-    json_files = list(content_dir.glob("*_content_list.json"))
+    root = workdir.resolve()
+    md_files = sorted(content_dir.glob("*.md"))
+    files = sorted(workdir.rglob("*_content_list.json"))
+    if any(not path.resolve().is_relative_to(root) for path in md_files + files):
+        raise ValueError("Parsed content outside the cache entry.")
     stamp = workdir / MANIFEST_FILENAME
-    expected = json.loads(stamp.read_bytes()).get("content_list_sha256") if stamp.is_file() else None
-    if expected and len(json_files) != 1:
+    manifest = json.loads(stamp.read_bytes()) if stamp.is_file() else {}
+    expected = manifest.get("content_list_sha256")
+    md_bytes = md_files[0].read_bytes() if md_files else b""
+    markdown = md_bytes.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    md_hash = hashlib.sha256(md_bytes).hexdigest()
+    if manifest.get("markdown_sha256") and manifest["markdown_sha256"] != md_hash:
+        raise ValueError("The cached Markdown has changed.")
+    if expected and len(files) != 1:
         raise ValueError("The completed parse is missing its verified page content list.")
-    if json_files:
+    if manifest.get("content_mode") == "text_only" and files:
+        raise ValueError("Unexpected structure in a text-only cache entry.")
+
+    blocks = None
+    if files:
         try:
-            raw = json_files[0].read_bytes()
-            if expected and hashlib.sha256(raw).hexdigest() != expected:
-                raise ValueError("The cached page content list has changed.")
-            loaded = json.loads(raw)
-            if isinstance(loaded, list):
+            if len(files) != 1:
+                raise ValueError("Ambiguous page content lists.")
+            blocks, digest = _read_blocks(files[0], expected)
+        except (ValueError, UnicodeError) as exc:
+            if expected or not markdown.strip():
+                raise ValueError("Invalid structured parse cache.") from exc
+            if receipt is not None:
+                for path in files:
+                    path.rename(path.with_name(f"{path.name}.invalid-{uuid4().hex}"))
+                receipt["degraded_reason"] = "invalid_content_list"
+            logger.warning("Using Markdown only for %s: %s", workdir, exc)
+        else:
+            if receipt is not None:
+                receipt["content_list_sha256"] = digest
+            if source_pdf is not None and source_pdf.suffix.casefold() == ".pdf":
                 from .page_tables import open_page_pdf, page_local_tables
 
-                if source_pdf is not None and source_pdf.suffix.casefold() == ".pdf":
-                    loaded = page_local_tables(
-                        loaded, json_files[0], open_pdf=lambda: open_page_pdf(source_pdf)
-                    )
-                blocks = _absolutize_img_paths(loaded, content_dir)
-        except Exception as exc:
-            if expected:
-                raise ValueError("Invalid structured parse cache.") from exc
-            logger.warning("Failed to read content_list %s: %s", json_files[0], exc)
-
+                blocks = page_local_tables(
+                    blocks, files[0], open_pdf=lambda: open_page_pdf(source_pdf)
+                )
+            blocks = _absolutize_img_paths(blocks, files[0].parent)
+    if receipt is not None:
+        receipt["content_mode"] = "structured" if blocks else "text_only"
+        if markdown:
+            receipt["markdown_sha256"] = md_hash
     images_dir = content_dir / "images"
     asset_dir = images_dir if images_dir.is_dir() else None
 
