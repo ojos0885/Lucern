@@ -25,6 +25,7 @@ import argparse
 import asyncio
 from collections.abc import Callable, Iterator, Sequence
 import gc
+import hashlib
 import json
 import logging
 import math
@@ -44,6 +45,7 @@ from deeptutor.runtime.heavy_engine_mutex import get_heavy_engine_mutex
 from deeptutor.runtime.resource_guard import NORMAL, get_resource_guard
 from deeptutor.services.voice.local_packs import (
     detect_local_pack_artifacts,
+    get_pack_spec,
     register_pack_unload_hook,
 )
 from deeptutor.utils.subprocess_env import build_sanitized_env
@@ -712,6 +714,8 @@ async def transcribe_audio_streaming(
     audio_path: Path | None = None,
     chunks_dir: Path | None = None,
     checkpoint_path: Path | None = None,
+    input_signature: str | None = None,
+    model_revision: str | None = None,
     mode: str = "auto",
     language: str = "auto",
     hotwords: Sequence[str] | None = None,
@@ -724,10 +728,6 @@ async def transcribe_audio_streaming(
     """Run bounded 120s-window streaming ASR with heavy-engine mutex & atomic checkpointing."""
     global _ACTIVE_BACKEND
     _ensure_hooks_registered()
-
-    prior_checkpoints: dict[int, dict[str, Any]] = (
-        load_asr_checkpoints(checkpoint_path) if checkpoint_path is not None else {}
-    )
 
     def _acquire_backend() -> AsrInferenceBackend:
         global _ACTIVE_BACKEND
@@ -746,7 +746,26 @@ async def transcribe_audio_streaming(
 
     def _run_sync() -> dict[str, Any]:
         active_backend = _acquire_backend()
-        records = dict(prior_checkpoints)
+        # Decode work already happens off-loop. Scope every checkpoint to the
+        # complete input and all settings that can change recognition/normalization.
+        prior = load_asr_checkpoints(checkpoint_path) if checkpoint_path else {}
+        records: dict[int, dict[str, Any]] = {}
+        identity = hashlib.sha256(json.dumps([
+            input_signature, ASR_PACK_ID, model_revision or get_pack_spec(ASR_PACK_ID).get("revision"),
+            language, hotwords, symbol_glossary_entries, textbook_headings, mode, WINDOW_SECONDS,
+        ], sort_keys=True, ensure_ascii=False).encode())
+        if checkpoint_path and not input_signature:
+            files = sorted(chunks_dir.glob("chunk_*.pcm")) if chunks_dir else []
+            if chunks_dir and (chunks_dir / "chunks_meta.json").is_file():
+                files.append(chunks_dir / "chunks_meta.json")
+            if audio_path:
+                files.append(audio_path)
+            for path in files:
+                if cancel_check:
+                    cancel_check()
+                with path.open("rb") as stream:
+                    identity.update(hashlib.file_digest(stream, "sha256").digest())
+        signature = identity.hexdigest()
         reused_windows = 0
         processed_windows = 0
         all_cues: list[dict[str, Any]] = []
@@ -764,7 +783,13 @@ async def transcribe_audio_streaming(
             w_end = float(window["end_sec"])
             tiers_used.append(str(window["tier"]))
 
-            if w_idx in records:
+            previous = prior.get(w_idx)
+            sample_hash = hashlib.sha256(window["samples"].tobytes()).hexdigest()
+            if (previous and previous.get("signature") == signature
+                    and previous.get("sample_hash") == sample_hash
+                    and previous.get("start_sec") == w_start and previous.get("end_sec") == w_end
+                    and previous.get("tier") == window["tier"]):
+                records[w_idx] = previous
                 reused_windows += 1
                 all_cues.extend(records[w_idx]["cues"])
                 if progress_callback is not None:
@@ -817,6 +842,8 @@ async def transcribe_audio_streaming(
                 )
 
             records[w_idx] = {
+                "signature": signature,
+                "sample_hash": sample_hash,
                 "window_index": w_idx,
                 "start_sec": w_start,
                 "end_sec": w_end,
@@ -867,7 +894,6 @@ def run_asr_worker_for_material(
     service = MediaJobService(store)
     directory = service.directory(material_id)
     checkpoint_path = directory / CHECKPOINT_FILENAME
-    chunks_dir = directory / "audio_chunks"
     row = service._read(material_id)
     if not row:
         raise RuntimeError(f"media_job_not_found:{material_id}")
@@ -886,8 +912,20 @@ def run_asr_worker_for_material(
     try:
         cancel_check()
         service.progress(material_id, nonce, "loading_model", 0, None, "seconds")
+        chunks_dir = (service.chunks_dir(material_id, row) if row.get("chunk_version") == 2
+                      else directory / "audio_chunks")
         audio_path = None
-        if not (chunks_dir.is_dir() and any(chunks_dir.glob("chunk_*.pcm"))):
+        if row.get("chunk_version") == 2:
+            meta = json.loads((chunks_dir / "chunks_meta.json").read_bytes())
+            if len(meta["chunks"]) != row["total_chunks"]:
+                raise RuntimeError("asr_incomplete_chunks")
+            for index in range(row["total_chunks"]):
+                cancel_check()
+                part = chunks_dir / f"chunk_{index:06d}.pcm"
+                with part.open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != meta["chunks"][str(index)]["sha256"]:
+                        raise RuntimeError("asr_chunk_mismatch")
+        elif not (chunks_dir.is_dir() and any(chunks_dir.glob("chunk_*.pcm"))):
             audio_path = store.raw_path(material_id)
 
         result = asyncio.run(
@@ -895,6 +933,7 @@ def run_asr_worker_for_material(
                 audio_path=audio_path,
                 chunks_dir=chunks_dir if chunks_dir.is_dir() else None,
                 checkpoint_path=checkpoint_path,
+                input_signature=row.get("input_signature"),
                 mode=mode,
                 language=language,
                 backend=backend,
@@ -929,7 +968,8 @@ def run_asr_worker_for_material(
     except Exception as exc:
         with store._locked(material_id):
             current = service._read(material_id)
-            if current and current.get("run_nonce") == nonce:
+            if (current and current.get("run_nonce") == nonce
+                    and current.get("state") not in {"cancelled", "interrupted", "completed"}):
                 code = str(exc) if "cancelled" in str(exc).lower() else f"asr_failed:{type(exc).__name__}"
                 service._write(
                     material_id,

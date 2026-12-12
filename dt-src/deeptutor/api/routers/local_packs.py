@@ -168,12 +168,14 @@ def get_local_packs_v2(
     operation_id="install_local_pack_v2",
     openapi_extra={"x-contract-surface": "browser"},
 )
-def install_local_pack_v2_endpoint(pack_id: str) -> LocalPackV2Item:
+async def install_local_pack_v2_endpoint(pack_id: str) -> LocalPackV2Item:
     """Start on-demand download + SHA-256 verification for a local pack."""
     from deeptutor.services.assets.pack_manager import install_pack
 
     try:
-        state = install_pack(pack_id)
+        state = await install_pack(pack_id)
+    except (OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="install_failed") from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return _to_pack_v2_model(state)

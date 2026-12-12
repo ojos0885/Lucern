@@ -239,6 +239,18 @@ class SessionStoreProtocol(SessionRepository, TurnRepository, MessageRepository,
         offset: int = 0,
     ) -> dict[str, Any]: ...
 
+    async def navigation_keys(
+        self, workspace: str, after: tuple[float, str, str] | None, limit: int
+    ) -> list[tuple[float, str]]: ...
+
+    async def visible_summaries(self, ids: list[str], *, polling: bool = False) -> list[dict]: ...
+
+    async def watching_summaries(self) -> list[dict]: ...
+
+    async def source_session_page(
+        self, *, limit: int, offset: int, search: str, watching: bool = False
+    ) -> dict: ...
+
     async def get_session_summaries(
         self,
         session_ids: list[str],

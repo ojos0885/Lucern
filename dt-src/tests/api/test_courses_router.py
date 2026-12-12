@@ -445,3 +445,21 @@ def test_legacy_six_field_courses_json_still_loads(course_service: CourseService
     assert course["default_capability"] == ""
     assert course["default_persona"] == ""
     assert course["resources"] == []
+
+
+def test_corrupt_index_is_a_recoverable_http_error(course_service):
+    from deeptutor.api.main import access_error_handler
+    from deeptutor.core.errors import AccessError
+
+    app = _build_app()
+    app.add_exception_handler(AccessError, access_error_handler)
+    course_service.create(name="Original")
+    course_service.index_file.write_bytes(b'{"courses":')
+    with TestClient(app) as client:
+        for response in (
+            client.get("/api/courses"),
+            client.post("/api/courses", json={"name": "New"}),
+        ):
+            assert response.status_code == 503
+            assert "Restore courses.json" in response.json()["detail"]
+    assert course_service.index_file.read_bytes() == b'{"courses":'

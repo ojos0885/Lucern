@@ -26,6 +26,7 @@ import threading
 import time
 import uuid
 
+from deeptutor.core.errors import AccessError
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.path_service import get_path_service
 
@@ -275,19 +276,26 @@ class CourseService:
     def _load(self) -> list[StudyCourse]:
         try:
             raw = json.loads(self.index_file.read_text(encoding="utf-8"))
+            return self._parse_index(raw)
         except FileNotFoundError:
             return []
-        except (OSError, json.JSONDecodeError):
-            return []
-        rows = raw.get("courses", []) if isinstance(raw, dict) else []
+        except OSError as exc:
+            raise AccessError(503, "Cannot read the course index. Check access and retry.") from exc
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise AccessError(503, "Invalid course index. Restore courses.json and retry.") from exc
+
+    def _parse_index(self, raw: object) -> list[StudyCourse]:
+        if not isinstance(raw, dict) or not isinstance(raw.get("courses"), list):
+            raise ValueError("Expected a course list")
         courses: list[StudyCourse] = []
-        for index, row in enumerate(rows if isinstance(rows, list) else []):
+        for index, row in enumerate(raw["courses"]):
+            # A skipped row would silently disappear on the very next save.
             if not isinstance(row, dict):
-                continue
+                raise ValueError("Invalid course entry")
             course_id = str(row.get("id") or "").strip()
             name = str(row.get("name") or "").strip()
             if not course_id or not name:
-                continue
+                raise ValueError("Missing course ID or name")
             created_at = float(row.get("created_at") or time.time())
             courses.append(
                 StudyCourse(

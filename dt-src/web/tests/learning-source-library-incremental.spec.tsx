@@ -182,3 +182,28 @@ it('does not page a failed new search from the previous query offset', async () 
   expect(result.current.library.questionSets).toEqual([])
   expect(result.current.candidates.map(row => row.sourceId)).toContain('old')
 })
+
+it('pages conversations independently, searches at the server and retains earlier selections', async () => {
+  const calls: URLSearchParams[] = []
+  vi.mocked(apiFetch).mockImplementation(async url => {
+    const parsed = new URL(String(url), 'http://localhost')
+    if (!parsed.pathname.endsWith('/chats')) return Response.json({ items: [] })
+    calls.push(parsed.searchParams)
+    const session_id = parsed.searchParams.get('offset') ?? 'missing'
+    const items = parsed.searchParams.get('search') ? [] : [{ session_id, title: 'Title ' + session_id }]
+    return Response.json({ items, total: items.length ? 2 : 0 })
+  })
+  const { result } = renderHook(() => useTopicSourceLibrary(translate))
+  await waitFor(() => expect(result.current.library.pages?.chats?.hasMore).toBe(true))
+  expect(calls).toHaveLength(1)
+  expect(calls[0].get('limit')).toBe('50')
+  act(() => result.current.library.pages?.chats?.more())
+  await waitFor(() => expect(result.current.library.chats).toHaveLength(2))
+  expect(calls[1].get('offset')).toBe('1')
+  act(() => result.current.library.pages?.chats?.search('absent'))
+  await waitFor(() => expect(result.current.library.pages?.chats?.loading).toBe(false))
+  expect(calls[2].get('search')).toBe('absent')
+  expect(calls[2].get('offset')).toBe('0')
+  expect(result.current.library.chats).toEqual([])
+  expect(result.current.candidates.map(row => row.sourceId)).toEqual(['0', '1'])
+})

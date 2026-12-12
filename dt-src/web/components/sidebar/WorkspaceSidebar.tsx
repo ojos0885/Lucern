@@ -2,23 +2,22 @@
 
 import { activeWorkspaceId, navigateTask } from "@/lib/workspace-scope";
 import { sessionWorkspaceId } from "@/lib/session-api";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { LayoutSidebarShell } from "@/features/ui-layout/slots";
-import { dismissNotification } from "@/lib/notifications";
 import {
   clearLiveRuntimeTaskIds,
-  completeBackgroundTask,
-  decodeTaskPathname,
   getBackgroundTask,
+  liveSessionKeys,
   registerBackgroundTask,
   rekeyBackgroundTask,
   resolveLiveSessionHref,
   setLiveRuntimeTaskIds,
   type BackgroundTaskKind,
 } from "@/lib/background-tasks";
+import { isPlaceholderSessionTitle } from "@/lib/session-title";
 import { reconcileUnread } from "@/lib/session-unread";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { AdminLink } from "@/components/auth/AdminLink";
@@ -26,32 +25,19 @@ import { useChatStateAdapter } from "@/features/chat/ChatStateAdapter";
 import {
   batchDeleteSessionsAcrossWorkspaces,
   deleteSession,
-  listAllSessions,
   updateSessionOrganization,
   updateSessionTitle,
   type SessionOrganizationPatch,
   type SessionSummary,
 } from "@/lib/session-api";
-import type { ReadingCollectionLabel } from "@/lib/reading-workspace-api";
-import type { MasteryTopicLabel } from "@/lib/learning-api";
 import { readingWorkspaceIdOf, sessionRoute } from "@/lib/mastery-session";
 import { readingCollectionRoute } from "@/lib/learning-routes";
 import { subscribeSessionChanges } from "@/lib/session-events";
-import { readClientCache } from "@/lib/client-cache";
-import { isPlaceholderSessionTitle } from "@/lib/session-title";
-
-function readCachedSessions(): SessionSummary[] | undefined {
-  return (
-    readClientCache<SessionSummary[]>("sessions:200:0:account", {
-      allowStale: true,
-    }) ?? readClientCache<SessionSummary[]>("sessions:all", { allowStale: true })
-  );
-}
+import { useSidebarSessions } from "./useSidebarSessions";
 
 export default function WorkspaceSidebar() {
   const { t } = useTranslation();
   const router = useRouter();
-  const pathname = usePathname();
   const {
     newSession,
     configureSession,
@@ -61,52 +47,12 @@ export default function WorkspaceSidebar() {
     sessionTitles = {},
     sidebarRefreshToken,
   } = useChatStateAdapter();
-  const [sessions, setSessions] = useState<SessionSummary[]>(
-    () => readCachedSessions() ?? [],
-  );
-  const [masteryTopics, setMasteryTopics] = useState<MasteryTopicLabel[]>([]);
-  const [readingCollections, setReadingCollections] = useState<
-    ReadingCollectionLabel[]
-  >([]);
-  const [loadingSessions, setLoadingSessions] = useState(false);
-  const hasLoadedSessionsRef = useRef(readCachedSessions() !== undefined);
-  const refreshSeqRef = useRef(0);
+  const {
+    sessions, setSessions, sessionForAction, masteryTopics, readingCollections, refreshSessions,
+    loadingSessions, loadingMoreSessions, onLoadMoreSessions,
+    hasLoadedSessionsRef,
+  } = useSidebarSessions();
   const sidebarOwnerId = useId();
-
-  const refreshSessions = useCallback(async (force = false) => {
-    const seq = ++refreshSeqRef.current;
-    if (!hasLoadedSessionsRef.current) {
-      setLoadingSessions(true);
-    }
-    try {
-      // Only this workspace's conversations: switching workspace is switching
-      // stores. Topic labels only name a group heading, so a failure to load
-      // them must not cost the session list.
-      const [nextSessions, nextTopics, nextCollections] =
-        await Promise.all([
-          listAllSessions({ allWorkspaces: true, ...(force ? { force: true } : {}) }),
-          import("@/lib/learning-api")
-            .then((mod) => mod.fetchMasteryTopicIndex())
-            .catch(() => [] as MasteryTopicLabel[]),
-          import("@/lib/reading-workspace-api")
-            .then((mod) => mod.fetchReadingCollectionIndex())
-            .catch(() => [] as ReadingCollectionLabel[]),
-        ]);
-      if (seq !== refreshSeqRef.current) return;
-      setSessions(nextSessions);
-      setMasteryTopics(nextTopics);
-      setReadingCollections(nextCollections);
-      hasLoadedSessionsRef.current = true;
-    } catch (error) {
-      if (seq === refreshSeqRef.current) {
-        console.error("Failed to load sessions", error);
-      }
-    } finally {
-      if (seq === refreshSeqRef.current) {
-        setLoadingSessions(false);
-      }
-    }
-  }, []);
 
   // First mount hydrates synchronously from SWR client-cache if available and
   // silently refreshes in background without skeleton flash; subsequent
@@ -137,9 +83,11 @@ export default function WorkspaceSidebar() {
   const liveSessions = useMemo(
     () =>
       sessions.map((session) => {
-        const runtime = sessionStatuses[session.session_id];
+        const entry = sessionStatuses[session.session_id];
+        const runtime = entry && (entry.workspaceId ?? activeWorkspaceId()) === sessionWorkspaceId(session)
+          ? entry : undefined;
         const liveTitle = (
-          sessionTitles[session.session_id] ??
+          (entry && !runtime ? undefined : sessionTitles[session.session_id]) ??
           runtime?.title ??
           ""
         ).trim();
@@ -168,16 +116,8 @@ export default function WorkspaceSidebar() {
     [sessionStatuses],
   );
 
-  // Track which sessions finished while the reader was elsewhere. This lives
-  // here rather than in a list component because the lists unmount as the
-  // reader moves between surfaces, and because this is where the runtime
-  // status map — the only honest source for "still running" — is held.
-  const prevLiveIdsRef = useRef<Set<string> | null>(null);
-  const runningMetaRef = useRef<
-    Map<string, { title: string; href: string; kind?: BackgroundTaskKind }>
-  >(new Map());
-  const completionToastIdsRef = useRef<Map<string, number>>(new Map());
-
+  // Live ownership suppresses polling. Only the monitor may infer a
+  // terminal outcome from the server after this runtime detaches.
   useEffect(() => {
     reconcileUnread(liveSessionIds, selectedSessionId);
   }, [liveSessionIds, selectedSessionId]);
@@ -185,10 +125,7 @@ export default function WorkspaceSidebar() {
   useEffect(() => {
     const owned: string[] = [];
     for (const [id, entry] of Object.entries(sessionStatuses)) {
-      owned.push(id);
-      if (entry && "boundFromKey" in entry && entry.boundFromKey && entry.boundFromKey !== id) {
-        owned.push(entry.boundFromKey);
-      }
+      owned.push(...liveSessionKeys(id, entry));
     }
     setLiveRuntimeTaskIds(sidebarOwnerId, owned);
   }, [sessionStatuses, sidebarOwnerId]);
@@ -203,12 +140,15 @@ export default function WorkspaceSidebar() {
     const activeIds = Array.from(liveSessionIds);
     for (const id of activeIds) {
       const statusMeta = sessionStatuses[id];
-      const matched = sessions.find((item) => item.session_id === id);
-      const existing = runningMetaRef.current.get(id);
+      const workspaceId = statusMeta?.workspaceId ?? activeWorkspaceId();
+      const matched = sessions.find((item) =>
+        item.session_id === id && sessionWorkspaceId(item) === workspaceId,
+      );
+      const existing = getBackgroundTask(id, { workspaceId, meta: statusMeta });
       const prevBoundMeta = statusMeta?.boundFromKey
-        ? runningMetaRef.current.get(statusMeta.boundFromKey)
+        ? getBackgroundTask(statusMeta.boundFromKey, { workspaceId })
         : undefined;
-      const href = resolveLiveSessionHref(id, matched, statusMeta);
+      const href = resolveLiveSessionHref(id, matched, { ...statusMeta, workspaceId });
       const resolvedHref =
         matched || statusMeta?.workspaceMode
           ? href
@@ -216,8 +156,8 @@ export default function WorkspaceSidebar() {
       const title =
         matched?.title?.trim() ||
         statusMeta?.title?.trim() ||
-        existing?.title ||
-        prevBoundMeta?.title ||
+        existing?.label ||
+        prevBoundMeta?.label ||
         "";
       const kind: BackgroundTaskKind =
         statusMeta?.workspaceMode === "immersive_reading"
@@ -225,7 +165,6 @@ export default function WorkspaceSidebar() {
           : statusMeta?.workspaceMode === "mastery_path"
             ? "mastery"
             : "chat";
-      runningMetaRef.current.set(id, { title, href: resolvedHref, kind });
       const fallbackLabel =
         kind === "reading"
           ? t("studio.taskReadingFallbackTitle", {
@@ -233,12 +172,12 @@ export default function WorkspaceSidebar() {
             })
           : t("studio.taskCompletedFallbackTitle");
 
-      if (statusMeta?.boundFromKey && statusMeta.boundFromKey !== id) {
+      if (prevBoundMeta && statusMeta?.boundFromKey && statusMeta.boundFromKey !== id) {
         rekeyBackgroundTask(statusMeta.boundFromKey, id, {
           kind,
           label: title || fallbackLabel,
           href: resolvedHref,
-          workspaceId: statusMeta.workspaceId ?? activeWorkspaceId() ?? null,
+          workspaceId,
           meta: {
             activeTurnId: statusMeta.activeTurnId,
             workspaceMode: statusMeta.workspaceMode ?? null,
@@ -248,22 +187,21 @@ export default function WorkspaceSidebar() {
           },
         });
       } else {
-        const existingTask = getBackgroundTask(id);
         const knownSessionIds =
           id.startsWith("draft_") &&
-          !existingTask?.meta?.knownSessionIds &&
+          !existing?.meta?.knownSessionIds &&
           hasLoadedSessionsRef.current
-            ? sessions.map((item) => item.session_id)
+            ? sessions.filter((item) => sessionWorkspaceId(item) === workspaceId).map((item) => item.session_id)
             : undefined;
         registerBackgroundTask({
           id,
           kind,
           label: title || fallbackLabel,
           href: resolvedHref,
-          workspaceId: statusMeta?.workspaceId ?? activeWorkspaceId() ?? null,
+          workspaceId,
           startedAt: statusMeta?.updatedAt || Date.now(),
           meta: {
-            activeTurnId: statusMeta?.activeTurnId ?? null,
+            activeTurnId: statusMeta?.activeTurnId || existing?.meta?.activeTurnId || null,
             workspaceMode: statusMeta?.workspaceMode ?? null,
             readingWorkspaceId: statusMeta?.readingWorkspaceId ?? null,
             readingMaterialId: statusMeta?.readingMaterialId ?? null,
@@ -274,83 +212,6 @@ export default function WorkspaceSidebar() {
       }
     }
   }, [liveSessionIds, sessionStatuses, sessions, t]);
-
-  // Notify the user with a persistent floating card + 1-click return action
-  // whenever a background AI reasoning task completes while they are viewing
-  // another page or another conversation.
-  useEffect(() => {
-    const currentPath = decodeTaskPathname(pathname || "");
-    const isViewingSession = (sessionId: string, href: string) => {
-      const targetPath = decodeTaskPathname(href);
-      if (currentPath.startsWith("/chat") && selectedSessionId === sessionId) {
-        return true;
-      }
-      return Boolean(targetPath && currentPath === targetPath);
-    };
-
-    // Auto-dismiss any completion alert once the user navigates back to that task.
-    for (const [sid, toastId] of Array.from(completionToastIdsRef.current.entries())) {
-      const meta = runningMetaRef.current.get(sid);
-      const href = meta?.href || `/chat/${encodeURIComponent(sid)}`;
-      if (isViewingSession(sid, href)) {
-        dismissNotification(toastId);
-        completionToastIdsRef.current.delete(sid);
-      }
-    }
-
-    const prev = prevLiveIdsRef.current;
-    prevLiveIdsRef.current = new Set(liveSessionIds);
-    if (!prev) return;
-
-    const rekeyedOldKeys = new Set(
-      Object.values(sessionStatuses)
-        .map((entry) => entry.boundFromKey)
-        .filter((value): value is string => Boolean(value)),
-    );
-
-    for (const finishedId of prev) {
-      if (liveSessionIds.has(finishedId) || rekeyedOldKeys.has(finishedId)) {
-        continue;
-      }
-      const matched = sessions.find((item) => item.session_id === finishedId);
-      const cached = runningMetaRef.current.get(finishedId);
-      const targetHref = matched
-        ? resolveLiveSessionHref(finishedId, matched, null)
-        : cached?.href || `/chat/${encodeURIComponent(finishedId)}`;
-      const rawTitle = (matched?.title || cached?.title || "").trim();
-      const isReading =
-        matched?.preferences?.workspace_mode === "immersive_reading" ||
-        cached?.kind === "reading" ||
-        getBackgroundTask(finishedId)?.kind === "reading";
-      const fallbackTitle = isReading
-        ? t("studio.taskReadingFallbackTitle", {
-            defaultValue: "Reading conversation",
-          })
-        : t("studio.taskCompletedFallbackTitle");
-      const displayTitle = rawTitle || fallbackTitle;
-      const viewing = isViewingSession(finishedId, targetHref);
-      const noticeText = t("studio.taskCompletedNotice", { title: displayTitle });
-
-      const toastId = completeBackgroundTask(finishedId, {
-        status: "completed",
-        label: displayTitle,
-        href: targetHref,
-        message: noticeText,
-        actionLabel: t("studio.taskCompletedReturnBtn"),
-        isViewing: viewing,
-        onNavigate: (href) => {
-          completionToastIdsRef.current.delete(finishedId);
-          runningMetaRef.current.delete(finishedId);
-          navigateTask(href, router.push);
-        },
-      });
-      if (viewing) {
-        runningMetaRef.current.delete(finishedId);
-      } else if (toastId) {
-        completionToastIdsRef.current.set(finishedId, toastId);
-      }
-    }
-  }, [liveSessionIds, pathname, router, selectedSessionId, sessionStatuses, sessions, t]);
 
   // Starting a new chat must NOT touch whatever else is running.
   //
@@ -375,8 +236,8 @@ export default function WorkspaceSidebar() {
   // outline, the waypoint header and the tutor's own composer are the context
   // it was held in, and /chat would drop all three.
   const handleSelectSession = useCallback(
-    async (sessionId: string) => {
-      const session = sessions.find((item) => item.session_id === sessionId);
+    async (sessionId: string, row?: SessionSummary) => {
+      const session = row ?? sessions.find((item) => item.session_id === sessionId);
       navigateTask(session ? sessionRoute(session) : `/chat/${sessionId}`, router.push);
     },
     [router, sessions],
@@ -384,7 +245,9 @@ export default function WorkspaceSidebar() {
 
   const handleRenameSession = useCallback(
     async (sessionId: string, title: string) => {
-      const updated = await updateSessionTitle(sessionId, title, sessionWorkspaceId(sessions.find(item => item.session_id === sessionId)));
+      const source = sessionForAction(sessionId);
+      if (!source) return;
+      const updated = await updateSessionTitle(sessionId, title, sessionWorkspaceId(source));
       setSessions((prev) =>
         prev.map((session) =>
           session.session_id === sessionId
@@ -397,13 +260,14 @@ export default function WorkspaceSidebar() {
         ),
       );
     },
-    [sessions],
+    [sessionForAction, setSessions],
   );
 
   const handleDeleteSession = useCallback(
     async (sessionId: string) => {
+      const deleted = sessionForAction(sessionId);
+      if (!deleted) return;
       if (!window.confirm(t("Permanently delete this chat and its tutor threads? This cannot be undone."))) return;
-      const deleted = sessions.find(item => item.session_id === sessionId);
       await deleteSession(sessionId, sessionWorkspaceId(deleted));
       setSessions((prev) =>
         prev.filter((session) => session.session_id !== sessionId),
@@ -422,7 +286,7 @@ export default function WorkspaceSidebar() {
         );
       }
     },
-    [cancelStreamingTurn, newSession, router, selectedSessionId, t, sessions],
+    [cancelStreamingTurn, newSession, router, selectedSessionId, t, sessionForAction, setSessions],
   );
 
   const handleBatchDelete = useCallback(
@@ -449,11 +313,13 @@ export default function WorkspaceSidebar() {
 
   const handleOrganizeSession = useCallback(
     async (sessionId: string, patch: SessionOrganizationPatch) => {
-      const updated = await updateSessionOrganization(sessionId, patch, sessionWorkspaceId(sessions.find(item => item.session_id === sessionId)));
+      const source = sessionForAction(sessionId);
+      if (!source) return;
+      const updated = await updateSessionOrganization(sessionId, patch, sessionWorkspaceId(source));
       if ("workspace_id" in patch) {
         configureSession({ workspaceId: updated.preferences?.workspace_id ?? null }, sessionId);
         if (selectedSessionId === sessionId) {
-          navigateTask(sessionRoute({ ...sessions.find(row => row.session_id === sessionId)!,
+          navigateTask(sessionRoute({ ...source,
             preferences: updated.preferences, content_workspace_id: updated.preferences?.workspace_id || "" }), router.push);
         }
       }
@@ -470,7 +336,7 @@ export default function WorkspaceSidebar() {
             ),
       );
     },
-    [configureSession, sessions, selectedSessionId, router],
+    [configureSession, sessionForAction, selectedSessionId, router, setSessions],
   );
 
   return (
@@ -482,6 +348,8 @@ export default function WorkspaceSidebar() {
       readingCollections={readingCollections}
       activeSessionId={selectedSessionId}
       loadingSessions={loadingSessions}
+      loadingMoreSessions={loadingMoreSessions}
+      onLoadMoreSessions={onLoadMoreSessions}
       onNewChat={handleNewChat}
       onSelectSession={handleSelectSession}
       onRenameSession={handleRenameSession}

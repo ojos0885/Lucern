@@ -270,13 +270,26 @@ async def list_sessions(
     offset: int = Query(default=0, ge=0),
     workspace_id: str | None = Query(default=None),
     all_workspaces: bool = False,
+    request: Request = None,
 ):
-    if all_workspaces:
-        # Account management (Settings › Archive) only; every navigation
-        # surface lists the request's own workspace.
-        from deeptutor.services.workspace.navigation import session_index
+    # Optional extensions are read from the request so old generated clients
+    # keep their frozen query/response contract.
+    params = request.query_params if request is not None else {}
+    if all_workspaces or "target" in params or "cursor" in params:
+        from deeptutor.services.workspace.navigation import session_index, session_targets
 
-        return await session_index(limit, offset)
+        try:
+            if "target" in params:
+                if not all_workspaces or workspace_id is not None or offset or "cursor" in params:
+                    raise ValueError("Session targets require an unfiltered account query")
+                return await session_targets(params.getlist("target"))
+            if "cursor" in params:
+                if not all_workspaces or workspace_id is not None or len(params.getlist("cursor")) != 1:
+                    raise ValueError("Use one cursor for an unfiltered account query")
+                return await session_index(limit, offset, cursor=params["cursor"])
+            return await session_index(limit, offset)
+        except (ValueError, RecursionError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid session targets or cursor") from exc
     store = get_session_store()
     sessions = await store.list_sessions(
         limit=limit,

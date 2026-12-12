@@ -150,9 +150,9 @@ def resolve_pack_paths(pack_id: str) -> dict[str, Any]:
     }
 
 
-def install_pack(pack_id: str) -> dict[str, Any]:
+async def install_pack(pack_id: str) -> dict[str, Any]:
     """Start (or return status of) a background pack install."""
-    return start_local_pack_install_v2(pack_id)
+    return await start_local_pack_install_v2(pack_id)
 
 
 async def cancel_pack(pack_id: str) -> dict[str, Any]:

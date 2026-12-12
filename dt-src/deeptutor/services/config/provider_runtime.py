@@ -1366,8 +1366,10 @@ def _resolve_offline_fallback_tts_config(text_hint: str = "") -> TTSConfig | Non
     """Resolve Tier 1 (local_onnx) or Tier 0 (os_native) offline TTS when available."""
     import re
 
-    from deeptutor.services.voice.adapters.local_onnx import is_local_onnx_runtime_available
-    from deeptutor.services.voice.adapters.os_native import is_os_native_tts_supported
+    from deeptutor.services.voice.probes import (
+        is_local_onnx_runtime_available,
+        is_os_native_tts_supported,
+    )
     from deeptutor.services.voice.local_packs import (
         DEFAULT_VOICE_PACK_ID,
         is_local_voice_pack_ready,

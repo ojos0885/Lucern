@@ -441,8 +441,10 @@ def get_voice_capabilities() -> VoiceCapabilitiesResponse:
         resolve_stt_runtime_config,
         resolve_tts_runtime_config,
     )
-    from deeptutor.services.voice.adapters.local_onnx import is_local_onnx_runtime_available
-    from deeptutor.services.voice.adapters.os_native import is_os_native_tts_supported
+    from deeptutor.services.voice.probes import (
+        is_local_onnx_runtime_available,
+        is_os_native_tts_supported,
+    )
 
     offline_mode = _is_offline_mode_enabled()
     local_pack_ready = is_local_onnx_runtime_available() and is_local_voice_pack_ready(
@@ -697,8 +699,10 @@ async def quick_enable_voice(payload: QuickEnableVoiceRequest) -> QuickEnableVoi
 @router.get("/local-packs", response_model=LocalVoicePacksListResponse)
 def get_local_voice_packs() -> LocalVoicePacksListResponse:
     """List on-demand offline voice packs and their live installation/verification state."""
-    from deeptutor.services.voice.adapters.local_onnx import is_local_onnx_runtime_available
-    from deeptutor.services.voice.adapters.os_native import is_os_native_tts_supported
+    from deeptutor.services.voice.probes import (
+        is_local_onnx_runtime_available,
+        is_os_native_tts_supported,
+    )
 
     packs = [_to_pack_model(p) for p in list_local_voice_packs()]
     return LocalVoicePacksListResponse(
@@ -709,10 +713,12 @@ def get_local_voice_packs() -> LocalVoicePacksListResponse:
 
 
 @router.post("/local-packs/{pack_id}/install", response_model=LocalVoicePackItem)
-def install_local_voice_pack_endpoint(pack_id: str) -> LocalVoicePackItem:
+async def install_local_voice_pack_endpoint(pack_id: str) -> LocalVoicePackItem:
     """Start on-demand download + SHA-256 verification for a local offline voice pack."""
     try:
-        state = start_local_voice_pack_install(pack_id)
+        state = await start_local_voice_pack_install(pack_id)
+    except (OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="install_failed") from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return _to_pack_model(state)

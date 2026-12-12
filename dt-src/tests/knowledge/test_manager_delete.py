@@ -36,17 +36,12 @@ def test_delete_knowledge_base_removes_config_and_directory(tmp_path: Path) -> N
     assert "demo" not in _read_config(manager.config_file).get("knowledge_bases", {})
 
 
-def test_delete_knowledge_base_clears_config_when_rmtree_fails(
+def test_delete_knowledge_base_keeps_retry_target_when_rmtree_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Regression for issue #370.
+    """A persistent sharing violation must be visible and retryable."""
+    from deeptutor.knowledge.lifecycle import CleanupIncomplete
 
-    If a KB was left in a broken state (e.g. ``Initialization failed: RAG pipeline
-    returned failure``) and its directory can no longer be fully removed (stale
-    file handles, read-only bits on Windows bind mounts, etc.), deletion must
-    still purge the config entry so the KB disappears from the list. Previously
-    the raised OSError aborted the delete and the entry was stuck forever.
-    """
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     _create_kb(manager, "broken")
 
@@ -68,11 +63,14 @@ def test_delete_knowledge_base_clears_config_when_rmtree_fails(
     # the real rmtree implementation.
     with monkeypatch.context() as scoped_patch:
         scoped_patch.setattr(manager_module.shutil, "rmtree", _rmtree_always_errors)
-        assert manager.delete_knowledge_base("broken", confirm=True) is True
-    assert "broken" not in _read_config(manager.config_file).get("knowledge_bases", {})
+        with pytest.raises(CleanupIncomplete, match="cleanup incomplete"):
+            manager.delete_knowledge_base("broken", confirm=True)
+    assert "broken" in _read_config(manager.config_file).get("knowledge_bases", {})
     # A failed POSIX directory retry must preserve traversal permission so a
     # later cleanup pass can remove the orphan.
     assert (manager.base_dir / "broken").stat().st_mode & stat.S_IXUSR
+    assert manager.delete_knowledge_base("broken", confirm=True)
+    assert "broken" not in _read_config(manager.config_file)["knowledge_bases"]
 
 
 def test_delete_knowledge_base_removes_orphan_config_when_directory_missing(

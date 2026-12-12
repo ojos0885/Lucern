@@ -306,6 +306,7 @@ class SQLiteSchemaMixin:
             "CREATE INDEX IF NOT EXISTS idx_nb_subject_created ON notebook_entries(subject_id, created_at DESC)",
             "CREATE INDEX IF NOT EXISTS idx_nb_kp_id ON notebook_entries(knowledge_point_id)",
             "CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id, id)",
+            "CREATE INDEX IF NOT EXISTS idx_sessions_visible_page ON sessions(updated_at DESC, id) WHERE deleted_at IS NULL",
             "CREATE INDEX IF NOT EXISTS idx_nb_entry_cat_category ON notebook_entry_categories(category_id, entry_id)",
             "CREATE INDEX IF NOT EXISTS idx_sessions_subject_updated ON sessions(subject_id, updated_at DESC) WHERE deleted_at IS NULL",
         ):

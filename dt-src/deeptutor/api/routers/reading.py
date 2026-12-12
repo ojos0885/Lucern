@@ -30,7 +30,7 @@ from typing import Any, Literal
 from urllib.parse import quote
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Query, Request, UploadFile
 from fastapi.params import File
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, model_validator
@@ -1200,6 +1200,49 @@ async def search_reading_content(
     return {"hits": hits}
 
 
+async def _library_material_payloads(catalog, store, rows):
+    from deeptutor.services.session import get_sqlite_session_store
+
+    if not rows:
+        return []
+    ids = [row.material_id for row in rows]
+    sessions = await asyncio.to_thread(get_sqlite_session_store)
+    reward_totals = await sessions.reading_quiz_reward_totals(ids)
+    return await asyncio.to_thread(_enrich_materials, catalog, store, rows, ids, reward_totals)
+
+
+def _enrich_materials(catalog, store, rows, ids, reward_totals):
+    membership = catalog.collections_for_materials(ids)
+    materials: list[dict[str, Any]] = []
+    for row in rows:
+        payload = row.to_dict()
+        payload["collections"] = membership.get(row.material_id, [])
+        size_bytes, unit_count = _content_facts(store, row)
+        payload["size_bytes"] = size_bytes
+        payload["unit_count"] = unit_count
+        payload["quiz_stars"] = reward_totals.get(row.material_id, 0)
+        try:
+            manifest = store.manifest(row.material_id)
+            pmeta = dict(manifest.paper_meta or {})
+            payload["material_kind"] = manifest.material_kind
+            payload["classification_source"] = manifest.classification_source
+            payload["is_retracted"] = bool(pmeta.get("is_retracted", False))
+            payload["retraction_notice"] = str(pmeta.get("retraction_notice") or "")
+            payload["integrity_status"] = str(
+                pmeta.get("integrity_status")
+                or ("retracted" if pmeta.get("is_retracted") else "unverified")
+            )
+            payload["paper_meta"] = pmeta
+        except Exception:  # noqa: BLE001
+            payload.setdefault("material_kind", "general")
+            payload.setdefault("classification_source", "auto")
+            payload.setdefault("is_retracted", False)
+            payload.setdefault("retraction_notice", "")
+            payload.setdefault("integrity_status", "unverified")
+        materials.append(payload)
+    return materials
+
+
 @router.get(
     "/library/materials",
     response_model=reading_responses.ListLibraryMaterialsResponse,
@@ -1232,40 +1275,7 @@ async def list_library_materials(
             )
             if _material_allowed(row.material_id)
         ]
-        membership = catalog.collections_for_materials([row.material_id for row in rows])
-        from deeptutor.services.session import get_sqlite_session_store
-
-        reward_totals = await get_sqlite_session_store().reading_quiz_reward_totals(
-            [row.material_id for row in rows]
-        )
-
-        materials: list[dict[str, Any]] = []
-        for row in rows:
-            payload = row.to_dict()
-            payload["collections"] = membership.get(row.material_id, [])
-            size_bytes, unit_count = _content_facts(store, row)
-            payload["size_bytes"] = size_bytes
-            payload["unit_count"] = unit_count
-            payload["quiz_stars"] = reward_totals.get(row.material_id, 0)
-            try:
-                manifest = store.manifest(row.material_id)
-                pmeta = dict(manifest.paper_meta or {})
-                payload["material_kind"] = manifest.material_kind
-                payload["classification_source"] = manifest.classification_source
-                payload["is_retracted"] = bool(pmeta.get("is_retracted", False))
-                payload["retraction_notice"] = str(pmeta.get("retraction_notice") or "")
-                payload["integrity_status"] = str(
-                    pmeta.get("integrity_status")
-                    or ("retracted" if pmeta.get("is_retracted") else "unverified")
-                )
-                payload["paper_meta"] = pmeta
-            except Exception:  # noqa: BLE001
-                payload.setdefault("material_kind", "general")
-                payload.setdefault("classification_source", "auto")
-                payload.setdefault("is_retracted", False)
-                payload.setdefault("retraction_notice", "")
-                payload.setdefault("integrity_status", "unverified")
-            materials.append(payload)
+        materials = await _library_material_payloads(catalog, store, rows)
         # Counts describe every material this account may see, not only the
         # filtered page and never revoked or unassigned learner material.
         assigned = _assigned_material_ids()
@@ -2343,18 +2353,23 @@ def delete_material(material_id: str) -> dict[str, Any]:
     removed_from = catalog.collections_for_material(material_id) if record else []
     try:
         assert_learning_material_mutation(material_id)
-        shared = record is not None and catalog.count_materials_for_content(record.content_id) > 1
-        if shared and record is not None:
-            # A sibling material still reads this content: drop this row, its FTS5 index
-            # entries, and only the annotations that belong to it.
-            store.delete_material_state(material_id, content_id=record.content_id)
-            store._delete_fts_material(material_id)
-            removed = catalog.delete_material(material_id)
-        else:
-            with store.staged_delete(material_id) as staged:
-                if staged:
-                    catalog.delete_material(material_id)
-            removed = staged or bool(record and catalog.delete_material(material_id))
+        from deeptutor.video_learning.workbench.transcript_store import delete_transcript_cues
+
+        with store._locked(material_id):
+            shared = record is not None and catalog.count_materials_for_content(record.content_id) > 1
+            if shared and record is not None:
+                # A sibling material still reads this content: drop this row, its FTS5 index
+                # entries, and only the annotations that belong to it.
+                store.delete_material_state(material_id, content_id=record.content_id)
+                store._delete_fts_material(material_id)
+                removed = catalog.delete_material(material_id)
+            else:
+                with store.staged_delete(material_id) as staged:
+                    if staged:
+                        catalog.delete_material(material_id)
+                removed = staged or bool(record and catalog.delete_material(material_id))
+            if removed:
+                delete_transcript_cues(store.root, material_id)
     except Exception as exc:
         raise _http_error(exc) from exc
     if not removed:
@@ -3655,6 +3670,7 @@ async def extract_reading_ocr_endpoint(
 )
 async def upload_reading_audio_chunk_endpoint(
     material_id: str,
+    request: Request,
     chunk_index: int = Form(..., ge=0),
     total_chunks: int = Form(..., ge=1),
     sample_rate: int = Form(default=16000, ge=8000, le=48000),
@@ -3670,6 +3686,12 @@ async def upload_reading_audio_chunk_endpoint(
 
     try:
         assert_learning_material_mutation(material_id)
+        # Extra multipart metadata keeps the existing published form contract compatible.
+        form = await request.form()
+        batch = {}
+        if "upload_id" in form:
+            batch["upload_id"] = str(form["upload_id"])
+            batch["estimated_total"] = form.get("estimated_total") == "true"
         if chunk_index >= total_chunks:
             raise HTTPException(status_code=400, detail="chunk_index must be < total_chunks.")
         chunks: list[bytes] = []
@@ -3707,6 +3729,7 @@ async def upload_reading_audio_chunk_endpoint(
             total_chunks=total_chunks,
             finalize=finalize,
             language=language,
+            **batch,
         )
         return {
             "material_id": str(res.get("material_id") or material_id),
@@ -3715,7 +3738,8 @@ async def upload_reading_audio_chunk_endpoint(
             "received_chunks": int(res.get("received_chunks", chunk_index + 1)),
             "total_chunks": int(res.get("total_chunks", total_chunks)),
             "finalize": bool(finalize),
-            "status": str(res.get("status") or ("queued" if finalize else "receiving")),
+            "status": str(res["status"]),
+            **({"error": res["error"]} if res.get("error") else {}),
         }
     except Exception as exc:
         raise _http_error(exc) from exc

@@ -409,7 +409,7 @@ async def test_corrupted_exact_size_files_not_masked_as_ready_and_retry_recovers
         return len(data)
 
     monkeypatch.setattr(local_packs, "_download_single_file", repair_download)
-    started = local_packs.start_local_voice_pack_install(local_packs.DEFAULT_VOICE_PACK_ID)
+    started = await local_packs.start_local_voice_pack_install(local_packs.DEFAULT_VOICE_PACK_ID)
     assert started["runtime_state"]["status"] in {"downloading", "verifying", "ready"}
     task = local_packs._ACTIVE_TASKS.get(local_packs.DEFAULT_VOICE_PACK_ID)
     if task is not None:

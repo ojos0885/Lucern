@@ -48,7 +48,8 @@ export interface AudioChunkUploadResponse {
   received_chunks: number;
   total_chunks: number;
   finalize: boolean;
-  status: "receiving" | "queued" | "processing" | "completed" | "failed";
+  status: "receiving" | "queued" | "processing" | "completed" | "failed" | "cancelled" | "interrupted";
+  error?: string;
 }
 
 export interface AsrUploadProgress {
@@ -86,6 +87,7 @@ export interface LectureImportOptions {
   signal?: AbortSignal;
   onProgress?: (progress: AsrUploadProgress) => void;
   createWorker?: () => Worker;
+  onJob?: (materialId: string, jobId: string, state: string) => void;
 }
 
 export interface LectureImportResult {
@@ -95,6 +97,10 @@ export interface LectureImportResult {
   uploadedChunks: number;
   status: string;
   segments: LectureTranscriptSegment[];
+}
+
+function newUploadId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `asr-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 function throwIfAborted(signal?: AbortSignal): void {
@@ -201,6 +207,8 @@ export async function uploadSingleAudioChunk(
   language: AsrLanguage,
   signal?: AbortSignal,
   maxRetriesPerChunk = 2,
+  uploadId?: string,
+  estimatedTotal = false,
 ): Promise<AudioChunkUploadResponse> {
   const maxAttempts = Math.max(1, maxRetriesPerChunk + 1);
   let lastError: unknown = null;
@@ -208,6 +216,8 @@ export async function uploadSingleAudioChunk(
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     throwIfAborted(signal);
     const form = new FormData();
+    if (uploadId) form.append("upload_id", uploadId);
+    if (estimatedTotal && !chunk.isLast) form.append("estimated_total", "true");
     form.append("chunk_index", String(chunk.chunkIndex));
     form.append("total_chunks", String(Math.max(1, totalChunks)));
     form.append("sample_rate", String(TARGET_SAMPLE_RATE));
@@ -277,6 +287,7 @@ export async function uploadAudioChunksSerially(
     onProgress,
   } = options;
 
+  const uploadId = newUploadId();
   const responses: AudioChunkUploadResponse[] = [];
   const totalChunks = chunks.length;
 
@@ -292,6 +303,7 @@ export async function uploadAudioChunksSerially(
       language,
       signal,
       maxRetriesPerChunk,
+      uploadId,
     );
     responses.push(res);
     onProgress?.({
@@ -314,7 +326,7 @@ export async function startFallbackLocalTranscription(
   baseRevision: number,
   language: AsrLanguage = "auto",
   signal?: AbortSignal,
-): Promise<{ job?: { id?: string; state?: string } | null }> {
+): Promise<{ job: { id: string; state: string } }> {
   throwIfAborted(signal);
   const response = await apiFetch(
     apiUrl(`/api/reading/materials/${encodeURIComponent(materialId)}/local-transcription`),
@@ -329,9 +341,30 @@ export async function startFallbackLocalTranscription(
     },
   );
   if (!response.ok) {
-    return { job: null };
+    throw new ApiError({
+      code: "asr_start_failed",
+      message: "asr_start_failed",
+      status: response.status,
+      retryable: response.status >= 500,
+      scope: "network",
+    });
   }
-  return (await response.json()) as { job?: { id?: string; state?: string } | null };
+  const result = await response.json();
+  if (!result?.job?.id || !result.job.state) throw new Error("asr_start_failed");
+  if (["failed", "cancelled", "interrupted"].includes(result.job.state)) {
+    throw new Error(result.job.error || "asr_start_failed");
+  }
+  return result;
+}
+
+export async function cancelLocalTranscription(materialId: string, jobId: string) {
+  const response = await apiFetch(
+    apiUrl(`/api/reading/materials/${encodeURIComponent(materialId)}/local-transcription/${encodeURIComponent(jobId)}/cancel`),
+    { method: "POST" },
+  );
+  if (!response.ok) throw new Error("asr_cancel_failed");
+  const { job } = await response.json();
+  if (job?.id !== jobId || job.state !== "cancelled") throw new Error("asr_cancel_failed");
 }
 
 export async function getLocalTranscriptionStatus(
@@ -477,7 +510,29 @@ export async function importLectureAudioWithWorker(
 
   let jobId: string | null = null;
   let uploadedChunks = 0;
-  let finalStatus = "queued";
+  let finalStatus = "";
+  const uploadId = newUploadId();
+  const acceptChunk = (res: AudioChunkUploadResponse) => {
+    if (!res.job_id || (jobId && jobId !== res.job_id)) throw new Error("asr_job_changed");
+    jobId = res.job_id;
+    finalStatus = res.status;
+    options.onJob?.(materialId, jobId, finalStatus);
+    if (["failed", "cancelled", "interrupted"].includes(finalStatus)) {
+      throw new Error(res.error || "asr_start_failed");
+    }
+    uploadedChunks += 1;
+  };
+  const startFallback = async () => {
+    // A decoder can fall back after acknowledging some chunks. Release that
+    // receiving job before asking the server to transcribe the original file.
+    if (jobId && finalStatus === "receiving") {
+      await cancelLocalTranscription(materialId, jobId);
+    }
+    const { job } = await startFallbackLocalTranscription(materialId, baseRevision, language, signal);
+    jobId = job.id;
+    finalStatus = job.state;
+    options.onJob?.(materialId, job.id, job.state);
+  };
   let decodeMode: "webcodecs_stream" | "direct_upload_fallback" = "webcodecs_stream";
 
   const canSpawnWorker =
@@ -503,10 +558,10 @@ export async function importLectureAudioWithWorker(
           language,
           signal,
           2,
+          uploadId,
+          true,
         );
-        jobId = res.job_id || jobId;
-        uploadedChunks += 1;
-        finalStatus = res.status;
+        acceptChunk(res);
         onProgress?.({
           phase: chunk.isLast ? "transcribing" : "decoding_and_uploading",
           decodeMode: "webcodecs_stream",
@@ -538,14 +593,7 @@ export async function importLectureAudioWithWorker(
         peakHeapBytes: 0,
         message: outcome.reason,
       });
-      const fallbackJob = await startFallbackLocalTranscription(
-        materialId,
-        baseRevision,
-        language,
-        signal,
-      );
-      jobId = fallbackJob.job?.id ?? null;
-      finalStatus = fallbackJob.job?.state ?? "queued";
+      await startFallback();
     }
   } else {
     const worker = (options.createWorker ?? defaultCreateWorker)();
@@ -611,7 +659,10 @@ export async function importLectureAudioWithWorker(
               language,
               signal,
               2,
+              uploadId,
+              true,
             );
+            acceptChunk(res);
             try {
               worker.postMessage({
                 type: "ack",
@@ -621,9 +672,6 @@ export async function importLectureAudioWithWorker(
             } catch {
               // Ignore ack failures if worker has already terminated
             }
-            jobId = res.job_id || jobId;
-            uploadedChunks += 1;
-            finalStatus = res.status;
             onProgress?.({
               phase: msg.chunk.isLast ? "transcribing" : "decoding_and_uploading",
               decodeMode: "webcodecs_stream",
@@ -666,14 +714,7 @@ export async function importLectureAudioWithWorker(
                 peakHeapBytes: 0,
                 message: msg.reason,
               });
-              const fallbackJob = await startFallbackLocalTranscription(
-                materialId,
-                baseRevision,
-                language,
-                signal,
-              );
-              jobId = fallbackJob.job?.id ?? null;
-              finalStatus = fallbackJob.job?.state ?? "queued";
+              await startFallback();
               succeed();
             })
             .catch(fail);
@@ -700,16 +741,17 @@ export async function importLectureAudioWithWorker(
     });
   }
 
+  throwIfAborted(signal);
+  if (!jobId || !finalStatus || finalStatus === "receiving") throw new Error("asr_start_failed");
+  // Existing subtitles belong to a previous revision until this job actually completes.
   let segments: LectureTranscriptSegment[] = [];
-  try {
+  if (finalStatus === "completed") {
     const transcript = await getLectureTranscript(materialId, signal);
     segments = Array.isArray(transcript.segments) ? transcript.segments : [];
-  } catch {
-    // Transcript may still be processing asynchronously
   }
 
   onProgress?.({
-    phase: segments.length > 0 ? "completed" : "transcribing",
+    phase: finalStatus === "completed" ? "completed" : "transcribing",
     decodeMode,
     chunkIndex: Math.max(0, uploadedChunks - 1),
     totalChunks: uploadedChunks || null,

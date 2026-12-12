@@ -7,6 +7,8 @@ through `open_sqlite()` / `connect_sqlite()` (ADR-A2 WAL 64MB cap + cloud-sync s
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 import re
 import sqlite3
@@ -40,6 +42,54 @@ def ensure_transcript_cues_table(conn: sqlite3.Connection) -> None:
     conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_mtc_mat_time ON media_transcript_cues(material_id, start_ms)"
     )
+
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS media_transcript_receipts (
+               material_id TEXT NOT NULL, chunk_key TEXT NOT NULL,
+               PRIMARY KEY (material_id, chunk_key)
+           ) WITHOUT ROWID"""
+    )
+
+
+def transcript_parent(store, material_id: str) -> tuple[Any, ...]:
+    """Capture the parent generation before inference, without holding a lock during ASR."""
+    from deeptutor.reading.catalog_store import ReadingCatalogStore
+    from deeptutor.reading.models import MaterialNotFound
+
+    manifest = store.manifest(material_id)
+    catalog = ReadingCatalogStore(store.root)
+    record = catalog.get_material(material_id)
+    # A deleted material that owned the original content id can still resolve
+    # a sibling's shared manifest. Only accept catalog-less legacy content
+    # when that directory is not backing another material.
+    if record is None and catalog.count_materials_for_content(material_id):
+        raise MaterialNotFound(f"material {material_id!r} not found")
+    return (manifest.created_at, manifest.source_hash,
+            (record.content_id, record.created_at) if record else None)
+
+
+def append_material_cues(store, material_id, cues, *, parent=None, **options):
+    """Share the material lease with deletion through publication and FTS projection."""
+    from deeptutor.reading.models import ReadingUpgradeConflict
+
+    with store._locked(material_id):
+        actual = transcript_parent(store, material_id)
+        if parent is not None and actual != parent:
+            raise ReadingUpgradeConflict("The transcript material was replaced.")
+        return append_transcript_cues(
+            store.root / TRANSCRIPTS_DB_FILENAME, material_id, cues, **options
+        )
+
+
+def delete_transcript_cues(root: Path, material_id: str) -> None:
+    path = root / TRANSCRIPTS_DB_FILENAME
+    if not path.is_file():
+        return
+    with open_sqlite(path, timeout=15.0) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        ensure_transcript_cues_table(conn)
+        conn.execute("DELETE FROM media_transcript_cues WHERE material_id = ?", (material_id,))
+        conn.execute("DELETE FROM media_transcript_receipts WHERE material_id = ?", (material_id,))
 
 
 def _tokenize_seam(text: str) -> list[str]:
@@ -179,6 +229,7 @@ def append_transcript_cues(
     stitch: bool = True,
     fts_index: Any | None = None,
     material_title: str = "",
+    chunk_key: str | None = None,
 ) -> dict[str, Any]:
     """Append timed cues into SQLite without truncation, stitching overlap seams automatically."""
     mat = (material_id or "").strip()
@@ -187,24 +238,42 @@ def append_transcript_cues(
     db_path.parent.mkdir(parents=True, exist_ok=True)
     now = time.time()
     inserted: list[dict[str, Any]] = []
+    incoming = [c for c in map(_normalize_raw_cue, cues) if c is not None]
+    incoming.sort(key=lambda cue: cue["start_ms"])
+    # WAV retries may produce different text. The WAV digest + timeline position
+    # identifies that batch. For manual cues, allow rebatching on replay.
+    batches = [(chunk_key, incoming)] if chunk_key else [
+        (hashlib.sha256(json.dumps(
+            [cue["start_ms"], cue["end_ms"], cue["source"], cue["text"]],
+            ensure_ascii=False,
+        ).encode()).hexdigest(), [cue])
+        for cue in incoming
+    ]
     with open_sqlite(db_path, timeout=15.0, row_factory=sqlite3.Row) as conn:
+        conn.execute("BEGIN IMMEDIATE")
         ensure_transcript_cues_table(conn)
+        fresh = []
+        for key, batch in batches:
+            cursor = conn.execute(
+                "INSERT OR IGNORE INTO media_transcript_receipts VALUES (?, ?)", (mat, key)
+            )
+            if cursor.rowcount:
+                fresh.extend(batch)
+        max_seq = conn.execute(
+            "SELECT COALESCE(MAX(seq), 0) FROM media_transcript_cues WHERE material_id = ?", (mat,)
+        ).fetchone()[0]
         tail_rows = conn.execute(
             """
             SELECT seq, start_ms, end_ms, text
             FROM media_transcript_cues
-            WHERE material_id = ?
-            ORDER BY seq DESC
+            WHERE material_id = ? AND start_ms <= ?
+            ORDER BY start_ms DESC, seq DESC
             LIMIT 6
             """,
-            (mat,),
+            (mat, fresh[0]["start_ms"] if fresh else -1),
         ).fetchall()
         tail = [dict(r) for r in reversed(tail_rows)]
-        max_seq = int(tail[-1]["seq"]) if tail else 0
-        if stitch:
-            to_write = stitch_overlapping_segments(tail, cues)
-        else:
-            to_write = [c for c in (_normalize_raw_cue(seg) for seg in cues) if c is not None]
+        to_write = stitch_overlapping_segments(tail, fresh) if stitch else fresh
         for item in to_write:
             max_seq += 1
             conn.execute(

@@ -585,15 +585,23 @@ async def _save_uploaded_files_off_loop(
     Safe to hand to a thread: it only touches ``UploadFile.file``, the plain
     ``SpooledTemporaryFile`` underneath, never the async ``UploadFile`` API.
     """
-    return await asyncio.to_thread(
-        _save_uploaded_files,
-        files,
-        target_dir,
-        allowed_extensions=allowed_extensions,
-        kb_name=kb_name,
-        rel_paths=rel_paths,
-        dest_subdir=dest_subdir,
+    write = asyncio.create_task(
+        asyncio.to_thread(
+            _save_uploaded_files,
+            files,
+            target_dir,
+            allowed_extensions=allowed_extensions,
+            kb_name=kb_name,
+            rel_paths=rel_paths,
+            dest_subdir=dest_subdir,
+        )
     )
+    # A cancelled request must drain its worker before releasing the KB writer.
+    try:
+        return await asyncio.shield(write)
+    except asyncio.CancelledError:
+        await write
+        raise
 
 
 def _get_upload_file_size(file: UploadFile) -> int | None:

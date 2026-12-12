@@ -52,6 +52,21 @@ export interface SourceCandidate extends LearningOrigin {
   parentKey?: string
 }
 
+interface SourcePage {
+  query?: string
+  hasMore: boolean
+  loading: boolean
+  search: (query: string) => void
+  more: () => void
+}
+
+interface PageState {
+  query: string
+  offset: number
+  hasMore: boolean
+  loading: boolean
+}
+
 export interface SourceLibrary {
   books: SourceCandidate[]
   notebooks: SourceCandidate[]
@@ -60,12 +75,8 @@ export interface SourceLibrary {
   chats: SourceCandidate[]
   /** Questions from every workspace, each carrying its origin. */
   questionSets: SourceCandidate[]
-  questionPage?: {
-    hasMore: boolean
-    loading: boolean
-    search: (query: string) => void
-    more: () => void
-  }
+  pages?: Partial<Record<SourceField, SourcePage>>
+  questionPage?: SourcePage
   /** Co-Writer drafts — the learner's own writing on the subject. */
   drafts: SourceCandidate[]
   failures: string[]
@@ -165,76 +176,20 @@ function questionCandidate(row: Record<string, unknown>, tr: Translate): SourceC
 
 export function useTopicSourceLibrary(tr: Translate) {
   const [library, setLibrary] = useState<SourceLibrary>(INITIAL_LIBRARY)
-  const [loading, setLoading] = useState(true)
-  const [questionPage, setQuestionPage] = useState({
-    query: '',
-    offset: 0,
-    total: 0,
-    loading: false,
-  })
-  const [questionSeen, setQuestionSeen] = useState<Record<string, SourceCandidate>>({})
-  const questionEpoch = useRef(0)
+  const [pages, setPages] = useState<Partial<Record<SourceField, PageState>>>({})
+  // Selection can span multiple searches. Keep previously seen identities for hydration.
+  const [seen, setSeen] = useState<Record<string, SourceCandidate>>({})
+  const epochs = useRef(new Map<SourceField, number>())
 
-  const loadQuestions = useCallback(
-    async (query: string, offset = 0) => {
-      const epoch = ++questionEpoch.current
-      if (offset === 0) {
-        setLibrary(previous => ({ ...previous, questionSets: [] }))
-        setQuestionPage({ query, offset: 0, total: 0, loading: true })
-      } else {
-        setQuestionPage(previous => ({ ...previous, loading: true }))
-      }
-      try {
-        const params = new URLSearchParams({ search: query, offset: String(offset), limit: '50' })
-        const value = await sourceRequest<{ items: Record<string, unknown>[]; total: number }>(
-          `/api/dashboard/source-library/practice?${params}`
-        )
-        if (epoch !== questionEpoch.current) return
-        const rows = value.items.map(row => questionCandidate(row, tr))
-        setQuestionSeen(previous => ({
-          ...previous,
-          ...Object.fromEntries(rows.map(row => [row.key, row])),
-        }))
-        setLibrary(previous => ({
-          ...previous,
-          loadingKinds: (previous.loadingKinds ?? []).filter(kind => kind !== 'questionSets'),
-          questionSets: offset
-            ? [
-                ...previous.questionSets,
-                ...rows.filter(row => !previous.questionSets.some(old => old.key === row.key)),
-              ]
-            : rows,
-          failures: previous.failures.filter(v => v !== 'practice'),
-        }))
-        setQuestionPage({ query, offset: offset + rows.length, total: value.total, loading: false })
-      } catch {
-        if (epoch !== questionEpoch.current) return
-        setLibrary(previous => ({
-          ...previous,
-          loadingKinds: (previous.loadingKinds ?? []).filter(kind => kind !== 'questionSets'),
-          failures: [...new Set([...previous.failures, 'practice'])],
-        }))
-        setQuestionPage(previous => ({ ...previous, loading: false }))
-      }
-    },
-    [tr]
-  )
-
-  const searchQuestions = useCallback((query: string) => {
-    void loadQuestions(query)
-  }, [loadQuestions])
-
-  const moreQuestions = useCallback(() => {
-    if (!questionPage.loading) void loadQuestions(questionPage.query, questionPage.offset)
-  }, [loadQuestions, questionPage])
-
-  useEffect(() => {
-    let disposed = false
-    const questionVersion = ++questionEpoch.current
-    setQuestionSeen({})
-    setQuestionPage({ query: '', offset: 0, total: 0, loading: false })
-    setLibrary(INITIAL_LIBRARY)
-    setLoading(true)
+  const loadPage = useCallback(async (kind: SourceRequestKind, query = '', offset = 0) => {
+    const field = KIND_FIELD[kind]
+    const epoch = (epochs.current.get(field) ?? 0) + 1
+    epochs.current.set(field, epoch)
+    if (!offset) setLibrary(previous => ({ ...previous, [field]: [] }))
+    setPages(previous => ({
+      ...previous,
+      [field]: { query, offset, hasMore: !!offset, loading: true },
+    }))
 
     const candidate = (
       row: Record<string, unknown>,
@@ -286,57 +241,75 @@ export function useTopicSourceLibrary(tr: Translate) {
       }
     }
 
-    const land = (field: SourceField, rows: SourceCandidate[], failure?: string) => {
-      if (disposed) return
-      setLibrary(previous => {
-        const next: SourceLibrary = {
-          ...previous,
-          loadingKinds: (previous.loadingKinds ?? []).filter(kind => kind !== field),
-          failures:
-            failure && !previous.failures.includes(failure)
-              ? [...previous.failures, failure]
-              : previous.failures,
-        }
-        next[field] = rows
-        return next
-      })
-    }
-
-    const tasks: Promise<void>[] = SOURCE_REQUEST_KINDS.map(kind =>
-      sourceRequest<{
+    let failed = false
+    let next = offset
+    let hasMore = !!offset
+    try {
+      const params = new URLSearchParams({ search: query, offset: String(offset), limit: '50' })
+      const value = await sourceRequest<{
         items: Record<string, unknown>[]
-        unavailable_workspaces: string[]
+        unavailable_workspaces?: string[]
         total?: number
-      }>(`/api/dashboard/source-library/${kind}`)
-        .then(value => {
-          if (disposed || (kind === 'practice' && questionVersion !== questionEpoch.current)) return
-          const rows = mapRows(kind, value.items)
-          if (kind === 'practice') {
-            setQuestionPage({
-              query: '',
-              offset: rows.length,
-              total: value.total ?? rows.length,
-              loading: false,
-            })
-            setQuestionSeen(Object.fromEntries(rows.map(row => [row.key, row])))
-          }
-          land(KIND_FIELD[kind], rows, value.unavailable_workspaces.length ? kind : undefined)
-        })
-        .catch(() => {
-          if (kind === 'practice' && questionVersion !== questionEpoch.current) return
-          land(KIND_FIELD[kind], [], kind)
-        })
-    )
-
-    Promise.allSettled(tasks).then(() => {
-      if (!disposed) setLoading(false)
-    })
-
-    return () => {
-      disposed = true
-      questionEpoch.current += 1
+        has_more?: boolean
+      }>('/api/dashboard/source-library/' + kind + '?' + params)
+      if (epochs.current.get(field) !== epoch) return
+      const rows = mapRows(kind, value.items)
+      next += value.items.length
+      hasMore = !!value.items.length && (value.has_more ?? next < (value.total ?? next))
+      failed = !!value.unavailable_workspaces?.length
+      setSeen(previous => ({
+        ...previous, ...Object.fromEntries(rows.map(row => [row.key, row])),
+      }))
+      setLibrary(previous => {
+        const merged = new Map((offset ? previous[field] : []).map(row => [row.key, row]))
+        for (const row of rows) merged.set(row.key, row)
+        return { ...previous, [field]: [...merged.values()] }
+      })
+    } catch {
+      failed = true
+    } finally {
+      if (epochs.current.get(field) === epoch) {
+        setLibrary(previous => ({
+          ...previous,
+          loadingKinds: previous.loadingKinds?.filter(key => key !== field),
+          failures: [...previous.failures.filter(key => key !== kind), ...(failed ? [kind] : [])],
+        }))
+        setPages(previous => ({
+          ...previous,
+          [field]: { query, offset: next, hasMore, loading: false },
+        }))
+      }
     }
   }, [tr])
+
+  useEffect(() => {
+    const current = epochs.current
+    setLibrary(INITIAL_LIBRARY)
+    setPages({})
+    setSeen({})
+    SOURCE_REQUEST_KINDS.forEach(kind => void loadPage(kind))
+    return () => {
+      for (const [key, epoch] of current) current.set(key, epoch + 1)
+    }
+  }, [loadPage])
+
+  const controls = useMemo(() => {
+    const result: Partial<Record<SourceField, SourcePage>> = {}
+    for (const kind of SOURCE_REQUEST_KINDS) {
+      const field = KIND_FIELD[kind]
+      const state = pages[field]
+      result[field] = {
+        query: state?.query ?? '',
+        hasMore: !!state?.hasMore,
+        loading: state?.loading ?? true,
+        search: query => void loadPage(kind, query),
+        more: () => {
+          if (state?.hasMore && !state.loading) void loadPage(kind, state.query, state.offset)
+        },
+      }
+    }
+    return result
+  }, [pages, loadPage])
 
   // Child lists are fetched per row, only when the learner opens one: a
   // workspace with a dozen libraries, categories and partners would otherwise
@@ -380,29 +353,20 @@ export function useTopicSourceLibrary(tr: Translate) {
   const candidates = useMemo(
     () =>
       [
-        ...library.books,
-        ...library.notebooks,
-        ...library.knowledgeBases,
-        ...library.chats,
-        ...Object.values(questionSeen),
-        ...library.drafts,
+        ...Object.values(seen),
         ...Object.values(childLists).flatMap(entry => entry.candidates),
         // Containers are opened, never chosen — keeping them out here means
         // neither the selection nor hydration has to know about them.
       ].filter(candidate => candidate.selectable !== false),
-    [library, childLists, questionSeen]
+    [childLists, seen]
   )
   return {
     library: {
       ...library,
-      questionPage: {
-        hasMore: questionPage.offset < questionPage.total,
-        loading: questionPage.loading,
-        search: searchQuestions,
-        more: moreQuestions,
-      },
+      pages: controls,
+      questionPage: controls.questionSets,
     },
-    loading,
+    loading: !!library.loadingKinds?.length,
     candidates,
     childLists,
     loadChildren,

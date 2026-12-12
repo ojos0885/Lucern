@@ -117,6 +117,7 @@ from .shared import (
     _writable_kb,
 )
 from .tasks import (
+    guard_index_job,
     run_reindex_task,
     run_resume_indexing_task,
     run_upload_processing_task,
@@ -155,6 +156,7 @@ async def reindex_knowledge_base(
     """
     from contextlib import nullcontext
 
+    from deeptutor.knowledge import lifecycle
     from deeptutor.knowledge.indexing_run import visible_run
     from deeptutor.services.embedding.config import embedding_config_scope
     from deeptutor.services.rag.embedding_binding import binding_fields
@@ -171,6 +173,7 @@ async def reindex_knowledge_base(
         _assert_not_connected_kb(resolved_name, kb_entry)
         force_reindex = str(kb_entry.get("status") or "").lower() == "error"
 
+        epoch = lifecycle.generation(kb_base_dir / resolved_name)
         previous_run = visible_run(kb_base_dir / resolved_name)
         if previous_run:
             if previous_run["state"] == "running":
@@ -257,15 +260,17 @@ async def reindex_knowledge_base(
         task_id = _build_unique_task_id("kb_reindex", resolved_name)
         get_task_stream_manager().ensure_task(task_id)
 
-        _mark_kb_queued_for_processing(
-            manager, resolved_name, task_id, "Queueing re-index...", status="initializing"
-        )
+        with lifecycle.writer(kb_dir, epoch):
+            _mark_kb_queued_for_processing(
+                manager, resolved_name, task_id, "Queueing re-index...", status="initializing"
+            )
 
         task_kwargs: dict[str, Any] = {
             "kb_name": resolved_name,
             "base_dir": str(kb_base_dir),
             "task_id": task_id,
             "signature_hash": signature_hash,
+            "_epoch": epoch,
             "indexing_snapshot": indexing_snapshot,
             "owner": get_current_user(),
             "storage_workspace_id": workspace_id_for_kb_base_dir(kb_base_dir),
@@ -286,8 +291,15 @@ async def reindex_knowledge_base(
     try:
         payload, task_kwargs = await asyncio.to_thread(_prepare_sync)
         if task_kwargs is not None:
-            background_tasks.add_task(run_reindex_task, **task_kwargs)
+            target = Path(task_kwargs["base_dir"]) / task_kwargs["kb_name"]
+            epoch = task_kwargs.pop("_epoch")
+            background_tasks.add_task(
+                guard_index_job(run_reindex_task, target, task_kwargs["task_id"], epoch=epoch),
+                **task_kwargs,
+            )
         return payload
+    except (lifecycle.IndexingBusyError, lifecycle.IndexingCancelled) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except (HTTPException, AccessError):
         raise
     except Exception as e:
@@ -394,10 +406,12 @@ def resume_indexing_run(kb_name: str, task_id: str, background_tasks: Background
     parse cache for what was already read. Published documents stay in the new
     journal so each document's result remains visible.
     """
+    from deeptutor.knowledge import lifecycle
     from deeptutor.knowledge.indexing_run import visible_run
 
     manager, resolved_name, kb_base_dir = _writable_kb(kb_name)
     kb_dir = Path(kb_base_dir) / resolved_name
+    epoch = lifecycle.generation(kb_dir)
     run = visible_run(kb_dir)
     if not run:
         raise HTTPException(
@@ -433,7 +447,7 @@ def resume_indexing_run(kb_name: str, task_id: str, background_tasks: Background
     new_task_id = _build_unique_task_id("kb_resume", resolved_name)
     get_task_stream_manager().ensure_task(new_task_id)
     background_tasks.add_task(
-        run_resume_indexing_task,
+        guard_index_job(run_resume_indexing_task, kb_dir, new_task_id, epoch=epoch),
         kb_name=resolved_name,
         base_dir=str(kb_base_dir),
         file_paths=remaining,
@@ -920,8 +934,12 @@ def sync_folder(kb_name: str, folder_id: str, background_tasks: BackgroundTasks)
     This scans the linked folder for supported documents and processes
     any new files that haven't been added yet.
     """
+    from deeptutor.knowledge import lifecycle
+
     try:
         manager, kb_name, kb_base_dir = _writable_kb(kb_name)
+        kb_dir = Path(kb_base_dir) / kb_name
+        epoch = lifecycle.generation(kb_dir)
         kb_entry = _load_kb_entry_or_404(manager, kb_name)
         _assert_kb_writable_or_409(kb_name, kb_entry)
         kb_provider = _validate_registered_provider(
@@ -945,7 +963,8 @@ def sync_folder(kb_name: str, folder_id: str, background_tasks: BackgroundTasks)
             # A completed scan is a successful sync even when it found no work.
             # Persisting this timestamp makes the UI's "last successful sync"
             # truthful for empty and already-current folders as well.
-            manager.update_folder_sync_state(kb_name, folder_id, [])
+            with lifecycle.writer(kb_dir, epoch):
+                manager.update_folder_sync_state(kb_name, folder_id, [])
             return SyncFolderResponse(
                 message="No new or modified files to sync",
                 folder_path=folder_path,
@@ -966,17 +985,18 @@ def sync_folder(kb_name: str, folder_id: str, background_tasks: BackgroundTasks)
         # It is updated in run_upload_processing_task only after successful processing.
         # This prevents marking files as synced if processing fails (race condition fix).
 
-        _mark_kb_queued_for_processing(
-            manager,
-            kb_name,
-            task_id,
-            f"Syncing {len(files_to_process)} file(s) from linked folder...",
-        )
+        with lifecycle.writer(kb_dir, epoch):
+            _mark_kb_queued_for_processing(
+                manager,
+                kb_name,
+                task_id,
+                f"Syncing {len(files_to_process)} file(s) from linked folder...",
+            )
 
         # Add background task to process files
         accepted_snapshot = _freeze_append_indexing(kb_name, kb_base_dir, kb_provider)
         background_tasks.add_task(
-            run_upload_processing_task,
+            guard_index_job(run_upload_processing_task, kb_dir, task_id, epoch=epoch),
             accepted_indexing_snapshot=accepted_snapshot,
             kb_name=kb_name,
             base_dir=str(kb_base_dir),
@@ -998,6 +1018,8 @@ def sync_folder(kb_name: str, folder_id: str, background_tasks: BackgroundTasks)
             file_count=len(files_to_process),
             task_id=task_id,
         )
+    except (lifecycle.IndexingBusyError, lifecycle.IndexingCancelled) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except (HTTPException, AccessError):
         raise
     except ValueError:
@@ -1083,10 +1105,13 @@ class WebSourceSyncJobInfo(BaseModel):
 @contextmanager
 def _knowledge_source_errors(kb_name: str, *, validation_status: int = 404):
     """Translate source-service failures without duplicating route ladders."""
+    from deeptutor.knowledge.lifecycle import IndexingBusyError, IndexingCancelled
     try:
         yield
     except (HTTPException, AccessError):
         raise
+    except (IndexingBusyError, IndexingCancelled) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         detail = str(exc)
         status_code = (
@@ -1138,7 +1163,7 @@ def remove_github_source(kb_name: str, source_id: str):
 async def sync_github_sources(kb_name: str):
     with _knowledge_source_errors(kb_name):
         manager, resolved_name, kb_base_dir = _writable_kb(kb_name)
-        sources = manager.get_github_sources(resolved_name)
+        sources = await asyncio.to_thread(manager.get_github_sources, resolved_name)
         if not sources:
             return {"message": "No GitHub sources", "results": []}
         from deeptutor.services.github_source.sync import sync_source
@@ -1160,7 +1185,8 @@ async def sync_github_sources(kb_name: str):
                     "error": r.error or None,
                 }
             )
-        return {"message": f"Synced {len(results)} source(s)", "results": results}
+        synced = sum(item["ok"] and not item["skipped"] for item in results)
+        return {"message": f"Synced {synced} of {len(results)} source(s)", "results": results}
 
 
 @router.post("/knowledge-bases/{kb_name}/web-source", response_model=WebSourceInfo)

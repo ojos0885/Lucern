@@ -53,10 +53,12 @@ async def test_obsidian_fenced_writeback_preserves_handwritten_notes(tmp_path: P
     )
 
     vault = tmp_path / "MyObsidianVault"
-    existing_note = vault / "Lucern" / "Mistakes" / "calc.integrals.md"
-    existing_note.parent.mkdir(parents=True, exist_ok=True)
+    vault.mkdir()
+    first = sync_to_obsidian_vault(db_path, vault_path=str(vault), scope="mistakes")
+    existing_note = vault / first["written_files"][0]
+    header, _ = existing_note.read_text(encoding="utf-8").split(TARN_FENCE_START)
     existing_note.write_text(
-        "# My Personal Reflection Header\nDo not lose my custom notes above.\n\n"
+        header + "# My Personal Reflection Header\nDo not lose my custom notes above.\n\n"
         f"{TARN_FENCE_START}\nOLD STALE CONTENT\n{TARN_FENCE_END}\n\n"
         "## My Custom Footer Thoughts\nKeep this paragraph forever!\n",
         encoding="utf-8",
@@ -64,12 +66,13 @@ async def test_obsidian_fenced_writeback_preserves_handwritten_notes(tmp_path: P
 
     res = sync_to_obsidian_vault(db_path, vault_path=str(vault), scope="mistakes")
     assert res["mistakes_count"] == 1
-    assert "Lucern/Mistakes/calc.integrals.md" in res["written_files"]
+    assert first["written_files"] == res["written_files"]
+    assert existing_note.name.startswith("calc.integrals-")
 
     content = existing_note.read_text(encoding="utf-8")
     assert "Do not lose my custom notes above." in content
     assert "Keep this paragraph forever!" in content
-    assert "OLD STALE TARN CONTENT" not in content
+    assert "OLD STALE CONTENT" not in content
     assert "[[calc.integrals]]" in content
     assert "$\\int_0^1 3x^2 dx$" in content
 

@@ -232,7 +232,7 @@ export function BrowserStudySidecar({
     Boolean(window.learningBrowser);
 
   const enqueueSubtitleCues = useCallback(
-    (items: Array<{ seconds: number; endSeconds?: number; text: string; source: string }>) => {
+    (items: Array<{ seconds: number; endSeconds?: number; text: string; source: string }>, persist = true) => {
       const cleaned = items
         .map((item) => ({
           seconds: Math.max(0, Math.floor(item.seconds || 0)),
@@ -255,6 +255,7 @@ export function BrowserStudySidecar({
           source: item.source,
         })),
       ]);
+      if (!persist) return;
       for (const item of cleaned) {
         pendingCuesRef.current.push({
           start: item.seconds,
@@ -273,6 +274,7 @@ export function BrowserStudySidecar({
   // Bind current episode / lecture to a scoped study workspace & restore persisted SQLite state
   useEffect(() => {
     episodeSeqRef.current += 1;
+    pendingCuesRef.current = [];
     liveAsrRef.current = false;
     hydratedKeyRef.current = "";
     binding.current = null;
@@ -490,6 +492,7 @@ export function BrowserStudySidecar({
           text: seg.text,
           source: seg.source || "live_asr",
         })),
+        !ctx?.material_id, // A material-bound WAV request has already committed its sub-second cues.
       );
       const lastSeg = segments[segments.length - 1];
       setStatusBanner(
@@ -498,7 +501,7 @@ export function BrowserStudySidecar({
         }),
       );
     },
-    [enqueueSubtitleCues, t],
+    [ctx?.material_id, enqueueSubtitleCues, t],
   );
 
   const handleWavAsrStatus = useCallback(

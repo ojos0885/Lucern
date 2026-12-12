@@ -1237,6 +1237,7 @@ def test_file_preview_text_returns_422_for_extraction_errors(monkeypatch, tmp_pa
 
 def test_reindex_accepts_default_alias(monkeypatch, tmp_path: Path) -> None:
     manager = _FakeKBManager(tmp_path / "knowledge_bases")
+    (manager.base_dir / "actual-kb").mkdir(parents=True, exist_ok=True)
     manager.config["knowledge_bases"]["actual-kb"] = {
         "path": "actual-kb",
         "status": "ready",
@@ -1272,6 +1273,7 @@ def test_reindex_accepts_default_alias(monkeypatch, tmp_path: Path) -> None:
 
 def test_reindex_error_status_bypasses_existing_match_noop(monkeypatch, tmp_path: Path) -> None:
     manager = _FakeKBManager(tmp_path / "knowledge_bases")
+    (manager.base_dir / "failed-kb").mkdir(parents=True, exist_ok=True)
     manager.config["knowledge_bases"]["failed-kb"] = {
         "path": "failed-kb",
         "status": "error",
@@ -1383,6 +1385,7 @@ def test_reindex_records_only_files_confirmed_in_llamaindex(monkeypatch, tmp_pat
 
 def test_retry_error_status_queues_reindex(monkeypatch, tmp_path: Path) -> None:
     manager = _FakeKBManager(tmp_path / "knowledge_bases")
+    (manager.base_dir / "failed-kb").mkdir(parents=True, exist_ok=True)
     manager.config["knowledge_bases"]["failed-kb"] = {
         "path": "failed-kb",
         "status": "error",

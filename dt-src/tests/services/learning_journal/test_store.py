@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -209,3 +210,40 @@ def test_windows_lock_waits_for_a_held_lock_instead_of_reading_it(journal_store,
 
     assert calls == [fake_msvcrt.LK_LOCK, fake_msvcrt.LK_UNLCK]
     assert [record.title for record in journal_store.load().records] == ["Held"]
+
+
+@pytest.mark.parametrize("metadata", [{}, {"last_record_number": 2}])
+def test_first_delete_migrates_old_journal_before_removing_maximum(journal_store, metadata):
+    path = journal_store.journal_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    records = [{"id": key, "title": key} for key in ("lr_10000", "legacy", "lr_0040")]
+    path.write_text(json.dumps({"records": records, **metadata}), encoding="utf-8")
+    assert journal_store.delete_record("lr_10000").accepted
+    assert json.loads(path.read_bytes())["last_record_number"] == 10000
+    assert journal_store.update_record("legacy", insight="old").accepted
+    assert journal_store.delete_record("lr_0040").accepted
+    assert journal_store.delete_record("legacy").accepted
+    assert not journal_store.load().records
+    assert journal_store.add_record(title="New", insight="next").record_id == "lr_10001"
+    assert "last_record_number" not in journal_store.overview()
+
+
+def test_pruning_and_deduplication_do_not_reuse_or_consume_ids(journal_store, monkeypatch):
+    monkeypatch.setattr("deeptutor.services.learning_journal.store.MAX_RECORDS", 2)
+    for key in ("A", "B", "C"):
+        journal_store.add_record(title=key, insight="entry " + key)
+    assert [r.id for r in journal_store.load().records] == ["lr_0002", "lr_0003"]
+    assert journal_store.add_record(title="C", insight="entry C").deduplicated
+    assert journal_store.delete_record("lr_0003").accepted
+    assert journal_store.add_record(title="D", insight="entry D").record_id == "lr_0004"
+
+
+@pytest.mark.parametrize("counter", [True, -1, "1", None])
+def test_invalid_high_water_mark_is_never_reset(journal_store, counter):
+    path = journal_store.journal_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    original = json.dumps({"last_record_number": counter}).encode()
+    path.write_bytes(original)
+    with pytest.raises(ValueError, match="counter"):
+        journal_store.add_record(title="A", insight="new")
+    assert path.read_bytes() == original

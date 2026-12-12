@@ -262,6 +262,39 @@ it("previews import errors without committing any rows", async () => {
   expect(api.commitPracticeImport).not.toHaveBeenCalled();
 });
 
+it("shows APKG omissions and requires fresh consent for every partial preview", async () => {
+  vi.mocked(api.previewPracticeImport).mockResolvedValue({
+    token: "a".repeat(32),
+    total: 503,
+    source_total: 503,
+    valid: 501,
+    omitted_count: 2,
+    match_only_count: 1,
+    revlog_omitted_count: 3,
+    truncated: true,
+    warnings: ["Split the deck before importing."],
+    errors: [],
+    samples: [],
+  });
+  render(<PracticeImport onClose={vi.fn()} onImported={vi.fn()} initialTarget="bank" />);
+  const select = () => fireEvent.change(screen.getByLabelText(/Choose a question file/), {
+    target: { files: [new File(["deck"], "questions.apkg")] },
+  });
+  select();
+  const alert = await screen.findByRole("alert");
+  expect(screen.getByText(/500 new questions/)).toBeInTheDocument();
+  expect(alert).toHaveTextContent("503 notes, 2 were omitted and 1 matched existing cards");
+  expect(alert).toHaveTextContent("3 reviews were omitted");
+  expect(alert).toHaveTextContent("Split the deck before importing.");
+  const button = screen.getByRole("button", { name: "Confirm import" });
+  expect(button).toBeDisabled();
+  fireEvent.click(screen.getByRole("checkbox", { name: /import is incomplete/ }));
+  expect(button).toBeEnabled();
+  select();
+  expect(await screen.findByRole("button", { name: "Confirm import" })).toBeDisabled();
+  expect(api.commitPracticeImport).not.toHaveBeenCalled();
+});
+
 it("keeps a successful preview available when import saving fails", async () => {
   vi.mocked(api.previewPracticeImport).mockResolvedValue({
     token: "a".repeat(32),

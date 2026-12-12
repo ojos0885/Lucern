@@ -101,6 +101,8 @@ class LearningJournal:
     mission: LearningMission = field(default_factory=LearningMission)
     last_session: LearningSessionNote = field(default_factory=LearningSessionNote)
     records: list[LearningRecord] = field(default_factory=list)
+    # Storage metadata only. Keep it out of the public overview (to_dict).
+    last_record_number: int = 0
 
     def is_empty(self) -> bool:
         return self.mission.is_empty() and self.last_session.is_empty() and not self.records
@@ -123,8 +125,17 @@ class LearningJournal:
             parsed = LearningRecord.from_dict(item)
             if parsed is not None:
                 records.append(parsed)
+        # Seed old journals before any deletion or retention pruning can hide the maximum.
+        last = raw.get("last_record_number", 0)
+        if type(last) is not int or last < 0:
+            raise ValueError("Invalid learning journal record counter; original file preserved")
+        for record in records:
+            suffix = record.id.removeprefix("lr_")
+            if record.id.startswith("lr_") and suffix.isascii() and suffix.isdecimal():
+                last = max(last, int(suffix))
         return cls(
             version=int(raw.get("version") or 1),
+            last_record_number=last,
             updated_at=str(raw.get("updated_at") or "").strip(),
             mission=LearningMission.from_dict(raw.get("mission")),
             last_session=LearningSessionNote.from_dict(raw.get("last_session")),

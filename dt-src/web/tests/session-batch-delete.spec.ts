@@ -116,3 +116,9 @@ it("performs no request or change notification for an empty or entirely stale se
   expect(fixture.fetch).not.toHaveBeenCalled();
   expect(fixture.changed).not.toHaveBeenCalled();
 });
+
+it("does not guess a workspace for a bare id present on two loaded pages", async () => {
+  const result = await batchDeleteSessionsAcrossWorkspaces(["same"], [row("same", "a"), row("same", "b")]);
+  expect(result.failed_ids).toEqual(["same"]);
+  expect(fixture.fetch).not.toHaveBeenCalled();
+});

@@ -697,6 +697,20 @@ class NotebookManager:
                 time.strftime("%Y-%m-%d %H:%M", time.localtime(created_at)) if created_at else ""
             )
             meta_bits = [bit for bit in (str(record.get("type") or ""), stamp) if bit]
+            # Export only public citation fields, never the metadata object
+            # (it can also contain private paths and model context).
+            metadata = record.get("metadata")
+            if isinstance(metadata, dict):
+                for key in ("source_title", "material_title", "document_title"):
+                    title = metadata.get(key)
+                    if isinstance(title, str) and title.strip():
+                        meta_bits.append(" ".join(title.splitlines()).strip())
+                        break
+                for key in ("page", "page_number", "source_page", "locator"):
+                    page = metadata.get(key)
+                    if isinstance(page, (int, str)) and str(page).strip().isdecimal():
+                        meta_bits.append(f"p. {str(page).strip()}")
+                        break
             if meta_bits:
                 lines.append("")
                 lines.append(f"*{' · '.join(meta_bits)}*")
@@ -707,6 +721,9 @@ class NotebookManager:
                 lines.append(f"> {summary}")
 
             output = str(record.get("output") or "").strip()
+            query = str(record.get("user_query") or "")
+            if query.strip() and f"\n{query.strip()}\n" not in f"\n{output}\n":
+                lines.extend(["", query])
             if output:
                 lines.append("")
                 lines.append(output)

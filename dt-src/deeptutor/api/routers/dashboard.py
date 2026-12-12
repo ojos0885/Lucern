@@ -16,7 +16,7 @@ import re
 import time
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 from deeptutor.api.contracts.continue_learning import ContinueLearningResponse
 from deeptutor.api.contracts.responses import learning as learning_responses
@@ -236,18 +236,7 @@ async def get_learning_index():
         return (await list_workspaces(search="", navigation=True))["workspaces"]
 
     async def watching():
-        from deeptutor.services.session.organization import list_all_sessions_snapshot
-
-        rows = await list_all_sessions_snapshot(get_session_store())
-        return [
-            row
-            for row in rows
-            if not (row.get("preferences") or {}).get("archived")
-            and (
-                (row.get("preferences") or {}).get("workspace_mode") == "immersive_watching"
-                or (row.get("preferences") or {}).get("capability") == "immersive_watching"
-            )
-        ]
+        return await get_session_store().watching_summaries()
 
     async def practice():
         from deeptutor.multi_user.learning_access import assigned_reading_material_ids
@@ -305,13 +294,162 @@ async def get_learning_index():
     return {"sources": result, "failed": failed}
 
 
+def _paged(request, limit, offset, search):
+    if not 1 <= limit <= 200 or not 0 <= offset <= 2**63 - 1 or len(search) > 500:
+        raise HTTPException(422, "Invalid library page or search")
+    if request is not None:
+        return any(key in request.query_params for key in ("limit", "offset", "search"))
+    return (limit, offset, search) != (50, 0, "")
+
+
+def _page(items, total, limit, offset, **extra):
+    return {
+        "items": items, "total": total, "offset": offset, "limit": limit,
+        "has_more": offset + len(items) < total, "unavailable_workspaces": [], **extra,
+    }
+
+
+def _small_index_page(rows, limit, offset, search, **extra):
+    # Legacy JSON-backed indexes have no SQL catalog. Apply the same wire
+    # semantics to their lightweight summaries, without changing old callers.
+    term = search.strip().casefold()
+    matches = [
+        row for row in rows if not term or any(
+            term in str(row.get(k) or "").casefold() for k in ("title", "name", "description", "preview")
+        )
+    ]
+
+    def stamp(row):
+        value = row.get("updated_at") or row.get("created_at") or 0
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            from datetime import datetime
+
+            try:
+                return datetime.fromisoformat(str(value)).timestamp()
+            except (ValueError, OverflowError, OSError):
+                return 0.0
+
+    matches.sort(key=lambda row: (
+        -stamp(row),
+        str(row.get("content_workspace_id") or ""), str(row.get("id") or row.get("name") or ""),
+    ))
+    return _page(matches[offset:offset + limit], len(matches), limit, offset, **extra)
+
+
+async def _chat_page(limit, offset, search, *, watching=False):
+    from deeptutor.services.session.organization import session_picker_page
+
+    result = await session_picker_page(
+        await asyncio.to_thread(get_session_store), limit=limit, offset=offset, search=search, watching=watching
+    )
+    identity = await asyncio.to_thread(_workspace_identity)
+    rows = [{**row, **identity} for row in result["items"]]
+    return _page(rows, result["total"], limit, offset, can_create=True)
+
+
+def _watching_wire_rows(rows):
+    # The library's status field is reserved for material ingestion states.
+    for row in rows:
+        row["session_status"] = row.pop("status", "idle")
+
+
+async def _reading_page(kind, limit, offset, search):
+    from deeptutor.api.routers import reading
+    from deeptutor.services.workspace import get_content_workspace_service
+    from deeptutor.services.workspace.context import current_workspace_id, workspace_context
+
+    origin = current_workspace_id()
+    catalog = await asyncio.to_thread(reading._catalog)
+    allowed = reading._assigned_material_ids()
+    unavailable = []
+    general = general_allowed = None
+    svc = get_content_workspace_service()
+    if origin and not getattr(svc, "is_single_workspace_mode", lambda: False)():
+        try:
+            with workspace_context(""):
+                general_allowed = reading._assigned_material_ids()
+                general = await asyncio.to_thread(reading._catalog)
+        except Exception:
+            logger.warning("General reading catalog unavailable", exc_info=True)
+            unavailable.append("")
+
+    async def keys(shared):
+        return await asyncio.to_thread(
+            catalog.picker_page, kind, search=search, limit=limit, offset=offset,
+            allowed=allowed, general=shared, general_allowed=general_allowed,
+        )
+
+    try:
+        total, page = await keys(general)
+    except Exception:
+        if general is None:
+            raise
+        logger.warning("General reading page unavailable", exc_info=True)
+        unavailable.append("")
+        total, page = await keys(None)
+
+    async def hydrate(rank, repo):
+        ids = [key for source, key in page if source == rank]
+        if not ids:
+            return {}
+        records = await asyncio.to_thread(repo.picker_records, kind, ids)
+        identity = await asyncio.to_thread(_workspace_identity)
+        if kind == "materials":
+            store = await asyncio.to_thread(reading._store)
+            payloads = await reading._library_material_payloads(repo, store, records)
+        else:
+            def collections():
+                return [reading._workspace_payload(row) for row in records]
+
+            payloads = await asyncio.to_thread(collections)
+        key = "material_id" if kind == "materials" else "workspace_id"
+        return {(rank, row[key]): {**row, **identity} for row in payloads}
+
+    rows = await hydrate(0, catalog)
+    if general is not None and not unavailable:
+        try:
+            with workspace_context(""):
+                rows.update(await hydrate(1, general))
+        except Exception:
+            logger.warning("General reading details unavailable", exc_info=True)
+            unavailable.append("")
+            total, page = await keys(None)
+            rows = await hydrate(0, catalog)
+    return _page(
+        [rows[pair] for pair in page if pair in rows], total, limit, offset,
+        can_create=True, unavailable_workspaces=unavailable,
+    )
+
+
 @router.get(
     "/source-library/{kind}",
     response_model=learning_responses.GetSourceLibraryResponse,
     response_model_exclude_unset=True,
 )
-async def get_source_library(kind: str, limit: int = 50, offset: int = 0, search: str = ""):
+async def get_source_library(
+    kind: str, limit: int = 50, offset: int = 0, search: str = "", request: Request = None,
+):
     """Source indexes of the request's workspace, for the topic and book pickers."""
+    result = await _source_library(kind, limit, offset, search, request)
+    if request is not None and kind != "knowledge":
+        # All variants share the published source descriptor. Keep original
+        # fields (e.g. session_id and last_message) alongside the common keys.
+        for row in result["items"]:
+            row["id"] = str(row.get("id") or row.get("session_id") or "")
+            row.setdefault("name", row.get("title") or row.get("question") or row["id"])
+            row.setdefault("assigned", False)
+            row.setdefault("read_only", False)
+            row.setdefault("provenance_label", row.get("content_workspace_name", ""))
+            row.setdefault("source", kind)
+    return result
+
+
+async def _source_library(kind, limit, offset, search, request):
+    paged = _paged(request, limit, offset, search)
+    if paged and kind == "chats":
+        return await _chat_page(limit, offset, search)
 
     async def read():
         if kind == "notebooks":
@@ -358,12 +496,18 @@ async def get_source_library(kind: str, limit: int = 50, offset: int = 0, search
                 )
             return items
 
-        return {"items": await asyncio.to_thread(_load_knowledge_items), "unavailable_workspaces": []}
+        rows = await asyncio.to_thread(_load_knowledge_items)
+        if paged:
+            return _small_index_page(rows, limit, offset, search)
+        return {"items": rows, "unavailable_workspaces": []}
     if kind in {"books", "practice"}:
-        return await get_learning_library(kind, limit=limit, offset=offset, search=search)
+        return await get_learning_library(kind, limit=limit, offset=offset, search=search, request=request)
     if kind not in {"notebooks", "chats", "drafts"}:
         raise HTTPException(404, "Unknown source library")
-    return {"items": await _workspace_rows(read), "unavailable_workspaces": []}
+    rows = await _workspace_rows(read)
+    if paged:
+        return _small_index_page(rows, limit, offset, search)
+    return {"items": rows, "unavailable_workspaces": []}
 
 
 @router.get(
@@ -371,14 +515,13 @@ async def get_source_library(kind: str, limit: int = 50, offset: int = 0, search
     response_model=learning_responses.GetLearningLibraryResponse,
     response_model_exclude_unset=True,
 )
-async def get_learning_library(kind: str, limit: int = 50, offset: int = 0, search: str = ""):
+async def get_learning_library(
+    kind: str, limit: int = 50, offset: int = 0, search: str = "", request: Request = None,
+):
     """The request's workspace library of one kind."""
     can_create = True
     total = 0
-    if not 1 <= limit <= 200 or offset < 0 or len(search) > 500:
-        raise HTTPException(
-            422, "Use limit 1–200, a nonnegative offset, and search up to 500 characters."
-        )
+    paged = _paged(request, limit, offset, search)
 
     async def read():
         nonlocal can_create, total
@@ -411,18 +554,7 @@ async def get_learning_library(kind: str, limit: int = 50, offset: int = 0, sear
             result = await store.list_notebook_entries(**list_kwargs)
             total = result["total"]
             return result["items"]
-        from deeptutor.services.session.organization import list_all_sessions_snapshot
-
-        rows = await list_all_sessions_snapshot(get_session_store())
-        return [
-            row
-            for row in rows
-            if not (row.get("preferences") or {}).get("archived")
-            and (
-                (row.get("preferences") or {}).get("workspace_mode") == "immersive_watching"
-                or (row.get("preferences") or {}).get("capability") == "immersive_watching"
-            )
-        ]
+        return await get_session_store().watching_summaries()
 
     if kind not in {"books", "mastery", "reading", "materials", "practice", "watching"}:
         raise HTTPException(status_code=404, detail="Unknown learning library")
@@ -448,14 +580,25 @@ async def get_learning_library(kind: str, limit: int = 50, offset: int = 0, sear
                     "limit": limit,
                     "has_more": False,
                 }
-                if kind == "practice"
+                if kind == "practice" or paged
                 else {}
             ),
         }
     from deeptutor.services.workspace import get_content_workspace_service
     from deeptutor.services.workspace.context import current_workspace_id, workspace_context
 
+    if paged and kind in {"materials", "reading"}:
+        return await _reading_page(kind, limit, offset, search)
+    if paged and kind == "watching":
+        page = await _chat_page(limit, offset, search, watching=True)
+        if request is not None:
+            _watching_wire_rows(page["items"])
+        return page
     rows = await _workspace_rows(read)
+    if kind == "watching" and request is not None:
+        _watching_wire_rows(rows)
+    if paged and kind in {"books", "mastery"}:
+        return _small_index_page(rows, limit, offset, search, can_create=can_create)
     unavailable_workspaces: list[str] = []
     svc = get_content_workspace_service()
     is_single_fn = getattr(svc, "is_single_workspace_mode", None)

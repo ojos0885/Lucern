@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import logging
 import os
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -96,7 +97,7 @@ class GitHubClient:
         factory = self._client_factory or (lambda: httpx.AsyncClient(timeout=self._timeout_s))
         async with factory() as client:
             resp = await client.get(url, headers=_headers(), **kw)
-        if resp.status_code >= 400:
+        if resp.status_code != 200:
             raise GitHubAPIError(resp.status_code, resp.text[:500])
         return resp.content
 
@@ -121,6 +122,8 @@ class GitHubClient:
             f"{GITHUB_API_BASE}/repos/{repo}/git/trees/{branch}",
             params={"recursive": "1"},
         )
+        if data.get("truncated") or not isinstance(data.get("tree"), list):
+            raise GitHubAPIError(422, "Incomplete Git tree. Narrow the source before syncing.")
         entries: list[TreeEntry] = []
         prefix = path_prefix.strip("/")
         for item in data.get("tree", []):
@@ -139,8 +142,12 @@ class GitHubClient:
             "GET",
             f"{GITHUB_API_BASE}/repos/{repo}/compare/{base}...{head}",
         )
+        if not isinstance(data.get("files"), list) or len(data["files"]) >= 300:
+            raise GitHubAPIError(422, "GitHub comparison may be incomplete. A full resync is required.")
         changes: list[FileChange] = []
         for item in data.get("files", []):
+            if item.get("status") == "renamed" and item.get("previous_filename"):
+                changes.append(FileChange(item["previous_filename"], "removed", ""))
             changes.append(
                 FileChange(
                     path=item.get("filename", ""),
@@ -151,10 +158,10 @@ class GitHubClient:
         return changes
 
     async def download_file(self, repo: str, path: str, ref: str) -> bytes:
-        url = f"https://raw.githubusercontent.com/{repo}/{ref}/{path}"
+        url = f"https://raw.githubusercontent.com/{repo}/{ref}/{quote(path, safe='/')}"
         content = await self._request_bytes(url)
         if len(content) > MAX_FILE_BYTES:
-            content = content[:MAX_FILE_BYTES]
+            raise GitHubAPIError(413, "Markdown file exceeds the download limit.")
         return content
 
 

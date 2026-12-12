@@ -12081,5 +12081,17 @@
   "examHeatmap.evidence.official": "官方考情记录（{{count}}）",
   "examHeatmap.evidence.checking": "正在核对试卷…",
   "examHeatmap.evidence.unavailable": "试卷或页码不可用，请核对页码或重新导入 PDF。",
-  "examHeatmap.evidence.open": "打开原卷第 {{page}} 页"
+  "examHeatmap.evidence.open": "打开原卷第 {{page}} 页",
+  "reading.asr.installPack": "请在设置中安装 SenseVoice 语音包，再重新导入音频。",
+  "reading.asr.installRuntime": "本地转写需要 ONNX Runtime，请安装后重试。",
+  "reading.asr.startFailed": "无法启动转写，请检查本地语音组件后重试。",
+  "reading.asr.jobChanged": "转写任务已变更，请重新打开资料查看进度。",
+  "reading.asr.cancelFailed": "未能确认取消结果，请查看转写状态后重试。",
+  "reading.asr.pollFailed": "暂时无法获取转写进度，正在自动重试。",
+  "reading.asr.liveFailed": "第 {{time}} 秒附近的字幕转写失败，请回放该段重试。",
+  "reading.asr.liveGap": "转写跟不上播放进度，请回放第 {{time}} 秒附近的缺失片段。",
+  "studio.taskFailedNotice": "“{{title}}”回复失败。",
+  "practiceImport.coverage": "源文件共 {{total}} 条笔记，遗漏 {{omitted}} 条，匹配已有卡片 {{matched}} 条。另有 {{reviews}} 条复习记录未纳入。",
+  "practiceImport.acceptPartial": "我已了解本次导入不完整，仍要继续。",
+  "practiceImport.formats": "支持 XLSX、CSV、TSV、JSON（最大 5 MB）和 Anki .apkg（最大 15 MB）。每次最多新建 500 道题，匹配已有卡片的 Anki 笔记不占新建名额。"
 }

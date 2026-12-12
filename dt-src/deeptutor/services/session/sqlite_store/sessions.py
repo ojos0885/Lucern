@@ -410,46 +410,60 @@ class SQLiteSessionsMixin:
     # chat loop can re-open and continue them) but carry an ``imported_`` id
     # prefix. That prefix is the discriminator — it travels with the primary
     # key, so we filter on it instead of adding a column + migration.
-    _SESSION_SUMMARY_SQL = """
+    # Materialize keys first: neither offsets nor sorting ever visit the
+    # message payloads of skipped sessions. The same index serves cursor seeks.
+    _SESSION_PAGE_SQL = """
+        WITH page AS MATERIALIZED (
+            SELECT s.id FROM sessions s
+            {where}
+            ORDER BY s.updated_at DESC, s.id
+            LIMIT ? OFFSET ?
+        )
         SELECT
             s.id,
             s.title,
             s.created_at,
             s.updated_at,
-            s.compressed_summary,
-            s.summary_up_to_msg_id,
             s.preferences_json,
-            COUNT(CASE WHEN m.role != 'system' THEN 1 END) AS message_count,
-            COALESCE(
-                (SELECT t.status FROM turns t WHERE t.session_id = s.id
-                 ORDER BY t.updated_at DESC LIMIT 1),
-                'idle'
-            ) AS status,
+            {details}
+            COALESCE(latest.status, 'idle') AS status,
+            COALESCE(latest.id, '') AS latest_turn_id,
             COALESCE(
                 (SELECT t.id FROM turns t WHERE t.session_id = s.id
                     AND t.status IN ('queued', 'running', 'waiting_input')
                  ORDER BY t.updated_at DESC LIMIT 1),
                 ''
             ) AS active_turn_id,
-            COALESCE(
-                (SELECT t.capability FROM turns t WHERE t.session_id = s.id
-                 ORDER BY t.updated_at DESC LIMIT 1),
-                ''
-            ) AS capability,
+            COALESCE(latest.capability, '') AS capability
+        FROM page CROSS JOIN sessions s ON s.id = page.id
+        -- Keep terminal status and identity inseparable. active_turn_id
+        -- still names only unfinished work for clients that resume streams.
+        LEFT JOIN turns latest ON latest.id = (
+            SELECT t.id FROM turns t WHERE t.session_id = s.id
+            ORDER BY t.updated_at DESC, t.id DESC LIMIT 1
+        )
+        ORDER BY s.updated_at DESC, s.id ASC
+    """
+
+    # Polling only needs identity, preferences and turn state. Do not count
+    # a long conversation or return its text on each timer tick.
+    _SESSION_STATUS_SQL = _SESSION_PAGE_SQL.format(where="{where}", details="")
+    _SESSION_SUMMARY_SQL = _SESSION_PAGE_SQL.format(
+        where="{where}",
+        details="""
+            s.compressed_summary,
+            s.summary_up_to_msg_id,
+            (SELECT COUNT(*) FROM messages m
+             WHERE m.session_id = s.id AND m.role != 'system') AS message_count,
             COALESCE(
                 (SELECT m2.content FROM messages m2
                  WHERE m2.session_id = s.id AND m2.role != 'system'
                    AND TRIM(COALESCE(m2.content, '')) != ''
                  ORDER BY m2.id DESC LIMIT 1),
                 ''
-            ) AS last_message
-        FROM sessions s
-        LEFT JOIN messages m ON m.session_id = s.id
-        {where}
-        GROUP BY s.id
-        ORDER BY s.updated_at DESC, s.id ASC
-        LIMIT ? OFFSET ?
-    """
+            ) AS last_message,
+        """,
+    )
 
     # ``ESCAPE '\'`` makes the underscore in ``imported_`` literal rather than
     # the LIKE single-char wildcard.
@@ -517,6 +531,86 @@ class SQLiteSessionsMixin:
                 (*ids, len(ids), 0),
             ).fetchall()
         return [self._session_summary_payload(row) for row in rows]
+
+    async def navigation_keys(
+        self, workspace: str, after: tuple[float, str, str] | None, limit: int
+    ) -> list[tuple[float, str]]:
+        """Resume the global (-updated_at, workspace, id) order within one DB."""
+        def read():
+            select = "SELECT s.updated_at, s.id FROM sessions s " + self._WHERE_NATIVE
+            sql = select
+            args = []
+            if after is not None:
+                stamp, origin, sid = after
+                if workspace == origin:
+                    # Split the mixed-direction cursor into two index ranges.
+                    # Comparing a row value with -updated_at scans the prefix.
+                    sql += " AND s.updated_at = ? AND s.id > ? UNION ALL " + select
+                    args.extend((stamp, sid))
+                sql += " AND s.updated_at <= ?" if workspace > origin else " AND s.updated_at < ?"
+                args.append(stamp)
+            with self._connect() as conn:
+                rows = conn.execute(
+                    sql + " ORDER BY updated_at DESC, id LIMIT ?", (*args, limit)
+                )
+                return [(row[0], row[1]) for row in rows]
+
+        return await self._run_read(read)
+
+    async def visible_summaries(self, ids: list[str], *, polling: bool = False) -> list[dict]:
+        """Re-apply native visibility on hydration, including concurrent soft deletes."""
+        if not ids:
+            return []
+        if len(ids) > 200:
+            raise ValueError("Too many session identifiers")
+        where = self._WHERE_NATIVE + " AND s.id IN (" + ",".join("?" for _ in ids) + ")"
+        if polling:
+            where += " AND COALESCE(json_extract(s.preferences_json, '$.archived'), 0) = 0"
+
+        def read():
+            with self._connect() as conn:
+                sql = self._SESSION_STATUS_SQL if polling else self._SESSION_SUMMARY_SQL
+                rows = conn.execute(sql.format(where=where), (*ids, len(ids), 0))
+                return [self._session_summary_payload(row) for row in rows]
+
+        return await self._run_read(read)
+
+    _WHERE_PICKER = _WHERE_NATIVE + """
+        AND COALESCE(json_extract(s.preferences_json, '$.archived'), 0) = 0
+    """
+    _WHERE_WATCHING = _WHERE_PICKER + """
+        AND (json_extract(s.preferences_json, '$.workspace_mode') = 'immersive_watching'
+          OR json_extract(s.preferences_json, '$.capability') = 'immersive_watching')
+    """
+
+    async def watching_summaries(self) -> list[dict]:
+        """Legacy navigation needs all watching rows, never unrelated chats."""
+        return await self._run_read(
+            self._list_session_summaries_sync, self._WHERE_WATCHING, -1, 0
+        )
+
+    async def source_session_page(
+        self, *, limit: int, offset: int, search: str, watching: bool = False
+    ) -> dict:
+        """Filter picker rows before enriching the selected chats."""
+        def read():
+            where = self._WHERE_WATCHING if watching else self._WHERE_PICKER
+            args = []
+            if search.strip():
+                where += """
+                    AND (instr(lower(s.title), lower(?)) OR EXISTS (
+                        SELECT 1 FROM messages m WHERE m.session_id = s.id
+                        AND m.role IN ('user', 'assistant') AND instr(lower(m.content), lower(?))
+                    ))
+                """
+                args = [search.strip()] * 2
+            with self._connect() as conn:
+                conn.execute("BEGIN")
+                total = conn.execute("SELECT count(*) FROM sessions s " + where, args).fetchone()[0]
+                rows = conn.execute(self._SESSION_SUMMARY_SQL.format(where=where), (*args, limit, offset))
+                return {"total": total, "items": [self._session_summary_payload(row) for row in rows]}
+
+        return await self._run_read(read)
 
     def _list_sessions_sync(
         self,

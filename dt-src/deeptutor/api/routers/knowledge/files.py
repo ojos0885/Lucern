@@ -1,7 +1,7 @@
 """Knowledge Base CRUD, raw files, visual assets, source pages & upload routes."""
 
 import asyncio
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime
 import json
 import logging
@@ -117,6 +117,7 @@ from .shared import (
     get_kb_manager,
 )
 from .tasks import (
+    guard_index_job,
     run_initialization_task,
     run_upload_processing_task,
 )
@@ -942,10 +943,16 @@ async def delete_kb_file(kb_name: str, filename: str):
 
 
 def _delete_kb(kb_name: str) -> dict[str, str]:
-    """Delete ``kb_name``, whichever route addressed it."""
+    """Return a retryable conflict until the entire directory is gone."""
+    from deeptutor.knowledge.lifecycle import CleanupIncomplete, IndexingBusyError
+
     try:
         manager, resolved_name, _ = _writable_kb(kb_name)
         success = manager.delete_knowledge_base(resolved_name, confirm=True)
+    except IndexingBusyError as exc:
+        raise HTTPException(status_code=409, detail={"code": "kb_busy", "message": str(exc)}) from exc
+    except CleanupIncomplete as exc:
+        raise HTTPException(status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}) from exc
     except (HTTPException, AccessError):
         # Re-raised before the catch-all below, which used to turn a 404 from
         # ``_writable_kb`` into a 500 whose detail read "404: ... not found".
@@ -1041,6 +1048,9 @@ async def upload_files(
     is how a caller adding one subtree at a time re-attaches it where it
     belongs instead of piling every batch at the root (#866).
     """
+    from deeptutor.knowledge import lifecycle
+
+    writers = ExitStack()
     try:
         manager, kb_name, kb_base_dir = _writable_kb(kb_name)
         requested_provider = None
@@ -1051,7 +1061,7 @@ async def upload_files(
         _assert_kb_writable_or_409(kb_name, kb_entry)
         kb_path = manager.get_knowledge_base_path(kb_name)
         raw_dir = kb_path / "raw"
-        raw_dir.mkdir(parents=True, exist_ok=True)
+        epoch = lifecycle.generation(kb_path)
         kb_provider = _validate_registered_provider(
             kb_entry.get("rag_provider") or DEFAULT_PROVIDER
         )
@@ -1090,6 +1100,8 @@ async def upload_files(
             else set()
         )
         _validate_upload_batch(files, allowed_extensions=upload_extensions, rel_paths=rel_paths)
+        writers.enter_context(lifecycle.writer(kb_path, epoch))
+        raw_dir.mkdir(exist_ok=True)
         uploaded_files, uploaded_file_paths = await _save_uploaded_files_off_loop(
             files,
             raw_dir,
@@ -1097,6 +1109,7 @@ async def upload_files(
             rel_paths=rel_paths,
             dest_subdir=_sanitize_rel_subdir(dest_subdir),
         )
+        lifecycle.assert_current(kb_path, epoch)
         task_id = _build_unique_task_id("kb_upload", kb_name)
         get_task_stream_manager().ensure_task(task_id)
 
@@ -1110,7 +1123,7 @@ async def upload_files(
         )
 
         background_tasks.add_task(
-            run_upload_processing_task,
+            guard_index_job(run_upload_processing_task, kb_path, task_id, epoch=epoch),
             accepted_indexing_snapshot=accepted_snapshot,
             kb_name=kb_name,
             base_dir=str(kb_base_dir),
@@ -1126,6 +1139,10 @@ async def upload_files(
             "files": uploaded_files,
             "task_id": task_id,
         }
+    except (lifecycle.IndexingBusyError, lifecycle.IndexingCancelled) as exc:
+        raise HTTPException(status_code=409, detail={"code": "kb_busy", "message": str(exc)}) from exc
+    except lifecycle.CleanupIncomplete as exc:
+        raise HTTPException(status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}) from exc
     except (HTTPException, AccessError):
         raise
     except ValueError:
@@ -1134,6 +1151,8 @@ async def upload_files(
         # Unexpected failure (Server error)
         formatted_error = format_exception_message(e)
         raise HTTPException(status_code=500, detail=formatted_error) from e
+    finally:
+        writers.close()
 
 
 @router.post(
@@ -1218,6 +1237,9 @@ async def _create_knowledge_base_owned(
     embedding_model: str = Form(""),
 ) -> dict[str, Any]:
     """Create a new knowledge base and initialize it with files."""
+    from deeptutor.knowledge import lifecycle
+
+    writers = ExitStack()
     try:
         try:
             name = validate_knowledge_base_name(name)
@@ -1287,6 +1309,9 @@ async def _create_knowledge_base_owned(
             allowed_extensions = allowed_extensions | FileTypeRouter.MARGINNOTE_ARCHIVES
         _validate_upload_batch(files, allowed_extensions=allowed_extensions, rel_paths=rel_paths)
 
+        kb_path = Path(kb_base_dir) / name
+        epoch = lifecycle.generation(kb_path)
+        writers.enter_context(lifecycle.writer(kb_path, epoch, allow_initial=True))
         logger.info(f"Creating KB: {name} (provider={rag_provider})")
         task_id = _build_unique_task_id("kb_init", name)
         get_task_stream_manager().ensure_task(task_id)
@@ -1380,6 +1405,7 @@ async def _create_knowledge_base_owned(
             files, initializer.raw_dir, allowed_extensions=allowed_extensions, rel_paths=rel_paths
         )
 
+        lifecycle.assert_current(kb_path, epoch)
         progress_tracker.update(
             ProgressStage.PROCESSING_DOCUMENTS,
             message_key="Saved {{count}} files, preparing to process...",
@@ -1391,7 +1417,7 @@ async def _create_knowledge_base_owned(
         from deeptutor.services.workspace.context import current_workspace_id
 
         background_tasks.add_task(
-            run_initialization_task,
+            guard_index_job(run_initialization_task, kb_path, task_id, epoch=epoch),
             initializer,
             task_id,
             storage_workspace_id=current_workspace_id(),
@@ -1406,11 +1432,15 @@ async def _create_knowledge_base_owned(
             "task_id": task_id,
         }
 
+    except (lifecycle.IndexingBusyError, lifecycle.IndexingCancelled) as exc:
+        raise HTTPException(status_code=409, detail={"code": "kb_busy", "message": str(exc)}) from exc
+    except lifecycle.CleanupIncomplete as exc:
+        raise HTTPException(status_code=503, detail={"code": "kb_cleanup_incomplete", "message": str(exc)}) from exc
     except (HTTPException, AccessError):
         raise
     except Exception as e:
         logger.error(f"Failed to create KB: {e}")
         logger.debug(traceback.format_exc())
         raise HTTPException(status_code=500, detail=str(e))
-
-
+    finally:
+        writers.close()

@@ -6,9 +6,9 @@
 } from "@/lib/learning-routes";
 import { sessionRoute } from "@/lib/mastery-session";
 import { dismissNotification, notify } from "@/lib/notifications";
-import type { SessionSummary } from "@/lib/session-api";
+import type { SessionStatusRow } from "@/lib/session-api";
 import { publishStudioTaskStatus } from "@/lib/studio-chrome";
-import { scopedUrl } from "@/lib/workspace-scope";
+import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 
 export type BackgroundTaskKind =
   | "chat"
@@ -73,7 +73,7 @@ function appendMaterialQuery(href: string, materialId?: string | null): string {
 
 export function resolveLiveSessionHref(
   id: string,
-  matched?: SessionSummary | null,
+  matched?: SessionStatusRow | null,
   statusMeta?: LiveSessionRouteMeta | null,
 ): string {
   if (matched) {
@@ -116,7 +116,7 @@ const EMPTY_TASKS: BackgroundTask[] = [];
 const activeTasks = new Map<string, BackgroundTask>();
 const listeners = new Set<() => void>();
 const notifiedTokens = new Set<string>();
-const completedToasts = new Map<string, { toastId: number; href: string }>();
+const completedToasts = new Map<string, { id: string; toastId: number; href: string }>();
 const EMPTY_OWNED_IDS: ReadonlySet<string> = new Set();
 const liveOwnedByOwner = new Map<string, Set<string>>();
 let liveOwnedSessionIdsCache: ReadonlySet<string> = EMPTY_OWNED_IDS;
@@ -276,27 +276,54 @@ export function getServerActiveBackgroundTasks(): BackgroundTask[] {
   return EMPTY_TASKS;
 }
 
-export function getBackgroundTask(id: string): BackgroundTask | undefined {
-  return activeTasks.get(id);
+type Scope = Pick<BackgroundTask, "workspaceId" | "meta">;
+
+function sessionKey(id: string, workspaceId?: string | null): string {
+  return JSON.stringify([id, workspaceId ?? ""]);
 }
 
-export function hasCompletedBackgroundTask(id: string): boolean {
-  return lastCompletedById.has(id);
+function taskKey(id: string, scope: Scope): string {
+  return JSON.stringify([id, scope.workspaceId ?? "", scope.meta?.activeTurnId || ""]);
+}
+
+export function liveSessionKeys(
+  id: string,
+  entry: { workspaceId?: string | null; activeTurnId?: string | null; boundFromKey?: string | null },
+): string[] {
+  const scope = { workspaceId: entry.workspaceId ?? activeWorkspaceId(), meta: entry };
+  const ids = entry.boundFromKey ? [id, entry.boundFromKey] : [id];
+  return ids.map((key) => taskKey(key, scope));
+}
+
+export function isLiveSession(owned: ReadonlySet<string>, id: string, scope: Scope): boolean {
+  return owned.has(taskKey(id, scope)) ||
+    owned.has(taskKey(id, { workspaceId: scope.workspaceId })) ||
+    // Legacy owners only published a bare id. Never let it mask two workspaces.
+    (owned.has(id) && snapshotCache.filter((t) => t.id === id).length <= 1);
+}
+
+export function getBackgroundTask(id: string, scope?: Scope): BackgroundTask | undefined {
+  if (scope?.meta?.activeTurnId) return activeTasks.get(taskKey(id, scope));
+  const matches = snapshotCache.filter((task) =>
+    task.id === id && (!scope || (task.workspaceId ?? "") === (scope.workspaceId ?? "")),
+  );
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+export function hasCompletedBackgroundTask(id: string, workspaceId?: string | null): boolean {
+  if (workspaceId !== undefined) return lastCompletedById.has(sessionKey(id, workspaceId));
+  return Array.from(lastCompletedById.keys()).some((key) => JSON.parse(key)[0] === id);
 }
 
 export function wasTaskRegisteredBeforeCompletion(
   taskId: string,
   completedId: string,
+  scope: Scope,
 ): boolean {
-  const taskSeq = taskSeqById.get(taskId);
-  const firstSeq =
-    firstSessionSeqById.get(completedId) ??
-    lastCompletedSeqById.get(completedId);
-  return (
-    taskSeq !== undefined &&
-    firstSeq !== undefined &&
-    taskSeq < firstSeq
-  );
+  const taskSeq = taskSeqById.get(taskKey(taskId, scope));
+  const key = sessionKey(completedId, scope.workspaceId);
+  const firstSeq = firstSessionSeqById.get(key) ?? lastCompletedSeqById.get(key);
+  return taskSeq !== undefined && firstSeq !== undefined && taskSeq < firstSeq;
 }
 
 export function subscribeBackgroundTasks(listener: () => void): () => void {
@@ -311,11 +338,14 @@ export function registerBackgroundTask(
     status?: BackgroundTaskStatus;
   },
 ): void {
-  const existing = activeTasks.get(input.id);
-  const prevToast = completedToasts.get(input.id);
+  const key = taskKey(input.id, input);
+  const session = sessionKey(input.id, input.workspaceId);
+  const unboundKey = taskKey(input.id, { workspaceId: input.workspaceId });
+  const existing = activeTasks.get(key) ?? activeTasks.get(unboundKey);
+  const prevToast = completedToasts.get(session);
   if (prevToast) {
     dismissNotification(prevToast.toastId);
-    completedToasts.delete(input.id);
+    completedToasts.delete(session);
   }
   const now = Date.now();
   const nextTask: BackgroundTask = {
@@ -330,7 +360,7 @@ export function registerBackgroundTask(
     },
   };
   if (
-    existing &&
+    existing && taskKey(existing.id, existing) === key &&
     existing.label === nextTask.label &&
     existing.href === nextTask.href &&
     existing.status === nextTask.status &&
@@ -339,18 +369,18 @@ export function registerBackgroundTask(
   ) {
     return;
   }
-  lastCompletedById.delete(input.id);
-  lastCompletedSeqById.delete(input.id);
-  if (!existing) {
-    const seq = ++nextTaskSeq;
-    taskSeqById.set(input.id, seq);
-    if (!input.id.startsWith("draft_") && !firstSessionSeqById.has(input.id)) {
-      firstSessionSeqById.set(input.id, seq);
-    }
-  } else if (!input.id.startsWith("draft_") && !firstSessionSeqById.has(input.id)) {
-    firstSessionSeqById.set(input.id, taskSeqById.get(input.id) ?? ++nextTaskSeq);
+  lastCompletedById.delete(session);
+  lastCompletedSeqById.delete(session);
+  const seq = taskSeqById.get(key) ?? taskSeqById.get(unboundKey) ?? ++nextTaskSeq;
+  if (key !== unboundKey) {
+    activeTasks.delete(unboundKey);
+    taskSeqById.delete(unboundKey);
   }
-  activeTasks.set(input.id, nextTask);
+  taskSeqById.set(key, seq);
+  if (!input.id.startsWith("draft_") && !firstSessionSeqById.has(session)) {
+    firstSessionSeqById.set(session, seq);
+  }
+  activeTasks.set(key, nextTask);
   rebuildSnapshotAndEmit();
 }
 
@@ -359,70 +389,46 @@ export function rekeyBackgroundTask(
   newId: string,
   patch: Partial<Omit<BackgroundTask, "id">> = {},
 ): void {
-  if (!oldId || !newId || oldId === newId) {
-    if (patch.label || patch.href || patch.meta) {
-      const cur = activeTasks.get(newId);
-      if (cur) {
-        registerBackgroundTask({
-          ...cur,
-          ...patch,
-          id: newId,
-          meta: { ...(cur.meta ?? {}), ...(patch.meta ?? {}) },
-        });
-      }
-    }
+  if (!oldId || !newId) return;
+  const scope = patch.workspaceId === undefined ? undefined : { workspaceId: patch.workspaceId };
+  const oldTask = getBackgroundTask(oldId, scope);
+  const targetScope = scope ?? (oldTask && { workspaceId: oldTask.workspaceId });
+  const existing = getBackgroundTask(newId, targetScope && { ...targetScope, meta: patch.meta });
+  const base = oldTask ?? existing;
+  if (!base) return;
+  if (!existing && hasCompletedBackgroundTask(newId, base.workspaceId ?? "")) {
+    if (oldTask) removeBackgroundTask(oldId, oldTask);
     return;
   }
-  const oldTask = activeTasks.get(oldId);
-  const existingNew = activeTasks.get(newId);
-  if (!oldTask && !existingNew) return;
-  if (!existingNew && lastCompletedById.has(newId)) {
-    lastCompletedById.delete(oldId);
-    lastCompletedSeqById.delete(oldId);
-    if (oldTask) {
-      activeTasks.delete(oldId);
-      taskSeqById.delete(oldId);
-      rebuildSnapshotAndEmit();
-    }
-    return;
-  }
-  activeTasks.delete(oldId);
-  const merged: BackgroundTask = {
-    ...(oldTask ?? existingNew!),
-    ...(existingNew ?? {}),
+  const merged = {
+    ...base,
+    ...existing,
     ...patch,
     id: newId,
-    startedAt: oldTask?.startedAt ?? existingNew?.startedAt ?? Date.now(),
-    updatedAt: Date.now(),
-    status: patch.status ?? oldTask?.status ?? existingNew?.status ?? "running",
+    startedAt: base.startedAt,
     meta: {
-      ...(oldTask?.meta ?? {}),
-      ...(existingNew?.meta ?? {}),
-      ...(patch.meta ?? {}),
-      boundFromKey: oldId,
+      ...oldTask?.meta,
+      ...existing?.meta,
+      ...patch.meta,
+      ...(oldId !== newId ? { boundFromKey: oldId } : {}),
     },
   };
-  lastCompletedById.delete(oldId);
-  lastCompletedById.delete(newId);
-  lastCompletedSeqById.delete(oldId);
-  lastCompletedSeqById.delete(newId);
-  const seq =
-    taskSeqById.get(oldId) ??
-    taskSeqById.get(newId) ??
-    ++nextTaskSeq;
-  taskSeqById.delete(oldId);
-  taskSeqById.set(newId, seq);
-  if (!newId.startsWith("draft_") && !firstSessionSeqById.has(newId)) {
-    firstSessionSeqById.set(newId, seq);
+  if (oldTask) {
+    const oldKey = taskKey(oldId, oldTask);
+    const seq = taskSeqById.get(oldKey);
+    activeTasks.delete(oldKey);
+    taskSeqById.delete(oldKey);
+    if (seq !== undefined) taskSeqById.set(taskKey(newId, merged), seq);
   }
-  activeTasks.set(newId, merged);
-  rebuildSnapshotAndEmit();
+  registerBackgroundTask(merged);
 }
 
-export function removeBackgroundTask(id: string): void {
-  if (!activeTasks.has(id)) return;
-  activeTasks.delete(id);
-  taskSeqById.delete(id);
+export function removeBackgroundTask(id: string, scope?: Scope): void {
+  const task = getBackgroundTask(id, scope);
+  if (!task) return;
+  const key = taskKey(id, task);
+  activeTasks.delete(key);
+  taskSeqById.delete(key);
   rebuildSnapshotAndEmit();
 }
 
@@ -440,43 +446,36 @@ export interface CompleteBackgroundTaskOptions {
 export function completeBackgroundTask(
   id: string,
   outcome: CompleteBackgroundTaskOptions,
+  scope?: Scope,
 ): number {
-  const existing = activeTasks.get(id);
-  if (!existing && lastCompletedById.has(id)) {
-    return 0;
-  }
+  const existing = getBackgroundTask(id, scope);
+  if (!existing) return 0;
 
-  const finalHref = outcome.href || existing?.href || "/chat";
-  const seq = taskSeqById.get(id) ?? 0;
-  const token = `${id}:${existing?.meta?.activeTurnId ?? seq}:${outcome.status}`;
-
-  if (existing) {
-    activeTasks.delete(id);
-    taskSeqById.delete(id);
-    rebuildSnapshotAndEmit();
-  }
+  const finalHref = outcome.href || existing.href || "/chat";
+  const key = taskKey(id, existing);
+  const session = sessionKey(id, existing.workspaceId);
+  const token = existing.meta?.activeTurnId ? key : JSON.stringify([key, taskSeqById.get(key)]);
+  removeBackgroundTask(id, existing);
   const completedSeq = ++nextTaskSeq;
-  lastCompletedById.set(id, token);
-  lastCompletedSeqById.set(id, completedSeq);
-  if (!id.startsWith("draft_") && !firstSessionSeqById.has(id)) {
-    firstSessionSeqById.set(id, completedSeq);
+  lastCompletedById.set(session, token);
+  lastCompletedSeqById.set(session, completedSeq);
+  if (!id.startsWith("draft_") && !firstSessionSeqById.has(session)) {
+    firstSessionSeqById.set(session, completedSeq);
   }
-
-  if (outcome.isViewing || notifiedTokens.has(token)) {
-    return 0;
-  }
+  if (notifiedTokens.has(token)) return 0;
   notifiedTokens.add(token);
+  if (outcome.isViewing) return 0;
 
   const toastId = notify(outcome.message, {
     tone: outcome.status === "error" ? "error" : "success",
     durationMs: 0,
-    dedupeKey: `task-done:${id}`,
+    dedupeKey: `task-done:${token}`,
     ...(outcome.actionLabel && outcome.onNavigate
       ? {
           action: {
             label: outcome.actionLabel,
             onClick: () => {
-              completedToasts.delete(id);
+              completedToasts.delete(session);
               outcome.onNavigate!(finalHref);
             },
           },
@@ -485,7 +484,7 @@ export function completeBackgroundTask(
   });
 
   if (toastId) {
-    completedToasts.set(id, { toastId, href: finalHref });
+    completedToasts.set(session, { id, toastId, href: finalHref });
   }
 
   if (
@@ -500,7 +499,7 @@ export function completeBackgroundTask(
       const nativeNotice = new window.Notification(outcome.message);
       nativeNotice.onclick = () => {
         window.focus();
-        completedToasts.delete(id);
+        completedToasts.delete(session);
         outcome.onNavigate?.(finalHref);
       };
     } catch {
@@ -515,7 +514,7 @@ export function dismissCompletedTaskToasts(
   shouldDismiss: (taskId: string, href: string) => boolean,
 ): void {
   for (const [taskId, entry] of Array.from(completedToasts.entries())) {
-    if (shouldDismiss(taskId, entry.href)) {
+    if (shouldDismiss(entry.id, entry.href)) {
       dismissNotification(entry.toastId);
       completedToasts.delete(taskId);
     }

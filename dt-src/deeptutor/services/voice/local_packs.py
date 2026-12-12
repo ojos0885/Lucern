@@ -1199,13 +1199,33 @@ def verify_local_voice_pack(
     return True, None
 
 
+def _retire_install(pack_id: str, task: asyncio.Task[None] | None, code: str) -> None:
+    """Also runs for a Task cancelled before its coroutine first executes."""
+    with _STATE_LOCK:
+        if _ACTIVE_TASKS.get(pack_id) is not task:
+            return
+        _ACTIVE_TASKS.pop(pack_id, None)
+        _CANCEL_EVENTS.pop(pack_id, None)
+        if _RUNTIME_STATES.get(pack_id, {}).get("status") in {"downloading", "verifying"}:
+            _set_runtime_state(pack_id, status="not_installed", verified_at=None, error_code=code)
+
+
+def _install_done(pack_id: str, task: asyncio.Task[None]) -> None:
+    if not task.cancelled() and task.exception() is not None:
+        logger.warning("Local pack %s installer exited unexpectedly", pack_id)
+    _retire_install(pack_id, task, "cancelled" if task.cancelled() else "install_failed")
+
+
 def _resolve_runtime_state(pack_id: str) -> dict[str, Any]:
     pack_id = resolve_pack_id(pack_id)
     with _STATE_LOCK:
+        task = _ACTIVE_TASKS.get(pack_id)
+        if task is None or task.done() or task.get_loop().is_closed():
+            _retire_install(pack_id, task, "cancelled" if task and task.cancelled() else "install_failed")
         live = deepcopy(_RUNTIME_STATES.get(pack_id))
+        if live and live.get("status") in {"downloading", "verifying", "removing"}:
+            return live
     disk = _compute_disk_state(pack_id)
-    if live and live.get("status") in {"downloading", "verifying", "removing"}:
-        return live
     if live and live.get("status") == "corrupted":
         return live
     if live and live.get("error_code") == "pack_in_use":
@@ -1546,6 +1566,26 @@ def _clear_part_and_meta(part: Path) -> None:
         pass
 
 
+async def _install_io(func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+    """Do not release the install slot while a cancelled filesystem write can still finish."""
+    work = asyncio.create_task(asyncio.to_thread(func, *args, **kwargs))
+    try:
+        return await asyncio.shield(work)
+    except asyncio.CancelledError:
+        # The executor cannot interrupt a write, extraction or verification.
+        # A retry must not share its target with the previous owner.
+        while not work.done():
+            try:
+                await asyncio.shield(work)
+            except asyncio.CancelledError:
+                continue
+            except Exception:
+                break
+        if not work.cancelled():
+            work.exception()
+        raise
+
+
 async def _consume_voice_pack_response(
     *,
     resp: httpx.Response,
@@ -1561,19 +1601,19 @@ async def _consume_voice_pack_response(
             raise httpx.RequestError("Redirect response missing Location header.")
         return "redirect", location
     if resp.status_code in (412, 416):
-        _clear_part_and_meta(part)
+        await _install_io(_clear_part_and_meta, part)
         return "range_reset", 0
     resp.raise_for_status()
     mode = "ab" if resp.status_code == 206 and existing_bytes > 0 else "wb"
     written = existing_bytes if mode == "ab" else 0
-    _write_part_meta(part, resp.headers)
+    await _install_io(_write_part_meta, part, resp.headers)
     with part.open(mode) as fh:
         async for chunk in resp.aiter_bytes(chunk_size=262_144):
             if cancel_event.is_set():
                 raise asyncio.CancelledError()
             if not chunk:
                 continue
-            fh.write(chunk)
+            await _install_io(fh.write, chunk)
             written += len(chunk)
             _set_runtime_state(
                 pack_id,
@@ -1601,11 +1641,11 @@ async def _download_single_file(
         raise ValueError(f"missing_or_invalid_sha256:{rel}")
 
     target = pack_dir / rel
-    target.parent.mkdir(parents=True, exist_ok=True)
+    await _install_io(target.parent.mkdir, parents=True, exist_ok=True)
 
     # Skip already verified file
     if target.is_file() and (expected_size <= 0 or target.stat().st_size == expected_size):
-        actual = await asyncio.to_thread(_sha256_file, target)
+        actual = await _install_io(_sha256_file, target)
         if actual.lower() == expected_sha:
             if verified_relpaths is not None:
                 verified_relpaths.add(rel)
@@ -1623,12 +1663,12 @@ async def _download_single_file(
         require_media_online()
         existing_bytes = part.stat().st_size if part.is_file() else 0
         if expected_size > 0 and existing_bytes > expected_size:
-            _clear_part_and_meta(part)
+            await _install_io(_clear_part_and_meta, part)
             existing_bytes = 0
         headers: dict[str, str] = {}
         if existing_bytes > 0:
             headers["Range"] = f"bytes={existing_bytes}-"
-            meta = _read_part_meta(part)
+            meta = await asyncio.to_thread(_read_part_meta, part)
             if_range = str(meta.get("etag") or meta.get("last_modified") or "").strip()
             if if_range:
                 headers["If-Range"] = if_range
@@ -1703,13 +1743,13 @@ async def _download_single_file(
 
             # Verify downloaded file SHA-256 before atomic promote
             _set_runtime_state(pack_id, status="verifying")
-            actual_sha = await asyncio.to_thread(_sha256_file, part)
+            actual_sha = await _install_io(_sha256_file, part)
             if actual_sha.lower() != expected_sha:
-                _clear_part_and_meta(part)
+                await _install_io(_clear_part_and_meta, part)
                 last_error = ValueError(f"sha256_mismatch:{rel}")
                 continue
-            os.replace(part, target)
-            _part_meta_path(part).unlink(missing_ok=True)
+            await _install_io(os.replace, part, target)
+            await _install_io(_part_meta_path(part).unlink, missing_ok=True)
             if verified_relpaths is not None:
                 verified_relpaths.add(rel)
             return target.stat().st_size
@@ -1738,11 +1778,13 @@ def _required_disk_bytes(spec: dict[str, Any]) -> int:
 
 
 async def _run_install(pack_id: str, cancel_event: asyncio.Event) -> None:
-    pack_id = resolve_pack_id(pack_id)
-    spec = get_pack_spec(pack_id)
-    pack_dir = pack_install_dir(pack_id)
-    pack_dir.mkdir(parents=True, exist_ok=True)
     try:
+        pack_id = resolve_pack_id(pack_id)
+        spec = await _install_io(get_pack_spec, pack_id)
+        pack_dir = await _install_io(pack_install_dir, pack_id)
+        await _install_io(pack_dir.mkdir, parents=True, exist_ok=True)
+        if cancel_event.is_set():
+            raise asyncio.CancelledError()
         hash_err = _validate_pack_file_hashes(spec)
         if hash_err is not None:
             _set_runtime_state(
@@ -1755,9 +1797,9 @@ async def _run_install(pack_id: str, cancel_event: asyncio.Event) -> None:
             return
 
         if not _has_download_sources(spec):
-            disk = _compute_disk_state(pack_id)
+            disk = await _install_io(_compute_disk_state, pack_id)
             if disk["status"] == "ready":
-                ok, err = await asyncio.to_thread(verify_local_voice_pack, pack_id)
+                ok, err = await _install_io(verify_local_voice_pack, pack_id)
                 if ok:
                     return
                 _set_runtime_state(
@@ -1779,12 +1821,12 @@ async def _run_install(pack_id: str, cancel_event: asyncio.Event) -> None:
 
         require_media_online()
         needed = _required_disk_bytes(spec)
-        free_bytes = shutil.disk_usage(pack_dir).free
+        free_bytes = (await _install_io(shutil.disk_usage, pack_dir)).free
         if free_bytes < needed:
             _set_runtime_state(pack_id, status="not_installed", error_code="insufficient_disk_space")
             return
 
-        _clear_verified_marker(pack_dir)
+        await _install_io(_clear_verified_marker, pack_dir)
         _set_runtime_state(pack_id, status="downloading", verified_at=None, error_code=None)
         downloaded_so_far = 0
         verified_relpaths: set[str] = set()
@@ -1803,7 +1845,7 @@ async def _run_install(pack_id: str, cancel_event: asyncio.Event) -> None:
             downloaded_so_far += file_bytes
 
         _set_runtime_state(pack_id, status="verifying", downloaded_bytes=downloaded_so_far)
-        ok, err = await asyncio.to_thread(
+        ok, err = await _install_io(
             verify_local_voice_pack, pack_id, skip_sha256_for=verified_relpaths
         )
         if not ok:
@@ -1817,10 +1859,10 @@ async def _run_install(pack_id: str, cancel_event: asyncio.Event) -> None:
 
         archive_fmt = _effective_archive_format(spec)
         if archive_fmt == "zip":
-            await asyncio.to_thread(extract_zip_pack, pack_id, remove_archives=True, skip_verify=True)
+            await _install_io(extract_zip_pack, pack_id, remove_archives=True, skip_verify=True)
             return
         if archive_fmt == "tar" and spec.get("asset_domain") not in _TAR_EXTRACTED_DOMAINS:
-            await asyncio.to_thread(extract_tar_pack, pack_id, remove_tars=False)
+            await _install_io(extract_tar_pack, pack_id, remove_tars=False)
             return
 
         _set_runtime_state(
@@ -1831,74 +1873,60 @@ async def _run_install(pack_id: str, cancel_event: asyncio.Event) -> None:
             error_code=None,
         )
     except asyncio.CancelledError:
-        disk = _compute_disk_state(pack_id)
-        _set_runtime_state(
-            pack_id,
-            status=disk["status"],
-            downloaded_bytes=disk["downloaded_bytes"],
-            verified_at=disk["verified_at"],
-            error_code="cancelled",
-        )
+        _set_runtime_state(pack_id, status="not_installed", verified_at=None, error_code="cancelled")
     except Exception as exc:
-        logger.warning("Local pack %s install failed: %s", pack_id, exc)
-        disk = _compute_disk_state(pack_id)
         code = _classify_install_error(exc)
+        logger.warning("Local pack %s install failed: %s", pack_id, code)
         if code == "sha256_mismatch":
-            _clear_verified_marker(pack_dir)
-            failure_status = "corrupted"
-            failure_verified_at = None
-        else:
-            failure_status = disk["status"]
-            failure_verified_at = disk["verified_at"]
+            await _install_io(_clear_verified_marker, pack_install_dir(pack_id))
         _set_runtime_state(
-            pack_id,
-            status=failure_status,
-            downloaded_bytes=disk["downloaded_bytes"],
-            verified_at=failure_verified_at,
-            error_code=code,
+            pack_id, status="corrupted" if code == "sha256_mismatch" else "not_installed",
+            verified_at=None, error_code=code,
         )
     finally:
-        with _STATE_LOCK:
-            _ACTIVE_TASKS.pop(pack_id, None)
-            _CANCEL_EVENTS.pop(pack_id, None)
+        _retire_install(pack_id, asyncio.current_task(), "install_failed")
 
 
-def start_local_voice_pack_install(pack_id: str = DEFAULT_VOICE_PACK_ID) -> dict[str, Any]:
-    """Kick off (or return existing) background download + SHA-256 verification."""
-    pack_id = resolve_pack_id(pack_id)
-    spec = get_pack_spec(pack_id)  # validate pack_id
+async def start_local_voice_pack_install(pack_id: str = DEFAULT_VOICE_PACK_ID) -> dict[str, Any]:
+    """Perform disk checks off-loop, then register exactly one task on the serving loop."""
+    pack_id = await asyncio.to_thread(resolve_pack_id, pack_id)
+    spec = await asyncio.to_thread(get_pack_spec, pack_id)
+    ready = await asyncio.to_thread(is_local_voice_pack_ready, pack_id)
+    loop = asyncio.get_running_loop()
     with _STATE_LOCK:
         existing = _ACTIVE_TASKS.get(pack_id)
-        if existing is not None and not existing.done():
-            return get_pack_status(pack_id)
-        if is_local_voice_pack_ready(pack_id):
-            return get_pack_status(pack_id)
-        hash_err = _validate_pack_file_hashes(spec)
-        if hash_err is not None:
-            _set_runtime_state(
-                pack_id,
-                status="not_installed",
-                downloaded_bytes=0,
-                verified_at=None,
-                error_code=hash_err,
-            )
-            return get_pack_status(pack_id)
-        cancel_event = asyncio.Event()
-        _CANCEL_EVENTS[pack_id] = cancel_event
-        _set_runtime_state(pack_id, status="downloading", verified_at=None, error_code=None)
-        loop = asyncio.get_running_loop()
-        _ACTIVE_TASKS[pack_id] = loop.create_task(_run_install(pack_id, cancel_event))
-    return get_pack_status(pack_id)
+        if existing is None or existing.done() or existing.get_loop().is_closed():
+            _retire_install(pack_id, existing, "install_failed")
+            hash_err = _validate_pack_file_hashes(spec)
+            if not ready and hash_err:
+                _set_runtime_state(
+                    pack_id, status="not_installed", downloaded_bytes=0,
+                    verified_at=None, error_code=hash_err,
+                )
+            elif not ready:
+                event = asyncio.Event()
+                work = _run_install(pack_id, event)
+                try:
+                    task = loop.create_task(work)
+                except BaseException:
+                    work.close()
+                    _set_runtime_state(pack_id, status="not_installed", error_code="install_failed")
+                    raise
+                _ACTIVE_TASKS[pack_id] = task
+                _CANCEL_EVENTS[pack_id] = event
+                task.add_done_callback(lambda done: _install_done(pack_id, done))
+                _set_runtime_state(pack_id, status="downloading", verified_at=None, error_code=None)
+    return await asyncio.to_thread(get_pack_status, pack_id)
 
 
-def start_local_pack_install_v2(pack_id: str) -> dict[str, Any]:
-    start_local_voice_pack_install(pack_id)
-    return get_pack_status_v2(pack_id)
+async def start_local_pack_install_v2(pack_id: str) -> dict[str, Any]:
+    await start_local_voice_pack_install(pack_id)
+    return await asyncio.to_thread(get_pack_status_v2, pack_id)
 
 
 async def cancel_local_voice_pack_install(pack_id: str = DEFAULT_VOICE_PACK_ID) -> dict[str, Any]:
-    pack_id = resolve_pack_id(pack_id)
-    get_pack_spec(pack_id)
+    pack_id = await asyncio.to_thread(resolve_pack_id, pack_id)
+    await asyncio.to_thread(get_pack_spec, pack_id)
     task: asyncio.Task[None] | None = None
     with _STATE_LOCK:
         ev = _CANCEL_EVENTS.get(pack_id)
@@ -1911,12 +1939,12 @@ async def cancel_local_voice_pack_install(pack_id: str = DEFAULT_VOICE_PACK_ID) 
             await asyncio.wait_for(asyncio.shield(task), timeout=5.0)
         except (asyncio.CancelledError, TimeoutError):
             pass
-    return get_pack_status(pack_id)
+    return await asyncio.to_thread(get_pack_status, pack_id)
 
 
 async def cancel_local_pack_install_v2(pack_id: str) -> dict[str, Any]:
     await cancel_local_voice_pack_install(pack_id)
-    return get_pack_status_v2(pack_id)
+    return await asyncio.to_thread(get_pack_status_v2, pack_id)
 
 
 async def _invoke_unload_hooks(spec: dict[str, Any], pack_id: str) -> None:

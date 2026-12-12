@@ -148,7 +148,7 @@ def _decompress_anki21b(raw: bytes) -> bytes:
         ) from exc
 
 
-def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dict]:
+def _parse_apkg_rows_with_meta(data: bytes, *, existing_match=None) -> tuple[list[tuple[int, dict]], dict]:
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
         if len(infos) > 5000:
@@ -168,7 +168,9 @@ def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dic
     conn = sqlite3.connect(":memory:")
     revlog_by_nid: dict[int, dict] = {}
     revlog_events_by_nid: dict[int, list[dict]] = {}
-    total_notes = 0
+    warnings: list[str] = []
+    omitted_events = 0
+    history_incomplete = False
     try:
         conn.deserialize(db_bytes)
         conn.create_collation(
@@ -179,18 +181,34 @@ def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dic
         total_notes = int(cnt_row[0]) if cnt_row else 0
         note_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(notes)").fetchall()}
         guid_expr = "guid" if "guid" in note_cols else "'' AS guid"
-        note_rows = conn.execute(f"SELECT id, {guid_expr}, flds, tags FROM notes").fetchall()  # nosec B608
-        # Extract Anki `revlog` scheduling history & up to 5,000 individual events per note
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        has_history = {"cards", "revlog"} <= tables
+        history_ids = set()
+        if has_history and existing_match is None and total_notes > MAX_ROWS:
+            try:
+                history_ids = {row[0] for row in conn.execute(
+                    "SELECT DISTINCT c.nid FROM cards c JOIN revlog r ON r.cid=c.id"
+                )}
+            except sqlite3.DatabaseError:
+                pass  # The history reader below reports schema mismatches.
+        selected: dict[int, dict] = {}
+        parsed = _read_anki_notes(
+            conn.execute(f"SELECT id, {guid_expr}, flds, tags FROM notes ORDER BY id"),  # nosec B608
+            existing_match, history_ids, selected,
+        )
+        if not parsed:
+            raise ValueError("No importable cards were found in this .apkg deck")
+
+        # Stream reviews newest-first within each note. Keep the most recent
+        # 5,000 per note, then restore chronological order for replay.
         try:
             raw_rev_rows = conn.execute(
                 """
                 SELECT c.nid, r.id AS rev_ms, r.ease, r.ivl, r.lastIvl, r.factor, r.time, r.type
-                FROM cards c
-                JOIN revlog r ON r.cid = c.id
-                ORDER BY r.id ASC
-                LIMIT 5000
+                FROM cards c JOIN revlog r ON r.cid = c.id
+                ORDER BY c.nid, r.id DESC
                 """
-            ).fetchall()
+            ) if has_history else ()
             for nid, rev_ms, ease, ivl, last_ivl, factor, time_ms, rev_type in raw_rev_rows:
                 rev_type_int = int(rev_type if rev_type is not None else 1)
                 ease_int = int(ease if ease is not None else 0)
@@ -198,6 +216,11 @@ def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dic
                     continue
                 is_cram = rev_type_int == 3
                 nid_int = int(nid)
+                if nid_int not in selected:
+                    continue
+                if len(revlog_events_by_nid.get(nid_int, ())) >= 5000:
+                    omitted_events += 1
+                    continue
                 rev_ms_int = int(rev_ms or 0)
                 ivl_int = int(ivl or 0)
                 revlog_events_by_nid.setdefault(nid_int, []).append(
@@ -227,7 +250,9 @@ def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dic
                     if ease_int == 1:
                         summary["lapses"] += 1
                 summary["last_reviewed_ms"] = max(summary["last_reviewed_ms"], rev_ms_int)
-        except sqlite3.DatabaseError:
+        except (sqlite3.DatabaseError, ValueError, TypeError, OverflowError):
+            history_incomplete = True
+            warnings.append("Anki review history could not be read. Only cards will be imported.")
             revlog_by_nid = {}
             revlog_events_by_nid = {}
     except sqlite3.DatabaseError as exc:
@@ -235,11 +260,36 @@ def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dic
     finally:
         conn.close()
 
-    truncated = total_notes > MAX_ROWS or len(note_rows) > MAX_ROWS
+    for nid, events in revlog_events_by_nid.items():
+        selected[nid]["anki_revlog_events"] = list(reversed(events))
+        selected[nid]["anki_review_history"] = revlog_by_nid[nid]
+    omitted = total_notes - len(parsed)
+    if omitted:
+        warnings.append(
+            f"{omitted} of {total_notes} Anki notes omitted. Check empty fields or split "
+            f"the deck into batches of up to {MAX_ROWS} new cards."
+        )
+    if omitted_events:
+        warnings.append(f"{omitted_events} older reviews omitted. Up to 5000 reviews per note are retained.")
+    if revlog_by_nid:
+        warnings.append(f"Review history detected for {len(revlog_by_nid)} Anki notes.")
+    return parsed, {
+        "source_total": total_notes,
+        "total_rows": total_notes,
+        "truncated": bool(omitted or omitted_events or history_incomplete),
+        "omitted_count": omitted,
+        "omitted_rows": omitted,
+        "match_only_count": sum(bool(row.get("_existing_match_only")) for _, row in parsed),
+        "max_rows": MAX_ROWS,
+        "revlog_cards_detected": len(revlog_by_nid),
+        "revlog_omitted_count": omitted_events,
+        "warnings": warnings,
+    }
 
+
+def _read_anki_notes(note_rows, existing_match, history_ids, selected):
     parsed: list[tuple[int, dict]] = []
-    regular_count = 0
-    revlog_attached = 0
+    new_ids: set[str] = set()
     for idx, (nid, anki_guid_raw, flds, raw_tags) in enumerate(note_rows, 1):
         parts = str(flds or "").split("\x1f")
         front_raw = parts[0] if len(parts) >= 1 else ""
@@ -277,11 +327,6 @@ def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dic
         anki_guid = str(anki_guid_raw or "").strip()
         lucern_sync_key = tag_sync_key or meta_sync_key
         nid_int = int(nid)
-        nid_revlog_events = revlog_events_by_nid.get(nid_int)
-        has_existing_lookup = bool(lucern_sync_key or anki_guid.startswith("lc_") or nid_revlog_events)
-        if regular_count >= MAX_ROWS and not has_existing_lookup:
-            continue
-
         if _ANKI_CLOZE_RE.search(front_raw):
             answers = [m.group(1).strip() for m in _ANKI_CLOZE_RE.finditer(front_raw) if m.group(1).strip()]
             stem = _ANKI_CLOZE_RE.sub(
@@ -322,40 +367,26 @@ def _parse_apkg_rows_with_meta(data: bytes) -> tuple[list[tuple[int, dict]], dic
             row_obj["anki_guid"] = anki_guid[:128]
         if lucern_sync_key:
             row_obj["lucern_sync_key"] = lucern_sync_key[:128]
-        if regular_count >= MAX_ROWS:
+        # A local match never takes a new-card slot, even at the front of the deck.
+        # Without a store (standalone parser) keep overflow key candidates for
+        # the existing commit-time lookup, without allowing them to create rows.
+        try:
+            normalized = normalize_question(row_obj)
+        except (ValueError, TypeError):
+            parsed.append((idx, row_obj))
+            continue
+        qid = normalized["question_id"]
+        if existing_match and existing_match(normalized):
+            row_obj["_existing_match_only"] = True
+        elif qid not in new_ids and len(new_ids) >= MAX_ROWS:
+            if existing_match or not (lucern_sync_key or anki_guid.startswith("lc_") or nid_int in history_ids):
+                continue
             row_obj["_existing_match_only"] = True
         else:
-            regular_count += 1
-        hist = revlog_by_nid.get(nid_int)
-        if hist:
-            row_obj["anki_review_history"] = hist
-            revlog_attached += 1
-        if nid_revlog_events:
-            row_obj["anki_revlog_events"] = nid_revlog_events
+            new_ids.add(qid)
+        selected[nid_int] = row_obj
         parsed.append((idx, row_obj))
-    if not parsed:
-        raise ValueError("No importable cards were found in this .apkg deck")
-    omitted = max(0, total_notes - MAX_ROWS) if truncated else 0
-    warnings: list[str] = []
-    if truncated:
-        warnings.append(
-            f"Anki deck contains {total_notes} notes; only the first {MAX_ROWS} notes were loaded "
-            f"({omitted} omitted). Split the deck in Anki or import in batches of up to {MAX_ROWS}."
-        )
-    if revlog_by_nid and revlog_attached:
-        warnings.append(
-            f"Detected Anki revlog history on {revlog_attached} cards (preserved as preview metadata; "
-            "FSRS intervals start fresh unless migrated)."
-        )
-    meta = {
-        "truncated": truncated,
-        "total_rows": total_notes or len(parsed),
-        "omitted_rows": omitted,
-        "max_rows": MAX_ROWS,
-        "revlog_cards_detected": revlog_attached,
-        "warnings": warnings,
-    }
-    return parsed, meta
+    return parsed
 
 
 def _parse_apkg_rows(data: bytes) -> list[tuple[int, dict]]:
@@ -558,7 +589,7 @@ def normalize_question(raw: dict) -> dict:
     return result
 
 
-def preview(data: bytes, filename: str) -> dict:
+def preview(data: bytes, filename: str, *, existing_match=None) -> dict:
     questions, errors = [], []
     suffix = Path(filename).suffix.lower()
     apkg_meta: dict | None = None
@@ -566,7 +597,7 @@ def preview(data: bytes, filename: str) -> dict:
         if not data or len(data) > MAX_APKG_BYTES:
             mb = MAX_APKG_BYTES // (1024 * 1024)
             raise ValueError(f"Choose a non-empty file up to {mb} MB")
-        raw_rows, apkg_meta = _parse_apkg_rows_with_meta(data)
+        raw_rows, apkg_meta = _parse_apkg_rows_with_meta(data, existing_match=existing_match)
     else:
         raw_rows = parse_rows(data, filename)
     for number, row in raw_rows:
@@ -578,14 +609,5 @@ def preview(data: bytes, filename: str) -> dict:
         raise ValueError("The file contains no questions")
     out: dict = {"questions": questions, "errors": errors}
     if apkg_meta is not None:
-        out.update(
-            {
-                "truncated": apkg_meta["truncated"],
-                "total_rows": apkg_meta["total_rows"],
-                "omitted_rows": apkg_meta["omitted_rows"],
-                "max_rows": apkg_meta["max_rows"],
-                "revlog_cards_detected": apkg_meta["revlog_cards_detected"],
-                "warnings": apkg_meta["warnings"],
-            }
-        )
+        out.update(apkg_meta)
     return out

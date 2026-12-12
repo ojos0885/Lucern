@@ -7,7 +7,9 @@ index disables deferral; OpenAPI expands every router before schema generation.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable, Iterable
+from concurrent.futures import Future
 from copy import copy
 from functools import cached_property
 from importlib import import_module
@@ -117,6 +119,8 @@ class DeferredRouter(BaseRoute):
         self.options = options
         self.excluded = excluded
         self.loaded: APIRouter | None = None
+        self._lock = threading.Lock()
+        self._flight: Future[APIRouter] | None = None
         self.dependencies = dependencies
         self.prefix = options.get("prefix", "")
         self.index_patterns = patterns
@@ -139,7 +143,22 @@ class DeferredRouter(BaseRoute):
         return result
 
     def load(self) -> APIRouter:
-        if self.loaded is None:
+        with self._lock:
+            if self.loaded is not None:
+                return self.loaded
+            flight = self._flight
+            if flight is None:
+                self._flight = Future()
+        if flight is not None:
+            return flight.result()
+        return self._build()
+
+    def _build(self) -> APIRouter:
+        # Never import under the lock. Warmup, schema expansion and requests
+        # observe the same result, including a failure of this particular flight.
+        flight = self._flight
+        assert flight is not None
+        try:
             module, attribute = self.reference.split(":", 1)
             router = APIRouter(redirect_slashes=False, dependency_overrides_provider=self.app)
             original = getattr(import_module(module), attribute)
@@ -148,10 +167,26 @@ class DeferredRouter(BaseRoute):
             if self.dependencies is not None:
                 options["dependencies"] = self.dependencies()
             router.include_router(visible, **options)
-            # Publish only a fully constructed router. There is no await during
-            # initialization, so concurrent requests cannot observe half a load.
+        except BaseException as exc:
+            with self._lock:
+                self._flight = None
+            flight.set_exception(exc)
+            raise
+        with self._lock:
             self.loaded = router
-        return self.loaded
+            self._flight = None
+        flight.set_result(router)
+        return router
+
+    async def _resolve(self) -> APIRouter:
+        with self._lock:
+            if self.loaded is not None:
+                return self.loaded
+            flight = self._flight
+        if flight is not None:
+            # A disconnected request must not cancel the shared build.
+            return await asyncio.shield(asyncio.wrap_future(flight))
+        return await asyncio.to_thread(self.load)
 
     def matches(self, scope: dict) -> tuple[Match, dict]:
         path = get_route_path(scope)
@@ -172,7 +207,8 @@ class DeferredRouter(BaseRoute):
         return partial
 
     async def handle(self, scope: dict, receive: Any, send: Any) -> None:
-        await self.load()(scope, receive, send)
+        router = self.loaded or await self._resolve()
+        await router(scope, receive, send)
 
     def url_path_for(self, name: str, /, **path_params: Any) -> Any:
         from starlette.routing import NoMatchFound

@@ -306,8 +306,8 @@ class LearningJournalStore:
                         record_id=existing.id,
                         deduplicated=True,
                     )
-            next_n = self._next_record_number(journal)
-            record_id = f"lr_{next_n:04d}"
+            journal.last_record_number += 1
+            record_id = f"lr_{journal.last_record_number:04d}"
             journal.records.append(
                 LearningRecord(
                     id=record_id,
@@ -407,14 +407,6 @@ class LearningJournalStore:
 
         return self._mutate(mutate)
 
-    def _next_record_number(self, journal: LearningJournal) -> int:
-        highest = 0
-        for record in journal.records:
-            suffix = record.id.removeprefix("lr_")
-            if suffix.isdigit():
-                highest = max(highest, int(suffix))
-        return highest + 1
-
     def _mutate(self, mutator) -> JournalWriteResult:  # noqa: ANN001
         path = self.journal_path()
         lock = self._lock_for(path)
@@ -446,7 +438,9 @@ class LearningJournalStore:
         return lock
 
     def _atomic_write(self, path: Path, journal: LearningJournal) -> None:
-        atomic_write_json(path, journal.to_dict())
+        atomic_write_json(
+            path, {**journal.to_dict(), "last_record_number": journal.last_record_number}
+        )
 
 
 

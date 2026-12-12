@@ -8,48 +8,65 @@ OpenRouter, Azure OpenAI and local vLLM/LM Studio; add bespoke providers
 
 from __future__ import annotations
 
-from deeptutor.services.voice.adapters.dashscope import (
-    DashScopeSTTAdapter,
-    DashScopeTTSAdapter,
-)
-from deeptutor.services.voice.adapters.gemini import GeminiTTSAdapter
-from deeptutor.services.voice.adapters.local_onnx import LocalOnnxTTSAdapter
-from deeptutor.services.voice.adapters.local_qwen3_tts import LocalQwen3TTSAdapter
-from deeptutor.services.voice.adapters.mimo import MiMoTTSAdapter
-from deeptutor.services.voice.adapters.minimax import MiniMaxTTSAdapter
-from deeptutor.services.voice.adapters.mistral import MistralSTTAdapter, MistralTTSAdapter
-from deeptutor.services.voice.adapters.openai_compat import (
-    OpenAICompatSTTAdapter,
-    OpenAICompatTTSAdapter,
-    OpenRouterTTSAdapter,
-)
-from deeptutor.services.voice.adapters.os_native import OsNativeTTSAdapter
-from deeptutor.services.voice.adapters.volcengine import VolcengineSTTAdapter, VolcengineTTSAdapter
-from deeptutor.services.voice.adapters.xai import XaiSTTAdapter, XaiTTSAdapter
+from collections.abc import Mapping
+from importlib import import_module
+
 from deeptutor.services.voice.base import BaseSTTAdapter, BaseTTSAdapter, VoiceProviderError
 
-TTS_ADAPTERS: dict[str, BaseTTSAdapter] = {
-    "local_onnx": LocalOnnxTTSAdapter(),
-    "local_qwen3_tts": LocalQwen3TTSAdapter(),
-    "os_native": OsNativeTTSAdapter(),
-    "mimo_tts": MiMoTTSAdapter(),
-    "minimax": MiniMaxTTSAdapter(),
-    "volcengine": VolcengineTTSAdapter(),
-    "openai_compat": OpenAICompatTTSAdapter(),
-    "openrouter_tts": OpenRouterTTSAdapter(),
-    "dashscope": DashScopeTTSAdapter(),
-    "gemini": GeminiTTSAdapter(),
-    "mistral_tts": MistralTTSAdapter(),
-    "xai_tts": XaiTTSAdapter(),
-}
 
-STT_ADAPTERS: dict[str, BaseSTTAdapter] = {
-    "volcengine": VolcengineSTTAdapter(),
-    "openai_compat": OpenAICompatSTTAdapter(),
-    "dashscope": DashScopeSTTAdapter(),
-    "mistral_stt": MistralSTTAdapter(),
-    "xai_stt": XaiSTTAdapter(),
-}
+class _Adapters(Mapping):
+    """Construct only the selected backend. Listing keys does not import providers."""
+
+    def __init__(self, entries):
+        self.entries = entries
+        self.instances = {}
+
+    def __iter__(self):
+        return iter(self.entries)
+
+    def __len__(self):
+        return len(self.entries)
+
+    def __contains__(self, name):
+        return name in self.entries
+
+    def __getitem__(self, name):
+        module, cls = self.entries[name]
+        if name not in self.instances:
+            factory = getattr(import_module(f".{module}", __name__), cls)
+            self.instances.setdefault(name, factory())
+        return self.instances[name]
+
+
+TTS_ADAPTERS = _Adapters({
+    "local_onnx": ("local_onnx", "LocalOnnxTTSAdapter"),
+    "local_qwen3_tts": ("local_qwen3_tts", "LocalQwen3TTSAdapter"),
+    "os_native": ("os_native", "OsNativeTTSAdapter"),
+    "mimo_tts": ("mimo", "MiMoTTSAdapter"),
+    "minimax": ("minimax", "MiniMaxTTSAdapter"),
+    "volcengine": ("volcengine", "VolcengineTTSAdapter"),
+    "openai_compat": ("openai_compat", "OpenAICompatTTSAdapter"),
+    "openrouter_tts": ("openai_compat", "OpenRouterTTSAdapter"),
+    "dashscope": ("dashscope", "DashScopeTTSAdapter"),
+    "gemini": ("gemini", "GeminiTTSAdapter"),
+    "mistral_tts": ("mistral", "MistralTTSAdapter"),
+    "xai_tts": ("xai", "XaiTTSAdapter"),
+})
+STT_ADAPTERS = _Adapters({
+    "volcengine": ("volcengine", "VolcengineSTTAdapter"),
+    "openai_compat": ("openai_compat", "OpenAICompatSTTAdapter"),
+    "dashscope": ("dashscope", "DashScopeSTTAdapter"),
+    "mistral_stt": ("mistral", "MistralSTTAdapter"),
+    "xai_stt": ("xai", "XaiSTTAdapter"),
+})
+
+
+def __getattr__(name: str):
+    for registry in (TTS_ADAPTERS, STT_ADAPTERS):
+        for module, cls in registry.entries.values():
+            if name == cls:
+                return getattr(import_module(f".{module}", __name__), cls)
+    raise AttributeError(name)
 
 
 def get_tts_adapter(name: str) -> BaseTTSAdapter:

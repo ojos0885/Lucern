@@ -7,7 +7,8 @@ This is the canonical backend source for user-selected UI language/theme stored 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import hmac
@@ -23,7 +24,9 @@ from typing import Any, Literal, get_args
 
 from pydantic import ConfigDict  # noqa: F401
 
+from deeptutor.core.errors import AccessError
 from deeptutor.response_languages import SUPPORTED_RESPONSE_LANGUAGES
+from deeptutor.services.file_io import file_write_lock
 from deeptutor.services.path_service import get_path_service
 from deeptutor.tools.builtin import USER_TOGGLEABLE_TOOL_NAMES
 
@@ -645,6 +648,16 @@ def get_enabled_optional_tools() -> list[str]:
     return enabled
 
 
+@contextmanager
+def _preferences_write_lock(path: Path) -> Iterator[None]:
+    try:
+        with _settings_lock(path), file_write_lock(path):
+            yield
+    except OSError as exc:
+        # A read-only directory can deny access to the sibling lock itself.
+        raise AccessError(503, "Cannot save preferences. Check access and retry.") from exc
+
+
 def atomic_update(
     settings_file: Path, mutate: Callable[[dict[str, Any]], Mapping[str, Any]]
 ) -> dict[str, Any]:
@@ -664,21 +677,19 @@ def atomic_update(
     truncated one; a half-written ``interface.json`` is what would drop a user
     back to English and the default theme.
     """
-    with _settings_lock(settings_file):
-        stored: dict[str, Any] = {}
-        if settings_file.exists():
-            try:
-                with open(settings_file, encoding="utf-8") as f:
-                    loaded = json.load(f)
-                if isinstance(loaded, dict):
-                    stored = loaded
-            except Exception:
-                # A corrupt file is replaced rather than inherited: reads already
-                # fall back to defaults, so preserving the broken bytes would only
-                # keep the user stuck with settings that do not apply.
-                stored = {}
+    with _preferences_write_lock(settings_file):
+        try:
+            with open(settings_file, encoding="utf-8") as f:
+                stored = json.load(f)
+            if not isinstance(stored, dict):
+                raise ValueError("Expected a settings object")
+        except FileNotFoundError:
+            stored = {}
+        except ValueError as exc:
+            raise AccessError(
+                503, "Invalid preferences. Restore the settings file and retry."
+            ) from exc
         payload = migrate_ui_theme(dict(mutate(stored)))
-        settings_file.parent.mkdir(parents=True, exist_ok=True)
         fd, temp_name = tempfile.mkstemp(
             prefix=f".{settings_file.name}.", suffix=".tmp", dir=settings_file.parent
         )

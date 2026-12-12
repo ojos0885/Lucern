@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import json
 import logging
 import os
 from pathlib import Path
@@ -179,6 +180,46 @@ def list_configured_obsidian_vaults() -> list[dict[str, Any]]:
     return vaults
 
 
+def _write_owned_note(
+    directory: Path, label: str, identity: dict[str, str], fields: dict[str, Any],
+    body: str, warnings: list[str],
+) -> Path | None:
+    # Hash the unescaped identity, not the filesystem slug or the mutable title.
+    canonical = json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    slug = _safe_slug(label, fallback="lucern")
+    owner = {"source": "Lucern", "lucern_source_id": digest, **identity}
+    frontmatter = _render_yaml_frontmatter({**owner, **fields})
+    for attempt in range(100):
+        suffix = f"-{attempt}" if attempt else ""
+        path = directory / f"{slug}-{digest[:12]}{suffix}.md"
+        existing = None
+        if path.is_symlink() or not path.resolve().is_relative_to(directory):
+            warnings.append(f"Skipped linked destination {path.name}. Trying another name.")
+            continue
+        if path.exists():
+            try:
+                existing = path.read_text(encoding="utf-8")
+                header, sep, _ = existing.partition("\n---\n")
+                data = yaml.safe_load(header[4:]) if sep and header.startswith("---\n") else None
+            except (OSError, UnicodeError, yaml.YAMLError):
+                data = None
+            if not (
+                isinstance(data, dict)
+                and all(data.get(k) == v for k, v in owner.items())
+                and existing.count(TARN_FENCE_START) == existing.count(TARN_FENCE_END) == 1
+                and existing.index(TARN_FENCE_START) < existing.index(TARN_FENCE_END)
+            ):
+                warnings.append(f"Preserved unrelated or damaged note {path.name}. Trying another name.")
+                continue
+        merged = _merge_fenced_markdown(existing, frontmatter=frontmatter, body=body)
+        if existing != merged:
+            _atomic_write_text(path, merged)
+        return path
+    warnings.append(f"No free destination for {slug}.")
+    return None
+
+
 def _validate_vault_dir(vault_path: str) -> Path:
     from deeptutor.services.rag.linked_kb import assert_path_allowed
 
@@ -215,7 +256,10 @@ def sync_to_obsidian_vault(
         raise ValueError("Resolved Mistakes folder escapes vault boundary.")
 
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    written_files: list[str] = []
+    written_files: dict[str, None] = {}
+    warnings: list[str] = []
+    skipped: list[dict[str, str]] = []
+    mistakes_synced = 0
 
     rows = load_export_rows(
         db_path,
@@ -233,26 +277,10 @@ def sync_to_obsidian_vault(
         groups.setdefault(key, []).append(row)
 
     for group_key, items in groups.items():
-        slug = _safe_slug(group_key, fallback="lucern-mistakes")
-        target_path = (mistakes_resolved / f"{slug}.md").resolve()
-        if not target_path.is_relative_to(mistakes_resolved) or not target_path.is_relative_to(vault):
-            continue
-
         kc_links = sorted({_format_wiki_kc(it.get("kc_tag") or "") for it in items if it.get("kc_tag")})
         tags_list = ["lucern/mistakes"]
         if kc_tag:
             tags_list.append(f"lucern/kc/{_safe_slug(kc_tag, 'kc')}")
-        fm = _render_yaml_frontmatter(
-            {
-                "source": "Lucern",
-                "scope": str(scope),
-                "topic": str(group_key),
-                "synced_at": now_iso,
-                "question_count": len(items),
-                "tags": tags_list,
-            }
-        )
-
         body_lines: list[str] = [f"# Lucern 错题与复盘 · {group_key}", ""]
         if kc_links:
             body_lines.append(f"> 关联知识点：{' '.join(kc_links)}")
@@ -279,17 +307,22 @@ def sync_to_obsidian_vault(
                     body_lines.append(f"> {exp_line}")
             body_lines.append("")
 
-        existing = target_path.read_text(encoding="utf-8") if target_path.is_file() else None
-        merged = _merge_fenced_markdown(
-            existing,
-            frontmatter=fm,
-            body="\n".join(body_lines),
+        group_owner = {"scope": str(scope), "topic": group_key}
+        if material_id:
+            group_owner["material_id"] = material_id
+        target_path = _write_owned_note(
+            mistakes_resolved, group_key, group_owner,
+            {"synced_at": now_iso, "question_count": len(items), "tags": tags_list},
+            "\n".join(body_lines), warnings,
         )
-        _atomic_write_text(target_path, merged)
-        written_files.append(str(target_path.relative_to(vault)).replace("\\", "/"))
+        if target_path is None:
+            skipped.append({"topic": group_key, "reason": "destination_conflict"})
+            continue
+        mistakes_synced += len(items)
+        written_files[target_path.relative_to(vault).as_posix()] = None
 
     materials_synced = 0
-    if include_materials and reading_store is not None and catalog is not None:
+    if include_materials and reading_store is not None:
         materials_dir.mkdir(parents=True, exist_ok=True)
         materials_resolved = materials_dir.resolve()
         if not materials_resolved.is_relative_to(vault):
@@ -297,31 +330,34 @@ def sync_to_obsidian_vault(
         try:
             mats = reading_store.list_materials()
         except Exception:  # noqa: BLE001
+            skipped.append({"material_id": material_id, "reason": "list_materials_failed"})
             mats = []
-        for manifest in mats[:50]:
-            if material_id and manifest.material_id != material_id:
+        selected = {}
+        for manifest in mats:
+            mid = str(manifest.material_id)
+            if material_id and mid != material_id:
+                continue
+            if mid in selected:
+                skipped.append({"material_id": mid, "reason": "duplicate_material"})
+                continue
+            selected[mid] = manifest
+        if material_id and not selected and not any(
+            item["reason"] == "list_materials_failed" for item in skipped
+        ):
+            skipped.append({"material_id": material_id, "reason": "not_found"})
+        for index, (mid, manifest) in enumerate(selected.items()):
+            if index >= 50:
+                skipped.append({"material_id": mid, "reason": "material_limit"})
                 continue
             try:
-                annotations = reading_store.annotations(manifest.material_id)
+                annotations = reading_store.annotations(mid)
             except Exception:  # noqa: BLE001
-                annotations = []
+                skipped.append({"material_id": mid, "reason": "annotations_failed"})
+                continue
             if not annotations:
+                skipped.append({"material_id": mid, "reason": "no_annotations"})
                 continue
             mat_title = manifest.title or manifest.filename
-            slug = _safe_slug(mat_title, fallback=manifest.material_id)
-            target_path = (materials_resolved / f"{slug}.md").resolve()
-            if not target_path.is_relative_to(materials_resolved) or not target_path.is_relative_to(vault):
-                continue
-
-            fm = _render_yaml_frontmatter(
-                {
-                    "source": "Lucern",
-                    "material_id": str(manifest.material_id),
-                    "title": str(mat_title),
-                    "synced_at": now_iso,
-                    "tags": ["lucern/materials"],
-                }
-            )
             lines = [f"# {mat_title}", ""]
             for ann in annotations:
                 loc = getattr(ann, "locator", 1)
@@ -333,17 +369,25 @@ def sync_to_obsidian_vault(
                 if note:
                     lines.append(f"\n{note}")
                 lines.append("")
-            existing = target_path.read_text(encoding="utf-8") if target_path.is_file() else None
-            merged = _merge_fenced_markdown(existing, frontmatter=fm, body="\n".join(lines))
-            _atomic_write_text(target_path, merged)
-            written_files.append(str(target_path.relative_to(vault)).replace("\\", "/"))
+            target_path = _write_owned_note(
+                materials_resolved, mat_title, {"material_id": mid},
+                {"title": str(mat_title), "synced_at": now_iso, "tags": ["lucern/materials"]},
+                "\n".join(lines), warnings,
+            )
+            if target_path is None:
+                skipped.append({"material_id": mid, "reason": "destination_conflict"})
+                continue
+            written_files[target_path.relative_to(vault).as_posix()] = None
             materials_synced += 1
 
     return {
         "vault_path": str(vault),
         "tarn_folder": str(tarn_root),
-        "written_files": written_files,
-        "mistakes_count": len(rows),
+        "written_files": list(written_files),
+        "files_count": len(written_files),
+        "skipped": skipped,
+        "warnings": warnings,
+        "mistakes_count": mistakes_synced,
         "materials_count": materials_synced,
     }
 

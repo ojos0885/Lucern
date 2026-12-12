@@ -26,6 +26,7 @@ import { timeFromSourceHref } from "@/lib/reading-media-time";
 import { notify } from "@/lib/notifications";
 import {
   LECTURE_AUDIO_ACCEPT,
+  cancelLocalTranscription,
   getLectureTranscript,
   getLocalTranscriptionStatus,
   importLectureAudioWithWorker,
@@ -68,6 +69,18 @@ export function LectureAudioImportCard({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const jobRef = useRef<{ materialId: string; jobId: string; receiving?: boolean } | null>(null);
+  const releaseJob = () => {
+    const job = jobRef.current;
+    jobRef.current = null;
+    return job;
+  };
+  const [pollJob, setPollJob] = useState<typeof jobRef.current>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const cancelFailedRef = useRef("");
+  cancelFailedRef.current = t("reading.asr.cancelFailed");
+  const onImportedRef = useRef(onImported);
+  onImportedRef.current = onImported;
 
   const [expanded, setExpanded] = useState(
     defaultExpanded || initialSegments.length > 0,
@@ -101,50 +114,96 @@ export function LectureAudioImportCard({
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
+      const job = releaseJob();
+      if (job?.receiving) {
+        void cancelLocalTranscription(job.materialId, job.jobId).catch(() => {
+          notify(cancelFailedRef.current, { tone: "error" });
+        });
+      }
     };
   }, []);
 
-  // Poll transcript readiness while server-side ASR job is queued/processing
+  const failureMessage = useCallback((code?: string | null) => {
+    switch (code) {
+      case "asr_pack_not_installed": return t("reading.asr.installPack");
+      case "onnxruntime_not_installed": return t("reading.asr.installRuntime");
+      case "asr_job_changed": return t("reading.asr.jobChanged");
+      case "video_components_missing":
+      case "video_worker_start_failed":
+      case "asr_start_failed":
+      case "asr_worker_start_failed": return t("reading.asr.startFailed");
+      default: return t("reading.asr.transcriptionFailed");
+    }
+  }, [t]);
+
+  // Only the acknowledged job can finish this import. Schedule after settlement
+  // so slow status/transcript reads never overlap or publish a superseded result.
   useEffect(() => {
-    if (!materialId || !working || progress?.phase !== "transcribing") return;
-    let alive = true;
-    const pollId = window.setInterval(() => {
-      void getLocalTranscriptionStatus(materialId)
-        .then(async (statusRes) => {
-          if (!alive) return;
-          const state = statusRes.job?.state;
-          if (state === "completed") {
-            const transcript = await getLectureTranscript(materialId);
-            if (!alive) return;
-            setSegments(Array.isArray(transcript.segments) ? transcript.segments : []);
-            setWorking(false);
-            setProgress((prev) =>
-              prev ? { ...prev, phase: "completed", percent: 100, jobStatus: "completed" } : prev,
-            );
-            onImported?.(materialId);
-          } else if (state === "failed" || state === "cancelled" || state === "interrupted") {
-            setWorking(false);
-            setError(
-              statusRes.job?.error ||
-                t("reading.asr.transcriptionFailed", {
-                  defaultValue: "Offline lecture transcription did not complete.",
-                }),
-            );
-          }
-        })
-        .catch(() => {
-          // Transient polling errors are ignored until next interval
-        });
-    }, 1500);
-    return () => {
-      alive = false;
-      window.clearInterval(pollId);
+    if (!pollJob) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const current = () => !signal.aborted && jobRef.current === pollJob;
+    let failures = 0;
+    let timer: number;
+    const stop = () => {
+      jobRef.current = null;
+      setPollJob(null);
+      setWorking(false);
     };
-  }, [materialId, onImported, progress?.phase, t, working]);
+    const poll = async () => {
+      if (!current()) return;
+      try {
+        const { job } = await getLocalTranscriptionStatus(pollJob.materialId, signal);
+        if (!current()) return;
+        if (!job?.id || !job.state) throw new Error("missing_job");
+        if (job.id !== pollJob.jobId) {
+          stop();
+          setProgress(null);
+          setError(failureMessage("asr_job_changed"));
+          return;
+        }
+        if (job.state === "completed") {
+          const transcript = await getLectureTranscript(pollJob.materialId, signal);
+          if (!current()) return;
+          stop();
+          setError("");
+          setSegments(transcript.segments ?? []);
+          setProgress((prev) =>
+            prev ? { ...prev, phase: "completed", percent: 100, jobStatus: "completed" } : prev,
+          );
+          onImportedRef.current?.(pollJob.materialId);
+          return;
+        }
+        if (["failed", "cancelled", "interrupted"].includes(job.state)) {
+          stop();
+          if (job.state === "cancelled") {
+            setProgress((prev) => prev && { ...prev, phase: "cancelled" });
+            setError("");
+          } else {
+            setProgress(null);
+            setError(failureMessage(job.error));
+          }
+          return;
+        }
+        if (failures >= 3) setError("");
+        failures = 0;
+      } catch {
+        if (!current()) return;
+        failures += 1;
+        if (failures >= 3) setError(t("reading.asr.pollFailed"));
+      }
+      if (current()) timer = window.setTimeout(poll, 1500 * 2 ** Math.min(3, failures));
+    };
+    timer = window.setTimeout(poll, 1500);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [failureMessage, pollJob, t]);
 
   const handleFilePicked = useCallback(
     (file: File | null) => {
-      if (!file) return;
+      if (!file || working) return;
       if (!isSupportedLectureAudioFile(file.name)) {
         setError(
           t("reading.asr.unsupportedFormat", {
@@ -158,7 +217,7 @@ export function LectureAudioImportCard({
       setExpanded(true);
       setSelectedFile(file);
     },
-    [t],
+    [t, working],
   );
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -172,6 +231,8 @@ export function LectureAudioImportCard({
     if (!selectedFile || working) return;
     setError("");
     setWorking(true);
+    jobRef.current = null;
+    setPollJob(null);
     setSegments([]);
     setWikiSavedByLocator({});
     const controller = new AbortController();
@@ -182,17 +243,27 @@ export function LectureAudioImportCard({
         file: selectedFile,
         language,
         signal: controller.signal,
-        onProgress: (next) => setProgress(next),
+        onJob: (mid, id, state) => {
+          if (!controller.signal.aborted) {
+            jobRef.current = { materialId: mid, jobId: id, receiving: state === "receiving" };
+          }
+        },
+        onProgress: (next) => {
+          if (!controller.signal.aborted) setProgress(next);
+        },
       });
+      if (controller.signal.aborted) return;
       setMaterialId(result.materialId);
-      if (result.segments.length > 0) {
+      if (result.status === "completed") {
+        jobRef.current = null;
         setSegments(result.segments);
         setWorking(false);
         onImported?.(result.materialId);
-      } else if (result.status === "completed") {
-        setWorking(false);
-        onImported?.(result.materialId);
       } else {
+        if (!result.jobId) throw new Error("asr_start_failed");
+        const job = { materialId: result.materialId, jobId: result.jobId };
+        jobRef.current = job;
+        setPollJob(job);
         setProgress((prev) => ({
           phase: "transcribing",
           decodeMode: result.decodeMode,
@@ -205,6 +276,20 @@ export function LectureAudioImportCard({
         }));
       }
     } catch (err) {
+      if (controller.signal.aborted) return;
+      const unfinished = releaseJob();
+      if (unfinished?.receiving) {
+        try {
+          await cancelLocalTranscription(unfinished.materialId, unfinished.jobId);
+        } catch {
+          if (controller.signal.aborted) return;
+          jobRef.current = unfinished;
+          setPollJob(unfinished);
+          setError(t("reading.asr.cancelFailed"));
+          return;
+        }
+      }
+      if (controller.signal.aborted) return;
       setWorking(false);
       if (err instanceof DOMException && err.name === "AbortError") {
         setProgress((prev) =>
@@ -212,13 +297,11 @@ export function LectureAudioImportCard({
         );
         return;
       }
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("reading.asr.importFailed", {
-              defaultValue: "Could not import and transcribe the lecture audio.",
-            }),
-      );
+      setProgress(null);
+      const code = err instanceof Error ? err.message : "";
+      setError(code.startsWith("asr_") || code.startsWith("video_") || code === "onnxruntime_not_installed"
+        ? failureMessage(code)
+        : code || t("reading.asr.importFailed"));
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
@@ -226,9 +309,24 @@ export function LectureAudioImportCard({
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (cancelling) return;
     abortRef.current?.abort();
-    setWorking(false);
+    const job = releaseJob();
+    setPollJob(null);
+    setCancelling(true);
+    try {
+      if (job) await cancelLocalTranscription(job.materialId, job.jobId);
+      setWorking(false);
+      setError("");
+      setProgress((prev) => prev && { ...prev, phase: "cancelled" });
+    } catch {
+      setError(t("reading.asr.cancelFailed"));
+      jobRef.current = job;
+      setPollJob(job);
+    } finally {
+      setCancelling(false);
+    }
   };
 
   const handleJumpToTime = (sec: number) => {
@@ -369,6 +467,7 @@ export function LectureAudioImportCard({
             <button
               type="button"
               data-testid="lecture-asr-pick-btn"
+              disabled={working}
               onClick={() => fileInputRef.current?.click()}
               className="inline-flex flex-col items-center gap-1.5"
             >
@@ -417,6 +516,7 @@ export function LectureAudioImportCard({
                 <button
                   type="button"
                   data-testid="lecture-asr-cancel-btn"
+                  disabled={cancelling}
                   onClick={handleCancel}
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)]"
                 >

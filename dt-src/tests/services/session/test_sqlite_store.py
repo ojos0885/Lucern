@@ -334,6 +334,21 @@ def test_get_session_summaries_batches_counts_and_latest_visible_message(
     assert by_id[second["id"]]["last_message"] == ""
 
 
+def test_summary_keeps_terminal_turn_identity_without_marking_it_active(store: SQLiteSessionStore) -> None:
+    from deeptutor.api.contracts.responses.conversation import ListSessionsResponse
+
+    session = asyncio.run(store.create_session(title="Monitor"))
+    turn = asyncio.run(store.begin_turn(session["id"], capability="chat"))
+    active, = asyncio.run(store.list_sessions())
+    assert active["latest_turn_id"] == active["active_turn_id"] == turn["id"]
+    asyncio.run(store.transition_turn(turn["id"], "completed", expected_status="running"))
+    row, = asyncio.run(store.list_sessions())
+    response = ListSessionsResponse(sessions=[{**row, "content_workspace_id": "ws-a"}])
+    terminal, = response.model_dump(exclude_unset=True)["sessions"]
+    assert terminal["active_turn_id"] == ""
+    assert (terminal["latest_turn_id"], terminal["status"]) == (turn["id"], "completed")
+
+
 def test_generic_history_lists_immersive_reading_sessions_with_their_collection(
     store: SQLiteSessionStore,
 ) -> None:

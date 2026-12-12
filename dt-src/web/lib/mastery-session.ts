@@ -22,9 +22,9 @@ import { bookRoute, masterySessionRoute, readingSessionRoute, watchingRoute } fr
  * navigate somewhere else.
  */
 
-import type { SessionSummary } from "@/lib/session-api";
+import type { SessionStatusRow } from "@/lib/session-api";
 
-export function masteryPathIdOf(session: SessionSummary): string {
+export function masteryPathIdOf(session: SessionStatusRow): string {
   const preferences = session.preferences;
   if (!preferences) return "";
   if (preferences.workspace_mode !== "mastery_path") return "";
@@ -39,7 +39,7 @@ export function masteryPathIdOf(session: SessionSummary): string {
  * collection it was held in. The backend writes both together, on the
  * conversation's first turn and whenever a reading session is attached.
  */
-export function readingWorkspaceIdOf(session: SessionSummary): string {
+export function readingWorkspaceIdOf(session: SessionStatusRow): string {
   const preferences = session.preferences;
   if (!preferences) return "";
   if (preferences.workspace_mode !== "immersive_reading") return "";
@@ -52,7 +52,7 @@ export function readingWorkspaceIdOf(session: SessionSummary): string {
  * A page's tutor chat names its book and page in its preferences, written
  * together with the book's own page → conversation record.
  */
-export function bookPageOf(session: SessionSummary): { bookId: string; pageId: string } | null {
+export function bookPageOf(session: SessionStatusRow): { bookId: string; pageId: string } | null {
   const bookId = String(session.preferences?.book_id || "");
   return bookId ? { bookId, pageId: String(session.preferences?.book_page_id || "") } : null;
 }
@@ -63,7 +63,7 @@ export function bookPageOf(session: SessionSummary): { bookId: string; pageId: s
  * The notebook companion's conversations name their page in preferences, the
  * same way a book page's tutor chat does.
  */
-export function notePageIdOf(session: SessionSummary): string {
+export function notePageIdOf(session: SessionStatusRow): string {
   return String(session.preferences?.note_document_id || "");
 }
 
@@ -73,16 +73,16 @@ export function notePageIdOf(session: SessionSummary): string {
  * Page conversations are opened on a line, folded back onto it and listed with
  * the page, so the sidebar's history and the palette leave them out.
  */
-export function isNoteSession(session: SessionSummary): boolean {
+export function isNoteSession(session: SessionStatusRow): boolean {
   return Boolean(notePageIdOf(session));
 }
 
 /** Where clicking this conversation should land. */
-export function sessionRoute(session: SessionSummary): string {
+export function sessionRoute(session: SessionStatusRow): string {
   return scopedUrl(surfaceRoute(session), sessionWorkspaceId(session));
 }
 
-function surfaceRoute(session: SessionSummary): string {
+function surfaceRoute(session: SessionStatusRow): string {
   const sessionId = encodeURIComponent(session.session_id);
   const pathId = masteryPathIdOf(session);
   if (pathId) {

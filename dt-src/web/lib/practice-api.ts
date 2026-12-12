@@ -275,6 +275,14 @@ export interface ImportPreview {
   token: string | null
   total: number
   valid: number
+  source_total?: number
+  truncated?: boolean
+  omitted_count?: number
+  match_only_count?: number
+  max_rows?: number
+  revlog_cards_detected?: number
+  revlog_omitted_count?: number
+  warnings?: string[]
   errors: { row: number; message: string }[]
   samples: { question: string; question_type: string; correct_answer: string; tags: string[] }[]
 }
