@@ -21,6 +21,58 @@ from deeptutor.services.storage.sqlite_conn import (
 )
 
 
+# Known maximum supported lucern_store_versions per feature in this release.
+SUPPORTED_STORE_VERSIONS: dict[str, int] = {
+    "paper_workbench_cache": 1,
+    "paper_audit": 2,
+    "deterministic_sync": 1,
+    "vision_ocr_cache": 1,
+    "reading_outcomes": 1,
+    "paper_api_cache": 1,
+    "paper_graph_cache": 1,
+    "paper_evidence_matrix": 1,
+    "paper_matrix": 1,
+    "paper_matrix_v2": 1,
+    "matrix_overrides": 1,
+    "lab_snapshots": 1,
+    "stem_atlas_cognition": 1,
+    "practice_fire_fusion": 1,
+    "encoding_ladder": 2,
+    "review_taxonomy": 1,
+    "practice_attempt_archive": 1,
+    "pdf_region_patches": 1,
+    "zotero_sync": 1,
+    "citation_stance": 1,
+    "personal_wiki": 1,
+    "reading_orbit": 1,
+    "mistake_triage_v1": 1,
+    "bilingual_overlay_cache": 1,
+    "exam_heatmap": 1,
+    "session_director": 1,
+    "calc_drill": 1,
+    "focus_ledger": 1,
+}
+
+def newer_store_schema(conn: sqlite3.Connection, path: Path) -> dict | None:
+    """Inspect a caller-owned read-only connection, without creating or migrating tables."""
+    if not conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='lucern_store_versions' COLLATE NOCASE"
+    ).fetchone():
+        return None
+    for feature, version in conn.execute("SELECT feature, version FROM lucern_store_versions"):
+        if not isinstance(feature, str) or not feature or not str(version).isdecimal():
+            raise ValueError("Invalid feature version in lucern_store_versions.")
+        supported = SUPPORTED_STORE_VERSIONS.get(feature, 1)
+        if int(version) > supported:
+            return {
+                "db": str(path),
+                "feature": str(feature),
+                "found_version": int(version),
+                "supported_version": supported,
+            }
+    return None
+
+
 class NewerStoreSchemaError(ValueError):
     """Raised when an existing SQLite store declares a schema newer than this app supports."""
 

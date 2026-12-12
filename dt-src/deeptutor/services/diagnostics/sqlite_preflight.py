@@ -19,6 +19,10 @@ from typing import Any
 
 from deeptutor.runtime.runtime_lock import read_clean_shutdown
 from deeptutor.services.file_io import atomic_write_json, file_write_lock
+from deeptutor.services.storage.store_registry import (
+    SUPPORTED_STORE_VERSIONS as SUPPORTED_STORE_VERSIONS,
+    newer_store_schema,
+)
 from deeptutor.services.backup.engine import _no_links, _requires_index_backup
 from deeptutor.services.diagnostics.cloud_sync_detector import (
     downgrade_cloud_dir_sqlite_to_delete,
@@ -51,38 +55,6 @@ CLASS_B_NAMES = frozenset(
 )
 
 CONDITIONAL_FTS_NAMES = frozenset({"reading_fts.sqlite3", "doc_fts.sqlite3"})
-
-# Known maximum supported lucern_store_versions per feature in this release.
-SUPPORTED_STORE_VERSIONS: dict[str, int] = {
-    "paper_workbench_cache": 1,
-    "paper_audit": 2,
-    "deterministic_sync": 1,
-    "vision_ocr_cache": 1,
-    "reading_outcomes": 1,
-    "paper_api_cache": 1,
-    "paper_graph_cache": 1,
-    "paper_evidence_matrix": 1,
-    "paper_matrix": 1,
-    "paper_matrix_v2": 1,
-    "matrix_overrides": 1,
-    "lab_snapshots": 1,
-    "stem_atlas_cognition": 1,
-    "practice_fire_fusion": 1,
-    "encoding_ladder": 2,
-    "review_taxonomy": 1,
-    "practice_attempt_archive": 1,
-    "pdf_region_patches": 1,
-    "zotero_sync": 1,
-    "citation_stance": 1,
-    "personal_wiki": 1,
-    "reading_orbit": 1,
-    "mistake_triage_v1": 1,
-    "bilingual_overlay_cache": 1,
-    "exam_heatmap": 1,
-    "session_director": 1,
-    "calc_drill": 1,
-    "focus_ledger": 1,
-}
 
 _SUMMARY_LOCK = threading.Lock()
 _LAST_PREFLIGHT_SUMMARY: dict[str, Any] = {
@@ -324,22 +296,7 @@ def _probe_database(db_path: Path, *, deep: bool, skip_quick_check: bool = False
             journal_row = conn.execute("PRAGMA journal_mode").fetchone()
             journal_mode = str(journal_row[0]).lower() if journal_row else "unknown"
 
-            # Check lucern_store_versions for newer-than-app schema (ADR-A2 §4.4)
-            newer_schema: dict[str, Any] | None = None
-            has_versions = conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='lucern_store_versions'"
-            ).fetchone()
-            if has_versions:
-                for feature, ver in conn.execute("SELECT feature, version FROM lucern_store_versions").fetchall():
-                    supported = SUPPORTED_STORE_VERSIONS.get(str(feature), 1)
-                    if int(ver) > supported:
-                        newer_schema = {
-                            "db": str(db_path),
-                            "feature": str(feature),
-                            "found_version": int(ver),
-                            "supported_version": supported,
-                        }
-                        break
+            newer_schema = newer_store_schema(conn, db_path)
             return {
                 "healthy": True,
                 "error": "",

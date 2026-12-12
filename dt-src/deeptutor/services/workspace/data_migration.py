@@ -120,9 +120,11 @@ def _files(root: Path, *, directories: set[Path] | None = None):
 
     if _is_linklike(root):
         raise WorkspaceError(f"Symbolic links cannot be migrated: {root.name}")
-    if not root.exists():
+    try:
+        info = root.stat()
+    except FileNotFoundError:
         return
-    if root.is_file():
+    if stat.S_ISREG(info.st_mode):
         yield root
         return
     for directory, dirs, names in os.walk(root, followlinks=False, onerror=fail):
@@ -464,7 +466,10 @@ def _selected_artifact_files(paths, session_ids: set[str]) -> dict[str, list[str
                 result["chat"].append(name)
     root = _feature_path(paths, "presentations")
     presented = set()
-    for path in root.glob("*/items/*.json"):
+    for path in _files(root):
+        parts = path.relative_to(root).parts
+        if len(parts) != 3 or parts[1] != "items" or path.suffix != ".json":
+            continue
         item = json.loads(read_text(path))
         if identifiers.intersection(Path(item.get("relative_path", "")).parts) or any(
             path.stem in url for url in referenced_urls
@@ -485,6 +490,10 @@ def export_data(source_id: str, features: list[str], *, include_historical: bool
     with data_activity(exclusive=True), workspace_context(source_id):
         assert_no_pending_recovery(reject_unreadable=True)
         plan = preview(source_id, "", features)
+        # Destination conflicts do not apply to exports, inventory failures do.
+        for row in plan["rows"]:
+            if row["error"]:
+                raise WorkspaceError(row["error"])
         paths = get_path_service()
         manifests = {}
         for feature in plan["features"]:
@@ -510,9 +519,12 @@ def export_data(source_id: str, features: list[str], *, include_historical: bool
             root / "snapshot" / "manifest.json", {"version": 1, "plan": plan, "sha256": manifests}
         )
         archive = root / "export.zip"
-        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as handle:
-            for path in _files(root / "snapshot"):
-                handle.write(path, path.relative_to(root / "snapshot"))
+        with TemporaryDirectory(dir=root) as tmp:
+            pending = Path(tmp) / "export.zip"
+            with zipfile.ZipFile(pending, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as handle:
+                for path in _files(root / "snapshot"):
+                    handle.write(path, path.relative_to(root / "snapshot"))
+            pending.rename(archive)
         result = {
             "id": operation_id,
             "status": "exported",

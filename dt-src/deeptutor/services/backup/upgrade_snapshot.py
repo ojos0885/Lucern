@@ -22,9 +22,16 @@ import time
 from typing import Any
 
 from deeptutor.runtime.runtime_lock import is_desktop_runtime_locked
-from deeptutor.services.backup.engine import _no_links, _requires_index_backup
+from deeptutor.services.backup.engine import (
+    FAMILY_REGISTRY,
+    _coverage,
+    _is_sqlite_image,
+    _no_links,
+    _optional_stat,
+    _requires_index_backup,
+    _write_family_registry,
+)
 
-SQLITE_MAGIC = b"SQLite format 3\x00"
 MAX_CONFIG_BYTES = 2 * 1024 * 1024
 MIN_FREE_FLOOR_BYTES = 256 * 1024 * 1024
 PER_DB_TIMEOUT_S = 15.0
@@ -84,11 +91,6 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _is_sqlite_file(path: Path) -> bool:
-    with path.open("rb") as handle:
-        return handle.read(16) == SQLITE_MAGIC
-
-
 def _discover_external_workspaces(main_data_root: Path, *, audit: list[dict[str, str]] | None = None) -> list[dict[str, str]]:
     """Read-only inspect workspaces.sqlite3 to locate external <root>/.deeptutor/data dirs."""
     found: list[dict[str, str]] = []
@@ -96,7 +98,7 @@ def _discover_external_workspaces(main_data_root: Path, *, audit: list[dict[str,
     seen: set[Path] = set()
     candidates = [main_data_root / "user" / ".runtime" / "workspaces.sqlite3"]
     users_dir = main_data_root / "users"
-    if users_dir.is_dir():
+    if _optional_stat(users_dir):
         for user_dir in sorted(users_dir.iterdir()):
             if user_dir.is_dir():
                 candidates.append(user_dir / "user" / ".runtime" / "workspaces.sqlite3")
@@ -135,8 +137,11 @@ def _discover_external_workspaces(main_data_root: Path, *, audit: list[dict[str,
             except (OSError, RuntimeError, ValueError) as exc:
                 record.update(status="inaccessible", reason=type(exc).__name__)
                 continue
-            if resolved == main_data_root.resolve() or resolved in seen:
-                record["reason"] = "main" if resolved == main_data_root.resolve() else "duplicate"
+            if resolved.is_relative_to(main_data_root.resolve()):
+                record["reason"] = "main"
+                continue
+            if resolved in seen:
+                record["reason"] = "duplicate"
                 continue
             seen.add(resolved)
             ws_key = hashlib.sha256(os.path.normcase(str(resolved)).encode("utf-8")).hexdigest()[:12]
@@ -174,7 +179,10 @@ def _is_allowlisted_config(rel_posix: str) -> bool:
         return False
     if "network-gateway/runtime/" in lowered or "webdav_backups/" in lowered:
         return False
+    if "/.deeptutor/data/" in lowered:
+        lowered = lowered.rsplit("/.deeptutor/data/", 1)[-1]
     exact = {
+        FAMILY_REGISTRY,
         "system/auth/users.json",
         "user/auth_users.json",
         "user/routing_policy.json",
@@ -202,7 +210,8 @@ def _scan_scope(
     sqlite_items: list[dict[str, Any]] = []
     config_items: list[dict[str, Any]] = []
     rebuild_fts = False
-    if not data_root.is_dir():
+    _no_links(data_root)
+    if _optional_stat(data_root) is None:
         if scope != "main":
             raise OSError(f"External workspace became inaccessible during snapshot: {data_root}")
         return sqlite_items, config_items, rebuild_fts
@@ -217,18 +226,15 @@ def _scan_scope(
         pruned: list[str] = []
         for name in sorted(dirnames):
             candidate = current / name
-            if candidate.is_symlink():
-                continue
             rel_child = f"{rel_dir}/{name}" if rel_dir != "." else name
             if name in _SKIP_DIR_NAMES or name.startswith("version-") or _should_skip_rel(rel_child + "/x"):
                 continue
+            _no_links(candidate)
             pruned.append(name)
         dirnames[:] = pruned
 
         for filename in sorted(filenames):
             file_path = current / filename
-            if file_path.is_symlink():
-                continue
             rel_posix = file_path.relative_to(data_root).as_posix()
             if _should_skip_rel(rel_posix):
                 continue
@@ -236,7 +242,9 @@ def _scan_scope(
             if lower_name.endswith(("-wal", "-shm", "-journal")):
                 continue
             if _is_allowlisted_config(rel_posix):
-                size = file_path.stat().st_size
+                size = _no_links(file_path).stat().st_size
+                if rel_posix == FAMILY_REGISTRY and size > MAX_CONFIG_BYTES:
+                    raise ValueError("Oversized family profile registry.")
                 if size <= MAX_CONFIG_BYTES:
                     config_items.append(
                         {
@@ -251,7 +259,7 @@ def _scan_scope(
                 continue
             if lower_name in _SKIP_SQLITE_NAMES:
                 continue
-            if Path(filename).suffix.lower() in {".sqlite3", ".sqlite", ".db"} and _is_sqlite_file(file_path):
+            if Path(filename).suffix.lower() in {".sqlite3", ".sqlite", ".db"} and _is_sqlite_image(_no_links(file_path), rel_posix):
                 if lower_name in _FTS_CONDITIONAL_NAMES:
                     try:
                         needs_backup = _requires_index_backup(file_path)
@@ -323,8 +331,13 @@ def create_core_state_v2_snapshot(
     ts = int(now_ms if now_ms is not None else time.time() * 1000)
     backups_dir = user_root / "backups"
     backups_dir.mkdir(parents=True, exist_ok=True)
-    staging = backups_dir / f".staging-before-{runtime_id}-{ts}"
-    final_dir = backups_dir / f"before-{runtime_id}-{ts}"
+    if not runtime_id or any(c in runtime_id for c in "/\\:"):
+        raise ValueError("Invalid snapshot runtime ID.")
+    snapshot_id = f"before-{runtime_id}-{ts}"
+    staging = backups_dir / f".staging-{snapshot_id}"
+    final_dir = backups_dir / snapshot_id
+    if _optional_stat(final_dir) is not None:
+        raise FileExistsError(final_dir)
 
     sqlite_items, config_items, rebuild_fts = _scan_scope(main_data_root, scope="main", prefix="data")
     workspace_audit: list[dict[str, str]] = []
@@ -340,6 +353,22 @@ def create_core_state_v2_snapshot(
         config_items.extend(ws_cfg)
         rebuild_fts = rebuild_fts or ws_rebuild
 
+    # Prefer the main-tree entry. A catalog alias or hard link must not cause
+    # another checkpoint, space reservation or second swap for the same file.
+    paths, identities = set(), set()
+
+    def first_capture(item):
+        source = _no_links(item["source"]).resolve(strict=True)
+        info = source.stat()
+        identity = (info.st_dev, info.st_ino)
+        if source in paths or (info.st_ino and identity in identities):
+            return False
+        paths.add(source)
+        identities.add(identity)
+        return True
+
+    sqlite_items = [item for item in sqlite_items if first_capture(item)]
+    config_items = [item for item in config_items if first_capture(item)]
     estimated_bytes = sum(item["size"] for item in sqlite_items) + sum(item["size"] for item in config_items)
     free_bytes = shutil.disk_usage(backups_dir).free
     required_free = max(int(min_free_bytes), 2 * estimated_bytes)
@@ -349,9 +378,7 @@ def create_core_state_v2_snapshot(
         )
 
     deadline = time.monotonic() + TOTAL_TIMEOUT_S
-    if staging.exists():
-        shutil.rmtree(staging)
-    staging.mkdir(parents=True, exist_ok=True)
+    staging.mkdir()
     entries: list[dict[str, Any]] = []
     errors: list[str] = []
     checkpointed = 0
@@ -384,7 +411,10 @@ def create_core_state_v2_snapshot(
                 raise TimeoutError("core-state-v2 total snapshot budget exceeded (90s)")
             target = staging / item["rel_path"]
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(item["source"], target)
+            if item["data_rel_path"] == FAMILY_REGISTRY:
+                _write_family_registry(item["source"], target)
+            else:
+                shutil.copyfile(item["source"], target)
             entries.append(
                 {
                     "kind": "config",
@@ -397,7 +427,10 @@ def create_core_state_v2_snapshot(
                 }
             )
 
+        coverage = _coverage(staging / "data", main_data_root, exporting=True)
         manifest = {
+            **coverage,
+            "snapshotId": snapshot_id,
             "formatVersion": 2,
             "kind": "core-state-v2",
             "runtimeId": runtime_id,
@@ -411,15 +444,17 @@ def create_core_state_v2_snapshot(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-        if final_dir.exists():
-            shutil.rmtree(final_dir)
-        os.replace(staging, final_dir)
+        manifest_hash = _sha256_file(staging / "backup-manifest.json")
+        staging.rename(final_dir)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
 
     return {
+        **coverage,
         "backup": str(final_dir),
+        "snapshotId": snapshot_id,
+        "manifestSha256": manifest_hash,
         "kind": "core-state-v2",
         "formatVersion": 2,
         "checkpoint": {

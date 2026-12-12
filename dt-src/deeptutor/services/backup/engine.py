@@ -55,7 +55,7 @@ from deeptutor.services.backup.document_views import (
 )
 from deeptutor.services.backup.legacy import open_learning_archive
 from deeptutor.services.storage.sqlite_conn import checkpoint_and_close_sqlite_pool
-from deeptutor.services.storage.store_registry import read_database
+from deeptutor.services.storage.store_registry import newer_store_schema, read_database
 
 SCHEMA = 2
 DATA_READER = 2
@@ -91,10 +91,15 @@ INCLUDE_DIRS = [
     "quality-review",
 ]
 # 单独做一致性快照的数据库（相对 data/）
+LEARNING_LEDGERS = (
+    "user/learning_profile/focus_ledger.sqlite3",
+    "user/learning_profile/calc_drill.sqlite3",
+)
 INCLUDE_DBS = [
     "chat_history.db",
     "user/chat_history.db",
     "user/usage.sqlite3",
+    *LEARNING_LEDGERS,
     "user/deterministic_sync.sqlite3",
     "user/.runtime/workspaces.sqlite3",
     "system/web-source-sync.sqlite",
@@ -118,7 +123,9 @@ INCLUDE_DBS = [
         )
     ],
 ]
+FAMILY_REGISTRY = "system/family_profiles.json"
 INCLUDE_FILES = [
+    FAMILY_REGISTRY,
     "user/auth_users.json",
     "user/auth_secret",
     "user/routing_policy.json",
@@ -203,13 +210,130 @@ def _no_links(path: Path) -> Path:
     return absolute
 
 
+def _optional_stat(path: Path):
+    try:
+        return path.stat()
+    except FileNotFoundError:
+        return None
+
+
+def _raise_scan_error(error: OSError) -> None:
+    raise error
+
+
+def _tree_files(root: Path):
+    """Do not let glob/rglob turn an unreadable directory into an empty one."""
+    if _optional_stat(root) is None:
+        return
+    for directory, dirs, names in os.walk(root, followlinks=False, onerror=_raise_scan_error):
+        for name in dirs:
+            _no_links(Path(directory) / name)
+        for name in names:
+            yield _no_links(Path(directory) / name)
+
+
+def _settings_count(root: Path) -> int:
+    settings = root / "user/settings"
+    return sum(1 for _ in settings.iterdir()) if _optional_stat(settings) else 0
+
+
+def _is_sqlite_image(path: Path, relative: str) -> bool:
+    with path.open("rb") as handle:
+        database = handle.read(16) == b"SQLite format 3\x00"
+    if not database and relative in LEARNING_LEDGERS:
+        raise BackupValidationError(f"Unreadable learning ledger: {relative}")
+    return database
+
+
+def _family_registry(path: Path) -> dict:
+    """Keep identity and display metadata only. Never transfer the active selection."""
+    if path.stat().st_size > 2 * 1024 * 1024:
+        raise BackupValidationError("Oversized family profile registry.")
+    raw = json.loads(path.read_bytes(), object_pairs_hook=_unique_object)
+    if (not isinstance(raw, dict) or type(raw.get("schema_version", 1)) is not int
+            or raw.get("schema_version", 1) != 1
+            or not isinstance(raw.get("profiles"), list)):
+        raise BackupValidationError("Invalid family profile registry.")
+    seen = set()
+    profiles = []
+    for entry in raw["profiles"]:
+        pid = entry.get("id") if isinstance(entry, dict) else None
+        if (not isinstance(pid, str) or not re.fullmatch(r"local-admin|fp_[a-z0-9]{8,24}", pid)
+                or pid in seen):
+            raise BackupValidationError("Invalid or duplicate family profile ID.")
+        seen.add(pid)
+        profile = {"id": pid, "is_default": pid == "local-admin"}
+        for key in ("name", "grade_band", "avatar_color", "created_at"):
+            if key in entry:
+                if not isinstance(entry[key], str):
+                    raise BackupValidationError("Invalid family profile metadata.")
+                profile[key] = entry[key]
+        profiles.append(profile)
+    return {"schema_version": 1, "active_profile_id": "local-admin", "profiles": profiles}
+
+
+def _write_family_registry(source: Path, destination: Path) -> None:
+    data = json.dumps(_family_registry(source), ensure_ascii=False, indent=2) + "\n"
+    destination.write_bytes(data.encode("utf-8"))
+
+
+def _coverage(image: Path, source_root: Path, *, exporting: bool) -> dict:
+    """Inspect only the captured settings. Never follow a custom attachment path."""
+    registry = image / FAMILY_REGISTRY
+    ids = set()
+    result = {}
+    if _optional_stat(registry):
+        ids = {p["id"] for p in _family_registry(registry)["profiles"]}
+        result["family_profiles_sha256"] = sha256(registry)
+    users = image / "users"
+    accounts = [image]
+    if _optional_stat(users):
+        accounts.extend(p for p in users.iterdir() if p.is_dir())
+    result["unclaimed_family_profiles"] = sorted(
+        account.name for account in accounts[1:]
+        if account.name.startswith("fp_") and account.name not in ids
+    )
+    overrides = [os.environ.get("CHAT_ATTACHMENT_DIR")] if exporting else []
+    for account in accounts:
+        settings = account / "user/settings/system.json"
+        if _optional_stat(settings):
+            try:
+                data = json.loads(settings.read_bytes())
+            except (ValueError, UnicodeError):
+                continue
+            if isinstance(data, dict):
+                overrides.append(data.get("chat_attachment_dir"))
+    for raw in overrides:
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        path = Path(raw.strip())
+        if not path.is_absolute() or not Path(os.path.abspath(path)).is_relative_to(source_root):
+            result["external_attachments"] = {"included": False, "reason": "outside_data_root"}
+            break
+    return result
+
+
+def _restore_coverage(image: Path, manifest: dict) -> dict:
+    result = _coverage(image, Path(manifest["app"]["data_root"]), exporting=False)
+    if manifest.get("external_attachments"):
+        result["external_attachments"] = {"included": False, "reason": "outside_data_root"}
+    return result
+
+
+def _report_coverage(summary: dict) -> None:
+    if summary.get("external_attachments"):
+        print("external_attachments: not included. Back up the external attachment root separately.")
+    if summary.get("unclaimed_family_profiles"):
+        print("unclaimed_family_profiles: " + ", ".join(summary["unclaimed_family_profiles"]))
+
+
 def _safe_tree(root: Path) -> None:
     _no_links(root)
-    if not root.exists():
+    if _optional_stat(root) is None:
         return
     if not root.is_dir():
         raise BackupValidationError(f"Expected a directory: {root}")
-    for directory, dirs, files in os.walk(root, followlinks=False):
+    for directory, dirs, files in os.walk(root, followlinks=False, onerror=_raise_scan_error):
         for name in dirs + files:
             _no_links(Path(directory) / name)
 
@@ -559,12 +683,15 @@ def _skip_private_artifact(name: str) -> bool:
 def iter_files(base: Path, rel: str, check_deadline=None):
     target = base / rel
     _no_links(target)
-    if target.is_file():
+    info = _optional_stat(target)
+    if info is None:
+        return
+    if stat.S_ISREG(info.st_mode):
         yield target
         return
-    if not target.is_dir():
-        return
-    for directory, dirs, files in os.walk(target, followlinks=False):
+    if not stat.S_ISDIR(info.st_mode):
+        raise BackupValidationError(f"Invalid backup root: {target}")
+    for directory, dirs, files in os.walk(target, followlinks=False, onerror=_raise_scan_error):
         if check_deadline:
             check_deadline()
         # Skip generated gateways before traversing their private runtime files.
@@ -577,11 +704,13 @@ def iter_files(base: Path, rel: str, check_deadline=None):
             dirs[:] = [name for name in dirs if name.casefold() != "webdav_backups"]
         files = [name for name in files if not _skip_private_artifact(name)]
         dirs.sort()
-        for name in dirs + sorted(files):
-            p = Path(directory) / name
-            _no_links(p)
-            if p.is_file():
-                yield p
+        for name in dirs:
+            _no_links(Path(directory) / name)
+        for name in sorted(files):
+            p = _no_links(Path(directory) / name)
+            if not stat.S_ISREG(p.stat().st_mode):
+                raise BackupValidationError(f"Unexpected backup file: {p}")
+            yield p
 
 
 def _persistent_file(relative: str) -> bool:
@@ -757,14 +886,14 @@ def learning_counts(root: Path) -> dict[str, int]:
     reading = root / "user/workspace/reading"
     if reading.exists():
         counts["reading_materials"] = sum(
-            1 for p in reading.rglob("*") if p.is_file() and p.suffix.lower() in {".pdf", ".epub", ".md", ".txt"}
+            1 for p in _tree_files(reading) if p.is_file() and p.suffix.lower() in {".pdf", ".epub", ".md", ".txt"}
         )
     notes = root / "user/workspace/notebook"
-    counts["notebook_files"] = sum(1 for p in notes.rglob("*.md")) if notes.exists() else 0
+    counts["notebook_files"] = sum(1 for p in _tree_files(notes) if p.suffix == ".md")
 
     kbs = kb_counts(root)
     counts["knowledge_bases"] = len(kbs)
-    counts["settings_files"] = len(list((root / "user/settings").glob("*")))
+    counts["settings_files"] = _settings_count(root)
     return counts
 
 
@@ -818,7 +947,9 @@ def select_payload(root: Path, profile: str, check_deadline=None) -> dict[str, P
     }
     for rel in (*INCLUDE_DBS, *INCLUDE_FILES):
         path = _no_links(root / rel)
-        if path.is_file():
+        if (info := _optional_stat(path)) is not None:
+            if not stat.S_ISREG(info.st_mode):
+                raise BackupValidationError(f"Expected a file: {rel}")
             selected[rel] = path
     if profile == "compact-learning":
         full_only = {
@@ -847,9 +978,10 @@ def freeze_snapshot(root: Path, target: Path, profile: str, check_deadline) -> N
             continue
         dst = target / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("rb") as stream:
-            header = stream.read(16)
-        if header == b"SQLite format 3\x00":
+        if rel == FAMILY_REGISTRY:
+            _write_family_registry(path, dst)
+            continue
+        if _is_sqlite_image(path, rel):
             snapshot_sqlite(path, dst, progress=lambda *_: check_deadline())
             continue
         # Only hash-addressed immutable blobs can be linked. Other files get private snapshot bytes.
@@ -1072,9 +1204,8 @@ def cmd_export(args) -> int:
                         del selected[rel]
             databases = set()
             for rel, path in selected.items():
-                with path.open("rb") as handle:
-                    if handle.read(16) == b"SQLite format 3\x00":
-                        databases.add(rel)
+                if _is_sqlite_image(path, rel):
+                    databases.add(rel)
             for rel, path in sorted(selected.items()):
                 if any(_path_key(rel) == _path_key(db + suffix) for db in databases for suffix in ("-wal", "-shm", "-journal")):
                     continue
@@ -1082,7 +1213,9 @@ def cmd_export(args) -> int:
                 _no_links(path)
                 destination = staged_root / rel
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                if rel in databases:
+                if rel == FAMILY_REGISTRY:
+                    _write_family_registry(path, destination)
+                elif rel in databases:
                     snapshot_sqlite(path, destination)
                     db_counts[rel] = sqlite_counts(destination)
                     with read_database(destination, offline=True) as image:
@@ -1126,7 +1259,7 @@ def cmd_export(args) -> int:
             sensitive_files.update(field.partition("#")[0] for field in vault_fields)
             sensitive_files.update(redacted)
             with zipfile.ZipFile(part_path, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-                for path in sorted(staged_root.rglob("*")):
+                for path in sorted(_tree_files(staged_root)):
                     if not path.is_file():
                         continue
                     rel = path.relative_to(staged_root).as_posix()
@@ -1139,6 +1272,7 @@ def cmd_export(args) -> int:
                     })
                     archive.write(path, "data/" + rel)
                 manifest = {
+                    **_coverage(staged_root, root, exporting=True),
                     "schema": SCHEMA,
                     "tool": TOOL,
                     "profile": profile,
@@ -1156,7 +1290,7 @@ def cmd_export(args) -> int:
                             "home": str(home), "data_root": str(root)},
                     "options": {"no_secrets": bool(args.no_secrets)}, "excluded": EXCLUDE,
                     "counts": {"databases": db_counts, "knowledge_bases": kb_counts(staged_root),
-                               "settings_files": len(list((staged_root / "user/settings").glob("*")))},
+                               "settings_files": _settings_count(staged_root)},
                     "learning_counts": learning_counts(staged_root),
                     "secrets_included": [] if args.no_secrets else sorted(sensitive_files),
                     "redacted": redacted, "files": manifest_files, "minimum_data_reader": DATA_READER,
@@ -1184,6 +1318,7 @@ def cmd_export(args) -> int:
         part_path.unlink(missing_ok=True)
         raise
     print(f"created {zip_path}")
+    _report_coverage(manifest)
     print(f"  files: {len(manifest_files)}  raw: {manifest['total_bytes']/1024/1024:.1f} MB  zip: {zip_path.stat().st_size/1024/1024:.1f} MB")
     print(f"  databases: {json.dumps(db_counts, ensure_ascii=False)}")
     if args.no_secrets:
@@ -1313,6 +1448,10 @@ def _validate_archive(archive: zipfile.ZipFile) -> tuple[dict, dict[str, zipfile
         if not name.startswith("data/"):
             raise BackupValidationError(f"Manifest path is outside data/: {name}")
         relative = _path_key(name[5:])
+        if (relative == "system/active_profile_ui.json"
+                or relative.split("/")[-1] in SESSION_HANDOFF_FILES
+                or (relative == FAMILY_REGISTRY and name[5:] != FAMILY_REGISTRY)):
+            raise BackupValidationError("Invalid family registry path or transient session state.")
         if (_skip_private_artifact(relative.split("/")[-1]) or
                 re.search(r"(?:^|/)system/user-(?:secrets|mcp)(?:/|$)", relative)):
             raise BackupValidationError("Private local state cannot be restored from an archive.")
@@ -1443,7 +1582,11 @@ def rewrite_paths(
     def replace_paths(value: str) -> str:
         return pattern.sub(lambda match: lookup[match.group(0).casefold() if ignore_case else match.group(0)], value)
 
-    for path in restored_data.rglob("*"):
+    for path in _tree_files(restored_data):
+        if path.relative_to(restored_data).as_posix() == FAMILY_REGISTRY:
+            _write_family_registry(path, path)
+            changed.append(FAMILY_REGISTRY)
+            continue
         if path.relative_to(restored_data).as_posix() in immutable:
             continue
         if path.is_file() and _workspace_catalog(path):
@@ -1512,6 +1655,7 @@ def cmd_verify(args) -> int:
     try:
         with _validated_stage(Path(args.zip)) as (restored, manifest):
             _check_restore_compatibility(restored, manifest, home_root(getattr(args, "home", None)))
+            _report_coverage(_restore_coverage(restored, manifest))
             changed = rewrite_paths(restored, manifest["app"]["data_root"], restored)
             print(f"files checked: {len(manifest['files'])}")
             print(f"paths rewritten (dry run): {len(changed)} file(s)")
@@ -1520,7 +1664,7 @@ def cmd_verify(args) -> int:
         print(f"  app: {manifest['app'].get('deeptutor', 'unknown')}")
         print(f"  secrets included: {len(manifest.get('secrets_included') or [])}")
         return 0
-    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, RuntimeError, sqlite3.Error, zipfile.BadZipFile) as exc:
         print(f"VERIFY FAILED:\n  - {exc}")
         return 1
 
@@ -1568,7 +1712,9 @@ def _copy_data(source: Path, destination: Path, *, skip_preserved: bool = False)
     _safe_tree(source)
     _no_links(destination)
     destination.mkdir(parents=True, exist_ok=True)
-    for directory, dirs, files in os.walk(source, followlinks=False):
+    if _optional_stat(source) is None and skip_preserved:
+        return
+    for directory, dirs, files in os.walk(source, followlinks=False, onerror=_raise_scan_error):
         relative_directory = Path(directory).relative_to(source)
         if skip_preserved:
             dirs[:] = [name for name in dirs if not _preserved((relative_directory / name).as_posix(), PRESERVE)]
@@ -1690,7 +1836,9 @@ def services_running(root: Path) -> list[int]:
     return sorted(detected)
 
 
-def _check_restore_compatibility(staged: Path, manifest: dict, home: Path) -> None:
+def _check_restore_compatibility(
+    staged: Path, manifest: dict, home: Path, *, isolated: bool = False
+) -> None:
     minimum = manifest.get("minimum_data_reader", 1)
     if type(minimum) is not int or not 1 <= minimum <= DATA_READER:
         raise BackupValidationError("This backup requires a newer data reader. Use a compatible DeepTutor version.")
@@ -1704,11 +1852,12 @@ def _check_restore_compatibility(staged: Path, manifest: dict, home: Path) -> No
     databases=set(manifest.get("counts", {}).get("databases", {}))
     for item in manifest.get("files", []):
         rel=item["path"][5:]
-        if rel in databases or Path(rel).suffix.lower() not in {".db",".sqlite",".sqlite3"}:
+        # Older archives need not enumerate all databases in counts. Match
+        # export's SQLite header test even for files without a standard suffix.
+        if rel in databases:
             continue
-        with (staged/rel).open("rb") as stream:
-            if stream.read(16)==b"SQLite format 3\x00":
-                databases.add(rel)
+        if _is_sqlite_image(staged / rel, rel):
+            databases.add(rel)
     for rel in databases:
         path = staged / rel
         with read_database(path, offline=True) as db:
@@ -1718,6 +1867,14 @@ def _check_restore_compatibility(staged: Path, manifest: dict, home: Path) -> No
                 raise BackupValidationError(f"Database schema version mismatch: {rel}")
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise BackupValidationError(f"SQLite integrity check failed: {rel}")
+            if newer := newer_store_schema(db, path):
+                message = (
+                    f"Unsupported newer store schema: {rel} / {newer['feature']} "
+                    f"(found={newer['found_version']}, supported={newer['supported_version']})"
+                )
+                if not isolated:
+                    raise BackupValidationError(message)
+                print(f"Isolated preview only. {message}", file=sys.stderr)
             if rel.replace("\\","/").lower().endswith("/workspace/library/library.db"):
                 if db.execute("PRAGMA user_version").fetchone()[0] > 1:
                     raise BackupValidationError(f"Unsupported newer file-library schema: {rel}")
@@ -1749,7 +1906,9 @@ def cmd_restore(args) -> int:
                 raise BackupValidationError(
                     "Use an isolated restore directory for legacy per-user archives."
                 )
-            _check_restore_compatibility(staged_data, manifest, home)
+            _check_restore_compatibility(staged_data, manifest, home, isolated=not args.apply)
+            coverage = _restore_coverage(staged_data, manifest)
+            _report_coverage(coverage)
             links = document_views(staged_data, manifest["files"])
             if args.apply:
                 impact = _private_impact(data_root(home), manifest, None)
@@ -1764,14 +1923,17 @@ def cmd_restore(args) -> int:
                 changed = rewrite_paths(
                     staged_data, manifest["app"]["data_root"], target, immutable=links
                 )
-                for p in staged_data.rglob("*"):
+                for p in _tree_files(staged_data):
                     if p.is_file() and _preserved(p.relative_to(staged_data).as_posix(), PRESERVE):
                         raise BackupValidationError("Archive conflicts with preserved runtime/log files.")
                 _restore_target(home, zip_path, args.into, True)
                 rollback = _no_links(home / "backups" / ("pre-restore-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f")))
                 rollback.parent.mkdir(parents=True, exist_ok=True)
                 print(f"snapshot current data -> {rollback}")
-                _copy_data(target, rollback, skip_preserved=True)
+                with tempfile.TemporaryDirectory(dir=rollback.parent, prefix=".rollback-") as tmp:
+                    ready = Path(tmp) / "data"
+                    _copy_data(target, ready, skip_preserved=True)
+                    ready.rename(rollback)
                 if services_running(home):
                     raise BackupValidationError("Services started during restore preparation; live data was not changed.")
                 # Recheck immediately before cleanup; never follow a junction or
@@ -1820,6 +1982,7 @@ def cmd_restore(args) -> int:
                     os.rename(ready, restored)
                 print(f"restored {len(manifest['files'])} file(s); rewrote paths in {len(changed)} file(s)")
                 print(f"silent restore OK at {restored}")
+            verification.update(coverage)
             print("RESTORE_EVIDENCE " + json.dumps(verification,ensure_ascii=False))
         return 0
     except (OSError, ValueError, RuntimeError, sqlite3.Error, zipfile.BadZipFile) as exc:
@@ -1861,9 +2024,12 @@ def cmd_prepare_restore(args) -> int:
                 if errors:
                     raise BackupValidationError("; ".join(errors[:20]))
                 _check_restore_compatibility(image, manifest, home)
+                coverage = _restore_coverage(image, manifest)
                 links = document_views(image, manifest["files"])
                 rewrite_paths(image, manifest["app"]["data_root"], live, immutable=links)
                 relink_views(image, links)
+                if "family_profiles_sha256" in coverage:
+                    coverage["family_profiles_sha256"] = sha256(image / FAMILY_REGISTRY)
                 for entry in image.iterdir():
                     entry.rename(stage / entry.name)
         except BaseException:
@@ -1872,6 +2038,7 @@ def cmd_prepare_restore(args) -> int:
     print(
         json.dumps(
             {
+                **coverage,
                 "profile": manifest.get("profile", "full"),
                 "total_bytes": manifest["total_bytes"],
                 "files": len(manifest["files"]),
