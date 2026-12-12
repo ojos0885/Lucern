@@ -7,61 +7,100 @@ import NotebookConsole, {
   type NotebookConsoleInitialSection,
   type NotebookCourseScope,
 } from "@/components/notebook/NotebookConsole";
+import { useTranslation } from "react-i18next";
 import { listCourses } from "@/lib/courses-api";
+import { activeWorkspaceId, workspaceIdOf } from "@/lib/workspace-scope";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
 
 // `/notebooks` is the Notebooks console. The Question Bank — a separate
 // feature that happens to share the word in its API path — lives at
 // `/space/questions`.
 
+type CourseState =
+  | { status: "unscoped" }
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "resolved"; course: NotebookCourseScope };
+
 function NotebookRoute() {
+  const search = useSearchParams();
+  const courseId = search.get("course")?.trim() ?? "";
+  const workspaceId = workspaceIdOf(search) ?? activeWorkspaceId();
+  // A new visit must not render even one frame of the previous scope while
+  // waiting for an effect to reset the list, selection or unfinished link.
+  return (
+    <NotebookVisit
+      key={JSON.stringify([workspaceId, courseId])}
+      courseId={courseId}
+      workspaceId={workspaceId}
+    />
+  );
+}
+
+function NotebookVisit({ courseId, workspaceId }: { courseId: string; workspaceId: string }) {
+  const { t } = useTranslation();
   const routeParams = useParams<{ notebookId?: string }>();
   const searchParams = useSearchParams();
   const requested = routeParams.notebookId?.trim() || null;
-  // A course scope arrives as `/notebooks?course=<id>`, from the course page or
-  // a Course Study hand-off. Resolved here rather than in the console so the
-  // console stays a pure view over whatever list it is handed.
-  const courseId = searchParams.get("course")?.trim() ?? "";
-  const [courseScope, setCourseScope] = useState<NotebookCourseScope | null>(
-    null,
+  const [scope, setScope] = useState<CourseState>(
+    courseId ? { status: "loading" } : { status: "unscoped" },
   );
-
-  // Bumped after the console attaches something, so the scope re-reads and the
-  // notebook just created stops looking like it is outside the course.
   const [scopeVersion, setScopeVersion] = useState(0);
-  const handleScopeChanged = useCallback(
-    () => setScopeVersion((version) => version + 1),
-    [],
-  );
+  const reloadScope = useCallback(() => {
+    setScope({ status: "loading" });
+    setScopeVersion((version) => version + 1);
+  }, []);
 
   useEffect(() => {
-    if (!courseId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCourseScope(null);
-      return;
-    }
+    if (!courseId) return;
     let cancelled = false;
-    void listCourses()
+    void listCourses({ force: scopeVersion > 0 })
       .then((courses) => {
         if (cancelled) return;
         const course = courses.find((item) => item.id === courseId);
-        setCourseScope({
-          id: courseId,
-          name: course?.name ?? "",
-          // A course that references no notebook scopes the list to nothing,
-          // which is the honest answer — not "here is everything instead".
-          notebookIds: (course?.resources ?? [])
-            .filter((resource) => resource.kind === "notebook")
-            .map((resource) => resource.ref_id),
+        if (!course || workspaceId !== activeWorkspaceId()) {
+          setScope({ status: "error" });
+          return;
+        }
+        setScope({
+          status: "resolved",
+          course: {
+            id: courseId,
+            workspaceId,
+            name: course.name,
+            notebookIds: course.resources
+              .filter((resource) => resource.kind === "notebook")
+              .map((resource) => resource.ref_id),
+          },
         });
       })
       .catch(() => {
-        // Scope unknown: show the whole library rather than an empty console.
-        if (!cancelled) setCourseScope(null);
+        if (!cancelled) setScope({ status: "error" });
       });
     return () => {
       cancelled = true;
     };
-  }, [courseId, scopeVersion]);
+  }, [courseId, workspaceId, scopeVersion]);
+
+  if (scope.status === "loading") {
+    return (
+      <div role="status" aria-busy="true" className="flex h-full items-center justify-center gap-2 text-muted-foreground">
+        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+        {t("Loading…")}
+      </div>
+    );
+  }
+  if (scope.status === "error") {
+    return (
+      <div role="alert">
+        <EmptyState
+          title={t("notebooks.courseLoadFailed")}
+          action={<Button onClick={reloadScope}>{t("Retry")}</Button>}
+        />
+      </div>
+    );
+  }
 
   const rawTab = searchParams.get("tab")?.trim() ?? "";
   const recordParam = searchParams.get("record")?.trim() || null;
@@ -90,8 +129,8 @@ function NotebookRoute() {
       startCreating={createParam}
       initialSection={requestedTab}
       initialKcId={kcParam}
-      courseScope={courseScope}
-      onScopeChanged={handleScopeChanged}
+      courseScope={scope.status === "resolved" ? scope.course : null}
+      onScopeChanged={reloadScope}
     />
   );
 }

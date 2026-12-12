@@ -68,7 +68,7 @@ export interface InterruptSseHandlers {
   onDone?: (ev: InterruptDoneEvent) => void;
 }
 
-function dispatchSseBlock(rawBlock: string, handlers: InterruptSseHandlers): void {
+function dispatchSseBlock(rawBlock: string, handlers: InterruptSseHandlers): boolean {
   const lines = rawBlock.split(/\r?\n/);
   let eventName = "message";
   const dataLines: string[] = [];
@@ -82,15 +82,15 @@ function dispatchSseBlock(rawBlock: string, handlers: InterruptSseHandlers): voi
     }
   }
 
-  if (dataLines.length === 0) return;
+  if (dataLines.length === 0) return false;
   const rawData = dataLines.join("\n");
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawData);
   } catch {
-    return;
+    return false;
   }
-  if (!parsed || typeof parsed !== "object") return;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
 
   if (eventName === "text_delta") {
     handlers.onTextDelta?.(parsed as InterruptTextDeltaEvent);
@@ -99,8 +99,17 @@ function dispatchSseBlock(rawBlock: string, handlers: InterruptSseHandlers): voi
   } else if (eventName === "audio_chunk") {
     handlers.onAudioChunk?.(parsed as InterruptAudioChunkEvent);
   } else if (eventName === "done") {
-    handlers.onDone?.(parsed as InterruptDoneEvent);
+    const done = parsed as InterruptDoneEvent;
+    if (
+      !Array.isArray(done.citations) ||
+      typeof done.voice_degraded !== "boolean" ||
+      typeof done.tts_tier_used !== "string" ||
+      !Number.isFinite(done.resume_hint_ms)
+    ) return false;
+    handlers.onDone?.(done);
+    return true;
   }
+  return false;
 }
 
 export async function streamAudioInterruptQa(
@@ -137,41 +146,40 @@ export async function streamAudioInterruptQa(
     throw new Error(detail);
   }
 
-  if (!resp.body) {
-    const text = await resp.text();
-    for (const block of text.split(/\r?\n\r?\n/)) {
-      if (block.trim()) dispatchSseBlock(block, handlers);
+  let receivedDone = false;
+  let buffer = "";
+  function consume(chunk: string) {
+    buffer += chunk;
+    const blocks = buffer.split(/\r?\n\r?\n/);
+    // Only a blank line ends a frame. At EOF even valid JSON in the tail
+    // might be an incomplete event and must not acknowledge the question.
+    buffer = blocks.pop() ?? "";
+    for (const block of blocks) {
+      if (receivedDone || signal?.aborted) break;
+      receivedDone = dispatchSseBlock(block, handlers);
     }
-    return;
   }
 
-  const reader = resp.body.getReader();
-  const decoder = new TextDecoder("utf-8");
-  let buffer = "";
-
-  try {
-    while (true) {
-      if (signal?.aborted) break;
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const blocks = buffer.split(/\r?\n\r?\n/);
-      buffer = blocks.pop() ?? "";
-      for (const block of blocks) {
-        if (block.trim()) dispatchSseBlock(block, handlers);
-      }
-    }
-    buffer += decoder.decode();
-    if (buffer.trim()) {
-      for (const block of buffer.split(/\r?\n\r?\n/)) {
-        if (block.trim()) dispatchSseBlock(block, handlers);
-      }
-    }
-  } finally {
+  if (!resp.body) {
+    consume(await resp.text());
+  } else {
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    const cancel = () => { void reader.cancel().catch(() => {}); };
+    signal?.addEventListener("abort", cancel, { once: true });
     try {
+      while (!receivedDone && !signal?.aborted) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        consume(decoder.decode(value, { stream: true }));
+      }
+    } finally {
+      signal?.removeEventListener("abort", cancel);
+      if (receivedDone || signal?.aborted) cancel();
       reader.releaseLock();
-    } catch {
-      /* ignore */
     }
+  }
+  if (!receivedDone && !signal?.aborted) {
+    throw new Error("Podcast answer ended before the done event.");
   }
 }

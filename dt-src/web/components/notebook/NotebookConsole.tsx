@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -104,6 +104,7 @@ import { attachCourseResource } from "@/lib/courses-api";
 import { convertAnnotationToCard, notifyClosedLoopUpdated } from "@/lib/closed-loop-api";
 import { notify } from "@/lib/notifications";
 import {
+  createNotebook,
   exportNotebookMarkdown,
   locateFavoriteRecord,
   type NotebookSummary,
@@ -161,7 +162,7 @@ const SWATCHES = [
 /** The course this visit is scoped to, resolved by the route. */
 export interface NotebookCourseScope {
   id: string;
-  /** Empty when the course could not be read; the chip then says "this course". */
+  workspaceId: string;
   name: string;
   /** Notebooks the course references. Empty means the course has none. */
   notebookIds: string[];
@@ -216,7 +217,9 @@ export default function NotebookConsole({
   const { t } = useTranslation();
   const router = useRouter();
   const library = useNotebookLibrary(
-    initialNotebookId,
+    courseScope && initialNotebookId && !courseScope.notebookIds.includes(initialNotebookId)
+      ? null
+      : initialNotebookId,
     courseScope?.notebookIds ?? null,
   );
 
@@ -227,6 +230,13 @@ export default function NotebookConsole({
   const handledRecordRouteRef = useRef<string | null>(null);
   const pendingRecordRouteRef = useRef<{ from: string | null; to: string | null } | null>(null);
   const [creating, setCreating] = useState(startCreating);
+  const [pendingLink, setPendingLink] = useState<{ createdId: string; name: string } | null>(null);
+  const [savingNotebook, setSavingNotebook] = useState(false);
+  const createRequest = useRef<symbol | null>(null);
+  // A late response from a previous visit cannot use the new workspace's API.
+  useLayoutEffect(() => () => {
+    createRequest.current = null;
+  }, [courseScope?.id, courseScope?.workspaceId]);
   const [newName, setNewName] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [editingNotebookId, setEditingNotebookId] = useState<string | null>(
@@ -308,7 +318,10 @@ export default function NotebookConsole({
     [outcomes],
   );
 
-  const { notebooks, selectedId } = library;
+  const { notebooks } = library;
+  const selectedId = courseScope && library.selectedId && !courseScope.notebookIds.includes(library.selectedId)
+    ? null
+    : library.selectedId;
   // A previous detail remains in the library while the next request is pending.
   // Never label or act on that previous notebook under the new selection.
   const selected = library.selected?.id === selectedId ? library.selected : null;
@@ -365,10 +378,12 @@ export default function NotebookConsole({
   // Default selection, scope repair, create, and delete can all change the
   // visible resource without a click. Keep the address bar canonical too.
   useEffect(() => {
-    if (activeSection !== "notebooks") return;
+    // Replacing /notebooks?create=1 with a dynamic segment can remount
+    // the editor and lose an already-created notebook awaiting its link.
+    if (activeSection !== "notebooks" || creating) return;
     if (!selectedId || selectedId === initialNotebookId) return;
     router.replace(notebookRoute(selectedId, courseId));
-  }, [activeSection, courseId, initialNotebookId, router, selectedId]);
+  }, [activeSection, courseId, creating, initialNotebookId, router, selectedId]);
 
   // How many notebooks exist *for this visit*. Everything the console counts —
   // the badge, whether a filter box is worth showing, which empty state to use
@@ -419,37 +434,54 @@ export default function NotebookConsole({
   }, [selected, recordQuery, initialRecordId]);
 
   const handleCreate = useCallback(async () => {
-    const name = newName.trim();
-    if (!name) return;
+    const name = pendingLink?.name ?? newName.trim();
+    const workspaceId = courseScope?.workspaceId ?? activeWorkspaceId();
+    if (!name || createRequest.current || activeWorkspaceId() !== workspaceId) return;
+    const request = Symbol();
+    createRequest.current = request;
+    const isCurrent = () => createRequest.current === request && activeWorkspaceId() === workspaceId;
+    setSavingNotebook(true);
+    setBanner(null);
+    let createdId = pendingLink?.createdId ?? null;
     try {
-      const createdId = await library.create(name, newDescription);
-      // Made while looking at one course, so it belongs to that course. Asking
-      // the learner to go back and attach what they just created inside the
-      // course's own view is the busywork the container exists to remove.
-      if (createdId && courseScope) {
+      if (courseScope) {
+        // library.create also opens the detail. A scoped notebook may only
+        // become selectable once its course link has been confirmed.
+        if (!createdId) {
+          const created = await createNotebook({ name, description: newDescription.trim() });
+          if (!isCurrent()) return;
+          createdId = created.id;
+          setPendingLink({ createdId, name });
+        }
         await attachCourseResource(courseScope.id, {
           kind: "notebook",
           ref_id: createdId,
           label: name,
         });
+        if (!isCurrent()) return;
+        setPendingLink(null);
         onScopeChanged?.();
+      } else {
+        createdId = await library.create(name, newDescription);
+        if (!isCurrent() || !createdId) return;
       }
-      if (createdId) router.push(notebookRoute(createdId, courseId));
+      router.push(notebookRoute(createdId, courseId, workspaceId));
       setNewName("");
       setNewDescription("");
       setCreating(false);
     } catch (err) {
-      setBanner(err instanceof Error ? err.message : String(err));
+      if (isCurrent()) {
+        setBanner(createdId && courseScope
+          ? t("notebooks.linkFailed")
+          : err instanceof Error ? err.message : String(err));
+      }
+    } finally {
+      if (createRequest.current === request) {
+        createRequest.current = null;
+        setSavingNotebook(false);
+      }
     }
-  }, [
-    courseId,
-    courseScope,
-    library,
-    newName,
-    newDescription,
-    onScopeChanged,
-    router,
-  ]);
+  }, [courseId, courseScope, library, newName, newDescription, onScopeChanged, pendingLink, router, t]);
 
   const beginNotebookEdit = useCallback((notebook: NotebookSummary) => {
     setMetaName(notebook.name);
@@ -695,6 +727,7 @@ export default function NotebookConsole({
               <Tooltip label={t("New notebook")} side="top">
                 <button
                   type="button"
+                  disabled={savingNotebook || !!pendingLink}
                   onClick={() => setCreating((v) => !v)}
                   aria-label={t("New notebook")}
                   aria-expanded={creating}
@@ -710,6 +743,7 @@ export default function NotebookConsole({
             <div className="flex flex-col gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2">
               <input
                 autoFocus
+                disabled={savingNotebook || !!pendingLink}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => {
@@ -721,6 +755,7 @@ export default function NotebookConsole({
                 className="rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-[12.5px] text-[var(--foreground)] outline-none focus:border-primary/50"
               />
               <input
+                disabled={savingNotebook || !!pendingLink}
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 onKeyDown={(e) => {
@@ -735,17 +770,26 @@ export default function NotebookConsole({
                 <button
                   type="button"
                   onClick={() => void handleCreate()}
-                  disabled={!newName.trim()}
+                  disabled={savingNotebook || !newName.trim()}
                   className="flex-1 rounded-md bg-[var(--primary)] px-2 py-1.5 text-[12px] font-medium text-[var(--primary-foreground)] disabled:opacity-40"
                 >
-                  {t("Create")}
+                  {savingNotebook ? t("Loading…") : pendingLink ? t("notebooks.retryLink") : t("Create")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCreating(false)}
+                  disabled={savingNotebook}
+                  onClick={() => {
+                    if (pendingLink) {
+                      setPendingLink(null);
+                      setNewName("");
+                      setNewDescription("");
+                      setBanner(null);
+                    }
+                    setCreating(false);
+                  }}
                   className="rounded-md border border-[var(--border)] px-2 py-1.5 text-[12px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 >
-                  {t("Cancel")}
+                  {pendingLink && !savingNotebook ? t("notebooks.keepUnlinked") : t("Cancel")}
                 </button>
               </div>
             </div>
@@ -1317,7 +1361,7 @@ export default function NotebookConsole({
                     <div key={record.id} ref={record.id === initialRecordId ? recordRef : undefined}>
                     <NotebookRecordRow
                       record={record}
-                      notebooks={notebooks}
+                      notebooks={scopedNotebooks}
                       currentNotebookId={selected!.id}
                       expanded={expandedRecordId === record.id}
                       onToggle={() => {
