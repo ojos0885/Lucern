@@ -89,9 +89,11 @@ def view(store: StudyStore, *, overview: bool = False) -> CourseStudyView:
                 for note in records.items("note", StudyNote, limit=50)
             ]
         )
+        course = store.course
         return CourseStudyView(
-            course_id=store.course.id,
-            name=store.course.name,
+            course_id=course.id,
+            name=course.name,
+            archived=course.status == "archived",
             version=version,
             materials=materials,
             path_id=path_id,

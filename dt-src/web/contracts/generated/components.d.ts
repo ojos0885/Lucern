@@ -5381,6 +5381,11 @@ export interface components {
        */
       readonly opened?: number;
       /**
+       * Originals Submitted
+       * @default 0
+       */
+      readonly originals_submitted?: number;
+      /**
        * Originals Verified
        * @default 0
        */
@@ -5509,6 +5514,11 @@ export interface components {
     readonly CourseStudyView: {
       /** Active Attempt Id */
       readonly active_attempt_id?: string | null;
+      /**
+       * Archived
+       * @default false
+       */
+      readonly archived?: boolean;
       /** Course Id */
       readonly course_id: string;
       /** Materials */

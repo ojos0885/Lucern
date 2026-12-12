@@ -720,3 +720,25 @@ def test_pre_recall_progress_request_has_the_same_replay_digest():
         request_id="n", base_version=0, reading=None, budget=dict(minutes=30, exam_on=None)
     )
     assert digest(UpdateCourseProgress(**before)) == digest(before)
+
+
+def test_archiving_preserves_the_reading_place_and_other_course_links(study):
+    s = study
+    other_url = f"/api/courses/{s.other.id}/study"
+    assert s.client.put(other_url, json=s.put).status_code == 200
+    point = dict(**s.sources[0], locator=2, zoom=1.25)
+    assert (
+        s.client.put(
+            s.url + "/progress", json=dict(request_id="place", base_version=0, reading=point)
+        ).status_code
+        == 200
+    )
+    shared = s.client.get(other_url).json()
+    for status in ("archived", "active"):
+        s.service.set_status(s.course.id, status)
+        overview = s.client.get(s.url, params={"overview": True}).json()
+        assert overview["archived"] == (status == "archived")
+        assert s.client.get(other_url).json() == shared
+        assert not shared["archived"] and shared["materials"][0]["status"] == "ready"
+        assert s.client.get(s.url + "/progress").json()["reading"] == {**point, "lesson_id": None}
+        assert not overview["notes"] and not overview["receipts"]

@@ -69,6 +69,16 @@ def summarize(group: list[Observation], counts: CourseReviewCounts) -> None:
     if not group:
         return
     counts.opened += 1
+    # One original can be attempted repeatedly, or printed in two papers.
+    # The shelf reports how many different originals have been handed in.
+    counts.originals_submitted += int(
+        any(
+            x.visit.variant == "original"
+            and x.visit.mode == "independent"
+            and x.visit.status == "submitted"
+            for x in group
+        )
+    )
     counts.originals_verified += int(
         any(
             x.visit.variant == "original"

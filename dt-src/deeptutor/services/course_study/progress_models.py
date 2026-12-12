@@ -114,6 +114,7 @@ class CourseReviewCounts(StudyModel):
     with_help: int = 0
     used_hints: int = 0
     independent: int = 0
+    originals_submitted: int = 0
     originals_verified: int = 0
     verified: int = 0
     fresh: int = 0

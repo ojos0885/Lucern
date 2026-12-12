@@ -11595,6 +11595,11 @@
             "title": "Opened",
             "type": "integer"
           },
+          "originals_submitted": {
+            "default": 0,
+            "title": "Originals Submitted",
+            "type": "integer"
+          },
           "originals_verified": {
             "default": 0,
             "title": "Originals Verified",
@@ -11902,6 +11907,11 @@
               }
             ],
             "title": "Active Attempt Id"
+          },
+          "archived": {
+            "default": false,
+            "title": "Archived",
+            "type": "boolean"
           },
           "course_id": {
             "title": "Course Id",

@@ -285,6 +285,7 @@ def test_delay_is_measured_at_open_not_submit(study_exam, monkeypatch, gap, fres
     assert data["history"][0]["delayed"] == fresh
     assert data["counts"]["delayed"] == data["counts"]["delayed_verified"] == int(fresh)
     assert data["counts"]["fresh_verified"] == 2 and data["counts"]["independent"] == 3
+    assert data["counts"]["originals_submitted"] == 1
     assert data["counts"]["opened"] == 1
     repeat = ok(begin(s, source, key="repeat", variant="reverse"))
     ok(change(s, repeat, "submit", work={"reasoning": "9-3t=4", "final": "5/3,1/3"}))
@@ -347,3 +348,16 @@ def test_only_rechecked_independent_originals_are_counted_once(study_exam):
     counts = read(s)["counts"]
     assert counts["originals_verified"] == counts["fresh_verified"] == 1
     assert counts["verified"] == 2 and counts["independent"] == 2
+
+
+def test_independent_submissions_and_distinct_originals_have_different_counts(study_exam):
+    s = study_exam
+    source = install(s)
+    guided = ok(begin(s, source, "guided", key="guided_first"))
+    assert guided and read(s)["counts"]["originals_submitted"] == 0
+    for i in (1, 2):
+        start = ok(begin(s, source, key=f"test_{i}"))
+        ok(change(s, start, "submit", work={"reasoning": "u=1-2t", "final": VERTICES}))
+        counts = read(s)["counts"]
+        assert counts["independent"] == i and counts["originals_submitted"] == 1
+        assert counts["originals_verified"] == 0

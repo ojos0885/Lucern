@@ -213,6 +213,7 @@ class StudyReceipt(StudyModel):
 class CourseStudyView(StudyModel):
     course_id: str
     name: str
+    archived: bool = False
     version: int
     materials: list[StudyMaterial]
     path_id: str | None = None
