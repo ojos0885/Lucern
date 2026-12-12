@@ -38,7 +38,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"similarity","k":1.5,"angle":27},
+        "default_params": {
+          "mode": "similarity",
+          "k": 1.5,
+          "angle": 27
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u14.t01.trig_ratio_invariance"
       },
@@ -81,7 +85,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":35,"k":1.55}
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 35,
+          "k": 1.55
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -122,7 +130,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"trig","angle":45,"k":1.3}
+        "default_params": {
+          "mode": "trig",
+          "angle": 45,
+          "k": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -163,7 +175,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"trig","angle":30,"k":0.95}
+        "default_params": {
+          "mode": "trig",
+          "angle": 30,
+          "k": 0.95
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -205,7 +221,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":30,"k":0.8}
+        "default_params": {
+          "mode": "projection",
+          "angle": 30,
+          "k": 0.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -244,7 +264,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":30,"k":1.3}
+        "default_params": {
+          "mode": "projection",
+          "angle": 30,
+          "k": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -284,7 +308,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":50,"k":1.7},
+        "default_params": {
+          "mode": "projection",
+          "angle": 50,
+          "k": 1.7
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u14.t03.trig_identity_right"
       },
@@ -326,7 +354,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":28,"k":1.3}
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 28,
+          "k": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -366,7 +398,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"trig","angle":25,"k":1.3}
+        "default_params": {
+          "mode": "trig",
+          "angle": 25,
+          "k": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -407,7 +443,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"trig","angle":45,"k":0.8}
+        "default_params": {
+          "mode": "trig",
+          "angle": 45,
+          "k": 0.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -448,7 +488,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":30,"k":1.85},
+        "default_params": {
+          "mode": "projection",
+          "angle": 30,
+          "k": 1.85
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u14.t04.elevation_tower"
       },
@@ -491,7 +535,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":28,"k":1.3}
+        "default_params": {
+          "mode": "projection",
+          "angle": 28,
+          "k": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -531,7 +579,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":50,"k":1.3}
+        "default_params": {
+          "mode": "projection",
+          "angle": 50,
+          "k": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -572,7 +624,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":25,"k":1.7}
+        "default_params": {
+          "mode": "projection",
+          "angle": 25,
+          "k": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -612,7 +668,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":40,"k":2.0}
+        "default_params": {
+          "mode": "projection",
+          "angle": 40,
+          "k": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -621,7 +681,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u14",
       "topic_id": "j_math.u14.t05",
-      "name_zh": "推导并运用三角形面积公式 $S=\\frac{1}{2}ab\\sin C$ 解多边形面积",
+      "name_zh": "夹角 $C$ 为锐角时用 $S=\\tfrac12ab\\sin C$ 求面积，夹角为钝角时作高利用补角求面积",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -652,7 +712,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":29,"k":1.3},
+        "default_params": {
+          "mode": "projection",
+          "angle": 29,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u14.t05.oblique_tri_area"
       },
@@ -696,7 +760,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"similarity","k":0.8,"angle":30}
+        "default_params": {
+          "mode": "similarity",
+          "k": 0.8,
+          "angle": 30
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -734,7 +802,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":36}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 36
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -743,7 +814,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u14",
       "topic_id": "j_math.u14.t06",
-      "name_zh": "正投影形状长度规律（$l'=l\\cos\\alpha$）与太阳光影长反推时间方位",
+      "name_zh": "线段与投影面所成角为 $\\alpha$ 时，正投影长为 $l\\cos\\alpha$。根据太阳高度角计算竖直物体的水平影长",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -773,7 +844,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":37}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 37
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -812,7 +886,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":38}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 38
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -850,7 +927,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"three_view","pattern":"141","view":"all"}
+        "default_params": {
+          "mode": "three_view",
+          "pattern": "141",
+          "view": "all"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -859,7 +940,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u14",
       "topic_id": "j_math.u14.t07",
-      "name_zh": "识别基本柱锥球及挖孔/组合体三视图（不可见轮廓线必画虚线）",
+      "name_zh": "基本几何体与组合体的三视图，区分可见轮廓实线与被遮挡的轮廓虚线",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -887,7 +968,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"three_view","pattern":"231","view":"front"}
+        "default_params": {
+          "mode": "three_view",
+          "pattern": "231",
+          "view": "front"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -924,7 +1009,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"three_view","pattern":"222","view":"left"}
+        "default_params": {
+          "mode": "three_view",
+          "pattern": "222",
+          "view": "left"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -962,7 +1051,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"three_view","pattern":"33","view":"top"}
+        "default_params": {
+          "mode": "three_view",
+          "pattern": "33",
+          "view": "top"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1002,7 +1095,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"three_view","pattern":"141","view":"front"}
+        "default_params": {
+          "mode": "three_view",
+          "pattern": "141",
+          "view": "front"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1040,7 +1137,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"three_view","pattern":"141","view":"left"}
+        "default_params": {
+          "mode": "three_view",
+          "pattern": "141",
+          "view": "left"
+        }
       },
       "template_quality": "dedicated_verified"
     }

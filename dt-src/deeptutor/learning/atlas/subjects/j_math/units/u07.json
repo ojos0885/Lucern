@@ -78,7 +78,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"k":1},
+        "default_params": {
+          "k": 1
+        },
         "scene_id": "j_math.u07.t01.power_laws"
       },
       "template_quality": "dedicated_verified"
@@ -119,7 +121,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"k":2},
+        "default_params": {
+          "k": 2
+        },
         "scene_id": "j_math.u07.t01.power_laws"
       },
       "template_quality": "dedicated_verified"
@@ -129,7 +133,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u07",
       "topic_id": "j_math.u07.t02",
-      "name_zh": "$a^0=1$ 与 $a^{-p}=1/a^p$ 成立前提（$a\\neq 0$）辨析",
+      "name_zh": "$a\\ne0$、$p$ 为正整数时，$a^0=1$ 且 $a^{-p}=1/a^p$",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -198,7 +202,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.5},
+        "default_params": {
+          "a": 1.5
+        },
         "scene_id": "j_math.u07.t02.zero_neg_exp"
       },
       "template_quality": "dedicated_verified"
@@ -238,7 +244,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.75},
+        "default_params": {
+          "a": 1.75
+        },
         "scene_id": "j_math.u07.t02.zero_neg_exp"
       },
       "template_quality": "dedicated_verified"
@@ -317,7 +325,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x_len":1.5},
+        "default_params": {
+          "x_len": 1.5
+        },
         "scene_id": "j_math.u07.t03.poly_rect_area"
       },
       "template_quality": "dedicated_verified"
@@ -356,7 +366,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x_len":1.75},
+        "default_params": {
+          "x_len": 1.75
+        },
         "scene_id": "j_math.u07.t03.poly_rect_area"
       },
       "template_quality": "dedicated_verified"
@@ -438,7 +450,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":3.0},
+        "default_params": {
+          "a": 3.0
+        },
         "scene_id": "j_math.u07.t04.diff_of_squares"
       },
       "template_quality": "dedicated_verified"
@@ -561,7 +575,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"m":1.0},
+        "default_params": {
+          "m": 1.0
+        },
         "scene_id": "j_math.u07.t05.common_factor_rect"
       },
       "template_quality": "dedicated_verified"
@@ -602,7 +618,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"m":1.2},
+        "default_params": {
+          "m": 1.2
+        },
         "scene_id": "j_math.u07.t05.common_factor_rect"
       },
       "template_quality": "dedicated_verified"
@@ -654,7 +672,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u07",
       "topic_id": "j_math.u07.t06",
-      "name_zh": "一提二套三十字相乘彻底因式分解（直至有理域不可约）",
+      "name_zh": "先提公因式再用乘法公式，在有理数范围内继续分解可约因式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -685,7 +703,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"r1":-3.0},
+        "default_params": {
+          "r1": -3.0
+        },
         "scene_id": "j_math.u07.t06.cross_factor_roots"
       },
       "template_quality": "dedicated_verified"
@@ -766,7 +786,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"cx":-1.5},
+        "default_params": {
+          "cx": -1.5
+        },
         "scene_id": "j_math.u07.t06.factor_tri_shape"
       },
       "template_quality": "dedicated_verified"
@@ -848,7 +870,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.5},
+        "default_params": {
+          "a": -2.5
+        },
         "scene_id": "j_math.u07.t07.rational_zero_domain"
       },
       "template_quality": "dedicated_verified"
@@ -890,7 +914,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.0},
+        "default_params": {
+          "a": -2.0
+        },
         "scene_id": "j_math.u07.t07.rational_zero_domain"
       },
       "template_quality": "dedicated_verified"
@@ -900,7 +926,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u07",
       "topic_id": "j_math.u07.t08",
-      "name_zh": "分式基本性质与分子/分母/分数线三处变号规则",
+      "name_zh": "分子分母同乘或同除非零式子时分式值不变，处理分子、分母与分式整体的符号",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -941,7 +967,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u07",
       "topic_id": "j_math.u07.t08",
-      "name_zh": "先因式分解再约去公因式化最简分式（严禁约加项）",
+      "name_zh": "保留原式有意义的条件，因式分解后约去分子与分母的非零公因式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -973,7 +999,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"k":1.5},
+        "default_params": {
+          "k": 1.5
+        },
         "scene_id": "j_math.u07.t08.rational_homogeneous"
       },
       "template_quality": "dedicated_verified"
@@ -1014,7 +1042,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"k":2.0},
+        "default_params": {
+          "k": 2.0
+        },
         "scene_id": "j_math.u07.t08.rational_homogeneous"
       },
       "template_quality": "dedicated_verified"
@@ -1096,7 +1126,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"b":1.0},
+        "default_params": {
+          "b": 1.0
+        },
         "scene_id": "j_math.u07.t09.rational_lcd_area"
       },
       "template_quality": "dedicated_verified"
@@ -1137,7 +1169,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"b":1.5},
+        "default_params": {
+          "b": 1.5
+        },
         "scene_id": "j_math.u07.t09.rational_lcd_area"
       },
       "template_quality": "dedicated_verified"
@@ -1220,7 +1254,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.0},
+        "default_params": {
+          "a": -2.0
+        },
         "scene_id": "j_math.u07.t10.rational_forbidden_pt"
       },
       "template_quality": "dedicated_verified"
@@ -1230,7 +1266,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u07",
       "topic_id": "j_math.u07.t10",
-      "name_zh": "分式化简求值与自选代值避开原式/除式全部零点禁值",
+      "name_zh": "求分式运算的值时，原式的各分母及作为除数的分式都不能为零",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1262,7 +1298,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-1.5},
+        "default_params": {
+          "a": -1.5
+        },
         "scene_id": "j_math.u07.t10.rational_forbidden_pt"
       },
       "template_quality": "dedicated_verified"
@@ -1314,7 +1352,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u07",
       "topic_id": "j_math.u07.t11",
-      "name_zh": "解分式方程并强制代回最简公分母检验增根",
+      "name_zh": "解分式方程后把候选根代回原分母与原方程检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1345,7 +1383,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"m":0.5},
+        "default_params": {
+          "m": 0.5
+        },
         "scene_id": "j_math.u07.t11.extraneous_root"
       },
       "template_quality": "dedicated_verified"
@@ -1355,7 +1395,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u07",
       "topic_id": "j_math.u07.t11",
-      "name_zh": "含参分式方程“有增根”与“无解”（增根+整式 $0x=c$）双分支",
+      "name_zh": "区分出现增根和原方程无解，检查全部候选根是否被排除以及整式方程是否出现 $0x=c$ 且 $c\\ne0$",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -1387,7 +1427,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"m":1.0},
+        "default_params": {
+          "m": 1.0
+        },
         "scene_id": "j_math.u07.t11.extraneous_root"
       },
       "template_quality": "dedicated_verified"

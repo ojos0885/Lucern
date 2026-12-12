@@ -35,7 +35,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":28},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 28
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u03.t01.vertical_angles"
       },
@@ -76,7 +79,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":50}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 50
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -115,7 +121,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bisector","angle":45}
+        "default_params": {
+          "mode": "bisector",
+          "angle": 45
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -152,7 +161,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":29},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 29
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u03.t02.perp_shortest"
       },
@@ -163,7 +175,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u03",
       "topic_id": "j_math.u03.t02",
-      "name_zh": "尺规过直线上/外一点作已知直线垂线与角度算",
+      "name_zh": "过直线上或直线外一点作已知直线的垂线，并用直角关系求角",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -193,7 +205,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":31}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 31
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -230,7 +245,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":32}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 32
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -268,7 +286,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":85},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 85
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u03.t03.three_lines_eight"
       },
@@ -308,7 +329,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":33}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 33
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -345,7 +369,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":34}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 34
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -354,7 +381,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u03",
       "topic_id": "j_math.u03.t04",
-      "name_zh": "平行公理及其推论（平行传递性）与三判定定理",
+      "name_zh": "同一平面内过直线外一点有且仅有一条直线与已知直线平行，区分平行线的判定与性质",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -383,7 +410,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":35}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 35
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -422,7 +452,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":36},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 36
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u03.t04.parallel_judge"
       },
@@ -463,7 +496,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bisector","angle":21}
+        "default_params": {
+          "mode": "bisector",
+          "angle": 21
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -501,7 +537,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":37}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 37
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -539,7 +578,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":38},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 38
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u03.t05.parallel_fold"
       },
@@ -550,7 +592,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u03",
       "topic_id": "j_math.u03.t05",
-      "name_zh": "平行线与三角板摆放、光线折射角度方程计算",
+      "name_zh": "平行线与三角板、光线反射模型中的角度计算",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -580,7 +622,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":39}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 39
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -589,7 +634,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u03",
       "topic_id": "j_math.u03.t06",
-      "name_zh": "规范“∵…∴…（依据）”因果推理步骨架识别",
+      "name_zh": "分清已知条件、推理依据与结论，写出完整的几何证明",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -619,7 +664,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":40}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 40
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -657,7 +705,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":64}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 64
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -695,7 +746,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":90}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 90
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -733,7 +787,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":41}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 41
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -771,7 +828,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":42}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 42
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -809,7 +869,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":43}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 43
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -818,7 +881,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u03",
       "topic_id": "j_math.u03.t08",
-      "name_zh": "图形平移三性质（对应线段平行相等与面积不变）",
+      "name_zh": "平移保持长度、角度与面积，对应线段所在直线平行或重合",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -846,7 +909,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":44},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 44
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u03.t08.translation_area"
       },
@@ -885,7 +951,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":46}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 46
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -894,7 +963,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u03",
       "topic_id": "j_math.u03.t08",
-      "name_zh": "平行线“猪蹄/铅笔/鹰嘴”拐点作平行线辅助线",
+      "name_zh": "过两平行线之间的折线拐点作平行线，分解和转移角度",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 5,
@@ -923,7 +992,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bend","angle":110},
+        "default_params": {
+          "mode": "bend",
+          "angle": 110
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u03.t08.zig_zag_elbow"
       },
@@ -963,7 +1035,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bend","angle":125}
+        "default_params": {
+          "mode": "bend",
+          "angle": 125
+        }
       },
       "template_quality": "dedicated_verified"
     }

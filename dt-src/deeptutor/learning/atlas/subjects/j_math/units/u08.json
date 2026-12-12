@@ -6,7 +6,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t01",
-      "name_zh": "二次根式 $\\sqrt{A}$ 有意义条件（$A\\ge 0$ 与分母中 $A>0$）",
+      "name_zh": "$\\sqrt A$ 有意义须 $A\\ge0$，若整个分母就是 $\\sqrt A$ 则须 $A>0$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -46,7 +46,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t01",
-      "name_zh": "结合 $\\sqrt{a-x}+\\sqrt{x-a}$ 互为相反数锁定隐含等值",
+      "name_zh": "在 $\\sqrt{a-x}+\\sqrt{x-a}$ 中，互为相反数的两个被开方数都须非负，故 $x=a$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -76,7 +76,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-3.0},
+        "default_params": {
+          "a": -3.0
+        },
         "scene_id": "j_math.u08.t01.radical_domain"
       },
       "template_quality": "dedicated_verified"
@@ -116,7 +118,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.5},
+        "default_params": {
+          "a": -2.5
+        },
         "scene_id": "j_math.u08.t01.radical_domain"
       },
       "template_quality": "dedicated_verified"
@@ -200,7 +204,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-3.5},
+        "default_params": {
+          "x0": -3.5
+        },
         "scene_id": "j_math.u08.t02.sqrt_sq_abs"
       },
       "template_quality": "dedicated_verified"
@@ -241,7 +247,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-3.25},
+        "default_params": {
+          "x0": -3.25
+        },
         "scene_id": "j_math.u08.t02.sqrt_sq_abs"
       },
       "template_quality": "dedicated_verified"
@@ -327,7 +335,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t03",
-      "name_zh": "利用平方差公式进行二项式分母有理化 $\\frac{1}{\\sqrt{a}\\pm\\sqrt{b}}$",
+      "name_zh": "用平方差公式将 $\\frac{1}{\\sqrt a\\pm\\sqrt b}$ 的分母有理化，检查原分母及所乘共轭因式都不为零",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -366,7 +374,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t04",
-      "name_zh": "先化最简再识别同类二次根式（严禁直接加被开方数）",
+      "name_zh": "化简二次根式，识别并合并同类二次根式",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -443,7 +451,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t04",
-      "name_zh": "共轭无理数 $x=\\sqrt{a}+\\sqrt{b}, y=\\sqrt{a}-\\sqrt{b}$ 整体求值",
+      "name_zh": "用共轭式 $x=\\sqrt a+\\sqrt b$ 和 $y=\\sqrt a-\\sqrt b$ 的和、差、积求值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -513,7 +521,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":45,"k":1.4},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 45,
+          "k": 1.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t05.pythagoras_right"
       },
@@ -555,7 +567,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":40,"k":0.65},
+        "default_params": {
+          "mode": "projection",
+          "angle": 40,
+          "k": 0.65
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t05.pythagoras_right"
       },
@@ -598,7 +614,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":35,"k":1.3},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 35,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t05.pythagoras_right"
       },
@@ -641,7 +661,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":45,"k":1.1},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 45,
+          "k": 1.1
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t06.pythagoras_converse"
       },
@@ -652,7 +676,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t06",
-      "name_zh": "用勾股逆定理判定直角/钝角/锐角三角形及网格直角证明",
+      "name_zh": "用勾股定理的逆定理判定直角三角形，拓展比较最长边平方与其余两边平方和来判定锐角或钝角三角形",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -683,7 +707,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":35,"k":1.25},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 35,
+          "k": 1.25
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t06.pythagoras_converse"
       },
@@ -723,7 +751,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":25,"k":1.3},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 25,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t06.pythagoras_converse"
       },
@@ -734,7 +766,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t07",
-      "name_zh": "利用勾股定理在数轴上精准尺规作出 $\\sqrt{n}$ 对应点",
+      "name_zh": "用勾股定理在数轴上作出 $\\sqrt n$ 对应的点（$n$ 为正整数）",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -764,7 +796,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":35,"k":1.0},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 35,
+          "k": 1.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t07.construct_sqrt_n"
       },
@@ -805,7 +841,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":26,"k":1.3},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 26,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t07.ladder_slide"
       },
@@ -846,7 +886,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":55,"k":1.3},
+        "default_params": {
+          "mode": "projection",
+          "angle": 55,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t07.ladder_slide"
       },
@@ -887,7 +931,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"projection","angle":60,"k":1.3},
+        "default_params": {
+          "mode": "projection",
+          "angle": 60,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t07.ladder_slide"
       },
@@ -898,7 +946,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u08",
       "topic_id": "j_math.u08.t08",
-      "name_zh": "由勾股定理推导平面两点间距离公式与中点坐标公式",
+      "name_zh": "由勾股定理推导平面两点间距离公式，由横纵坐标分别取平均数确定中点",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -930,7 +978,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.61}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.61
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -970,7 +1021,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":2.8}
+        "default_params": {
+          "fn_type": "coord",
+          "k": 2.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1011,7 +1065,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":1.2}
+        "default_params": {
+          "fn_type": "coord",
+          "k": 1.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1050,7 +1107,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":45,"k":1.7},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 45,
+          "k": 1.7
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t09.s1.zhaoshuang"
       },
@@ -1090,7 +1151,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":27,"k":1.3},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 27,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t09.pythagoras_tree"
       },
@@ -1131,7 +1196,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_geom_svg_v1",
-        "default_params": {"mode":"pythagoras","angle":55,"k":1.3},
+        "default_params": {
+          "mode": "pythagoras",
+          "angle": 55,
+          "k": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u08.t09.pythagoras_tree"
       },

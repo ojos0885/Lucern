@@ -171,7 +171,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t02",
-      "name_zh": "配方法解 $ax^2+bx+c=0$（化 1、移常数、两边同加半平方）",
+      "name_zh": "当 $a\\ne0$ 时，先将二次项系数化为一，移去常数项，再同加一次项系数一半的平方",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -254,7 +254,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t03",
-      "name_zh": "求根公式 $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$ 与判别式 $\\Delta=b^2-4ac$ 精准识记",
+      "name_zh": "在 $a\\ne0$ 且 $\\Delta=b^2-4ac\\ge0$ 时用 $x=\\frac{-b\\pm\\sqrt{\\Delta}}{2a}$ 求实根",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -378,7 +378,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t03",
-      "name_zh": "含参方程“至少有一个实根”时 $a=0$ 一次退化与 $a\\neq 0$ 且 $\\Delta\\ge 0$ 双分支并集讨论",
+      "name_zh": "方程至少有一个实根时，分 $a=0$ 后的一次或常数情形与 $a\\ne0$ 且 $\\Delta\\ge0$ 的情形讨论",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -421,7 +421,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t04",
-      "name_zh": "因式分解法降次原理（$AB=0 \\Leftrightarrow A=0$ 或 $B=0$）与禁同除未知数",
+      "name_zh": "利用零乘积性质分解方程，避免约去可能为零的因式而丢根",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -543,7 +543,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t05",
-      "name_zh": "韦达定理 $x_1+x_2=-\\frac{b}{a}, x_1x_2=\\frac{c}{a}$ 与 $\\Delta\\ge 0$ 前置约束",
+      "name_zh": "在 $a\\ne0$ 且 $\\Delta\\ge0$ 时，两实根满足 $x_1+x_2=-b/a$，$x_1x_2=c/a$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -584,7 +584,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t05",
-      "name_zh": "利用韦达定理求对称式 $x_1^2+x_2^2, \\frac{1}{x_1}+\\frac{1}{x_2}, \\lvert x_1-x_2\\rvert$",
+      "name_zh": "用根与系数的关系求平方和与根差的绝对值，求倒数和时另验 $x_1x_2\\ne0$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -666,7 +666,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t06",
-      "name_zh": "连续两期平均增长率/降低率模型 $a(1\\pm x)^2=b$ 及舍负根",
+      "name_zh": "连续两期按相同比率变化的模型 $a(1\\pm x)^2=b$，按比率的定义及实际范围取舍候选根",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -814,7 +814,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":1.0}
+        "default_params": {
+          "fn_type": "quad",
+          "k": 1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -852,7 +855,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-4.0}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -890,7 +896,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":2.8}
+        "default_params": {
+          "fn_type": "quad",
+          "k": 2.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -931,7 +940,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":3.0},
+        "default_params": {
+          "fn_type": "quad",
+          "k": 3.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u11.t08.parabola_vertex_shift"
       },
@@ -973,7 +985,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-3.87}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -3.87
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -982,7 +997,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t08",
-      "name_zh": "抛物线关于 $x$ 轴、$y$ 轴及顶点中心对称变换求解析式",
+      "name_zh": "抛物线关于横轴、纵轴的轴对称变换及绕自身顶点旋转半周后的新解析式",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1014,7 +1029,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-3.74}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -3.74
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1055,7 +1073,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-3.61}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -3.61
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1095,7 +1116,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-3.48},
+        "default_params": {
+          "fn_type": "quad",
+          "k": -3.48
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u11.t09.parabola_symmetry_3pt"
       },
@@ -1138,7 +1162,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":1.5}
+        "default_params": {
+          "fn_type": "quad",
+          "k": 1.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1177,7 +1204,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-3.35}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -3.35
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1216,7 +1246,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":4.0}
+        "default_params": {
+          "fn_type": "quad",
+          "k": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1255,7 +1288,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-3.22}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -3.22
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1264,7 +1300,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t10",
-      "name_zh": "利用对称点同纵坐标与顶点偏移快速反推解析式（注：2011 版一般不共线三点定式 `*` 2022 课标已删，仅作拓展）",
+      "name_zh": "由两个等高点求对称轴并利用顶点信息确定抛物线，拓展到由横坐标互异的三个不共线点求解析式",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1293,7 +1329,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-3.09}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -3.09
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1333,7 +1372,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.96},
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.96
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u11.t11.quad_interval_extrema"
       },
@@ -1375,7 +1417,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.09}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.09
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1416,7 +1461,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-2.96}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -2.96
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1456,7 +1504,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.83}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.83
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1497,7 +1548,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.7}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1538,7 +1592,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.57}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.57
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1547,7 +1604,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t12",
-      "name_zh": "结合韦达定理求抛物线与 $x$ 轴截得线段长 $\\lvert x_1-x_2\\rvert=\\frac{\\sqrt{\\Delta}}{\\lvert a\\rvert}$",
+      "name_zh": "当 $a\\ne0$ 且 $\\Delta>0$ 时，抛物线在横轴上截得的线段长为 $\\sqrt{\\Delta}/\\lvert a\\rvert$",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -1577,7 +1634,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.44},
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.44
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u11.t12.quad_ineq_roots"
       },
@@ -1620,7 +1680,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.31},
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.31
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u11.t13.quad_fence_area"
       },
@@ -1662,7 +1725,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.0}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1703,7 +1769,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.18}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.18
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1712,7 +1781,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u11",
       "topic_id": "j_math.u11.t13",
-      "name_zh": "二次函数代几压轴：铅垂高水平宽面积最值及等腰/直角/平行四边形存在性",
+      "name_zh": "二次函数与坐标几何中的三角形面积最值及等腰、直角、平行四边形存在性",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -1745,7 +1814,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":-2.05}
+        "default_params": {
+          "fn_type": "quad",
+          "k": -2.05
+        }
       },
       "template_quality": "dedicated_verified"
     }
