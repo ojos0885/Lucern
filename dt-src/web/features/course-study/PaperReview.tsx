@@ -1,5 +1,6 @@
 'use client'
 
+import Tooltip from '@/shared/ui/Tooltip'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, BookOpen, Check, CircleDashed, FileCheck2, Plus, RotateCcw } from 'lucide-react'
@@ -251,16 +252,17 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
             {t(viewOriginal ? 'study.backEdit' : 'study.seeOriginal')}
           </button>
         </div>
-        <button
-          className="study-tool"
-          type="button"
-          title={t('study.resetReview')}
-          aria-label={t('study.resetReview')}
-          disabled={!dirty || !paper.items.length}
-          onClick={() => setDialog('reset')}
-        >
-          <RotateCcw size={16} aria-hidden />
-        </button>
+        <Tooltip label={t('study.resetReview')}>
+          <button
+            className="study-tool"
+            type="button"
+            aria-label={t('study.resetReview')}
+            disabled={!dirty || !paper.items.length}
+            onClick={() => setDialog('reset')}
+          >
+            <RotateCcw size={16} aria-hidden />
+          </button>
+        </Tooltip>
         <button
           type="button"
           className="study-action text-primary"

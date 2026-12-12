@@ -1,5 +1,6 @@
 'use client'
 
+import Tooltip from '@/shared/ui/Tooltip'
 import { lessonMath, type GuideTab } from './practiceContext'
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'react-i18next'
@@ -74,24 +75,26 @@ function GuideStep({
                 />
               )}
             </button>
-            <button
-              type="button"
-              className="study-tool shrink-0 text-muted-foreground"
-              title={t('study.askThisStep')}
-              aria-label={t('study.askAt', { n: index + 1 })}
-              onMouseDown={e => e.preventDefault()}
-              onClick={e => {
-                const range = window.getSelection()
-                const picked =
-                  range?.anchorNode &&
-                  range.focusNode &&
-                  e.currentTarget.closest('li')?.contains(range.anchorNode) &&
-                  e.currentTarget.closest('li')?.contains(range.focusNode)
-                onAsk(index, picked ? textFromDomSelection(range).slice(0, 600) : '')
-              }}
-            >
-              <MessageCircleQuestion size={17} aria-hidden />
-            </button>
+            <Tooltip label={t('study.askThisStep')} className="shrink-0">
+              <button
+                type="button"
+                className="study-tool shrink-0 text-muted-foreground"
+
+                aria-label={t('study.askAt', { n: index + 1 })}
+                onMouseDown={e => e.preventDefault()}
+                onClick={e => {
+                  const range = window.getSelection()
+                  const picked =
+                    range?.anchorNode &&
+                    range.focusNode &&
+                    e.currentTarget.closest('li')?.contains(range.anchorNode) &&
+                    e.currentTarget.closest('li')?.contains(range.focusNode)
+                  onAsk(index, picked ? textFromDomSelection(range).slice(0, 600) : '')
+                }}
+              >
+                <MessageCircleQuestion size={17} aria-hidden />
+              </button>
+            </Tooltip>
           </div>
           {step.explanation && (
             <div className="dt-learning-prose study-prose whitespace-pre-line">
@@ -193,20 +196,22 @@ function GuidedNavigation({ guide, practice, focus, onFocus, onAgain }: Props) {
         </button>
         <div className="flex flex-wrap" aria-label={t('study.walk')} role="group">
           {steps.map((step, i) => (
-            <button
-              type="button"
-              key={step.step_id}
-              className={
-                i === focus ? 'study-tool bg-muted font-semibold text-primary' : 'study-tool'
-              }
-              aria-current={i === focus ? 'step' : undefined}
-              title={t(state(step))}
-              aria-label={`${t('study.editStep', { n: i + 1 })} · ${t(state(step))}`}
-              onClick={() => jump(i)}
-            >
-              {state(step) === 'study.matched' && <CircleCheck size={14} aria-hidden />}
-              {i + 1}
-            </button>
+            <Tooltip label={t(state(step))} key={step.step_id}>
+              <button
+                type="button"
+
+                className={
+                  i === focus ? 'study-tool bg-muted font-semibold text-primary' : 'study-tool'
+                }
+                aria-current={i === focus ? 'step' : undefined}
+
+                aria-label={`${t('study.editStep', { n: i + 1 })} · ${t(state(step))}`}
+                onClick={() => jump(i)}
+              >
+                {state(step) === 'study.matched' && <CircleCheck size={14} aria-hidden />}
+                {i + 1}
+              </button>
+            </Tooltip>
           ))}
         </div>
         {focus + 1 < steps.length ? (

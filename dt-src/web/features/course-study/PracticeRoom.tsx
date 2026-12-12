@@ -255,12 +255,7 @@ function PracticeSession({
             {t('study.methods')}
           </button>
         )}
-        <h1
-          ref={title}
-          tabIndex={-1}
-          className="min-w-0 truncate font-semibold outline-none"
-          title={label}
-        >
+        <h1 ref={title} tabIndex={-1} className="min-w-0 break-words font-semibold outline-none">
           {label}
         </h1>
         <span className="study-meta">
