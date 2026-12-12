@@ -2,7 +2,7 @@
 
 import { KnowledgeBaseCrumb } from "@/components/layout/instance-crumbs";
 import Tooltip from "@/shared/ui/Tooltip";
-import { knowledgeBaseRef } from "@/lib/knowledge-helpers";
+import { formatFileSize, knowledgeBaseRef } from "@/lib/knowledge-helpers";
 import type { EmbeddingModelSelection } from "@/features/knowledge/model/types";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -588,6 +588,7 @@ export default function KnowledgeBaseDetail({
                 {pageCount !== null && pageCount > 0
                   ? `${t("materialsLibrary.pageCount", { count: pageCount, defaultValue: "{{count}} pages" })} · `
                   : ""}
+                {workSummary && workSummary.totalBytes > 0 && `${formatFileSize(workSummary.totalBytes)} · `}
                 {t("Updated")} {updatedLabel}
               </p>
               {typeof kb.metadata?.retired_provider_notice === "string" &&

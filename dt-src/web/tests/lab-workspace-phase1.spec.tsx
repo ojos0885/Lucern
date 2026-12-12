@@ -1,3 +1,4 @@
+import MathLabMode from "@/features/lab/modes/MathLabMode";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import InteractiveMathLab from "../components/visualize/InteractiveMathLab";
@@ -40,6 +41,25 @@ describe("ADR-LAB-2.0 Phase 1 UI, 60fps Store Isolation & Reactive DAG", () => {
     expect(clip).not.toBeNull();
     expect(clip?.getAttribute("id")).not.toBe("mathlab-plot-clip");
     expect(screen.getByRole("slider", { name: "a" })).toBeInTheDocument();
+  });
+
+  it("P1-15 keeps the mounted plot beside the editor and sliders in the parameter rail", () => {
+    const preset = MATH_LAB_PRESETS[0];
+    const { container } = render(<MathLabMode payload={preset.payload} title="Tangent"
+      presetId={preset.id} embeddedInShell onPayloadChange={vi.fn()} onSelectPreset={vi.fn()} />);
+    const svg = container.querySelector(".dt-lab-plot-box svg");
+    expect(svg).toBeTruthy();
+    fireEvent.click(screen.getByText("Edit formulas"));
+    const rail = container.querySelector("aside.dt-lab-parameters")!;
+    expect(rail.firstElementChild).toHaveAttribute("data-lab-editor");
+    const slider = rail.querySelector<HTMLInputElement>('input[type="range"][aria-label="a"]');
+    expect(rail).toContainElement(slider);
+    expect(slider).toHaveClass("lk-slider");
+    expect(rail).not.toContainElement(svg as SVGElement);
+    expect(container.querySelector(".dt-lab-plot-box svg")).toBe(svg);
+    fireEvent.click(screen.getByText("Hide editor"));
+    expect(rail.querySelector("[data-lab-editor]")).toBeNull();
+    expect(rail).toContainElement(slider);
   });
 
   it("MathExprEditor surfaces learner-friendly diagnostics and auto-discovers free slider variables", () => {

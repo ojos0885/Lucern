@@ -1918,7 +1918,8 @@ html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-pdf-page[data-re
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
-  height: 4px;
+  height: 24px;
+  margin: 0;
   border-radius: var(--dt-radius-full);
   background: linear-gradient(
     to right,
@@ -1927,6 +1928,9 @@ html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-pdf-page[data-re
     var(--border) var(--pct, 50%),
     var(--border) 100%
   );
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: center;
   font-family: var(--dt-font-mono);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -1973,6 +1977,7 @@ html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-pdf-page[data-re
     min-height: 44px;
   }
 
+  .lk-slider { height: 44px; }
   .lk-slider::-webkit-slider-thumb {
     width: 22px;
     height: 22px;

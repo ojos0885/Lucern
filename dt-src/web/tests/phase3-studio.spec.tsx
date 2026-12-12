@@ -265,7 +265,10 @@ describe("Phase 3 Studio (F3-1..F3-4)", () => {
       });
     });
 
-    it("edits System light/dark pairing and global prose font, previews live, and persists on Apply", async () => {
+    it("edits the active System pairing and global prose font, previews and persists immediately", async () => {
+      // The normal AppShell bootstrap applies the saved preference before editing.
+      setTheme("system");
+      expect(document.documentElement.classList.contains("theme-light")).toBe(true);
       render(
         <SettingsProvider>
           <UiSettingsProvider>

@@ -20,11 +20,35 @@ describe("Native material study target", () => {
     fireEvent.click(screen.getByTestId("goal-plan-toggle-btn"));
     fireEvent.click(await screen.findByText(/Quadrature/));
     expect(jump).toHaveBeenCalledWith(13);
-    fireEvent.change(screen.getByLabelText("Target"),{target:{value:"L0_overview"}});
+    fireEvent.click(screen.getByRole("combobox", { name: "Target" }));
+    fireEvent.click(await screen.findByRole("option", { name: "goalPlan.tier.L0.label" }));
     fireEvent.click(screen.getByText("Save"));
     await waitFor(()=>expect(request).toHaveBeenCalledWith("/api/practice/materials/sample/study-target",
       expect.objectContaining({method:"PUT",body:JSON.stringify({tier:"L0_overview",exam_date:null})})));
   });
+  it("P1-16 keeps the unsaved date and tier on retry without a second load", async () => {
+    let attempt = 0;
+    const puts: string[] = [];
+    request.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.includes("study-chapters")) return { chapters: [] };
+      if (init?.method === "PUT") {
+        puts.push(String(init.body));
+        if (++attempt === 1) throw new Error("Offline");
+      }
+      return { tier: "L2_solid80", exam_date: "" };
+    });
+    render(<GoalGradedRoadmapPanel materialId="book" />);
+    fireEvent.click(screen.getByTestId("goal-plan-toggle-btn"));
+    const date = await screen.findByLabelText("Exam date");
+    fireEvent.change(date, { target: { value: "2027-05-04" } });
+    fireEvent.click(screen.getByText("Save"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Offline");
+    expect(date).toHaveValue("2027-05-04");
+    fireEvent.click(screen.getByText("Retry"));
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved");
+    expect(puts.map(body => JSON.parse(body))).toEqual(Array(2).fill({ tier: "L2_solid80", exam_date: "2027-05-04" }));
+  });
+
   it("zero raw engineering jargon, retired partner remnants, or stale FSRS-5 copy across student-facing i18n keys", () => {
     const globalForbidden = /0-Token|0 Token|Zero-token|SYN-\d+|CMRR|外缘微诊断|懒增强|AES-256-GCM|槽位|desk partners|同桌档案|19-Weight FSRS-5|19 维 FSRS-5/i;
     const studentFsrsForbidden = /\bFSRS(?:-\d+)?\b/i;

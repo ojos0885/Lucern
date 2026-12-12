@@ -78,6 +78,7 @@ export default function KnowledgePage() {
     providers,
     uploadPolicy,
     loading,
+    hasLoaded,
     error,
     setError,
     tasksByKb,
@@ -352,7 +353,7 @@ export default function KnowledgePage() {
     async (kb: KnowledgeBase, summary: MaterialWorkSummary) => {
       const kbRef = knowledgeBaseRef(kb);
       const targetFile = summary.primaryReadableFile;
-      if (!targetFile && summary.primaryMaterialId) {
+      if (summary.primaryMaterialId) {
         try {
           const { openOrReuseReadingWorkspace } = await import(
             "@/lib/reading-workspace-reuse"
@@ -647,18 +648,18 @@ export default function KnowledgePage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => void refresh({ force: true, showSpinner: false })}
+              onClick={() => void refresh({ force: true, showSpinner: !kbs.length })}
               className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--ring)]"
             >
               {t("Retry")}
             </button>
-            <button
+            {kbs.length > 0 && <button
               type="button"
               onClick={() => setError(null)}
               className="rounded-md px-2 py-0.5 text-xs font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--card)]"
             >
               {t("Dismiss")}
-            </button>
+            </button>}
           </div>
         </div>
       )}
@@ -667,7 +668,7 @@ export default function KnowledgePage() {
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none text-[var(--muted-foreground)]" />
         </div>
-      ) : (
+      ) : !kbs.length && (error || hasLoaded === false) ? null : (
         <div className="flex min-h-0 flex-1">
           {view === "home" ? (
             <KnowledgeHome

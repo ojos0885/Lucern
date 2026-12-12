@@ -23,7 +23,9 @@ import { listKnowledgeBases } from "@/features/knowledge/api/catalog";
 import { learningLibrary } from "@/lib/learning-library";
 import type { ReadingLibraryMaterial } from "@/lib/reading-workspace-api";
 import { useStartupViewMode, type StartupViewMode } from "@/lib/startup-view";
-import type { ProseFont } from "@/lib/theme";
+import { themeChoices } from "@/features/settings/theme-choices";
+import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
+import { Slider } from "@/shared/ui/Slider";
 import { LearningProfileSettingsSection } from "@/features/pedagogy/components/LearningProfileSettingsSection";
 
 const LazyFamilyProfilesSettingsCard = dynamic(
@@ -202,6 +204,8 @@ export default function SettingsOverview() {
     language,
     responseLanguage,
     proseFont,
+    theme,
+    updateTheme,
     updateLanguage,
     updateResponseLanguage,
     updateProseFont,
@@ -225,24 +229,24 @@ export default function SettingsOverview() {
         description={t("Switch interface theme and answer typography immediately.")}
       >
         <SettingRow
+          title={t("Theme")}
+          description={t("System follows the device's light or dark appearance.")}
+          control={
+            <SegmentedChoice label={t("Theme")} value={theme}
+              options={themeChoices.map(option => ({ value: option.value, label: t(option.label) }))}
+              onChange={next => void updateTheme(next)} />
+          }
+        />
+        <SettingRow
           title={studioCopy("prose_font_title")}
           description={studioCopy("prose_font_desc")}
           control={
-            <select
-              aria-label={studioCopy("prose_font_title")}
-              value={proseFont}
-              onChange={(event) =>
-                void updateProseFont(event.target.value as ProseFont)
-              }
-              className={selectClass}
-            >
-              <option value="sans" className={selectOptionClass}>
-                {studioCopy("prose_font_sans")}
-              </option>
-              <option value="serif" className={selectOptionClass}>
-                {studioCopy("prose_font_serif")}
-              </option>
-            </select>
+            <SegmentedChoice<"sans" | "serif"> label={studioCopy("prose_font_title")} value={proseFont}
+              options={[
+                { value: "sans", label: studioCopy("prose_font_sans") },
+                { value: "serif", label: studioCopy("prose_font_serif") },
+              ]}
+              onChange={next => void updateProseFont(next)} />
           }
         />
         <div data-testid="general-inline-theme-shelf">
@@ -364,8 +368,7 @@ export default function SettingsOverview() {
           title={t("settings.sound.volumeLabel", { defaultValue: "Cue volume" })}
           control={
             <div className="flex items-center gap-3">
-              <input
-                type="range"
+              <Slider
                 data-testid="general-sound-volume-slider"
                 min={0}
                 max={100}
@@ -378,7 +381,7 @@ export default function SettingsOverview() {
                 aria-label={t("settings.sound.volumeLabel", {
                   defaultValue: "Cue volume",
                 })}
-                className="w-36 accent-[var(--primary)] disabled:opacity-40"
+                className="max-w-36 disabled:opacity-40"
               />
               <span className="w-10 text-right text-xs tabular-nums text-[var(--muted-foreground)]">
                 {Math.round(sfxVolume * 100)}%

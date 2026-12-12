@@ -3,6 +3,7 @@
 import { knowledgeBaseRef } from "@/lib/knowledge-helpers";
 import type { EmbeddingModelSelection } from "@/features/knowledge/model/types";
 
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   connectLinkedFolder as connectLinkedFolderApi,
@@ -60,6 +61,7 @@ interface LoadOptions {
 }
 
 export function useKnowledgeBases() {
+  const { t } = useTranslation();
   const [kbs, setKbs] = useState<KnowledgeBase[]>(
     () => (readCachedKnowledgeBases() as KnowledgeBase[] | undefined) ?? [],
   );
@@ -74,6 +76,8 @@ export function useKnowledgeBases() {
   );
   const [error, setError] = useState<string | null>(null);
   const hasLoadedRef = useRef(readCachedKnowledgeBases() !== undefined);
+  const [hasLoaded, setHasLoaded] = useState(hasLoadedRef.current);
+  const listRequest = useRef(0);
 
   const refreshRef = useRef<(opts?: LoadOptions) => Promise<void>>(
     async () => {},
@@ -104,7 +108,8 @@ export function useKnowledgeBases() {
 
   const load = useCallback(
     async (opts?: LoadOptions) => {
-      const showSpinner = opts?.showSpinner ?? !hasLoadedRef.current;
+      const request = ++listRequest.current;
+      const showSpinner = !hasLoadedRef.current || opts?.showSpinner === true;
       if (showSpinner) setLoading(true);
       setError(null);
       // Secondary metadata (RAG providers & upload policy) have safe defaults and
@@ -131,7 +136,10 @@ export function useKnowledgeBases() {
 
       try {
         const kbList = await listKnowledgeBases({ force: opts?.force });
+        if (request !== listRequest.current) return;
+        if (!Array.isArray(kbList)) throw new Error(t("Could not load your library."));
         const typedKbs = kbList as KnowledgeBase[];
+        setHasLoaded(true);
         hasLoadedRef.current = true;
         setKbs(typedKbs);
 
@@ -158,12 +166,12 @@ export function useKnowledgeBases() {
           }
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        if (request === listRequest.current) setError(err instanceof Error ? err.message : String(err));
       } finally {
-        if (showSpinner) setLoading(false);
+        if (request === listRequest.current) setLoading(false);
       }
     },
-    [progress],
+    [progress, t],
   );
 
   useEffect(() => {
@@ -453,6 +461,7 @@ export function useKnowledgeBases() {
     providers,
     uploadPolicy,
     loading,
+    hasLoaded,
     error,
     setError,
     progressByKb: progress.progressByKb,

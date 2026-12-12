@@ -245,7 +245,7 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
     );
   });
 
-  it("StepScaffoldCard hides title = formulas while solving, restores on complete, and renders Kit v2 + sanitized diagram_svg", () => {
+  it("StepScaffoldCard hides title = formulas while solving, restores on complete, and renders Kit v2 + sanitized diagram_svg", async () => {
     const baseSession: StepScaffoldSessionResponse = {
       session_id: "sess_kit_1",
       path_id: "path_h_math",
@@ -316,17 +316,15 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
       expect(title.textContent).toContain("台体体积公式");
       expect(title.textContent).not.toContain("S_1");
 
-      // Tier 1: diagram_svg is always default-expanded & sanitized
-      const svgWrap = screen.getByTestId("step-scaffold-diagram-svg");
-      expect(svgWrap).toBeInTheDocument();
-      expect(svgWrap.innerHTML).toContain("<polygon");
-      expect(svgWrap.innerHTML).not.toContain("<script");
+      // G7 displays the interactive kit in preference to a duplicate static figure.
+      expect(screen.queryByTestId("step-scaffold-diagram-svg")).toBeNull();
 
-      // Tier 2 (D5): desktop (>=1024px) Tier S geometric KC defaults to expanded and shows <title> in toggle label
+      // Desktop Tier S starts expanded. Only the collapsed toggle repeats the kit title.
       expect(screen.getByTestId("step-scaffold-diagram-stage")).toBeInTheDocument();
       const toggle = screen.getByTestId("step-scaffold-diagram-toggle");
       expect(toggle).toHaveAttribute("aria-expanded", "true");
-      expect(toggle.textContent).toContain("概念互动演示：棱台截面积演示");
+      expect(toggle.textContent).toContain("概念互动演示实验室");
+      expect(toggle.textContent).not.toContain("棱台截面积演示");
       const iframe = screen.getByTestId("step-scaffold-visualizer-iframe");
       expect(iframe).toHaveAttribute("sandbox", "allow-scripts");
 
@@ -334,6 +332,21 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
       fireEvent.click(toggle);
       expect(toggle).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByTestId("step-scaffold-visualizer-iframe")).toBeNull();
+
+      expect(toggle.textContent).toContain("概念互动演示：棱台截面积演示");
+
+      // Without a kit, the static fallback must still be sanitized.
+      rerender(
+        <StepScaffoldCard
+          pathId="path_h_math"
+          session={{ ...baseSession, session_id: "sess_static", visualizer_html: "" }}
+        />,
+      );
+      expect(screen.queryByTestId("step-scaffold-diagram-stage")).toBeNull();
+      const svgWrap = await screen.findByTestId("step-scaffold-diagram-svg");
+      expect(svgWrap).toBeInTheDocument();
+      expect(svgWrap.innerHTML).toContain("<polygon");
+      expect(svgWrap.innerHTML).not.toContain("<script");
 
       // Switching to a non-Tier-S session resets Tier 2 to collapsed and hides Tier 1 when diagram_svg is empty
       rerender(
@@ -372,7 +385,9 @@ describe("Phase 4.5 Batch A Frontend Guards", () => {
         writable: true,
         value: 390,
       });
-      render(<StepScaffoldCard pathId="path_h_math" session={baseSession} />);
+      await act(async () => {
+        render(<StepScaffoldCard pathId="path_h_math" session={baseSession} />);
+      });
       expect(screen.getByTestId("step-scaffold-diagram-toggle")).toHaveAttribute(
         "aria-expanded",
         "false",

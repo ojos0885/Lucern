@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { UNIFIED_BOOK_DOC_EXT_RE } from "@/lib/reading-material-display";
 import Tooltip from "@/shared/ui/Tooltip";
 import type { EmbeddingModelSelection } from "@/features/knowledge/model/types";
 
@@ -41,6 +43,11 @@ import {
 } from "@/lib/materials-library-meta";
 import FileDropZone from "./FileDropZone";
 import KnowledgeEngineIcon from "./KnowledgeEngineIcon";
+
+const ImportAndRead = dynamic(
+  () => import("@/components/chat/home/onboarding/QuickPdfDropEntry").then(module => module.QuickPdfDropEntry),
+  { ssr: false },
+);
 
 const OBSIDIAN_SOURCE = "obsidian";
 const EXAMPLE_INDEX_PATH = "/Users/you/knowledge_bases/my-kb";
@@ -110,7 +117,9 @@ export default function CreateKbModal({
   const [engineDefaultSummary, setEngineDefaultSummary] = useState<string[]>(
     [],
   );
-  const [submitting, setSubmitting] = useState(false);
+  const [creatingPack, setSubmitting] = useState(false);
+  const [openingBook, setOpeningBook] = useState(false);
+  const submitting = creatingPack || openingBook;
   const [error, setError] = useState<string | null>(null);
   const [defaultsRevision, setDefaultsRevision] = useState(0);
 
@@ -346,6 +355,8 @@ export default function CreateKbModal({
     }
   };
 
+  const singleBook = mode === "new" && provider === "native" && files.length === 1 &&
+    selection.validFiles.length === 1 && UNIFIED_BOOK_DOC_EXT_RE.test(files[0].name) ? files[0] : null;
   const submitLabel =
     mode === "new"
       ? t("Create")
@@ -365,7 +376,7 @@ export default function CreateKbModal({
       closeOnBackdrop={!submitting}
       closeOnEscape={!submitting}
       footer={
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
@@ -378,10 +389,12 @@ export default function CreateKbModal({
             type="button"
             onClick={() => void handleSubmit()}
             disabled={!canSubmit}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-40 ${
+              singleBook ? "border border-border text-foreground hover:bg-muted" : "bg-primary text-primary-foreground"
+            }`}
           >
-            {submitting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {creatingPack ? (
+              <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" />
             ) : mode === "new" ? (
               <Plus size={14} />
             ) : (
@@ -389,6 +402,13 @@ export default function CreateKbModal({
             )}
             {submitLabel}
           </button>
+          {singleBook && (
+            <ImportAndRead key={`${singleBook.name}:${singleBook.lastModified}`} selectedBook={{
+              file: singleBook, title: trimmed, subject,
+              disabled: submitting || !trimmed || !isValidKbName(trimmed) || duplicateNonEmptyName,
+              onBusy: setOpeningBook,
+            }} />
+          )}
         </div>
       }
     >
@@ -399,84 +419,6 @@ export default function CreateKbModal({
           disabled={submitting}
           t={t}
         />
-
-        <div>
-          <label className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]">
-            {t("materialsLibrary.createNameLabel", {
-              defaultValue: "Material pack name",
-            })}
-          </label>
-          <input
-            value={name}
-            onChange={(event) => handleNameChange(event.target.value)}
-            autoFocus
-            disabled={submitting}
-            placeholder={t("materialsLibrary.createNamePlaceholder", {
-              defaultValue: "e.g. Calculus I / Mechanics Notes",
-            })}
-            aria-invalid={nameProblems.length > 0 || duplicateNonEmptyName}
-            className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--ring)] disabled:opacity-50"
-          />
-          {nameProblems.length > 0 && (
-            <p className="mt-1 text-xs text-[var(--danger-text)]">
-              {t(
-                "A knowledge base name cannot contain {{chars}} — these separate paths and URLs.",
-                { chars: nameProblems.join(" ") },
-              )}
-            </p>
-          )}
-          {nameProblems.length === 0 && duplicateNonEmptyName && (
-            <p className="mt-1 text-xs text-[var(--danger-text)]">
-              {t("materialsLibrary.duplicateNameError", {
-                name: trimmed,
-                defaultValue:
-                  "A material pack named “{{name}}” already exists. Choose a different name or delete the existing pack first.",
-              })}
-            </p>
-          )}
-        </div>
-
-        {/* Optional Subject selector */}
-        <div>
-          <div className="mb-1.5 text-xs font-medium text-[var(--muted-foreground)]">
-            {t("materialsLibrary.subjectLabel", { defaultValue: "Subject" })}
-          </div>
-          <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-2.5">
-            {MATERIAL_SUBJECT_GROUPS.map((group) => (
-              <div key={group.id} className="space-y-1">
-                <div className="text-xs font-medium text-[var(--muted-foreground)]">
-                  {t(group.labelKey, { defaultValue: group.defaultLabel })}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {group.subjects.map((item) => {
-                    const selected = subject === item;
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        disabled={submitting}
-                        aria-pressed={selected}
-                        onClick={() => {
-                          setSubject(item);
-                          setSubjectPickedManually(true);
-                        }}
-                        className={`inline-flex min-h-[32px] items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                          selected
-                            ? `border-[var(--primary)] ${SUBJECT_META[item].badgeClass}`
-                            : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground-secondary)] hover:border-[var(--ring)]"
-                        }`}
-                      >
-                        {t(SUBJECT_META[item].labelKey, {
-                          defaultValue: SUBJECT_META[item].defaultLabel,
-                        })}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
 
         {mode === "new" ? (
           <NewModeFields
@@ -523,6 +465,88 @@ export default function CreateKbModal({
             t={t}
           />
         )}
+
+        <details className="space-y-3" open={mode !== "new" || nameProblems.length > 0 || duplicateNonEmptyName || undefined}>
+          <summary className="cursor-pointer py-2 text-sm font-medium text-foreground">
+            {t("library.organize")}{name.trim() ? ` · ${name.trim()}` : ""}
+          </summary>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]">
+              {t("materialsLibrary.createNameLabel", {
+                defaultValue: "Material pack name",
+              })}
+            </label>
+            <input
+              value={name}
+              onChange={(event) => handleNameChange(event.target.value)}
+              disabled={submitting}
+              placeholder={t("materialsLibrary.createNamePlaceholder", {
+                defaultValue: "e.g. Calculus I / Mechanics Notes",
+              })}
+              aria-invalid={nameProblems.length > 0 || duplicateNonEmptyName}
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--ring)] disabled:opacity-50"
+            />
+            {nameProblems.length > 0 && (
+              <p className="mt-1 text-xs text-[var(--danger-text)]">
+                {t(
+                  "A knowledge base name cannot contain {{chars}} — these separate paths and URLs.",
+                  { chars: nameProblems.join(" ") },
+                )}
+              </p>
+            )}
+            {nameProblems.length === 0 && duplicateNonEmptyName && (
+              <p className="mt-1 text-xs text-[var(--danger-text)]">
+                {t("materialsLibrary.duplicateNameError", {
+                  name: trimmed,
+                  defaultValue:
+                    "A material pack named “{{name}}” already exists. Choose a different name or delete the existing pack first.",
+                })}
+              </p>
+            )}
+          </div>
+
+          {/* Optional Subject selector */}
+          <div>
+            <div className="mb-1.5 text-xs font-medium text-[var(--muted-foreground)]">
+              {t("materialsLibrary.subjectLabel", { defaultValue: "Subject" })}
+            </div>
+            <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-2.5">
+              {MATERIAL_SUBJECT_GROUPS.map((group) => (
+                <div key={group.id} className="space-y-1">
+                  <div className="text-xs font-medium text-[var(--muted-foreground)]">
+                    {t(group.labelKey, { defaultValue: group.defaultLabel })}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.subjects.map((item) => {
+                      const selected = subject === item;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          disabled={submitting}
+                          aria-pressed={selected}
+                          onClick={() => {
+                            setSubject(item);
+                            setSubjectPickedManually(true);
+                          }}
+                          className={`inline-flex min-h-[32px] items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                            selected
+                              ? `border-[var(--primary)] ${SUBJECT_META[item].badgeClass}`
+                              : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground-secondary)] hover:border-[var(--ring)]"
+                          }`}
+                        >
+                          {t(SUBJECT_META[item].labelKey, {
+                            defaultValue: SUBJECT_META[item].defaultLabel,
+                          })}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </details>
 
         {error && (
           <div className="rounded-lg border border-[var(--border)] bg-[var(--warning-surface)] px-3 py-2 text-xs text-[var(--danger-text)]">

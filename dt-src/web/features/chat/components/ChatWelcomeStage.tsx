@@ -11,17 +11,7 @@ import {
 
 const ContinueLearning = dynamic(
   () => import("@/components/chat/home/ContinueLearning"),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        aria-hidden="true"
-        className="mx-auto w-full max-w-[960px] px-6 pb-3 pt-6"
-      >
-        <div className="h-[132px] w-full rounded-2xl border border-[var(--border)] bg-[var(--card)]" />
-      </div>
-    ),
-  },
+  { ssr: false },
 );
 
 const AmbientAutopilotStrip = dynamic(
@@ -105,6 +95,7 @@ function ColdStartupRedirect({ needsModelSetup }: { needsModelSetup: boolean }) 
 export const ChatWelcomeStage = memo(function ChatWelcomeStage({
   needsModelSetup = false,
   minimalHome = false,
+  showReadingHistory = false,
   llmOptionsReady = true,
   wizardReopenSignal = 0,
   wizardDismissed,
@@ -114,6 +105,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
 }: {
   needsModelSetup?: boolean;
   minimalHome?: boolean;
+  showReadingHistory?: boolean;
   llmOptionsReady?: boolean;
   wizardReopenSignal?: number;
   wizardDismissed?: boolean;
@@ -182,13 +174,14 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
           <QuickstartSamplePackCard variant="chat" />
         </>
       ) : minimalHome ? (
-        <div className="mx-auto w-full max-w-[960px] px-6 pb-2 pt-8">
+        <div className="mx-auto w-full max-w-[960px] px-6 pt-[var(--dt-space-xl)] pb-[var(--dt-space-sm)] lg:pr-56">
           <h1
             id="learning-start-title"
             className="font-serif text-[clamp(26px,3vw,32px)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--foreground)]"
           >
             {t("Start with a book")}
           </h1>
+          {showReadingHistory && <ContinueLearning resumeOnly />}
         </div>
       ) : (
         <>

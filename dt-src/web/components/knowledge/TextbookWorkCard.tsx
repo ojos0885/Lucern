@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import Tooltip from "@/shared/ui/Tooltip";
 import {
-  formatFileSize,
   knowledgeBaseRef,
   progressMessage,
   resolveDocReadinessState,
@@ -81,7 +80,7 @@ export default function TextbookWorkCard({
   const isExternalReadable =
     kb.metadata?.type === "obsidian" || kb.metadata?.type === "kiwix";
   const hasReadableFile =
-    Boolean(summary.primaryReadableFile) ||
+    Boolean(summary.primaryMaterialId || summary.primaryReadableFile) ||
     (!filesLoaded && summary.fileCount > 0) ||
     isExternalReadable;
   const canAsk =
@@ -89,28 +88,8 @@ export default function TextbookWorkCard({
     cardStatus.kind !== "empty" &&
     rawStatus !== "initializing";
 
-  const firstFileLabel = summary.files[0]?.name
-    ? summary.files[0].name.split("/").pop() || summary.files[0].name
-    : null;
-
-  const filePreviewText =
-    summary.files.length === 1 && firstFileLabel
-      ? firstFileLabel
-      : summary.files.length > 1 && firstFileLabel
-        ? t("materialsLibrary.extraFilesSummary", {
-            first: firstFileLabel,
-            rest: summary.files.length - 1,
-            total: summary.files.length,
-            defaultValue: "{{first}} · {{total}} files",
-          })
-        : summary.fileCount === 1
-          ? t("materialsLibrary.fileCountOne", { defaultValue: "1 file" })
-          : summary.fileCount > 1
-            ? t("materialsLibrary.fileCount", {
-                count: summary.fileCount,
-                defaultValue: "{{count}} files",
-              })
-            : t("materialsLibrary.statusEmpty", { defaultValue: "No files yet" });
+  const title = summary.primary?.title || kb.name;
+  const file = summary.primaryReadableFile?.name;
 
   const readButton = (
     <button
@@ -148,7 +127,7 @@ export default function TextbookWorkCard({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-snug text-[var(--foreground)]">
-                {kb.name}
+                {title}
               </h3>
               {kb.is_default && (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs font-medium text-[var(--accent-foreground)]">
@@ -199,9 +178,10 @@ export default function TextbookWorkCard({
                   })}
                 </span>
               )}
-              {summary.totalBytes > 0 && (
-                <span>{formatFileSize(summary.totalBytes)}</span>
+              {summary.primary && !summary.primary.pages && summary.primary.count && (
+                <span>{t("{{count}} sections", { count: summary.primary.count })}</span>
               )}
+              {summary.primary?.state && <span>{t(summary.primary.state)}</span>}
               {kb.assigned && kb.provenance_label && (
                 <span className="truncate">{kb.provenance_label}</span>
               )}
@@ -209,10 +189,13 @@ export default function TextbookWorkCard({
           </div>
         </div>
 
-        {/* Real file / book names preview */}
-        <p className="truncate text-[13px] text-[var(--foreground-secondary)]">
-          {filePreviewText}
-        </p>
+        {file && file !== title ? (
+          <p className="truncate text-xs text-[var(--foreground-secondary)]">{file}</p>
+        ) : !filesLoaded && summary.fileCount > 0 ? (
+          <p className="text-xs text-[var(--muted-foreground)]">
+            {t("{{count}} files", { count: summary.fileCount })}
+          </p>
+        ) : null}
 
         {/* Human-readable index status */}
         <div className="space-y-2">
@@ -284,7 +267,6 @@ export default function TextbookWorkCard({
             const liveProgress = kb.progress ?? kb.statistics?.progress;
             const liveStageLabel = liveProgress ? progressMessage(liveProgress, t) : undefined;
             const rawPercent = cardStatus.percent;
-            const barWidth = rawPercent !== undefined ? Math.max(4, Math.min(100, rawPercent)) : 32;
             return (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--info-foreground)] tabular-nums">
@@ -303,11 +285,11 @@ export default function TextbookWorkCard({
                   </span>
                 </div>
                 {liveStageLabel && (
-                  <p className="truncate text-[11px] text-[var(--muted-foreground)]">
+                  <p className="truncate text-xs text-[var(--muted-foreground)]">
                     {liveStageLabel}
                   </p>
                 )}
-                <div
+                {rawPercent !== undefined && (<div
                   role="progressbar"
                   aria-label={t("materialsLibrary.statusParsingIndeterminate", {
                     defaultValue: "Parsing…",
@@ -318,14 +300,10 @@ export default function TextbookWorkCard({
                   className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]"
                 >
                   <div
-                    className={`h-full rounded-full bg-[var(--primary)] transition-[width] duration-500 ease-out ${
-                      rawPercent === undefined || rawPercent < 100
-                        ? "animate-pulse motion-reduce:animate-none"
-                        : ""
-                    }`}
-                    style={{ width: `${barWidth}%` }}
+                    className="h-full rounded-full bg-[var(--primary)]"
+                    style={{ width: `${rawPercent}%` }}
                   />
-                </div>
+                </div>)}
               </div>
             );
           })()}

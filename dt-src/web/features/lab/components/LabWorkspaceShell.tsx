@@ -337,7 +337,7 @@ export function LabWorkspaceShell({
   ];
 
   return (
-    <div data-testid="lab-workspace-shell" className="space-y-2.5">
+    <div data-testid="lab-workspace-shell" data-lab-shell="" className="min-w-0 space-y-2.5">
       {/* Unified Warm-Paper Top Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5">
         <div

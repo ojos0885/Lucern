@@ -11,7 +11,6 @@ import { useAuthStatus } from '@/hooks/useAuthStatus'
 import { useLearningIndex } from '@/hooks/useLearningIndex'
 import { useLLMOptions } from '@/hooks/useLLMOptions'
 import { useModules } from '@/hooks/useModules'
-import { LearningCreateMenu } from './LearningCreateMenu'
 import { scopedUrl } from '@/lib/workspace-scope'
 import {
   masterySessionRoute,
@@ -66,7 +65,6 @@ export function LearningDashboard() {
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(24)
   const [view, setView] = useState<'library' | 'history'>('library')
-  const [heroOwnsPrimaryCta, setHeroOwnsPrimaryCta] = useState(false)
 
   const selectedSurface = LEARNING_SURFACES.find(surface => surface.kind === kind)
   const todos = learningTodos(sources)
@@ -77,7 +75,6 @@ export function LearningDashboard() {
       back={false}
       title={t('navigation.learning')}
       subtitle={t('navigation.learningDescription')}
-      action={<LearningCreateMenu variant={heroOwnsPrimaryCta ? 'secondary' : 'primary'} />}
     >
       {dashboardBooting ? (
         <LearningSkeleton count={4} />
@@ -101,7 +98,7 @@ export function LearningDashboard() {
       )}
       <LearningCockpitHero
         sources={sources}
-        onPrimaryCtaInHeroChange={setHeroOwnsPrimaryCta}
+        sourcesIncomplete={failed.length > 0}
       />
       {canMasteryStem && (
         <StemAtlasCatalogPanel

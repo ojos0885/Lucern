@@ -31,10 +31,17 @@ vi.mock("@/lib/use-animated-number", () => ({
   useAnimatedNumber: (val: number) => val,
 }));
 
+const loadStats = vi.hoisted(() => vi.fn());
+const loadQueue = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/closed-loop-api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/closed-loop-api")>(),
+  fetchClosedLoopStats: loadStats,
+}));
 vi.mock("@/lib/practice-api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/practice-api")>();
   return {
     ...actual,
+    getUnifiedTodayQueue: loadQueue,
     getPracticeMomentum: vi.fn(),
     recordLearningXpEvent: vi.fn(),
   };
@@ -57,6 +64,8 @@ describe("Round 51 Gemini Learning alignment", () => {
     vi.clearAllMocks();
     localStorage.clear();
     await initI18n("en");
+    loadStats.mockResolvedValue({ due_mistakes_count: 0 });
+    loadQueue.mockResolvedValue({ total_due: 0, breakdown: {} });
     vi.mocked(practiceApi.getPracticeMomentum).mockResolvedValue({ ...momentumTotals,
       comboCount: 0,
       shieldAvailable: false,
@@ -112,7 +121,16 @@ describe("Round 51 Gemini Learning alignment", () => {
     expect(screen.queryByTestId("guided-followup-bar")).toBeNull();
   });
 
-  it("keeps the resume and review cards visible without the retired momentum strip", () => {
+  it("P1-13 never declares an unavailable queue cleared and retries in place", async () => {
+    loadQueue.mockRejectedValueOnce(new Error("offline"));
+    render(<LearningCockpitHero sources={EMPTY_SOURCES} />);
+    expect(await screen.findByText("Some tasks could not be loaded.")).toBeVisible();
+    expect(screen.queryByText("All caught up for now")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("All caught up for now")).toBeVisible();
+  });
+
+  it("keeps the resume and review cards visible without the retired momentum strip", async () => {
     localStorage.setItem("dt_study_style", "partner");
     render(<LearningCockpitHero sources={EMPTY_SOURCES} />);
 
@@ -129,6 +147,7 @@ describe("Round 51 Gemini Learning alignment", () => {
     expect(screen.queryByText("Shield charging")).toBeNull();
     expect(screen.queryByTestId("cockpit-xp-toggle")).toBeNull();
     expect(screen.queryByTestId("cockpit-momentum-strip")).toBeNull();
-    expect(screen.getByText("All caught up for now")).toBeInTheDocument();
+    expect(screen.queryByText("All caught up for now")).not.toBeInTheDocument();
+    expect(await screen.findByText("All caught up for now")).toBeInTheDocument();
   });
 });

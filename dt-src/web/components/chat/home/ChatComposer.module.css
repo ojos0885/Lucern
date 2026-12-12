@@ -101,6 +101,19 @@
   margin: 0;
   padding-inline: var(--dt-space-sm);
 }
+.readerBook {
+  display: inline-flex;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  max-inline-size: 36%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dt-space-xs);
+  padding-inline: var(--dt-space-xs);
+  border-radius: var(--dt-radius-md);
+  color: var(--muted-foreground);
+}
+.readerBook:hover { color: var(--foreground); background: var(--muted); }
 .readerMore {
   display: inline-grid;
   place-items: center;
@@ -133,10 +146,16 @@
 }
 @container chat-composer (max-width: 350px) {
   .readerScope [data-scope] { padding-inline: var(--dt-space-xs); }
-  .readerScope [data-scope] svg { display: none; }
+  .readerScope [data-scope] svg, .readerBook span { display: none; }
 }
 @media (pointer: coarse), (hover: none) {
-  .readerMore, .readerScope button, .toolbar[data-reader-tools] :is([data-tools-trigger], [data-composer-math-trigger], [data-composer-send]) {
+  .readerDock[data-reader-input] { padding-inline: var(--dt-space-sm); }
+  .readerScope { padding-inline: var(--dt-space-xs); gap: 0; }
+  @container chat-composer (max-width: 350px) {
+    .readerScope [data-scope] { padding-inline: var(--dt-space-2xs); }
+  }
+  .readerScope [role="radiogroup"] { gap: 0; }
+  .readerMore, .readerScope button, .toolbar[data-reader-tools] button {
     min-block-size: 44px;
     min-inline-size: 44px;
   }

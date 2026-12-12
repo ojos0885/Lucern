@@ -322,16 +322,12 @@ export default function KnowledgeHome({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className="space-y-5"
+        className="min-h-full space-y-3"
       >
         <PageHeader
           icon={BookOpen}
           title={t("materialsLibrary.title", {
             defaultValue: "Materials Library",
-          })}
-          description={t("materialsLibrary.description", {
-            defaultValue:
-              "Manage your textbooks, handouts, and study materials to read or ask questions anytime.",
           })}
           action={
             <button
@@ -348,27 +344,12 @@ export default function KnowledgeHome({
           }
         />
 
-        {/* Drag-and-drop PDF auto-import strip (shown when library has items; empty state covers initial upload) */}
         {kbs.length > 0 && (
-          <div
-            data-testid="materials-drop-banner"
-            className={`flex items-center gap-2.5 rounded-[var(--dt-radius-lg)] border border-dashed px-4 py-2.5 text-xs transition-colors ${
-              dragActive
-                ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]"
-            }`}
-          >
-            <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              {dragActive
-                ? t("materialsLibrary.dropActive", {
-                    defaultValue: "Release to import into Materials Library",
-                  })
-                : t("materialsLibrary.dropHint", {
-                    defaultValue:
-                      "Drop PDF textbooks or handouts here to create and index a pack automatically",
-                  })}
-            </span>
+          <div data-testid="materials-drop-banner" className={dragActive
+            ? "rounded-lg border border-dashed border-primary bg-accent p-3 text-sm text-accent-foreground"
+            : "flex items-center gap-2 text-xs text-muted-foreground"}>
+            <Upload size={14} aria-hidden="true" />
+            {dragActive ? t("materialsLibrary.dropActive") : t("materialsLibrary.dropHint")}
           </div>
         )}
 
@@ -476,16 +457,6 @@ export default function KnowledgeHome({
                   "Drop a PDF textbook here or click Import to read with citations and ask grounded questions.",
               })}
             </p>
-            <button
-              type="button"
-              onClick={onCreate}
-              className={`mt-5 ${pageActionClass("secondary")}`}
-            >
-              <Plus size={14} aria-hidden="true" />
-              {t("materialsLibrary.importBtn", {
-                defaultValue: "Import textbook / pack",
-              })}
-            </button>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="rounded-[var(--dt-radius-xl)] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-10 text-center">

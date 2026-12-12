@@ -71,7 +71,7 @@ afterEach(() => {
   resetStudioChromeForTest();
 });
 
-it("offers resume and review actions with readiness and coverage gauges", () => {
+it("offers resume and review actions with separate activity and material counts", () => {
   const sources: LearningSources = {
     books: [
       {
@@ -109,7 +109,9 @@ it("offers resume and review actions with readiness and coverage gauges", () => 
   // Card 2: Attention queue (2 due reviews)
   expect(screen.getAllByText("2 due").length).toBeGreaterThan(0);
   expect(screen.getByText("studio.cockpit.readinessGauge")).toBeInTheDocument();
-  expect(screen.getByText("studio.cockpit.coverageGauge")).toBeInTheDocument();
+  expect(screen.queryByText("studio.cockpit.coverageGauge")).toBeNull();
+  expect(screen.getByText("Learning history").nextElementSibling).toHaveTextContent(/^\d+$/);
+  expect(screen.getByText("Textbooks and materials").nextElementSibling).toHaveTextContent(/^\d+$/);
 
   const reviewQueue = screen.getByText("studio.cockpit.openReviewQueue", { selector: "summary" });
   fireEvent.click(reviewQueue);

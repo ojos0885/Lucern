@@ -47,10 +47,10 @@ const noOwner = () => null;
 
 export function LearningCockpitHero({
   sources,
-  onPrimaryCtaInHeroChange,
+  sourcesIncomplete = false,
 }: {
   sources: LearningSources;
-  onPrimaryCtaInHeroChange?: (active: boolean) => void;
+  sourcesIncomplete?: boolean;
 }) {
   const { t } = useTranslation();
   const { learningPolicy } = useAuthStatus();
@@ -59,6 +59,9 @@ export function LearningCockpitHero({
   const chatSurfaceAllowed =
     !learningPolicy || learningPolicy.allowedSurfaces.includes("chat");
   const practiceAvailable = chatSurfaceAllowed && modules.available(`${LEARNING_HUB}/practice`);
+  const [queueStatus, setQueueStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [queueAttempt, setQueueAttempt] = useState(0);
+  const [resumeFailed, setResumeFailed] = useState(false);
   const [loopStats, setLoopStats] = useState<ClosedLoopStats | null>(null);
   const [unifiedQueue, setUnifiedQueue] = useState<UnifiedTodayQueue | null>(null);
   const [trackedOwner, setTrackedOwner] = useState(owner);
@@ -76,6 +79,10 @@ export function LearningCockpitHero({
 
   if (trackedOwner !== owner) {
     setTrackedOwner(owner);
+    setQueueStatus("loading");
+    setUnifiedQueue(null);
+    setLoopStats(null);
+    setResumeFailed(false);
     const cached = owner
       ? readClientCache<ContinueLearningResponse>(continueCacheKey(owner)) ?? null
       : null;
@@ -91,11 +98,13 @@ export function LearningCockpitHero({
     void fetchContinueLearning(owner)
       .then((data) => {
         if (!alive || recoveryPrincipal() !== owner) return;
+        setResumeFailed(false);
         setContinuePayload(data);
         setContinueResolvedOwner(owner);
       })
       .catch(() => {
         if (alive && recoveryPrincipal() === owner) {
+          setResumeFailed(true);
           setContinueResolvedOwner(owner);
         }
       });
@@ -110,33 +119,35 @@ export function LearningCockpitHero({
 
   useEffect(() => {
     if (!practiceAvailable) return;
-    let alive = true;
+    let newest = 0;
     const loadLoop = () => {
-      void fetchClosedLoopStats()
-        .then((res) => {
-          if (alive) setLoopStats(res);
-        })
-        .catch(() => {});
-      void Promise.resolve(getUnifiedTodayQueue?.())
-        .then((res) => {
-          if (alive && res && typeof res.total_due === "number") {
-            setUnifiedQueue(res);
-          }
-        })
-        .catch(() => {});
+      const request = ++newest;
+      setQueueStatus("loading");
+      void Promise.allSettled([
+        fetchClosedLoopStats(),
+        getUnifiedTodayQueue(),
+      ]).then(([stats, queue]) => {
+        if (request !== newest) return;
+        const nextStats = stats.status === "fulfilled" ? stats.value : null;
+        const nextQueue = queue.status === "fulfilled" && Number.isFinite(queue.value?.total_due)
+          ? queue.value : null;
+        setLoopStats(nextStats);
+        setUnifiedQueue(nextQueue);
+        setQueueStatus(nextStats && nextQueue ? "ready" : "error");
+      });
     };
     loadLoop();
     const unsub = subscribeClosedLoopUpdates(loadLoop);
     return () => {
-      alive = false;
+      newest++;
       unsub();
     };
-  }, [owner, practiceAvailable]);
+  }, [owner, practiceAvailable, queueAttempt]);
 
   const libraryItems = learningLibrary(sources);
   const historyItems = learningHistory(sources);
   const fallbackItem =
-    libraryItems[0] ?? recentLearningActivity(sources)[0] ?? null;
+    recentLearningActivity(sources)[0] ?? libraryItems[0] ?? null;
   const fallbackSurface = fallbackItem ? learningSurface(fallbackItem.kind) : null;
 
   const b02Resume = continuePayload?.resume ?? null;
@@ -192,20 +203,11 @@ export function LearningCockpitHero({
   );
   const masteryRatio =
     masteryTotals.total > 0 ? masteryTotals.mastered / masteryTotals.total : 0;
-  const engagementRatio =
-    libraryItems.length > 0
-      ? Math.min(1, historyItems.length / libraryItems.length)
-      : 0;
-
+  const attentionStatus = sourcesIncomplete ? "error" : practiceAvailable ? queueStatus : "ready";
   const showSmartNextAction =
-    practiceAvailable && (dueMistakesCount >= 5 || attentionCount >= 6);
-  const showQuickstartCard =
-    practiceAvailable && libraryItems.length === 0 && dueMistakesCount === 0;
-  const hasHeroPrimaryCta = showSmartNextAction;
-
-  useEffect(() => {
-    onPrimaryCtaInHeroChange?.(hasHeroPrimaryCta);
-  }, [hasHeroPrimaryCta, onPrimaryCtaInHeroChange]);
+    practiceAvailable && attentionStatus === "ready" && (dueMistakesCount >= 5 || attentionCount >= 6);
+  const showQuickstartCard = practiceAvailable && attentionStatus === "ready" &&
+    !resumeCard && !resumeFailed && !continueLoading && libraryItems.length === 0 && attentionCount === 0;
 
   return (
     <section
@@ -232,7 +234,16 @@ export function LearningCockpitHero({
           dueMistakesCount={dueMistakesCount}
           unifiedQueue={unifiedQueue}
           masteryRatio={masteryRatio}
-          engagementRatio={engagementRatio}
+          historyCount={historyItems.length}
+          materialCount={libraryItems.length}
+          resumeFailed={resumeFailed}
+          attentionStatus={attentionStatus}
+          sourcesIncomplete={sourcesIncomplete}
+          primaryElsewhere={showSmartNextAction || showQuickstartCard}
+          onRetry={() => {
+            if (resumeFailed) setContinueAttempt(value => value + 1);
+            if (queueStatus === "error") setQueueAttempt(value => value + 1);
+          }}
         />
       </div>
 

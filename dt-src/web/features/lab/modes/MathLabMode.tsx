@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { WarmSelect } from "@/shared/ui/WarmSelect";
+import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
+import { Slider } from "@/shared/ui/Slider";
 import { Layers } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import InteractiveMathLab from "@/components/visualize/InteractiveMathLab";
@@ -237,8 +240,7 @@ export default function MathLabMode({
             <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2">
               <label className="inline-flex items-center gap-2">
                 <span className="text-[var(--muted-foreground)]">{t("lab.math.secantStep")}</span>
-                <input
-                  type="range"
+                <Slider
                   min={0.05}
                   max={2.5}
                   step={0.05}
@@ -252,7 +254,7 @@ export default function MathLabMode({
                       },
                     })
                   }
-                  className="w-36 accent-[var(--primary)]"
+                  className="max-w-36"
                 />
                 <span className="tabular-nums text-[var(--primary)]">
                   <InlineMathText text={`$h = ${payload.tangent.secant_h.toFixed(2)}$`} />
@@ -297,30 +299,23 @@ export default function MathLabMode({
                   className="w-20 rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 font-mono tabular-nums text-xs"
                 />
               </label>
-              <label className="inline-flex items-center gap-1.5">
-                <span className="text-[var(--muted-foreground)]">{t("lab.math.riemannRule")}</span>
-                <select
+              <div className="inline-flex items-center gap-1.5">
+                <span className="text-muted-foreground">{t("lab.math.riemannRule")}</span>
+                <WarmSelect ariaLabel={t("lab.math.riemannRule")} sizeVariant="sm"
                   value={payload.integral.riemann_rule ?? "none"}
-                  onChange={(e) =>
-                    onPayloadChange({
-                      ...payload,
-                      integral: {
-                        ...payload.integral!,
-                        riemann_rule: e.target.value as NonNullable<
-                          MathLabPayloadV2["integral"]
-                        >["riemann_rule"],
-                      },
-                    })
-                  }
-                  className="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs"
-                >
-                  <option value="none">{t("lab.math.riemannNone")}</option>
-                  <option value="left">{t("lab.math.riemannLeft")}</option>
-                  <option value="mid">{t("lab.math.riemannMid")}</option>
-                  <option value="right">{t("lab.math.riemannRight")}</option>
-                  <option value="trapezoid">{t("lab.math.riemannTrapezoid")}</option>
-                </select>
-              </label>
+                  options={[
+                    { value: "none", label: t("lab.math.riemannNone") },
+                    { value: "left", label: t("lab.math.riemannLeft") },
+                    { value: "mid", label: t("lab.math.riemannMid") },
+                    { value: "right", label: t("lab.math.riemannRight") },
+                    { value: "trapezoid", label: t("lab.math.riemannTrapezoid") },
+                  ]}
+                  onChange={rule => onPayloadChange({
+                    ...payload,
+                    integral: { ...payload.integral!, riemann_rule: rule as NonNullable<MathLabPayloadV2["integral"]>["riemann_rule"] },
+                  })}
+                />
+              </div>
               {payload.integral.riemann_rule && payload.integral.riemann_rule !== "none" && (
                 <label className="inline-flex items-center gap-1.5">
                   <span className="text-[var(--muted-foreground)]">
@@ -350,29 +345,17 @@ export default function MathLabMode({
 
           {payload.series?.enabled && (
             <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2">
-              <label className="inline-flex items-center gap-1.5">
-                <span className="text-[var(--muted-foreground)]">{t("lab.math.seriesKind")}</span>
-                <select
-                  value={payload.series.kind}
-                  onChange={(e) =>
-                    onPayloadChange({
-                      ...payload,
-                      series: {
-                        ...payload.series!,
-                        kind: e.target.value as "taylor" | "fourier",
-                      },
-                    })
-                  }
-                  className="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs"
-                >
-                  <option value="taylor">{t("lab.math.seriesTaylor")}</option>
-                  <option value="fourier">{t("lab.math.seriesFourier")}</option>
-                </select>
-              </label>
+              <SegmentedChoice<"taylor" | "fourier">
+                label={t("lab.math.seriesKind")} value={payload.series.kind}
+                options={[
+                  { value: "taylor", label: t("lab.math.seriesTaylor") },
+                  { value: "fourier", label: t("lab.math.seriesFourier") },
+                ]}
+                onChange={kind => onPayloadChange({ ...payload, series: { ...payload.series!, kind } })}
+              />
               <label className="inline-flex items-center gap-2">
                 <span className="text-[var(--muted-foreground)]">{t("lab.math.seriesOrder")}</span>
-                <input
-                  type="range"
+                <Slider
                   min={1}
                   max={12}
                   step={1}
@@ -383,7 +366,7 @@ export default function MathLabMode({
                       series: { ...payload.series!, order: Number(e.target.value) },
                     })
                   }
-                  className="w-32 accent-[var(--primary)]"
+                  className="max-w-32"
                 />
                 <span className="tabular-nums text-[var(--primary)]">
                   <InlineMathText text={`$N = ${payload.series.order}$`} />
@@ -394,12 +377,9 @@ export default function MathLabMode({
         </div>
       )}
 
-      {/* Free Expression & Dynamic Slider Editor */}
-      {showEditor && <MathExprEditor payload={payload} onChange={onPayloadChange} />}
-
-      {/* Interactive 60fps Warm-Paper Coordinate Canvas */}
       <InteractiveMathLab
         payload={payload}
+        editor={showEditor ? <MathExprEditor payload={payload} onChange={onPayloadChange} /> : null}
         title={title}
         compact={compact}
         hideFollowupButton={hideFollowupButton}

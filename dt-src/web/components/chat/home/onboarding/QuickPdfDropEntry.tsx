@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/Button";
+import { inferMaterialSubject, type MaterialSubject } from "@/lib/material-subjects";
 import { randomUuid } from "@/lib/random-uuid";
 import { recordBetaEvent } from "@/lib/beta-telemetry";
 import { readingCollectionRoute } from "@/lib/learning-routes";
@@ -16,8 +17,13 @@ import { activeWorkspaceId } from "@/lib/workspace-scope";
 export function QuickPdfDropEntry({
   surface = "reading",
   variant = "dropzone",
+  selectedBook,
 }: {
   surface?: "chat" | "reading";
+  selectedBook?: {
+    file: File; title: string; subject: MaterialSubject; disabled: boolean;
+    onBusy: (busy: boolean) => void;
+  };
   variant?: "dropzone" | "button" | "quiet";
 }) {
   const { t } = useTranslation();
@@ -27,6 +33,7 @@ export function QuickPdfDropEntry({
   const uploaded = useRef<{
     file: File;
     document: { material_id: string; title: string };
+    subject: MaterialSubject;
     scope: string;
     owner: number;
     requestId: string;
@@ -37,7 +44,7 @@ export function QuickPdfDropEntry({
 
   async function openFile(file?: File) {
     if (!file || running.current) return;
-    if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
+    if (!selectedBook && !/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
       setError(t("onboarding.pdfOnly"));
       return;
     }
@@ -46,25 +53,28 @@ export function QuickPdfDropEntry({
     const owner = recoveryPrincipalVersion();
     const stillCurrent = () => !attempt.signal.aborted && scope === activeWorkspaceId() && owner === recoveryPrincipalVersion();
     running.current = attempt;
+    selectedBook?.onBusy(true);
     setError("");
     setProgress(0);
     void recordBetaEvent("first_pdf_drop_started", { meta: { surface } });
     try {
       const saved = uploaded.current;
-      const material =
-        saved?.file === file && saved.scope === scope && saved.owner === owner
-          ? saved.document
-          : await ingestUnifiedBook(file, {
-              reuse: true,
-              onProgress: setProgress,
-              signal: attempt.signal,
-            }).then((res) => ({
-              material_id: res.material_id,
-              title: file.name.replace(/\.pdf$/i, ""),
-            }));
+      const title = selectedBook?.title || file.name.replace(/\.pdf$/i, "");
+      const subject = selectedBook?.subject ?? inferMaterialSubject(title, [file.name]);
+      const cached = saved?.file === file && saved.scope === scope && saved.owner === owner &&
+        saved.document.title === title && saved.subject === subject ? saved : null;
+      const id = cached?.document.material_id ?? (await ingestUnifiedBook(file, {
+        reuse: true,
+        ...(selectedBook ? { kbName: title, title } : {}),
+        subjectId: subject,
+        onProgress: setProgress,
+        signal: attempt.signal,
+      })).material_id;
+      if (!id) throw new Error(t("Upload failed"));
+      const material = { material_id: id, title };
       if (!stillCurrent()) return;
-      const requestId = saved?.file === file && saved.scope === scope && saved.owner === owner ? saved.requestId : randomUuid();
-      uploaded.current = { file, document: material, scope, owner, requestId };
+      const requestId = cached?.requestId ?? randomUuid();
+      uploaded.current = { file, document: material, scope, owner, requestId, subject };
       setProgress(100);
       const collection = await openOrReuseReadingWorkspace({
         title: (material.title || file.name.replace(/\.pdf$/i, "")).slice(0, 80),
@@ -76,13 +86,34 @@ export function QuickPdfDropEntry({
       const dest = new URL(readingCollectionRoute(collection.workspace_id, scope), window.location.origin);
       dest.searchParams.set("material", material.material_id);
       dest.searchParams.set("unit", "1");
-      router.push(dest.pathname + dest.search);
+      if (selectedBook && new URLSearchParams(window.location.search).get("create") === "textbook") {
+        router.replace(dest.pathname + dest.search);
+      } else {
+        router.push(dest.pathname + dest.search);
+      }
     } catch (reason) {
       if (!attempt.signal.aborted) setError(reason instanceof Error ? reason.message : t("Upload failed"));
     } finally {
       running.current = null;
-      if (!attempt.signal.aborted) setProgress(null);
+      if (!attempt.signal.aborted) {
+        setProgress(null);
+        selectedBook?.onBusy(false);
+      }
     }
+  }
+
+  if (selectedBook) {
+    return (
+      <>
+        {error && <span role="alert" className="w-full break-words text-sm text-[var(--danger-text)]">{error}</span>}
+        <button type="button" disabled={selectedBook.disabled || progress !== null}
+          className="min-h-11 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          onClick={() => void openFile(selectedBook.file)}>
+          {progress === null ? (error ? t("Retry") : t("library.importAndRead"))
+            : progress >= 100 ? t("library.openingBook") : t("onboarding.pdfUploadProgress", { percent: progress })}
+        </button>
+      </>
+    );
   }
 
   const fileInput = (

@@ -81,7 +81,8 @@ describe("Minimal answer/completion sound cues in General & /settings/sound redi
     const toggle = screen.getByTestId("general-sound-toggle");
     const slider = screen.getByTestId("general-sound-volume-slider") as HTMLInputElement;
     expect(toggle).toBeTruthy();
-    expect(slider).toBeTruthy();
+    expect(slider).toHaveClass("lk-slider");
+    expect(screen.getByRole("radio", { name: "Warm Paper" })).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByTestId("settings-sound-tactile-page")).toBeNull();
     expect(screen.queryByTestId("audition-sound-pack-porcelain")).toBeNull();
 
@@ -92,7 +93,7 @@ describe("Minimal answer/completion sound cues in General & /settings/sound redi
     expect(localStorage.getItem("dt_feedback_sound")).toBe("false");
   });
 
-  it("redirects /settings/sound to general, removes Appearance sound promo, and matches general in SettingsNav search", () => {
+  it("redirects /settings/sound to general, removes Appearance sound promo, and matches general in SettingsNav search", async () => {
     expect(resolveSettingsKey("sound")).toBe("general");
     expect(resolveSettingsKey("audio")).toBe("general");
     expect(resolveSettingsKey("ambient")).toBe("general");
@@ -110,6 +111,6 @@ describe("Minimal answer/completion sound cues in General & /settings/sound redi
     );
     const searchInput = screen.getByLabelText("Search settings");
     fireEvent.change(searchInput, { target: { value: "提示音" } });
-    expect(screen.getByRole("link", { name: "常规" })).toHaveAttribute("href", "/settings/general");
+    expect(await screen.findByRole("link", { name: "常规与外观" })).toHaveAttribute("href", "/settings/general");
   });
 });

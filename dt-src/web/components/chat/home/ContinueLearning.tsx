@@ -38,9 +38,11 @@ export default function ContinueLearning({
   hideNetworkWelcome = false,
   compact = false,
   actionSlot = null,
+  resumeOnly = false,
 }: {
   hideNetworkWelcome?: boolean;
   compact?: boolean;
+  resumeOnly?: boolean;
   actionSlot?: ReactNode;
 } = {}) {
   const owner = useSyncExternalStore(subscribeOwner, recoveryPrincipal, noOwner);
@@ -50,6 +52,7 @@ export default function ContinueLearning({
       owner={owner}
       hideNetworkWelcome={hideNetworkWelcome}
       compact={compact}
+      resumeOnly={resumeOnly}
       actionSlot={actionSlot}
     />
   );
@@ -59,11 +62,13 @@ function ContinueLearningForOwner({
   owner,
   hideNetworkWelcome,
   compact,
+  resumeOnly,
   actionSlot,
 }: {
   owner: string | null;
   hideNetworkWelcome: boolean;
   compact: boolean;
+  resumeOnly: boolean;
   actionSlot?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -106,6 +111,23 @@ function ContinueLearningForOwner({
   const showCompactStatusBox =
     status === "error" || hidden || Boolean(resume) || Boolean(session) || !hideNetworkWelcome;
 
+  if (resumeOnly) {
+    const page = resume?.progress?.kind === "page"
+      ? resume.progress.page
+      : resume?.progress === undefined && resume?.saved_at != null &&
+          (!resume.material.render_mode || resume.material.render_mode === "pdf")
+        ? resume.material.page : 0;
+    if (!resume?.workspace_id || !resume.material.material_id || hidden ||
+        status !== "ready" || !Number.isSafeInteger(page) || page <= 0) return null;
+    return (
+      <Link className="inline-flex min-h-9 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
+        href={bookHref} data-resume-reading="">
+        <BookOpen size={15} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 truncate">{t("home.continueBook", { title: resume.material.title })}</span>
+        <span className="shrink-0 tabular-nums">{t("Page {{page}}", { page })}</span>
+      </Link>
+    );
+  }
   if (compact) {
     return (
       <section aria-labelledby="learning-start-title" className="dt-learning-start mx-auto w-full max-w-[960px] px-6 pb-1 pt-2">

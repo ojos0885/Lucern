@@ -36,13 +36,16 @@ vi.mock("@/features/chat/ChatStateAdapter", () => ({
 }));
 const locatorStore = createReadingLocator("reading-1", "book-a");
 const countWorkspaceRenders = vi.fn();
+const pdf = { material_id: "book-a", title: "Calculus", filename: "calculus.pdf",
+  status: "ready", render_mode: "pdf", mime: "application/pdf", unit_count: 160 };
+let activePdf = false;
 vi.mock("@/components/reading/workspace/useReadingWorkspace", () => ({
   useReadingWorkspace: () => { countWorkspaceRenders(); return ({
     workspace: {
       workspace_id: "reading-1",
       title: "Collection",
-      tabs: [],
-      active_material_id: null,
+      tabs: activePdf ? [{ material: pdf }] : [],
+      active_material_id: activePdf ? pdf.material_id : null,
     },
     setWorkspace: vi.fn(),
     conversations: [],
@@ -51,9 +54,9 @@ vi.mock("@/components/reading/workspace/useReadingWorkspace", () => ({
     error: null,
     notice: null,
     setNotice: vi.fn(),
-    material: null,
+    material: activePdf ? pdf : null,
     annotations: [],
-    activeTab: undefined,
+    activeTab: activePdf ? { material: pdf } : undefined,
     activeConversation: null,
     linkedSessionIds: [],
     locator: locatorStore,
@@ -137,6 +140,7 @@ beforeEach(() => {
   resetReadingTurnState();
   setReadingWorkspace("reading-1");
   setReadingMaterial("book-a");
+  activePdf = false;
   observers = [];
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
     () => 1280,
@@ -197,6 +201,7 @@ function gridColumns(): string {
 describe("the production reading route resizes its real outline panel", () => {
   it.each([1199, 1200, 1279, 1280, 1440, 1441])("P0-04 opens a PDF without a scrim at %ipx", async (width) => {
     useViewport(width);
+    activePdf = true;
     render(<ReadingWorkspacePage />);
     await waitFor(() => expect(document.querySelector(".relative.grid")).toBeTruthy());
     await act(async () => observers.at(-1)?.());

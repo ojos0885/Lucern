@@ -1,5 +1,6 @@
 "use client";
-import { QuickPdfDropEntry } from "@/components/chat/home/onboarding/QuickPdfDropEntry";
+import { readingMaterialDisplay } from "@/lib/reading-material-display";
+import { randomUuid } from "@/lib/random-uuid";
 
 import {
   LearningEmptyState,
@@ -35,7 +36,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { loadDefaultTextbook, saveDefaultTextbook } from "@/lib/default-textbook";
 import { notify } from "@/lib/notifications";
@@ -140,9 +141,39 @@ export function MaterialLibraryPage() {
   );
   const [error, setError] = useState("");
   const router = useRouter();
+  const [dropped, setDropped] = useState<File[]>([]);
+  const [audio, setAudio] = useState(false);
+  const [recent, setRecent] = useState<{
+    material_id: string; title: string; scope: string; requestId: string;
+  } | null>(null);
+  const [examLoad, setExamLoad] = useState<"loading" | "error" | "done">("loading");
+  const [examAttempt, setExamAttempt] = useState(0);
+  const [uploadScope, setUploadScope] = useState(activeWorkspaceId);
   const [showUpload, setShowUpload] = useState(requestedLearningCreation);
+  function finishUpload() {
+    setDropped([]);
+    setShowUpload(false);
+  }
+  async function openImported() {
+    if (!recent || openingMaterialId || recent.scope !== activeWorkspaceId()) return;
+    setOpeningMaterialId(recent.material_id);
+    try {
+      const { openOrReuseReadingWorkspace } = await import("@/lib/reading-workspace-reuse");
+      const workspace = await openOrReuseReadingWorkspace({
+        title: recent.title.slice(0, 80), material_ids: [recent.material_id], request_id: recent.requestId,
+      }, recent.scope);
+      if (activeWorkspaceId() !== recent.scope) return;
+      invalidateLearningLibraryCache();
+      router.push(readingMaterialRoute(workspace.workspace_id, recent.material_id, recent.scope));
+    } catch {
+      notify(t("library.openFailed"), { tone: "error" });
+    } finally {
+      setOpeningMaterialId(null);
+    }
+  }
   useCreateRequest(() => {
     setMenuFor(null);
+    setUploadScope(activeWorkspaceId());
     setShowUpload(true);
   });
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -279,15 +310,22 @@ export function MaterialLibraryPage() {
     }
   }, [defaultTextbook, savingDefault, t]);
 
+  const hasRows = useRef(materials.length > 0);
+  const lastRefresh = useRef(0);
   const refresh = useCallback(async (force = false) => {
+    const request = ++lastRefresh.current;
     setError("");
+    if (force && !hasRows.current) setLoading(true);
     try {
       const [library, collectionRows] = await Promise.all([
         learningLibrary<ReadingLibraryMaterial>("materials", { force }),
         learningLibrary<ReadingWorkspace>("reading", { force }),
       ]);
-      const materialItems = Array.isArray(library?.items) ? library.items : [];
+      if (request !== lastRefresh.current) return;
+      if (!Array.isArray(library?.items)) throw new Error(t("Could not load your library."));
+      const materialItems = library.items;
       const collectionItems = Array.isArray(collectionRows?.items) ? collectionRows.items : [];
+      hasRows.current = materialItems.length > 0;
       setMaterials(materialItems);
       setCounts(null);
       setCollections(collectionItems);
@@ -393,13 +431,14 @@ export function MaterialLibraryPage() {
         router.replace(`${window.location.pathname}${next.size ? `?${next}` : ''}`, { scroll: false });
       }
     } catch (caught) {
+      if (request !== lastRefresh.current) return;
       setError(
         caught instanceof Error
           ? caught.message
           : t("Could not load your library.")
       );
     } finally {
-      setLoading(false);
+      if (request === lastRefresh.current) setLoading(false);
     }
   }, [t, router]);
 
@@ -448,15 +487,18 @@ export function MaterialLibraryPage() {
           }
         }
         setExamSetMaterialIds(ids);
+        setExamLoad("done");
       })
       .catch(() => {
-        // Keep existing set ids if backend exam-heatmap sets endpoint is unavailable
+        if (alive) setExamLoad("error");
       });
     return () => {
       alive = false;
     };
-  }, [filter]);
+  }, [filter, examAttempt]);
 
+  const waitingForExam = filter === "exam_set" && examLoad === "loading";
+  const examError = filter === "exam_set" && examLoad === "error";
   const visibleMaterials = materials.filter(row =>
     (category === "all" || classifyMaterialCategory(row) === category) &&
     (!search || `${row.title} ${row.filename}`.toLowerCase().includes(search.toLowerCase())) &&
@@ -475,6 +517,18 @@ export function MaterialLibraryPage() {
   ];
 
   return (
+    <div className="h-full" data-testid="library-drop-area"
+      onDragOver={event => {
+        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+      }}
+      onDrop={event => {
+        if (event.defaultPrevented || !event.dataTransfer.files.length) return;
+        event.preventDefault();
+        if (showUpload || assignFor || deleteFor || examSetsOpen) return;
+        setDropped(Array.from(event.dataTransfer.files));
+        setUploadScope(activeWorkspaceId());
+        setShowUpload(true);
+      }}>
     <LibraryShell
       view="materials"
       materialCount={tally.all}
@@ -482,19 +536,31 @@ export function MaterialLibraryPage() {
       actionLabel={t("Upload material")}
       onAction={() => {
         setMenuFor(null);
+        setUploadScope(activeWorkspaceId());
         setShowUpload(true);
       }}
     >
-      <QuickPdfDropEntry />
-      <LazyLectureAudioImportCard
-        onImported={() => {
+      {audio && (
+        <LazyLectureAudioImportCard defaultExpanded onImported={() => {
           invalidateLearningLibraryCache();
           invalidateKnowledgeCaches();
           void refresh(true);
-        }}
-      />
-      <div className="mt-5 flex flex-col gap-3 border-b border-[var(--border)] pb-3 sm:flex-row sm:items-center">
-        <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border)] px-2.5 sm:max-w-[330px]">
+        }} />
+      )}
+      {recent && recent.scope === activeWorkspaceId() && (
+        <div role="status" className="flex items-center gap-3 py-2 text-sm">
+          <span className="min-w-0 truncate">{t("library.uploaded", { title: recent.title })}</span>
+          <button type="button" disabled={Boolean(openingMaterialId)} onClick={() => void openImported()}
+            className="min-h-11 shrink-0 font-medium text-primary hover:underline">
+            {t("materialsLibrary.actionRead")}
+          </button>
+          <button type="button" className="size-11 shrink-0" onClick={() => setRecent(null)} aria-label={t("Dismiss")}>
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex h-9 min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-[var(--border)] px-2.5 sm:max-w-[330px]">
           <Search
             size={13}
             className="shrink-0 text-[var(--muted-foreground)]"
@@ -515,14 +581,6 @@ export function MaterialLibraryPage() {
             </button>
           )}
         </label>
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <span className="tabular-nums text-xs text-[var(--muted-foreground)]">
-            {t("{{count}} materials", { count: tally.all })}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
         <div
           data-testid="material-category-tabs"
           className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-muted/45 p-1"
@@ -551,9 +609,11 @@ export function MaterialLibraryPage() {
           })}
         </div>
 
-        <span aria-hidden="true" className="hidden h-4 w-px bg-[var(--border)] sm:inline-block" />
-
-        <div className="flex flex-wrap items-center gap-1.5">
+        <details className="relative">
+          <summary className="cursor-pointer py-2 text-sm font-medium text-foreground">
+            {filter === "all" ? t("library.moreFilters") : t("library.filterActive")}
+          </summary>
+          <div className="flex flex-wrap items-center gap-1.5">
           <FilterChip
             label={t("Not in a collection")}
             count={tally.unassigned}
@@ -578,7 +638,10 @@ export function MaterialLibraryPage() {
               defaultValue: "Exam Sets",
             })}
             active={filter === "exam_set"}
-            onClick={() => setFilter(cur => (cur === "exam_set" ? "all" : "exam_set"))}
+            onClick={() => {
+              setExamLoad("loading");
+              setFilter(cur => (cur === "exam_set" ? "all" : "exam_set"));
+            }}
           />
           <button
             type="button"
@@ -593,16 +656,21 @@ export function MaterialLibraryPage() {
               })}
             </span>
           </button>
-        </div>
+          </div>
+        </details>
       </div>
 
+      {examError && <LearningErrorState message={t("Could not load your library.")} onRetry={() => {
+        setExamLoad("loading");
+        setExamAttempt(n => n + 1);
+      }} />}
       {error && (
-        <LearningErrorState message={error} onRetry={() => void refresh()} />
+        <LearningErrorState message={error} onRetry={() => void refresh(true)} />
       )}
 
-      {(loading || visibleMaterials.length > 0) && (
+      {!examError && !waitingForExam && (loading || visibleMaterials.length > 0) && (
         <div
-          className={`${GRID} mt-5 border-b border-[var(--border)] pb-2 text-xs text-[var(--muted-foreground)]`}
+          className={`${GRID} mt-3 border-b border-[var(--border)] pb-2 text-xs text-[var(--muted-foreground)]`}
         >
           <span />
           <span className="min-w-0">{t("reading.column.material")}</span>
@@ -613,7 +681,7 @@ export function MaterialLibraryPage() {
         </div>
       )}
 
-      {loading ? (
+      {examError ? null : loading || waitingForExam ? (
         <LearningSkeleton />
       ) : !visibleMaterials.length ? (
         // Same rule as the collections view: an error already said what
@@ -621,11 +689,9 @@ export function MaterialLibraryPage() {
         error ? null : (
           <LearningEmptyState
             title={
-              search
+              search || category !== "all" || filter !== "all"
                 ? t("Nothing matches that.")
-                : filter === "all"
-                  ? t("Everything you upload shows up here.")
-                  : t("Nothing here yet.")
+                : t("Everything you upload shows up here.")
             }
           />
         )
@@ -674,9 +740,14 @@ export function MaterialLibraryPage() {
       {showUpload && (
         <AddMaterialsDialog
           mode="upload"
-          onClose={() => setShowUpload(false)}
-          onDone={() => {
-            setShowUpload(false);
+          initialFiles={dropped}
+          onChooseAudio={() => { finishUpload(); setAudio(true); }}
+          onClose={finishUpload}
+          onDone={({ material_id, title }) => {
+            finishUpload();
+            setRecent(material_id ? {
+              material_id, title: title || t("Immersive Reading"), scope: uploadScope, requestId: randomUuid(),
+            } : null);
             invalidateLearningLibraryCache();
             invalidateKnowledgeCaches();
             void refresh(true);
@@ -727,6 +798,7 @@ export function MaterialLibraryPage() {
         />
       )}
     </LibraryShell>
+    </div>
   );
 }
 
@@ -807,10 +879,9 @@ function MaterialRow({
   const size = formatBytes(material.size_bytes);
   // Pages for a paginated document, sections for everything else: the word
   // has to match what the reader will actually scroll through.
-  const extent = material.unit_count
-    ? material.render_mode === "pdf"
-      ? t("{{count}} pages", { count: material.unit_count })
-      : t("{{count}} sections", { count: material.unit_count })
+  const display = readingMaterialDisplay(material);
+  const extent = display.count
+    ? t(display.pages ? "{{count}} pages" : "{{count}} sections", { count: display.count })
     : "";
   const preparing =
     !isArchivedVideo(material) && (material.status === "processing" || material.status === "queued");
@@ -825,7 +896,8 @@ function MaterialRow({
       : material.filename;
   // What the file is called (or where it came from), plus its size. The type
   // facts follow only on narrow screens, where the type column is hidden.
-  const secondary = [identity, size, extent].filter(Boolean).join(" · ");
+  const readingState = material.status === "ready" && display.state && rowCategory === "textbook" ? t(display.state) : "";
+  const secondary = [identity, size, extent, readingState].filter(Boolean).join(" · ");
   const typeTail = [tag, duration].filter(Boolean).join(" · ");
   const originWorkspaceId = material.content_workspace_id ?? "";
   const showOriginBadge = originWorkspaceId !== activeWorkspaceId();
@@ -843,7 +915,7 @@ function MaterialRow({
           type="button"
           onClick={open}
           disabled={opening}
-          aria-label={material.title}
+          aria-label={display.title}
           className="flex size-8 items-center justify-center rounded-lg bg-[var(--muted)] text-[var(--muted-foreground)] disabled:opacity-60"
         >
           {preparing || opening ? (
@@ -856,7 +928,7 @@ function MaterialRow({
         <button type="button" onClick={open} disabled={opening} className="min-w-0 text-left disabled:opacity-70">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="min-w-0 truncate text-[12.5px] font-medium">
-              {material.title}
+              {display.title}
             </span>
             {showOriginBadge && (
               <span
@@ -870,7 +942,7 @@ function MaterialRow({
             )}
             {preparing && (
               <span className="shrink-0 rounded px-1.5 py-px text-xs text-[var(--primary)]">
-                {material.progress}%
+                {Number.isFinite(material.progress) ? `${material.progress}%` : t("library.preparing")}
               </span>
             )}
             {failed && (
@@ -918,7 +990,7 @@ function MaterialRow({
             {categoryLabel}
           </span>
           <span className="min-w-0 truncate tabular-nums">
-            {[tag || t(sourceKindKey[material.source_kind]), duration || extent]
+            {[tag || t(sourceKindKey[material.source_kind]), duration]
               .filter(Boolean)
               .join(" · ")}
           </span>

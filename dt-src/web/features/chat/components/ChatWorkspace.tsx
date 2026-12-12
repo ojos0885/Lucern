@@ -3173,6 +3173,7 @@ export default function ChatWorkspace() {
                   <ChatWelcomeStage
                     needsModelSetup={needsModelSetup}
                     minimalHome={!needsModelSetup}
+                    showReadingHistory
                     llmOptionsReady={!llmOptionsLoading}
                     wizardDismissed={wizardDismissedSignal === wizardReopenSignal}
                     onDismissWizard={() => setWizardDismissedSignal(wizardReopenSignal)}

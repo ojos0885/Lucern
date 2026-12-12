@@ -57,79 +57,33 @@
   width: 100%;
 }
 
-.dt-lab-slider {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  height: 44px;
-  background: transparent;
-  cursor: pointer;
-  margin: 0;
+.dt-lab-workbench {
+  --lab-height: clamp(320px, calc(100dvh - var(--lab-top, 280px) - var(--dt-space-lg)), 680px);
 }
 
-.dt-lab-slider::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--border);
+.dt-lab-workbench .dt-lab-plot-box {
+  height: var(--lab-height);
+  min-height: 0;
+  aspect-ratio: auto;
 }
 
-.dt-lab-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -7px;
-  border-radius: 9999px;
-  background: var(--primary);
-  border: 2px solid var(--card);
+.dt-lab-parameters > * {
+  flex-shrink: 0;
 }
 
-.dt-lab-slider::-moz-range-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--border);
+.dt-lab-parameters > [data-lab-editor] {
+  border-bottom: 1px solid var(--border);
 }
 
-.dt-lab-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: var(--primary);
-  border: 2px solid var(--card);
-}
-
-.dt-lab-slider:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-@media (pointer: coarse) {
-  .dt-lab-slider::-webkit-slider-thumb {
-    width: 22px;
-    height: 22px;
-    margin-top: -9px;
+@container lab-stage (min-width: 800px) {
+  .dt-lab-columns {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 32%, 380px);
+    height: var(--lab-height);
+    grid-template-rows: minmax(0, 1fr);
   }
-
-  .dt-lab-slider::-moz-range-thumb {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-@media (forced-colors: active) {
-  .dt-lab-slider::-webkit-slider-runnable-track,
-  .dt-lab-slider::-moz-range-track {
-    background: GrayText;
-  }
-
-  .dt-lab-slider::-webkit-slider-thumb,
-  .dt-lab-slider::-moz-range-thumb {
-    background: Highlight;
-    border-color: Canvas;
-  }
-
-  .dt-lab-slider:focus-visible {
-    outline: 2px solid Highlight;
+  .dt-lab-parameters {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
   }
 }

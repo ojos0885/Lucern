@@ -1,3 +1,5 @@
+import { activeWorkspaceId } from "@/lib/workspace-scope";
+import { readingMaterialDisplay } from "./reading-material-display";
 import type { KnowledgeBaseFile } from "@/features/knowledge/api/files";
 import { isReadableKbDocument } from "@/lib/kb-chat-handoff";
 import {
@@ -37,6 +39,7 @@ export interface MaterialWorkSummary {
   pageCount: number | null;
   primaryReadableFile: KnowledgeBaseFile | null;
   primaryMaterialId: string | null;
+  primary?: ReturnType<typeof readingMaterialDisplay>;
 }
 
 function readablePriority(filename: string): number {
@@ -51,6 +54,7 @@ export function buildMaterialWorkSummary(
   kb: KnowledgeBase,
   kbFiles: readonly KnowledgeBaseFile[] | undefined,
   readingMaterials: readonly ReadingLibraryMaterial[],
+  workspaceId = activeWorkspaceId(),
 ): MaterialWorkSummary {
   const kbRef = knowledgeBaseRef(kb);
   const actualFiles = Array.isArray(kbFiles)
@@ -72,50 +76,25 @@ export function buildMaterialWorkSummary(
     .sort((a, b) => readablePriority(a.name) - readablePriority(b.name));
   const primaryReadableFile = readableFiles[0] ?? null;
 
-  const actualFilenames = new Set(
-    actualFiles.map((item) => item.name.split("/").pop()?.toLowerCase() ?? item.name.toLowerCase()),
+  // A filename cannot establish ownership. Only disambiguate within an
+  // explicit KB relation in this workspace, then navigate by material ID.
+  const linked = readingMaterials.filter((row) =>
+    row.material_id && row.knowledge_base?.trim() === kbRef &&
+    (row.content_workspace_id == null || row.content_workspace_id === workspaceId),
   );
-
-  const linkedMaterials = readingMaterials.filter((material) => {
-    const linkedKb = material.knowledge_base?.trim();
-    if (linkedKb && (linkedKb === kbRef || linkedKb === kb.name)) {
-      return true;
-    }
-    if (!linkedKb && actualFilenames.size > 0) {
-      const matName = material.filename?.split("/").pop()?.toLowerCase();
-      return Boolean(matName && actualFilenames.has(matName));
-    }
-    return false;
-  });
-
-  let pageSum = 0;
-  let hasPages = false;
-  for (const material of linkedMaterials) {
-    if (typeof material.unit_count === "number" && material.unit_count > 0) {
-      pageSum += material.unit_count;
-      hasPages = true;
-    }
-  }
-
-  let primaryMaterialId: string | null = null;
-  if (primaryReadableFile) {
-    const primaryBasename =
-      primaryReadableFile.name.split("/").pop()?.toLowerCase() ??
-      primaryReadableFile.name.toLowerCase();
-    const matched = linkedMaterials.find((material) => {
-      const matFile = material.filename?.split("/").pop()?.toLowerCase();
-      return matFile === primaryBasename;
-    });
-    primaryMaterialId = matched?.material_id ?? linkedMaterials[0]?.material_id ?? null;
-  } else if (linkedMaterials.length > 0) {
-    primaryMaterialId = linkedMaterials[0].material_id;
-  }
-
+  const matching = primaryReadableFile
+    ? linked.filter((row) => row.filename === primaryReadableFile.name)
+    : linked;
+  const ids = new Set(matching.map((row) => row.material_id));
+  const material = ids.size === 1 ? matching[0] : undefined;
+  const primary = material && readingMaterialDisplay(material);
+  const primaryMaterialId = material?.material_id ?? null;
   return {
     files: actualFiles,
     fileCount,
     totalBytes,
-    pageCount: hasPages ? pageSum : null,
+    primary,
+    pageCount: primary?.pages ? primary.count : null,
     primaryReadableFile,
     primaryMaterialId,
   };

@@ -31,6 +31,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
 import Tooltip from "@/shared/ui/Tooltip";
+import { DESIGN_MOTION } from "@/lib/design-motion";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 
 export interface ComposerResourceItem {
@@ -52,6 +53,7 @@ export default function ComposerResources({
   requestedKey,
   onBack,
   triggerRef,
+  directTriggerRef,
   panelRef,
   materials,
   selectedCount = 0,
@@ -63,6 +65,7 @@ export default function ComposerResources({
   requestedKey?: string;
   onBack: () => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
+  directTriggerRef?: RefObject<HTMLButtonElement | null>;
   panelRef: RefObject<HTMLDivElement | null>;
   materials: (query: string) => ReactNode;
 }) {
@@ -98,6 +101,9 @@ export default function ComposerResources({
   const current = items.find(
     (item) => item.key === (requestedKey || selectedKey),
   );
+  const direct = requestedKey === "knowledge" && Boolean(directTriggerRef);
+  const anchorRef = directTriggerRef ?? triggerRef;
+  const heading = direct ? t("Choose textbook") : current?.label || t("Resources");
   const configured = selectedCount > 0 || items.some((item) => item.count > 0);
   const close = () => {
     navigationRef.current += 1;
@@ -109,13 +115,13 @@ export default function ComposerResources({
   };
 
   useOutsideClick(rootRef, open, (event) => {
-    if (!panelRef.current?.contains(event.target as Node)) close();
+    if (!panelRef.current?.contains(event.target as Node) && !anchorRef.current?.contains(event.target as Node)) close();
   });
   useLayoutEffect(() => {
     if (!open) return;
     let anchor: { left: number; top: number } | null = null;
     const place = () => {
-      const rect = triggerRef.current?.getBoundingClientRect();
+      const rect = (anchorRef.current ?? triggerRef.current)?.getBoundingClientRect();
       const panel = panelRef.current;
       if (!rect || !panel) return;
       const mobile = window.innerWidth < 768;
@@ -128,7 +134,8 @@ export default function ComposerResources({
         42 + (bodyRef.current?.scrollHeight ?? 0),
         window.innerHeight - 24,
       );
-      const top = Math.max(
+      const below = direct && !mobile && rect.bottom + 8 < window.innerHeight - rect.top;
+      const top = below ? rect.bottom + 8 : Math.max(
         12,
         Math.min(
           mobile ? window.innerHeight - height - 12 : rect.top - height - 8,
@@ -140,7 +147,8 @@ export default function ComposerResources({
         left,
         top,
         width,
-        maxHeight: window.innerHeight - top - 12,
+        maxHeight: direct && !mobile && !below
+          ? Math.max(42, rect.top - top - 8) : window.innerHeight - top - 12,
       });
     };
     // Measure before paint. Layout projection must not animate from the
@@ -148,7 +156,7 @@ export default function ComposerResources({
     // content-height changes must not move the header under the pointer.
     place();
     const followScroll = () => {
-      const rect = triggerRef.current?.getBoundingClientRect();
+      const rect = (anchorRef.current ?? triggerRef.current)?.getBoundingClientRect();
       if (
         rect &&
         anchor &&
@@ -162,7 +170,7 @@ export default function ComposerResources({
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", followScroll, true);
     };
-  }, [open, triggerRef, panelRef]);
+  }, [open, direct, anchorRef, triggerRef, panelRef]);
   const currentKey = current?.key;
   const positioned = position !== null;
   useLayoutEffect(() => {
@@ -183,13 +191,12 @@ export default function ComposerResources({
     contentControls.set({ opacity: anchored ? 0 : 1 });
     void surfaceControls.start(
       { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 },
-      anchored
-        ? { type: "spring", duration: 0.42, bounce: 0.05, velocity: 0 }
-        : { type: "tween", duration: reduceMotion ? 0 : 0.14 },
+      { type: "tween", ease: DESIGN_MOTION.ease,
+        duration: reduceMotion ? 0 : anchored ? DESIGN_MOTION.medium : DESIGN_MOTION.short },
     );
     void contentControls.start(
       { opacity: 1 },
-      { duration: reduceMotion ? 0 : 0.16, delay: anchored ? 0.1 : 0 },
+      { duration: reduceMotion ? 0 : DESIGN_MOTION.short, ease: DESIGN_MOTION.ease },
     );
     return () => {
       navigationRef.current += 1;
@@ -208,9 +215,12 @@ export default function ComposerResources({
   useEffect(() => {
     if (!open || !positioned) return;
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
-    if (currentKey) backRef.current?.focus({ preventScroll: true });
+    if (direct) {
+      const input = bodyRef.current?.querySelector<HTMLElement>("input:not([disabled]), button:not([disabled])");
+      (input ?? panelRef.current)?.focus({ preventScroll: true });
+    } else if (currentKey) backRef.current?.focus({ preventScroll: true });
     else searchRef.current?.focus({ preventScroll: true });
-  }, [open, currentKey, positioned]);
+  }, [open, currentKey, positioned, direct, panelRef]);
 
   const back = async () => {
     if (returningRef.current) return;
@@ -232,13 +242,12 @@ export default function ComposerResources({
         panel.offsetWidth,
         panel.offsetHeight,
       );
-      void contentControls.start({ opacity: 0 }, { duration: 0.08 });
+      void contentControls.start({ opacity: 0 }, { duration: DESIGN_MOTION.short, ease: DESIGN_MOTION.ease });
       await surfaceControls.start(
         { ...pickerFlight(origin, target), opacity: 0 },
         {
-          duration: 0.24,
-          ease: [0.4, 0, 0.2, 1],
-          opacity: { duration: 0.1, delay: 0.12 },
+          duration: DESIGN_MOTION.medium,
+          ease: DESIGN_MOTION.ease,
         },
       );
     }
@@ -280,7 +289,7 @@ export default function ComposerResources({
             <span>{t("Resources")}</span>
             <ChevronRight
               size={13}
-              className={`shrink-0 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
+              className={`shrink-0 transition-transform duration-[var(--dt-duration-short)] ease-[var(--dt-ease-standard)] motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
             />
           </ToolbarLabel>
         </button>
@@ -291,10 +300,10 @@ export default function ComposerResources({
             key="resource-overlay"
             className="contents"
             exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.12 }}
+            transition={{ duration: reduceMotion ? 0 : DESIGN_MOTION.short, ease: DESIGN_MOTION.ease }}
           >
             <div
-              className="fixed inset-0 z-[69] bg-black/20 md:hidden"
+              className="fixed inset-0 z-[69] bg-foreground/15 md:hidden"
               onClick={close}
               aria-hidden="true"
             />
@@ -302,24 +311,25 @@ export default function ComposerResources({
               initial={{ opacity: 0 }}
               animate={surfaceControls}
               exit={{ opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.14 }}
+              transition={{ duration: reduceMotion ? 0 : DESIGN_MOTION.short, ease: DESIGN_MOTION.ease }}
               ref={panelRef}
               id={id}
               role="dialog"
-              aria-label={t("Resources")}
+              tabIndex={-1}
+              aria-label={heading}
               style={{
                 ...position,
                 visibility: position ? "visible" : "hidden",
               }}
-              className="fixed left-3 top-3 z-[70] flex w-[calc(100vw-24px)] max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--popover)] shadow-[0_8px_40px_rgba(0,0,0,0.14)] md:w-[336px]"
+              className="fixed left-3 top-3 z-[70] flex w-[calc(100vw-24px)] max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--popover)] shadow-sm md:w-[336px]"
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   event.preventDefault();
                   event.stopPropagation();
-                  if (current) back();
+                  if (current && !direct) void back();
                   else {
                     close();
-                    triggerRef.current?.focus();
+                    (anchorRef.current ?? triggerRef.current)?.focus({ preventScroll: true });
                   }
                 }
                 if (event.key === "Tab") {
@@ -351,7 +361,7 @@ export default function ComposerResources({
                 animate={contentControls}
                 className="flex h-10 shrink-0 items-center gap-2 border-b border-[var(--border)] px-2"
               >
-                {current && (
+                {current && !direct && (
                   <button
                     ref={backRef}
                     data-liquid-control="icon"
@@ -364,13 +374,13 @@ export default function ComposerResources({
                   </button>
                 )}
                 <span className="flex-1 px-2 text-[14px] font-medium">
-                  {current?.label || t("Resources")}
+                  {heading}
                 </span>
                 <button
                   type="button"
                   onClick={() => {
                     close();
-                    triggerRef.current?.focus();
+                    (anchorRef.current ?? triggerRef.current)?.focus({ preventScroll: true });
                   }}
                   aria-label={t("Close")}
                   data-liquid-control="icon"
@@ -446,7 +456,7 @@ export default function ComposerResources({
                             key={group}
                             className="border-t border-border/60 py-1"
                           >
-                            <h3 className="px-4 py-1 text-[11px] font-medium text-[var(--muted-foreground)]">
+                            <h3 className="px-4 py-1 text-xs font-medium text-[var(--muted-foreground)]">
                               {t(group)}
                             </h3>
                             {group === "Reference materials" &&
@@ -473,7 +483,7 @@ export default function ComposerResources({
                                   {item.label}
                                 </span>
                                 <span
-                                  className={`max-w-[120px] truncate rounded-md px-1.5 py-0.5 text-[11px] ${item.count > 0 ? "bg-primary/10 font-medium text-[var(--primary)]" : "text-[var(--muted-foreground)]"}`}
+                                  className={`max-w-[120px] truncate rounded-md px-1.5 py-0.5 text-xs ${item.count > 0 ? "bg-primary/10 font-medium text-[var(--primary)]" : "text-[var(--muted-foreground)]"}`}
                                 >
                                   {item.summary ||
                                     (item.count

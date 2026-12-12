@@ -13,12 +13,12 @@ export function canDockCompanion(wide: boolean, frame: number, navigator: boolea
   const minimum = COMPANION_MIN + READER_MIN + HANDLE + (navigator ? NAVIGATOR_MIN + HANDLE : 0)
   return wide && (!frame || frame >= minimum)
 }
-export const READING_SIDEBAR_AUTOCOLLAPSE_MAX_WIDTH = 1600
+export const READING_SIDEBAR_AUTOCOLLAPSE_MIN_WIDTH = 768
 export const READING_TWO_COLUMN_MAX_WIDTH = 1440
 export type ReadingLayoutPreset = 'reading' | 'discussion' | 'focus'
 
 export function shouldAutoCollapseSidebarForReading(viewportWidth: number): boolean {
-  return viewportWidth <= READING_SIDEBAR_AUTOCOLLAPSE_MAX_WIDTH
+  return viewportWidth >= READING_SIDEBAR_AUTOCOLLAPSE_MIN_WIDTH
 }
 
 export function shouldEnforceTwoColumnReading(viewportWidth: number): boolean {
@@ -237,7 +237,7 @@ export function useReadingViewportCoordinator({
     autoCollapsedWorkspaceRef.current = workspaceId
     if (
       typeof window !== 'undefined' &&
-      window.matchMedia('(min-width: 768px)').matches
+      window.matchMedia(`(min-width: ${READING_SIDEBAR_AUTOCOLLAPSE_MIN_WIDTH}px)`).matches
     ) {
       collapseSidebar()
     }
@@ -288,7 +288,7 @@ export function useReadingViewportCoordinator({
       setCompanionOpen(false)
       if (
         typeof window !== 'undefined' &&
-        window.matchMedia('(min-width: 768px)').matches
+        window.matchMedia(`(min-width: ${READING_SIDEBAR_AUTOCOLLAPSE_MIN_WIDTH}px)`).matches
       ) {
         collapseSidebar?.()
       }

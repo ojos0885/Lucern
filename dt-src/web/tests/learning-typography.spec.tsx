@@ -72,7 +72,8 @@ describe('shared learning typography', () => {
     const declarations=(selector:string)=>{const result:Record<string,string>={};ast.walkRules(selector,rule=>{rule.walkDecls(d=>{result[d.prop]=d.value;});});return result;};
     expect(declarations('.md-renderer.dt-reader-content')).toMatchObject({'font-size':'inherit','font-family':'inherit','line-height':'inherit','max-inline-size':'100%','color':'inherit'});
     expect(declarations('.md-renderer[data-md-variant] .dt-markdown-table')).toMatchObject({'overflow-x':'auto','max-inline-size':'100%'});
-    expect(declarations('.md-renderer[data-md-variant] .dt-math-copy-control')).toMatchObject({position:'static'});
+    expect(declarations('.dt-math-display > .katex-display')).toMatchObject({'overflow-x':'auto'});
+    expect(declarations('.dt-math-display > .dt-math-copy-control')).toMatchObject({position:'static'});
     expect(css).not.toMatch(/animation\s*:|transition\s*:|!important/);
     const {container}=render(<RichMarkdownRenderer content="Stored reader text" className="dt-reader-content" />);
     expect(container.firstElementChild).toHaveClass('dt-reader-content');

@@ -29,6 +29,7 @@ vi.mock("@/lib/notifications", () => ({
 }));
 
 vi.mock("@/lib/workspace-scope", () => ({
+  activeWorkspaceId: () => "ws-1",
   scopedUrl: (u: string) => u,
 }));
 

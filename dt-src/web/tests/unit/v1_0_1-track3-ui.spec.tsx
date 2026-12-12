@@ -206,6 +206,8 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
       ).toBe(true);
     });
 
+    const initialHeight = screen.getByTestId("wb-kit-lab-iframe").style.height;
+    expect(initialHeight).toBe("460px");
     // Spoofed or missing nonce MUST be rejected even when source === contentWin
     act(() => {
       window.dispatchEvent(
@@ -221,7 +223,7 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
         }),
       );
     });
-    expect(screen.getByTestId("wb-kit-lab-iframe").style.height).toBe("380px");
+    expect(screen.getByTestId("wb-kit-lab-iframe").style.height).toBe(initialHeight);
 
     const msg1 = new MessageEvent("message", {
       data: { type: "lucern-kit-height", height: 980, nonce: frameNonce },
@@ -743,6 +745,13 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
           next: {},
           path_revision: 2,
         },
+        {
+          path_id: "new_unstarted", name: "概率入门",
+          metadata: { status: "active", goal: "随机变量与分布", description: "" },
+          map: { counts: { mastered: 0, learning: 0, new: 14, total: 14 }, modules: [] },
+          session_count: 0, updated_at: 500, sources: [], reviews: [],
+          learner_profile: null, next: {}, path_revision: 1,
+        },
       ],
       unavailable_workspaces: [],
       can_create: true,
@@ -783,6 +792,13 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
     expect(
       screen.queryByTestId("course-hub-card-legacy_h_math_70"),
     ).toBeNull();
+
+    // P1-14: the newest unstarted import cannot outrank real study activity.
+    expect(screen.getByRole("heading", { name: "正在学习" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "可选课程" })).toBeVisible();
+    expect(screen.getByTestId("course-hub-lesson-full_h_math_206")).toHaveAttribute("data-primary-course", "true");
+    expect(screen.getByTestId("course-hub-lesson-new_unstarted")).not.toHaveAttribute("data-primary-course");
+    expect(screen.getByTestId("course-hub-card-new_unstarted")).not.toHaveTextContent("0%");
 
     fireEvent.click(screen.getByTestId("course-hub-filter-international"));
     const intlCard = await screen.findByTestId(

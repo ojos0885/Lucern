@@ -1,5 +1,6 @@
 "use client";
 
+import { Slider } from "@/shared/ui/Slider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -463,15 +464,13 @@ export default function ReactiveNotebookLab({
                   </span>
                 </div>
                 <div className="dt-lab-slider-wrap">
-                  <input
-                    type="range"
+                  <Slider
                     data-testid={`reactive-slider-${ctrl.name}`}
                     min={ctrl.min}
                     max={ctrl.max}
                     step={ctrl.step}
                     value={val}
                     onChange={(e) => setControlValue(ctrl.name, Number(e.target.value))}
-                    className="dt-lab-slider"
                   />
                 </div>
               </label>

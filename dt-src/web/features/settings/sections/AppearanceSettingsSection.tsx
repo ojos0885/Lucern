@@ -15,6 +15,7 @@ import { Toggle } from "@/components/settings/Toggle";
 import { useComposerPetEnabled } from "@/components/chat/home/ComposerPet";
 import { writeComposerPetEnabled, writeComposerPetPosition } from "@/lib/composer-pet";
 import { useUiSettings } from "@/features/settings/store";
+import { themeChoices } from "@/features/settings/theme-choices";
 import { ThemePreviewCard } from "@/components/settings/ThemePreviewCard";
 import { useStudioSettingsCopy } from "@/hooks/useStudioSettingsCopy";
 import type { ProseFont, Theme } from "@/lib/theme";
@@ -105,17 +106,11 @@ export default function AppearanceSettingsPage() {
       >
         <div className="py-3.5">
           <div className="dt-theme-shelf">
-            {(
-              [
-                { id: "system", label: t("System") },
-                { id: "light", label: t("Warm Paper") },
-                { id: "dark", label: t("Dark") },
-              ] as const
-            ).map(({ id, label }) => (
+            {themeChoices.map(({ value: id, label }) => (
               <ThemePreviewCard
                 key={id}
                 theme={id}
-                label={label}
+                label={t(label)}
                 selected={theme === id}
                 onSelect={updateTheme}
               />

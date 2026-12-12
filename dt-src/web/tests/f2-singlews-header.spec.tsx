@@ -1,5 +1,5 @@
 import React from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
@@ -568,5 +568,26 @@ it("P0-02 filters in place and discards a stale explicit course lookup", async (
   fireEvent.click(screen.getByTestId("header-subject-focus-clear"));
   await act(async () => { resolve(Response.json({ items: [] })); });
   expect(hoisted.push).not.toHaveBeenCalled();
+  expect(hoisted.apiFetch.mock.calls.map(([url]) => url).join(" ")).not.toContain("placement/commit");
+});
+
+it("P0-02 visits only the matching course in the active workspace on explicit request", async () => {
+  const workspace = "ws_calc";
+  hoisted.workspaceChoices.active = workspace;
+  window.history.replaceState(null, "", "/learning/mastery?dt_workspace=ws_calc");
+  hoisted.apiFetch.mockImplementation(async () => Response.json({ items: [
+    { atlas_subject_id: "u_calc", content_workspace_id: "ws_other", path_id: "other" },
+    { atlas_subject_id: "u_calc", content_workspace_id: workspace, path_id: "selected" },
+  ] }));
+  render(<PageChromeProvider><StudioWorkspaceHeader /></PageChromeProvider>);
+  const menu = () => fireEvent.click(screen.getByTestId("header-subject-focus-trigger"));
+  menu();
+  fireEvent.click(screen.getByRole("menuitemradio", { name: "University Calculus" }));
+  expect(hoisted.push).not.toHaveBeenCalled();
+  menu();
+  fireEvent.click(screen.getByTestId("header-subject-visit"));
+  await waitFor(() => expect(hoisted.push).toHaveBeenCalledTimes(1));
+  expect(hoisted.apiFetch.mock.calls.map(([url]) => url)).toContain("/api/dashboard/learning-library/mastery");
+  expect(hoisted.push).toHaveBeenCalledWith("/learning/mastery/selected?dt_workspace=ws_calc");
   expect(hoisted.apiFetch.mock.calls.map(([url]) => url).join(" ")).not.toContain("placement/commit");
 });

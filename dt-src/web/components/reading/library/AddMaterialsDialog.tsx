@@ -27,6 +27,7 @@ const WatchingBrowser = dynamic(
   () => import("@/components/watching/WatchingBrowser").then((m) => m.WatchingBrowser),
   { ssr: false },
 );
+import { UNIFIED_BOOK_DOC_EXT_RE } from "@/lib/reading-material-display";
 import { uploadMaterial } from "@/lib/reading-api";
 import {
   ingestUnifiedBook,
@@ -60,9 +61,6 @@ import {
 
 const ACCEPT =
   ".pdf,.epub,.ppt,.pptx,.doc,.docx,.txt,.md,.html,.htm,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.mov,.m4v,.webm,.mkv";
-const UNIFIED_BOOK_DOC_EXT_RE =
-  /\.(pdf|epub|ppt|pptx|doc|docx|txt|md|markdown|html|htm)$/i;
-
 const ADD_VIDEO_QUICK_PLATFORMS = [
   { id: "bilibili", label: "B站公开课", url: "https://www.bilibili.com/c/knowledge/" },
   { id: "mooc", label: "中国大学 MOOC", url: "https://www.icourse163.org/" },
@@ -90,6 +88,13 @@ type PendingItem = {
   decision: "reuse" | "separate";
 };
 
+function fileItems(files: File[], offset = 0): PendingItem[] {
+  return files.map((file, index) => ({
+    key: `file:${file.name}:${file.size}:${offset + index}`,
+    kind: "file", label: file.name, file, sizeBytes: file.size, decision: "reuse",
+  }));
+}
+
 export type AddMaterialsMode = "create" | "add" | "upload";
 
 /**
@@ -105,12 +110,16 @@ export function AddMaterialsDialog({
   onDone,
   videoOnly = false,
   initialMaterial,
+  initialFiles = [],
+  onChooseAudio,
 }: {
   mode: AddMaterialsMode;
   workspaceId?: string;
   initialMaterial?: ReadingLibraryMaterial;
+  initialFiles?: File[];
+  onChooseAudio?: () => void;
   onClose: () => void;
-  onDone: (result: { workspace?: ReadingWorkspace; videoRoute?: string }) => void;
+  onDone: (result: { workspace?: ReadingWorkspace; videoRoute?: string; material_id?: string; title?: string }) => void;
   videoOnly?: boolean;
 }) {
   const { t } = useTranslation();
@@ -123,7 +132,7 @@ export function AddMaterialsDialog({
     material: initialMaterial,
     label: initialMaterial.title || initialMaterial.filename,
     decision: "reuse",
-  }] : []);
+  }] : fileItems(initialFiles));
   const [linkDraft, setLinkDraft] = useState("");
   const [uploadKind, setUploadKind] = useState<"auto" | "general">("auto");
   const [dragging, setDragging] = useState(false);
@@ -144,17 +153,7 @@ export function AddMaterialsDialog({
 
   const addFiles = useCallback((files: File[]) => {
     if (!files.length) return;
-    setItems((current) => [
-      ...current,
-      ...files.map((file) => ({
-        key: `file:${file.name}:${file.size}:${current.length}`,
-        kind: "file" as const,
-        label: file.name,
-        file,
-        sizeBytes: file.size,
-        decision: "reuse" as const,
-      })),
-    ]);
+    setItems((current) => [...current, ...fileItems(files, current.length)]);
   }, []);
 
   const addLink = useCallback(() => {
@@ -468,7 +467,8 @@ export function AddMaterialsDialog({
 
       invalidateLearningLibraryCache();
       invalidateKnowledgeCaches();
-      onDone({ workspace });
+      const uploaded = mode === "upload" && effectiveItems.length === 1 && materialIds.length === 1;
+      onDone(uploaded ? { workspace, material_id: materialIds[0], title: single.label } : { workspace });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t("Import failed."));
     } finally {
@@ -527,6 +527,12 @@ export function AddMaterialsDialog({
           </>
         }
       >
+          {onChooseAudio && !items.length && !linkDraft && (
+            <button type="button" onClick={onChooseAudio} disabled={working}
+              className="min-h-11 text-sm font-medium text-primary hover:underline">
+              {t("library.importAudio")}
+            </button>
+          )}
           {mode === "create" && !videoOnly && (
             <label className="block text-xs text-[var(--muted-foreground)]">
               {t("Collection name")}

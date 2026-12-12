@@ -171,7 +171,7 @@ export function ReadingWorkspaceActions({
           data-liquid-control="icon"
           data-companion-trigger=""
           onClick={onToggleCompanion}
-          className={`flex size-7 items-center justify-center rounded-md transition hover:bg-[var(--muted)] ${
+          className={`flex size-7 pointer-coarse:size-11 items-center justify-center rounded-md transition-colors hover:bg-[var(--muted)] ${
             companionOpen ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]"
           }`}
           aria-label={t("Reading companion")}

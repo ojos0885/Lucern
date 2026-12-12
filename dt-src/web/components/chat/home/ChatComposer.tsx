@@ -591,6 +591,7 @@ export default memo(function ChatComposer({
   // Empty-state shortcut: opens the *existing* knowledge picker (the same panel
   // the resources menu shows) so a first-time learner does not have to discover
   // 资源 → 知识库. Purely a shortcut — it selects a textbook, nothing else.
+  const textbookTrigger = useRef<HTMLButtonElement>(null);
   const [attachTextbookOpen, setAttachTextbookOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const toolsRef = useRef<HTMLDivElement | null>(null);
@@ -1544,6 +1545,9 @@ export default memo(function ChatComposer({
     return () => window.removeEventListener("pointerdown", onPointerDown, true);
   }, [mathPaletteOpen]);
 
+  // The reader's inherited book is already the active scope. Keep its
+  // dismiss action in that row, even when the full attachment tray is empty.
+  const scopeBook = readingDock && contextTreeItems.length === 1 ? inheritedBook : null;
   const resourcesButton = (
                   <ComposerResources
                     selectedCount={contextTreeItems.length}
@@ -1559,6 +1563,7 @@ export default memo(function ChatComposer({
                       setAttachTextbookOpen(false);
                     }}
                     triggerRef={spaceBtnRef}
+                    directTriggerRef={attachTextbookOpen ? textbookTrigger : undefined}
                     panelRef={spaceMenuRef}
                     materials={(query) => (
                       <ChatSpaceMenu
@@ -1596,10 +1601,10 @@ export default memo(function ChatComposer({
         // Docked in a pane: the pane is the frame, so the composer keeps a
         // narrow margin instead of the page's wide gutter.
         docked
-          ? "px-3 pb-3 pt-1"
+          ? `px-3 pb-3 pt-1 ${readingDock ? styles.readerDock : ""}`
           : compact
             ? "px-4 pb-3 pt-1 max-w-[780px]"
-            : `px-6 pb-5 max-w-[960px] ${hasMessages ? "pt-1" : showPet ? "pt-[68px]" : ""}`
+            : `px-6 pb-5 max-w-[960px] ${hasMessages ? "pt-1" : "pt-[var(--dt-space-sm)]"}`
       }`}
 
     >
@@ -1609,7 +1614,9 @@ export default memo(function ChatComposer({
 
       <div className="relative">
         {showPet ? (
-          <ComposerPet busy={isStreaming && !awaitingUserReply} typing={hasContent} />
+          <div className="absolute right-0 top-0 hidden w-48 lg:block">
+            <ComposerPet busy={isStreaming && !awaitingUserReply} typing={hasContent} />
+          </div>
         ) : null}
         <div
           className={`${styles.surface} dt-composer-surface relative rounded-2xl border bg-[var(--card)] transition-colors ${
@@ -1651,12 +1658,22 @@ export default memo(function ChatComposer({
           {readingDock && (
             <div className={styles.readerScope}>
               {scopeSelector}
+              {scopeBook && (
+                <button type="button" className={`${styles.readerBook} text-xs`} onClick={scopeBook.onDismiss}
+                  title={`${t("This book (auto)")} · ${scopeBook.name}`}
+                  aria-label={`${t("Remove")} ${scopeBook.name}`}>
+                  <span className="truncate">{scopeBook.name}</span>
+                  <X size={14} className="shrink-0" aria-hidden="true" />
+                </button>
+              )}
               {resourcesButton}
               {trayEnd}
             </div>
           )}
           {inputHeader}
           {!hasMessages && !hideTextbookEntry ? <TextbookEntry
+            triggerRef={textbookTrigger}
+            open={spaceMenuOpen && attachTextbookOpen}
             compact={compact}
             name={inheritedBook?.name || selectedKnowledgeBases.map(id=>effectiveKnowledgeBases.find(kb=>knowledgeBaseRef(kb)===id)?.name||id).join('、') || defaultBook?.name || ''}
             onChoose={()=>{onSetSpaceMenuOpen(true);setAttachTextbookOpen(true)}}
@@ -1670,7 +1687,7 @@ export default memo(function ChatComposer({
               />
             ) : null,
           )}
-          {contextTreeItems.length > 0 ? <SelectedResources items={contextTreeItems}/> : null}
+          {!scopeBook && contextTreeItems.length > 0 ? <SelectedResources items={contextTreeItems} /> : null}
           {attachmentProcessing.length > 0 ? <AttachmentProcessingStatus items={attachmentProcessing} /> : null}
           {!hasContent && attachments.some((a) => !isQuoteAttachment(a)) ? (
             <BareDropActionChips
@@ -1764,7 +1781,7 @@ export default memo(function ChatComposer({
             )}
 
           {attachmentError && (
-            <div className="px-4 pb-2 text-xs text-red-600">
+            <div className="px-4 pb-2 text-xs text-[var(--danger-text)]">
               {attachmentError}
             </div>
           )}
@@ -1802,7 +1819,7 @@ export default memo(function ChatComposer({
           {/* Claude-style chrome-free toolbar: no divider against the input
               area, no pill borders — quiet text/icon buttons that surface
               on hover. */}
-          <div className="px-3 pb-2 pt-0.5">
+          <div className={readingDock ? "px-3 pb-2 pt-1" : "px-3 pb-2 pt-0.5"}>
             <div className={styles.toolbar} data-reader-tools={readingDock || undefined}>
               <div className={styles.context}>
                 <div ref={toolsRef} className="relative shrink-0">

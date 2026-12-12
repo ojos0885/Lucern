@@ -392,6 +392,33 @@ describe("Item ⑦ Materials & Knowledge Library Complete Redesign", () => {
     cleanup();
   });
 
+  it("P1-06 hides first-use guidance and retries when the initial shelf load fails", async () => {
+    const refresh = vi.fn();
+    mocks.useKnowledgeBases.mockReturnValue(createDefaultKbHook({ error: "Offline", hasLoaded: false, refresh }));
+    render(<KnowledgePage />);
+    expect(await screen.findByText("Offline")).toBeVisible();
+    expect(screen.queryByTestId("materials-library-dropzone")).toBeNull();
+    expect(screen.queryByText("Dismiss")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refresh).toHaveBeenCalledWith({ force: true, showSpinner: true });
+  });
+
+  it.each([undefined, 0, 68])("P1-06 only fills the reported progress (%s)", async percentage => {
+    const kbs = [{ name: "Mechanics", status: "processing", statistics: { raw_documents: 1 },
+      progress: { stage: "processing_documents", progress_percent: percentage } }];
+    mocks.useKnowledgeBases.mockReturnValue(createDefaultKbHook({ kbs }));
+    mocks.listKnowledgeBaseFiles.mockResolvedValue([{ name: "notes.pdf", type: "file" }]);
+    render(<KnowledgePage />);
+    await screen.findByText("notes.pdf");
+    if (percentage === undefined) {
+      expect(screen.queryByRole("progressbar")).toBeNull();
+    } else {
+      const bar = screen.getByRole("progressbar");
+      expect(bar).toHaveAttribute("aria-valuenow", String(percentage));
+      expect((bar.firstElementChild as HTMLElement).style.width).toBe(`${percentage}%`);
+    }
+  });
+
   it("renders Materials Library in Chinese/English with zero engine tab and zero alpaca raster icons", async () => {
     mocks.locale = "zh";
     mocks.useKnowledgeBases.mockReturnValue(

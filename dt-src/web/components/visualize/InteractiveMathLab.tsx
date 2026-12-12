@@ -4,11 +4,14 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  type ReactNode,
   useMemo,
   useRef,
   useSyncExternalStore,
   type KeyboardEvent,
 } from "react";
+import { Slider } from "@/shared/ui/Slider";
 import { MessageSquarePlus, Play, RotateCcw, Sliders } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { isImeComposing } from "@/lib/composer-keyboard";
@@ -89,7 +92,7 @@ const LabSliderRow = memo(function LabSliderRow({
   };
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3.5 py-2.5 text-xs">
+    <div className="flex min-w-0 flex-col gap-1 px-3.5 py-2 text-xs tabular-nums">
       <div className="flex items-center justify-between gap-2 font-medium text-[var(--foreground)]">
         <label
           htmlFor={`lab-slider-${param.name}`}
@@ -117,9 +120,8 @@ const LabSliderRow = memo(function LabSliderRow({
         />
       </div>
       <div className="dt-lab-slider-wrap">
-        <input
+        <Slider
           id={`lab-slider-${param.name}`}
-          type="range"
           min={param.min}
           max={param.max}
           step={param.step}
@@ -132,10 +134,9 @@ const LabSliderRow = memo(function LabSliderRow({
           }}
           onPointerUp={() => store.commit()}
           onKeyUp={() => store.commit()}
-          className="dt-lab-slider"
         />
       </div>
-      <div className="flex items-center justify-between text-[11px] tabular-nums text-[var(--muted-foreground)]">
+      <div className="flex items-center justify-between text-xs tabular-nums text-[var(--muted-foreground)]">
         <span>{param.min}</span>
         <span>{param.max}</span>
       </div>
@@ -151,6 +152,7 @@ export default function InteractiveMathLab({
   hideFollowupButton = false,
   hideResetButton = false,
   embeddedInShell = false,
+  editor,
   resetNonce = 0,
   onSvgMount,
   onFollowup,
@@ -163,6 +165,7 @@ export default function InteractiveMathLab({
   hideFollowupButton?: boolean;
   hideResetButton?: boolean;
   embeddedInShell?: boolean;
+  editor?: ReactNode;
   resetNonce?: number;
   onSvgMount?: (node: SVGSVGElement | null) => void;
   onFollowup?: (summaryLines: string[], promptText: string) => void;
@@ -333,6 +336,28 @@ export default function InteractiveMathLab({
     );
   }, [copy, initialParamValues, onFollowup, parsed, store, title, zh]);
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const measured = embeddedInShell && !compact && Boolean(parsed);
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !measured) return;
+    // Account for wrapped presets, zoom, and optional analysis controls above the plot.
+    const fit = () => {
+      const top = Math.max(0, stage.getBoundingClientRect().top);
+      stage.style.setProperty("--lab-top", `${Math.ceil(top)}px`);
+    };
+    fit();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    if (stage.parentElement) observer?.observe(stage.parentElement);
+    const shell = stage.closest("[data-lab-shell]");
+    if (shell) observer?.observe(shell);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [measured]);
+
   if (!parsed) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-xs text-[var(--danger-text)]">
@@ -354,16 +379,17 @@ export default function InteractiveMathLab({
 
   const showHeaderBar = !embeddedInShell;
   const hasParams = (parsed.params?.length ?? 0) > 0;
-  const useTwoColWorkbench = embeddedInShell && !compact && hasParams;
+  const useTwoColWorkbench = embeddedInShell && !compact && (hasParams || Boolean(editor));
 
   return (
     <div
+      ref={stageRef}
       data-testid="interactive-math-lab"
       className={
         compact
           ? "dt-lab-stage space-y-1.5 [&_.dt-lab-plot-box]:aspect-[16/10] [&_.dt-lab-plot-box]:max-h-[240px] [&_.dt-lab-plot-box]:min-h-[190px]"
           : embeddedInShell
-            ? "dt-lab-stage space-y-3 [&_.dt-lab-plot-box]:aspect-auto [&_.dt-lab-plot-box]:h-[clamp(460px,calc(100dvh-285px),680px)] [&_.dt-lab-plot-box]:min-h-[460px]"
+            ? "dt-lab-stage dt-lab-workbench space-y-3"
             : "dt-lab-stage space-y-2.5"
       }
     >
@@ -403,7 +429,7 @@ export default function InteractiveMathLab({
       )}
 
       {useTwoColWorkbench ? (
-        <div className="grid grid-cols-1 items-stretch gap-3.5 lg:grid-cols-[minmax(0,1fr)_328px] xl:grid-cols-[minmax(0,1fr)_352px]">
+        <div className="dt-lab-columns grid min-w-0 grid-cols-1 items-stretch gap-3">
           <div className="min-w-0">
             <MathLabPlotCard
               payload={parsed}
@@ -418,8 +444,10 @@ export default function InteractiveMathLab({
 
           <aside
             aria-label={copy.parametersTitle}
-            className="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]"
+            className="dt-lab-parameters flex min-w-0 flex-col rounded-xl border border-border bg-card"
           >
+            {editor}
+            {hasParams && <>
             <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--secondary)] px-3.5 py-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--foreground)]">
                 <Sliders size={13} className="text-[var(--primary)]" aria-hidden="true" />
@@ -428,7 +456,7 @@ export default function InteractiveMathLab({
               {sweepButton}
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 p-3.5">
+            <div className="flex flex-1 flex-col divide-y divide-border">
               {(parsed.params ?? []).map((p) => (
                 <LabSliderRow
                   key={p.name}
@@ -442,11 +470,12 @@ export default function InteractiveMathLab({
             <p className="mt-auto border-t border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--muted-foreground)]">
               {copy.sideDragHint}
             </p>
+            </>}
           </aside>
         </div>
       ) : (
         <>
-          {/* 60fps Memoized Warm-Paper SVG Plot Card */}
+          {editor}
           <div className={embeddedInShell && !compact ? "mx-auto w-full max-w-[960px]" : undefined}>
             <MathLabPlotCard
               payload={parsed}

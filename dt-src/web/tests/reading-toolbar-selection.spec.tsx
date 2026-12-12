@@ -343,12 +343,13 @@ describe("reading toolbar with a live selection", () => {
     expect(screen.getByTestId("doc")).not.toHaveAttribute("data-jump", "9");
 
     // 2. Turn-end fallback is also suppressed for the protected turn, then clears for later unprotected turns.
-    act(() => {
+    await act(async () => {
       window.dispatchEvent(
         new CustomEvent(READER_TURN_END_EVENT, { detail: { moved: false } }),
       );
+      // Let the pending page prompt settle across the 120ms turn-end fallback.
+      await new Promise((resolve) => setTimeout(resolve, 160));
     });
-    await new Promise((r) => setTimeout(r, 160));
     expect(screen.getByTestId("doc")).not.toHaveAttribute("data-jump", "8");
 
     // 3. After turn end clears the guard, a normal unprotected turn can auto-jump when autoJump is on.

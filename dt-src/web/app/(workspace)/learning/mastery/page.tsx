@@ -314,6 +314,11 @@ function deduplicateByAtlasSubject(list: MasteryTopic[]): MasteryTopic[] {
   return result.length > 0 ? result : custom;
 }
 
+function hasStudyProgress(topic: MasteryTopic) {
+  return topic.session_count > 0 || (topic.map?.counts?.mastered ?? 0) > 0 ||
+    (topic.map?.counts?.learning ?? 0) > 0;
+}
+
 function MasteryPathRoute() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -419,10 +424,7 @@ function MasteryPathRoute() {
 
   const filteredTopics = useMemo(() => {
     if (filter === "active") {
-      return scopedTopics.filter(
-        (topic) =>
-          topic.session_count > 0 || (topic.map?.counts?.mastered ?? 0) > 0,
-      );
+      return scopedTopics.filter(hasStudyProgress);
     }
     if (filter === "standard") {
       return scopedTopics.filter((topic) => Boolean(topic.atlas_subject_id));
@@ -479,27 +481,13 @@ function MasteryPathRoute() {
       .map((kp) => ({ id: kp.id, name: kp.name }));
   }, [intakeCandidate]);
 
-  const primaryRecentPathId = useMemo(() => {
-    if (filteredTopics.length === 0) return null;
-    const studied = filteredTopics.filter(
-      (item) =>
-        item.session_count > 0 ||
-        (item.map?.counts?.mastered ?? 0) > 0 ||
-        (item.map?.counts?.learning ?? 0) > 0,
-    );
-    const pool = studied.length > 0 ? studied : filteredTopics;
-    const tsOf = (item: MasteryTopic) =>
-      Math.max(
-        item.updated_at ?? 0,
-        item.metadata?.updated_at ?? 0,
-        item.metadata?.created_at ?? 0,
-      );
-    let best = pool[0];
-    for (const item of pool) {
-      if (tsOf(item) > tsOf(best)) best = item;
-    }
-    return best?.path_id ?? null;
-  }, [filteredTopics]);
+  const studying = filteredTopics.filter(hasStudyProgress);
+  const optional = filteredTopics.filter(topic => !hasStudyProgress(topic));
+  const lastActivity = (item: MasteryTopic) => Math.max(
+    item.updated_at ?? 0, item.metadata?.updated_at ?? 0, item.metadata?.created_at ?? 0,
+  );
+  studying.sort((a, b) => lastActivity(b) - lastActivity(a));
+  const primaryCourse = studying[0];
 
   const filters: Array<{ id: CourseHubFilter; label: string }> = [
     {
@@ -527,6 +515,122 @@ function MasteryPathRoute() {
       }),
     },
   ];
+
+  const renderTopic = (topic: MasteryTopic) => {
+    const displayName = topicDisplayName(topic, t);
+    const atlasSubject = findStemAtlasSubject(topic.atlas_subject_id);
+    const rawTotal = topic.map?.counts?.total ?? 0;
+    const total = atlasSubject
+      ? Math.max(rawTotal, atlasSubject.kcCount)
+      : rawTotal;
+    const mastered = topic.map?.counts?.mastered ?? 0;
+    const isZeroProgress = !hasStudyProgress(topic);
+    const isPrimaryCourse = topic === primaryCourse;
+    const synopsis = topic.metadata?.description || topic.metadata?.goal ||
+      (atlasSubject && (isZh ? atlasSubject.previewZh : atlasSubject.previewEn)) ||
+      topic.map?.modules?.slice(0, 2).map(module => module.name).filter(Boolean).join(" · ");
+    const pct =
+      total > 0 ? Math.min(100, Math.round((mastered / total) * 100)) : 0;
+    const coverId = topic.atlas_subject_id || "general";
+    const palette =
+      SUBJECT_COVER_TOKEN_MAP[
+        (coverId in SUBJECT_COVER_TOKEN_MAP
+          ? coverId
+          : "general") as keyof typeof SUBJECT_COVER_TOKEN_MAP
+      ];
+
+    return (
+      <article
+        key={libraryItemKey(topic, topic.path_id)}
+        data-testid={`course-hub-card-${topic.path_id}`}
+        className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]"
+      >
+        <div
+          className="h-28 w-full overflow-hidden border-b border-[var(--border)]"
+          style={{ backgroundColor: palette.wash }}
+        >
+          <SubjectCoverSvg
+            subjectId={coverId}
+            title={displayName}
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="flex flex-1 flex-col p-4">
+          <h3 className="font-serif text-[16px] font-semibold leading-snug text-[var(--foreground)]">
+            {displayName}
+          </h3>
+          {synopsis ? (
+            <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-[var(--muted-foreground)]">
+              {synopsis}
+            </p>
+          ) : null}
+
+          {isZeroProgress || !total ? (
+            <p className="mt-3 text-xs text-muted-foreground">
+              {total > 0 ? `${total} ${t("knowledge points")}` : t("learning.courseIntro")}
+            </p>
+          ) : <div className="mt-3">
+            <div className="flex items-center justify-between text-[12px] tabular-nums text-[var(--muted-foreground)]">
+              <span>
+                {mastered}/{total} {t("knowledge points")}
+              </span>
+              <span>{pct}%</span>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
+              <div
+                className="h-full rounded-full bg-[var(--primary)]"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>}
+
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+            <Link
+              href={masteryTopicRoute(
+                topic.path_id,
+                topic.content_workspace_id,
+              )}
+              data-testid={`course-hub-lesson-${topic.path_id}`}
+              data-primary-course={isPrimaryCourse ? "true" : undefined}
+              className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-medium ${
+                isPrimaryCourse
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+                  : "border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              }`}
+            >
+              <Play size={13} aria-hidden="true" />
+              <span>
+                {isZeroProgress
+                  ? t("v1_1_polish_a.trackC.startWhiteboardLesson", {
+                      defaultValue: "开始白板课",
+                    })
+                  : t("b2b.courseHub.continueLesson", {
+                      defaultValue: "继续白板课",
+                    })}
+              </span>
+            </Link>
+            <Link
+              href={masterySessionRoute(
+                topic.path_id,
+                "review",
+                "",
+                topic.content_workspace_id,
+              )}
+              data-testid={`course-hub-practice-${topic.path_id}`}
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            >
+              <Pencil size={13} aria-hidden="true" />
+              <span>
+                {t("b2b.courseHub.startPractice", {
+                  defaultValue: "闯关练习",
+                })}
+              </span>
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   const hasCards = filteredTopics.length > 0 || catalogSubjects.length > 0;
 
@@ -810,117 +914,16 @@ function MasteryPathRoute() {
             })}
             className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
-            {filteredTopics.map((topic) => {
-              const displayName = topicDisplayName(topic, t);
-              const atlasSubject = findStemAtlasSubject(topic.atlas_subject_id);
-              const rawTotal = topic.map?.counts?.total ?? 0;
-              const total = atlasSubject
-                ? Math.max(rawTotal, atlasSubject.kcCount)
-                : rawTotal;
-              const mastered = topic.map?.counts?.mastered ?? 0;
-              const learningCount = topic.map?.counts?.learning ?? 0;
-              const isZeroProgress =
-                mastered === 0 && learningCount === 0 && topic.session_count === 0;
-              const isPrimaryCourse = topic.path_id === primaryRecentPathId;
-              const pct =
-                total > 0 ? Math.min(100, Math.round((mastered / total) * 100)) : 0;
-              const coverId = topic.atlas_subject_id || "general";
-              const palette =
-                SUBJECT_COVER_TOKEN_MAP[
-                  (coverId in SUBJECT_COVER_TOKEN_MAP
-                    ? coverId
-                    : "general") as keyof typeof SUBJECT_COVER_TOKEN_MAP
-                ];
-
-              return (
-                <article
-                  key={libraryItemKey(topic, topic.path_id)}
-                  data-testid={`course-hub-card-${topic.path_id}`}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]"
-                >
-                  <div
-                    className="h-28 w-full overflow-hidden border-b border-[var(--border)]"
-                    style={{ backgroundColor: palette.wash }}
-                  >
-                    <SubjectCoverSvg
-                      subjectId={coverId}
-                      title={displayName}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <h3 className="font-serif text-[16px] font-semibold leading-snug text-[var(--foreground)]">
-                      {displayName}
-                    </h3>
-                    {topic.metadata?.description || topic.metadata?.goal ? (
-                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-[var(--muted-foreground)]">
-                        {topic.metadata.description || topic.metadata.goal}
-                      </p>
-                    ) : null}
-
-                    <div className="mt-3">
-                      <div className="flex items-center justify-between text-[12px] tabular-nums text-[var(--muted-foreground)]">
-                        <span>
-                          {mastered}/{total} {t("knowledge points")}
-                        </span>
-                        <span>{pct}%</span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
-                        <div
-                          className="h-full rounded-full bg-[var(--primary)]"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-2 pt-1">
-                      <Link
-                        href={masteryTopicRoute(
-                          topic.path_id,
-                          topic.content_workspace_id,
-                        )}
-                        data-testid={`course-hub-lesson-${topic.path_id}`}
-                        data-primary-course={isPrimaryCourse ? "true" : undefined}
-                        className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-medium ${
-                          isPrimaryCourse
-                            ? "bg-[var(--primary)] text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
-                            : "border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                        }`}
-                      >
-                        <Play size={13} aria-hidden="true" />
-                        <span>
-                          {isZeroProgress
-                            ? t("v1_1_polish_a.trackC.startWhiteboardLesson", {
-                                defaultValue: "开始白板课",
-                              })
-                            : t("b2b.courseHub.continueLesson", {
-                                defaultValue: "继续白板课",
-                              })}
-                        </span>
-                      </Link>
-                      <Link
-                        href={masterySessionRoute(
-                          topic.path_id,
-                          "review",
-                          "",
-                          topic.content_workspace_id,
-                        )}
-                        data-testid={`course-hub-practice-${topic.path_id}`}
-                        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                      >
-                        <Pencil size={13} aria-hidden="true" />
-                        <span>
-                          {t("b2b.courseHub.startPractice", {
-                            defaultValue: "闯关练习",
-                          })}
-                        </span>
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-
+            {studying.length > 0 && (
+              <>
+                <h2 className="col-span-full font-serif text-lg font-semibold">{t("learning.studying")}</h2>
+                {studying.map(renderTopic)}
+              </>
+            )}
+            {(optional.length > 0 || catalogSubjects.length > 0) && (
+              <h2 className="col-span-full mt-2 font-serif text-lg font-semibold">{t("learning.optional")}</h2>
+            )}
+            {optional.map(renderTopic)}
             {catalogSubjects.map((subject) => {
               const title = isZh ? subject.nameZh : subject.nameEn;
               const preview = isZh ? subject.previewZh : subject.previewEn;
@@ -932,7 +935,7 @@ function MasteryPathRoute() {
                   data-testid={`course-hub-stem-${subject.subjectId}`}
                   className={`flex flex-col overflow-hidden rounded-2xl border bg-[var(--card)] ${
                     isHighlighted
-                      ? "border-[var(--primary)] ring-2 ring-[var(--ring)]"
+                      ? "border-foreground/40"
                       : "border-[var(--border)]"
                   }`}
                 >
@@ -959,7 +962,7 @@ function MasteryPathRoute() {
                         {subject.kcCount} {t("knowledge points")}
                       </span>
                     </div>
-                    <div className="mt-4 flex items-center gap-2 pt-1">
+                    <div className="mt-auto flex items-center gap-2 pt-4">
                       <Link
                         href={scopedUrl(
                           `${LEARNING_HUB}/new?stemSubject=${encodeURIComponent(subject.subjectId)}#stem-atlas`,
@@ -969,9 +972,7 @@ function MasteryPathRoute() {
                       >
                         <BookOpen size={13} aria-hidden="true" />
                         <span>
-                          {t("v1_1_polish_a.trackC.startWhiteboardLesson", {
-                            defaultValue: "开始白板课",
-                          })}
+                          {t("learning.chooseCourse")}
                         </span>
                       </Link>
                     </div>

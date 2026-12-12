@@ -17,15 +17,19 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
-function Harness({ answerKind }: { answerKind?: "persona" | "agent" } = {}) {
+function Harness({ answerKind, direct = false }: { answerKind?: "persona" | "agent"; direct?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(false);
+  const textbook = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   return (
     <>
       <button>Outside</button>
+      {direct && <button ref={textbook} onClick={() => setOpen(true)}>Choose textbook</button>}
       <ComposerResources
+        requestedKey={direct ? "knowledge" : undefined}
+        directTriggerRef={direct ? textbook : undefined}
         open={open}
         onOpenChange={setOpen}
         onBack={() => {}}
@@ -34,7 +38,7 @@ function Harness({ answerKind }: { answerKind?: "persona" | "agent" } = {}) {
         materials={() => <button>Books</button>}
         items={[
           {
-            key: answerKind || "skills",
+            key: direct ? "knowledge" : answerKind || "skills",
             label:
               answerKind === "persona"
                 ? "Answer style"
@@ -224,4 +228,19 @@ it("does not reopen a submenu when Close interrupts animated Back", async () => 
   expect(
     screen.queryByRole("button", { name: "Back" }),
   ).not.toBeInTheDocument();
+});
+
+it("P1-02 closes direct textbook selection in one Escape and restores the actual trigger", async () => {
+  render(<Harness direct />);
+  const trigger = screen.getByRole("button", { name: "Choose textbook" });
+  const rect = vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(new DOMRect(92, 330, 90, 38));
+  trigger.focus();
+  fireEvent.click(trigger);
+  const dialog = await screen.findByRole("dialog", { name: "Choose textbook" });
+  expect(rect).toHaveBeenCalled();
+  expect(dialog.style.left).toBe("92px");
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(trigger).toHaveFocus();
 });

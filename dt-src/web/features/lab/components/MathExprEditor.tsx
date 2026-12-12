@@ -125,7 +125,7 @@ export function MathExprEditor({ payload, onChange }: MathExprEditorProps) {
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3">
+    <div className="min-w-0 space-y-3 p-3" data-lab-editor="">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[var(--foreground)]">
           {t("lab.math.expressionsHeading")}

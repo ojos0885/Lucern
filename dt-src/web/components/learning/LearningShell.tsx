@@ -187,7 +187,7 @@ export function LearningShell({
       <PageHeader title={title} description={subtitle} action={action} icon={icon ?? surfaceIcon ?? BookOpen} />
       {scopeChip && <div className="mb-4">{scopeChip}</div>}
       {tabs}
-      <div className={tabs ? 'mt-6' : ''}>{children}</div>
+      <div className={tabs ? (hideSubbar ? 'mt-3' : 'mt-6') : ''}>{children}</div>
     </FeaturePage>
   )
 }

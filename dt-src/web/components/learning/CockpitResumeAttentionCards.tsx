@@ -32,7 +32,13 @@ export interface CockpitResumeAttentionCardsProps {
   dueMistakesCount: number;
   unifiedQueue?: UnifiedTodayQueue | null;
   masteryRatio: number;
-  engagementRatio: number;
+  historyCount: number;
+  materialCount: number;
+  resumeFailed: boolean;
+  attentionStatus: "loading" | "ready" | "error";
+  primaryElsewhere: boolean;
+  sourcesIncomplete: boolean;
+  onRetry: () => void;
 }
 
 export function CockpitResumeAttentionCards({
@@ -44,10 +50,21 @@ export function CockpitResumeAttentionCards({
   dueMistakesCount,
   unifiedQueue,
   masteryRatio,
-  engagementRatio,
+  historyCount,
+  materialCount,
+  resumeFailed,
+  attentionStatus,
+  primaryElsewhere,
+  sourcesIncomplete,
+  onRetry,
 }: CockpitResumeAttentionCardsProps) {
   const { t, i18n } = useTranslation();
   const resumeTitleId = useId();
+  const reviewFirst = !primaryElsewhere && !resumeCard && (unifiedQueue?.total_due ?? 0) > 0;
+  const primary = !primaryElsewhere && !reviewFirst && !continueLoading && !resumeFailed;
+  const actionClass = `inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${
+    primary ? "bg-primary text-primary-foreground hover:opacity-90" : "border border-border hover:bg-muted"
+  }`;
   const animatedDue = useAnimatedNumber(attentionCount);
   const animatedMinutes = useAnimatedNumber(estimatedMinutes);
 
@@ -69,6 +86,8 @@ export function CockpitResumeAttentionCards({
             <p role="status" className="mt-3 min-h-[44px] text-xs text-[var(--muted-foreground)]">
               {t("Loading your last learning task…")}
             </p>
+          ) : resumeFailed && !resumeCard ? (
+            <p role="alert" className="mt-3 text-sm">{t("learning.resumeUnavailable")}</p>
           ) : resumeCard ? (
             <div className="mt-3 min-h-[44px] min-w-0">
               <p
@@ -101,7 +120,7 @@ export function CockpitResumeAttentionCards({
                 href={resumeCard.href}
                 prefetch={false}
                 aria-describedby={resumeTitleId}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/[0.06] px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition-colors hover:bg-primary/12"
+                className={actionClass}
               >
                 <span>{t("studio.cockpit.resumeAction")}</span>
                 <ArrowRight size={13} aria-hidden="true" />
@@ -110,27 +129,23 @@ export function CockpitResumeAttentionCards({
               <Link
                 href={scopedUrl(`${LEARNING_HUB}/reading/materials`)}
                 prefetch={false}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+                className={actionClass}
               >
                 <BookOpen size={13} aria-hidden="true" />
                 <span>{t("studio.cockpit.openMaterials")}</span>
               </Link>
             )}
-            <Link
-              href={scopedUrl(`${LEARNING_HUB}/new`)}
-              prefetch={false}
-              className="text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
-            >
-              {t("navigation.createLearning")}
-            </Link>
           </div>
+          {resumeFailed && <button type="button" onClick={onRetry} className="min-h-11 text-sm text-primary">
+            {t("learning.retryHistory")}
+          </button>}
           <LearningSupportPanel title={t("studio.cockpit.chapterRecords")}>
             <ChapterResumeCard />
           </LearningSupportPanel>
         </div>
       </article>
 
-      {/* Card 2: Orbit-inspired Calm Attention Queue + Dual SVG Rings */}
+      {/* Only confirmed counts may imply completion. */}
       <article className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
         <div>
           <div className="flex items-center justify-between gap-2">
@@ -149,7 +164,7 @@ export function CockpitResumeAttentionCards({
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-4">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-lg font-semibold leading-tight tracking-[-0.02em] text-[var(--foreground)] tabular-nums">
                 {attentionCount > 0 ? (
@@ -162,7 +177,8 @@ export function CockpitResumeAttentionCards({
                     </span>
                   </>
                 ) : (
-                  t("studio.cockpit.allCaughtUp")
+                  attentionStatus === "ready" ? t("studio.cockpit.allCaughtUp")
+                    : attentionStatus === "loading" ? t("Loading...") : t("learning.queueUnavailable")
                 )}
               </p>
               <p className="mt-1 text-xs text-[var(--muted-foreground)]">
@@ -173,8 +189,12 @@ export function CockpitResumeAttentionCards({
                       .join(" · ")
                   : dueMistakesCount > 0
                     ? t("closedLoop.cockpitAttentionBlindspots", { count: dueMistakesCount })
-                    : t("Nothing due today")}
+                    : attentionStatus === "ready" && attentionCount === 0 ? t("Nothing due today") : null}
               </p>
+              {attentionStatus === "error" && !sourcesIncomplete && <p role="alert" className="text-sm">
+                {attentionCount > 0 && t("learning.queueUnavailable")}{" "}
+                <button type="button" className="min-h-11 font-medium text-primary" onClick={onRetry}>{t("Retry")}</button>
+              </p>}
               {unifiedQueue && unifiedQueue.total_due > 0 && (
                 <div
                   data-testid="cockpit-unified-today-queue"
@@ -183,7 +203,9 @@ export function CockpitResumeAttentionCards({
                   <Link
                     href={scopedUrl(`${LEARNING_HUB}/practice`)}
                     prefetch={false}
-                    className="inline-flex items-center gap-1 rounded-md border border-primary/35 bg-primary/[0.06] px-2.5 py-1 text-xs font-semibold text-[var(--primary)] transition-colors hover:bg-primary/12"
+                    className={`inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-md px-3 py-1 text-sm font-medium ${
+                      reviewFirst ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"
+                    }`}
                   >
                     <span>{t("Start review")}</span>
                     <ArrowRight size={11} aria-hidden="true" />
@@ -216,12 +238,14 @@ export function CockpitResumeAttentionCards({
                   {t("studio.cockpit.readinessGauge")}
                 </span>
               </div>
-              <div className="flex flex-col items-center gap-1">
-                <ProgressRing value={engagementRatio} size={42} stroke={2} />
-                <span className="text-xs text-[var(--muted-foreground)]">
-                  {t("studio.cockpit.coverageGauge")}
-                </span>
-              </div>
+              <dl className="space-y-1 text-xs text-muted-foreground tabular-nums">
+                <div className="flex justify-between gap-2">
+                  <dt>{t("Learning history")}</dt><dd className="text-foreground">{historyCount}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt>{t("Textbooks and materials")}</dt><dd className="text-foreground">{materialCount}</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>

@@ -106,3 +106,15 @@ it('reads a newly saved position after navigation cache invalidation', async () 
   render(<ContinueLearning />); await screen.findByText('Page 59 of 424');
   expect(apiFetch).toHaveBeenCalledTimes(2);
 });
+
+it("P1-01 a compact reading link requires a real saved page", async () => {
+  vi.mocked(apiFetch).mockResolvedValue(response(book));
+  const view = render(<ContinueLearning resumeOnly />);
+  expect(await screen.findByRole("link")).toHaveAttribute("href", "/learning/reading/workspace?material=prob&unit=58");
+  expect(screen.getByRole("link")).toHaveTextContent("Page 58");
+  view.unmount();
+  invalidateClientCache("navigation:");
+  vi.mocked(apiFetch).mockResolvedValue(response({ ...book, progress: null, saved_at: null }));
+  await act(async () => { render(<ContinueLearning resumeOnly />); });
+  expect(screen.queryByRole("link")).toBeNull();
+});

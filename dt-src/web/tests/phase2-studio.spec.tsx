@@ -97,6 +97,7 @@ describe("Phase 2 Studio Components", () => {
         companionOpen
         onToggleCompanion={vi.fn()}
         isDesktopWide
+        showLayoutStrip
         companionFocus={false}
         onToggleCompanionFocus={vi.fn()}
         activePreset="discussion"
@@ -104,8 +105,8 @@ describe("Phase 2 Studio Components", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "2-Pane" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Focus (F)" }));
+    expect(screen.getByRole("radio", { name: "Reading and discussion" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Focus on document" }));
     expect(onApplyLayoutPreset).toHaveBeenCalledWith("focus");
   });
 

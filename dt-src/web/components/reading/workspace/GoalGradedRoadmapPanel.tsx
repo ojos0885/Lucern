@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { WarmSelect } from "@/shared/ui/WarmSelect";
 import { nativeJson } from "@/lib/native-json";
 
 type Chapter = { node_id: string; title: string; start_locator: number; end_locator: number };
@@ -21,6 +22,7 @@ export function GoalGradedRoadmapPanel({ materialId, currentLocator, onJumpToLoc
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [saved, setSaved] = useState(false);
   const [retry, setRetry] = useState(0);
   const material = encodeURIComponent(materialId);
@@ -30,6 +32,8 @@ export function GoalGradedRoadmapPanel({ materialId, currentLocator, onJumpToLoc
     const abort = new AbortController();
     const options = { signal: abort.signal };
     setBusy(true);
+    setSaveError("");
+    setSaved(false);
     setError("");
     Promise.all([
       nativeJson<{ chapters: Chapter[] }>(`/api/reading/materials/${material}/study-chapters?language=${zh ? "zh" : "en"}`, options),
@@ -42,24 +46,51 @@ export function GoalGradedRoadmapPanel({ materialId, currentLocator, onJumpToLoc
     return () => abort.abort();
   }, [open, material, targetUrl, zh, retry]);
   async function save() {
-    setSaving(true); setError(""); setSaved(false);
+    if (saving) return;
+    setSaving(true); setSaveError(""); setSaved(false);
     try {
       await nativeJson<Target>(targetUrl, {method: "PUT", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({ tier, exam_date: date || null })});
       setSaved(true);
-    } catch (err) { setError(err instanceof Error ? err.message : String(err)); }
+    } catch (err) { setSaveError(err instanceof Error ? err.message : t("Failed to save.")); }
     finally { setSaving(false); }
   }
-  const labels = zh ? ["概览", "及格", "扎实理解", "高分", "精通"] : ["Overview", "Pass", "Solid understanding", "High score", "Mastery"];
+  const labels: Record<Tier, string> = {
+    L0_overview: t("goalPlan.tier.L0.label"),
+    L1_pass60: t("goalPlan.tier.L1.label"),
+    L2_solid80: t("goalPlan.tier.L2.label"),
+    L3_high90: t("goalPlan.tier.L3.label"),
+    L4_mastery95: t("goalPlan.tier.L4.label"),
+  };
+  const choices = tiers.map(value => ({ value, label: labels[value] }));
   return <section data-testid="goal-graded-roadmap-panel" className="space-y-3">
-    <button type="button" data-testid="goal-plan-toggle-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{zh ? "章节与学习目标" : t("Chapters and study target")}</button>
+    <button type="button" className="min-h-11 text-sm font-medium text-foreground"
+      data-testid="goal-plan-toggle-btn" aria-expanded={open} disabled={saving}
+      onClick={() => setOpen(!open)}>{t("Chapters and study target")}</button>
     {open && <div className="space-y-3">
       {busy && <p role="status">{t("Loading...")}</p>}
       {error && <p role="alert">{error} <button type="button" onClick={() => setRetry(retry + 1)}>{t("Retry")}</button></p>}
       {!busy && !error && <>
-        <label className="flex items-center gap-2">{zh ? "目标" : t("Target")}<select value={tier} onChange={e => {setTier(e.target.value as Tier); setSaved(false);}}>{tiers.map((id, i) => <option key={id} value={id}>L{i} · {labels[i]}</option>)}</select></label>
-        <label className="flex items-center gap-2">{zh ? "考试日期" : t("Exam date")}<input type="date" value={date} onChange={e => {setDate(e.target.value); setSaved(false);}} /></label>
-        <button type="button" disabled={saving} onClick={() => void save()}>{t("Save")}</button> {saved && <span role="status">{t("Saved")}</span>}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span>{t("Target")}</span>
+        <WarmSelect ariaLabel={t("Target")} value={tier} options={choices} disabled={saving}
+          onChange={value => {
+            const choice = choices.find(item => item.value === value);
+            if (choice) setTier(choice.value);
+            setSaved(false);
+            setSaveError("");
+          }} />
+      </div>
+      <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        {t("Exam date")}
+        <input type="date" value={date} disabled={saving}
+          className="min-h-9 rounded-lg border border-border bg-card px-2 tabular-nums pointer-coarse:min-h-11"
+          onChange={e => { setDate(e.target.value); setSaved(false); setSaveError(""); }} />
+      </label>
+      {saveError && <p role="alert" className="text-sm text-[var(--danger-text)]">{saveError}</p>}
+      <button type="button" className="min-h-11 rounded-lg bg-primary px-3 text-sm text-primary-foreground"
+        disabled={saving} onClick={() => void save()}>{saveError ? t("Retry") : t("Save")}</button>
+      {saved && <span role="status">{t("Saved")}</span>}
         <ol>{chapters.map(chapter => <li key={chapter.node_id}><button type="button" aria-current={currentLocator && currentLocator >= chapter.start_locator && currentLocator <= chapter.end_locator ? "location" : undefined} onClick={() => onJumpToLocator?.(chapter.start_locator)}>{chapter.title} · {chapter.start_locator}–{chapter.end_locator}</button></li>)}</ol>
       </>}
     </div>}

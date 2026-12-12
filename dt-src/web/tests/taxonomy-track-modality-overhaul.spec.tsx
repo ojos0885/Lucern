@@ -303,6 +303,29 @@ describe("Stage 2/3/4 Overhaul Frontend Verification", () => {
     ).toBe("exam_mcq");
   });
 
+  it("P1-04 opens a whole-page drop in the upload dialog without loading the audio editor", async () => {
+    mocks.learningLibrary.mockResolvedValue({ items: [] });
+    render(<MaterialLibraryPage />);
+    const area = screen.getByTestId("library-drop-area");
+    expect(area.querySelector('input[type="file"]')).toBeNull();
+    const file = new File(["%PDF-1.4 sample"], "new-textbook.pdf", { type: "application/pdf" });
+    fireEvent.drop(area, { dataTransfer: { files: [file] } });
+    expect(await screen.findByRole("dialog")).toHaveTextContent("new-textbook.pdf");
+    expect(screen.queryByTestId("lecture-audio-import-card")).toBeNull();
+  });
+
+  it("P1-04 separates a failed initial request from an empty category", async () => {
+    mocks.learningLibrary.mockRejectedValueOnce(new Error("shelf unavailable"))
+      .mockResolvedValue({ items: [] });
+    render(<MaterialLibraryPage />);
+    expect(await screen.findByText("shelf unavailable")).toBeVisible();
+    expect(screen.queryByText("Everything you upload shows up here.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Everything you upload shows up here.")).toBeVisible();
+    fireEvent.click(screen.getByTestId("material-category-video"));
+    expect(screen.getByText("Nothing matches that.")).toBeVisible();
+  });
+
   it("MaterialLibrary dismisses row menu on Escape and renders mobile badge", async () => {
     mocks.learningLibrary.mockImplementation(async (kind: string) => {
       if (kind === "materials") {
@@ -384,6 +407,7 @@ describe("Stage 2/3/4 Overhaul Frontend Verification", () => {
     const submitBtn = screen.getByRole("button", { name: /^Upload$/i });
     fireEvent.click(submitBtn);
     expect(mocks.uploadMaterial).not.toHaveBeenCalled();
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ material_id: "dup_mat_1" })));
   });
 
   it("SymPyIsomorphicVariantPanel treats STEM MCQs as choice cards with keyboard navigation and non-parameter copy", async () => {

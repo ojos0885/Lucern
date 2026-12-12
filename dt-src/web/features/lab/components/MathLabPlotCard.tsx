@@ -1041,7 +1041,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
   const legendBadges = (
     <div className="flex flex-wrap items-center gap-2">
       {legendItems.length > 0 && (
-        <span className="shrink-0 text-[11.5px] font-medium text-[var(--muted-foreground)]">
+        <span className="shrink-0 text-xs font-medium text-[var(--muted-foreground)]">
           {zh ? "当前曲线" : t("Curves")}
         </span>
       )}
@@ -1083,7 +1083,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
   );
 
   return (
-    <div className={integratedHeader ? "dt-lab-stage flex h-full flex-col" : "dt-lab-stage space-y-2"}>
+    <div className={integratedHeader ? "dt-lab-stage flex h-full min-h-0 flex-col tabular-nums" : "dt-lab-stage space-y-2"}>
       {/* Standalone readout strip for inline/compact cards */}
       {!integratedHeader && (tangentOverlay || integralOverlay || matrixOverlay || topRightAction) && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1466,7 +1466,7 @@ export const MathLabPlotCard = memo(function MathLabPlotCard({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs">
             {legendBadges}
             {dragHint && (
-              <span className="text-[11.5px] text-[var(--muted-foreground)]">{dragHint}</span>
+              <span className="text-xs text-[var(--muted-foreground)]">{dragHint}</span>
             )}
           </div>
         )}

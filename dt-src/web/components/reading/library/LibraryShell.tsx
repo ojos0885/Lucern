@@ -70,22 +70,23 @@ export function LibraryShell({
     <LearningShell
       className="reading-v2"
       scopeChip={scopeChip}
-      title={t('Immersive Reading')}
-      subtitle={t(
+      hideSubbar={view === 'materials'}
+      title={view === 'materials' ? t('Material library') : t('Immersive Reading')}
+      subtitle={view === 'materials' ? undefined : t(
         'Put PDFs, web pages and lectures into one collection and read them with an AI companion that can always point back to the source.'
       )}
       action={
         <button
           type="button"
           onClick={onAction}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-[12px] font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"
+          className="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-[12px] font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"
         >
           <Plus size={14} />
           {actionLabel}
         </button>
       }
       tabs={
-        <nav className="mt-5 flex gap-1 border-b border-[var(--border)]">
+        <nav className="flex flex-wrap gap-1 border-b border-[var(--border)]">
           <ViewTab
             href={scopedUrl(READING_HOME)}
             label={t('Collections')}
@@ -134,7 +135,7 @@ function ViewTab({
     >
       {label}
       {typeof count === 'number' && (
-        <span className="text-[10.5px] tabular-nums text-[var(--muted-foreground)]">{count}</span>
+        <span className="text-xs tabular-nums text-[var(--muted-foreground)]">{count}</span>
       )}
     </Link>
   )

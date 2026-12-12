@@ -338,7 +338,9 @@ describe("Track C: Direct-Link /sessions/new?kc=...&stage=practice Fix", () => {
     );
 
     await waitFor(() => {
-      expect(result.current.sessionError).toContain("This session belongs to a different topic");
+      expect(result.current.sessionError).toBe(
+        initI18n("zh").t("This session belongs to a different topic. Open a session from this topic instead."),
+      );
     });
   });
 
@@ -375,7 +377,7 @@ describe("Track C: Direct-Link /sessions/new?kc=...&stage=practice Fix", () => {
       );
     });
     expect(await screen.findByTestId("step-scaffold-card")).toBeInTheDocument();
-    expect(screen.queryByText(/belongs to a different topic/i)).toBeNull();
+    expect(screen.queryByText(/属于另一个主题|belongs to a different topic/i)).toBeNull();
 
     // Cross-subject switch to h_chem
     mocks.chatState.masteryPathId = "path_h_chem";

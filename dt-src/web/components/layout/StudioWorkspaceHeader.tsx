@@ -223,7 +223,7 @@ export function StudioWorkspaceHeader() {
         (!item.metadata?.status || item.metadata.status === "active"),
       );
       if (existing?.path_id) {
-        target = scopedUrl(masteryTopicRoute(existing.path_id, workspace), workspace);
+        target = masteryTopicRoute(existing.path_id, workspace);
       }
     } catch {
       // The directory has its own visible load error and retry action.

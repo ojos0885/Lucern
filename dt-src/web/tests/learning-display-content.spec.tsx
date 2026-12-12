@@ -6,7 +6,7 @@ import tailwindcss from 'tailwindcss'
 import QuestionCard from '@/components/space/question-bank/QuestionCard'
 import type { NotebookEntry } from '@/lib/notebook-api'
 import type { MarkdownRendererProps } from '@/components/common/markdown-renderer-types'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { LearningText } from '@/components/common/LearningText'
 import SimpleMarkdownRenderer from '@/components/common/SimpleMarkdownRenderer'
@@ -113,7 +113,7 @@ it('preserves the local reading baseline after the Tailwind utility cascade', as
   }
 })
 
-it('uses the 16px baseline for question bank stems, options, answers and explanations', () => {
+it('uses the 16px baseline for question bank stems, options, answers and explanations', async () => {
   const entry: NotebookEntry = {
     id: 8,
     session_title: '',
@@ -177,6 +177,7 @@ it('uses the 16px baseline for question bank stems, options, answers and explana
       onCreateAndFile={async () => true}
     />
   )
+  await act(async () => { await vi.dynamicImportSettled() })
   const answers = Array.from(
     view.container.querySelectorAll<HTMLElement>('.md-renderer.learning-text')
   )

@@ -98,12 +98,14 @@ afterEach(() => {
 });
 
 describe("P1 Reading Viewport Protection, Shortcuts, Electron Launch & Hygiene", () => {
-  it("auto-collapses global sidebar <= 1600px, enforces 3-way right-rail exclusion at 1512px, and keeps 2-column <= 1440px", () => {
+  it("auto-collapses global sidebar once per desktop workspace, enforces 3-way right-rail exclusion at 1512px, and keeps 2-column <= 1440px", () => {
+    expect(shouldAutoCollapseSidebarForReading(767)).toBe(false);
+    expect(shouldAutoCollapseSidebarForReading(768)).toBe(true);
     expect(shouldAutoCollapseSidebarForReading(1280)).toBe(true);
     expect(shouldAutoCollapseSidebarForReading(1440)).toBe(true);
     expect(shouldAutoCollapseSidebarForReading(1512)).toBe(true);
     expect(shouldAutoCollapseSidebarForReading(1600)).toBe(true);
-    expect(shouldAutoCollapseSidebarForReading(1920)).toBe(false);
+    expect(shouldAutoCollapseSidebarForReading(1920)).toBe(true);
     expect(shouldEnforceTwoColumnReading(1440)).toBe(true);
     expect(shouldEnforceTwoColumnReading(1512)).toBe(false);
 
@@ -131,11 +133,21 @@ describe("P1 Reading Viewport Protection, Shortcuts, Electron Launch & Hygiene",
     expect(screen.getByTestId("state")).toHaveTextContent("false/true/2");
     cleanup();
 
-    // 1920px wide display: does NOT force-collapse global sidebar on mount
+    // The P25 desktop rail also applies on wide screens, once per workspace.
     mockViewportWidth(1920);
     const wideCollapse = vi.fn();
-    render(<CoordinatorHarness onCollapseSidebar={wideCollapse} />);
-    expect(wideCollapse).not.toHaveBeenCalled();
+    const { rerender } = render(<CoordinatorHarness onCollapseSidebar={wideCollapse} />);
+    expect(wideCollapse).toHaveBeenCalledTimes(1);
+    rerender(<CoordinatorHarness onCollapseSidebar={() => wideCollapse()} />);
+    expect(wideCollapse).toHaveBeenCalledTimes(1);
+    rerender(<CoordinatorHarness workspaceId="ws-2" onCollapseSidebar={wideCollapse} />);
+    expect(wideCollapse).toHaveBeenCalledTimes(2);
+    cleanup();
+
+    mockViewportWidth(767);
+    const narrowCollapse = vi.fn();
+    render(<CoordinatorHarness onCollapseSidebar={narrowCollapse} />);
+    expect(narrowCollapse).not.toHaveBeenCalled();
   });
 
   it("preserves macOS Cmd+M Minimize Window while opening Math palette via Ctrl+M and Cmd+Shift+M", () => {
