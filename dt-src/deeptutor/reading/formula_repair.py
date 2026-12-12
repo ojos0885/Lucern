@@ -23,6 +23,7 @@ Solves textbook & STEM paper formula garbling without ever re-OCR'ing a
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
 from dataclasses import dataclass
 import hashlib
 import logging
@@ -138,6 +139,24 @@ def repair_type1_math_text(text: str) -> tuple[str, int]:
     return repaired, replacements
 
 
+def _block_spans(text: str, block: str) -> list[tuple[int, int]]:
+    """Offsets in the original string, including overlapping whitespace-normalized matches."""
+    words = block.split()
+    if not words:
+        return []
+    body = r"\s+".join(map(re.escape, words))
+    return [m.span(1) for m in re.finditer(r"(?<!\S)(?=(" + body + r")(?!\S))", text)]
+
+
+def _contiguous_span(text: str, spans: list[tuple[int, int]]) -> tuple[int, int] | None:
+    if not spans:
+        return None
+    for (_, end), (start, _) in zip(spans, spans[1:]):
+        if end > start or text[end:start].strip():
+            return None
+    return spans[0][0], spans[-1][1]
+
+
 def _splice_crop_into_page_text(
     pdf_path: Path,
     locator: int,
@@ -145,50 +164,44 @@ def _splice_crop_into_page_text(
     current_text: str,
     repaired_crop_markdown: str,
 ) -> str:
-    """Splice a repaired localized bbox crop back into the full page Markdown."""
-    crop_clean = (repaired_crop_markdown or "").strip()
-    if not crop_clean:
+    """Prove the entire selection against the original text before making a single splice."""
+    crop = repaired_crop_markdown.strip()
+    if not crop or not pdf_path.is_file():
         return current_text
+    left, top, right, bottom = norm_bbox
+    spans: list[tuple[int, int]] = []
+    # A single column must have a common horizontal interval.
+    common_left, common_right = left, right
     try:
         from deeptutor.services.pdf_backend import open_pdf
 
-        if pdf_path.is_file():
-            with open_pdf(pdf_path) as doc:
-                if 1 <= locator <= len(doc):
-                    page = doc[locator - 1]
-                    rect = page.rect
-                    if rect.width > 0 and rect.height > 0:
-                        left, top, right, bottom = norm_bbox
-                        target_blocks: list[str] = []
-                        for blk in page.text_blocks():
-                            bx0, by0, bx1, by1 = (
-                                blk.bbox.x0 / rect.width,
-                                blk.bbox.y0 / rect.height,
-                                blk.bbox.x1 / rect.width,
-                                blk.bbox.y1 / rect.height,
-                            )
-                            # Check spatial intersection with the repaired crop bbox
-                            if bx1 >= left and bx0 <= right and by1 >= top and by0 <= bottom:
-                                btxt = blk.text.strip()
-                                if btxt:
-                                    target_blocks.append(btxt)
-                        if target_blocks:
-                            updated = current_text
-                            replaced_any = False
-                            for idx, btxt in enumerate(target_blocks):
-                                if btxt in updated:
-                                    updated = updated.replace(
-                                        btxt,
-                                        crop_clean if idx == 0 else "",
-                                        1,
-                                    )
-                                    replaced_any = True
-                            if replaced_any:
-                                return re.sub(r"\n{3,}", "\n\n", updated).strip()
+        with open_pdf(pdf_path) as doc:
+            if not 1 <= locator <= len(doc):
+                return current_text
+            page = doc[locator - 1]
+            width, height = page.rect.width, page.rect.height
+            blocks = list(page.text_blocks())
+            counts = Counter(" ".join(block.text.split()) for block in blocks)
+            for block in blocks:
+                box = block.bbox
+                x0, x1 = box.x0 / width, box.x1 / width
+                y0, y1 = box.y0 / height, box.y1 / height
+                if x1 <= left or x0 >= right or y1 <= top or y0 >= bottom or not block.text.strip():
+                    continue
+                if counts[" ".join(block.text.split())] != 1:
+                    return current_text
+                common_left, common_right = max(common_left, x0), min(common_right, x1)
+                matches = _block_spans(current_text, block.text)
+                if common_left >= common_right or len(matches) != 1:
+                    return current_text
+                spans.append(matches[0])
     except Exception:  # noqa: BLE001
-        logger.debug("Crop block splice fell back to append", exc_info=True)
-    # Deterministic fallback: keep surrounding prose and append verified formula repair section
-    return f"{current_text.rstrip()}\n\n<!-- repaired-formula-crop -->\n{crop_clean}\n".strip()
+        logger.debug("Cannot identify crop blocks for automatic repair", exc_info=True)
+        return current_text
+    span = _contiguous_span(current_text, spans)
+    if span is None:
+        return current_text
+    return current_text[: span[0]] + crop + current_text[span[1] :]
 
 
 @dataclass(frozen=True)
@@ -1094,6 +1107,26 @@ async def heal_page_formulas(
                 markdown,
             )
         )
+        if norm_bbox is not None and text_to_commit == current_text:
+            return {
+                "ok": True,
+                "healed": False,
+                "applied": False,
+                "pending_review": True,
+                "reason": "crop_location_unverified",
+                "skipped": False,
+                "tier": tier_used,
+                "bbox_key": bkey,
+                "model_used": model_used or "vlm",
+                "before_anomaly": before_report.to_dict(),
+                "after_anomaly": after_report.to_dict(),
+                "cached": cached,
+                "locator": locator,
+                "revision": manifest.revision,
+                "markdown": markdown,
+                "fts_reindexed": False,
+                "glossary_entry_count": 0,
+            }
         res = await asyncio.to_thread(
             apply_page_text,
             store,
