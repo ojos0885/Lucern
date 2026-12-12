@@ -4,6 +4,8 @@ import { courseParams, type Schema, type Scope } from './api'
 import type { Target } from './attempts'
 import type { Index, Origin } from './papers'
 
+export type RecallPanel = 'card' | 'quiz' | 'result'
+export type RecallPlace = { id: string; panel: RecallPanel }
 export type Progress = Schema['CourseStudyProgress']
 export type Update = Schema['UpdateCourseProgress']
 export type Point = Schema['CourseReadingPoint']

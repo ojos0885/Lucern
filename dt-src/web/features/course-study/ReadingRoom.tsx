@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BookOpen, CornerUpLeft, Pin } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -12,9 +13,11 @@ import LessonBar from "./LessonBar";
 import { NoteList, ReceiptList } from "./References";
 import SourceReader from "./SourceReader";
 import StudyDialog from "./StudyDialog";
-import type { Progress } from "./progress";
+import type { Progress, RecallPanel, RecallPlace } from "./progress";
 import { useReadingPoint } from "./useProgress";
 import { readingContext, useQuestions } from "./useQuestions";
+
+const ReadingRecall = dynamic(() => import("./ReadingRecall"), { ssr: false });
 
 export type ReadingHandle = { openSource: (target?: Selection | null) => void; pause: () => void };
 
@@ -32,7 +35,7 @@ type Props = {
   marginOpen: boolean;
   openMargin: () => void;
   closeMargin: () => void;
-  onNote: (note: Note) => void;
+  onNote: (note: Note, reviewOnly?: boolean) => void;
   onRefresh: () => Promise<void>;
 };
 type Place = {
@@ -64,6 +67,7 @@ export default function ReadingRoom({
   const lessons = view.outline.lessons ?? [];
   const lesson = lessons.find(row=>row.id === (opened === undefined ? restored : opened?.id));
   const [panel, setPanel] = useState<Panel>("question");
+  const [review, setReview] = useState<RecallPlace | null>(null);
   const [back, setBack] = useState<Selection | null>(null);
   const [fixed, setFixed] = useState<Selection | null>(null);
   const previous = useRef(new Map<string, Place>());
@@ -107,6 +111,16 @@ export default function ReadingRoom({
     previous.current.set(current.material, current);
   }, [current]);
 
+  // The outline opens via the parent ref. Previous/next are local. Both
+  // must leave a check tied to the old lesson without losing its record.
+  const visitLesson = useCallback((target?: Selection | null) => {
+    setReview(null);
+    setPanel("question");
+    setFixed(null);
+    setBack(null);
+    if (target) navigate(target);
+  }, [navigate]);
+
   useImperativeHandle(ref, () => ({
     pause() {
       void flush?.();
@@ -115,12 +129,8 @@ export default function ReadingRoom({
         ...prev, jump: { locator: prev.locator, nonce: prev.jump.nonce + 1 },
       });
     },
-    openSource(target) {
-      if (target) navigate(target);
-      setBack(null);
-      setFixed(null);
-    },
-  }), [navigate, stopAll, flush]);
+    openSource: visitLesson,
+  }), [visitLesson, stopAll, flush]);
 
   function turn(n: number) {
     navigate(selection(file, n));
@@ -147,9 +157,7 @@ export default function ReadingRoom({
     navigate(target);
   }
   function openLesson(item:Lesson|null){
-    setFixed(null);
-    setBack(null);
-    if (item?.source) navigate(item.source);
+    visitLesson(item?.source);
     onLesson?.(item);
   }
   function choose(tab: Panel) {
@@ -158,6 +166,16 @@ export default function ReadingRoom({
   }
 
   const refs = { materials: view.materials, onJump: inspect };
+  const reviewing = review && view.notes?.find(n => n.note_id === review.id);
+  const pageNote = view.notes?.find(n => {
+    const cue = n.recall?.question;
+    const ref = cue && n.citations[cue.citation];
+    return ref && !n.unavailable && sourceKey(ref) === sourceKey(anchor);
+  });
+  function openReview(note: Note, next: RecallPanel) {
+    setReview({ id: note.note_id, panel: next });
+    setPanel("notes");
+  }
   const margin = (
     <>
       <div className="flex min-h-12 flex-wrap items-stretch gap-x-5 border-b border-border px-5">
@@ -174,7 +192,11 @@ export default function ReadingRoom({
       </div>
       <section key={panel === "question" ? sourceKey(anchor) : panel}
         aria-label={t(`study.tab.${panel}`)} className="study-scroll flex-1 px-5 pt-2">
-        {panel === "notes" ? <NoteList notes={view.notes ?? []} {...refs} /> : panel === "usage" ?
+        {panel === "notes" ? (review && reviewing ? (
+          <ReadingRecall key={review.id} note={reviewing} scope={scope} panel={review.panel} {...refs}
+            apply={recall => onNote({ ...reviewing, recall }, true)} refresh={onRefresh}
+            navigate={next => setReview(old => old?.id !== review.id ? old : next ? { ...old, panel: next } : null)} />
+        ) : <NoteList notes={view.notes ?? []} onReview={openReview} {...refs} />) : panel === "usage" ?
           <ReceiptList receipts={view.receipts} /> : (
             <>
               {(fixed || back) && context && <div className="study-meta flex flex-wrap items-center justify-between gap-x-2 border-b border-border">
@@ -185,7 +207,13 @@ export default function ReadingRoom({
                 <button type="button" className="study-action text-primary"
                   onClick={() => { setFixed(null); setBack(null); }}>{t("study.follow")}</button>
               </div>}
-              <AskPane questions={questions} anchor={anchor} {...refs} onReturn={go}
+              {pageNote && !questions.entry.reply && !questions.entry.text && !questions.entry.pending && (
+              <button type="button" className="study-action mt-2 text-primary"
+                onClick={() => openReview(pageNote, pageNote.recall?.attempts ? "result" : "quiz")}>
+                {t(pageNote.recall?.attempts ? "study.pageResult" : "study.pageCheck")}
+              </button>
+            )}
+            <AskPane questions={questions} anchor={anchor} {...refs} onReturn={go}
                 lessonTitle={lesson?.source && sourceKey(lesson.source)===sourceKey(anchor) ? lesson.title : undefined} />
             </>
           )}

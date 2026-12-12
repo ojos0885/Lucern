@@ -103,8 +103,19 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
     setLesson(next.outline.lessons?.find(row=>row.id===lesson?.id) ?? (lesson===null ? null : undefined));
   }
 
-  const addNote = useCallback((note: Note) => {
-    setView(prev => !prev ? prev : { ...prev, notes: [note, ...(prev.notes ?? []).filter(row => row.note_id !== note.note_id)] });
+  const addNote = useCallback((note: Note, reviewOnly = false) => {
+    setView(prev => {
+      if (!prev || prev.active_attempt_id || prev.strict) return prev;
+      const notes = prev.notes ?? [];
+      if (note.unavailable || note.citations.some(source => !prev.materials.some(item =>
+        item.material_id === source.material_id && item.revision === source.revision &&
+        item.status === "ready" && item.role === source.role))) return prev;
+      if (!reviewOnly) return { ...prev, notes: [note, ...notes.filter(row => row.note_id !== note.note_id)] };
+      // Late responses must not reinsert a removed or inaccessible excerpt.
+      return { ...prev, notes: notes.map(row => note.recall && !row.unavailable &&
+        note.recall.card_id === row.recall?.card_id && (note.recall.version ?? 0) >= (row.recall.version ?? 0)
+        ? { ...row, recall: note.recall } : row) };
+    });
   }, []);
   const showMaterials = useCallback(() => setDialog("materials"), []);
   const showOutline = useCallback(() => setDialog("outline"), []);

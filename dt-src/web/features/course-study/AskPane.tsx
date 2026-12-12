@@ -83,7 +83,8 @@ function Result({ questions, materials, onJump }: Pick<AskProps, "questions" | "
   const { t } = useTranslation();
   const { entry, patch } = questions;
   if (!entry.reply) return null;
-  const { request, response: result, saved } = entry.reply;
+  const reply = entry.reply;
+  const { request, response: result, saved } = reply;
   const cited = new Set(result.citations.map(c => c.material_id));
   const rest = result.matches.filter(c => !cited.has(c.material_id));
   const asked = result.searched.map(item => {
@@ -106,8 +107,13 @@ function Result({ questions, materials, onJump }: Pick<AskProps, "questions" | "
       </>}
       {request.explain && result.status !== "no_match" && <Meter usage={result.usage} complete={result.metering_complete} />}
       {result.matches.length > 0 && <div className="mt-3">
-        {saved ? <p role="status" className="flex min-h-11 items-center gap-2 text-primary">
-          <Check size={16} aria-hidden />{t("study.saved")}</p> : (
+        {saved ? <div className="flex flex-wrap items-center gap-x-2">
+          <p role="status" className="flex min-h-11 items-center gap-2 text-primary">
+            <Check size={16} aria-hidden />{t("study.saved")}</p>
+          <button type="button" className="study-action" onClick={() => patch({reply:{...reply, saved:false},note:reply.savedText??""})}>
+            {t("study.anotherNote")}
+          </button>
+        </div> : (
           <>
             <textarea rows={2} className="study-field w-full resize-y" aria-label={t("study.myNote")}
               placeholder={t("study.myNote")} value={entry.note ?? ""} maxLength={4000} disabled={entry.saving}
@@ -116,6 +122,8 @@ function Result({ questions, materials, onJump }: Pick<AskProps, "questions" | "
               onClick={() => void questions.remember()}>
               <BookmarkPlus size={16} aria-hidden />{t(entry.saving ? "study.saving" : "study.keep")}
             </button>
+            {reply.savedText!=null && <button className="study-action" type="button" disabled={entry.saving}
+              onClick={() => patch({reply:{...reply, saved:true},note:""})}>{t("Cancel")}</button>}
           </>
         )}
       </div>}

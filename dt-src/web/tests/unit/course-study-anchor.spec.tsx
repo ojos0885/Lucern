@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import type { Material, StudyView } from '@/features/course-study/api'
-import ReadingRoom from '@/features/course-study/ReadingRoom'
+import ReadingRoom, { type ReadingHandle } from '@/features/course-study/ReadingRoom'
 import type { Selection } from '@/features/course-study/api'
 import type { Questions } from '@/features/course-study/useQuestions'
 
@@ -56,13 +57,15 @@ vi.mock('@/features/course-study/AskPane', () => ({
   ),
 }))
 const a = { material_id: 'A', revision: 1, locator: 33 }
-function renderRoom() {
+function renderRoom(notes?: StudyView['notes']) {
+  const ref = createRef<ReadingHandle>()
   const view: StudyView = {
     course_id: 'math',
     name: 'Graphs',
     strict: false,
     version: 2,
     outline: {},
+    notes,
     materials: ['A', 'B'].map((id): Material => ({
       material_id: id,
       revision: 1,
@@ -76,7 +79,7 @@ function renderRoom() {
   }
   render(
     <ReadingRoom
-      ref={null}
+      ref={ref}
       compact={false}
       scope={{ courseId: 'math', workspaceId: 'work' }}
       view={view}
@@ -90,6 +93,7 @@ function renderRoom() {
       onRefresh={vi.fn()}
     />
   )
+  return ref
 }
 const context = () => JSON.parse(screen.getByTestId('scope').textContent || '[]')
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
@@ -125,4 +129,40 @@ it('temporarily holds the starting point while inspecting a citation and release
   click('study.return')
   click('turn')
   expect(context()).toEqual([{ ...a, locator: 34 }])
+})
+
+it('leaves the previous check when the outline opens a lesson and keeps each page draft', () => {
+  const ref = renderRoom([
+    {
+      note_id: 'n',
+      text: 'Note',
+      question: 'Definition?',
+      explanation: '',
+      saved_at: 1,
+      citations: [
+        { ...a, offset: 0, quote: 'A maximal connected subgraph.', role: 'lecture', title: 'A' },
+      ],
+      recall: {
+        card_id: 'c',
+        version: 0,
+        question: {
+          citation: 0,
+          before: 'A ',
+          after: ' connected subgraph.',
+          options: ['maximal', 'maximum'],
+        },
+      },
+    },
+  ])
+  click('study.pageCheck')
+  expect(screen.queryByLabelText('ask')).toBeNull()
+  act(() => ref.current?.openSource({ ...a, locator: 42 }))
+  expect(context()).toEqual([{ ...a, locator: 42 }])
+  fireEvent.change(draft(), { target: { value: 'Why does this work?' } })
+  click('study.tab.notes')
+  expect(screen.getByText('Definition?')).toBeTruthy()
+  act(() => ref.current?.openSource(a))
+  expect(draft().value).toBe('')
+  act(() => ref.current?.openSource({ ...a, locator: 42 }))
+  expect(draft().value).toBe('Why does this work?')
 })

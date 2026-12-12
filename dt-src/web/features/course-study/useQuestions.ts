@@ -5,7 +5,7 @@ import { consult, saveNote, type Note, type Schema, type Scope, type Selection }
 import { sourceKey, studyError } from "./core";
 
 type Request = Schema["StudyConsultation"];
-type Reply = { request: Request; response: Schema["StudyLookup"]; saved?: boolean };
+type Reply = { request: Request; response: Schema["StudyLookup"]; saved?: boolean; savedText?: string };
 type Entry = {
   anchor?: Selection;
   location?: QuestionLocation;
@@ -102,7 +102,7 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
         include_explanation: response.status === "explained",
       });
       onNote(note);
-      patch(key, { reply: { ...reply, saved: true }, note: "" });
+      patch(key, { reply: { ...reply, saved: true, savedText: note.text }, note: "" });
     } catch (error) {
       patch(key, { error: studyError(error) });
     } finally {
