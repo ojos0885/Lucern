@@ -1,4 +1,15 @@
+// The agent emits one command per line and prefixes human-readable
+// descriptions with `#`. evalCommand only takes one command at a time, so we
+// strip comments + empty lines and feed the rest sequentially.
+export function parseGgbCommands(raw: string): string[] {
+  return raw
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line.length > 0 && !line.startsWith('#'))
+}
+
 export interface GeoGebraCommandAPI {
+  remove?: () => void
   evalCommand: (command: string) => boolean
   setColor?: (object: string, red: number, green: number, blue: number) => void
   setLineThickness?: (object: string, thickness: number) => void

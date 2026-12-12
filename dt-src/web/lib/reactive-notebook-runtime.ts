@@ -56,6 +56,8 @@ export interface EvaluatedReactiveCell {
 }
 
 export interface ReactiveEvaluationResult {
+  /** Executable sources, including only finite direct Python inputs in evaluation order. */
+  pyInputs: Record<string, string>;
   order: string[];
   env: Record<string, number>;
   cells: EvaluatedReactiveCell[];
@@ -71,6 +73,7 @@ interface CompiledReactiveCell {
   seriesFn: CompiledMathFn | null;
   seriesVarName: string;
   seriesSteps: number;
+  pythonDeps: string[];
   dependsOn: string[];
 }
 
@@ -195,14 +198,16 @@ export function compileReactiveNotebook(
       for (const ident of exprCompiled.freeVars) {
         registerIdent(ident);
       }
-    } else if (isPyodide && cell.pyCode) {
+    } else if (isPyodide) {
       // For optional Pyodide cells, track referenced controls & upstream outputVars cleanly
-      const tokenMatches = cell.pyCode.match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
+      const tokenMatches = (cell.pyCode || cell.expr || "").match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
       for (const ident of tokenMatches) {
         if (ident !== cell.outputVar) registerIdent(ident);
       }
     }
 
+    // A series-only dependency redraws its plot without running Python again.
+    const pythonDeps = isPyodide ? Array.from(deps) : [];
     if (seriesCompiled && seriesCompiled.ok) {
       for (const ident of seriesCompiled.freeVars) {
         registerIdent(ident, seriesVarName);
@@ -212,6 +217,7 @@ export function compileReactiveNotebook(
     cellParents.set(cell.id, parents);
     compiledMap.set(cell.id, {
       cell,
+      pythonDeps,
       exprFn: exprCompiled && exprCompiled.ok ? exprCompiled.fn : null,
       exprError:
         exprCompiled && !exprCompiled.ok ? exprCompiled.error.message : undefined,
@@ -273,6 +279,22 @@ export function compileReactiveNotebook(
   };
 }
 
+function pythonSource(cell: ReactiveNotebookCell, deps: string[], env: Record<string, number>) {
+  const inputs: Record<string, number> = Object.create(null);
+  for (const key of deps) {
+    if (!Number.isFinite(env[key])) return null; // An upstream result is still pending.
+    inputs[key] = env[key];
+  }
+  const code = (cell.pyCode || cell.expr || "").trim();
+  if (!code) return null;
+  return [
+    "import json as _j",
+    `locals().update(_j.loads(${JSON.stringify(JSON.stringify(inputs))}))`,
+    code.includes("\n") || code.includes("=") ? code : `${cell.outputVar} = (${code})`,
+    `print(float(${cell.outputVar}))`,
+  ].join("\n");
+}
+
 function formatNumericValue(numVal: number): string {
   return Math.abs(numVal) >= 1000
     ? numVal.toFixed(1)
@@ -288,7 +310,7 @@ export function evaluateCompiledNotebook(
   compiled: CompiledReactiveNotebook,
   controlValues: Readonly<Record<string, number>>,
   externalOutputs?: Readonly<
-    Record<string, { value?: number; seriesPoints?: Array<{ x: number; y: number }>; error?: string }>
+    Record<string, { source?: string; value?: number; seriesPoints?: Array<{ x: number; y: number }>; error?: string }>
   >,
 ): ReactiveEvaluationResult {
   const env: Record<string, number> = Object.create(null);
@@ -302,6 +324,7 @@ export function evaluateCompiledNotebook(
 
   const cycleSet = new Set(compiled.cycleCellIds);
   const evaluatedMap = new Map<string, EvaluatedReactiveCell>();
+  const pyInputs: Record<string, string> = Object.create(null);
   // Pre-allocated scratch env for series sampling (zero spread allocation per sample)
   const sampleEnv: Record<string, number> = Object.create(null);
 
@@ -319,7 +342,10 @@ export function evaluateCompiledNotebook(
     if (inCycle) {
       error = "cycle_detected";
     } else if (cell.kind === "pyodide") {
-      const ext = externalOutputs && Object.hasOwn(externalOutputs, id) ? externalOutputs[id] : undefined;
+      const source = pythonSource(cell, entry.pythonDeps, env);
+      if (source) pyInputs[id] = source;
+      const cached = externalOutputs && Object.hasOwn(externalOutputs, id) ? externalOutputs[id] : undefined;
+      const ext = cached?.source === undefined || cached.source === source ? cached : undefined;
       if (ext?.error) {
         error = ext.error;
       } else if (typeof ext?.value === "number" && Number.isFinite(ext.value)) {
@@ -391,6 +417,7 @@ export function evaluateCompiledNotebook(
     .filter((item): item is EvaluatedReactiveCell => Boolean(item));
 
   return {
+    pyInputs,
     order: compiled.evalOrder,
     env: plainEnv,
     cells: orderedDisplay,

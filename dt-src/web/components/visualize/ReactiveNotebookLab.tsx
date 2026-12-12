@@ -1,7 +1,8 @@
 "use client";
 
 import { Slider } from "@/shared/ui/Slider";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isReactiveState, useLabSampler } from "@/features/lab/model/lab-live-store";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Cpu,
@@ -130,6 +131,7 @@ function MiniSeriesChart({
       </div>
       <div className="dt-svg-root">
         <svg
+          data-lab-series=""
           viewBox={`0 0 ${w} ${h}`}
           role="img"
           aria-label={label || "Reactive curve chart"}
@@ -155,8 +157,21 @@ function MiniSeriesChart({
   );
 }
 
+interface PythonTask {
+  source: string;
+  timer?: number;
+  running?: boolean;
+}
+
+interface PythonOutput {
+  source: string;
+  value?: number;
+  error?: string;
+  busy?: boolean;
+}
+
 export default function ReactiveNotebookLab({
-  payload,
+  payload: input,
   title,
   editable = false,
   hideFollowupButton = false,
@@ -180,11 +195,9 @@ export default function ReactiveNotebookLab({
   const isZh = String(i18n?.language || "zh").toLowerCase().startsWith("zh");
   const copy = LAB_COPY[isZh ? "zh" : "en"];
 
-  const valid = Boolean(
-    payload &&
-      Array.isArray(payload.controls) &&
-      Array.isArray(payload.cells) &&
-      payload.cells.length > 0,
+  const payload = useMemo(
+    () => isReactiveState(input, editable) ? input : null,
+    [input, editable],
   );
 
   // Key overrides by payload fingerprint so switching presets NEVER carries stale slider values
@@ -227,87 +240,95 @@ export default function ReactiveNotebookLab({
     [stateKey],
   );
 
-  // Optional Pyodide hybrid cell outputs (D-LAB-2: manual cold start, warm 350ms debounced latest-wins)
-  const [pyOutputs, setPyOutputs] = useState<
-    Record<string, { value?: number; error?: string; busy?: boolean }>
-  >({});
+  const version = useMemo(() => JSON.stringify([payload, resetNonce]), [payload, resetNonce]);
+  const [python, setPython] = useState<{ version: string; results: Record<string, PythonOutput> }>({
+    version: "", results: {},
+  });
+  const pyOutputs = python.version === version ? python.results : undefined;
   const [editingCellId, setEditingCellId] = useState<string | null>(null);
-  const latestRunTokenRef = useRef<Record<string, number>>({});
-
-  // Stage 1: Compile reactive dependency graph ONCE per payload topology/formula change (0 recompiles on slider drag!)
-  const compiled = useMemo(() => {
-    if (!valid || !payload) return null;
-    return compileReactiveNotebook(payload);
-  }, [payload, valid]);
-
-  // Stage 2: Instant 0ms evaluation on slider values
-  const evaluation = useMemo(() => {
-    if (!compiled) return null;
-    return evaluateCompiledNotebook(compiled, values, pyOutputs);
-  }, [compiled, values, pyOutputs]);
-
-  const runHybridPyodideCell = useCallback(
-    async (cell: ReactiveNotebookCell, envSnapshot: Readonly<Record<string, number>>) => {
-      const token = (latestRunTokenRef.current[cell.id] ?? 0) + 1;
-      latestRunTokenRef.current[cell.id] = token;
-      setPyOutputs((prev) => ({
-        ...prev,
-        [cell.id]: { ...(prev[cell.id] ?? {}), busy: true, error: undefined },
-      }));
-
-      // Inject scalar upstream env as read-only dict before running user expression/code
-      const safeScalars: Record<string, number> = {};
-      for (const [k, v] of Object.entries(envSnapshot)) {
-        if (Number.isFinite(v)) safeScalars[k] = v;
-      }
-      const userBody = (cell.pyCode || cell.expr || "0").trim();
-      const wrapped = [
-        `import json as _j`,
-        `locals().update(_j.loads(${JSON.stringify(JSON.stringify(safeScalars))}))`,
-        userBody.includes("\n") || userBody.includes("=")
-          ? userBody
-          : `${cell.outputVar || "_res"} = (${userBody})`,
-        `print(float(${cell.outputVar || "_res"}))`,
-      ].join("\n");
-
-      const res = await runPyodideCode(wrapped);
-      if (latestRunTokenRef.current[cell.id] !== token) return; // latest-wins drop stale
-      if (!res.ok) {
-        setPyOutputs((prev) => ({
-          ...prev,
-          [cell.id]: { busy: false, error: res.error || "pyodide_error" },
-        }));
-        return;
-      }
-      const lines = res.stdout.trim().split(/\r?\n/);
-      const num = Number(lines[lines.length - 1]);
-      setPyOutputs((prev) => ({
-        ...prev,
-        [cell.id]: Number.isFinite(num)
-          ? { busy: false, value: num }
-          : { busy: false, error: "non_numeric_pyodide_result" },
-      }));
-    },
-    [],
+  const tasks = useRef(new Map<string, PythonTask>());
+  const compiled = useMemo(() => payload && compileReactiveNotebook(payload), [payload]);
+  const evaluation = useMemo(
+    () => compiled && evaluateCompiledNotebook(compiled, values, pyOutputs),
+    [compiled, values, pyOutputs],
   );
 
-  // D-LAB-2: When Pyodide kernel is ALREADY warm, debounce slider changes by 350ms (latest-wins)
-  useEffect(() => {
-    if (!payload || !evaluation) return;
-    const pyCells = payload.cells.filter((c) => c.kind === "pyodide");
-    if (pyCells.length === 0) return;
-    const kernel = getPyodideKernelState();
-    if (kernel.status !== "ready") return;
-
-    const timer = window.setTimeout(() => {
-      for (const cell of pyCells) {
-        void runHybridPyodideCell(cell, evaluation.env);
+  const runHybridPyodideCell = useCallback(async (id: string) => {
+    const task = tasks.current.get(id);
+    if (!task || task.running) return;
+    window.clearTimeout(task.timer);
+    task.running = true;
+    const publish = (output: Omit<PythonOutput, "source">) => {
+      if (tasks.current.get(id) !== task) return;
+      setPython(prev => ({
+        version,
+        results: {
+          ...(prev.version === version ? prev.results : {}),
+          [id]: { source: task.source, ...output },
+        },
+      }));
+    };
+    publish({ busy: true });
+    try {
+      const res = await runPyodideCode(task.source);
+      if (!res.ok) {
+        publish({ error: res.error || "pyodide_error" });
+        return;
       }
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [payload, values, runHybridPyodideCell, evaluation]);
+      const line = res.stdout.trim().split(/\r?\n/).at(-1);
+      const value = line ? Number(line) : NaN;
+      publish(Number.isFinite(value) ? { value } : { error: "non_numeric_pyodide_result" });
+    } catch {
+      publish({ error: "pyodide_error" });
+    } finally {
+      task.running = false;
+    }
+  }, [version]);
 
-  if (!valid || !payload || !evaluation) {
+  // Invalidate by object identity even across A -> B -> A and reused cell IDs.
+  useLayoutEffect(() => {
+    const active = tasks.current;
+    return () => {
+      for (const task of active.values()) window.clearTimeout(task.timer);
+      active.clear();
+    };
+  }, [version]);
+
+  // Busy flags, readouts and the cell's own result never enter its input key.
+  const inputKey = JSON.stringify(evaluation?.pyInputs ?? {});
+  useLayoutEffect(() => {
+    const ready = new Map(Object.entries(JSON.parse(inputKey) as Record<string, string>));
+    const active = tasks.current;
+    for (const [id, task] of active) {
+      if (ready.get(id) === task.source) continue;
+      window.clearTimeout(task.timer);
+      active.delete(id);
+    }
+    for (const [id, source] of ready) {
+      if (active.has(id)) continue;
+      const task: PythonTask = { source };
+      active.set(id, task);
+      const { status } = getPyodideKernelState();
+      if (status === "ready" || status === "running") {
+        task.timer = window.setTimeout(() => void runHybridPyodideCell(id), 350);
+      }
+    }
+  }, [inputKey, runHybridPyodideCell]);
+
+  const stage = useRef<HTMLDivElement>(null);
+  useLabSampler(() => {
+    if (!payload || !evaluation) return null;
+    return {
+      state: {
+        ...payload,
+        controls: payload.controls.map(c => ({ ...c, initial: values[c.name] })),
+      },
+      svg: stage.current?.querySelector<SVGSVGElement>("svg[data-lab-series]") ?? null,
+      metrics: evaluation.cells.map(cell => ({ label: cell.outputVar, value: cell.formattedValue })),
+    };
+  });
+
+  if (!payload || !evaluation) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-xs text-[var(--muted-foreground)]">
         {copy.invalidConfig}
@@ -372,7 +393,7 @@ export default function ReactiveNotebookLab({
   };
 
   return (
-    <div data-testid="reactive-notebook-lab" className="dt-lab-stage space-y-3">
+    <div ref={stage} data-testid="reactive-notebook-lab" className="dt-lab-stage space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {!embeddedInShell && (
@@ -485,7 +506,9 @@ export default function ReactiveNotebookLab({
           const res = evaluation.cells[idx];
           const inCycle = Boolean(res?.inCycle);
           const isPy = cell.kind === "pyodide";
-          const pyBusy = Boolean(pyOutputs[cell.id]?.busy);
+          const pySource = evaluation.pyInputs[cell.id];
+          const pyResult = pyOutputs?.[cell.id];
+          const pyBusy = Boolean(pyResult?.busy && pyResult.source === pySource);
           return (
             <div
               key={cell.id}
@@ -500,7 +523,7 @@ export default function ReactiveNotebookLab({
                     {idx + 1}
                   </span>
                   <span className="text-xs font-semibold text-[var(--foreground)]">
-                    <InlineMathText text={cell.title} />
+                    <InlineMathText text={cell.title ?? cell.outputVar} />
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -635,8 +658,8 @@ export default function ReactiveNotebookLab({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
-                      disabled={pyBusy}
-                      onClick={() => void runHybridPyodideCell(cell, evaluation.env)}
+                      disabled={pyBusy || !pySource}
+                      onClick={() => void runHybridPyodideCell(cell.id)}
                       className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-[var(--primary)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50"
                     >
                       <Play size={12} aria-hidden="true" />

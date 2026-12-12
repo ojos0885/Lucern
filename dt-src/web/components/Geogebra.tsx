@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { runGeoGebraCommand, type GeoGebraCommandAPI } from '@/lib/geogebra-commands'
+import { copyText } from '@/lib/clipboard'
+import { parseGgbCommands, runGeoGebraCommand, type GeoGebraCommandAPI } from '@/lib/geogebra-commands'
 
 interface GeogebraProps {
   script?: string
@@ -37,60 +38,82 @@ declare global {
       html5: boolean
     ) => {
       inject: (containerId: string) => void
+      remove?: () => void
     }
   }
 }
 
 const GGB_SCRIPT_SRC = 'https://www.geogebra.org/apps/deployggb.js'
 
-// Single in-flight loader shared by every Geogebra instance on the page.
-// deployggb.js is ~MB and lives on geogebra.org's CDN; fetching it once and
-// reusing window.GGBApplet keeps subsequent applets snappy.
-let ggbLoader: Promise<void> | null = null
+const LOAD_TIMEOUT = 12_000
+const INJECT_TIMEOUT = 20_000
+const unusable = new WeakSet<HTMLScriptElement>()
+let ggbLoader: { promise: Promise<void>; cancel: () => void; users: number } | null = null
 
-function loadGgbScript(): Promise<void> {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new Error('window unavailable'))
-  }
-  if (window.GGBApplet) return Promise.resolve()
-  if (ggbLoader) return ggbLoader
-
-  ggbLoader = new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(`script[src="${GGB_SCRIPT_SRC}"]`)
-    if (existing) {
-      if (window.GGBApplet) {
-        resolve()
-        return
+function acquireGgbScript() {
+  if (window.GGBApplet) return { promise: Promise.resolve(), release: () => {} }
+  if (!ggbLoader) {
+    const existing = Array.from(document.querySelectorAll<HTMLScriptElement>(`script[src="${GGB_SCRIPT_SRC}"]`))
+      .find(node => !unusable.has(node) && node.dataset.ggbState !== 'failed')
+    const script = existing ?? document.createElement('script')
+    let cancel = () => {}
+    const promise = new Promise<void>((resolve, reject) => {
+      let settled = false
+      const finish = (success: boolean) => {
+        if (settled) return
+        settled = true
+        window.clearTimeout(timer)
+        if (existing) {
+          script.removeEventListener('load', onLoad)
+          script.removeEventListener('error', onError)
+        } else {
+          script.onload = script.onerror = null
+          script.dataset.ggbState = success ? 'ready' : 'failed'
+        }
+        if (success) {
+          resolve()
+        } else {
+          unusable.add(script)
+          if (!existing) script.remove()
+          reject(new Error('GeoGebra script unavailable'))
+        }
       }
-      existing.addEventListener('load', () => resolve())
-      existing.addEventListener('error', () => {
+      const onLoad = () => finish(typeof window.GGBApplet === 'function')
+      const onError = () => finish(false)
+      const timer = window.setTimeout(onError, LOAD_TIMEOUT)
+      cancel = onError
+      if (existing) {
+        script.addEventListener('load', onLoad)
+        script.addEventListener('error', onError)
+      } else {
+        script.dataset.ggbState = 'loading'
+        script.onload = onLoad
+        script.onerror = onError
+        try {
+          script.src = GGB_SCRIPT_SRC
+          script.async = true
+          document.head.appendChild(script)
+        } catch {
+          onError()
+        }
+      }
+    })
+    const request = { promise, cancel, users: 0 }
+    ggbLoader = request
+    const clear = () => { if (ggbLoader === request) ggbLoader = null }
+    void promise.then(clear, clear)
+  }
+  const loader = ggbLoader
+  loader.users++
+  return {
+    promise: loader.promise,
+    release() {
+      if (--loader.users === 0 && ggbLoader === loader) {
         ggbLoader = null
-        reject(new Error('GeoGebra script failed to load'))
-      })
-      return
-    }
-    const script = document.createElement('script')
-    script.src = GGB_SCRIPT_SRC
-    script.async = true
-    script.onload = () => resolve()
-    script.onerror = () => {
-      ggbLoader = null
-      reject(new Error('GeoGebra script failed to load'))
-    }
-    document.head.appendChild(script)
-  })
-
-  return ggbLoader
-}
-
-// The agent emits one command per line and prefixes human-readable
-// descriptions with `#`. evalCommand only takes one command at a time, so we
-// strip comments + empty lines and feed the rest sequentially.
-function parseGgbCommands(raw: string): string[] {
-  return raw
-    .split(/\r?\n/)
-    .map(line => line.trim())
-    .filter(line => line.length > 0 && !line.startsWith('#'))
+        loader.cancel()
+      }
+    },
+  }
 }
 
 let containerCounter = 0
@@ -107,7 +130,8 @@ const Geogebra: React.FC<GeogebraProps> = ({
 }) => {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const containerIdRef = useRef<string>(`ggb-${++containerCounter}-${Date.now().toString(36)}`)
+  const [attempt, setAttempt] = useState(0)
+  const [copyStatus, setCopyStatus] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [offlineFallback, setOfflineFallback] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -118,10 +142,38 @@ const Geogebra: React.FC<GeogebraProps> = ({
     : parseGgbCommands(script)
 
   useEffect(() => {
-    let cancelled = false
-    // Snapshot the ref now so the cleanup closure sees the same node React
-    // mounted with, not whatever the ref points at after a later re-render.
-    const containerAtMount = containerRef.current
+    const container = containerRef.current
+    if (!container) return
+    const target = document.createElement('div')
+    target.id = `ggb-${++containerCounter}-${Date.now().toString(36)}`
+    container.appendChild(target)
+    let disposed = false
+    let applet: InstanceType<NonNullable<Window['GGBApplet']>> | undefined
+    let apiInstance: GeoGebraCommandAPI | undefined
+    let timer: number | undefined
+    let release: (() => void) | undefined
+    const removed = new WeakSet<object>()
+    const remove = (instance?: { remove?: () => void }) => {
+      if (!instance?.remove || removed.has(instance)) return
+      removed.add(instance)
+      try { instance.remove() } catch { /* best-effort vendor cleanup */ }
+    }
+    const dispose = () => {
+      if (disposed) return
+      disposed = true
+      window.clearTimeout(timer)
+      release?.()
+      remove(apiInstance?.remove ? apiInstance : applet)
+      target.remove()
+    }
+    const fail = (reason?: unknown) => {
+      if (disposed) return
+      dispose()
+      if (reason) setError(reason instanceof Error ? reason.message : String(reason))
+      setLoading(false)
+      setOfflineFallback(true)
+    }
+    setCopyStatus('')
     setLoading(true)
     setError(null)
     setOfflineFallback(false)
@@ -129,28 +181,17 @@ const Geogebra: React.FC<GeogebraProps> = ({
 
     async function mount() {
       try {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          if (!cancelled) {
-            setOfflineFallback(true)
-            setLoading(false)
-          }
-          return
-        }
-        await loadGgbScript()
-        if (cancelled) return
-        if (!window.GGBApplet) {
-          throw new Error('GGBApplet global missing after script load')
-        }
-
+        if (navigator.onLine === false) return fail()
+        const loader = acquireGgbScript()
+        release = loader.release
+        await loader.promise
+        if (disposed) return
+        if (!window.GGBApplet) throw new Error('GeoGebra unavailable')
         const commands = payload?.commands?.length
           ? payload.commands.map(String).filter(command => command.trim())
           : parseGgbCommands(script)
-        const container = containerRef.current
-        if (!container) return
-        container.id = containerIdRef.current
-        container.innerHTML = ''
-
-        const applet = new window.GGBApplet(
+        timer = window.setTimeout(() => fail(new Error('GeoGebra applet timed out')), INJECT_TIMEOUT)
+        applet = new window.GGBApplet(
           {
             appName: payload?.app_name || 'geometry',
             width,
@@ -174,54 +215,47 @@ const Geogebra: React.FC<GeogebraProps> = ({
                 setCoordSystem?: (xMin: number, xMax: number, yMin: number, yMax: number) => void
               }
             ) => {
-              if (cancelled) return
-              if (payload?.show_axes !== undefined)
-                api.setAxesVisible?.(payload.show_axes, payload.show_axes)
-              if (payload?.show_grid !== undefined) api.setGridVisible?.(payload.show_grid)
-              const view = payload?.view
-              if (view && api.setCoordSystem) {
-                api.setCoordSystem(view.x_min, view.x_max, view.y_min, view.y_max)
-              }
-              const failures: string[] = []
-              for (const cmd of commands) {
-                try {
-                  if (!runGeoGebraCommand(api, cmd)) {
-                    failures.push(cmd)
-                    console.warn('[ggb] evalCommand returned false', { cmd })
-                  }
-                } catch (err) {
-                  failures.push(cmd)
-                  console.warn('[ggb] evalCommand failed', { cmd, err })
+              if (disposed) return remove(api)
+              window.clearTimeout(timer)
+              apiInstance = api
+              try {
+                if (payload?.show_axes !== undefined)
+                  api.setAxesVisible?.(payload.show_axes, payload.show_axes)
+                if (payload?.show_grid !== undefined) api.setGridVisible?.(payload.show_grid)
+                const view = payload?.view
+                if (view && api.setCoordSystem) {
+                  api.setCoordSystem(view.x_min, view.x_max, view.y_min, view.y_max)
                 }
-              }
-              setLoading(false)
-              if (!cancelled && failures.length > 0) {
+                const failures: string[] = []
+                for (const cmd of commands) {
+                  try {
+                    if (!runGeoGebraCommand(api, cmd)) {
+                      failures.push(cmd)
+                      console.warn('[ggb] evalCommand returned false', { cmd })
+                    }
+                  } catch (err) {
+                    failures.push(cmd)
+                    console.warn('[ggb] evalCommand failed', { cmd, err })
+                  }
+                }
+                setLoading(false)
                 setCommandErrors(failures)
+              } catch (err) {
+                fail(err)
               }
             },
           },
           true
         )
-
-        applet.inject(containerIdRef.current)
+        applet.inject(target.id)
       } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : String(err))
-          setOfflineFallback(true)
-          setLoading(false)
-        }
+        fail(err)
       }
     }
 
     void mount()
-
-    return () => {
-      cancelled = true
-      if (containerAtMount) {
-        containerAtMount.innerHTML = ''
-      }
-    }
-  }, [script, payload, width, height, editable, perspective])
+    return dispose
+  }, [script, payload, width, height, editable, perspective, attempt])
 
   return (
     <div
@@ -253,18 +287,36 @@ const Geogebra: React.FC<GeogebraProps> = ({
               {t('geogebraOffline.commandsHeading', { count: parsedCommands.length })}
             </div>
             {parsedCommands.length > 0 ? (
-              <ul className="mt-2 space-y-1 font-mono text-xs text-[var(--muted-foreground)]">
-                {parsedCommands.map((cmd, idx) => (
-                  <li key={`${idx}-${cmd}`} className="truncate">
-                    {cmd}
-                  </li>
-                ))}
-              </ul>
+              <pre className="mt-2 select-all whitespace-pre-wrap break-words font-mono text-xs text-[var(--muted-foreground)]">
+                {parsedCommands.join('\n')}
+              </pre>
             ) : (
               <p className="mt-1.5 text-xs text-[var(--muted-foreground)]">
                 {t('geogebraOffline.noCommands')}
               </p>
             )}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs hover:bg-[var(--accent)]"
+              onClick={() => setAttempt(n => n + 1)}
+            >
+              {t('Retry')}
+            </button>
+            {!!parsedCommands.length && (
+              <button
+                type="button"
+                className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-xs hover:bg-[var(--accent)]"
+                onClick={() => void copyText(parsedCommands.join('\n')).then(
+                  () => setCopyStatus(t('Copied')),
+                  () => setCopyStatus(t('offlineOcr.copyFailed')),
+                )}
+              >
+                {t('Copy')}
+              </button>
+            )}
+            <span role="status" className="text-xs">{copyStatus}</span>
           </div>
           {error ? (
             <p className="mt-2 text-xs text-[var(--muted-foreground)]">
@@ -294,16 +346,16 @@ const Geogebra: React.FC<GeogebraProps> = ({
               </ul>
             </div>
           ) : null}
-          <div className="relative" style={{ minHeight: height }}>
-            {loading ? (
-              <div className="absolute inset-0 flex items-center justify-center text-sm text-[var(--muted-foreground)]">
-                {t('Loading GeoGebra...')}
-              </div>
-            ) : null}
-            <div ref={containerRef} className="ggb-applet-container" />
-          </div>
         </>
       )}
+      <div hidden={offlineFallback || !!error} className="relative" style={{ minHeight: height }}>
+        {loading ? (
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-[var(--muted-foreground)]">
+            {t('Loading GeoGebra...')}
+          </div>
+        ) : null}
+        <div ref={containerRef} className="ggb-applet-container" />
+      </div>
     </div>
   )
 }
