@@ -313,6 +313,7 @@ class CallMeasurement:
         self.max_tokens = max_tokens if type(max_tokens) is int and max_tokens > 0 else None
         self.usage: Any = None
         self.finished = False
+        self._finish_lock = Lock()
         self.record_started = False
         self.upstream_rate_limit: dict[str, Any] | None = None
         # Anonymous requests check the live price and capabilities locally. The
@@ -399,6 +400,10 @@ class CallMeasurement:
                     self.delta(getattr(getattr(tool, "function", None), "arguments", None))
 
     def finish(self, response: Any = None, *, status: str = "completed") -> None:
+        with self._finish_lock:
+            self._finish_locked(response, status=status)
+
+    def _finish_locked(self, response: Any = None, *, status: str = "completed") -> None:
         if self.finished or not self.enabled or not self.record_started:
             return
         self.finished = True
@@ -604,9 +609,13 @@ class MeasuredStream:
             # after the provider already sent its authoritative terminal frame.
             await self.close()
             raise
-        except BaseException:
-            await asyncio.to_thread(self.meter.finish, status="failed")
-            raise
+        except BaseException as exc:
+            self.terminal_choices[0] = "failed"
+            try:
+                await asyncio.to_thread(self.meter.finish, status="failed")
+            except asyncio.CancelledError:
+                self.meter.finish(status="failed")
+            raise exc
         finally:
             measurement_active.reset(token)
 
