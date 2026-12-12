@@ -742,3 +742,99 @@ def test_archiving_preserves_the_reading_place_and_other_course_links(study):
         assert not shared["archived"] and shared["materials"][0]["status"] == "ready"
         assert s.client.get(s.url + "/progress").json()["reading"] == {**point, "lesson_id": None}
         assert not overview["notes"] and not overview["receipts"]
+
+
+@pytest.mark.parametrize(
+    ("code", "display"),
+    [
+        ("monthly_budget_exceeded", "monthly_limit"),
+        ("operation_budget_exceeded", "operation_limit"),
+        ("budget_price_unknown", "need_rate"),
+        ("budget_currency_mismatch", "check_budget"),
+        ("hidden_internal_reason", "check_budget"),
+        ("quota", "provider_quota"),
+        ("rate", "rate_limited"),
+    ],
+)
+def test_budget_or_provider_stop_does_not_forge_a_zero_cost(study, monkeypatch, code, display):
+    from deeptutor.services.llm.exceptions import LLMRateLimitError, ProviderQuotaExceededError
+    from deeptutor.services.model_router.budget import BudgetExceeded
+
+    calls = []
+
+    async def stopped(*_, **__):
+        calls.append(code)
+        if code == "quota":
+            raise ProviderQuotaExceededError("private-provider")
+        if code == "rate":
+            raise LLMRateLimitError("private-provider")
+        raise BudgetExceeded(code)
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", stopped)
+    body = dict(request_id="capped", question="Aliasing", sources=study.sources[:2], explain=True)
+    url = study.url + "/consult"
+    reply = study.client.post(url, json=body)
+    assert reply.status_code == 200
+    first = reply.json()
+    assert first["matches"] and not first["citations"] and first["status"] == "unavailable"
+    assert first["stopped_by"] == display and not first["usage"] and not first["metering_complete"]
+    assert study.client.post(url, json=body).json() == first and len(calls) == 1
+    history = study.client.get(study.url).json()["receipts"]
+    assert len(history) == 1 and history[0]["stopped_by"] == display and not history[0]["usage"]
+    assert "private-provider" not in str(history) + reply.text
+    assert "hidden_internal_reason" not in str(history) + reply.text
+
+
+def test_meter_shows_local_zero_unpriced_and_priced_without_exposing_billing_identity(
+    study, monkeypatch
+):
+    from deeptutor.services.llm.metrics import current_operation
+
+    rows = [
+        ("local", {"currency": "CNY", "lower": "0", "upper": "0"}),
+        ("custom", None),
+        ("custom", {"currency": "USD", "lower": "0.000053", "upper": "0.000082"}),
+    ]
+    calls = []
+
+    async def metered(*_, **__):
+        op = current_operation.get()
+        channel, cost = rows[len(calls)]
+        calls.append(channel)
+        op._finish_call(
+            {
+                "call_id": str(len(calls)),
+                "estimated": False,
+                "prompt_tokens": 100,
+                "completion_tokens": 23,
+                "total_tokens": 123,
+                "status": "ok",
+                "billing": {
+                    "identity": {"channel": channel, "provider_id": "SENSITIVE_PROVIDER"},
+                    "cost": cost,
+                    "price": {} if cost is None else {"price_id": "PRIVATE_PRICE"},
+                },
+            }
+        )
+        return '{"explanation":"Compare the two definitions.","evidence":[{"number":2,"quote":"a second explanation in chapter two."}]}'
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", metered)
+    url = study.url + "/consult"
+    for i, (channel, cost) in enumerate(rows):
+        body = dict(
+            request_id=f"price_{i}", question="Aliasing", sources=study.sources[:2], explain=True
+        )
+        response = study.client.post(url, json=body)
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["metering_complete"] and not data["stopped_by"]
+        assert study.client.post(url, json=body, params={"recover_only": True}).json() == data
+        assert len(calls) == i + 1
+        (charge,) = data["usage"]
+        assert charge["tokens"] == 123 and charge["local"] == (channel == "local")
+        assert charge["has_price"] == bool(cost)
+        assert charge["cost_low"] == (float(cost["lower"]) if cost else None)
+        assert charge["cost_high"] == (float(cost["upper"]) if cost else None)
+    history = study.client.get(study.url).json()["receipts"]
+    assert len(history) == 3 and len(calls) == 3
+    assert "SENSITIVE_PROVIDER" not in str(history) and "PRIVATE_PRICE" not in str(history)

@@ -76380,6 +76380,25 @@
             "title": "Status",
             "type": "string"
           },
+          "stopped_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "monthly_limit",
+                  "operation_limit",
+                  "need_rate",
+                  "check_budget",
+                  "provider_quota",
+                  "rate_limited"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped By"
+          },
           "usage": {
             "items": {
               "$ref": "#/components/schemas/StudyUsage"
@@ -76707,6 +76726,25 @@
             "title": "Status",
             "type": "string"
           },
+          "stopped_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "monthly_limit",
+                  "operation_limit",
+                  "need_rate",
+                  "check_budget",
+                  "provider_quota",
+                  "rate_limited"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped By"
+          },
           "usage": {
             "items": {
               "$ref": "#/components/schemas/StudyUsage"
@@ -76881,6 +76919,22 @@
           "estimated": {
             "default": false,
             "title": "Estimated",
+            "type": "boolean"
+          },
+          "has_price": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Price"
+          },
+          "local": {
+            "default": false,
+            "title": "Local",
             "type": "boolean"
           },
           "status": {

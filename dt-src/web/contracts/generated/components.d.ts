@@ -32715,6 +32715,17 @@ export interface components {
        */
       readonly status:
         "no_match" | "excerpt" | "explained" | "unverified" | "unavailable";
+      /** Stopped By */
+      readonly stopped_by?:
+        | (
+            | "monthly_limit"
+            | "operation_limit"
+            | "need_rate"
+            | "check_budget"
+            | "provider_quota"
+            | "rate_limited"
+          )
+        | null;
       /** Usage */
       readonly usage?: readonly components["schemas"]["StudyUsage"][];
     };
@@ -32860,6 +32871,17 @@ export interface components {
        */
       readonly status:
         "explained" | "unverified" | "unavailable" | "interrupted";
+      /** Stopped By */
+      readonly stopped_by?:
+        | (
+            | "monthly_limit"
+            | "operation_limit"
+            | "need_rate"
+            | "check_budget"
+            | "provider_quota"
+            | "rate_limited"
+          )
+        | null;
       /** Usage */
       readonly usage?: readonly components["schemas"]["StudyUsage"][];
     };
@@ -32908,6 +32930,13 @@ export interface components {
        * @default false
        */
       readonly estimated?: boolean;
+      /** Has Price */
+      readonly has_price?: boolean | null;
+      /**
+       * Local
+       * @default false
+       */
+      readonly local?: boolean;
       /** Status */
       readonly status: string;
       /** Tokens */

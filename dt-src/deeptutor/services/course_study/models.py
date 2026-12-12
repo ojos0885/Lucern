@@ -86,7 +86,20 @@ class StudyConsultation(StudyModel):
     step: str = Field(default="", max_length=400)
 
 
+StudyStop = Literal[
+    "monthly_limit",
+    "operation_limit",
+    "need_rate",
+    "check_budget",
+    "provider_quota",
+    "rate_limited",
+]
+
+
 class StudyUsage(StudyModel):
+    # Only expose the locally measured terms, never provider IDs, keys or hosts.
+    local: bool = False
+    has_price: bool | None = None
     status: str
     tokens: int | None = None
     estimated: bool = False
@@ -104,6 +117,7 @@ class StudyLookup(StudyModel):
     explanation: str = ""
     usage: list[StudyUsage] = Field(default_factory=list)
     metering_complete: bool = True
+    stopped_by: StudyStop | None = None
 
 
 class SaveStudyNote(StudyModel):
@@ -208,6 +222,7 @@ class StudyReceipt(StudyModel):
     status: Literal["explained", "unverified", "unavailable", "interrupted"]
     usage: list[StudyUsage] = Field(default_factory=list)
     metering_complete: bool = False
+    stopped_by: StudyStop | None = None
 
 
 class CourseStudyView(StudyModel):

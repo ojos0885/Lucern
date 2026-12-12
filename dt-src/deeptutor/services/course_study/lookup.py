@@ -197,9 +197,12 @@ def _check_current(store: StudyStore, records: StudyRecords, result: StudyLookup
 def _usage(receipt: dict) -> list[StudyUsage]:
     items = []
     for call in receipt.get("call_details", []):
-        charge = (call.get("billing") or {}).get("cost") or {}
+        billing = call.get("billing") or {}
+        charge = billing.get("cost") or {}
         items.append(
             StudyUsage(
+                local=(billing.get("identity") or {}).get("channel") == "local",
+                has_price=bool(billing.get("price") or charge) if billing else None,
                 status=call.get("status", "unknown"),
                 tokens=call.get("total_tokens"),
                 estimated=bool(call.get("estimated")),
@@ -213,7 +216,9 @@ def _usage(receipt: dict) -> list[StudyUsage]:
 
 async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
     from deeptutor.services.llm import LLMError, complete
+    from deeptutor.services.llm.exceptions import LLMRateLimitError, ProviderQuotaExceededError
     from deeptutor.services.llm.metrics import operation_usage_scope
+    from deeptutor.services.model_router.budget import BudgetExceeded
 
     system = (
         (
@@ -271,6 +276,23 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
         result.status = "explained"
     except (ValidationError, ValueError):
         result.status = "unverified"
+    except BudgetExceeded as blocked:
+        # A cap can reject even a correctly configured model. Only propagate
+        # the allowlisted reason, never upstream exception text.
+        result.status = "unavailable"
+        if blocked.reason == "monthly_budget_exceeded":
+            result.stopped_by = "monthly_limit"
+        elif blocked.reason == "operation_budget_exceeded":
+            result.stopped_by = "operation_limit"
+        elif blocked.reason == "budget_price_unknown":
+            result.stopped_by = "need_rate"
+        else:
+            result.stopped_by = "check_budget"
+    except LLMRateLimitError as limited:
+        result.status = "unavailable"
+        result.stopped_by = (
+            "provider_quota" if isinstance(limited, ProviderQuotaExceededError) else "rate_limited"
+        )
     except (LLMError, TimeoutError, OSError, RuntimeError):
         result.status = "unavailable"
     finally:
@@ -324,6 +346,7 @@ async def consult(
                         else "interrupted",
                         usage=result.usage,
                         metering_complete=bool(result.metering_complete and result.usage),
+                        stopped_by=result.stopped_by,
                     ),
                     result.lookup_id,
                 )
