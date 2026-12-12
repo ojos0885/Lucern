@@ -837,7 +837,7 @@ describe("R58 Core Learning Closed-Loop Components", () => {
     // Pick wrong option B -> triggers fail verdict + 1-click Mistake Closed-Loop capture
     fireEvent.click(screen.getByTestId("reading-brief-option-B"));
     expect(await screen.findByTestId("reading-brief-gate-verdict")).toHaveTextContent(
-      "closedLoop.readingBriefGateFail",
+      "reader.guide.compare",
     );
     fireEvent.click(screen.getByTestId("reading-brief-capture-btn"));
     expect(await screen.findByTestId("reading-brief-captured-badge")).toBeVisible();
@@ -1068,7 +1068,7 @@ describe("R58 Core Learning Closed-Loop Components", () => {
     fireEvent.change(input, { target: { value: "continuous" } });
     fireEvent.click(screen.getByTestId("reading-brief-cloze-submit"));
     const verdict = await screen.findByTestId("reading-brief-gate-verdict");
-    expect(verdict.textContent).toContain("closedLoop.readingBriefGatePass");
+    expect(verdict.textContent).toContain("reader.guide.correct");
   });
 
   it("rejects a fragment of the expected cloze answer (R66 hotfix)", async () => {
@@ -1110,8 +1110,8 @@ describe("R58 Core Learning Closed-Loop Components", () => {
     fireEvent.change(input, { target: { value: "frac" } });
     fireEvent.click(screen.getByTestId("reading-brief-cloze-submit"));
     const verdict = await screen.findByTestId("reading-brief-gate-verdict");
-    expect(verdict.textContent).toContain("closedLoop.readingBriefGateFail");
-    expect(verdict.textContent).not.toContain("closedLoop.readingBriefGatePass");
+    expect(verdict.textContent).toContain("reader.guide.compare");
+    expect(verdict.textContent).not.toContain("reader.guide.correct");
   });
 
   it("grades ReadingActiveBriefCard via unified server commitMicroCheck and surfaces pending_confirmation when LLM-graded (R66 P0.1)", async () => {

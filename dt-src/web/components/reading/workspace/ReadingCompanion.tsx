@@ -35,7 +35,8 @@ import {
   PanelRight,
   X,
 } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { BriefSession } from "./brief-session";
+import { memo, useId, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { buildSessionActivity } from "@/lib/session-activity";
@@ -183,10 +184,12 @@ const SaveToNotebookModal = dynamic(
 );
 
 const COMPOSER_FADE =
-  "linear-gradient(to bottom, #000 calc(100% - 32px), transparent)";
+  "linear-gradient(to bottom, currentColor calc(100% - 32px), transparent)";
 
 export const ReadingCompanion = memo(function ReadingCompanion({
   docked = true,
+  briefSession,
+  revision,
   onCloseSheet,
   density = "compact",
   workspaceId,
@@ -205,6 +208,8 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   onAddMaterial,
 }: {
   docked?: boolean;
+  briefSession?: BriefSession;
+  revision?: number;
   onCloseSheet?: () => void;
   density?: "prose" | "compact";
   workspaceId: string;
@@ -229,6 +234,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   onAddMaterial?: () => void;
 }) {
   const { t } = useTranslation();
+  const tabId = useId();
   const isVideo=material?.source_kind==="youtube" || material?.render_mode==="video";
   const {
     state,
@@ -710,54 +716,51 @@ export const ReadingCompanion = memo(function ReadingCompanion({
           thing that still opens here, over the conversation it jumps through. */}
       {head}
       {material && !isVideo && (
-        <div className="shrink-0 border-b border-[var(--border)] bg-[var(--card)] px-3.5 py-2">
-          <div
-            role="tablist"
-            aria-label={t("closedLoop.companionModeTabsLabel")}
-            className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--secondary)] p-0.5 text-xs"
-          >
-            <button
-              type="button"
-              role="tab"
-              data-testid="reading-companion-tab-chat"
-              aria-selected={companionTab === "chat"}
-              onClick={() => {
-                userToggledTabRef.current = true;
-                setAutoTriggerBrief(false);
-                setCompanionTab("chat");
-              }}
-              className={`min-h-8 rounded-lg px-2.5 py-1 font-medium transition-colors ${
-                companionTab === "chat"
-                  ? "bg-[var(--card)] text-[var(--foreground)] shadow-2xs"
-                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-              }`}
-            >
-              {t("closedLoop.companionTabChat")}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              data-testid="reading-companion-tab-brief"
-              aria-selected={companionTab === "brief"}
-              onClick={() => {
-                userToggledTabRef.current = true;
-                setCompanionTab("brief");
-              }}
-              className={`min-h-8 rounded-lg px-2.5 py-1 font-medium tabular-nums transition-colors ${
-                companionTab === "brief"
-                  ? "bg-[var(--card)] text-[var(--foreground)] shadow-2xs"
-                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-              }`}
-            >
-              {sampleKind
-                ? t("sampleShowcase.tabLabel")
-                : t("closedLoop.companionTabBrief", {
-                    page: Math.max(1, Math.floor(activeLocator || 1)),
-                  })}
-            </button>
+        <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-5">
+          <div role="tablist" aria-label={t("closedLoop.companionModeTabsLabel")}
+            className="flex min-w-0 items-center gap-5"
+            onKeyDown={event => {
+              const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+              if (!keys.includes(event.key)) return;
+              event.preventDefault();
+              const tabs = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+              const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : companionTab === "chat" ? 1 : 0;
+              tabs[next]?.focus();
+              tabs[next]?.click();
+            }}>
+            {(["chat", "brief"] as const).map(tab => (
+              <button
+                key={tab}
+                id={`${tabId}-${tab}`}
+                type="button"
+                role="tab"
+                data-testid={`reading-companion-tab-${tab}`}
+                aria-selected={companionTab === tab}
+                aria-controls={`${tabId}-panel`}
+                tabIndex={companionTab === tab ? 0 : -1}
+                onClick={() => {
+                  userToggledTabRef.current = true;
+                  setAutoTriggerBrief(false);
+                  setCompanionTab(tab);
+                }}
+                className="min-h-12 border-b-2 border-transparent px-0.5 text-sm font-medium text-muted-foreground hover:text-foreground aria-selected:border-primary aria-selected:text-foreground"
+              >
+                {tab === "chat" ? t("closedLoop.companionTabChat") : sampleKind
+                  ? t("sampleShowcase.tabLabel")
+                  : t("reader.margin.guide")}
+              </button>
+            ))}
           </div>
+          <button type="button" onClick={() => onJumpToLocator?.(currentPage)}
+            disabled={!onJumpToLocator} aria-label={t("reader.margin.jump", { page: currentPage })}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs tabular-nums text-muted-foreground hover:text-primary">
+            {t(material.render_mode === "pdf" ? "reader.margin.page" : "reader.margin.section", { page: currentPage })}
+          </button>
         </div>
       )}
+      <div id={`${tabId}-panel`} className="flex min-h-0 min-w-0 flex-1 flex-col"
+        role={material && !isVideo ? "tabpanel" : undefined}
+        aria-labelledby={material && !isVideo ? `${tabId}-${companionTab}` : undefined}>
       {material && !isVideo && companionTab === "brief" ? (
         sampleKind ? (
           <SampleExperienceShowcase
@@ -773,6 +776,10 @@ export const ReadingCompanion = memo(function ReadingCompanion({
         ) : (
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]">
             <ReadingActiveBriefCard
+              session={briefSession}
+              offline={hasConfiguredModel === false}
+              revision={revision}
+              isSection={material.render_mode !== "pdf"}
               materialId={material.material_id}
               materialTitle={material.title}
               locator={activeLocator || 1}
@@ -788,6 +795,8 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               }
             />
             <CompanionGuideEmptyState
+              offline={hasConfiguredModel === false}
+              onConnect={() => setConnectModalTab("apikey")}
               onQuickAsk={(prompt) => {
                 userToggledTabRef.current = true;
                 setCompanionTab("chat");
@@ -1053,6 +1062,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
         </>
       )}
 
+      </div>
       <SaveToNotebookModal
         open={showSaveModal}
         payload={chatSavePayload}

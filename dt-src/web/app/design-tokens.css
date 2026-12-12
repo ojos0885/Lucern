@@ -237,6 +237,10 @@
     --dt-color-success: var(--success);
     --dt-color-citation-mark: #FFDD00;
     --dt-color-citation-mark-wash: rgba(255, 221, 0, 0.5);
+    --dt-color-reader-sepia-paper: #f4ecd8;
+    --dt-color-reader-sepia-ink: #473c2c;
+    --dt-color-reader-night-paper: #16181d;
+    --dt-color-reader-night-ink: #e8e5df;
     --dt-text-display: 24px;
     --dt-leading-display: 32px;
     --dt-weight-display: 600;

@@ -246,7 +246,19 @@ const previewPalettesObject = {
   light: previewEntry("light"),
   dark: previewEntry("dark"),
 };
+// EPUB content lives in a separate document and cannot inherit CSS
+// custom properties. Export the same two opt-in paper treatments to JS.
+const readerPapers = Object.fromEntries(["sepia", "night"].map(name => {
+  const background = doc.colors[`reader-${name}-paper`];
+  const ink = doc.colors[`reader-${name}-ink`];
+  const a = luminance(color(background)), b = luminance(color(ink));
+  check((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5,
+    `Insufficient reader contrast for ${name}`);
+  return [name, { background, color: ink }];
+}));
 const palettes = `// Generated from ../DESIGN.md by npm run design:generate. Do not edit.
+export const READER_PAPERS = ${JSON.stringify(readerPapers, null, 2)} as const;
+
 export type ThemePreviewPalette = {
   bg: string;
   fg: string;

@@ -322,9 +322,11 @@ export async function deleteMaterial(materialId: string): Promise<void> {
 export async function getUnitText(
   materialId: string,
   locator: number,
+  signal?: AbortSignal,
 ): Promise<{ locator: number; unit: UnitKind; text: string }> {
   return unwrap(
-    await apiFetch(apiUrl(`${BASE}/materials/${materialId}/units/${locator}`), {
+    await apiFetch(scopedUrl(`${BASE}/materials/${encodeURIComponent(materialId)}/units/${locator}`), {
+      signal,
       cache: "no-store",
     }),
   );
@@ -747,7 +749,7 @@ export async function listAnnotations(
   materialId: string,
 ): Promise<AnnotationItem[]> {
   return unwrap(
-    await apiFetch(apiUrl(`${BASE}/materials/${materialId}/annotations`), {
+    await apiFetch(scopedUrl(`${BASE}/materials/${encodeURIComponent(materialId)}/annotations`), {
       cache: "no-store",
     }),
   );
@@ -758,7 +760,7 @@ export async function saveAnnotation(
   draft: AnnotationDraft,
 ): Promise<AnnotationItem> {
   return unwrap(
-    await apiFetch(apiUrl(`${BASE}/materials/${materialId}/annotations`), {
+    await apiFetch(scopedUrl(`${BASE}/materials/${encodeURIComponent(materialId)}/annotations`), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(draft),

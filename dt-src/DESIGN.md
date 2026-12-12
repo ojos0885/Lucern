@@ -17,6 +17,10 @@ colors:
   success: '#1e6f43'
   citation-mark: '#FFDD00'
   citation-mark-wash: rgba(255, 221, 0, 0.5)
+  reader-sepia-paper: '#f4ecd8'
+  reader-sepia-ink: '#473c2c'
+  reader-night-paper: '#16181d'
+  reader-night-ink: '#e8e5df'
 typography:
   display:
     fontFamily: Geist

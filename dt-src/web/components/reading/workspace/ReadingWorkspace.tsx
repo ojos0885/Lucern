@@ -33,7 +33,9 @@ import {
   PanelLeftClose,
   StickyNote,
 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { recoveryPrincipalVersion, subscribeRecoveryPrincipal } from "@/lib/recovery-principal";
+import { createBriefSession } from "./brief-session";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 import { NavigationHistoryButtons } from "@/components/layout/NavigationHistoryButtons";
@@ -79,6 +81,11 @@ import { useReadingLearningMode } from "./useLearningMode";
 export function ReadingWorkspacePage() {
   const params = useParams<{ workspaceId: string }>();
   const workspaceId = params.workspaceId;
+  const ownerVersion = useSyncExternalStore(subscribeRecoveryPrincipal, recoveryPrincipalVersion, () => 0);
+  const briefSession = useMemo(
+    () => createBriefSession(JSON.stringify([workspaceId, ownerVersion])),
+    [workspaceId, ownerVersion],
+  );
   // From the path, not from route params: the first turn binds its session id
   // with the native history API so the workspace is not torn down mid-answer,
   // and `useParams` does not follow that — `usePathname` does.
@@ -816,8 +823,10 @@ export function ReadingWorkspacePage() {
         {isDesktopWide !== null && companionOpen && (
           <ReadingRangeRegion store={locator} material={material}>{(activeLocator, scopePageRange) => (
           <ReadingCompanion
-              docked={companionDocked}
-              onCloseSheet={handleToggleCompanion}
+            docked={companionDocked}
+            onCloseSheet={handleToggleCompanion}
+            briefSession={briefSession}
+            revision={material?.revision}
             workspaceId={workspaceId}
             routeSessionId={sessionIdParam}
             material={activeTab?.material ?? null}

@@ -1759,6 +1759,8 @@ export function ReaderPane({
   // and the conversation's actions; standing alone, the pane keeps its own.
   const hasHistory = locationHistory.entries.length > 0;
   const hosted = Boolean(headSlot);
+  const [recognitionSlot, setRecognitionSlot] = useState<HTMLSpanElement | null>(null);
+  const [quizSlot, setQuizSlot] = useState<HTMLSpanElement | null>(null);
   const onToggleBookmarkRef = useRef(onToggleBookmark);
   onToggleBookmarkRef.current = onToggleBookmark;
   const hasBookmarkAction = Boolean(onToggleBookmark);
@@ -2016,7 +2018,7 @@ export function ReaderPane({
                 "chapter" half of the converged title — title and indicator each
                 truncate inside their own share of the row, so together they
                 can never push the buttons past the edge. */}
-            <span className="min-w-0 max-w-[45%] shrink truncate whitespace-nowrap px-1 text-[11.5px] tabular-nums text-[var(--muted-foreground)] md:max-w-none md:shrink-0">
+            <span className="min-w-0 max-w-[45%] shrink truncate whitespace-nowrap px-1 text-[13px] tabular-nums text-[var(--muted-foreground)] md:max-w-none md:shrink-0">
               {positionUnsaved && (
                 <Tooltip
                   label={t(
@@ -2083,7 +2085,7 @@ export function ReaderPane({
                       type="button"
                       data-testid="pdf-zoom-reset"
                       onClick={() => updatePdfZoomScale(1)}
-                      className="h-7 rounded-md px-1.5 text-[11px] font-medium tabular-nums text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                      className="h-7 rounded-md px-1.5 text-xs font-medium tabular-nums text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                     >
                       {Math.round(pdfZoomScale * 100)}%
                     </button>
@@ -2150,6 +2152,8 @@ export function ReaderPane({
                 onJumpToLocator={(locator) => requestJump({ locator })}
               />
             )}
+            <span ref={setRecognitionSlot} className="inline-flex shrink-0" />
+            <span ref={setQuizSlot} className="inline-flex shrink-0" />
             {!menuHosted && (
               <HeaderButton
                 icon={MoreHorizontal}
@@ -2398,6 +2402,7 @@ export function ReaderPane({
           ((material.extractor === "pymupdf+scan_pending" || material.extractor === "pdfbackend+scan_pending") &&
             !material.scan_empty_pages?.length)) && (
           <PdfVisionOcrBanner
+            triggerSlot={hosted ? recognitionSlot : undefined}
             materialId={material.material_id}
             locator={currentLocator}
             unitCount={material.unit_count}
@@ -2664,6 +2669,7 @@ export function ReaderPane({
 
       {material && !appShell?.zenPracticeMode && (
         <OrbitMicroQuizBar
+          triggerSlot={quizSlot}
           materialId={material.material_id}
           materialKind={material.material_kind ?? "general"}
           locator={settledLocator}

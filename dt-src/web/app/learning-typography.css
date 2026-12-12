@@ -572,6 +572,89 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
 .dt-learning-prose:not(.dt-reader-content) .dt-reading-chunk { display:block; }
 .dt-learning-prose:not(.dt-reader-content) .dt-reading-chunk + .dt-reading-chunk { margin-block-start: 0.62em; }
 .dt-learning-prose:not(.dt-reader-content) p { text-wrap:pretty; }
+/* The toolbar remains UI text. A book's own measure and rhythm apply only
+   to the reading column. Explicit paper colours must reach tables and math. */
+.dt-text-reader {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.dt-text-reader[data-reader-theme="sepia"] {
+  --page-paper: var(--dt-color-reader-sepia-paper);
+  --page-ink: var(--dt-color-reader-sepia-ink);
+}
+.dt-text-reader[data-reader-theme="night"] {
+  --page-paper: var(--dt-color-reader-night-paper);
+  --page-ink: var(--dt-color-reader-night-ink);
+}
+.dt-text-reader:is([data-reader-theme="night"], [data-reader-theme="sepia"]) {
+  --background: var(--page-paper);
+  --card: var(--page-paper);
+  --foreground: var(--page-ink);
+  --foreground-secondary: color-mix(in srgb, var(--page-ink) 84%, var(--page-paper));
+  --muted-foreground: var(--foreground-secondary);
+  --border: color-mix(in srgb, var(--page-ink) 20%, var(--page-paper));
+  --secondary: color-mix(in srgb, var(--page-ink) 6%, var(--page-paper));
+  color: var(--page-ink);
+  background: var(--page-paper);
+}
+.dt-reader-article {
+  --dt-reading-paragraph-gap: 0.82em;
+  --dt-reading-section-gap: 1.55em;
+  --dt-text-reading-h1: 1.41em;
+  --dt-leading-reading-h1: 1.38;
+  --dt-text-reading-h2: 1.18em;
+  text-autospace: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+.dt-reader-article.font-serif { font-family: var(--dt-font-serif); }
+.dt-reader-article.font-sans { font-family: var(--dt-font-ui); }
+.dt-reader-article :where(code, pre, math, .katex, .katex-display) {
+  text-autospace: no-autospace;
+}
+.dt-reader-article > h1,
+.dt-reader-article .md-renderer.dt-reader-content[data-md-variant] h1 {
+  font-family: var(--dt-font-serif);
+  font-size: var(--dt-text-reading-h1);
+  line-height: var(--dt-leading-reading-h1);
+  font-weight: var(--dt-weight-reading-h1);
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+.dt-reader-article > h2 {
+  font-size: var(--dt-text-reading-h2);
+  line-height: var(--dt-leading-reading-h2);
+  font-weight: var(--dt-weight-reading-h2);
+}
+.dt-reader-article .md-renderer.dt-reader-content[data-md-variant] :where(h2,h3,h4) {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+.dt-reader-article .dt-reader-content p { text-wrap: pretty; }
+.dt-reader-article :is(.dt-math-copy-control, figcaption) {
+  font-family: var(--dt-font-ui);
+}
+.dt-reader-article .dt-reader-content .dt-math-display > .katex-display {
+  font-size: 1em;
+}
+.dt-reader-article .dt-reader-content .dt-math-display > .katex-display > .katex {
+  font-size: 1.1em;
+  max-inline-size: none;
+}
+.dt-reader-article .dt-math-display > .dt-math-copy-control {
+  min-block-size: 0;
+  gap: var(--dt-space-xs);
+}
+.dt-reader-article .dt-math-display > .dt-math-copy-control button {
+  min-block-size: 30px;
+  padding-inline: var(--dt-space-sm);
+}
+@media (pointer: coarse) {
+  .dt-reader-article .dt-math-display > .dt-math-copy-control button {
+    min-block-size: 44px;
+  }
+}
+
 /* The reader owns size, family, measure and paper colour. Never override it. */
 .md-renderer.dt-reader-content {
   max-inline-size: 100%;
@@ -671,4 +754,39 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
 .dt-bilingual-target :where(p, li) {
   line-break: strict;
   text-wrap: pretty;
+}
+
+/* Three reader layouts share a single keyboard stop. Only the selected
+   diagram carries ink. The reading tabs below it are document sections. */
+.lk-seg.dt-layout-options {
+  gap: var(--dt-space-xs);
+  padding: 0 var(--dt-space-sm) 0 0;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.dt-layout-options [role="radio"] {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  border-radius: var(--dt-radius-md);
+  color: var(--muted-foreground);
+  transition: color var(--dt-duration-short) var(--dt-ease-standard),
+              background-color var(--dt-duration-short) var(--dt-ease-standard);
+}
+.dt-layout-options [role="radio"]:hover {
+  color: var(--foreground);
+  background: var(--secondary);
+}
+.dt-layout-options [role="radio"][aria-checked="true"] {
+  color: var(--primary);
+  background: var(--secondary);
+}
+@media (pointer: coarse) {
+  .dt-layout-options [role="radio"] { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-layout-options [role="radio"] { transition: none; }
 }
