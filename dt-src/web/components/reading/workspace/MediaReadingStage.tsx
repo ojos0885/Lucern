@@ -1424,8 +1424,8 @@ export function MediaReadingStage({
       {/* Top Header Strip */}
       <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border/50 px-3">
         <div className="min-w-0">
-          <p className="truncate text-[11px] font-semibold">{title}</p>
-          <p className="truncate text-[10px] text-[var(--muted-foreground)]">
+          <p className="truncate dt-caption font-semibold">{title}</p>
+          <p className="truncate dt-caption text-[var(--muted-foreground)]">
             {provider} · {activeRef?.title || t("Transcript")}
           </p>
         </div>
@@ -1433,7 +1433,7 @@ export function MediaReadingStage({
           {hasVideoPlayer && !archived && (
             <div
               data-testid="media-player-zoom-controls"
-              className="inline-flex items-center rounded-md border border-border/70 bg-card/75 p-0.5 text-[10.5px]"
+              className="inline-flex items-center rounded-md border border-border/70 bg-card/75 p-0.5 dt-caption"
             >
               <button
                 type="button"
@@ -1467,7 +1467,7 @@ export function MediaReadingStage({
             </div>
           )}
           {!archived && (
-            <label className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-card/75 px-1.5 py-0.5 text-[10.5px] text-[var(--muted-foreground)]">
+            <label className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-card/75 px-1.5 py-0.5 dt-caption text-[var(--muted-foreground)]">
               <Gauge size={11} aria-hidden="true" />
               <select
                 aria-label={videoText("playback_speed")}
@@ -1497,7 +1497,7 @@ export function MediaReadingStage({
           {officialUrl && (
             <Link
               href={browserRoute(officialUrl)}
-              className="hidden min-h-8 items-center rounded-md px-2 text-[11px] font-medium hover:bg-[var(--muted)] sm:inline-flex"
+              className="hidden min-h-8 items-center rounded-md px-2 dt-caption font-medium hover:bg-[var(--muted)] sm:inline-flex"
             >
               {videoText("browser_watch")}
             </Link>
@@ -1507,7 +1507,7 @@ export function MediaReadingStage({
               href={officialUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[10.5px] text-[var(--primary)] hover:underline"
+              className="inline-flex items-center gap-1 dt-caption text-[var(--primary)] hover:underline"
             >
               {t("Open official")}
               <ExternalLink size={9} />
@@ -1568,7 +1568,7 @@ export function MediaReadingStage({
                     ? undefined
                     : { maxWidth: `${playerMaxWidth}px` }
                 }
-                className={`relative mx-auto aspect-video w-full overflow-hidden bg-black shadow-[0_14px_38px_rgba(0,0,0,.16)] ${
+                className={`relative mx-auto aspect-video w-full overflow-hidden bg-black ${
                   isFullscreen
                     ? "max-h-[calc(100vh-136px)] max-w-full rounded-lg"
                     : "rounded-xl"
@@ -1631,7 +1631,7 @@ export function MediaReadingStage({
                     ? undefined
                     : { maxWidth: `${playerMaxWidth}px` }
                 }
-                className={`mx-auto aspect-video w-full overflow-hidden bg-black shadow-[0_14px_38px_rgba(0,0,0,.16)] ${
+                className={`mx-auto aspect-video w-full overflow-hidden bg-black ${
                   isFullscreen ? "max-h-[calc(100vh-136px)] max-w-full rounded-lg" : "rounded-xl"
                 }`}
               >
@@ -1707,7 +1707,7 @@ export function MediaReadingStage({
             {/* Live 2-Line Subtitle Strip */}
             <div
               aria-live="polite"
-              className="grid shrink-0 grid-cols-1 gap-0.5 rounded-xl border border-border/60 bg-[var(--card)] px-3 py-1.5 text-[11.5px] leading-[1.5]"
+              className="grid shrink-0 grid-cols-1 gap-0.5 rounded-xl border border-border/60 bg-[var(--card)] px-3 py-1.5 dt-caption leading-[1.5]"
             >
               {[activeCue, nextCue].map((row, index) =>
                 row ? (
@@ -1722,7 +1722,7 @@ export function MediaReadingStage({
                         : "text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
                     }`}
                   >
-                    <span className="w-10 shrink-0 text-right text-[10px] tabular-nums text-[var(--muted-foreground)]">
+                    <span className="w-10 shrink-0 text-right dt-caption tabular-nums text-[var(--muted-foreground)]">
                       {formatMediaTime(timeFromSourceHref(row.sourceHref) || 0)}
                     </span>
                     <span className="line-clamp-1 min-w-0">{row.text}</span>
@@ -1744,7 +1744,7 @@ export function MediaReadingStage({
           {(playerError || transcriptUnavailable) && (
             <div
               data-player-recovery="true"
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-[var(--card)] px-3.5 py-2 text-[10.5px] leading-relaxed text-[var(--muted-foreground)]"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-[var(--card)] px-3.5 py-2 dt-caption leading-relaxed text-[var(--muted-foreground)]"
             >
               <span className="min-w-0 flex-1">
                 {playerError ||
@@ -1811,15 +1811,15 @@ export function MediaReadingStage({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 bg-[var(--card)] px-3 py-1.5">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--primary)]">
+                <span className="dt-caption font-semibold uppercase tracking-[0.12em] text-[var(--primary)]">
                   {t("Current passage")}
                 </span>
-                <span className="truncate text-[11px] font-medium tabular-nums text-[var(--foreground)]">
+                <span className="truncate dt-caption font-medium tabular-nums text-[var(--foreground)]">
                   {activeRef?.title || t("Beginning")}
                 </span>
               </div>
               {untrackedPlayback && (
-                <p className="mt-0.5 truncate text-[10px] text-[var(--muted-foreground)]">
+                <p className="mt-0.5 truncate dt-caption text-[var(--muted-foreground)]">
                   {t(
                     "This player does not report playback position, so the passage follows the controls below rather than the video.",
                   )}
@@ -1834,7 +1834,7 @@ export function MediaReadingStage({
                   data-testid="media-freeze-ask"
                   onClick={handleFreezeAsk}
                   aria-label={studioCopy("freeze_ask")}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary/25 bg-primary/10 px-2.5 text-[11px] font-medium text-[var(--primary)] transition-colors hover:bg-primary/15"
+                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-primary/25 bg-primary/10 px-2.5 dt-caption font-medium text-[var(--primary)] transition-colors hover:bg-primary/15"
                 >
                   <Camera size={12} aria-hidden="true" />
                   <span className="hidden sm:inline">
@@ -1849,7 +1849,7 @@ export function MediaReadingStage({
                   onClick={startNote}
                   disabled={!activeCue}
                   aria-label={t("Add segment note")}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-border/75 bg-background/70 px-2.5 text-[11px] font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] disabled:opacity-40"
+                  className="inline-flex h-7 items-center gap-1 rounded-lg border border-border/75 bg-background/70 px-2.5 dt-caption font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] disabled:opacity-40"
                 >
                   <StickyNote size={12} aria-hidden="true" />
                   <span className="hidden md:inline">{t("Add segment note")}</span>
@@ -1860,7 +1860,7 @@ export function MediaReadingStage({
                 type="button"
                 onClick={() => onLocatorChange(Math.max(1, activeLocator - 1))}
                 disabled={activeLocator <= 1}
-                className="rounded-lg px-2 py-1 text-[10.5px] text-[var(--muted-foreground)] hover:bg-[var(--muted)] disabled:opacity-30"
+                className="rounded-lg px-2 py-1 dt-caption text-[var(--muted-foreground)] hover:bg-[var(--muted)] disabled:opacity-30"
               >
                 {videoText("previous_segment")}
               </button>
@@ -1870,7 +1870,7 @@ export function MediaReadingStage({
                   onLocatorChange(Math.min(refs.length, activeLocator + 1))
                 }
                 disabled={activeLocator >= refs.length}
-                className="rounded-lg px-2 py-1 text-[10.5px] text-[var(--muted-foreground)] hover:bg-[var(--muted)] disabled:opacity-30"
+                className="rounded-lg px-2 py-1 dt-caption text-[var(--muted-foreground)] hover:bg-[var(--muted)] disabled:opacity-30"
               >
                 {videoText("next_segment")}
               </button>
@@ -1882,7 +1882,7 @@ export function MediaReadingStage({
             <div className="overflow-hidden rounded-xl border border-border/65 bg-[var(--card)]">
               {noteEditorOpen && (
                 <div className="bg-muted/35 p-2.5">
-                  <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                  <label className="block dt-caption font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
                     {editingNoteId ? t("Edit note") : t("New note")}
                   </label>
                   <textarea
@@ -1899,7 +1899,7 @@ export function MediaReadingStage({
                       }
                     }}
                     rows={2}
-                    className="dt-soft-input mt-1.5 w-full resize-y rounded-lg bg-[var(--background)] p-2 text-[11.5px] leading-relaxed outline-none"
+                    className="dt-soft-input mt-1.5 w-full resize-y rounded-lg bg-[var(--background)] p-2 dt-caption leading-relaxed outline-none"
                   />
                   {noteError && (
                     <p role="alert" className="mt-1.5 text-xs text-destructive">
@@ -1910,7 +1910,7 @@ export function MediaReadingStage({
                     <button
                       type="button"
                       onClick={cancelNote}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 dt-caption text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
                     >
                       <X size={11} />
                       {t("Cancel")}
@@ -1920,7 +1920,7 @@ export function MediaReadingStage({
                         type="button"
                         onClick={() => void saveNoteInternal(true)}
                         disabled={!noteDraft.trim() || noteSaving}
-                        className="inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-1 text-[10.5px] font-medium text-[var(--primary)] hover:bg-primary/15 disabled:opacity-40"
+                        className="inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-1 dt-caption font-medium text-[var(--primary)] hover:bg-primary/15 disabled:opacity-40"
                       >
                         <Play size={10} />
                         {videoText("autopause_resumed")}
@@ -1931,7 +1931,7 @@ export function MediaReadingStage({
                       onClick={() => void saveNoteInternal(false)}
                       disabled={!noteDraft.trim() || noteSaving}
                       data-testid="media-note-save"
-                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[10.5px] font-medium text-[var(--primary-foreground)] disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 dt-caption font-medium text-[var(--primary-foreground)] disabled:opacity-40"
                     >
                       <StickyNote size={11} />
                       {t("Save note")}
@@ -1954,17 +1954,17 @@ export function MediaReadingStage({
                       <div className="min-w-0 flex-1">
                         <p
                           data-testid="media-note-body"
-                          className="text-[11.5px] leading-relaxed"
+                          className="dt-caption leading-relaxed"
                         >
                           {annotation.note}
                         </p>
-                        <p className="mt-0.5 line-clamp-1 text-[10px] text-[var(--muted-foreground)]">
+                        <p className="mt-0.5 line-clamp-1 dt-caption text-[var(--muted-foreground)]">
                           {annotation.quote}
                         </p>
                         {!archived && (
                           <button
                             type="button"
-                            className="mt-0.5 text-[11px] font-medium text-[var(--primary)] hover:underline"
+                            className="mt-0.5 dt-caption font-medium text-[var(--primary)] hover:underline"
                             onClick={() =>
                               review(
                                 timeFromSourceHref(annotation.source_anchor) ?? time,
@@ -2083,7 +2083,7 @@ export function MediaReadingStage({
                   <Icon size={13} aria-hidden="true" />
                   <span>{tab.label}</span>
                   {tab.badge !== undefined && (
-                    <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[10px] tabular-nums text-[var(--primary)]">
+                    <span className="rounded-full bg-primary/10 px-1.5 py-0.2 dt-caption tabular-nums text-[var(--primary)]">
                       {tab.badge}
                     </span>
                   )}
@@ -2126,13 +2126,13 @@ export function MediaReadingStage({
                       moveTranscriptMatch(event.shiftKey ? -1 : 1);
                     }
                   }}
-                  className="h-8 w-full rounded-lg bg-muted/60 pl-8 pr-2 text-[11px] outline-none transition-colors focus:bg-[var(--background)] focus:ring-1 focus:ring-ring/50"
+                  className="h-8 w-full rounded-lg bg-muted/60 pl-8 pr-2 dt-caption outline-none transition-colors focus:bg-[var(--background)] focus:ring-1 focus:ring-ring/50"
                 />
               </label>
               {!!normalizedTranscriptQuery && (
                 <span
                   aria-live="polite"
-                  className="text-[10px] tabular-nums text-[var(--muted-foreground)]"
+                  className="dt-caption tabular-nums text-[var(--muted-foreground)]"
                 >
                   {t("{{count}} transcript matches", {
                     count: transcriptMatches.length,
@@ -2163,7 +2163,7 @@ export function MediaReadingStage({
                   onClick={() => setFollowTranscript((current) => !current)}
                   disabled={Boolean(normalizedTranscriptQuery)}
                   aria-pressed={followTranscript}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 dt-caption font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                     followTranscript
                       ? "bg-primary/10 text-[var(--primary)]"
                       : "text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
@@ -2179,7 +2179,7 @@ export function MediaReadingStage({
               <div
                 role="status"
                 data-testid="cue-replay-banner"
-                className="mx-3 mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-muted/50 px-3 py-1.5 text-[11px] text-[var(--foreground)]"
+                className="mx-3 mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-muted/50 px-3 py-1.5 dt-caption text-[var(--foreground)]"
               >
                 <span>
                   {videoText(
@@ -2196,7 +2196,7 @@ export function MediaReadingStage({
                   type="button"
                   data-testid="cue-stop-replay-btn"
                   onClick={stopCueReplay}
-                  className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 text-[10.5px] font-medium hover:bg-[var(--muted)]"
+                  className="inline-flex h-6 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 dt-caption font-medium hover:bg-[var(--muted)]"
                 >
                   <Square size={10} aria-hidden="true" />
                   <span>{videoText("cue_stop_replay")}</span>
@@ -2278,17 +2278,17 @@ export function MediaReadingStage({
               }}
             >
               {transcriptUnavailable ? (
-                <p className="p-3 text-[11px] text-[var(--muted-foreground)]">
+                <p className="p-3 dt-caption text-[var(--muted-foreground)]">
                   {chaptersOnly
                     ? t("Only chapter markers are available for this video.")
                     : t("No transcript cues available.")}
                 </p>
               ) : normalizedTranscriptQuery && transcriptMatches.length === 0 ? (
-                <p className="p-3 text-[11px] text-[var(--muted-foreground)]">
+                <p className="p-3 dt-caption text-[var(--muted-foreground)]">
                   {t("No transcript matches.")}
                 </p>
               ) : effectiveTranscript.length === 0 ? (
-                <p className="p-3 text-[11px] text-[var(--muted-foreground)]">
+                <p className="p-3 dt-caption text-[var(--muted-foreground)]">
                   {t("No transcript cues available.")}
                 </p>
               ) : (
@@ -2344,7 +2344,7 @@ export function MediaReadingStage({
               {transcriptProgress?.loadingMore && (
                 <p
                   role="status"
-                  className="px-2 pt-2 text-[10px] tabular-nums text-[var(--muted-foreground)]"
+                  className="px-2 pt-2 dt-caption tabular-nums text-[var(--muted-foreground)]"
                 >
                   {videoText("transcript_loading_more", {
                     loaded: transcriptProgress.loaded,
@@ -2357,7 +2357,7 @@ export function MediaReadingStage({
 
           {/* Tab 1.5: Lecture Slide & Milestone Filmstrip */}
           {material.render_mode !== "audio" && activeTab === "slides" && (
-            <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-3.5">
+            <div role="tabpanel" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3.5">
               <VideoSlideFilmstrip
                 materialId={material.material_id}
                 canExtractLocalVideo={canExtractLocalSlides}
@@ -2439,7 +2439,7 @@ export function MediaReadingStage({
                   type="button"
                   onClick={startNote}
                   disabled={!activeCue}
-                  className="inline-flex items-center gap-1 rounded-lg border border-border/75 px-2.5 py-1 text-[11px] font-medium text-[var(--foreground)] hover:bg-[var(--muted)] disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg border border-border/75 px-2.5 py-1 dt-caption font-medium text-[var(--foreground)] hover:bg-[var(--muted)] disabled:opacity-40"
                 >
                   <StickyNote size={11} />
                   {t("Add a note for this segment")}
@@ -2465,7 +2465,7 @@ export function MediaReadingStage({
                               annotation.locator,
                             )
                           }
-                          className="mt-0.5 shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-[var(--primary)] hover:bg-primary/15"
+                          className="mt-0.5 shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 dt-caption font-semibold tabular-nums text-[var(--primary)] hover:bg-primary/15"
                         >
                           {formatMediaTime(noteSec)}
                         </button>
@@ -2474,7 +2474,7 @@ export function MediaReadingStage({
                             {annotation.note}
                           </p>
                           {annotation.quote && (
-                            <p className="mt-1 line-clamp-2 text-[10.5px] text-[var(--muted-foreground)]">
+                            <p className="mt-1 line-clamp-2 dt-caption text-[var(--muted-foreground)]">
                               {annotation.quote}
                             </p>
                           )}
@@ -2518,7 +2518,7 @@ export function MediaReadingStage({
                   <p className="text-xs font-semibold text-[var(--foreground)]">
                     {videoText("ai_tab_empty_title")}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--muted-foreground)]">
+                  <p className="mt-0.5 dt-caption text-[var(--muted-foreground)]">
                     {videoText("ai_tab_empty_body")}
                   </p>
                 </div>

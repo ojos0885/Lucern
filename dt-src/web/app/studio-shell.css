@@ -46,8 +46,8 @@
 }
 
 .dt-studio-rail-label {
-  font-size: 11px;
-  line-height: 1.15;
+  font-size: var(--dt-text-caption);
+  line-height: var(--dt-leading-caption);
   font-weight: 500;
   letter-spacing: 0.01em;
   max-width: 100%;

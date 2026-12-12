@@ -154,8 +154,8 @@
       overflow: clip;
       block-size: 0;
       transition:
-        block-size var(--dt-duration-medium, 200ms) var(--dt-ease-standard, ease),
-        content-visibility var(--dt-duration-medium, 200ms) allow-discrete;
+        block-size var(--dt-duration-medium) var(--dt-ease-standard),
+        content-visibility var(--dt-duration-medium) allow-discrete;
     }
     details[open].dt-reveal-accordion::details-content {
       block-size: auto;
@@ -250,7 +250,7 @@
       border: 1px solid var(--border);
       background-color: var(--popover);
       color: var(--popover-foreground);
-      box-shadow: 0 14px 34px -10px rgba(69, 49, 31, 0.22), 0 2px 8px -2px rgba(69, 49, 31, 0.1);
+      box-shadow: var(--shadow-raised);
     }
 
     select:not([multiple]):not([size]) option {
@@ -322,6 +322,11 @@
 }
 
 @layer components {
+  .dt-caption {
+    font-size: var(--dt-text-caption);
+    line-height: var(--dt-leading-caption);
+  }
+
   .surface-card {
     @apply rounded-[var(--dt-radius-lg)] border bg-[var(--card)];
   }
@@ -812,8 +817,8 @@
   border: 1px solid var(--dt-color-line);
   border-radius: var(--dt-radius-xs);
   padding: 0 var(--dt-space-2xs);
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: var(--dt-text-caption);
+  line-height: var(--dt-leading-caption);
   color: var(--dt-color-ink-2);
   white-space: nowrap;
 }

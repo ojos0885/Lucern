@@ -20,6 +20,12 @@ const ROUTE_TARGETS = [
   { route: "/chat", requestPath: "/chat", budgetKb: 1_060 },
   { route: "/chat/[sessionId]", requestPath: "/chat/perf-budget", budgetKb: 1_060 },
   { route: "/settings", requestPath: "/settings", budgetKb: 840 },
+  // bc31159 production HTML (raw KB, 2026-12-12): 158, 277, 530, 736.
+  // Measure the actual setting section as well as its client redirect.
+  { route: "/settings/general", requestPath: "/settings/general", budgetKb: 165 },
+  { route: "/learning", requestPath: "/learning", budgetKb: 285 },
+  { route: "/learning/reading/materials", requestPath: "/learning/reading/materials", budgetKb: 550 },
+  { route: "/learning/mastery", requestPath: "/learning/mastery", budgetKb: 760 },
   { route: "/knowledge-bases", requestPath: "/knowledge-bases", budgetKb: 550 },
   { route: "/co-writer", requestPath: "/co-writer", budgetKb: 470 },
   { route: "/co-writer/[docId]", requestPath: "/co-writer/perf-budget", budgetKb: 515 },
