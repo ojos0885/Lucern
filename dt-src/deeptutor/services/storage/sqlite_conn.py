@@ -313,6 +313,22 @@ class _PooledSqliteConnection:
             entry.retired = True
         try:
             raw.row_factory = None
+            raw.text_factory = str
+            # Retire changed handles. FK toggles inside a transaction are silent
+            # no-ops, so a rollback must precede every PRAGMA check.
+            expected = {
+                "foreign_keys": 1, "query_only": int(entry.readonly),
+                "temp_store": 2, "ignore_check_constraints": 0,
+                "writable_schema": 0, "busy_timeout": entry.busy_timeout_ms,
+                "cache_size": entry.cache_size_pragma,
+            }
+            if not entry.readonly:
+                expected.update(synchronous=1, wal_autocheckpoint=1000)
+            if (raw.in_transaction or raw.isolation_level != "" or any(
+                raw.execute(f"PRAGMA {name}").fetchone() != (value,)
+                for name, value in expected.items()
+            )):
+                entry.retired = True
         except sqlite3.Error:
             entry.retired = True
 

@@ -66,14 +66,14 @@ class SQLiteConnectionMixin:
         return await asyncio.to_thread(fn, *args)
 
     @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
+    def _connect(self, *, pooled: bool = True) -> Iterator[sqlite3.Connection]:
         # sqlite3.Connection's own context manager commits/rolls back but does
         # NOT close the connection — so naked `with open_sqlite(...)` leaks
         # one FD per call until GC. Wrap it so each call site gets both
         # transaction semantics and deterministic close. The inner `with conn`
         # commits on clean exit and rolls back on exception, so call sites do
         # NOT need an explicit conn.commit() (any remaining ones are no-ops).
-        conn = connect_sqlite(self.db_path, timeout=30.0, row_factory=sqlite3.Row)
+        conn = connect_sqlite(self.db_path, timeout=30.0, row_factory=sqlite3.Row, pooled=pooled)
         try:
             with conn:
                 yield conn

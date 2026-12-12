@@ -85,16 +85,14 @@ def _sha256_file(path: Path) -> str:
 
 
 def _is_sqlite_file(path: Path) -> bool:
-    try:
-        with path.open("rb") as handle:
-            return handle.read(16) == SQLITE_MAGIC
-    except OSError:
-        return False
+    with path.open("rb") as handle:
+        return handle.read(16) == SQLITE_MAGIC
 
 
-def _discover_external_workspaces(main_data_root: Path) -> list[dict[str, str]]:
+def _discover_external_workspaces(main_data_root: Path, *, audit: list[dict[str, str]] | None = None) -> list[dict[str, str]]:
     """Read-only inspect workspaces.sqlite3 to locate external <root>/.deeptutor/data dirs."""
     found: list[dict[str, str]] = []
+    audit = audit if audit is not None else []
     seen: set[Path] = set()
     candidates = [main_data_root / "user" / ".runtime" / "workspaces.sqlite3"]
     users_dir = main_data_root / "users"
@@ -104,31 +102,45 @@ def _discover_external_workspaces(main_data_root: Path) -> list[dict[str, str]]:
                 candidates.append(user_dir / "user" / ".runtime" / "workspaces.sqlite3")
 
     for ws_db in candidates:
-        if not ws_db.is_file() or not _is_sqlite_file(ws_db):
+        try:
+            ws_db.stat()
+        except FileNotFoundError:
             continue
         try:
             uri = ws_db.resolve().as_uri() + "?mode=ro"
             with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as conn:
-                rows = conn.execute("SELECT id, payload FROM workspaces").fetchall()
-        except sqlite3.Error:
-            continue
+                rows = conn.execute("SELECT id, payload FROM workspaces ORDER BY id").fetchall()
+        except sqlite3.Error as exc:
+            raise RuntimeError(f"Cannot inspect workspace registry {ws_db}") from exc
         for ws_id, raw_payload in rows:
+            record = {"id": str(ws_id), "status": "excluded"}
+            audit.append(record)
             try:
                 payload = json.loads(raw_payload)
+                if not isinstance(payload, dict):
+                    raise ValueError("invalid payload")
             except (TypeError, ValueError):
+                record["reason"] = "invalid_payload"
                 continue
-            raw_root = str(payload.get("root_path") or payload.get("root") or "").strip()
-            if not raw_root:
+            raw_root = next((val.strip() for key in ("path", "root_path", "root")
+                             if isinstance(val := payload.get(key), str) and val.strip()), "")
+            if not raw_root or not Path(raw_root).is_absolute():
+                record["reason"] = "missing_or_relative_path"
                 continue
             ext_data = Path(raw_root) / ".deeptutor" / "data"
             try:
-                resolved = _no_links(ext_data).resolve()
-            except Exception:
+                resolved = _no_links(ext_data).resolve(strict=True)
+                if not resolved.is_dir():
+                    raise NotADirectoryError(str(resolved))
+            except (OSError, RuntimeError, ValueError) as exc:
+                record.update(status="inaccessible", reason=type(exc).__name__)
                 continue
-            if not resolved.is_dir() or resolved == main_data_root.resolve() or resolved in seen:
+            if resolved == main_data_root.resolve() or resolved in seen:
+                record["reason"] = "main" if resolved == main_data_root.resolve() else "duplicate"
                 continue
             seen.add(resolved)
-            ws_key = hashlib.sha256(str(resolved).encode("utf-8")).hexdigest()[:12]
+            ws_key = hashlib.sha256(os.path.normcase(str(resolved)).encode("utf-8")).hexdigest()[:12]
+            record.update(status="captured", key=ws_key)
             found.append(
                 {
                     "id": str(ws_id or ws_key),
@@ -191,9 +203,14 @@ def _scan_scope(
     config_items: list[dict[str, Any]] = []
     rebuild_fts = False
     if not data_root.is_dir():
+        if scope != "main":
+            raise OSError(f"External workspace became inaccessible during snapshot: {data_root}")
         return sqlite_items, config_items, rebuild_fts
 
-    for dirpath, dirnames, filenames in os.walk(data_root, followlinks=False):
+    def scan_error(error: OSError) -> None:
+        raise error
+
+    for dirpath, dirnames, filenames in os.walk(data_root, followlinks=False, onerror=scan_error):
         current = Path(dirpath)
         rel_dir = current.relative_to(data_root).as_posix()
         # Prune heavy/skipped directories in-place so 15GB media folders are never traversed.
@@ -310,7 +327,8 @@ def create_core_state_v2_snapshot(
     final_dir = backups_dir / f"before-{runtime_id}-{ts}"
 
     sqlite_items, config_items, rebuild_fts = _scan_scope(main_data_root, scope="main", prefix="data")
-    external_workspaces = _discover_external_workspaces(main_data_root)
+    workspace_audit: list[dict[str, str]] = []
+    external_workspaces = _discover_external_workspaces(main_data_root, audit=workspace_audit)
     for ws in external_workspaces:
         ws_root = Path(ws["data_root"])
         ws_sql, ws_cfg, ws_rebuild = _scan_scope(
@@ -386,6 +404,7 @@ def create_core_state_v2_snapshot(
             "createdAt": datetime.now(timezone.utc).isoformat(),
             "rebuild_fts_on_rollback": rebuild_fts,
             "external_workspaces": external_workspaces,
+            "workspace_discovery": workspace_audit,
             "entries": entries,
         }
         (staging / "backup-manifest.json").write_text(

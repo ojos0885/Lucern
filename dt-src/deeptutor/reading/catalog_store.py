@@ -66,16 +66,22 @@ class ReadingCatalogStore:
         self._initialize()
 
     @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
-        conn = connect_sqlite(self.db_path, timeout=30.0, row_factory=sqlite3.Row)
+    def _connect(self, *, schema: bool = False) -> Iterator[sqlite3.Connection]:
+        conn = connect_sqlite(self.db_path, timeout=30.0, row_factory=sqlite3.Row, pooled=not schema)
         try:
             with conn:
                 yield conn
         finally:
-            conn.close()
+            try:
+                if schema:
+                    conn.execute("PRAGMA foreign_keys=ON")
+                    if conn.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
+                        raise ReadingError("reading catalog foreign keys were not restored")
+            finally:
+                conn.close()
 
     def _initialize(self) -> None:
-        with self._lock, self._connect() as conn:
+        with self._lock, self._connect(schema=True) as conn:
             if self._schema_ready(conn):
                 return
             # Foreign keys stay intact across the legacy table rebuild. All DDL,

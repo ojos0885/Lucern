@@ -19,10 +19,18 @@ class SQLiteSchemaMixin:
         adopt_chat_database(path_service, self.db_path)
 
     def _initialize(self) -> None:
-        with self._connect() as conn:
-            # WAL permits readers while another worker commits a turn/event
-            # batch.  It is persistent for this database once enabled.
-            conn.execute("PRAGMA journal_mode = WAL")
+        with self._connect(pooled=False) as conn:
+            if conn.execute("PRAGMA query_only").fetchone()[0]:
+                for table, required in {
+                    "sessions": {"id", "title"},
+                    "messages": {"id", "session_id", "parent_message_id"},
+                    "notebook_entries": {"id", "turn_id", "question_id"},
+                }.items():
+                    columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+                    if not required <= columns:
+                        raise sqlite3.DatabaseError(f"Incompatible read-only chat table: {table}")
+                return
+            self._resume_notebook_rebuild(conn)
             conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS sessions (
@@ -237,27 +245,32 @@ class SQLiteSchemaMixin:
             }
             if "metadata_json" not in message_columns:
                 conn.execute("ALTER TABLE messages ADD COLUMN metadata_json TEXT DEFAULT '{}'")
-            if "parent_message_id" not in message_columns:
+            conn.commit()
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("CREATE TABLE IF NOT EXISTS session_migrations (name TEXT PRIMARY KEY)")
+            marker = "messages_parent_chain_v1"
+            has_parent = any(r[1] == "parent_message_id" for r in conn.execute("PRAGMA table_info(messages)"))
+            if not has_parent:
                 conn.execute("ALTER TABLE messages ADD COLUMN parent_message_id INTEGER")
-                # Backfill: for every existing session, treat the message stream
-                # as a single linear path — each row's parent is the previous
-                # row (by id) in the same session. Rows with no predecessor stay
-                # NULL. We do this per session in pure Python to avoid relying
-                # on window functions, which older SQLite builds may not have.
-                sessions_rows = conn.execute("SELECT id FROM sessions").fetchall()
-                for srow in sessions_rows:
-                    prev_id: int | None = None
-                    msg_rows = conn.execute(
-                        "SELECT id FROM messages WHERE session_id = ? ORDER BY id ASC",
-                        (srow[0],),
-                    ).fetchall()
-                    for mrow in msg_rows:
-                        if prev_id is not None:
-                            conn.execute(
-                                "UPDATE messages SET parent_message_id = ? WHERE id = ?",
-                                (prev_id, mrow[0]),
-                            )
-                        prev_id = mrow[0]
+                conn.execute("INSERT OR IGNORE INTO session_migrations VALUES (?)", (marker + "_pending",))
+            # Existing parent columns predate the marker. NULL roots on those
+            # branches are intentional unless a migration explicitly marked pending.
+            completed = conn.execute(
+                "SELECT 1 FROM session_migrations WHERE name = ?", (marker,)
+            ).fetchone()
+            if not has_parent or (not completed and conn.execute(
+                "SELECT 1 FROM session_migrations WHERE name = ?", (marker + "_pending",)
+            ).fetchone()):
+                conn.execute(
+                    "UPDATE messages SET parent_message_id = ("
+                    "SELECT max(prev.id) FROM messages prev "
+                    "WHERE prev.session_id = messages.session_id AND prev.id < messages.id"
+                    ") WHERE parent_message_id IS NULL"
+                )
+                conn.execute("DELETE FROM session_migrations WHERE name = ?", (marker + "_pending",))
+            if not completed:
+                conn.execute("INSERT INTO session_migrations(name) VALUES (?)", (marker,))
+            conn.commit()
             # Always ensure the parent-lookup index exists — covers both
             # the legacy-migration case (just added the column) and the
             # fresh-DB case (created above without the index inline).
@@ -486,6 +499,44 @@ class SQLiteSchemaMixin:
         )
 
     @staticmethod
+    def _resume_notebook_rebuild(conn: sqlite3.Connection) -> None:
+        """Reconcile pre-transaction builds without dropping a surviving unique copy."""
+        if not conn.execute("PRAGMA table_info(notebook_entries_new)").fetchone():
+            return
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            old = {r[1] for r in conn.execute("PRAGMA table_info(notebook_entries)")}
+            new = {r[1] for r in conn.execute("PRAGMA table_info(notebook_entries_new)")}
+            if not new:
+                return
+            staged = conn.execute("SELECT 1 FROM notebook_entries_new LIMIT 1").fetchone()
+            if not old or (staged and not conn.execute("SELECT 1 FROM notebook_entries LIMIT 1").fetchone()):
+                # An intervening boot may have recreated an empty formal table
+                # after the old migration committed DROP but before RENAME.
+                if not {"id", "session_id", "question_id", "question", "turn_id"} <= new:
+                    raise sqlite3.IntegrityError("Incomplete interrupted notebook schema")
+                if old:
+                    conn.execute("DROP TABLE notebook_entries")
+                conn.execute("ALTER TABLE notebook_entries_new RENAME TO notebook_entries")
+                if conn.execute("PRAGMA foreign_key_check").fetchone():
+                    raise sqlite3.IntegrityError("Invalid interrupted notebook rebuild")
+            else:
+                if staged:
+                    if "id" not in new or not new <= old:
+                        raise sqlite3.IntegrityError("Ambiguous interrupted notebook schema")
+                    cols = ", ".join('"' + c.replace('"', '""') + '"' for c in sorted(new))
+                    if conn.execute(
+                        f"SELECT {cols} FROM notebook_entries_new EXCEPT "
+                        f"SELECT {cols} FROM notebook_entries LIMIT 1"
+                    ).fetchone():
+                        raise sqlite3.IntegrityError("Divergent interrupted notebook rows")
+                conn.execute("DROP TABLE notebook_entries_new")
+            conn.commit()
+        finally:
+            if conn.in_transaction:
+                conn.rollback()
+
+    @staticmethod
     def _migrate_notebook_entries_add_turn_id(conn: sqlite3.Connection) -> None:
         """Add ``turn_id`` to legacy notebook_entries and re-scope the UNIQUE
         constraint to ``(session_id, turn_id, question_id)``.
@@ -501,8 +552,6 @@ class SQLiteSchemaMixin:
         }
         if not notebook_cols:
             return
-        if "turn_id" not in notebook_cols:
-            conn.execute("ALTER TABLE notebook_entries ADD COLUMN turn_id TEXT NOT NULL DEFAULT ''")
         # SQLite stores table-level UNIQUE constraints as auto-indexes whose
         # names start with ``sqlite_autoindex_notebook_entries_``; the columns
         # they cover live in PRAGMA index_info. Detect whether any existing
@@ -517,53 +566,82 @@ class SQLiteSchemaMixin:
             if cols == ["session_id", "question_id"]:
                 needs_rebuild = True
                 break
-        if not needs_rebuild:
+        if not needs_rebuild and "turn_id" in notebook_cols:
             return
-        conn.executescript(
-            """
-            CREATE TABLE notebook_entries_new (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-                turn_id TEXT NOT NULL DEFAULT '',
-                question_id TEXT NOT NULL,
-                question TEXT NOT NULL,
-                question_type TEXT DEFAULT '',
-                options_json TEXT DEFAULT '{}',
-                correct_answer TEXT DEFAULT '',
-                explanation TEXT DEFAULT '',
-                difficulty TEXT DEFAULT '',
-                user_answer TEXT DEFAULT '',
-                is_correct INTEGER DEFAULT 0,
-                bookmarked INTEGER DEFAULT 0,
-                followup_session_id TEXT DEFAULT '',
-                created_at REAL NOT NULL,
-                updated_at REAL NOT NULL,
-                UNIQUE(session_id, turn_id, question_id)
-            );
-
-            INSERT INTO notebook_entries_new (
-                id, session_id, turn_id, question_id, question, question_type,
-                options_json, correct_answer, explanation, difficulty,
-                user_answer, is_correct, bookmarked, followup_session_id,
-                created_at, updated_at
-            )
-            SELECT
-                id, session_id, COALESCE(turn_id, ''), question_id, question,
-                question_type, options_json, correct_answer, explanation,
-                difficulty, user_answer, is_correct, bookmarked,
-                followup_session_id, created_at, updated_at
-            FROM notebook_entries;
-
-            DROP TABLE notebook_entries;
-            ALTER TABLE notebook_entries_new RENAME TO notebook_entries;
-
-            CREATE INDEX IF NOT EXISTS idx_notebook_entries_session
-                ON notebook_entries(session_id, created_at DESC);
-
-            CREATE INDEX IF NOT EXISTS idx_notebook_entries_bookmarked
-                ON notebook_entries(bookmarked, created_at DESC);
-            """
-        )
+        conn.commit()
+        conn.execute("PRAGMA foreign_keys=OFF")
+        try:
+            if conn.execute("PRAGMA foreign_keys").fetchone()[0]:
+                raise sqlite3.IntegrityError("Cannot isolate notebook migration")
+            conn.execute("BEGIN IMMEDIATE")
+            if "turn_id" not in notebook_cols:
+                conn.execute("ALTER TABLE notebook_entries ADD COLUMN turn_id TEXT NOT NULL DEFAULT ''")
+            if needs_rebuild:
+                # executescript would commit before the first DDL statement.
+                conn.execute("""
+                CREATE TABLE notebook_entries_new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                    turn_id TEXT NOT NULL DEFAULT '',
+                    question_id TEXT NOT NULL,
+                    question TEXT NOT NULL,
+                    question_type TEXT DEFAULT '',
+                    options_json TEXT DEFAULT '{}',
+                    correct_answer TEXT DEFAULT '',
+                    explanation TEXT DEFAULT '',
+                    difficulty TEXT DEFAULT '',
+                    user_answer TEXT DEFAULT '',
+                    is_correct INTEGER DEFAULT 0,
+                    bookmarked INTEGER DEFAULT 0,
+                    followup_session_id TEXT DEFAULT '',
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL,
+                    UNIQUE(session_id, turn_id, question_id)
+                )
+                """)
+                conn.execute("""
+                INSERT INTO notebook_entries_new (
+                    id, session_id, turn_id, question_id, question, question_type,
+                    options_json, correct_answer, explanation, difficulty,
+                    user_answer, is_correct, bookmarked, followup_session_id,
+                    created_at, updated_at
+                )
+                SELECT
+                    id, session_id, COALESCE(turn_id, ''), question_id, question,
+                    question_type, options_json, correct_answer, explanation,
+                    difficulty, user_answer, is_correct, bookmarked,
+                    followup_session_id, created_at, updated_at
+                FROM notebook_entries
+                """)
+                if conn.execute(
+                    "SELECT id FROM notebook_entries EXCEPT SELECT id FROM notebook_entries_new LIMIT 1"
+                ).fetchone():
+                    raise sqlite3.IntegrityError("Incomplete notebook migration")
+                for column in ("user_answer_images_json", "ai_judgment"):
+                    if column in notebook_cols:
+                        conn.execute(f"ALTER TABLE notebook_entries_new ADD COLUMN {column} TEXT")
+                        conn.execute(
+                            f"UPDATE notebook_entries_new SET {column}=(SELECT {column} "
+                            "FROM notebook_entries WHERE id=notebook_entries_new.id)"
+                        )
+                conn.execute("DROP TABLE notebook_entries")
+                conn.execute("ALTER TABLE notebook_entries_new RENAME TO notebook_entries")
+                conn.execute(
+                    "CREATE INDEX idx_notebook_entries_session ON notebook_entries(session_id, created_at DESC)"
+                )
+                conn.execute(
+                    "CREATE INDEX idx_notebook_entries_bookmarked ON notebook_entries(bookmarked, created_at DESC)"
+                )
+                if conn.execute("PRAGMA foreign_key_check").fetchone():
+                    raise sqlite3.IntegrityError("Invalid notebook references after migration")
+            conn.commit()
+        except BaseException:
+            conn.rollback()
+            raise
+        finally:
+            conn.execute("PRAGMA foreign_keys=ON")
+            if not conn.execute("PRAGMA foreign_keys").fetchone()[0]:
+                raise sqlite3.IntegrityError("Failed to restore notebook foreign keys")
 
     @staticmethod
     def _migrate_notebook_entries_add_user_answer_images(
@@ -792,7 +870,8 @@ class SQLiteSchemaMixin:
                     followup_session_id, ai_judgment, suppress_fsrs, created_at, updated_at
                 )
                 SELECT
-                    id, NULLIF(session_id, ''), {origin_type}, {origin_ref},
+                    id, CASE WHEN session_id IN (SELECT id FROM sessions)
+                             THEN NULLIF(session_id, '') END, {origin_type}, {origin_ref},
                     COALESCE(turn_id, ''), question_id, question, question_type,
                     options_json, correct_answer, explanation, difficulty,
                     user_answer, user_answer_images_json, source, material_id,
@@ -826,8 +905,10 @@ class SQLiteSchemaMixin:
                 "CREATE INDEX idx_notebook_entries_linkage "
                 "ON notebook_entries(mastery_path_id, knowledge_point_id)"
             )
+            if conn.execute("PRAGMA foreign_key_check").fetchone():
+                raise sqlite3.IntegrityError("Invalid references after table migration")
             conn.commit()
-        except Exception:
+        except BaseException:
             conn.rollback()
             raise
         finally:
@@ -980,8 +1061,10 @@ class SQLiteSchemaMixin:
                 "CREATE INDEX idx_assessment_attempts_linkage "
                 "ON assessment_attempts(mastery_path_id, knowledge_point_id, occurred_at DESC)"
             )
+            if conn.execute("PRAGMA foreign_key_check").fetchone():
+                raise sqlite3.IntegrityError("Invalid references after table migration")
             conn.commit()
-        except Exception:
+        except BaseException:
             conn.rollback()
             raise
         finally:
