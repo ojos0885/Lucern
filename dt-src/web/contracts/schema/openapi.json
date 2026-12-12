@@ -2825,6 +2825,125 @@
         "title": "AttachCourseResourceResponse",
         "type": "object"
       },
+      "AttemptArea": {
+        "additionalProperties": false,
+        "properties": {
+          "area_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Area Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "figure",
+              "table"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "area_id",
+          "page",
+          "kind"
+        ],
+        "title": "AttemptArea",
+        "type": "object"
+      },
+      "AttemptCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "observed": {
+            "title": "Observed",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "match",
+              "mismatch",
+              "unknown",
+              "missing"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "step_id": {
+            "title": "Step Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_id",
+          "outcome",
+          "message",
+          "observed"
+        ],
+        "title": "AttemptCheck",
+        "type": "object"
+      },
+      "AttemptImage": {
+        "additionalProperties": false,
+        "properties": {
+          "png": {
+            "title": "Png",
+            "type": "string"
+          }
+        },
+        "required": [
+          "png"
+        ],
+        "title": "AttemptImage",
+        "type": "object"
+      },
+      "AttemptSource": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "version": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "material_id",
+          "revision",
+          "version",
+          "item_id"
+        ],
+        "title": "AttemptSource",
+        "type": "object"
+      },
       "AudioBriefGenerateRequest": {
         "properties": {
           "cram_only": {
@@ -3390,6 +3509,71 @@
           "username"
         ],
         "title": "BatchRemoveUsersResponseResultsItem",
+        "type": "object"
+      },
+      "BeginStudyAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "example",
+              "guided",
+              "independent"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "prior_result_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prior Result Id"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AttemptSource"
+          },
+          "variant": {
+            "default": "original",
+            "enum": [
+              "original",
+              "sibling",
+              "reverse",
+              "delayed"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "source",
+          "mode"
+        ],
+        "title": "BeginStudyAttempt",
         "type": "object"
       },
       "BetaTelemetryEventPayload": {
@@ -36822,6 +37006,37 @@
         "title": "HintStateResponse",
         "type": "object"
       },
+      "HintStudyAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "step_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Step Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version",
+          "step_id"
+        ],
+        "title": "HintStudyAttempt",
+        "type": "object"
+      },
       "ImageDescriptionModelSelection": {
         "additionalProperties": false,
         "description": "Reference a configured vision model without changing the chat default.",
@@ -41612,6 +41827,45 @@
           }
         },
         "title": "LearningWorldviewPrefs",
+        "type": "object"
+      },
+      "LeaveStudyAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "work": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyWork"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "title": "LeaveStudyAttempt",
         "type": "object"
       },
       "LectureBlackboardNotePayload": {
@@ -48495,6 +48749,53 @@
           "request_id"
         ],
         "title": "ManualRequest",
+        "type": "object"
+      },
+      "MappingFigure": {
+        "additionalProperties": false,
+        "properties": {
+          "factor": {
+            "title": "Factor",
+            "type": "integer"
+          },
+          "given_axis": {
+            "title": "Given Axis",
+            "type": "string"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "target_axis": {
+            "title": "Target Axis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "points",
+          "offset",
+          "factor",
+          "given_axis",
+          "target_axis"
+        ],
+        "title": "MappingFigure",
         "type": "object"
       },
       "MarkCreateRequest": {
@@ -67238,6 +67539,45 @@
         "title": "ReviewStrategyTemplate",
         "type": "object"
       },
+      "ReviewStudyAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "comment": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "understood",
+              "revisit",
+              "dispute"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version",
+          "decision"
+        ],
+        "title": "ReviewStudyAttempt",
+        "type": "object"
+      },
       "ReviewWorkbenchBootstrapResponse": {
         "additionalProperties": true,
         "properties": {
@@ -74432,6 +74772,484 @@
         "title": "StructureQuestionResponse",
         "type": "object"
       },
+      "StudyAttemptExit": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "left",
+            "default": "left",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id"
+        ],
+        "title": "StudyAttemptExit",
+        "type": "object"
+      },
+      "StudyAttemptGiven": {
+        "additionalProperties": false,
+        "properties": {
+          "carried": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carried"
+          },
+          "conditions": {
+            "title": "Conditions",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "use": {
+            "enum": [
+              "shared",
+              "given",
+              "result"
+            ],
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "use",
+          "prompt",
+          "conditions"
+        ],
+        "title": "StudyAttemptGiven",
+        "type": "object"
+      },
+      "StudyAttemptGuide": {
+        "additionalProperties": false,
+        "properties": {
+          "alternate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternate"
+          },
+          "compact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compact"
+          },
+          "diagram": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MappingFigure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distinguish": {
+            "title": "Distinguish",
+            "type": "string"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "principle": {
+            "title": "Principle",
+            "type": "string"
+          },
+          "rubric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudySelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudySelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StudyAttemptStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "variants": {
+            "items": {
+              "enum": [
+                "original",
+                "sibling",
+                "reverse",
+                "delayed"
+              ],
+              "type": "string"
+            },
+            "title": "Variants",
+            "type": "array"
+          },
+          "variation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variation"
+          }
+        },
+        "required": [
+          "method",
+          "goal",
+          "distinguish",
+          "principle",
+          "steps",
+          "variants"
+        ],
+        "title": "StudyAttemptGuide",
+        "type": "object"
+      },
+      "StudyAttemptQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptArea"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "conditions": {
+            "title": "Conditions",
+            "type": "string"
+          },
+          "given": {
+            "items": {
+              "$ref": "#/components/schemas/StudyAttemptGiven"
+            },
+            "title": "Given",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "vertices": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vertices"
+          }
+        },
+        "required": [
+          "number",
+          "page",
+          "prompt",
+          "conditions",
+          "given",
+          "areas"
+        ],
+        "title": "StudyAttemptQuestion",
+        "type": "object"
+      },
+      "StudyAttemptResult": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "comment": {
+            "default": "",
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "understood",
+                  "revisit",
+                  "dispute"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "first_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_exposure": {
+            "title": "First Exposure",
+            "type": "boolean"
+          },
+          "help_count": {
+            "title": "Help Count",
+            "type": "integer"
+          },
+          "independent": {
+            "title": "Independent",
+            "type": "boolean"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "result_only",
+              "revise",
+              "review"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks",
+          "summary",
+          "scope",
+          "independent",
+          "first_exposure",
+          "help_count"
+        ],
+        "title": "StudyAttemptResult",
+        "type": "object"
+      },
+      "StudyAttemptStep": {
+        "additionalProperties": false,
+        "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "hints": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hints",
+            "type": "array"
+          },
+          "latest_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "step_id": {
+            "title": "Step Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_id",
+          "prompt",
+          "hints"
+        ],
+        "title": "StudyAttemptStep",
+        "type": "object"
+      },
+      "StudyAttemptView": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "guide": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyAttemptGuide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "enum": [
+              "example",
+              "guided",
+              "independent"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "question": {
+            "$ref": "#/components/schemas/StudyAttemptQuestion"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyAttemptResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/AttemptSource"
+          },
+          "status": {
+            "enum": [
+              "working",
+              "submitted",
+              "left"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "superseded": {
+            "default": false,
+            "title": "Superseded",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "variant": {
+            "enum": [
+              "original",
+              "sibling",
+              "reverse",
+              "delayed"
+            ],
+            "title": "Variant",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "work": {
+            "$ref": "#/components/schemas/StudyWork"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "version",
+          "source",
+          "mode",
+          "variant",
+          "status",
+          "question",
+          "work",
+          "updated_at"
+        ],
+        "title": "StudyAttemptView",
+        "type": "object"
+      },
       "StudyCitation": {
         "additionalProperties": false,
         "properties": {
@@ -75201,6 +76019,47 @@
           "status"
         ],
         "title": "StudyUsage",
+        "type": "object"
+      },
+      "StudyWork": {
+        "additionalProperties": false,
+        "properties": {
+          "final": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Final",
+            "type": "string"
+          },
+          "focus": {
+            "default": 0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Focus",
+            "type": "integer"
+          },
+          "reasoning": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "responses": {
+            "maxProperties": 24,
+            "patternProperties": {
+              "^[a-zA-Z0-9_.-]+$": {
+                "maxLength": 2000,
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "title": "Responses",
+            "type": "object"
+          }
+        },
+        "title": "StudyWork",
         "type": "object"
       },
       "SubjectDiagnosisResponse": {
@@ -76134,6 +76993,33 @@
           "updated_at"
         ],
         "title": "SubmitQuizAnswersResponseReward",
+        "type": "object"
+      },
+      "SubmitStudyAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "work": {
+            "$ref": "#/components/schemas/StudyWork"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version",
+          "work"
+        ],
+        "title": "SubmitStudyAttempt",
         "type": "object"
       },
       "SubtitleBatch": {
@@ -89493,6 +90379,47 @@
         "title": "WorkspaceUpdateRequest",
         "type": "object"
       },
+      "WriteStudyDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "check_step": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Step"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "work": {
+            "$ref": "#/components/schemas/StudyWork"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version",
+          "work"
+        ],
+        "title": "WriteStudyDraft",
+        "type": "object"
+      },
       "YouTubeSettings": {
         "properties": {
           "transcript_provider": {
@@ -94310,6 +95237,762 @@
           }
         },
         "summary": "Put Course Study",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts": {
+      "post": {
+        "operationId": "start_study_attempt_api_courses__course_id__study_attempts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeginStudyAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAttemptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Study Attempt",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts/{attempt_id}": {
+      "get": {
+        "operationId": "get_study_attempt_api_courses__course_id__study_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAttemptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Study Attempt",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts/{attempt_id}/areas/{area_id}": {
+      "get": {
+        "operationId": "get_study_attempt_area_api_courses__course_id__study_attempts__attempt_id__areas__area_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "area_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Area Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptImage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Study Attempt Area",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts/{attempt_id}/draft": {
+      "put": {
+        "operationId": "draft_study_attempt_api_courses__course_id__study_attempts__attempt_id__draft_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteStudyDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAttemptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Study Attempt",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts/{attempt_id}/hint": {
+      "post": {
+        "operationId": "hint_study_attempt_api_courses__course_id__study_attempts__attempt_id__hint_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HintStudyAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAttemptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hint Study Attempt",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts/{attempt_id}/leave": {
+      "post": {
+        "operationId": "leave_study_attempt_api_courses__course_id__study_attempts__attempt_id__leave_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaveStudyAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAttemptExit"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leave Study Attempt",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts/{attempt_id}/review": {
+      "post": {
+        "operationId": "review_study_attempt_api_courses__course_id__study_attempts__attempt_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewStudyAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAttemptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Study Attempt",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/attempts/{attempt_id}/submit": {
+      "post": {
+        "operationId": "submit_study_attempt_api_courses__course_id__study_attempts__attempt_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitStudyAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAttemptView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Study Attempt",
         "tags": [
           "courses"
         ],

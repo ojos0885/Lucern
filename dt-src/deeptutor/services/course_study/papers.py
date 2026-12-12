@@ -78,7 +78,7 @@ def paper_tree(
     return tree
 
 
-def _issues(items: list[PaperItem], tree: dict[str, list[PaperItem]]) -> dict[str, list[str]]:
+def paper_issues(items: list[PaperItem], tree: dict[str, list[PaperItem]]) -> dict[str, list[str]]:
     issues: dict[str, list[str]] = {}
     letters = Counter((i.parent_id, i.number.casefold()) for i in items)
     for row in items:
@@ -111,7 +111,7 @@ def _issues(items: list[PaperItem], tree: dict[str, list[PaperItem]]) -> dict[st
     return issues
 
 
-def _references(
+def validate_references(
     store: StudyStore, settings: StudySettings, items: list[PaperItem], strict: bool
 ) -> int:
     hidden = 0
@@ -147,9 +147,9 @@ def current_paper(
 def _describe(store: StudyStore, settings: StudySettings, edition: PaperEdition) -> PaperView:
     link, manifest = _inspect(store, settings, edition)
     tree = paper_tree(edition.items, manifest.unit_count, preview=edition.reviewed_at is None)
-    issues = _issues(edition.items, tree)
+    issues = paper_issues(edition.items, tree)
     used = {region.page for item in edition.items for region in item.regions}
-    hidden = _references(store, settings, edition.items, False)
+    hidden = validate_references(store, settings, edition.items, False)
     return PaperView(
         **edition.model_dump(),
         title=manifest.title or manifest.filename,
@@ -213,7 +213,7 @@ def confirm_paper(store: StudyStore, material_id: str, body: ConfirmPaper) -> Pa
         prior = records.get("paper", PaperEdition, material_id)
         check_version(body.base_version, prior.version if prior else 0)
         paper_tree(body.items, manifest.unit_count)
-        _references(store, settings, body.items, True)
+        validate_references(store, settings, body.items, True)
         edition = PaperEdition(
             **source.model_dump(),
             items=body.items,
@@ -262,7 +262,7 @@ def problem_identity(edition: PaperEdition, item: PaperItem) -> str:
 
 def _count(edition: PaperEdition, row: PaperCount, pages: int) -> None:
     tree = paper_tree(edition.items, pages)
-    issues = _issues(edition.items, tree)
+    issues = paper_issues(edition.items, tree)
     by_id = {item.item_id: item for item in edition.items}
     scores = []
     for item in edition.items:

@@ -4,9 +4,27 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from deeptutor.services.course_study.access import put_settings
+from deeptutor.services.course_study.attempt_models import (
+    AttemptImage,
+    BeginStudyAttempt,
+    HintStudyAttempt,
+    LeaveStudyAttempt,
+    ReviewStudyAttempt,
+    StudyAttemptExit,
+    StudyAttemptView,
+    SubmitStudyAttempt,
+    WriteStudyDraft,
+)
+from deeptutor.services.course_study.attempts import (
+    attempt_area,
+    begin_attempt,
+    change_attempt,
+    leave_attempt,
+    read_attempt,
+)
 from deeptutor.services.course_study.lookup import consult, save_note
 from deeptutor.services.course_study.models import (
     ConfirmStudyOutline,
@@ -35,7 +53,12 @@ from deeptutor.services.course_study.papers import (
 )
 from deeptutor.services.course_study.store import StudyError, StudyStore
 
-router = APIRouter(prefix="/{course_id}/study")
+
+def no_study_cache(response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+
+
+router = APIRouter(prefix="/{course_id}/study", dependencies=[Depends(no_study_cache)])
 
 
 @contextmanager
@@ -109,3 +132,67 @@ def read_study_paper(
 def review_study_paper(course_id: str, material_id: StudyKey, payload: ConfirmPaper):
     with study_scope(course_id) as store:
         return confirm_paper(store, material_id, payload)
+
+
+@router.post("/attempts", response_model=StudyAttemptView, response_model_exclude_none=True)
+def start_study_attempt(course_id: str, payload: BeginStudyAttempt):
+    with study_scope(course_id) as store:
+        return begin_attempt(store, payload)
+
+
+@router.get(
+    "/attempts/{attempt_id}", response_model=StudyAttemptView, response_model_exclude_none=True
+)
+def get_study_attempt(course_id: str, attempt_id: StudyKey):
+    with study_scope(course_id) as store:
+        return read_attempt(store, attempt_id)
+
+
+@router.get("/attempts/{attempt_id}/areas/{area_id}", response_model=AttemptImage)
+def get_study_attempt_area(course_id: str, attempt_id: StudyKey, area_id: StudyKey):
+    with study_scope(course_id) as store:
+        return attempt_area(store, attempt_id, area_id)
+
+
+@router.put(
+    "/attempts/{attempt_id}/draft",
+    response_model=StudyAttemptView,
+    response_model_exclude_none=True,
+)
+def draft_study_attempt(course_id: str, attempt_id: StudyKey, payload: WriteStudyDraft):
+    with study_scope(course_id) as store:
+        return change_attempt(store, attempt_id, payload)
+
+
+@router.post(
+    "/attempts/{attempt_id}/hint", response_model=StudyAttemptView, response_model_exclude_none=True
+)
+def hint_study_attempt(course_id: str, attempt_id: StudyKey, payload: HintStudyAttempt):
+    with study_scope(course_id) as store:
+        return change_attempt(store, attempt_id, payload)
+
+
+@router.post(
+    "/attempts/{attempt_id}/submit",
+    response_model=StudyAttemptView,
+    response_model_exclude_none=True,
+)
+def submit_study_attempt(course_id: str, attempt_id: StudyKey, payload: SubmitStudyAttempt):
+    with study_scope(course_id) as store:
+        return change_attempt(store, attempt_id, payload)
+
+
+@router.post(
+    "/attempts/{attempt_id}/review",
+    response_model=StudyAttemptView,
+    response_model_exclude_none=True,
+)
+def review_study_attempt(course_id: str, attempt_id: StudyKey, payload: ReviewStudyAttempt):
+    with study_scope(course_id) as store:
+        return change_attempt(store, attempt_id, payload)
+
+
+@router.post("/attempts/{attempt_id}/leave", response_model=StudyAttemptExit)
+def leave_study_attempt(course_id: str, attempt_id: StudyKey, payload: LeaveStudyAttempt):
+    with study_scope(course_id) as store:
+        return leave_attempt(store, attempt_id, payload)
