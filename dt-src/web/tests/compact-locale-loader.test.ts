@@ -35,3 +35,12 @@ test("feature key prefixes are shared without changing nested-looking literal ke
   assert.deepEqual(result.resources, JSON.parse(source));
   assert.equal(result.output.match(/sprint\.strategy\./g)?.length, 1);
 });
+
+test("compact translated values round trip both catalogs without delimiter or prototype collisions", () => {
+  const zh = readFileSync(path.join(process.cwd(), "locales/zh/app.json"), "utf8");
+  assert.deepEqual(compact(zh).resources, JSON.parse(zh));
+  for (const entry of ["¦¬⁂¶", "", "___¦___", false, null, 42, ["a", "b"]]) {
+    const input = JSON.stringify({ "notes.a": entry, "notes.b": "a\\b", "notes.c": "", constructor: "literal" });
+    assert.deepEqual(compact(input).resources, JSON.parse(input));
+  }
+});
