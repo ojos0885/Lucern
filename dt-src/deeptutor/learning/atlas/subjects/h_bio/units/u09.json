@@ -6,7 +6,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t01",
-      "name_zh": "免疫器官、免疫细胞（骨髓造血干细胞分化 B/T 成熟场所对比）与免疫活性物质（非全由免疫细胞产）",
+      "name_zh": "免疫系统的组成",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -36,7 +36,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"免疫器官、免疫细胞（骨髓造血干细胞分化 B/T 成熟场所对比）与免疫活性物质（非全由免疫细胞产）"}
+        "default_params": {
+          "title_zh": "免疫系统的组成",
+          "subtitle_zh": "免疫系统的组成与三道防线"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +48,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t01",
-      "name_zh": "非特异性免疫（一二道防线：皮肤黏膜、溶菌酶、吞噬细胞）vs 特异性免疫（三道防线）边界界定",
+      "name_zh": "三道防线的作用边界",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -75,7 +78,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"no_pituitary","title_zh":"非特异性免疫（一二道防线：皮肤黏膜、溶菌酶、吞噬细胞）vs 特异性免疫（三道防线）边界界定"}
+        "default_params": {
+          "title_zh": "三道防线的作用边界",
+          "subtitle_zh": "免疫系统的组成与三道防线"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -84,7 +90,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t01",
-      "name_zh": "抗原呈递细胞（树突状细胞、巨噬细胞、B 细胞）摄取加工呈递抗原给辅助性 T 细胞机制",
+      "name_zh": "抗原呈递与辅助性 T 细胞",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -114,7 +120,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"no_iodine","title_zh":"抗原呈递细胞（树突状细胞、巨噬细胞、B 细胞）摄取加工呈递抗原给辅助性 T 细胞机制"}
+        "default_params": {
+          "title_zh": "抗原呈递与辅助性 T 细胞",
+          "subtitle_zh": "免疫系统的组成与三道防线"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -123,7 +132,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t02",
-      "name_zh": "体液免疫双信号激活 B 细胞（抗原直接接触+辅助性 T 表面分子+细胞因子）→浆细胞与记忆 B 细胞",
+      "name_zh": "体液免疫中 B 细胞活化的双信号与细胞因子",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -153,7 +162,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"体液免疫双信号激活 B 细胞（抗原直接接触+辅助性 T 表面分子+细胞因子）→浆细胞与记忆 B 细胞"}
+        "default_params": {
+          "title_zh": "体液免疫中 B 细胞活化的双信号与细胞因子",
+          "subtitle_zh": "体液免疫、细胞免疫与免疫记忆"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -162,7 +174,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t02",
-      "name_zh": "细胞免疫：靶细胞+辅助性 T 细胞因子激活细胞毒性 T 细胞裂解靶细胞（属细胞凋亡）释放病原体",
+      "name_zh": "辅助性 T 细胞与细胞毒性 T 细胞在细胞免疫中的分工",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -193,7 +205,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"no_pituitary","title_zh":"细胞免疫：靶细胞+辅助性 T 细胞因子激活细胞毒性 T 细胞裂解靶细胞（属细胞凋亡）释放病原体"}
+        "default_params": {
+          "title_zh": "辅助性 T 细胞与细胞毒性 T 细胞在细胞免疫中的分工",
+          "subtitle_zh": "体液免疫、细胞免疫与免疫记忆"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -202,7 +217,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t02",
-      "name_zh": "免疫细胞特异性识别权限矩阵（浆细胞唯一不能识别抗原；吞噬细胞非特异识别）与抗体作用范围",
+      "name_zh": "浆细胞的抗体分泌与 B 细胞的特异性识别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -232,7 +247,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"no_iodine","title_zh":"免疫细胞特异性识别权限矩阵（浆细胞唯一不能识别抗原；吞噬细胞非特异识别）与抗体作用范围"}
+        "default_params": {
+          "title_zh": "浆细胞的抗体分泌与 B 细胞的特异性识别",
+          "subtitle_zh": "体液免疫、细胞免疫与免疫记忆"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -241,7 +259,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t02",
-      "name_zh": "初次免疫 vs 二次免疫抗体浓度曲线（记忆细胞速增殖分化为大量浆细胞，时间短峰值高）及异种抗原对照",
+      "name_zh": "初次应答与再次应答",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -271,7 +289,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"excess_th","title_zh":"初次免疫 vs 二次免疫抗体浓度曲线（记忆细胞速增殖分化为大量浆细胞，时间短峰值高）及异种抗原对照"}
+        "default_params": {
+          "title_zh": "初次应答与再次应答",
+          "subtitle_zh": "体液免疫、细胞免疫与免疫记忆"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -280,7 +301,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t03",
-      "name_zh": "过敏反应（已免疫机体再次接触同种过敏原，肥大细胞释组胺，抗体吸附在细胞表面）机理",
+      "name_zh": "过敏反应与再次接触",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -310,7 +331,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"过敏反应（已免疫机体再次接触同种过敏原，肥大细胞释组胺，抗体吸附在细胞表面）机理"}
+        "default_params": {
+          "title_zh": "过敏反应与再次接触",
+          "subtitle_zh": "过敏、自身免疫与免疫缺陷"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -319,7 +343,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t03",
-      "name_zh": "自身免疫病（类风湿、系统性红斑狼疮、抗胰岛素受体抗体）vs 先天/获得性免疫缺陷病辨析",
+      "name_zh": "免疫失调的几种类型",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -340,7 +364,7 @@
       ],
       "misconception_codes": [
         "hb_immune_disorder_type_mix",
-        "hb_blood_glucose_thermo_err"
+        "hb_immune_humoral_cell"
       ],
       "verifier_binding": {
         "plugin": "biology",
@@ -349,7 +373,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"glucose","perturb":"no_iodine"}
+        "default_params": {
+          "title_zh": "免疫失调的几种类型",
+          "subtitle_zh": "过敏、自身免疫与免疫缺陷"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -358,7 +385,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t03",
-      "name_zh": "HIV 逆转录病毒专攻辅助性 T 细胞导致细胞免疫全丧、体液免疫大降的病程双曲线（HIV 浓度 vs T 细胞数）",
+      "name_zh": "HIV 感染中辅助性 T 细胞减少对免疫功能的影响",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -390,7 +417,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"no_iodine","title_zh":"HIV 逆转录病毒专攻辅助性 T 细胞导致细胞免疫全丧、体液免疫大降的病程双曲线（HIV 浓度 vs T 细胞数）"}
+        "default_params": {
+          "title_zh": "HIV 感染中辅助性 T 细胞减少对免疫功能的影响",
+          "subtitle_zh": "过敏、自身免疫与免疫缺陷"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -399,7 +429,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t04",
-      "name_zh": "灭活/减毒/mRNA 疫苗（激发主动免疫产记忆细胞）vs 注射抗血清抗体（被动免疫急救，无记忆）对比",
+      "name_zh": "主动免疫与被动免疫",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -429,7 +459,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"灭活/减毒/mRNA 疫苗（激发主动免疫产记忆细胞）vs 注射抗血清抗体（被动免疫急救，无记忆）对比"}
+        "default_params": {
+          "title_zh": "主动免疫与被动免疫",
+          "subtitle_zh": "免疫学应用与调节网络"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -438,7 +471,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t04",
-      "name_zh": "器官移植免疫排斥主由细胞免疫（HLA 配型）介导及免疫抑制剂降低排斥但增感染风险权衡",
+      "name_zh": "移植排斥与免疫识别",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -469,7 +502,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"no_pituitary","title_zh":"器官移植免疫排斥主由细胞免疫（HLA 配型）介导及免疫抑制剂降低排斥但增感染风险权衡"}
+        "default_params": {
+          "title_zh": "移植排斥与免疫识别",
+          "subtitle_zh": "免疫学应用与调节网络"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -478,7 +514,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t04",
-      "name_zh": "神经-内分泌-免疫系统通过共享信号分子（递质/激素/细胞因子）受体双向互调综合机制",
+      "name_zh": "信号分子与调节网络",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 8,
@@ -509,7 +545,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"no_iodine","title_zh":"神经-内分泌-免疫系统通过共享信号分子（递质/激素/细胞因子）受体双向互调综合机制"}
+        "default_params": {
+          "title_zh": "信号分子与调节网络",
+          "subtitle_zh": "免疫学应用与调节网络"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -518,7 +557,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t05",
-      "name_zh": "达尔文、鲍森-詹森、拜尔与温特（琼脂块证实化学物质）四步实验自变量、对照组与严谨结论",
+      "name_zh": "向光性研究的证据链",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 9,
@@ -548,7 +587,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"glucose","perturb":"excess_th"}
+        "default_params": {
+          "title_zh": "向光性研究的证据链",
+          "subtitle_zh": "生长素发现、感光与向光弯曲"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -557,7 +599,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t05",
-      "name_zh": "胚芽鞘“四个部位”定位：产生/感光/横向运输均在尖端，弯曲生长在尖端以下伸长区",
+      "name_zh": "感光、分布与弯曲的位置",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -587,7 +629,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"water_salt","perturb":"no_iodine"}
+        "default_params": {
+          "title_zh": "感光、分布与弯曲的位置",
+          "subtitle_zh": "生长素发现、感光与向光弯曲"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -596,7 +641,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t05",
-      "name_zh": "锡箔帽遮盖、云母片/玻璃片阻隔、旋转暗箱与琼脂块偏置下胚芽鞘生长弯曲方向综合判断",
+      "name_zh": "遮盖与偏置对照下胚芽鞘的弯曲生长",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 10,
@@ -626,7 +671,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"excess_th","title_zh":"锡箔帽遮盖、云母片/玻璃片阻隔、旋转暗箱与琼脂块偏置下胚芽鞘生长弯曲方向综合判断"}
+        "default_params": {
+          "title_zh": "遮盖与偏置对照下胚芽鞘的弯曲生长",
+          "subtitle_zh": "生长素发现、感光与向光弯曲"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -635,7 +683,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t06",
-      "name_zh": "极性运输（形态学上端→下端，耗 ATP 主动运输，不受重力影响）vs 横向运输（单侧光/重力于尖端引发）",
+      "name_zh": "生长素极性运输的能量需求及形态学方向与横向运输",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -666,7 +714,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"glucose","perturb":"dehydrate"}
+        "default_params": {
+          "title_zh": "生长素极性运输的能量需求及形态学方向与横向运输",
+          "subtitle_zh": "生长素的运输方向与浓度效应"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -675,7 +726,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t06",
-      "name_zh": "根/芽/茎敏感度曲线（根 > 芽 > 茎）：根向地性 & 顶端优势体现“低促高抑” vs 茎向光/背地性只体现促进",
+      "name_zh": "生长素浓度、器官敏感性与根茎弯曲的差异",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -705,7 +756,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"water_salt","perturb":"excess_th"}
+        "default_params": {
+          "title_zh": "生长素浓度、器官敏感性与根茎弯曲的差异",
+          "subtitle_zh": "生长素的运输方向与浓度效应"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -714,7 +768,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t06",
-      "name_zh": "设计琼脂块正放/倒置对照组与呼吸抑制剂组严格证明生长素极性运输及耗能主动方式",
+      "name_zh": "极性运输的对照证据",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -745,7 +799,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"设计琼脂块正放/倒置对照组与呼吸抑制剂组严格证明生长素极性运输及耗能主动方式"}
+        "default_params": {
+          "title_zh": "极性运输的对照证据",
+          "subtitle_zh": "生长素的运输方向与浓度效应"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -754,7 +811,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t07",
-      "name_zh": "生长素、赤霉素（促伸长/破休眠）、细胞分裂素（促分裂）、脱落酸（抑萌发促脱落）、乙烯（促成熟）分工",
+      "name_zh": "五类植物激素的主要作用",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -784,7 +841,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"glucose","perturb":"no_pituitary","title_zh":"生长素、赤霉素（促伸长/破休眠）、细胞分裂素（促分裂）、脱落酸（抑萌发促脱落）、乙烯（促成熟）分工"}
+        "default_params": {
+          "title_zh": "五类植物激素的主要作用",
+          "subtitle_zh": "植物激素的分工、协同与拮抗"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -793,7 +853,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t07",
-      "name_zh": "激素间协同（生长素+赤霉素促伸长）与拮抗（赤霉素 vs 脱落酸控种子萌发）及高浓度生长素诱发乙烯抑制",
+      "name_zh": "植物激素的协同与拮抗",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -823,7 +883,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"water_salt","perturb":"no_iodine","title_zh":"激素间协同（生长素+赤霉素促伸长）与拮抗（赤霉素 vs 脱落酸控种子萌发）及高浓度生长素诱发乙烯抑制"}
+        "default_params": {
+          "title_zh": "植物激素的协同与拮抗",
+          "subtitle_zh": "植物激素的分工、协同与拮抗"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -832,7 +895,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t07",
-      "name_zh": "果实发育成熟动态曲线分析：多种激素按时空顺序共同调控而非单一激素独立作用",
+      "name_zh": "果实发育中的时序调节",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -862,7 +925,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_homeostasis_loop_v1",
-        "default_params": {"tab":"thyroid","perturb":"excess_th","title_zh":"果实发育成熟动态曲线分析：多种激素按时空顺序共同调控而非单一激素独立作用"}
+        "default_params": {
+          "title_zh": "果实发育中的时序调节",
+          "subtitle_zh": "植物激素的分工、协同与拮抗"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -871,7 +937,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t08",
-      "name_zh": "植物生长调节剂（NAA/2,4-D/乙烯利）容易合成、原料广、效果稳定（缺降解酶）优势及农业应用",
+      "name_zh": "植物激素与生长调节剂",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -900,8 +966,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"enzyme_curve","conc":10,"temp_c":55,"ph":8.0,"atp_on":true}
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "title_zh": "植物激素与生长调节剂",
+          "subtitle_zh": "植物生长调节剂与生根资料判读"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -910,7 +979,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t08",
-      "name_zh": "预实验双目的（摸索适宜浓度范围+检验实验设计科学性，非减小误差！）与蒸馏水空白对照判定抑制",
+      "name_zh": "预实验与参照基线",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 9,
@@ -940,8 +1009,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":90,"temp_c":65,"ph":9.5,"atp_on":true}
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "title_zh": "预实验与参照基线",
+          "subtitle_zh": "植物生长调节剂与生根资料判读"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -950,7 +1022,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t08",
-      "name_zh": "浸泡法（低浓度阴暗）vs 沾蘸法（高浓度省时）、插条保留适量幼芽叶片平衡及生根曲线寻优",
+      "name_zh": "枝条生根曲线的比较",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -979,8 +1051,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":10,"temp_c":15,"ph":2.0,"atp_on":false}
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "title_zh": "枝条生根曲线的比较",
+          "subtitle_zh": "植物生长调节剂与生根资料判读"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -989,7 +1064,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t09",
-      "name_zh": "光敏色素（蛋白质-色素复合体，非叶绿素！）吸收红光/远红光改变空间结构转导信号调控基因表达",
+      "name_zh": "光敏色素与光信号",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1019,8 +1094,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":11,"temp_c":25,"ph":3.5,"atp_on":true}
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "title_zh": "光敏色素与光信号",
+          "subtitle_zh": "光、温度和重力对植物发育的影响"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1029,7 +1107,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t09",
-      "name_zh": "春化作用（低温诱导冬小麦开花）、年轮形成与淀粉-平衡石假说感受重力方向机理",
+      "name_zh": "温度、重力与发育反应",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1059,8 +1137,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":10,"temp_c":35,"ph":5.0,"atp_on":true}
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "title_zh": "温度、重力与发育反应",
+          "subtitle_zh": "光、温度和重力对植物发育的影响"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1069,7 +1150,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u09",
       "topic_id": "h_bio.u09.t09",
-      "name_zh": "植物生命活动本质“基因表达调控、激素调节、环境因素调节”三元统一实验案例综合分析",
+      "name_zh": "环境、激素与基因表达",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1098,8 +1179,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":10,"temp_c":45,"ph":6.5,"atp_on":false}
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {
+          "title_zh": "环境、激素与基因表达",
+          "subtitle_zh": "光、温度和重力对植物发育的影响"
+        }
       },
       "template_quality": "dedicated_verified"
     }

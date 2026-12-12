@@ -20,7 +20,7 @@
     "沪科版",
     "北师大版"
   ],
-  "curriculum_spine_zh": "细胞分子与结构功能观 -> 跨膜运输与酶/ATP/呼吸光合能量代谢 -> 有丝/减数细胞周期 -> 孟德尔/伴性遗传与分子中心法则 -> 变异进化 -> 稳态神经体液免疫与植物调控 -> 种群群落生态平衡 -> 发酵/细胞/胚胎/基因工程与PCR技术",
+  "curriculum_spine_zh": "人教版普通高中教科书《生物学》以分子与细胞、遗传与进化、稳态与调节、生物与环境、生物技术与工程为主线，结合概念图、实验资料、模型和定量推理组织学习。",
   "semesters": [
     {
       "semester_id": "sem_1",
@@ -60,9 +60,8 @@
       "order": 1,
       "name_zh": "走近细胞与细胞的分子组成",
       "core_literacy_goals_zh": [
-        "确立「细胞是生物体结构与生命活动的基本单位」「结构与功能相适应」的底层生命观念",
-        "掌握细胞元素与水盐平衡、糖脂供能储能、氨基酸脱水缩合与蛋白质/核酸大分子结构计算",
-        "完成高倍显微镜观察细胞与生物组织中糖类、脂肪、蛋白质显色鉴定规范操作"
+        "用细胞学说解释动植物结构的统一性，并说明病毒和单细胞生物的边界。",
+        "由显色对照、结构图与原子守恒分析糖类、脂质、蛋白质和核酸。"
       ],
       "prereq_units": [],
       "successor_units": [
@@ -77,25 +76,28 @@
         "h_bio.u12"
       ],
       "core_problem_models_zh": [
-        "原核/真核/病毒三方结构辨析",
-        "自由水/结合水比值与代谢抗逆关系",
-        "斐林/双缩脲/苏丹III显色操作陷阱",
-        "直链/环肽/二硫键脱水缩合与 N/O 原子守恒",
-        "DNA/RNA 初步与彻底水解产物计数"
+        "如何在动物、植物和病毒的比较中判断细胞学说的适用范围？",
+        "怎样从显微图像区分细胞类型并估计视野内的数量？",
+        "为何含量很少的成分也能显著影响生命活动？",
+        "如何依据组成和作用区分供能、储能与结构物质？",
+        "怎样分清样品本色、反应信号和实际被检物质？",
+        "如何从残基数、链数和其他化学变化推算多肽的组成？",
+        "蛋白质外形改变时，怎样判断主链是否断裂？",
+        "如何从水解层次和组成判断核酸及其基本单位？"
       ],
       "misconception_alerts": [
+        "hb_reagent_fehling_biuret_mix",
+        "hb_sugar_lipid_energy_mix",
+        "hb_peptide_bond_water_err",
         "hb_prokaryote_virus_mix",
         "hb_exp_conclusion_overreach",
+        "hb_amino_r_group_atom_omit",
         "hb_concept_wording_causal_gap",
-        "hb_control_var_multi_change",
-        "hb_organelle_membrane_err",
         "hb_microscope_move_mag_err",
         "hb_graph_axis_unit_misread",
         "hb_water_salt_func_mix",
-        "hb_osmosis_conc_dir_err",
-        "hb_blank_vs_mutual_control_err",
-        "hb_sugar_lipid_energy_mix",
-        "hb_reagent_fehling_biuret_mix"
+        "hb_protein_denat_peptide_break",
+        "hb_control_var_multi_change"
       ],
       "mandatory_experiments": [
         "必修 1 · #1 使用高倍显微镜观察几种细胞",
@@ -139,49 +141,49 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u01.t01",
-          "title_zh": "细胞学说建立史与生命系统的结构层次",
+          "title_zh": "细胞学说与生命系统的结构层次",
           "est_minutes": 20,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u01.t02",
-          "title_zh": "原核细胞与真核细胞对比及高倍显微镜操作",
+          "title_zh": "细胞类型与显微视野",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u01.t03",
-          "title_zh": "细胞中的元素、自由水/结合水比值与无机盐功能",
+          "title_zh": "细胞中的元素、水和无机盐",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u01.t04",
-          "title_zh": "细胞中的糖类与脂质分类及能源物质辨析",
+          "title_zh": "糖类、脂质与种子物质变化",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u01.t05",
-          "title_zh": "必做实验：检测生物组织中的糖类、脂肪和蛋白质",
+          "title_zh": "生物组织成分的显色与对照",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u01.t06",
-          "title_zh": "氨基酸结构通式与脱水缩合定量计算",
+          "title_zh": "氨基酸、肽键和原子守恒",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u01.t07",
-          "title_zh": "蛋白质结构多样性、空间构象变性与盐析对比",
+          "title_zh": "蛋白质的结构变化与水解",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u01.t08",
-          "title_zh": "核酸 DNA/RNA 组成分布、水解产物与生物大分子碳骨架",
+          "title_zh": "核酸的组成、分布与水解",
           "est_minutes": 28,
           "tier": "A"
         }
@@ -195,7 +197,7 @@
         {
           "topic_id": "h_bio.u01.t01",
           "unit_id": "h_bio.u01",
-          "title_zh": "细胞学说建立史与生命系统的结构层次",
+          "title_zh": "细胞学说与生命系统的结构层次",
           "textbook_section": "必修1 §1.1",
           "est_minutes": 20,
           "tier": "B",
@@ -210,7 +212,7 @@
         {
           "topic_id": "h_bio.u01.t02",
           "unit_id": "h_bio.u01",
-          "title_zh": "原核细胞与真核细胞对比及高倍显微镜操作",
+          "title_zh": "细胞类型与显微视野",
           "textbook_section": "必修1 §1.2",
           "est_minutes": 24,
           "tier": "A",
@@ -225,7 +227,7 @@
         {
           "topic_id": "h_bio.u01.t03",
           "unit_id": "h_bio.u01",
-          "title_zh": "细胞中的元素、自由水/结合水比值与无机盐功能",
+          "title_zh": "细胞中的元素、水和无机盐",
           "textbook_section": "必修1 §2.1–2.2",
           "est_minutes": 24,
           "tier": "A",
@@ -242,7 +244,7 @@
         {
           "topic_id": "h_bio.u01.t04",
           "unit_id": "h_bio.u01",
-          "title_zh": "细胞中的糖类与脂质分类及能源物质辨析",
+          "title_zh": "糖类、脂质与种子物质变化",
           "textbook_section": "必修1 §2.3",
           "est_minutes": 22,
           "tier": "A",
@@ -259,7 +261,7 @@
         {
           "topic_id": "h_bio.u01.t05",
           "unit_id": "h_bio.u01",
-          "title_zh": "必做实验：检测生物组织中的糖类、脂肪和蛋白质",
+          "title_zh": "生物组织成分的显色与对照",
           "textbook_section": "必修1 §2.1 探究·实践",
           "est_minutes": 24,
           "tier": "A",
@@ -275,7 +277,7 @@
         {
           "topic_id": "h_bio.u01.t06",
           "unit_id": "h_bio.u01",
-          "title_zh": "氨基酸结构通式与脱水缩合定量计算",
+          "title_zh": "氨基酸、肽键和原子守恒",
           "textbook_section": "必修1 §2.4",
           "est_minutes": 28,
           "tier": "A",
@@ -293,7 +295,7 @@
         {
           "topic_id": "h_bio.u01.t07",
           "unit_id": "h_bio.u01",
-          "title_zh": "蛋白质结构多样性、空间构象变性与盐析对比",
+          "title_zh": "蛋白质的结构变化与水解",
           "textbook_section": "必修1 §2.4",
           "est_minutes": 22,
           "tier": "B",
@@ -308,7 +310,7 @@
         {
           "topic_id": "h_bio.u01.t08",
           "unit_id": "h_bio.u01",
-          "title_zh": "核酸 DNA/RNA 组成分布、水解产物与生物大分子碳骨架",
+          "title_zh": "核酸的组成、分布与水解",
           "textbook_section": "必修1 §2.5",
           "est_minutes": 28,
           "tier": "A",
@@ -333,10 +335,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 2,
-      "name_zh": "细胞基本结构、跨膜运输与酶/ATP",
+      "name_zh": "细胞结构、物质运输与酶和 ATP",
       "core_literacy_goals_zh": [
-        "深化生物膜流动镶嵌模型与生物膜系统分工协同的因果链，掌握对照实验单一变量法",
-        "掌握渗透质壁分离、跨膜运输三判据（梯度/载体/耗能）、酶促活化能及不可逆变性曲线与 ATP-ADP 耦联供能"
+        "从膜的成分和结构解释细胞器分工、信息交流和分泌蛋白的运输。",
+        "比较渗透作用与跨膜运输方式，用速率和对照证据分析酶促反应及 ATP 周转。"
       ],
       "prereq_units": [
         "h_bio.u01"
@@ -352,26 +354,30 @@
         "h_bio.u12"
       ],
       "core_problem_models_zh": [
-        "生物膜系统与分泌蛋白同位素追踪（膜面积曲线）",
-        "细胞核伞藻/核移植对照推理",
-        "质壁分离与 KNO3/尿素自动复原判别",
-        "跨膜三判据（梯度/载体/ATP）与曲线饱和点",
-        "温度/pH/抑制剂酶动力学及不可逆变性",
-        "ATP-ADP 快速转换耦联供能"
+        "膜上的结构如何与物质交换和信息交流相联系？",
+        "怎样由膜结构、功能和观察记录辨别细胞器？",
+        "如何把同位素信号与囊泡引起的膜面积变化联系起来？",
+        "从细胞核的结构和对照资料能推断哪些功能？",
+        "水分净移动与液面、细胞体积和原生质层变化有何联系？",
+        "怎样用运输方向、蛋白参与和能量来源辨别运输方式？",
+        "有膜参与的过程是否都要穿过磷脂双分子层？",
+        "怎样用反应速度及恰当的对照解释酶的作用？",
+        "如何从曲线斜率与平台区分酶活性和底物限制？",
+        "细胞内 ATP 的储量与它持续提供能量的能力有什么区别？"
       ],
       "misconception_alerts": [
-        "hb_membrane_fluid_vs_select",
         "hb_organelle_membrane_err",
-        "hb_concept_wording_causal_gap",
-        "hb_prokaryote_virus_mix",
-        "hb_microscope_move_mag_err",
+        "hb_transport_energy_carrier",
+        "hb_membrane_fluid_vs_select",
         "hb_control_var_multi_change",
-        "hb_secretory_membrane_area_err",
+        "hb_osmosis_conc_dir_err",
         "hb_graph_axis_unit_misread",
         "hb_exp_conclusion_overreach",
+        "hb_enzyme_eq_shift_vs_rate",
+        "hb_enzyme_temp_ph_denat",
+        "hb_secretory_membrane_area_err",
         "hb_nucleus_control_center_err",
-        "hb_blank_vs_mutual_control_err",
-        "hb_osmosis_conc_dir_err"
+        "hb_blank_vs_mutual_control_err"
       ],
       "mandatory_experiments": [
         "必修 1 · #3 用高倍显微镜观察叶绿体和细胞质的流动",
@@ -425,61 +431,61 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u02.t01",
-          "title_zh": "细胞膜成分探索、流动镶嵌模型与细胞间信息交流",
+          "title_zh": "细胞膜的结构、流动性与信息识别",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u02.t02",
-          "title_zh": "八大细胞器结构分工与必做实验：观察叶绿体和细胞质流动",
+          "title_zh": "细胞器分工与细胞质流动",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u02.t03",
-          "title_zh": "分泌蛋白同位素追踪与生物膜系统膜面积动态变化",
+          "title_zh": "分泌蛋白的运输与膜面积变化",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u02.t04",
-          "title_zh": "细胞核结构功能、染色质与经典核移植/伞藻对照实验",
+          "title_zh": "细胞核、核孔与核质协作",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u02.t05",
-          "title_zh": "渗透作用与必做实验：探究植物细胞的吸水和失水",
+          "title_zh": "渗透作用与质壁分离",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u02.t06",
-          "title_zh": "被动运输（自由/协助扩散）与主动运输模型对比及曲线判读",
+          "title_zh": "主动运输、自由扩散和协助扩散",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u02.t07",
-          "title_zh": "胞吞胞吐大分子跨膜特性与综合跨膜方式判定",
+          "title_zh": "胞吞胞吐与物质跨膜计数",
           "est_minutes": 20,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u02.t08",
-          "title_zh": "酶的化学本质、降低活化能机制与高效/专一性验证实验",
+          "title_zh": "酶的催化、专一性与对照",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u02.t09",
-          "title_zh": "温度、pH、底物及抑制剂对酶活性的影响曲线与实验设计",
+          "title_zh": "酶促反应的速率曲线与控制变量",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u02.t10",
-          "title_zh": "ATP 结构、特殊的化学键与 ATP-ADP 快速转化耦联供能",
+          "title_zh": "ATP 的结构、周转与能量耦联",
           "est_minutes": 22,
           "tier": "A"
         }
@@ -493,7 +499,7 @@
         {
           "topic_id": "h_bio.u02.t01",
           "unit_id": "h_bio.u02",
-          "title_zh": "细胞膜成分探索、流动镶嵌模型与细胞间信息交流",
+          "title_zh": "细胞膜的结构、流动性与信息识别",
           "textbook_section": "必修1 §3.1",
           "est_minutes": 24,
           "tier": "A",
@@ -510,7 +516,7 @@
         {
           "topic_id": "h_bio.u02.t02",
           "unit_id": "h_bio.u02",
-          "title_zh": "八大细胞器结构分工与必做实验：观察叶绿体和细胞质流动",
+          "title_zh": "细胞器分工与细胞质流动",
           "textbook_section": "必修1 §3.2",
           "est_minutes": 26,
           "tier": "A",
@@ -527,7 +533,7 @@
         {
           "topic_id": "h_bio.u02.t03",
           "unit_id": "h_bio.u02",
-          "title_zh": "分泌蛋白同位素追踪与生物膜系统膜面积动态变化",
+          "title_zh": "分泌蛋白的运输与膜面积变化",
           "textbook_section": "必修1 §3.2",
           "est_minutes": 24,
           "tier": "A",
@@ -544,7 +550,7 @@
         {
           "topic_id": "h_bio.u02.t04",
           "unit_id": "h_bio.u02",
-          "title_zh": "细胞核结构功能、染色质与经典核移植/伞藻对照实验",
+          "title_zh": "细胞核、核孔与核质协作",
           "textbook_section": "必修1 §3.3",
           "est_minutes": 22,
           "tier": "B",
@@ -559,7 +565,7 @@
         {
           "topic_id": "h_bio.u02.t05",
           "unit_id": "h_bio.u02",
-          "title_zh": "渗透作用与必做实验：探究植物细胞的吸水和失水",
+          "title_zh": "渗透作用与质壁分离",
           "textbook_section": "必修1 §4.1",
           "est_minutes": 26,
           "tier": "A",
@@ -577,7 +583,7 @@
         {
           "topic_id": "h_bio.u02.t06",
           "unit_id": "h_bio.u02",
-          "title_zh": "被动运输（自由/协助扩散）与主动运输模型对比及曲线判读",
+          "title_zh": "主动运输、自由扩散和协助扩散",
           "textbook_section": "必修1 §4.1–4.2",
           "est_minutes": 26,
           "tier": "A",
@@ -594,7 +600,7 @@
         {
           "topic_id": "h_bio.u02.t07",
           "unit_id": "h_bio.u02",
-          "title_zh": "胞吞胞吐大分子跨膜特性与综合跨膜方式判定",
+          "title_zh": "胞吞胞吐与物质跨膜计数",
           "textbook_section": "必修1 §4.2",
           "est_minutes": 20,
           "tier": "B",
@@ -611,7 +617,7 @@
         {
           "topic_id": "h_bio.u02.t08",
           "unit_id": "h_bio.u02",
-          "title_zh": "酶的化学本质、降低活化能机制与高效/专一性验证实验",
+          "title_zh": "酶的催化、专一性与对照",
           "textbook_section": "必修1 §5.1",
           "est_minutes": 24,
           "tier": "A",
@@ -628,7 +634,7 @@
         {
           "topic_id": "h_bio.u02.t09",
           "unit_id": "h_bio.u02",
-          "title_zh": "温度、pH、底物及抑制剂对酶活性的影响曲线与实验设计",
+          "title_zh": "酶促反应的速率曲线与控制变量",
           "textbook_section": "必修1 §5.1",
           "est_minutes": 26,
           "tier": "A",
@@ -646,7 +652,7 @@
         {
           "topic_id": "h_bio.u02.t10",
           "unit_id": "h_bio.u02",
-          "title_zh": "ATP 结构、特殊的化学键与 ATP-ADP 快速转化耦联供能",
+          "title_zh": "ATP 的结构、周转与能量耦联",
           "textbook_section": "必修1 §5.2",
           "est_minutes": 22,
           "tier": "A",
@@ -671,10 +677,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 3,
-      "name_zh": "细胞呼吸与光合作用（能量代谢与曲线）",
+      "name_zh": "细胞呼吸与光合作用",
       "core_literacy_goals_zh": [
-        "贯通细胞呼吸与光合作用两大能量转换系统，精通气体定量账本与双曲线动态移动",
-        "熟练运用“总光合 = 净光合 + 呼吸”核算黑白瓶/半叶法/大棚昼夜积累，剖析液滴移动法误差"
+        "按细胞类型和反应阶段追踪碳、氧、ATP 及还原型辅酶，区分有氧呼吸和两类发酵。",
+        "在同一测量范围内核算气体收支，分析光照与二氧化碳变化下的瞬时响应和昼夜净积累。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -686,31 +692,35 @@
         "h_bio.u11"
       ],
       "core_problem_models_zh": [
-        "有氧呼吸三阶段与 18O/14C 同位素示踪",
-        "混合呼吸 CO2:O2 算葡萄糖比与双液滴移动法",
-        "色素提取分离层析带异常排查",
-        "光/CO2 骤变下 C3/C5 瞬时升降推导",
-        "总光合 = 净光合 + 呼吸（黑白瓶/半叶法）",
-        "光补偿/饱和点左移右移与一昼夜密闭大棚净积累"
+        "只记录到二氧化碳，能否判断酵母菌只进行了一种呼吸？",
+        "葡萄糖中的碳与吸入氧气中的氧分别去了哪里？",
+        "为什么产生有机终产物后仍有大量化学能未释放？",
+        "怎样区分有氧呼吸和酒精发酵各自消耗的葡萄糖？",
+        "氧气、温度和含水量变化怎样影响底物消耗？",
+        "色带的位置、宽度和吸收光谱分别提供什么证据？",
+        "突然遮光与突然减少二氧化碳为什么引起相反的短时变化？",
+        "气体交换为零时，叶片是否仍可能发生光合作用？",
+        "怎样从净光合曲线区分零点、平台和最适条件？",
+        "一日内什么时候积累最快，什么时候累计量最多？"
       ],
       "misconception_alerts": [
-        "hb_yeast_exp_naoh_co2_trap",
+        "hb_resp_co2_o2_ratio",
+        "hb_graph_axis_unit_misread",
+        "hb_net_vs_gross_photo",
+        "hb_aerobic_resp_stage_loc",
+        "hb_anaerobic_atp_stage_err",
+        "hb_light_comp_sat_shift",
         "hb_blank_vs_mutual_control_err",
         "hb_control_var_multi_change",
-        "hb_exp_conclusion_overreach",
-        "hb_aerobic_resp_stage_loc",
-        "hb_organelle_membrane_err",
+        "hb_pigment_chroma_solubility_err",
+        "hb_yeast_exp_naoh_co2_trap",
         "hb_photo_o2_source_isotope_err",
-        "hb_prokaryote_virus_mix",
-        "hb_anaerobic_atp_stage_err",
-        "hb_atp_store_vs_turnover_err",
-        "hb_resp_co2_o2_ratio",
-        "hb_resp_drop_liquid_dir_err"
+        "hb_concept_wording_causal_gap"
       ],
       "mandatory_experiments": [
         "必修 1 · #9 探究酵母菌细胞呼吸的方式",
         "必修 1 · #10 绿叶中色素的提取和分离",
-        "必修 1 · #11 探究环境因素对光合作用强度的影响（真空渗水小叶上浮）"
+        "必修 1 · #11 探究环境因素对光合作用强度的影响（叶圆片上浮）"
       ],
       "kc_tiers": {
         "A": [
@@ -759,61 +769,61 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u03.t01",
-          "title_zh": "必做实验：探究酵母菌细胞呼吸的方式",
+          "title_zh": "酵母菌呼吸方式的证据判读",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t02",
-          "title_zh": "有氧呼吸三阶段场所、物质能量变化与同位素追踪",
+          "title_zh": "有氧呼吸的场所、产物与示踪",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t03",
-          "title_zh": "无氧呼吸（酒精发酵与乳酸发酵）机制与能量利用率",
+          "title_zh": "无氧呼吸的两类产物与 ATP 收支",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t04",
-          "title_zh": "有氧与无氧呼吸 $\\text{CO}_2:\\text{O}_2$ 定量推算及密闭液滴移动法",
+          "title_zh": "混合呼吸的气体收支",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t05",
-          "title_zh": "影响细胞呼吸的环境因素曲线与农业储藏应用",
+          "title_zh": "环境条件与呼吸强度",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u03.t06",
-          "title_zh": "必做实验：绿叶中色素的提取分离与叶绿体吸收光谱",
+          "title_zh": "叶绿体色素的层析与吸收光谱",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t07",
-          "title_zh": "光反应与暗反应（卡尔文循环）耦联及 $\\text{C}_3/\\text{C}_5$ 瞬时变化",
+          "title_zh": "光反应与暗反应的耦联",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t08",
-          "title_zh": "总光合速率 = 净光合速率 + 呼吸速率定量核算",
+          "title_zh": "总光合、净光合与呼吸的差量",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t09",
-          "title_zh": "光补偿点、光饱和点曲线移动判读与环境影响实验",
+          "title_zh": "光补偿点、光饱和点与限制因素",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u03.t10",
-          "title_zh": "昼夜密闭大棚 $\\text{CO}_2/\\text{O}_2$ 曲线、净积累与增产调控综合",
+          "title_zh": "昼夜净积累与系统边界",
           "est_minutes": 24,
           "tier": "B"
         }
@@ -827,7 +837,7 @@
         {
           "topic_id": "h_bio.u03.t01",
           "unit_id": "h_bio.u03",
-          "title_zh": "必做实验：探究酵母菌细胞呼吸的方式",
+          "title_zh": "酵母菌呼吸方式的证据判读",
           "textbook_section": "必修1 §5.3 探究·实践",
           "est_minutes": 24,
           "tier": "A",
@@ -842,7 +852,7 @@
         {
           "topic_id": "h_bio.u03.t02",
           "unit_id": "h_bio.u03",
-          "title_zh": "有氧呼吸三阶段场所、物质能量变化与同位素追踪",
+          "title_zh": "有氧呼吸的场所、产物与示踪",
           "textbook_section": "必修1 §5.3",
           "est_minutes": 24,
           "tier": "A",
@@ -859,7 +869,7 @@
         {
           "topic_id": "h_bio.u03.t03",
           "unit_id": "h_bio.u03",
-          "title_zh": "无氧呼吸（酒精发酵与乳酸发酵）机制与能量利用率",
+          "title_zh": "无氧呼吸的两类产物与 ATP 收支",
           "textbook_section": "必修1 §5.3",
           "est_minutes": 22,
           "tier": "A",
@@ -876,7 +886,7 @@
         {
           "topic_id": "h_bio.u03.t04",
           "unit_id": "h_bio.u03",
-          "title_zh": "有氧与无氧呼吸 $\\text{CO}_2:\\text{O}_2$ 定量推算及密闭液滴移动法",
+          "title_zh": "混合呼吸的气体收支",
           "textbook_section": "必修1 §5.3",
           "est_minutes": 28,
           "tier": "A",
@@ -894,7 +904,7 @@
         {
           "topic_id": "h_bio.u03.t05",
           "unit_id": "h_bio.u03",
-          "title_zh": "影响细胞呼吸的环境因素曲线与农业储藏应用",
+          "title_zh": "环境条件与呼吸强度",
           "textbook_section": "必修1 §5.3",
           "est_minutes": 22,
           "tier": "B",
@@ -909,7 +919,7 @@
         {
           "topic_id": "h_bio.u03.t06",
           "unit_id": "h_bio.u03",
-          "title_zh": "必做实验：绿叶中色素的提取分离与叶绿体吸收光谱",
+          "title_zh": "叶绿体色素的层析与吸收光谱",
           "textbook_section": "必修1 §5.4",
           "est_minutes": 26,
           "tier": "A",
@@ -927,7 +937,7 @@
         {
           "topic_id": "h_bio.u03.t07",
           "unit_id": "h_bio.u03",
-          "title_zh": "光反应与暗反应（卡尔文循环）耦联及 $\\text{C}_3/\\text{C}_5$ 瞬时变化",
+          "title_zh": "光反应与暗反应的耦联",
           "textbook_section": "必修1 §5.4",
           "est_minutes": 28,
           "tier": "A",
@@ -945,7 +955,7 @@
         {
           "topic_id": "h_bio.u03.t08",
           "unit_id": "h_bio.u03",
-          "title_zh": "总光合速率 = 净光合速率 + 呼吸速率定量核算",
+          "title_zh": "总光合、净光合与呼吸的差量",
           "textbook_section": "必修1 §5.4",
           "est_minutes": 28,
           "tier": "A",
@@ -963,7 +973,7 @@
         {
           "topic_id": "h_bio.u03.t09",
           "unit_id": "h_bio.u03",
-          "title_zh": "光补偿点、光饱和点曲线移动判读与环境影响实验",
+          "title_zh": "光补偿点、光饱和点与限制因素",
           "textbook_section": "必修1 §5.4",
           "est_minutes": 26,
           "tier": "A",
@@ -981,7 +991,7 @@
         {
           "topic_id": "h_bio.u03.t10",
           "unit_id": "h_bio.u03",
-          "title_zh": "昼夜密闭大棚 $\\text{CO}_2/\\text{O}_2$ 曲线、净积累与增产调控综合",
+          "title_zh": "昼夜净积累与系统边界",
           "textbook_section": "必修1 §5.4",
           "est_minutes": 24,
           "tier": "B",
@@ -1008,8 +1018,8 @@
       "order": 4,
       "name_zh": "细胞的有丝分裂与生命历程",
       "core_literacy_goals_zh": [
-        "建立染色体行为决定遗传稳定性的动态图景与基因选择性表达观",
-        "掌握细胞周期、根尖有丝分裂装片操作误差、核 DNA/染色体定量折线及分化衰老凋亡自噬辨析"
+        "结合装片、周期时长和三项计数，解释染色体复制与分配。",
+        "区分细胞分化、衰老、自噬、凋亡和坏死，讨论细胞全能性的证据。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -1022,25 +1032,26 @@
         "h_bio.u11"
       ],
       "core_problem_models_zh": [
-        "细胞周期时长计算与间期 DNA 复制",
-        "动植物有丝分裂各期特征与着丝粒分裂",
-        "根尖装片解离漂洗染色制片步骤误差",
-        "有丝核 DNA/染色体/每条染色体 DNA 折线对比",
-        "细胞分化/全能性与衰老凋亡自噬辨析"
+        "连续分裂的细胞在何时完成复制，何时才增加细胞数？",
+        "怎样用染色体排列和细胞质分裂的形态判期？",
+        "怎样利用固定装片统计各时期，并估计持续时间？",
+        "为何后期染色体数变化，而一个未分裂细胞的核 DNA 总数不变？",
+        "相同的遗传信息为什么能形成结构和功能不同的细胞？",
+        "细胞内出现分解活动是否就意味着整个细胞即将死亡？"
       ],
       "misconception_alerts": [
         "hb_cell_cycle_order_and_g0",
-        "hb_graph_axis_unit_misread",
         "hb_mitosis_meiosis_count",
         "hb_cell_diff_totipotency",
-        "hb_organelle_membrane_err",
         "hb_root_tip_squash_step_err",
-        "hb_control_var_multi_change",
-        "hb_microscope_move_mag_err",
         "hb_exp_conclusion_overreach",
         "hb_dna_per_chrom_ratio_curve",
+        "hb_apoptosis_autophagy_cancer_err",
+        "hb_graph_axis_unit_misread",
+        "hb_organelle_membrane_err",
         "hb_concept_wording_causal_gap",
-        "hb_apoptosis_autophagy_cancer_err"
+        "hb_control_var_multi_change",
+        "hb_microscope_move_mag_err"
       ],
       "mandatory_experiments": [
         "必修 1 · #12 观察根尖分生区组织细胞的有丝分裂"
@@ -1076,37 +1087,37 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u04.t01",
-          "title_zh": "细胞周期概念、时长计算与分裂间期准备",
+          "title_zh": "细胞周期的起止与间期",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u04.t02",
-          "title_zh": "动植物有丝分裂各时期染色体行为对比",
+          "title_zh": "有丝分裂的时期与动植物差异",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u04.t03",
-          "title_zh": "必做实验：观察根尖分生区组织细胞的有丝分裂",
+          "title_zh": "根尖分生区装片的图像证据",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u04.t04",
-          "title_zh": "有丝分裂染色体、染色单体、核 DNA 定量表与双折线图",
+          "title_zh": "有丝分裂中的染色体、核 DNA 与染色单体",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u04.t05",
-          "title_zh": "细胞分化本质、干细胞与细胞全能性",
+          "title_zh": "细胞分化、全能性与干细胞",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u04.t06",
-          "title_zh": "细胞衰老特征机制、细胞自噬与细胞凋亡/坏死辨析",
+          "title_zh": "衰老、自噬与细胞死亡",
           "est_minutes": 22,
           "tier": "B"
         }
@@ -1120,7 +1131,7 @@
         {
           "topic_id": "h_bio.u04.t01",
           "unit_id": "h_bio.u04",
-          "title_zh": "细胞周期概念、时长计算与分裂间期准备",
+          "title_zh": "细胞周期的起止与间期",
           "textbook_section": "必修1 §6.1",
           "est_minutes": 22,
           "tier": "A",
@@ -1137,7 +1148,7 @@
         {
           "topic_id": "h_bio.u04.t02",
           "unit_id": "h_bio.u04",
-          "title_zh": "动植物有丝分裂各时期染色体行为对比",
+          "title_zh": "有丝分裂的时期与动植物差异",
           "textbook_section": "必修1 §6.1",
           "est_minutes": 26,
           "tier": "A",
@@ -1154,7 +1165,7 @@
         {
           "topic_id": "h_bio.u04.t03",
           "unit_id": "h_bio.u04",
-          "title_zh": "必做实验：观察根尖分生区组织细胞的有丝分裂",
+          "title_zh": "根尖分生区装片的图像证据",
           "textbook_section": "必修1 §6.1 探究·实践",
           "est_minutes": 26,
           "tier": "A",
@@ -1170,7 +1181,7 @@
         {
           "topic_id": "h_bio.u04.t04",
           "unit_id": "h_bio.u04",
-          "title_zh": "有丝分裂染色体、染色单体、核 DNA 定量表与双折线图",
+          "title_zh": "有丝分裂中的染色体、核 DNA 与染色单体",
           "textbook_section": "必修1 §6.1",
           "est_minutes": 24,
           "tier": "A",
@@ -1185,7 +1196,7 @@
         {
           "topic_id": "h_bio.u04.t05",
           "unit_id": "h_bio.u04",
-          "title_zh": "细胞分化本质、干细胞与细胞全能性",
+          "title_zh": "细胞分化、全能性与干细胞",
           "textbook_section": "必修1 §6.2",
           "est_minutes": 24,
           "tier": "A",
@@ -1202,7 +1213,7 @@
         {
           "topic_id": "h_bio.u04.t06",
           "unit_id": "h_bio.u04",
-          "title_zh": "细胞衰老特征机制、细胞自噬与细胞凋亡/坏死辨析",
+          "title_zh": "衰老、自噬与细胞死亡",
           "textbook_section": "必修1 §6.3",
           "est_minutes": 22,
           "tier": "B",
@@ -1227,10 +1238,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 5,
-      "name_zh": "减数分裂与细胞分裂定量综合",
+      "name_zh": "减数分裂、受精与遗传物质的分配",
       "core_literacy_goals_zh": [
-        "以染色体行为为桥梁打通有丝分裂、减数分裂与孟德尔两大遗传定律",
-        "掌握减 I/II 定量表与“每条染色体 DNA”折线、显微三步判期、XXY/XO 未分离反推及同位素标记上下界"
+        "比较两次分裂的分离对象，解释配子多样性与染色体数的代际稳定。",
+        "从图像、染色体组成和标记链的分配推断时期及不分离的可能环节。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -1243,26 +1254,27 @@
         "h_bio.u11"
       ],
       "core_problem_models_zh": [
-        "同源联会四分体与非姐妹染色单体交叉互换计数",
-        "精卵形成均等/不均等分裂差异",
-        "有丝 vs 减数三量定量表与每条染色体 DNA 折线辨析",
-        "显微图像“奇偶→同源→行为”三步判期",
-        "受精作用与减 I/II 未分离（XXY/XO）反推",
-        "同位素/荧光标记经有丝+减数子细胞分配上下界"
+        "联会后每个四分体有几条染色单体，什么改变会带来新的组合？",
+        "两次分裂各自分开的对象是什么，怎样据此判断配子的组合？",
+        "仅凭三条数量曲线能否唯一确定分裂时期？",
+        "在一张静态图中，哪些证据可以判断分裂类型和细胞来源？",
+        "受精时父母双方贡献相同的是什么，不相等的又是什么？",
+        "怎样从同一次减数分裂的四个产物判断异常发生在哪一轮？",
+        "一次复制、一次分裂后，标记在分子、染色体与细胞之间如何分配？"
       ],
       "misconception_alerts": [
-        "hb_synapsis_crossover_err",
         "hb_mitosis_meiosis_count",
-        "hb_mutation_vs_recomb_err",
+        "hb_synapsis_crossover_err",
         "hb_meiosis_non_disjunct",
         "hb_mitosis_meiosis_micrograph",
-        "hb_segregation_gamete_vs_zygote",
         "hb_dna_per_chrom_ratio_curve",
-        "hb_graph_axis_unit_misread",
-        "hb_microscope_move_mag_err",
-        "hb_exp_conclusion_overreach",
         "hb_fertilization_recomb_miscon",
-        "hb_membrane_fluid_vs_select"
+        "hb_division_isotope_track_err",
+        "hb_mutation_vs_recomb_err",
+        "hb_graph_axis_unit_misread",
+        "hb_segregation_gamete_vs_zygote",
+        "hb_microscope_move_mag_err",
+        "hb_exp_conclusion_overreach"
       ],
       "mandatory_experiments": [
         "必修 2 · #14 建立减数分裂中染色体变化的模型",
@@ -1303,43 +1315,43 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u05.t01",
-          "title_zh": "同源染色体、联会四分体与非姐妹染色单体交叉互换",
+          "title_zh": "同源染色体、四分体与互换",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u05.t02",
-          "title_zh": "减数分裂 I/II 机制与精卵细胞形成过程对比",
+          "title_zh": "两次减数分裂与精卵形成",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u05.t03",
-          "title_zh": "有丝分裂与减数分裂三量定量表及折线柱状图综合",
+          "title_zh": "分裂图像与三种数量的联合判断",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u05.t04",
-          "title_zh": "必做实验与技能：分裂显微图像时期与性别三步判别",
+          "title_zh": "分裂图像的判期和细胞身份",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u05.t05",
-          "title_zh": "受精作用本质、配子多样性与细胞质母系遗传",
+          "title_zh": "受精作用与染色体数的代际稳定",
           "est_minutes": 20,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u05.t06",
-          "title_zh": "减数分裂异常配子（$XXY/XO/XYY$ 与三体）成因逆推",
+          "title_zh": "异常配子与染色体不分离",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u05.t07",
-          "title_zh": "压轴综合：同位素/荧光标记染色体在有丝与减数分裂中的分配追踪",
+          "title_zh": "亲代链和荧光位点的分配",
           "est_minutes": 28,
           "tier": "C"
         }
@@ -1353,7 +1365,7 @@
         {
           "topic_id": "h_bio.u05.t01",
           "unit_id": "h_bio.u05",
-          "title_zh": "同源染色体、联会四分体与非姐妹染色单体交叉互换",
+          "title_zh": "同源染色体、四分体与互换",
           "textbook_section": "必修2 §2.1",
           "est_minutes": 24,
           "tier": "A",
@@ -1371,7 +1383,7 @@
         {
           "topic_id": "h_bio.u05.t02",
           "unit_id": "h_bio.u05",
-          "title_zh": "减数分裂 I/II 机制与精卵细胞形成过程对比",
+          "title_zh": "两次减数分裂与精卵形成",
           "textbook_section": "必修2 §2.1",
           "est_minutes": 26,
           "tier": "A",
@@ -1388,7 +1400,7 @@
         {
           "topic_id": "h_bio.u05.t03",
           "unit_id": "h_bio.u05",
-          "title_zh": "有丝分裂与减数分裂三量定量表及折线柱状图综合",
+          "title_zh": "分裂图像与三种数量的联合判断",
           "textbook_section": "必修2 §2.1",
           "est_minutes": 26,
           "tier": "A",
@@ -1406,7 +1418,7 @@
         {
           "topic_id": "h_bio.u05.t04",
           "unit_id": "h_bio.u05",
-          "title_zh": "必做实验与技能：分裂显微图像时期与性别三步判别",
+          "title_zh": "分裂图像的判期和细胞身份",
           "textbook_section": "必修2 §2.1 探究·实践",
           "est_minutes": 24,
           "tier": "A",
@@ -1423,7 +1435,7 @@
         {
           "topic_id": "h_bio.u05.t05",
           "unit_id": "h_bio.u05",
-          "title_zh": "受精作用本质、配子多样性与细胞质母系遗传",
+          "title_zh": "受精作用与染色体数的代际稳定",
           "textbook_section": "必修2 §2.1",
           "est_minutes": 20,
           "tier": "B",
@@ -1438,7 +1450,7 @@
         {
           "topic_id": "h_bio.u05.t06",
           "unit_id": "h_bio.u05",
-          "title_zh": "减数分裂异常配子（$XXY/XO/XYY$ 与三体）成因逆推",
+          "title_zh": "异常配子与染色体不分离",
           "textbook_section": "必修2 §2.1 深化",
           "est_minutes": 26,
           "tier": "A",
@@ -1455,7 +1467,7 @@
         {
           "topic_id": "h_bio.u05.t07",
           "unit_id": "h_bio.u05",
-          "title_zh": "压轴综合：同位素/荧光标记染色体在有丝与减数分裂中的分配追踪",
+          "title_zh": "亲代链和荧光位点的分配",
           "textbook_section": "必修2 §2.1 拔高",
           "est_minutes": 28,
           "tier": "C",
@@ -1480,8 +1492,8 @@
       "order": 6,
       "name_zh": "孟德尔遗传定律与伴性遗传",
       "core_literacy_goals_zh": [
-        "精通假说-演绎科学思维与精确分数条件概率推导（高考核心遗传推理模块）",
-        "熟练求解自交 vs 自由交配、9:3:3:1 变式测交、致死重归一化、XY/ZW 伴性系谱与 Hardy-Weinberg 携带者分母"
+        "由亲本基因型推配子和合子，用性状分离、测交与正反交资料检验假说。",
+        "分别处理连续自交、随机交配、选择与连锁，按系谱、性别和人群信息确定条件概率。"
       ],
       "prereq_units": [
         "h_bio.u05"
@@ -1490,28 +1502,32 @@
         "h_bio.u07"
       ],
       "core_problem_models_zh": [
-        "假说-演绎三阶段辨析与性状分离比模拟",
-        "自交（连续自交去隐性）vs 自由交配配子法",
-        "9:3:3:1 变式（9:7/9:6:1/12:3:1/15:1）与测交反推",
-        "显隐纯合/配子致死重归一化",
-        "复等位、从性遗传与连锁互换实验设计",
-        "XY/ZW 伴性正反交定位（含同源区段）",
-        "系谱图判型与两病混合条件概率",
-        "Hardy-Weinberg 正常群体携带者条件概率 2q/(1+q)"
+        "怎样把性状分离的观察转换成可以检验的预测？",
+        "如何由亲本配子和后代表型区分纯合与杂合？",
+        "同一批亲本换一种交配方式，子代比例为什么可能不同？",
+        "多对等位基因什么时候可以分别推算再相乘？",
+        "为什么两对基因独立遗传仍会得到九比七的分离比？",
+        "观察到异常比例时，该在哪一个环节扣除失去的类型？",
+        "如何区分群体等位基因种数、性别影响和染色体上的连锁？",
+        "怎样把基因和染色体的平行关系变成可检验的遗传预测？",
+        "更换性别决定方式或基因位置后，亲子传递路径怎样改变？",
+        "系谱给出的性别、表型和检测结果分别排除了哪些可能？",
+        "如何区分两病皆患、只患一病和至少患一病？",
+        "怎样把平衡人群的基因型频率转换为未患病者中的携带比例？"
       ],
       "misconception_alerts": [
-        "hb_mendel_hypo_deduct_step_err",
-        "hb_control_var_multi_change",
-        "hb_exp_conclusion_overreach",
-        "hb_segregation_gamete_vs_zygote",
-        "hb_fertilization_recomb_miscon",
+        "hb_sex_linked_pedigree",
         "hb_selfing_vs_random",
-        "hb_blank_vs_mutual_control_err",
-        "hb_hw_carrier_denom",
-        "hb_lethal_not_renorm",
-        "hb_linkage_crossover_indep_err",
         "hb_two_trait_cond_prob",
-        "hb_epistasis_9331_testcross_err"
+        "hb_segregation_gamete_vs_zygote",
+        "hb_pedigree_cond_joint_swap",
+        "hb_hw_carrier_denom",
+        "hb_epistasis_9331_testcross_err",
+        "hb_mendel_hypo_deduct_step_err",
+        "hb_lethal_not_renorm",
+        "hb_xy_zw_homolog_region_err",
+        "hb_exp_conclusion_overreach",
+        "hb_blank_vs_mutual_control_err"
       ],
       "mandatory_experiments": [
         "必修 2 · #13 性状分离比的模拟实验"
@@ -1569,73 +1585,73 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u06.t01",
-          "title_zh": "孟德尔豌豆实验、假说-演绎法与性状分离比模拟",
+          "title_zh": "孟德尔豌豆实验与假说演绎法",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t02",
-          "title_zh": "分离定律实质、配子比例与显隐性/纯杂合实验鉴定",
+          "title_zh": "分离定律与亲本基因型推断",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t03",
-          "title_zh": "自交（含连续自交）与自由交配概率算法深度区分",
+          "title_zh": "自交、随机交配与逐代选择",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t04",
-          "title_zh": "自由组合定律实质与拆分乘法独立求概率",
+          "title_zh": "自由组合与按位点拆分概率",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t05",
-          "title_zh": "$9:3:3:1$ 基因互作变形比与测交反推",
+          "title_zh": "基因互作与特殊表型比例",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t06",
-          "title_zh": "致死遗传（纯合致死与配子致死）剔除与存活重归一化",
+          "title_zh": "配子败育、合子致死与存活比例",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t07",
-          "title_zh": "复等位基因、从性遗传与连锁互换实验判别",
+          "title_zh": "复等位基因、从性遗传与连锁",
           "est_minutes": 26,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u06.t08",
-          "title_zh": "基因在染色体上：萨顿假说与摩尔根果蝇伴性实验",
+          "title_zh": "基因在染色体上的证据与果蝇眼色",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t09",
-          "title_zh": "伴 X 显隐性、伴 Y 与 ZW 型伴性遗传规律",
+          "title_zh": "伴 X、伴 Y 与伴 Z 遗传",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t10",
-          "title_zh": "遗传系谱图判型决策树与基因型概率条件推演",
+          "title_zh": "系谱判型与条件概率",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t11",
-          "title_zh": "两病混合系谱图独立拆分与互斥事件条件概率",
+          "title_zh": "两病独立遗传与互斥事件",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u06.t12",
-          "title_zh": "Hardy-Weinberg 遗传平衡与人群正常个体携带者条件概率",
+          "title_zh": "遗传平衡、基因频率与携带概率",
           "est_minutes": 26,
           "tier": "A"
         }
@@ -1649,7 +1665,7 @@
         {
           "topic_id": "h_bio.u06.t01",
           "unit_id": "h_bio.u06",
-          "title_zh": "孟德尔豌豆实验、假说-演绎法与性状分离比模拟",
+          "title_zh": "孟德尔豌豆实验与假说演绎法",
           "textbook_section": "必修2 §1.1",
           "est_minutes": 24,
           "tier": "A",
@@ -1666,7 +1682,7 @@
         {
           "topic_id": "h_bio.u06.t02",
           "unit_id": "h_bio.u06",
-          "title_zh": "分离定律实质、配子比例与显隐性/纯杂合实验鉴定",
+          "title_zh": "分离定律与亲本基因型推断",
           "textbook_section": "必修2 §1.1",
           "est_minutes": 24,
           "tier": "A",
@@ -1683,7 +1699,7 @@
         {
           "topic_id": "h_bio.u06.t03",
           "unit_id": "h_bio.u06",
-          "title_zh": "自交（含连续自交）与自由交配概率算法深度区分",
+          "title_zh": "自交、随机交配与逐代选择",
           "textbook_section": "必修2 §1.1 深化",
           "est_minutes": 28,
           "tier": "A",
@@ -1701,7 +1717,7 @@
         {
           "topic_id": "h_bio.u06.t04",
           "unit_id": "h_bio.u06",
-          "title_zh": "自由组合定律实质与拆分乘法独立求概率",
+          "title_zh": "自由组合与按位点拆分概率",
           "textbook_section": "必修2 §1.2",
           "est_minutes": 24,
           "tier": "A",
@@ -1718,7 +1734,7 @@
         {
           "topic_id": "h_bio.u06.t05",
           "unit_id": "h_bio.u06",
-          "title_zh": "$9:3:3:1$ 基因互作变形比与测交反推",
+          "title_zh": "基因互作与特殊表型比例",
           "textbook_section": "必修2 §1.2 深化",
           "est_minutes": 28,
           "tier": "A",
@@ -1736,7 +1752,7 @@
         {
           "topic_id": "h_bio.u06.t06",
           "unit_id": "h_bio.u06",
-          "title_zh": "致死遗传（纯合致死与配子致死）剔除与存活重归一化",
+          "title_zh": "配子败育、合子致死与存活比例",
           "textbook_section": "必修2 §1.2 深化",
           "est_minutes": 26,
           "tier": "A",
@@ -1754,7 +1770,7 @@
         {
           "topic_id": "h_bio.u06.t07",
           "unit_id": "h_bio.u06",
-          "title_zh": "复等位基因、从性遗传与连锁互换实验判别",
+          "title_zh": "复等位基因、从性遗传与连锁",
           "textbook_section": "必修2 Ch.1–2 拓展",
           "est_minutes": 26,
           "tier": "B",
@@ -1769,7 +1785,7 @@
         {
           "topic_id": "h_bio.u06.t08",
           "unit_id": "h_bio.u06",
-          "title_zh": "基因在染色体上：萨顿假说与摩尔根果蝇伴性实验",
+          "title_zh": "基因在染色体上的证据与果蝇眼色",
           "textbook_section": "必修2 §2.2",
           "est_minutes": 22,
           "tier": "A",
@@ -1786,7 +1802,7 @@
         {
           "topic_id": "h_bio.u06.t09",
           "unit_id": "h_bio.u06",
-          "title_zh": "伴 X 显隐性、伴 Y 与 ZW 型伴性遗传规律",
+          "title_zh": "伴 X、伴 Y 与伴 Z 遗传",
           "textbook_section": "必修2 §2.3",
           "est_minutes": 24,
           "tier": "A",
@@ -1803,7 +1819,7 @@
         {
           "topic_id": "h_bio.u06.t10",
           "unit_id": "h_bio.u06",
-          "title_zh": "遗传系谱图判型决策树与基因型概率条件推演",
+          "title_zh": "系谱判型与条件概率",
           "textbook_section": "必修2 §2.3 深化",
           "est_minutes": 26,
           "tier": "A",
@@ -1821,7 +1837,7 @@
         {
           "topic_id": "h_bio.u06.t11",
           "unit_id": "h_bio.u06",
-          "title_zh": "两病混合系谱图独立拆分与互斥事件条件概率",
+          "title_zh": "两病独立遗传与互斥事件",
           "textbook_section": "必修2 §2.3 综合",
           "est_minutes": 28,
           "tier": "A",
@@ -1838,7 +1854,7 @@
         {
           "topic_id": "h_bio.u06.t12",
           "unit_id": "h_bio.u06",
-          "title_zh": "Hardy-Weinberg 遗传平衡与人群正常个体携带者条件概率",
+          "title_zh": "遗传平衡、基因频率与携带概率",
           "textbook_section": "必修2 §2.3 & Ch.6 衔接",
           "est_minutes": 26,
           "tier": "A",
@@ -1864,10 +1880,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 7,
-      "name_zh": "中心法则、生物变异、育种与进化",
+      "name_zh": "遗传信息的传递、变异与进化",
       "core_literacy_goals_zh": [
-        "从分子水平阐释遗传信息流、表观遗传调控、生物变异育种与种群基因频率进化机制",
-        "熟练运用反向平行 5'→3'、半保留复制 2/2^n、游离 dNTP (2^n-1)m 与密码子查表完成精确计算"
+        "根据密度带和序列方向解释半保留复制、转录和翻译，区分含亲代链的分子与亲代链。",
+        "用分子和细胞层面的证据解释性状、变异和育种，比较基因频率变化与物种形成。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -1883,33 +1899,39 @@
         "h_bio.u12"
       ],
       "core_problem_models_zh": [
-        "肺炎链球菌与噬菌体 32P/35S 侵染误差排查",
-        "双链碱基比例与反向平行 3'→5'",
-        "半保留复制 2/2^n 与游离 dNTP (2^n-1)m",
-        "转录翻译密码子查表与多聚核糖体方向",
-        "中心法则逆转录与 DNA 甲基化表观遗传",
-        "基因突变/重组/染色体变异与单多倍体育种",
-        "遗传病调查、自然选择基因频率与隔离成种"
+        "从历史研究中的转化和同位素分布，分别能够确认什么？",
+        "已知一条链的方向和碱基比例，怎样还原另一条链及整个双链的信息？",
+        "怎样分清含亲代链的分子比例和亲代单链比例？",
+        "怎样在计算新合成的核苷酸时扣除原有的亲代部分？",
+        "从一段 DNA 到成熟信使 RNA，方向和保留区段怎样确定？",
+        "一条初生肽链的长度与信使 RNA 和双链 DNA 的长度如何换算？",
+        "怎样区分遗传信息的传递方向与蛋白质参与的调节作用？",
+        "碱基顺序没有改变时，怎样判断表达差异是否可遗传？",
+        "新的表型组合是否一定来自新的等位基因？",
+        "怎样同时利用染色体组成和个体发育来源判读倍性？",
+        "人群比例、家系传递和育种材料的遗传来源分别需要哪种证据？",
+        "从个体差异到种群进化，哪些变化需要跨世代的数据支持？",
+        "如何区分种群已经发生遗传分化和已经形成不同物种？"
       ],
       "misconception_alerts": [
-        "hb_phage_32p_35s_centrifuge_err",
         "hb_exp_conclusion_overreach",
-        "hb_prokaryote_virus_mix",
-        "hb_control_var_multi_change",
-        "hb_strand_dir_unreversed",
-        "hb_dna_double_helix_ratio_err",
-        "hb_dna_base_pair_swap",
-        "hb_semiconserv_ratio",
-        "hb_free_dntp_formula",
-        "hb_nucleic_hydrolysis_products",
         "hb_transcription_codon_mix",
-        "hb_nucleus_control_center_err"
+        "hb_strand_dir_unreversed",
+        "hb_dna_base_pair_swap",
+        "hb_prokaryote_virus_mix",
+        "hb_dna_double_helix_ratio_err",
+        "hb_semiconserv_ratio",
+        "hb_concept_wording_causal_gap",
+        "hb_gene_mut_phenotype_change",
+        "hb_control_var_multi_change",
+        "hb_free_dntp_formula",
+        "hb_epigenetic_methylation_err"
       ],
       "mandatory_experiments": [
         "必修 2 · #16 制作 DNA 双螺旋结构模型",
         "必修 2 · #17 低温诱导植物细胞染色体数目的变化",
         "必修 2 · #18 调查人群中的遗传病",
-        "必修 2 · #19 探究自然选择对种群基因频率变化的影响（抗生素抑菌圈）"
+        "必修 2 · #19 探究自然选择对种群基因频率变化的影响"
       ],
       "kc_tiers": {
         "A": [
@@ -1966,79 +1988,79 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u07.t01",
-          "title_zh": "肺炎链球菌转化与 T2 噬菌体侵染实验（DNA 是主要遗传物质）",
+          "title_zh": "遗传物质的实验依据与结论范围",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t02",
-          "title_zh": "DNA 双螺旋结构、反向平行 $3'\\to 5'$ 与碱基比例计算",
+          "title_zh": "DNA 双螺旋、反向平行与互补配对",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t03",
-          "title_zh": "DNA 半保留复制实验证据、机制与标记链比例 $2/2^n$",
+          "title_zh": "半保留复制与氮同位素密度带",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t04",
-          "title_zh": "DNA 复制消耗游离脱氧核苷酸精确计算与基因本质",
+          "title_zh": "基因的结构层次与 DNA 复制收支",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t05",
-          "title_zh": "遗传信息的转录（RNA 聚合酶、三类 RNA 与方向性）",
+          "title_zh": "转录的方向、RNA 分工与剪接",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t06",
-          "title_zh": "遗传信息的翻译、密码子查表与多聚核糖体图判读",
+          "title_zh": "密码子、翻译读框与肽链长度",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t07",
-          "title_zh": "中心法则完整图解与基因控制性状两条途径",
+          "title_zh": "中心法则与基因控制性状",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u07.t08",
-          "title_zh": "表观遗传机制（DNA 甲基化与组蛋白修饰）",
+          "title_zh": "表观遗传与表达调控",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u07.t09",
-          "title_zh": "基因突变、原癌/抑癌基因癌变与基因重组辨析",
+          "title_zh": "基因突变、重组与细胞增殖调控",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t10",
-          "title_zh": "染色体结构/数目变异、单多倍体与低温诱导实验",
+          "title_zh": "染色体结构、组数与倍性",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t11",
-          "title_zh": "人类遗传病监测调查与四大育种方案综合设计",
+          "title_zh": "遗传病调查与育种原理",
           "est_minutes": 24,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u07.t12",
-          "title_zh": "进化证据、自然选择与种群基因频率定向改变计算",
+          "title_zh": "进化证据、自然选择与基因频率",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u07.t13",
-          "title_zh": "隔离与物种形成、协同进化与生物多样性",
+          "title_zh": "隔离、协同进化与物种形成",
           "est_minutes": 20,
           "tier": "B"
         }
@@ -2052,7 +2074,7 @@
         {
           "topic_id": "h_bio.u07.t01",
           "unit_id": "h_bio.u07",
-          "title_zh": "肺炎链球菌转化与 T2 噬菌体侵染实验（DNA 是主要遗传物质）",
+          "title_zh": "遗传物质的实验依据与结论范围",
           "textbook_section": "必修2 §3.1",
           "est_minutes": 26,
           "tier": "A",
@@ -2070,7 +2092,7 @@
         {
           "topic_id": "h_bio.u07.t02",
           "unit_id": "h_bio.u07",
-          "title_zh": "DNA 双螺旋结构、反向平行 $3'\\to 5'$ 与碱基比例计算",
+          "title_zh": "DNA 双螺旋、反向平行与互补配对",
           "textbook_section": "必修2 §3.2",
           "est_minutes": 26,
           "tier": "A",
@@ -2088,7 +2110,7 @@
         {
           "topic_id": "h_bio.u07.t03",
           "unit_id": "h_bio.u07",
-          "title_zh": "DNA 半保留复制实验证据、机制与标记链比例 $2/2^n$",
+          "title_zh": "半保留复制与氮同位素密度带",
           "textbook_section": "必修2 §3.3",
           "est_minutes": 26,
           "tier": "A",
@@ -2105,7 +2127,7 @@
         {
           "topic_id": "h_bio.u07.t04",
           "unit_id": "h_bio.u07",
-          "title_zh": "DNA 复制消耗游离脱氧核苷酸精确计算与基因本质",
+          "title_zh": "基因的结构层次与 DNA 复制收支",
           "textbook_section": "必修2 §3.3–3.4",
           "est_minutes": 22,
           "tier": "A",
@@ -2122,7 +2144,7 @@
         {
           "topic_id": "h_bio.u07.t05",
           "unit_id": "h_bio.u07",
-          "title_zh": "遗传信息的转录（RNA 聚合酶、三类 RNA 与方向性）",
+          "title_zh": "转录的方向、RNA 分工与剪接",
           "textbook_section": "必修2 §4.1",
           "est_minutes": 24,
           "tier": "A",
@@ -2139,7 +2161,7 @@
         {
           "topic_id": "h_bio.u07.t06",
           "unit_id": "h_bio.u07",
-          "title_zh": "遗传信息的翻译、密码子查表与多聚核糖体图判读",
+          "title_zh": "密码子、翻译读框与肽链长度",
           "textbook_section": "必修2 §4.1",
           "est_minutes": 26,
           "tier": "A",
@@ -2157,7 +2179,7 @@
         {
           "topic_id": "h_bio.u07.t07",
           "unit_id": "h_bio.u07",
-          "title_zh": "中心法则完整图解与基因控制性状两条途径",
+          "title_zh": "中心法则与基因控制性状",
           "textbook_section": "必修2 §4.2",
           "est_minutes": 22,
           "tier": "B",
@@ -2172,7 +2194,7 @@
         {
           "topic_id": "h_bio.u07.t08",
           "unit_id": "h_bio.u07",
-          "title_zh": "表观遗传机制（DNA 甲基化与组蛋白修饰）",
+          "title_zh": "表观遗传与表达调控",
           "textbook_section": "必修2 §4.2 新教材重难点",
           "est_minutes": 22,
           "tier": "B",
@@ -2187,7 +2209,7 @@
         {
           "topic_id": "h_bio.u07.t09",
           "unit_id": "h_bio.u07",
-          "title_zh": "基因突变、原癌/抑癌基因癌变与基因重组辨析",
+          "title_zh": "基因突变、重组与细胞增殖调控",
           "textbook_section": "必修2 §5.1",
           "est_minutes": 26,
           "tier": "A",
@@ -2204,7 +2226,7 @@
         {
           "topic_id": "h_bio.u07.t10",
           "unit_id": "h_bio.u07",
-          "title_zh": "染色体结构/数目变异、单多倍体与低温诱导实验",
+          "title_zh": "染色体结构、组数与倍性",
           "textbook_section": "必修2 §5.2",
           "est_minutes": 28,
           "tier": "A",
@@ -2222,7 +2244,7 @@
         {
           "topic_id": "h_bio.u07.t11",
           "unit_id": "h_bio.u07",
-          "title_zh": "人类遗传病监测调查与四大育种方案综合设计",
+          "title_zh": "遗传病调查与育种原理",
           "textbook_section": "必修2 §5.3 + 育种整合",
           "est_minutes": 24,
           "tier": "B",
@@ -2239,7 +2261,7 @@
         {
           "topic_id": "h_bio.u07.t12",
           "unit_id": "h_bio.u07",
-          "title_zh": "进化证据、自然选择与种群基因频率定向改变计算",
+          "title_zh": "进化证据、自然选择与基因频率",
           "textbook_section": "必修2 §6.1–6.3",
           "est_minutes": 22,
           "tier": "A",
@@ -2256,7 +2278,7 @@
         {
           "topic_id": "h_bio.u07.t13",
           "unit_id": "h_bio.u07",
-          "title_zh": "隔离与物种形成、协同进化与生物多样性",
+          "title_zh": "隔离、协同进化与物种形成",
           "textbook_section": "必修2 §6.3–6.4",
           "est_minutes": 20,
           "tier": "B",
@@ -2281,10 +2303,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 8,
-      "name_zh": "人体内环境稳态与神经-体液调节",
+      "name_zh": "内环境稳态与神经、体液调节",
       "core_literacy_goals_zh": [
-        "构筑“稳态依赖神经-体液负反馈环路”系统观与电生理推理能力",
-        "精通静息 K+ 外流/动作 Na+ 内流机制、双电极电流表偏转序列与下丘脑-垂体-靶腺分级负反馈调节"
+        "区分内环境与细胞内外的其他区室，分析神经纤维、突触和完整反射弧中的信息传递。",
+        "通过调节轴、靶细胞和负反馈解释体温、血糖、水盐平衡的动态变化。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -2296,27 +2318,31 @@
         "h_bio.u11"
       ],
       "core_problem_models_zh": [
-        "内环境三组分互转、组织水肿成因与 pH 缓冲模拟",
-        "反射弧五结构与完整性判别",
-        "静息 K+ 外流/动作 Na+ 内流机制与浓度改变峰值移动",
-        "神经纤维及跨突触双点刺激电流表偏转序列",
-        "突触单向传递与兴奋/抑制递质",
-        "下丘脑-垂体-靶腺分级负反馈",
-        "血糖/体温/水盐（ADH+醛固酮）三稳态综合调节"
+        "哪些液体直接包围体细胞，水和溶质怎样在其间转移？",
+        "怎样解释内环境成分持续交换却能保持相对稳定？",
+        "肌肉发生收缩时，怎样判断是否经过了完整反射弧？",
+        "为何静息电位为负，动作电位的幅度又不同于峰值？",
+        "怎样从两个位置的电位变化判断差分记录的偏转？",
+        "递质释放后，为什么后一个神经元未必发出动作电位？",
+        "为何局部反射仍在，随意控制或感觉却可能受到影响？",
+        "激素随体液到达许多组织，为什么只引起特定反应？",
+        "靶腺激素偏低时，为何上游促激素有时高、有时低？",
+        "血糖偏高时，怎样区分胰岛素分泌和靶细胞反应这两个环节？",
+        "机体怎样同时调节热量、水和离子的收支？"
       ],
       "misconception_alerts": [
-        "hb_internal_env_component_err",
-        "hb_osmosis_conc_dir_err",
-        "hb_water_salt_func_mix",
-        "hb_blank_vs_mutual_control_err",
-        "hb_graph_axis_unit_misread",
-        "hb_concept_wording_causal_gap",
         "hb_hormone_feedback_err",
-        "hb_organelle_membrane_err",
-        "hb_reflex_arc_intact_vs_direct",
+        "hb_concept_wording_causal_gap",
         "hb_synapse_one_way_err",
-        "hb_exp_conclusion_overreach",
-        "hb_action_potential_ion"
+        "hb_internal_env_component_err",
+        "hb_action_potential_ion",
+        "hb_reflex_arc_intact_vs_direct",
+        "hb_graph_axis_unit_misread",
+        "hb_graded_vs_feedback_axis_err",
+        "hb_blood_glucose_thermo_err",
+        "hb_osmosis_conc_dir_err",
+        "hb_blank_vs_mutual_control_err",
+        "hb_exp_conclusion_overreach"
       ],
       "mandatory_experiments": [
         "选必 1 · #20 模拟生物体维持 pH 的稳定"
@@ -2370,67 +2396,67 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u08.t01",
-          "title_zh": "内环境三组分互转、成分边界与 pH 缓冲模拟实验",
+          "title_zh": "内环境的组成、交换与理化性质",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t02",
-          "title_zh": "内环境稳态实质、调节网络与系统稳态失调",
+          "title_zh": "稳态的调节网络与物质交换",
           "est_minutes": 20,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u08.t03",
-          "title_zh": "神经系统结构、自主神经与反射弧完整性判别",
+          "title_zh": "神经系统与完整反射弧",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t04",
-          "title_zh": "静息电位 $\\text{K}^+$ 外流与动作电位 $\\text{Na}^+$ 内流离子机制",
+          "title_zh": "静息电位与动作电位的离子机制",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t05",
-          "title_zh": "局部电流传导与神经纤维/跨突触电流表指针偏转序列",
+          "title_zh": "兴奋传导与双电极记录",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t06",
-          "title_zh": "突触结构、单向传递机制与兴奋/抑制性神经递质",
+          "title_zh": "化学突触的传递方向与突触后电位",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t07",
-          "title_zh": "神经系统的分级调节与人脑高级功能",
+          "title_zh": "分级调节、言语功能与反射通路",
           "est_minutes": 20,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u08.t08",
-          "title_zh": "内分泌系统、激素发现经典实验与作用特点",
+          "title_zh": "激素发现、靶细胞与信号作用",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t09",
-          "title_zh": "下丘脑-垂体-靶腺分级调节与负反馈闭环",
+          "title_zh": "下丘脑、垂体和靶腺的分级与反馈",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t10",
-          "title_zh": "血糖平衡调节机制与 I/II 型糖尿病病理分析",
+          "title_zh": "血糖来源、去路和胰岛激素",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u08.t11",
-          "title_zh": "体温调节与水盐平衡（抗利尿激素 ADH 与醛固酮协同）",
+          "title_zh": "体温、水盐平衡与激素分工",
           "est_minutes": 26,
           "tier": "A"
         }
@@ -2444,7 +2470,7 @@
         {
           "topic_id": "h_bio.u08.t01",
           "unit_id": "h_bio.u08",
-          "title_zh": "内环境三组分互转、成分边界与 pH 缓冲模拟实验",
+          "title_zh": "内环境的组成、交换与理化性质",
           "textbook_section": "选必1 §1.1–1.2",
           "est_minutes": 24,
           "tier": "A",
@@ -2462,7 +2488,7 @@
         {
           "topic_id": "h_bio.u08.t02",
           "unit_id": "h_bio.u08",
-          "title_zh": "内环境稳态实质、调节网络与系统稳态失调",
+          "title_zh": "稳态的调节网络与物质交换",
           "textbook_section": "选必1 §1.2",
           "est_minutes": 20,
           "tier": "B",
@@ -2479,7 +2505,7 @@
         {
           "topic_id": "h_bio.u08.t03",
           "unit_id": "h_bio.u08",
-          "title_zh": "神经系统结构、自主神经与反射弧完整性判别",
+          "title_zh": "神经系统与完整反射弧",
           "textbook_section": "选必1 §2.1–2.2",
           "est_minutes": 22,
           "tier": "A",
@@ -2494,7 +2520,7 @@
         {
           "topic_id": "h_bio.u08.t04",
           "unit_id": "h_bio.u08",
-          "title_zh": "静息电位 $\\text{K}^+$ 外流与动作电位 $\\text{Na}^+$ 内流离子机制",
+          "title_zh": "静息电位与动作电位的离子机制",
           "textbook_section": "选必1 §2.3",
           "est_minutes": 26,
           "tier": "A",
@@ -2512,7 +2538,7 @@
         {
           "topic_id": "h_bio.u08.t05",
           "unit_id": "h_bio.u08",
-          "title_zh": "局部电流传导与神经纤维/跨突触电流表指针偏转序列",
+          "title_zh": "兴奋传导与双电极记录",
           "textbook_section": "选必1 §2.3 深化",
           "est_minutes": 26,
           "tier": "A",
@@ -2529,7 +2555,7 @@
         {
           "topic_id": "h_bio.u08.t06",
           "unit_id": "h_bio.u08",
-          "title_zh": "突触结构、单向传递机制与兴奋/抑制性神经递质",
+          "title_zh": "化学突触的传递方向与突触后电位",
           "textbook_section": "选必1 §2.3",
           "est_minutes": 24,
           "tier": "A",
@@ -2547,7 +2573,7 @@
         {
           "topic_id": "h_bio.u08.t07",
           "unit_id": "h_bio.u08",
-          "title_zh": "神经系统的分级调节与人脑高级功能",
+          "title_zh": "分级调节、言语功能与反射通路",
           "textbook_section": "选必1 §2.4–2.5",
           "est_minutes": 20,
           "tier": "B",
@@ -2562,7 +2588,7 @@
         {
           "topic_id": "h_bio.u08.t08",
           "unit_id": "h_bio.u08",
-          "title_zh": "内分泌系统、激素发现经典实验与作用特点",
+          "title_zh": "激素发现、靶细胞与信号作用",
           "textbook_section": "选必1 §3.1",
           "est_minutes": 24,
           "tier": "A",
@@ -2579,7 +2605,7 @@
         {
           "topic_id": "h_bio.u08.t09",
           "unit_id": "h_bio.u08",
-          "title_zh": "下丘脑-垂体-靶腺分级调节与负反馈闭环",
+          "title_zh": "下丘脑、垂体和靶腺的分级与反馈",
           "textbook_section": "选必1 §3.2",
           "est_minutes": 28,
           "tier": "A",
@@ -2597,7 +2623,7 @@
         {
           "topic_id": "h_bio.u08.t10",
           "unit_id": "h_bio.u08",
-          "title_zh": "血糖平衡调节机制与 I/II 型糖尿病病理分析",
+          "title_zh": "血糖来源、去路和胰岛激素",
           "textbook_section": "选必1 §3.2",
           "est_minutes": 26,
           "tier": "A",
@@ -2614,7 +2640,7 @@
         {
           "topic_id": "h_bio.u08.t11",
           "unit_id": "h_bio.u08",
-          "title_zh": "体温调节与水盐平衡（抗利尿激素 ADH 与醛固酮协同）",
+          "title_zh": "体温、水盐平衡与激素分工",
           "textbook_section": "选必1 §3.3",
           "est_minutes": 26,
           "tier": "A",
@@ -2639,10 +2665,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 9,
-      "name_zh": "免疫调节与植物生命活动调节",
+      "name_zh": "免疫调节与植物生命活动的调节",
       "core_literacy_goals_zh": [
-        "理解免疫识别防御闭环（体液/细胞免疫与二次免疫曲线）与植物激素-环境信号双重调控",
-        "掌握生长素极性/横向运输与“低浓度促进、高浓度抑制”实验设计及五大植物激素协同拮抗"
+        "依据抗原呈递和细胞分工，解释体液免疫、细胞免疫、记忆应答与免疫失调。",
+        "根据植物的形态学方向、器官敏感性及对照曲线，分析激素、环境与基因表达的相互联系。"
       ],
       "prereq_units": [
         "h_bio.u02",
@@ -2656,26 +2682,29 @@
         "h_bio.u12"
       ],
       "core_problem_models_zh": [
-        "免疫系统组成、三道防线与 APC 呈递",
-        "体液免疫（B→浆/记忆）与细胞免疫（辅助 T/细胞毒性 T）协同",
-        "二次免疫曲线与过敏/自身免疫/HIV 免疫失调判别",
-        "疫苗/主动与被动免疫/器官移植排斥",
-        "生长素发现经典实验、极性/横向运输与低促高抑浓度效应",
-        "五大植物激素协同拮抗、调节剂生根预实验与光敏色素调控"
+        "怎样从一段防御过程辨别屏障、吞噬、抗原呈递和特异性应答？",
+        "面对同一抗原，哪些细胞负责识别、分泌和再次应答？",
+        "怎样从反应对象和功能变化区分不同类型的免疫失调？",
+        "为什么有相同抗体读数的两个人，免疫记忆可能不同？",
+        "胚芽鞘感受光的部位和发生明显弯曲的部位为何不同？",
+        "同一重力刺激下，为什么根向下弯而茎可向上弯？",
+        "植物生长、萌发和果实成熟为什么不能只用一种激素解释？",
+        "怎样用空白、重复和预实验记录评价植物生长调节作用？",
+        "植物怎样把环境变化转成基因表达和生长差异？"
       ],
       "misconception_alerts": [
         "hb_immune_humoral_cell",
-        "hb_t_helper_cytotoxic_role_err",
-        "hb_internal_env_component_err",
-        "hb_apoptosis_autophagy_cancer_err",
-        "hb_graph_axis_unit_misread",
-        "hb_immune_disorder_type_mix",
-        "hb_blood_glucose_thermo_err",
-        "hb_hormone_feedback_err",
-        "hb_concept_wording_causal_gap",
         "hb_auxin_polar_transport",
+        "hb_t_helper_cytotoxic_role_err",
+        "hb_plant_hormone_env_phytochrome",
+        "hb_immune_disorder_type_mix",
+        "hb_auxin_high_inhib_vs_low_prom",
+        "hb_graph_axis_unit_misread",
         "hb_blank_vs_mutual_control_err",
-        "hb_auxin_high_inhib_vs_low_prom"
+        "hb_control_var_multi_change",
+        "hb_concept_wording_causal_gap",
+        "hb_internal_env_component_err",
+        "hb_apoptosis_autophagy_cancer_err"
       ],
       "mandatory_experiments": [
         "选必 1 · #21 探索植物生长调节剂促进插条生根的最适浓度"
@@ -2720,55 +2749,55 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u09.t01",
-          "title_zh": "免疫系统组成、三道防线与抗原呈递细胞（APC）",
+          "title_zh": "免疫系统的组成与三道防线",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u09.t02",
-          "title_zh": "体液免疫、细胞免疫协同与二次免疫应答曲线",
+          "title_zh": "体液免疫、细胞免疫与免疫记忆",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u09.t03",
-          "title_zh": "三类免疫失调病机理对比（过敏、自身免疫与 HIV 艾滋病）",
+          "title_zh": "过敏、自身免疫与免疫缺陷",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u09.t04",
-          "title_zh": "免疫学应用：疫苗、主动/被动免疫与器官移植排斥",
+          "title_zh": "免疫学应用与调节网络",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u09.t05",
-          "title_zh": "植物生长素发现经典实验（胚芽鞘系列对照与单侧光感官定位）",
+          "title_zh": "生长素发现、感光与向光弯曲",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u09.t06",
-          "title_zh": "生长素极性运输、横向运输与浓度效应（低浓度促进、高浓度抑制，向光性 vs 根向地性）",
+          "title_zh": "生长素的运输方向与浓度效应",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u09.t07",
-          "title_zh": "五大类植物激素生理功能与协同/拮抗调控网络",
+          "title_zh": "植物激素的分工、协同与拮抗",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u09.t08",
-          "title_zh": "必做实验：探究植物生长调节剂促进插条生根的最适浓度",
+          "title_zh": "植物生长调节剂与生根资料判读",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u09.t09",
-          "title_zh": "环境因素（光敏色素、温度春化、重力淀粉体）参与植物调控",
+          "title_zh": "光、温度和重力对植物发育的影响",
           "est_minutes": 22,
           "tier": "B"
         }
@@ -2782,7 +2811,7 @@
         {
           "topic_id": "h_bio.u09.t01",
           "unit_id": "h_bio.u09",
-          "title_zh": "免疫系统组成、三道防线与抗原呈递细胞（APC）",
+          "title_zh": "免疫系统的组成与三道防线",
           "textbook_section": "选必1 §4.1",
           "est_minutes": 22,
           "tier": "A",
@@ -2799,7 +2828,7 @@
         {
           "topic_id": "h_bio.u09.t02",
           "unit_id": "h_bio.u09",
-          "title_zh": "体液免疫、细胞免疫协同与二次免疫应答曲线",
+          "title_zh": "体液免疫、细胞免疫与免疫记忆",
           "textbook_section": "选必1 §4.2",
           "est_minutes": 28,
           "tier": "A",
@@ -2817,7 +2846,7 @@
         {
           "topic_id": "h_bio.u09.t03",
           "unit_id": "h_bio.u09",
-          "title_zh": "三类免疫失调病机理对比（过敏、自身免疫与 HIV 艾滋病）",
+          "title_zh": "过敏、自身免疫与免疫缺陷",
           "textbook_section": "选必1 §4.3",
           "est_minutes": 24,
           "tier": "A",
@@ -2834,7 +2863,7 @@
         {
           "topic_id": "h_bio.u09.t04",
           "unit_id": "h_bio.u09",
-          "title_zh": "免疫学应用：疫苗、主动/被动免疫与器官移植排斥",
+          "title_zh": "免疫学应用与调节网络",
           "textbook_section": "选必1 §4.4",
           "est_minutes": 22,
           "tier": "B",
@@ -2851,7 +2880,7 @@
         {
           "topic_id": "h_bio.u09.t05",
           "unit_id": "h_bio.u09",
-          "title_zh": "植物生长素发现经典实验（胚芽鞘系列对照与单侧光感官定位）",
+          "title_zh": "生长素发现、感光与向光弯曲",
           "textbook_section": "选必1 §5.1",
           "est_minutes": 26,
           "tier": "A",
@@ -2868,7 +2897,7 @@
         {
           "topic_id": "h_bio.u09.t06",
           "unit_id": "h_bio.u09",
-          "title_zh": "生长素极性运输、横向运输与浓度效应（低浓度促进、高浓度抑制，向光性 vs 根向地性）",
+          "title_zh": "生长素的运输方向与浓度效应",
           "textbook_section": "选必1 §5.1",
           "est_minutes": 26,
           "tier": "A",
@@ -2885,7 +2914,7 @@
         {
           "topic_id": "h_bio.u09.t07",
           "unit_id": "h_bio.u09",
-          "title_zh": "五大类植物激素生理功能与协同/拮抗调控网络",
+          "title_zh": "植物激素的分工、协同与拮抗",
           "textbook_section": "选必1 §5.2",
           "est_minutes": 22,
           "tier": "B",
@@ -2902,7 +2931,7 @@
         {
           "topic_id": "h_bio.u09.t08",
           "unit_id": "h_bio.u09",
-          "title_zh": "必做实验：探究植物生长调节剂促进插条生根的最适浓度",
+          "title_zh": "植物生长调节剂与生根资料判读",
           "textbook_section": "选必1 §5.3",
           "est_minutes": 24,
           "tier": "A",
@@ -2919,7 +2948,7 @@
         {
           "topic_id": "h_bio.u09.t09",
           "unit_id": "h_bio.u09",
-          "title_zh": "环境因素（光敏色素、温度春化、重力淀粉体）参与植物调控",
+          "title_zh": "光、温度和重力对植物发育的影响",
           "textbook_section": "选必1 §5.4",
           "est_minutes": 22,
           "tier": "B",
@@ -2946,8 +2975,8 @@
       "order": 10,
       "name_zh": "种群、群落、生态系统与生态工程",
       "core_literacy_goals_zh": [
-        "建立多层级生态动态模型与能量-物质-信息三功能耦合观",
-        "精通标记重捕误差、S 型 K/2 最大增长速率、λ 曲线、同化量（摄入-粪便）与 10%–20% 极值核算"
+        "从抽样记录、增长曲线、食物网和演替资料判断不同层次的数量与结构变化。",
+        "核对能量同化和分配的统计范围，区分物质循环、能量流动和信息传递，评价生态保护方案。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -2959,27 +2988,31 @@
         "h_bio.u11"
       ],
       "core_problem_models_zh": [
-        "种群数量特征与样方法/标记重捕法误差方向推导",
-        "J/S 型增长、K/2 最大速率捕捞/防害与 λ 曲线判读",
-        "酵母菌血细胞计数板抽样检测",
-        "群落种间关系、生态位、空间结构与初/次生演替",
-        "食物网营养级与同化量（摄入-粪便）能量分流账本",
-        "10%–20% 传递效率极值区间",
-        "碳循环、信息传递、抵抗/恢复稳定性与生态工程四原理"
+        "如何从样方或重捕记录估计种群大小并判断偏差方向？",
+        "数量仍在增长时，增长速率和增长率能否已经下降？",
+        "如何从部分网格的代表性记录估计整体并识别计数偏差？",
+        "怎样从空间分布和资源记录区分群落结构与种群特征？",
+        "地表没有高大植被时，怎样判定演替的起点与可能方向？",
+        "如何在食物网中判断营养级、能量方向和直接相互作用？",
+        "粪便中的未同化能量如何归属，哪些部分可以用于生长繁殖？",
+        "怎样按同化量和食物来源比例反推生产者需求？",
+        "在生态系统示意图中，物质、能量和信息的箭头有什么不同？",
+        "怎样从扰动曲线分开评价偏离程度和恢复时间？",
+        "怎样从保护对象、资源去向与环境承载力评价一项工程？"
       ],
       "misconception_alerts": [
+        "hb_energy_flow_10_20_pct",
+        "hb_community_niche_succession",
+        "hb_assimilation_vs_ingestion_err",
         "hb_quadrat_sampling_edge_err",
+        "hb_concept_wording_causal_gap",
+        "hb_eco_engineering_principle_err",
+        "hb_exp_conclusion_overreach",
         "hb_pop_lambda_vs_growth_rate",
-        "hb_control_var_multi_change",
-        "hb_mark_recapture_bias",
+        "hb_eco_stability_resist_resil",
         "hb_s_curve_k_half_rate",
         "hb_graph_axis_unit_misread",
-        "hb_microbe_culture_dilution_err",
-        "hb_blank_vs_mutual_control_err",
-        "hb_community_niche_succession",
-        "hb_concept_wording_causal_gap",
-        "hb_speciation_isolation_order_err",
-        "hb_exp_conclusion_overreach"
+        "hb_microbe_culture_dilution_err"
       ],
       "mandatory_experiments": [
         "选必 2 · #22 调查草地中某种双子叶植物的种群密度（样方法）",
@@ -3037,67 +3070,67 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u10.t01",
-          "title_zh": "种群数量特征与必做调查：样方法及标记重捕法偏差推导",
+          "title_zh": "种群数量特征与抽样偏差",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t02",
-          "title_zh": "种群 J 型与 S 型增长、$K/2$ 最大速率与 $\\lambda$ 曲线判读",
+          "title_zh": "J 型与 S 型增长、增长速率和年度倍数",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t03",
-          "title_zh": "必做实验：探究培养液中酵母菌种群数量的变化",
+          "title_zh": "种群数量记录、抽样与网格估算",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t04",
-          "title_zh": "群落种间关系、空间结构、生态位与土壤小动物调查",
+          "title_zh": "群落结构、生态位和种间关系",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t05",
-          "title_zh": "群落主要类型与初生/次生演替方向及人类活动影响",
+          "title_zh": "群落演替的起点与环境限制",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u10.t06",
-          "title_zh": "生态系统组成成分、食物链与食物网营养级分析",
+          "title_zh": "生态系统成分与捕食食物网",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t07",
-          "title_zh": "能量流动账本：摄入量、粪便量、同化量与分流路径",
+          "title_zh": "摄入、同化与营养级内的能量去向",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t08",
-          "title_zh": "能量传递效率 10%–20% 极值计算与食物网配权核算",
+          "title_zh": "营养级间传递效率与人工生态系统收支",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t09",
-          "title_zh": "碳循环、生物富集、微生物分解探究与生态系统信息传递",
+          "title_zh": "碳循环、污染物浓度与生态信息",
           "est_minutes": 22,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u10.t10",
-          "title_zh": "生态系统稳定性（抵抗力/恢复力）与生态缸制作实验",
+          "title_zh": "负反馈、抵抗力和恢复力稳定性",
           "est_minutes": 24,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u10.t11",
-          "title_zh": "生物多样性价值保护、生态足迹与生态工程四大原理",
+          "title_zh": "生物多样性、生态足迹与生态工程",
           "est_minutes": 22,
           "tier": "B"
         }
@@ -3111,7 +3144,7 @@
         {
           "topic_id": "h_bio.u10.t01",
           "unit_id": "h_bio.u10",
-          "title_zh": "种群数量特征与必做调查：样方法及标记重捕法偏差推导",
+          "title_zh": "种群数量特征与抽样偏差",
           "textbook_section": "选必2 §1.1",
           "est_minutes": 26,
           "tier": "A",
@@ -3129,7 +3162,7 @@
         {
           "topic_id": "h_bio.u10.t02",
           "unit_id": "h_bio.u10",
-          "title_zh": "种群 J 型与 S 型增长、$K/2$ 最大速率与 $\\lambda$ 曲线判读",
+          "title_zh": "J 型与 S 型增长、增长速率和年度倍数",
           "textbook_section": "选必2 §1.2–1.3",
           "est_minutes": 26,
           "tier": "A",
@@ -3147,7 +3180,7 @@
         {
           "topic_id": "h_bio.u10.t03",
           "unit_id": "h_bio.u10",
-          "title_zh": "必做实验：探究培养液中酵母菌种群数量的变化",
+          "title_zh": "种群数量记录、抽样与网格估算",
           "textbook_section": "选必2 §1.2 探究·实践",
           "est_minutes": 24,
           "tier": "A",
@@ -3164,7 +3197,7 @@
         {
           "topic_id": "h_bio.u10.t04",
           "unit_id": "h_bio.u10",
-          "title_zh": "群落种间关系、空间结构、生态位与土壤小动物调查",
+          "title_zh": "群落结构、生态位和种间关系",
           "textbook_section": "选必2 §2.1",
           "est_minutes": 26,
           "tier": "A",
@@ -3182,7 +3215,7 @@
         {
           "topic_id": "h_bio.u10.t05",
           "unit_id": "h_bio.u10",
-          "title_zh": "群落主要类型与初生/次生演替方向及人类活动影响",
+          "title_zh": "群落演替的起点与环境限制",
           "textbook_section": "选必2 §2.2–2.3",
           "est_minutes": 22,
           "tier": "B",
@@ -3199,7 +3232,7 @@
         {
           "topic_id": "h_bio.u10.t06",
           "unit_id": "h_bio.u10",
-          "title_zh": "生态系统组成成分、食物链与食物网营养级分析",
+          "title_zh": "生态系统成分与捕食食物网",
           "textbook_section": "选必2 §3.1",
           "est_minutes": 22,
           "tier": "A",
@@ -3216,7 +3249,7 @@
         {
           "topic_id": "h_bio.u10.t07",
           "unit_id": "h_bio.u10",
-          "title_zh": "能量流动账本：摄入量、粪便量、同化量与分流路径",
+          "title_zh": "摄入、同化与营养级内的能量去向",
           "textbook_section": "选必2 §3.2",
           "est_minutes": 26,
           "tier": "A",
@@ -3233,7 +3266,7 @@
         {
           "topic_id": "h_bio.u10.t08",
           "unit_id": "h_bio.u10",
-          "title_zh": "能量传递效率 10%–20% 极值计算与食物网配权核算",
+          "title_zh": "营养级间传递效率与人工生态系统收支",
           "textbook_section": "选必2 §3.2 深化",
           "est_minutes": 26,
           "tier": "A",
@@ -3251,7 +3284,7 @@
         {
           "topic_id": "h_bio.u10.t09",
           "unit_id": "h_bio.u10",
-          "title_zh": "碳循环、生物富集、微生物分解探究与生态系统信息传递",
+          "title_zh": "碳循环、污染物浓度与生态信息",
           "textbook_section": "选必2 §3.3–3.4",
           "est_minutes": 22,
           "tier": "A",
@@ -3268,7 +3301,7 @@
         {
           "topic_id": "h_bio.u10.t10",
           "unit_id": "h_bio.u10",
-          "title_zh": "生态系统稳定性（抵抗力/恢复力）与生态缸制作实验",
+          "title_zh": "负反馈、抵抗力和恢复力稳定性",
           "textbook_section": "选必2 §3.5",
           "est_minutes": 24,
           "tier": "B",
@@ -3285,7 +3318,7 @@
         {
           "topic_id": "h_bio.u10.t11",
           "unit_id": "h_bio.u10",
-          "title_zh": "生物多样性价值保护、生态足迹与生态工程四大原理",
+          "title_zh": "生物多样性、生态足迹与生态工程",
           "textbook_section": "选必2 §4.1–4.3",
           "est_minutes": 22,
           "tier": "B",
@@ -3312,8 +3345,8 @@
       "order": 11,
       "name_zh": "发酵工程、细胞工程与胚胎工程",
       "core_literacy_goals_zh": [
-        "全面掌握选必 3（上）：将呼吸代谢、无菌操作、细胞全能性与免疫学融合为生物工程工艺流程",
-        "精通果酒果醋泡菜发酵控制、稀释涂布平板活菌计数、植物组培激素比、核移植与单克隆抗体两次筛选"
+        "比较传统食品的代谢和产物，解释平行计数、观察误差与物质去向。",
+        "依据细胞和遗传信息来源，解释植物全能性、动物细胞融合、单克隆抗体及早期胚胎发育。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -3330,28 +3363,29 @@
         "h_bio.u12"
       ],
       "core_problem_models_zh": [
-        "果酒/果醋/泡菜菌种代谢与控温通气对比",
-        "培养基配制、灭菌消毒与平板划线操作",
-        "尿素分解菌选择鉴别培养与稀释涂布平板活菌计数",
-        "发酵工程工艺流程",
-        "植物组培脱/再分化激素比与体细胞杂交去壁融合",
-        "动物细胞培养与体细胞核移植克隆",
-        "单克隆抗体两次筛选（HAT+抗体检测）",
-        "体外受精、早期胚胎培养、胚胎移植生理基础与胚胎分割"
+        "如何根据物质变化区分酒精发酵、乳酸发酵与醋酸的形成？",
+        "一张平板示意图能直接说明哪些现象，还有哪些结论证据不足？",
+        "为什么平行记录的平均数与实际存活个体数可能不一致？",
+        "怎样识别资料图中的菌体、代谢产物和实际利用对象？",
+        "为什么从一个细胞形成完整个体的证据强于只见细胞群增大？",
+        "怎样用染色体数和亲本标记区分不同来源的融合细胞？",
+        "怎样区分核遗传信息、细胞质信息与发育环境的影响？",
+        "持续分裂、抗体分泌和特异性结合分别由什么证据支持？",
+        "怎样从发育阶段、细胞数和亲本来源解释胚胎图？"
       ],
       "misconception_alerts": [
-        "hb_ferment_aerobic_anaerobic_err",
-        "hb_prokaryote_virus_mix",
-        "hb_anaerobic_atp_stage_err",
-        "hb_graph_axis_unit_misread",
         "hb_selective_vs_diff_medium_err",
-        "hb_control_var_multi_change",
+        "hb_ferment_aerobic_anaerobic_err",
+        "hb_cell_diff_totipotency",
         "hb_microbe_culture_dilution_err",
-        "hb_blank_vs_mutual_control_err",
+        "hb_control_var_multi_change",
         "hb_exp_conclusion_overreach",
-        "hb_enzyme_temp_ph_denat",
         "hb_concept_wording_causal_gap",
-        "hb_plant_tc_hormone_ratio_err"
+        "hb_plant_tc_hormone_ratio_err",
+        "hb_animal_cell_mab_screen_err",
+        "hb_embryo_transfer_sync_err",
+        "hb_graph_axis_unit_misread",
+        "hb_membrane_fluid_vs_select"
       ],
       "mandatory_experiments": [
         "选必 3 · #27 制作传统发酵食品（泡菜、果酒和果醋）",
@@ -3399,55 +3433,55 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u11.t01",
-          "title_zh": "必做实验：传统发酵技术（泡菜、果酒、果醋）代谢与条件控制",
+          "title_zh": "传统发酵食品的代谢与产物",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u11.t02",
-          "title_zh": "必做实验：培养基配制、无菌技术与酵母菌纯培养（平板划线）",
+          "title_zh": "营养成分、消毒灭菌与菌落图像",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u11.t03",
-          "title_zh": "必做实验：尿素分解菌选择分离与稀释涂布平板活菌计数",
+          "title_zh": "选择与鉴别作用、平行记录和计数误差",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u11.t04",
-          "title_zh": "发酵工程基本流程、发酵罐调控与单细胞蛋白应用",
+          "title_zh": "发酵工程中的物质去向与产品类型",
           "est_minutes": 20,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u11.t05",
-          "title_zh": "必做实验：植物组织培养（菊花组培）与激素比值调控",
+          "title_zh": "植物细胞全能性与组织分化",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u11.t06",
-          "title_zh": "植物体细胞杂交技术与远缘杂交不亲和突破",
+          "title_zh": "植物体细胞杂交与染色体数量",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u11.t07",
-          "title_zh": "动物细胞培养（接触抑制/传代）与体细胞核移植克隆",
+          "title_zh": "动物细胞生长、核移植与分化潜能",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u11.t08",
-          "title_zh": "动物细胞融合与单克隆抗体制备（两次核心筛选）",
+          "title_zh": "细胞融合与单克隆抗体的特异性",
           "est_minutes": 26,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u11.t09",
-          "title_zh": "胚胎工程：体外受精、早期胚胎发育、胚胎移植与分割",
+          "title_zh": "受精、卵裂、囊胚与胚胎来源",
           "est_minutes": 22,
           "tier": "B"
         }
@@ -3461,7 +3495,7 @@
         {
           "topic_id": "h_bio.u11.t01",
           "unit_id": "h_bio.u11",
-          "title_zh": "必做实验：传统发酵技术（泡菜、果酒、果醋）代谢与条件控制",
+          "title_zh": "传统发酵食品的代谢与产物",
           "textbook_section": "选必3 §1.1",
           "est_minutes": 24,
           "tier": "A",
@@ -3476,7 +3510,7 @@
         {
           "topic_id": "h_bio.u11.t02",
           "unit_id": "h_bio.u11",
-          "title_zh": "必做实验：培养基配制、无菌技术与酵母菌纯培养（平板划线）",
+          "title_zh": "营养成分、消毒灭菌与菌落图像",
           "textbook_section": "选必3 §1.2",
           "est_minutes": 26,
           "tier": "A",
@@ -3491,7 +3525,7 @@
         {
           "topic_id": "h_bio.u11.t03",
           "unit_id": "h_bio.u11",
-          "title_zh": "必做实验：尿素分解菌选择分离与稀释涂布平板活菌计数",
+          "title_zh": "选择与鉴别作用、平行记录和计数误差",
           "textbook_section": "选必3 §1.2",
           "est_minutes": 28,
           "tier": "A",
@@ -3507,7 +3541,7 @@
         {
           "topic_id": "h_bio.u11.t04",
           "unit_id": "h_bio.u11",
-          "title_zh": "发酵工程基本流程、发酵罐调控与单细胞蛋白应用",
+          "title_zh": "发酵工程中的物质去向与产品类型",
           "textbook_section": "选必3 §1.3",
           "est_minutes": 20,
           "tier": "B",
@@ -3522,7 +3556,7 @@
         {
           "topic_id": "h_bio.u11.t05",
           "unit_id": "h_bio.u11",
-          "title_zh": "必做实验：植物组织培养（菊花组培）与激素比值调控",
+          "title_zh": "植物细胞全能性与组织分化",
           "textbook_section": "选必3 §2.1",
           "est_minutes": 24,
           "tier": "A",
@@ -3537,7 +3571,7 @@
         {
           "topic_id": "h_bio.u11.t06",
           "unit_id": "h_bio.u11",
-          "title_zh": "植物体细胞杂交技术与远缘杂交不亲和突破",
+          "title_zh": "植物体细胞杂交与染色体数量",
           "textbook_section": "选必3 §2.1",
           "est_minutes": 22,
           "tier": "B",
@@ -3552,7 +3586,7 @@
         {
           "topic_id": "h_bio.u11.t07",
           "unit_id": "h_bio.u11",
-          "title_zh": "动物细胞培养（接触抑制/传代）与体细胞核移植克隆",
+          "title_zh": "动物细胞生长、核移植与分化潜能",
           "textbook_section": "选必3 §2.2",
           "est_minutes": 24,
           "tier": "A",
@@ -3567,7 +3601,7 @@
         {
           "topic_id": "h_bio.u11.t08",
           "unit_id": "h_bio.u11",
-          "title_zh": "动物细胞融合与单克隆抗体制备（两次核心筛选）",
+          "title_zh": "细胞融合与单克隆抗体的特异性",
           "textbook_section": "选必3 §2.2",
           "est_minutes": 26,
           "tier": "A",
@@ -3582,7 +3616,7 @@
         {
           "topic_id": "h_bio.u11.t09",
           "unit_id": "h_bio.u11",
-          "title_zh": "胚胎工程：体外受精、早期胚胎发育、胚胎移植与分割",
+          "title_zh": "受精、卵裂、囊胚与胚胎来源",
           "textbook_section": "选必3 §2.3",
           "est_minutes": 22,
           "tier": "B",
@@ -3605,10 +3639,10 @@
       "global_semester_order": null,
       "course_phase": null,
       "order": 12,
-      "name_zh": "基因工程、PCR 扩增电泳与生物技术安全",
+      "name_zh": "基因工程、分子证据与生物技术伦理",
       "core_literacy_goals_zh": [
-        "全面掌握选必 3（下）：打通新高考分子工程压轴大题（双酶切 + 抗性筛选 + PCR 引物与电泳）",
-        "精通双酶切防自环反接、质粒插入失活筛选、PCR 第 n 轮 2^n-2n / 2^(n+1)-2 计数及 5' 端引物加酶切位点"
+        "从核酸结构、断点与标记图示区分复制、表达及性状层面的证据。",
+        "解读 PCR 温度曲线、理想倍增与电泳图，说明蛋白质功能和技术评价的证据边界。"
       ],
       "prereq_units": [
         "h_bio.u01",
@@ -3619,29 +3653,29 @@
       ],
       "successor_units": [],
       "core_problem_models_zh": [
-        "限制酶回文识别/黏性末端、DNA 连接酶与质粒三要件",
-        "双酶切防自身环化与反向连接酶选策略",
-        "表达载体启动子/终止子与双抗性标记基因插入失活筛选",
-        "目的基因导入与分子/个体四层检测",
-        "DNA 粗提取与二苯胺鉴定",
-        "PCR 三温循环、第 n 轮等长片段 2^n-2n 与累计引物 2^(n+1)-2 计算",
-        "5'→3' 引物设计与 5' 端加酶切位点",
-        "琼脂糖凝胶电泳条带长短迁移判读",
-        "蛋白质工程中心法则逆推与生物技术安全伦理"
+        "如何根据骨架和碱基配对的变化判断分子工具的作用？",
+        "形状、断点数和片段方向分别影响哪些图谱信息？",
+        "一份图示中，转录信号、读框边界和标记反应分别能说明什么？",
+        "从观察到一段 DNA 到确认个体出现相应性状，中间有哪些证据层次？",
+        "从外观、显色和对照能否分别判断存在、纯度和序列？",
+        "温度图各段对应哪些分子变化，总双链数与目标长度双链数为什么不同？",
+        "如何从核酸图上的端点、配对和重叠区判断方向与长度？",
+        "怎样利用迁移位置和长度守恒理解一幅电泳图？",
+        "如何区分预期功能、实际表达、风险证据与伦理判断？"
       ],
       "misconception_alerts": [
         "hb_restrict_enzyme_rev_cut",
-        "hb_strand_dir_unreversed",
-        "hb_dna_base_pair_swap",
         "hb_antibiotic_screen_invert",
+        "hb_pcr_primer_dir_err",
+        "hb_pcr_cycle_count_electro_err",
+        "hb_strand_dir_unreversed",
         "hb_transcription_codon_mix",
         "hb_blank_vs_mutual_control_err",
-        "hb_prokaryote_virus_mix",
-        "hb_immune_humoral_cell",
         "hb_exp_conclusion_overreach",
-        "hb_organelle_membrane_err",
-        "hb_nucleic_hydrolysis_products",
-        "hb_protein_denat_peptide_break"
+        "hb_dna_base_pair_swap",
+        "hb_prokaryote_virus_mix",
+        "hb_protein_denat_peptide_break",
+        "hb_free_dntp_formula"
       ],
       "mandatory_experiments": [
         "选必 3 · #31 DNA 的粗提取与鉴定",
@@ -3689,55 +3723,55 @@
       "lesson_splits": [
         {
           "topic_id": "h_bio.u12.t01",
-          "title_zh": "重组 DNA 基本工具：限制酶、DNA 连接酶与载体三要件",
+          "title_zh": "限制酶、DNA 连接酶与质粒图谱",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u12.t02",
-          "title_zh": "双酶切防自身环化与反向连接策略",
+          "title_zh": "DNA 断点、末端类型与排列方向",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u12.t03",
-          "title_zh": "基因表达载体构建与双抗性标记基因插入失活筛选",
+          "title_zh": "转录元件、标记信息和图谱坐标",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u12.t04",
-          "title_zh": "目的基因导入受体细胞与分子/个体四层检测鉴定",
+          "title_zh": "遗传信息的来源、表达与证据层次",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u12.t05",
-          "title_zh": "必做实验：DNA 的粗提取与鉴定",
+          "title_zh": "核 DNA 的来源与鉴定资料",
           "est_minutes": 22,
           "tier": "B"
         },
         {
           "topic_id": "h_bio.u12.t06",
-          "title_zh": "PCR 扩增原理、三温循环与第 $n$ 轮等长片段/引物精确计算",
+          "title_zh": "PCR 的温度曲线与复制计数",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u12.t07",
-          "title_zh": "PCR 引物 $5'\\to 3'$ 方向设计、加酶切位点与融合 PCR",
+          "title_zh": "引物极性、配对区与重叠长度",
           "est_minutes": 28,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u12.t08",
-          "title_zh": "必做实验：琼脂糖凝胶电泳鉴定 PCR 与酶切产物条带判读",
+          "title_zh": "DNA 电泳的标尺、迁移和证据边界",
           "est_minutes": 24,
           "tier": "A"
         },
         {
           "topic_id": "h_bio.u12.t09",
-          "title_zh": "基因工程应用、蛋白质工程与生物技术安全性伦理",
+          "title_zh": "生物技术的功能证据与伦理判断",
           "est_minutes": 22,
           "tier": "B"
         }
@@ -3751,7 +3785,7 @@
         {
           "topic_id": "h_bio.u12.t01",
           "unit_id": "h_bio.u12",
-          "title_zh": "重组 DNA 基本工具：限制酶、DNA 连接酶与载体三要件",
+          "title_zh": "限制酶、DNA 连接酶与质粒图谱",
           "textbook_section": "选必3 §3.1",
           "est_minutes": 24,
           "tier": "A",
@@ -3766,7 +3800,7 @@
         {
           "topic_id": "h_bio.u12.t02",
           "unit_id": "h_bio.u12",
-          "title_zh": "双酶切防自身环化与反向连接策略",
+          "title_zh": "DNA 断点、末端类型与排列方向",
           "textbook_section": "选必3 §3.1–3.2 深化",
           "est_minutes": 28,
           "tier": "A",
@@ -3781,7 +3815,7 @@
         {
           "topic_id": "h_bio.u12.t03",
           "unit_id": "h_bio.u12",
-          "title_zh": "基因表达载体构建与双抗性标记基因插入失活筛选",
+          "title_zh": "转录元件、标记信息和图谱坐标",
           "textbook_section": "选必3 §3.2",
           "est_minutes": 28,
           "tier": "A",
@@ -3797,7 +3831,7 @@
         {
           "topic_id": "h_bio.u12.t04",
           "unit_id": "h_bio.u12",
-          "title_zh": "目的基因导入受体细胞与分子/个体四层检测鉴定",
+          "title_zh": "遗传信息的来源、表达与证据层次",
           "textbook_section": "选必3 §3.2",
           "est_minutes": 24,
           "tier": "A",
@@ -3812,7 +3846,7 @@
         {
           "topic_id": "h_bio.u12.t05",
           "unit_id": "h_bio.u12",
-          "title_zh": "必做实验：DNA 的粗提取与鉴定",
+          "title_zh": "核 DNA 的来源与鉴定资料",
           "textbook_section": "选必3 §3.1 探究·实践",
           "est_minutes": 22,
           "tier": "B",
@@ -3827,7 +3861,7 @@
         {
           "topic_id": "h_bio.u12.t06",
           "unit_id": "h_bio.u12",
-          "title_zh": "PCR 扩增原理、三温循环与第 $n$ 轮等长片段/引物精确计算",
+          "title_zh": "PCR 的温度曲线与复制计数",
           "textbook_section": "选必3 §3.2",
           "est_minutes": 28,
           "tier": "A",
@@ -3843,7 +3877,7 @@
         {
           "topic_id": "h_bio.u12.t07",
           "unit_id": "h_bio.u12",
-          "title_zh": "PCR 引物 $5'\\to 3'$ 方向设计、加酶切位点与融合 PCR",
+          "title_zh": "引物极性、配对区与重叠长度",
           "textbook_section": "选必3 §3.2 高考核心压轴",
           "est_minutes": 28,
           "tier": "A",
@@ -3859,7 +3893,7 @@
         {
           "topic_id": "h_bio.u12.t08",
           "unit_id": "h_bio.u12",
-          "title_zh": "必做实验：琼脂糖凝胶电泳鉴定 PCR 与酶切产物条带判读",
+          "title_zh": "DNA 电泳的标尺、迁移和证据边界",
           "textbook_section": "选必3 §3.2 探究·实践",
           "est_minutes": 24,
           "tier": "A",
@@ -3874,7 +3908,7 @@
         {
           "topic_id": "h_bio.u12.t09",
           "unit_id": "h_bio.u12",
-          "title_zh": "基因工程应用、蛋白质工程与生物技术安全性伦理",
+          "title_zh": "生物技术的功能证据与伦理判断",
           "textbook_section": "选必3 §3.3–3.4 & Ch.4",
           "est_minutes": 22,
           "tier": "B",

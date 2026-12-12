@@ -6,7 +6,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t01",
-      "name_zh": "细胞学说要点、不完全归纳法与生物界统一性",
+      "name_zh": "细胞学说的证据与适用范围",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -30,9 +30,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "细胞学说的证据与适用范围",
+          "subtitle_zh": "细胞学说与生命系统的结构层次"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -41,7 +44,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t01",
-      "name_zh": "细胞至生物圈九大结构层次顺序及动植物/单细胞差异",
+      "name_zh": "生命系统的结构层次",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -59,17 +62,20 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_prokaryote_virus_mix",
-        "hb_concept_wording_causal_gap"
+        "hb_concept_wording_causal_gap",
+        "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {
         "plugin": "biology",
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "生命系统的结构层次",
+          "subtitle_zh": "细胞学说与生命系统的结构层次"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -78,7 +84,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t01",
-      "name_zh": "病毒非细胞寄生特性与生命系统层次边界判别",
+      "name_zh": "病毒与细胞的边界",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -97,16 +103,19 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hb_prokaryote_virus_mix",
-        "hb_control_var_multi_change"
+        "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {
         "plugin": "biology",
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "病毒与细胞的边界",
+          "subtitle_zh": "细胞学说与生命系统的结构层次"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -115,7 +124,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t02",
-      "name_zh": "原核与真核细胞本质区别（核膜/拟核/核糖体/细胞壁）",
+      "name_zh": "原核细胞与真核细胞的核膜、细胞器和代谢能力",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -141,9 +150,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "原核细胞与真核细胞的核膜、细胞器和代谢能力",
+          "subtitle_zh": "细胞类型与显微视野"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -152,7 +164,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t02",
-      "name_zh": "高倍显微镜“找→移→转→调”操作流程与视野明暗调节",
+      "name_zh": "高倍显微镜的换镜与调焦",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -178,9 +190,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "高倍显微镜的换镜与调焦",
+          "subtitle_zh": "细胞类型与显微视野"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -189,7 +204,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t02",
-      "name_zh": "倒像同向移动装片与放大倍数切换后视野细胞数定量推算",
+      "name_zh": "倒像与视野细胞数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -215,9 +230,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "倒像与视野细胞数",
+          "subtitle_zh": "细胞类型与显微视野"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -226,7 +244,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t03",
-      "name_zh": "大量/微量元素、鲜重/干重占比及生物界与非生物界统一性差异性",
+      "name_zh": "元素种类与鲜、干重占比",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -275,9 +293,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "元素种类与鲜、干重占比",
+          "subtitle_zh": "细胞中的元素、水和无机盐"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -286,7 +307,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t03",
-      "name_zh": "自由水与结合水相互转化及自由水/结合水比值对代谢和抗逆性调控",
+      "name_zh": "自由水与结合水的相对含量及代谢关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -315,9 +336,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "自由水与结合水的相对含量及代谢关系",
+          "subtitle_zh": "细胞中的元素、水和无机盐"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -326,7 +350,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t03",
-      "name_zh": "无机盐存在形式、生理功能及必需矿质元素溶液培养对照实验设计",
+      "name_zh": "无机盐功能的缺素对照",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -355,9 +379,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "无机盐功能的缺素对照",
+          "subtitle_zh": "细胞中的元素、水和无机盐"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -366,7 +393,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t04",
-      "name_zh": "单糖/二糖/多糖分布与还原性判别（区分蔗糖淀粉与麦芽糖葡萄糖）",
+      "name_zh": "糖的种类与还原性",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -394,9 +421,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "糖的种类与还原性",
+          "subtitle_zh": "糖类、脂质与种子物质变化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -405,7 +435,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t04",
-      "name_zh": "脂肪/磷脂/固醇结构功能对比及等质量糖脂氧化耗氧放能差异（C/H比例）",
+      "name_zh": "脂质的结构与功能",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -433,9 +463,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "脂质的结构与功能",
+          "subtitle_zh": "糖类、脂质与种子物质变化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -444,7 +477,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t04",
-      "name_zh": "种子萌发与成熟过程中糖类-脂肪相互转化及鲜干重曲线分析",
+      "name_zh": "萌发和成熟中的物质变化",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -465,7 +498,6 @@
       ],
       "misconception_codes": [
         "hb_sugar_lipid_energy_mix",
-        "hb_water_salt_func_mix",
         "hb_graph_axis_unit_misread"
       ],
       "verifier_binding": {
@@ -473,9 +505,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "萌发和成熟中的物质变化",
+          "subtitle_zh": "糖类、脂质与种子物质变化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -484,7 +519,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t05",
-      "name_zh": "斐林试剂、双缩脲试剂、碘液与苏丹III配制成分及显色原理辨析",
+      "name_zh": "显色反应的检测对象",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 5,
@@ -510,9 +545,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "显色反应的检测对象",
+          "subtitle_zh": "生物组织成分的显色与对照"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -521,7 +559,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t05",
-      "name_zh": "选材原则（无色/浅色）与还原糖水浴加热、蛋白质先A后B规范操作",
+      "name_zh": "材料本色与显色条件",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -547,9 +585,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "材料本色与显色条件",
+          "subtitle_zh": "生物组织成分的显色与对照"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -558,7 +599,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t05",
-      "name_zh": "脂肪显微鉴定 50% 酒精洗浮色目的及试剂加量过多/未加热异常排错",
+      "name_zh": "脂肪观察与异常显色",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -584,9 +625,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "脂肪观察与异常显色",
+          "subtitle_zh": "生物组织成分的显色与对照"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -595,7 +639,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t05",
-      "name_zh": "未知待测液（含淀粉/蔗糖/酶制剂）组合显色鉴定方案设计",
+      "name_zh": "组合显色与对照证据",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -622,9 +666,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "组合显色与对照证据",
+          "subtitle_zh": "生物组织成分的显色与对照"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -633,7 +680,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t06",
-      "name_zh": "构成蛋白质氨基酸结构通式判别（同碳连接 $-\\text{NH}_2$ 与 $-\\text{COOH}$）与 R 基识别",
+      "name_zh": "组成蛋白质的氨基酸",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -661,9 +708,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "组成蛋白质的氨基酸",
+          "subtitle_zh": "氨基酸、肽键和原子守恒"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -672,7 +722,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t06",
-      "name_zh": "直链多肽肽键数、脱去水分子数、至少游离氨基/羧基数与分子量计算",
+      "name_zh": "直链多肽的脱水缩合、肽键数与相对分子质量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -732,9 +782,12 @@
         "checker": "check_peptide_stoich"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "直链多肽的脱水缩合、肽键数与相对分子质量",
+          "subtitle_zh": "氨基酸、肽键和原子守恒"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -743,7 +796,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t06",
-      "name_zh": "环状多肽（$n$ 个肽键）与含 $k$ 个二硫键（$-2k$）变式分子量校正",
+      "name_zh": "环状多肽的肽键数与二硫键形成时的质量变化",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -771,9 +824,12 @@
         "checker": "check_peptide_stoich"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "环状多肽的肽键数与二硫键形成时的质量变化",
+          "subtitle_zh": "氨基酸、肽键和原子守恒"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -782,7 +838,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t06",
-      "name_zh": "利用 N、O、S 原子守恒反推未知多肽中含特定 R 基的氨基酸数目",
+      "name_zh": "由主链和侧链的氮、氧原子守恒推算残基数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -810,9 +866,12 @@
         "checker": "check_peptide_stoich"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "由主链和侧链的氮、氧原子守恒推算残基数",
+          "subtitle_zh": "氨基酸、肽键和原子守恒"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -821,7 +880,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t07",
-      "name_zh": "蛋白质结构多样性四原因（种类/数目/排列顺序/空间结构）与功能对应",
+      "name_zh": "蛋白质结构多样性的来源",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -847,9 +906,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "蛋白质结构多样性的来源",
+          "subtitle_zh": "蛋白质的结构变化与水解"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -858,7 +920,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t07",
-      "name_zh": "高温/过酸碱变性（破坏空间结构、肽键不断、仍遇双缩脲变紫）vs 盐析",
+      "name_zh": "变性、盐析与水解",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -884,9 +946,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "变性、盐析与水解",
+          "subtitle_zh": "蛋白质的结构变化与水解"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -895,7 +960,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t07",
-      "name_zh": "蛋白质水解断键耗水与多肽切段计算（结合肽酶专一性位点）",
+      "name_zh": "肽链切段与水解耗水",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -922,9 +987,12 @@
         "checker": "check_peptide_stoich"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "肽链切段与水解耗水",
+          "subtitle_zh": "蛋白质的结构变化与水解"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -933,7 +1001,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t08",
-      "name_zh": "DNA 与 RNA 五碳糖、含氮碱基（T vs U）、链数及真原核分布对比",
+      "name_zh": "DNA 与 RNA 的组成和分布",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -961,9 +1029,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "DNA 与 RNA 的组成和分布",
+          "subtitle_zh": "核酸的组成、分布与水解"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -972,7 +1043,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t08",
-      "name_zh": "细胞生物（8种核苷酸/5种碱基）与病毒（4种/4种）初步与彻底水解产物计数",
+      "name_zh": "核酸的水解层次",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 11,
@@ -993,7 +1064,6 @@
       ],
       "misconception_codes": [
         "hb_nucleic_hydrolysis_products",
-        "hb_prokaryote_virus_mix",
         "hb_dna_base_pair_swap"
       ],
       "verifier_binding": {
@@ -1001,9 +1071,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "核酸的水解层次",
+          "subtitle_zh": "核酸的组成、分布与水解"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1012,7 +1085,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u01",
       "topic_id": "h_bio.u01.t08",
-      "name_zh": "以碳链为骨架的三大生物大分子（多糖/蛋白质/核酸）与非大分子（脂肪/ATP）辨析",
+      "name_zh": "大分子的单体与碳链",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 9,
@@ -1042,9 +1115,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "大分子的单体与碳链",
+          "subtitle_zh": "核酸的组成、分布与水解"
+        }
       },
       "template_quality": "dedicated_verified"
     }

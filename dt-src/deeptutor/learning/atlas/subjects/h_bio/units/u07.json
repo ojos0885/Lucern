@@ -6,7 +6,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t01",
-      "name_zh": "格里菲思体内转化（只推存在转化因子）vs 艾弗里体外酶解“减法原理”证明 DNA 是遗传物质",
+      "name_zh": "肺炎链球菌转化研究的证据与结论范围",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -26,8 +26,8 @@
         "h_bio.m6.k1"
       ],
       "misconception_codes": [
-        "hb_phage_32p_35s_centrifuge_err",
-        "hb_exp_conclusion_overreach"
+        "hb_exp_conclusion_overreach",
+        "hb_blank_vs_mutual_control_err"
       ],
       "verifier_binding": {
         "plugin": "biology",
@@ -36,7 +36,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":1,"base_m":80}
+        "default_params": {
+          "title_zh": "肺炎链球菌转化研究的证据与结论范围",
+          "subtitle_zh": "遗传物质的实验依据与结论范围"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +48,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t01",
-      "name_zh": "赫尔希-蔡斯 $^{32}\\text{P}$(DNA) 与 $^{35}\\text{S}$(蛋白) 分组标记（需先标大肠杆菌再培养噬菌体）及搅拌离心结果",
+      "name_zh": "噬菌体经典实验中磷和硫的分组标记与离心图",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -75,7 +78,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":2,"base_m":105}
+        "default_params": {
+          "title_zh": "噬菌体经典实验中磷和硫的分组标记与离心图",
+          "subtitle_zh": "遗传物质的实验依据与结论范围"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -84,7 +90,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t01",
-      "name_zh": "保温时间过短/过长（$^{32}\\text{P}$ 上清液偏高）与搅拌不充分（$^{35}\\text{S}$ 沉淀物偏高）误差定向归因",
+      "name_zh": "示踪信号偏离预期的解释",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -114,7 +120,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":3,"base_m":130}
+        "default_params": {
+          "title_zh": "示踪信号偏离预期的解释",
+          "subtitle_zh": "遗传物质的实验依据与结论范围"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -123,7 +132,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t01",
-      "name_zh": "烟草花叶病毒重建实验（证 RNA 是部分病毒遗传物质）与“DNA 是主要遗传物质”适用范围",
+      "name_zh": "不同生物的遗传物质",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -153,7 +162,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":4,"base_m":155}
+        "default_params": {
+          "title_zh": "不同生物的遗传物质",
+          "subtitle_zh": "遗传物质的实验依据与结论范围"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -162,7 +174,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t02",
-      "name_zh": "DNA 双螺旋结构（磷酸-脱氧核糖磷酸二酯键骨架、氢键数、游离磷酸位于 $5'$ 端）",
+      "name_zh": "双螺旋内外结构与化学键",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -192,7 +204,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":3,"base_m":67}
+        "default_params": {
+          "title_zh": "双螺旋内外结构与化学键",
+          "subtitle_zh": "DNA 双螺旋、反向平行与互补配对"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -201,7 +216,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t02",
-      "name_zh": "严格反向平行写互补 DNA 链及转录 mRNA（$3'\\to 5'$ 模板对 $5'\\to 3'$ 产物，严禁 T/U 混写）",
+      "name_zh": "反向平行的 DNA 互补链与 mRNA 转录方向",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -231,7 +246,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":5,"base_m":246}
+        "default_params": {
+          "title_zh": "反向平行的 DNA 互补链与 mRNA 转录方向",
+          "subtitle_zh": "DNA 双螺旋、反向平行与互补配对"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -240,7 +258,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t02",
-      "name_zh": "Chargaff 定律：双链 $(A+G)/(T+C)=1$、单双链 $(A+T)/(G+C)$ 相等与互补单链 $(A+G)/(T+C)$ 互倒",
+      "name_zh": "双链与单链的碱基比例",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -270,7 +288,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":5,"base_m":102}
+        "default_params": {
+          "title_zh": "双链与单链的碱基比例",
+          "subtitle_zh": "DNA 双螺旋、反向平行与互补配对"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -279,7 +300,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t02",
-      "name_zh": "由 DNA 双链 $G+C$ 占比比较热稳定性及单链局部比例反推整个 DNA 分子特定碱基数",
+      "name_zh": "碱基组成与双链稳定性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -309,7 +330,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":5,"base_m":131}
+        "default_params": {
+          "title_zh": "碱基组成与双链稳定性",
+          "subtitle_zh": "DNA 双螺旋、反向平行与互补配对"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -318,7 +342,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t03",
-      "name_zh": "梅塞尔森-斯塔尔 $^{15}\\text{N}/^{14}\\text{N}$ 密度梯度离心（注意非放射性！）排除全保留与弥散复制",
+      "name_zh": "氮15与氮14密度带判读和 DNA 半保留复制",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -348,7 +372,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":3,"base_m":233}
+        "default_params": {
+          "title_zh": "氮15与氮14密度带判读和 DNA 半保留复制",
+          "mode": "dna_rep",
+          "cycles": 1,
+          "base_m": 100
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -357,7 +386,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t03",
-      "name_zh": "解旋酶断氢键与 DNA 聚合酶仅沿子链 $5'\\to 3'$ 延伸（边解旋边复制、多起点双向复制）",
+      "name_zh": "模板读取与子链延伸",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -388,7 +417,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":3,"base_m":206}
+        "default_params": {
+          "title_zh": "模板读取与子链延伸",
+          "subtitle_zh": "半保留复制与氮同位素密度带"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -397,7 +429,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t03",
-      "name_zh": "复制 $n$ 代后含亲代链分子占比 $2/2^n$ vs 亲代单链占比 $2/2^{n+1}$ 与中带/轻带比例计算",
+      "name_zh": "半保留复制中亲代单链、含亲代链的分子与密度带比例",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 10,
@@ -427,7 +459,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":4,"base_m":300}
+        "default_params": {
+          "title_zh": "半保留复制中亲代单链、含亲代链的分子与密度带比例",
+          "mode": "dna_rep",
+          "cycles": 3,
+          "base_m": 100
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -436,7 +473,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t04",
-      "name_zh": "连续复制 $n$ 次累计消耗游离碱基 $(2^n-1)m$（必减亲代 1 份）与仅第 $n$ 次消耗 $2^{n-1}m$ 区分",
+      "name_zh": "累计消耗量和本轮消耗量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -466,7 +503,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":5,"base_m":159}
+        "default_params": {
+          "title_zh": "累计消耗量和本轮消耗量",
+          "mode": "dna_rep",
+          "cycles": 4,
+          "base_m": 200
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -475,7 +517,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t04",
-      "name_zh": "基因通常是有遗传效应的 DNA 片段（RNA 病毒为 RNA 片段）及染色体-DNA-基因-脱氧核苷酸层级",
+      "name_zh": "基因与遗传物质的层次",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -505,7 +547,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":4,"base_m":101}
+        "default_params": {
+          "title_zh": "基因与遗传物质的层次",
+          "subtitle_zh": "基因的结构层次与 DNA 复制收支"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -514,7 +559,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t04",
-      "name_zh": "DNA 多样性（$4^n$ 排列）与特异性原理及原核质粒/环状 DNA 游离磷酸数为 0 的边界计算",
+      "name_zh": "序列多样性与环状边界",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -545,7 +590,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":1,"base_m":102}
+        "default_params": {
+          "title_zh": "序列多样性与环状边界",
+          "subtitle_zh": "基因的结构层次与 DNA 复制收支"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -554,7 +602,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t05",
-      "name_zh": "mRNA、tRNA（三叶草氢键+反密码子+3'端携氨基酸）、rRNA 结构功能及转录与复制对比",
+      "name_zh": "三类 RNA 分子与分工",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -584,7 +632,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":1,"base_m":101}
+        "default_params": {
+          "title_zh": "三类 RNA 分子与分工",
+          "subtitle_zh": "转录的方向、RNA 分工与剪接"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -593,7 +644,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t05",
-      "name_zh": "RNA 聚合酶自解旋（无需解旋酶）、识别启动子并沿模板链 $3'\\to 5'$ 移动合成 $5'\\to 3'$ RNA",
+      "name_zh": "启动子与转录方向",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -624,7 +675,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":5,"base_m":296}
+        "default_params": {
+          "title_zh": "启动子与转录方向",
+          "subtitle_zh": "转录的方向、RNA 分工与剪接"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -633,7 +687,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t05",
-      "name_zh": "原核边转录边翻译 vs 真核基因外显子/内含子核内转录剪接加工（切内含子、拼外显子成成熟 mRNA）后经核孔出核翻译的空间时序差",
+      "name_zh": "核内加工与转录翻译的时空关系",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -664,7 +718,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":4,"base_m":131}
+        "default_params": {
+          "title_zh": "核内加工与转录翻译的时空关系",
+          "subtitle_zh": "转录的方向、RNA 分工与剪接"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -673,7 +730,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t06",
-      "name_zh": "64 密码子（61 编码+3 终止，简并性与通用性）及严禁将 tRNA 反密码子或模板链当密码子查表",
+      "name_zh": "密码子、tRNA 反密码子与标准遗传密码的终止信号",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -725,7 +782,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":3,"base_m":280}
+        "default_params": {
+          "title_zh": "密码子、tRNA 反密码子与标准遗传密码的终止信号",
+          "subtitle_zh": "密码子、翻译读框与肽链长度"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -734,7 +794,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t06",
-      "name_zh": "由 $3'\\to 5'$ DNA 模板链经 $5'\\to 3'$ mRNA 逐三联体查表翻译多肽序列（遇终止密码即停）",
+      "name_zh": "沿读框翻译到首个终止密码子",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -764,7 +824,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":4,"base_m":80}
+        "default_params": {
+          "title_zh": "沿读框翻译到首个终止密码子",
+          "subtitle_zh": "密码子、翻译读框与肽链长度"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -773,7 +836,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t06",
-      "name_zh": "多聚核糖体图由肽链长短判核糖体移动方向（短→长），所有核糖体合成完全相同多肽（提效）",
+      "name_zh": "多聚核糖体的图像判读",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -803,7 +866,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":5,"base_m":105}
+        "default_params": {
+          "title_zh": "多聚核糖体的图像判读",
+          "subtitle_zh": "密码子、翻译读框与肽链长度"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -812,7 +878,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t06",
-      "name_zh": "DNA 碱基数 : mRNA 碱基数 : 氨基酸数“至少 $6:3:1$”边界估算（考虑非编码区/内含子/终止密码）",
+      "name_zh": "编码区长度与最小碱基数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -843,7 +909,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":1,"base_m":130}
+        "default_params": {
+          "title_zh": "编码区长度与最小碱基数",
+          "subtitle_zh": "密码子、翻译读框与肽链长度"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -852,7 +921,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t07",
-      "name_zh": "完整中心法则 5 条信息流（含 RNA 复制、HIV 逆转录）在不同生物（细胞/DNA 病毒/逆转录病毒）的发生场所",
+      "name_zh": "中心法则中的信息传递",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -871,7 +940,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_prokaryote_virus_mix",
+        "hb_transcription_codon_mix",
         "hb_dna_base_pair_swap"
       ],
       "verifier_binding": {
@@ -881,7 +950,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":2,"base_m":155}
+        "default_params": {
+          "title_zh": "中心法则中的信息传递",
+          "subtitle_zh": "中心法则与基因控制性状"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -890,7 +962,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t07",
-      "name_zh": "基因间接控制（控酶合成→控代谢，如白化病/豌豆皱粒）vs 直接控制（控结构蛋白，如囊性纤维化/镰状贫血）",
+      "name_zh": "基因控制性状的路径",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -909,7 +981,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hb_concept_wording_causal_gap",
-        "hb_enzyme_eq_shift_vs_rate"
+        "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {
         "plugin": "biology",
@@ -918,7 +990,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":3,"base_m":180}
+        "default_params": {
+          "title_zh": "基因控制性状的路径",
+          "subtitle_zh": "中心法则与基因控制性状"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -927,7 +1002,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t07",
-      "name_zh": "基因与性状并非简单一一对应（一因多效、多因一效及基因与环境共同作用）实例论证",
+      "name_zh": "基因、环境和表型",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -946,7 +1021,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_epistasis_9331_testcross_err",
+        "hb_control_var_multi_change",
         "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {
@@ -956,7 +1031,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":4,"base_m":205}
+        "default_params": {
+          "title_zh": "基因、环境和表型",
+          "subtitle_zh": "中心法则与基因控制性状"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -965,7 +1043,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t08",
-      "name_zh": "表观遗传核心定义（基因碱基序列不变，基因表达与表型发生可遗传变化）与柳穿鱼/小鼠毛色案例",
+      "name_zh": "序列不变与可遗传的表达差异",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -994,7 +1072,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":5,"base_m":230}
+        "default_params": {
+          "title_zh": "序列不变与可遗传的表达差异",
+          "subtitle_zh": "表观遗传与表达调控"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1003,7 +1084,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t08",
-      "name_zh": "启动子区域高度甲基化抑制 RNA 聚合酶结合（降转录）及组蛋白乙酰化/甲基化调控因果链",
+      "name_zh": "染色质状态与转录水平",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1031,7 +1112,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":1,"base_m":255}
+        "default_params": {
+          "title_zh": "染色质状态与转录水平",
+          "subtitle_zh": "表观遗传与表达调控"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1040,7 +1124,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t08",
-      "name_zh": "设计亚硫酸氢盐测序或甲基转移酶抑制剂实验验证表型差异源于表观遗传而非碱基突变",
+      "name_zh": "区分序列差异与修饰差异",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1068,7 +1152,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":2,"base_m":280}
+        "default_params": {
+          "title_zh": "区分序列差异与修饰差异",
+          "subtitle_zh": "表观遗传与表达调控"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1077,7 +1164,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t09",
-      "name_zh": "碱基替换/增添/缺失对肽链长度的影响差异及基因突变不一定改变性状四原因（简并性/隐性等）",
+      "name_zh": "碱基变化与读框",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1107,7 +1194,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":3,"base_m":80}
+        "default_params": {
+          "title_zh": "碱基变化与读框",
+          "subtitle_zh": "基因突变、重组与细胞增殖调控"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1116,7 +1206,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t09",
-      "name_zh": "基因突变特征（普遍/随机/不定向/低频/多害少利）与细胞癌变（多基因原癌过表达+抑癌失活累积）",
+      "name_zh": "突变的不定向性与癌变",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 9,
@@ -1147,7 +1237,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":4,"base_m":105}
+        "default_params": {
+          "title_zh": "突变的不定向性与癌变",
+          "subtitle_zh": "基因突变、重组与细胞增殖调控"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1156,7 +1249,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t09",
-      "name_zh": "基因重组两途径（减 I 前期非姐妹互换、减 I 后期非同源自由组合）vs 基因突变（唯一产新基因）对比",
+      "name_zh": "基因突变与基因重组的来源及发生时期",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 9,
@@ -1187,7 +1280,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":5,"base_m":130}
+        "default_params": {
+          "title_zh": "基因突变与基因重组的来源及发生时期",
+          "subtitle_zh": "基因突变、重组与细胞增殖调控"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1196,7 +1292,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t10",
-      "name_zh": "染色体结构变异四型（缺失/重复/倒位/易位）与易位（非同源）vs 交叉互换（同源）显微区分",
+      "name_zh": "染色体结构变异的图像辨认",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1225,8 +1321,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":1,"base_m":155}
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "染色体结构变异的图像辨认",
+          "subtitle_zh": "染色体结构、组数与倍性"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1235,7 +1334,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t10",
-      "name_zh": "染色体组数三法判定（形态图/基因型字母同音数/总数÷形态数）及单倍体（配子直接发育）vs 多倍体辨析",
+      "name_zh": "染色体组与单倍体来源",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1265,8 +1364,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":2,"base_m":180}
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "染色体组与单倍体来源",
+          "subtitle_zh": "染色体结构、组数与倍性"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1275,7 +1377,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t10",
-      "name_zh": "三倍体无子西瓜育种杂交链（母本四倍体×父本二倍体→三倍体联会紊乱不育，授花粉促子房膨大）",
+      "name_zh": "三倍体果实与种子形成",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1304,8 +1406,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"dna_rep","cycles":3,"base_m":205}
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "三倍体果实与种子形成",
+          "subtitle_zh": "染色体结构、组数与倍性"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1314,7 +1419,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t10",
-      "name_zh": "必做实验：低温诱导植物细胞染色体数目变化（卡诺氏液固定+95%酒精冲洗2次+前期抑纺锤体）",
+      "name_zh": "低温与染色体分离",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1344,8 +1449,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_dna_pcr_sim_v1",
-        "default_params": {"mode":"pcr","cycles":4,"base_m":230}
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "低温与染色体分离",
+          "subtitle_zh": "染色体结构、组数与倍性"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1354,7 +1462,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t11",
-      "name_zh": "单基因、多基因（群体发病率高易受环境影响）与染色体异常遗传病（21三体产前羊水镜检）分类",
+      "name_zh": "遗传病分类与证据层次",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -1375,8 +1483,8 @@
         "h_bio.m6.k6"
       ],
       "misconception_codes": [
-        "hb_ploidy_monoploid_vs_haploid",
-        "hb_sex_linked_pedigree"
+        "hb_sex_linked_pedigree",
+        "hb_concept_wording_causal_gap"
       ],
       "verifier_binding": {
         "plugin": "biology",
@@ -1385,7 +1493,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_punnett_pedigree_v1",
-        "default_params": {"mode":"xlinked","mate":"self","epi":"151"}
+        "default_params": {
+          "title_zh": "遗传病分类与证据层次",
+          "subtitle_zh": "遗传病调查与育种原理"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1394,7 +1505,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t11",
-      "name_zh": "杂交育种、诱变育种、单倍体育种（花药离体+秋水仙素处理幼苗）与多倍体育种原理优缺点对比",
+      "name_zh": "育种方法与变异来源",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1425,7 +1536,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_punnett_pedigree_v1",
-        "default_params": {"mode":"monohybrid","mate":"random","epi":"none"}
+        "default_params": {
+          "title_zh": "育种方法与变异来源",
+          "subtitle_zh": "遗传病调查与育种原理"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1434,7 +1548,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t11",
-      "name_zh": "必做调查：人群遗传病发病率（随机大样本）vs 遗传方式（患者家系）及定向最速育种流程设计",
+      "name_zh": "群体调查与家系分析",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1455,7 +1569,7 @@
         "h_bio.m6.k6"
       ],
       "misconception_codes": [
-        "hb_breeding_ploidy_step",
+        "hb_exp_conclusion_overreach",
         "hb_control_var_multi_change"
       ],
       "verifier_binding": {
@@ -1465,7 +1579,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_punnett_pedigree_v1",
-        "default_params": {"mode":"mono","mate":"self","epi":"9331","title_zh":"必做调查：人群遗传病发病率（随机大样本）vs 遗传方式（患者家系）及定向最速育种流程设计"}
+        "default_params": {
+          "title_zh": "群体调查与家系分析",
+          "subtitle_zh": "遗传病调查与育种原理"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1474,7 +1591,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t12",
-      "name_zh": "化石/比较解剖/胚胎/分子水平进化证据及达尔文自然选择（不定向变异+定向选择）反拉马克误区",
+      "name_zh": "共同祖先与自然选择证据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1503,8 +1620,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
-        "default_params": {"mode":"growth_js","r_rate":0.5,"k_cap":500,"eff_pct":12}
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {
+          "title_zh": "共同祖先与自然选择证据",
+          "subtitle_zh": "进化证据、自然选择与基因频率"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1513,7 +1633,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t12",
-      "name_zh": "生物进化实质（种群基因频率改变）及由常染色体/伴 X 基因型个体数精确计算基因频率",
+      "name_zh": "种群基因频率的计数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1543,8 +1663,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
-        "default_params": {"mode":"growth_js","r_rate":0.6,"k_cap":600,"eff_pct":14}
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {
+          "title_zh": "种群基因频率的计数",
+          "subtitle_zh": "进化证据、自然选择与基因频率"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1553,7 +1676,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t12",
-      "name_zh": "探究自然选择对种群基因频率变化（抗生素抑菌圈逐代缩小）及淘汰隐性个体后基因频率变化计算",
+      "name_zh": "选择后的等位基因频率",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -1578,12 +1701,15 @@
       ],
       "verifier_binding": {
         "plugin": "biology",
-        "checker": "check_concept_rubric"
+        "checker": "check_hardy_weinberg"
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
-        "default_params": {"mode":"growth_js","r_rate":0.7,"k_cap":700,"eff_pct":16}
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {
+          "title_zh": "选择后的等位基因频率",
+          "subtitle_zh": "进化证据、自然选择与基因频率"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1592,7 +1718,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t13",
-      "name_zh": "生殖隔离为新物种形成必要标志；地理隔离非必要条件（多倍体可一步形成生殖隔离）辨析",
+      "name_zh": "地理隔离与生殖隔离",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -1622,8 +1748,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
-        "default_params": {"mode":"growth_js","r_rate":0.8,"k_cap":800,"eff_pct":18}
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "地理隔离与生殖隔离",
+          "subtitle_zh": "隔离、协同进化与物种形成"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1632,7 +1761,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t13",
-      "name_zh": "物种间（捕食者精明捕食/传粉互惠）与生物-无机环境协同进化形成三层次生物多样性",
+      "name_zh": "协同进化与多样性层次",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1661,8 +1790,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
-        "default_params": {"mode":"predator_prey","r_rate":0.9,"k_cap":900,"eff_pct":20}
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "协同进化与多样性层次",
+          "subtitle_zh": "隔离、协同进化与物种形成"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1671,7 +1803,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u07",
       "topic_id": "h_bio.u07.t13",
-      "name_zh": "结合加拉帕戈斯地雀/人工选择家禽案例区分“生物已进化（频率变）”与“形成新物种（生殖隔离）”",
+      "name_zh": "频率变化与物种形成",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1700,8 +1832,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_population_ecosystem_flow_v1",
-        "default_params": {"mode":"growth_js","r_rate":0.3,"k_cap":300,"eff_pct":10}
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "频率变化与物种形成",
+          "subtitle_zh": "隔离、协同进化与物种形成"
+        }
       },
       "template_quality": "dedicated_verified"
     }

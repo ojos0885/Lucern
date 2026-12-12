@@ -6,7 +6,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t01",
-      "name_zh": "细胞周期前提（连续分裂细胞）、扇形/线段图起点终点判读（间期在前且占 90%–95%）",
+      "name_zh": "细胞周期的起止",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -36,7 +36,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":2}
+        "default_params": {
+          "title_zh": "细胞周期的起止",
+          "stage": 0,
+          "div_type": "mitosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +49,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t01",
-      "name_zh": "间期 $G_1/S/G_2$ 物质变化及 DNA 复制抑制剂（如胸苷阻断）后细胞周期同步化计算",
+      "name_zh": "间期复制与细胞数量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -75,7 +79,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":5}
+        "default_params": {
+          "title_zh": "间期复制与细胞数量",
+          "stage": 1,
+          "div_type": "mitosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -84,7 +92,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t01",
-      "name_zh": "高度分化细胞（神经/成熟叶肉）与减数分裂细胞均无细胞周期反例辨析",
+      "name_zh": "连续分裂与退出周期",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -114,7 +122,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":4}
+        "default_params": {
+          "title_zh": "连续分裂与退出周期",
+          "subtitle_zh": "细胞周期的起止与间期"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -123,7 +134,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t02",
-      "name_zh": "前/中/后/末四期核心事件（中期赤道板最清晰、后期着丝粒分裂染色体加倍）与意义",
+      "name_zh": "动植物有丝分裂各时期的形态标志",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -153,7 +164,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":3}
+        "default_params": {
+          "title_zh": "动植物有丝分裂各时期的形态标志",
+          "stage": 3,
+          "div_type": "mitosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -162,7 +177,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t02",
-      "name_zh": "动植物有丝分裂前期（纺锤体形成方式）与末期（细胞板+高尔基体 vs 细胞膜缢裂）差异",
+      "name_zh": "动植物细胞的分裂差异",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 9,
@@ -193,7 +208,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":2}
+        "default_params": {
+          "title_zh": "动植物细胞的分裂差异",
+          "subtitle_zh": "有丝分裂的时期与动植物差异"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -202,7 +220,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t02",
-      "name_zh": "参与有丝分裂的细胞器分工（核糖体/线粒体/中心体/高尔基体）与无丝分裂特例辨析",
+      "name_zh": "分裂过程中的细胞器分工",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 9,
@@ -232,7 +250,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":4}
+        "default_params": {
+          "title_zh": "分裂过程中的细胞器分工",
+          "subtitle_zh": "有丝分裂的时期与动植物差异"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -241,7 +262,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t03",
-      "name_zh": "装片制备“解离→漂洗→染色→制片”四步试剂作用与严禁颠倒（防酸碱中和染色失败）",
+      "name_zh": "根尖装片各步骤的作用",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -269,7 +290,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":0}
+        "default_params": {
+          "title_zh": "根尖装片各步骤的作用",
+          "subtitle_zh": "根尖分生区装片的图像证据"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -278,7 +302,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t03",
-      "name_zh": "分生区细胞特征识别（正方形排列紧密）及解离致死故不可观察同一细胞连续分裂",
+      "name_zh": "静态装片与分裂顺序",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -307,7 +331,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":1}
+        "default_params": {
+          "title_zh": "静态装片与分裂顺序",
+          "stage": 2,
+          "div_type": "mitosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -316,7 +344,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t03",
-      "name_zh": "由多视野统计各时期细胞数目比例估算有丝分裂各时期相对持续时间",
+      "name_zh": "从细胞比例估计持续时间",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -345,7 +373,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":5}
+        "default_params": {
+          "title_zh": "从细胞比例估计持续时间",
+          "subtitle_zh": "根尖分生区装片的图像证据"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -354,7 +385,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t03",
-      "name_zh": "装片细胞重叠、染色极浅或全视野无分裂期细胞的实验异常原因排查",
+      "name_zh": "显微观察的异常排查",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -382,7 +413,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":7}
+        "default_params": {
+          "title_zh": "显微观察的异常排查",
+          "subtitle_zh": "根尖分生区装片的图像证据"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -391,7 +425,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t04",
-      "name_zh": "有丝分裂各时期染色体数（看着丝粒）、染色单体数（有则 $4n$，后末为 0）与核 DNA 数表",
+      "name_zh": "有丝分裂中染色体、核 DNA 分子与染色单体计数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -419,7 +453,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":0}
+        "default_params": {
+          "title_zh": "有丝分裂中染色体、核 DNA 分子与染色单体计数",
+          "stage": 4,
+          "div_type": "mitosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -428,7 +466,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t04",
-      "name_zh": "“一个细胞核 DNA 含量”曲线 vs “每条染色体上 DNA 含量（$1\\to 2\\to 1$）”折线拐点辨析",
+      "name_zh": "区分每条染色体与每个细胞的曲线",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -456,7 +494,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":6}
+        "default_params": {
+          "title_zh": "区分每条染色体与每个细胞的曲线",
+          "stage": 5,
+          "div_type": "mitosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -465,7 +507,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t04",
-      "name_zh": "流式细胞术核 DNA 含量分布柱状图（2C/2C–4C/4C 峰）反推细胞周期阻滞药物作用时期",
+      "name_zh": "流式图中的核 DNA 含量",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -494,7 +536,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":8}
+        "default_params": {
+          "title_zh": "流式图中的核 DNA 含量",
+          "stage": 1,
+          "div_type": "mitosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -503,7 +549,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t05",
-      "name_zh": "细胞分化实质（基因选择性表达：核 DNA 不变、mRNA 与特异蛋白变）与管家/奢侈基因辨析",
+      "name_zh": "基因选择性表达与细胞分化",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -534,7 +580,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"细胞分化实质（基因选择性表达：核 DNA 不变、mRNA 与特异蛋白变）与管家/奢侈基因辨析"}
+        "default_params": {
+          "title_zh": "基因选择性表达与细胞分化",
+          "subtitle_zh": "细胞分化、全能性与干细胞"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -543,7 +592,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t05",
-      "name_zh": "细胞全能性判断金标准（发育成完整个体或各种细胞）与动物体细胞核全能性对比",
+      "name_zh": "细胞全能性的证据",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -573,7 +622,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":1}
+        "default_params": {
+          "title_zh": "细胞全能性的证据",
+          "subtitle_zh": "细胞分化、全能性与干细胞"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -582,7 +634,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t05",
-      "name_zh": "胚胎干细胞、成体干细胞与 iPS 诱导多能干细胞分化潜能排序与医学前景",
+      "name_zh": "干细胞与分化潜能",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -603,7 +655,7 @@
       ],
       "misconception_codes": [
         "hb_cell_diff_totipotency",
-        "hb_apoptosis_autophagy_cancer_err"
+        "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {
         "plugin": "biology",
@@ -612,7 +664,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":6,"title_zh":"胚胎干细胞、成体干细胞与 iPS 诱导多能干细胞分化潜能排序与医学前景"}
+        "default_params": {
+          "title_zh": "干细胞与分化潜能",
+          "subtitle_zh": "细胞分化、全能性与干细胞"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -621,7 +676,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t06",
-      "name_zh": "细胞衰老“一大一小一多两低”特征及自由基学说、端粒学说核心机理",
+      "name_zh": "衰老细胞的变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -651,7 +706,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":7}
+        "default_params": {
+          "title_zh": "衰老细胞的变化",
+          "subtitle_zh": "衰老、自噬与细胞死亡"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -660,7 +718,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t06",
-      "name_zh": "细胞凋亡（基因调控主动程序死亡，有利）vs 细胞坏死（病理被动受损）与溶酶体自噬关系",
+      "name_zh": "凋亡、坏死与自噬",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -691,7 +749,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":8,"title_zh":"细胞凋亡（基因调控主动程序死亡，有利）vs 细胞坏死（病理被动受损）与溶酶体自噬关系"}
+        "default_params": {
+          "title_zh": "凋亡、坏死与自噬",
+          "subtitle_zh": "衰老、自噬与细胞死亡"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -700,7 +761,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u04",
       "topic_id": "h_bio.u04.t06",
-      "name_zh": "结合蝌蚪尾消失、被病毒感染靶细胞裂解与炎症坏死实例论证凋亡对稳态意义",
+      "name_zh": "程序性死亡与稳态",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -730,7 +791,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":3}
+        "default_params": {
+          "title_zh": "程序性死亡与稳态",
+          "subtitle_zh": "衰老、自噬与细胞死亡"
+        }
       },
       "template_quality": "dedicated_verified"
     }
