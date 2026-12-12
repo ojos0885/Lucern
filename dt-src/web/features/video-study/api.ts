@@ -87,6 +87,7 @@ export async function upsertLectureCheckpoint(payload: {
   provider?: LectureProvider;
   episode?: number;
   current_seconds?: number;
+  position_verified?: boolean;
   playback_rate?: number;
   scroll_y?: number;
   workspace_id?: string;
@@ -100,6 +101,7 @@ export async function upsertLectureCheckpoint(payload: {
         provider: payload.provider ?? "youtube",
         episode: payload.episode ?? 1,
         current_seconds: payload.current_seconds ?? 0,
+        ...(payload.position_verified ? { position_verified: true } : {}),
         playback_rate: payload.playback_rate ?? 1,
         scroll_y: payload.scroll_y ?? 0,
         workspace_id: payload.workspace_id ?? "",
@@ -170,7 +172,7 @@ export async function appendMaterialTranscriptCues(
 
 export async function listMaterialTranscriptCues(
   materialId: string,
-  options?: { offset?: number; limit?: number; q?: string },
+  options?: { offset?: number; limit?: number; q?: string; strict?: boolean },
 ): Promise<{ total_count: number; cues: PersistedTranscriptCue[] }> {
   try {
     const data = await apiRequest(
@@ -190,7 +192,8 @@ export async function listMaterialTranscriptCues(
       total_count: Number(data?.total_count ?? 0),
       cues: Array.isArray(data?.cues) ? (data.cues as PersistedTranscriptCue[]) : [],
     };
-  } catch {
+  } catch (error) {
+    if (options?.strict) throw error;
     return { total_count: 0, cues: [] };
   }
 }

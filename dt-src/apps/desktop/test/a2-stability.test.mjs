@@ -179,6 +179,9 @@ test('C-10: --quit-if-running avoids before-quit deadlock and NSIS installer.nsi
   const nsi = await readFile(path.join(desktopRoot, 'platforms/windows-x64/installer.nsi'), 'utf8');
   assert.match(nsi, /!macro GracefulStopLucern/);
   assert.match(nsi, /--quit-if-running/);
+  assert.doesNotMatch(nsi, /taskkill|_force_kill/i);
+  assert.match(nsi, /ConvertFrom-Json.*\.supports_quit_flag.*-is \[bool\].*-eq \$\$true/);
+  assert.match(nsi, /_poll_timeout_\$\{_GSL_UID\}:[\s\S]*CLOSE_RETRY[\s\S]*Abort/);
   assert.match(nsi, /!insertmacro GracefulStopLucern/);
   assert.match(nsi, /UninstPage custom un\.DataCleanupPage un\.DataCleanupPageLeave/);
   assert.match(nsi, /BST_UNCHECKED/);

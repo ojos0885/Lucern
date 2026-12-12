@@ -289,7 +289,6 @@ def extract_navigation(raw_html: str, base_url: str) -> list[dict]:
     Must be called on the **raw** HTML (before :func:`extract_article_markdown`
     strips ``nav``/``aside`` elements).
     """
-    from urllib.parse import urljoin, urlparse
 
     try:
         tree = _parse_html_tree(raw_html)
@@ -319,7 +318,7 @@ def extract_navigation(raw_html: str, base_url: str) -> list[dict]:
                 lower = href.lower()
                 if lower.startswith(("javascript:", "mailto:", "tel:", "data:")):
                     continue
-                absolute = urljoin(base_url, href.split("#")[0])
+                absolute = _normalise_captured_url(href.split("#")[0], base_url)
                 parsed = urlparse(absolute)
                 if parsed.scheme.lower() not in ("http", "https"):
                     continue
@@ -683,7 +682,7 @@ def _element_to_markdown(el, base_url: str = "") -> str:
                 parts.append(f"\n\n{table_md}\n\n")
         elif tag == "a":
             href = child.get("href", "")
-            link_text = child.text_content().strip()
+            link_text = child.text_content().strip() or text.strip()
             if href and link_text and not href.startswith("#"):
                 href = _normalise_captured_url(href, base_url)
                 parts.append(f"[{link_text}]({href})")

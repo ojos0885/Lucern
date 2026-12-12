@@ -10,12 +10,20 @@ spawning duplicate `.md` files. Board snapshots are copied as clean relative ass
 from __future__ import annotations
 
 import base64
+from dataclasses import replace
 import hashlib
 import re
 import time
 from typing import Any
 
-from deeptutor.video_learning.canonical_url import canonicalize_lecture_url
+from deeptutor.reading.models import ReadingUpgradeConflict
+from deeptutor.video_learning.canonical_url import (
+    LectureIdentityError,
+    bilibili_identity,
+    canonicalize_lecture_url,
+    legacy_disk_root,
+    require_resolved_lecture,
+)
 from deeptutor.video_learning.lecture_workbench import (
     PROVIDER_LABELS_EN,
     PROVIDER_LABELS_ZH,
@@ -30,8 +38,44 @@ from deeptutor.video_learning.lecture_workbench import (
 def deterministic_guide_material_id(provider: str, source_url: str, title: str = "") -> str:
     """Compute a stable 16-hex material_id for a lecture's illustrated Reading Library guide."""
     canon = canonicalize_lecture_url(provider, source_url) if source_url.strip() else title.strip()
+    return _guide_id(provider, canon)
+
+
+def _guide_id(provider: str, canon: str) -> str:
     seed = f"lecture-guide:{(provider or 'local').strip().lower()}:{canon}"
     return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
+
+
+class GuideArchiveError(RuntimeError):
+    """Safe progress information for a retry. No success URL before verification."""
+
+    def __init__(self, guide_id: str, stage: str, workspace_id: str) -> None:
+        self.guide_id = guide_id
+        self.stage = stage
+        self.workspace_id = workspace_id
+        super().__init__(f"Lecture guide {guide_id} failed at {stage}.")
+
+
+def _same_guide(store: Any, guide_id: str, units: list[str], assets: dict[str, bytes]) -> bool:
+    # Compare the durable body itself so restart after any stage needs no second journal.
+    if not store.has_manifest(guide_id):
+        return False
+    current = store.manifest(guide_id)
+    if current.extractor != "lecture-guide-archive" or current.unit_count != len(units):
+        return False
+    for i, unit in enumerate(units, 1):
+        saved = store.unit_text(guide_id, i).strip()
+        wanted = unit.strip()
+        if i == 1:
+            stamp = r"(?m)^- \*\*(?:整理时间|Captured At)\*\*: \d{4}-\d{2}-\d{2} \d{2}:\d{2}$"
+            saved, wanted = re.sub(stamp, "", saved, count=1), re.sub(stamp, "", wanted, count=1)
+        if saved != wanted:
+            return False
+    for name, data in assets.items():
+        path = store._dir(guide_id) / "assets" / name
+        if not path.is_file() or path.read_bytes() != data:
+            return False
+    return True
 
 
 def _decode_data_url_bytes(raw: str) -> bytes | None:
@@ -69,8 +113,25 @@ def archive_lecture_guide_idempotent(
     """Build an illustrated Markdown lecture guide and upsert it idempotently via `ingest_units`."""
     zh = (language or "zh").lower().startswith("zh")
     clean_title = (title or ("网课讲义" if zh else "Lecture Notes")).strip()[:160]
-    canon_url = canonicalize_lecture_url(provider, source_url) if source_url.strip() else ""
-    guide_id = deterministic_guide_material_id(provider, canon_url or source_url, clean_title)
+    source_url = source_url.strip()
+    source_material_id = source_material_id.strip()
+    require_resolved_lecture(source_url)
+    if source_material_id.startswith("bili_") and provider != "bilibili":
+        raise LectureIdentityError("The source material is a Bilibili episode.")
+    if provider == "bilibili" and (source_url or source_material_id):
+        if not source_url and source_material_id and reading_store.has_manifest(source_material_id):
+            source_url = reading_store.manifest(source_material_id).source_url or ""
+        _, _, canon_url = bilibili_identity(source_url, material_id=source_material_id)
+    else:
+        canon_url = canonicalize_lecture_url(provider, source_url) if source_url else ""
+    if legacy_disk_root(provider, canon_url):
+        raise LectureIdentityError("Select a specific netdisk file before saving.")
+    if provider in {"baidu_pan", "quark_pan"} and source_material_id:
+        key = hashlib.sha1(f"{provider}|{canon_url}".encode(), usedforsecurity=False).hexdigest()[:12]
+        if not re.fullmatch(rf"lec_{provider}_{key}_p[1-9][0-9]{{0,2}}", source_material_id):
+            raise LectureIdentityError("The netdisk file no longer matches its material.")
+    guide_id = _guide_id(provider, canon_url or clean_title)
+    target_ws = workspace_id.strip() or f"rw_guide_{guide_id}"
 
     provider_label = (
         PROVIDER_LABELS_ZH.get(provider, provider)
@@ -94,7 +155,7 @@ def archive_lecture_guide_idempotent(
     board_entries: list[dict[str, Any]] = []
 
     # 1. Pull real full-res board JPEGs from source material's keyframes/ directory (zero Base64)
-    if source_material_id and reading_store is not None:
+    if source_material_id and reading_store is not None and reading_store.has_manifest(source_material_id):
         try:
             from deeptutor.reading.video_keyframes import (
                 _keyframes_dir,
@@ -128,13 +189,8 @@ def archive_lecture_guide_idempotent(
                         "asset_name": asset_name,
                     }
                 )
-            for kf_id in archived_kf_ids:
-                try:
-                    patch_video_keyframe(reading_store, source_material_id, kf_id, archived=True)
-                except Exception:
-                    pass
-        except Exception:
-            pass
+        except Exception as exc:
+            raise GuideArchiveError(guide_id, "assets", target_ws) from exc
 
     # 2. Include user blackboard notes (extracting any inline image cleanly into assets/)
     for note in blackboard_notes or []:
@@ -227,35 +283,55 @@ def archive_lecture_guide_idempotent(
     filename = f"{safe_slug}.md"
     display_title = f"[{'网课讲义' if zh else 'Lecture'}] {clean_title}"
 
-    manifest = reading_store.ingest_units(
-        guide_id,
-        filename=filename,
-        units=units,
-        unit="section",
-        title=display_title,
-        mime="text/markdown",
-        extractor="lecture-guide-archive",
-        render_mode="text",
-        content_format="web_markdown",
-        source_type="lecture_guide",
-        source_url=canon_url or source_url.strip(),
-        assets=assets or None,
-    )
-    catalog.register_manifest(manifest)
+    stage = "body"
     try:
-        catalog.rename_material(manifest.material_id, display_title)
-    except Exception:
-        pass
+        # ReadingStore's per-material lease is reentrant across ingest_units.
+        with reading_store._locked(guide_id):
+            unchanged = _same_guide(reading_store, guide_id, units, assets)
+            if unchanged:
+                manifest = reading_store.manifest(guide_id)
+            else:
+                manifest = reading_store.ingest_units(
+                    guide_id, filename=filename, units=units, unit="section",
+                    title=display_title, mime="text/markdown", extractor="lecture-guide-archive",
+                    render_mode="text", content_format="web_markdown", source_type="lecture_guide",
+                    source_url=canon_url, assets=assets or None,
+                )
+            if manifest.material_id != guide_id or not reading_store.has_manifest(guide_id):
+                raise RuntimeError("Guide body was not committed.")
 
-    target_ws = (workspace_id or "").strip()
-    if target_ws and catalog.get_workspace(target_ws) is not None:
-        try:
-            catalog.add_material(target_ws, manifest.material_id)
-        except Exception:
-            pass
-    else:
-        ws = catalog.create_workspace(display_title, [manifest.material_id])
-        target_ws = ws.workspace_id
+            stage = "registration"
+            registered = catalog.get_material(guide_id)
+            if not unchanged or registered is None or registered.title != display_title:
+                # ReadingStore overlays the previous catalog title on manifest reads.
+                catalog.register_manifest(replace(manifest, title=display_title, filename=filename))
+                registered = catalog.get_material(guide_id)
+            if registered is None or registered.material_id != guide_id:
+                raise RuntimeError("Guide registration was not committed.")
+
+            stage = "workspace"
+            workspace = catalog.get_workspace(target_ws)
+            if workspace is None and not workspace_id.strip():
+                workspace = catalog.create_workspace(
+                    display_title, [guide_id], workspace_id=target_ws, reuse_on_retry=True
+                )
+            if workspace is None:
+                raise RuntimeError("Target workspace does not exist.")
+            if not any(tab.material.material_id == guide_id for tab in workspace.tabs):
+                catalog.add_material(target_ws, guide_id)
+            confirmed = catalog.get_workspace(target_ws)
+            if not confirmed or not any(tab.material.material_id == guide_id for tab in confirmed.tabs):
+                raise RuntimeError("Guide membership was not committed.")
+
+            stage = "keyframes"
+            for kf_id in archived_kf_ids:
+                result = patch_video_keyframe(reading_store, source_material_id, kf_id, archived=True)
+                if not any(k.get("id") == kf_id and k.get("archived") for k in result["items"]):
+                    raise RuntimeError("Board archive was not confirmed.")
+    except ReadingUpgradeConflict:
+        raise
+    except Exception as exc:
+        raise GuideArchiveError(guide_id, stage, target_ws) from exc
 
     return {
         "ok": True,

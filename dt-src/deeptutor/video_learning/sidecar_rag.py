@@ -13,6 +13,9 @@ Security invariants:
 from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
+import contextvars
+import threading
 import logging
 from pathlib import Path
 import re
@@ -253,6 +256,11 @@ def _sync_assemble_four_layer_context(
     }
 
 
+_RETRIEVAL_LIMIT = 3
+_retrieval_pool = ThreadPoolExecutor(max_workers=_RETRIEVAL_LIMIT, thread_name_prefix="sidecar-rag")
+_retrieval_slots = threading.BoundedSemaphore(_RETRIEVAL_LIMIT)
+
+
 async def assemble_sidecar_rag_context(
     *,
     question: str,
@@ -270,34 +278,37 @@ async def assemble_sidecar_rag_context(
     timeout_seconds: float = 1.2,
 ) -> dict[str, Any]:
     """Hard-bounded (<=1.2s) 4-layer cross-material RAG context assembly for Sidecar Ask."""
-    try:
-        return await asyncio.wait_for(
-            asyncio.to_thread(
-                _sync_assemble_four_layer_context,
-                question=question,
-                timestamp_seconds=timestamp_seconds,
-                recent_subtitles=recent_subtitles,
-                board_ocr=board_ocr,
-                workspace_id=workspace_id,
-                material_id=material_id,
-                rag_mode=rag_mode,
-                include_cognition=include_cognition,
-                reading_store=reading_store,
-                catalog=catalog,
-                session_db_path=session_db_path,
-                acl_allowed_ids=acl_allowed_ids,
-            ),
-            timeout=max(0.2, float(timeout_seconds)),
-        )
-    except TimeoutError:
-        logger.warning("Sidecar RAG exceeded %.2fs hard timeout; degrading gracefully", timeout_seconds)
-        fallback = (
+    def fallback(reason: str) -> dict[str, Any]:
+        context = (
             wrap_untrusted_document(recent_subtitles.strip()[:2400], source="lecture_transcript")
-            if recent_subtitles.strip()
-            else ""
+            if recent_subtitles.strip() else ""
         )
         return {
-            "context_block": fallback,
-            "citations": [],
-            "stats": {"textbook_hits": 0, "margin_note_hits": 0, "weakness_hits": 0, "transcript_hits": 0, "timed_out": True},
+            "context_block": context, "citations": [],
+            "stats": {"textbook_hits": 0, "margin_note_hits": 0, "weakness_hits": 0,
+                      "transcript_hits": 0, "timed_out": reason == "timeout", "degraded": reason},
         }
+
+    if rag_mode == "off":
+        return fallback("off")
+    if not _retrieval_slots.acquire(blocking=False):
+        return fallback("busy")
+    try:
+        future = _retrieval_pool.submit(
+            contextvars.copy_context().run, _sync_assemble_four_layer_context,
+            question=question, timestamp_seconds=timestamp_seconds,
+            recent_subtitles=recent_subtitles, board_ocr=board_ocr,
+            workspace_id=workspace_id, material_id=material_id, rag_mode=rag_mode,
+            include_cognition=include_cognition, reading_store=reading_store,
+            catalog=catalog, session_db_path=session_db_path, acl_allowed_ids=acl_allowed_ids,
+        )
+    except Exception:
+        _retrieval_slots.release()
+        raise
+    # A caller timeout does not stop a running thread. Only the real future
+    # releases capacity, including when the awaiting task has been cancelled.
+    future.add_done_callback(lambda _: _retrieval_slots.release())
+    try:
+        return await asyncio.wait_for(asyncio.wrap_future(future), timeout=max(0.01, timeout_seconds))
+    except TimeoutError:
+        return fallback("timeout")

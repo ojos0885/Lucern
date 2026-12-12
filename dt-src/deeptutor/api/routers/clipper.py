@@ -28,6 +28,7 @@ from deeptutor.api.local_origin_guard import (
     is_loopback_hostname,
 )
 from deeptutor.api.routers.auth import require_admin
+from deeptutor.services.clipper_idempotency import ClipConflict, save_clip
 from deeptutor.services.clipper_tokens import (
     CLIPPER_TOKEN_PREFIX,
     list_clipper_tokens,
@@ -92,6 +93,7 @@ class ClipperIngestRequest(BaseModel):
     title: str = Field(default="", max_length=200)
     excerpt: str = Field(default="", max_length=8000)
     tags: list[str] = Field(default_factory=list, max_length=10)
+    operation_id: str = Field(default="", max_length=96, pattern=r"^(?:[A-Za-z0-9][A-Za-z0-9._:-]*)?$")
 
 
 @router.post(
@@ -186,26 +188,29 @@ def clipper_ingest(
     detected_id = _detect_academic_identifier(payload.url, payload.excerpt)
     clean_tags = list(dict.fromkeys([*payload.tags, "clipper", *(["paper"] if detected_id else [])]))[:10]
 
-    sync_store = DeterministicSyncStore()
     try:
-        saved, _applied, hwm = sync_store.upsert_captures(
-            [
-                {
-                    "kind": "web_clip",
-                    "title": payload.title.strip() or payload.url.strip(),
-                    "content": payload.excerpt.strip(),
-                    "source_url": payload.url.strip(),
-                    "tags": clean_tags,
-                    "device_id": f"clipper:{token_rec.token_id}",
-                }
-            ]
+        capture_id, hwm = save_clip(
+            DeterministicSyncStore(),
+            {
+                "kind": "web_clip",
+                "title": payload.title.strip() or payload.url.strip(),
+                "content": payload.excerpt.strip(),
+                "source_url": payload.url.strip(),
+                "tags": clean_tags,
+                "device_id": f"clipper:{token_rec.token_id}",
+            },
+            token_id=token_rec.token_id,
+            operation_id=payload.operation_id,
+            payload=payload.model_dump(exclude={"operation_id"}),
         )
+    except ClipConflict as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     return {
         "ok": True,
-        "capture_id": saved[0].id if saved else "",
+        "capture_id": capture_id,
         "detected_academic_id": detected_id,
         "lamport_hwm": hwm,
         "scope": token_rec.scope,

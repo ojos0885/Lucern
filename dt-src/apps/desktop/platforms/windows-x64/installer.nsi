@@ -1,4 +1,4 @@
-; Lucern · 澄灯 for Windows installer. Built by package.mjs, which defines
+﻿; Lucern · 澄灯 for Windows installer. Built by package.mjs, which defines
 ; SOURCE (packaged app folder), OUTFILE, ICON, VERSION and FILEVERSION.
 ; Installs for the current user only, so no administrator prompt.
 
@@ -7,6 +7,8 @@ Unicode true
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
+!include "${PAYLOAD}"
+AllowSkipFiles off
 
 !define APP "Lucern"
 !define EXE "Lucern.exe"
@@ -41,8 +43,17 @@ UninstPage custom un.DataCleanupPage un.DataCleanupPageLeave
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
-LangString FORCE_STOP_PROMPT ${LANG_ENGLISH} "Lucern is still saving data in the background or not responding. Force close it to continue?"
-LangString FORCE_STOP_PROMPT ${LANG_SIMPCHINESE} "Lucern 仍在后台保存数据或无响应，是否强制关闭以继续？"
+LangString CLOSE_RETRY ${LANG_ENGLISH} "Lucern is still in use. Close Lucern, including its tray icon, then retry. The existing installation has been preserved."
+LangString CLOSE_RETRY ${LANG_SIMPCHINESE} "Lucern 仍被占用。请从系统托盘退出 Lucern 后重试。原安装文件已保留。"
+LangString INSTALL_FAILED ${LANG_ENGLISH} "Could not install Lucern. Check disk space, close Lucern and retry in a dedicated folder."
+LangString INSTALL_FAILED ${LANG_SIMPCHINESE} "安装未完成。请检查磁盘空间，退出 Lucern 后在专用目录重试。"
+Var TransactionDir
+Var StageDir
+Var BackupDir
+Var RestoreFailed
+Var ExistingApp
+LangString RESTORE_FAILED ${LANG_ENGLISH} "Close other programs. Files still in use could not be restored. The backup is in $BackupDir."
+LangString RESTORE_FAILED ${LANG_SIMPCHINESE} "部分文件仍被占用，未能自动还原。请关闭其他程序。原文件备份位于 $BackupDir。"
 LangString UN_DATA_TITLE ${LANG_ENGLISH} "Learning Data Options"
 LangString UN_DATA_TITLE ${LANG_SIMPCHINESE} "学习数据清理选项"
 LangString UN_DATA_SUBTITLE ${LANG_ENGLISH} "Runtime caches are cleaned automatically. Your notes, quizzes, knowledge bases, offline AI models, and settings are preserved by default."
@@ -96,27 +107,24 @@ FunctionEnd
   !define _GSL_UID ${__LINE__}
   IfFileExists "$INSTDIR\${EXE}" 0 _lucern_stop_done_${_GSL_UID}
     DetailPrint "Closing Lucern gracefully..."
-    nsExec::ExecToLog '"$INSTDIR\${EXE}" --quit-if-running'
-    Pop $0
-    ; Determine whether running desktop runtime declares supports_quit_flag: true
-    StrCpy $R1 96 ; 96 * 500ms = 48s (covers main.mjs safetyExit 44s)
-    IfFileExists "$LOCALAPPDATA\Lucern\workspace\data\user\.runtime\desktop-runtime.json" _check_flag_${_GSL_UID}
-    IfFileExists "$LOCALAPPDATA\Open DeepTutor\workspace\data\user\.runtime\desktop-runtime.json" _check_flag_legacy_${_GSL_UID}
-    ; Pre-A2 or already stopped: short 5s poll window (10 * 500ms)
+    ; Read a JSON boolean, before the running process can remove its lock.
+    ; Malformed, absent, false and string values get the short wait budget.
     StrCpy $R1 10
-    Goto _poll_lock_${_GSL_UID}
-  _check_flag_${_GSL_UID}:
-    StrCpy $R1 96
-    Goto _poll_lock_${_GSL_UID}
-  _check_flag_legacy_${_GSL_UID}:
-    StrCpy $R1 96
+    nsExec::ExecToStack /TIMEOUT=5000 `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "foreach ($$app in 'Lucern','Open DeepTutor') { try { $$p = Join-Path $$env:LOCALAPPDATA ($$app + '\workspace\data\user\.runtime\desktop-runtime.json'); $$flag = (Get-Content -Raw -Encoding UTF8 -LiteralPath $$p -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop).supports_quit_flag; if ($$flag -is [bool] -and $$flag -eq $$true) { exit 0 } } catch {} }; exit 1"`
+    Pop $0
+    Pop $1
+    ${If} $0 == "0"
+      StrCpy $R1 96
+    ${EndIf}
+    nsExec::ExecToLog /TIMEOUT=5000 '"$INSTDIR\${EXE}" --quit-if-running'
+    Pop $0
   _poll_lock_${_GSL_UID}:
     StrCpy $R0 0
   _poll_loop_${_GSL_UID}:
-    ClearErrors
-    FileOpen $R2 "$INSTDIR\${EXE}" a
-    IfErrors _still_locked_${_GSL_UID}
-    FileClose $R2
+    ; Exclusive GENERIC_WRITE + OPEN_EXISTING. Never create a missing exe.
+    System::Call 'kernel32::CreateFileW(w "$INSTDIR\${EXE}", i 0x40000000, i 0, p 0, i 3, i 0, p 0) p .r2'
+    StrCmp $2 -1 _still_locked_${_GSL_UID}
+    System::Call 'kernel32::CloseHandle(p r2)'
     Goto _lucern_stop_done_${_GSL_UID}
   _still_locked_${_GSL_UID}:
     IntOp $R0 $R0 + 1
@@ -124,13 +132,10 @@ FunctionEnd
     Sleep 500
     Goto _poll_loop_${_GSL_UID}
   _poll_timeout_${_GSL_UID}:
-    IfSilent _force_kill_${_GSL_UID}
-    MessageBox MB_YESNO|MB_ICONEXCLAMATION $(FORCE_STOP_PROMPT) IDYES _force_kill_${_GSL_UID}
+    DetailPrint "$(CLOSE_RETRY)"
+    MessageBox MB_OK|MB_ICONSTOP "$(CLOSE_RETRY)" /SD IDOK
+    SetErrorLevel 2
     Abort
-  _force_kill_${_GSL_UID}:
-    nsExec::ExecToLog '"$SYSDIR\taskkill.exe" /IM "${EXE}" /T /F'
-    Pop $0
-    Sleep 3000
   _lucern_stop_done_${_GSL_UID}:
   !undef _GSL_UID
 !macroend
@@ -235,19 +240,116 @@ FunctionEnd
   Delete "$INSTDIR\version"
 !macroend
 
+; The build expands Payload only for shipped names. A fresh install refuses
+; collisions, including in a non-empty directory chosen by the user.
+!macro CheckEntry Entry
+  IfFileExists "$StageDir\${Entry}" 0 install_failed
+  ${If} $ExistingApp != "1"
+    IfFileExists "$INSTDIR\${Entry}" install_failed
+  ${EndIf}
+!macroend
+
+; Keep two LIFO journals. Push a name only AFTER a successful same-volume
+; rename, so a locked entry can never cause an untouched file to be removed.
+!macro BackupEntry Entry
+  ${If} ${FileExists} "$INSTDIR\${Entry}"
+    ClearErrors
+    Rename "$INSTDIR\${Entry}" "$BackupDir\${Entry}"
+    IfErrors rollback_old
+    Push "${Entry}"
+  ${EndIf}
+!macroend
+
+!macro PublishEntry Entry
+  ClearErrors
+  Rename "$StageDir\${Entry}" "$INSTDIR\${Entry}"
+  IfErrors rollback_new
+  Push "${Entry}"
+!macroend
+
+!macro CheckPayload Root Failure
+  IfFileExists "${Root}\${EXE}" 0 ${Failure}
+  IfFileExists "${Root}\resources\*.*" 0 ${Failure}
+  IfFileExists "${Root}\resources\seed\runtime.json" 0 ${Failure}
+  IfFileExists "${Root}\resources\runtime\*.*" 0 ${Failure}
+!macroend
+
+Function CleanupTransaction
+  ${If} $TransactionDir != ""
+    SetOutPath "$INSTDIR"
+    RMDir /r "$StageDir"
+    ${If} $RestoreFailed != "1"
+      RMDir /r "$BackupDir"
+      RMDir "$TransactionDir"
+    ${EndIf}
+    StrCpy $TransactionDir ""
+  ${EndIf}
+FunctionEnd
+
+; NSIS may cancel File /r directly (e.g. disk full), before IfErrors.
+Function .onInstFailed
+  Call CleanupTransaction
+FunctionEnd
+
 Section
+  ; Avoid competing switch journals, including two silent update processes.
+  System::Call 'kernel32::CreateMutexW(p 0, i 0, w "Local\Lucern-Install") p .r0 ?e'
+  Pop $1
+  StrCmp $0 0 install_failed
+  StrCmp $1 183 install_failed
+  GetFullPathName $0 "$INSTDIR"
+  protect_workspace:
+    StrCmp $0 "$LOCALAPPDATA\Lucern\workspace" install_failed
+    StrCmp $0 "$LOCALAPPDATA\Open DeepTutor\workspace" install_failed
+    StrCpy $1 $0
+    ${GetParent} "$1" $0
+    StrCmp $0 $1 install_failed
+    StrCmp $0 "" 0 protect_workspace
+
+  ClearErrors
   SetOutPath "$INSTDIR"
-  ; Gracefully stop any running or tray-minimized instance before replacing files.
-  !insertmacro GracefulStopLucern
-  ; Replaces the previous version, including its bundled core.
-  SetDetailsPrint textonly
-  DetailPrint "Preparing installation directory..."
-  SetDetailsPrint none
-  !insertmacro RemoveAppFiles
-  SetDetailsPrint both
+  IfErrors install_failed
+  GetTempFileName $0 "$INSTDIR"
+  IfErrors install_failed
+  Delete "$0"
+  IfErrors install_failed
+  StrCpy $TransactionDir "$0"
+  StrCpy $StageDir "$TransactionDir\stage"
+  StrCpy $BackupDir "$TransactionDir\backup"
+  CreateDirectory "$BackupDir"
+  IfErrors install_failed
+  SetOutPath "$StageDir"
+  IfErrors install_failed
+  SetOverwrite on
   DetailPrint "Installing ${APP} v${VERSION}..."
+  ClearErrors
   File /r "${SOURCE}\*"
-  WriteUninstaller "$INSTDIR\Uninstall ${APP}.exe"
+  IfErrors install_failed
+  SetOutPath "$INSTDIR"
+  !insertmacro CheckPayload "$StageDir" install_failed
+
+  ReadRegStr $0 HKCU "${REG}" "InstallDir"
+  ${If} $0 == "$INSTDIR"
+  ${AndIf} ${FileExists} "$INSTDIR\${EXE}"
+  ${AndIf} ${FileExists} "$INSTDIR\resources\seed\runtime.json"
+    StrCpy $ExistingApp "1"
+  ${Else}
+    IfFileExists "$INSTDIR\Uninstall ${APP}.exe" install_failed
+  ${EndIf}
+  !insertmacro Payload CheckEntry
+  !insertmacro GracefulStopLucern
+
+  Push ""
+  !insertmacro Payload BackupEntry
+  !insertmacro BackupEntry "Uninstall ${APP}.exe"
+  Push ""
+  !insertmacro Payload PublishEntry
+  !insertmacro CheckPayload "$INSTDIR" rollback_new
+  ClearErrors
+  WriteUninstaller "$StageDir\Uninstall ${APP}.exe"
+  IfErrors rollback_new
+  !insertmacro PublishEntry "Uninstall ${APP}.exe"
+  ClearErrors
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "${REG}" "InstallDir" "$INSTDIR"
@@ -264,6 +366,45 @@ Section
   WriteRegStr HKCU "Software\Classes\lucern" "URL Protocol" ""
   WriteRegStr HKCU "Software\Classes\lucern\DefaultIcon" "" "$INSTDIR\${EXE},0"
   WriteRegStr HKCU "Software\Classes\lucern\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
+  IfErrors rollback_new
+  ; Both journals are now committed. Discard their in-memory entries.
+  discard_new:
+    Pop $0
+    StrCmp $0 "" 0 discard_new
+  discard_old:
+    Pop $0
+    StrCmp $0 "" 0 discard_old
+  Call CleanupTransaction
+  Goto installed
+
+  rollback_new:
+    Pop $0
+    StrCmp $0 "" rollback_old
+    ClearErrors
+    Rename "$INSTDIR\$0" "$StageDir\$0"
+    IfErrors 0 rollback_new
+    StrCpy $RestoreFailed "1"
+    Goto rollback_new
+  rollback_old:
+    Pop $0
+    StrCmp $0 "" install_failed
+    ClearErrors
+    Rename "$BackupDir\$0" "$INSTDIR\$0"
+    IfErrors 0 rollback_old
+    StrCpy $RestoreFailed "1"
+    Goto rollback_old
+  install_failed:
+    Call CleanupTransaction
+    ${If} $RestoreFailed == "1"
+      DetailPrint "$(RESTORE_FAILED)"
+      MessageBox MB_OK|MB_ICONSTOP "$(RESTORE_FAILED)" /SD IDOK
+    ${Else}
+      DetailPrint "$(INSTALL_FAILED)"
+      MessageBox MB_OK|MB_ICONSTOP "$(INSTALL_FAILED)" /SD IDOK
+    ${EndIf}
+    SetErrorLevel 2
+    Abort
+  installed:
 SectionEnd
 
 ; Plan 1 in-app silent fallback: when invoked as `Setup.exe /S /AUTOSTART`,

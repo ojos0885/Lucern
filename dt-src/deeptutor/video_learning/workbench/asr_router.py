@@ -12,12 +12,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import queue
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import threading
-import time
 from typing import Any
 import uuid
 
@@ -73,10 +73,20 @@ def build_workspace_hotword_prompt(
 class WhisperSidecarSupervisor:
     """Lifecycle supervisor for the isolated `whisper_sidecar_worker` OS subprocess."""
 
-    def __init__(self, *, idle_timeout_s: float = 120.0) -> None:
+    def __init__(
+        self, *, idle_timeout_s: float = 120.0, ready_timeout_s: float = 15.0,
+        request_timeout_s: float = 90.0,
+    ) -> None:
+        # Single inference slot. Shutdown only takes the short-lived state lock.
+        self._slot = threading.Lock()
         self._lock = threading.Lock()
         self._proc: subprocess.Popen[str] | None = None
-        self._last_used = 0.0
+        self._generation = 0
+        self._lines: queue.Queue[str | None] = queue.Queue()
+        self._idle: threading.Timer | None = None
+        self._wav: Path | None = None
+        self._ready_timeout_s = ready_timeout_s
+        self._request_timeout_s = request_timeout_s
         self._idle_timeout_s = idle_timeout_s
         self._guard_registered = False
 
@@ -101,54 +111,105 @@ class WhisperSidecarSupervisor:
             return self._proc is not None and self._proc.poll() is None
 
     def shutdown(self) -> bool:
-        """Terminate (2s timeout -> kill) the worker subprocess to return 100% RAM to OS."""
+        return self._stop()
+
+    def _stop(self, generation: int | None = None, timer: threading.Timer | None = None) -> bool:
         with self._lock:
+            if generation is not None and generation != self._generation:
+                return False
+            if timer is not None and timer is not self._idle:
+                return False
             proc = self._proc
+            if proc is None:
+                return False
             self._proc = None
-            self._last_used = 0.0
-        if proc is None:
-            return False
-        if proc.poll() is None:
-            try:
-                if proc.stdin:
-                    proc.stdin.write(json.dumps({"cmd": "shutdown"}) + "\n")
-                    proc.stdin.flush()
-            except Exception:  # noqa: BLE001
-                pass
-            try:
+            self._generation += 1
+            if self._idle:
+                self._idle.cancel()
+                self._idle = None
+            wav, self._wav = self._wav, None
+            self._lines.put(None)
+        # Never write shutdown into a potentially stalled pipe.
+        try:
+            if proc.poll() is None:
                 proc.terminate()
-                proc.wait(timeout=2.0)
-            except Exception:  # noqa: BLE001
-                try:
-                    proc.kill()
-                    proc.wait(timeout=1.0)
-                except Exception:  # noqa: BLE001
-                    pass
+            proc.wait(timeout=1.0)
+        except (OSError, subprocess.TimeoutExpired):
+            try:
+                proc.kill()
+                proc.wait(timeout=1.0)
+            except (OSError, subprocess.TimeoutExpired):
+                logger.warning("Whisper worker did not exit after kill")
+        finally:
+            if wav is not None:
+                wav.unlink(missing_ok=True)
         return True
 
-    def _ensure_started_locked(self) -> subprocess.Popen[str]:
-        if self._proc is not None and self._proc.poll() is None:
-            return self._proc
-        env = build_sanitized_env()
-        env["PYTHONUTF8"] = "1"
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        proc = subprocess.Popen(
-            [sys.executable, "-m", "deeptutor.video_learning.workbench.whisper_sidecar_worker"],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            env=env,
-        )
-        # Wait for ready handshake
-        ready_line = proc.stdout.readline() if proc.stdout else ""
-        if not ready_line:
-            proc.kill()
-            raise RuntimeError("whisper_sidecar_worker failed to start")
-        self._proc = proc
-        self._last_used = time.monotonic()
-        return proc
+    @staticmethod
+    def _pump(proc: subprocess.Popen[str], lines: queue.Queue[str | None]) -> None:
+        stream = proc.stdout
+        try:
+            if stream:
+                while line := stream.readline():
+                    lines.put(line)
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
+            if stream and hasattr(stream, "close"):
+                stream.close()
+            if proc.stdin and hasattr(proc.stdin, "close"):
+                proc.stdin.close()
+
+    def _receive(self, generation: int, lines: queue.Queue[str | None], timeout: float) -> dict[str, Any]:
+        try:
+            raw = lines.get(timeout=timeout)
+        except queue.Empty as exc:
+            raise TimeoutError("Whisper worker response timed out") from exc
+        with self._lock:
+            if generation != self._generation or not raw:
+                raise RuntimeError("Whisper worker stopped")
+        response = json.loads(raw)
+        if not isinstance(response, dict):
+            raise RuntimeError("Invalid Whisper worker response")
+        return response
+
+    def _acquire(self) -> tuple[subprocess.Popen[str], int, queue.Queue[str | None], bool]:
+        with self._lock:
+            if self._idle:
+                self._idle.cancel()
+                self._idle = None
+            if self._proc is not None and self._proc.poll() is None:
+                return self._proc, self._generation, self._lines, False
+            env = build_sanitized_env()
+            env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "deeptutor.video_learning.workbench.whisper_sidecar_worker"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                text=True, encoding="utf-8", env=env,
+            )
+            self._generation += 1
+            self._proc = proc
+            self._lines = queue.Queue()
+            threading.Thread(
+                target=self._pump, args=(proc, self._lines), name="whisper-stdout", daemon=True,
+            ).start()
+            return proc, self._generation, self._lines, True
+
+    def _check_pressure(self) -> None:
+        try:
+            from deeptutor.runtime.resource_guard import (
+                CRITICAL,
+                SUSPENDED,
+                MemoryCriticalError,
+                get_resource_guard,
+            )
+
+            if get_resource_guard().level in {CRITICAL, SUSPENDED}:
+                self.shutdown()
+                raise MemoryCriticalError("Local Whisper sidecar paused under CRITICAL memory pressure.")
+        except ImportError:
+            pass
 
     def transcribe_pcm_wav_sync(
         self,
@@ -158,48 +219,57 @@ class WhisperSidecarSupervisor:
         initial_prompt: str = "",
     ) -> list[dict[str, Any]]:
         self._register_guard()
-        try:
-            from deeptutor.runtime.resource_guard import (
-                CRITICAL,
-                MemoryCriticalError,
-                get_resource_guard,
-            )
-
-            if get_resource_guard().level == CRITICAL:
-                self.shutdown()
-                raise MemoryCriticalError("Local Whisper sidecar paused under CRITICAL memory pressure.")
-        except ImportError:
-            pass
-
-        with self._lock:
-            proc = self._ensure_started_locked()
+        with self._slot:
+            self._check_pressure()
+            proc, generation, lines, started = self._acquire()
             tmp_path: Path | None = None
             try:
+                if started:
+                    ready = self._receive(generation, lines, self._ready_timeout_s)
+                    if ready.get("ready") is not True or (
+                        "pid" in ready and ready["pid"] != getattr(proc, "pid", None)
+                    ):
+                        raise RuntimeError("Invalid Whisper ready handshake")
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
                     tmp_path = Path(tf.name)
                     tf.write(wav_bytes)
-                req_id = uuid.uuid4().hex[:12]
+                with self._lock:
+                    if generation != self._generation:
+                        raise RuntimeError("Whisper worker stopped")
+                    self._wav = tmp_path
+                req_id = uuid.uuid4().hex
                 payload = {
-                    "id": req_id,
-                    "wav_path": str(tmp_path),
-                    "language": language,
-                    "initial_prompt": initial_prompt,
+                    "id": req_id, "wav_path": str(tmp_path),
+                    "language": language, "initial_prompt": initial_prompt,
                 }
-                assert proc.stdin is not None and proc.stdout is not None
+                assert proc.stdin is not None
                 proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
                 proc.stdin.flush()
-                raw = proc.stdout.readline()
-                if not raw:
-                    self._proc = None
-                    raise RuntimeError("whisper_sidecar_worker exited unexpectedly")
-                resp = json.loads(raw)
-                self._last_used = time.monotonic()
-                if not resp.get("ok"):
-                    raise RuntimeError(str(resp.get("error") or "whisper_worker_error"))
-                return list(resp.get("segments") or [])
+                resp = self._receive(generation, lines, self._request_timeout_s)
+                if resp.get("id") != req_id:
+                    raise RuntimeError("Whisper worker response ID mismatch")
+                if resp.get("ok") is not True or not isinstance(resp.get("segments"), list):
+                    raise RuntimeError("Whisper worker failed to transcribe")
+                with self._lock:
+                    if generation != self._generation:
+                        raise RuntimeError("Whisper worker stopped")
+                    self._wav = None
+                    timer = threading.Timer(self._idle_timeout_s, lambda: self._stop(generation, timer))
+                    timer.daemon = True
+                    self._idle = timer
+                    timer.start()
+                return resp["segments"]
+            except Exception:
+                self._stop(generation)
+                raise
             finally:
                 if tmp_path is not None:
-                    tmp_path.unlink(missing_ok=True)
+                    try:
+                        tmp_path.unlink(missing_ok=True)
+                    except PermissionError:
+                        # On Windows a concurrent shutdown may still be closing the WAV handle.
+                        if generation == self._generation:
+                            raise
 
 
 _WHISPER_SIDECAR = WhisperSidecarSupervisor()

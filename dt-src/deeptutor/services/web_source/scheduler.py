@@ -235,10 +235,17 @@ class WebSourceSyncScheduler:
         lease_task = asyncio.create_task(
             self._renew_lease(claimed, owner_task), name=f"web-source-sync:lease:{key[2]}"
         )
+
+        def check_cancelled() -> None:
+            if owner_task.cancelling():
+                raise asyncio.CancelledError
+
         try:
             current = await asyncio.to_thread(self.repo.get, key)
-            if current is not None and current.cancel_requested:
-                self.repo.mark_cancelled(current)
+            if current is None or current.runner_id != claimed.runner_id:
+                return
+            if current.cancel_requested:
+                self.repo.mark_cancelled(claimed)
                 return
             result = await sync_source(
                 kb_name=claimed.kb_name,
@@ -246,10 +253,15 @@ class WebSourceSyncScheduler:
                 base_dir=str(self._make_manager().base_dir),
                 max_depth=source.get("max_depth"),
                 max_pages=source.get("max_pages"),
+                repository=self.repo,
+                lease=claimed,
+                check_cancelled=check_cancelled,
             )
             current = await asyncio.to_thread(self.repo.get, key)
-            if current is not None and current.cancel_requested:
-                self.repo.mark_cancelled(current)
+            if current is None or current.runner_id != claimed.runner_id:
+                return
+            if current.cancel_requested:
+                self.repo.mark_cancelled(claimed)
                 return
             if result.ok:
                 interval = normalize_sync_interval(source.get("sync_interval_hours"))

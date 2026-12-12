@@ -1,5 +1,6 @@
 "use client";
 
+import { parseGgbCommands } from "@/lib/geogebra-commands";
 import { Compass } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -78,6 +79,11 @@ export default function GeogebraOpenCTA({
           </span>
         </span>
       </button>
+      {disabled && script.trim() && (
+        <pre className="mt-2 select-all whitespace-pre-wrap break-words rounded-lg border border-[var(--border)] p-3 font-mono text-xs">
+          {parseGgbCommands(script).join("\n")}
+        </pre>
+      )}
     </div>
   );
 }

@@ -155,6 +155,9 @@ class DesktopUpdateApplyRequest(BaseModel):
     confirmation: Literal["update-and-restart"] = "update-and-restart"
     prefer_runtime: bool = True
     shell_version: str = ""
+    core_version: str = ""
+    target_version: str = ""
+    release_key: str = ""
 
 
 class DesktopRuntimeStageRequest(BaseModel):
@@ -163,10 +166,16 @@ class DesktopRuntimeStageRequest(BaseModel):
     error: str = ""
     manifest_sha256: str = ""
     fallback_to_installer: bool = False
+    operation_id: str = ""
 
 
 class DesktopUpdateRestartRequest(BaseModel):
     handled_by_shell: bool = False
+    operation_id: str = ""
+    target_version: str = ""
+    runtime_id: str = ""
+    sha256: str = ""
+    action: Literal["", "abandon", "failed"] = ""
 
 
 def get_update_job_store() -> UpdateJobStore:
@@ -250,10 +259,12 @@ def _update_payload(
         "cached": result.cached if result else False,
         "check_error": check_error,
         "update_available": result.update_available if result else False,
+        "desktop_release_status": result.desktop_status() if result else "unverified",
         "repository": result.repository if result and result.repository else source_status(),
         "release": (
             {
                 "version": release.version,
+                "candidate_key": release.candidate_key,
                 "name": release.name,
                 "published_at": release.published_at,
                 "url": release.url,
@@ -389,8 +400,14 @@ async def apply_desktop_update(request: DesktopUpdateApplyRequest) -> dict[str, 
             status_code=409,
             detail="privateUpdates.desktopOnlyWindows",
         )
+    service = get_version_check_service()
+    # Older clients confirm the one result they just checked, never a new Latest.
+    previous = service.cached()
+    prior = previous.release if previous else None
+    target = request.target_version or (prior.version if prior else "")
+    confirmed_key = request.release_key or (prior.candidate_key if prior else "")
     try:
-        result = await get_version_check_service().check(force=True)
+        result = await service.check(force=True)
     except VersionCheckError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from None
     release = result.release
@@ -412,7 +429,9 @@ async def apply_desktop_update(request: DesktopUpdateApplyRequest) -> dict[str, 
             status_code=409,
             detail="privateUpdates.installerUnavailable",
         )
-    if not result.update_available:
+    if not target or target != release.version or not confirmed_key or confirmed_key != release.candidate_key:
+        raise HTTPException(status_code=409, detail="privateUpdates.installerUnavailable")
+    if result.desktop_status(shell=request.shell_version, core=request.core_version) != "installable":
         raise HTTPException(
             status_code=409,
             detail="privateUpdates.alreadyUpToDate",
@@ -443,6 +462,7 @@ async def complete_desktop_runtime_stage(request: DesktopRuntimeStageRequest) ->
             error=request.error,
             runtime_id=request.runtime_id,
             manifest_sha256=request.manifest_sha256,
+            operation_id=request.operation_id,
             fallback_to_installer=request.fallback_to_installer,
         )
     except (UpdateInProgressError, UpdateRequestError) as exc:
@@ -460,6 +480,11 @@ async def restart_desktop_for_update(request: DesktopUpdateRestartRequest) -> di
     """Mark restarting (when handled via Electron IPC) or launch staged silent /S /AUTOSTART fallback."""
     try:
         state = await get_desktop_installer_updater().launch_staged_update(
+            operation_id=request.operation_id,
+            target_version=request.target_version,
+            runtime_id=request.runtime_id,
+            sha256=request.sha256,
+            action=request.action,
             handled_by_shell=request.handled_by_shell,
         )
     except UpdateRequestError as exc:

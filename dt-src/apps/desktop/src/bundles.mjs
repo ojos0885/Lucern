@@ -14,7 +14,7 @@ class InvalidRuntimeSignature extends Error {}
 
 export function stagingErrorCode(error) {
   if (error instanceof InvalidRuntimeSignature) return 'signature_invalid';
-  if (error.code === 'shell_incompatible') return error.code;
+  if (['shell_incompatible', 'runtime_quarantined', 'candidate_conflict'].includes(error.code)) return error.code;
   if (['ENOSPC', 'EPERM', 'EACCES', 'EROFS', 'EBUSY', 'EIO'].includes(error.code)) return 'disk_or_permission';
   return 'integrity_failed';
 }
@@ -39,22 +39,53 @@ export function verifyManifest(manifest, publicKey, architecture = process.arch,
   return freezeManifest(manifest);
 }
 
-function versionParts(value) {
-  const match = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(String(value ?? ''));
+export function versionParts(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^v?(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})(?:\.(0|[1-9][0-9]{0,8}))?$/.exec(value.trim());
   return match ? match.slice(1).map(part => Number(part ?? 0)) : null;
 }
 
-export function newerRuntime(candidate, current) {
-  if (!candidate) return false;
-  if (!current) return true;
-  if (candidate.runtimeId === current.runtimeId) return false;
-  const next = versionParts(candidate.coreVersion);
-  const installed = versionParts(current.coreVersion);
+export function versionAbove(candidate, current) {
+  const next = versionParts(candidate);
+  const installed = versionParts(current);
   if (!next || !installed) return false;
   for (let index = 0; index < next.length; index += 1) {
     if (next[index] !== installed[index]) return next[index] > installed[index];
   }
   return false;
+}
+
+export function newerRuntime(candidate, current) {
+  if (!candidate || !versionParts(candidate.coreVersion)) return false;
+  if (!current) return true;
+  return candidate.runtimeId !== current.runtimeId && versionAbove(candidate.coreVersion, current.coreVersion);
+}
+
+// All runtime writers and disk GC live in the single-instance Electron main
+// process. Queue writers per root. A sweep observing an owner must skip, not
+// wait on a writer that may itself be waiting for the sweep.
+const runtimeOwners = new Map();
+export function withRuntimeLease(root, work, onBusy) {
+  const key = process.platform === 'win32' ? path.resolve(root).toLowerCase() : path.resolve(root);
+  const owner = runtimeOwners.get(key);
+  if (owner && onBusy) return Promise.resolve(onBusy());
+  const task = (owner ?? Promise.resolve()).then(work);
+  const tail = task.catch(() => {});
+  runtimeOwners.set(key, tail);
+  return task.finally(() => {
+    if (runtimeOwners.get(key) === tail) runtimeOwners.delete(key);
+  });
+}
+
+export function quarantinedId(transaction) {
+  if (transaction?.quarantinedRuntimeId) return transaction.quarantinedRuntimeId;
+  return transaction?.failed || transaction?.phase === 'recovered'
+    ? transaction.candidate?.runtimeId : null;
+}
+
+async function optionalJSON(file) {
+  try { return JSON.parse(await readFile(file, 'utf8')); }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 
 export function startupRuntime({ saved, seed, transaction, publicKey }) {
@@ -108,7 +139,7 @@ export async function verifyRuntimeFiles(root, digests, platform = process.platf
 
 export async function installBundle(manifestFile, root, publicKey, progress = () => {}, selected) {
   const manifest = verifyManifest(selected ?? JSON.parse(await readFile(manifestFile, 'utf8')), publicKey);
-  return installVerified(manifest, manifestFile, root, progress);
+  return withRuntimeLease(root, () => installVerified(manifest, manifestFile, root, progress));
 }
 
 async function installVerified(manifest, manifestFile, root, progress) {
@@ -140,6 +171,7 @@ async function installVerified(manifest, manifestFile, root, progress) {
   const scratch = await mkdtemp(path.join(parent, '.install-'));
   try {
     await privateDirectory(scratch);
+    await progress('unpacking', scratch);
     const staging = path.join(scratch, 'runtime');
     await mkdir(staging, { mode: 0o700 });
     const pinned = path.join(scratch, 'archive');
@@ -160,36 +192,63 @@ async function installVerified(manifest, manifestFile, root, progress) {
 
 export const STAGING_RUNTIME_FILE = 'staging-runtime.json';
 
-export async function stageRuntimeUpdate({
+export function stageRuntimeUpdate(options) {
+  return withRuntimeLease(options.userRoot, () => stageCandidate(options));
+}
+
+async function stageCandidate({
   manifestFile,
   userRoot,
   publicKey,
   currentManifest = null,
   shellVersion,
   manifestSha256,
+  operationId = '',
+  expectedVersion,
+  canPublish = () => true,
+  runtimeId,
   progress = () => {},
 }) {
+  if (!canPublish()) throw new Error('Desktop maintenance is busy');
+  if (operationId && (!runtimeId || !expectedVersion || !manifestSha256)) {
+    throw new Error('Incomplete update identity');
+  }
   const bytes = await readFile(manifestFile);
   if (bytes.length > 65536 || (manifestSha256 && createHash('sha256').update(bytes).digest('hex') !== manifestSha256)) {
     throw new Error('Downloaded manifest changed before staging');
   }
   const manifest = verifyManifest(JSON.parse(bytes.toString('utf8')), publicKey);
-  if (manifest.minShellVersion) {
-    if (!/^\d+\.\d+\.\d+$/.test(manifest.minShellVersion) || !versionParts(shellVersion)) {
+  if ((runtimeId && manifest.runtimeId !== runtimeId) || (expectedVersion && manifest.coreVersion !== expectedVersion)) {
+    throw new Error('Unexpected update identity');
+  }
+  const transaction = await optionalJSON(path.join(userRoot, 'upgrade.json'));
+  if (quarantinedId(transaction) === manifest.runtimeId) {
+    throw Object.assign(new Error('Previously rolled back runtime'), { code: 'runtime_quarantined' });
+  }
+  if (!newerRuntime(manifest, currentManifest) || (shellVersion && !versionAbove(manifest.coreVersion, shellVersion))) {
+    throw new Error('The downloaded update is not newer than the active runtime and shell');
+  }
+  if (Object.hasOwn(manifest, 'minShellVersion')) {
+    if (typeof manifest.minShellVersion !== 'string' || !versionParts(manifest.minShellVersion) || !versionParts(shellVersion)) {
       throw new Error('Invalid shell version constraint');
     }
-    if (newerRuntime({ runtimeId: 'required', coreVersion: manifest.minShellVersion }, { coreVersion: shellVersion })) {
+    if (versionAbove(manifest.minShellVersion, shellVersion)) {
       throw Object.assign(new Error('A newer desktop shell is required'), { code: 'shell_incompatible' });
     }
   }
-  if (currentManifest && !newerRuntime(manifest, currentManifest)) {
-    throw new Error('The downloaded update is not newer than the active runtime');
+  const stagingPath = path.join(userRoot, STAGING_RUNTIME_FILE);
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  const existing = await optionalJSON(stagingPath);
+  if (existing && (existing.manifestSha256 !== digest || existing.stagingRuntimeId !== manifest.runtimeId ||
+      existing.operationId !== operationId)) {
+    throw Object.assign(new Error('Another runtime is staged'), { code: 'candidate_conflict' });
   }
   const installed = await installVerified(manifest, manifestFile, userRoot, progress);
-  const stagingPath = path.join(userRoot, STAGING_RUNTIME_FILE);
+  await progress('publishing', installed.destination);
   const payload = {
     formatVersion: 1,
     stagingRuntimeId: installed.manifest.runtimeId,
+    operationId, manifestSha256: digest, manifestText: bytes.toString('utf8'),
     manifest: installed.manifest,
     stagedAt: new Date().toISOString(),
   };
@@ -197,6 +256,7 @@ export async function stageRuntimeUpdate({
   const temp = `${stagingPath}.${randomUUID()}.tmp`;
   try {
     await writeFile(temp, JSON.stringify(payload, null, 2), { mode: 0o600, flag: 'wx' });
+    if (!canPublish()) throw new Error('Desktop maintenance is busy');
     await rename(temp, stagingPath);
   } finally { await rm(temp, { force: true }); }
   return { ...installed, stagingPath };
@@ -209,7 +269,7 @@ export async function stageRuntimeUpdate({
  * 3. Steady-state hot-switched runtime (saved > builtIn).
  * 4. Rollback after failed staged or seed upgrade without bricking.
  */
-export function resolveBootSelection({ builtIn, saved, staged, transaction, publicKey }) {
+export function resolveBootSelection({ builtIn, saved, staged, transaction, publicKey, shellVersion }) {
   let clearStaging = false;
   let validSaved = null;
   let replaceUntrusted = false;
@@ -226,7 +286,14 @@ export function resolveBootSelection({ builtIn, saved, staged, transaction, publ
   if (staged) {
     const rawStaged = staged.manifest ?? staged;
     try {
-      validStaged = verifyManifest(rawStaged, publicKey);
+      const signed = verifyManifest(rawStaged, publicKey);
+      const compatible = !Object.hasOwn(signed, 'minShellVersion') ||
+        (versionParts(signed.minShellVersion) && !versionAbove(signed.minShellVersion, shellVersion));
+      if (shellVersion && (!compatible || !versionAbove(signed.coreVersion, shellVersion))) {
+        clearStaging = true;
+      } else {
+        validStaged = signed;
+      }
     } catch {
       clearStaging = true;
     }
@@ -234,8 +301,7 @@ export function resolveBootSelection({ builtIn, saved, staged, transaction, publ
 
   // A power loss during testing can leave the original staging pointer in
   // place. An interrupted candidate must not promote itself again on rollback.
-  const failedCandidateId = transaction?.failed || transaction?.phase === 'recovered'
-    ? transaction.candidate?.runtimeId : null;
+  const failedCandidateId = quarantinedId(transaction);
 
   // Determine the base runtime before considering staged updates.
   let base = null;

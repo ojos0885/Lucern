@@ -13,6 +13,7 @@ import {
 } from "react";
 import { Slider } from "@/shared/ui/Slider";
 import { MessageSquarePlus, Play, RotateCcw, Sliders } from "lucide-react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { isImeComposing } from "@/lib/composer-keyboard";
 import {
@@ -24,6 +25,8 @@ import {
 } from "@/lib/math-lab-eval";
 import {
   createLabLiveStore,
+  isMathState,
+  useLabSampler,
   type LabLiveStore,
 } from "@/features/lab/model/lab-live-store";
 import { dispatchLabSocraticFollowup } from "@/features/lab/model/lab-followup";
@@ -111,7 +114,7 @@ const LabSliderRow = memo(function LabSliderRow({
             onStartInteract();
             const next = Number(e.target.value);
             if (Number.isFinite(next)) {
-              store.setParam(param.name, next, { immediate: true });
+              store.setParam(param.name, Math.max(param.min, Math.min(param.max, next)), { immediate: true });
               store.commit();
             }
           }}
@@ -176,11 +179,11 @@ export default function InteractiveMathLab({
   const copy = MATH_LAB_COPY[zh ? "zh" : "en"];
 
   const parsed = useMemo<MathLabPayload | null>(() => {
-    if (payload && payload.view) return payload;
+    if (payload) return isMathState(payload) ? payload : null;
     if (!rawJson) return null;
     try {
-      const obj = JSON.parse(rawJson) as MathLabPayload;
-      return obj && obj.view ? obj : null;
+      const obj: unknown = JSON.parse(rawJson);
+      return isMathState(obj) ? obj : null;
     } catch {
       return null;
     }
@@ -226,6 +229,22 @@ export default function InteractiveMathLab({
     [onSvgMount],
   );
   const { play, stop } = useTeachingTimeline();
+  useLabSampler(() => {
+    if (!parsed) return null;
+    // A pointer move may still be queued for the next animation frame.
+    flushSync(store.flushPending);
+    const { params, tangentX } = store.getSnapshot();
+    const state = {
+      ...parsed,
+      params: parsed.params?.map(p => ({ ...p, initial: params[p.name] ?? p.initial })),
+      tangent: parsed.tangent && { ...parsed.tangent, initial_x: tangentX },
+    };
+    const metrics = (state.functions ?? []).map((f, i) => ({ label: `f${i + 1}`, value: f.expr }));
+    for (const p of state.params ?? []) metrics.push({ label: p.name, value: String(p.initial) });
+    if (state.tangent?.enabled) metrics.push({ label: "x₀", value: String(tangentX) });
+    return { state, svg: svgRef.current, metrics };
+  });
+
   useEffect(() => stop, [parsed, stop]);
 
   const handleReset = useCallback(() => {

@@ -7,8 +7,8 @@ Invariants:
   MIT-licensed `faster_whisper` + `ctranslate2`.
 - Accepts ONLY standard 16 kHz mono signed 16-bit PCM WAV files, decoding via Python
   stdlib `wave` + `numpy.float32` ndarray — **100% ZERO `av` / ZERO `ffmpeg`**.
-- Single-concurrency, `cpu_threads = min(4, max(1, cpu_count // 2))`, auto-exits
-  after `IDLE_TIMEOUT_SECONDS = 120` of inactivity.
+- Single-concurrency, `cpu_threads = min(4, max(1, cpu_count // 2))`, parent drives the idle timeout
+  on all platforms. Closing the command pipe also ends the worker.
 
 Wire protocol (newline-delimited JSON over stdin/stdout):
   Request:  {"id": "...", "wav_path": "...", "language": "zh", "initial_prompt": "..."}
@@ -20,12 +20,8 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import select
 import sys
-import time
 import wave
-
-IDLE_TIMEOUT_SECONDS = 120.0
 
 
 def load_pcm16_wav_float32(wav_path: str | Path):
@@ -69,7 +65,6 @@ def main() -> int:
     _prepare_vendor_path()
     cpu_threads = min(4, max(1, (os.cpu_count() or 2) // 2))
     model = None
-    last_activity = time.monotonic()
 
     def _get_model():
         nonlocal model
@@ -90,16 +85,9 @@ def main() -> int:
     sys.stdout.flush()
 
     while True:
-        if os.name != "nt":
-            readable, _, _ = select.select([sys.stdin], [], [], 5.0)
-            if not readable:
-                if time.monotonic() - last_activity >= IDLE_TIMEOUT_SECONDS:
-                    break
-                continue
         line = sys.stdin.readline()
         if not line:
             break
-        last_activity = time.monotonic()
         line = line.strip()
         if not line:
             continue
@@ -109,6 +97,8 @@ def main() -> int:
             if req.get("cmd") == "shutdown":
                 break
             req_id = str(req.get("id") or "")
+            if not req_id:
+                raise ValueError("Missing request ID")
             wav_path = str(req.get("wav_path") or "")
             language = str(req.get("language") or "zh") or None
             if language == "auto":

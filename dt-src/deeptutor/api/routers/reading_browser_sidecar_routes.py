@@ -29,10 +29,21 @@ from deeptutor.services.browser_connection import (
     BrowserRepairResponse,
 )
 from deeptutor.video_learning.canonical_url import (
+    LectureIdentityError,
+    bilibili_identity,
     canonicalize_lecture_url,
+    legacy_disk_root,
+    require_resolved_lecture,
     delete_lecture_checkpoint,
     list_lecture_checkpoints,
     upsert_lecture_checkpoint,
+)
+
+from deeptutor.video_learning.lecture_workbench import (
+    SIDECAR_MESSAGES,
+    SIDECAR_NOTES,
+    SIDECAR_TRANSCRIPT_CHARS,
+    SidecarQuotaError,
 )
 
 router = APIRouter()
@@ -65,11 +76,20 @@ LectureProvider = Literal[
 
 class BrowserSidecarOpenRequest(BaseModel):
     create: bool = True
+    source_material_id: str = Field(default="", max_length=160)
     url: str = Field(min_length=4, max_length=2048)
     title: str = Field(default="", max_length=300)
     provider: LectureProvider = "bilibili"
     bvid: str = Field(default="", max_length=32)
     episode: int = Field(default=1, ge=1, le=999)
+
+
+def _require_writable_disk_material(material_id: str) -> None:
+    for provider in ("baidu_pan", "quark_pan"):
+        if material_id.startswith(f"lec_{provider}_"):
+            source = _reading()._ingestion().catalog.get_material(material_id)
+            if source is None or legacy_disk_root(provider, source.source_url or ""):
+                raise LectureIdentityError("The legacy netdisk binding is read-only.")
 
 
 class SidecarHistoryTurn(BaseModel):
@@ -114,6 +134,9 @@ class LectureTranscribeChunkRequest(BaseModel):
 
 
 class LectureDigestRequest(BaseModel):
+    include_saved: bool = False
+    workspace_id: str = Field(default="", max_length=160)
+    expected_updated_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     title: str = Field(default="", max_length=300)
     provider: LectureProvider = "bilibili"
     material_id: str = Field(default="", max_length=160)
@@ -153,6 +176,8 @@ class LectureBlackboardToCardRequest(BaseModel):
 
 
 class LectureSaveToLibraryRequest(BaseModel):
+    include_saved: bool = False
+    expected_updated_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     title: str = Field(default="", max_length=300)
     source_url: str = Field(default="", max_length=2048)
     provider: LectureProvider = "bilibili"
@@ -172,13 +197,14 @@ class SidecarWorkspaceLinkRequest(BaseModel):
 
 
 class LectureSidecarStateSaveRequest(BaseModel):
+    expected_updated_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     workspace_id: str = Field(min_length=1, max_length=160)
     material_id: str = Field(min_length=1, max_length=160)
-    notes: list[dict[str, Any]] = Field(default_factory=list, max_length=150)
+    notes: list[dict[str, Any]] = Field(default_factory=list, max_length=SIDECAR_NOTES)
     subtitles: list[dict[str, Any]] = Field(default_factory=list, max_length=500)
-    messages: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    messages: list[dict[str, Any]] = Field(default_factory=list, max_length=SIDECAR_MESSAGES)
     digest: dict[str, Any] | None = None
-    raw_transcript: str = Field(default="", max_length=150000)
+    raw_transcript: str = Field(default="", max_length=SIDECAR_TRANSCRIPT_CHARS)
 
 
 @router.post(
@@ -191,26 +217,22 @@ def open_browser_sidecar_study(payload: BrowserSidecarOpenRequest) -> dict[str, 
     reading_mod = _reading()
     try:
         assert_learning_surface("reading")
+        require_resolved_lecture(payload.url)
         if payload.create:
             reading_mod.assert_learning_material("", upload=True)
         service = reading_mod._ingestion()
         bvid = ""
         if payload.provider == "bilibili":
-            bv_match = _re.search(r"\b(BV[0-9A-Za-z]{10})\b", payload.bvid or payload.url)
-            if not bv_match:
-                raise ReadingError("Missing Bilibili BV video identifier.")
-            bvid = bv_match.group(1)
-            ep = max(1, min(999, int(payload.episode or 1)))
+            bvid, ep, canonical_url = bilibili_identity(
+                payload.url, bvid=payload.bvid,
+                episode=payload.episode if "episode" in payload.model_fields_set else None,
+                material_id=payload.source_material_id,
+            )
             workspace_id = f"rw_bili_{bvid.lower()}"
             material_id = f"bili_{bvid.lower()}_p{ep}"
             clean_title = (payload.title or f"Bilibili {bvid} P{ep}").strip()[:200]
-            canonical_url = (
-                f"https://www.bilibili.com/video/{bvid}/?p={ep}"
-                if ep > 1
-                else f"https://www.bilibili.com/video/{bvid}/"
-            )
         elif payload.provider == "youtube":
-            url = normalize_url(payload.url)
+            url = canonicalize_lecture_url("youtube", normalize_url(payload.url))
             video_id = youtube_video_id(url)
             if not video_id:
                 raise ReadingError("Choose a YouTube video to study.")
@@ -259,6 +281,10 @@ def open_browser_sidecar_study(payload: BrowserSidecarOpenRequest) -> dict[str, 
             material_id = f"lec_{payload.provider}_{lec_hash}_p{ep}"
             clean_title = (payload.title or f"{payload.provider} lecture").strip()[:200]
 
+        if payload.source_material_id and payload.source_material_id != material_id:
+            raise LectureIdentityError("This material does not match the selected lecture.")
+        if payload.create and legacy_disk_root(payload.provider, canonical_url):
+            raise LectureIdentityError("This legacy netdisk address is read-only. Select a file.")
         reading_mod.assert_learning_material(material_id)
         if not payload.create:
             with service.catalog._connect() as conn:
@@ -373,6 +399,8 @@ def open_browser_sidecar_study(payload: BrowserSidecarOpenRequest) -> dict[str, 
             "title": clean_title,
             "canonical_url": canonical_url,
         }
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -473,6 +501,22 @@ async def ask_browser_sidecar(payload: BrowserSidecarAskRequest) -> dict[str, An
 
 def _sse_event(name: str, payload: dict[str, Any]) -> str:
     return f"event: {name}\ndata: {_json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+def _retrieval_progress(mode: str, stats: dict, hits: list[str], zh: bool) -> dict[str, str]:
+    if mode == "off":
+        return {"status": "skipped", "detail": "检索已关闭" if zh else "Retrieval disabled"}
+    if stats.get("timed_out"):
+        detail = "检索超时，已降级为仅使用当前上下文" if zh else "Retrieval timed out. Using current context only."
+    elif stats.get("degraded") == "busy":
+        detail = "检索繁忙，已降级为仅使用当前上下文" if zh else "Retrieval busy. Using current context only."
+    else:
+        for key, label in (("transcript_hits", "字幕" if zh else "transcript"),
+                           ("margin_note_hits", "批注" if zh else "notes")):
+            if stats.get(key):
+                hits.append(f"{stats[key]} {label}")
+        return {"status": "done", "detail": " · ".join(hits) or ("无匹配资料" if zh else "No matching sources")}
+    return {"status": "skipped", "detail": detail}
 
 
 @router.post("/browser-sidecar/ask/stream")
@@ -644,11 +688,7 @@ async def ask_browser_sidecar_stream(
             detail_bits.append(
                 f"{rag_stats['weakness_hits']} 条薄弱项" if zh else f"{rag_stats['weakness_hits']} weak KCs"
             )
-        if payload.rag_mode == "off":
-            steps[2]["status"] = "skipped"
-        else:
-            steps[2]["status"] = "done"
-            steps[2]["detail"] = " · ".join(detail_bits)
+        steps[2].update(_retrieval_progress(payload.rag_mode, rag_stats, detail_bits, zh))
         steps[3]["status"] = "in_progress"
         yield _snap()
 
@@ -777,6 +817,78 @@ async def transcribe_browser_sidecar_chunk(
         raise reading_mod._http_error(exc) from exc
 
 
+def _lecture_inputs(
+    payload: LectureDigestRequest | LectureSaveToLibraryRequest, material_id: str,
+) -> dict[str, Any]:
+    """Freeze the authorized note revision and read all cue pages in one SQLite snapshot."""
+    from deeptutor.services.session import get_sqlite_session_store
+    from deeptutor.services.storage.sqlite_conn import open_sqlite
+    from deeptutor.video_learning.lecture_workbench import SidecarReadError, load_lecture_sidecar_state
+    from deeptutor.video_learning.workbench.transcript_store import TRANSCRIPTS_DB_FILENAME
+
+    segments = [s.model_dump() for s in payload.segments]
+    notes = [n.model_dump() for n in payload.blackboard_notes]
+    raw = payload.raw_transcript
+    if not payload.include_saved:
+        return {"segments": segments, "blackboard_notes": notes, "raw_transcript": raw}
+    if not material_id:
+        raise HTTPException(status_code=422, detail="A material is required for saved lecture data.")
+    reading = _reading()
+    reading.assert_learning_material(material_id)
+    if payload.workspace_id:
+        workspace = reading._ingestion().catalog.get_workspace(payload.workspace_id)
+        if not workspace or not any(tab.material.material_id == material_id for tab in workspace.tabs):
+            raise HTTPException(status_code=403, detail="Lecture workspace mismatch.")
+        try:
+            saved = load_lecture_sidecar_state(
+                get_sqlite_session_store().db_path,
+                workspace_id=payload.workspace_id, material_id=material_id,
+            )
+        except SidecarReadError as exc:
+            raise HTTPException(status_code=503, detail="Could not read saved lecture.") from exc
+        if (payload.expected_updated_at is not None
+                and payload.expected_updated_at != (saved["updated_at"] or 0)):
+            raise HTTPException(status_code=409, detail="Lecture changed. Reload before continuing.")
+        raw = raw or saved["raw_transcript"]
+        stored = [
+            {**note, "timestamp_seconds": note.get("seconds", note.get("timestamp_seconds", 0))}
+            for note in saved["notes"]
+        ]
+        known = {(n["timestamp_seconds"], n.get("text", "")) for n in stored}
+        notes = stored + [n for n in notes if (n["timestamp_seconds"], n["text"]) not in known]
+        segments.extend(
+            {"start": row.get("seconds", 0), "text": row.get("text", ""), "source": row.get("source")}
+            for row in saved["subtitles"]
+        )
+
+    path = reading._store().root / TRANSCRIPTS_DB_FILENAME
+    frozen: list[dict[str, Any]] = []
+    try:
+        path.stat()
+    except FileNotFoundError:
+        pass
+    else:
+        with open_sqlite(path.resolve(strict=True).as_uri() + "?mode=ro", uri=True, timeout=5) as conn:
+            cursor = conn.execute(
+                "SELECT start_ms, end_ms, text, source FROM media_transcript_cues "
+                "WHERE material_id=? ORDER BY start_ms, seq", (material_id,),
+            )
+            while page := cursor.fetchmany(1000):
+                frozen.extend(
+                    {"start": start / 1000, "end": end / 1000, "text": text, "source": source}
+                    for start, end, text, source in page
+                )
+    # A cached subtitle can be the same cue with its time rounded to seconds.
+    seen = {(int(row["start"]), row["text"].strip()) for row in frozen}
+    for row in segments:
+        key = (int(row["start"]), row["text"].strip())
+        if key not in seen:
+            frozen.append(row)
+            seen.add(key)
+    frozen.sort(key=lambda row: row["start"])
+    return {"segments": frozen, "blackboard_notes": notes, "raw_transcript": raw}
+
+
 @router.post(
     "/browser-sidecar/digest",
     response_model=library_responses.BuildBrowserSidecarDigestResponse,
@@ -798,16 +910,17 @@ async def build_browser_sidecar_digest(payload: LectureDigestRequest) -> dict[st
                 board_ts = [float(it.get("timestamp") or 0.0) for it in kf.get("items") or []]
             except Exception:
                 board_ts = []
+        inputs = await asyncio.to_thread(_lecture_inputs, payload, payload.material_id)
         return await build_lecture_digest_v2(
             title=payload.title or "Video Lecture",
             provider=payload.provider,
-            segments=[s.model_dump() for s in payload.segments],
-            raw_transcript=payload.raw_transcript,
-            blackboard_notes=[n.model_dump() for n in payload.blackboard_notes],
+            **inputs,
             board_timestamps=board_ts,
             language=payload.language,
             enhance_with_llm=payload.enhance_with_llm,
         )
+    except HTTPException:
+        raise
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -888,6 +1001,7 @@ async def save_browser_sidecar_to_library(
 ) -> dict[str, Any]:
     """V2-P2 §4.3: Idempotent illustrated lecture guide archive into Reading Library (zero duplicate .md)."""
     from deeptutor.video_learning.workbench.library_archive import (
+        GuideArchiveError,
         archive_lecture_guide_idempotent,
     )
 
@@ -895,6 +1009,7 @@ async def save_browser_sidecar_to_library(
     try:
         reading_mod.assert_learning_material(payload.source_material_id or "", upload=True)
         service = reading_mod._ingestion()
+        inputs = await asyncio.to_thread(_lecture_inputs, payload, payload.source_material_id)
         return await asyncio.to_thread(
             archive_lecture_guide_idempotent,
             title=payload.title or "Video Lecture",
@@ -902,15 +1017,22 @@ async def save_browser_sidecar_to_library(
             provider=payload.provider,
             source_material_id=payload.source_material_id,
             chapters=payload.chapters,
-            segments=[s.model_dump() for s in payload.segments],
-            raw_transcript=payload.raw_transcript,
-            blackboard_notes=[n.model_dump() for n in payload.blackboard_notes],
+            **inputs,
             concept_map=payload.concept_map,
             reading_store=getattr(service, "reading_store", None) or getattr(service, "store", None),
             catalog=service.catalog,
             workspace_id=payload.workspace_id,
             language=payload.language,
         )
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except HTTPException:
+        raise
+    except GuideArchiveError as exc:
+        raise HTTPException(status_code=503, detail={
+            "stage": exc.stage, "guide_id": exc.guide_id,
+            "workspace_id": exc.workspace_id, "retryable": True,
+        }) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -927,17 +1049,23 @@ def link_sidecar_to_workspace(
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material(payload.material_id, upload=True)
+        _require_writable_disk_material(payload.material_id)
         service = reading_mod._ingestion()
         ws = service.catalog.get_workspace(payload.target_workspace_id)
         if ws is None:
             raise MaterialNotFound("Target reading workspace not found.")
         service.catalog.add_material(payload.target_workspace_id, payload.material_id)
+        linked = service.catalog.get_workspace(payload.target_workspace_id)
+        if not linked or not any(tab.material.material_id == payload.material_id for tab in linked.tabs):
+            raise ReadingError("Workspace membership was not confirmed.")
         return {
             "ok": True,
             "material_id": payload.material_id,
             "workspace_id": payload.target_workspace_id,
             "workspace_title": getattr(ws, "title", ""),
         }
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -953,7 +1081,7 @@ async def get_browser_sidecar_state(
 ) -> dict[str, Any]:
     """R78 Batch 78.3: Restore persisted notes, subtitles, Q&A, and digest for an episode."""
     from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.video_learning.lecture_workbench import load_lecture_sidecar_state
+    from deeptutor.video_learning.lecture_workbench import SidecarReadError, load_lecture_sidecar_state
 
     reading_mod = _reading()
     try:
@@ -965,6 +1093,8 @@ async def get_browser_sidecar_state(
             workspace_id=workspace_id,
             material_id=material_id,
         )
+    except SidecarReadError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -979,17 +1109,24 @@ async def put_browser_sidecar_state(
 ) -> dict[str, Any]:
     """R78 Batch 78.3: Persist sidecar notes, subtitles, Q&A, and digest to SQLite."""
     from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.video_learning.lecture_workbench import save_lecture_sidecar_state
+    from deeptutor.video_learning.lecture_workbench import (
+        SidecarConflict, SidecarReadError, save_lecture_sidecar_state,
+    )
 
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material(payload.material_id)
+        _require_writable_disk_material(payload.material_id)
         db_path = get_sqlite_session_store().db_path
         return await asyncio.to_thread(
             save_lecture_sidecar_state,
             db_path,
             workspace_id=payload.workspace_id,
             material_id=payload.material_id,
+            expected_updated_at=(
+                payload.expected_updated_at or 0.0
+                if "expected_updated_at" in payload.model_fields_set else None
+            ),
             state={
                 "notes": payload.notes,
                 "subtitles": payload.subtitles,
@@ -998,11 +1135,18 @@ async def put_browser_sidecar_state(
                 "raw_transcript": payload.raw_transcript,
             },
         )
+    except SidecarQuotaError as exc:
+        raise HTTPException(status_code=413, detail={"code": "sidecar_quota", "limit": str(exc)}) from exc
+    except (SidecarConflict, LectureIdentityError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except SidecarReadError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
 
 class LectureCheckpointUpsertRequest(BaseModel):
+    position_verified: bool = False
     canonical_url: str = Field(min_length=4, max_length=2048)
     title: str = Field(default="", max_length=240)
     provider: LectureProvider = "trusted"
@@ -1054,14 +1198,17 @@ async def put_browser_sidecar_checkpoint(
             canonical_url=payload.canonical_url,
             title=payload.title,
             provider=payload.provider,
-            episode=payload.episode,
+            episode=payload.episode if "episode" in payload.model_fields_set else None,
             current_seconds=payload.current_seconds,
+            position_verified=payload.position_verified,
             playback_rate=payload.playback_rate,
             scroll_y=payload.scroll_y,
             workspace_id=payload.workspace_id,
             material_id=payload.material_id,
         )
         return {"ok": True, "checkpoint": item}
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -1121,6 +1268,7 @@ async def append_material_transcript_cues(
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material(material_id)
+        _require_writable_disk_material(material_id)
         store = reading_mod._store()
         fts = ReadingFtsIndex(store.root / FTS_DB_FILENAME)
         return await asyncio.to_thread(
@@ -1132,6 +1280,8 @@ async def append_material_transcript_cues(
             fts_index=fts,
             material_title=payload.title,
         )
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 

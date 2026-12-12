@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime
 import json
@@ -655,6 +656,55 @@ async def _bootstrap_index_from_files(
     return indexed
 
 
+@asynccontextmanager
+async def bind_staged_documents(kb_dir: Path, candidate: Path, files: dict[str, str]):
+    """Bind verified IR to the real KB. The caller owns the KB publication lock.
+
+    The shadow KB has its own document store. A receipt alone is insufficient:
+    mount its new documents in the owner's store before exposing the receipt,
+    and compensate only mounts introduced by this transaction on failure.
+    """
+    if not (candidate / "doc-ir-index.json").is_file():
+        yield
+        return
+
+    from deeptutor.services.doc_hub.catalog import DocumentHub
+    from deeptutor.services.doc_hub.ingest import ready_documents
+    from deeptutor.services.rag.vector_retrieval import index_native_vectors
+
+    staged = DocumentHub.for_kb(candidate)
+    live = DocumentHub.for_kb(kb_dir)
+    expected = {digest[:16]: candidate / "raw" / key for key, digest in files.items()}
+    if ready_documents(candidate) != expected.keys():
+        raise RuntimeError("Incomplete staged document receipt")
+    previous = ready_documents(kb_dir)
+    mounted = live.collection_ids(kb_dir.name)
+    added = set()
+    try:
+        for doc in expected.keys() - mounted:
+            source = expected[doc]
+            registered = live.register(source, extraction=staged.extraction(doc))
+            if registered != doc:
+                raise RuntimeError("Staged document identity changed")
+            added.add(doc)
+            live.mount_kb(doc, kb_dir.name)
+            await index_native_vectors(
+                live, kb_id=kb_dir.name, doc_id=doc, chunks=live.iter_chunks(doc)
+            )
+        yield
+    except BaseException:
+        for doc in added:
+            live.detach_kb(doc, kb_dir.name)
+        raise
+    # Readers are already restricted to the new verified receipt. Never
+    # retire an old attachment until metadata and raw files are committed.
+    for doc in (previous & mounted) - expected.keys():
+        try:
+            live.detach_kb(doc, kb_dir.name)
+        except Exception:
+            logger.exception("Failed to retire superseded web document %s", doc)
+
+
 async def add_documents(
     kb_name: str,
     source_files: list[str],
@@ -663,8 +713,31 @@ async def add_documents(
     base_url: Optional[str] = None,
     allow_duplicates: bool = False,
     accepted_indexing_snapshot=None,
+    *,
+    staged_rebuild: bool = False,
 ) -> int:
-    """Convenience function used by CLI wrappers."""
+    """Index uploads normally, or a complete isolated snapshot for web sync."""
+    if staged_rebuild:
+        # The supplied paths already have their final raw-relative names.
+        # The normal upload path would copy/rename them and publish progress
+        # against the live KB before the caller has checked its lease.
+        from deeptutor.knowledge.indexing_run import load_run
+
+        candidate = Path(base_dir) / kb_name
+        if not all(
+            Path(path).resolve().is_relative_to((candidate / "raw").resolve())
+            for path in source_files
+        ):
+            raise ValueError("Index source outside the candidate snapshot")
+        success = await RAGService(kb_base_dir=base_dir).initialize(
+            kb_name=kb_name,
+            file_paths=source_files,
+        )
+        run = load_run(candidate)
+        if not success or (run and (run["state"] != "completed" or not run.get("usable_version"))):
+            raise RuntimeError("The staged knowledge-base index is incomplete")
+        return len(source_files)
+
     from deeptutor.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=base_dir)

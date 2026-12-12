@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import sqlite3
@@ -24,6 +25,7 @@ from deeptutor.services.storage.store_registry import SQLiteStoreRegistry
 LAB_SNAPSHOT_FEATURE = "lab_snapshots"
 LAB_SNAPSHOT_SCHEMA_VERSION = 1
 MAX_SNAPSHOTS_PER_WORKSPACE = 500
+MAX_STATE_DEPTH = 32
 MAX_STATE_JSON_BYTES = 128 * 1024
 MAX_SUMMARY_JSON_BYTES = 8 * 1024
 MAX_STDOUT_EXCERPT_BYTES = 4 * 1024
@@ -205,25 +207,24 @@ def _referenced_snapshot_ids(conn: sqlite3.Connection, db_path: Path) -> set[str
 
     _collect_from(conn)
 
-    # Also check workspace reading/cognition SQLite DBs if present alongside chat_history.db
-    try:
-        from deeptutor.services.path_service import get_path_service
+    # Missing optional stores are normal. An inaccessible store cannot prove
+    # that any particular snapshot is safe to discard.
+    from deeptutor.services.path_service import get_path_service
 
-        reading_dir = Path(get_path_service().get_reading_dir())
-        for candidate_db in (
-            reading_dir / "cognition.sqlite3",
-            reading_dir / "reading_outline.sqlite3",
-            db_path.parent / "cognition.sqlite3",
-        ):
-            if candidate_db.is_file() and candidate_db.resolve() != db_path.resolve():
-                try:
-                    with open_sqlite(candidate_db.as_uri() + "?mode=ro", uri=True) as ro_conn:
-                        _collect_from(ro_conn)
-                except sqlite3.Error:
-                    continue
-    except Exception:
-        pass
-
+    reading_dir = Path(get_path_service().get_reading_dir())
+    for candidate in {
+        reading_dir / "cognition.sqlite3",
+        reading_dir / "reading_outline.sqlite3",
+        db_path.parent / "cognition.sqlite3",
+    }:
+        try:
+            candidate.lstat()
+        except FileNotFoundError:
+            continue
+        resolved = candidate.resolve(strict=True)
+        if resolved != db_path.resolve():
+            with open_sqlite(resolved.as_uri() + "?mode=ro", uri=True) as ro_conn:
+                _collect_from(ro_conn)
     return protected
 
 
@@ -273,18 +274,25 @@ def _evict_unreferenced_lru(
     conn: sqlite3.Connection,
     db_path: Path,
     *,
+    inserted_id: str,
     max_items: int = MAX_SNAPSHOTS_PER_WORKSPACE,
 ) -> int:
-    """Enforce soft cap by evicting oldest snapshots NOT referenced by notes."""
+    """Enforce quota by evicting oldest snapshots NOT referenced by notes."""
     row = conn.execute("SELECT COUNT(*) FROM lab_snapshots").fetchone()
     total = int(row[0]) if row else 0
     if total <= max_items:
         return 0
 
     excess = total - max_items
-    protected = _referenced_snapshot_ids(conn, db_path)
+    try:
+        protected = _referenced_snapshot_ids(conn, db_path)
+    except Exception as exc:
+        raise LabSnapshotError(
+            "Snapshot quota reached and note references could not be verified.", status_code=409
+        ) from exc
     candidates = conn.execute(
-        "SELECT snapshot_id FROM lab_snapshots ORDER BY created_at ASC, rowid ASC"
+        "SELECT snapshot_id FROM lab_snapshots WHERE snapshot_id <> ? ORDER BY created_at, rowid",
+        (inserted_id,),
     ).fetchall()
 
     to_delete: list[str] = []
@@ -295,6 +303,8 @@ def _evict_unreferenced_lru(
             continue
         to_delete.append(snap_id)
 
+    if len(to_delete) < excess:
+        raise LabSnapshotError("Snapshot quota reached. No safe eviction available.", status_code=409)
     if to_delete:
         placeholders = ",".join("?" for _ in to_delete)
         conn.execute(
@@ -302,6 +312,120 @@ def _evict_unreferenced_lru(
             to_delete,
         )
     return len(to_delete)
+
+
+def _number(value: Any) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _valid_controls(controls: Any) -> bool:
+    return isinstance(controls, list) and all(
+        isinstance(c, dict) and _text(c.get("name"))
+        and all(_number(c.get(k)) for k in ("min", "max", "step", "initial"))
+        and c["min"] <= c["initial"] <= c["max"] and c["step"] > 0
+        for c in controls
+    )
+
+
+def _replayable(mode: str, state: dict[str, Any]) -> bool:
+    if mode == "pyodide":
+        return isinstance(state.get("code"), str)
+    if mode == "reactive":
+        cells = state.get("cells")
+        return (
+            _valid_controls(state.get("controls")) and isinstance(cells, list) and bool(cells)
+            and all(
+                isinstance(c, dict) and _text(c.get("id")) and _text(c.get("outputVar"))
+                and (
+                    (c.get("kind", "expr") == "expr" and _text(c.get("expr")))
+                    or (c.get("kind") == "pyodide" and (_text(c.get("pyCode")) or _text(c.get("expr"))))
+                )
+                for c in cells
+            )
+            and len({c["id"] for c in cells}) == len(cells)
+        )
+    if mode != "math":
+        return False
+    # Step-only v1 records are valid empty plots, never a request for a preset.
+    if set(state) == {"step"} and _number(state["step"]):
+        return True
+    view = state.get("view")
+    if not (
+        isinstance(view, dict)
+        and all(_number(view.get(k)) for k in ("x_min", "x_max", "y_min", "y_max"))
+        and view["x_min"] < view["x_max"] and view["y_min"] < view["y_max"]
+        and _valid_controls(state.get("params", []))
+    ):
+        return False
+    for name, keys in (
+        ("functions", ("expr",)), ("parametric", ("x_expr", "y_expr")), ("polar", ("r_expr",)),
+    ):
+        items = state.get(name, [])
+        if not isinstance(items, list) or not all(
+            isinstance(item, dict) and all(isinstance(item.get(k), str) for k in keys)
+            for item in items
+        ):
+            return False
+    for name, keys in (
+        ("tangent", ("initial_x", "func_index", "secant_h")),
+        ("integral", ("from", "to", "func_index", "riemann_n")),
+        ("series", ("order", "center", "period", "func_index")),
+    ):
+        spec = state.get(name, {})
+        if not isinstance(spec, dict) or any(
+            not _number(spec[k]) for k in keys if k in spec and not (k == "secant_h" and spec[k] is None)
+        ):
+            return False
+    vectors = state.get("vectors", [])
+    if not isinstance(vectors, list) or not all(
+        isinstance(v, dict) and all(isinstance(v.get(k), str) or _number(v.get(k)) for k in ("x", "y"))
+        for v in vectors
+    ):
+        return False
+    if "matrix" in state:
+        matrix = state["matrix"]
+        entries = matrix.get("entries") if isinstance(matrix, dict) else None
+        if not isinstance(entries, list) or len(entries) != 2 or not all(
+            isinstance(row, list) and len(row) == 2
+            and all(isinstance(value, str) or _number(value) for value in row)
+            for row in entries
+        ):
+            return False
+    return True
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError(f"Invalid numeric constant {value}")
+
+
+def _validated_state(mode: str, raw: str) -> str:
+    try:
+        if not isinstance(raw, str):
+            raise ValueError("Expected JSON text")
+        if len(raw.encode("utf-8")) > MAX_STATE_JSON_BYTES:
+            raise LabSnapshotError("state_json exceeds 128 KiB limit.", status_code=413)
+        state = json.loads(raw, parse_constant=_reject_constant)
+        stack = [(state, 1)]
+        while stack:
+            value, depth = stack.pop()
+            if isinstance(value, (list, dict)):
+                if depth > MAX_STATE_DEPTH:
+                    raise ValueError("Too deeply nested")
+                children = value.values() if isinstance(value, dict) else value
+                stack.extend((child, depth + 1) for child in children)
+            elif type(value) in (float, int) and not _number(value):
+                raise ValueError("Non-finite number")
+        if not isinstance(state, dict) or not _replayable(mode, state):
+            raise ValueError("Invalid replay structure")
+    except LabSnapshotError:
+        raise
+    except (ValueError, OverflowError, RecursionError) as exc:
+        raise LabSnapshotError(f"Invalid {mode} snapshot state_json.", status_code=400) from exc
+    return raw.strip()
 
 
 def create_lab_snapshot(
@@ -318,14 +442,10 @@ def create_lab_snapshot(
     """Persist an immutable Lab snapshot and enforce byte caps & reference-protected LRU."""
     if mode not in _VALID_MODES:
         raise LabSnapshotError(f"Unsupported lab mode '{mode}'.", status_code=400)
+    if is_readonly_schema_mode():
+        raise LabSnapshotError("Database is currently in read-only schema safety mode.", status_code=423)
     clean_title = str(title or "").strip()[:160] or f"Lab ({mode})"
-    clean_state = str(state_json or "").strip()
-    if not clean_state:
-        raise LabSnapshotError("state_json must not be empty.", status_code=400)
-    try:
-        json.loads(clean_state)
-    except json.JSONDecodeError as exc:
-        raise LabSnapshotError("state_json must be valid JSON.", status_code=400) from exc
+    clean_state = _validated_state(mode, state_json)
 
     origin_json = json.dumps(origin or {}, ensure_ascii=False, separators=(",", ":"))
     summary_json = json.dumps(summary_metrics or [], ensure_ascii=False, separators=(",", ":"))
@@ -338,8 +458,6 @@ def create_lab_snapshot(
     svg_bytes = len(clean_svg.encode("utf-8"))
     total_bytes = state_bytes + summary_bytes + stdout_bytes + svg_bytes + len(origin_json.encode("utf-8"))
 
-    if state_bytes > MAX_STATE_JSON_BYTES:
-        raise LabSnapshotError("state_json exceeds 128 KiB limit.", status_code=413)
     if summary_bytes > MAX_SUMMARY_JSON_BYTES:
         raise LabSnapshotError("summary_metrics exceeds 8 KiB limit.", status_code=413)
     if stdout_bytes > MAX_STDOUT_EXCERPT_BYTES:
@@ -358,6 +476,7 @@ def create_lab_snapshot(
 
     try:
         with open_sqlite(db_path) as conn:
+            conn.execute("BEGIN IMMEDIATE")
             conn.execute(
                 """
                 INSERT INTO lab_snapshots (
@@ -379,7 +498,11 @@ def create_lab_snapshot(
                     created_at,
                 ),
             )
-            _evict_unreferenced_lru(conn, db_path, max_items=max_items)
+            _evict_unreferenced_lru(conn, db_path, inserted_id=snapshot_id, max_items=max_items)
+            if not conn.execute(
+                "SELECT 1 FROM lab_snapshots WHERE snapshot_id = ?", (snapshot_id,)
+            ).fetchone():
+                raise LabSnapshotError("Snapshot did not survive quota enforcement.", status_code=409)
     except sqlite3.OperationalError as exc:
         if "readonly" in str(exc).lower():
             raise LabSnapshotError(

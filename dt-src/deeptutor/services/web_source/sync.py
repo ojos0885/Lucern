@@ -1,24 +1,35 @@
-"""Sync logic: crawl a doc site and ingest pages into a KB.
-
-``sync_source()`` mirrors the GitHub-source sync flow:
-1. Crawl the site from the configured base URL.
-2. Compare page hashes with those stored in metadata.
-3. Write new/changed pages to the KB ``raw/`` directory as ``.md`` files.
-4. Remove pages that were present before but are no longer on the site.
-5. Feed changed files through ``add_documents()`` for indexing.
-6. Persist updated page hashes + sync status to ``metadata.json``.
-"""
+"""Stage a complete web-source generation and publish it under a fenced KB lock."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import asyncio
+from collections.abc import Callable
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import json
 import logging
+import os
 from pathlib import Path
+import shutil
+import tempfile
 from typing import Any
 
 from deeptutor.knowledge.add_documents import DEFAULT_BASE_DIR
-from deeptutor.services.web_source.crawler import _contained_path, crawl_and_diff
+from deeptutor.knowledge.staging import content_hash
+from deeptutor.services.file_io import atomic_write_json
+from deeptutor.services.web_source.crawler import (
+    DEFAULT_MAX_DEPTH,
+    DEFAULT_MAX_PAGES,
+    CrawlDiff,
+    _contained_path,
+    crawl_and_diff,
+)
+from deeptutor.services.web_source.repository import (
+    SQLiteWebSourceSyncRepository,
+    StalePublication,
+    WebSourceSyncJob,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +47,9 @@ class WebSyncResult:
     pages_unchanged: int = 0
     error: str = ""
     bilingual_pairs_count: int = 0
+    partial: bool = False
+    warnings: list[str] = field(default_factory=list)
+    outcomes: dict[str, str] = field(default_factory=dict)
 
     @property
     def total_changes(self) -> int:
@@ -53,46 +67,204 @@ def _url_to_filename(url: str, base_path_prefix: str) -> str:
     return _to_filename(url, base_path_prefix)
 
 
-def _record_sync_failure(
-    kb_name: str,
-    source_id: str,
-    base_dir: str,
-    error: str,
-) -> None:
-    """Persist a visible error without advancing hashes past failed indexing."""
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+@contextmanager
+def _publication_lock(kb_dir: Path):
+    """Share the provider's nonblocking lock with manual and scheduled publishers."""
+    with (kb_dir / ".indexing.lock").open("a+b") as handle:
+        try:
+            if os.name == "nt":
+                import msvcrt
 
-    try:
-        KnowledgeBaseManager(base_dir=base_dir).update_web_source_state(
-            kb_name=kb_name,
-            source_id=source_id,
-            last_synced_at=_utcnow_iso(),
-            last_sync_status="error",
-            last_sync_error=error,
-        )
-    except Exception:
-        logger.exception("Failed to persist web-source sync failure state")
+                if not handle.tell():
+                    handle.write(b"\0")
+                    handle.flush()
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise StalePublication("Knowledge base is already being published") from exc
+        yield
 
 
-async def _rebuild_index_after_removal(
-    kb_name: str,
-    raw_dir: Path,
-    base_dir: str,
-) -> int:
-    """Rebuild the bound provider so removed pages cannot remain retrievable."""
-    from deeptutor.services.rag.service import RAGService
+def _source(metadata: dict, source_id: str) -> dict:
+    for item in metadata.get("web_sources", []):
+        if item.get("id") == source_id:
+            return item
+    raise StalePublication("Web source was removed")
+
+
+def _snapshot(raw: Path) -> dict[str, str]:
     from deeptutor.utils.file_types import FileTypeRouter
 
-    files = FileTypeRouter.collect_supported_files(raw_dir, recursive=True)
+    files = FileTypeRouter.collect_supported_files(raw, recursive=True)
+    result = {}
+    for path in files:
+        key = path.relative_to(raw).as_posix()
+        if _contained_path(raw, key) != path.absolute():
+            raise ValueError(f"Invalid source path: {key}")
+        result[key] = content_hash(path)
+    return result
+
+
+async def _stage_index(
+    kb: Path,
+    candidate: Path,
+    diff: CrawlDiff,
+    snapshot: dict[str, str],
+) -> dict[str, str]:
+    """Build against an isolated raw tree so no provider sees a half-applied deletion."""
+    from deeptutor.knowledge.add_documents import add_documents
+
+    if not diff.changed_names and not diff.pages_removed:
+        return {}
+    raw = candidate / "raw"
+    replaced = {os.path.normcase(k) for k in diff.pages_removed + diff.changed_names}
+    expected = {key: diff.saved_hashes[key] for key in diff.changed_names}
+    for key, digest in snapshot.items():
+        if os.path.normcase(key) in replaced:
+            continue
+        expected[key] = digest
+        dest = raw / key
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(kb / "raw" / key, dest)
+
+    files = _snapshot(raw)
+    if files != expected:
+        raise RuntimeError("Candidate snapshot changed before indexing")
     if not files:
-        raise RuntimeError("No source files remain after removing deleted web pages")
-    success = await RAGService(kb_base_dir=base_dir).initialize(
-        kb_name=kb_name,
-        file_paths=[str(path) for path in files],
+        # Removing the final page must also withdraw its published receipt.
+        atomic_write_json(
+            candidate / "doc-ir-index.json",
+            {"schema": "lucern.doc-ir.v1", "ready": True, "documents": []},
+        )
+        return {}
+    # Reserve the previous high-water mark so versioned providers allocate
+    # a fresh generation instead of overwriting version-1.
+    versions = [int(p.name[8:]) for p in kb.glob("version-*") if p.name[8:].isdigit()]
+    if versions:
+        (candidate / f"version-{max(versions)}").mkdir()
+    indexed = await add_documents(
+        kb_name=kb.name,
+        source_files=[str(raw / name) for name in files],
+        base_dir=str(candidate.parent),
+        staged_rebuild=True,
     )
-    if not success:
-        raise RuntimeError("The knowledge-base index rebuild produced no documents")
-    return len(files)
+    if indexed != len(files) or _snapshot(raw) != files:
+        raise RuntimeError("Incomplete index or changed candidate files")
+    return files
+
+
+def _manifest(
+    candidate: Path,
+    source_id: str,
+    diff: CrawlDiff,
+    files: dict[str, str],
+    depth: int,
+    limit: int,
+) -> None:
+    path = candidate / "metadata.json"
+    metadata = json.loads(path.read_bytes())
+    source = _source(metadata, source_id)
+    source.update(
+        page_hashes=diff.page_hashes,
+        saved_hashes=diff.saved_hashes,
+        page_urls=diff.page_urls,
+        page_count=diff.page_count,
+        last_synced_at=_utcnow_iso(),
+        last_sync_status="partial" if diff.warnings else "success",
+        last_sync_error="; ".join(diff.warnings) or None,
+        last_crawl_outcomes=diff.outcomes,
+        last_crawl_exhausted=not diff.warnings,
+        navigation=diff.navigation,
+        bilingual_pairings=diff.pairings,
+    )
+    if not diff.warnings:
+        source.update(crawl_depth=depth, crawl_pages=limit)
+    hashes = metadata.setdefault("file_hashes", {})
+    for key in diff.pages_removed:
+        hashes.pop(key, None)
+        for field_name in ("document_roles", "document_role_sources"):
+            metadata.get(field_name, {}).pop(key, None)
+    if diff.pages_removed and not files:
+        for name in (
+            "readiness_state",
+            "searchable_text_ratio",
+            "scan_ocr_required",
+            "outline_count",
+        ):
+            metadata.pop(name, None)
+    hashes.update(files)
+    if diff.changed_names or diff.pages_removed:
+        metadata.update(
+            last_updated=source["last_synced_at"],
+            last_indexed_at=source["last_synced_at"],
+            last_indexed_count=len(files),
+            last_indexed_action="rebuild",
+            needs_reindex=False,
+        )
+    atomic_write_json(path, metadata)
+    if json.loads(path.read_bytes()) != metadata:
+        raise RuntimeError("Staged manifest verification failed")
+
+
+def _switch(kb: Path, candidate: Path, diff: CrawlDiff, undo: ExitStack) -> None:
+    """Keep displaced artifacts on-volume until both the manifest and SQLite commit."""
+    backup = Path(tempfile.mkdtemp(dir=candidate.parent, prefix=".previous-"))
+    plan = []
+    retained = {os.path.normcase(key) for key in diff.page_hashes}
+    for key in diff.changed_names + diff.pages_removed:
+        if key in diff.pages_removed and os.path.normcase(key) in retained:
+            # A legacy case alias can name the same live file on Windows.
+            continue
+        path = _contained_path(kb / "raw", key)
+        if not key or Path(key).anchor or path != kb / "raw" / key or path.suffix != ".md":
+            raise ValueError(f"Unsafe page path: {key}")
+        plan.append((Path("raw") / key, key in diff.pages_removed))
+    for version in candidate.glob("version-*"):
+        if any(version.iterdir()):
+            if (kb / version.name).exists():
+                raise StalePublication("Index generation changed")
+            plan.append((Path(version.name), False))
+    for name in ("visual_assets", "doc-ir-index.json", ".indexing-run.json", "metadata.json"):
+        if (candidate / name).exists():
+            plan.append((Path(name), False))
+        elif name == ".indexing-run.json" and (candidate / "doc-ir-index.json").exists():
+            plan.append((Path(name), True))
+
+    for relative, remove in plan:
+        _install(kb / relative, candidate / relative, backup / relative, remove, undo)
+
+
+def _install(dest: Path, staged: Path, old: Path, remove: bool, undo: ExitStack) -> None:
+    """Register undo before each destructive operation, including a lost rename reply."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    exists = dest.exists()
+    move_aside = remove or dest.is_dir()
+
+    def restore() -> None:
+        if move_aside:
+            if old.exists():
+                if dest.exists():
+                    os.replace(dest, staged)
+                os.replace(old, dest)
+        elif not staged.exists():
+            if exists:
+                os.replace(old, dest)
+            elif dest.exists():
+                os.replace(dest, staged)
+
+    if exists:
+        old.parent.mkdir(parents=True, exist_ok=True)
+        if not move_aside:
+            shutil.copy2(dest, old)
+    undo.callback(restore)
+    if exists and move_aside:
+        os.replace(dest, old)
+    if not remove:
+        os.replace(staged, dest)
 
 
 async def sync_source(
@@ -102,127 +274,132 @@ async def sync_source(
     base_dir: str = DEFAULT_BASE_DIR,
     max_depth: int | None = None,
     max_pages: int | None = None,
+    repository: SQLiteWebSourceSyncRepository | None = None,
+    lease: WebSourceSyncJob | None = None,
+    check_cancelled: Callable[[], None] | None = None,
 ) -> WebSyncResult:
-    """Crawl and sync one web source into the named KB (legacy per-file path).
+    """A manual sync uses the same snapshot and publication guard as a scheduled run."""
+    from deeptutor.knowledge.add_documents import bind_staged_documents
+    from deeptutor.multi_user.context import get_current_user
+    from deeptutor.services.rag.provider_binding import resolve_bound_provider
+    from deeptutor.services.web_source.scheduler import get_web_source_sync_scheduler
 
-    Uses :func:`crawl_and_diff` for the shared crawl-write-diff pipeline,
-    then indexes changed files individually via ``add_documents``.
+    kb = (Path(base_dir) / kb_name).resolve()
+    raw = kb / "raw"
+    path = kb / "metadata.json"
+    repo = repository or get_web_source_sync_scheduler().repo
+    key = (get_current_user().id, kb_name, source["id"])
+    if lease is not None and repo.key(lease) != key:
+        return WebSyncResult(ok=False, error="Web synchronization lease mismatch")
 
-    This is the bounded, on-demand sync path used by the API and CLI.
-    """
-    kb_dir = Path(base_dir) / kb_name
-    raw_dir = kb_dir / "raw"
-    raw_dir.mkdir(parents=True, exist_ok=True)
+    def check() -> None:
+        task = asyncio.current_task()
+        if task and task.cancelling():
+            raise asyncio.CancelledError
+        if check_cancelled:
+            check_cancelled()
 
+    def verify() -> None:
+        if path.read_bytes() != original:
+            raise StalePublication("Knowledge base changed during web synchronization")
+
+    original = None
+    diff = None
+    phase = "Crawl"
     try:
-        diff = await crawl_and_diff(
-            source,
-            raw_dir,
-            max_depth=max_depth,
-            max_pages=max_pages,
-        )
-    except Exception as exc:
-        logger.exception("Crawl failed for %s", source["url"])
-        error = str(exc)
-        _record_sync_failure(kb_name, source["id"], base_dir, error)
-        return WebSyncResult(ok=False, error=error)
-    if not diff.ok:
-        _record_sync_failure(kb_name, source["id"], base_dir, diff.error)
-        return WebSyncResult(ok=False, error=diff.error)
+        original = path.read_bytes()
+        metadata = json.loads(original)
+        current = _source(metadata, source["id"])
+        if any(current.get(k) != source.get(k) for k in ("url", "added_at", "last_synced_at")):
+            raise StalePublication("Web source revision changed")
+        if not current.get("enabled", True) or (
+            lease and not current.get("auto_sync_enabled", True)
+        ):
+            raise StalePublication("Web source is disabled")
+        with repo.publication(lease, check_cancelled=check):
+            verify()
+        depth = max_depth if max_depth is not None else current.get("max_depth", DEFAULT_MAX_DEPTH)
+        limit = max_pages if max_pages is not None else current.get("max_pages", DEFAULT_MAX_PAGES)
+        from deeptutor.services.storage.sqlite_conn import checkpoint_and_close_sqlite_pool
 
-    # Remove deleted raw pages and their file-hash records first. A full
-    # provider rebuild below is required because most providers do not expose
-    # a reliable per-document vector deletion operation.
-    removed_count = 0
-    removal_errors: list[str] = []
-    for fname in diff.pages_removed:
-        target = _contained_path(raw_dir, fname)
-        if target is None:
-            removal_errors.append(f"{fname}: path escapes the knowledge base")
-            continue
-        try:
-            from deeptutor.knowledge.add_documents import remove_raw_document
-
-            remove_raw_document(kb_dir, target)
-            removed_count += 1
-        except Exception as exc:
-            logger.warning("Failed to remove %s: %s", fname, exc)
-            removal_errors.append(f"{fname}: {exc}")
-
-    if removal_errors:
-        error = "Failed to remove deleted pages: " + "; ".join(removal_errors)
-        _record_sync_failure(kb_name, source["id"], base_dir, error)
-        return WebSyncResult(ok=False, error=error)
-
-    indexed = 0
-    try:
-        if diff.pages_removed:
-            indexed = await _rebuild_index_after_removal(kb_name, raw_dir, base_dir)
-        elif diff.changed_paths:
-            from deeptutor.knowledge.add_documents import add_documents
-
-            indexed = await add_documents(
-                kb_name=kb_name,
-                source_files=diff.changed_paths,
-                base_dir=base_dir,
-                allow_duplicates=False,
+        with (
+            tempfile.TemporaryDirectory(dir=kb, prefix=".web-") as workspace,
+            ExitStack() as cleanup,
+        ):
+            cleanup.callback(checkpoint_and_close_sqlite_pool, workspace)
+            candidate = Path(workspace) / kb.name
+            (candidate / "raw").mkdir(parents=True)
+            diff = await crawl_and_diff(
+                source, raw, max_depth=depth, max_pages=limit, stage_dir=candidate / "raw"
             )
-    except Exception as exc:
-        logger.warning("Indexing failed for web source files: %s", exc)
-        error = f"Indexing failed: {exc}"
-        _record_sync_failure(kb_name, source["id"], base_dir, error)
-        return WebSyncResult(ok=False, error=error)
+            if not diff.ok:
+                raise RuntimeError(diff.error)
+            with repo.publication(lease, check_cancelled=check):
+                verify()
 
-    # Persist sync state.
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+            phase = "Indexing"
+            if diff.changed_names or diff.pages_removed:
+                metadata["rag_provider"] = resolve_bound_provider(base_dir, kb_name)
+            atomic_write_json(candidate / "metadata.json", metadata)
+            snapshot = _snapshot(raw) if diff.changed_names or diff.pages_removed else {}
+            files = await _stage_index(kb, candidate, diff, snapshot)
+            _manifest(candidate, source["id"], diff, files, depth, limit)
 
-    manager = KnowledgeBaseManager(base_dir=base_dir)
-    manager.update_web_source_state(
-        kb_name=kb_name,
-        source_id=source["id"],
-        page_hashes=diff.page_hashes,
-        page_count=diff.page_count,
-        last_synced_at=_utcnow_iso(),
-        last_sync_status="success",
-        last_sync_error=None,
-        navigation=diff.navigation,
-        bilingual_pairings=diff.pairings,
-    )
+            phase = "Publication"
+            with _publication_lock(kb):
+                with repo.publication(lease, check_cancelled=check):
+                    verify()
+                if (diff.changed_names or diff.pages_removed) and _snapshot(raw) != snapshot:
+                    raise StalePublication("Raw documents changed during indexing")
+                async with bind_staged_documents(kb, candidate, files):
+                    with ExitStack() as undo:
+                        with repo.publication(lease, check_cancelled=check) as connection:
+                            verify()
+                            repo.replace_pairings(connection, key, diff.pairings)
+                            _switch(kb, candidate, diff, undo)
+                        undo.pop_all()
 
-    try:
-        from deeptutor.multi_user.context import get_current_user
-        from deeptutor.services.web_source.scheduler import get_web_source_sync_scheduler
-
-        user = get_current_user()
-        scheduler = get_web_source_sync_scheduler()
-        scheduler.repo.record_pairings(
-            owner_id=user.id,
-            kb_name=kb_name,
-            source_id=source["id"],
-            pairings=diff.pairings,
+        return WebSyncResult(
+            ok=True,
+            pages_added=len(diff.pages_added),
+            pages_updated=len(diff.pages_updated),
+            pages_removed=len(diff.pages_removed),
+            pages_unchanged=len(diff.pages_unchanged),
+            bilingual_pairs_count=len(diff.pairings),
+            partial=bool(diff.warnings),
+            warnings=diff.warnings,
+            outcomes=diff.outcomes,
+            error="; ".join(diff.warnings),
         )
-    except Exception:
-        logger.debug("Failed to record pairings in SQLite repo", exc_info=True)
-
-    logger.info(
-        "Web sync %s: +%d ~%d -%d (%d unchanged), %d indexed, %d bilingual pairs",
-        diff.url,
-        len(diff.pages_added),
-        len(diff.pages_updated),
-        removed_count,
-        len(diff.pages_unchanged),
-        indexed,
-        len(diff.pairings),
-    )
-
-    return WebSyncResult(
-        ok=True,
-        pages_added=len(diff.pages_added),
-        pages_updated=len(diff.pages_updated),
-        pages_removed=removed_count,
-        pages_unchanged=len(diff.pages_unchanged),
-        bilingual_pairs_count=len(diff.pairings),
-    )
+    except StalePublication as exc:
+        return WebSyncResult(ok=False, error=str(exc))
+    except Exception as exc:
+        error = f"{phase} failed: {exc}"
+        logger.warning("Web source %s: %s", source["id"], error)
+        if original:
+            try:
+                failure = json.loads(original)
+                state = _source(failure, source["id"])
+                state.update(
+                    last_synced_at=_utcnow_iso(),
+                    last_sync_status="error",
+                    last_sync_error=error,
+                )
+                if diff:
+                    state.update(last_crawl_outcomes=diff.outcomes, last_crawl_exhausted=False)
+                with tempfile.TemporaryDirectory(dir=kb, prefix=".web-") as tmp:
+                    staged = Path(tmp) / "error.json"
+                    atomic_write_json(staged, failure)
+                    with _publication_lock(kb), ExitStack() as undo:
+                        with repo.publication(lease, check_cancelled=check):
+                            verify()
+                            _install(path, staged, Path(tmp) / "old.json", False, undo)
+                        undo.pop_all()
+            except StalePublication:
+                pass
+            except Exception:
+                logger.exception("Failed to persist web-source sync failure state")
+        return WebSyncResult(ok=False, error=error, outcomes=diff.outcomes if diff else {})
 
 
 # Navigation helpers live in navigation.py now.

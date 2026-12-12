@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FlaskConical } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LearningShell } from "@/components/learning/LearningShell";
@@ -49,23 +49,94 @@ import {
   getLabRuntimeStatus,
   getLabSnapshot,
 } from "@/features/lab/transport/lab-client";
-import type { MathLabPayloadV2 } from "@/lib/math-lab-eval";
-import type { ReactiveNotebookPayloadV2 } from "@/lib/reactive-notebook-runtime";
+import { isLabObject, isMathState, isReactiveState } from "@/features/lab/model/lab-live-store";
+
+const emptyMath = () => ({
+  view: { x_min: -5, x_max: 5, y_min: -5, y_max: 5 },
+  functions: [],
+  params: [],
+});
+
+function finiteTree(value: unknown, depth = 1): boolean {
+  if (typeof value === "number") return Number.isFinite(value);
+  if (!value || typeof value !== "object") return true;
+  return depth <= 32 && Object.values(value).every(child => finiteTree(child, depth + 1));
+}
+
+function replayIntent(id: string, snap: Awaited<ReturnType<typeof getLabSnapshot>>): LabLaunchIntent {
+  if (snap.snapshot_id !== id || typeof snap.title !== "string" || typeof snap.state_json !== "string" ||
+      new TextEncoder().encode(snap.state_json).length > 128 * 1024) throw new Error("Invalid snapshot");
+  const state: unknown = JSON.parse(snap.state_json);
+  if (!isLabObject(state) || !finiteTree(state)) throw new Error("Invalid state");
+  const intent: LabLaunchIntent = {
+    version: 1,
+    mode: snap.mode,
+    title: snap.title,
+    origin: {
+      source: "note_snapshot",
+      materialId: snap.origin?.materialId ?? undefined,
+      materialTitle: snap.origin?.materialTitle ?? undefined,
+      locator: snap.origin?.locator ?? undefined,
+      sessionId: snap.origin?.sessionId ?? undefined,
+    },
+    snapshotId: id,
+  };
+  if (snap.mode === "math") {
+    if (isMathState(state)) return { ...intent, mathPayload: state };
+    if (Object.keys(state).length === 1 && typeof state.step === "number") {
+      return { ...intent, mathPayload: { ...state, ...emptyMath() } };
+    }
+  }
+  if (snap.mode === "reactive" && isReactiveState(state)) {
+    return {
+      ...intent,
+      reactivePayload: {
+        ...state,
+        cells: state.cells.map(cell => ({
+          ...cell, title: cell.title ?? cell.outputVar, code: cell.code ?? cell.pyCode ?? cell.expr,
+          expr: cell.expr ?? "",
+        })),
+      },
+    };
+  }
+  if (snap.mode === "pyodide" && typeof state.code === "string") {
+    return { ...intent, pyodide: { code: state.code, autoRun: false } };
+  }
+  throw new Error("Invalid snapshot mode or data");
+}
 
 export default function LabPage() {
+  return <Suspense fallback={null}><LabPageContent /></Suspense>;
+}
+
+interface Replay {
+  id: string | null;
+  status: "ready" | "loading" | "failed";
+  savedId?: string;
+}
+
+function openReplay(id: string | null): Replay {
+  if (id === null) return { id, status: "ready" };
+  return { id, status: /^lab_[0-9A-HJKMNP-TV-Z]{26}$/.test(id) ? "loading" : "failed" };
+}
+
+function LabPageContent() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const target = useSearchParams()?.get("snapshot") ?? null;
+  const [replay, setReplay] = useState(() => openReplay(target));
+  const lifetime = useRef<AbortSignal | null>(null);
   const zh = String(i18n?.language || "zh").toLowerCase().startsWith("zh");
   const [pressureLevel, setPressureLevel] = useState<LabRuntimePressureLevel>("NORMAL");
   const [restoredIntent, setRestoredIntent] = useState<LabLaunchIntent | null>(() =>
-    consumeLabLaunchIntent(),
+    target === null ? consumeLabLaunchIntent() : null,
   );
   const [intentKey, setIntentKey] = useState<string>(() =>
     restoredIntent ? `intent-${Date.now()}` : "default",
   );
 
   useEffect(() => {
-    if (!restoredIntent?.rawLatexExpr || restoredIntent.mathPayload) return;
+    if (target !== null || !restoredIntent?.rawLatexExpr || restoredIntent.mathPayload) return;
     let active = true;
     void buildMathPayloadFromFormula(restoredIntent.rawLatexExpr).then((mathPayload) => {
       if (!active) return;
@@ -75,7 +146,7 @@ export default function LabPage() {
     return () => {
       active = false;
     };
-  }, [restoredIntent?.rawLatexExpr, restoredIntent?.mathPayload]);
+  }, [target, restoredIntent?.rawLatexExpr, restoredIntent?.mathPayload]);
   const [kernelActive, setKernelActive] = useState<boolean>(false);
 
   // Track Pyodide kernel liveness so we poll `/api/lab/runtime-status` ONLY while active (0 req when idle)
@@ -113,58 +184,43 @@ export default function LabPage() {
     };
   }, [kernelActive]);
 
-  // Restore snapshot from `?snapshot=lab_<ULID>` deep link if present
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const snapId = params.get("snapshot")?.trim();
-    if (!snapId || !/^lab_[0-9A-HJKMNP-TV-Z]{26}$/.test(snapId)) return;
+  // Reconcile the URL before committing children. A save updates the address
+  // of the current workspace without replacing edits made during the POST.
+  if (replay.id !== target) {
+    if (target === replay.savedId) {
+      setReplay({ id: target, status: "ready" });
+    } else {
+      setReplay(openReplay(target));
+      if (target === null && restoredIntent?.snapshotId) setRestoredIntent(null);
+    }
+  }
 
-    let active = true;
-    void getLabSnapshot(snapId)
-      .then((snap) => {
-        if (!active) return;
-        let parsedState: Record<string, unknown> = {};
-        try {
-          parsedState = JSON.parse(snap.state_json) as Record<string, unknown>;
-        } catch {
-          parsedState = {};
-        }
-        const intent: LabLaunchIntent = {
-          version: 1,
-          mode: snap.mode,
-          title: snap.title,
-          origin: {
-            source: "note_snapshot",
-            materialId: snap.origin?.materialId ?? undefined,
-            materialTitle: snap.origin?.materialTitle ?? undefined,
-            locator: snap.origin?.locator ?? undefined,
-            sessionId: snap.origin?.sessionId ?? undefined,
-          },
-          snapshotId: snap.snapshot_id,
-          mathPayload:
-            snap.mode === "math"
-              ? (parsedState as unknown as MathLabPayloadV2)
-              : undefined,
-          reactivePayload:
-            snap.mode === "reactive"
-              ? (parsedState as unknown as ReactiveNotebookPayloadV2)
-              : undefined,
-          pyodide:
-            snap.mode === "pyodide"
-              ? { code: String(parsedState.code ?? ""), autoRun: false }
-              : undefined,
-        };
-        setRestoredIntent(intent);
-        setIntentKey(snap.snapshot_id);
-      })
-      .catch(() => {
-        // ignore missing snapshot silently; fallback to default preset
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    lifetime.current = controller.signal;
+    if (target && replay.status === "loading") {
+      void getLabSnapshot(target)
+        .then(snap => {
+          if (controller.signal.aborted) return;
+          setRestoredIntent(replayIntent(target, snap));
+          setIntentKey(target);
+          setReplay({ id: target, status: "ready" });
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setReplay({ id: target, status: "failed" });
+        });
+    }
+    return () => controller.abort();
+  }, [target, replay.status]);
+
+  const startBlank = () => {
+    setRestoredIntent({
+      version: 1, mode: "math", title: t("lab.modes.math"),
+      origin: { source: "direct" }, mathPayload: emptyMath(),
+    });
+    setIntentKey("blank");
+    router.replace("/learning/lab");
+  };
 
   const handleSaveSnapshot = useCallback(
     async (snap: {
@@ -177,6 +233,7 @@ export default function LabPage() {
       svgPreview: string;
     }) => {
       try {
+        const signal = lifetime.current;
         const created = await createLabSnapshot({
           mode: snap.mode,
           title: snap.title,
@@ -189,13 +246,17 @@ export default function LabPage() {
         notify(t("lab.snapshot.savedToast", { id: created.snapshot_id }), {
           tone: "success",
         });
-        if (typeof window !== "undefined") {
+        if (typeof window !== "undefined" && signal && !signal.aborted) {
+          setReplay(prev => ({ ...prev, savedId: created.snapshot_id }));
+          setRestoredIntent(prev => prev && { ...prev, snapshotId: created.snapshot_id });
           window.history.replaceState(null, "", created.replay_url);
         }
         return created.snapshot_id;
       } catch (err) {
         notify(
-          err instanceof Error ? err.message : t("lab.snapshot.saveFailedToast"),
+          isLabObject(err) && err.status === 409
+            ? t("lab.snapshot.quota")
+            : err instanceof Error ? err.message : t("lab.snapshot.saveFailedToast"),
           { tone: "error" },
         );
         return null;
@@ -245,19 +306,34 @@ export default function LabPage() {
         data-testid="interactive-math-lab-page"
         className="space-y-2.5"
       >
-        <LabWorkspaceShell
-          key={intentKey}
-          initialIntent={restoredIntent}
-          pressureLevel={pressureLevel}
-          offlineSympySlot={
-            <OfflineSympyVerifierCard
-              initialExprA={restoredIntent?.pyodide?.verifyPair?.exprA}
-              initialExprB={restoredIntent?.pyodide?.verifyPair?.exprB}
-            />
-          }
-          onSaveSnapshot={handleSaveSnapshot}
-          onAskTutor={handleAskTutor}
-        />
+        {replay.status === "failed" ? (
+          <div role="alert" className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+            <p className="text-sm text-[var(--foreground)]">{t("lab.snapshot.restoreFailed")}</p>
+            <button
+              type="button"
+              className="min-h-10 rounded-lg border border-[var(--border)] px-3 text-sm font-medium hover:bg-[var(--accent)]"
+              onClick={startBlank}
+            >
+              {t("lab.snapshot.startBlank")}
+            </button>
+          </div>
+        ) : replay.status === "loading" ? (
+          <p role="status" className="p-4 text-sm text-[var(--muted-foreground)]">{t("Loading")}</p>
+        ) : (
+          <LabWorkspaceShell
+            key={intentKey}
+            initialIntent={restoredIntent}
+            pressureLevel={pressureLevel}
+            offlineSympySlot={
+              <OfflineSympyVerifierCard
+                initialExprA={restoredIntent?.pyodide?.verifyPair?.exprA}
+                initialExprB={restoredIntent?.pyodide?.verifyPair?.exprB}
+              />
+            }
+            onSaveSnapshot={handleSaveSnapshot}
+            onAskTutor={handleAskTutor}
+          />
+        )}
       </div>
     </LearningShell>
   );

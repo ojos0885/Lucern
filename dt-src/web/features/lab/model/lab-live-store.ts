@@ -6,6 +6,31 @@
  * leaving `LabWorkspaceShell`, formula editors, and sibling slider cards at 0 re-renders.
  */
 
+import { createContext, useContext, useLayoutEffect, type MutableRefObject } from "react";
+import type { MathLabPayload } from "@/lib/math-lab-eval";
+import type { ReactiveNotebookPayload } from "@/lib/reactive-notebook-runtime";
+
+type LabSample = {
+  state: MathLabPayload | ReactiveNotebookPayload;
+  svg: SVGSVGElement | null;
+  metrics: Array<{ label: string; value: string }>;
+};
+
+export type LabSampler = () => LabSample | null;
+export const LabSamplerContext = createContext<MutableRefObject<LabSampler | null> | null>(null);
+
+// Register only committed renders. Dragging never notifies the workspace shell.
+export function useLabSampler(sample: LabSampler) {
+  const targetRef = useContext(LabSamplerContext);
+  useLayoutEffect(() => {
+    if (!targetRef) return;
+    targetRef.current = sample;
+    return () => {
+      if (targetRef.current === sample) targetRef.current = null;
+    };
+  }, [targetRef, sample]);
+}
+
 export interface LabLiveSnapshot {
   params: Readonly<Record<string, number>>;
   tangentX: number;
@@ -22,6 +47,7 @@ export interface LabLiveStore {
   setTangentX: (x: number, options?: { immediate?: boolean }) => void;
   setOnCommit: (cb: ((snapshot: LabLiveSnapshot) => void) | undefined) => void;
   reset: (params: Readonly<Record<string, number>>, tangentX: number) => void;
+  flushPending: () => void;
   commit: () => void;
   dispose: () => void;
 }
@@ -132,8 +158,9 @@ export function createLabLiveStore(
       allDirty = true;
       scheduleFlush(true);
     },
+    flushPending: () => scheduleFlush(true),
     commit: () => {
-      flush();
+      scheduleFlush(true);
       commitHandler?.(snapshot);
     },
     dispose: () => {
@@ -145,4 +172,71 @@ export function createLabLiveStore(
       keyListeners.clear();
     },
   };
+}
+
+type Fields = Record<string, unknown>;
+export function isLabObject(value: unknown): value is Fields {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+const text = (v: unknown): v is string => typeof v === "string";
+const numeric = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const name = (v: unknown) => text(v) && v.trim().length > 0;
+const optionalText = (v: Fields, ...keys: string[]) =>
+  keys.every(k => v[k] === undefined || text(v[k]));
+const optionalNumbers = (v: Fields, ...keys: string[]) =>
+  keys.every(k => v[k] === undefined || numeric(v[k]));
+const scalar = (v: unknown) => numeric(v) || text(v);
+
+function controls(value: unknown) {
+  return Array.isArray(value) && value.every(c => isLabObject(c) && name(c.name) &&
+    optionalText(c, "label", "unit") && numeric(c.min) && numeric(c.max) &&
+    numeric(c.step) && c.step > 0 && numeric(c.initial) && c.min <= c.initial && c.initial <= c.max);
+}
+
+function plots(items: unknown, valid: (item: Fields) => boolean) {
+  return items === undefined || (Array.isArray(items) && items.every(item =>
+    isLabObject(item) && optionalText(item, "label", "color") && valid(item)));
+}
+
+export function isMathState(v: unknown): v is MathLabPayload {
+  if (!isLabObject(v) || !isLabObject(v.view)) return false;
+  const { x_min, x_max, y_min, y_max } = v.view;
+  if (!numeric(x_min) || !numeric(x_max) || !numeric(y_min) || !numeric(y_max) ||
+      x_min >= x_max || y_min >= y_max) return false;
+  if (v.params !== undefined && !controls(v.params)) return false;
+  if (!plots(v.functions, f => text(f.expr)) ||
+      !plots(v.vectors, f => scalar(f.x) && scalar(f.y)) ||
+      !plots(v.parametric, f => text(f.x_expr) && text(f.y_expr) && optionalNumbers(f, "t_min", "t_max", "steps")) ||
+      !plots(v.polar, f => text(f.r_expr) && optionalNumbers(f, "theta_min", "theta_max", "steps"))) return false;
+  for (const item of [v.tangent, v.integral, v.series, v.vector_field, v.matrix]) {
+    if (item === undefined) continue;
+    if (!isLabObject(item) || !optionalText(item, "expr", "color", "label", "kind", "riemann_rule") ||
+        !optionalNumbers(item, "initial_x", "func_index", "from", "to", "riemann_n", "order", "period", "center", "grid") ||
+        (item.func_index !== undefined && !Number.isInteger(item.func_index)) ||
+        (item.secant_h != null && !numeric(item.secant_h))) return false;
+  }
+  if (isLabObject(v.vector_field) && (!text(v.vector_field.dx_expr) || !text(v.vector_field.dy_expr))) return false;
+  if (isLabObject(v.matrix)) {
+    const rows = v.matrix.entries;
+    if (!Array.isArray(rows) || rows.length !== 2 ||
+        !rows.every(row => Array.isArray(row) && row.length === 2 && row.every(scalar))) return false;
+  }
+  return true;
+}
+
+export function isReactiveState(v: unknown, editing = false): v is ReactiveNotebookPayload {
+  if (!isLabObject(v) || !optionalText(v, "title", "summary") || !controls(v.controls) ||
+      !Array.isArray(v.cells) || !v.cells.length) return false;
+  const ids = new Set<string>();
+  return v.cells.every(cell => {
+    if (!isLabObject(cell) || !text(cell.id) || !name(cell.id) || ids.has(cell.id) ||
+        !name(cell.outputVar) || !optionalText(cell, "title", "code", "expr", "pyCode", "unit", "note")) return false;
+    ids.add(cell.id);
+    const s = cell.series;
+    if (s !== undefined && (!isLabObject(s) || !text(s.expr) || !numeric(s.xMin) || !numeric(s.xMax) ||
+        !optionalText(s, "label", "varName") || !optionalNumbers(s, "steps"))) return false;
+    if (cell.kind === "pyodide") return editing || name(cell.pyCode) || name(cell.expr);
+    return (cell.kind === undefined || cell.kind === "expr") && text(cell.expr) && (editing || name(cell.expr));
+  });
 }

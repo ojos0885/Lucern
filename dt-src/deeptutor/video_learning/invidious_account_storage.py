@@ -138,18 +138,48 @@ def consume_pending_flow(owner_id: str, state: str) -> PendingFlow | None:
     return flow
 
 
-def read_account(owner_id: str) -> dict[str, Any]:
-    path = account_path(owner_id)
+class AccountUnavailable(RuntimeError):
+    """The record exists but cannot be safely read or changed."""
+
+
+@dataclass(frozen=True)
+class AccountSnapshot:
+    payload: dict[str, Any]
+    revision: str
+
+
+def _snapshot(path: Path) -> AccountSnapshot | None:
     try:
-        record = json.loads(read_protected_text(path, aad_scope="invidious"))
+        path.lstat()
+    except FileNotFoundError:
+        return None
+    # Never rewrite a legacy record just to inspect it before a destructive action.
+    record = json.loads(read_protected_text(path, migrate=False, aad_scope="invidious"))
+    if not isinstance(record, dict) or not record:
+        raise AccountUnavailable()
+    stamp = path.stat()
+    revision = hashlib.sha256(path.read_bytes()).hexdigest()
+    return AccountSnapshot(record, f"{stamp.st_ino}:{stamp.st_mtime_ns}:{revision}")
+
+
+def account_snapshot(owner_id: str) -> AccountSnapshot | None:
+    try:
+        path = account_path(owner_id)
+        with credential_file_lock(path):
+            snapshot = _snapshot(path)
         get_vault().registry.discard("invidious", "account")
+        return snapshot
     except SecretUnavailable as exc:
         reason = "wrong_device" if isinstance(exc, WrongDeviceKeyError) else "vault_locked"
         get_vault().registry.record("invidious", "account", reason)
-        return {}
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        return {}
-    return record if isinstance(record, dict) else {}
+        raise AccountUnavailable() from exc
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise AccountUnavailable() from exc
+
+
+def read_account(owner_id: str) -> dict[str, Any]:
+    snapshot = account_snapshot(owner_id)
+    return snapshot.payload if snapshot else {}
 
 
 def write_account(owner_id: str, payload: dict[str, Any]) -> None:
@@ -157,11 +187,26 @@ def write_account(owner_id: str, payload: dict[str, Any]) -> None:
     get_vault().registry.discard("invidious", "account")
 
 
-def forget_account(owner_id: str) -> None:
-    account_path(owner_id).unlink(missing_ok=True)
+def forget_account(owner_id: str, *, revision: str) -> bool:
+    """Compare and delete under the writer's lock, without holding it over HTTP."""
+    try:
+        path = account_path(owner_id)
+        with credential_file_lock(path):
+            current = _snapshot(path)
+            if current is None:
+                return True
+            if current.revision != revision:
+                return False
+            path.unlink()
+            return True
+    except (OSError, ValueError, RuntimeError, SecretUnavailable) as exc:
+        raise AccountUnavailable() from exc
 
 
 __all__ = [
+    "AccountSnapshot",
+    "AccountUnavailable",
+    "account_snapshot",
     "PendingFlow",
     "consume_pending_flow",
     "flow_path",

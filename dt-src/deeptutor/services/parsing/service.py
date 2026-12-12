@@ -261,13 +261,18 @@ class ParseService:
         logger.info("Parsing %s with %s (signature %s)", source_path.name, engine_name, sig)
         try:
             parser.parse(source_path, workdir, config=config, on_output=on_output)
-            markdown, blocks, asset_dir = cache.load_ir(workdir, source_pdf=source_path)
+            receipt: dict[str, Any] = {}
+            markdown, blocks, asset_dir = cache.load_ir(
+                workdir, source_pdf=source_path, receipt=receipt
+            )
             if not markdown.strip() and not blocks:
                 raise ParserError(
                     f"The '{engine_name}' engine produced no content for {source_path.name}."
                 )
             if cache.source_digest_from_path(source_path) != source_digest:
-                raise ParserError("The source document changed during parsing. Retry with the current file.")
+                raise ParserError(
+                    "The source document changed during parsing. Retry with the current file."
+                )
             cache.write_manifest(
                 workdir,
                 {
@@ -276,6 +281,7 @@ class ParseService:
                     "source_hash": source_hash,
                     "source_digest": source_digest,
                     "source_name": source_path.name,
+                    **receipt,
                 },
             )
             return ParsedDocument(

@@ -30,7 +30,22 @@ import {
   getReactiveLabPresetPayload,
   matchBuiltinReactivePresetId,
 } from "@/features/lab/model/lab-presets";
+import { LabSamplerContext, type LabSampler } from "@/features/lab/model/lab-live-store";
+import { notify } from "@/lib/notifications";
 import { exportStaticLabSvg } from "@/features/lab/model/export-lab-svg";
+
+function snapshotSvg(svg: SVGSVGElement | null): string {
+  if (!svg) return "";
+  const copy = svg.cloneNode(true) as SVGSVGElement;
+  // Plot labels use an inline numeric font style. The snapshot service
+  // accepts presentation attributes, and rejects all inline CSS.
+  copy.querySelectorAll<SVGElement>("[style]").forEach(node => {
+    const numeric = node.style.getPropertyValue("font-variant-numeric");
+    if (numeric) node.setAttribute("font-variant-numeric", numeric);
+    node.removeAttribute("style");
+  });
+  return exportStaticLabSvg(copy);
+}
 
 function ModeSkeleton() {
   return (
@@ -97,7 +112,7 @@ export function LabWorkspaceShell({
   const zh = String(i18n?.resolvedLanguage || i18n?.language || "zh")
     .toLowerCase()
     .startsWith("zh");
-  const mathSvgRef = useRef<SVGSVGElement | null>(null);
+  const sampler = useRef<LabSampler | null>(null);
 
   const lockedAntiSpoiler =
     initialIntent?.origin.source === "practice_remediation" ||
@@ -109,7 +124,9 @@ export function LabWorkspaceShell({
     return draft?.mode ?? "math";
   });
 
-  const [mathPresetId, setMathPresetId] = useState<string>(MATH_LAB_PRESETS[0].id);
+  const [mathPresetId, setMathPresetId] = useState<string>(
+    initialIntent?.mathPayload ? "" : MATH_LAB_PRESETS[0].id,
+  );
   const [mathPayload, setMathPayload] = useState<MathLabPayloadV2>(() => {
     if (initialIntent?.mathPayload) return initialIntent.mathPayload;
     const draft = browserStorage.read(LAB_DRAFT_STATE_KEY);
@@ -118,6 +135,7 @@ export function LabWorkspaceShell({
   });
 
   const [reactivePresetId, setReactivePresetId] = useState<string>(() => {
+    if (initialIntent?.reactivePayload) return "";
     const draft = !initialIntent ? browserStorage.read(LAB_DRAFT_STATE_KEY) : null;
     const matched = matchBuiltinReactivePresetId(draft?.reactivePayload);
     return matched ?? REACTIVE_LAB_PRESETS[0].id;
@@ -135,16 +153,17 @@ export function LabWorkspaceShell({
 
   // Keep built-in reactive preset prose synchronized if the user switches UI language
   useEffect(() => {
+    if (!reactivePresetId) return;
     const matched = matchBuiltinReactivePresetId(reactivePayload);
     if (!matched) return;
     const localized = getReactiveLabPresetPayload(matched, zh);
     if (reactivePayload.title !== localized.title) {
       setReactivePayload(localized);
     }
-  }, [zh, reactivePayload]);
+  }, [zh, reactivePayload, reactivePresetId]);
 
   const [pyodideCode, setPyodideCode] = useState<string>(() => {
-    if (initialIntent?.pyodide?.code) return initialIntent.pyodide.code;
+    if (typeof initialIntent?.pyodide?.code === "string") return initialIntent.pyodide.code;
     const draft = browserStorage.read(LAB_DRAFT_STATE_KEY);
     if (!initialIntent && draft?.pyodideCode) return draft.pyodideCode;
     return PYODIDE_LAB_PRESETS[0].code;
@@ -159,9 +178,6 @@ export function LabWorkspaceShell({
     () => initialIntent?.origin ?? { source: "direct" },
     [initialIntent?.origin],
   );
-  const handleMathSvgMount = useCallback((node: SVGSVGElement | null) => {
-    mathSvgRef.current = node;
-  }, []);
 
   const activeMathPreset =
     MATH_LAB_PRESETS.find((p) => p.id === mathPresetId) ?? MATH_LAB_PRESETS[0];
@@ -206,57 +222,41 @@ export function LabWorkspaceShell({
 
   const handleResetActiveMode = useCallback(() => {
     if (mode === "math") {
-      setMathPayload(activeMathPreset.payload);
+      setMathPayload((!mathPresetId && initialIntent?.mathPayload) || activeMathPreset.payload);
     } else if (mode === "reactive") {
-      setReactivePayload(getReactiveLabPresetPayload(reactivePresetId, zh));
+      setReactivePayload((!reactivePresetId && initialIntent?.reactivePayload) ||
+        getReactiveLabPresetPayload(reactivePresetId, zh));
     } else {
       setPyodideCode(PYODIDE_LAB_PRESETS[0].code);
       setLastPyResult(null);
     }
     setResetNonce((n) => n + 1);
-  }, [activeMathPreset.payload, mode, reactivePresetId, zh]);
+  }, [activeMathPreset.payload, initialIntent, mathPresetId, mode, reactivePresetId, zh]);
 
   const handleSave = useCallback(async () => {
     if (!onSaveSnapshot || savingSnapshot) return;
+    const sample = mode === "pyodide" ? null : sampler.current?.();
+    if (mode !== "pyodide" && !sample) {
+      notify(t("lab.snapshot.saveFailedToast"), { tone: "error" });
+      return;
+    }
     setSavingSnapshot(true);
     try {
-      const stateObj =
-        mode === "math"
-          ? mathPayload
-          : mode === "reactive"
-            ? reactivePayload
-            : { code: pyodideCode };
-      const svgPreview =
-        mode === "math"
-          ? exportStaticLabSvg(mathSvgRef.current)
-          : mode === "pyodide" && lastPyResult?.svgs?.[0]
-            ? lastPyResult.svgs[0]
-            : "";
-      const summaryMetrics: Array<{ label: string; value: string }> =
-        mode === "math"
-          ? (mathPayload.functions ?? []).map((f, i) => ({
-              label: `f${i + 1}`,
-              value: f.expr,
-            }))
-          : mode === "reactive"
-            ? reactivePayload.cells.map((c) => ({
-                label: c.outputVar,
-                value: c.expr,
-              }))
-            : [
-                {
-                  label: "status",
-                  value: lastPyResult ? (lastPyResult.ok ? "ok" : "error") : "draft",
-                },
-              ];
+      const stateObj = sample?.state ?? { code: pyodideCode };
+      const svgPreview = sample
+        ? snapshotSvg(sample.svg)
+        : (lastPyResult?.svgs?.[0] ?? "").slice(0, 65_536);
+      const summaryMetrics = sample?.metrics ?? [
+        { label: "status", value: lastPyResult ? (lastPyResult.ok ? "ok" : "error") : "draft" },
+      ];
       await onSaveSnapshot({
         mode,
         title: activeTitle,
         origin,
         stateJson: JSON.stringify(stateObj),
         summaryMetrics,
-        stdoutExcerpt: (lastPyResult?.stdout ?? "").slice(0, 4000),
-        svgPreview: svgPreview.slice(0, 65_536),
+        stdoutExcerpt: mode === "pyodide" ? (lastPyResult?.stdout ?? "").slice(0, 4000) : "",
+        svgPreview,
       });
     } finally {
       setSavingSnapshot(false);
@@ -264,12 +264,11 @@ export function LabWorkspaceShell({
   }, [
     activeTitle,
     lastPyResult,
-    mathPayload,
     mode,
     onSaveSnapshot,
     origin,
     pyodideCode,
-    reactivePayload,
+    t,
     savingSnapshot,
   ]);
 
@@ -427,36 +426,37 @@ export function LabWorkspaceShell({
       </div>
 
       {/* Active Mode Kernel (lazy-loaded per mode, zero upfront WASM) */}
-      {mode === "math" && (
-        <MathLabMode
-          payload={mathPayload}
-          title={activeTitle}
-          presetId={mathPresetId}
-          compact={compact}
-          embeddedInShell
-          hideFollowupButton
-          hideResetButton
-          resetNonce={resetNonce}
-          onSvgMount={handleMathSvgMount}
-          onSelectPreset={handleSelectMathPreset}
-          onPayloadChange={setMathPayload}
-          onFollowup={handleModeFollowup}
-        />
-      )}
+      <LabSamplerContext.Provider value={sampler}>
+        {mode === "math" && (
+          <MathLabMode
+            payload={mathPayload}
+            title={activeTitle}
+            presetId={mathPresetId}
+            compact={compact}
+            embeddedInShell
+            hideFollowupButton
+            hideResetButton
+            resetNonce={resetNonce}
+            onSelectPreset={handleSelectMathPreset}
+            onPayloadChange={setMathPayload}
+            onFollowup={handleModeFollowup}
+          />
+        )}
 
-      {mode === "reactive" && (
-        <ReactiveStemMode
-          payload={reactivePayload}
-          presetId={reactivePresetId}
-          embeddedInShell
-          hideFollowupButton
-          hideResetButton
-          resetNonce={resetNonce}
-          onSelectPreset={handleSelectReactivePreset}
-          onPayloadChange={setReactivePayload}
-          onFollowup={handleModeFollowup}
-        />
-      )}
+        {mode === "reactive" && (
+          <ReactiveStemMode
+            payload={reactivePayload}
+            presetId={reactivePresetId}
+            embeddedInShell
+            hideFollowupButton
+            hideResetButton
+            resetNonce={resetNonce}
+            onSelectPreset={handleSelectReactivePreset}
+            onPayloadChange={setReactivePayload}
+            onFollowup={handleModeFollowup}
+          />
+        )}
+      </LabSamplerContext.Provider>
 
       {mode === "pyodide" && (
         <PyodideLabMode

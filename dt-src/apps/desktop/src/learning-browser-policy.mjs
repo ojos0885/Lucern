@@ -398,6 +398,50 @@ export function externalHttpsUrl(value) {
   }
 }
 
+// Keep this whitelist in sync with canonical_url.py. Signed URLs are for
+// navigation only; only the file identity belongs in notes and checkpoints.
+const DISK_FIELDS = {
+  baidu_pan: new Set(['path', 'fid', 'fsid', 'fs_id', 'category']),
+  quark_pan: new Set(['fid', 'pdir_fid', 'path']),
+};
+
+function diskQuery(provider, params) {
+  const pairs = [];
+  for (const [name, value] of params) {
+    const key = name.toLowerCase();
+    if (value && DISK_FIELDS[provider].has(key)) pairs.push([key, value]);
+  }
+  const encode = value => encodeURIComponent(value)
+    .replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+    .replace(/%20/g, '+');
+  pairs.sort(([a, x], [b, y]) => a < b ? -1 : a > b ? 1 : x < y ? -1 : x > y ? 1 : 0);
+  return pairs.map(([k, v]) => encode(k) + '=' + encode(v)).join('&');
+}
+
+function diskUrl(u, provider) {
+  const query = diskQuery(provider, u.searchParams);
+  const raw = u.hash.slice(1);
+  const split = raw.indexOf('?');
+  const bare = split < 0 && raw.includes('=');
+  const route = bare ? '' : split < 0 ? raw : raw.slice(0, split);
+  const params = new URLSearchParams(bare ? raw : split < 0 ? '' : raw.slice(split + 1));
+  if (route && !/^\/(?:index|list|home|video|file|share|disk)(?:\/[^?#&=]*)?$/.test(route)) return null;
+  const stable = diskQuery(provider, params);
+  const fragment = route + (stable ? '?' + stable : '');
+  if (!query && !fragment && /^\/(?:(?:disk(?:\/(?:main|home))?|list)\/?)?$/.test(u.pathname)) return null;
+  return u.origin + u.pathname + (query ? '?' + query : '') + (fragment ? '#' + fragment : '');
+}
+
+export function committedVideo(value, seconds, opts, navigating = false) {
+  if (!value || navigating) return null;
+  try {
+    if (/(^|\.)(b23\.tv|youtu\.be)$/i.test(new URL(value).hostname)) return null;
+  } catch {
+    return null;
+  }
+  return selectedVideo(value, seconds, opts);
+}
+
 export function selectedVideo(
   value,
   seconds = 0,
@@ -428,8 +472,9 @@ export function selectedVideo(
     const bvMatch = BILIBILI_BVID_RE.exec(u.pathname);
     if (!bvMatch) return null;
     const bvid = bvMatch[1];
-    const rawP = Number.parseInt(u.searchParams.get('p') || '1', 10);
-    const episode = Number.isFinite(rawP) && rawP >= 1 && rawP <= 999 ? rawP : 1;
+    const parts = u.searchParams.getAll('p');
+    const episode = parts.length ? Number(parts[0]) : 1;
+    if (!episode || parts.some(p => !/^[0-9]{1,3}$/.test(p) || Number(p) !== episode)) return null;
     const result = new URL(`https://www.bilibili.com/video/${bvid}/`);
     if (episode > 1) result.searchParams.set('p', String(episode));
     return {
@@ -444,7 +489,10 @@ export function selectedVideo(
   const authLecture = matchAuthenticatedLectureProvider(host);
   if (authLecture && !authLecture.isAuthPage) {
     // T-03: Strip volatile/sensitive query parameters before exposing or hashing URL
-    const canonical = stripSensitiveQueryParams(`${u.origin}${u.pathname}${u.search}`);
+    const canonical = DISK_FIELDS[authLecture.provider]
+      ? diskUrl(u, authLecture.provider)
+      : stripSensitiveQueryParams(u.href);
+    if (!canonical) return null;
     return {
       provider: authLecture.provider,
       url: canonical,
