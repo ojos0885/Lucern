@@ -838,3 +838,82 @@ def test_meter_shows_local_zero_unpriced_and_priced_without_exposing_billing_ide
     history = study.client.get(study.url).json()["receipts"]
     assert len(history) == 3 and len(calls) == 3
     assert "SENSITIVE_PROVIDER" not in str(history) and "PRIVATE_PRICE" not in str(history)
+
+
+def test_consultation_replay_does_not_reserve_or_settle_twice(study, tmp_path, monkeypatch):
+    """Exercise the real budget reservation, settlement and disk ledger without outbound calls."""
+    from contextlib import closing
+    import sqlite3
+
+    from deeptutor.services.llm import billing_prices, usage_ledger
+    from deeptutor.services.llm.metrics import CallMeasurement
+    from deeptutor.services.settings import billing_policy
+
+    ledger = tmp_path / "metered.sqlite3"
+    monkeypatch.setattr(usage_ledger, "ledger_path", lambda: ledger)
+    rate = billing_prices.BUILTIN
+    budget = None
+    sent = []
+    identity = {
+        "transport_revision": "a" * 64,
+        "credential_revision": "b" * 64,
+        "provider_id": "connection:test",
+        "connection_revision": "c" * 64,
+        "channel": "siliconflow",
+    }
+    monkeypatch.setattr(billing_prices, "select_price", lambda *_: (rate, None))
+    monkeypatch.setattr(billing_policy, "read_policy", lambda: {"budget": budget})
+
+    async def measured(*_, **__):
+        meter = CallMeasurement(
+            model=billing_prices.BUILTIN["model"],
+            provider="test",
+            transport=identity,
+            messages=[{"role": "user", "content": "Aliasing"}],
+            max_tokens=2400,
+        )
+        sent.append(meter.call_id)
+        meter.finish(
+            SimpleNamespace(
+                usage={
+                    "prompt_tokens": 10000,
+                    "completion_tokens": 2000,
+                    "total_tokens": 12000,
+                    "prompt_tokens_details": {"cached_tokens": 8000},
+                }
+            )
+        )
+        return '{"explanation":"See the definition.","evidence":[{"number":2,"quote":"a second explanation in chapter two."}]}'
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", measured)
+    url = study.url + "/consult"
+
+    def ask(op):
+        body = dict(request_id=op, question="Aliasing", sources=study.sources[:2], explain=True)
+        first = study.client.post(url, json=body)
+        assert first.status_code == 200, first.text
+        result = first.json()
+        assert study.client.post(url, json=body, params={"recover_only": True}).json() == result
+        assert study.client.post(url, json=body).json() == result
+        return result
+
+    priced = ask("with_rate")
+    assert priced["metering_complete"] and len(sent) == 1
+    (cost,) = priced["usage"]
+    assert cost["tokens"] == 12000 and cost["currency"] == "CNY"
+    assert (cost["cost_low"], cost["cost_high"]) == (0.01016, 0.02032)
+    rate = None
+    (charge,) = ask("unpriced")["usage"]
+    assert charge["tokens"] == 12000 and not charge["has_price"] and charge["cost_low"] is None
+    budget = dict(amount="10", currency="CNY", timezone="UTC", hard_stop=True)
+    assert ask("unknown_with_cap")["stopped_by"] == "need_rate"
+    rate = billing_prices.BUILTIN
+    budget["amount"] = "0.01"
+    assert ask("exhausted")["stopped_by"] == "monthly_limit"
+    assert len(sent) == 2
+    history = study.client.get(study.url).json()["receipts"]
+    assert len(history) == 4 and "connection:test" not in str(history)
+    with closing(sqlite3.connect(ledger)) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone() == (2,)
+        assert conn.execute("SELECT COUNT(*) FROM usage_reservations").fetchone() == (0,)
+        assert conn.execute("SELECT COUNT(*) FROM llm_call_starts").fetchone() == (0,)
