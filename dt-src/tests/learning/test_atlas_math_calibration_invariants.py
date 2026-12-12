@@ -1,0 +1,1647 @@
+"""人教高中、初中数学的教材红线、分层内容及生产链路回归。
+
+规则采用 atlas.invariants 的四元组结构。本文件只读真实题库与离线包，
+在本地应用规则，不向共享的规则表或基线豁免表注册任何条目。
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import asdict
+from functools import lru_cache, partial
+import gzip
+import itertools
+import json
+import math
+import os
+from pathlib import Path
+import random
+import re
+
+import pytest
+import sympy as sp
+
+from deeptutor.learning.atlas.choice_sanitizer import detect_option_spoiler_leak
+from deeptutor.learning.atlas.html_templates import TEMPLATE_BUILDERS, render_visualizer_template
+from deeptutor.learning.atlas.invariants import (
+    _is_in_pitfall_negation_context,
+    check_inv1_independent_solver,
+    check_inv5_spec,
+    check_inv7_source_slices,
+    check_text_gibberish_and_placeholders,
+    evaluate_reference_solver,
+    options_equivalent,
+)
+from deeptutor.learning.atlas.kc_templates import KC_TEMPLATE_REGISTRY, render_checkpoint_mcq
+from deeptutor.learning.atlas.kit_v2.geom_expr import eval_geom_expr
+from deeptutor.learning.atlas.kit_v2.geom_schema import validate_geom_scene
+from deeptutor.learning.atlas.kit_v2.geom_solver import solve_scene, verify_scene_invariants
+from deeptutor.learning.atlas.loader import AtlasRegistry, get_atlas_registry
+from deeptutor.learning.atlas.quality_gate import run_quality_gate
+from deeptutor.learning.models import StepScaffoldProblemSpec
+from deeptutor.learning.whiteboard_compiler import compile_whiteboard_deck
+from scripts.audit_mastery_all10 import _enumerate_full_variant_envs
+
+_ATLAS = Path(__file__).resolve().parents[2] / "deeptutor" / "learning" / "atlas"
+_H, _J = _SUBJECTS = ("h_math", "j_math")
+_KC_COUNT = {_H: 454, _J: 448}
+_TOPIC_COUNT = {_H: 143, _J: 141}
+# Opt in to a fresh independent proof for every cell, including the four large grids.
+_EXHAUSTIVE = os.environ.get("ATLAS_MATH_EXHAUSTIVE") == "1"
+
+# 与 INV-6 一致，按学科过滤后还需识别“误以为”“…吗”等上下文。
+SUBJECT_REDLINE_RULES: tuple[tuple[str, frozenset[str], re.Pattern[str], str], ...] = (
+    # 高中数学
+    (
+        "h_math_empty_proper",
+        frozenset({"h_math"}),
+        re.compile(r"空集(?:都|一定|总)?是(?:任意|任何|每个|一切)集合的真子集"),
+        "空集是任意集合的子集。当且仅当集合非空时，空集是它的真子集。",
+    ),
+    (
+        "h_math_proper_count",
+        frozenset({"h_math"}),
+        re.compile(
+            r"真子集(?:总数|数目|个数|的个数)(?:等于|为|是|有)\s*\$?2(?:\^\{?n\}?|ⁿ)(?!\s*\$?\s*[-−+])\s*\$?(?=[。个，！\s]|$)"
+        ),
+        "含 n 个元素的有限集有 2ⁿ−1 个真子集。",
+    ),
+    (
+        "h_math_quantifier",
+        frozenset({"h_math"}),
+        re.compile(r"全称命题的否定(?:仍|还|也)?是全称命题"),
+        "否定全称命题要改变量词并否定结论。",
+    ),
+    (
+        "h_math_parity_domain",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:奇函数|偶函数|奇偶性)(?:的)?(?:定义域)?(?:无需|不必|不用)(?:先)?(?:检查|满足)?(?:定义域)?关于原点对称"
+        ),
+        "判定奇偶性要先检查定义域是否关于原点对称。",
+    ),
+    (
+        "h_math_log_argument",
+        frozenset({"h_math"}),
+        re.compile(
+            r"对数(?:函数)?的?真数(?:只需非负|(?:只需|可以|允许|可)(?:为|等于|取)\s*\$?(?:零|0)(?![.\d]))"
+        ),
+        "实对数的真数须严格大于零。",
+    ),
+    (
+        "h_math_log_base",
+        frozenset({"h_math"}),
+        re.compile(
+            r"对数(?:函数)?的?底数(?:可|可以|允许)(?:取|取到|等于|为)\s*\$?(?:1|一)(?![0-9./])"
+        ),
+        "实对数的底数是正数且不等于 1。",
+    ),
+    (
+        "h_math_sine_period",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:正弦函数|余弦函数)(?:的)?最小正周期(?:是|为|等于)\s*\$?(?:π|\\pi)\$?(?=[。！]|$)"
+        ),
+        "基本正弦及余弦函数的最小正周期为 2π。",
+    ),
+    (
+        "h_math_tangent_pole",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:tan|正切值)(?:\s*\\?left)?\s*\(?\s*(?:90°|90\^\\circ|π/2|\\pi/2)\s*\)?\s*(?:=|为|等于)\s*0(?!\d)"
+        ),
+        "余弦为零时正切无定义。",
+    ),
+    (
+        "h_math_zero_direction",
+        frozenset({"h_math"}),
+        re.compile(r"(?<!非)零向量(?:有|具有)(?:唯一|确定|固定)(?:的)?方向"),
+        "规定零向量的方向是任意的。",
+    ),
+    (
+        "h_math_parallel_transitivity",
+        frozenset({"h_math"}),
+        re.compile(r"与零向量(?:平行|共线)的两个向量(?:一定|必然|必定|必)(?:相互)?(?:平行|共线)"),
+        "以零向量作中介时共线关系不具传递性。",
+    ),
+    (
+        "h_math_acute_dot",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:两个非零向量的?)?(?:点积|数量积)(?:大于0|大于零|为正)[，,]?(?:就能|就可|即可|则|必能)(?:判定|推出|断定|说明)?(?:这?两?向量的?)?夹角(?:一定|必)?(?:是|为)锐角"
+        ),
+        "数量积为正时还须排除同向的情形才能断定夹角为锐角。",
+    ),
+    (
+        "h_math_imaginary_part",
+        frozenset({"h_math"}),
+        re.compile(r"(?:复数\s*)?\$?3\s*\+\s*4i\$?\s*的虚部(?:为|是|等于)\s*\$?4i"),
+        "虚部是实数，即虚数单位的系数。",
+    ),
+    (
+        "h_math_pure_imaginary",
+        frozenset({"h_math"}),
+        re.compile(r"(?<![为于.0-9非])(?:复数)?(?:零|0)(?:也|仍|本身)?是纯虚数(?!的)"),
+        "纯虚数的实部为零且虚部非零。",
+    ),
+    (
+        "h_math_three_points",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:任意|任何|任取)三个(?:不同的?|互异的?)?点(?:都|就|必|总|一定)?(?:能|可|可以)?(?:唯一确定|确定唯一)(?:一?个?)平面"
+        ),
+        "三个不共线的点唯一确定一个平面。",
+    ),
+    (
+        "h_math_line_plane_angle",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:线面角|直线与平面所成的角)(?:可以|可能|可)(?:(?:是|为|取到)(?:钝角|120°|90°以上)|大于90°)"
+        ),
+        "直线与平面所成角的范围是 0° 到 90°，含两端。",
+    ),
+    (
+        "h_math_dihedral_acute",
+        frozenset({"h_math"}),
+        re.compile(r"二面角(?:的平面角)?(?:一定|必然|只能|总)(?:为|是)(?:锐角|锐角或直角|非钝角)"),
+        "二面角的平面角可为钝角。",
+    ),
+    (
+        "h_math_plane_normals",
+        frozenset({"h_math"}),
+        re.compile(
+            r"两个平面的法向量(?:互相|相互)?垂直[，,]?则?(?:这|该)?两平面(?:必|一定|相互)?平行"
+        ),
+        "两平面的法向量互相垂直时两平面垂直。",
+    ),
+    (
+        "h_math_vertical_slope",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:竖直直线|垂直于\s*\$?x\$?\s*轴的直线)(?:的)?斜率(?:为|是|等于)(?:零|0|无穷大|正无穷)"
+        ),
+        "竖直直线的斜率不存在。",
+    ),
+    (
+        "h_math_ellipse_e",
+        frozenset({"h_math"}),
+        re.compile(
+            r"椭圆的离心率(?:可以|可能|一定|必然)?(?:大于等于|大于|等于|取到|达到)\s*\$?1(?![\d./])"
+        ),
+        "非退化椭圆的离心率小于 1。",
+    ),
+    (
+        "h_math_hyperbola_foci",
+        frozenset({"h_math"}),
+        re.compile(
+            r"双曲线(?:中|的)?(?:半焦距)?\s*\$?c(?:²|\^2)\s*=\s*a(?:²|\^2)\s*[-−]\s*b(?:²|\^2)"
+        ),
+        "双曲线满足 c²=a²+b²。",
+    ),
+    (
+        "h_math_geometric_zero_ratio",
+        frozenset({"h_math"}),
+        re.compile(r"等比数列的公比(?:可以|允许|可)(?:是|为|等于|取)(?:0|零)(?![.\d])"),
+        "中学定义下，等比数列的各项及公比均非零。",
+    ),
+    (
+        "h_math_stationary_extremum",
+        frozenset({"h_math"}),
+        re.compile(r"(?:导数为零的点|驻点)(?:一定|必然|必定|总|必)(?:都是|是|为)极值点"),
+        "导数为零的点还要检查两侧的变化趋势。",
+    ),
+    (
+        "h_math_stationary_strict",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:严格递增|单调递增)的可导函数(?:的)?导数(?:处处|一定|必然|必)(?:恒)?(?:为正|大于零|大于0)"
+        ),
+        "可导且递增只能推出导数非负，个别点可为零。",
+    ),
+    (
+        "h_math_derivative_count",
+        frozenset({"h_math"}),
+        re.compile(
+            r"导函数(?:恰)?有一个零点[，,]?(?:则|所以|就能推出)原函数(?:也|必|一定|恰)?(?:只有|有)一个零点"
+        ),
+        "导函数零点个数不能直接决定原函数零点个数。",
+    ),
+    (
+        "h_math_independence",
+        frozenset({"h_math"}),
+        re.compile(r"(?:两个|两)?(?:概率均为正的)?互斥事件(?:一定|必然|总|必定)(?:相互)?独立"),
+        "概率为正的互斥事件不独立。",
+    ),
+    (
+        "h_math_normal_variance",
+        frozenset({"h_math"}),
+        re.compile(r"正态分布(?:记号)?[^。！？\n]{0,26}第二个?参数(?:是|为|表示)(?:总体)?标准差"),
+        "N(μ,σ²) 的第二个参数是方差。",
+    ),
+    (
+        "h_math_uncorrelated",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:相关系数|线性相关系数)(?:等于0|为零|为0)[，,]?(?:就能说明|即可断定|必然说明|则)(?:两个|这两个|两)?变量(?:一定|必|相互)?独立"
+        ),
+        "相关系数为零只说明不存在线性相关，通常仍可有非线性关系。",
+    ),
+    (
+        "h_math_log_decreasing",
+        frozenset({"h_math"}),
+        re.compile(
+            r"(?:当)?\s*\$?0\s*<\s*a\s*<\s*1\$?\s*时[，,]?(?:以\s*\$?a\$?\s*为底的)?对数函数(?:在(?:定义域|正半轴)上)?(?:单调递增|是增函数)"
+        ),
+        "底数介于 0 和 1 之间时，对数函数在正半轴上递减。",
+    ),
+    (
+        "h_math_subset_notation",
+        frozenset({"h_math"}),
+        re.compile(r"空集(?:一定|必然|总|都)?是(?:任意|任何|每个|一切)(?:非空)?集合的元素"),
+        "空集是任意集合的子集，只有被收作成员时才是集合的元素。",
+    ),
+    (
+        "h_math_binomial_independence",
+        frozenset({"h_math"}),
+        re.compile(
+            r"二项分布(?:模型)?(?:中|的)?各次试验(?:之间)?(?:无需|不必|可以不)(?:相互)?独立"
+        ),
+        "二项试验要求次数固定、各次独立且成功概率相同。",
+    ),
+    # 初中数学
+    (
+        "j_math_rational",
+        frozenset({"j_math"}),
+        re.compile(r"无限不循环小数(?:一定|必然|都|也)?是有理数"),
+        "无限不循环小数是无理数。",
+    ),
+    (
+        "j_math_abs_sign",
+        frozenset({"j_math"}),
+        re.compile(r"负数的绝对值(?:仍然|总|一定|也)?(?:是|为)负数"),
+        "负数的绝对值为正。",
+    ),
+    (
+        "j_math_reciprocal",
+        frozenset({"j_math"}),
+        re.compile(r"(?<![点非\d])(?:0|零)的倒数(?:为|是|等于)(?:0|零|1|一)(?![\d.])"),
+        "零没有倒数。",
+    ),
+    (
+        "j_math_like_terms",
+        frozenset({"j_math"}),
+        re.compile(r"(?:只要|只需)(?:各项的?)?字母相同[，,]?就(?:一定|必然|都)?是同类项"),
+        "同类项所含字母相同，且相同字母的指数分别相同。",
+    ),
+    (
+        "j_math_sqrt_principal",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:正数的)?算术平方根(?:有两个|可(?:以)?为负(?:数)?|一正一负|(?:是|为)正负两个)"
+        ),
+        "算术平方根唯一且非负。",
+    ),
+    (
+        "j_math_sqrt_square",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:对任意实数\s*\$?x\$?[，,]?|在实数范围内[，,]?)\s*\$?(?:\\sqrt\{x\^2\}|√(?:\(x²\)|x²))\s*=\s*x(?:\$|[。！]|$)"
+        ),
+        "实数 x 满足 √(x²)=|x|。",
+    ),
+    (
+        "j_math_cube_root",
+        frozenset({"j_math"}),
+        re.compile(r"负数(?:在实数范围内)?(?:没有|不存在)实?立方根"),
+        "每个实数都恰有一个实立方根。",
+    ),
+    (
+        "j_math_inequality_direction",
+        frozenset({"j_math"}),
+        re.compile(
+            r"不等式两边(?:同时|都)?(?:乘以?|除以?|乘或除以)(?:同一个|同一|一个)?负数[，,]?(?:后|时)?不等号(?:的)?方向(?:保持)?不变"
+        ),
+        "不等式两边同乘或同除以一个负数时要反向。",
+    ),
+    (
+        "j_math_zero_power",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:任意|任何|所有)(?:一个)?实?数的零次幂(?:都|总|一定)?(?:是|等于|为)(?:1|一)(?![\d.])"
+        ),
+        "非零数的零次幂等于 1。",
+    ),
+    (
+        "j_math_fraction_zero",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:只要分子为零[，,]?分式(?:的值)?(?:就|一定|必然)(?:为|等于)零|分式(?:的值)?为零(?:只需|只要)分子为零)(?!且|并且)"
+        ),
+        "分式值为零要求分子为零且分母不为零。",
+    ),
+    (
+        "j_math_extraneous",
+        frozenset({"j_math"}),
+        re.compile(r"分式方程去分母后(?:得到的)?(?:整式方程的)?解(?:无需|不必|不用)检验"),
+        "去分母得到的候选解必须满足原方程的定义域。",
+    ),
+    (
+        "j_math_quadratic_zero",
+        frozenset({"j_math"}),
+        re.compile(r"二次(?:函数|方程)的二次项系数(?:可以|可|允许)(?:为|等于|取)(?:零|0)(?![\d.])"),
+        "二次项系数为零时必须按降次后的式子分类。",
+    ),
+    (
+        "j_math_delta_zero",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:一元二次方程的)?判别式(?:为零|等于0|为0)[，,时]+(?:方程)?(?:有两个不(?:同|相等)的?实根|没有实根|无实根)"
+        ),
+        "实系数一元二次方程判别式为零时有两个相等的实根。",
+    ),
+    (
+        "j_math_inverse_zero",
+        frozenset({"j_math"}),
+        re.compile(r"反比例函数(?:的图像)?(?:一定|必然|总是|都)?(?:通|经)过(?:坐标)?原点"),
+        "反比例函数 y=k/x 的图像不含原点。",
+    ),
+    (
+        "j_math_inverse_monotonicity",
+        frozenset({"j_math"}),
+        re.compile(
+            r"反比例函数(?:在|当)[^。！？\n]{0,20}(?:在)?整个定义域上(?:严格|单调)?(?:递增|递减)"
+        ),
+        "反比例函数的单调性需在两个分支分别讨论。",
+    ),
+    (
+        "j_math_ssa",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:SSA|边边角)\s*(?:条件|判定|法)?(?:一定|必然|就|足以|可以(?:直接)?|能够(?:直接)?)(?:能|可以)?(?:判定|证明|推出)(?:任意)?(?:两|两个)?三角形全等"
+        ),
+        "一般三角形仅有两边和其中一边的对角分别相等，不能保证全等。",
+    ),
+    (
+        "j_math_aaa",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:AAA|三角分别相等|三组对应角分别相等)\s*(?:条件)?(?:一定|就|足以|可以直接)?(?:能|可以)?(?:判定|证明|推出)(?:两|两个)?三角形全等"
+        ),
+        "三组对应角分别相等只能保证相似。",
+    ),
+    (
+        "j_math_hl",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:HL|斜边直角边)\s*(?:判定|定理|法)?(?:适用于|可以判定)(?:所有|任意|一般)三角形"
+        ),
+        "斜边、直角边判定用于直角三角形。",
+    ),
+    (
+        "j_math_triangle_degenerate",
+        frozenset({"j_math"}),
+        re.compile(r"三角形(?:的)?两边之和(?:可以|可|允许|必然)?(?:等于|小于或等于)第三边"),
+        "非退化三角形任意两边之和大于第三边。",
+    ),
+    (
+        "j_math_similar_area",
+        frozenset({"j_math"}),
+        re.compile(
+            r"相似(?:三角形|图形|多边形)的面积比(?:必然|一定|就|总)?(?:等于|是)(?:它们的|对应边的)?(?:相似比|对应边长之比)(?!的?平方|\^2|²|的二次方|的\s*2\s*次方)"
+        ),
+        "相似图形的面积比是相似比的平方。",
+    ),
+    (
+        "j_math_trapezoid_area",
+        frozenset({"j_math"}),
+        re.compile(r"梯形(?:的)?中位线(?:一定|必然|总能|能|可以)(?:平分|等分)梯形(?:的)?面积"),
+        "梯形中位线平分高，上下两部分的面积通常不同。",
+    ),
+    (
+        "j_math_rhombus_diagonals",
+        frozenset({"j_math"}),
+        re.compile(r"菱形的两?条?对角线(?:一定|总是|必然|必)(?:互相)?相等"),
+        "菱形的对角线互相垂直平分，长度可以不同。",
+    ),
+    (
+        "j_math_tangent_secant",
+        frozenset({"j_math"}),
+        re.compile(
+            r"圆心到直线的距离(?:等于|为)半径(?:时)?[，,]?(?:则)?(?:直线与圆|圆与直线)(?:相离|有两个交点|相交)"
+        ),
+        "圆心到直线的距离等于半径时相切。",
+    ),
+    (
+        "j_math_incenter",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?<!等边)(?<!正)三角形(?:的)?(?:内心|内切圆圆心)(?:到|与)(?:三个|各|三)顶点(?:的距离都?相等|等距)"
+        ),
+        "内心到三边距离相等，外心到三个顶点距离相等。",
+    ),
+    (
+        "j_math_median",
+        frozenset({"j_math"}),
+        re.compile(
+            r"偶数个数据(?:排序后)?的中位数(?:是|为|等于)(?:中间|正中间)两个数的和(?!的一半|除以|再除以)"
+        ),
+        "偶数个数据按大小排序后，取中间两数的平均数。",
+    ),
+    (
+        "j_math_variance",
+        frozenset({"j_math"}),
+        re.compile(
+            r"方差(?:越大|越高)[，,]?(?:说明|表明)?(?:这组)?(?:数据|成绩)(?:的波动越小|越稳定|越集中)"
+        ),
+        "同量纲、同尺度下，方差越大表示数据越分散。",
+    ),
+    (
+        "j_math_probability",
+        frozenset({"j_math"}),
+        re.compile(
+            r"(?:随机事件的)?概率(?:可以|可|允许|可能)(?:大于1|超过1|小于0|为负数)(?![\d./%])"
+        ),
+        "事件的概率在闭区间 [0,1] 内。",
+    ),
+    (
+        "j_math_polynomial_square",
+        frozenset({"j_math"}),
+        re.compile(
+            r"对(?:任意|一切)实数\s*\$?a[,，]b\$?[，,]?\s*\$?\(a\s*\+\s*b\)(?:²|\^2)\s*=\s*a(?:²|\^2)\s*\+\s*b(?:²|\^2)(?=\$?(?:[。！]|$))"
+        ),
+        "两数和的平方展开后，交叉项是两数乘积的两倍。",
+    ),
+    (
+        "j_math_parallel_angles",
+        frozenset({"j_math"}),
+        re.compile(
+            r"只要(?:两条)?直线(?:被另一条直线所截|被第三条直线所截)[，,]?同位角就(?:一定)?相等"
+        ),
+        "两直线平行时，同位角相等。",
+    ),
+    (
+        "j_math_frequency",
+        frozenset({"j_math"}),
+        re.compile(
+            r"有限次(?:重复)?试验(?:中|后)[，,]?(?:事件的)?频率(?:一定|必然|必定)(?:等于|就是)(?:该事件的)?概率"
+        ),
+        "有限次试验的频率可以估计概率，仍会有随机波动。",
+    ),
+)
+# 同一概念的典型错误与相近的正确说法，按 rule_id 一一对应。
+_REDLINE_EXAMPLES = {
+    "h_math_empty_proper": ("空集是任何集合的真子集。", "空集是每个非空集合的真子集。"),
+    "h_math_proper_count": (
+        "含 n 个元素的集合的真子集个数为 $2^n$。",
+        "含 n 个元素的集合的真子集个数为 $2^n-1$。",
+    ),
+    "h_math_quantifier": ("全称命题的否定仍是全称命题。", "全称命题的否定是存在量词命题。"),
+    "h_math_parity_domain": (
+        "偶函数的定义域不必关于原点对称。",
+        "偶函数的定义域必须关于原点对称。",
+    ),
+    "h_math_log_argument": ("对数的真数只需非负。", "对数的真数大于零。"),
+    "h_math_log_base": ("对数函数的底数可以取1。", "对数函数的底数可以取10。"),
+    "h_math_sine_period": ("正弦函数的最小正周期是π。", "正弦函数的最小正周期是2π。"),
+    "h_math_tangent_pole": ("$\\tan(90^\\circ)=0$。", "$\\tan(0)=0$。"),
+    "h_math_zero_direction": ("零向量具有唯一的方向。", "非零向量有确定的方向。"),
+    "h_math_parallel_transitivity": (
+        "与零向量共线的两个向量一定共线。",
+        "与同一非零向量共线的两个非零向量共线。",
+    ),
+    "h_math_acute_dot": ("数量积为正就能判定夹角为锐角。", "数量积为正且向量不共线，夹角为锐角。"),
+    "h_math_imaginary_part": ("复数 $3+4i$ 的虚部是 $4i$。", "复数 $3+4i$ 的虚部是 $4$。"),
+    "h_math_pure_imaginary": ("零是纯虚数。", "实部为零且虚部非零的复数是纯虚数。"),
+    "h_math_three_points": (
+        "空间中任意三个不同的点都能唯一确定一个平面。",
+        "空间中三个不共线的点能唯一确定一个平面。",
+    ),
+    "h_math_line_plane_angle": ("线面角可以是钝角。", "线面角可以是直角。"),
+    "h_math_dihedral_acute": ("二面角的平面角一定是锐角或直角。", "二面角的平面角可能是钝角。"),
+    "h_math_plane_normals": (
+        "两个平面的法向量垂直，则两平面平行。",
+        "两个平面的法向量垂直，则两平面垂直。",
+    ),
+    "h_math_vertical_slope": ("竖直直线的斜率是无穷大。", "竖直直线的斜率不存在。"),
+    "h_math_ellipse_e": ("椭圆的离心率可以等于1。", "椭圆的离心率小于1。"),
+    "h_math_hyperbola_foci": ("双曲线中 $c^2=a^2-b^2$。", "双曲线中 $c^2=a^2+b^2$。"),
+    "h_math_geometric_zero_ratio": ("等比数列的公比可以是零。", "等比数列的公比可以是负数。"),
+    "h_math_stationary_extremum": ("驻点一定是极值点。", "驻点可能是极值点，也可能不是。"),
+    "h_math_stationary_strict": (
+        "严格递增的可导函数的导数处处为正。",
+        "严格递增的可导函数的导数处处非负。",
+    ),
+    "h_math_derivative_count": (
+        "导函数有一个零点，则原函数也只有一个零点。",
+        "导函数有一个零点，原函数的零点个数还需讨论。",
+    ),
+    "h_math_independence": ("两个互斥事件一定相互独立。", "两个概率为正的互斥事件不独立。"),
+    "h_math_normal_variance": (
+        "正态分布 $N(\\mu,\\sigma^2)$ 的第二个参数是标准差。",
+        "正态分布 $N(\\mu,\\sigma^2)$ 的第二个参数是方差。",
+    ),
+    "h_math_uncorrelated": (
+        "相关系数为零就能说明两个变量独立。",
+        "相关系数为零时变量仍可能有非线性关系。",
+    ),
+    "h_math_log_decreasing": (
+        "当 $0<a<1$ 时，以 $a$ 为底的对数函数在定义域上单调递增。",
+        "当 $0<a<1$ 时，以 $a$ 为底的对数函数在定义域上单调递减。",
+    ),
+    "h_math_subset_notation": ("空集是每个非空集合的元素。", "空集是每个非空集合的子集。"),
+    "h_math_binomial_independence": (
+        "二项分布模型中各次试验不必独立。",
+        "二项分布模型中各次试验相互独立。",
+    ),
+    "j_math_rational": ("无限不循环小数是有理数。", "无限循环小数是有理数。"),
+    "j_math_abs_sign": ("负数的绝对值仍然是负数。", "负数的绝对值是正数。"),
+    "j_math_reciprocal": ("零的倒数是零。", "零的相反数是零。"),
+    "j_math_like_terms": (
+        "只要字母相同，就是同类项。",
+        "字母相同且相同字母的指数分别相同的项是同类项。",
+    ),
+    "j_math_sqrt_principal": (
+        "正数的算术平方根有两个。",
+        "正数的平方根有两个，算术平方根只有一个。",
+    ),
+    "j_math_sqrt_square": ("对任意实数 x，$\\sqrt{x^2}=x$。", "当 x≥0 时，$\\sqrt{x^2}=x$。"),
+    "j_math_cube_root": ("负数没有立方根。", "负数没有实平方根，但有立方根。"),
+    "j_math_inequality_direction": (
+        "不等式两边同时除以同一个负数，不等号方向不变。",
+        "不等式两边同时乘以同一个正数，不等号方向不变。",
+    ),
+    "j_math_zero_power": ("任何实数的零次幂都等于1。", "任何非零实数的零次幂都等于1。"),
+    "j_math_fraction_zero": (
+        "只要分子为零，分式的值就为零。",
+        "当分子为零且分母非零时分式的值为零。",
+    ),
+    "j_math_extraneous": (
+        "分式方程去分母后得到的解无需检验。",
+        "分式方程去分母后得到的解要代回检验。",
+    ),
+    "j_math_quadratic_zero": ("二次函数的二次项系数可以为零。", "二次函数的一次项系数可以为零。"),
+    "j_math_delta_zero": (
+        "判别式为零，方程有两个不同的实根。",
+        "判别式为零，方程有两个相等的实根。",
+    ),
+    "j_math_inverse_zero": ("反比例函数的图像经过原点。", "正比例函数的图像经过原点。"),
+    "j_math_inverse_monotonicity": (
+        "反比例函数在 k>0 时在整个定义域上递减。",
+        "反比例函数在 k>0 时在两个分支上分别递减。",
+    ),
+    "j_math_ssa": ("SSA 可以直接判定两三角形全等。", "SAS 可以直接判定两三角形全等。"),
+    "j_math_aaa": ("AAA可以判定两三角形全等。", "三组对应角分别相等可以判定两三角形相似。"),
+    "j_math_hl": ("HL判定适用于任意三角形。", "HL判定适用于直角三角形。"),
+    "j_math_triangle_degenerate": (
+        "三角形的两边之和可以等于第三边。",
+        "三角形的两边之和必须大于第三边。",
+    ),
+    "j_math_similar_area": (
+        "相似三角形的面积比等于相似比。",
+        "相似三角形的面积比等于相似比的平方。",
+    ),
+    "j_math_trapezoid_area": ("梯形的中位线一定平分梯形的面积。", "梯形的中位线平分梯形的高。"),
+    "j_math_rhombus_diagonals": ("菱形的对角线一定相等。", "正方形的对角线一定相等。"),
+    "j_math_tangent_secant": (
+        "圆心到直线的距离等于半径时，直线与圆相离。",
+        "圆心到直线的距离等于半径时，直线与圆相切。",
+    ),
+    "j_math_incenter": ("三角形的内心到三个顶点等距。", "三角形的外心到三个顶点等距。"),
+    "j_math_median": (
+        "偶数个数据排序后的中位数是中间两个数的和。",
+        "偶数个数据排序后的中位数是中间两个数的和的一半。",
+    ),
+    "j_math_variance": ("方差越大，数据越稳定。", "方差越小，数据越稳定。"),
+    "j_math_probability": ("随机事件的概率可以超过1。", "事件的概率可以等于1。"),
+    "j_math_polynomial_square": (
+        "对任意实数 $a,b$，$(a+b)^2=a^2+b^2$。",
+        "对任意实数 $a,b$，$(a+b)^2=a^2+2ab+b^2$。",
+    ),
+    "j_math_parallel_angles": (
+        "只要两条直线被第三条直线所截，同位角就相等。",
+        "两条平行直线被第三条直线所截，同位角相等。",
+    ),
+    "j_math_frequency": (
+        "有限次重复试验中，事件的频率一定等于该事件的概率。",
+        "有限次重复试验中，事件的频率可以用来估计该事件的概率。",
+    ),
+}
+
+
+@lru_cache(maxsize=16384)
+def _redlines(subject, text):
+    hits = set()
+    for rule, scope, pattern, _ in SUBJECT_REDLINE_RULES:
+        if subject not in scope:
+            continue
+        for match in pattern.finditer(text):
+            if not _is_in_pitfall_negation_context(text, *match.span()):
+                hits.add(rule)
+    return hits
+
+
+def test_math_redline_inventory():
+    rules = {rule: scope for rule, scope, _, _ in SUBJECT_REDLINE_RULES}
+    assert len(rules) == len(SUBJECT_REDLINE_RULES)
+    assert rules.keys() == _REDLINE_EXAMPLES.keys()
+    for subject in _SUBJECTS:
+        assert sum(subject in scope for scope in rules.values()) >= 25
+
+
+@pytest.mark.parametrize("rule", _REDLINE_EXAMPLES)
+def test_math_redline_polarity_and_scope(rule):
+    wrong, right = _REDLINE_EXAMPLES[rule]
+    subject, other = (_H, _J) if rule.startswith(_H) else (_J, _H)
+    assert rule in _redlines(subject, wrong)
+    assert not _redlines(subject, right)
+    assert not _redlines(subject, "不要误以为" + wrong)
+    assert not _redlines(subject, wrong.removesuffix("。") + "吗？")
+    assert rule not in _redlines(other, wrong)
+
+
+def test_math_redlines_handle_exceptions_and_separate_clauses():
+    for correct in (
+        "实部为零是纯虚数的必要条件。",
+        "对数函数的底数可以取1.5。",
+        "非零向量有确定的方向。",
+        "真子集个数是 $2^{n}-1$。",
+        "真子集个数为 $2^n - 1$。",
+    ):
+        assert not _redlines(_H, correct)
+    for correct in ("等边三角形的内心到三个顶点等距。", "当 a=0 时，$(a+b)^2=a^2+b^2$。"):
+        assert not _redlines(_J, correct)
+    assert "h_math_stationary_extremum" in _redlines(_H, "切勿混淆，实际上驻点一定是极值点。")
+    assert "j_math_rational" in _redlines(_J, "负数没有实平方根。无限不循环小数是有理数。")
+
+
+def _load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _pack(subject, layer):
+    path = _ATLAS / "offline_packs" / layer / f"{subject}.jsonl.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        for line in stream:
+            yield json.loads(line)
+
+
+def _bank(subject):
+    root = _ATLAS / "banks" / subject
+    for index in range(1, 15):
+        yield from _load(root / f"u{index:02d}.json")["specs"]
+
+
+def _text_fields(data, name=""):
+    if isinstance(data, str):
+        yield name, data
+    elif isinstance(data, dict):
+        for key, child in data.items():
+            if key not in {
+                "reference_solver",
+                "step_reference_solvers",
+                "diagram_svg",
+                "sympy_expr",
+            }:
+                yield from _text_fields(child, f"{name}.{key}")
+    elif isinstance(data, (list, tuple)):
+        for i, child in enumerate(data):
+            yield from _text_fields(child, f"{name}[{i}]")
+
+
+def _check_prose(subject, identity, data, *, claims=True):
+    fields = list(_text_fields(data))
+    errors = check_text_gibberish_and_placeholders(fields, subject_id=subject, item_id=identity)
+    assert not errors, (identity, errors[:3])
+    if claims:
+        for label, text in fields:
+            assert not (hits := _redlines(subject, text)), (identity, label, text, hits)
+
+
+def _angle_key(option):
+    """A three-letter, unoriented angle keeps its vertex when read backwards."""
+    match = re.fullmatch(r"(?:\\angle|∠)\s*([A-Z])([A-Z])([A-Z])", option.strip(" $"))
+    if match is None:
+        return option
+    left, vertex, right = match.groups()
+    return vertex, *sorted((left, right))
+
+
+def test_l3_transfer_names_the_angle_by_vertex_and_rays():
+    assert _angle_key(r"$\angle OAB$") == _angle_key("∠BAO")
+    assert _angle_key(r"$\angle OAB$") != _angle_key("∠ABO")
+    spec = next(s for s in _bank(_J) if s["sub_kc_id"] == "j_math.u02.t04.s1")
+    transfer = spec["unseen_transfer"]
+    keys = [_angle_key(item["text"]) for item in transfer["final_options"]]
+    assert len(keys) == len(set(keys)) == 4
+    assert _angle_key(transfer["final_answer"]) == ("O", "A", "B")
+
+
+@lru_cache(maxsize=16384)
+def _check_options(choices, answer_index, lang="zh"):
+    assert 0 <= answer_index < len(choices)
+    assert all(choice.strip() for choice in choices)
+    assert len({_angle_key(choice) for choice in choices}) == len(choices), choices
+    leaks = detect_option_spoiler_leak(list(choices), answer_index, lang=lang)
+    assert not leaks, (choices, leaks)
+    for left, right in itertools.combinations(choices, 2):
+        assert not options_equivalent(left, right), choices
+
+
+class _BranchChoices:
+    """Record the finite random choices on the current L2 execution path."""
+
+    def __init__(self, prefix):
+        self.prefix = iter(prefix)
+        self.path = []
+        self.widths = []
+
+    def choice(self, values):
+        i = next(self.prefix, 0)
+        self.path.append(i)
+        self.widths.append(len(values))
+        return values[i]
+
+    def randint(self, start, end):
+        return self.choice(range(start, end + 1))
+
+
+def _checkpoints(kc_id, unseen):
+    # Some branches draw another random value only for one of the possible first draws.
+    prefix = []
+    while True:
+        rng = _BranchChoices(prefix)
+        yield KC_TEMPLATE_REGISTRY[kc_id](rng, unseen=unseen)
+        for depth in reversed(range(len(rng.path))):
+            if rng.path[depth] + 1 < rng.widths[depth]:
+                prefix = [*rng.path[:depth], rng.path[depth] + 1]
+                break
+        else:
+            break
+
+
+@pytest.mark.parametrize(("subject", "count"), [(_H, 101), (_J, 99)])
+def test_l2_every_branch_in_both_languages(subject, count):
+    keys = [kc for kc in KC_TEMPLATE_REGISTRY if kc.startswith(subject + ".")]
+    assert len(keys) == count
+    for kc in keys:
+        stems = [set(), set()]
+        for unseen in (False, True):
+            for card in _checkpoints(kc, unseen):
+                fields = asdict(card)
+                distractors = fields.pop("distractors")
+                _check_prose(subject, kc, fields)
+                _check_prose(subject, kc, distractors, claims=False)
+                assert len(distractors) == 3
+                for lang_id, lang in enumerate(("zh", "en")):
+                    stems[unseen].add((lang, fields[f"stem_{lang}"]))
+                    choices = (fields[f"correct_{lang}"], *(d[lang_id] for d in distractors))
+                    _check_options(choices, 0, lang)
+                    rendered = render_checkpoint_mcq(
+                        random.Random(42),
+                        kc_id=kc,
+                        kc_name="",
+                        spec=card,
+                        unseen_transfer=unseen,
+                        zh=lang == "zh",
+                    )
+                    options = rendered["options"]
+                    _check_options(
+                        tuple(options.values()),
+                        tuple(options).index(rendered["expected_answer"]),
+                        lang,
+                    )
+        assert all(stems) and stems[0].isdisjoint(stems[1]), kc
+
+
+def test_l2_ellipse_right_angle_requires_a_real_point():
+    for card in _checkpoints("h_math.u11.t02.s2", True):
+        a2, b2 = map(int, re.findall(r"\\frac\{[xy]\^2\}\{(\d+)\}", card.stem_zh))
+        c2 = a2 - b2
+        # The circle with the focal segment as diameter must reach the ellipse.
+        assert 0 < b2 <= c2 < a2
+        # The sum of the legs is 2a, and the sum of their squares is 4c².
+        assert int(card.correct_zh.strip("$")) == (4 * a2 - 4 * c2) // 4
+
+
+def test_l2_derivative_threshold_includes_both_endpoints():
+    x, a = sp.symbols("x a", real=True)
+    for card in _checkpoints("h_math.u13.t05.s3", True):
+        coeff = int(re.search(r"ax\^2 \+ (\d+)x", card.stem_zh)[1])
+        derivative = sp.diff(x**3 + a * x**2 + coeff * x + 1, x)
+        minimum = derivative.subs(x, sp.solve(sp.diff(derivative, x), x)[0])
+        lo, hi = map(int, re.findall(r"(-?\d+)\\sqrt\{3\}", card.correct_zh))
+        assert card.correct_zh.startswith("$[") and card.correct_zh.endswith("]$")
+        assert (lo * sp.sqrt(3), hi * sp.sqrt(3)) == tuple(sp.solve(minimum, a))
+        assert minimum.subs(a, 0) > 0 and minimum.subs(a, hi * sp.sqrt(3) + 1) < 0
+
+    for card in _checkpoints("h_math.u13.t09.s3", False):
+        assert "必要" in card.correct_zh and "不能保证" in card.correct_zh
+        for example, formula in ((-(x**2), "-x^2"), (x - x**2, "x-x^2")):
+            assert formula in card.explanation_zh
+            assert sp.diff(example, x).subs(x, 0) >= 0 and example.subs(x, 2) < 0
+
+
+def test_l2_cube_parallel_diagonals_and_skew_angle():
+    ad1, bc1, dc1 = (
+        sp.Matrix(q) - sp.Matrix(p)
+        for p, q in (((0, 0, 0), (0, 1, 1)), ((1, 0, 0), (1, 1, 1)), ((0, 1, 0), (1, 1, 1)))
+    )
+    assert ad1.cross(bc1).is_zero_matrix
+    assert ad1.dot(dc1) / (ad1.norm() * dc1.norm()) == sp.cos(sp.pi / 3)
+    for card in _checkpoints("h_math.m7.k2", True):
+        assert all(d in card.stem_zh for d in ("AD_1", "BC_1", "DC_1"))
+        assert "平行" in card.correct_zh and r"60^\circ" in card.correct_zh
+
+
+def test_l2_tangent_proof_cases_and_lengths():
+    kc = "j_math.u12.t07.s2"
+    cases = {card.correct_zh: card.stem_zh for card in _checkpoints(kc, False)}
+    assert "又在圆" in cases[r"$OP\perp l$"]
+    assert "未指定公共点" in cases["$OH=r$"]
+    for card in _checkpoints(kc, True):
+        radius, distance = map(int, re.findall(r"= (\d+)\\text", card.stem_zh))
+        length = int(re.search(r"PA = (\d+)\\text", card.correct_zh)[1])
+        assert distance > radius > 0 and distance**2 == radius**2 + length**2
+        assert r"90^\circ" in card.correct_zh
+
+
+def _instances(spec):
+    """Enumerate lists and scenarios. Only the four large numeric Cartesian
+    grids use the production 20 seeds in CI. The release audit visits every cell.
+    """
+    pool = spec["variant_pool"]
+    kc = spec["sub_kc_id"]
+    if (
+        not _EXHAUSTIVE
+        and kc
+        in {"j_math.u01.t07.s1", "j_math.u01.t07.s2", "j_math.u05.t02.s2", "j_math.u09.t02.s3"}
+        and spec["variant_family"] == "pre"
+        and "boss_id" not in spec
+    ):
+        assert pool["mode"] == "cartesian" and spec["variants_count"] > 10000
+        for seed in range(20):
+            yield AtlasRegistry._instantiate_variant_pool(kc, pool, seed=seed)
+        return
+    instances, _, count, errors = _enumerate_full_variant_envs(pool)
+    assert not errors and count == spec["variants_count"] > 0, (kc, errors[:2])
+    for params, env, ok, detail in instances:
+        assert ok, (kc, detail)
+        yield params, env
+
+
+def _render_problem(spec, params, env):
+    fields = {
+        key: spec[key]
+        for key in (
+            "problem_id",
+            "atlas_kc_id",
+            "subject_id",
+            "steps",
+            "final_options",
+            "concept_rubric",
+            "symbolic_proof_mode",
+            "reference_solver",
+            "eedi_choices",
+        )
+        if key in spec
+    }
+    fields.update(stem_zh=spec["stem_zh_template"], final_answer=spec["final_answer_template"])
+    return AtlasRegistry._format_bank_nested(fields, params, env)
+
+
+def _raw_inputs(spec, env):
+    # Supply only the primitive coordinates of the instance, never a calculated
+    # answer, an option, a root, or any intermediate produced by derived.
+    labels = {"n", "m"}
+    if spec["sub_kc_id"] == "j_math.u11.t12.s2":
+        labels.update("abcde")
+    return {key: value for key, value in env.items() if key.startswith("val_") or key in labels}
+
+
+def _check_step_choices(subject, identity, step):
+    correct = step.expected_answer
+    if step.options:
+        index = tuple(step.options).index(correct)
+        options = (
+            tuple(step.options.values()) if isinstance(step.options, dict) else tuple(step.options)
+        )
+        _check_options(options, index)
+        correct = options[index]
+    texts = [step.why_zh, step.action_zh, correct]
+    for hint in step.hints:
+        texts.append(hint.prompt_zh)
+        if hint.sub_options:
+            _check_options(tuple(hint.sub_options), hint.sub_options.index(hint.sub_expected))
+            texts.append(hint.sub_expected)
+            _check_prose(subject, identity, hint.sub_options, claims=False)
+    for text in texts:
+        if text:
+            assert not (hits := _redlines(subject, text)), (identity, text, hits)
+    _check_prose(subject, identity, [step.options, step.action_zh], claims=False)
+
+
+def _check_rendered(spec, rendered, env, *, proof):
+    problem = StepScaffoldProblemSpec.model_validate(rendered)
+    identity, subject = problem.problem_id, problem.subject_id
+    errors = check_inv5_spec(problem)
+    assert not errors, (identity, errors[:2])
+    last = problem.steps[-1]
+    answer = problem.final_answer
+    assert answer.strip() and not re.fullmatch(r"\s*[A-Da-d]\s*", answer)
+    assert last.hints[-1].kind == "worked_step" and answer in last.hints[-1].prompt_zh
+    assert not _redlines(subject, answer)
+    if "expected_answer" in rendered:
+        assert rendered["expected_answer"] == answer
+    for step, raw in zip(problem.steps, rendered["steps"], strict=True):
+        _check_step_choices(subject, identity, step)
+        for hint in raw["hints"]:
+            assert hint["text_zh"] == hint["prompt_zh"], (identity, hint)
+    if problem.final_options:
+        assert {o["key"]: o["text"] for o in problem.final_options} == last.options
+        assert last.options[last.expected_answer] == answer
+        assert [
+            o["text"] for o in problem.final_options if str(o.get("is_correct")).lower() == "true"
+        ] == [answer]
+    else:
+        assert not last.options and last.expected_answer == answer
+    if "eedi_choices" in rendered:
+        eedi = rendered["eedi_choices"]
+        assert [e["text_zh"] for e in eedi if e["is_correct"]] == [answer]
+        options = tuple(e["text_zh"] for e in eedi)
+        _check_options(options, options.index(answer))
+        _check_prose(subject, identity, options, claims=False)
+    _check_prose(subject, identity, rendered.get("concept_rubric"))
+    inputs = _raw_inputs(spec, env)
+    if problem.reference_solver:
+        assert problem.reference_solver.startswith("sympy:")
+        assert not re.search(
+            r"\b(?:ok|sc|w[123]|ans|answer|reason|result|part_\d+)\b", problem.reference_solver
+        )
+        if proof:
+            errors = check_inv1_independent_solver(
+                problem, params=inputs, require_independent_solver=True
+            )
+            assert not errors, (identity, inputs, errors[:2])
+    else:
+        assert problem.symbolic_proof_mode == "rubric_and_audit" and last.answer_type == "choice"
+    if "boss_id" in spec:
+        refs = spec["step_reference_solvers"]
+        assert (
+            len(problem.steps) == len(refs) == 3 and refs[last.step_id] == problem.reference_solver
+        )
+        for step in problem.steps:
+            actual = step.options[step.expected_answer]
+            assert len(step.options) == 4 and actual in step.hints[-1].prompt_zh
+            if step != last:
+                assert evaluate_reference_solver(refs[step.step_id], inputs) == actual, (
+                    identity,
+                    step.step_id,
+                    inputs,
+                )
+    return problem.stem_zh
+
+
+def _check_template(spec, stems, problem_ids, *, boss=False):
+    ut = spec["unseen_transfer"]
+    assert ut["sub_kc_id"] == spec["sub_kc_id"] and ut["variant_family"] == "unseen_transfer"
+    for item in (spec, ut):
+        identity = item["problem_id"]
+        assert identity not in problem_ids, identity
+        problem_ids.add(identity)
+    new_stems = set()
+    for i, (params, env) in enumerate(_instances(spec)):
+        rendered = _render_problem(spec, params, env)
+        stem = _check_rendered(spec, rendered, env, proof=_EXHAUSTIVE or boss or i == 0)
+        assert stem not in stems, stem
+        new_stems.add(stem)
+    if _EXHAUSTIVE or spec["variants_count"] <= 1000:
+        assert len(new_stems) == spec["variants_count"], spec["problem_id"]
+    stems.update(new_stems)
+    transfer = _check_rendered(ut, ut, {}, proof=True)
+    assert transfer not in stems, (ut["problem_id"], transfer)
+    stems.add(transfer)
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_l3_l4_all_templates_transfers_and_choice_groups(subject):
+    bank = _kc_index(_bank(subject), subject)
+    stems, problem_ids = set(), set()
+    for spec in bank.values():
+        assert spec["subject_id"] == subject
+        _check_template(spec, stems, problem_ids)
+    if subject == _H:
+        unique = set()
+        for row in _pack("h_math_part01", "variants"):
+            key = (row["sub_kc_id"], row["variant_family"])
+            assert key not in unique and key[0] in bank
+            unique.add(key)
+            spec = row["spec"]
+            assert key == (spec["sub_kc_id"], spec["variant_family"])
+            assert spec["name_zh"] == bank[key[0]]["name_zh"]
+            assert spec["variants_count"] == 30
+            _check_template(spec, stems, problem_ids)
+        assert len(unique) == 892
+
+
+@pytest.mark.parametrize(("subject", "count"), [(_H, 120), (_J, 110)])
+def test_l5_every_scenario_four_choices_balanced_keys_and_three_solvers(subject, count):
+    bank = _kc_index(_bank(subject), subject)
+    stems, problem_ids = set(), set()
+    keys = (Counter(), Counter())
+    for row in _pack(subject, "boss"):
+        spec = row["spec"]
+        assert row["boss_id"] == spec["boss_id"] and row["subject_id"] == subject
+        _check_prose(subject, row["boss_id"], row["title_zh"])
+        fused = row["fused_sub_kc_ids"]
+        assert len(set(fused)) == len(fused) >= 3 and set(fused) <= bank.keys()
+        assert fused == spec["fused_sub_kc_ids"]
+        _check_template(spec, stems, problem_ids, boss=True)
+        for tally, item in zip(keys, (spec, spec["unseen_transfer"]), strict=True):
+            tally[item["steps"][-1]["expected_answer"]] += 1
+    for tally in keys:
+        assert set(tally) == set("ABCD") and tally.total() == count
+        assert max(tally.values()) - min(tally.values()) <= 1
+
+
+def _h_questions(*kcs):
+    """Read the same skills in the bank, both variant families and their transfers."""
+    specs = itertools.chain(_bank(_H), (row["spec"] for row in _pack("h_math_part01", "variants")))
+    for spec in specs:
+        if spec["sub_kc_id"] in kcs:
+            for params, env in _instances(spec):
+                yield _render_problem(spec, params, env)
+            yield spec["unseen_transfer"]
+
+
+def test_l3_l4_ssa_boundary_and_two_triangles():
+    counts = Counter()
+    for question in _h_questions("h_math.u05.t08.s1", "h_math.u05.t08.s3"):
+        stem = question["stem_zh"]
+        sides = re.search(r"\$a=(\d+),b=(\d+)\$", stem)
+        if not sides or r"$A=30^\circ$" not in stem:
+            continue
+        a, b = map(int, sides.groups())
+        # The third side c must be positive. A repeated root yields one triangle.
+        half = b * sp.cos(sp.pi / 6)
+        radicand = a**2 - (b * sp.sin(sp.pi / 6)) ** 2
+        roots = {half + sign * sp.sqrt(radicand) for sign in (-1, 1)}
+        valid = {c for c in roots if c.is_real and abs(a - b) < c < a + b}
+        counts[len(valid)] += 1
+        assert question["final_answer"] == {1: "一种", 2: "两个"}[len(valid)], stem
+    assert counts == {1: 31, 2: 31}
+
+
+def test_l3_l4_distinct_real_roots_include_repeated_roots_once():
+    x = sp.Symbol("x", real=True)
+    counts = Counter()
+    for question in _h_questions("h_math.u13.t10.s3"):
+        stem = question["stem_zh"]
+        if match := re.search(r"=x\^3-(\d+)x\$", stem):
+            poly = x**3 - int(match[1]) * x
+        elif match := re.search(r"=\(x-(\d+)\)\^2\(x\+(\d+)\)", stem):
+            poly = (x - int(match[1])) ** 2 * (x + int(match[2]))
+        else:
+            match = re.search(r"=x\^3\+(\d+)x\+(\d+)", stem)
+            assert match, stem
+            poly = x**3 + int(match[1]) * x + int(match[2])
+        number = sp.Poly(poly, x).sqf_part().count_roots(-sp.oo, sp.oo)
+        counts[number] += 1
+        assert question["final_answer"] == {1: "一个", 2: "两个", 3: "三个"}[number]
+    assert counts == {1: 31, 2: 31, 3: 17}
+
+
+def test_l3_l4_zero_correlation_and_perfect_negative_correlation():
+    counts = Counter()
+    for question in _h_questions("h_math.u14.t11.s1"):
+        stem = question["stem_zh"]
+        pairs = [(int(a), int(b)) for a, b in re.findall(r"\((-?\d+),(-?\d+)\)", stem)]
+        assert len(pairs) == 3
+        x, y = map(sp.Matrix, zip(*pairs, strict=True))
+        center = sp.eye(3) - sp.ones(3) / 3
+        x, y = center * x, center * y
+        correlation = x.dot(y) / (x.norm() * y.norm())
+        counts[correlation] += 1
+        assert (
+            question["final_answer"]
+            == {
+                1: "1",
+                -1: "呈完全负线性相关",
+                0: "相关系数为零，仍有二次关系",
+            }[correlation]
+        ), stem
+    assert counts == {1: 17, -1: 31, 0: 31}
+
+
+def test_l3_parabola_line_strict_inequality_for_both_openings():
+    spec = next(item for item in _bank(_J) if item["sub_kc_id"] == "j_math.u11.t12.s2")
+    x = sp.Symbol("x", real=True)
+    signs = set()
+    for params, env in _instances(spec):
+        a, b, c, d, e = (env[key] for key in "abcde")
+        signs.add(sp.sign(a))
+        difference = a * x * x + b * x + c - (d * x + e)
+        lo, hi = sorted(sp.solve(difference, x))
+        positive = sp.solve_univariate_inequality(difference > 0, x, relational=False)
+        assert lo not in positive and hi not in positive
+        if positive == sp.Interval.open(lo, hi):
+            correct = f"{lo} < x < {hi}"
+        else:
+            assert positive == sp.Union(sp.Interval.open(-sp.oo, lo), sp.Interval.open(hi, sp.oo))
+            correct = f"x < {lo} 或 x > {hi}"
+        assert _render_problem(spec, params, env)["final_answer"] == correct
+    assert signs == {-1, 1}
+
+
+def test_l3_same_radical_requires_simplification():
+    spec = next(s for s in _bank(_J) if s["sub_kc_id"] == "j_math.u08.t04.s1")
+    question = spec["unseen_transfer"]
+    # For positive integer radicands the simplified radicals agree exactly
+    # when their quotient is rational. Check the distractors as well.
+    radicand = int(re.search(r"\\sqrt\{(\d+)\}", question["stem_zh"])[1])
+    matches = []
+    for option in question["final_options"]:
+        value = int(re.search(r"\\sqrt\{?(\d+)", option["text"])[1])
+        assert value != radicand
+        if sp.sqrt(sp.Rational(radicand, value)).is_rational:
+            matches.append(option["text"])
+    assert matches == [question["final_answer"]]
+
+
+def test_l3_l4_selecting_a_basis_and_a_counterexample():
+    bank = _kc_index(_bank(_H), _H)
+    kc_vector = "h_math.u05.t03.s1"
+    kc_function = "h_math.u02.t04.s1"
+    checked = Counter()
+    variants = [
+        r["spec"]
+        for r in _pack("h_math_part01", "variants")
+        if r["sub_kc_id"] in (kc_vector, kc_function)
+    ]
+    for spec in (bank[kc_vector], bank[kc_function], *variants):
+        questions = [_render_problem(spec, params, env) for params, env in _instances(spec)]
+        for question in [*questions, spec["unseen_transfer"]]:
+            stem = question["stem_zh"]
+            matches = []
+            if "哪一个向量" in stem:
+                a = [int(v) for v in re.findall(r"-?\d+", stem)]
+                for option in question["final_options"]:
+                    b = [int(v) for v in re.findall(r"-?\d+", option["text"])]
+                    if sp.Matrix([a, b]).det() != 0:
+                        matches.append(option["text"])
+                checked["basis"] += 1
+            elif "哪两个点可以反驳" in stem:
+                pole = int(re.search(r"1/\(x-(\d+)\)", stem)[1])
+                for option in question["final_options"]:
+                    x, y = map(int, re.findall(r"-?\d+", option["text"]))
+                    assert x < y and pole not in (x, y)
+                    if sp.Rational(1, x - pole) <= sp.Rational(1, y - pole):
+                        matches.append(option["text"])
+                checked["monotonicity"] += 1
+            else:
+                continue
+            assert matches == [question["final_answer"]]
+    assert checked["basis"] > 1 and checked["monotonicity"] > 1
+
+
+def test_l3_clearing_denominators_gives_distinct_equations():
+    """Even two wrong options can be the same equation after simplification."""
+    spec = next(s for s in _bank(_J) if s["sub_kc_id"] == "j_math.u07.t11.s1")
+    transfer = spec["unseen_transfer"]
+    p, q, factor = map(
+        int, re.search(r"\\frac\{x\+(\d+)\}\{x-(\d+)\}=(\d+)", transfer["stem_zh"]).groups()
+    )
+    x = sp.Symbol("x", real=True)
+    solutions = {}
+    for choice in transfer["final_options"]:
+        # Read only the simple linear forms used by this question.
+        offset, coefficient, tail = re.fullmatch(
+            r"\$x\+(\d+)=(\d+)(\(?x(?:[+-]\d+)?\)?)?\$", choice["text"]
+        ).groups()
+        rhs = int(coefficient)
+        if tail:
+            shift = int(tail.strip("()").removeprefix("x") or "0")
+            rhs = rhs * (x + shift) if tail.startswith("(") else rhs * x + shift
+        (root,) = sp.solve(x + int(offset) - rhs, x)
+        assert root not in solutions, (solutions, choice)
+        solutions[root] = choice["text"]
+    assert len(solutions) == 4
+    valid = [
+        text for root, text in solutions.items() if root != q and (root + p) / (root - q) == factor
+    ]
+    assert valid == [transfer["final_answer"]]
+
+
+def _assert_student_choices(engine, problem, key_maps):
+    """Grade what the learner receives, after shuffling and text cleanup."""
+    from deeptutor.services.practice.step_scaffold_runtime import _grade_step_answer
+
+    kc = engine.registry.get_kc_or_none(problem.atlas_kc_id)
+    binding = kc.verifier_binding or {}
+    last = problem.steps[-1]
+    if problem.final_options:
+        original = {item["key"]: item["text"] for item in problem.final_options}
+        assert {k: original[v] for k, v in key_maps[last.step_id].items()} == last.options
+        assert last.options[last.expected_answer] == problem.final_answer
+    else:
+        assert last.expected_answer == problem.final_answer
+    assert problem.final_answer in last.hints[-1].prompt_zh
+
+    for step in problem.steps:
+        grade = partial(
+            _grade_step_answer,
+            expected_answer=step.expected_answer,
+            answer_type=step.answer_type,
+            options=step.options,
+            distractor_misconceptions=step.distractor_misconceptions,
+            step_checker=step.checker,
+            kc_default_checker=binding.get("checker", ""),
+            kc_default_plugin=binding.get("plugin", ""),
+            subject_id=problem.subject_id,
+            prompt_zh=step.prompt_zh,
+            language="zh",
+        )
+        assert grade(user_answer=step.expected_answer).is_correct, problem.problem_id
+        if isinstance(step.options, dict) and step.options:
+            assert len(set(step.options.values())) == len(step.options)
+            for key, text in step.options.items():
+                correct = key == step.expected_answer
+                result = grade(user_answer=key)
+                assert result.is_correct == grade(user_answer=text).is_correct == correct
+                if not correct:
+                    assert result.misconception_code == step.distractor_misconceptions[key]
+        elif step.options:
+            for text in step.options:
+                assert grade(user_answer=text).is_correct == (text == step.expected_answer)
+        for hint in step.hints:
+            if not hint.sub_options:
+                continue
+            assert hint.sub_expected in hint.sub_options
+            for text in hint.sub_options:
+                result = grade(
+                    user_answer=text,
+                    expected_answer=hint.sub_expected,
+                    options=hint.sub_options,
+                    answer_type=hint.sub_answer_type,
+                    distractor_misconceptions={},
+                    step_checker=hint.sub_checker,
+                    prompt_zh=hint.prompt_zh,
+                )
+                assert result.is_correct == (text == hint.sub_expected), problem.problem_id
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_l3_l4_runtime_resolves_and_grades_each_family_and_transfer(subject):
+    from deeptutor.learning.atlas.offline_tutor_store import get_variant_specs
+    from deeptutor.services.practice.step_scaffold_runtime import (
+        StepScaffoldRuntime,
+        _normalize_raw_transfer_entry,
+    )
+
+    engine = StepScaffoldRuntime(registry=get_atlas_registry())
+    seen = set()
+    for base in _bank(subject):
+        kc = base["sub_kc_id"]
+        families = [base, *(row["spec"] for row in get_variant_specs(kc))]
+        # Seed 0 selects the bank. Positive seeds cycle through the offline variants.
+        for seed, spec in enumerate(families):
+            problem, maps = engine._resolve_problem_spec(kc, mode="L1", seed=seed)
+            assert problem.problem_id == spec["problem_id"] and problem.problem_id not in seen
+            seen.add(problem.problem_id)
+            _assert_student_choices(engine, problem, maps)
+            transfer = _normalize_raw_transfer_entry(
+                spec["unseen_transfer"], atlas_kc_id=kc, subject_id=subject
+            )
+            assert transfer is not None and transfer.stem_zh != problem.stem_zh
+            live, maps = engine._resolve_problem_spec(
+                kc, mode="L2", seed=seed, explicit_spec=transfer
+            )
+            assert live.problem_id == spec["unseen_transfer"]["problem_id"]
+            _assert_student_choices(engine, live, maps)
+    assert len(seen) == _KC_COUNT[subject] + (892 if subject == _H else 0)
+
+
+def _kc_index(rows, subject):
+    result = {}
+    for row in rows:
+        key = row["sub_kc_id"]
+        assert key.startswith(subject + ".") and row["subject_id"] == subject
+        assert key not in result
+        result[key] = row
+    assert len(result) == _KC_COUNT[subject]
+    return result
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_l1_l6_l7_l8_graph_text_and_indexes(subject):
+    root = _ATLAS / "subjects" / subject
+    plan = _load(root / "curriculum_plan.json")
+    assert len(plan["units"]) == 14
+    _check_prose(subject, "curriculum", plan)
+    rows = []
+    for i, unit in enumerate(plan["units"], 1):
+        raw = _load(root / "units" / f"u{i:02d}.json")
+        assert raw["unit_id"] == unit["unit_id"] == f"{subject}.u{i:02d}"
+        _check_prose(subject, unit["unit_id"], raw)
+        assert {kc for t in unit["topics"] for kc in t["sub_kc_ids"]} == {
+            row["sub_kc_id"] for row in raw["sub_kcs"]
+        }
+        rows.extend(raw["sub_kcs"])
+    names = _kc_index(rows, subject)
+    bank = _kc_index(_bank(subject), subject)
+    cards = _kc_index(_pack(subject, "feynman"), subject)
+    trees = _kc_index(_pack(subject, "trees"), subject)
+    assert names.keys() == bank.keys() == cards.keys() == trees.keys()
+
+    for kc, card in cards.items():
+        tree = trees[kc]
+        _check_prose(subject, kc, [card, tree])
+        assert names[kc]["name_zh"] == bank[kc]["name_zh"] == card["name_zh"]
+        for key in ("intuition_30s_zh", "why_invent_zh", "boundary_counterexample_zh"):
+            assert card[key].strip(), (kc, key)
+        tips = card["top3_pitfalls_zh"]
+        assert len(tips) == len({t["code"] for t in tips}) == 3
+        for tip in tips:
+            text = tip["tip_zh"].strip()
+            assert text and not re.search(
+                "教师|老师|学生|评语|得分点|扣分|错误选项|干扰项", text
+            ), (kc, text)
+        steps = tree["step_branches"]
+        misconceptions = tree["misconception_socratic_branches"]
+        index = tree["step_branch_index"]
+        assert len(steps) == len(index)
+        assert index == {b["step_id"]: b for b in steps}
+        assert {s["step_id"] for s in bank[kc]["steps"]} <= index.keys()
+        assert all(
+            b["why_this_step_zh"].strip() and b["everyday_analogy_zh"].strip() for b in steps
+        )
+        assert tree["misconception_index"] == {b["code"]: b for b in misconceptions}
+        assert tree["misconception_index"].keys() == {t["code"] for t in tips}
+        assert len(misconceptions) == 3 and all(
+            b["socratic_zh"].endswith("？") for b in misconceptions
+        )
+    assert not check_inv7_source_slices(subjects=(subject,))
+    slices = list(_pack(subject, "source_slices"))
+    assert slices and all(row["sub_kc_id"] in names and row["chunk_id"] for row in slices)
+    _check_prose(subject, "source_slices", slices)
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_l9_every_topic_compiles_without_rewriting_or_leaking_the_check(subject):
+    plan = _load(_ATLAS / "subjects" / subject / "curriculum_plan.json")
+    topics = {t["topic_id"]: t for unit in plan["units"] for t in unit["topics"]}
+    assert len(topics) == _TOPIC_COUNT[subject]
+    seen = set()
+    for raw in _pack(subject, "whiteboard_frames"):
+        topic = raw["topic_id"]
+        assert topic not in seen and raw["subject_id"] == subject
+        seen.add(topic)
+        assert raw["sub_kc_ids"] == topics[topic]["sub_kc_ids"]
+        assert raw["topic_name_zh"] == topics[topic]["title_zh"]
+        formula = raw["formula_anatomy_card"]
+        trap = formula["top_trap"]
+        assert trap["trap_zh"].strip() and trap["counterexample_zh"].strip()
+        assert trap["trap_zh"] != trap["counterexample_zh"]
+        # The trap itself intentionally states a misconception.
+        _check_prose(subject, topic, raw, claims=False)
+        _check_prose(
+            subject,
+            topic,
+            [
+                trap["counterexample_zh"],
+                raw["frames"],
+                raw["declarative_micro_chart"],
+                {k: v for k, v in formula.items() if k != "top_trap"},
+            ],
+        )
+        deck = compile_whiteboard_deck(topic, subject_id=subject)
+        assert deck.topic_id == topic and deck.source_mode == "offline_s2d_a3"
+        assert deck.total_frames == len(raw["frames"]) == 1 + len(raw["sub_kc_ids"])
+        checks, charts = set(), []
+        for i, (frame, live) in enumerate(zip(raw["frames"], deck.frames, strict=True), 1):
+            # Equality alone would allow True or 1.0 as a frame number.
+            assert (
+                type(frame["frame_index"]) is int and frame["frame_index"] == i == live.frame_index
+            )
+            voice = frame["spoken_narration_zh"]
+            assert voice.strip() and "\\" not in voice and "$" not in voice
+            assert voice == live.narration.spoken_narration_zh
+            board = frame["board_markdown_zh"]
+            assert board.strip() and [
+                b.markdown for b in live.blocks if b.kind == "board_markdown"
+            ] == [board]
+            for block in live.blocks:
+                if block.kind != "micro_chart":
+                    continue
+                norm = block.normalized_spec
+                assert norm.kind == block.chart_type
+                charts.append(norm.kind)
+                if norm.kind == "formula_anatomy_card":
+                    assert norm.hero_formula_latex == formula["hero_formula_latex"]
+                    assert norm.top_trap.counterexample_zh == trap["counterexample_zh"]
+            qc = live.quick_check
+            if "quick_check" not in frame:
+                assert qc is None
+                continue
+            check = frame["quick_check"]
+            assert qc and qc.check_id not in checks
+            checks.add(qc.check_id)
+            assert qc.question_zh == check["question_zh"] and qc.question_zh not in board
+            assert qc.expected_answer_canonical == check["expected_answer_canonical"]
+            assert qc.expected_answer_canonical in qc.accepted_variants
+            assert qc.anchor_frame_id == live.frame_id and qc.anchor_block_id in {
+                b.id for b in live.blocks
+            }
+        assert len(checks) == 2
+        assert charts == ["formula_anatomy_card", raw["declarative_micro_chart"]["chart_type"]]
+    assert seen == topics.keys()
+
+
+@pytest.mark.parametrize(("subject", "count"), [(_H, 114), (_J, 90)])
+def test_every_interactive_scene_and_visualizer(subject, count):
+    scene_ids = set()
+    for scene in _pack(subject, "scenes_v1"):
+        sid = scene["scene_id"]
+        assert sid.startswith(subject + ".") and sid not in scene_ids
+        scene_ids.add(sid)
+        assert not validate_geom_scene(scene), sid
+        _check_prose(subject, sid, scene)
+        evidence = verify_scene_invariants(scene)
+        assert evidence.ok and evidence.checked_grid_count > 0, (sid, evidence.errors[:2])
+    assert len(scene_ids) == count
+
+    prefix = "hmath_" if subject == _H else "math_"
+    templates = [key for key in TEMPLATE_BUILDERS if key.startswith(prefix)]
+    assert len(templates) == 8
+    for key in templates:
+        html = render_visualizer_template(key)
+        assert html and "<script>" in html
+        # Static text, aria labels and string literals from the embedded runtime.
+        texts = re.findall(
+            r"""(?:>[^<>\n]*[\u4e00-\u9fff][^<>\n]*<|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')""",
+            html,
+        )
+        chinese = [v[1:-1] for v in texts if re.search(r"[\u4e00-\u9fff]", v)]
+        assert chinese, key
+        _check_prose(subject, key, chinese)
+
+
+def test_scene_singularities_and_ssa_solution_count():
+    scenes = {row["scene_id"]: row for subject in _SUBJECTS for row in _pack(subject, "scenes_v1")}
+    cases = (
+        ("h_math.u02.t01.vertical_line_test", {"x0": 2.5}, ("P_up", "P_dn"), "r_gap"),
+        ("h_math.u11.t10.point_diff_midpoint", {"th": 55}, (), "r_prod"),
+        ("j_math.u07.t07.rational_zero_domain", {"a": 1, "b": 1}, ("P",), "r_zero"),
+        ("j_math.u07.t11.extraneous_root", {"m": 2}, ("P",), "solution"),
+        ("j_math.u11.t05.vieta_roots", {"s": 0, "p_prod": 0.5}, ("P", "Q"), "r_d"),
+    )
+    for key, params, invalid, readout in cases:
+        result = solve_scene(scenes[key], params)
+        assert all(result.nodes[node].state == "undefined" for node in invalid), key
+        value = next(r for r in result.readouts if r["id"] == readout)
+        assert value["state"] == "undefined" and re.search("[一-龥]", value["text"]), (key, value)
+    circle = scenes["h_math.u10.t05.circle_general_cond"]
+    for f, valid in [(1, True), (2, False), (3, False)]:
+        assert (solve_scene(circle, {"F": f}).nodes["C0"].state == "ok") == valid
+    ssa = scenes["h_math.u05.t08.ambiguous_ssa_circle"]
+    for length, count in [(1.5, 0), (2, 1), (2.5, 2), (4, 1), (4.5, 1)]:
+        result = solve_scene(ssa, {"a": length})
+        assert next(r["value"] for r in result.readouts if r["id"] == "valid") == count
+
+
+def test_zhao_shuang_area_threshold_and_byrne_refs():
+    scene = next(
+        x for x in _pack(_J, "scenes_v1") if x["scene_id"] == "j_math.u08.t09.s1.zhaoshuang"
+    )
+    topic = next(x for x in _pack(_J, "whiteboard_frames") if x["topic_id"] == "j_math.u08.t09")
+    assert {"leg_a", "leg_b", "hyp_c"} <= {n.get("byrne_ref") for n in scene["nodes"]}
+    assert {"a", "b", "c"} <= {
+        s["symbol_latex"] for s in topic["formula_anatomy_card"]["symbol_breakdowns"]
+    }
+    challenge = scene["challenge"]
+    assert challenge["op"] == "eq"
+    for a, b in [(3, 4), (3.5, 3.5), (3.5, 3.6), (4, 3)]:
+        result = solve_scene(scene, {"a": a, "b": b})
+        values = {v["id"]: v["value"] for v in result.readouts}
+        assert values["r_out"] == pytest.approx(a**2 + b**2)
+        assert values["r_tri"] == pytest.approx(2 * a * b)
+        assert values["r_mid"] == pytest.approx((b - a) ** 2)
+        delta = eval_geom_expr(challenge["lhs_expr"], result.env) - eval_geom_expr(
+            challenge["rhs_expr"], result.env
+        )
+        assert (abs(delta) <= challenge["tol"]) == (a == b)
+
+
+def test_six_vertices_do_not_imply_a_regular_hexagon():
+    scene = next(
+        x for x in _pack(_H, "scenes_v1") if x["scene_id"] == "h_math.u07.cube_3pt_section"
+    )
+    preset = next(p["values"] for p in scene["presets"] if p["id"] == "hex")
+    for t, regular in [(0.5, True), (0.35, False)]:
+        result = solve_scene(scene, {**preset, "t_A": t})
+        points = result.nodes["sec"].extra["pts3d"]
+        assert len(points) == 6
+        lengths = [math.dist(p, points[i - 1]) for i, p in enumerate(points)]
+        assert (max(lengths) - min(lengths) < 1e-8) == regular
+    assert "正六边形" not in scene["challenge"]["success_zh"]
+
+
+def test_dihedral_angle_tracks_the_actual_folded_faces():
+    for row in _pack(_H, "scenes_v1"):
+        if not row["scene_id"].endswith((".fold_invariant", ".fold_coord_strategy")):
+            continue
+        for fold in (0, 0.25, 0.5, 0.75, 1):
+            result = solve_scene(row, {"fold": fold})
+            # The common hinge AB is the x-axis. The reference face lies at z=0,
+            # y>=0, so the y,z projection of the third vertex gives the angle.
+            faces = result.nodes["net"].extra["unfold"]["faces3d"]
+            _, y, z = faces[2 if len(faces) == 5 else 1][2]
+            angle = math.degrees(math.atan2(abs(z), y))
+            values = {v["id"]: v["value"] for v in result.readouts}
+            assert values["r_open"] == pytest.approx(angle)
+            if "r_normal" in values:
+                assert angle + values["r_normal"] == pytest.approx(180)
+
+
+def _canonical_shape(points):
+    """Identify a net up to translation, reflection and rotations by 90 degrees."""
+    shapes = []
+    for sx, sy, swap in itertools.product((-1, 1), (-1, 1), (False, True)):
+        transformed = [(sx * y, sy * x) if swap else (sx * x, sy * y) for x, y in points]
+        x0, y0 = map(min, zip(*transformed, strict=True))
+        shapes.append(tuple(sorted((x - x0, y - y0) for x, y in transformed)))
+    return min(shapes)
+
+
+def test_l11_all_eleven_cube_nets_fold_to_six_correctly_labelled_faces():
+    html = render_visualizer_template("math_solid_net_view_v1")
+    nets, _ = json.JSONDecoder().raw_decode(html.split("var nets=", 1)[1])
+    shapes = set()
+    for rows in itertools.chain.from_iterable(nets.values()):
+        cells = {(x, y): ch for y, row in enumerate(rows) for x, ch in enumerate(row) if ch.strip()}
+        assert len(cells) == 6 and set(cells.values()) == set("前后左右上下")
+        shape = _canonical_shape(cells)
+        assert shape not in shapes
+        shapes.add(shape)
+        # Transport (right, down, normal) across each folded edge. Signed axis
+        # numbers suffice for a cube and avoid roundoff in successive rotations.
+        stack = [(next(iter(cells)), (1, 2, 3))]
+        orientations = {}
+        while stack:
+            cell, axes = stack.pop()
+            if cell not in cells:
+                continue
+            if cell in orientations:
+                assert axes == orientations[cell]
+                continue
+            orientations[cell] = axes
+            x, y = cell
+            r, d, n = axes
+            stack.extend(
+                [
+                    ((x + 1, y), (-n, d, r)),
+                    ((x - 1, y), (n, d, -r)),
+                    ((x, y + 1), (r, -n, d)),
+                    ((x, y - 1), (r, n, -d)),
+                ]
+            )
+        normals = {cells[cell]: axes[2] for cell, axes in orientations.items()}
+        assert set(normals.values()) == {-3, -2, -1, 1, 2, 3}
+        for a, b in ("前后", "左右", "上下"):
+            assert normals[a] == -normals[b]
+    assert len(shapes) == 11
+
+
+@pytest.mark.parametrize("subject", _SUBJECTS)
+def test_math_quality_gate_full_symbolic_without_exemptions(subject):
+    # run_quality_gate accepts an iterable of items. A subject name alone is a
+    # string iterable and does not select that subject's problem factories.
+    registry = get_atlas_registry()
+    specs = list(_bank(subject))
+
+    def materialize(kc_id, seed):
+        problem = registry.get_sub_kc_bank_spec(kc_id, seed=seed)
+        assert problem is not None and problem.subject_id == subject, (kc_id, seed)
+        return problem
+
+    assert len(specs) == _KC_COUNT[subject]
+    result = run_quality_gate(
+        items=[partial(materialize, entry["sub_kc_id"]) for entry in specs],
+        registry=registry,
+        raw_bank_specs=specs,
+        seed_count=20,
+        full_symbolic=True,
+        require_independent_solver=True,
+        respect_baseline_exemptions=False,
+    )
+    assert result.seed_count == 20 and result.mode == "full_symbolic"
+    assert {"QG-1", "QG-2", "QG-3", "QG-3b", "QG-4", "QG-5", "QG-6", "QG-7"} <= result.stages.keys()
+    assert result.stages["QG-1"].checked == 20 * len(specs)
+    assert result.stages["QG-3b"].checked >= 21 * len(specs)
+    for name, stage in result.stages.items():
+        assert stage.checked and not stage.errors and not stage.warnings, (
+            subject,
+            name,
+            stage.errors[:4],
+            stage.warnings[:4],
+        )
+    assert result.passed
