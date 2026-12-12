@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AxiomDerivationView } from "./AxiomDerivationView";
 import { BraceTaxonomyView } from "./BraceTaxonomyView";
@@ -9,6 +9,9 @@ import { ContrastMatrixView } from "./ContrastMatrixView";
 import { DecisionRouterView } from "./DecisionRouterView";
 import { useBraceSettlementCoordinator } from "./ElasticBrace";
 import { PathwayWebView } from "./PathwayWebView";
+import { FormulaFlow } from "./sheet-shared";
+import { InlineMathFormula } from "./InlineMathFormula";
+import { missingSheetContent } from "./contentCoverage";
 import type { SheetInteractionContext } from "./sheet-shared";
 import type { ProtectedAiSuggestion } from "./useSheetOverrides";
 import type {
@@ -80,6 +83,14 @@ export function KnowledgeSheetPageRenderer({
 }: KnowledgeSheetPageRendererProps) {
   const { t } = useTranslation();
   const innerRef = useRef<HTMLDivElement>(null);
+  const [supplement, setSupplement] = useState<KnowledgeSheetPage["nodes"]>([]);
+  useLayoutEffect(() => {
+    const root = innerRef.current;
+    if (!root) return;
+    const missing = zoomLevel === "L3" && !cramActive && clozeMode === "none"
+      ? missingSheetContent(root, page, true) : [];
+    setSupplement(missing);
+  }, [page, zoomLevel, clozeMode, cramActive]);
 
   useBraceSettlementCoordinator(
     innerRef,
@@ -177,6 +188,19 @@ export function KnowledgeSheetPageRenderer({
         <ChronoCausalLaneView page={page} ctx={ctx} />
       ) : (
         <BraceTaxonomyView page={page} ctx={ctx} />
+      )}
+      {supplement.length > 0 && (
+        <section data-ks-supplement="">
+          <h3 className="text-xs">{t("knowledgeSheet.additionalItems", { defaultValue: "补充条目" })}</h3>
+          {supplement.map(node => (
+            <div key={node.id} data-node-id={node.id}>
+              <InlineMathFormula text={node.title} />
+              <FormulaFlow formulas={node.formulas ?? []} ctx={ctx} />
+              {node.slots && Object.values(node.slots).flat().map((text, index) =>
+                <InlineMathFormula key={index} text={text} />)}
+            </div>
+          ))}
+        </section>
       )}
     </div>
   );

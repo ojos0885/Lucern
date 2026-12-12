@@ -934,47 +934,35 @@ def _split_non_brace_page(
 
     if arch == "contrast_matrix" and isinstance(page.get("contrastMatrix"), Mapping):
         groups = [g for g in (page["contrastMatrix"].get("groups") or []) if isinstance(g, Mapping)]
-        if not groups or not isinstance(groups[0].get("rows"), list):
+        # Partition complete groups before copying nodes. Balance the last two
+        # chunks so a single trailing row is never detached from its node.
+        parts = []
+        for group in groups:
+            rows = group.get("rows") or []
+            count = max(1, (len(rows) + 4) // 5)
+            for i in range(count):
+                parts.append((group, rows[i * len(rows) // count:(i + 1) * len(rows) // count]))
+        if len(parts) <= 1:
             return [copy.deepcopy(dict(page))]
-        grp = groups[0]
-        rows = list(grp.get("rows") or [])
-        if len(rows) <= 3:
-            return [copy.deepcopy(dict(page))]
-        chunk_size = max(2, min(8, (spec.height_budget - 120) // 56))
-        if chunk_size >= len(rows):
-            chunk_size = max(2, len(rows) // 2)
-        out_pages: list[dict[str, Any]] = []
-        nodes = [n for n in (page.get("nodes") or []) if isinstance(n, Mapping)]
-        root_node = next((n for n in nodes if n.get("tier") == "root"), nodes[0] if nodes else None)
-        if root_node is None:
-            return [copy.deepcopy(dict(page))]
-        for idx in range(0, len(rows), chunk_size):
-            row_slice = rows[idx : idx + chunk_size]
-            if len(row_slice) < 2 and out_pages:
-                # Schema requires minItems: 2 rows per ContrastMatrix group
-                prev_rows = out_pages[-1]["contrastMatrix"]["groups"][0]["rows"]
-                prev_rows.extend(copy.deepcopy(row_slice))
-                continue
-            slice_nids = {str(r.get("nodeId") or "") for r in row_slice if r.get("nodeId")}
-            sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{len(out_pages) + 1}")[:48]
-            sub_title = f"{base_title} ({len(out_pages) + 1})"[:120]
-            sub_p = _build_subpage(
-                page,
-                new_page_id=sub_pid,
-                new_title=sub_title,
-                page_order=len(out_pages),
-                root_node=root_node,
-                selected_node_ids=slice_nids,
-                include_footer=(idx + chunk_size >= len(rows)),
+        nodes = page["nodes"]
+        root = next((n for n in nodes if n.get("tier") == "root"), nodes[0])
+        linked = {row.get("nodeId") for _, rows in parts for row in rows}
+        remaining = {n["id"] for n in nodes if n["id"] not in linked and n != root}
+        out_pages = []
+        for i, (group, rows) in enumerate(parts):
+            ids = {row["nodeId"] for row in rows if row.get("nodeId")}
+            if i == 0:
+                ids.update(remaining)
+            suffix = f"_p{i + 1}"
+            sub = _build_subpage(
+                page, new_page_id=base_pid[:48 - len(suffix)] + suffix,
+                new_title=f"{base_title[:100]} ({i + 1}/{len(parts)})", page_order=i,
+                root_node=root, selected_node_ids=ids, include_footer=i == len(parts) - 1,
             )
-            sub_grp = copy.deepcopy(dict(grp))
-            sub_grp["rows"] = copy.deepcopy(row_slice)
-            sub_p["contrastMatrix"] = {"groups": [sub_grp]}
-            sub_m = estimate_page_metrics(sub_p)
-            sub_m["splitTriggered"] = True
-            sub_p["budgetMetrics"] = sub_m
-            out_pages.append(sub_p)
-        return out_pages if len(out_pages) > 1 else [copy.deepcopy(dict(page))]
+            sub["contrastMatrix"] = {"groups": [copy.deepcopy({**group, "rows": rows})]}
+            sub["budgetMetrics"] = {**estimate_page_metrics(sub), "splitTriggered": True}
+            out_pages.append(sub)
+        return out_pages
 
     nodes = [n for n in (page.get("nodes") or []) if isinstance(n, Mapping)]
     roots, children_map, _ = _build_tree_index(nodes)
@@ -1748,6 +1736,9 @@ def budget_and_split_pages(
         else:
             needs_overflow_split = bool(metrics["splitTriggered"]) or zoom < 0.65
 
+        if archetype == "contrast_matrix":
+            groups = page.get("contrastMatrix", {}).get("groups", [])
+            needs_overflow_split |= len(groups) > 1 or any(len(g["rows"]) > 5 for g in groups)
         if not needs_overflow_split:
             result_pages.append(page)
             continue

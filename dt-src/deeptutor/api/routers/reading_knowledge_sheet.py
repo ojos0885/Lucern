@@ -60,6 +60,10 @@ DISCONNECT_POLL_SECONDS = 0.5
 class KnowledgeSheetScopeRequest(BaseModel):
     mode: Literal["full", "pages", "chapters"] = "full"
     page_range: tuple[int, int] | None = None
+    subject_id: Literal[
+        "general", "j_math", "h_math", "u_calc", "u_linalg", "u_prob", "j_phys", "h_phys",
+        "j_chem", "h_chem", "h_bio", "cs", "econ", "history", "law", "med",
+    ] | None = None
     toc_node_ids: list[str] = Field(default_factory=list, max_length=64)
 
 
@@ -251,6 +255,8 @@ async def _run_flight(
             cancel_event=flight.cancel_event,
         )
 
+        if status == "error":
+            raise ReadingError("No usable model output. Check provider settings and retry.")
         if deck is not None:
             meta = await asyncio.to_thread(
                 save_deck,
@@ -263,6 +269,12 @@ async def _run_flight(
             )
             if status == "partial":
                 partial_saved = True
+                if not flight.cancel_event.is_set():
+                    await flight.publish("error", {
+                        "code": "partial_generation", "recoverable": True,
+                        "message": "Some branches could not be generated. Review the partial draft.",
+                        "partial_deck_saved": True,
+                    })
             else:
                 etag_raw = f"{meta['deck_id']}:{meta['active_ai_rev']}:{meta['material_revision']}"
                 etag = hashlib.sha1(etag_raw.encode("utf-8")).hexdigest()[:16]

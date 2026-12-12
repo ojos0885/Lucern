@@ -12252,5 +12252,16 @@
   "knowledgeSheet.sympyVerified": "SymPy Verified",
   "knowledgeSheet.level1": "Outline",
   "knowledgeSheet.level2": "Review",
-  "knowledgeSheet.level3": "Full"
+  "knowledgeSheet.level3": "Full",
+  "knowledgeSheet.axisFallback": "Incomplete derivation. Showing the classification tree.",
+  "knowledgeSheet.premises": "Premises",
+  "knowledgeSheet.consequences": "Consequences",
+  "knowledgeSheet.additionalItems": "Additional items",
+  "knowledgeSheet.posterTex": "The poster shows up to four formulas. Exports retain the original TeX for reference.",
+  "knowledgeSheet.subject": "Subject",
+  "knowledgeSheet.subject.cs": "Computer science",
+  "knowledgeSheet.subject.econ": "Economics",
+  "knowledgeSheet.subject.history": "History",
+  "knowledgeSheet.subject.law": "Law",
+  "knowledgeSheet.subject.med": "Medicine"
 }

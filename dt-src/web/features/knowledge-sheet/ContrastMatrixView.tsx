@@ -7,6 +7,7 @@ import {
   ClozeTarget,
   CramCollapsedPill,
   FooterModuleBox,
+  FormulaFlow,
   FsrsHeatChip,
   InlineEditableText,
   NodeCoCreationActions,
@@ -44,6 +45,11 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
 
   return (
     <div className="ks-archetype-matrix" data-testid="ks-archetype-contrast-matrix">
+      {page.nodes.filter(n => n.tier === "root").map(root => (
+        <div key={root.id} data-node-id={root.id} className="ks-matrix-section-head">
+          <InlineMathFormula text={root.title} />
+        </div>
+      ))}
       <div className="ks-matrix-stack">
         {groups.map((grp) => (
           <section key={grp.groupId} className="ks-matrix-group">
@@ -111,6 +117,7 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                       data-min-zoom={row.zoomLevel ?? "L1"}
                       data-heat={rowHeat ?? "unreviewed"}
                       data-cram-critical={isCramCritical ? "true" : undefined}
+                      data-node-id={linkedNode?.id}
                       data-row-id={row.rowId}
                     >
                       <td className="ks-matrix-item-cell">
@@ -240,6 +247,10 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                           </InlineEditableText>
                         );
 
+                        if (isFormulaCol && linkedNode?.formulas?.length &&
+                            linkedNode.formulas.every(f => cellText.includes(f.latex))) {
+                          return <td key={col.key}><FormulaFlow formulas={linkedNode.formulas} ctx={ctx} /></td>;
+                        }
                         const cls = toneClass(tone) ?? (isFormulaCol ? "ks-core-law" : null);
 
                         return (

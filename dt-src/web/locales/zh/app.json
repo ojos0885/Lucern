@@ -12252,5 +12252,16 @@
   "knowledgeSheet.sympyVerified": "SymPy 验算通过",
   "knowledgeSheet.level1": "骨架",
   "knowledgeSheet.level2": "复习",
-  "knowledgeSheet.level3": "完整"
+  "knowledgeSheet.level3": "完整",
+  "knowledgeSheet.axisFallback": "缺少完整双向关系，按分类树展示",
+  "knowledgeSheet.premises": "前置关系",
+  "knowledgeSheet.consequences": "推论",
+  "knowledgeSheet.additionalItems": "补充条目",
+  "knowledgeSheet.posterTex": "海报最多展示四条公式，导出文件保留 TeX 原式供核对。",
+  "knowledgeSheet.subject": "学科",
+  "knowledgeSheet.subject.cs": "计算机科学",
+  "knowledgeSheet.subject.econ": "经济学",
+  "knowledgeSheet.subject.history": "历史",
+  "knowledgeSheet.subject.law": "法学",
+  "knowledgeSheet.subject.med": "医学"
 }

@@ -301,7 +301,7 @@ export function FormulaFlow({
             });
 
         const inner = (
-          <span className="ks-formula-item">
+          <span className="ks-formula-item" data-formula-id={f.id}>
             {f.label ? (
               <span className="ks-formula-label">
                 {f.label}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { Fragment } from "react";
+import { BraceTaxonomyView } from "./BraceTaxonomyView";
 import { useTranslation } from "react-i18next";
 import { FigurePickerPopover } from "./FigurePickerPopover";
 import { InlineMathFormula, PureTexFormula } from "./InlineMathFormula";
@@ -215,7 +216,7 @@ function AxiomTierBlock({
                     defaultValue: "填空 · 核心公理",
                   })}
                 >
-                  <PureTexFormula latex={centerFormula.latex} />
+                  <span data-formula-id={centerFormula.id}><PureTexFormula latex={centerFormula.latex} /></span>
                 </ClozeTarget>
               </>
             ) : null}
@@ -378,94 +379,46 @@ export interface AxiomDerivationViewProps {
 export function AxiomDerivationView({ page, ctx }: AxiomDerivationViewProps) {
   const { t } = useTranslation();
 
-  const { up2, up1, center, down1, down2, edgeMap } = useMemo(() => {
-    const centerId = page.layoutConfig?.centerAxiomNodeId;
-    const sorted = [...page.nodes].sort(
-      (a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0),
+  const positions = ["up_2", "up_1", "center", "down_1", "down_2"] as const;
+  const sorted = [...page.nodes].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  const groups = positions.map(role => ({
+    role, nodes: sorted.filter(node => node.axisPosition === role),
+  }));
+  const complete = groups.flatMap(group => group.nodes).length === sorted.length;
+  if (!complete || groups[2].nodes.length !== 1 ||
+      !sorted.some(node => node.axisPosition?.startsWith("up_")) ||
+      !sorted.some(node => node.axisPosition?.startsWith("down_"))) {
+    return (
+      <>
+        <p role="status" className="text-xs" data-testid="ks-axis-fallback">
+          {t("knowledgeSheet.axisFallback", { defaultValue: "缺少完整双向关系，按分类树展示" })}
+        </p>
+        <BraceTaxonomyView page={page} ctx={ctx} />
+      </>
     );
-
-    const byAxis = (pos: SheetNode["axisPosition"]) =>
-      sorted.filter((n) => n.axisPosition === pos);
-
-    const centerNode =
-      sorted.find((n) => n.id === centerId) ??
-      sorted.find((n) => n.axisPosition === "center") ??
-      sorted[0] ??
-      null;
-
-    const u2 = byAxis("up_2")[0] ?? null;
-    const u1 = byAxis("up_1")[0] ?? null;
-    const d1 = byAxis("down_1")[0] ?? null;
-    const d2 = byAxis("down_2")[0] ?? null;
-
-    const findEdge = (a: SheetNode | null, b: SheetNode | null, kind: "derives_up" | "derives_down") => {
-      if (!a || !b) return undefined;
-      return (
-        page.edges.find(
-          (e) =>
-            (e.source === a.id && e.target === b.id) ||
-            (e.source === b.id && e.target === a.id),
-        ) ??
-        page.edges.find((e) => e.kind === kind && (e.target === b.id || e.source === a.id))
-      );
-    };
-
-    return {
-      up2: u2,
-      up1: u1,
-      center: centerNode,
-      down1: d1,
-      down2: d2,
-      edgeMap: {
-        u2_u1: findEdge(u1, u2, "derives_up"),
-        u1_c: findEdge(centerNode, u1, "derives_up"),
-        c_d1: findEdge(centerNode, d1, "derives_down"),
-        d1_d2: findEdge(d1, d2, "derives_down"),
-      },
-    };
-  }, [page.nodes, page.edges, page.layoutConfig?.centerAxiomNodeId]);
-
-  const upLabel =
-    page.layoutConfig?.upwardAxisLabel ||
-    t("knowledgeSheet.defaultUpAxisLabel", { defaultValue: "动量 / 上行联系" });
-  const downLabel =
-    page.layoutConfig?.downwardAxisLabel ||
-    t("knowledgeSheet.defaultDownAxisLabel", { defaultValue: "能量 / 下行联系" });
-
+  }
+  const upLabel = page.layoutConfig?.upwardAxisLabel ||
+    t("knowledgeSheet.premises", { defaultValue: "前置关系" });
+  const downLabel = page.layoutConfig?.downwardAxisLabel ||
+    t("knowledgeSheet.consequences", { defaultValue: "推论" });
   return (
     <div className="ks-archetype-axiom" data-testid="ks-archetype-axiom-derivation">
       <div className="ks-axiom-layout" data-axiom-layout="">
         <div className="ks-axiom-main">
-          {up2 ? (
-            <AxiomTierBlock pageId={page.pageId} node={up2} role="up_2" isCenter={false} ctx={ctx} />
-          ) : null}
-          {up2 && up1 ? (
-            <DerivArrow direction="up" edge={edgeMap.u2_u1} ctx={ctx} />
-          ) : null}
-          {up1 ? (
-            <AxiomTierBlock pageId={page.pageId} node={up1} role="up_1" isCenter={false} ctx={ctx} />
-          ) : null}
-          {up1 && center ? (
-            <DerivArrow direction="up" edge={edgeMap.u1_c} ctx={ctx} />
-          ) : null}
-          {center ? (
-            <AxiomTierBlock pageId={page.pageId} node={center} role="center" isCenter ctx={ctx} />
-          ) : null}
-          {center && down1 ? (
-            <DerivArrow direction="down" edge={edgeMap.c_d1} ctx={ctx} />
-          ) : null}
-          {down1 ? (
-            <AxiomTierBlock pageId={page.pageId} node={down1} role="down_1" isCenter={false} ctx={ctx} />
-          ) : null}
-          {down1 && down2 ? (
-            <DerivArrow direction="down" edge={edgeMap.d1_d2} ctx={ctx} />
-          ) : null}
-          {down2 ? (
-            <AxiomTierBlock pageId={page.pageId} node={down2} role="down_2" isCenter={false} ctx={ctx} />
-          ) : null}
+          {groups.map(({ role, nodes }) => nodes.map(node => {
+            const up = role.startsWith("up_");
+            const edge = page.edges.find(e => e.target === node.id &&
+              e.kind === (up ? "derives_up" : "derives_down"));
+            return (
+              <Fragment key={node.id}>
+                {role !== "center" && !up && edge && <DerivArrow direction="down" edge={edge} ctx={ctx} />}
+                <AxiomTierBlock pageId={page.pageId} node={node} role={role} isCenter={role === "center"} ctx={ctx} />
+                {up && edge && <DerivArrow direction="up" edge={edge} ctx={ctx} />}
+              </Fragment>
+            );
+          }))}
         </div>
 
-        {(up1 || up2 || down1 || down2) ? (
           <aside
             className="ks-axiom-rail"
             data-axiom-rail=""
@@ -473,20 +426,15 @@ export function AxiomDerivationView({ page, ctx }: AxiomDerivationViewProps) {
               defaultValue: "体系对称轴标注",
             })}
           >
-            {(up1 || up2) ? (
               <div className="ks-rail-bracket" data-rail-span="up">
                 <div data-rail-svg="" />
                 <div className="ks-rail-label">{upLabel}</div>
               </div>
-            ) : null}
-            {(down1 || down2) ? (
               <div className="ks-rail-bracket" data-rail-span="down">
                 <div data-rail-svg="" />
                 <div className="ks-rail-label">{downLabel}</div>
               </div>
-            ) : null}
           </aside>
-        ) : null}
       </div>
 
       {page.footerModule ? (

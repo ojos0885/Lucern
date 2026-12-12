@@ -40311,6 +40311,35 @@
             ],
             "title": "Page Range"
           },
+          "subject_id": {
+            "anyOf": [
+              {
+                "enum": [
+                  "general",
+                  "j_math",
+                  "h_math",
+                  "u_calc",
+                  "u_linalg",
+                  "u_prob",
+                  "j_phys",
+                  "h_phys",
+                  "j_chem",
+                  "h_chem",
+                  "h_bio",
+                  "cs",
+                  "econ",
+                  "history",
+                  "law",
+                  "med"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
           "toc_node_ids": {
             "items": {
               "type": "string"

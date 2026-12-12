@@ -3,6 +3,8 @@
 import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
 
 import "./knowledge-sheet.css";
+import { getStoredKbSubject, SUBJECT_META } from "@/lib/material-subjects";
+import type { SubjectId } from "./types";
 import {
   useCallback,
   useEffect,
@@ -260,7 +262,7 @@ const SOURCE_ROLE_WEIGHTS: Record<SourceRole, string> = {
 };
 
 function wrapInlineLatex(raw: string): string {
-  const trimmed = raw.trim();
+  const trimmed = raw.trim().replace(/\r?\n/g, " ");
   if (!trimmed) return "";
   if (trimmed.startsWith("$") || trimmed.startsWith("\\(") || trimmed.startsWith("\\[")) {
     return trimmed;
@@ -420,6 +422,11 @@ export default function KnowledgeSheetWorkbench({
   const [availableMaterials, setAvailableMaterials] = useState<MaterialInfo[]>([]);
   const [materialsLoading, setMaterialsLoading] = useState(false);
   const [selectedExtraSources, setSelectedExtraSources] = useState<Record<string, SourceRole>>({});
+  const [subject, setSubject] = useState<SubjectId | "">(() => {
+    const stored = getStoredKbSubject(materialId);
+    return ({ math_general: "h_math", physics_general: "h_phys", chemistry_general: "h_chem",
+      biology_general: "h_bio" } as Record<string, SubjectId>)[stored ?? ""] ?? (stored as SubjectId | null) ?? "";
+  });
   const [preferredArchetype, setPreferredArchetype] = useState<"auto" | ArchetypeId>("auto");
   const [infographicOpen, setInfographicOpen] = useState(false);
 
@@ -603,6 +610,7 @@ export default function KnowledgeSheetWorkbench({
             rebuild_deck_id: forceRebuild && deck?.deckId ? deck.deckId : null,
             aspect_target: "a4_landscape",
             preferred_archetype: preferredArchetype,
+            scope: subject ? { mode: "full", subject_id: subject } : undefined,
             extra_sources: extraSourcesPayload.length > 0 ? extraSourcesPayload : undefined,
             enable_figures: true,
           },
@@ -745,6 +753,7 @@ export default function KnowledgeSheetWorkbench({
       lang,
       examDate,
       onDeckLoaded,
+      subject,
       preferredArchetype,
       selectedExtraSources,
       syncFromServer,
@@ -1365,6 +1374,18 @@ export default function KnowledgeSheetWorkbench({
           })}
         >
           <div className="ks-multisource-row">
+            <label className="ks-multisource-field">
+              {t("knowledgeSheet.subject", { defaultValue: "学科" })}
+              <select className="ks-select" data-testid="ks-subject-select" value={subject}
+                onChange={event => setSubject(event.target.value as SubjectId | "")}>
+                <option value="">{archetypeOptionLabel("auto")}</option>
+                {Object.entries(SUBJECT_META).filter(([id]) => !id.endsWith("_general")).map(([id, info]) => (
+                  <option key={id} value={id}>{t(info.labelKey, { defaultValue: info.defaultLabel })}</option>
+                ))}
+                {(["cs", "econ", "history", "law", "med"] as const).map(id =>
+                  <option key={id} value={id}>{t(`knowledgeSheet.subject.${id}`)}</option>)}
+              </select>
+            </label>
             <label className="ks-multisource-field">
               <span>
                 {t("knowledgeSheet.preferredArchetypeLabel", {

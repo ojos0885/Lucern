@@ -425,7 +425,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
       <div className="ks-brace-node ks-depth-0" data-brace-group="" data-brace-level="1">
         <div className="ks-brace-label-col">
           <div className="ks-root-spine">
-            <div className="ks-root-title-v">{rootTitle}</div>
+            <div className="ks-root-title-v" data-node-id={rootNode?.id}>{rootTitle}</div>
             {page.coreThesis ? (
               <div className="ks-root-thesis-v">{page.coreThesis}</div>
             ) : null}

@@ -355,6 +355,7 @@ export interface KnowledgeSheetDeck {
 }
 
 export interface KnowledgeSheetScope {
+  subject_id?: SubjectId;
   mode?: "full" | "pages" | "chapters";
   page_range?: [number, number] | null;
   toc_node_ids?: string[];

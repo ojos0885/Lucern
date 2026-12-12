@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Download, Image as ImageIcon, Loader2, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Dialog } from "@/shared/ui/Dialog";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
 import {
   SUBJECT_COVER_IDS,
   SUBJECT_COVER_TOKEN_MAP,
@@ -151,14 +152,15 @@ export function buildReviewInfographicSvg(spec: ReviewInfographicSpec): {
   const formulaRowsSvg = formulaItems
     .map((formula, idx) => {
       const y = 224 + idx * 66;
-      const lines = wrapPosterText(formula, 46, 2);
+      // Standalone SVG/PNG cannot rely on KaTeX web fonts. Keep searchable TeX.
+      const lines = [formula];
       return `
         <rect x="52" y="${y}" width="616" height="54" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1"/>
         <circle cx="72" cy="${y + 27}" r="4.5" fill="${palette.ink}"/>
         ${lines
           .map(
-            (ln, li) =>
-              `<text x="88" y="${y + (lines.length === 1 ? 32 : 23 + li * 18)}" font-family="${fontSerif}" font-size="14" font-weight="600" fill="var(--foreground)">${escapeXml(ln)}</text>`,
+            (ln) =>
+              `<text data-poster-tex="" x="88" y="${y + 32}" ${ln.length > 56 ? 'textLength="556" lengthAdjust="spacingAndGlyphs"' : ""} font-family="${fontSerif}" font-size="14" fill="var(--foreground)">${escapeXml(ln)}</text>`,
           )
           .join("")}
       `;
@@ -338,7 +340,6 @@ export function InfographicExportModal({
     pathId,
     disableAutoHydrate,
     i18n.language,
-    t,
   ]);
 
   const spec = useMemo<ReviewInfographicSpec>(() => {
@@ -536,10 +537,23 @@ export function InfographicExportModal({
         </div>
 
         <div className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--muted)] p-3 lg:col-span-7">
-          <div
-            className="mx-auto max-w-[420px] overflow-hidden rounded-xl shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: previewMarkup }}
-          />
+          <div className="relative mx-auto max-w-[420px] overflow-hidden rounded-xl shadow-sm">
+            <div className="[&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_[data-poster-tex]]:hidden"
+              dangerouslySetInnerHTML={{ __html: previewMarkup }}
+            />
+            {spec.formulas.slice(0, 4).map((line, index) => (
+              <div key={index} data-testid="poster-math-preview"
+                className="absolute left-[12%] flex h-[5.6%] w-[79%] items-center overflow-auto text-xs"
+                style={{ top: `${100 * (224 + index * 66) / svgAsset.height}%` }}>
+                <InlineMathText text={line} inlineDisplayMath />
+              </div>
+            ))}
+          </div>
+          {spec.formulas.length > 0 && (
+            <p className="mt-2 text-xs text-[var(--muted-foreground)]">
+              {t("knowledgeSheet.posterTex", { defaultValue: "海报最多展示四条公式，导出文件保留 TeX 原式供核对。" })}
+            </p>
+          )}
         </div>
       </div>
     </Dialog>

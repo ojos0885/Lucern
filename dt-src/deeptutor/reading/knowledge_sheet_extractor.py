@@ -30,7 +30,7 @@ from deeptutor.reading.sheet_budgeter import (
     estimate_page_metrics,
 )
 from deeptutor.reading.store import ReadingStore
-from deeptutor.utils.json_parser import parse_json_response, strip_thinking_blocks
+from deeptutor.utils.json_parser import strip_thinking_blocks
 from deeptutor.utils.latex.json_escape import sanitize_latex_json_escapes
 
 logger = logging.getLogger(__name__)
@@ -295,25 +295,42 @@ def _compress_page_context(
     return result[:max_chars].strip()
 
 
-def _infer_subject_id(title: str, sample_text: str) -> str:
-    combined = f"{title} {sample_text}".lower()
-    if any(k in combined for k in ("牛顿", "动量", "加速度", "力学", "电路", "物理", "physics", "kinematics")):
-        return "h_phys"
-    if any(k in combined for k in ("微积分", "导数", "积分", "极限", "calculus")):
-        return "u_calc"
-    if any(k in combined for k in ("线性代数", "矩阵", "特征值", "linear algebra")):
-        return "u_linalg"
-    if any(k in combined for k in ("概率", "随机变量", "正态分布", "probability")):
-        return "u_prob"
-    if any(k in combined for k in ("函数", "方程", "几何", "数学", "math")):
-        return "h_math"
-    if any(k in combined for k in ("化学", "反应", "摩尔", "chemistry")):
-        return "h_chem"
-    if any(k in combined for k in ("生物", "细胞", "遗传", "biology")):
-        return "h_bio"
-    if any(k in combined for k in ("算法", "数据结构", "transformer", "attention", "计算机", "computer")):
-        return "cs"
-    return "general"
+_SUBJECT_TERMS = {
+    "h_phys": ("物理", "运动学", "牛顿", "动量", "加速度", "电路", "力学", "physics", "kinematics", "one dimensional motion"),
+    "u_calc": ("微积分", "导数", "极限", "calculus", "derivatives"),
+    "u_linalg": ("线性代数", "特征值", "linear algebra"),
+    "u_prob": ("概率", "随机变量", "正态分布", "probability"),
+    "h_math": ("函数", "几何", "数学", "math", "mathematics", "algebra"),
+    "h_chem": ("化学", "摩尔", "chemistry"),
+    "h_bio": ("生物学", "细胞", "遗传", "biology"),
+    "cs": ("算法", "数据结构", "计算机", "编程", "computer science", "python", "programming", "algorithms"),
+    "econ": ("经济学", "economics", "microeconomics", "macroeconomics"),
+    "history": ("历史", "history"),
+    "law": ("法学", "法律", "law"),
+    "med": ("医学", "medicine", "anatomy"),
+    "general": ("伦理学", "心理学", "ethics", "psychology", "philosophy"),
+}
+
+
+def _infer_subject_id(title: str, sample_text: str, *, outline: str = "", selected: str = "") -> str:
+    if selected in {*_SUBJECT_TERMS, "j_math", "j_phys", "j_chem"}:
+        return selected
+
+    def score(text: str, words: tuple[str, ...]) -> int:
+        normalized = re.sub(r"[-_]+", " ", text.lower())
+        return sum(
+            bool(re.search(r"(?<![a-z0-9])" + re.escape(word) + r"(?![a-z0-9])", normalized))
+            if word.isascii() else word in normalized
+            for word in words
+        )
+
+    ranked = sorted((
+        (8 * min(2, score(title, terms)) + 3 * min(2, score(outline, terms))
+         + min(3, score(sample_text, terms)), subject)
+        for subject, terms in _SUBJECT_TERMS.items()
+    ), reverse=True)
+    best, runner = ranked[:2]
+    return best[1] if best[0] >= 2 and best[0] > runner[0] else "general"
 
 
 def run_stage0_precheck(
@@ -412,7 +429,10 @@ def run_stage0_precheck(
 
     title = (manifest.title or manifest.filename or mid).strip()[:160]
     sample_body = " ".join(compressed_pages.get(loc, "") for loc in target_locs[:3])
-    subject_id = _infer_subject_id(title, sample_body)
+    subject_id = _infer_subject_id(
+        title, sample_body, outline=" ".join(item["title"] for item in outline_dicts),
+        selected=str((scope or {}).get("subject_id") or getattr(manifest, "subject_id", "") or ""),
+    )
 
     sha = str(getattr(manifest, "source_hash", "") or "")
     if not re.fullmatch(r"[0-9a-f]{16,64}", sha):
@@ -874,10 +894,43 @@ def _normalize_architect_plan(
     }
 
 
+@dataclass
+class GenerationBudget:
+    """One shared monotonic deadline and call allowance, including gap repair."""
+    max_calls: int = 48
+    seconds: float = 180
+    calls: int = 0
+    failures: int = 0
+    exhausted: int = 0
+    halted: bool = False
+    deadline: float = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.deadline = asyncio.get_running_loop().time() + self.seconds
+
+    def reserve(self) -> float:
+        if self.halted or self.calls >= self.max_calls or asyncio.get_running_loop().time() >= self.deadline:
+            self.exhausted += 1
+            raise TimeoutError("Knowledge sheet generation budget exhausted")
+        self.calls += 1
+        return self.deadline
+
+    def failed(self, exc: Exception) -> None:
+        if isinstance(exc, TimeoutError):
+            self.halted = True
+            self.exhausted += 1
+            return
+        self.failures += 1
+        status = getattr(exc, "status_code", None)
+        if status in {400, 401, 402, 403, 429} or re.search(r"\b(400|401|402|403|429)\b|quota", str(exc), re.I):
+            self.halted = True
+            if status in {402, 429} or re.search(r"\b(402|429)\b|quota", str(exc), re.I):
+                self.exhausted += 1
 async def run_stage1_architect(
     stage0: Stage0Context,
     *,
     preferred_archetype: str = "auto",
+    budget: GenerationBudget | None = None,
     llm_complete: Callable[..., Awaitable[str]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, int]]:
     """Run Stage 1 Architect (<= 1,200 output tokens) with deterministic outline fallback."""
@@ -922,20 +975,23 @@ async def run_stage1_architect(
     )
     tokens_used = {"prompt_chars": len(prompt), "completion_chars": 0}
     try:
-        raw = await caller(
-            prompt,
-            system_prompt=_architect_system_prompt(stage0.unit_count),
-            max_tokens=1200,
-            temperature=0.2,
-        )
+        budget = budget or GenerationBudget()
+        async with asyncio.timeout_at(budget.reserve()):
+            raw = await caller(prompt, system_prompt=_architect_system_prompt(stage0.unit_count),
+                               max_tokens=1200, temperature=0.2)
         tokens_used["completion_chars"] = len(str(raw or ""))
         cleaned, _ = strip_thinking_blocks(str(raw or ""))
         cleaned = recover_ascii_control_chars(cleaned)
-        parsed = parse_json_response(cleaned or str(raw or ""), fallback=None)
+        parsed = _closed_json(cleaned)
+        if not isinstance(parsed, dict) or not parsed.get("pages"):
+            tokens_used["plan_fallback"] = 1
         plan = _normalize_architect_plan(parsed, stage0, preferred_archetype=preferred_archetype)
         return plan, tokens_used
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Stage 1 Architect fell back to outline plan: %s", exc)
+        if budget:
+            budget.failed(exc)
+        tokens_used["plan_fallback"] = 1
+        logger.warning("Architect unavailable (%s)", type(exc).__name__)
         return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype), tokens_used
 
 
@@ -955,13 +1011,37 @@ def level1_clean_json_text(text: str) -> str:
     """Level 1 pipeline: strip thinking blocks, recover control chars, sanitize LaTeX escapes."""
     cleaned, _ = strip_thinking_blocks(str(text or ""))
     if not cleaned:
-        # Fallback if unclosed think block stripped everything; try stripping only closed blocks
-        cleaned = _THINK_CLOSED_RE.sub("", str(text or "")).strip()
+        return ""
     cleaned = recover_ascii_control_chars(cleaned)
     cleaned = sanitize_latex_json_escapes(cleaned)
     return cleaned
 
 
+def _closed_json(text: str) -> Any:
+    # A repair parser may invent the closing braces of an unfinished model turn.
+    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.I)
+    try:
+        return json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _valid_model_node(obj: Any) -> bool:
+    if not isinstance(obj, dict) or not all(
+        isinstance(obj.get(key), str) and obj[key].strip() for key in ("id", "title")
+    ):
+        return False
+    forms = obj.get("formulas", [])
+    anchors = obj.get("sourceAnchors", [])
+    return (
+        isinstance(forms, list) and len(forms) <= 12
+        and all(isinstance(f, dict) and isinstance(f.get("latex"), str)
+                and 0 < len(f["latex"].strip()) <= 480 for f in forms)
+        and isinstance(anchors, list) and all(isinstance(anchor, dict) for anchor in anchors)
+        and isinstance(obj.get("slots", {}), dict)
+        and ("tier" not in obj or isinstance(obj["tier"], str) and obj["tier"] in VALID_TIERS)
+        and ("zoomLevel" not in obj or obj["zoomLevel"] in ("L1", "L2", "L3"))
+    )
 class IncrementalNodeHarvester:
     """Level 2: Streaming brace-depth scanner harvesting complete SheetNode objects from `"nodes": [...]`."""
 
@@ -1048,16 +1128,8 @@ class IncrementalNodeHarvester:
     @staticmethod
     def _try_parse_node(raw_obj: str) -> dict[str, Any] | None:
         cleaned = sanitize_latex_json_escapes(recover_ascii_control_chars(raw_obj))
-        try:
-            obj = json.loads(cleaned)
-        except Exception:
-            obj = parse_json_response(cleaned, fallback=None)
-        if not isinstance(obj, dict):
-            return None
-        title = str(obj.get("title") or "").strip()
-        if not title:
-            return None
-        return obj
+        obj = _closed_json(cleaned)
+        return obj if _valid_model_node(obj) else None
 
 
 def parse_branch_response_level3(
@@ -1065,43 +1137,23 @@ def parse_branch_response_level3(
     *,
     already_harvested: Sequence[dict[str, Any]] = (),
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Level 3: Parse full/truncated buffer via json_repair & discard malformed trailing tail."""
+    """Recover only individually complete, field-checked objects, even on cancellation."""
     cleaned = level1_clean_json_text(raw_text)
-    parsed = parse_json_response(cleaned, fallback=None)
-
-    nodes_out: list[dict[str, Any]] = []
-    edges_out: list[dict[str, Any]] = []
-    seen_keys: set[str] = set()
-
+    parsed = _closed_json(cleaned)
     if isinstance(parsed, dict):
-        raw_nodes = parsed.get("nodes")
-        if isinstance(raw_nodes, list):
-            for item in raw_nodes:
-                if not isinstance(item, dict):
-                    continue
-                title = str(item.get("title") or "").strip()
-                nid = str(item.get("id") or "").strip()
-                # Discard incomplete trailing tail lacking id or title
-                if not title or (not nid and item is raw_nodes[-1]):
-                    continue
-                key = nid or title
-                if key not in seen_keys:
-                    seen_keys.add(key)
-                    nodes_out.append(item)
-        raw_edges = parsed.get("edges")
-        if isinstance(raw_edges, list):
-            for edge in raw_edges:
-                if isinstance(edge, dict) and edge.get("source") and edge.get("target"):
-                    edges_out.append(edge)
-
-    # Merge any Level 2 harvested nodes that Level 3 might have missed
-    for h in already_harvested:
-        key = str(h.get("id") or h.get("title") or "").strip()
-        if key and key not in seen_keys:
-            seen_keys.add(key)
-            nodes_out.append(h)
-
-    return nodes_out, edges_out
+        candidates = parsed.get("nodes")
+        edges = parsed.get("edges")
+    else:
+        candidates = IncrementalNodeHarvester().feed(cleaned)
+        edges = []
+    by_id: dict[str, dict[str, Any]] = {}
+    for node in [*(candidates if isinstance(candidates, list) else []), *already_harvested]:
+        if _valid_model_node(node):
+            by_id.setdefault(node["id"], node)
+    return list(by_id.values()), [
+        e for e in (edges if isinstance(edges, list) else [])
+        if isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k] for k in ("source", "target"))
+    ]
 
 
 def _branch_curator_system_prompt(branch_title: str, archetype: str = "brace_taxonomy") -> str:
@@ -1129,6 +1181,8 @@ def _branch_curator_system_prompt(branch_title: str, archetype: str = "brace_tax
         "3. 【LaTeX 安全格式】所有公式字段使用纯 KaTeX 语法（不含外层 $ 符），JSON 字符串内所有反斜杠必须双写（如 \"\\\\frac{1}{2}at^2\"、\"\\\\tan\\\\theta\"、\"\\\\perp\"、\"\\\\neq\"）。\n"
         "4. 【母公式克制】仅对本支最核心的 1~2 条底层规律标记 isCoreLaw: true，推论标记 false。\n"
         "5. 【严格溯源】每个节点附带 sourceAnchors：locator 为原文真实整数页码，quote 为该页真实短摘录；若属补充归纳，设 groundingType=\"ai_synthesis\" 且 locator=null，绝不编造页码！\n"
+        '每个节点必须有 id 和 title。公式示例 "formulas":[{"id":"f1","latex":"x^2","isCoreLaw":true}]，无公式用 []，严禁编造。\n'
+        "仅有原文支持时填写 axisPosition（center、up_1、up_2、down_1、down_2）。\n"
         "6. 仅输出紧凑 JSON 对象 {\"nodes\":[...],\"edges\":[...]}，总节点数 3~8 个。\n"
         f"{arch_hint}"
     ).strip()
@@ -1381,6 +1435,7 @@ async def curate_single_branch(
     branch_index: int,
     archetype: str,
     semaphore: asyncio.Semaphore,
+    budget: GenerationBudget | None = None,
     llm_stream: Callable[..., Any] | None = None,
     llm_complete: Callable[..., Awaitable[str]] | None = None,
     on_streaming_node: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
@@ -1424,42 +1479,47 @@ async def curate_single_branch(
     full_buffer: list[str] = []
     token_stats = {"prompt_chars": len(prompt), "completion_chars": 0}
 
+    budget = budget or GenerationBudget()
+    failed = False
     async with semaphore:
         try:
-            async for chunk in _stream_branch_llm(
-                prompt,
-                _branch_curator_system_prompt(b_title, archetype=archetype),
-                llm_stream=llm_stream,
-                llm_complete=llm_complete,
-                max_tokens=1800,
-            ):
-                full_buffer.append(chunk)
-                token_stats["completion_chars"] += len(chunk)
-                newly = harvester.feed(chunk)
-                for raw_n in newly:
-                    harvested_raw.append(raw_n)
-                    if on_streaming_node is not None:
-                        norm = _normalize_sheet_node(
-                            raw_n,
-                            page_slug=page_id,
-                            default_parent_id=pillar_id,
-                            material_id=stage0.material_id,
-                            default_locator=default_loc,
-                            order_index=len(harvested_raw) - 1,
-                            unit_count=stage0.unit_count,
-                            archetype=archetype,
-                        )
-                        await on_streaming_node(norm)
+            async with asyncio.timeout_at(budget.reserve()):
+                async for chunk in _stream_branch_llm(
+                    prompt,
+                    _branch_curator_system_prompt(b_title, archetype=archetype),
+                    llm_stream=llm_stream,
+                    llm_complete=llm_complete,
+                    max_tokens=1800,
+                ):
+                    full_buffer.append(chunk)
+                    token_stats["completion_chars"] += len(chunk)
+                    newly = harvester.feed(chunk)
+                    for raw_n in newly:
+                        harvested_raw.append(raw_n)
+                        if on_streaming_node is not None:
+                            norm = _normalize_sheet_node(
+                                raw_n,
+                                page_slug=page_id,
+                                default_parent_id=pillar_id,
+                                material_id=stage0.material_id,
+                                default_locator=default_loc,
+                                order_index=len(harvested_raw) - 1,
+                                unit_count=stage0.unit_count,
+                                archetype=archetype,
+                            )
+                            await on_streaming_node(norm)
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # noqa: BLE001
-            logger.warning("Branch curator stream failed for %s: %s", b_title, exc)
+            failed = True
+            budget.failed(exc)
+            logger.warning("Branch provider unavailable (%s)", type(exc).__name__)
 
         raw_joined = "".join(full_buffer)
         l3_nodes, l3_edges = parse_branch_response_level3(raw_joined, already_harvested=harvested_raw)
 
         # Level 4: Missing subConcept single micro-retry (max_tokens=700)
-        if sub_concepts:
+        if sub_concepts and l3_nodes and not failed:
             present_titles = " ".join(str(n.get("title") or "").lower() for n in l3_nodes)
             missing = [
                 sc
@@ -1474,22 +1534,21 @@ async def curate_single_branch(
                 from deeptutor.services.llm import complete as default_complete
 
                 completer = llm_complete or default_complete
-                for miss_title in missing[:2]:
+                for miss_title in missing[:1]:
                     micro_prompt = (
                         f"为分支「{b_title}」补全缺失的子概念「{miss_title}」，"
                         f"仅返回 1 个完整 SheetNode JSON 对象（含 title, slots, formulas, redline, sourceAnchors）。\n"
                         f"参考原文：\n{context_text[:2000]}"
                     )
                     try:
-                        micro_raw = await completer(
-                            micro_prompt,
-                            system_prompt=_branch_curator_system_prompt(b_title, archetype=archetype),
-                            max_tokens=700,
-                            temperature=0.2,
-                        )
+                        async with asyncio.timeout_at(budget.reserve()):
+                            micro_raw = await completer(
+                                micro_prompt, system_prompt=_branch_curator_system_prompt(b_title, archetype=archetype),
+                                max_tokens=700, temperature=0.2,
+                            )
                         token_stats["completion_chars"] += len(str(micro_raw or ""))
                         micro_clean = level1_clean_json_text(str(micro_raw or ""))
-                        micro_parsed = parse_json_response(micro_clean, fallback=None)
+                        micro_parsed = _closed_json(micro_clean)
                         if isinstance(micro_parsed, dict):
                             cand_list = (
                                 micro_parsed["nodes"]
@@ -1497,13 +1556,18 @@ async def curate_single_branch(
                                 else ([micro_parsed] if micro_parsed.get("title") else [])
                             )
                             for c in cand_list:
-                                if isinstance(c, dict) and c.get("title"):
+                                if (_valid_model_node(c) and c["title"] == miss_title
+                                        and not any(n["id"] == c["id"] for n in l3_nodes)):
                                     l3_nodes.append(c)
+                                    break
                     except asyncio.CancelledError:
                         raise
                     except Exception as exc:  # noqa: BLE001
-                        logger.debug("Level 4 micro-retry skipped for %s: %s", miss_title, exc)
+                        budget.failed(exc)
 
+    token_stats["empty"] = int(not l3_nodes)
+    token_stats["model_nodes"] = len(l3_nodes)
+    token_stats["failed"] = int(failed)
     # Fallback synthesis if LLM returned nothing usable (e.g. offline/mock error)
     if not l3_nodes:
         for s_idx, sc_title in enumerate(sub_concepts or [b_title]):
@@ -1528,7 +1592,7 @@ async def curate_single_branch(
     # Normalize nodes & build deterministic IDs + remap parentId / edges
     id_remap: dict[str, str] = {}
     normalized_children: list[dict[str, Any]] = []
-    for idx, raw_n in enumerate(l3_nodes[:12]):
+    for idx, raw_n in enumerate(l3_nodes):
         raw_id = str(raw_n.get("id") or "").strip()
         norm_n = _normalize_sheet_node(
             raw_n,
@@ -2073,80 +2137,71 @@ def _finalize_archetype_page_fields(
     nodes = [n for n in (page.get("nodes") or []) if isinstance(n, dict)]
     edges = [e for e in (page.get("edges") or []) if isinstance(e, dict)]
 
+    def taxonomy(reason: str) -> None:
+        page.update(primaryArchetype="brace_taxonomy", layoutConfig={"direction": "LR", "maxDepth": 4})
+        page["title"] = f"{page['title'][:92]} · {reason}"
+        page.pop("contrastMatrix", None)
+
     if arch == "axiom_derivation":
-        center_node = next(
-            (n for n in nodes if n.get("axisPosition") == "center" or n.get("tier") == "axiom"),
-            nodes[0] if nodes else None,
-        )
-        if center_node is not None:
-            center_id = str(center_node["id"])
-            center_node["axisPosition"] = "center"
-            non_center = [n for n in nodes if n["id"] != center_id]
-            half = max(1, len(non_center) // 2)
-            for idx, n in enumerate(non_center):
-                if not n.get("axisPosition"):
-                    n["axisPosition"] = "up_1" if idx < half else "down_1"
+        centers = [n for n in nodes if n.get("axisPosition") == "center" or n.get("tier") == "axiom"]
+        positions = {n.get("axisPosition") for n in nodes}
+        if len(centers) != 1 or not positions.intersection({"up_1", "up_2"}) or not positions.intersection({"down_1", "down_2"}):
+            taxonomy("缺少双向推导依据，按分类树展示")
+        else:
+            centers[0]["axisPosition"] = "center"
             page["layoutConfig"] = {
                 "direction": "BIDIRECTIONAL_Y",
-                "centerAxiomNodeId": center_id,
-                "upwardAxisLabel": "前置/动量联系",
-                "downwardAxisLabel": "推论/能量联系",
+                "centerAxiomNodeId": centers[0]["id"],
+                "upwardAxisLabel": "前置关系",
+                "downwardAxisLabel": "推论",
             }
     elif arch == "contrast_matrix":
-        if not isinstance(page.get("contrastMatrix"), dict) or not page["contrastMatrix"].get("groups"):
-            concept_nodes = [n for n in nodes if n.get("tier") != "root"]
-            rows: list[dict[str, Any]] = []
-            for idx, cn in enumerate(concept_nodes[:10]):
-                cb_lines = (cn.get("conditionBadge") or {}).get("lines") or []
-                cond_txt = "；".join(cb_lines) if cb_lines else "核心判据"
-                forms = cn.get("formulas") or []
-                form_txt = f"${forms[0]['latex']}$" if forms else "—"
-                rl_txt = str((cn.get("redline") or {}).get("text") or "注意边界与适用前提")
-                loc = None
-                for a in cn.get("sourceAnchors") or []:
-                    if isinstance(a.get("locator"), int):
-                        loc = int(a["locator"])
-                        break
-                row_obj: dict[str, Any] = {
-                    "rowId": f"row_{idx + 1}",
-                    "nodeId": cn["id"],
-                    "itemLabel": cn["title"][:96],
-                    "zoomLevel": cn.get("zoomLevel", "L1"),
-                    "cells": {
-                        "cond": cond_txt[:360],
-                        "formula": form_txt[:360],
-                        "redline": rl_txt[:360],
-                    },
-                    "cellTones": {"cond": "neutral", "formula": "accent", "redline": "high"},
-                }
-                if loc is not None:
-                    row_obj["sourceLocator"] = loc
-                rows.append(row_obj)
-            # Schema requires minItems: 2 on rows
-            while len(rows) < 2:
-                idx = len(rows) + 1
-                rows.append(
-                    {
-                        "rowId": f"row_pad_{idx}",
-                        "itemLabel": f"{page['title'][:64]} · 要点 {idx}",
-                        "zoomLevel": "L1",
-                        "cells": {"cond": "常规条件", "formula": "—", "redline": "核对原文前提"},
-                    }
+        if not (page.get("contrastMatrix") or {}).get("groups"):
+            labels = {"cond": "适用条件", "features": "特征", "laws": "规律", "applications": "应用",
+                      "corollaries": "推论", "specialCases": "特例", "formula": "公式", "redline": "注意事项"}
+            rows = []
+            for idx, n in enumerate(nodes):
+                if n.get("tier") == "root":
+                    continue
+                slots = n.get("slots") or {}
+                values = {key: "；".join(slots.get(key) or []) for key in labels}
+                values.update(
+                    cond="；".join((n.get("conditionBadge") or {}).get("lines") or []),
+                    formula=" ".join(f"${f['latex']}$" for f in n.get("formulas") or []),
+                    redline=(n.get("redline") or {}).get("text", ""),
                 )
-            page["contrastMatrix"] = {
-                "groups": [
-                    {
-                        "groupId": f"grp_{page['pageId']}"[:48],
-                        "title": page["title"][:120],
-                        "columns": [
-                            {"key": "cond", "label": "选用判据条件", "isClozeTarget": True},
-                            {"key": "formula", "label": "核心表达", "isClozeTarget": True},
-                            {"key": "redline", "label": "防坑红线", "isClozeTarget": True, "isRedlineColumn": True},
-                        ],
-                        "rows": rows,
-                    }
-                ]
-            }
+                cells = {k: v for k, v in values.items() if v}
+                if not cells and n.get("tier") == "pillar" and not n.get("formulas"):
+                    continue
+                if not cells or any(len(v) > 360 for v in cells.values()):
+                    break
+                row = {"rowId": f"row_{idx}", "nodeId": n["id"], "itemLabel": n["title"][:96],
+                       "zoomLevel": n.get("zoomLevel", "L1"), "cells": cells}
+                loc = next((a["locator"] for a in n.get("sourceAnchors") or []
+                            if isinstance(a.get("locator"), int)), None)
+                if loc:
+                    row["sourceLocator"] = loc
+                rows.append(row)
+            else:
+                if len(rows) >= 2:
+                    count = (len(rows) + 4) // 5
+                    groups = []
+                    for i in range(count):
+                        part = rows[i * len(rows) // count:(i + 1) * len(rows) // count]
+                        keys = {key for row in part for key in row["cells"]}
+                        if len(keys) < 2:
+                            break
+                        groups.append({
+                            "groupId": f"grp_{i}", "title": f"{page['title'][:100]} ({i+1}/{count})",
+                            "columns": [{"key": key, "label": label, "isClozeTarget": True,
+                                         "isRedlineColumn": key == "redline"}
+                                        for key, label in labels.items() if key in keys],
+                            "rows": part,
+                        })
+                    if len(groups) == count:
+                        page["contrastMatrix"] = {"groups": groups}
+            if not page.get("contrastMatrix"):
+                taxonomy("缺少可比较字段，按分类树展示")
     elif arch == "decision_router":
         page["layoutConfig"] = {"direction": "TB", "maxDepth": 4}
         non_root = [n for n in nodes if n.get("tier") != "root"]
@@ -2351,6 +2406,7 @@ async def extract_knowledge_sheet_deck(
     llm_stream: Callable[..., Any] | None = None,
     on_event: Callable[[str, dict[str, Any]], Awaitable[None]] | None = None,
     cancel_event: asyncio.Event | None = None,
+    generation_budget: GenerationBudget | None = None,
     use_node_katex: bool = True,
 ) -> tuple[dict[str, Any] | None, dict[str, Any], dict[str, Any], str]:
     """Run full Stage 0 -> Skeleton -> Stage 1 -> Stage 2 -> Stage 3 extraction pipeline.
@@ -2387,9 +2443,12 @@ async def extract_knowledge_sheet_deck(
         return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
 
     # 2. Stage 1 Architect
+    budget = generation_budget or GenerationBudget()
+    empty_branches = model_nodes = 0
     plan, arch_tokens = await run_stage1_architect(
         stage0,
         preferred_archetype=preferred_archetype,
+        budget=budget,
         llm_complete=llm_complete,
     )
     budget_plan_pages = []
@@ -2448,7 +2507,7 @@ async def extract_knowledge_sheet_deck(
         completed_results: dict[int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]] = {}
 
         async def _run_branch(b_idx: int, b_plan: dict[str, Any]):
-            nonlocal done_branches
+            nonlocal done_branches, empty_branches, model_nodes
             b_id = b_plan["branchId"]
 
             async def _on_stream_node(node: dict[str, Any]) -> None:
@@ -2472,10 +2531,13 @@ async def extract_knowledge_sheet_deck(
                 branch_index=b_idx,
                 archetype=p_arch,
                 semaphore=sem,
+                budget=budget,
                 llm_stream=llm_stream,
                 llm_complete=llm_complete,
                 on_streaming_node=_on_stream_node,
             )
+            empty_branches += t_stats["empty"]
+            model_nodes += t_stats["model_nodes"]
             branch_token_stats["prompt_chars"] += t_stats["prompt_chars"]
             branch_token_stats["completion_chars"] += t_stats["completion_chars"]
             done_branches += 1
@@ -2487,7 +2549,7 @@ async def extract_knowledge_sheet_deck(
                     "branch_id": b_id,
                     "nodes": [pillar_n, *child_ns],
                     "edges": b_edges,
-                    "status": "complete",
+                    "status": "fallback" if t_stats["empty"] else "complete",
                     "progress": {"done": done_branches, "total": total_branches},
                 },
             )
@@ -2573,6 +2635,15 @@ async def extract_knowledge_sheet_deck(
             "cancelled",
         )
 
+    generation = {
+        "provider_calls": budget.calls, "provider_failures": budget.failures,
+        "budget_exhausted": budget.exhausted, "empty_branches": empty_branches,
+        "fallback_branches": empty_branches, "model_nodes": model_nodes,
+        "plan_fallback": arch_tokens.get("plan_fallback", 0),
+    }
+    if not model_nodes:
+        await _emit("verification_report", generation)
+        return None, generation, branch_token_stats, "error"
     # 4. Stage 3 Four Hard Gates
     sources_desc: list[dict[str, Any]] = [
         {
@@ -2676,6 +2747,7 @@ async def extract_knowledge_sheet_deck(
         3,
     )
     verification_report = {
+        **generation,
         "katex_fixed_count": katex_summary["katexAutoFixed"],
         "katex_failed_ids": katex_summary["katexFailedIds"],
         "downgraded_anchors": prov_summary["downgradedToSynthesisCount"],
@@ -2689,5 +2761,6 @@ async def extract_knowledge_sheet_deck(
         "estimated_prompt_tokens": max(1, branch_token_stats["prompt_chars"] // 4),
         "estimated_completion_tokens": max(1, branch_token_stats["completion_chars"] // 4),
     }
-    status = "partial" if partial_aborted else "ready"
+    incomplete = partial_aborted or empty_branches or budget.failures or budget.exhausted
+    status = "partial" if incomplete else "ready"
     return deck, verification_report, token_usage, status

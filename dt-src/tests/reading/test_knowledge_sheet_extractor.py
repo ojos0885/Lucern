@@ -425,3 +425,59 @@ async def test_end_to_end_extraction_with_level4_micro_retry(tmp_path: Path) -> 
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     errors = list(Draft202012Validator(schema).iter_errors(deck))
     assert not errors, f"Extracted deck failed schema check: {errors}"
+
+@pytest.mark.parametrize("title,expected", [
+    ("Ethics", "general"), ("Psychology", "general"),
+    ("One Dimensional Kinematics", "h_phys"), ("Introduction to Python", "cs"),
+    ("运动学", "h_phys"), ("Unrelated", "general"),
+])
+def test_subject_respects_title_boundaries_and_selection(title, expected):
+    from deeptutor.reading.knowledge_sheet_extractor import _infer_subject_id
+    assert _infer_subject_id(title, "physics-based attention") == expected
+    assert _infer_subject_id(title, "", selected="law") == "law"
+
+
+def test_truncated_node_with_id_and_invalid_formula_never_harvested():
+    raw = '{"nodes":[{"id":"n1","title":"kept"},{"id":"n2","title":"bad","formulas":["x"]},{"id":"n3","title":"trunc'
+    assert [n["id"] for n in parse_branch_response_level3(raw)[0]] == ["n1"]
+    assert [n["id"] for n in IncrementalNodeHarvester().feed(raw)] == ["n1"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["empty", "400", "quota", "deadline", "cap", "humanities"])
+async def test_provider_budget_and_honest_terminal(tmp_path: Path, mode: str):
+    from deeptutor.reading.knowledge_sheet_extractor import GenerationBudget
+    store, db_path = _seed_material(tmp_path)
+    calls = []
+
+    async def fake(prompt, **kwargs):
+        calls.append(prompt)
+        if mode in {"400", "quota"}:
+            raise ValueError(mode)
+        if mode == "deadline":
+            await asyncio.sleep(0.15)
+        if len(calls) == 1:
+            return json.dumps({"pages": [{"title": "Ethics", "branches": [
+                {"title": "Ethics", "subConcepts": ["Virtue", "Care", "Justice"], "pageSpan": [1, 2]},
+            ]}]})
+        if mode == "humanities":
+            return json.dumps({"nodes": [{"id": "v", "title": "Virtue", "slots": {"features": ["Habit"]}}]})
+        return '{"nodes":[]}'
+
+    deck, report, _, status = await extract_knowledge_sheet_deck(
+        store, "rm_a1b2c3d4e5f6", deck_id="ksd_honest", db_path=db_path, llm_complete=fake,
+        enable_figures=False, use_node_katex=False, scope={"subject_id": "general"},
+        generation_budget=GenerationBudget(max_calls=1 if mode == "cap" else 8,
+                                           seconds=0.05 if mode == "deadline" else 10),
+    )
+    assert len(calls) <= (3 if mode == "humanities" else 2 if mode == "empty" else 1)
+    if mode == "humanities":
+        assert deck and status == "ready" and deck["subjectId"] == "general"
+        assert report["model_nodes"] == 1
+    else:
+        assert deck is None and status == "error"
+        assert report["empty_branches"] == report["fallback_branches"] > 0
+        if mode in {"400", "quota"}:
+            assert report["provider_failures"] == 1
+        if mode in {"quota", "cap", "deadline"}:
+            assert report["budget_exhausted"] > 0

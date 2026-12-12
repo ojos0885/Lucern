@@ -1752,8 +1752,30 @@ describe("Knowledge Sheet Engine V3", () => {
     const formulasInput = screen.getByTestId("infographic-formulas-input") as HTMLTextAreaElement;
     const trapsInput = screen.getByTestId("infographic-traps-input") as HTMLTextAreaElement;
     expect(formulasInput.value).toContain("v = v_0 + at");
+    fireEvent.change(formulasInput, { target: { value: String.raw`$\vec{v}_0 = \vec{a}t$` } });
+    expect(screen.getByTestId("poster-math-preview").querySelector(".katex")).toBeTruthy();
+    expect(screen.getByTestId("infographic-preview-svg").textContent).toContain(String.raw`\vec{v}_0`);
     expect(formulasInput.value).not.toContain("F_{net} = ma");
     expect(trapsInput.value).toContain("仅适用匀变速直线运动");
     expect(trapsInput.value).not.toContain("仅适用惯性参考系");
   });
+});
+
+describe("L3 content coverage", () => {
+  for (const fixture of ["axis-original", "axis-reordered"]) {
+    it(`preserves all four formulas for ${fixture}`, () => {
+      const deck: KnowledgeSheetDeck = JSON.parse(fs.readFileSync(
+        path.resolve(process.cwd(), "../tests/fixtures/knowledge_sheet/regression", fixture + ".json"), "utf8"));
+      const { container } = render(<KnowledgeSheetWorkbench materialId="rm_axis" initialDeck={deck} />);
+      const nodes = deck.pages[0].nodes;
+      expect(container.querySelector("[data-testid='ks-axis-fallback']")).toBeTruthy();
+      expect(new Set(Array.from(container.querySelectorAll("[data-node-id]"), el => el.getAttribute("data-node-id"))))
+        .toEqual(new Set(nodes.map(n => n.id)));
+      const formulas = Array.from(container.querySelectorAll("[data-formula-id]"));
+      expect(formulas).toHaveLength(4);
+      expect(formulas.map(f => f.getAttribute("data-formula-id")).sort())
+        .toEqual(nodes.flatMap(n => n.formulas?.map(f => f.id) ?? []).sort());
+      expect(formulas.every(f => f.querySelector(".katex"))).toBe(true);
+    });
+  }
 });

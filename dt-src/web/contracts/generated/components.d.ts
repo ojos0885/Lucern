@@ -17007,6 +17007,27 @@ export interface components {
       readonly mode?: "full" | "pages" | "chapters";
       /** Page Range */
       readonly page_range?: readonly [number, number] | null;
+      /** Subject Id */
+      readonly subject_id?:
+        | (
+            | "general"
+            | "j_math"
+            | "h_math"
+            | "u_calc"
+            | "u_linalg"
+            | "u_prob"
+            | "j_phys"
+            | "h_phys"
+            | "j_chem"
+            | "h_chem"
+            | "h_bio"
+            | "cs"
+            | "econ"
+            | "history"
+            | "law"
+            | "med"
+          )
+        | null;
       /** Toc Node Ids */
       readonly toc_node_ids?: readonly string[];
     };
