@@ -42,7 +42,7 @@ import { useCapabilityFilter } from '@/features/capabilities/useCapabilityCatalo
 import { useLearningIndex } from '@/hooks/useLearningIndex'
 import { allLearningActivity } from '@/lib/learning-dashboard'
 import { navigateTask } from '@/lib/workspace-scope'
-import type { SessionSummary } from '@/lib/session-api'
+import { sessionWorkspaceId, type SessionSummary } from '@/lib/session-api'
 import { isNoteSession } from '@/lib/mastery-session'
 import { learningSurface } from '@/components/learning/surfaces'
 import { visibleStudioDomains, type StudioDomainId } from '@/lib/studio-domains'
@@ -134,7 +134,7 @@ export function CommandPalette({
   categories?: readonly { id: string; label: string; icon: LucideIcon; href: string }[]
   allowedSurfaces: string[] | null
   sessions: SessionSummary[]
-  onSelectSession?: (sessionId: string) => void | Promise<void>
+  onSelectSession?: (sessionId: string, row?: SessionSummary) => void | Promise<void>
   onNewChat: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -423,6 +423,8 @@ export function CommandPalette({
             }
           })
         : []
+    const scopedKey = (row: SessionSummary, id = row.session_id) =>
+      JSON.stringify([sessionWorkspaceId(row), id])
     const conversations: PaletteItem[] = sessions
       .filter(
         session =>
@@ -431,15 +433,15 @@ export function CommandPalette({
           !isNoteSession(session)
       )
       .map(session => ({
-        id: `session:${session.session_id}`,
+        id: `session:${scopedKey(session)}`,
         label: session.title || t('New conversation'),
         icon: glyph(MessageCircle),
-        run: () => void (onSelectSession ? onSelectSession(session.session_id) : go(`/chat/${session.session_id}`)()),
+        run: () => void (onSelectSession ? onSelectSession(session.session_id, session) : go(`/chat/${session.session_id}`)()),
       }))
     // Little Tutor threads live under their parent conversation in the
     // sidebar, so without this group they are only discoverable from inside
     // that conversation. The palette is the one cross-conversation index.
-    const parentsById = new Map(sessions.map(session => [session.session_id, session]))
+    const parentsById = new Map(sessions.map(session => [scopedKey(session), session]))
     const sideChats: PaletteItem[] = sessions
       .filter(
         session =>
@@ -448,15 +450,15 @@ export function CommandPalette({
           !isNoteSession(session)
       )
       .map(session => {
-        const parent = parentsById.get(session.preferences?.parent_session_id ?? '')
+        const parent = parentsById.get(scopedKey(session, session.preferences?.parent_session_id ?? ''))
         return {
-          id: `side-chat:${session.session_id}`,
+          id: `side-chat:${scopedKey(session)}`,
           label: session.title || t('Little Tutor'),
           detail: parent?.title || t('Little Tutor'),
           icon: glyph(MessagesSquare),
           run: () =>
             void (onSelectSession
-              ? onSelectSession(session.session_id)
+              ? onSelectSession(session.session_id, session)
               : go(`/chat/${session.session_id}`)()),
         }
       })

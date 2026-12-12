@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { readClientCache, withClientCache } from '@/lib/client-cache'
 import { usePathname } from 'next/navigation'
 import { apiFetch, apiUrl } from '@/lib/api'
+import { activeWorkspaceId } from '@/lib/workspace-scope'
 import { subscribeSessionChanges } from '@/lib/session-events'
 import type { LearningKind, LearningSources } from '@/lib/learning-dashboard'
 
@@ -12,6 +13,8 @@ type LearningIndex = { sources: LearningSources; failed: LearningKind[] }
 const EMPTY: LearningSources = { books: [], mastery: [], reading: [], watching: [], practice: [] }
 export function useLearningIndex(enabled = true) {
   const pathname = usePathname()
+  const workspace = activeWorkspaceId()
+  const owner = useRef(workspace)
   const [sources, setSources] = useState<LearningSources>(
     () => readClientCache<LearningIndex>(CACHE_KEY)?.sources ?? EMPTY
   )
@@ -26,9 +29,13 @@ export function useLearningIndex(enabled = true) {
     if (!enabled) return
     let alive = true
     let busy = false
+    let dirty = false
     const refresh = async (force: boolean) => {
-      if (busy || document.visibilityState === 'hidden') return
+      dirty ||= force
+      if (!alive || busy || document.visibilityState === 'hidden') return
       busy = true
+      force = dirty
+      dirty = false
       try {
         const payload = await withClientCache(
           CACHE_KEY,
@@ -44,7 +51,8 @@ export function useLearningIndex(enabled = true) {
           },
           { force, ttlMs: 15000 }
         )
-        if (alive) {
+        if (alive && workspace === activeWorkspaceId()) {
+          owner.current = workspace
           // Keep readable collections during a transient partial outage.
           setSources(
             previous =>
@@ -62,11 +70,20 @@ export function useLearningIndex(enabled = true) {
           setFailed(payload.failed)
         }
       } catch {
-        if (alive) setFailed(Object.keys(EMPTY) as LearningKind[])
+        if (alive && workspace === activeWorkspaceId()) {
+          owner.current = workspace
+          setFailed(Object.keys(EMPTY) as LearningKind[])
+        }
       } finally {
         if (alive) setLoading(false)
         busy = false
+        if (alive && dirty) void refresh(true)
       }
+    }
+    if (workspace !== owner.current) {
+      setSources(EMPTY)
+      setLoading(true)
+      setFailed([])
     }
     const retryRequested = lastRevision.current !== revision
     lastRevision.current = revision
@@ -78,14 +95,14 @@ export function useLearningIndex(enabled = true) {
     const unsubscribe = subscribeSessionChanges(refreshAfterChange)
     window.addEventListener('focus', reuseOrRefresh)
     document.addEventListener('visibilitychange', reuseOrRefresh)
-    const timer = window.setInterval(refreshAfterChange, 30000)
     return () => {
       alive = false
       unsubscribe()
-      window.clearInterval(timer)
       window.removeEventListener('focus', reuseOrRefresh)
       document.removeEventListener('visibilitychange', reuseOrRefresh)
     }
-  }, [enabled, pathname, revision])
-  return { sources, failed, loading, retry }
+  }, [enabled, pathname, revision, workspace])
+  return owner.current === workspace
+    ? { sources, failed, loading, retry }
+    : { sources: EMPTY, failed: [], loading: true, retry }
 }

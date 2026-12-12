@@ -38,7 +38,7 @@ vi.mock("@/features/ui-layout/classic/ClassicSidebarShell", () => ({
 }));
 vi.mock("@/features/chat/ChatStateAdapter", () => ({ useChatStateAdapter: () => fixture.adapter }));
 vi.mock("@/lib/session-api", () => ({
-  listAllSessions: fixture.list,
+  listSessionPage: async () => ({ sessions: await fixture.list() }),
   batchDeleteSessions: fixture.batch,
   batchDeleteSessionsAcrossWorkspaces: fixture.batch,
   deleteSession: vi.fn(),

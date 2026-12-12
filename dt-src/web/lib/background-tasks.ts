@@ -6,7 +6,7 @@
 } from "@/lib/learning-routes";
 import { sessionRoute } from "@/lib/mastery-session";
 import { dismissNotification, notify } from "@/lib/notifications";
-import type { SessionSummary } from "@/lib/session-api";
+import type { SessionStatusRow } from "@/lib/session-api";
 import { publishStudioTaskStatus } from "@/lib/studio-chrome";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 
@@ -73,7 +73,7 @@ function appendMaterialQuery(href: string, materialId?: string | null): string {
 
 export function resolveLiveSessionHref(
   id: string,
-  matched?: SessionSummary | null,
+  matched?: SessionStatusRow | null,
   statusMeta?: LiveSessionRouteMeta | null,
 ): string {
   if (matched) {

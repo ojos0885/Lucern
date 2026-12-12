@@ -29,7 +29,7 @@ import { formatKnowledgeBaseDisplayName, type ProgressInfo } from "@/lib/knowled
 import { masteryTopicRoute } from "@/lib/learning-routes";
 import { MasteryTopicSocket } from "@/lib/mastery-ws";
 import { knowledgeBaseRoute } from "@/lib/resource-routes";
-import { listAllSessions, sessionWorkspaceId, type SessionSummary } from "@/lib/session-api";
+import { listTaskSessions, sessionWorkspaceId, type SessionStatusRow } from "@/lib/session-api";
 import { activeWorkspaceId, navigateTask, workspaceIdOf } from "@/lib/workspace-scope";
 
 const DETACHED_POLL_MS = 3000;
@@ -39,7 +39,7 @@ function ownsTask(owned: ReadonlySet<string>, task: BackgroundTask): boolean {
     Boolean(task.meta?.boundFromKey && isLiveSession(owned, task.meta.boundFromKey, task));
 }
 
-function turnMatches(task: BackgroundTask, session: SessionSummary): boolean {
+function turnMatches(task: BackgroundTask, session: SessionStatusRow): boolean {
   const turnId = session.latest_turn_id || session.active_turn_id;
   if (turnId && task.meta?.activeTurnId) return turnId === task.meta.activeTurnId;
   // Older servers clear active_turn_id on completion. Never guess between turns.
@@ -49,7 +49,7 @@ function turnMatches(task: BackgroundTask, session: SessionSummary): boolean {
 
 function matchesDraftToSession(
   task: BackgroundTask,
-  session: SessionSummary,
+  session: SessionStatusRow,
 ): boolean {
   if (task.meta?.knownSessionIds?.includes(session.session_id)) {
     return false;
@@ -192,10 +192,7 @@ export default function BackgroundTaskMonitor() {
       if (snapshot.length === 0) return;
       inFlight = true;
       try {
-        const sessions = await listAllSessions({
-          force: true,
-          allWorkspaces: true,
-        });
+        const sessions = await listTaskSessions(snapshot);
         if (cancelled) return;
         const currentOwned = getLiveOwnedSessionIds();
         for (const original of snapshot) {

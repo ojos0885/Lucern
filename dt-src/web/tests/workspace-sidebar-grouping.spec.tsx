@@ -101,3 +101,14 @@ it('keeps unassigned chats in a peer Recent section with independent five-row li
   expect(within(recentGroup).getByText('Recent 7')).toBeInTheDocument()
   expect(within(workspaceGroup).queryByText('Lesson 5')).toBeNull()
 })
+
+it('selects the exact row when another workspace reuses the id on a later page', () => {
+  const selectRow = vi.fn()
+  const general = { ...rows[0], content_workspace_id: '', title: 'Other origin' }
+  render(<OrganizedSessionList sessions={[rows[0], general]} courses={[]} workspaces={[workspace]} groupWorkspaces
+    activeSessionId={null} onSelect={vi.fn()} onSelectRow={selectRow} onRename={vi.fn()} onDelete={vi.fn()} onOrganize={vi.fn()} />)
+  fireEvent.click(screen.getByText('Other origin'))
+  expect(selectRow).toHaveBeenCalledWith(general)
+  fireEvent.click(screen.getByText('Lesson 0'))
+  expect(selectRow).toHaveBeenLastCalledWith(rows[0])
+})

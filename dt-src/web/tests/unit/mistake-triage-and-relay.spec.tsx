@@ -86,7 +86,7 @@ vi.mock("@/lib/session-api", async (orig) => {
   const actual = await orig<typeof import("@/lib/session-api")>();
   return {
     ...actual,
-    listAllSessions: testMocks.listAllSessions,
+    listSessionPage: async () => ({ sessions: await testMocks.listAllSessions() }),
   };
 });
 

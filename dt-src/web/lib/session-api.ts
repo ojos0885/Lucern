@@ -175,6 +175,10 @@ export interface SessionSummary {
   preferences?: SessionPreferences;
 }
 
+/** Status-only polling omits message aggregates. */
+export type SessionStatusRow = Omit<SessionSummary, "message_count" | "last_message"> &
+  Partial<Pick<SessionSummary, "message_count" | "last_message">>;
+
 export interface SessionSearchResult extends SessionSummary {
   match_excerpt: string;
   match_role?: "user" | "assistant" | null;
@@ -269,6 +273,83 @@ export async function listSessions(
   );
 }
 
+export interface SessionIndexPage {
+  sessions: SessionSummary[];
+  next_cursor?: string | null;
+  has_more?: boolean;
+  unavailable_workspaces?: string[];
+}
+
+export function listSessionPage(cursor?: string, force = false, offset = 0) {
+  const qs = new URLSearchParams({ all_workspaces: "true", limit: "200" });
+  if (cursor) qs.set("cursor", cursor);
+  else if (offset) qs.set("offset", String(offset));
+  return withClientCache<SessionIndexPage>(
+    "sessions:page:account:" + (cursor ?? offset),
+    async () => expectJson<SessionIndexPage>(
+      await apiFetch(apiUrl("/api/sessions?" + qs), { cache: "no-store" }),
+    ),
+    { force, ttlMs: 15_000 },
+  );
+}
+
+/** A draft has no server id yet. Only inspect recent rows in its own workspace. */
+export async function listTaskSessions(
+  tasks: readonly { id: string; workspaceId?: string | null }[],
+): Promise<SessionStatusRow[]> {
+  const groups = new Map<string, Set<string>>();
+  const drafts = new Set<string>();
+  for (const task of tasks) {
+    const workspace = task.workspaceId ?? "";
+    if (task.id.startsWith("draft_")) {
+      drafts.add(workspace);
+      continue;
+    }
+    if (!groups.has(workspace)) groups.set(workspace, new Set());
+    groups.get(workspace)!.add(task.id);
+  }
+
+  const rows: SessionStatusRow[] = [];
+  for (const [workspace, ids] of groups) {
+    const batch = new URLSearchParams({ all_workspaces: "true" });
+    async function flush() {
+      if (!batch.has("target")) return;
+      const response = await apiFetch(apiUrl("/api/sessions?" + batch), { cache: "no-store" });
+      // A workspace may have been archived since the task was detached.
+      // Its invalid targets must not block polls in other workspaces.
+      if (response.status !== 422) {
+        const page = await expectJson<{ sessions: SessionStatusRow[] }>(response);
+        for (const row of page.sessions) {
+          if (sessionWorkspaceId(row) === workspace && ids.has(row.session_id)) rows.push(row);
+        }
+      }
+      batch.delete("target");
+    }
+    for (const id of ids) {
+      const target = JSON.stringify([workspace, id]);
+      // Bound both pair count and encoded URL size for long identifiers.
+      if (batch.size >= 51 || batch.toString().length + encodeURIComponent(target).length > 6000) {
+        await flush();
+      }
+      batch.append("target", target);
+    }
+    await flush();
+  }
+  for (const workspaceId of drafts) {
+    try {
+      const recent = await listSessions(50, 0, { workspaceId, force: true });
+      for (const row of recent) {
+        if (sessionWorkspaceId(row) === workspaceId && !groups.get(workspaceId)?.has(row.session_id)) {
+          rows.push(row);
+        }
+      }
+    } catch {
+      // An offline draft source must not discard known tasks' completed turns.
+    }
+  }
+  return rows;
+}
+
 /** Fetch the complete session index in bounded pages for conversation organization. */
 export async function listAllSessions(options?: {
   force?: boolean;
@@ -277,15 +358,20 @@ export async function listAllSessions(options?: {
   const pageSize = 200;
   const sessions: SessionSummary[] = [];
   const seen = new Set<string>();
+  let cursor: string | undefined;
   for (let offset = 0; ; offset += pageSize) {
-    const page = await listSessions(pageSize, offset, options);
+    const index = options?.allWorkspaces
+      ? await listSessionPage(cursor, options.force, offset)
+      : undefined;
+    const page = index?.sessions ?? await listSessions(pageSize, offset, options);
     // Updates can move a row between offset pages while the index is loading.
     // Scope is part of identity: migration/imports can reuse a session id.
     for (const session of page) {
       const key = `${sessionWorkspaceId(session)}:${session.session_id}`;
       if (!seen.has(key)) { seen.add(key); sessions.push(session); }
     }
-    if (page.length < pageSize) return sessions;
+    if (index?.has_more === false || page.length < pageSize && !index?.next_cursor) return sessions;
+    cursor = index?.next_cursor ?? undefined;
   }
 }
 
@@ -500,7 +586,14 @@ export async function batchDeleteSessionsAcrossWorkspaces(
   sessions: readonly SessionSummary[],
 ): Promise<BatchDeleteResult> {
   const selectedIds = [...new Set(sessionIds)];
-  const sources = new Map(sessions.map(session => [session.session_id, session]));
+  // Batch selection still supplies bare IDs. Never guess when a continuation
+  // revealed another origin for the same identifier.
+  const sources = new Map<string, SessionSummary | null>();
+  for (const row of sessions) {
+    const prior = sources.get(row.session_id);
+    const ambiguous = prior === null || (prior && sessionWorkspaceId(prior) !== sessionWorkspaceId(row));
+    sources.set(row.session_id, ambiguous ? null : row);
+  }
   const groups = new Map<string, string[]>();
   const failedIds = new Set<string>();
   for (const id of selectedIds) {
@@ -719,6 +812,6 @@ export async function askBtw(
   return expectJson<BtwResponse>(response);
 }
 
-export function sessionWorkspaceId(session?: SessionSummary): string {
+export function sessionWorkspaceId(session?: SessionStatusRow): string {
   return session?.content_workspace_id ?? session?.preferences?.workspace_id ?? '';
 }

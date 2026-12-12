@@ -141,11 +141,13 @@ export interface SidebarShellProps {
   activeSessionId?: string | null;
   liveSessionIds?: ReadonlySet<string>;
   loadingSessions?: boolean;
+  loadingMoreSessions?: boolean;
+  onLoadMoreSessions?: () => void;
   showSessions?: boolean;
   onNewChat?: () => void;
   onNewWorkspaceChat?: (workspaceId: string) => void;
   workspaceRefreshToken?: number;
-  onSelectSession?: (sessionId: string) => void | Promise<void>;
+  onSelectSession?: (sessionId: string, row?: SessionSummary) => void | Promise<void>;
   onRenameSession?: (sessionId: string, title: string) => void | Promise<void>;
   onDeleteSession?: (sessionId: string) => void | Promise<void>;
   onBatchDelete?: (sessionIds: string[]) => Promise<{
@@ -170,6 +172,8 @@ export function ClassicSidebarShell({
   activeSessionId = null,
   liveSessionIds,
   loadingSessions = false,
+  loadingMoreSessions = false,
+  onLoadMoreSessions,
   showSessions = false,
   onNewChat,
   onNewWorkspaceChat,
@@ -368,15 +372,22 @@ export function ClassicSidebarShell({
     [sessions],
   );
 
+  const [domainLimit, setDomainLimit] = useState(12);
+  useEffect(() => setDomainLimit(12), [activeDomain?.id]);
   const domainSessions = useMemo(() => {
     if (!activeDomain || activeDomain.id === "reading") return visibleSessions;
     return visibleSessions
       .filter((session) => {
         const route = sessionRoute(session).split("?")[0];
         return studioDomainForPath(route) === activeDomain.id;
-      })
-      .slice(0, 12);
+      });
   }, [activeDomain, visibleSessions]);
+  const moreInDomain = activeDomain?.id !== "reading" && domainSessions.length > domainLimit;
+
+  const selectSessionRow = (session: SessionSummary) => {
+    drawer?.close();
+    return onSelectSession?.(session.session_id, session);
+  };
 
   const runningSessions = useMemo(() => {
     if (!liveSessionIds || liveSessionIds.size === 0) return [];
@@ -428,7 +439,7 @@ export function ClassicSidebarShell({
         } else if (href === READING_MATERIALS) {
           void import("@/lib/learning-library")
             .then((mod) => {
-              if (!controller.signal.aborted) return mod.learningLibrary("reading");
+              if (!controller.signal.aborted) return mod.learningLibrary("reading", { limit: 1 });
               return undefined;
             })
             .catch(() => undefined);
@@ -565,11 +576,11 @@ export function ClassicSidebarShell({
   const hasReadingSessions =
     Boolean(showSessions && onSelectSession && onRenameSession && onDeleteSession) &&
     activeDomain?.id === "reading" &&
-    (loadingSessions || visibleSessions.length > 0);
+    (loadingSessions || visibleSessions.length > 0 || Boolean(onLoadMoreSessions));
   const hasDomainSessions =
     Boolean(showSessions && onSelectSession && onRenameSession && onDeleteSession) &&
     Boolean(activeDomain && activeDomain.id !== "reading") &&
-    domainSessions.length > 0;
+    (domainSessions.length > 0 || Boolean(onLoadMoreSessions));
   const hasDynamicDrawerItems =
     Boolean(bodySlot) || runningCount > 0 || hasReadingSessions || hasDomainSessions;
   const drawerThinAndStatic = subnavEntries.length <= 2 && !hasDynamicDrawerItems;
@@ -836,7 +847,7 @@ export function ClassicSidebarShell({
                     const first = runningSessions[0];
                     if (first) {
                       drawer?.close();
-                      if (onSelectSession) void onSelectSession(first.session_id);
+                      if (onSelectSession) void onSelectSession(first.session_id, first);
                       else navigateTask(sessionRoute(first), router.push);
                     }
                   }}
@@ -940,10 +951,8 @@ export function ClassicSidebarShell({
                           onReorder={handleReorderSessions}
                           onResetOrder={handleResetSessionOrder}
                           scrollRef={recentsScrollRef}
-                          onSelect={(sessionId) => {
-                            drawer?.close();
-                            return onSelectSession(sessionId);
-                          }}
+                          onSelect={onSelectSession}
+                          onSelectRow={selectSessionRow}
                           onRename={onRenameSession}
                           onDelete={onDeleteSession}
                           onOrganize={onOrganizeSession}
@@ -953,10 +962,8 @@ export function ClassicSidebarShell({
                         <SessionList
                           sessions={visibleSessions}
                           activeSessionId={activeSessionId}
-                          onSelect={(sessionId) => {
-                            drawer?.close();
-                            return onSelectSession(sessionId);
-                          }}
+                          onSelect={onSelectSession}
+                          onSelectRow={selectSessionRow}
                           onRename={onRenameSession}
                           onDelete={onDeleteSession}
                           compact
@@ -977,17 +984,28 @@ export function ClassicSidebarShell({
                         {t("Recent")}
                       </div>
                       <SessionList
-                        sessions={domainSessions}
+                        sessions={domainSessions.slice(0, domainLimit)}
                         activeSessionId={activeSessionId}
-                        onSelect={(sessionId) => {
-                          drawer?.close();
-                          return onSelectSession(sessionId);
-                        }}
+                        onSelect={onSelectSession}
+                        onSelectRow={selectSessionRow}
                         onRename={onRenameSession}
                         onDelete={onDeleteSession}
                         compact
                       />
                     </section>
+                  )}
+                {showSessions && activeDomain && (moreInDomain || onLoadMoreSessions) && (
+                    <button
+                      type="button"
+                      className="w-full px-2 py-2 text-sm text-muted-foreground hover:text-foreground"
+                      disabled={loadingMoreSessions}
+                      onClick={() => {
+                        if (activeDomain.id !== "reading") setDomainLimit(value => value + 12);
+                        if (!moreInDomain) onLoadMoreSessions?.();
+                      }}
+                    >
+                      {t(loadingMoreSessions ? "Loading..." : "Load more")}
+                    </button>
                   )}
               </div>
             </>

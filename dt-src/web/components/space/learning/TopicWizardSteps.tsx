@@ -215,21 +215,21 @@ export function SourcesStep({
   const [tab, setTab] = useState<string>('knowledgeBases')
   const tabId = useId()
   const [search, setSearch] = useState('')
-  const searchQuestions = library.questionPage?.search
-  useEffect(() => {
-    if (tab !== 'questionSets' || !searchQuestions) return
-    const timer = window.setTimeout(() => searchQuestions(search), 250)
-    return () => window.clearTimeout(timer)
-  }, [tab, search, searchQuestions])
   const group = groups.find(group => group.key === tab)!
+  const page = library.pages?.[group.key] ?? (tab === 'questionSets' ? library.questionPage : undefined)
+  useEffect(() => {
+    if (!page || (page.query ?? '') === search) return
+    const timer = window.setTimeout(() => page.search(search), 250)
+    return () => window.clearTimeout(timer)
+  }, [page, search])
   const visible =
-    tab === 'questionSets' && library.questionPage
-      ? library.questionSets
+    page
+      ? library[group.key]
       : library[group.key].filter(item =>
           `${item.label} ${item.detail}`.toLowerCase().includes(search.toLowerCase())
         )
   const groupLoading =
-    (tab === 'questionSets' && library.questionPage?.loading && !library.questionSets.length) ||
+    (page?.loading && !library[group.key].length) ||
     (library.loadingKinds?.includes(tab) ?? loading)
   const tabFailed = library.failures.includes(FIELD_REQUEST_KIND[tab] ?? tab)
   return (
@@ -327,16 +327,15 @@ export function SourcesStep({
             onToggleOpen={toggleOpen}
           />
         )}
-        {tab === 'questionSets' &&
-          library.questionPage &&
-          (library.questionPage.hasMore || library.questionPage.loading) && (
+        {page &&
+          (page.hasMore || page.loading) && (
             <button
               type="button"
-              disabled={library.questionPage.loading}
-              onClick={library.questionPage.more}
+              disabled={page.loading}
+              onClick={page.more}
               className="mt-3 rounded-lg border px-3 py-2 text-sm"
             >
-              {t(library.questionPage.loading ? 'Loading...' : 'Load more')}
+              {t(page.loading ? 'Loading...' : 'Load more')}
             </button>
           )}
       </div>

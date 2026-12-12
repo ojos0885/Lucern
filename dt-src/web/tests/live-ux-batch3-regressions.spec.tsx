@@ -1,4 +1,5 @@
 import React from "react";
+import BackgroundTaskMonitor from "@/components/common/BackgroundTaskMonitor";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
@@ -95,9 +96,12 @@ vi.mock("@/features/chat/ChatStateAdapter", () => ({
 vi.mock("@/lib/session-api", () => ({
   batchDeleteSessionsAcrossWorkspaces: vi.fn(),
   deleteSession: vi.fn(),
-  listAllSessions: vi.fn(async () => [
-    { session_id: "sess-bg-1", title: "怎么理解条件概率", status: "running" },
+  listTaskSessions: vi.fn(async () => [
+    { session_id: "sess-bg-1", title: "怎么理解条件概率", status: "completed", latest_turn_id: "t1" },
   ]),
+  listSessionPage: vi.fn(async () => ({ sessions: [
+    { session_id: "sess-bg-1", title: "怎么理解条件概率", status: "running" },
+  ] })),
   sessionWorkspaceId: () => "",
   updateSessionOrganization: vi.fn(),
   updateSessionTitle: vi.fn(),
@@ -255,11 +259,12 @@ describe("Batch B live UX regressions (items 1-16)", () => {
     mockSelectedSessionId = null;
     mockSessionStatuses = { "sess-bg-1": { status: "running", activeTurnId: "t1" } };
 
-    const { rerender } = render(<WorkspaceSidebar />);
+    const tree = () => <><WorkspaceSidebar /><BackgroundTaskMonitor /></>;
+    const { rerender } = render(tree());
     await waitFor(() => expect(mockNotify).not.toHaveBeenCalled());
 
     mockSessionStatuses = {};
-    rerender(<WorkspaceSidebar />);
+    rerender(tree());
 
     await waitFor(() => expect(mockNotify).toHaveBeenCalledTimes(1));
     const [message, options] = mockNotify.mock.calls[0] as unknown as [

@@ -25,6 +25,7 @@ interface SessionListProps {
   loading?: boolean;
   compact?: boolean;
   onSelect: (sessionId: string) => void | Promise<void>;
+  onSelectRow?: (row: SessionSummary) => void | Promise<void>;
   onRename: (sessionId: string, title: string) => void | Promise<void>;
   onDelete: (sessionId: string) => void | Promise<void>;
 }
@@ -35,6 +36,7 @@ export default function SessionList({
   loading = false,
   compact = false,
   onSelect,
+  onSelectRow = (row) => onSelect(row.session_id),
   onRename,
   onDelete,
 }: SessionListProps) {
@@ -142,13 +144,13 @@ export default function SessionList({
           const isEditing = editingId === session.session_id;
           return (
             <div
-              key={session.session_id}
-              onClick={() => void onSelect(session.session_id)}
+              key={JSON.stringify([sessionWorkspaceId(session), session.session_id])}
+              onClick={() => void onSelectRow(session)}
               onKeyDown={(event) => {
                 if (isImeComposing(event) || event.target !== event.currentTarget) return;
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  void onSelect(session.session_id);
+                  void onSelectRow(session);
                 }
               }}
               role="button"
@@ -254,13 +256,13 @@ export default function SessionList({
               const isEditing = editingId === session.session_id;
               return (
                 <div
-                  key={session.session_id}
-                  onClick={() => void onSelect(session.session_id)}
+                  key={JSON.stringify([sessionWorkspaceId(session), session.session_id])}
+                  onClick={() => void onSelectRow(session)}
                   onKeyDown={(event) => {
                     if (isImeComposing(event) || event.target !== event.currentTarget) return;
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      void onSelect(session.session_id);
+                      void onSelectRow(session);
                     }
                   }}
                   role="button"

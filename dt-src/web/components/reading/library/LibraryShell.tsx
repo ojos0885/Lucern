@@ -47,11 +47,10 @@ export function LibraryShell({
     if (missing !== undefined) return
     void (async () => {
       try {
-        const value =
-          view === 'collections'
-            ? (await learningLibrary('materials')).items.length
-            : (await learningLibrary('reading')).items.length
-        if (alive) setOtherCount(value)
+        const page = await learningLibrary(view === 'collections' ? 'materials' : 'reading', {
+          limit: 1,
+        })
+        if (alive) setOtherCount(page.total ?? page.items.length)
       } catch {
         // A missing tab count is not worth an error state; the tab still works.
       }

@@ -85,6 +85,7 @@ interface OrganizedSessionListProps {
   emptyLabel?: string;
   nested?: boolean;
   onSelect: (sessionId: string) => void | Promise<void>;
+  onSelectRow?: (row: SessionSummary) => void | Promise<void>;
   onRename: (sessionId: string, title: string) => void | Promise<void>;
   onDelete: (sessionId: string) => void | Promise<void>;
   onOrganize: (
@@ -128,6 +129,7 @@ export default function OrganizedSessionList({
   emptyLabel,
   nested = true,
   onSelect,
+  onSelectRow = (row) => onSelect(row.session_id),
   onRename,
   onDelete,
   onOrganize,
@@ -445,16 +447,16 @@ export default function OrganizedSessionList({
     );
 
     return (
-      <div key={session.session_id} className="relative">
+      <div key={JSON.stringify([sessionWorkspaceId(session), session.session_id])} className="relative">
         <div
           role="button"
           tabIndex={0}
-          onClick={() => void onSelect(session.session_id)}
+          onClick={() => void onSelectRow(session)}
           onKeyDown={(event) => {
             if (isImeComposing(event) || event.target !== event.currentTarget) return;
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
-              void onSelect(session.session_id);
+              void onSelectRow(session);
             }
           }}
           className={`group/session flex min-w-0 items-center gap-1.5 rounded-lg py-1.5 pr-1 transition-colors ${
@@ -787,7 +789,7 @@ export default function OrganizedSessionList({
     const dragging = drag.draggingId === session.session_id;
     return (
       <div
-        key={session.session_id}
+        key={JSON.stringify([sessionWorkspaceId(session), session.session_id])}
         data-session-id={session.session_id}
         {...handlers}
         style={style}
@@ -1016,7 +1018,7 @@ export default function OrganizedSessionList({
               const checked = selected.has(session.session_id);
               const label = displaySessionTitle(session.title, placeholderLabel);
               return (
-                <li key={session.session_id} data-batch-row={session.session_id} data-batch-disabled={disabled || undefined}>
+                <li key={JSON.stringify([sessionWorkspaceId(session), session.session_id])} data-batch-row={session.session_id} data-batch-disabled={disabled || undefined}>
                   {/* Two layers, not one wash: hover is an ink tint on
                       whatever is underneath, selection is a lime tint plus a
                       1px lime outline. The checked box carries the same fact
