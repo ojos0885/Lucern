@@ -43,6 +43,22 @@ export class PageLayoutIndex {
     }
     return first;
   }
+  /** Capture against the committed geometry. A CSS zoom preview already
+   * changes DOM rects, and a new layout can clamp scrollTop before paint. */
+  anchorAt(scrollTop: number) {
+    if (!this.count || !this.width) return null;
+    const y = scrollTop - this.gap;
+    let locator = this.locatorAt(y);
+    if (locator < this.count && y >= this.tops[locator] + this.height(locator)) {
+      locator += 1;
+    }
+    const inside = y - this.tops[locator];
+    return {
+      locator,
+      fraction: Math.max(0, Math.min(1, inside / Math.max(1, this.height(locator)))),
+      viewportOffset: Math.max(0, -inside),
+    };
+  }
   window(locator: number, jump?: number) {
     const result = new Set<number>();
     for (

@@ -197,6 +197,40 @@ describe("PDF reading position during layout changes", () => {
     ).toBe(true);
   });
 
+  it("pins the same line through zoom preview, commit, resize and zoom-out on page 99", async () => {
+    const view = await openReader();
+    await scrollTo(view.root, 99, 0.32);
+    view.onVisibleLocatorChange.mockClear();
+    const preview = view.root.querySelector<HTMLElement>("[data-layout-revision]")!;
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.15} />);
+    expect(preview.style.transform).toBe("scale(1.15)");
+    expect(preview.style.transformOrigin).toContain(String(view.root.scrollTop - GAP));
+    await waitFor(() => expect(pageAt(view.root, 99).style.width).toBe("690px"));
+    expect(positionWithin(view.root, 99)).toBeCloseTo(0.32, 5);
+    await resize(1048);
+    expect(pageAt(view.root, 99).style.width).toBe("1150px");
+    expect(positionWithin(view.root, 99)).toBeCloseTo(0.32, 5);
+    await scrollTo(view.root, 99, 0.22);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={0.75} />);
+    await waitFor(() => expect(pageAt(view.root, 99).style.width).toBe("750px"));
+    expect(positionWithin(view.root, 99)).toBeCloseTo(0.22, 5);
+    expect(view.onVisibleLocatorChange.mock.calls.every(([locator]) => locator === 99)).toBe(true);
+  });
+
+  it("uses the latest scroll for rapid zoom changes and clears cancelled zoom previews", async () => {
+    const view = await openReader();
+    await scrollTo(view.root, 33);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.15} />);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1} />);
+    await scrollTo(view.root, 34, 0.24);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.5} />);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.75} />);
+    await waitFor(() => expect(pageAt(view.root, 34).style.width).toBe("1050px"));
+    expect(positionWithin(view.root, 34)).toBeCloseTo(0.24, 5);
+    await resize(698);
+    expect(positionWithin(view.root, 34)).toBeCloseTo(0.24, 5);
+  });
+
   it("uses the latest user scroll as the anchor during successive window resizes", async () => {
     const { root } = await openReader();
     await scrollTo(root, 99, 0.4);

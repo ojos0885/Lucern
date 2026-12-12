@@ -386,9 +386,10 @@ export const PdfDocumentView = memo(function PdfDocumentView({
   } | null>(null);
   const [pageWidth, setPageWidth] = useState(0);
   const committedWidthRef = useRef(0);
+  const previewRef = useRef<HTMLDivElement | null>(null);
   const resizeAnchorRef = useRef<{
     doc: PdfDocument;
-    locator: string;
+    locator: number;
     fraction: number;
     viewportOffset: number;
   } | null>(null);
@@ -585,11 +586,6 @@ export const PdfDocumentView = memo(function PdfDocumentView({
 
   const safeZoom = clampPdfZoom(zoomScale);
   const [committedZoom, setCommittedZoom] = useState(safeZoom);
-  useEffect(() => {
-    if (safeZoom === committedZoom) return;
-    const timer = window.setTimeout(() => setCommittedZoom(safeZoom), 120);
-    return () => window.clearTimeout(timer);
-  }, [safeZoom, committedZoom]);
   const effectivePageWidth =
     pageWidth > 0 ? Math.max(240, Math.round(pageWidth * committedZoom)) : 0;
   const measuredRatios = useMemo(
@@ -635,29 +631,31 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     if (doc && background) pdfPageCache(doc).retainOnly(visibleLocator);
   }, [doc, background, visibleLocator]);
 
-  // Capture scroll anchor whenever user changes zoomScale so zooming keeps
-  // the exact reading line pinned in the viewport.
-  const prevZoomRef = useRef(committedZoom);
+  const captureAnchor = useCallback(() => {
+    const root = scrollRef.current;
+    if (!root || !doc || resizeAnchorRef.current) return;
+    const anchor = layoutIndexRef.current.anchorAt(root.scrollTop);
+    if (anchor) resizeAnchorRef.current = { doc, ...anchor };
+  }, [doc]);
+
+  // Scale around the line at the top of the viewport, not the beginning of
+  // a potentially thousand-page spacer. Read the *old* layout just before
+  // committing, including any scrolling during a burst of zoom changes.
   useLayoutEffect(() => {
-    if (prevZoomRef.current === committedZoom) return;
-    prevZoomRef.current = committedZoom;
-    const element = scrollRef.current;
-    if (!element || !doc || resizeAnchorRef.current) return;
-    const rootRect = element.getBoundingClientRect();
-    const pages = element.querySelectorAll<HTMLElement>("[data-reader-unit]");
-    for (const page of pages) {
-      const rect = page.getBoundingClientRect();
-      if (rect.height <= 0 || rect.bottom <= rootRect.top) continue;
-      if (rect.top >= rootRect.bottom) break;
-      resizeAnchorRef.current = {
-        doc,
-        locator: page.dataset.readerUnit!,
-        fraction: Math.max(0, (rootRect.top - rect.top) / rect.height),
-        viewportOffset: Math.max(0, rect.top - rootRect.top),
-      };
-      break;
-    }
-  }, [doc, committedZoom]);
+    const preview = previewRef.current;
+    const root = scrollRef.current;
+    if (!preview || !root || safeZoom === committedZoom) return;
+    preview.style.transformOrigin = `center ${root.scrollTop - PAGE_GAP}px`;
+    return () => { preview.style.transformOrigin = ""; };
+  }, [safeZoom, committedZoom, doc, effectivePageWidth]);
+  useEffect(() => {
+    if (safeZoom === committedZoom) return;
+    const timer = window.setTimeout(() => {
+      captureAnchor();
+      setCommittedZoom(safeZoom);
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [safeZoom, committedZoom, captureAnchor]);
 
   const safeZoomRef = useRef(safeZoom);
   useLayoutEffect(() => {
@@ -742,28 +740,19 @@ export const PdfDocumentView = memo(function PdfDocumentView({
   }, [onZoomChange]);
 
   useLayoutEffect(() => {
-    committedWidthRef.current = effectivePageWidth;
+    // ResizeObserver measures the available width before user zoom.
+    committedWidthRef.current = pageWidth;
     const anchor = resizeAnchorRef.current;
     resizeAnchorRef.current = null;
     const root = scrollRef.current;
-    if (!root || !anchor || anchor.doc !== doc) return;
-    const page = root.querySelector<HTMLElement>(
-      `[data-reader-unit="${anchor.locator}"]`,
-    );
-    if (!page) return;
-    const rect = page.getBoundingClientRect();
-    // Restore after the new page heights commit, before paint or the visible
-    // locator effect can report the page at the old pixel scroll position.
+    if (!root || !anchor || anchor.doc !== doc || anchor.locator > layoutIndex.count) return;
     ignoreVelocityUntilRef.current = performance.now() + 250;
     root.scrollTop = Math.max(
       0,
-      root.scrollTop +
-        rect.top -
-        root.getBoundingClientRect().top +
-        anchor.fraction * rect.height -
-        anchor.viewportOffset,
+      PAGE_GAP + layoutIndex.tops[anchor.locator] +
+        anchor.fraction * layoutIndex.height(anchor.locator) - anchor.viewportOffset,
     );
-  }, [doc, effectivePageWidth]);
+  }, [doc, layoutIndex, pageWidth, committedZoom]);
 
   useEffect(() => {
     const element = scrollRef.current;
@@ -779,37 +768,14 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         resizeAnchorRef.current = null;
         return;
       }
-      if (nextWidth === committedWidthRef.current) {
-        // A resize can return to the committed width before React renders.
-        // Do not leave an unused anchor to override a later user scroll.
-        resizeAnchorRef.current = null;
-      } else if (doc && !resizeAnchorRef.current) {
-        const rootRect = element.getBoundingClientRect();
-        const pages =
-          element.querySelectorAll<HTMLElement>("[data-reader-unit]");
-        for (const page of pages) {
-          const rect = page.getBoundingClientRect();
-          if (rect.height <= 0 || rect.bottom <= rootRect.top) continue;
-          if (rect.top >= rootRect.bottom) break;
-          // The first visible page anchors the viewport's top edge. Keep the
-          // point in page coordinates, plus any padding/gap above that page.
-          // Coalesced notifications retain this anchor until the width commits.
-          resizeAnchorRef.current = {
-            doc,
-            locator: page.dataset.readerUnit!,
-            fraction: Math.max(0, (rootRect.top - rect.top) / rect.height),
-            viewportOffset: Math.max(0, rect.top - rootRect.top),
-          };
-          break;
-        }
-      }
+      captureAnchor();
       setPageWidth(nextWidth);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [doc]);
+  }, [captureAnchor]);
 
   // -- which page is on screen --------------------------------------------
   // Note: read via layoutIndexRef instead of useEffectEvent because React 19
@@ -1460,11 +1426,11 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         ) : (
           <div
             className="relative min-w-full"
+            ref={previewRef}
             data-layout-revision={layoutRevision}
             style={{
               height: layoutIndex.totalHeight,
               width: effectivePageWidth,
-              transformOrigin: "top center",
               transform:
                 safeZoom !== committedZoom
                   ? "scale(" + safeZoom / committedZoom + ")"
