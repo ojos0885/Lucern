@@ -13,8 +13,11 @@ import { getStudy, type Lesson, type Mode, type Note, type Scope, type StudyView
 import { studyError } from "./core";
 import ReadingRoom, { type ReadingHandle } from "./ReadingRoom";
 import StudyDialog from "./StudyDialog";
+import { attemptKey, type Target } from "./attempts";
+import { useQuestions } from "./useQuestions";
 import "./study.css";
 
+const PracticeRoom = dynamic(() => import("./PracticeRoom"), { ssr: false });
 const ExamRoom = dynamic(() => import("./ExamRoom"), { ssr: false });
 
 const CourseMaterials = dynamic(() => import("./CourseMaterials"), { ssr: false });
@@ -101,7 +104,22 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
   const openMargin = useCallback(() => setMargin(true), []);
   const closeMargin = useCallback(() => setMargin(false), []);
   const marginOpen = margin ?? !compact;
-  const locked = view?.strict || !!view?.active_attempt_id;
+  const [target, setTarget] = useState<Target>();
+  const questions = useQuestions(scope, addNote);
+  const active = view?.active_attempt_id;
+  const attempt = useMemo(() => target ?? (active ? { id: active } : undefined), [target,active]);
+  const locked = view?.strict || !!attempt;
+  function openPractice(next: Target) {
+    questions.stopAll();
+    setTarget(next);
+  }
+  function returnToPapers() {
+    questions.stopAll();
+    setTarget(undefined);
+    setMode("exam");
+    if(active)setView(undefined);
+    void refresh();
+  }
   const courseUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
   function changeMode(value: Mode) {
     if (value === mode) return;
@@ -113,7 +131,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
 
   return (
     <div ref={main} className="dt-study flex h-full min-h-0 flex-col" data-course-study="">
-      <header className="flex min-h-14 flex-wrap items-center gap-x-3 border-b border-border bg-card px-3 py-1">
+      {(!attempt || view?.strict) && <header className="flex min-h-14 flex-wrap items-center gap-x-3 border-b border-border bg-card px-3 py-1">
         <Link prefetch={false} href={courseUrl} onClick={event => { if (dirty) { event.preventDefault(); setDiscard("course"); } }} className="study-action min-w-0 max-w-[40%]">
           <ArrowLeft size={16} aria-hidden className="shrink-0" />
           <h1 className="truncate font-semibold">{view?.name ?? t("Courses")}</h1>
@@ -136,12 +154,14 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
             </button>}
           </div>
         </>}
-      </header>
+      </header>}
       {error && <Retry error={error} retry={() => void refresh()} />}
       {refreshing && !view && <p role="status" className="study-meta p-6">{t("Loading course")}</p>}
-      {view && (locked ? (
-        <Retry error={view.strict ? "study.locked" : "study.independent"} retry={() => void refresh()} />
-      ) : !ready ? (
+      {view && attempt && !view.strict && <PracticeRoom key={attemptKey(attempt)} scope={scope}
+        target={attempt} course={view} onStart={openPractice} onBack={returnToPapers} questions={questions} />}
+      {view && (view.strict ? (
+        <Retry error="study.locked" retry={() => void refresh()} />
+      ) : !ready ? (attempt ? null :
         <div className="study-scroll flex flex-1 items-center">
           <section className="mx-auto w-full max-w-2xl px-8 py-10">
             <BookMarked size={28} strokeWidth={1.6} className="mb-6 text-primary" aria-hidden />
@@ -162,8 +182,8 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
         <>
         <ReadingRoom ref={room} key={`read-${view.version}`} scope={scope} view={view} lesson={lesson}
           compact={compact} marginOpen={marginOpen} openMargin={openMargin} closeMargin={closeMargin}
-          onNote={addNote} onRefresh={refresh} active={mode === "reading"} />
-        {mode === "exam" && <ExamRoom key={view.version} {...{ scope, view }}
+          onNote={addNote} onRefresh={refresh} active={mode === "reading" && !attempt} />
+        {mode === "exam" && !attempt && <ExamRoom onStart={openPractice} key={view.version} {...{ scope, view }}
           onManage={showMaterials} onBusy={setDirty} />}
         </>
       ))}

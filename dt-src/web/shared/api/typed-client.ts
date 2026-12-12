@@ -11,8 +11,11 @@ type Success<O> = O extends { responses: infer R }
       ? R[S] extends { content: infer C } ? JsonContent<C> : never
       : never }[keyof R]
   : never;
-type MutableJson<T> = T extends readonly (infer E)[] ? MutableJson<E>[]
-  : T extends object ? { -readonly [K in keyof T]: MutableJson<T[K]> } : T;
+// A mapped type removes readonly from arrays while keeping fixed coordinate
+// tuples intact. Inferring one element type would erase their length and order.
+type MutableJson<T> = T extends object
+  ? { -readonly [K in keyof T]: MutableJson<T[K]> }
+  : T;
 export type ResponseData<V extends Verb, P extends Route<V>> = MutableJson<Success<Operation<V, P>>>;
 type Params<O, K extends string> = O extends { parameters: infer P }
   ? P extends { [F in K]?: infer T } ? Exclude<T, undefined> : never : never;

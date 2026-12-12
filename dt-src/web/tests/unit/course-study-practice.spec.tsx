@@ -1,0 +1,265 @@
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { useAttempt } from '@/features/course-study/useAttempt'
+import { getArea, isIndependent, openAttempt, type Attempt } from '@/features/course-study/attempts'
+import { useQuestions } from '@/features/course-study/useQuestions'
+import { consult } from '@/features/course-study/api'
+import { Transcript } from '@/features/course-study/PracticeSource'
+import PracticeGuide from '@/features/course-study/PracticeGuide'
+import { lessonMath, practiceContext } from '@/features/course-study/practiceContext'
+import MappingLab, { mapPoints } from '@/features/course-study/MappingLab'
+
+const api = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<Attempt>>())
+vi.mock('@/shared/api/typed-client', () => ({ apiRequest: api }))
+vi.mock('@/features/course-study/api', async orig => ({
+  ...(await orig<typeof import('@/features/course-study/api')>()),
+  consult: vi.fn(),
+}))
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+vi.mock('@/shared/ui/InlineMathText', () => ({
+  InlineMathText: ({ text }: { text: string }) => <span>{text}</span>,
+}))
+
+const scope = { courseId: 'course', workspaceId: 'desk' }
+const sample: Attempt = {
+  attempt_id: 'id',
+  source: { material_id: 'A', item_id: 'iii', revision: 2, version: 3 },
+  work: {},
+  version: 1,
+  status: 'working',
+  updated_at: 0,
+  mode: 'independent',
+  variant: 'original',
+  question: { number: '1 (Ⅲ)', page: 9, prompt: 'x(t)', conditions: '', given: [], areas: [] },
+}
+beforeEach(() => {
+  api.mockReset()
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+it('requests only the attempt and its fixed image identifier for an independent sheet', async () => {
+  api.mockResolvedValueOnce(sample)
+  const signal = new AbortController().signal
+  const view = await openAttempt(scope, { id: sample.attempt_id }, signal)
+  expect(isIndependent(view)).toBe(true)
+  expect(isIndependent({ ...view, status: 'submitted' })).toBe(false)
+  await getArea(scope, view.attempt_id, 'figure', signal)
+  expect(api.mock.calls).toEqual([
+    [
+      'get',
+      '/api/courses/{course_id}/study/attempts/{attempt_id}',
+      {
+        path: { course_id: 'course', attempt_id: 'id' },
+        workspaceId: 'desk',
+        cache: 'no-store',
+        signal,
+      },
+    ],
+    [
+      'get',
+      '/api/courses/{course_id}/study/attempts/{attempt_id}/areas/{area_id}',
+      {
+        path: { course_id: 'course', attempt_id: 'id', area_id: 'figure' },
+        workspaceId: 'desk',
+        cache: 'no-store',
+        signal,
+      },
+    ],
+  ])
+})
+
+it('queues a new answer behind a slow save without reverting it or sending a stale base', async () => {
+  let resolve!: (view: Attempt) => void
+  api.mockImplementationOnce(
+    () =>
+      new Promise<Attempt>(ok => {
+        resolve = ok
+      })
+  )
+  const { result } = renderHook(() => useAttempt(scope, sample))
+  let one!: Promise<boolean>, two!: Promise<boolean>
+  await act(async () => {
+    result.current.edit({ reasoning: 'first' })
+    one = result.current.flush()
+  })
+  await act(async () => {
+    result.current.edit({ reasoning: 'second' })
+    two = result.current.flush()
+  })
+  expect(api).toHaveBeenCalledTimes(1)
+  api.mockResolvedValueOnce({ ...sample, version: 3, work: { reasoning: 'second' } })
+  await act(async () => {
+    resolve({ ...sample, version: 2, work: { reasoning: 'first' } })
+    await one
+    await two
+  })
+  expect(api.mock.calls[1][2]).toMatchObject({
+    body: { base_version: 2, work: { reasoning: 'second' } },
+  })
+  expect(result.current.dirty).toBe(false)
+  expect(result.current.work.reasoning).toBe('second')
+})
+
+it('preserves whitespace and retries the identical receipt on a lost response', async () => {
+  vi.useFakeTimers()
+  const { result } = renderHook(() => useAttempt(scope, sample))
+  const work = { reasoning: '  f(u) = g((1-u)/2) \n' }
+  api.mockRejectedValueOnce(new Error('timeout'))
+  act(() => result.current.edit(work))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(700)
+  })
+  expect(result.current.work).toEqual(work)
+  expect(result.current.dirty).toBe(true)
+  expect(result.current.error).toBe('study.writeProblem')
+  api.mockResolvedValueOnce({ ...sample, work, version: 2 })
+  await act(async () => {
+    await result.current.retry()
+  })
+  expect(api.mock.calls[1]).toEqual(api.mock.calls[0])
+  expect(result.current.dirty).toBe(false)
+  expect(result.current.error).toBe('')
+})
+
+it('keeps drafts apart across same-number items and omits unselected step text', async () => {
+  const a = {
+    initial: { material_id: 'a', revision: 1, locator: 4 },
+    step: 'private A',
+    questionId: 'question-A',
+    key: 'A.iii',
+  }
+  const b = { initial: { material_id: 'b', revision: 1, locator: 4 }, step: 'B', key: 'B.iii' }
+  const { result } = renderHook(() => useQuestions(scope, vi.fn()))
+  const at = () => result.current.forContext(a)
+  act(() => at().patch({ text: 'partly written' }))
+  expect(result.current.forContext(b).entry.text).toBeUndefined()
+  expect(at().entry.text).toBe('partly written')
+  act(() => at().patch({ text: 'Why?', sources: [b.initial], explain: true }))
+  vi.mocked(consult).mockRejectedValueOnce(new Error('offline'))
+  await act(async () => {
+    await at().ask('en')
+  })
+  const sent = vi.mocked(consult).mock.calls.at(-1)?.[1]
+  expect(sent?.step).toBeUndefined()
+  expect(sent?.question_id).toBeUndefined()
+  expect(sent?.sources).toEqual([b.initial])
+  expect(JSON.stringify(sent)).not.toContain('private A')
+})
+
+it('plots the same points as its table after prediction, reverse step and reset', () => {
+  const points: [[number, number], [number, number], [number, number]] = [
+    [0, 0],
+    [1, 2],
+    [3, 0],
+  ]
+  expect(mapPoints(points, 1, -2)).toEqual([
+    [1, 0],
+    [-1, 2],
+    [-5, 0],
+  ])
+  render(
+    <MappingLab diagram={{ points, offset: 1, factor: -2, given_axis: 'g', target_axis: 'f' }} />
+  )
+  expect(screen.queryByRole('table')).toBeNull()
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '−1' } })
+  fireEvent.click(screen.getByText('study.tryPeak'))
+  expect(screen.getByText(/study.guessGood/)).toBeTruthy()
+  const table = () => screen.getByRole('table')
+  expect(table().textContent).toContain('-1')
+  expect(table().textContent).not.toContain('-5')
+  for (let i = 0; i < 3; i++) fireEvent.click(screen.getByText('study.nextStep'))
+  expect(table().textContent).toContain('-5')
+  expect(document.querySelectorAll('polyline')).toHaveLength(2)
+  fireEvent.click(screen.getByText('study.prevStep'))
+  expect(document.querySelectorAll('polyline')).toHaveLength(1)
+  fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } })
+  expect(screen.queryByRole('table')).toBeNull()
+  expect(screen.getByText('study.trialInput')).toBeTruthy()
+  fireEvent.click(screen.getByText('study.resetGraph'))
+  expect((screen.getByRole('slider') as HTMLInputElement).value).toBe('1')
+})
+
+const guide = {
+  method: 'time',
+  goal: 'read',
+  distinguish: 'direction',
+  principle: 'inputs',
+  steps: [
+    { step_id: 'one', prompt: 'start here', hints: [] },
+    { step_id: 'two', prompt: 'second step', hints: [] },
+  ],
+  variants: [],
+}
+
+it('shows only the current prompt in a guided attempt, including after a skip', () => {
+  const { result } = renderHook(() => useAttempt(scope, { ...sample, guide, mode: 'guided' }))
+  const onFocus = vi.fn()
+  const view = (focus: number) => (
+    <PracticeGuide
+      practice={result.current}
+      onFocus={onFocus}
+      guide={guide}
+      focus={focus}
+      tab="steps"
+      withMargin={false}
+      onTab={vi.fn()}
+      onAsk={vi.fn()}
+      onMove={vi.fn()}
+      onJump={vi.fn()}
+      onAgain={vi.fn()}
+    />
+  )
+  const { rerender } = render(view(0))
+  expect(screen.getByText('start here')).toBeTruthy()
+  expect(screen.queryByText('second step')).toBeNull()
+  fireEvent.click(screen.getByText('study.skipStep'))
+  expect(onFocus).toHaveBeenCalledWith(1)
+  rerender(view(1))
+  expect(screen.queryByText('start here')).toBeNull()
+  expect(screen.getByText('second step')).toBeTruthy()
+  expect(screen.getByText('study.nextUnfilled')).toBeTruthy()
+  expect(screen.queryByText('study.guide.short')).toBeNull()
+})
+
+it('keeps graph questions and answers apart across parameters, frames and written work', () => {
+  const view: Attempt = {
+    ...sample,
+    mode: 'example',
+    guide: {
+      ...guide,
+      diagram: {
+        points: [
+          [0, 0],
+          [1, 2],
+          [3, 0],
+        ],
+        offset: 1,
+        factor: -2,
+        given_axis: 'g',
+        target_axis: 'f',
+      },
+    },
+  }
+  const original = practiceContext(view, 'steps', 0, undefined, 'start')
+  const plot = (offset: number, frame: number) =>
+    practiceContext(view, 'figure', 0, { offset, frame }, 'plot')
+  expect(new Set([original, plot(1, 0), plot(2, 0), plot(2, 1)].map(x => x.key)).size).toBe(4)
+  expect(plot(2, 1).step).toContain('f(2-2t)')
+  expect(plot(2, 1).step).not.toContain('start here')
+  expect(original.step).toBe('start here')
+})
+
+it('formats numeric lists from old guides without rewriting prose prices', () => {
+  expect(lessonMath('$0, 1, 3$')).toBe('$0,1,3$')
+  expect(lessonMath('$200 or $300')).toBe('$200 or $300')
+})
+
+it('lifts a short item heading without interpreting a formula or a line of the question as a title', () => {
+  const { rerender } = render(<Transcript text={'Ⅲ. 反求原图\n已知 g(t) = f(1−2t)'} />)
+  expect(screen.getByRole('heading').textContent).toBe('Ⅲ. 反求原图')
+  expect(screen.getByText('已知 g(t) = f(1−2t)')).toBeTruthy()
+  rerender(<Transcript text={'1. x[n] = 1\nfind y[n].'} />)
+  expect(screen.queryByRole('heading')).toBeNull()
+})

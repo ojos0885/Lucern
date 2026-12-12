@@ -56,10 +56,14 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
     const entry = pages[key];
     const question = entry?.text?.trim();
     if (!question || active.current.has(key)) return;
+    const sources = entry.sources ?? [initial];
+    const includeStep = sources.some(s => s.material_id === initial.material_id &&
+      s.revision === initial.revision && (!s.locator || s.locator === initial.locator) && !s.quote);
     const request: Request = (retry && entry.retry) || {
       request_id: randomUuid(), question,
-      sources: entry.sources ?? [initial], explain: !!entry.explain, language,
-      ...(questionId ? { question_id: questionId } : {}), ...(step ? { step } : {}),
+      sources, explain: !!entry.explain, language,
+      ...(questionId && includeStep ? { question_id: questionId } : {}),
+      ...(step && includeStep ? { step } : {}),
     };
     if (!request.sources.length) return;
     const controller = new AbortController();
@@ -118,7 +122,10 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
     };
   }
 
-  return { forContext, selectPassage, hasPending: Object.values(pages).some(item => item.pending || item.saving) };
+  const stopAll = useCallback(() => {
+    active.current.forEach(controller => controller.abort());
+  }, []);
+  return { forContext, selectPassage, stopAll, hasPending: Object.values(pages).some(item => item.pending || item.saving) };
 }
 
 export type Questions = ReturnType<ReturnType<typeof useQuestions>["forContext"]>;

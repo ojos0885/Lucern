@@ -9,11 +9,13 @@ import type { Selection } from "./api";
 import { selection, sourceKey, sourceTitle } from "./core";
 import { Meter, References, type ReferenceProps } from "./References";
 import type { Questions } from "./useQuestions";
+import type { GuideTab } from "./practiceContext";
 
 type AskProps = ReferenceProps & {
   questions: Questions; anchor: Selection;
   onReturn?: (target: Selection) => void;
   contextLabel?: string;
+  guidance?: { step?: string; reason?: string; tab: GuideTab };
 };
 
 function ScopePicker({ materials, anchor, questions, contextLabel }: Omit<AskProps, "onJump">) {
@@ -122,12 +124,16 @@ function Result({ questions, materials, onJump }: Pick<AskProps, "questions" | "
 
 export default function AskPane(props: AskProps) {
   const { t, i18n } = useTranslation();
-  const { questions, materials, anchor, onReturn } = props;
+  const { questions, materials, anchor, onReturn, guidance } = props;
   const { sources, entry, patch } = questions;
   const canSend = !!entry.text?.trim() && !entry.pending && sources.length > 0 && !entry.saving && !entry.note?.trim();
   const lang = i18n.language.startsWith("zh") ? "zh" : "en";
   const box = useRef<HTMLTextAreaElement>(null);
-  const quote = sources.find(row => row.material_id === anchor.material_id)?.quote;
+  const chosen = sources.find(row => row.material_id === anchor.material_id);
+  const quote = chosen?.quote;
+  const attached = chosen?.revision === anchor.revision && (!chosen.locator || chosen.locator === anchor.locator) && !quote;
+  const starters = guidance?.tab === "figure" ? ["study.starterLab"] :
+    guidance?.tab === "short" ? ["study.starterCompact"] : ["study.starterWhy", "study.starterVerify"];
   useEffect(() => {
     if (quote) box.current?.focus({ preventScroll: true });
   }, [quote]);
@@ -142,6 +148,24 @@ export default function AskPane(props: AskProps) {
             isSection={materials.find(row => row.material_id === anchor.material_id)?.unit !== "page"} />
         </div>
       )}
+      {guidance && !entry.reply && (attached ? (
+        <section className="mt-3 border-t border-border pt-4" aria-label={t("study.askHere")}>
+          {guidance.step && <p className="font-medium"><InlineMathText text={guidance.step} /></p>}
+          {guidance.reason && (
+            <div className="mt-6">
+              <h3 className="study-meta mb-1">{t("study.reasonHere")}</h3>
+              <p><InlineMathText text={guidance.reason} /></p>
+            </div>
+          )}
+          {!entry.text && !entry.pending && <div className="-ml-2 mb-5 mt-4 flex flex-col items-start">
+            {starters.map(key => <button key={key} type="button" className="study-action text-left text-primary"
+              onClick={() => {
+                patch({ text: t(key), retry: undefined, error: "" });
+                box.current?.focus();
+              }}>{t(key)}</button>)}
+          </div>}
+        </section>
+      ) : <p className="study-meta mb-4">{t("study.stepDetached")}</p>)}
       <Result {...props} />
       {questions.elsewhere.length > 0 && onReturn && (
         <div className="mb-2 flex flex-wrap gap-1">
@@ -157,7 +181,7 @@ export default function AskPane(props: AskProps) {
       <form className="mt-auto border-t border-border bg-card pb-4 pt-4" onSubmit={e => { e.preventDefault(); if (canSend) void questions.ask(lang); }}>
         <textarea ref={box} data-study-question rows={3} maxLength={1000}
           value={entry.text ?? ""} disabled={!!entry.pending}
-          aria-label={t("study.ask")} placeholder={t(quote ? "study.askPassage" : "study.askExample")}
+          aria-label={t("study.ask")} placeholder={t(quote ? "study.askPassage" : guidance && attached ? "study.askHere" : "study.askExample")}
           onChange={e => patch({ text: e.target.value, retry: undefined, error: "" })}
           onKeyDown={e => {
             if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing) {

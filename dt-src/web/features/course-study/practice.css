@@ -1,0 +1,126 @@
+/* Original and working are separate sheets. Keep the central text readable
+   before offering a third, independently scrollable reference margin. */
+.dt-study .practice-room {
+  container: practice / inline-size;
+  background: var(--background);
+}
+.dt-study .practice-head {
+  min-block-size: 3.5rem;
+  padding-block: var(--dt-space-xs);
+}
+.dt-study .practice-grid {
+  min-block-size: 0;
+  min-inline-size: 0;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(20rem, 37%) minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+}
+.dt-study .practice-grid[data-alone="true"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.dt-study .practice-grid[data-margin="true"] {
+  grid-template-columns: clamp(21rem, 29%, 31rem) minmax(0, 1fr) clamp(20rem, 24%, 26rem);
+}
+.dt-study .practice-grid[data-single="true"] {
+  grid-template-columns: minmax(0,1fr);
+}
+.dt-study :where(.practice-source,.practice-lesson,.practice-grid > div > section) {
+  flex: 1;
+}
+.dt-study .practice-grid[data-single="false"] .practice-source {
+  border-inline-end: 1px solid var(--border);
+}
+.dt-study .practice-source .study-prose {
+  overflow-wrap: anywhere;
+}
+.dt-study .practice-room .inline-block:has(> .katex) {
+  max-inline-size: 100%;
+}
+.dt-study .practice-column {
+  max-inline-size: calc(var(--dt-reading-measure) + 5rem);
+  padding: clamp(1.25rem, 2.2cqi, 2.5rem);
+  margin-inline: auto;
+}
+.dt-study .practice-step {
+  padding-block: var(--dt-space-sm) var(--dt-space-md);
+  border-block-start: 1px solid var(--border);
+  scroll-margin-block-start: 1.25rem;
+}
+.dt-study .practice-index {
+  color: var(--muted-foreground);
+  font-size: var(--dt-text-body);
+  line-height: 44px;
+  font-weight: var(--dt-weight-title-3);
+}
+.dt-study .practice-step[data-current="true"] .practice-index {
+  color: var(--primary);
+  border-block-end: 2px solid var(--primary);
+}
+.dt-study .practice-step-title {
+  display: block;
+  min-block-size: 44px;
+  text-align: start;
+  font-size: var(--dt-text-lesson-section);
+  line-height: var(--dt-leading-lesson-section);
+  font-weight: var(--dt-weight-title-3);
+  overflow-wrap: anywhere;
+  padding-block: var(--dt-space-sm);
+  max-inline-size: 100%;
+}
+.dt-study .practice-step-tools {
+  margin-block-start: var(--dt-space-xs);
+}
+.dt-study .practice-plot {
+  margin-block: var(--dt-space-md);
+  overflow-x: auto;
+}
+.dt-study .practice-plot svg {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 17rem;
+  min-inline-size: 25rem;
+  margin-inline: auto;
+}
+.dt-study .practice-plot text {
+  font-size: var(--dt-text-body);
+  font-variant-numeric: tabular-nums;
+}
+.dt-study .practice-room :where(.katex) {
+  text-autospace: no-autospace;
+}
+@container practice (min-width: 1450px) {
+  .dt-study .practice-grid[data-alone="true"] {
+    grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+  }
+}
+@container practice (max-width: 920px) {
+  .dt-study .practice-head {
+    column-gap: var(--dt-space-xs);
+  }
+  .dt-study .practice-column,
+  .dt-study .practice-source article,
+  .dt-study .practice-tabs {
+    padding-inline: var(--dt-space-lg);
+  }
+}
+
+/* At high desktop zoom a single column can be shorter than its toolbars.
+   Allow the sheet and its headers to scroll together, retaining the PDF viewport. */
+@media (max-height: 540px) {
+  .dt-study .practice-room:has(.practice-grid[data-single="true"]) {
+    overflow-y: auto;
+  }
+  .dt-study .practice-room:has(.practice-grid[data-single="true"]) .practice-head {
+    flex: none;
+  }
+  .dt-study .practice-grid[data-single="true"] {
+    flex: none;
+    min-block-size: 100%;
+    grid-template-rows: auto;
+  }
+  .dt-study .practice-grid[data-single="true"] :is(.practice-lesson, .practice-source) > .study-scroll {
+    overflow-y: visible;
+    overscroll-behavior: auto;
+  }
+}

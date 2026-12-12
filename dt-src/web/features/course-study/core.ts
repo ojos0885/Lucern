@@ -35,6 +35,12 @@ export function readerUrl({ material_id, locator }: Selection, workspaceId: stri
 export function studyError(error: unknown, fallback = "study.failed") {
   if (!isApiError(error)) return fallback;
   switch (error.message) {
+    case "question_on_hold": return "study.held";
+    case "check_question_only": return "study.needsClean";
+    case "figure_unavailable": return "study.noFigure";
+    case "attempt_closed": return "study.closed";
+    case "empty_answer": return "study.needAnswer";
+    case "variant_unavailable": return "study.unsupported";
     case "strict_lock": return "study.locked";
     case "independent_attempt": return "study.independent";
     case "version_conflict": return "study.conflict";

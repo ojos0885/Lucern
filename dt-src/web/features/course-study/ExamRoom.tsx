@@ -9,6 +9,8 @@ import { studyError } from './core'
 import { listPapers, original, previewPaper, type Count, type Index, type Paper } from './papers'
 import PaperShelf, { type PickOrigin } from './PaperShelf'
 import PartSource from './PartSource'
+import type { Target } from './attempts'
+import PracticeLauncher from './PracticeLauncher'
 
 const PaperReview = dynamic(() => import('./PaperReview'), { ssr: false })
 
@@ -18,9 +20,11 @@ type Props = {
   view: StudyView
   onManage: () => void
   onBusy: (value: boolean) => void
+  onStart: (target: Target) => void
 }
 
-export default function ExamRoom({ scope, view, onManage, onBusy }: Props) {
+export default function ExamRoom({ scope, view, onManage, onBusy, onStart }: Props) {
+  const [part, setPart] = useState<PickOrigin>()
   const { t, i18n } = useTranslation()
   const [index, setIndex] = useState<Index>()
   const [reviews, setReviews] = useState<OpenReview[]>([])
@@ -169,7 +173,8 @@ export default function ExamRoom({ scope, view, onManage, onBusy }: Props) {
           {message}
         </p>
       )}
-      <PaperShelf {...{ index, onManage }} onOpen={open} onCompare={compare} />
+      <PaperShelf {...{ index, onManage }} onOpen={open} onCompare={compare} onPractice={setPart} />
+      {part && <PracticeLauncher part={part} onStart={onStart} onClose={() => setPart(undefined)} />}
     </>
   )
 }

@@ -51,7 +51,7 @@ export default function ReadingRoom({
   const [back, setBack] = useState<Selection | null>(null);
   const [fixed, setFixed] = useState<Selection | null>(null);
   const previous = useRef(new Map<string, Place>());
-  const { forContext, selectPassage } = useQuestions(scope, onNote);
+  const { forContext, selectPassage, stopAll } = useQuestions(scope, onNote);
   const file = materials.find(item => item.material_id === current.material) ?? materials[0];
   const here = selection(file, current.locator);
   const anchor = fixed ?? here;
@@ -84,6 +84,7 @@ export default function ReadingRoom({
 
   useImperativeHandle(ref, () => ({
     pause() {
+      stopAll();
       setCurrent(prev => prev.locator === prev.jump.locator ? prev : {
         ...prev, jump: { locator: prev.locator, nonce: prev.jump.nonce + 1 },
       });
@@ -93,7 +94,7 @@ export default function ReadingRoom({
       setBack(null);
       setFixed(null);
     },
-  }), [navigate]);
+  }), [navigate, stopAll]);
 
   function turn(n: number) {
     navigate(selection(file, n));
