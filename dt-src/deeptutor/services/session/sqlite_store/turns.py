@@ -606,6 +606,47 @@ class SQLiteTurnsMixin:
     async def get_events(self, turn_id: str, after_seq: int = 0) -> list[dict[str, Any]]:
         return await self.get_turn_events(turn_id, after_seq)
 
+    async def commit_turn_assistant(
+        self, turn_id: str, *, session_id: str, owner_id: str, fencing_token: int,
+        parent_message_id: int | str | None, content: str, capability: str = "",
+        attachments: list[dict[str, Any]] | None = None, metadata: dict[str, Any] | None = None,
+    ) -> int:
+        """Commit once even when cancellation overtakes an outstanding writer thread."""
+        def write() -> int:
+            with self._connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                turn = conn.execute(
+                    "SELECT status, assistant_message_id FROM turns "
+                    "WHERE id=? AND session_id=? AND owner_id=? AND fencing_token=?",
+                    (turn_id, session_id, owner_id, fencing_token),
+                ).fetchone()
+                if turn is None:
+                    raise RuntimeError("Stale turn owner")
+                if turn["assistant_message_id"] is not None:
+                    return int(turn["assistant_message_id"])
+                if turn["status"] not in ACTIVE_TURN_STATUSES:
+                    raise RuntimeError("Turn is no longer active")
+                if parent_message_id is not None and not conn.execute(
+                    "SELECT 1 FROM messages WHERE id=? AND session_id=?",
+                    (parent_message_id, session_id),
+                ).fetchone():
+                    raise ValueError("Invalid turn parent")
+                message_id = self._add_message_sync(
+                    session_id, "assistant", content, capability, attachments=attachments,
+                    metadata=metadata, parent_message_id=parent_message_id, transaction=conn,
+                )
+                linked = conn.execute(
+                    "UPDATE turns SET assistant_message_id=?, updated_at=? "
+                    "WHERE id=? AND session_id=? AND owner_id=? AND fencing_token=? "
+                    "AND assistant_message_id IS NULL AND status=?",
+                    (message_id, time.time(), turn_id, session_id, owner_id, fencing_token, turn["status"]),
+                )
+                if linked.rowcount != 1:
+                    raise RuntimeError("Turn changed during message commit")
+                return message_id
+
+        return await self._run_write(write)
+
     def _link_turn_message_sync(self, turn_id: str, assistant_message_id: int) -> bool:
         with self._connect() as conn:
             cur = conn.execute(

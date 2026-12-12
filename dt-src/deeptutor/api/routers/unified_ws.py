@@ -294,7 +294,12 @@ async def unified_websocket(ws: WebSocket) -> None:
                 accepted = await turns.cancel_turn_and_wait(
                     turn_id, command_id=str(msg["command_id"])
                 )
-                if not accepted:
+                if accepted is None:
+                    await send_command_ack(
+                        msg, accepted=False, error_code="coordination_unavailable",
+                        message="Timed out waiting for turn cancellation. Retry Stop.",
+                    )
+                elif not accepted:
                     await send_command_ack(
                         msg,
                         accepted=False,

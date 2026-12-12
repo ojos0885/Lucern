@@ -10,6 +10,8 @@ from deeptutor.services.llm.exceptions import LLMError
 
 
 class BudgetExceeded(LLMError):
+    retryable = False
+
     def __init__(self, reason):
         super().__init__(reason)
         self.reason = reason
@@ -69,8 +71,10 @@ def level(conn, policy, stamp, extra=0):
     total = month_spend(conn, start, end, currency)
     total += conn.execute(
         """SELECT coalesce(sum(r.upper_micros),0) FROM usage_reservations r
-                         JOIN llm_call_starts s ON s.call_id=r.call_id
-                         WHERE s.started_at>=? AND s.started_at<? AND r.currency=?""",
+                         LEFT JOIN llm_call_starts s ON s.call_id=r.call_id
+                         LEFT JOIN llm_calls c ON c.call_id=r.call_id
+                         WHERE coalesce(s.started_at,c.started_at)>=?
+                           AND coalesce(s.started_at,c.started_at)<? AND r.currency=?""",
         (start, end, currency),
     ).fetchone()[0]
     cap = Decimal(policy["amount"]) * 1_000_000
@@ -89,7 +93,17 @@ def reserve(conn, call, stamp, policy, prompt_tokens, max_tokens):
         return 0
     price = billing.get("price")
     currency = (price or {}).get("currency")
-    upper = _upper_micros(price, prompt_tokens, max_tokens)
+    bounded = type(max_tokens) is int and max_tokens > 0
+    if policy and policy.get("hard_stop"):
+        if level(conn, policy, stamp) == 3:
+            raise BudgetExceeded("monthly_budget_exceeded")
+        if not price:
+            raise BudgetExceeded("budget_price_unknown")
+        if currency != policy["currency"]:
+            raise BudgetExceeded("budget_currency_mismatch")
+        if not bounded:
+            raise BudgetExceeded("budget_output_limit_required")
+    upper = _upper_micros(price, prompt_tokens, max_tokens if bounded else 4096)
     report_level = level(
         conn, policy, stamp, upper if policy and currency == policy["currency"] else 0
     )
@@ -106,7 +120,6 @@ def reserve(conn, call, stamp, policy, prompt_tokens, max_tokens):
         )
         pending = conn.execute(
             """SELECT coalesce(sum(r.upper_micros),0) FROM usage_reservations r
-                               JOIN llm_call_starts s ON s.call_id=r.call_id
                                WHERE r.operation_id=? AND r.currency=?""",
             (operation, currency),
         ).fetchone()[0]

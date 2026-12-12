@@ -236,7 +236,7 @@ def usage_breakdown(
         counts["reasoning_tokens"] = _as_int(reasoning)
     else:
         remainder = counts["total_tokens"] - (counts["prompt_tokens"] + counts["completion_tokens"])
-        if remainder > 0:
+        if remainder > 0 and (counts["prompt_tokens"] or counts["completion_tokens"]):
             counts["reasoning_tokens"] = remainder
     return counts
 

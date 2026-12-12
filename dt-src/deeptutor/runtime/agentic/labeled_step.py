@@ -526,16 +526,18 @@ async def run_labeled_step(
         _MODEL_PROGRESS_IDLE_TIMEOUT_S,
         reasoning_effort=extract_reasoning_effort(kwargs),
     )
-    progress = StreamProgressBudget(open_timeout_s, idle_timeout_s)
+    # Durable admission runs before create. Give it the connection deadline;
+    # the first-output idle clock only applies to an opened stream.
     try:
         response_stream = await asyncio.wait_for(
-            _create_response_stream(), timeout=progress.remaining()
+            _create_response_stream(), timeout=open_timeout_s
         )
     except asyncio.TimeoutError:
         raise asyncio.TimeoutError(
             "Model connection timed out before a response arrived. Check the model connection and retry."
         ) from None
     try:
+        progress = StreamProgressBudget(open_timeout_s, idle_timeout_s)
         stream_iter = response_stream.__aiter__()
         while True:
             timeout: float | None = progress.remaining()

@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.exceptions import LLMAPIError
+from deeptutor.services.llm.exceptions import LLMAPIError, LLMProviderTransportError
 from deeptutor.services.llm.factory import complete, complete_with_config, stream
 from deeptutor.services.llm.provider_core.base import LLMResponse
 
@@ -388,7 +388,7 @@ async def test_stream_raises_when_provider_reports_error_before_any_output(monke
 async def test_stream_keeps_delivered_output_when_provider_reports_error_late(
     monkeypatch,
 ) -> None:
-    """Text already streamed stays the answer; a late error neither replays nor crashes."""
+    """Preserve delivered text exactly once and surface the failed attempt."""
     cfg = _make_cfg()
     provider = _FakeProvider(
         stream_chunk="Hello",
@@ -402,9 +402,11 @@ async def test_stream_keeps_delivered_output_when_provider_reports_error_late(
     )
 
     chunks = []
-    async for chunk in stream("hello"):
-        chunks.append(chunk)
+    with pytest.raises(LLMProviderTransportError) as failure:
+        async for chunk in stream("hello"):
+            chunks.append(chunk)
 
+    assert failure.value.partial_response is True
     assert chunks == ["Hello"]
 
 

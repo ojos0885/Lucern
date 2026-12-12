@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import inspect
 import re
 
 import httpx
@@ -114,6 +116,18 @@ def is_response_format_unsupported(exc: Exception) -> bool:
     )
 
 
+async def close_rejected_response(exc: Exception) -> None:
+    """Release the first HTTP response before making a compatibility retry."""
+    response = getattr(exc, "response", None)
+    if response is None or getattr(response, "is_closed", False) is True:
+        return
+    close = getattr(response, "aclose", None) or getattr(response, "close", None)
+    if callable(close):
+        result = close()
+        if inspect.isawaitable(result):
+            await asyncio.wait_for(result, timeout=5)
+
+
 def is_forced_tool_choice_unsupported(exc: Exception) -> bool:
     """Whether a provider rejected *naming* the tool it must call.
 
@@ -129,6 +143,11 @@ def is_forced_tool_choice_unsupported(exc: Exception) -> bool:
     cannot deserialize is a bug on our side to fix, not a capability to
     degrade around.
     """
+    status = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
+    if status is not None and status not in (400, 422):
+        return False
+    if any(getattr(error, "partial_response", False) for error in _exception_chain(exc)):
+        return False
     text = error_text(exc)
     if "tool_choice" not in text and "tool choice" not in text:
         return False

@@ -26,12 +26,17 @@ def _chunk(tool_call):
     )
 
 
+def _terminal():
+    return SimpleNamespace(choices=[SimpleNamespace(delta=None, finish_reason="tool_calls")], usage=None)
+
+
 def test_parse_chunks_keeps_parallel_tool_calls_without_index_apart() -> None:
     response = OpenAICompatProvider._parse_chunks(
         [
             _chunk(_delta("call_1", "get_weather", '{"city":')),
             _chunk(_delta(None, None, ' "Paris"}')),
             _chunk(_delta("call_2", "get_time", '{"zone": "UTC"}')),
+            _terminal(),
         ]
     )
 
@@ -48,6 +53,7 @@ def test_parse_chunks_keeps_indexed_tool_calls_in_their_slots() -> None:
             _chunk(_delta("call_2", "get_time", "{", index=1)),
             _chunk(_delta(None, None, "}", index=0)),
             _chunk(_delta(None, None, "}", index=1)),
+            _terminal(),
         ]
     )
 
@@ -80,7 +86,7 @@ def test_id_addressed_interleaving_and_unindexed_continuation():
         _delta("a", None, "42"),
         _delta(None, None, "}"),
     ]
-    response = OpenAICompatProvider._parse_chunks([_chunk(delta) for delta in deltas])
+    response = OpenAICompatProvider._parse_chunks([_chunk(delta) for delta in deltas] + [_terminal()])
     assert [(call.id, call.arguments) for call in response.tool_calls] == [
         ("a", {"value": 42}),
         ("b", {}),
@@ -108,6 +114,7 @@ def test_parse_chunks_keeps_parallel_calls_with_colliding_index_zero_apart() -> 
             _chunk(_delta("call_2", "kb_files", '{"start":9}', index=0)),
             _chunk(_delta("call_3", "rag", '{"query":', index=0)),
             _chunk(_delta(None, None, ' "poisson"}', index=0)),
+            _terminal(),
         ]
     )
 

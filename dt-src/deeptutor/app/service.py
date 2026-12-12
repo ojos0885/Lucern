@@ -316,8 +316,8 @@ class TurnApplicationService:
         *,
         command_id: str | None = None,
         timeout_seconds: float = 15.0,
-    ) -> bool:
-        """Stop a live turn and wait until its owner has finished teardown."""
+    ) -> bool | None:
+        """True after teardown, False when inactive, None on a release timeout."""
         accepted = await self.cancel_turn(turn_id, command_id=command_id)
         store, _runtime = self._resolve()
         if not accepted:
@@ -346,7 +346,7 @@ class TurnApplicationService:
             # exits. Leave one polling interval so deletion does not race that
             # final unwind.
             await asyncio.sleep(self._CANCEL_WAIT_INTERVAL_SECONDS)
-        return released
+        return True if released else None
 
     @workspace_writer
     async def submit_user_reply(

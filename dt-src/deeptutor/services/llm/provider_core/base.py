@@ -415,7 +415,7 @@ class LLMProvider(ABC):
             # Replaying an already visible stream duplicates text/tool arguments
             # and can repeat billable work. Preserve the partial response and let
             # the caller expose its normal retry action instead.
-            if stream_output:
+            if stream_output or (getattr(response, "provider_specific_fields", None) or {}).get("stream_opened"):
                 return response
 
             error_text = (response.content or "").lower()

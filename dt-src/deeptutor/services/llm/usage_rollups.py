@@ -114,6 +114,7 @@ def record(conn, stamp, call, source):
         saved,
     )
     conn.execute(_UPSERT, (*[v if v is not None else "" for v in dims], *metrics))
+    return cost.get("currency")
 
 
 def catch_up(conn):

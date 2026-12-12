@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 import sqlite3
 import time
 from typing import Any
@@ -32,9 +33,11 @@ class SQLiteMessagesMixin:
         attachments: list[dict[str, Any]] | None = None,
         metadata: dict[str, Any] | None = None,
         parent_message_id: int | str | None | _Unset = _PARENT_AUTO,
+        *,
+        transaction: sqlite3.Connection | None = None,
     ) -> int:
         now = time.time()
-        with self._connect() as conn:
+        with (self._connect() if transaction is None else nullcontext(transaction)) as conn:
             session = conn.execute(
                 "SELECT id, title FROM sessions WHERE id = ?", (session_id,)
             ).fetchone()
@@ -87,7 +90,6 @@ class SQLiteMessagesMixin:
                 "UPDATE sessions SET updated_at = ? WHERE id = ?",
                 (now, session_id),
             )
-            conn.commit()
             return int(cur.lastrowid)
 
     async def add_message(

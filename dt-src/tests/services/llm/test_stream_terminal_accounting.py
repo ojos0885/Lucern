@@ -260,3 +260,25 @@ async def test_exhaustion_keeps_the_provider_terminal_outcome(measured, reason, 
         pass
     await stream.close()
     assert_record(measured, status)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("reason", "status"), [(None, "interrupted"), ("error", "failed")])
+async def test_partial_tool_eof_and_error_do_not_complete(measured, reason, status):
+    from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+
+    partial = chunk("visible", usage=TOKENS)
+    partial.choices[0].delta.tool_calls = [
+        NS(index=0, id="id", function=NS(name="ask_user", arguments="{"))
+    ]
+    frames = [partial, chunk(reason=reason)]
+
+    async def source():
+        for frame in frames:
+            yield frame
+
+    stream = await client_for(source()).chat.completions.create(model="requested-alias", stream=True)
+    result = OpenAICompatProvider._parse_chunks([item async for item in stream])
+    assert result.content == "visible" and not result.tool_calls
+    assert result.finish_reason == (reason or "interrupted")
+    assert_record(measured, status)

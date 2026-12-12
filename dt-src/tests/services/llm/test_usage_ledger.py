@@ -163,3 +163,38 @@ def test_cross_year_calls_keep_their_original_date_without_snapshot_duplicates()
     assert result.totals.total_tokens == 0
     previous = usage_ledger.combined_usage_records([], stamp - 60, start)
     assert aggregate_usage(previous, year=2025, timezone="UTC").totals.total_tokens == 100
+
+
+@pytest.mark.asyncio
+async def test_ledger_start_and_finish_leave_the_event_loop_responsive(monkeypatch):
+    import threading
+
+    main = threading.get_ident()
+    seen = []
+
+    def write(*args, **kwargs):
+        seen.append((kwargs["started_only"], threading.get_ident()))
+
+    monkeypatch.setattr(usage_ledger, "_write_call", write)
+
+    async def provider(**kwargs):
+        assert len(seen) == 1 and seen[0][0]
+        return LLMResponse(content="diagnostic " * 100, finish_reason="error")
+
+    collector = metrics.TurnUsage()
+    token = metrics.current_usage.set(collector)
+    try:
+        await metrics.measure_provider_call(provider, model="test")
+    finally:
+        metrics.current_usage.reset(token)
+    assert [v for v, _ in seen] == [True, False]
+    assert all(tid != main for _, tid in seen)
+    assert collector.calls[0]["completion_tokens"] == 0
+
+
+def test_history_dedup_including_within_one_summary_preserves_anonymous():
+    details = [{"call_id": key, "estimated": False, "total_tokens": 1}
+               for key in ("a", "a", "", None, "b")]
+    history = [{"summaries": [{"call_details": details}]}] * 2
+    merged = usage_ledger.merge_records(history, [])
+    assert [s["total_calls"] for r in merged for s in r["summaries"]] == [4, 2]

@@ -91,6 +91,7 @@ from deeptutor.services.llm.multimodal import (
 )
 from deeptutor.services.llm.prompt_cache import create_with_cache_fallback
 from deeptutor.services.llm.request_compat import (
+    close_rejected_response,
     is_forced_tool_choice_unsupported,
     is_image_input_unsupported,
     is_stream_options_unsupported,
@@ -139,15 +140,21 @@ _STREAM_IDLE_TIMEOUT_SECONDS = DEFAULT_STREAM_IDLE_TIMEOUT_S
 async def _bounded_stream_chunks(stream: Any, progress: StreamProgressBudget):
     """Headers and empty heartbeats do not reset the first-output deadline."""
     iterator = stream.__aiter__()
-    while True:
-        try:
-            chunk = await asyncio.wait_for(iterator.__anext__(), progress.remaining())
-        except StopAsyncIteration:
-            return
-        except TimeoutError:
-            raise LLMProviderTransportError("The model provider stream timed out.") from None
-        progress.observe(chunk)
-        yield chunk
+    try:
+        while True:
+            try:
+                chunk = await asyncio.wait_for(iterator.__anext__(), progress.remaining())
+            except StopAsyncIteration:
+                return
+            except TimeoutError:
+                raise LLMProviderTransportError("The model provider stream timed out.") from None
+            progress.observe(chunk)
+            yield chunk
+    finally:
+        if iterator is not stream:
+            from deeptutor.core.stream_cleanup import close_stream
+
+            await close_stream(iterator)
 
 
 def _append_directive_to_parts(parts: list[Any], instruction: str) -> list[Any]:
@@ -1357,6 +1364,7 @@ class AgentLoop:
                     await task
 
             response_stream = None
+            bounded_chunks = None
             effective_effort = extract_reasoning_effort(
                 kwargs,
                 fallback=(
@@ -1398,16 +1406,22 @@ class AgentLoop:
                     ):
                         if "content" in accepted and accepted["content"] is not sent:
                             original["content"] = accepted["content"]
-                async for chunk in _bounded_stream_chunks(response_stream, progress):
+                bounded_chunks = _bounded_stream_chunks(response_stream, progress)
+                async for chunk in bounded_chunks:
                     usage = getattr(chunk, "usage", None)
                     if usage is not None:
                         usage_seen = usage
+                    if getattr(chunk, "error", None):
+                        finish_reason = "error"
+                        break
                     choices = getattr(chunk, "choices", None) or []
                     if not choices:
                         continue
                     choice = choices[0]
-                    if getattr(choice, "finish_reason", None):
+                    if getattr(choice, "finish_reason", None) and finish_reason != "error":
                         finish_reason = str(choice.finish_reason)
+                        if finish_reason.strip().lower() in {"error", "failed"}:
+                            break
                     provider_fields = getattr(choice, "provider_specific_fields", None)
                     if isinstance(provider_fields, dict):
                         # A native-provider adapter reports in-flight tool
@@ -1527,12 +1541,6 @@ class AgentLoop:
                                 )
 
                     if await _check_think_watchdog():
-                        close_fn = getattr(response_stream, "close", None) or getattr(
-                            response_stream, "aclose", None
-                        )
-                        if callable(close_fn):
-                            with suppress(Exception):
-                                await asyncio.wait_for(close_fn(), 5.0)
                         break
             except asyncio.CancelledError:
                 if text_parts or reasoning_parts:
@@ -1639,11 +1647,13 @@ class AgentLoop:
                     partial_response=partial_response,
                 ) from exc
             finally:
-                await _stop_reasoning_progress_task()
-                close = getattr(response_stream, "close", None)
-                if callable(close):
-                    with suppress(Exception):
-                        await asyncio.wait_for(close(), 5.0)
+                from deeptutor.core.stream_cleanup import close_stream
+
+                try:
+                    await _stop_reasoning_progress_task()
+                finally:
+                    await close_stream(bounded_chunks)
+                    await close_stream(response_stream)
             break
 
         dsml_tail = dsml_filter.flush()
@@ -1674,6 +1684,22 @@ class AgentLoop:
                 reasoning_chars=reasoning_chars,
                 content_chars=content_chars,
                 tool_call_chars=tool_call_chars,
+            )
+        if not aborted_for_budget and finish_reason.strip().lower() in {
+            "", "error", "failed", "interrupted", "aborted", "cancelled", "canceled",
+        }:
+            # Preserve already displayed deltas but never repair or execute a
+            # partial tool invocation (including a forced ask_user fallback).
+            if text or reasoning_parts:
+                messages.append(_assistant_round_message(LLMCallResult(
+                    text=text, reasoning_content="".join(reasoning_parts), thinking_blocks=thinking_blocks,
+                )))
+            raise LLMProviderTransportError(
+                self.pipeline._t(
+                    "notices.provider_unavailable",
+                    default="Unable to reach the model provider. Please retry.",
+                ),
+                partial_response=bool(output_emitted or text or reasoning_parts or tool_call_chars),
             )
         lat_usage = self.context.extension("turn_latency")
         if isinstance(usage_details.get("prompt_tokens"), int):
@@ -1752,19 +1778,6 @@ class AgentLoop:
                     ),
                 }
             ]
-
-        if finish_reason == "error" and not text and not tool_calls:
-            # An OpenAI-compatible endpoint may report failure *in band* — a
-            # ``finish_reason`` of "error" on an otherwise well-formed stream —
-            # rather than as an HTTP status. Reasoning without an answer is
-            # still a failed turn; do not recover it as a successful empty one.
-            raise LLMProviderTransportError(
-                self.pipeline._t(
-                    "notices.provider_unavailable",
-                    default="Unable to reach the model provider. Please retry.",
-                ),
-                partial_response=output_emitted,
-            )
 
         truncated_round = call_kind == "agent_loop_round" and _finish_was_truncated(finish_reason)
         visible_text = "".join(visible_text_parts)
@@ -1915,6 +1928,7 @@ class AgentLoop:
                     kwargs.get("model"),
                     logged_error_text(exc),
                 )
+                await close_rejected_response(exc)
                 retry_kwargs = {
                     k: v for k, v in kwargs.items() if k not in ("tools", "tool_choice")
                 }
@@ -1926,6 +1940,7 @@ class AgentLoop:
             ):
                 # Some thinking models reject a forced choice while supporting
                 # the schemas themselves. Keep the tool surface and its cache.
+                await close_rejected_response(exc)
                 retry_kwargs = {**kwargs, "tool_choice": "auto"}
                 return await self._create_response_stream(retry_kwargs, trace_meta, stage)
             if kwargs.get("tools") and is_tool_schema_unsupported(exc):

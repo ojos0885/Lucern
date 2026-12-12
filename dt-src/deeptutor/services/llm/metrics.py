@@ -310,7 +310,7 @@ class CallMeasurement:
         self.output_chars = 0
         # Estimate only when the API does not report usage; never persist message text.
         self.estimated_prompt_tokens = estimate_prompt_tokens(messages) if self.enabled else 0
-        self.max_tokens = max_tokens if type(max_tokens) is int and max_tokens > 0 else 4096
+        self.max_tokens = max_tokens if type(max_tokens) is int and max_tokens > 0 else None
         self.usage: Any = None
         self.finished = False
         self.record_started = False
@@ -387,6 +387,8 @@ class CallMeasurement:
         ):
             self.usage = usage
         for choice in getattr(chunk, "choices", []) or []:
+            if getattr(choice, "finish_reason", None) in {"error", "failed"}:
+                continue
             delta = getattr(choice, "delta", None)
             if delta is not None:
                 self.delta(getattr(delta, "content", None))
@@ -409,8 +411,8 @@ class CallMeasurement:
         )
         estimated = not bool(counts)
         if estimated:
-            response_text = getattr(response, "content", "") or ""
-            if not response_text:
+            response_text = (getattr(response, "content", "") or "") if status == "completed" else ""
+            if not response_text and status == "completed":
                 for choice in getattr(response, "choices", []) or []:
                     message = getattr(choice, "message", None)
                     response_text += str(getattr(message, "content", "") or "")
@@ -475,18 +477,35 @@ class CallMeasurement:
                 logging.getLogger(__name__).exception("Unable to persist LLM usage")
 
 
+async def _begin_measurement(**kwargs: Any) -> CallMeasurement:
+    # to_thread copies attribution and owner ContextVars. The start transaction
+    # (including hard-budget admission) must commit before provider dispatch.
+    task = asyncio.create_task(asyncio.to_thread(CallMeasurement, **kwargs))
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        # A cancelled waiter cannot stop a SQLite worker that already owns the write.
+        # Finalize that attempt without ever dispatching it.
+        def settle_late_start(done):
+            if not done.cancelled() and done.exception() is None:
+                asyncio.create_task(asyncio.to_thread(done.result().finish, status="interrupted"))
+
+        task.add_done_callback(settle_late_start)
+        raise
+
+
 async def measure_provider_call(call: Any, *, provider: str = "", defer_dispatch: bool = False, **kwargs: Any) -> Any:
     """Measure each provider attempt, before callbacks are buffered by the factory."""
     from deeptutor.core.untrusted_content import tool_wire_messages
 
     if not measurement_active.get() and "messages" in kwargs:
         kwargs["messages"] = tool_wire_messages(kwargs["messages"])
-    meter = CallMeasurement(
+    meter = await _begin_measurement(
         model=kwargs.get("model") or "",
         provider=provider,
         messages=kwargs.get("messages"),
         defer_dispatch=defer_dispatch,
-        max_tokens=kwargs.get("max_completion_tokens") or kwargs.get("max_tokens"),
+        max_tokens=kwargs.get("max_completion_tokens") or kwargs.get("max_output_tokens") or kwargs.get("max_tokens"),
     )
     for key in ("on_content_delta", "on_reasoning_delta", "on_tool_args_delta"):
         callback = kwargs.get(key)
@@ -504,15 +523,22 @@ async def measure_provider_call(call: Any, *, provider: str = "", defer_dispatch
     token = measurement_active.set(True)
     try:
         response = await call(**kwargs)
-        meter.finish(
-            response, status="failed" if response.finish_reason == "error" else "completed"
-        )
+        reason = str(response.finish_reason or "").strip().lower()
+        if reason in {"error", "failed"}:
+            status = "failed"
+        elif reason in {"interrupted", "aborted", "cancelled", "canceled"} or (
+            not reason and (meter.opened is not None or meter.first is not None)
+        ):
+            status = "interrupted"
+        else:
+            status = "completed"
+        await asyncio.to_thread(meter.finish, response, status=status)
         return response
     except (asyncio.CancelledError, GeneratorExit):
-        meter.finish(status="interrupted")
+        await asyncio.to_thread(meter.finish, status="interrupted")
         raise
     except BaseException:
-        meter.finish(status="failed")
+        await asyncio.to_thread(meter.finish, status="failed")
         raise
     finally:
         measurement_active.reset(token)
@@ -524,6 +550,7 @@ class MeasuredStream:
         self.stream, self.meter = stream, meter
         meter.stream_opened()
         self.iterator: Any = None
+        self.closed = False
         self.expected_choices = (
             expected_choices if type(expected_choices) is int and expected_choices > 0 else 1
         )
@@ -532,7 +559,7 @@ class MeasuredStream:
     def _terminal_status(self) -> str | None:
         """Provider completion is distinct from successfully parsing its output."""
         reasons = self.terminal_choices.values()
-        if "error" in reasons:
+        if "error" in reasons or "failed" in reasons:
             return "failed"
         if any(reason in {"cancelled", "canceled", "interrupted", "aborted"} for reason in reasons):
             return "interrupted"
@@ -555,6 +582,8 @@ class MeasuredStream:
                 self.iterator = self.stream.__aiter__()
             chunk = await self.iterator.__anext__()
             self.meter.chunk(chunk)
+            if getattr(chunk, "error", None):
+                self.terminal_choices[0] = "error"
             for position, choice in enumerate(getattr(chunk, "choices", []) or []):
                 index = getattr(choice, "index", position)
                 reason = getattr(choice, "finish_reason", None)
@@ -564,29 +593,35 @@ class MeasuredStream:
                     and isinstance(reason, str)
                     and reason.strip()
                 ):
-                    self.terminal_choices[index] = reason.strip().lower()
+                    if self.terminal_choices.get(index) not in {"error", "failed", "interrupted", "cancelled", "aborted", "canceled"}:
+                        self.terminal_choices[index] = reason.strip().lower()
             return chunk
         except StopAsyncIteration:
-            self.meter.finish(status=self._terminal_status() or "completed")
+            await asyncio.to_thread(self.meter.finish, status=self._terminal_status() or "interrupted")
             raise
         except (asyncio.CancelledError, GeneratorExit):
             # A consumer may time out while awaiting an optional usage trailer
             # after the provider already sent its authoritative terminal frame.
-            self.meter.finish(status=self._terminal_status() or "interrupted")
+            await self.close()
             raise
         except BaseException:
-            self.meter.finish(status="failed")
+            await asyncio.to_thread(self.meter.finish, status="failed")
             raise
         finally:
             measurement_active.reset(token)
 
     async def close(self) -> None:
-        # Labeled-step consumers intentionally close after terminal + usage,
-        # without requesting the SDK iterator's final StopAsyncIteration.
-        self.meter.finish(status=self._terminal_status() or "interrupted")
-        close = getattr(self.stream, "close", None) or getattr(self.stream, "aclose", None)
-        if close:
-            await close()
+        if self.closed:
+            return
+        self.closed = True
+        from deeptutor.core.stream_cleanup import close_stream
+
+        try:
+            if self.iterator is not self.stream:
+                await close_stream(self.iterator)
+            await close_stream(self.stream)
+        finally:
+            await asyncio.to_thread(self.meter.finish, status=self._terminal_status() or "interrupted")
 
     async def aclose(self) -> None:
         await self.close()
@@ -611,13 +646,13 @@ def instrument_client(client: Any, *, model: str = "", provider: str = "", confi
         # A per-request header can replace the configured authentication.
         if kwargs.get('extra_headers'):
             transport = {'transport_revision':'0'*64,'channel':'unknown'}
-        meter = CallMeasurement(
+        meter = await _begin_measurement(
             model=kwargs.get("model") or model,
             provider=provider,
             messages=kwargs.get("messages"),
             transport=transport,
             defer_dispatch=defer_dispatch,
-            max_tokens=kwargs.get("max_completion_tokens") or kwargs.get("max_tokens"),
+            max_tokens=kwargs.get("max_completion_tokens") or kwargs.get("max_output_tokens") or kwargs.get("max_tokens"),
         )
         provider_token = _provider_meter.set(meter if meter.enabled else _provider_meter.get())
         token = measurement_active.set(True)
@@ -625,13 +660,13 @@ def instrument_client(client: Any, *, model: str = "", provider: str = "", confi
             result = await create(**kwargs)
             if kwargs.get("stream"):
                 return MeasuredStream(result, meter, expected_choices=kwargs.get("n", 1))
-            meter.finish(result)
+            await asyncio.to_thread(meter.finish, result)
             return result
         except (asyncio.CancelledError, GeneratorExit):
-            meter.finish(status="interrupted")
+            await asyncio.to_thread(meter.finish, status="interrupted")
             raise
         except BaseException:
-            meter.finish(status="failed")
+            await asyncio.to_thread(meter.finish, status="failed")
             raise
         finally:
             measurement_active.reset(token)

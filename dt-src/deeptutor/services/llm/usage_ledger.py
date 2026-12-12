@@ -199,6 +199,9 @@ def _record_call_once(
             metadata['billing'] = safe_billing(call.get('billing'))
             from .study_cost_context import safe_context
             metadata['study_context'] = safe_context(call.get('study_context'))
+            budget = call.get("_budget")
+            if budget and budget[0] and budget[0].get("hard_stop"):
+                metadata["hard_stop"] = True
             cur = conn.execute(
                 """INSERT OR IGNORE INTO llm_call_starts
                    (call_id, started_at, session_id, turn_id, source, metadata_json)
@@ -256,11 +259,20 @@ def _record_call_once(
             ),
         )
         if cur.rowcount == 1:
-            usage_rollups.record(conn, started_at, safe_call, source)
+            settled_currency = usage_rollups.record(conn, started_at, safe_call, source)
+            # Keep hard-stop exposure on an unpriced final. Finalized unknown
+            # calls no longer count as pending and never fabricate a cost.
+            conn.execute(
+                """DELETE FROM usage_reservations WHERE call_id=? AND
+                   (currency=? OR NOT EXISTS (
+                       SELECT 1 FROM llm_call_starts s WHERE s.call_id=usage_reservations.call_id
+                       AND json_extract(s.metadata_json, '$.hard_stop')=1
+                   ))""",
+                (call["call_id"], settled_currency),
+            )
             conn.execute("UPDATE usage_rollup_state SET last_rowid=? WHERE id=1", (cur.lastrowid,))
         # Commit the first authoritative final record and remove its start marker
         # together. A duplicate finish cannot replace the original usage.
-        conn.execute("DELETE FROM usage_reservations WHERE call_id=?", (call["call_id"],))
         conn.execute("DELETE FROM llm_call_starts WHERE call_id = ?", (call["call_id"],))
 
 
@@ -382,6 +394,7 @@ def merge_records(
         for record in ledger
         for summary in record["summaries"]
         for call in summary["call_details"]
+        if call.get("call_id")
     }
     from .metrics import TurnUsage
 
@@ -390,9 +403,17 @@ def merge_records(
         summaries = []
         for summary in record.get("summaries") or []:
             details = summary.get("call_details") or []
-            if details and any(c.get("call_id") in ids for c in details):
+            unique = []
+            for detail in details:
+                call_id = detail.get("call_id")
+                if isinstance(call_id, str) and call_id.strip():
+                    if call_id in ids:
+                        continue
+                    ids.add(call_id)
+                unique.append(detail)
+            if len(unique) != len(details):
                 collector = TurnUsage()
-                collector.calls = [c for c in details if c.get("call_id") not in ids]
+                collector.calls = unique
                 if rest := collector.summary():
                     summaries.append(rest)
             else:

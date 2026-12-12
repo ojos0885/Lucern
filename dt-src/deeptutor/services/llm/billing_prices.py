@@ -137,6 +137,10 @@ def settle_billing(billing, counts, estimated):
     value = deepcopy(billing)
     price = safe_price(value.get("price"))
     value.update(state="unknown", cost=None)
+    if (counts.get("total_tokens") and not counts.get("prompt_tokens")
+            and not counts.get("completion_tokens")):
+        value["reason"] = "usage_split_unknown"
+        return value
     if not price:
         return value
     value["price"] = price

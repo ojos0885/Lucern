@@ -519,6 +519,25 @@ class TurnExecutor:
         seen_artifact_urls: set[str] = set()
         stream_done_sent = False
         assistant_message_id: int | str | None = None
+        assistant_parent: int | str | None = None
+
+        async def _commit_assistant(content: str, metadata: dict[str, Any] | None):
+            kwargs = dict(
+                session_id=session_id, content=content, capability=capability_name,
+                attachments=generated_attachments or None, metadata=metadata,
+                parent_message_id=assistant_parent,
+            )
+            commit = getattr(self.store, "commit_turn_assistant", None)
+            if callable(commit):
+                lease = execution.lease
+                return await commit(
+                    turn_id, owner_id=lease.owner_id if lease else "",
+                    fencing_token=lease.fencing_token if lease else 0, **kwargs,
+                )
+            message_id = await self.store.add_message(role="assistant", events=[], **kwargs)
+            await self.store.link_turn_message(turn_id, message_id)
+            return message_id
+
         reference_task: asyncio.Task[dict[str, Any]] | None = None
         defer_local_reference = False
         reference_handed_off = False
@@ -2529,6 +2548,16 @@ class TurnExecutor:
             # record ids. Both are opaque to this layer — they only flow into
             # ``parent_message_id`` chaining and the DONE reconcile metadata.
             new_user_message_id: int | str | None = await _persist_user_row_once()
+            # Pin once before streaming. A concurrent branch edit must not
+            # change the parent chosen by the cancellation path.
+            if new_user_message_id is not None:
+                assistant_parent = new_user_message_id
+            elif branch_parent_explicit:
+                assistant_parent = branch_parent_id
+            elif is_regenerate and payload.get("regenerated_from_message_id") is not None:
+                assistant_parent = payload["regenerated_from_message_id"]
+            elif _session_messages:
+                assistant_parent = _session_messages[-1].get("id")
 
             context = UnifiedContext(
                 session_id=session_id,
@@ -2714,13 +2743,15 @@ class TurnExecutor:
             _turn_source_locators = sum(
                 len(r.get("locators") or []) for r in reading_references if isinstance(r, dict)
             )
+            from deeptutor.core.stream_cleanup import owned_stream
+
             async with local_foreground_scope(
                 binding=getattr(llm_config, "provider_name", None)
                 or getattr(llm_config, "binding", None),
                 base_url=getattr(llm_config, "effective_url", None)
                 or getattr(llm_config, "base_url", None),
-            ):
-                async for event in self.turn_engine.execute(context):
+            ), owned_stream(self.turn_engine.execute(context)) as events:
+                async for event in events:
                     if execution.cancel_requested or execution.shutdown_requested or execution.lease_lost:
                         raise asyncio.CancelledError
                     if event.type == StreamEventType.SESSION:
@@ -3069,59 +3100,7 @@ class TurnExecutor:
                 "turn_latency": _turn_latency,
             }
 
-            # Assistant continues the same branch as the user message it
-            # answers. If we just persisted a new user row we chain off
-            # that; if we did not (regenerate path) and the caller pinned a
-            # parent, we use it; otherwise we let the store auto-append
-            # (legacy behavior).
-            if new_user_message_id is not None:
-                assistant_message_id = await self.store.add_message(
-                    session_id=session_id,
-                    role="assistant",
-                    content=assistant_content,
-                    capability=capability_name,
-                    events=[],
-                    attachments=generated_attachments or None,
-                    parent_message_id=new_user_message_id,
-                    metadata=assistant_provider_metadata,
-                )
-            elif branch_parent_explicit:
-                assistant_message_id = await self.store.add_message(
-                    session_id=session_id,
-                    role="assistant",
-                    content=assistant_content,
-                    capability=capability_name,
-                    events=[],
-                    attachments=generated_attachments or None,
-                    parent_message_id=branch_parent_id,
-                    metadata=assistant_provider_metadata,
-                )
-            elif is_regenerate and payload.get("regenerated_from_message_id") is not None:
-                # Regenerate reuses the saved user row. PocketBase ids are
-                # strings, so they cannot travel through the SQLite-only
-                # parent_message_id request field, but the assistant still
-                # needs an explicit link to hide an older failed attempt.
-                assistant_message_id = await self.store.add_message(
-                    session_id=session_id,
-                    role="assistant",
-                    content=assistant_content,
-                    capability=capability_name,
-                    events=[],
-                    attachments=generated_attachments or None,
-                    parent_message_id=payload["regenerated_from_message_id"],
-                    metadata=assistant_provider_metadata,
-                )
-            else:
-                assistant_message_id = await self.store.add_message(
-                    session_id=session_id,
-                    role="assistant",
-                    content=assistant_content,
-                    capability=capability_name,
-                    events=[],
-                    attachments=generated_attachments or None,
-                    metadata=assistant_provider_metadata,
-                )
-            await self.store.link_turn_message(turn_id, assistant_message_id)
+            assistant_message_id = await _commit_assistant(assistant_content, assistant_provider_metadata)
             turn_status, turn_error = _resolve_turn_outcome(
                 assistant_events,
                 pending_done_event,
@@ -3609,13 +3588,8 @@ class TurnExecutor:
             ):
                 with contextlib.suppress(Exception):
                     assistant_message_id = await asyncio.shield(
-                        self.store.add_message(
-                            session_id=session_id,
-                            role="assistant",
+                        _commit_assistant(
                             content=partial_content,
-                            capability=capability_name,
-                            events=[],
-                            attachments=generated_attachments or None,
                             metadata=(
                                 {
                                     **(
@@ -3633,10 +3607,6 @@ class TurnExecutor:
                             ),
                         )
                     )
-                    with contextlib.suppress(Exception):
-                        await asyncio.shield(
-                            self.store.link_turn_message(turn_id, assistant_message_id)
-                        )
             transitioned = False
             with contextlib.suppress(Exception):
                 transitioned = await self._transition_execution(

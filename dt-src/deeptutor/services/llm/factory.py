@@ -666,7 +666,8 @@ async def stream(
                         allow_image_fallback=image_fallback_enabled,
                         **extra_kwargs,
                     )
-                if response.finish_reason == "error" and not saw_output:
+                if (response.finish_reason == "error" and not saw_output
+                        and not (getattr(response, "provider_specific_fields", None) or {}).get("stream_opened")):
                     raise map_error(
                         RuntimeError(response.content or "LLM request failed"),
                         provider=config.provider_name,
@@ -692,23 +693,32 @@ async def stream(
             # Do not replay reasoning_content as user-visible answer text, and
             # never surface an error-shaped response's operator message as if
             # the model had written it: that case is raised below instead.
+            failed_stream = response.finish_reason in {
+                "error", "failed", "aborted", "cancelled", "canceled", "interrupted", "", None,
+            }
             if (
-                response.finish_reason != "error"
+                not failed_stream
                 and not saw_content
                 and response.content
                 and response.content != response.reasoning_content
             ):
                 saw_output = True
                 await queue.put(response.content)
-            if response.finish_reason == "error" and not saw_content:
-                # A reasoning-only stream is not an answer. Surface its failed
-                # terminal state instead of silently ending on an empty reply.
-                await queue.put(
-                    map_error(
+            if failed_stream:
+                from .exceptions import LLMProviderTransportError
+
+                if response.finish_reason == "error" and not saw_content:
+                    failure = map_error(
                         RuntimeError(response.content or "LLM request failed"),
                         provider=config.provider_name,
                     )
-                )
+                    failure.partial_response = saw_output
+                else:
+                    failure = LLMProviderTransportError(
+                        "The model stream ended without a successful terminal frame.",
+                        partial_response=saw_output,
+                    )
+                await queue.put(failure)
         except Exception as exc:
             await queue.put(map_error(exc, provider=config.provider_name))
         finally:

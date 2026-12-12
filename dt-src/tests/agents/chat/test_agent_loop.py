@@ -90,9 +90,12 @@ def _usage_only_chunk(*, prompt: int, completion: int, total: int) -> SimpleName
     )
 
 
-async def _async_llm_stream(chunks: list[SimpleNamespace]):
+async def _async_llm_stream(chunks: list[SimpleNamespace], *, complete=True):
     for chunk in chunks:
         yield chunk
+    if complete and not any(choice.finish_reason for c in chunks for choice in c.choices):
+        has_tools = any(choice.delta.tool_calls for c in chunks for choice in c.choices)
+        yield _llm_chunk(finish_reason="tool_calls" if has_tools else "stop")
 
 
 class _ScriptedChatClient:
@@ -3238,6 +3241,33 @@ async def test_provider_reasoning_then_error_remains_failed(monkeypatch):
         await bus.close()
         await consumer
     assert _contents(events) == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reason", [None, "error"])
+async def test_visible_partial_never_dispatches_unfinished_tool(monkeypatch, reason):
+    create = AsyncMock(return_value=_async_llm_stream([
+        _llm_chunk(content="Visible text."),
+        _llm_chunk(tool_calls=[{"name": "web_search", "id": "t1", "arguments": "{"}]),
+        _llm_chunk(finish_reason=reason),
+    ], complete=False))
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    pipeline = AgenticChatPipeline(language="en")
+    pipeline.registry = _Registry()
+    monkeypatch.setattr(pipeline, "_compose_enabled_tools", lambda _: [])
+    monkeypatch.setattr(pipeline, "_build_openai_client", lambda: client)
+    bus = StreamBus()
+    events, consumer = await _collect_bus_events(bus)
+    try:
+        with pytest.raises(LLMProviderTransportError) as failure:
+            await pipeline.run(UnifiedContext(session_id="s1", user_message="Explain"), bus)
+        assert failure.value.partial_response is True
+        assert create.await_count == 1
+    finally:
+        await bus.close()
+        await consumer
+    assert "Visible text." in "".join(_contents(events))
+    assert not pipeline.registry.executed
 
 
 @pytest.mark.asyncio

@@ -318,6 +318,8 @@ class LocalLlamaSupervisor:
         self._lifecycle_locks: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
             WeakKeyDictionary()
         )
+        self._start_locks: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakKeyDictionary()
+        self._generation = 0
         self._hooks_registered = False
         self._ensure_hooks_registered()
 
@@ -606,6 +608,8 @@ class LocalLlamaSupervisor:
                 if proc is not None:
                     with suppress(Exception):
                         proc.kill()
+                    with suppress(Exception):
+                        proc.wait(timeout=1)
                 with suppress(Exception):
                     job.close()
                 raise
@@ -737,8 +741,10 @@ class LocalLlamaSupervisor:
         if relevant:
             await self.stop(reason=f"pack_uninstall:{clean_id}")
 
-    async def _evict_from_mutex(self) -> None:
+    async def _evict_from_mutex(self, generation: int) -> None:
         async with self._get_lifecycle_lock():
+            if generation != self._generation:
+                return
             await self._stop_locked(reason="heavy_engine_mutex_evict", _from_mutex_evict=True)
 
     async def start(
@@ -749,6 +755,12 @@ class LocalLlamaSupervisor:
     ) -> dict[str, Any]:
         """Admit, acquire mutex, launch ``llama-server``, and wait until healthy."""
         self._ensure_hooks_registered()
+        with self._lock:
+            start_lock = self._start_locks.setdefault(asyncio.get_running_loop(), asyncio.Lock())
+        async with start_lock:
+            return await self._start_serialized(pack_id, ctx_override)
+
+    async def _start_serialized(self, pack_id: str, ctx_override: int | None) -> dict[str, Any]:
         async with self._get_lifecycle_lock():
             paths = self._resolve_launch_paths(pack_id, ctx_override=ctx_override)
 
@@ -768,13 +780,15 @@ class LocalLlamaSupervisor:
                 self._check_memory_admission(paths.est_ram_bytes)
             except LlamaLaunchError as exc:
                 with self._lock:
+                    if self._state == "ready" and self._proc is not None and self._proc.poll() is None:
+                        raise
                     self._state = "error"
                     self._error_code = exc.error_code
                     self._error_detail = str(exc)
                 raise
 
             with self._lock:
-                was_running = self._state in {"ready", "starting"} and self._proc is not None
+                was_running = self._proc is not None
                 self._state = "swapping" if was_running else "starting"
                 self._error_code = None
                 self._error_detail = None
@@ -782,50 +796,96 @@ class LocalLlamaSupervisor:
             if was_running:
                 await self._stop_locked(reason=f"swap_to:{pack_id}", _keep_swapping_state=True)
 
-            mutex = get_heavy_engine_mutex()
-            est_ram_mb = max(1, int(paths.est_ram_bytes // (1024 * 1024)))
-            await mutex.acquire(pack_id, est_ram_mb, self._evict_from_mutex)
+            self._generation += 1
+            generation = self._generation
+            with self._lock:
+                self._pack_id = pack_id
+                self._engine_pack_id = paths.engine_pack_id
 
-            token = secrets.token_urlsafe(32)
-            LIVE_SECRETS.register(token)
-            port = _find_free_loopback_port()
-            argv = self._build_launch_argv(paths, port)
+        mutex = get_heavy_engine_mutex()
+        est_ram_mb = max(1, int(paths.est_ram_bytes // (1024 * 1024)))
+        acquired = ready = False
+        failure = None
 
-            try:
+        async def evict() -> None:
+            await self._evict_from_mutex(generation)
+
+        try:
+            # The previous owner can be this supervisor. Never wait for its
+            # eviction callback while holding the lifecycle lock it needs.
+            async with asyncio.timeout(30):
+                await mutex.acquire(pack_id, est_ram_mb, evict)
+            acquired = True
+            async with self._get_lifecycle_lock():
+                if generation != self._generation:
+                    raise asyncio.CancelledError
+                token = secrets.token_urlsafe(32)
+                LIVE_SECRETS.register(token)
+                port = _find_free_loopback_port()
+                argv = self._build_launch_argv(paths, port)
                 with self._lock:
                     self._state = "starting"
-                    self._pack_id = pack_id
-                    self._engine_pack_id = paths.engine_pack_id
                     self._model_alias = paths.model_alias
                     self._is_vlm = paths.is_vlm
                     self._port = port
                     self._active_ctx = paths.active_ctx
                     self._api_key = token
 
-                proc, job = await asyncio.to_thread(self._spawn_process, argv, token)
+                spawn = asyncio.create_task(asyncio.to_thread(self._spawn_process, argv, token))
+                try:
+                    proc, job = await asyncio.shield(spawn)
+                except asyncio.CancelledError:
+                    # Popen may still be running in a worker. Take ownership of
+                    # its late result before allowing stop or eviction to proceed.
+                    while not spawn.done():
+                        try:
+                            await asyncio.shield(spawn)
+                        except asyncio.CancelledError:
+                            continue
+                        except Exception:
+                            break
+                    if not spawn.cancelled() and spawn.exception() is None:
+                        with self._lock:
+                            self._proc, self._win_job = spawn.result()
+                    raise
                 with self._lock:
-                    self._proc = proc
-                    self._win_job = job
-
+                    self._proc, self._win_job = proc, job
                 await self._wait_for_health(port, token, proc)
-
                 with self._lock:
                     self._state = "ready"
                     self._last_activity = self._clock()
                     self._unload_after_turn = False
                 self._ensure_watchdog_running()
-                return self.status()
-            except Exception as exc:
-                err_code = exc.error_code if isinstance(exc, LlamaLaunchError) else "launch_failed"
-                await asyncio.to_thread(self._cleanup_process_sync)
-                await mutex.release(pack_id)
-                with self._lock:
-                    self._state = "error"
-                    self._error_code = err_code
-                    self._error_detail = str(exc)
-                if isinstance(exc, LlamaLaunchError):
+                result = self.status()
+                ready = True
+                return result
+        except Exception as exc:
+            failure = exc if isinstance(exc, LlamaLaunchError) else LlamaLaunchError("launch_failed", str(exc))
+            if failure is exc:
+                raise
+            raise failure from exc
+        finally:
+            if not ready:
+                async def cleanup() -> None:
+                    try:
+                        async with self._get_lifecycle_lock():
+                            if generation == self._generation:
+                                await self._stop_locked(reason="launch_aborted", _from_mutex_evict=True)
+                                if failure is not None:
+                                    with self._lock:
+                                        self._state = "error"
+                                        self._error_code = failure.error_code
+                                        self._error_detail = str(failure)
+                    finally:
+                        if acquired:
+                            await mutex.release(pack_id)
+
+                cleanup_task = asyncio.create_task(cleanup())
+                try:
+                    await asyncio.shield(cleanup_task)
+                except asyncio.CancelledError:
+                    await asyncio.shield(cleanup_task)
                     raise
-                raise LlamaLaunchError(err_code, str(exc)) from exc
 
     async def stop(
         self,
@@ -853,6 +913,7 @@ class LocalLlamaSupervisor:
         _from_mutex_evict: bool = False,
     ) -> dict[str, Any]:
         with self._lock:
+            self._generation += 1
             prev_pack = self._pack_id
             watchdog = self._watchdog_task
             self._watchdog_task = None

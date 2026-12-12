@@ -82,7 +82,9 @@ class LocalHeavyEngineMutex:
                 gate = _gate_for_current_loop()
                 await gate.foreground_idle.wait()
 
-                if old_evict is not None:
+                with self._state_lock:
+                    still_owned = self._owner == old_owner and self._on_evict is old_evict
+                if still_owned and old_evict is not None:
                     logger.info(
                         "Evicting heavy local engine %r before launching %r",
                         old_owner,
@@ -93,6 +95,8 @@ class LocalHeavyEngineMutex:
                         await res
 
             with self._state_lock:
+                if self._owner is not None and (self._owner != old_owner or self._on_evict is not old_evict):
+                    raise RuntimeError("Heavy engine owner changed during eviction")
                 self._owner = clean_id
                 self._est_ram_mb = ram_mb
                 self._on_evict = on_evict
@@ -102,13 +106,13 @@ class LocalHeavyEngineMutex:
         clean_id = str(engine_id or "").strip()
         if not clean_id:
             return
-        loop_lock = self._get_loop_lock()
-        async with loop_lock:
-            with self._state_lock:
-                if self._owner == clean_id:
-                    self._owner = None
-                    self._est_ram_mb = 0
-                    self._on_evict = None
+        # A stop can hold the engine lifecycle lock while acquire awaits its
+        # eviction callback. Release only needs the synchronous owner lock.
+        with self._state_lock:
+            if self._owner == clean_id:
+                self._owner = None
+                self._est_ram_mb = 0
+                self._on_evict = None
 
 
 _MUTEX: LocalHeavyEngineMutex | None = None

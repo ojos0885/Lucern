@@ -205,3 +205,57 @@ class TestForcedToolChoiceDowngrade:
             "auto",
             "deepseek-reasoner",
         )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", ["create", "content", "reasoning", "arguments", "iterator"])
+async def test_forced_choice_retry_only_at_create_and_close_first(monkeypatch, failure):
+    from types import SimpleNamespace as NS
+
+    provider = _provider()
+    monkeypatch.setattr(provider, "_should_use_responses_api", lambda *a: False)
+    events = []
+
+    async def close():
+        events.append("close")
+
+    def rejection():
+        exc = RuntimeError("Thinking mode does not support this tool_choice")
+        exc.response = NS(status_code=400, aclose=close)
+        return exc
+
+    async def frames():
+        try:
+            if failure == "iterator":
+                raise rejection()
+            delta = NS(content="text", reasoning_content="thinking", tool_calls=[
+                NS(index=0, id="call", function=NS(name="ask_user", arguments="{")),
+            ])
+            yield NS(choices=[NS(delta=delta, finish_reason="stop")], usage=None)
+        finally:
+            events.append("closed_stream")
+
+    async def create(**kwargs):
+        events.append("create")
+        if len(events) == 1 and failure == "create":
+            raise rejection()
+        return frames()
+
+    async def reject_delta(*args):
+        events.append("callback")
+        raise rejection()
+
+    monkeypatch.setattr(provider._client.chat.completions, "create", create)
+    result = await provider.chat_stream(
+        [{"role": "user", "content": "test"}], tools=_TOOLS, tool_choice=_CHAT_SHAPE,
+        on_content_delta=reject_delta if failure == "content" else None,
+        on_reasoning_delta=reject_delta if failure == "reasoning" else None,
+        on_tool_args_delta=reject_delta if failure == "arguments" else None,
+    )
+    if failure == "create":
+        assert events == ["create", "close", "create", "closed_stream"]
+        assert result.finish_reason == "stop"
+    else:
+        assert result.finish_reason == "error"
+        assert events.count("create") == 1 and events[-1] == "closed_stream"
+        assert not is_forced_tool_choice_disabled_at_runtime("deepseek", "deepseek-v4-flash")

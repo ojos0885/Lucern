@@ -61,6 +61,7 @@ from deeptutor.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
 )
 from deeptutor.services.llm.request_compat import (
+    close_rejected_response,
     is_forced_tool_choice_unsupported,
     is_response_format_unsupported,
 )
@@ -623,7 +624,7 @@ class OpenAICompatProvider(LLMProvider):
         raw_tool_calls: list[dict[str, Any]] = []
         prompt_tokens = 0
         completion_tokens = 0
-        finish_reason = "stop"
+        finish_reason = "interrupted" if stream else "stop"
 
         def _handle_ollama_400(err_body: str) -> bool:
             err_l = (err_body or "").lower()
@@ -691,6 +692,9 @@ class OpenAICompatProvider(LLMProvider):
                                 continue
                             if not isinstance(chunk, dict):
                                 continue
+                            if chunk.get("error"):
+                                finish_reason = "error"
+                                break
                             msg = chunk.get("message") if isinstance(chunk.get("message"), dict) else {}
                             delta_c = str(msg.get("content") or "")
                             if delta_c:
@@ -712,7 +716,7 @@ class OpenAICompatProvider(LLMProvider):
                         break
 
         parsed_tcs: list[ToolCallRequest] = []
-        for idx, tc in enumerate(raw_tool_calls):
+        for idx, tc in enumerate(raw_tool_calls if finish_reason in {"stop", "tool_calls"} else []):
             if not isinstance(tc, dict):
                 continue
             fn = tc.get("function") if isinstance(tc.get("function"), dict) else {}
@@ -977,6 +981,7 @@ class OpenAICompatProvider(LLMProvider):
             return await self._create_with_key_rotation(create, request_body)
         except Exception as exc:
             if self._is_prompt_cache_rejection(exc):
+                await close_rejected_response(exc)
                 return await self._retry_without_prompt_cache(model_name, request_body, create)
             item_index = self._rejected_input_item_status_index(exc)
             if item_index is None:
@@ -984,12 +989,14 @@ class OpenAICompatProvider(LLMProvider):
             retry_body = self._responses_body_without_input_message_status(request_body, item_index)
             if retry_body is None:
                 raise
+            await close_rejected_response(exc)
             self._responses_without_message_status_models.add(model_name)
             try:
                 return await self._create_with_key_rotation(create, retry_body)
             except Exception as retry_exc:
                 if not self._is_prompt_cache_rejection(retry_exc):
                     raise
+                await close_rejected_response(retry_exc)
                 return await self._retry_without_prompt_cache(model_name, retry_body, create)
 
     async def _retry_without_prompt_cache(
@@ -1299,7 +1306,7 @@ class OpenAICompatProvider(LLMProvider):
         content_parts: list[str] = []
         reasoning_parts: list[str] = []
         tc_bufs: dict[int, dict[str, Any]] = {}
-        finish_reason = "stop"
+        finish_reason = "interrupted"
         usage: dict[str, int] = {}
         reported_model = None
 
@@ -1309,6 +1316,9 @@ class OpenAICompatProvider(LLMProvider):
                 content_parts.append(chunk)
                 continue
 
+            if getattr(chunk, "error", None):
+                finish_reason = "error"
+                continue
             if not chunk.choices:
                 usage = cls._extract_usage(chunk) or usage
                 continue
@@ -1325,8 +1335,11 @@ class OpenAICompatProvider(LLMProvider):
                 usage = delta_usage
             choice = chunk.choices[0]
             ch_finish_reason = getattr(choice, "finish_reason", None)
-            if ch_finish_reason:
-                finish_reason = ch_finish_reason
+            if ch_finish_reason and finish_reason != "error":
+                finish_reason = str(ch_finish_reason).strip().lower() or "interrupted"
+            if finish_reason in {"error", "failed"}:
+                finish_reason = "error"
+                continue
             delta = getattr(choice, "delta", None)
             if delta and getattr(delta, "content", None):
                 content_parts.append(delta.content)
@@ -1352,6 +1365,7 @@ class OpenAICompatProvider(LLMProvider):
                     arguments=json_repair.loads(b["arguments"]) if b["arguments"] else {},
                 )
                 for _, b in sorted(tc_bufs.items())
+                if finish_reason in {"stop", "tool_calls"}
             ],
             finish_reason=finish_reason,
             usage=usage,
@@ -1403,6 +1417,7 @@ class OpenAICompatProvider(LLMProvider):
         tool_choice: str | dict[str, Any] | None = None,
         **extra_kwargs: Any,
     ) -> LLMResponse:
+        rejection = None
         try:
             if self._should_use_responses_api(model, reasoning_effort, tools):
                 try:
@@ -1418,20 +1433,26 @@ class OpenAICompatProvider(LLMProvider):
                     body.update(adapt_chat_kwargs_to_responses(extra_kwargs))
                     if self._gpt6_policy_applies(model):
                         apply_gpt6_request_policy(body, model or self.default_model, responses=True)
-                    result = parse_response_output(
-                        await self._create_responses_with_status_retry(body)
-                    )
+                    try:
+                        raw_response = await self._create_responses_with_status_retry(body)
+                    except Exception as exc:
+                        rejection = exc
+                        raise
+                    result = parse_response_output(raw_response)
                     self._record_responses_success(model, reasoning_effort)
                     return result
                 except LLMOperationPaused:
                     raise
                 except Exception as responses_error:
+                    if rejection is not responses_error or is_forced_tool_choice_unsupported(responses_error):
+                        raise
                     if self._spec and self._spec.name == "github_copilot":
                         raise
                     if self._wire_api == "responses" or self._requires_responses_tools(model, reasoning_effort, tools):
                         raise
                     if not self._should_fallback_from_responses_error(responses_error):
                         raise
+                    await close_rejected_response(responses_error)
                     self._record_responses_failure(model, reasoning_effort)
 
             request_kwargs = self._build_kwargs(
@@ -1461,12 +1482,11 @@ class OpenAICompatProvider(LLMProvider):
                 if native_resp is not None:
                     return native_resp
             try:
-                return self._parse(
-                    await self._create_with_key_rotation(
-                        self._client.chat.completions.create, request_kwargs
-                    )
+                raw_response = await self._create_with_key_rotation(
+                    self._client.chat.completions.create, request_kwargs
                 )
             except Exception as exc:
+                rejection = exc
                 if request_kwargs.get(
                     "response_format"
                 ) is not None and self._is_response_format_error(exc):
@@ -1479,6 +1499,7 @@ class OpenAICompatProvider(LLMProvider):
                         mode=rf_mode,
                         base_url=getattr(self, "_effective_base", None),
                     )
+                    await close_rejected_response(exc)
                     retry_kwargs = dict(request_kwargs)
                     retry_kwargs.pop("response_format", None)
                     return self._parse(
@@ -1487,8 +1508,10 @@ class OpenAICompatProvider(LLMProvider):
                         )
                     )
                 raise
+            return self._parse(raw_response)
         except Exception as e:
-            if self._note_forced_tool_choice_rejected(e, tool_choice, model):
+            if rejection is e and self._note_forced_tool_choice_rejected(e, tool_choice, model):
+                await close_rejected_response(e)
                 # ``"required"`` cannot be refused for the same reason, so this
                 # retries at most once.
                 return await self.chat(
@@ -1501,7 +1524,8 @@ class OpenAICompatProvider(LLMProvider):
                     "required",
                     **extra_kwargs,
                 )
-            if tools and self._is_tool_format_error(e):
+            if rejection is e and tools and self._is_tool_format_error(e):
+                await close_rejected_response(e)
                 return await self.chat_stream(
                     messages,
                     tools,
@@ -1562,6 +1586,8 @@ class OpenAICompatProvider(LLMProvider):
         progress = StreamProgressBudget(open_timeout_s, idle_timeout_s)
         stream = None
         responses_stream = None
+        stream_iter = None
+        rejection = None
         try:
             if self._should_use_ollama_native_api():
                 native_stream_resp = await self._call_ollama_native(
@@ -1623,6 +1649,7 @@ class OpenAICompatProvider(LLMProvider):
                             timeout=progress.remaining(),
                         )
                     except Exception as exc:
+                        rejection = exc
                         from deeptutor.services.llm.request_compat import (
                             is_transient_transport_error,
                         )
@@ -1750,12 +1777,15 @@ class OpenAICompatProvider(LLMProvider):
                 except LLMOperationPaused:
                     raise
                 except Exception as responses_error:
+                    if stream is not None or rejection is not responses_error or is_forced_tool_choice_unsupported(responses_error):
+                        raise
                     if self._spec and self._spec.name == "github_copilot":
                         raise
                     if self._wire_api == "responses" or self._requires_responses_tools(model, reasoning_effort, tools):
                         raise
                     if not self._should_fallback_from_responses_error(responses_error):
                         raise
+                    await close_rejected_response(responses_error)
                     self._record_responses_failure(model, reasoning_effort)
 
             request_kwargs["stream"] = True
@@ -1769,6 +1799,7 @@ class OpenAICompatProvider(LLMProvider):
                     timeout=progress.remaining(),
                 )
             except Exception as exc:
+                rejection = exc
                 if request_kwargs.get(
                     "response_format"
                 ) is not None and self._is_response_format_error(exc):
@@ -1781,6 +1812,7 @@ class OpenAICompatProvider(LLMProvider):
                         mode=rf_mode,
                         base_url=getattr(self, "_effective_base", None),
                     )
+                    await close_rejected_response(exc)
                     retry_kwargs = dict(request_kwargs)
                     retry_kwargs.pop("response_format", None)
                     stream = await asyncio.wait_for(
@@ -1811,7 +1843,11 @@ class OpenAICompatProvider(LLMProvider):
                     break
                 chunks.append(chunk)
                 progress.observe(chunk)
+                if getattr(chunk, "error", None):
+                    break
                 if chunk.choices:
+                    if getattr(chunk.choices[0], "finish_reason", None) in {"error", "failed"}:
+                        break
                     delta = chunk.choices[0].delta
                     if on_reasoning_delta and delta is not None:
                         reasoning_text = getattr(delta, "reasoning_content", None) or getattr(
@@ -1832,7 +1868,10 @@ class OpenAICompatProvider(LLMProvider):
                                     buffered["name"],
                                     buffered["arguments"],
                                 )
-            return self._parse_chunks(chunks)
+            response = self._parse_chunks(chunks)
+            if response.finish_reason == "error":
+                response.provider_specific_fields["stream_opened"] = True
+            return response
         except LLMOperationPaused:
             raise
         except asyncio.TimeoutError:
@@ -1842,14 +1881,12 @@ class OpenAICompatProvider(LLMProvider):
                     if stream is None else
                     "Error calling LLM: stream stalled while waiting for model output"
                 ),
+                provider_specific_fields={"stream_opened": stream is not None},
                 finish_reason="error",
             )
         except Exception as e:
-            if self._note_forced_tool_choice_rejected(e, tool_choice, model):
-                # Safe to replay: the refusal happens when the request is
-                # created, so no part of a response has been streamed yet.
-                # ``"required"`` cannot be refused for the same reason, so
-                # this retries at most once.
+            if stream is None and rejection is e and self._note_forced_tool_choice_rejected(e, tool_choice, model):
+                await close_rejected_response(e)
                 return await self.chat_stream(
                     messages,
                     tools,
@@ -1863,20 +1900,20 @@ class OpenAICompatProvider(LLMProvider):
                     on_tool_args_delta,
                     **extra_kwargs,
                 )
-            return self._handle_error(e)
+            response = self._handle_error(e)
+            if stream is not None:
+                response.provider_specific_fields["stream_opened"] = True
+            return response
 
         finally:
             # Release sockets even after cancellation or a partially delivered
             # response. A stalled stream must not hold pooled connections open.
             if stream is not responses_stream:
-                close = getattr(stream, "close", None) or getattr(stream, "aclose", None)
-                if callable(close):
-                    try:
-                        closed = close()
-                        if inspect.isawaitable(closed):
-                            await asyncio.wait_for(closed, timeout=5)
-                    except Exception:
-                        logger.debug("Unable to close completed provider stream")
+                from deeptutor.core.stream_cleanup import close_stream
+
+                if stream_iter is not stream:
+                    await close_stream(stream_iter)
+                await close_stream(stream)
 
     def get_default_model(self) -> str:
         return self.default_model

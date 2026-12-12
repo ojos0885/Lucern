@@ -19,6 +19,7 @@ class TurnEngine:
     async def execute(self, context: UnifiedContext) -> AsyncIterator[StreamEvent]:
         # Lazy loading avoids provider/plugin import side effects at process
         # boot and leaves one stable patch point for tests and embedders.
+        from deeptutor.core.stream_cleanup import owned_stream
         from deeptutor.runtime.memory_reclaim import interactive_memory_scope
         from deeptutor.runtime.orchestrator import ChatOrchestrator
 
@@ -28,8 +29,9 @@ class TurnEngine:
                 if self.capability_registry is None
                 else ChatOrchestrator(capability_registry=self.capability_registry)
             )
-            async for event in orchestrator.handle(context):
-                yield event
+            async with owned_stream(orchestrator.handle(context)) as events:
+                async for event in events:
+                    yield event
 
 
 _default_engine: TurnEngine | None = None

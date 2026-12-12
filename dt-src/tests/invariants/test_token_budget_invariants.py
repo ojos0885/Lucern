@@ -171,3 +171,33 @@ def test_audio_lru_counts_two_workspaces_of_one_owner(tmp_path):
     audio_cache_prune(dirs[1], now=102, max_bytes=6)
     assert not (dirs[0] / "sample.mp3").exists()
     assert (dirs[1] / "sample.mp3").read_bytes() == b"audio"
+
+
+def test_total_only_unknown_and_hard_stop_retains_exposure(tmp_path):
+    from deeptutor.services.llm.billing_prices import settle_billing
+    from deeptutor.services.llm.usage_frame import usage_breakdown
+
+    db = tmp_path / "usage.sqlite3"
+    policy = {"currency": "CNY", "amount": "1", "timezone": "UTC", "hard_stop": True}
+    first = call("one", 100)
+    counts = usage_breakdown(usage_breakdown({"total_tokens": 900}))
+    assert counts["total_tokens"] == 900 and "reasoning_tokens" not in counts
+    cost = settle_billing(first["billing"], counts, False)
+    assert cost["state"] == "unknown" and cost["reason"] == "usage_split_unknown"
+    assert cost["cost"] is None
+    for price, bound, reason in [
+        (None, 10, "price_unknown"),
+        ({**first["billing"]["price"], "currency": "USD"}, 10, "currency_mismatch"),
+        (first["billing"]["price"], None, "limit_required"),
+    ]:
+        attempt = {**first, "billing": {**first["billing"], "price": price}}
+        with pytest.raises(BudgetExceeded, match=reason):
+            usage_ledger.record_call_started(db, {**attempt, "_budget": (policy, 1, bound)}, started_at=100)
+    usage_ledger.record_call_started(db, {**first, "_budget": (policy, 1, 600000)}, started_at=100)
+    usage_ledger.record_call(db, {**first, **counts}, started_at=100)
+    usage_ledger.record_call(db, first, started_at=100)
+    assert usage_ledger.unresolved_call_records(0, 1000, path=db) == []
+    with pytest.raises(BudgetExceeded, match="monthly"):
+        usage_ledger.record_call_started(
+            db, {**call("next", 101), "_budget": (policy, 1, 600000)}, started_at=101
+        )
