@@ -4283,6 +4283,20 @@ def verify_math_school_answer(
                 return _make_math_fail("jm_rational_eq_extraneous", "未检验分母不为零，保留了增根。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
             return _make_math_fail(_default_error_code(raw_bare_checker, subject_id), "多分支解不匹配。", subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh)
 
+    if "!=" in exp_norm or "!=" in ans_norm:
+        # Keep prose and compound conditions intact. Only two single non-equalities
+        # may be compared through their complementary equations.
+        if exp_norm == ans_norm or (
+            all("!=" in side and side.count("=") == 1 for side in (exp_norm, ans_norm))
+            and _eq_equiv_parsed(exp_norm.replace("!=", "="), ans_norm.replace("!=", "="))
+        ):
+            return _sv_ok("不等关系的排除条件一致。", exp_raw, ans_raw)
+        return _make_math_fail(
+            _default_error_code(raw_bare_checker, subject_id),
+            "请核对不等关系两侧的表达式和排除条件。",
+            subject_id=subject_id, bare_checker=raw_bare_checker, zh=zh,
+        )
+
     if _INEQ_OP_RE.search(exp_norm) and _INEQ_OP_RE.search(ans_norm):
         ineq_ok = _inequalities_equiv(
             exp_norm,

@@ -263,32 +263,44 @@ def math_verify_equivalent(expected: str, answer: str) -> bool | None:
         return None
 
 
-def _reference_candidates(
-    expected: str,
-    answer: str,
-    *,
-    subject_id: str = "",
-    verifier_plugin: str = "",
-    checker: str = "",
-    answer_type: str = "",
-) -> list[str]:
-    """Accept a right-hand side alone: reference 'dy/dx = -x/y', answer '-x/y'."""
-    if answer_type == "equation":
-        return [expected]
-    if _is_chem_context(
-        expected,
-        answer,
-        subject_id=subject_id,
-        verifier_plugin=verifier_plugin,
-        checker=checker,
-    ):
-        return [expected]
-    cands = [expected]
-    if expected.count("=") == 1 and "=" not in answer:
-        rhs = expected.split("=", 1)[1].strip()
-        if rhs:
-            cands.append(rhs)
-    return cands
+def _prepare_math_pair(expected: str, answer: str, answer_type: str) -> tuple[str, str] | GradeResult:
+    """Decide which labels can be omitted before numeric or domain parsers run."""
+    from .answers import invalid_numeric_literal, normalize_digit_groups
+    from .math_verifier import _is_deriv_lhs, _split_math_lhs
+
+    if any(invalid_numeric_literal(raw) for raw in (expected, answer)):
+        return GradeResult(None, "undetermined", "invalid_numeric_literal")
+    expected, answer = normalize_digit_groups(expected), normalize_digit_groups(answer)
+    if not ("=" in expected or "=" in answer) or re.search(r"[<>!=]=|==", expected + " " + answer):
+        return expected, answer
+
+    if expected.count("=") > 1:
+        # A list of roots for one variable may be answered as a set. Preserve
+        # explicit variable names before the branch parser drops their labels.
+        from .stem_verifiers.math_school import _split_solution_branches
+
+        if _split_solution_branches(expected) and _split_solution_branches(answer):
+            if "=" not in answer and answer_type != "equation":
+                return expected, answer
+            labels = r"\b([A-Za-z])(?:_(?:\{\d+\}|\d+)|\d+)?\s*="
+            if set(re.findall(labels, expected)) != set(re.findall(labels, answer)):
+                return GradeResult(False, "exact", "assignment_mismatch")
+
+    exp_label, exp_value = _split_math_lhs(expected)
+    ans_label, ans_value = _split_math_lhs(answer)
+    if "=" in expected and "=" in answer:
+        # A derivative assignment is a named value. Ordinary equations keep both sides.
+        if _is_deriv_lhs(exp_label) or _is_deriv_lhs(ans_label):
+            if exp_label != ans_label:
+                return GradeResult(False, "exact", "assignment_mismatch")
+            return exp_value, ans_value
+        return expected, answer
+
+    label = exp_label or ans_label
+    declared_value = answer_type in {"numeric", "calculation", "assignment", "value", "evaluation"}
+    if answer_type != "equation" and label and (_is_deriv_lhs(label) or declared_value):
+        return exp_value, ans_value
+    return GradeResult(False, "exact", "equation_required")
 
 
 def _is_fragment(expected_folded: str, answer_folded: str) -> bool:
@@ -411,7 +423,7 @@ def grade_deterministic(
         grade_python_code,
         looks_like_python_code_task,
     )
-    from .math_verifier import _split_math_lhs, check_symbolic_equivalence
+    from .math_verifier import _has_oversized_sci_exp, check_symbolic_equivalence
     from .stem_verifiers.chemistry import parse_species
 
     exp_raw = (expected or "").strip()
@@ -446,24 +458,29 @@ def grade_deterministic(
         question=question,
     )
     has_scripts = bool(_UNICODE_SCRIPT_RE.search(exp_raw) or _UNICODE_SCRIPT_RE.search(act_raw))
+    if not subject_id and not verifier_plugin and not checker and (
+        has_scripts or re.search(r"[A-Z][a-z]?_\{?\d", exp_raw + " " + act_raw)
+    ):
+        # Without subject metadata, compare explicit chemical notation before a
+        # mathematical parser can reinterpret a subscript as an identifier.
+        expected_species, actual_species = parse_species(exp_raw), parse_species(act_raw)
+        if expected_species is not None and actual_species is not None:
+            matched = expected_species == actual_species
+            return GradeResult(matched, "exact", "species_match" if matched else "chemistry_mismatch")
     preserve_case = is_chem or _is_bare_chem_species_pair(exp_raw, act_raw)
     preserve_scripts = is_chem or has_scripts
 
-    candidates = _reference_candidates(
-        exp_raw,
-        act_raw,
-        subject_id=subject_id,
-        verifier_plugin=verifier_plugin,
-        checker=checker,
-        answer_type=answer_type,
-    )
-    act_f = _fold(act_raw, preserve_case=preserve_case, preserve_scripts=preserve_scripts)
-    for cand in candidates:
-        cand_f = _fold(cand, preserve_case=preserve_case, preserve_scripts=preserve_scripts)
-        if cand_f and cand_f == act_f:
-            return GradeResult(True, "exact")
+    if not is_chem:
+        pair = _prepare_math_pair(exp_raw, act_raw, answer_type)
+        if isinstance(pair, GradeResult):
+            return pair
+        exp_raw, act_raw = pair
 
+    act_f = _fold(act_raw, preserve_case=preserve_case, preserve_scripts=preserve_scripts)
     exp_f = _fold(exp_raw, preserve_case=preserve_case, preserve_scripts=preserve_scripts)
+    if exp_f and exp_f == act_f:
+        return GradeResult(True, "exact")
+
     if not is_chem and answer_type != "equation":
         exp_bool, act_bool = exp_f.upper(), act_f.upper()
         true_set = _TRUE_TOKENS if answer_type == "true_false" else _UNAMBIGUOUS_TRUE_TOKENS
@@ -519,58 +536,36 @@ def grade_deterministic(
         if stem_res is not None and stem_res.passed is not None:
             return _stem_res_to_grade(stem_res)
 
-    if not is_chem and answer_type != "equation":
-        exp_lhs, _ = _split_math_lhs(exp_f)
-        act_lhs, _ = _split_math_lhs(act_f)
-        if exp_lhs and act_lhs and exp_lhs != act_lhs:
-            return GradeResult(False, "exact", "assignment_mismatch")
+    exp_num, act_num = _parse_numeric_equivalent(exp_raw), _parse_numeric_equivalent(act_raw)
+    if exp_num is not None and act_num is not None:
+        return GradeResult(exp_num == act_num, "numeric")
 
-    act_num = _parse_numeric_equivalent(act_raw)
-    for cand in candidates:
-        exp_num = _parse_numeric_equivalent(cand)
-        if exp_num is not None and act_num is not None:
-            return GradeResult(exp_num == act_num, "numeric")
-
-    if not is_chem and _is_fragment(exp_f, act_f):
+    # Wording fragments are not mathematical counterexamples. An expression
+    # such as x can be the complete simplification of a longer reference.
+    wording = _is_plain_words(exp_raw) or _is_plain_words(act_raw) or _CJK_RE.search(exp_f + act_f)
+    if not is_chem and wording and _is_fragment(exp_f, act_f):
         return GradeResult(False, "exact", "fragment_of_reference")
 
     if not allow_sympy:
         return GradeResult(None, "undetermined")
 
-    # Boundary A: never let SymPy / Math-Verify treat chemical formulas or equations as scalar multiplication.
+    # Never interpret chemical formulas as scalar multiplication.
     if is_chem or _is_bare_chem_species_pair(exp_raw, act_raw):
-        return GradeResult(False if exp_raw != act_raw else True, "exact", "chemistry_mismatch" if exp_raw != act_raw else "")
-
-    mv_false = False
-    for cand in candidates:
-        mv = math_verify_equivalent(cand, act_raw)
-        if mv is True:
-            return GradeResult(True, "math_verify")
-        mv_false = mv_false or mv is False
+        return GradeResult(False, "exact", "chemistry_mismatch")
 
     if _is_plain_words(exp_raw) or _is_plain_words(act_raw):
-        # Wording answers ("continuity" vs "continuous") are a semantic judgement.
         return GradeResult(None, "undetermined")
 
-    sym_false_reason = ""
-    for cand in candidates:
-        sym, reason = check_symbolic_equivalence(act_raw, cand)
-        if sym is None and answer_type != "equation" and cand.count("=") == 1 and act_raw.count("=") == 1:
-            c_lhs, c_rhs = cand.split("=", 1)
-            a_lhs, a_rhs = act_raw.split("=", 1)
-            if (
-                re.fullmatch(r"[A-Za-z][A-Za-z0-9_\\'()\[\]{}\s]{0,24}", c_lhs.strip())
-                and _fold(c_lhs) == _fold(a_lhs)
-            ):
-                sym, reason = check_symbolic_equivalence(a_rhs.strip(), c_rhs.strip())
-        if sym is True:
-            return GradeResult(True, "sympy", reason)
-        if sym is False and not sym_false_reason:
-            sym_false_reason = reason or "symbolic_mismatch"
-    if sym_false_reason:
-        return GradeResult(False, "sympy", sym_false_reason)
-    if mv_false:
-        return GradeResult(False, "math_verify")
+    # Math-Verify may extract just one side of a relation. Compare the whole
+    # equation (including the variables and domain) with our relation parser.
+    relation = "=" in exp_raw or "=" in act_raw
+    sym, reason = check_symbolic_equivalence(act_raw, exp_raw, strip_lhs=False)
+    if sym is not None:
+        return GradeResult(sym, "sympy", reason)
+    if not relation and not _has_oversized_sci_exp(exp_raw + " " + act_raw):
+        mv = math_verify_equivalent(exp_raw, act_raw)
+        if mv is not None:
+            return GradeResult(mv, "math_verify")
 
     # Fallback domain verifier for intervals/sets/multi-root branches skipped by math_verifier
     if _needs_fallback_stem_dispatch(exp_raw, act_raw, subject_id, verifier_plugin, checker):
@@ -873,6 +868,19 @@ def evaluate_deterministic_quiz_grade(
                 "detail": "wrong_choice_option",
             }
 
+    if not is_chem:
+        pair = _prepare_math_pair(expected, submitted, qtype)
+        if isinstance(pair, GradeResult):
+            if pair.correct is None:
+                return None
+            return {
+                "verdict": "incorrect",
+                "category": "condition_missing",
+                "method": "deterministic_sympy",
+                "detail": pair.feedback,
+            }
+        expected, submitted = pair
+
     # 3. Domain-boundary STEM verifiers (units, chem balancing, bio fractions/strands, m x n matrices)
     if (
         subject_id
@@ -912,7 +920,7 @@ def evaluate_deterministic_quiz_grade(
     try:
         from .math_verifier import check_symbolic_equivalence
 
-        sym_verdict, sym_reason = check_symbolic_equivalence(submitted, expected)
+        sym_verdict, sym_reason = check_symbolic_equivalence(submitted, expected, strip_lhs=False)
     except Exception:  # noqa: BLE001
         sym_verdict, sym_reason = None, ""
 

@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.reading.models import MaterialNotFound
+from deeptutor.reading.models import MaterialNotFound, ReadingError
 from deeptutor.reading.socratic_drill import SocraticDrillService
 from deeptutor.reading.store import ReadingStore
 from deeptutor.services.practice.card_inbox import DAILY_SOFT_CAP

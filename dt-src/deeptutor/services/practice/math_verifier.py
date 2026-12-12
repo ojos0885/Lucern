@@ -583,7 +583,7 @@ _LEIBNIZ_FRAC_RE = re.compile(
     r"^\\(?:d|t)?frac\s*\{\s*d(?:\^\{?(\d+)\}?)?\s*([A-Za-z])\s*\}\s*\{\s*d\s*([A-Za-z])(?:\^\{?(\d+)\}?)?\s*\}$"
 )
 _LEIBNIZ_SLASH_RE = re.compile(
-    r"^d(?:\^\{?(\d+)\}?)?\s*([A-Za-z])\s*/\s*d\s*([A-Za-z])(?:\^\{?(\d+)\}?)?$"
+    r"^d(?:\^\{?(\d+)\}?)?\s*([A-Za-z])\s*/\s*d\s*([A-Za-z]|\\[A-Za-z]+)(?:\^\{?(\d+)\}?)?$"
 )
 _LEIBNIZ_OP_RE = re.compile(
     r"^(?:\\(?:d|t)?frac\s*\{\s*d(?:\^\{?(\d+)\}?)?\s*\}\s*\{\s*d\s*([A-Za-z])(?:\^\{?(\d+)\}?)?\s*\}"
@@ -600,7 +600,7 @@ _PARTIAL_OP_RE = re.compile(
     r"|\\partial(?:\^\{?(\d+)\}?)?\s*/\s*\\partial\s*([A-Za-z])(?:\^\{?(\d+)\}?)?)\s*(?:\(\s*([A-Za-z])\s*\)|([A-Za-z]))$"
 )
 _FN_PRIME_LHS_RE = re.compile(
-    r"^([fghpqFGH])('+?)\(\s*([A-Za-z])\s*\)$"
+    rf"^([fghpqFGH])('+?)\(\s*([A-Za-z]|\\(?:{_GREEK_CMD_ALT}))\s*\)$"
 )
 _DERIV_LHS_RE = re.compile(
     r"^(?:\\(?:d|t)?frac\s*\{\s*d(?:\^\{?\d+\}?)?\s*[A-Za-z]\s*\}\s*\{\s*d\s*[A-Za-z](?:\^\{?\d+\}?)?\s*\}"
@@ -1700,8 +1700,13 @@ def check_symbolic_equivalence(
                  (returns reason `"constant_offset"` when derivatives match — e.g. missing `+C`!)
       - `None`: unsupported input or inconclusive comparison (fall back to AI rubric grading)
     """
+    from .answers import _parse_numeric_equivalent, invalid_numeric_literal, normalize_digit_groups
+
     a_lhs, a_clean = _split_math_lhs(student_raw, strip_lhs=strip_lhs)
     b_lhs, b_clean = _split_math_lhs(expected_raw, strip_lhs=strip_lhs)
+    if invalid_numeric_literal(a_clean) or invalid_numeric_literal(b_clean):
+        return None, ""
+    a_clean, b_clean = normalize_digit_groups(a_clean), normalize_digit_groups(b_clean)
     if not a_clean or not b_clean:
         return None, ""
     if a_lhs and b_lhs and a_lhs != b_lhs:
@@ -1713,6 +1718,11 @@ def check_symbolic_equivalence(
         or _has_oversized_sci_exp(b_clean)
     ):
         return None, ""
+
+    # Fractions and finite decimal literals have an exact comparison even offline.
+    a_num, b_num = _parse_numeric_equivalent(a_clean), _parse_numeric_equivalent(b_clean)
+    if a_num is not None and b_num is not None:
+        return (True, "exact_symbolic") if a_num == b_num else (False, "symbolic_mismatch")
 
     a_has_eq = "=" in a_clean and not re.search(r"[<>!=]=|==", a_clean)
     b_has_eq = "=" in b_clean and not re.search(r"[<>!=]=|==", b_clean)

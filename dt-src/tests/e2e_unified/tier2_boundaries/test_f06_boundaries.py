@@ -225,7 +225,7 @@ def test_f06_socratic_drill_paper_misconception_and_slip_zero_fsrs(
     assert drill["track"] == "paper"
     item0 = drill["items"][0]
 
-    # Trigger skip / misconception on item 0 -> routes strictly to paper_note (0 FSRS)
+    # Skipping is not evidence of a misconception, including in the paper track.
     ans_skip = client.post(
         f"/api/reading/socratic-drills/{drill['drill_id']}/answer",
         headers=headers,
@@ -234,8 +234,17 @@ def test_f06_socratic_drill_paper_misconception_and_slip_zero_fsrs(
     assert ans_skip.status_code == 200, ans_skip.text
     res0 = ans_skip.json()
     assert res0["needs_followup"] is False
-    assert res0["routed_destination"] == "paper_note"
+    assert res0["verdict"] == "unclear"
+    assert res0["routed_destination"] == "none"
+    assert res0["routed_ref_id"] == ""
+    assert res0["session"]["items"][0]["blindspot_summary"] == ""
     assert res0["unlocked_next"] is True
+    skipped_memory = client.post(
+        f"/api/reading/socratic-drills/{drill['drill_id']}/opt-in-memory",
+        headers=headers,
+        json={"item_ids": [item0["item_id"]]},
+    )
+    assert skipped_memory.status_code == 400
 
     # Trigger careless slip on item 1 -> routes strictly to none (0 FSRS)
     item1 = res0["session"]["items"][1]
@@ -247,6 +256,17 @@ def test_f06_socratic_drill_paper_misconception_and_slip_zero_fsrs(
     assert ans_slip.status_code == 200, ans_slip.text
     res1 = ans_slip.json()
     assert res1["routed_destination"] == "none"
+
+    # A confirmed misconception still goes to the paper note without a review row.
+    item2 = res1["session"]["items"][2]
+    confirmed = client.post(
+        f"/api/reading/socratic-drills/{drill['drill_id']}/answer",
+        headers=headers,
+        json={"item_id": item2["item_id"], "answer_text": "The gradients explode.", "input_mode": "text"},
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["verdict"] == "misconception"
+    assert confirmed.json()["routed_destination"] == "paper_note"
 
     db_path = get_sqlite_session_store().db_path
     assert db_path.is_file()

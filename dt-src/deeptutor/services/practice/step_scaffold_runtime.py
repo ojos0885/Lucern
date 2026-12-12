@@ -24,7 +24,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 import copy
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
 import hashlib
 import html as html_lib
 import json
@@ -725,6 +724,13 @@ def _grade_step_answer(
         for k, v in (distractor_misconceptions or {}).items()
         if str(k).strip() and str(v).strip()
     }
+    from .grading import GradeResult, _fold, _prepare_math_pair
+
+    if not is_chem and answer_type in {"numeric", "symbolic", "equation"}:
+        pair = _prepare_math_pair(expected_answer, user_answer, answer_type)
+        if isinstance(pair, GradeResult):
+            return _StepGradeResult(is_correct=False, misconception_code="", grading_tier=pair.tier)
+        expected_answer, user_answer = pair
     res = dispatch_stem_answer(
         expected_answer,
         user_answer,
@@ -765,16 +771,17 @@ def _grade_step_answer(
                 ans_num_str = ans_num_str[: -len(unit_suffix)].strip()
             if exp_num_str.endswith(unit_suffix):
                 exp_num_str = exp_num_str[: -len(unit_suffix)].strip()
-        try:
-            ok = abs(Decimal(ans_num_str) - Decimal(exp_num_str)) <= Decimal("1e-6")
-            return _StepGradeResult(is_correct=ok, misconception_code="", grading_tier="deterministic")
-        except InvalidOperation:
-            pass
+        from .answers import _parse_numeric_equivalent
+
+        ans_num = _parse_numeric_equivalent(ans_num_str)
+        exp_num = _parse_numeric_equivalent(exp_num_str)
+        if ans_num is not None and exp_num is not None:
+            return _StepGradeResult(is_correct=ans_num == exp_num, misconception_code="", grading_tier="deterministic")
 
     if is_chem:
         ok = bool(ans_clean) and ans_clean == exp_clean
     else:
-        ok = bool(ans_clean) and re.sub(r"\s+", "", ans_clean) == re.sub(r"\s+", "", exp_clean)
+        ok = bool(ans_clean) and _fold(ans_clean, preserve_case=True) == _fold(exp_clean, preserve_case=True)
     return _StepGradeResult(is_correct=ok, misconception_code="", grading_tier="deterministic")
 
 

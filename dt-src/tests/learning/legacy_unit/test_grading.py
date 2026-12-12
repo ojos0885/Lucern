@@ -38,8 +38,9 @@ class TestShortGrading:
         assert grade_answer("photosynthesis", "photosynthesis", "short") is True
 
     def test_short_fuzzy_pass(self):
-        # "photosynthesi" vs "photosynthesis" — high similarity
-        assert grade_answer("photosynthesi", "photosynthesis", "short") is True
+        # Internal typos remain tolerable, but a prefix alone is not a complete answer.
+        assert grade_answer("photosynthexis", "photosynthesis", "short") is True
+        assert grade_answer("photosynthesi", "photosynthesis", "short") is False
 
     def test_short_fuzzy_fail(self):
         assert grade_answer("completely different", "photosynthesis", "short") is False

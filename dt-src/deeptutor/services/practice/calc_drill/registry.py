@@ -390,6 +390,8 @@ def grade_attempt(
         hint_zh = ""
         feedback_zh = "计算完全正确！继续保持节奏。"
     else:
+        from ..step_verifier import _scrub_spoiler
+
         cand_code = str(raw_code or prob.primary_misconception_code)
         m_code = cand_code if cand_code in MISCONCEPTION_TAXONOMY else prob.primary_misconception_code
         meta = get_misconception_meta(m_code)
@@ -399,6 +401,9 @@ def grade_attempt(
         else:
             hint_zh = prob.hint_zh
             feedback_zh = f"请核对解题步骤：{prob.hint_zh}"
+        for target in (prob.expected_latex, prob.expected_answer):
+            hint_zh = _scrub_spoiler(hint_zh, target, zh=True)
+            feedback_zh = _scrub_spoiler(feedback_zh, target, zh=True)
 
     st = store or CalcDrillStore()
     progress = st.record_attempt(
@@ -422,7 +427,7 @@ def grade_attempt(
         "seed": int(seed),
         "misconception_code": m_code,
         "zero_spoiler_hint_zh": hint_zh,
-        "expected_latex": prob.expected_latex,
+        "expected_latex": prob.expected_latex if passed else "",
         "feedback_zh": feedback_zh,
         "level_progress": progress,
         "mutates_learner_kc_state": False,

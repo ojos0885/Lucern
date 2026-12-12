@@ -159,6 +159,66 @@ def _prefix_is_negated(clause_prefix: str) -> bool:
     return False
 
 
+_DIRECTION_PAIRS = (
+    (r"正比|正相关|\bdirectly proportional\b", r"反比|负相关|\binversely proportional\b"),
+    (r"增大|增加|上升|升高|增多|\bincreas\w*", r"减小|减少|下降|降低|变小|\bdecreas\w*"),
+    (r"充分条件|\bsufficient\b", r"必要条件|\bnecessary\b"),
+)
+
+
+def has_negation(text: str) -> bool:
+    """Use the same predicate and non-negating compound masks as open responses."""
+    return _prefix_is_negated(text.replace("’", "'")) or bool(
+        re.search(
+            r"(?:说法|结论|判断)?(?:是|为)错(?:误|的)|恰好相反|"
+            r"\b(?:neither|nor|none|nothing|nowhere|false|wrong|incorrect|[a-z]+n['’]t)\b",
+            text,
+            re.I,
+        )
+    )
+
+
+def polarity_conflict(answer: str, reference: str) -> bool:
+    if has_negation(answer) != has_negation(reference):
+        return True
+    for positive, negative in _DIRECTION_PAIRS:
+        for direction, opposite in ((positive, negative), (negative, positive)):
+            if (
+                re.search(direction, reference, re.I)
+                and not re.search(opposite, reference, re.I)
+                and re.search(opposite, answer, re.I)
+            ):
+                return True
+    return False
+
+
+def is_structured_value(text: str) -> bool:
+    """Separate notation from prose before stripping punctuation or folding case."""
+    value = text.strip()
+    if not value:
+        return False
+    if _UNICODE_SCRIPT_RE.search(value) or re.search(r"[=^_\\$<>±×÷−]", value):
+        return True
+    if _CJK_RE.search(value):
+        return bool(re.fullmatch(r"[+-]?\d+(?:\.\d+)?\s*(?:米|秒|克|牛顿|千克|摩尔)", value))
+    return bool(
+        re.search(r"\d|[+*/%％]", value)
+        or re.fullmatch(r"[A-Za-z]|[A-Za-z]{0,2}[A-Z][A-Za-z]{0,2}", value)
+        or re.search(r"[A-Za-z][A-Z]", value)
+        or re.fullmatch(r"-?[a-zA-Z]\(.*\)|[+-]?[a-zA-Z](?:-[a-zA-Z])?", value)
+    )
+
+
+def incomplete_or_opposite(answer: str, reference: str) -> bool:
+    """A fragment or a contradiction must not be rescued by keyword or fuzzy matching."""
+    def phrase(text: str) -> str:
+        value = text.strip().strip("，,。.!！?？;；:：、\"'“”‘’（）()").strip().casefold()
+        return re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", value)
+
+    actual, target = phrase(answer), phrase(reference)
+    return not actual or (actual != target and actual in target) or polarity_conflict(answer, reference)
+
+
 def _keyword_matched_unnegated(user_raw: str, kw: str, *, case_sensitive: bool) -> bool:
     flags = 0 if case_sensitive else re.IGNORECASE
     for m in re.finditer(re.escape(kw), user_raw, flags):
@@ -196,7 +256,7 @@ def grade_answer(
     user_raw = (user_answer or "").strip()
     expected_raw = (expected_answer or "").strip()
 
-    if not expected_raw:
+    if not expected_raw or not user_raw:
         return False
 
     is_chem = _is_chem_token_or_context(
@@ -207,19 +267,20 @@ def grade_answer(
         checker=checker,
     )
 
+    structured = is_structured_value(expected_raw) or is_structured_value(user_raw)
     if question_type == "choice":
-        if is_chem and not re.fullmatch(r"[A-Ha-h](?:\s*[,，]\s*[A-Ha-h])*", expected_raw):
+        if (is_chem or structured) and not re.fullmatch(r"[A-Ha-h](?:\s*[,，]\s*[A-Ha-h])*", expected_raw):
             return user_raw.replace(" ", "") == expected_raw.replace(" ", "")
         user_norm = user_raw.lower().replace(" ", "")
         expected_norm = expected_raw.lower().replace(" ", "")
         return user_norm == expected_norm
 
-    if question_type == "short":
-        if is_chem:
-            if user_raw == expected_raw:
+    if question_type == "short" or (question_type == "open" and is_structured_value(expected_raw)):
+        if not structured:
+            if user_raw == expected_raw or (not is_chem and user_raw.casefold() == expected_raw.casefold()):
                 return True
-        elif user_raw.lower() == expected_raw.lower():
-            return True
+            if incomplete_or_opposite(user_raw, expected_raw):
+                return False
         # Prefer deterministic symbolic/numeric grading over fuzzy string matching so
         # `0.5` == `1/2` passes and `x^2 - 1` != `x^2 + 1` is never misgraded.
         try:
@@ -239,6 +300,7 @@ def grade_answer(
         # Never fuzzy-match numeric, symbolic, chemical, or CJK factual text via SequenceMatcher!
         if (
             is_chem
+            or structured
             or _CJK_RE.search(expected_raw)
             or _CJK_RE.search(user_raw)
             or re.search(r"[0-9+\-*/^=<>\\]", expected_raw)
@@ -250,6 +312,8 @@ def grade_answer(
         return False
 
     if question_type == "open":
+        if polarity_conflict(user_raw, expected_raw):
+            return False
         keywords = [k.strip() for k in re.split(r"[,;，；。\n]+", expected_raw) if k.strip()]
         if not keywords:
             return False
