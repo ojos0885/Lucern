@@ -21,7 +21,7 @@ import {
   normalizeCampusIntranetOrigin,
   normalizeTrustedSiteHost,
   publicRequest,
-  selectedVideo,
+  committedVideo,
 } from './learning-browser-policy.mjs';
 
 const GUEST_PRELOAD_PATH = fileURLToPath(new URL('./learning-guest-preload.cjs', import.meta.url));
@@ -219,39 +219,79 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     autoBoardEnabled: true,
   };
 
-  // V2-P2 §4.1 & D-VID-3: 0-Token auto-board watcher (NORMAL + playing + visible only)
+  let navigationId = 0;
+  let boardGeneration = 0;
+  let navigating = false;
+  let surfaceVisible = false;
+
+  function currentVideo(seconds = 0) {
+    const wc = view?.webContents;
+    if (!wc || wc.isDestroyed() || failedURL || navigating) return null;
+    const video = committedVideo(wc.getURL(), seconds, policyOpts());
+    return video && { ...video, lectureKey: video.url, navigationId, boardGeneration };
+  }
+
+  function invalidateBoard() {
+    boardGeneration++;
+    autoBoardWatcher.stop();
+    if (state.video) state = { ...state, video: { ...state.video, boardGeneration } };
+  }
+
+  function beginNavigation() {
+    navigating = true;
+    navigationId++;
+    cachedPrimaryFrame = null;
+    invalidateBoard();
+    state = { ...state, video: null };
+  }
+
+  function commitNavigation() {
+    // A new document may have the same URL (reload, history traversal).
+    navigationId++;
+    navigating = false;
+    cachedPrimaryFrame = null;
+    const key = currentVideo()?.url || '';
+    autoBoardWatcher.resetLecture(key);
+  }
+
+  function acceptsBoard(wc, identity) {
+    return identity && wc === view?.webContents && !wc.isDestroyed() &&
+      identity.navigationId === navigationId && identity.boardGeneration === boardGeneration &&
+      shown && surfaceVisible && !window.isDestroyed() && !window.isMinimized() && onRoute() &&
+      resourceGuardLevel === 'NORMAL' && state.autoBoardEnabled &&
+      currentVideo()?.url === identity.lectureKey;
+  }
+
   const autoBoardWatcher = createAutoBoardWatcher({
     getContext: async () => {
-      if (!view || view.webContents.isDestroyed() || !shown || window.isDestroyed() || window.isMinimized() || !onRoute()) {
-        return { visible: false, minimized: true, playing: false, resourceGuardLevel, lectureKey: '' };
-      }
-      const { probe } = await resolvePrimaryVideoFrame(view.webContents);
+      const wc = view?.webContents;
+      const identity = currentVideo();
+      const isCurrent = () => acceptsBoard(wc, identity);
+      if (!isCurrent()) return null;
+      const { probe } = await resolvePrimaryVideoFrame(wc);
+      if (!isCurrent()) return null;
       return {
-        visible: true,
-        minimized: false,
-        playing: Boolean(probe?.best?.playing),
-        resourceGuardLevel,
-        lectureKey: state.video?.url || state.url || '',
+        ...identity, webContents: wc, isCurrent, visible: true, minimized: false,
+        playing: Boolean(probe?.best?.playing), resourceGuardLevel,
       };
     },
-    captureCoarseGray: async () => {
-      if (!view || view.webContents.isDestroyed()) return null;
-      const captured = await view.webContents.capturePage().catch(() => null);
-      if (!captured || captured.isEmpty()) return null;
+    captureCoarseGray: async ({ webContents, isCurrent }) => {
+      if (!isCurrent()) return null;
+      const captured = await webContents.capturePage().catch(() => null);
+      if (!isCurrent() || !captured || captured.isEmpty()) return null;
       const small = captured.resize({ width: 96, height: 54 });
       const size = small.getSize();
       const bmp = small.toBitmap();
       return { gray: rgbaOrBgraToGray(bmp, size.width, size.height, { bgra: true }), width: size.width, height: size.height };
     },
-    captureFullBoard: async () => {
-      if (!view || view.webContents.isDestroyed()) return null;
-      return captureCleanBoardFrame(view.webContents);
-    },
+    captureFullBoard: ({ webContents, isCurrent }) => captureCleanBoardFrame(webContents, isCurrent),
     onBoardCaptured: (frame) => {
-      emitEvent({ type: 'auto-board-frame', frame });
+      if (!acceptsBoard(view?.webContents, frame)) return false;
+      const { lectureKey, navigationId, boardGeneration } = frame;
+      emitEvent({ type: 'auto-board-frame', lectureKey, navigationId, boardGeneration, frame });
+      return true;
     },
   });
-  autoBoardWatcher.start();
 
   const defaults = { focusMode: true };
   let filters = { ...defaults }, reveal = false;
@@ -585,8 +625,18 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     if (!view || window.isDestroyed()) return;
     const box = clipBounds(rect, window.getContentBounds(), getOwner()?.getZoomFactor() || 1, header);
     const visible = !!box && shown && !failedURL && onRoute() && !window.isMinimized();
+    if (!visible && surfaceVisible) {
+      invalidateBoard();
+      emit();
+    }
+    surfaceVisible = visible;
     view.setVisible(visible);
-    if (visible) view.setBounds(box);
+    if (visible) {
+      view.setBounds(box);
+      if (!navigating && resourceGuardLevel === 'NORMAL' && autoBoardWatcher.isEnabled()) {
+        autoBoardWatcher.start();
+      }
+    }
   }
 
   function update(next = {}) {
@@ -603,7 +653,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         loading: wc.isLoading(),
         canGoBack: wc.navigationHistory.canGoBack(),
         canGoForward: wc.navigationHistory.canGoForward(),
-        video: failedURL ? null : selectedVideo(curUrl, 0, opts),
+        video: currentVideo(),
         intranetActive,
         ...next,
       };
@@ -624,7 +674,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   }
 
   function disposeView() {
-    autoBoardWatcher.stop();
+    beginNavigation();
+    surfaceVisible = false;
     autoBoardWatcher.resetLecture('');
     clearTimeout(statsTimer);
     clearTimeout(suspendTimer);
@@ -665,6 +716,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   function hide() {
     generation++;
     shown = false;
+    surfaceVisible = false;
+    invalidateBoard();
+    emit();
     hiddenSince = Date.now();
     rect = null;
     clearTimeout(suspendTimer);
@@ -698,8 +752,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     const changed = normalized !== resourceGuardLevel;
     resourceGuardLevel = normalized;
     if (normalized !== 'NORMAL') {
-      autoBoardWatcher.stop();
-    } else if (autoBoardWatcher.isEnabled()) {
+      invalidateBoard();
+    } else if (autoBoardWatcher.isEnabled() && surfaceVisible) {
       autoBoardWatcher.start();
     }
     if (normalized === 'CRITICAL') {
@@ -836,10 +890,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     }
   }
 
-  async function captureCleanBoardFrame(wc) {
+  async function captureCleanBoardFrame(wc, isCurrent = () => true) {
+    if (!isCurrent()) return null;
     const viewBounds = view.getBounds();
     const zoom = wc.getZoomFactor() || 1;
     const { frame, probe } = await resolvePrimaryVideoFrame(wc);
+    if (!isCurrent()) return null;
     let absRect = null;
     let cropMode = 'viewport';
     if (probe?.best?.rect) {
@@ -870,7 +926,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
 
     let captured;
     try {
+      if (!isCurrent()) return null;
       await setSnapFlag(true);
+      if (!isCurrent()) return null;
       // T-08: Strictly view-relative (0, 0) DIP rect — NEVER add viewBounds.x/y!
       const dipRect = absRect ? clipCaptureRect(absRect, viewBounds, zoom) : null;
       if (dipRect) {
@@ -883,7 +941,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
       await setSnapFlag(false);
     }
 
-    if (!captured || captured.isEmpty()) return null;
+    if (!isCurrent() || !captured || captured.isEmpty()) return null;
     const size = captured.getSize();
     const scaled = size.width > 1280 ? captured.resize({ width: 1280 }) : captured;
     const jpeg = scaled.toJPEG(86);
@@ -1155,15 +1213,27 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         }
       });
 
-      for (const name of ['did-start-loading', 'did-stop-loading', 'did-navigate', 'did-navigate-in-page', 'page-title-updated']) {
+      wc.on('did-start-navigation', (event, _url, _inPlace, isMainFrame) => {
+        if (wc !== view?.webContents || (event.isMainFrame ?? isMainFrame) === false) return;
+        beginNavigation();
+        update();
+      });
+      for (const name of ['did-start-loading', 'did-stop-loading', 'page-title-updated']) {
         wc.on(name, () => {
+          if (wc !== view?.webContents) return;
+          if (name === 'did-stop-loading' && navigating && !failedURL && !wc.isLoadingMainFrame()) {
+            commitNavigation();
+          }
           cachedPrimaryFrame = null;
           update();
         });
       }
       wc.on('dom-ready', applyFocus);
       wc.on('did-navigate-in-page', (_event, navUrl, isMainFrame) => {
-        if (isMainFrame !== false && !allowShorts() && isBlockedShortsUrl(navUrl)) {
+        if (wc !== view?.webContents || isMainFrame === false) return;
+        commitNavigation();
+        update();
+        if (!allowShorts() && isBlockedShortsUrl(navUrl)) {
           if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack();
           else void wc.loadURL('https://www.youtube.com/').catch(() => {});
           update({ error: 'browser_shorts_blocked', errorDetail: '' });
@@ -1172,10 +1242,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         applyFocus();
       });
       wc.on('did-navigate', (_event, navUrl, status) => {
+        if (wc !== view?.webContents) return;
         const curOpts = policyOpts();
         const isHardFail = status >= 500 && !isDomesticLearningUrl(navUrl, curOpts);
         failedURL = isHardFail ? learningSite(navUrl, curOpts) || requestedURL : '';
         requestedURL = learningSite(navUrl, curOpts) || requestedURL;
+        commitNavigation();
         update({
           error: failedURL ? 'browser_load_failed' : '',
           errorDetail: isHardFail ? `HTTP ${status}` : '',
@@ -1223,7 +1295,10 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     const wc = view.webContents;
     const navigate = force || !!failedURL || wc.getURL() !== target;
     requestedURL = target;
-    if (navigate) failedURL = '';
+    if (navigate) {
+      failedURL = '';
+      beginNavigation();
+    }
     wc.setAudioMuted(false);
     update({
       network: route.mode,
@@ -1274,8 +1349,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         composing: Boolean(payload.composing),
       };
     } else if (payload.kind === 'subtitle' && typeof payload.text === 'string' && payload.text.trim()) {
+      const identity = currentVideo();
+      if (!identity || !shown || identity.url !== state.video?.url) return;
       emitEvent({
         type: 'subtitle-cue',
+        lectureKey: identity.url,
+        navigationId: identity.navigationId,
         text: payload.text.trim().slice(0, 360),
         seconds: Math.max(0, Math.floor(Number(payload.seconds) || 0)),
         source: String(payload.source || 'cc').slice(0, 16),
@@ -1506,7 +1585,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         const current = view.webContents.getURL();
         const { probe } = await resolvePrimaryVideoFrame(view.webContents);
         const seconds = Number(probe?.best?.currentTime) || 0;
-        const video = selectedVideo(current, seconds, policyOpts());
+        const video = currentVideo(seconds);
         if (!video) throw new Error('browser_select_video');
         if (view.webContents.getURL() !== current) throw new Error('browser_video_changed');
         return { ok: true, video: { ...video, title: state.error ? '' : view.webContents.getTitle().slice(0, 120) } };
@@ -1561,8 +1640,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         }
         return { ok: true, rate, state };
       } else if (action === 'read-player-state') {
-        const current = view.webContents.getURL();
+        const epoch = navigationId;
         const { probe } = await resolvePrimaryVideoFrame(view.webContents);
+        if (epoch !== navigationId || navigating) throw new Error('browser_video_changed');
         const player = {
           playing: Boolean(probe?.best?.playing),
           currentTime: Number(probe?.best?.currentTime) || 0,
@@ -1574,12 +1654,13 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         return {
           ok: true,
           player,
-          video: selectedVideo(current, player.currentTime, policyOpts()),
+          video: currentVideo(player.currentTime),
           title: view.webContents.getTitle().slice(0, 120),
           state,
         };
       } else if (action === 'set-auto-board') {
         const nextEnabled = payload?.enabled !== false;
+        if (!nextEnabled) invalidateBoard();
         autoBoardWatcher.setEnabled(nextEnabled);
         state = { ...state, autoBoardEnabled: nextEnabled };
         emit();
@@ -1590,23 +1671,31 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         audioCaptureArm = { mode, expiresAt: Date.now() + 5000 };
         return { ok: true, mode, state };
       } else if (action === 'capture-audio-chunk') {
+        const epoch = navigationId;
         const durationMs = Math.max(3000, Math.min(25000, Number(payload?.durationMs) || 12000));
         const code = '(' + captureVideoAudio.toString() + ')(' + JSON.stringify(durationMs) + ')';
         const chunk = await runInStudyWorld(code).catch(() => ({ ok: false, error: 'audio_capture_failed' }));
+        if (epoch !== navigationId || navigating) throw new Error('browser_video_changed');
         if (!chunk?.ok) return { ok: false, error: chunk?.error || 'audio_capture_failed' };
         return {
           ok: true,
           audio: chunk,
-          video: selectedVideo(view.webContents.getURL(), chunk.startSeconds, policyOpts()),
+          video: currentVideo(chunk.startSeconds),
           title: view.webContents.getTitle().slice(0, 120),
         };
       } else if (action === 'capture-board-frame' || action === 'capture-view-frame') {
-        const frameData = await captureCleanBoardFrame(view.webContents);
+        const wc = view.webContents;
+        const epoch = navigationId;
+        const board = boardGeneration;
+        const isCurrent = () => wc === view?.webContents && epoch === navigationId &&
+          board === boardGeneration && shown && !navigating && !wc.isDestroyed();
+        const frameData = await captureCleanBoardFrame(wc, isCurrent);
+        if (!isCurrent()) throw new Error('browser_video_changed');
         if (!frameData) return { ok: false, error: 'browser_not_open' };
         return {
           ok: true,
           frame: frameData,
-          video: selectedVideo(view.webContents.getURL(), frameData.seconds, policyOpts()),
+          video: currentVideo(frameData.seconds),
           title: view.webContents.getTitle().slice(0, 120),
         };
       } else if (action === 'snapshot-backdrop') {
@@ -1618,7 +1707,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         return {
           ok: true,
           frame: { base64, mimeType: 'image/jpeg', dataUrl: 'data:image/jpeg;base64,' + base64, seconds: 0, subtitleText: '' },
-          video: selectedVideo(view.webContents.getURL(), 0, policyOpts()),
+          video: currentVideo(),
           title: view.webContents.getTitle().slice(0, 120),
         };
       }
@@ -1634,6 +1723,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   ipcMain.handle('learning-browser:command', command);
   window.on('resize', layout);
   window.on('minimize', () => {
+    invalidateBoard();
+    surfaceVisible = false;
+    emit();
     if (view) view.setVisible(false);
   });
   window.on('restore', layout);

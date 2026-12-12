@@ -135,7 +135,9 @@ export function createAutoBoardWatcher({
 }) {
   let enabled = true; // D-VID-3: ON by default in NORMAL + playing state (strictly 0-Token)
   let timer = null;
-  let busy = false;
+  let active = null;
+  let stopped = false;
+  let generation = 0;
   let lectureKey = '';
   let capturedCount = 0;
   let lastCaptureAt = 0;
@@ -144,6 +146,12 @@ export function createAutoBoardWatcher({
   let lastAcceptedHash = null;
 
   function resetLecture(nextKey = '') {
+    generation++;
+    active = null;
+    clearHistory(nextKey);
+  }
+
+  function clearHistory(nextKey) {
     lectureKey = String(nextKey || '');
     capturedCount = 0;
     lastCaptureAt = 0;
@@ -153,28 +161,36 @@ export function createAutoBoardWatcher({
   }
 
   async function tickOnce(nowMs = Date.now()) {
-    if (!enabled || busy) return { captured: false, reason: 'disabled_or_busy' };
-    const ctx = await Promise.resolve(getContext());
-    if (!ctx || !ctx.visible || ctx.minimized || !ctx.playing) {
-      return { captured: false, reason: 'inactive' };
-    }
-    if (String(ctx.resourceGuardLevel || 'NORMAL').toUpperCase() !== 'NORMAL') {
-      return { captured: false, reason: 'resource_pressure' };
-    }
-    const nextKey = String(ctx.lectureKey || '');
-    if (nextKey && nextKey !== lectureKey) {
-      resetLecture(nextKey);
-    }
-    if (capturedCount >= maxFramesPerLecture) {
-      return { captured: false, reason: 'max_frames_reached' };
-    }
-    if (lastCaptureAt > 0 && nowMs - lastCaptureAt < cooldownMs) {
-      return { captured: false, reason: 'cooldown' };
-    }
-
-    busy = true;
+    if (!enabled || stopped || active) return { captured: false, reason: 'disabled_or_busy' };
+    const token = { generation };
+    active = token;
+    const current = () => enabled && !stopped && token.generation === generation && active === token;
+    const stale = { captured: false, reason: 'interrupted' };
     try {
-      const probe = await captureCoarseGray();
+      const ctx = await getContext();
+      if (!current()) return stale;
+      if (!ctx?.visible || ctx.minimized || !ctx.playing || !ctx.lectureKey) {
+        return { captured: false, reason: 'inactive' };
+      }
+      if (String(ctx.resourceGuardLevel || 'NORMAL').toUpperCase() !== 'NORMAL') {
+        return { captured: false, reason: 'resource_pressure' };
+      }
+      const { lectureKey: key, webContents, navigationId, boardGeneration } = ctx;
+      const matches = next => current() && next?.visible && !next.minimized && next.playing &&
+        String(next.resourceGuardLevel || 'NORMAL').toUpperCase() === 'NORMAL' &&
+        next.lectureKey === key && next.webContents === webContents &&
+        next.navigationId === navigationId && next.boardGeneration === boardGeneration &&
+        (!ctx.isCurrent || ctx.isCurrent());
+      if (!matches(ctx)) return stale;
+      if (key !== lectureKey) clearHistory(key);
+      if (capturedCount >= maxFramesPerLecture) {
+        return { captured: false, reason: 'max_frames_reached' };
+      }
+      if (lastCaptureAt > 0 && nowMs - lastCaptureAt < cooldownMs) {
+        return { captured: false, reason: 'cooldown' };
+      }
+      const probe = await captureCoarseGray(ctx);
+      if (!matches(ctx)) return stale;
       if (!probe || !probe.gray || !probe.width || !probe.height) {
         return { captured: false, reason: 'no_probe' };
       }
@@ -184,9 +200,6 @@ export function createAutoBoardWatcher({
       const gridDelta = isFirst
         ? 100
         : computeGridLumaDelta(lastGray, probe.gray, probe.width, probe.height);
-
-      lastGray = probe.gray;
-      lastHash = currHash;
 
       if (!isFirst && dist < dhashThreshold && gridDelta < gridDeltaThreshold) {
         return { captured: false, reason: 'static_scene', dist, gridDelta };
@@ -199,17 +212,11 @@ export function createAutoBoardWatcher({
         const half = Math.max(10, Math.floor(settleMs / 2));
         for (let step = 0; step < 2; step += 1) {
           await new Promise((r) => setTimeout(r, half));
-          const stillCtx = await Promise.resolve(getContext());
-          if (
-            !enabled ||
-            !stillCtx?.visible ||
-            stillCtx?.minimized ||
-            !stillCtx?.playing ||
-            String(stillCtx?.resourceGuardLevel || 'NORMAL').toUpperCase() !== 'NORMAL'
-          ) {
+          if (!matches(ctx) || !matches(await getContext())) {
             return { captured: false, reason: 'interrupted_during_settle' };
           }
-          const nextProbe = await captureCoarseGray();
+          const nextProbe = await captureCoarseGray(ctx);
+          if (!matches(ctx)) return stale;
           if (nextProbe?.gray) {
             const sharp = computeLaplacianSharpness(nextProbe.gray, nextProbe.width, nextProbe.height);
             if (sharp >= bestSharp) {
@@ -221,34 +228,39 @@ export function createAutoBoardWatcher({
       }
 
       const settledHash = computeDHash64FromGray(bestProbe.gray, bestProbe.width, bestProbe.height);
-      lastGray = bestProbe.gray;
-      lastHash = settledHash;
       if (lastAcceptedHash !== null && hammingDistance64(lastAcceptedHash, settledHash) <= 5) {
         return { captured: false, reason: 'duplicate_after_settle' };
       }
 
-      const fullFrame = await captureFullBoard();
+      if (!matches(ctx) || !matches(await getContext())) return stale;
+      const fullFrame = await captureFullBoard(ctx);
+      if (!matches(ctx) || !matches(await getContext())) return stale;
       if (!fullFrame || !fullFrame.base64) {
         return { captured: false, reason: 'full_capture_empty' };
       }
-      lastAcceptedHash = settledHash;
-      lastCaptureAt = Date.now();
-      capturedCount += 1;
-      await Promise.resolve(
+      const delivered = await Promise.resolve(
         onBoardCaptured({
           ...fullFrame,
+          lectureKey: key, navigationId, boardGeneration,
           autoCaptured: true,
           sharpness: Math.round(bestSharp * 10) / 10,
           dhash: settledHash.toString(16).padStart(16, '0'),
         }),
       );
+      if (delivered === false || !matches(ctx)) return stale;
+      lastGray = bestProbe.gray;
+      lastHash = settledHash;
+      lastAcceptedHash = settledHash;
+      lastCaptureAt = Date.now();
+      capturedCount += 1;
       return { captured: true, capturedCount, sharpness: bestSharp };
     } finally {
-      busy = false;
+      if (active === token) active = null;
     }
   }
 
   function start() {
+    stopped = false;
     if (timer) return;
     timer = setInterval(() => {
       void tickOnce().catch(() => {});
@@ -257,6 +269,9 @@ export function createAutoBoardWatcher({
   }
 
   function stop() {
+    stopped = true;
+    generation++;
+    active = null;
     if (timer) {
       clearInterval(timer);
       timer = null;

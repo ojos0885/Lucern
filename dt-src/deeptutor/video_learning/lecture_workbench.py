@@ -1481,6 +1481,32 @@ def _sanitize_sidecar_state(state: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
+class SidecarReadError(RuntimeError):
+    """Existing sidecar data could not be read safely."""
+
+
+class SidecarConflict(ValueError):
+    """Another editor has committed a newer sidecar snapshot."""
+
+
+def _decode_sidecar(raw: str) -> dict[str, Any]:
+    try:
+        data = json.loads(raw)
+        if not isinstance(data, dict) or not data:
+            raise ValueError("Invalid sidecar state")
+        for field in ("notes", "messages", "subtitles"):
+            rows = data.get(field, [])
+            if not isinstance(rows, list) or not all(isinstance(item, dict) for item in rows):
+                raise ValueError("Invalid sidecar rows")
+        if data.get("digest") is not None and not isinstance(data["digest"], dict):
+            raise ValueError("Invalid digest")
+        if not isinstance(data.get("raw_transcript", ""), str):
+            raise ValueError("Invalid transcript")
+        return _sanitize_sidecar_state(data)
+    except (ValueError, TypeError, RecursionError) as exc:
+        raise SidecarReadError("Stored sidecar data could not be decoded.") from exc
+
+
 def load_lecture_sidecar_state(
     db_path: Path,
     *,
@@ -1490,25 +1516,31 @@ def load_lecture_sidecar_state(
     """Load persisted notes, subtitles, Q&A, and digest for an episode."""
     ws = (workspace_id or "").strip()
     mat = (material_id or "").strip()
-    if not ws or not mat or not db_path.exists():
-        return {"found": False, "updated_at": None, **_sanitize_sidecar_state({})}
+    if not ws or not mat:
+        raise ValueError("workspace_id and material_id are required.")
+    missing = {"found": False, "updated_at": None, **_sanitize_sidecar_state({})}
     try:
-        with open_sqlite(db_path, timeout=10) as conn:
-            ensure_lecture_sidecar_table(conn)
+        try:
+            db_path.lstat()
+        except FileNotFoundError:
+            return missing
+        with open_sqlite(db_path.resolve(strict=True).as_uri() + "?mode=ro", uri=True, timeout=10) as conn:
+            if not conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='lecture_sidecar_state'"
+            ).fetchone():
+                return missing
             row = conn.execute(
                 "SELECT state_json, updated_at FROM lecture_sidecar_state WHERE workspace_id = ? AND material_id = ?",
                 (ws, mat),
             ).fetchone()
             if row is None:
-                return {"found": False, "updated_at": None, **_sanitize_sidecar_state({})}
-            parsed = json.loads(row[0]) if row[0] else {}
-            return {
-                "found": True,
-                "updated_at": float(row[1]),
-                **_sanitize_sidecar_state(parsed),
-            }
-    except (sqlite3.Error, ValueError):
-        return {"found": False, "updated_at": None, **_sanitize_sidecar_state({})}
+                return missing
+            version = float(row[1])
+            if not math.isfinite(version) or version <= 0:
+                raise SidecarReadError("Invalid sidecar revision.")
+            return {"found": True, "updated_at": version, **_decode_sidecar(row[0])}
+    except (sqlite3.Error, OSError, ValueError, TypeError) as exc:
+        raise SidecarReadError("Could not read sidecar data.") from exc
 
 
 def save_lecture_sidecar_state(
@@ -1517,6 +1549,7 @@ def save_lecture_sidecar_state(
     workspace_id: str,
     material_id: str,
     state: dict[str, Any],
+    expected_updated_at: float | None = None,
 ) -> dict[str, Any]:
     """Persist notes, subtitles, Q&A, and digest into SQLite idempotently."""
     ws = (workspace_id or "").strip()
@@ -1526,9 +1559,23 @@ def save_lecture_sidecar_state(
     db_path.parent.mkdir(parents=True, exist_ok=True)
     sanitized = _sanitize_sidecar_state(state)
     payload_str = json.dumps(sanitized, ensure_ascii=False)
-    now_ts = time.time()
     with open_sqlite(db_path, timeout=10) as conn:
+        conn.execute("BEGIN IMMEDIATE")
         ensure_lecture_sidecar_table(conn)
+        row = conn.execute(
+            "SELECT state_json, updated_at FROM lecture_sidecar_state WHERE workspace_id=? AND material_id=?",
+            (ws, mat),
+        ).fetchone()
+        previous = 0.0
+        if row is not None:
+            _decode_sidecar(row[0])
+            previous = float(row[1])
+            if not math.isfinite(previous) or previous <= 0:
+                raise SidecarReadError("Invalid sidecar revision.")
+        # Zero means create only. Omission preserves older clients' write contract.
+        if expected_updated_at is not None and previous != expected_updated_at:
+            raise SidecarConflict("Sidecar has changed. Reload before saving.")
+        now_ts = max(time.time(), math.nextafter(previous, math.inf))
         conn.execute(
             """
             INSERT INTO lecture_sidecar_state (workspace_id, material_id, state_json, updated_at)

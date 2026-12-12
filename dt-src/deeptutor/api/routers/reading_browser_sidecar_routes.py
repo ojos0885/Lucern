@@ -29,7 +29,11 @@ from deeptutor.services.browser_connection import (
     BrowserRepairResponse,
 )
 from deeptutor.video_learning.canonical_url import (
+    LectureIdentityError,
+    bilibili_identity,
     canonicalize_lecture_url,
+    legacy_disk_root,
+    require_resolved_lecture,
     delete_lecture_checkpoint,
     list_lecture_checkpoints,
     upsert_lecture_checkpoint,
@@ -65,11 +69,20 @@ LectureProvider = Literal[
 
 class BrowserSidecarOpenRequest(BaseModel):
     create: bool = True
+    source_material_id: str = Field(default="", max_length=160)
     url: str = Field(min_length=4, max_length=2048)
     title: str = Field(default="", max_length=300)
     provider: LectureProvider = "bilibili"
     bvid: str = Field(default="", max_length=32)
     episode: int = Field(default=1, ge=1, le=999)
+
+
+def _require_writable_disk_material(material_id: str) -> None:
+    for provider in ("baidu_pan", "quark_pan"):
+        if material_id.startswith(f"lec_{provider}_"):
+            source = _reading()._ingestion().catalog.get_material(material_id)
+            if source is None or legacy_disk_root(provider, source.source_url or ""):
+                raise LectureIdentityError("The legacy netdisk binding is read-only.")
 
 
 class SidecarHistoryTurn(BaseModel):
@@ -172,6 +185,7 @@ class SidecarWorkspaceLinkRequest(BaseModel):
 
 
 class LectureSidecarStateSaveRequest(BaseModel):
+    expected_updated_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     workspace_id: str = Field(min_length=1, max_length=160)
     material_id: str = Field(min_length=1, max_length=160)
     notes: list[dict[str, Any]] = Field(default_factory=list, max_length=150)
@@ -191,26 +205,22 @@ def open_browser_sidecar_study(payload: BrowserSidecarOpenRequest) -> dict[str, 
     reading_mod = _reading()
     try:
         assert_learning_surface("reading")
+        require_resolved_lecture(payload.url)
         if payload.create:
             reading_mod.assert_learning_material("", upload=True)
         service = reading_mod._ingestion()
         bvid = ""
         if payload.provider == "bilibili":
-            bv_match = _re.search(r"\b(BV[0-9A-Za-z]{10})\b", payload.bvid or payload.url)
-            if not bv_match:
-                raise ReadingError("Missing Bilibili BV video identifier.")
-            bvid = bv_match.group(1)
-            ep = max(1, min(999, int(payload.episode or 1)))
+            bvid, ep, canonical_url = bilibili_identity(
+                payload.url, bvid=payload.bvid,
+                episode=payload.episode if "episode" in payload.model_fields_set else None,
+                material_id=payload.source_material_id,
+            )
             workspace_id = f"rw_bili_{bvid.lower()}"
             material_id = f"bili_{bvid.lower()}_p{ep}"
             clean_title = (payload.title or f"Bilibili {bvid} P{ep}").strip()[:200]
-            canonical_url = (
-                f"https://www.bilibili.com/video/{bvid}/?p={ep}"
-                if ep > 1
-                else f"https://www.bilibili.com/video/{bvid}/"
-            )
         elif payload.provider == "youtube":
-            url = normalize_url(payload.url)
+            url = canonicalize_lecture_url("youtube", normalize_url(payload.url))
             video_id = youtube_video_id(url)
             if not video_id:
                 raise ReadingError("Choose a YouTube video to study.")
@@ -259,6 +269,10 @@ def open_browser_sidecar_study(payload: BrowserSidecarOpenRequest) -> dict[str, 
             material_id = f"lec_{payload.provider}_{lec_hash}_p{ep}"
             clean_title = (payload.title or f"{payload.provider} lecture").strip()[:200]
 
+        if payload.source_material_id and payload.source_material_id != material_id:
+            raise LectureIdentityError("This material does not match the selected lecture.")
+        if payload.create and legacy_disk_root(payload.provider, canonical_url):
+            raise LectureIdentityError("This legacy netdisk address is read-only. Select a file.")
         reading_mod.assert_learning_material(material_id)
         if not payload.create:
             with service.catalog._connect() as conn:
@@ -373,6 +387,8 @@ def open_browser_sidecar_study(payload: BrowserSidecarOpenRequest) -> dict[str, 
             "title": clean_title,
             "canonical_url": canonical_url,
         }
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -888,6 +904,7 @@ async def save_browser_sidecar_to_library(
 ) -> dict[str, Any]:
     """V2-P2 §4.3: Idempotent illustrated lecture guide archive into Reading Library (zero duplicate .md)."""
     from deeptutor.video_learning.workbench.library_archive import (
+        GuideArchiveError,
         archive_lecture_guide_idempotent,
     )
 
@@ -911,6 +928,13 @@ async def save_browser_sidecar_to_library(
             workspace_id=payload.workspace_id,
             language=payload.language,
         )
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except GuideArchiveError as exc:
+        raise HTTPException(status_code=503, detail={
+            "stage": exc.stage, "guide_id": exc.guide_id,
+            "workspace_id": exc.workspace_id, "retryable": True,
+        }) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -927,17 +951,23 @@ def link_sidecar_to_workspace(
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material(payload.material_id, upload=True)
+        _require_writable_disk_material(payload.material_id)
         service = reading_mod._ingestion()
         ws = service.catalog.get_workspace(payload.target_workspace_id)
         if ws is None:
             raise MaterialNotFound("Target reading workspace not found.")
         service.catalog.add_material(payload.target_workspace_id, payload.material_id)
+        linked = service.catalog.get_workspace(payload.target_workspace_id)
+        if not linked or not any(tab.material.material_id == payload.material_id for tab in linked.tabs):
+            raise ReadingError("Workspace membership was not confirmed.")
         return {
             "ok": True,
             "material_id": payload.material_id,
             "workspace_id": payload.target_workspace_id,
             "workspace_title": getattr(ws, "title", ""),
         }
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -953,7 +983,7 @@ async def get_browser_sidecar_state(
 ) -> dict[str, Any]:
     """R78 Batch 78.3: Restore persisted notes, subtitles, Q&A, and digest for an episode."""
     from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.video_learning.lecture_workbench import load_lecture_sidecar_state
+    from deeptutor.video_learning.lecture_workbench import SidecarReadError, load_lecture_sidecar_state
 
     reading_mod = _reading()
     try:
@@ -965,6 +995,8 @@ async def get_browser_sidecar_state(
             workspace_id=workspace_id,
             material_id=material_id,
         )
+    except SidecarReadError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -979,17 +1011,24 @@ async def put_browser_sidecar_state(
 ) -> dict[str, Any]:
     """R78 Batch 78.3: Persist sidecar notes, subtitles, Q&A, and digest to SQLite."""
     from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.video_learning.lecture_workbench import save_lecture_sidecar_state
+    from deeptutor.video_learning.lecture_workbench import (
+        SidecarConflict, SidecarReadError, save_lecture_sidecar_state,
+    )
 
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material(payload.material_id)
+        _require_writable_disk_material(payload.material_id)
         db_path = get_sqlite_session_store().db_path
         return await asyncio.to_thread(
             save_lecture_sidecar_state,
             db_path,
             workspace_id=payload.workspace_id,
             material_id=payload.material_id,
+            expected_updated_at=(
+                payload.expected_updated_at or 0.0
+                if "expected_updated_at" in payload.model_fields_set else None
+            ),
             state={
                 "notes": payload.notes,
                 "subtitles": payload.subtitles,
@@ -998,6 +1037,10 @@ async def put_browser_sidecar_state(
                 "raw_transcript": payload.raw_transcript,
             },
         )
+    except (SidecarConflict, LectureIdentityError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except SidecarReadError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -1054,7 +1097,7 @@ async def put_browser_sidecar_checkpoint(
             canonical_url=payload.canonical_url,
             title=payload.title,
             provider=payload.provider,
-            episode=payload.episode,
+            episode=payload.episode if "episode" in payload.model_fields_set else None,
             current_seconds=payload.current_seconds,
             playback_rate=payload.playback_rate,
             scroll_y=payload.scroll_y,
@@ -1062,6 +1105,8 @@ async def put_browser_sidecar_checkpoint(
             material_id=payload.material_id,
         )
         return {"ok": True, "checkpoint": item}
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -1122,6 +1167,7 @@ async def append_material_transcript_cues(
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material(material_id)
+        _require_writable_disk_material(material_id)
         store = reading_mod._store()
         db_path = store.root / TRANSCRIPTS_DB_FILENAME
         fts = ReadingFtsIndex(store.root / FTS_DB_FILENAME)
@@ -1134,6 +1180,8 @@ async def append_material_transcript_cues(
             fts_index=fts,
             material_title=payload.title,
         )
+    except LectureIdentityError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 

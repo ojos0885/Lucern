@@ -13,7 +13,7 @@ import re
 import sqlite3
 import time
 from typing import Any
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 from deeptutor.services.storage.sqlite_conn import open_sqlite
 
@@ -101,7 +101,7 @@ _PLATFORM_STABLE_KEYS: dict[str, frozenset[str]] = {
     "mooc": frozenset({"tid", "courseid", "id", "cid", "pid"}),
     "chaoxing": frozenset({"courseid", "clazzid", "chapterid", "cpi", "mooc2", "knowledgeid", "enc"}),
     "xuetangx": frozenset({"cid", "id", "lesson_id", "unit_id", "course_id"}),
-    "baidu_pan": frozenset({"path", "fsid", "category", "vmode"}),
+    "baidu_pan": frozenset({"path", "fid", "fsid", "fs_id", "category"}),
     "quark_pan": frozenset({"fid", "pdir_fid", "path"}),
     "yuketang": frozenset({"cid", "classroom_id", "course_id", "lesson_id", "id"}),
     "coursera": frozenset({"id", "item"}),
@@ -143,29 +143,86 @@ def strip_sensitive_query_params(raw_url: str) -> str:
     return urlunsplit((parsed.scheme.lower(), netloc, parsed.path or "/", query, ""))
 
 
+class LectureIdentityError(ValueError):
+    """A provisional or conflicting address cannot safely identify a lecture."""
+
+
+def require_resolved_lecture(raw_url: str) -> None:
+    host = (urlsplit(raw_url).hostname or "").lower().rstrip(".")
+    if host in {"b23.tv", "youtu.be"} or host.endswith(".b23.tv"):
+        raise LectureIdentityError("Open the resolved video before saving this lecture.")
+
+
+def bilibili_identity(
+    url: str, *, bvid: str = "", episode: int | None = None, material_id: str = ""
+) -> tuple[str, int, str]:
+    """Resolve explicit identities together. Missing p is not an explicit P1."""
+    require_resolved_lecture(url)
+    parsed = urlsplit(url)
+    match = _BVID_RE.search(parsed.path)
+    bv = match.group(1) if match else bvid
+    if not _BVID_RE.fullmatch(bv) or (bvid and bv.lower() != bvid.lower()):
+        raise LectureIdentityError("Missing or conflicting Bilibili BV identifier.")
+    parts = [v for k, v in parse_qsl(parsed.query, keep_blank_values=True) if k == "p"]
+    if episode is not None:
+        parts.append(str(episode))
+    if material_id:
+        bound = re.fullmatch(r"bili_(bv[a-z0-9]{10})_p([1-9][0-9]{0,2})", material_id, re.I)
+        if not bound or bound[1].lower() != bv.lower():
+            raise LectureIdentityError("The material does not match this Bilibili video.")
+        parts.append(bound[2])
+    if any(not re.fullmatch(r"[0-9]{1,3}", part) or not int(part) for part in parts):
+        raise LectureIdentityError("Bilibili episode must be between 1 and 999.")
+    if len({int(part) for part in parts}) > 1:
+        raise LectureIdentityError("The URL and material refer to different Bilibili episodes.")
+    ep = int(parts[0]) if parts else 1
+    url = f"https://www.bilibili.com/video/{bv}/" + (f"?p={ep}" if ep > 1 else "")
+    return bv, ep, url
+
+
+# Mirrored in learning-browser-policy.mjs. Unknown hash parameters never enter a key.
+NETDISKS = frozenset({"baidu_pan", "quark_pan"})
+
+
+def _disk_query(provider: str, raw: str) -> str:
+    return urlencode(sorted(
+        (k.lower(), v) for k, v in parse_qsl(raw)
+        if k.lower() in _PLATFORM_STABLE_KEYS[provider]
+    ))
+
+
+def _disk_fragment(provider: str, raw: str) -> str:
+    path, separator, query = raw.partition("?")
+    if not separator and "=" in path:
+        path, query = "", path
+    if path and not re.fullmatch(r"/(?:index|list|home|video|file|share|disk)(?:/[^?#&=]*)?", path):
+        return ""
+    stable = _disk_query(provider, query)
+    return quote(path, safe="/%:@-._~!$'()*+,;") + (f"?{stable}" if stable else "")
+
+
+def legacy_disk_root(provider: str, url: str) -> bool:
+    parsed = urlsplit(url)
+    return (
+        provider in NETDISKS and not parsed.fragment and not _disk_query(provider, parsed.query)
+        and parsed.path.rstrip("/") in {"", "/disk", "/disk/main", "/disk/home", "/list"}
+    )
+
+
 def canonicalize_lecture_url(
     provider: str,
     raw_url: str,
     *,
     bvid: str = "",
-    episode: int = 1,
+    episode: int | None = None,
 ) -> str:
     """Produce a deterministic, secret-free canonical URL for workspace/material identity."""
     prov = (provider or "").strip().lower()
     text = str(raw_url or "").strip()
     if not text:
         return ""
-
     if prov == "bilibili":
-        bv_match = _BVID_RE.search(bvid or text)
-        if bv_match:
-            bv = bv_match.group(1)
-            ep = max(1, min(999, int(episode or 1)))
-            return (
-                f"https://www.bilibili.com/video/{bv}/?p={ep}"
-                if ep > 1
-                else f"https://www.bilibili.com/video/{bv}/"
-            )
+        return bilibili_identity(text, bvid=bvid, episode=episode)[2]
 
     try:
         parsed = urlsplit(text)
@@ -216,20 +273,10 @@ def canonicalize_lecture_url(
     kept.sort(key=lambda item: (item[0].lower(), item[1]))
     query = urlencode(kept, doseq=True)
 
-    # Preserve non-secret SPA hash routes for Baidu/Quark netdisk (e.g. #/index?path=...)
     fragment = ""
-    if prov in {"baidu_pan", "quark_pan"} and parsed.fragment:
-        frag_path, _, frag_qs = parsed.fragment.partition("?")
-        if frag_qs:
-            f_kept = [
-                (k, v)
-                for k, v in parse_qsl(frag_qs, keep_blank_values=False)
-                if not _is_sensitive_key(k)
-            ]
-            f_kept.sort(key=lambda item: (item[0].lower(), item[1]))
-            fragment = f"{frag_path}?{urlencode(f_kept, doseq=True)}" if f_kept else frag_path
-        else:
-            fragment = frag_path
+    if prov in NETDISKS:
+        query = _disk_query(prov, parsed.query)
+        fragment = _disk_fragment(prov, parsed.fragment)
 
     path = parsed.path or "/"
     return urlunsplit((scheme, netloc, path, query, fragment))
@@ -272,7 +319,7 @@ def upsert_lecture_checkpoint(
     canonical_url: str,
     title: str = "",
     provider: str = "trusted",
-    episode: int = 1,
+    episode: int | None = None,
     current_seconds: float = 0.0,
     playback_rate: float = 1.0,
     scroll_y: float = 0.0,
@@ -281,8 +328,14 @@ def upsert_lecture_checkpoint(
     max_entries: int = 6,
 ) -> dict[str, Any]:
     """Persist or update a lecture checkpoint and trim older rows beyond ``max_entries``."""
-    clean_url = canonicalize_lecture_url(provider, canonical_url, episode=episode)
-    tab_id = checkpoint_tab_id(provider, clean_url, episode)
+    require_resolved_lecture(canonical_url)
+    if provider == "bilibili":
+        _, episode, clean_url = bilibili_identity(canonical_url, episode=episode, material_id=material_id)
+    else:
+        clean_url = canonicalize_lecture_url(provider, canonical_url)
+    if legacy_disk_root(provider, clean_url):
+        raise LectureIdentityError("Select a specific netdisk file before saving.")
+    tab_id = checkpoint_tab_id(provider, clean_url, episode or 1)
     now = time.time()
     sec = max(0.0, min(86400.0, float(current_seconds or 0.0)))
     rate = max(0.5, min(3.0, float(playback_rate or 1.0)))
