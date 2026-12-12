@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import React from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ThemeScript from "@/components/ThemeScript";
@@ -282,17 +282,23 @@ describe("Phase 3 Studio (F3-1..F3-4)", () => {
 
       const lightSelect = screen.getByLabelText("System light palette") as HTMLSelectElement;
       const darkSelect = screen.getByLabelText("System dark palette") as HTMLSelectElement;
-      const proseSelect = screen.getByLabelText("Learning prose font") as HTMLSelectElement;
+      const prose = within(screen.getByRole("radiogroup", { name: "Learning prose font" }));
+      const sans = prose.getByRole("radio", { name: /sans-serif/i });
+      const serif = prose.getByRole("radio", { name: /study serif/i });
       const preview = screen.getByTestId("learning-text-preview");
 
       expect(lightSelect.value).toBe("light");
       expect(darkSelect.value).toBe("dark");
-      expect(proseSelect.value).toBe("sans");
+      expect(sans).toHaveAttribute("aria-checked", "true");
+      expect(serif).toHaveAttribute("aria-checked", "false");
       expect(preview.getAttribute("data-prose-font")).toBe("sans");
 
       fireEvent.change(lightSelect, { target: { value: "dark" } });
       fireEvent.change(darkSelect, { target: { value: "light" } });
-      fireEvent.change(proseSelect, { target: { value: "serif" } });
+      fireEvent.keyDown(sans, { key: "ArrowRight" });
+      expect(serif).toHaveFocus();
+      expect(serif).toHaveAttribute("aria-checked", "true");
+      expect(sans).toHaveAttribute("aria-checked", "false");
 
       expect(preview.getAttribute("data-prose-font")).toBe("serif");
       expect(preview.classList.contains("font-serif")).toBe(true);

@@ -305,7 +305,7 @@ export default function AppearanceSettingsPage() {
           <div
             data-testid="learning-text-preview"
             data-prose-font={proseFont}
-            className="learning-text dt-learning-prose dt-study-prose space-y-2 border-l-2 border-primary/60 pl-5"
+            className={`learning-text dt-learning-prose dt-study-prose space-y-2 border-l-2 border-primary/60 pl-5 ${proseFont === "serif" ? "font-serif" : "font-sans"}`}
             style={{
               "--learning-font-scale": scale / 100,
               "--learning-line-height": CONTENT_LINE_SPACING[contentLineSpacing],

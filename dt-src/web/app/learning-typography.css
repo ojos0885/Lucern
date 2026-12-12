@@ -768,41 +768,6 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   text-wrap: pretty;
 }
 
-/* Three reader layouts share a single keyboard stop. Only the selected
-   diagram carries ink. The reading tabs below it are document sections. */
-.lk-seg.dt-layout-options {
-  gap: var(--dt-space-xs);
-  padding: 0 var(--dt-space-sm) 0 0;
-  border: 0;
-  border-inline-end: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-}
-.dt-layout-options [role="radio"] {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 32px;
-  border-radius: var(--dt-radius-md);
-  color: var(--muted-foreground);
-  transition: color var(--dt-duration-short) var(--dt-ease-standard),
-              background-color var(--dt-duration-short) var(--dt-ease-standard);
-}
-.dt-layout-options [role="radio"]:hover {
-  color: var(--foreground);
-  background: var(--secondary);
-}
-.dt-layout-options [role="radio"][aria-checked="true"] {
-  color: var(--primary);
-  background: var(--secondary);
-}
-@media (pointer: coarse) {
-  .dt-layout-options [role="radio"] { width: 44px; height: 44px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dt-layout-options [role="radio"] { transition: none; }
-}
-
 /* A lesson, an exam question and its settings sample use the same measure.
    Reader preferences, chat density and source pages stay independent. */
 .dt-study-prose {
