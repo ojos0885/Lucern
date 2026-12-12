@@ -55,7 +55,7 @@ const native = createBackupHost({
   dialog: {showOpenDialog:async()=>({filePaths:[zip]}), showMessageBox:async()=>({response:1})},
   rpc: async (op, body) => {
     if (op === 'authorize' && body.ticket === 'native-fixture') return {};
-    if (op === 'health-summary' && started) return {ok:true};
+    if (op === 'health-summary' && started) return {ok:true,databases:1};
     if (op === 'rebuild-fts') return {};
     throw new Error('Unexpected maintenance operation ' + op);
   },

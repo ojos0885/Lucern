@@ -1,11 +1,31 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { lstat, mkdir, open, readdir, readFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const PRESERVED = ['user/runtime', 'parse_cache', 'user/logs', 'electron-profile'];
 const validId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const liveOperations = new Set();
+// The single-instance Electron main process owns both the restore and GC.
+const liveOperations = new Map();
+function keyFor(dir) {
+  const key = path.resolve(dir);
+  return process.platform === 'win32' ? key.toLowerCase() : key;
+}
+
+async function withLease(dir, operation, run) {
+  const key = keyFor(dir);
+  if (liveOperations.has(key)) {
+    if (operation === 'gc') return { removed: [], skipped: 'transaction_active' };
+    throw new Error('A restore or cleanup is already in progress.');
+  }
+  liveOperations.set(key, operation);
+  try {
+    return await run();
+  } finally {
+    liveOperations.delete(key);
+  }
+}
 
 async function inspect(file) {
   try {
@@ -49,7 +69,7 @@ async function tryMove(a, b) {
 }
 async function ensureSafeAncestors(root, relative) {
   let current = root;
-  await inspect(current);
+  if (!(await inspect(current))?.isDirectory()) throw new Error('Missing restore root.');
   for (const part of relative.split('/').slice(0, -1)) {
     current = path.join(current, part);
     await inspect(current);
@@ -62,10 +82,38 @@ async function transferRuntime(from, to) {
     const source = path.join(from, rel),
       target = path.join(to, rel);
     if (await inspect(source)) {
-      await mkdir(path.dirname(target), { recursive: true });
+      const parent = path.dirname(target);
+      if (parent !== to && !(await inspect(parent))) await mkdir(parent);
       await move(source, target);
     }
   }
+}
+
+// Bind confirmation to the validated, path-rewritten image. Never buffer a book in memory.
+async function stageDigest(root, summary) {
+  const hash = createHash('sha256');
+  const files = new Set();
+  async function visit(dir) {
+    if (!(await inspect(dir))?.isDirectory()) throw new Error('Missing restore stage.');
+    for (const name of (await readdir(dir)).sort()) {
+      const file = path.join(dir, name);
+      const info = await inspect(file);
+      if (info?.isDirectory()) {
+        await visit(file);
+      } else {
+        if (!info?.isFile()) throw new Error('Unexpected restore entry.');
+        const rel = path.relative(root, file).split(path.sep).join('/');
+        files.add(rel);
+        hash.update(JSON.stringify([rel, info.size]));
+        for await (const bytes of createReadStream(file)) hash.update(bytes);
+      }
+    }
+  }
+  await visit(root);
+  if (files.size !== summary.files || (summary.required_databases ?? []).some(db => !files.has(db))) {
+    throw new Error('Restore stage does not match its manifest.');
+  }
+  return hash.digest('hex');
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -79,6 +127,17 @@ export async function sweepStaleRestoreDirs(
   journalPath,
   { now = Date.now(), freeBytes = Infinity } = {},
 ) {
+  return withRestoreGcLease(parentDir, journalPath, sweep => sweep({ now, freeBytes }));
+}
+
+export async function withRestoreGcLease(parentDir, journalPath, collect) {
+  return withLease(parentDir, 'gc', async () => {
+    if (await inspect(journalPath)) return { removed: [], skipped: 'transaction_active' };
+    return collect(({ now, freeBytes }) => sweepOrphans(parentDir, journalPath, now, freeBytes));
+  });
+}
+
+async function sweepOrphans(parentDir, journalPath, now, freeBytes) {
   const removed = [];
   if (await inspect(journalPath)) return { removed, skipped: 'transaction_active' };
   const entries = await readdir(parentDir, { withFileTypes: true }).catch(() => []);
@@ -89,6 +148,10 @@ export async function sweepStaleRestoreDirs(
     const info = await inspect(full).catch(() => null);
     if (!info) continue;
     if (ent.name.startsWith('data.restore-stage-')) {
+      if (!validId.test(ent.name.slice('data.restore-stage-'.length)) || now - info.mtimeMs < DAY_MS) continue;
+      if (liveOperations.get(keyFor(parentDir)) !== 'gc' || await inspect(journalPath)) {
+        return { removed, skipped: 'transaction_active' };
+      }
       await rm(full, { recursive: true, force: true });
       removed.push(ent.name);
     } else if (ent.name.startsWith('data.restore-failed-')) {
@@ -203,9 +266,23 @@ export class BackupOrchestrator {
       try {
         await Promise.race([
           (async () => {
+            // On crash recovery an empty directory must not get a chance to
+            // manufacture fresh databases during startup and pass the count.
+            if (!(await inspect(this.data))?.isDirectory()) throw new Error('Missing restored data.');
+            for (const rel of tx.summary.required_databases ?? []) {
+              if (typeof rel !== 'string' || rel.split('/').some(p => !p || p === '.' || p === '..' || /[\\:]/.test(p))) {
+                throw new Error('Invalid restore manifest path.');
+              }
+              await ensureSafeAncestors(this.data, rel);
+              if (!(await inspect(path.join(this.data, rel)))?.isFile()) throw new Error('Missing restored database.');
+            }
             await this.host.start(controller.signal);
             controller.signal.throwIfAborted();
-            await this.host.checkHealth(controller.signal);
+            const expected = Math.max(tx.summary.files > 0 ? 1 : 0, tx.summary.required_databases?.length ?? 0);
+            const health = await this.host.checkHealth(controller.signal, expected);
+            if (expected && (!health?.ok || !Number.isSafeInteger(health.databases) || health.databases < expected)) {
+              throw new Error('Restored database count is below the expected minimum.');
+            }
           })(),
           new Promise((_, reject) => {
             timer = setTimeout(() => {
@@ -227,22 +304,27 @@ export class BackupOrchestrator {
     await this.complete(tx, 'committed');
   }
   async restore() {
-    if (liveOperations.has(this.journal)) throw new Error('A restore is already in progress.');
-    liveOperations.add(this.journal);
+    return withLease(this.parent, 'restore', () => this.restoreLocked());
+  }
+  async restoreLocked() {
     const id = randomUUID(),
       locations = this.paths(id);
-    let tx;
+    const tx = { id, summary: null };
     try {
       if (await inspect(this.journal)) throw new Error('A restore is already in progress.');
       const file = await this.host.chooseArchive();
       if (!file) return { canceled: true };
+      await this.journalPhase(tx, 'preparing');
       const summary = await this.host.prepare(file, locations.stage);
+      tx.summary = summary;
+      const digest = await stageDigest(locations.stage, summary);
       if (!(await this.host.confirm(summary))) return { canceled: true };
-      tx = { id, phase: 'draining', summary };
+      if (!(await inspect(locations.stage))?.isDirectory()) throw new Error('Missing restore stage.');
       await this.journalPhase(tx, 'draining');
       try {
         await this.host.detach();
         await this.host.stop();
+        if ((await stageDigest(locations.stage, summary)) !== digest) throw new Error('Restore stage changed.');
         await this.journalPhase(tx, 'swapping');
         await tryMove(this.data, locations.previous);
         if (summary.profile === 'full') await transferRuntime(locations.previous, locations.stage);
@@ -255,15 +337,21 @@ export class BackupOrchestrator {
       await this.verifyBoot(tx, locations);
       return { restored: true, summary };
     } finally {
-      liveOperations.delete(this.journal);
-      if (!(await inspect(this.journal))) await rm(locations.stage, { recursive: true, force: true });
+      if (tx.phase === 'preparing') {
+        await rm(locations.stage, { recursive: true, force: true });
+        await this.complete(tx, 'aborted');
+      }
     }
   }
   async recover() {
+    return withLease(this.parent, 'recover', () => this.recoverLocked());
+  }
+  async recoverLocked() {
     if (!(await inspect(this.journal))) return false;
     const tx = JSON.parse(await readFile(this.journal, 'utf8'));
     const locations = this.paths(tx.id);
     switch (tx.phase) {
+      case 'preparing':
       case 'draining':
       case 'rolled_back':
       case 'aborted':

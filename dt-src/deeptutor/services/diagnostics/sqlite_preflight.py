@@ -18,7 +18,7 @@ import time
 from typing import Any
 
 from deeptutor.runtime.runtime_lock import read_clean_shutdown
-from deeptutor.services.backup.engine import _requires_index_backup
+from deeptutor.services.backup.engine import _no_links, _requires_index_backup
 from deeptutor.services.diagnostics.cloud_sync_detector import (
     downgrade_cloud_dir_sqlite_to_delete,
     scan_cloud_sync_roots,
@@ -150,16 +150,27 @@ def _discover_databases(home: Path) -> tuple[list[Path], list[Path]]:
                                 ext_roots.append(ext_data.resolve())
                     except Exception:
                         continue
-        except sqlite3.Error:
-            pass
+        except sqlite3.Error as exc:
+            # A damaged registry is itself probed below. Access failures cannot
+            # establish whether the workspace scan is complete.
+            if _probe_failure(exc)["status"] != "confirmed_corrupt":
+                raise
+
+    def scan_error(error: OSError) -> None:
+        raise error
+
     roots.extend(ext_roots)
 
     dbs: list[Path] = []
     seen: set[Path] = set()
     for root in roots:
-        if not root.is_dir():
-            continue
-        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        try:
+            root.stat()
+        except FileNotFoundError:
+            if root == data_root:
+                continue
+            raise
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False, onerror=scan_error):
             dirnames[:] = [
                 d
                 for d in dirnames
@@ -180,8 +191,11 @@ def _discover_databases(home: Path) -> tuple[list[Path], list[Path]]:
             for filename in sorted(filenames):
                 if Path(filename).suffix.lower() not in {".sqlite3", ".sqlite", ".db"}:
                     continue
-                candidate = (Path(dirpath) / filename).resolve()
-                if candidate.is_symlink() or candidate in seen:
+                candidate = Path(dirpath) / filename
+                if candidate.is_symlink():
+                    continue
+                candidate = candidate.resolve()
+                if candidate in seen:
                     continue
                 seen.add(candidate)
                 dbs.append(candidate)
@@ -235,7 +249,7 @@ def _run_deferred_fts_checks(home: Path, db_paths: list[Path]) -> None:
             res = _check_single_db(db_path, deep=False, skip_quick_check=False)
             if not res["healthy"]:
                 res = _check_single_db(db_path, deep=True, skip_quick_check=False)
-            if not res["healthy"]:
+            if res["status"] == "confirmed_corrupt":
                 with _SUMMARY_LOCK:
                     _LAST_PREFLIGHT_SUMMARY["status"] = "safe_mode"
                     _LAST_PREFLIGHT_SUMMARY["corrupt_class_a"] = int(
@@ -245,33 +259,63 @@ def _run_deferred_fts_checks(home: Path, db_paths: list[Path]) -> None:
             continue
 
 
+def _probe_failure(exc: Exception) -> dict[str, Any]:
+    code = (getattr(exc, "sqlite_errorcode", 0) or 0) & 0xFF
+    if code in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
+        status = "confirmed_corrupt"
+    elif isinstance(exc, (OSError, sqlite3.OperationalError)) or code in {
+        sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_IOERR,
+    }:
+        status = "busy_or_inaccessible"
+    else:
+        status = "incomplete"
+    return {"healthy": False, "status": status, "error": str(exc), "newer_schema": None}
+
+
 def _check_single_db(db_path: Path, *, deep: bool, skip_quick_check: bool = False) -> dict[str, Any]:
+    for delay in (0, 0.05, 0.15):
+        if delay:
+            time.sleep(delay)
+        result = _probe_database(db_path, deep=deep, skip_quick_check=skip_quick_check)
+        if result["healthy"]:
+            return {**result, "status": "healthy"}
+        if result["status"] != "busy_or_inaccessible":
+            break
+    return result
+
+
+def _probe_database(db_path: Path, *, deep: bool, skip_quick_check: bool = False) -> dict[str, Any]:
     """Read-only integrity and schema-version inspection (NEVER uses immutable=1 so live WAL is verified!)."""
     try:
         size = db_path.stat().st_size
     except OSError as exc:
-        return {"healthy": False, "error": str(exc), "newer_schema": None}
+        return _probe_failure(exc)
     if size == 0:
         return {"healthy": True, "error": "", "newer_schema": None, "journal_mode": "unknown"}
 
     try:
         with db_path.open("rb") as fh:
             magic = fh.read(16)
+        if len(magic) != len(SQLITE_MAGIC):
+            return _probe_failure(OSError("short SQLite header read"))
         if magic != SQLITE_MAGIC:
-            return {"healthy": False, "error": "invalid_sqlite_header", "newer_schema": None}
+            return {"healthy": False, "status": "confirmed_corrupt", "error": "invalid_sqlite_header", "newer_schema": None}
     except OSError as exc:
-        return {"healthy": False, "error": str(exc), "newer_schema": None}
+        return _probe_failure(exc)
 
     uri = db_path.resolve().as_uri() + "?mode=ro"
     try:
-        with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as conn:
+        with closing(sqlite3.connect(uri, uri=True, timeout=0.25)) as conn:
             conn.execute("PRAGMA query_only=ON")
             if not skip_quick_check:
                 pragma = "PRAGMA integrity_check(10)" if deep else "PRAGMA quick_check(1)"
                 rows = conn.execute(pragma).fetchall()
-                if not rows or any(str(row[0]).lower() != "ok" for row in rows):
+                if not rows:
+                    return _probe_failure(ValueError("empty integrity result"))
+                if any(str(row[0]).lower() != "ok" for row in rows):
                     return {
                         "healthy": False,
+                        "status": "confirmed_corrupt",
                         "error": "; ".join(str(r[0]) for r in rows[:3]),
                         "newer_schema": None,
                     }
@@ -301,8 +345,8 @@ def _check_single_db(db_path: Path, *, deep: bool, skip_quick_check: bool = Fals
                 "newer_schema": newer_schema,
                 "journal_mode": journal_mode,
             }
-    except (sqlite3.DatabaseError, sqlite3.OperationalError, OSError) as exc:
-        return {"healthy": False, "error": str(exc), "newer_schema": None}
+    except (sqlite3.Error, OSError, ValueError, TypeError) as exc:
+        return _probe_failure(exc)
 
 
 def _count_tables(db_path: Path) -> dict[str, int]:
@@ -570,9 +614,12 @@ def quarantine_and_recover_class_a(
     error_detail: str,
 ) -> dict[str, Any]:
     """Atomically isolate corrupt Class A DB + WAL/SHM into .quarantine/ and run Tier 1/2/3 recovery."""
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     q_dir = home / "data" / ".quarantine" / f"{ts}-{db_path.name}"
-    q_dir.mkdir(parents=True, exist_ok=True)
+    q_dir.mkdir(parents=True)
+    # Persist before the first move. A killed preflight must not make the next
+    # boot interpret a missing primary as an empty, healthy installation.
+    (q_dir / "pending").touch(exist_ok=False)
 
     quarantined_db = q_dir / db_path.name
     shutil.move(str(db_path), str(quarantined_db))
@@ -618,6 +665,7 @@ def apply_recovered_database(incident_dir: Path, recovered_path: Path) -> dict[s
     original.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(candidate, tmp)
     os.replace(tmp, original)
+    (Path(incident_dir) / "pending").unlink(missing_ok=True)
     return {"applied": True, "original_path": str(original), "table_counts": counts}
 
 
@@ -628,7 +676,18 @@ def run_sqlite_preflight(home: Path, user_root: Path | None = None) -> dict[str,
     user_root = Path(user_root).resolve() if user_root is not None else home.parent
     clean_prev = read_clean_shutdown(home)
 
-    dbs, ext_roots = _discover_databases(home)
+    blocked: list[dict[str, Any]] = []
+    for delay in (0, 0.05, 0.15):
+        if delay:
+            time.sleep(delay)
+        try:
+            dbs, ext_roots = _discover_databases(home)
+            break
+        except (OSError, sqlite3.Error) as exc:
+            failure = _probe_failure(exc)
+    else:
+        blocked.append(failure)
+        dbs, ext_roots = [], []
     cloud_scan = scan_cloud_sync_roots([user_root, home, *ext_roots])
     cloud_downgrades: list[dict[str, Any]] = []
     if cloud_scan["detected"]:
@@ -636,6 +695,31 @@ def run_sqlite_preflight(home: Path, user_root: Path | None = None) -> dict[str,
             cloud_downgrades.extend(downgrade_cloud_dir_sqlite_to_delete(Path(cloud_path)))
 
     incidents: list[dict[str, Any]] = []
+    quarantine = home / "data" / ".quarantine"
+    try:
+        candidates = list(_no_links(quarantine).iterdir())
+    except FileNotFoundError:
+        candidates = []
+    for directory in candidates:
+        if not directory.is_dir() or directory.is_symlink() or not (directory / "pending").exists():
+            continue
+        try:
+            incident = json.loads(_no_links(directory / "incident.json").read_text(encoding="utf-8"))
+            original = _no_links(Path(incident["original_path"]))
+            quarantined = _no_links(directory / original.name)
+            if not quarantined.is_file() or _sha256(quarantined) != incident["quarantined_sha256"]:
+                raise ValueError("Unverified quarantined database")
+            for tier in ("tier1", "tier2"):
+                recovery = incident.get(tier) or {}
+                if recovery.get("ok") and _no_links(Path(recovery["path"])) != directory / f"recovered-{tier}-{original.name}":
+                    raise ValueError("Unverified recovery path")
+            if (directory / original.name != Path(incident["quarantined_path"])
+                    or not any(original.is_relative_to(root) for root in [home / "data", *ext_roots])
+                    or ".." in original.parts or original.exists()):
+                raise ValueError("Unresolved quarantine location")
+            incidents.append(incident)
+        except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+            blocked.append({"db": str(directory), "status": "incomplete", "error": str(exc)})
     rebuilt_class_b: list[str] = []
     rebuilt_class_c: list[str] = []
     newer_schemas: list[dict[str, Any]] = []
@@ -709,14 +793,17 @@ def run_sqlite_preflight(home: Path, user_root: Path | None = None) -> dict[str,
             if result["newer_schema"]:
                 newer_schemas.append(result["newer_schema"])
             continue
-        # Fast-path failure confirms with deep check before quarantining.
-        if clean_prev:
+        # Require a positive corruption finding, including on the confirming probe.
+        if clean_prev and result.get("status") == "confirmed_corrupt":
             result = _check_single_db(db_path, deep=True, skip_quick_check=False)
             if result["healthy"]:
                 if result["newer_schema"]:
                     newer_schemas.append(result["newer_schema"])
                 continue
 
+        if result.get("status") != "confirmed_corrupt":
+            blocked.append({"db": str(db_path), **result})
+            continue
         db_class = db_class_hint or classify_sqlite_db(db_path)
         if db_class == "A":
             incidents.append(
@@ -756,11 +843,16 @@ def run_sqlite_preflight(home: Path, user_root: Path | None = None) -> dict[str,
     elapsed_ms = round((time.monotonic() - started) * 1000, 2)
     readonly_schema = bool(newer_schemas)
     safe_mode_required = bool(incidents)
+    status = "confirmed_corrupt" if incidents or rebuilt_class_b or rebuilt_class_c else "healthy"
+    if blocked:
+        status = "busy_or_inaccessible" if all(
+            item.get("status") == "busy_or_inaccessible" for item in blocked
+        ) else "incomplete"
 
     with _SUMMARY_LOCK:
         _LAST_PREFLIGHT_SUMMARY.update(
             {
-                "status": "safe_mode" if safe_mode_required else ("warning" if readonly_schema else "healthy"),
+                "status": status if blocked else ("safe_mode" if safe_mode_required else ("warning" if readonly_schema else "healthy")),
                 "checked_dbs": checked,
                 "corrupt_class_a": len(incidents),
                 "rebuilt_class_b": len(rebuilt_class_b),
@@ -779,6 +871,9 @@ def run_sqlite_preflight(home: Path, user_root: Path | None = None) -> dict[str,
 
     return {
         "schema": "lucern.preflight.v1",
+        "status": status,
+        "complete": not blocked,
+        "blocked": blocked,
         "elapsed_ms": elapsed_ms,
         "clean_previous_shutdown": clean_prev,
         "checked_dbs": checked,

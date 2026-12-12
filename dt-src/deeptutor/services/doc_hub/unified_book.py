@@ -13,7 +13,7 @@ import re
 from typing import Any, Literal
 import unicodedata
 
-from deeptutor.api.contracts.responses.books import (
+from deeptutor.core.book_contracts import (
     DocReadinessState,
     SmartTocEntryPayload,
     SmartTocExtractResponse,

@@ -86,14 +86,23 @@ def main() -> None:
     if is_desktop_runtime_locked(home):
         raise RuntimeError("Desktop runtime lock is already held by another Lucern process.")
 
-    if (
-        os.environ.get("DEEPTUTOR_INLINE_SQLITE_PREFLIGHT", "1") != "0"
-        and os.environ.get("DEEPTUTOR_PREFLIGHT_DONE") != "1"
-        and (home / "data").is_dir()
-    ):
+    if os.environ.get("DEEPTUTOR_PREFLIGHT_DONE") != "1":
         from deeptutor.services.diagnostics.sqlite_preflight import run_sqlite_preflight
 
         report = run_sqlite_preflight(home, user_root=home.parent)
+        if (
+            report.get("schema") != "lucern.preflight.v1"
+            or report.get("complete") is not True
+            or report.get("status") not in {"healthy", "confirmed_corrupt"}
+            or report.get("safe_mode_required") is not False
+            or report.get("incidents") != []
+            or report.get("blocked") != []
+            or type(report.get("checked_dbs")) is not int
+            or report["checked_dbs"] < 0
+            or type(report.get("readonly_schema")) is not bool
+            or not isinstance(report.get("cloud_sync_paths"), list)
+        ):
+            raise RuntimeError("SQLite preflight requires desktop recovery before writable startup.")
         if report.get("readonly_schema"):
             os.environ["DEEPTUTOR_READONLY_SCHEMA_MODE"] = "1"
         if report.get("cloud_sync_paths"):

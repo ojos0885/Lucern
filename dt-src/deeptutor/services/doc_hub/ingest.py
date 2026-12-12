@@ -674,7 +674,7 @@ async def ingest_kb_sources(
             _emit_step(file_idx, source, "page_evidence", 40)
             if source.suffix.lower() == ".pdf":
                 try:
-                    from deeptutor.api.contracts.responses.books import SmartTocEntryPayload
+                    from deeptutor.core.book_contracts import SmartTocEntryPayload
                     from deeptutor.reading.smart_toc import (
                         extract_smart_toc,
                         is_scanned_without_toc,

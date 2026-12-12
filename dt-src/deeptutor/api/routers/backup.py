@@ -427,24 +427,20 @@ def consume_ticket(ticket, action) -> bool:
         return entry is not None and entry[0] == action and entry[1] > time.monotonic()
 
 
-def backup_health_summary(home: Path) -> dict[str, int | bool]:
+def backup_health_summary(home: Path, expected_databases: int = 0) -> dict[str, int | bool]:
     from deeptutor.services.storage.store_registry import read_database
 
     data = home / "data"
     checked = 0
-    for pattern in (
-        "**/user/chat_history.db",
-        "**/user/usage.sqlite3",
-        "**/reading/_catalog.sqlite3",
-        "**/library/library.db",
-        "**/mastery/mastery.sqlite3",
-    ):
-        for path in data.glob(pattern):
+    from deeptutor.services.backup.health import CRITICAL_DATABASES
+
+    for pattern in CRITICAL_DATABASES:
+        for path in data.glob("**/" + pattern):
             with read_database(path) as db:
                 if db.execute("PRAGMA quick_check").fetchone() != ("ok",):
                     raise HTTPException(503, "Restored database did not pass its integrity check.")
             checked += 1
-    return {"ok": True, "databases": checked}
+    return {"ok": checked >= expected_databases, "databases": checked}
 
 
 @router.get("/health-summary", dependencies=[Depends(require_admin)])

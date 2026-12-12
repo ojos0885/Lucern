@@ -13,6 +13,21 @@ import { validateConfig } from './config.mjs';
 import { ProcessGroup, availablePort, closeProbeAgent, waitReady, probe } from './processes.mjs';
 import { WINDOWS, runtimePath } from './platform.mjs';
 
+export function validatePreflightReport(report) {
+  if (report?.schema !== 'lucern.preflight.v1' || report.complete !== true ||
+      !['healthy', 'confirmed_corrupt'].includes(report.status) ||
+      !Number.isSafeInteger(report.checked_dbs) || report.checked_dbs < 0 ||
+      !Array.isArray(report.blocked) || report.blocked.length ||
+      !Array.isArray(report.incidents) || report.safe_mode_required !== (report.incidents.length > 0) ||
+      !report.incidents.every(i => typeof i?.original_path === 'string' && typeof i.quarantined_path === 'string') ||
+      (report.safe_mode_required && report.status !== 'confirmed_corrupt') ||
+      typeof report.readonly_schema !== 'boolean' || !Array.isArray(report.cloud_sync_paths) ||
+      !report.cloud_sync_paths.every(item => typeof item === 'string')) {
+    throw new Error('SQLite preflight incomplete. Close other processes and retry startup.');
+  }
+  return report;
+}
+
 const SKIP = new Set(['node_modules', 'dist', 'out', 'coverage', 'playwright-report', 'test-results', '.git']);
 
 export async function stageBundledWeb(source, cachePath, backendURL, authEnabled) {
@@ -229,6 +244,7 @@ export class SourceRuntime extends EventEmitter {
       delete env.DEEPTUTOR_LAUNCHER_PID;
       delete env.ELECTRON_RUN_AS_NODE;
       delete env.PYTHONHOME;
+      delete env.DEEPTUTOR_PREFLIGHT_DONE;
       const startupZipPresent = config.mode === 'bundled'
         ? await access(path.join(config.sourcePath, 'deeptutor', '_desktop_startup.zip')).then(() => true, () => false)
         : false;
@@ -273,7 +289,7 @@ export class SourceRuntime extends EventEmitter {
           DEEPTUTOR_DESKTOP_INSTANCE: instance,
           ...(vaultBootstrap ? { DEEPTUTOR_VAULT_STDIN: '1', LUCERN_VAULT_PATH: vaultBootstrap.file } : {}),
           ...(desktopServer ? { DEEPTUTOR_DESKTOP_WARM_AFTER_HOME: '1' } : {}),
-          ...(this.launchOptions.preflightDone ? { DEEPTUTOR_PREFLIGHT_DONE: '1' } : {}),
+          ...(this.launchOptions.preflightDone === true && this.launchOptions.preflightResolved === true ? { DEEPTUTOR_PREFLIGHT_DONE: '1' } : {}),
           ...(this.launchOptions.readonlySchema ? { DEEPTUTOR_READONLY_SCHEMA_MODE: '1' } : {}),
           ...(Array.isArray(this.launchOptions.cloudSyncPaths) && this.launchOptions.cloudSyncPaths.length
             ? { LUCERN_CLOUD_SYNC_PATHS: JSON.stringify(this.launchOptions.cloudSyncPaths) }
@@ -386,6 +402,7 @@ export class SourceRuntime extends EventEmitter {
       if (this.state.phase !== 'ready') return;
       if (role === 'backend' && this.backendLaunchSpec) {
         const restartEnv = { ...this.backendLaunchSpec.env };
+        delete restartEnv.DEEPTUTOR_PREFLIGHT_DONE;
         // On independent restart, stdin vault bootstrap is not replayed; backend falls back to locked/keychain unlock.
         delete restartEnv.DEEPTUTOR_VAULT_STDIN;
         breaker.markStarted();

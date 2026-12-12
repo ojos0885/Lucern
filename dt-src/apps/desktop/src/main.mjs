@@ -519,7 +519,7 @@ async function launchRuntime(installed, launchOptions = {}) {
         status({ phase: 'starting', step: 'starting' });
         setTimeout(() => {
           if (!quitting && !busy && active) {
-            void launchRuntime(active, lastLaunchOptions)
+            void launchRuntime(active, { ...lastLaunchOptions, preflightDone: false })
               .then(nextReady => openContent(nextReady.entryURL ?? nextReady.url))
               .catch(err => status({ phase: 'error', step: null, message: redactText(err.message) }));
           }
@@ -594,7 +594,6 @@ function backupForUpgrade(installed) {
 }
 
 async function runStartupSqlitePreflight(installed) {
-  if (!existsSync(path.join(runtimeHome, 'data'))) return null;
   const { pythonPath, sourcePath } = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
   try {
     const { stdout } = await execFileAsync(
@@ -607,15 +606,14 @@ async function runStartupSqlitePreflight(installed) {
         env: { ...withoutVaultEnv(process.env), PYTHONPATH: sourcePath, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' },
       },
     );
-    return JSON.parse(stdout);
+    const { validatePreflightReport } = await import('./runtime.mjs');
+    return validatePreflightReport(JSON.parse(stdout));
   } catch (error) {
-    await logStartupFailure(error);
-    return null;
+    throw new Error('SQLite preflight failed. Please retry startup.', { cause: error });
   }
 }
 
 async function resolveSafeModePreflight(installed, report) {
-  if (!report) return {};
   const launchOptions = {
     readonlySchema: Boolean(report.readonly_schema),
     cloudSyncPaths: Array.isArray(report.cloud_sync_paths) ? report.cloud_sync_paths : [],
@@ -641,14 +639,23 @@ async function resolveSafeModePreflight(installed, report) {
         defaultId: 0,
         cancelId: buttons.length - 1,
       });
+      const incidentDir = path.dirname(incident.quarantined_path);
+      if (path.dirname(incidentDir) !== path.join(runtimeHome, 'data', '.quarantine')) {
+        throw new Error('Invalid SQLite recovery location.');
+      }
       if (bestTier && choice.response === 0) {
-        const incidentDir = path.dirname(incident.quarantined_path);
-        await execFileAsync(
+        const { stdout } = await execFileAsync(
           pythonPath,
           ['-X', 'utf8', '-m', 'deeptutor.services.diagnostics.sqlite_preflight', '--home', runtimeHome, '--apply-recovery', incidentDir, bestTier.path],
           { timeout: 30000, windowsHide: true, env: { ...withoutVaultEnv(process.env), PYTHONPATH: sourcePath, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' } },
         );
-      } else if (choice.response === buttons.length - 1) {
+        const result = JSON.parse(stdout);
+        if (result.applied !== true || result.original_path !== incident.original_path) {
+          throw new Error('SQLite recovery was not confirmed.');
+        }
+      } else if (choice.response === buttons.length - 2) {
+        await rm(path.join(incidentDir, 'pending'));
+      } else {
         exitAllowed = true;
         app.quit();
         return null;
@@ -670,7 +677,7 @@ async function resolveSafeModePreflight(installed, report) {
       buttons: [zh ? '我知道了，安全模式继续' : 'Continue in Safe Mode'],
     });
   }
-  return launchOptions;
+  return { ...launchOptions, preflightResolved: true };
 }
 
 let restoredReady;
@@ -810,7 +817,8 @@ async function boot() {
     const cleanShutdown = await readJSON(cleanShutdownFile).catch(() => null);
     const forceSubprocessPreflight = process.env.OPEN_DEEPTUTOR_FORCE_SUBPROCESS_PREFLIGHT === '1';
     let launchOptions;
-    if (cleanShutdown?.clean === true && !forceSubprocessPreflight) {
+    if (cleanShutdown?.clean === true && !forceSubprocessPreflight &&
+        !existsSync(path.join(runtimeHome, 'data', '.quarantine'))) {
       launchOptions = {};
     } else {
       const preflightReport = await runStartupSqlitePreflight(active);
@@ -843,6 +851,12 @@ async function boot() {
       void runDesktopDiskGc({
         userRoot,
         runtimeHome,
+        protectedRuntimeIds: [
+          active?.manifest.runtimeId, builtIn?.runtimeId, saved?.runtimeId, rollbackManifest?.runtimeId,
+          selection.manifest?.runtimeId, staged?.stagingRuntimeId, staged?.manifest?.runtimeId,
+          transaction?.previous?.runtimeId, transaction?.candidate?.runtimeId,
+          previousTransaction?.previous?.runtimeId, previousTransaction?.candidate?.runtimeId,
+        ],
         clearPartitionCache: partition => session.fromPartition(partition).clearCache().catch(() => {}),
       }).catch(() => {});
     }, 30000);

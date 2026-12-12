@@ -1760,6 +1760,8 @@ def cmd_prepare_restore(args) -> int:
         r"data\.restore-stage-[0-9a-f-]{36}", stage.name
     ):
         raise BackupValidationError("Restore needs a fresh sibling of the live data directory.")
+    from deeptutor.services.backup.health import CRITICAL_DATABASES
+
     with open_learning_archive(Path(args.zip)) as archive:
         manifest, members = _validate_archive(archive)
         if manifest.get("legacy_portable"):
@@ -1793,6 +1795,11 @@ def cmd_prepare_restore(args) -> int:
                 "profile": manifest.get("profile", "full"),
                 "total_bytes": manifest["total_bytes"],
                 "files": len(manifest["files"]),
+                "required_databases": [
+                    item["path"].removeprefix("data/")
+                    for item in manifest["files"]
+                    if item["path"].endswith(tuple("/" + name for name in CRITICAL_DATABASES))
+                ],
                 "rebuild_fts": bool(manifest.get("rebuild_fts_on_restore")),
                 "refill_fields": refill,
             }

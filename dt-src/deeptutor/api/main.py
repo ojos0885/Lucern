@@ -889,7 +889,11 @@ async def desktop_maintenance(request: Request):
             return ready
         from deeptutor.api.routers.backup import backup_health_summary
 
-        return await asyncio.to_thread(backup_health_summary, home)
+        body = await request.json() if await request.body() else {}
+        expected = body.get("expected_databases", 0) if isinstance(body, dict) else None
+        if type(expected) is not int or expected < 0:
+            return Response(status_code=400)
+        return await asyncio.to_thread(backup_health_summary, home, expected)
     if operation == "rebuild-fts":
         task = getattr(request.app.state, "backup_fts_rebuild", None)
         if task is None or task.done():

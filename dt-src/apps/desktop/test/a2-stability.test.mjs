@@ -242,7 +242,10 @@ test('C-11: RotatingLogWriter bounds runtime.log at <= 40 MiB with redaction, an
 
     // Also create stale restore dirs (2 previous + 1 orphan stage + 1 aged failed)
     const wsDir = path.join(tmpRoot, 'workspace');
-    await mkdir(path.join(wsDir, 'data.restore-stage-11111111-1111-1111-1111-111111111111'), { recursive: true });
+    const orphan = path.join(wsDir, 'data.restore-stage-11111111-1111-1111-1111-111111111111');
+    await mkdir(orphan, { recursive: true });
+    const yesterday = new Date(now - 2 * 86400000);
+    await utimes(orphan, yesterday, yesterday);
     await mkdir(path.join(wsDir, 'data.restore-previous-22222222-2222-2222-2222-222222222222'), { recursive: true });
     await mkdir(path.join(wsDir, 'data.restore-previous-33333333-3333-3333-3333-333333333333'), { recursive: true });
 
@@ -265,11 +268,11 @@ test('C-11: RotatingLogWriter bounds runtime.log at <= 40 MiB with redaction, an
       profileDir,
       chooseArchive: async () => 'x.zip',
       confirm: async () => true,
-      prepare: async (_f, stage) => { await mkdir(stage); await writeFile(path.join(stage, 'f.txt'), 'v2'); return { profile: 'full', refill_fields: [] }; },
+      prepare: async (_f, stage) => { await mkdir(stage); await writeFile(path.join(stage, 'f.txt'), 'v2'); return { profile: 'full', files: 1, refill_fields: [] }; },
       detach: async () => {},
       stop: async () => {},
       start: async () => {},
-      checkHealth: async () => {},
+      checkHealth: async () => ({ ok: true, databases: 1 }),
       attach: async () => {},
       scheduleIndexRebuild: async () => {},
       showCredentialNotice: async () => {},
@@ -284,5 +287,34 @@ test('C-11: RotatingLogWriter bounds runtime.log at <= 40 MiB with redaction, an
     assert.equal(swept.removed.length, 1);
   } finally {
     await rm(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('A4 protects in-memory runtimes on first launch and skips GC on unreadable metadata', async t => {
+  const userRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-gc-'));
+  t.after(() => rm(userRoot, { recursive: true, force: true }));
+  const protectedRuntimeIds = ['builtin', 'rollback', 'candidate'];
+  for (const dir of ['cache', 'runtimes']) {
+    for (const id of protectedRuntimeIds) await mkdir(path.join(userRoot, dir, id), { recursive: true });
+  }
+  await runDesktopDiskGc({ userRoot, protectedRuntimeIds });
+  for (const bad of ['{', 'null', '{}']) {
+    await writeFile(path.join(userRoot, 'active.json'), bad);
+    const { runtimes } = await runDesktopDiskGc({ userRoot });
+    assert.equal(runtimes.skippedReason, 'unreadable_metadata');
+  }
+  for (const dir of ['cache', 'runtimes']) {
+    assert.deepEqual((await readdir(path.join(userRoot, dir))).sort(), [...protectedRuntimeIds].sort());
+  }
+});
+
+test('B2 incomplete and inconsistent reports cannot authorize writable launch', async () => {
+  const { validatePreflightReport } = await import('../src/runtime.mjs');
+  const report = { schema: 'lucern.preflight.v1', status: 'healthy', checked_dbs: 1, complete: true,
+    blocked: [], safe_mode_required: false, incidents: [], readonly_schema: false, cloud_sync_paths: [] };
+  assert.equal(validatePreflightReport(report), report);
+  for (const invalid of [null, {}, { ...report, complete: false }, { ...report, safe_mode_required: true },
+    { ...report, status: 'busy_or_inaccessible' }, { ...report, blocked: [{}] }]) {
+    assert.throws(() => validatePreflightReport(invalid), /incomplete/);
   }
 });

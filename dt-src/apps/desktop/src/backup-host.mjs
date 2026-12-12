@@ -153,12 +153,12 @@ export function createBackupHost(options) {
       });
       return choice.response === 1;
     },
-    async checkHealth(signal = AbortSignal.timeout(30000)) {
+    async checkHealth(signal = AbortSignal.timeout(30000), expected = 0) {
       for (;;) {
         signal.throwIfAborted();
         try {
-          const health = await rpc('health-summary');
-          if (health.ok) return;
+          const health = await rpc('health-summary', { expected_databases: expected });
+          if (health.ok || (expected > 0 && health.databases < expected)) return health;
         } catch (error) {
           if (signal.aborted) throw error;
         }
