@@ -5,10 +5,13 @@ import { ArrowDown, ArrowUp, Check, Minus, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { randomUuid } from "@/lib/random-uuid";
 import { confirmOutline, previewOutline, type Lesson, type Scope, type Selection, type StudyView } from "./api";
-import { selection, sourceTitle, studyError } from "./core";
+import { selection, studyError } from "./core";
 import StudyDialog from "./StudyDialog";
+import { PageChoice, LessonSource } from "./LessonSources"
+import { addLessons, validLesson, validSpan, shortLecture, spanFor, linkedFile, type LessonSpan } from "./lessonPlan"
 
-export default function CourseOutline({ view, scope, onClose, onSaved, onOpen }: {
+export default function CourseOutline({ view, scope, onClose, onSaved, onOpen, link }: {
+  link?: Lesson;
   view: StudyView; scope: Scope;
   onClose: () => void; onSaved: (outline: StudyView["outline"]) => void;
   onOpen: (lesson: Lesson) => void;
@@ -17,7 +20,8 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen }:
   const { outline } = view;
   const [goal, setGoal] = useState("");
   const [sources, setSources] = useState<Selection[]>([]);
-  const [draft, setDraft] = useState<Lesson[] | null>(null);
+  const [draft, setDraft] = useState<Lesson[] | null>(()=>link && outline.lessons?.some(l=>l.id===link.id) && !outline.held?
+    outline.lessons.map(l=>l.id===link.id?link:l):null);
   const [busy, setBusy] = useState<"preview" | "save" | null>(null);
   const [error, setError] = useState("");
   const pending = useRef<AbortController | null>(null);
@@ -25,10 +29,25 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen }:
   const editor = useRef<HTMLElement | null>(null);
   const linked = view.materials.filter(row => row.status === "ready" && ["lecture", "textbook"].includes(row.role));
   const current = outline.lessons ?? [];
+  const [span,setSpan]=useState<LessonSpan|null>(null)
+  const selectedFile=sources.length===1?linkedFile(linked,sources[0]):null
+  const room=Math.max(0,100-current.length-(goal.trim()?3:0))
+  const canPropose=!!(goal.trim()||sources.length) && (!span||(!!selectedFile&&validSpan(selectedFile,span,room)))
+  function choose(next:Selection[]){
+    setSources(next)
+    const file=next.length===1?linkedFile(linked,next[0]):null
+    setSpan(file&&shortLecture(file)?spanFor(file,room):null)
+    setError("")
+  }
   const held = !!outline.held || current.length > 100;
   const removed = draft && current.filter(row => !draft.some(item => item.id === row.id));
-  const canConfirm = !!draft?.length && draft.length <= 100 && draft.every(row => row.title.trim());
+  const canConfirm = !!draft?.length && draft.length <= 100 && draft.every(row => validLesson(row,view.materials));
   useEffect(() => () => pending.current?.abort(), []);
+  useEffect(()=>{
+    if(!link)return
+    const frame=requestAnimationFrame(()=>editor.current?.querySelector<HTMLElement>('[data-linked-lesson]')?.scrollIntoView({block:'center'}))
+    return ()=>window.cancelAnimationFrame(frame)
+  },[link])
 
   function edit(rows: Lesson[]) {
     setDraft(rows);
@@ -37,21 +56,24 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen }:
   }
 
   async function propose() {
-    if (busy) return;
+    if (busy || !canPropose) return;
     setError("");
     setBusy("preview");
     const controller = new AbortController();
     pending.current = controller;
     try {
       const result = await previewOutline(scope, {
-        goal, sources, language: i18n.language.startsWith("zh") ? "zh" : "en",
+        goal, sources, ...(span?{page_range:{first:Number(span.first),last:Number(span.last)}}:{}), language: i18n.language.startsWith("zh") ? "zh" : "en",
       }, controller.signal);
+      if(controller.signal.aborted) return
       if (result.syllabus_version !== outline.syllabus_version || result.version !== outline.version) {
         setError("study.conflict");
         return;
       }
       if (!result.lessons?.length) return setError("study.noHeadings");
-      edit([...current, ...result.lessons]);
+      const added = addLessons(current,result.lessons)
+      if(!added.length) return setError("study.inOutline")
+      edit([...current,...added]);
     } catch (reason) {
       if (!controller.signal.aborted) setError(studyError(reason));
     } finally {
@@ -97,19 +119,19 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen }:
         )}
         {draft ? <button type="button" className="study-primary" disabled={!!busy || !canConfirm}
           onClick={() => void confirm()}><Check size={16} aria-hidden />{t("study.confirmOutline")}</button>
-          : !held && <button type="button" className="study-primary" disabled={!!busy || (!goal.trim() && !sources.length)}
+          : !held && <button type="button" className="study-primary" disabled={!!busy || !canPropose}
             onClick={() => void propose()}>{t(busy ? "study.previewing" : "study.propose")}</button>}
       </>}>
       {draft ? (
         <section ref={editor} tabIndex={-1}>
-          <p>{t("study.draftHint")}</p>
+          <p className="study-margin">{t("study.lessonEditor")}</p>
           {removed && removed.length > 0 && <p role="status" className="mt-2 text-destructive">
             {t("study.willRemove", { names: removed.map(row => row.title).join(" / ") })}</p>}
           {draft.length > 100 && <p role="alert" className="text-destructive">{t("study.tooMany")}</p>}
           <ol className="mt-3">
             {draft.map((row, i) => {
-              const material = view.materials.find(file => file.material_id === row.source?.material_id);
-              return <li key={row.id} className="study-list-row">
+              return <li key={row.id} data-linked-lesson={row.id===link?.id?'':undefined} className="study-list-row">
+                {row.id===link?.id && <p className="study-meta ml-8">{t("study.anchorPage")}</p>}
                 <div className="flex items-center gap-1">
                   <span className="study-meta w-7">{i + 1}</span>
                   <input maxLength={160} value={row.title} disabled={!!busy} className="study-field min-w-0 flex-1"
@@ -122,9 +144,9 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen }:
                   <button className="study-tool" type="button" disabled={!!busy} onClick={() => setDraft(draft.filter((_, index) => i !== index))}
                     aria-label={t("study.drop", { n: i + 1 })}><Minus size={16} aria-hidden /></button>
                 </div>
-                <p className="study-meta ml-8 mt-1">
-                  {material ? <>{material.title} · {sourceTitle(t, material, row.source?.locator ?? 1)}</> : t("study.goalOnly")}
-                </p>
+                <LessonSource materials={view.materials} row={row} n={i+1} disabled={!!busy}
+                  onChange={source=>setDraft(draft.map((item,index)=>index===i?{...item,source}:item))}/>
+                {!validLesson(row,view.materials)&&<p className="study-meta ml-8" role="alert">{t("study.fixLesson")}</p>}
               </li>;
             })}
           </ol>
@@ -165,11 +187,12 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen }:
                 return (
                   <label key={file.material_id} className="flex min-h-11 cursor-pointer items-center gap-3">
                     <input type="checkbox" className="study-check" checked={selected} disabled={!selected && sources.length >= 8}
-                      onChange={() => setSources(selected ? sources.filter(s => s.material_id !== file.material_id)
+                      onChange={() => choose(selected ? sources.filter(s => s.material_id !== file.material_id)
                         : [...sources, selection(file)])} />{file.title}
                   </label>
                 );
               })}
+              {selectedFile && <PageChoice file={selectedFile} span={span} room={room} onChange={setSpan}/>}
             </fieldset>
           )}
         </>

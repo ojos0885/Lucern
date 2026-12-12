@@ -15,6 +15,7 @@ type AskProps = ReferenceProps & {
   questions: Questions; anchor: Selection;
   onReturn?: (target: Selection) => void;
   contextLabel?: string;
+  lessonTitle?:string;
   guidance?: { step?: string; reason?: string; tab: GuideTab };
 };
 
@@ -179,6 +180,11 @@ export default function AskPane(props: AskProps) {
         </div>
       )}
       <form className="mt-auto border-t border-border bg-card pb-4 pt-4" onSubmit={e => { e.preventDefault(); if (canSend) void questions.ask(lang); }}>
+        {props.lessonTitle && !entry.text && !entry.pending && !entry.reply && !quote && chosen?.locator===anchor.locator &&
+          <button className="study-action mb-1 text-left text-primary" type="button" onClick={()=>{
+            patch({text:t("study.lessonPrompt",{name:props.lessonTitle}),retry:undefined,error:""});
+            box.current?.focus()
+          }}>{t("study.askLesson")}</button>}
         <textarea ref={box} data-study-question rows={3} maxLength={1000}
           value={entry.text ?? ""} disabled={!!entry.pending}
           aria-label={t("study.ask")} placeholder={t(quote ? "study.askPassage" : guidance && attached ? "study.askHere" : "study.askExample")}

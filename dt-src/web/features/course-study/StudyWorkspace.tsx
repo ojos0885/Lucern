@@ -45,7 +45,8 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const router = useRouter();
   const [discard, setDiscard] = useState<"reading" | "course" | null>(null);
   const [mode, setMode] = useState<Mode>(startMode);
-  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [lesson, setLesson] = useState<Lesson | null>();
+  const [pendingLink, setPendingLink] = useState<Lesson>();
   const [margin, setMargin] = useState<boolean | null>(null);
   const [compact, setCompact] = useState(false);
   const room = useRef<ReadingHandle>(null);
@@ -98,7 +99,8 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
     setRefreshing(false);
     setError("");
     setDialog(null);
-    setLesson(null);
+    setPendingLink(undefined);
+    setLesson(next.outline.lessons?.find(row=>row.id===lesson?.id) ?? (lesson===null ? null : undefined));
   }
 
   const addNote = useCallback((note: Note) => {
@@ -149,7 +151,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   }, [mayRemember, scope, openedUnder]);
   const [restores,setRestores] = useState(0);
   function restore() {
-    setLesson(null);
+    setLesson(undefined);
     setRestores(value=>value+1);
     progress.reset();
   }
@@ -210,6 +212,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
           <p role="status" className="study-meta p-6">{t("study.restoring")}</p>}
         {(progress.data || (!progress.busy && progress.error)) && <ReadingRoom ref={room} key={`read-${view.version}-${restores}`}
           scope={scope} view={view} lesson={lesson} progress={progress.data} onRestore={restore}
+          onLesson={setLesson} onLink={item=>{setPendingLink(item);setDialog("outline");}}
           compact={compact} marginOpen={marginOpen} openMargin={openMargin} closeMargin={closeMargin}
           onNote={addNote} onRefresh={refresh} active={mode === "reading" && !attempt} />}
         {mode === "exam" && !attempt && <ExamRoom onStart={openPractice} key={view.version} {...{ scope, view, progress }}
@@ -232,12 +235,14 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
         <CourseMaterials scope={scope} view={view} onClose={() => setDialog(null)} onSaved={updateView} />
       )}
       {view && !locked && dialog === "outline" && (
-        <CourseOutline view={view} scope={scope} onClose={() => setDialog(null)}
+        <CourseOutline view={view} scope={scope} link={pendingLink}
+          onClose={() => {setDialog(null);setPendingLink(undefined);}}
           onOpen={item => {
             setDialog(null);
             setMode("reading");
             setLesson(item);
-            if (item.source) room.current?.openSource(item.source);
+            setPendingLink(undefined);
+            room.current?.openSource(item.source);
           }}
           onSaved={outline => {
             invalidateClientCache("courses:");

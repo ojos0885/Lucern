@@ -8,6 +8,7 @@ import type { JumpRequest } from "@/components/reading/PdfDocumentView";
 import type { Lesson, Material, Note, Scope, Selection, StudyView } from "./api";
 import { readerUrl, selection, sourceKey, sourceTitle } from "./core";
 import AskPane from "./AskPane";
+import LessonBar from "./LessonBar";
 import { NoteList, ReceiptList } from "./References";
 import SourceReader from "./SourceReader";
 import StudyDialog from "./StudyDialog";
@@ -15,7 +16,7 @@ import type { Progress } from "./progress";
 import { useReadingPoint } from "./useProgress";
 import { readingContext, useQuestions } from "./useQuestions";
 
-export type ReadingHandle = { openSource: (target: Selection) => void; pause: () => void };
+export type ReadingHandle = { openSource: (target?: Selection | null) => void; pause: () => void };
 
 type Props = {
   ref: Ref<ReadingHandle>;
@@ -24,7 +25,9 @@ type Props = {
   active: boolean;
   progress?: Progress;
   onRestore: () => void;
-  lesson: Lesson | null;
+  lesson?: Lesson | null;
+  onLesson?: (item: Lesson | null) => void;
+  onLink?: (item: Lesson) => void;
   compact: boolean;
   marginOpen: boolean;
   openMargin: () => void;
@@ -46,19 +49,20 @@ export function firstPage(materials: Material[], progress?: Progress, lesson?: L
   const file = match ?? materials.find(item => item.role === "lecture" || item.role === "textbook") ?? materials[0];
   const locator = match ? Math.max(1,Math.min(match.unit_count,point?.locator ?? 1)) : 1;
   return {
-    material:file.material_id,locator,zoom:match ? progress?.reading?.zoom ?? 1 : 1,
+    material:file.material_id,locator,zoom:match && match.material_id===progress?.reading?.material_id && match.revision===progress?.reading?.revision ? progress?.reading?.zoom ?? 1 : 1,
     jump:{nonce:1,locator},
   };
 }
 
 export default function ReadingRoom({
-  ref, scope, view, active, lesson: opened, progress, onRestore, compact, marginOpen, openMargin, closeMargin, onNote, onRefresh,
+  ref, scope, view, active, lesson: opened, progress, onRestore, onLesson, onLink, compact, marginOpen, openMargin, closeMargin, onNote, onRefresh,
 }: Props) {
   const { t } = useTranslation();
   const materials = useMemo(() => view.materials.filter(item => item.status === "ready"), [view.materials]);
   const [current, setCurrent] = useState(() => firstPage(materials, progress, opened));
-  const [restored] = useState(() => view.outline.lessons?.find(row => row.id === progress?.reading?.lesson_id));
-  const lesson = opened ?? restored;
+  const [restored] = useState(progress?.reading?.lesson_id);
+  const lessons = view.outline.lessons ?? [];
+  const lesson = lessons.find(row=>row.id === (opened === undefined ? restored : opened?.id));
   const [panel, setPanel] = useState<Panel>("question");
   const [back, setBack] = useState<Selection | null>(null);
   const [fixed, setFixed] = useState<Selection | null>(null);
@@ -112,7 +116,7 @@ export default function ReadingRoom({
       });
     },
     openSource(target) {
-      navigate(target);
+      if (target) navigate(target);
       setBack(null);
       setFixed(null);
     },
@@ -141,6 +145,12 @@ export default function ReadingRoom({
     setBack(null);
     if (!keepPin) setFixed(null);
     navigate(target);
+  }
+  function openLesson(item:Lesson|null){
+    setFixed(null);
+    setBack(null);
+    if (item?.source) navigate(item.source);
+    onLesson?.(item);
   }
   function choose(tab: Panel) {
     setPanel(tab);
@@ -175,7 +185,8 @@ export default function ReadingRoom({
                 <button type="button" className="study-action text-primary"
                   onClick={() => { setFixed(null); setBack(null); }}>{t("study.follow")}</button>
               </div>}
-              <AskPane questions={questions} anchor={anchor} {...refs} onReturn={go} />
+              <AskPane questions={questions} anchor={anchor} {...refs} onReturn={go}
+                lessonTitle={lesson?.source && sourceKey(lesson.source)===sourceKey(anchor) ? lesson.title : undefined} />
             </>
           )}
       </section>
@@ -192,8 +203,8 @@ export default function ReadingRoom({
             {t(savedPage.error === "study.pageNotSaved" ? "Retry" : "study.restoreSaved")}
           </button>
         </div>}
-        {lesson && <p className="study-meta px-4 py-2">{lesson.title}
-          {!lesson.source && <span> · {t("study.goalOnly")}</span>}</p>}
+        {lesson && <LessonBar lessons={lessons} lesson={lesson} here={here} onOpen={openLesson}
+          onReturn={go} onLink={["lecture","textbook"].includes(file.role) && !view.outline.held ? onLink : undefined} />}
         <div className="min-h-0 min-w-0 flex-1">
           <SourceReader key={`${file.material_id}:${file.revision}`} file={file} workspaceId={scope.workspaceId}
             titleBar={
