@@ -1054,10 +1054,10 @@ def _ul_u06_t06_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
 def _ul_u07_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpec:
     if not unseen:
         lam = rng.choice([2, 3, -4])
-        s_zh = rf"在矩阵特征值与特征向量定义 $Av = \lambda v$（如 $\lambda = {lam}$）中，关于特征向量 $v$ 的几何不变方向本质与硬性要求，正确的是："
+        s_zh = rf"在矩阵特征值与特征向量定义 $Av = \lambda v$（如 $\lambda = {lam}$）中，关于特征向量 $v$ 的几何保直线（共线）本质与硬性要求，正确的是："
         s_en = rf"In $Av = \lambda v$ (e.g. $\lambda = {lam}$), what geometric meaning and strict requirement hold for eigenvector $v$?"
-        c_zh = r"$Av$ 与 $v$ 共线，且特征向量 $v$ 必须为非零向量（$v \neq 0$）"
-        c_en = r"$Av$ is collinear with $v$, and an eigenvector must be nonzero ($v \neq 0$)"
+        c_zh = r"$Av$ 与 $v$ 共线（保直线不变，按 $\lambda$ 正负同向或反向伸缩），且特征向量 $v$ 必须为非零向量（$v \neq 0$）"
+        c_en = r"$Av$ is collinear with $v$ (keeps the invariant line fixed, scaling/reversing by $\lambda$), and an eigenvector must be nonzero ($v \neq 0$)"
         d_zh = [
             r"零向量 $v = 0$ 满足 $A0 = \lambda 0$，因此 $0$ 是所有矩阵的特征向量",
             r"特征值 $\lambda$ 不可取 $0$，一旦 $\lambda = 0$ 则 $v$ 只能是零向量",
@@ -1074,8 +1074,8 @@ def _ul_u07_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c = rng.choice([2, 3, 5])
         s_zh = rf"已知可逆方阵 $A$ 满足 $Av = {c}v$ 且 $v \neq 0$，几何上矩阵变换 $A$ 作用在向量 $v$ 上的效果是："
         s_en = rf"If $Av = {c}v$ for a nonzero vector $v$, what is the geometric action of $A$ on $v$?"
-        c_zh = rf"保持 $v$ 所在直线方向不变，仅将长度沿原方向拉伸为原来的 ${c}$ 倍"
-        c_en = rf"Keeps $v$'s invariant line fixed and scales its length by ${c}$"
+        c_zh = rf"保持 $v$ 所在直线不变，因 $\lambda = {c} > 0$ 将其沿同向拉伸为原来的 ${c}$ 倍"
+        c_en = rf"Keeps $v$'s invariant line fixed and scales its length in the same direction by ${c}$"
         d_zh = [
             rf"将向量 $v$ 逆时针旋转 ${c}$ 弧度",
             r"把 $v$ 压缩为零向量，因此 $v$ 不是特征向量",
@@ -1086,8 +1086,8 @@ def _ul_u07_t01_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
             r"Maps $v$ to zero so $v$ is not an eigenvector",
             r"Deflects $v$ orthogonally from its line",
         ]
-        ex_zh = rf"$Av = {c}v$ 说明特征方向在变换下保持不变（invariant direction），仅受标量 ${c}$ 伸缩。"
-        ex_en = rf"$Av = {c}v$ keeps the direction of $v$ invariant, scaling magnitude by ${c}$."
+        ex_zh = rf"$Av = {c}v$ 说明 $Av$ 与 $v$ 共线（保持所在直线不变）；因特征值 ${c} > 0$ 沿同向拉伸 ${c}$ 倍（若 $\lambda < 0$ 则反向共线）。"
+        ex_en = rf"$Av = {c}v$ keeps $v$'s line invariant; since ${c} > 0$ it scales along the same direction by ${c}$ (negative $\lambda$ reverses direction)."
     return kc_spec(
         stem_zh=s_zh, stem_en=s_en, correct_zh=c_zh, correct_en=c_en,
         distractors_zh=d_zh, distractors_en=d_en,
@@ -1422,7 +1422,7 @@ def _ul_u07_t07_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         lam = rng.choice([2, 5, 6])
         s_zh = rf"已知 $3$ 阶矩阵 $B$ 拥有特征值 $\lambda = {lam}$（代数重数 $m_a=2$）和 $\lambda = 1$（单根），经计算得 $r({lam}E - B) = 1$，则 $B$ 能否相似对角化？"
         s_en = rf"A $3\times 3$ matrix $B$ has $\lambda={lam}$ ($m_a=2$) and $\lambda=1$ ($m_a=1$), with $\mathrm{{rank}}({lam}E - B) = 1$. Is $B$ diagonalizable?"
-        c_zh = rf"能相似对角化"
+        c_zh = r"能相似对角化"
         c_en = rf"Yes, diagonalizable because $n - \mathrm{{rank}}({lam}E - B) = 3 - 1 = 2 = m_a$"
         d_zh = [
             rf"不能；因为 $r({lam}E - B) = 1 < 2$",
@@ -1454,8 +1454,8 @@ def _ul_u07_t08_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         k = rng.choice([2, 3, 4])
         s_zh = rf"设含参 $3$ 阶方阵 $A = \begin{{pmatrix}} {k} & 1 & a \\ 0 & {k} & 0 \\ 0 & 0 & 1 \end{{pmatrix}}$，若 $A$ 可相似对角化，却发现在重特征值 $\lambda={k}$ 处第 $(1,2)$ 元固定为 $1$，参数 $a$ 取何值才能使 $A$ 可对角化？"
         s_en = rf"For $A = \begin{{pmatrix}} {k} & 1 & a \\ 0 & {k} & 0 \\ 0 & 0 & 1 \end{{pmatrix}}$ ($k={k} \neq 1$), for which $a$ is $A$ diagonalizable?"
-        c_zh = rf"对任意实数 $a$ 均不可相似对角化"
-        c_en = rf"For no real $a$"
+        c_zh = r"对任意实数 $a$ 均不可相似对角化"
+        c_en = r"For no real $a$"
         d_zh = [
             r"当 $a = 0$ 时可以相似对角化",
             rf"当 $a = {k}$ 时可以相似对角化",
@@ -1472,8 +1472,8 @@ def _ul_u07_t08_s1(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         c = rng.choice([2, 4, 5])
         s_zh = rf"设 $3$ 阶矩阵 $A = \begin{{pmatrix}} {c} & a & b \\ 0 & {c} & 0 \\ 0 & 0 & 1 \end{{pmatrix}}$（${c} \neq 1$），按重根秩条件 $r({c}E - A) = 3 - 2 = 1$ 求使其可相似对角化的参数条件："
         s_en = rf"For $A = \begin{{pmatrix}} {c} & a & b \\ 0 & {c} & 0 \\ 0 & 0 & 1 \end{{pmatrix}}$, find parameter condition on $(a, b)$ so $A$ is diagonalizable:"
-        c_zh = rf"$a = 0$，且 $b$ 可为任意实数"
-        c_en = rf"$a = 0$ with arbitrary $b \in \mathbb{{R}}$"
+        c_zh = r"$a = 0$，且 $b$ 可为任意实数"
+        c_en = r"$a = 0$ with arbitrary $b \in \mathbb{R}$"
         d_zh = [
             r"必须同时满足 $a = 0$ 且 $b = 0$",
             r"只需 $b = 0$，而 $a$ 可为任意实数",
@@ -1965,8 +1965,8 @@ def _ul_u08_t09_s2(rng: random.Random, *, unseen: bool = False) -> KcTemplateSpe
         # Better: A = [[2, 2, 0], [2, k, 0], [0, 0, a]] -> Delta1=2>0, Delta2=2k-4>0 => k>2, Delta3=a(2k-4)>0
         s_zh = rf"用顺序主子式（Sylvester 判据）判定含参三阶实对称阵 $A = \begin{{pmatrix}} 2 & 2 & 0 \\ 2 & k & 0 \\ 0 & 0 & {a} \end{{pmatrix}}$ 正定的实数 $k$ 取值范围："
         s_en = rf"Using leading principal minors (Sylvester's criterion), for which real $k$ is $A = \begin{{pmatrix}} 2 & 2 & 0 \\ 2 & k & 0 \\ 0 & 0 & {a} \end{{pmatrix}}$ positive definite?"
-        c_zh = rf"$k > 2$"
-        c_en = rf"$k > 2$"
+        c_zh = r"$k > 2$"
+        c_en = r"$k > 2$"
         d_zh = [
             r"$k \ge 2$",
             r"$k > 0$",

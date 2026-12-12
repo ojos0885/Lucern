@@ -12,6 +12,7 @@ import ast
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 import gzip
 import itertools
 import json
@@ -47,7 +48,7 @@ ALL_10_SUBJECTS: tuple[str, ...] = (
 # Note: INV-7 (source_slices), loader.py LaTeX subscript protection, kit_v2,
 # and L1 visualizer_binding have ZERO exemptions (hard-blocking in Boost 1).
 # ---------------------------------------------------------------------------
-_CLEANED_SUBJECTS: frozenset[str] = frozenset({"h_phys", "j_phys"})
+_CLEANED_SUBJECTS: frozenset[str] = frozenset({"h_phys", "j_phys", "u_calc", "u_linalg", "u_prob"})
 _UNEXEMPTED_BASELINE: frozenset[str] = frozenset(
     s for s in ALL_10_SUBJECTS if s not in _CLEANED_SUBJECTS
 )
@@ -133,9 +134,19 @@ _GIBBERISH_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("stray_period_digit", re.compile(r"。[0-9]+(?:\s|$|[，。])")),
     ("meta_misconception_in_stem", re.compile(r"「[^」]{2,40}(?:写混|搞反|混淆|误写|漏写)[^」]{0,20}」")),
     ("latex_overline_numeric_leak", re.compile(r"\\overline\{\s*\d+(?:\.\d+)?\s*\}")),
+    ("latex_vec_hat_numeric_leak", re.compile(r"\\(?:hat|bar|tilde)\{\s*\d+(?:\.\d+)?\s*\}|\\vec\{\s*(?:[1-9]\d*(?:\.\d+)?|0\.\d+)\s*\}")),
     ("control_char_latex_corruption", re.compile(r"[\t\r\b\f\a\v]|(?<![A-Za-z])h\s+u_0\b|\\nu-\s*u_0\b")),
     ("single_char_quote_slice_corruption", re.compile(r"「[一-龥]」[^。；！？\n]{0,8}「[一-龥]」")),
     ("prompt_instruction_leak", re.compile(r"不要直接剧透|剧透具体数值")),
+    (
+        "blind_regex_garble_artifact",
+        re.compile(
+            r"除以以|乘以以|加上上|减去去|无需保留了|等价合并|等价互换|写为成|直接等价为作|"
+            r"无需加上回|而无需不定积分|遗未乘以|需错误|视作为|保持原号不变成|无需可能|"
+            r"E\(if\(|\$,n\$|未除以以|绝不不必|别无需|推出广至|算作或|顺序无需交换|分子分分母|"
+            r"主体表达式结构正确"
+        ),
+    ),
 )
 
 # Reversed/paradoxical discrete ellipsis set like `{1, 2, 3, ..., 2}` or `\{1, 2, 3, \ldots, 2\}`
@@ -160,6 +171,7 @@ _ONE_ARG_LATEX_CMDS: frozenset[str] = frozenset(
         "underline", "tilde", "widetilde", "dot", "ddot", "cancel", "boxed", "boldsymbol", "bm",
         "begin", "end", "pmod", "bmod", "operatorname*", "phantom", "hphantom", "vphantom",
         "left", "right", "Big", "big", "bigg", "Bigg", "mathrm", "rm", "bf", "it",
+        "xrightarrow", "xleftarrow", "xRightarrow",
     }
 )
 
@@ -187,6 +199,8 @@ def _find_unresolved_placeholders(text: str) -> list[str]:
                 if end_sq != -1:
                     i = end_sq + 1
             arg_count = 2 if cmd in _TWO_ARG_LATEX_CMDS else (1 if cmd in _ONE_ARG_LATEX_CMDS else 0)
+            if cmd == "begin" and text[i : i + 7] == "{array}":
+                arg_count = 2
             for _ in range(arg_count):
                 while i < n and text[i].isspace():
                     i += 1
@@ -258,6 +272,10 @@ def _try_numeric_value(norm_text: str) -> float | None:
             den = float(b)
             return float(a) / den if den != 0 else None
         return float(s)
+    m_bin = re.fullmatch(r"(-?\d+(?:\.\d+)?)\s+([+\-])\s+(\d+(?:\.\d+)?)", s)
+    if m_bin:
+        lhs, op, rhs = float(m_bin.group(1)), m_bin.group(2), float(m_bin.group(3))
+        return lhs + rhs if op == "+" else lhs - rhs
     return None
 
 
@@ -284,6 +302,39 @@ def is_bare_letter_answer(answer: str) -> bool:
 # ---------------------------------------------------------------------------
 # INV-1: Independent Reference Solver / SymPy Cross-Check (No Reflexive Self-Check)
 # ---------------------------------------------------------------------------
+def _prob_binom_pmf(k: int, n: int, p: float) -> float:
+    return math.comb(int(n), int(k)) * (float(p) ** int(k)) * ((1.0 - float(p)) ** (int(n) - int(k)))
+
+
+def _prob_binom_cdf(k: int, n: int, p: float) -> float:
+    return sum(_prob_binom_pmf(i, int(n), float(p)) for i in range(0, int(k) + 1))
+
+
+def _prob_poisson_pmf(k: int, lam: float) -> float:
+    return math.exp(-float(lam)) * (float(lam) ** int(k)) / math.factorial(int(k))
+
+
+def _prob_poisson_cdf(k: int, lam: float) -> float:
+    return sum(_prob_poisson_pmf(i, float(lam)) for i in range(0, int(k) + 1))
+
+
+def _prob_hypergeom_pmf(k: int, N: int, M: int, n: int) -> float:
+    return (math.comb(int(M), int(k)) * math.comb(int(N) - int(M), int(n) - int(k))) / math.comb(int(N), int(n))
+
+
+def _format_sympy_solver_value(val: Any, sp: Any) -> str:
+    if isinstance(val, sp.MatrixBase):
+        rows = [[str(sp.simplify(cell)) for cell in row] for row in val.tolist()]
+        return "[" + ", ".join("[" + ", ".join(r) + "]" for r in rows) + "]"
+    if isinstance(val, sp.Interval):
+        lo_b = "(" if val.left_open else "["
+        hi_b = ")" if val.right_open else "]"
+        return f"{lo_b}{sp.simplify(val.start)}, {sp.simplify(val.end)}{hi_b}"
+    if isinstance(val, (tuple, sp.Tuple)):
+        return "(" + ", ".join(str(sp.simplify(item)) for item in val) + ")"
+    return str(sp.simplify(val))
+
+
 def evaluate_reference_solver(
     solver: str | Callable[[dict[str, Any]], Any],
     env: Mapping[str, Any] | None = None,
@@ -292,6 +343,7 @@ def evaluate_reference_solver(
 
     Supported formats for string ``solver``:
     - ``"sympy:<expr>"`` — evaluated using ``sympy.sympify`` with ``env`` symbols substituted
+    - ``"prob:<expr>"`` — evaluated via safe AST with exact statistical helpers (normal/t/chi2/F/binom/poisson)
     - ``"ast:<expr>"`` or plain Python math expression — evaluated via ``_safe_ast_eval_expr``
     """
     params = dict(env or {})
@@ -306,23 +358,149 @@ def evaluate_reference_solver(
         body = expr[len("sympy:") :].strip()
         sym_locals: dict[str, Any] = {}
         for k, v in params.items():
-            if isinstance(v, (int, float)):
-                sym_locals[k] = sp.nsimplify(v) if isinstance(v, float) else sp.Integer(v)
+            if isinstance(v, bool):
+                sym_locals[k] = v
+            elif isinstance(v, Fraction):
+                sym_locals[k] = sp.Rational(v.numerator, v.denominator)
+            elif isinstance(v, int):
+                sym_locals[k] = sp.Integer(v)
+            elif isinstance(v, float):
+                sym_locals[k] = sp.nsimplify(v, rational=True, tolerance=1e-9)
+            elif isinstance(v, str):
+                # Avoid shadowing SymPy symbols/functions with prose or non-numeric strings
+                s_val = v.strip()
+                if s_val and len(s_val) <= 64 and not re.search(r"[\u4e00-\u9fff]", s_val):
+                    try:
+                        sym_locals[k] = sp.sympify(s_val)
+                    except Exception:
+                        sym_locals[k] = v
             else:
-                try:
-                    sym_locals[k] = sp.sympify(str(v))
-                except Exception:
-                    sym_locals[k] = v
+                sym_locals[k] = v
         val = sp.sympify(body, locals=sym_locals)
         if hasattr(val, "doit"):
             val = val.doit()
-        return str(sp.simplify(val))
+        return _format_sympy_solver_value(val, sp)
+    if expr.startswith("prob:"):
+        from deeptutor.services.practice.stem_verifiers import univ_stem
+
+        body = expr[len("prob:") :].strip()
+        prob_env: dict[str, Any] = dict(params)
+        prob_env.update(
+            {
+                "abs": abs,
+                "round": round,
+                "min": min,
+                "max": max,
+                "int": int,
+                "float": float,
+                "str": str,
+                "sqrt": math.sqrt,
+                "exp": math.exp,
+                "log": math.log,
+                "floor": math.floor,
+                "ceil": math.ceil,
+                "comb": math.comb,
+                "factorial": math.factorial,
+                "pi": math.pi,
+                "Fraction": Fraction,
+                "normal_cdf": lambda x: float(univ_stem.exact_normal_cdf(float(x))),
+                "normal_sf": lambda x: float(univ_stem.exact_normal_sf(float(x))),
+                "normal_q_upper": lambda alpha: float(univ_stem.exact_normal_quantile(float(alpha))),
+                "t_cdf": lambda x, df: float(univ_stem.exact_t_cdf(float(x), float(df))),
+                "t_sf": lambda x, df: float(univ_stem.exact_t_sf(float(x), float(df))),
+                "t_q_upper": lambda alpha, df: float(univ_stem.exact_t_quantile(float(alpha), float(df))),
+                "chi2_sf": lambda x, df: float(univ_stem.exact_chi2_sf(float(x), float(df))),
+                "chi2_q_upper": lambda alpha, df: float(univ_stem.exact_chi2_quantile(float(alpha), float(df))),
+                "f_sf": lambda x, d1, d2: float(univ_stem.exact_f_sf(float(x), float(d1), float(d2))),
+                "f_q_upper": lambda alpha, d1, d2: float(univ_stem.exact_f_quantile(float(alpha), float(d1), float(d2))),
+                "binom_pmf": _prob_binom_pmf,
+                "binom_cdf": _prob_binom_cdf,
+                "poisson_pmf": _prob_poisson_pmf,
+                "poisson_cdf": _prob_poisson_cdf,
+                "hypergeom_pmf": _prob_hypergeom_pmf,
+            }
+        )
+        tree = ast.parse(_preprocess_js_ternary(body), mode="eval")
+        val = _eval_prob_ast(tree, prob_env)
+        if isinstance(val, float) and math.isfinite(val) and val.is_integer():
+            return str(int(val))
+        return str(val)
     if expr.startswith("ast:"):
         expr = expr[len("ast:") :].strip()
     val = _safe_ast_eval_expr(expr, params)
     if isinstance(val, float) and math.isfinite(val) and val.is_integer():
         return str(int(val))
     return str(val)
+
+
+def _eval_prob_ast(node: ast.AST, env: dict[str, Any]) -> Any:
+    """Safe AST evaluator for ``prob:`` statistical reference solvers."""
+    if isinstance(node, ast.Expression):
+        return _eval_prob_ast(node.body, env)
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, ast.Name):
+        if node.id in env:
+            return env[node.id]
+        raise NameError(node.id)
+    if isinstance(node, ast.UnaryOp):
+        v = _eval_prob_ast(node.operand, env)
+        if isinstance(node.op, ast.UAdd):
+            return +v
+        if isinstance(node.op, ast.USub):
+            return -v
+        if isinstance(node.op, ast.Not):
+            return not v
+        raise ValueError(f"Unsupported unary op: {type(node.op).__name__}")
+    if isinstance(node, ast.BinOp):
+        lval = _eval_prob_ast(node.left, env)
+        rval = _eval_prob_ast(node.right, env)
+        if isinstance(node.op, ast.Add):
+            return lval + rval
+        if isinstance(node.op, ast.Sub):
+            return lval - rval
+        if isinstance(node.op, ast.Mult):
+            return lval * rval
+        if isinstance(node.op, ast.Div):
+            return lval / rval
+        if isinstance(node.op, ast.Pow):
+            return lval**rval
+        if isinstance(node.op, ast.Mod):
+            return lval % rval
+        raise ValueError(f"Unsupported binary op: {type(node.op).__name__}")
+    if isinstance(node, ast.Compare):
+        left = _eval_prob_ast(node.left, env)
+        for op, comp in zip(node.ops, node.comparators, strict=True):
+            right = _eval_prob_ast(comp, env)
+            if isinstance(op, ast.Eq):
+                ok = left == right
+            elif isinstance(op, ast.NotEq):
+                ok = left != right
+            elif isinstance(op, ast.Lt):
+                ok = left < right
+            elif isinstance(op, ast.LtE):
+                ok = left <= right
+            elif isinstance(op, ast.Gt):
+                ok = left > right
+            elif isinstance(op, ast.GtE):
+                ok = left >= right
+            else:
+                raise ValueError(f"Unsupported compare op: {type(op).__name__}")
+            if not ok:
+                return False
+            left = right
+        return True
+    if isinstance(node, ast.IfExp):
+        return _eval_prob_ast(node.body if _eval_prob_ast(node.test, env) else node.orelse, env)
+    if isinstance(node, ast.Tuple):
+        return tuple(_eval_prob_ast(el, env) for el in node.elts)
+    if isinstance(node, ast.List):
+        return [_eval_prob_ast(el, env) for el in node.elts]
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and callable(env.get(node.func.id)):
+        fn = env[node.func.id]
+        args = [_eval_prob_ast(a, env) for a in node.args]
+        return fn(*args)
+    raise ValueError(f"Unsupported AST node in prob solver: {type(node).__name__}")
 
 
 def check_inv1_independent_solver(
@@ -460,6 +638,127 @@ def check_inv1_independent_solver(
     return violations
 
 
+_UNIV_MATH_SUBJECTS: frozenset[str] = frozenset({"u_calc", "u_linalg", "u_prob"})
+_LATEX_MACRO_ARG_COLLISION_RE = re.compile(
+    r"\\(?:vec|hat|bar|tilde|dot|ddot|overline|underline|mathbf|mathrm|mathcal|mathbb)\{([A-Za-z_][A-Za-z0-9_]*)\}"
+)
+_SUBSCRIPT_PARAM_RE = re.compile(r"_\{([A-Za-z_][A-Za-z0-9_]*)\}")
+_ADJ_DIGIT_PARAM_RE = re.compile(r"(?<![A-Za-z0-9_\\])\d\{([A-Za-z_][A-Za-z0-9_]*)\}")
+_ADJ_PARAM_PARAM_RE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}\{([A-Za-z_][A-Za-z0-9_]*)\}")
+_BARE_LATEX_CMD_RE = re.compile(
+    r"\\(?:frac|dfrac|tfrac|sqrt|pi|alpha|beta|gamma|sigma|lambda|mu|rho|chi|sum|int|iint|iiint|oint|lim|infty|cdot|times|le|ge|ne|pm|to|rightarrow|vec|hat|bar|mathbf|mathrm|text|begin|binom|ln|sin|cos|tan|sec|csc|cot|arctan|arcsin|arccos)\b"
+)
+_RAW_CJK_IN_MATH_SPAN_RE = re.compile(r"\$(?!\$)([^$\n]+)\$")
+_CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff、，。；：！？（）【】]")
+
+
+def _extract_solver_var_names(solver_str: str) -> set[str]:
+    """Return AST variable names referenced by a string reference_solver expression."""
+    body = solver_str.strip()
+    for pref in ("sympy:", "prob:", "ast:"):
+        if body.startswith(pref):
+            body = body[len(pref) :].strip()
+            break
+    try:
+        tree = ast.parse(body, mode="eval")
+    except SyntaxError:
+        return set()
+    return {node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)}
+
+
+def check_raw_bank_template_hygiene(raw_spec: Mapping[str, Any]) -> list[InvariantViolation]:
+    """INV-5: Catch raw template bugs (adjacent placeholder concat, LaTeX macro collision, subscript-swallowed params)."""
+    violations: list[InvariantViolation] = []
+    if not isinstance(raw_spec, Mapping):
+        return violations
+    sid = str(raw_spec.get("subject_id") or "").strip()
+    item_id = str(raw_spec.get("sub_kc_id") or raw_spec.get("problem_id") or "raw_spec").strip()
+    vp = raw_spec.get("variant_pool")
+    pkeys: set[str] = set()
+    if isinstance(vp, Mapping):
+        vp_params = vp.get("params")
+        if isinstance(vp_params, Mapping):
+            pkeys.update(str(k) for k in vp_params.keys())
+        vp_derived = vp.get("derived")
+        if isinstance(vp_derived, Mapping):
+            pkeys.update(str(k) for k in vp_derived.keys())
+    elif isinstance(vp, list):
+        for item in vp:
+            if isinstance(item, Mapping):
+                pkeys.update(str(k) for k in item.keys() if k not in {"sc", "ok", "w1", "w2", "w3", "stem_zh_template", "final_answer_template"})
+    if not pkeys:
+        return violations
+
+    fields: list[tuple[str, str]] = [
+        ("stem", str(raw_spec.get("stem_zh_template") or raw_spec.get("stem_zh") or "")),
+        ("final_answer", str(raw_spec.get("final_answer_template") or raw_spec.get("final_answer") or "")),
+    ]
+    for i, st in enumerate(raw_spec.get("steps") or ()):
+        if isinstance(st, Mapping):
+            fields.append((f"s{i + 1}.prompt", str(st.get("prompt_zh") or "")))
+    for oi, o in enumerate(raw_spec.get("final_options") or ()):
+        if isinstance(o, Mapping):
+            fields.append((f"fopt{oi}", str(o.get("text") or "")))
+
+    for lbl, txt in fields:
+        if not txt:
+            continue
+        for m in _ADJ_DIGIT_PARAM_RE.finditer(txt):
+            if m.group(1) in pkeys:
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-5",
+                        code="adjacent_placeholder_concat",
+                        severity="critical",
+                        subject_id=sid,
+                        item_id=item_id,
+                        detail=f"[{lbl}] digit concatenated directly with placeholder {m.group(0)!r}",
+                    )
+                )
+        for m in _ADJ_PARAM_PARAM_RE.finditer(txt):
+            k1, k2 = m.group(1), m.group(2)
+            if k1 in pkeys and k2 in pkeys:
+                # Ignore valid two-arg LaTeX commands like \frac{a}{b}, \binom{n}{k}
+                prefix = txt[max(0, m.start() - 12) : m.start()]
+                if re.search(r"\\(?:frac|dfrac|tfrac|cfrac|binom|dbinom|tbinom|overset|underset|stackrel)\s*$", prefix):
+                    continue
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-5",
+                        code="adjacent_placeholder_concat",
+                        severity="critical",
+                        subject_id=sid,
+                        item_id=item_id,
+                        detail=f"[{lbl}] adjacent placeholders concatenated {m.group(0)!r}",
+                    )
+                )
+        for m in _LATEX_MACRO_ARG_COLLISION_RE.finditer(txt):
+            if m.group(1) in pkeys:
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-5",
+                        code="latex_macro_param_collision",
+                        severity="critical",
+                        subject_id=sid,
+                        item_id=item_id,
+                        detail=f"[{lbl}] LaTeX command collides with param name {m.group(0)!r}",
+                    )
+                )
+        for m in _SUBSCRIPT_PARAM_RE.finditer(txt):
+            if m.group(1) in pkeys:
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-5",
+                        code="subscript_swallowed_param",
+                        severity="critical",
+                        subject_id=sid,
+                        item_id=item_id,
+                        detail=f"[{lbl}] subscript swallows param placeholder {m.group(0)!r}",
+                    )
+                )
+    return violations
+
+
 def check_inv1_raw_bank_spec_cartesian(
     raw_spec: Mapping[str, Any],
     *,
@@ -494,6 +793,31 @@ def check_inv1_raw_bank_spec_cartesian(
             primary_checker = str(st["checker"])
 
     vp = raw_spec.get("variant_pool")
+    # Static check: reference_solver must NEVER read derived-only keys (prevents reflexive self-checks).
+    if isinstance(active_solver, str) and isinstance(vp, Mapping):
+        vp_derived = vp.get("derived")
+        if isinstance(vp_derived, Mapping) and vp_derived:
+            raw_param_keys = set(str(k) for k in (vp.get("params") or {}).keys())
+            for sc_item in vp.get("scenarios") or ():
+                if isinstance(sc_item, Mapping):
+                    raw_param_keys.update(str(k) for k in sc_item.keys())
+            derived_only = set(str(k) for k in vp_derived.keys()) - raw_param_keys
+            used_derived = sorted(_extract_solver_var_names(active_solver) & derived_only)
+            if used_derived:
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-1",
+                        code="reference_solver_uses_derived_key",
+                        severity="critical",
+                        subject_id=sid,
+                        item_id=item_id,
+                        detail=f"reference_solver references derived-only keys {used_derived} instead of raw params",
+                    )
+                )
+                return violations
+    if sid in _UNIV_MATH_SUBJECTS:
+        violations.extend(check_raw_bank_template_hygiene(raw_spec))
+
     sample_envs: list[tuple[dict[str, Any], dict[str, Any]]] = []
     if isinstance(vp, list):
         for raw_var in vp[:max_samples]:
@@ -1585,7 +1909,77 @@ def check_inv5_spec(spec: StepScaffoldProblemSpec) -> list[InvariantViolation]:
             fields.append((f"{step.step_id}.h{h.level}", h.prompt_zh))
 
     violations.extend(check_text_gibberish_and_placeholders(fields, subject_id=sid, item_id=pid))
+
+    # 6. Univ math KaTeX / bare-LaTeX hygiene checks
+    if sid in _UNIV_MATH_SUBJECTS:
+        for lbl, txt in (("final_answer", spec.final_answer),) + tuple(
+            ("final_option", str(opt.get("text", ""))) for opt in spec.final_options
+        ):
+            stripped = re.sub(r"\$\$[\s\S]*?\$\$|\$[^$]*\$", "", txt)
+            m_bare = _BARE_LATEX_CMD_RE.search(stripped)
+            if m_bare:
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-5",
+                        code="bare_latex_outside_math",
+                        severity="high",
+                        subject_id=sid,
+                        item_id=pid,
+                        detail=f"[{lbl}] bare LaTeX command {m_bare.group(0)!r} outside $...$ in {txt[:100]!r}",
+                    )
+                )
+        for lbl, txt in fields:
+            for m_span in _RAW_CJK_IN_MATH_SPAN_RE.finditer(txt):
+                cleaned_span = re.sub(r"\\(?:text|mathrm|textbf|mbox)\{[^}]*\}", "", m_span.group(1))
+                if _CJK_CHAR_RE.search(cleaned_span):
+                    violations.append(
+                        InvariantViolation(
+                            invariant="INV-5",
+                            code="raw_cjk_inside_math",
+                            severity="high",
+                            subject_id=sid,
+                            item_id=pid,
+                            detail=f"[{lbl}] raw CJK/punctuation inside math span: {m_span.group(0)[:80]!r}",
+                        )
+                    )
+                    break
+
     return violations
+
+
+_UNIV_KC_NAME_CACHE: dict[str, dict[str, tuple[str, ...]]] = {}
+_GENERIC_STEP1_OPENER_RE = re.compile(r"^(?:处理|考察|针对|在运用|在推导与检验|解析|就|围绕)")
+
+
+def _get_univ_kc_names(subject_id: str) -> dict[str, tuple[str, ...]]:
+    """Lazily load L1 ``sub_kc_id -> (raw_name_zh, stripped_parens_name_zh)`` for univ math subjects."""
+    cached = _UNIV_KC_NAME_CACHE.get(subject_id)
+    if cached is not None:
+        return cached
+    mapping: dict[str, tuple[str, ...]] = {}
+    units_dir = Path(__file__).resolve().parent / "subjects" / subject_id / "units"
+    if units_dir.is_dir():
+        for unit_file in sorted(units_dir.glob("u*.json")):
+            try:
+                data = json.loads(unit_file.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for sk in data.get("sub_kcs", []):
+                skid = str(sk.get("sub_kc_id") or "").strip()
+                raw_nm = str(sk.get("name_zh") or "").strip()
+                if not skid or len(raw_nm) < 4:
+                    continue
+                variants = [raw_nm]
+                no_bold = raw_nm.replace("**", "").strip()
+                if len(no_bold) >= 4 and no_bold not in variants:
+                    variants.append(no_bold)
+                no_parens = re.sub(r"（[^）]*）", "", no_bold).strip()
+                if len(no_parens) >= 4 and no_parens not in variants:
+                    variants.append(no_parens)
+                variants.sort(key=len, reverse=True)
+                mapping[skid] = tuple(variants)
+    _UNIV_KC_NAME_CACHE[subject_id] = mapping
+    return mapping
 
 
 def check_inv5_step1_repetition(
@@ -1597,6 +1991,8 @@ def check_inv5_step1_repetition(
     violations: list[InvariantViolation] = []
     # Deduplicate by (subject_id, atlas_kc_id or problem_id) so multi-seed renders of the same KC aren't double counted
     per_subject_prompts: dict[str, Counter[str]] = {}
+    per_subject_norm_prompts: dict[str, Counter[str]] = {}
+    per_subject_generic_frames: dict[str, Counter[str]] = {}
     seen_keys: set[tuple[str, str]] = set()
 
     for spec in specs:
@@ -1610,6 +2006,18 @@ def check_inv5_step1_repetition(
         if not p1:
             continue
         per_subject_prompts.setdefault(spec.subject_id, Counter())[p1] += 1
+        if spec.subject_id in _UNIV_MATH_SUBJECTS:
+            norm_p1 = re.sub(r"「[^」]+」", "「<KC>」", p1)
+            kc_names = _get_univ_kc_names(spec.subject_id)
+            for nm in kc_names.get(spec.atlas_kc_id, ()):
+                if nm in norm_p1:
+                    norm_p1 = norm_p1.replace(nm, "<KC>")
+                    break
+            per_subject_norm_prompts.setdefault(spec.subject_id, Counter())[norm_p1] += 1
+            m_open = _GENERIC_STEP1_OPENER_RE.match(norm_p1)
+            if m_open and len(norm_p1) >= 20:
+                frame = f"{m_open.group(0)}<KC>...{norm_p1[-14:]}"
+                per_subject_generic_frames.setdefault(spec.subject_id, Counter())[frame] += 1
 
     for sid, counter in per_subject_prompts.items():
         for prompt, cnt in counter.items():
@@ -1622,6 +2030,32 @@ def check_inv5_step1_repetition(
                         subject_id=sid,
                         item_id=sid,
                         detail=f"Step 1 prompt repeated {cnt} times (> {max_repeats}) in {sid}: {prompt[:80]!r}",
+                    )
+                )
+    for sid, counter in per_subject_norm_prompts.items():
+        for prompt, cnt in counter.items():
+            if cnt > max_repeats:
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-5",
+                        code="step1_template_boilerplate_repetition",
+                        severity="high",
+                        subject_id=sid,
+                        item_id=sid,
+                        detail=f"Step 1 KC-stuffed template repeated {cnt} times (> {max_repeats}) in {sid}: {prompt[:80]!r}",
+                    )
+                )
+    for sid, counter in per_subject_generic_frames.items():
+        for frame, cnt in counter.items():
+            if cnt > max_repeats:
+                violations.append(
+                    InvariantViolation(
+                        invariant="INV-5",
+                        code="step1_template_boilerplate_repetition",
+                        severity="high",
+                        subject_id=sid,
+                        item_id=sid,
+                        detail=f"Step 1 unquoted generic boilerplate frame repeated {cnt} times (> {max_repeats}) in {sid}: {frame!r}",
                     )
                 )
     return violations
@@ -2248,27 +2682,348 @@ SUBJECT_REDLINE_RULES: tuple[tuple[str, frozenset[str], re.Pattern[str], str], .
     (
         "u_linalg_eigenvector_zero",
         frozenset({"u_linalg"}),
-        re.compile(_NEGATION_GUARD + r"零向量(?:可以|能够|也)?作为特征向量"),
+        re.compile(_NEGATION_GUARD + r"零向量(?:可以|能够|也)?(?:作为|是)特征向量"),
         "Zero vector can NEVER be an eigenvector by definition.",
+    ),
+    (
+        "u_calc_param_d2y_wrong_formula",
+        frozenset({"u_calc"}),
+        re.compile(
+            r"\\frac\{y''\(t\)\}\{\(?x'\(t\)\)?\^3\}"
+            r"|x\s*=\s*e\^t[^。！？\n]{0,25}y\s*=\s*e\^\{?2t\}?[^。！？\n]{0,40}y''_?x?\s*=\s*2e\^\{?-t\}?"
+        ),
+        "Parametric 2nd derivative is (y''(t)x'(t)-y'(t)x''(t))/(x'(t))^3; for x=e^t, y=e^{2t}, d^2y/dx^2 = 2 (NOT 2e^{-t}).",
+    ),
+    (
+        "u_calc_equiv_inf_in_sum_always",
+        frozenset({"u_calc"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"等价无穷小[^，,；;。！？\n]{0,18}(?:加减(?:法|项|运算)?中?)[^，,；;。！？\n]{0,12}(?:无条件|均|都|一定)(?:可|可以)(?:直接)?(?:替换|代换)"
+        ),
+        "Equivalent infinitesimals CANNOT be unconditionally substituted in sums/differences when leading terms cancel.",
+    ),
+    (
+        "u_calc_lhopital_non_indet_invariant",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"非未定式[^，,；;。！？\n]{0,16}求导后极限值不变"),
+        "L'Hopital's rule applies ONLY to 0/0 or inf/inf indeterminate forms; differentiating non-indeterminate ratios changes the limit.",
+    ),
+    (
+        "u_calc_lines_imply_2d_limit",
+        frozenset({"u_calc"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:沿)?(?:所有|任意)直线[^，,；;。！？\n]{0,16}极限(?:都)?相等[^，,；;。！？\n]{0,14}(?:必|即|则)(?:推出)?(?:二元|重)?极限存在"
+        ),
+        "Equal limits along all straight lines y=kx do NOT imply a 2D limit exists (e.g. x^2*y/(x^4+y^2) along y=x^2).",
+    ),
+    (
+        "u_calc_unique_stationary_global_ext",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"唯一驻点[^，,；;。！？\n]{0,10}(?:必为|即为|一定是)(?:全局)?最值"),
+        "A unique stationary point need NOT be a global extremum (e.g. f(x)=x^3 at 0); it must be a unique LOCAL extremum.",
+    ),
+    (
+        "u_calc_wallis_power_half",
+        frozenset({"u_calc"}),
+        re.compile(r"(?:\\pi/2|\\frac\{\\pi\}\{2\})\s*\\?\)?\s*\^\s*\{?\s*n/2\s*\}?"),
+        "Wallis formula multiplies even n by a single factor pi/2 (NEVER (pi/2)^{n/2}).",
+    ),
+    (
+        "u_calc_parallelepiped_one_sixth",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"平行六面体(?:的)?体积(?:为|等于|=|是|\s)*\$?\s*(?:1/6|\\frac\{1\}\{6\})"),
+        "Parallelepiped volume is |[a b c]| (factor 1/6 is for a TETRAHEDRON, not parallelepiped).",
+    ),
+    (
+        "u_calc_line_plane_angle_cos",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"直线与平面(?:的)?夹角[^，,；;。！？\n]{0,18}\\cos\s*\\?(?:theta|varphi|alpha)\s*="),
+        "Line-plane angle satisfies sin(theta) = |s·n|/(|s||n|), NOT cos(theta).",
+    ),
+    (
+        "u_calc_lagrange_requires_eq_endpoints",
+        frozenset({"u_calc"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:拉格朗日中值定理[^，,；;。！？\n]{0,36}(?:端点(?:函数)?值相等|不适用[^，,；;。！？\n]{0,18}端点(?:函数)?值不等)"
+            + r"|因端点(?:函数)?值不等[^。！？\n]{0,24}拉格朗日中值定理)"
+        ),
+        "Lagrange MVT does NOT require f(a) = f(b) (that condition is Rolle's theorem).",
+    ),
+    (
+        "u_calc_closed_loop_work_always_zero",
+        frozenset({"u_calc"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"闭合(?:曲线|路径|轨迹)做功(?:恒)?(?:为|等于)\s*(?:零|0)(?![^，,；;。！？\n]{0,8}(?:的)?(?:充要|充分|必要)?条件)"
+        ),
+        "Work along a closed curve is NOT identically 0 for a general vector field (only for conservative/potential fields).",
+    ),
+    (
+        "u_calc_improper_0_inf_xp_converges",
+        frozenset({"u_calc"}),
+        re.compile(
+            r"\\int_0\^\{?\+?\\?infty\}?\s*x\^\{?-p\}?\,?d?x?[^，,；;。！？\n]{0,24}"
+            r"(?:p\s*>\s*1[^，,；;。！？\n]{0,12}收敛|收敛(?:条件)?[^，,；;。！？\n]{0,12}p\s*>\s*1)"
+        ),
+        "The doubly improper integral int_0^inf x^{-p} dx DIVERGES for ALL real p (both 0 and inf cannot converge simultaneously).",
+    ),
+    (
+        "u_calc_alt_p_series_div_p_lt_1",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"交错\s*\$?p\$?\s*级数[^，,；;。！？\n]{0,32}p\s*<\s*1[^，,；;。！？\n]{0,10}发散"),
+        "Alternating p-series sum (-1)^n / n^p converges conditionally for 0 < p <= 1 (diverges ONLY for p <= 0).",
+    ),
+    (
+        "u_calc_1_over_x_jump_disc",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"(?:1/x|\\frac\{1\}\{x\})[^，,；;。！？\n]{0,24}(?:属于|是|为)跳跃间断"),
+        "1/x at x=0 has infinite one-sided limits and is an INFINITE discontinuity (second kind), NEVER a jump discontinuity.",
+    ),
+    (
+        "u_calc_infinitesimal_order_reversed",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"\\lim\s*\\frac\{\\beta\}\{\\alpha\}\s*=\s*0[^；;。！？\n]{0,20}\$?\\alpha\$?\s*是\s*\$?\\beta\$?\s*的高阶无穷小"),
+        "lim(beta/alpha)=0 means beta is higher-order than alpha (beta = o(alpha)), NEVER alpha higher-order than beta.",
+    ),
+    (
+        "u_linalg_eigvec_dir_unchanged_blanket",
+        frozenset({"u_linalg"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:特征向量[^。！？\n]{0,32}(?:不会改变(?:它的)?方向|变换后(?:仍)?(?:保持)?方向不变|只改变长度而不改变方向|只伸缩不改变方向|而不改变方向|描述不变方向|为不变方向|下的不变方向)"
+            + r"|特征向量不变方向|(?:几何|寻找矩阵|找到矩阵的)不变方向|拉伸或压缩[，,]?\s*而不改变方向|矩阵乘向量[，,]?\s*方向(?:是否)?不变"
+            + r"|Av\s*=\s*(?:\\lambda|λ|&lambda;)v[^。\n]{0,12}方向不变)"
+        ),
+        "Eigenvectors satisfy Av = lambda*v (collinear / invariant line): lambda < 0 REVERSES direction, so do not claim blanket '方向不变' / '不变方向' / '不改变方向'.",
+    ),
+    (
+        "u_linalg_lin_indep_nonzero_coeff",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"线性无关(?:是指|指的是|(?:的)?定义(?:为|是)|[，,]?即)存在(?:非全零|不全为零|非零)系数"),
+        "Linear independence means k_1*a_1 + ... + k_s*a_s = 0 has ONLY the all-zero solution (existence of non-all-zero coefficients defines linear DEPENDENCE).",
+    ),
+    (
+        "u_linalg_3x3_det_8_terms",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"三阶行列式[^，,；;。！？\n]{0,16}(?:共有|展开有?|含|的)\s*8\s*项"),
+        "A 3x3 determinant has 3! = 6 permutation terms (3 positive + 3 negative), NEVER 8 terms.",
+    ),
+    (
+        "u_linalg_svd_sqrt_eig_of_A",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"奇异值(?:就)?是(?:原矩阵\s*\$?A\$?\s*的)?特征值的平方根"),
+        "Singular values of A are sqrt(eigenvalues of A^T A), NOT sqrt(eigenvalues of A).",
+    ),
+    (
+        "u_linalg_semidef_leading_minor_suff",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"半正定(?:的)?判据(?:是|为)顺序主子式(?:全|全部)?(?:大于等于|>=|\\ge)\s*(?:零|0)"),
+        "Positive semidefiniteness requires ALL principal minors >= 0 (NOT merely leading principal minors; counterexample diag(0, -1)).",
+    ),
+    (
+        "u_linalg_congruence_preserves_det",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"合同(?:矩阵|变换|关系)[^。！？\n不非未]{0,16}(?:行列式(?:数值)?(?:相等|相同|不变)|保持行列式(?:和迹)?不变)"),
+        "Congruence C^TAC preserves rank and inertia (p, q) and determinant SIGN (|C^TAC| = |C|^2|A|), NOT determinant value or trace.",
+    ),
+    (
+        "u_linalg_col_op_changes_rank",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"(?:初等)?列变换(?:会|可以|可能)改变(?:矩阵的)?秩"),
+        "Elementary column operations preserve matrix rank (just like elementary row operations).",
+    ),
+    (
+        "u_calc_alt_harmonic_abs_conv",
+        frozenset({"u_calc"}),
+        re.compile(_NEGATION_GUARD + r"交错(?:调和)?级数[^，,；;。！？\n]{0,20}\\frac\{\(-1\)\^n\}\{n\}[^，,；;。！？\n]{0,12}(?:是|为)?绝对收敛(?!还是条件收敛)"),
+        "The alternating harmonic series sum (-1)^n / n is CONDITIONALLY convergent (since sum 1/n diverges), NEVER absolutely convergent.",
+    ),
+    (
+        "u_prob_t_stat_not_pivotal",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"t\s*统计量\)?(?:不再是|不是)枢轴量"),
+        "When population variance sigma^2 is unknown, T = (X_bar - mu)/(S/sqrt(n)) ~ t(n-1) IS a valid pivotal quantity (depends on mu only, known distribution).",
+    ),
+    (
+        "u_linalg_tri_det_antidiag_sign",
+        frozenset({"u_linalg"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:(?:上|下)三角行列式[^，,；;。！？\n副]{0,20}(?:等于|为|需乘|须乘|乘以)[^，,；;。！？\n副]{0,12}\(-1\)\^\{?n\(n-1\)/2\}?"
+            + r"|行列式是矩阵主对角线元素乘积的代数和)"
+        ),
+        "Upper/lower triangular determinant equals the product of main diagonal entries WITHOUT (-1)^{n(n-1)/2} (that sign is only for anti-diagonal matrices).",
+    ),
+    (
+        "u_linalg_svd_uv_subspace_swapped",
+        frozenset({"u_linalg"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:\$?U\$?\s*(?:的列|给出|对应)[^，,；;。！？\n]{0,18}行空间|\$?U\$?\s*(?:和|与)\s*\$?V\$?\s*(?:分别)?(?:给出|对应)[^，,；;。！？\n]{0,14}行空间(?:和|与)列空间)"
+        ),
+        "In SVD A = U*Sigma*V^T, U spans Col(A) & Null(A^T) while V spans Row(A) & Null(A) (NEVER swapped).",
+    ),
+    (
+        "u_linalg_sum_eigenvalues_additive",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"A\s*\+\s*B[^，,；;。！？\n]{0,18}特征值(?:为|是|等于)\s*\$?\\lambda_i\s*\+\s*\\mu_i"),
+        "Eigenvalues of A + B are NOT lambda_i + mu_i in general (prove A+B positive definite via x^T(A+B)x = x^TAx + x^TBx > 0).",
+    ),
+    (
+        "u_linalg_nonhomog_closed_add",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"非齐次[^，,；;。！？\n]{0,20}解(?:集|空间)[^，,；;。！？\n]{0,14}(?:封闭于加法|对加法封闭)"),
+        "The solution set of non-homogeneous Ax = b (b != 0) is closed under NEITHER addition nor scalar multiplication.",
+    ),
+    (
+        "u_linalg_row_op_preserves_eigenvalues",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"(?:初等)?行变换[^，,；;。！？\n不非未]{0,12}(?:不改变|保持)[^，,；;。！？\n]{0,8}特征值"),
+        "Elementary row operations do NOT preserve eigenvalues (only similarity P^{-1}AP preserves eigenvalues).",
+    ),
+    (
+        "u_linalg_matmul_commutative",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"矩阵乘法(?:一般|总是|恒)?满足交换律"),
+        "Matrix multiplication is NOT commutative in general (AB != BA).",
+    ),
+    (
+        "u_linalg_ab_zero_implies_factor_zero",
+        frozenset({"u_linalg"}),
+        re.compile(_NEGATION_GUARD + r"AB\s*=\s*[0O]\$?[^，,；;。！？\n]{0,10}(?:必推出|必有|推出|一定有)\s*\$?A\s*=\s*[0O]\$?\s*或\s*\$?B\s*=\s*[0O]\$?"),
+        "Matrix multiplication has nonzero zero-divisors: AB = O does NOT imply A = O or B = O.",
+    ),
+    (
+        "u_linalg_det_kA_linear",
+        frozenset({"u_linalg"}),
+        re.compile(r"(?:\\det\(kA\)|\|kA\|)\s*=\s*k\s*(?:\\det\(A\)|\|A\|)(?!\s*\^)"),
+        "For an n×n matrix A, |kA| = k^n |A|, NOT k|A|.",
+    ),
+    (
+        "u_prob_mut_excl_implies_indep",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"(?:互斥|互不相容)[^，,；;。！？\n不非未]{0,10}(?:必|一定|即|等价于)[^，,；;。！？\n不非未]{0,6}(?:相互)?独立"),
+        "Mutually exclusive events with positive probability are NEVER independent (P(AB)=0 != P(A)P(B)).",
+    ),
+    (
+        "u_prob_uncorr_implies_indep",
+        frozenset({"u_prob"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?<!二维正态)(?<!联合正态)(?<!多元正态)(?<!联合多元正态分布，两两)(?:不相关|协方差为\s*0|\\rho\s*=\s*0)[^，,；;。！？\n不非未]{0,8}(?:必|一定|即|等价于)[^，,；;。！？\n不非未]{0,6}(?:相互|两两)?独立"
+        ),
+        "Uncorrelated (Cov=0) does NOT imply independent in general (only for jointly normal variables).",
+    ),
+    (
+        "u_prob_pdf_le_one",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"(?:概率)?密度(?:函数)?[^，,；;。！？\n]{0,14}(?:不能大于\s*1|不超过\s*1|取值不超过\s*1)"),
+        "Probability density f(x) CAN exceed 1 (e.g. U(0, 0.5) has f(x)=2); only the total integral must equal 1.",
+    ),
+    (
+        "u_prob_ci_fixed_interval_prob",
+        frozenset({"u_prob"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:总体均值|真值|总体参数)[^，,；;。！？\n]{0,16}(?:以|有)\s*\$?9[059]\\?%\$?[^，,；;。！？\n]{0,10}(?:的)?概率落在(?:该|此|这个)?(?:固定|具体|数字)?区间"
+        ),
+        "A realized numerical confidence interval does NOT assign 95% probability to the fixed parameter mu (frequentist coverage applies to the random interval procedure).",
+    ),
+    (
+        "u_prob_pvalue_is_h0_true_prob",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"p\s*值[^，,；;。！？\n]{0,12}(?:是|等于|表示)[^，,；;。！？\n]{0,10}原假设(?:H_0)?为真的概率"),
+        "The p-value is P(data as or more extreme | H_0), NEVER P(H_0 is true | data).",
+    ),
+    (
+        "u_prob_s2_denom_n_unbiased",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"分母(?:为|是)\s*\$?n(?!\s*-)\$?[^，,；;。！？\n]{0,14}(?:是)?(?:方差的)?无偏估计"),
+        "Unbiased sample variance S^2 requires denominator n-1 (dividing by n gives a biased estimator with E=(n-1)/n * sigma^2).",
+    ),
+    (
+        "u_prob_edf_dup_jump_1_over_n",
+        frozenset({"u_prob"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:(?<!无)(?<!不)(?<!非)重复(?:样本|观测)|相同(?:的)?(?:样本|观测值?))[^。！？\n]{0,26}跳跃(?:高度)?(?:应|仍)?(?:为|是)\s*\$?1/n\$?"
+        ),
+        "At a sample value repeated m times, the empirical CDF F_n(x) jumps by m/n (NOT 1/n).",
+    ),
+    (
+        "u_prob_xbar_minus_mu_is_stat",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"\\bar\{X\}\s*-\s*\\mu\$?\s*(?:是一个|是|为)统计量"),
+        "When population mean mu is unknown, X_bar - mu contains an unknown parameter and is NOT a statistic.",
+    ),
+    (
+        "u_prob_unbiased_implies_consistent",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"无偏性是相合性的充分"),
+        "Unbiasedness is NEITHER sufficient nor necessary for consistency (e.g. X_1 is unbiased for mu yet inconsistent).",
+    ),
+    (
+        "u_prob_t_dist_num_div_df",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"t\$?\s*分布[^，,；;。！？\n]{0,22}分子除以自由度"),
+        "In Student's t(n) = Z / sqrt(Y/n), the DENOMINATOR chi^2(n) is divided by n, NOT the numerator Z.",
+    ),
+    (
+        "u_prob_min_cdf_product",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"最小值的\s*\$?(?:CDF|分布函数)\$?\s*(?:是|为|等于)[^，,；;。！？\n]{0,14}(?:所有|各)?\s*\$?(?:CDF|分布函数)\$?\s*的乘积"),
+        "The product of CDFs [F(x)]^n is the CDF of the MAXIMUM X_(n); the MINIMUM X_(1) has CDF 1 - [1 - F(x)]^n.",
+    ),
+    (
+        "u_prob_pdf_jump_cdf_discontinuous",
+        frozenset({"u_prob"}),
+        re.compile(_NEGATION_GUARD + r"分段(?:概率)?密度[^，,；;。！？\n]{0,18}跳跃[^，,；;。！？\n]{0,18}(?:导致|使得?)?(?:分布函数|CDF|\$?F\(x\)\$?)不连续"),
+        "For a continuous RV with a piecewise/jumping PDF f(x), its integral CDF F(x) is ALWAYS everywhere continuous.",
+    ),
+    (
+        "u_prob_linearity_exp_needs_indep",
+        frozenset({"u_prob"}),
+        re.compile(
+            _NEGATION_GUARD
+            + r"(?:(?:完全相关|不独立)[^，,；;。！？\n]{0,20}(?:不能|不可|无法)拆分期望"
+            + r"|期望(?:的)?线性(?:可加)?性(?:要求|需要|必须)(?:两随机变量)?相互独立)"
+        ),
+        "Linearity of expectation E(aX+bY) = aE(X)+bE(Y) ALWAYS holds without requiring independence (unlike E(XY)=E(X)E(Y)).",
     ),
 )
 
+_CONSERVATIVE_FIELD_EXCEPTION_RE = re.compile(r"(?:保守(?:力)?场|有?势场|无旋场|单连通[^。！？\n]{0,20}Q_x\s*=\s*P_y)")
+_JOINT_NORMAL_UNCORR_EXCEPTION_RE = re.compile(
+    r"(?:对于联合多元正态|联合(?:多元|二维)正态|二维正态分布|多元正态分布|两个\s*0-1\s*分布|两点分布)"
+)
+
 _PITFALL_CONTEXT_RE = re.compile(
-    r"(?:误区|错因|不能|不是|并非|错误|易错|切忌|切勿|绝不|而非|避免|反例|陷阱|不可|错以为|误以为|不成立|错误地|不要|切不可|误将|误把|把[^，。；！？\n]{0,18}误当|别把|不可将|禁止|某同学说)"
+    r"(?:误区|错因|不能|不是|并非|错误|易错|切忌|切勿|绝不|而非|避免|反例|陷阱|不可|错以为|误以为|误认为|错认为|不成立|错误地|不要|切不可|误将|误把|把[^，。；！？\n]{0,18}误当|别把|不可将|禁止|某同学说|打破了|如果认为|你是否认为|旧方法认为)"
 )
 _SENTENCE_MISCONCEPTION_FRAME_RE = re.compile(
-    r"(?:误区|错因|易错|切忌|切勿|绝不可|反例|陷阱|错以为|误以为|误将|误把|某同学说|错误地(?:认为|以为|把)|避免(?:认为|以为|把|出现))"
+    r"(?:误区|错因|易错|切忌|切勿|绝不可|反例|陷阱|错以为|误以为|误认为|错认为|误将|误把|某同学说|错误地(?:认为|以为|把)|避免(?:认为|以为|把|出现)|你是否认为|如果认为|旧方法认为)"
 )
 _TRUTH_PIVOT_RE = re.compile(r"(?:实际上|事实上|但其实|而是|其实|正确(?:的)?(?:是|做法)|相反)")
 _IN_SPAN_NEGATION_RE = re.compile(
     r"(?:误当成?|错当成?|误以为|错以为|误认为|错认为|而非|而不是|并非|绝非|绝不|并不|不会|不能|不可|不是|不一定|并不一定)"
 )
 _PITFALL_TRAILING_REJECTION_RE = re.compile(
-    r"(?:是错的|是错误的|不对|不成立|的说法不准确|的说法是错的|是误区|这是错的|这是不对的|属(?:于)?错误|为错误|是典型的误区|是常见误区|并不正确|不正确|会导致(?:计算结果)?(?:不准确|错误|偏差))"
+    r"(?:是错的|是错误的|不对|不成立|的说法不准确|的说法是错的|是误区|这是错的|这是不对的|属(?:于)?错误|为错误|是典型的误区|是常见误区|并不正确|不正确|会导致(?:计算结果)?(?:不准确|错误|偏差)|吗\s*$|但定义明确排除)"
 )
 
 
-_SELF_NEGATING_REDLINE_IDS: frozenset[str] = frozenset({"h_phys_vt_area_not_displacement"})
+_SELF_NEGATING_REDLINE_IDS: frozenset[str] = frozenset(
+    {
+        "h_phys_vt_area_not_displacement",
+        "u_linalg_eigvec_dir_unchanged_blanket",
+        "u_linalg_row_op_preserves_eigenvalues",
+        "u_prob_pdf_le_one",
+        "u_prob_linearity_exp_needs_indep",
+    }
+)
 
 
 def _is_in_pitfall_negation_context(txt: str, start: int, end: int, *, allow_in_span_negation: bool = True) -> bool:
@@ -2341,6 +3096,24 @@ def check_inv6_cross_unit_and_redlines(
             if subject_id and subject_id not in subjects:
                 continue
             for m in pattern.finditer(txt):
+                # Rule-specific exception: closed-loop work IS 0 for conservative/potential fields
+                if rule_id == "u_calc_closed_loop_work_always_zero":
+                    ctx_start = max(0, m.start() - 48)
+                    pre_ctx = txt[ctx_start : m.start()]
+                    last_brk = max((pre_ctx.rfind(ch) for ch in "。！？\n"), default=-1)
+                    if last_brk != -1:
+                        pre_ctx = pre_ctx[last_brk + 1 :]
+                    if _CONSERVATIVE_FIELD_EXCEPTION_RE.search(pre_ctx):
+                        continue
+                # Rule-specific exception: uncorrelated <=> independent DOES hold for jointly normal / two Bernoulli RVs
+                if rule_id == "u_prob_uncorr_implies_indep":
+                    ctx_start = max(0, m.start() - 48)
+                    pre_ctx = txt[ctx_start : m.start()]
+                    last_brk = max((pre_ctx.rfind(ch) for ch in "。！？\n"), default=-1)
+                    if last_brk != -1:
+                        pre_ctx = pre_ctx[last_brk + 1 :]
+                    if _JOINT_NORMAL_UNCORR_EXCEPTION_RE.search(pre_ctx):
+                        continue
                 # Skip if the immediate clause is explicitly warning against a misconception
                 if _is_in_pitfall_negation_context(
                     txt,

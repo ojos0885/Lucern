@@ -2452,7 +2452,7 @@
       "order": 7,
       "name_zh": "特征值、特征向量与相似对角化",
       "core_literacy_goals_zh": [
-        "透过 $Av=\\lambda v$ 建立“寻找矩阵不变方向、将耦合矩阵解耦为独立标量缩放”的核心直觉；养成特征值求解后必做迹 $\\mathrm{tr}(A)=\\sum\\lambda_i$ 与行列式 $\\det(A)=\\prod\\lambda_i$ 双验的铁律；严格掌握重特征值几何重数 $n-r(\\lambda E-A)$ 判别可对角化；精通实对称阵谱定理与正交矩阵 $Q$ 构造；贯通抽象矩阵 $f(A)/A^{-1}/A^*$ 特征值推演、矩阵高次幂 $A^k$ 与由特征系反求原矩阵 $A$"
+        "透过 $Av=\\lambda v$ 建立“寻找矩阵不变直线（共线特征轴）、将耦合矩阵解耦为独立标量缩放”的核心直觉；养成特征值求解后必做迹 $\\mathrm{tr}(A)=\\sum\\lambda_i$ 与行列式 $\\det(A)=\\prod\\lambda_i$ 双验的铁律；严格掌握重特征值几何重数 $n-r(\\lambda E-A)$ 判别可对角化；精通实对称阵谱定理与正交矩阵 $Q$ 构造；贯通抽象矩阵 $f(A)/A^{-1}/A^*$ 特征值推演、矩阵高次幂 $A^k$ 与由特征系反求原矩阵 $A$"
       ],
       "prereq_units": [
         "u_linalg.u01",
@@ -2485,7 +2485,7 @@
         "ul_abstract_eigval_adj_inv_mix"
       ],
       "mandatory_experiments": [
-        "调用 `linalg_eigen_power_iter_v1` 360° 拖动向量感受不变方向磁吸效应，动画对比可对角化、剪切不可对角化（Jordan 块）与复特征值旋转的 $A^k x_0$ 轨迹"
+        "调用 `linalg_eigen_power_iter_v1` 360° 拖动向量感受不变直线（特征轴）磁吸效应，动画对比可对角化、剪切不可对角化（Jordan 块）与复特征值旋转的 $A^k x_0$ 轨迹"
       ],
       "kc_tiers": {
         "A": [
@@ -2541,7 +2541,7 @@
       "lesson_splits": [
         {
           "topic_id": "u_linalg.u07.t01",
-          "title_zh": "特征值与非零特征向量定义 $Av=\\lambda v$ 及几何不变方向直觉",
+          "title_zh": "特征值与非零特征向量定义 $Av=\\lambda v$ 及几何共线（保直线）直觉",
           "est_minutes": 22,
           "tier": "A"
         },
@@ -2627,7 +2627,7 @@
         {
           "topic_id": "u_linalg.u07.t01",
           "unit_id": "u_linalg.u07",
-          "title_zh": "特征值与非零特征向量定义 $Av=\\lambda v$ 及几何不变方向直觉",
+          "title_zh": "特征值与非零特征向量定义 $Av=\\lambda v$ 及几何共线（保直线）直觉",
           "textbook_section": "§5.2",
           "est_minutes": 22,
           "tier": "A",

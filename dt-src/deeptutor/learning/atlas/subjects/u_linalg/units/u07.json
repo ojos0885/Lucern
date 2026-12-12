@@ -6,7 +6,7 @@
       "subject_id": "u_linalg",
       "unit_id": "u_linalg.u07",
       "topic_id": "u_linalg.u07.t01",
-      "name_zh": "$Av=\\lambda v$ 几何不变方向本质与特征向量必须非零（$v\\neq 0$）铁律",
+      "name_zh": "$Av=\\lambda v$ 几何共线（保直线）本质与特征向量必须非零（$v\\neq 0$）铁律",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,

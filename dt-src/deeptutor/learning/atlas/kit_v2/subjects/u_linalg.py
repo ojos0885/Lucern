@@ -19,6 +19,7 @@ from ..shell import (
     _slider,
 )
 
+
 def _build_linalg_transform_det(params: dict[str, Any]) -> str:
     mode = _safe_str(params.get("mode"), "2d_det")
     if mode not in ("2d_det", "3d_cube", "ab_ba", "svd"):
@@ -480,8 +481,8 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
 <figure id="fig-1" class="ve-steps" data-start="1">
   <div class="frame">
     <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="特征方向对齐与幂迭代收敛轨迹图">
-      <title>特征向量不变方向搜寻与幂迭代 Aᵏx₀ 轨迹</title>
-      <desc>旋转输入单位向量 v 与输出 Av 重合以锁定特征值 λ，并观察多次迭代向主特征方向收敛</desc>
+      <title>特征向量共线（不变直线）搜寻与幂迭代 Aᵏx₀ 轨迹</title>
+      <desc>旋转输入单位向量 v 与输出 Av 共线以锁定特征值 λ，并观察多次迭代向主特征轴收敛</desc>
       {_defs_4layer("le")}
       <rect x="0" y="0" width="640" height="400" fill="url(#le-dots)"></rect>
       <line x1="56" y1="200" x2="364" y2="200" stroke="var(--border-bright,#8a8175)" stroke-width="1.4" marker-end="url(#le-ah-txt)"></line>
@@ -521,7 +522,7 @@ def _build_linalg_eigen_power_iter(params: dict[str, Any]) -> str:
       </g>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span>特征向量满足 <strong><i>Av</i> = &lambda;<i>v</i></strong>（方向不变只做伸缩）；实对称矩阵不同特征值对应的特征向量恒<strong>正交</strong>，而缺陷阵只有 1 根特征线不能对角化。</figcaption>
+  <figcaption><span class="fig-n"></span>非零特征向量满足 <strong><i>Av</i> = &lambda;<i>v</i></strong>（保持共线/所在直线不变，&lambda;&gt;0 同向缩放、&lambda;&lt;0 反向伸缩、&lambda;=0 压为零向量）；实对称矩阵不同特征值对应的特征向量恒<strong>正交</strong>，而缺陷阵只有 1 根特征线不能对角化。</figcaption>
   <ol class="ve-cap">
     <li>转动输入角 &theta; 直到 <i>v</i> 与 <i>Av</i> 夹角趋近 0&deg; 或 180&deg;，即捕捉到一个实特征方向。</li>
     <li>纯旋转阵在实平面 ℝ<sup>2</sup> 上无实特征线（共轭复特征值 &plusmn;i），幂迭代只会不停旋转不收敛。</li>

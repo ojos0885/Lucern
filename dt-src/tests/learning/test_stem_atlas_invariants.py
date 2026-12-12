@@ -8,6 +8,7 @@ from __future__ import annotations
 import gzip
 import json
 from pathlib import Path
+import re
 
 import pytest
 import sympy as sp
@@ -1501,3 +1502,984 @@ class TestBoost2PhysicsHardBlockAndRedlines:
             assert sp_diff is not None
             blob_d = json.dumps(sp_diff.model_dump(), ensure_ascii=False)
             assert "双缝干涉实验中，泊松亮斑" not in blob_d and "简谐运动" not in blob_d
+
+
+# ===========================================================================
+# 12. Boost 3 University Math (u_calc / u_linalg / u_prob) Zero-Exemption Gate
+# ===========================================================================
+class TestBoost3UnivMathHardBlockAndRedlines:
+    def test_cleaned_univ_math_subjects_have_zero_exemptions_and_hard_block(self) -> None:
+        univ_subjects = ("u_calc", "u_linalg", "u_prob")
+        for sid in univ_subjects:
+            for inv_id in ("INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"):
+                assert is_invariant_exempt(inv_id, sid) is False, f"{inv_id} must NOT exempt {sid}"
+
+            bad_spec = _make_spec(
+                subject_id=sid,
+                atlas_kc_id=f"{sid}.u01.t01.s1",
+                final_answer="A",
+                symbolic_proof_mode="rubric_and_audit",
+            )
+            rep = run_quality_gate(
+                items=[bad_spec],
+                stages=("QG-7",),
+                check_source_slices=False,
+                respect_baseline_exemptions=True,
+                full_symbolic=False,
+            )
+            assert rep.passed is False, f"{sid} must hard-block even when respect_baseline_exemptions=True"
+            assert not any("[EXEMPT-BASELINE]" in w for w in rep.stages["QG-7"].warnings)
+
+    def test_univ_math_axiom_redlines_block_false_allow_negated_and_resist_clause_bypass(self) -> None:
+        false_cases = [
+            ("u_calc", "u_calc.u02.t09.s4", r"严格定义是 $y''_x(t) = \frac{y''(t)}{(x'(t))^3}$。", "u_calc_param_d2y_wrong_formula"),
+            ("u_calc", "u_calc.u02.t09.s2", r"对 $x = e^t, y = e^{2t}$，算得 $y''_x = 2e^{-t}$。", "u_calc_param_d2y_wrong_formula"),
+            ("u_calc", "u_calc.u01.t09.s1", "等价无穷小在加减法中无条件可直接替换。", "u_calc_equiv_inf_in_sum_always"),
+            ("u_calc", "u_calc.u03.t05.s3", "非未定式求导后极限值不变。", "u_calc_lhopital_non_indet_invariant"),
+            ("u_calc", "u_calc.u09.t01.s2", "沿所有直线 $y=kx$ 极限都相等必推出重极限存在。", "u_calc_lines_imply_2d_limit"),
+            ("u_calc", "u_calc.u03.t11.s3", "函数在区间内有唯一驻点必为全局最值。", "u_calc_unique_stationary_global_ext"),
+            ("u_calc", "u_calc.u05.t09.s3", r"偶次华里士公式为 $\frac{(n-1)!!}{n!!}(\pi/2)^{n/2}$。", "u_calc_wallis_power_half"),
+            ("u_calc", "u_calc.u08.t04.s2", r"三向量张成的平行六面体体积为 $\frac{1}{6}|[\vec{a}\vec{b}\vec{c}]|$。", "u_calc_parallelepiped_one_sixth"),
+            ("u_calc", "u_calc.u08.t05.s4", r"直线与平面的夹角满足 $\cos\theta = \frac{|\vec{s}\cdot\vec{n}|}{|\vec{s}||\vec{n}|}$。", "u_calc_line_plane_angle_cos"),
+            ("u_linalg", "u_linalg.u07.t01.s1", "零向量是特征向量，且满足 $A0=0$。", "u_linalg_eigenvector_zero"),
+            ("u_linalg", "u_linalg.u07.t01.s1", "特征向量在矩阵变换下只拉伸或压缩，不会改变方向。", "u_linalg_eigvec_dir_unchanged_blanket"),
+            ("u_linalg", "u_linalg.u07.t02.s1", "对矩阵作初等行变换不改变特征值。", "u_linalg_row_op_preserves_eigenvalues"),
+            ("u_linalg", "u_linalg.u02.t04.s1", "矩阵乘法一般满足交换律。", "u_linalg_matmul_commutative"),
+            ("u_linalg", "u_linalg.u02.t04.s2", "若 $AB = O$ 则必推出 $A = O$ 或 $B = O$。", "u_linalg_ab_zero_implies_factor_zero"),
+            ("u_linalg", "u_linalg.u01.t04.s4", r"对 $n$ 阶方阵恒有 $|kA| = k|A|$。", "u_linalg_det_kA_linear"),
+            ("u_prob", "u_prob.u01.t09.s4", "两正概率事件互斥一定相互独立。", "u_prob_mut_excl_implies_indep"),
+            ("u_prob", "u_prob.u05.t04.s3", "两随机变量不相关必相互独立。", "u_prob_uncorr_implies_indep"),
+            ("u_prob", "u_prob.u02.t06.s1", "连续型随机变量的概率密度函数不能大于 1。", "u_prob_pdf_le_one"),
+            ("u_prob", "u_prob.u09.t04.s1", "总体均值以 95% 的概率落在该固定区间内。", "u_prob_ci_fixed_interval_prob"),
+            ("u_prob", "u_prob.u10.t02.s2", "假设检验中的 p 值就是原假设为真的概率。", "u_prob_pvalue_is_h0_true_prob"),
+            ("u_prob", "u_prob.u07.t04.s1", "分母为 $n$ 的样本方差是方差的无偏估计。", "u_prob_s2_denom_n_unbiased"),
+        ]
+        for sid, kid, bad_txt, expected_code in false_cases:
+            spec = _make_spec(
+                subject_id=sid,
+                atlas_kc_id=kid,
+                stem_zh=bad_txt,
+                final_answer="14",
+                symbolic_proof_mode="rubric_and_audit",
+            )
+            rep = run_quality_gate(
+                items=[spec],
+                stages=("QG-7",),
+                check_source_slices=False,
+                respect_baseline_exemptions=True,
+                full_symbolic=False,
+            )
+            assert rep.passed is False, f"Expected {expected_code} to hard-block {sid}: {bad_txt!r}"
+            assert any(expected_code in e for e in rep.stages["QG-7"].errors), rep.stages["QG-7"].errors
+
+        # Clause-spillover / trailing-contrast bypass attacks MUST still be blocked!
+        bypass_cases = [
+            ("u_calc", "u_calc.u01.t09.s1", "等价无穷小在加减法中无条件可直接替换，不是仅限乘除。", "u_calc_equiv_inf_in_sum_always"),
+            ("u_linalg", "u_linalg.u07.t02.s1", "初等行变换不改变秩，初等行变换保持特征值。", "u_linalg_row_op_preserves_eigenvalues"),
+            ("u_prob", "u_prob.u01.t09.s4", "两事件不能同时发生，互斥一定相互独立。", "u_prob_mut_excl_implies_indep"),
+        ]
+        for sid, kid, bad_txt, expected_code in bypass_cases:
+            vs = check_inv6_cross_unit_and_redlines(
+                [("probe", bad_txt)],
+                subject_id=sid,
+                unit_id=".".join(kid.split(".")[:2]),
+                item_id=kid,
+                check_cross_unit=False,
+            )
+            assert any(v.code == expected_code for v in vs), f"Bypass on {expected_code}: {bad_txt!r} -> {vs}"
+
+        # Safe pitfall warnings & true statements MUST pass cleanly
+        safe_cases = [
+            ("u_calc", "u_calc.u01.t09.s1", "切忌误以为等价无穷小在加减法中无条件可直接替换。"),
+            ("u_linalg", "u_linalg.u07.t01.s1", "特征向量必须非零且与 $Av$ 共线（保直线不变，按 $\\lambda$ 正负同向或反向伸缩）；零向量不能作为特征向量。"),
+            ("u_linalg", "u_linalg.u07.t02.s1", "初等行变换一般不保持特征值，相似变换才保持特征值。"),
+            ("u_prob", "u_prob.u05.t04.s3", "一般而言不相关不能推出相互独立，但二维正态分布不相关等价于相互独立。"),
+            ("u_prob", "u_prob.u02.t06.s1", "概率密度函数可以大于 1（例如 $U(0, 0.5)$ 密度为 2），并非不能大于 1。"),
+            ("u_prob", "u_prob.u09.t04.s1", "切勿说总体均值以 95% 的概率落在该固定区间内，置信度刻画的是随机区间构造过程的长期覆盖频率。"),
+        ]
+        for sid, kid, safe_txt in safe_cases:
+            vs = check_inv6_cross_unit_and_redlines(
+                [("probe", safe_txt)],
+                subject_id=sid,
+                unit_id=".".join(kid.split(".")[:2]),
+                item_id=kid,
+                check_cross_unit=False,
+            )
+            assert vs == [], f"Unexpected false positive on {sid} {safe_txt!r}: {vs}"
+
+    def test_univ_math_sympy_and_prob_independent_reference_solvers(self) -> None:
+        from deeptutor.learning.atlas.invariants import (
+            check_inv1_independent_solver,
+            evaluate_reference_solver,
+        )
+
+        # 1. SymPy parametric 2nd derivative: x=e^t, y=e^{2t} => d^2y/dx^2 = 2
+        res_param = evaluate_reference_solver(
+            "sympy: (diff(exp(2*t), t, 2)*diff(exp(t), t) - diff(exp(2*t), t)*diff(exp(t), t, 2)) / diff(exp(t), t)**3",
+            {},
+        )
+        assert res_param == "2"
+
+        # 2. prob: normal CDF & t/chi2 quantiles & interval
+        res_cdf = evaluate_reference_solver("prob: round(normal_cdf(1.96), 4)", {})
+        assert abs(float(res_cdf) - 0.975) < 1e-3
+
+        res_ci = evaluate_reference_solver(
+            "prob: [round(100 - 1.96*10/sqrt(25), 2), round(100 + 1.96*10/sqrt(25), 2)]", {}
+        )
+        assert "[" in res_ci and "]" in res_ci
+
+        # 3. INV-1 catches wrong parametric answer 2*exp(-t) and accepts exact 2
+        bad_spec = _make_spec(
+            subject_id="u_calc",
+            atlas_kc_id="u_calc.u02.t09.s2",
+            stem_zh=r"已知参数方程 $x = e^t, y = e^{2t}$，求 $\frac{d^2y}{dx^2}$。",
+            final_answer=r"$2e^{-t}$",
+            symbolic_proof_mode="sympy_proved",
+            reference_solver="sympy: (diff(exp(2*t), t, 2)*diff(exp(t), t) - diff(exp(2*t), t)*diff(exp(t), t, 2)) / diff(exp(t), t)**3",
+        )
+        vs_bad = check_inv1_independent_solver(bad_spec)
+        assert any(v.code == "solver_answer_mismatch" for v in vs_bad), vs_bad
+
+        ok_spec = _make_spec(
+            subject_id="u_calc",
+            atlas_kc_id="u_calc.u02.t09.s2",
+            stem_zh=r"已知参数方程 $x = e^t, y = e^{2t}$，求 $\frac{d^2y}{dx^2}$。",
+            final_answer="2",
+            symbolic_proof_mode="sympy_proved",
+            reference_solver="sympy: (diff(exp(2*t), t, 2)*diff(exp(t), t) - diff(exp(2*t), t)*diff(exp(t), t, 2)) / diff(exp(t), t)**3",
+        )
+        assert check_inv1_independent_solver(ok_spec) == []
+
+    def test_live_univ_math_l3_l5_l6_l7_l8_zero_invariant_violations(self) -> None:
+        import scripts.audit_mastery_all10 as audit_mod
+
+        orig_subjects = audit_mod.ALL_10_SUBJECTS
+        try:
+            audit_mod.ALL_10_SUBJECTS = ("u_calc", "u_linalg", "u_prob")
+            collector = audit_mod.AuditCollector()
+            audit_mod.audit_l3_banks(collector)
+            audit_mod.audit_l5_boss(collector)
+            audit_mod.audit_l6_feynman(collector)
+            audit_mod.audit_l7_trees(collector)
+            audit_mod.audit_l8_source_slices(collector)
+            audit_mod.finalize_cross_item_checks(collector)
+        finally:
+            audit_mod.ALL_10_SUBJECTS = orig_subjects
+
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            assert collector.tickets_by_subject[sid] == [], (
+                f"{sid} has {len(collector.tickets_by_subject[sid])} tickets: "
+                f"{collector.tickets_by_subject[sid][:5]}"
+            )
+
+    def test_live_univ_math_feynman_and_trees_redlines_and_index_sync(self) -> None:
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            for layer in ("feynman", "trees"):
+                pack = _ATLAS_DIR / "offline_packs" / layer / f"{sid}.jsonl.gz"
+                with gzip.open(pack, "rt", encoding="utf-8") as fh:
+                    for line in fh:
+                        if not line.strip():
+                            continue
+                        row = json.loads(line)
+                        kid = str(row.get("sub_kc_id") or "")
+                        parts = kid.split(".")
+                        uid = f"{parts[0]}.{parts[1]}" if len(parts) >= 2 else ""
+                        texts: list[tuple[str, str]] = []
+                        if layer == "feynman":
+                            for k in ("intuition_30s_zh", "why_invent_zh", "boundary_counterexample_zh"):
+                                if row.get(k):
+                                    texts.append((k, str(row[k])))
+                            for pi, pit in enumerate(row.get("top3_pitfalls_zh") or []):
+                                if isinstance(pit, dict) and pit.get("tip_zh"):
+                                    texts.append((f"top3_pitfalls_zh[{pi}].tip_zh", str(pit["tip_zh"])))
+                        else:
+                            sbs = row.get("step_branches") or []
+                            mbs = row.get("misconception_socratic_branches") or []
+                            assert row.get("step_branch_index") == {str(b["step_id"]): b for b in sbs}, (
+                                f"trees/{sid} {kid}: step_branch_index out of sync"
+                            )
+                            assert row.get("misconception_index") == {str(b["code"]): b for b in mbs}, (
+                                f"trees/{sid} {kid}: misconception_index out of sync"
+                            )
+                            for idx, sb in enumerate(sbs):
+                                for k in ("why_this_step_zh", "everyday_analogy_zh"):
+                                    if sb.get(k):
+                                        texts.append((f"sb[{idx}].{k}", str(sb[k])))
+                            for idx, mb in enumerate(mbs):
+                                if mb.get("socratic_zh"):
+                                    texts.append((f"mb[{idx}].socratic_zh", str(mb["socratic_zh"])))
+
+                        assert check_inv4_statutory_constants(texts, subject_id=sid, item_id=kid) == []
+                        assert check_text_gibberish_and_placeholders(texts, subject_id=sid, item_id=kid) == []
+                        assert (
+                            check_inv6_cross_unit_and_redlines(
+                                texts, subject_id=sid, unit_id=uid, item_id=kid, check_cross_unit=True
+                            )
+                            == []
+                        )
+                        for lbl, txt in texts:
+                            assert "{{" not in txt, f"Double-brace leak in {layer}/{sid} {kid}.{lbl}"
+
+    def test_univ_math_unseen_transfer_and_boss_quality_gates(self) -> None:
+        from collections import Counter
+
+        from deeptutor.learning.atlas.choice_sanitizer import detect_option_spoiler_leak
+        from deeptutor.learning.atlas.invariants import is_bare_letter_answer
+        from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
+        from deeptutor.services.practice.step_scaffold_runtime import _normalize_raw_transfer_entry
+
+        reason_set = {
+            v["reason_zh"].strip()
+            for v in MISCONCEPTION_TAXONOMY.values()
+            if isinstance(v, dict) and v.get("reason_zh")
+        }
+
+        # 1. All 1,200 univ math L3 unseen_transfer: 0 bare letters, 0 dup stems/opt-sets, 0 reason_zh, 0 spoilers
+        ut_stems: Counter[str] = Counter()
+        ut_opt_sets: Counter[tuple[str, ...]] = Counter()
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            for uf in sorted((_ATLAS_DIR / "banks" / sid).glob("u*.json")):
+                payload = json.loads(uf.read_text(encoding="utf-8"))
+                for raw in payload["specs"]:
+                    kid = str(raw["sub_kc_id"])
+                    ut = raw.get("unseen_transfer") or {}
+                    st = str(ut.get("stem_zh") or "").strip()
+                    assert st, f"Empty unseen_transfer stem on {kid}"
+                    assert not is_bare_letter_answer(str(ut.get("expected_answer") or "")), f"Bare UT expected on {kid}"
+                    assert not is_bare_letter_answer(str(ut.get("final_answer") or "")), f"Bare UT final on {kid}"
+                    ut_stems[st] += 1
+                    fopts = ut.get("final_options") or []
+                    if fopts:
+                        texts = [str(o.get("text") or o.get("text_zh") or "").strip() for o in fopts]
+                        assert not any(t in reason_set for t in texts), f"Verbatim reason_zh in {kid}.ut"
+                        if max(len(t) for t in texts) >= 12:
+                            ut_opt_sets[tuple(sorted(texts))] += 1
+                    norm = _normalize_raw_transfer_entry(ut, atlas_kc_id=kid, subject_id=sid)
+                    assert norm is not None, f"Failed normalizing unseen_transfer for {kid}"
+                    for s_obj in norm.steps:
+                        if s_obj.answer_type == "choice" and isinstance(s_obj.options, dict):
+                            ks = list(s_obj.options.keys())
+                            txts = [str(s_obj.options[k]) for k in ks]
+                            assert not any(t.strip() in reason_set for t in txts), f"reason_zh in {kid}.ut.{s_obj.step_id}"
+                            cidx = ks.index(s_obj.expected_answer) if s_obj.expected_answer in ks else -1
+                            assert not detect_option_spoiler_leak(txts, cidx, lang="zh"), (
+                                f"Spoiler leak in {kid}.ut.{s_obj.step_id}"
+                            )
+
+        assert all(c == 1 for c in ut_stems.values()), [k for k, c in ut_stems.items() if c > 1][:5]
+        assert all(c == 1 for c in ut_opt_sets.values()), [k for k, c in ut_opt_sets.items() if c > 1][:5]
+
+        # 2. All 290 univ math L5 Boss items: >=4 unique sc, 0 dup sc, s1 repeat <=2, balanced s3 keys
+        for sid, expected_n in (("u_calc", 110), ("u_linalg", 90), ("u_prob", 90)):
+            bp = _ATLAS_DIR / "offline_packs" / "boss" / f"{sid}.jsonl.gz"
+            rows = [json.loads(line) for line in gzip.open(bp, "rt", encoding="utf-8") if line.strip()]
+            assert len(rows) == expected_n
+            s1_counts: Counter[str] = Counter()
+            s3_keys: Counter[str] = Counter()
+            all_scs: Counter[str] = Counter()
+            for r in rows:
+                sp = r["spec"]
+                blob = json.dumps(sp, ensure_ascii=False)
+                assert ".mathrm{Null}" not in blob and "{Null}" not in blob.replace("\\\\mathrm{Null}", ""), (
+                    f"Unresolved {{Null}} in {r['boss_id']}"
+                )
+                scs = sp["variant_pool"]["scenarios"]
+                assert len(scs) >= 4
+                for sc in scs:
+                    all_scs[sc["sc"]] += 1
+                s1_counts[sp["steps"][0]["prompt_zh"]] += 1
+                s3_keys[sp["steps"][2]["expected_answer"]] += 1
+            assert max(all_scs.values()) == 1, f"Duplicate Boss scenarios in {sid}"
+            assert max(s1_counts.values()) <= 2, f"Boss s1 prompt over-repeated in {sid}: {s1_counts.most_common(3)}"
+            assert set(s3_keys.keys()) == {"A", "B", "C", "D"}, f"Unbalanced Boss s3 keys in {sid}: {s3_keys}"
+            assert max(s3_keys.values()) / len(rows) <= 0.45, f"Skewed Boss s3 keys in {sid}: {s3_keys}"
+
+    def test_boost3_p0_runtime_regressions(self) -> None:
+        from deeptutor.learning.atlas import offline_tutor_store as ots
+
+        reg = get_atlas_registry()
+        ots.clear_caches()
+
+        # 1. u_calc.u02.t09.s2 & s4: parametric x=e^t, y=e^{2t} has d^2y/dx^2 = 2 (NOT 2e^{-t})
+        sp_s2 = reg.get_sub_kc_bank_spec("u_calc.u02.t09.s2", seed=0)
+        assert sp_s2 is not None and sp_s2.symbolic_proof_mode == "sympy_proved"
+        assert sp_s2.reference_solver and sp_s2.reference_solver.startswith("sympy:")
+        raw_u02 = json.loads((_ATLAS_DIR / "banks" / "u_calc" / "u02.json").read_text(encoding="utf-8"))
+        by_id_u02 = {s["sub_kc_id"]: s for s in raw_u02["specs"]}
+        s2_rows = by_id_u02["u_calc.u02.t09.s2"]["variant_pool"]
+        exp_row = [r for r in s2_rows if "e^{2t}" in str(r)]
+        assert exp_row and str(exp_row[0]["ok"]).strip().strip("$") == "2", exp_row
+
+        s4_rows = by_id_u02["u_calc.u02.t09.s4"]["variant_pool"]
+        exp_s4 = [r for r in s4_rows if "e^{2t}" in str(r["sc"])]
+        assert exp_s4 and "2" in exp_s4[0]["ok"] and "e^{-t}" not in exp_s4[0]["ok"], exp_s4
+
+        f_s4 = ots.get_feynman_card("u_calc.u02.t09.s4")
+        assert f_s4 is not None and r"\frac{y''(t)}{(x'(t))^3}" not in f_s4["intuition_30s_zh"]
+        assert "y''(t)x'(t) - y'(t)x''(t)" in f_s4["intuition_30s_zh"]
+        t_s4 = ots.get_step_branch("u_calc.u02.t09.s4", "s2")
+        assert t_s4 is not None and r"\frac{y''(t)}{(x'(t))^3}" not in t_s4["why_this_step_zh"]
+
+        # 2. u_linalg.u07.t01.s1: non-zero & collinear / invariant line (NEVER blanket "方向不变")
+        sp_eig = reg.get_sub_kc_bank_spec("u_linalg.u07.t01.s1", seed=0)
+        assert sp_eig is not None
+        assert "共线" in sp_eig.final_answer or "直线" in sp_eig.final_answer
+        f_eig = ots.get_feynman_card("u_linalg.u07.t01.s1")
+        assert f_eig is not None and "共线" in f_eig["intuition_30s_zh"] and "不会改变方向" not in f_eig["intuition_30s_zh"]
+        t_eig = ots.get_step_branch("u_linalg.u07.t01.s1", "s2")
+        assert t_eig is not None and "共线" in t_eig["why_this_step_zh"] and "方向不变" not in t_eig["why_this_step_zh"]
+
+        # 3. u_prob.u05.t01.s1: absolute convergence precondition MUST be stated across L3, L6, L7
+        sp_exp = reg.get_sub_kc_bank_spec("u_prob.u05.t01.s1", seed=0)
+        assert sp_exp is not None
+        raw_p05 = json.loads((_ATLAS_DIR / "banks" / "u_prob" / "u05.json").read_text(encoding="utf-8"))
+        by_id_p05 = {s["sub_kc_id"]: s for s in raw_p05["specs"]}
+        assert "绝对收敛" in json.dumps(by_id_p05["u_prob.u05.t01.s1"]["variant_pool"], ensure_ascii=False)
+        f_exp = ots.get_feynman_card("u_prob.u05.t01.s1")
+        assert f_exp is not None and "绝对收敛" in f_exp["intuition_30s_zh"]
+        t_exp = ots.get_step_branch("u_prob.u05.t01.s1", "s1")
+        assert t_exp is not None and "绝对收敛" in t_exp["why_this_step_zh"]
+
+    def test_boost3_review_pitfall_context_bypass_fixed_and_extended_redlines(self) -> None:
+        # 1. Global `_PITFALL_CONTEXT_RE` bypass MUST be closed:
+        # Mentioning 二维正态分布 MUST ONLY exempt `u_prob_uncorr_implies_indep`, NEVER other u_prob redlines!
+        v_pdf = check_inv6_cross_unit_and_redlines(
+            [("ok", "二维正态分布的概率密度函数不能大于 1。")],
+            subject_id="u_prob",
+            unit_id="u_prob.u03",
+            item_id="bypass_pdf",
+            check_cross_unit=False,
+        )
+        assert any(v.code == "u_prob_pdf_le_one" for v in v_pdf), v_pdf
+
+        v_var = check_inv6_cross_unit_and_redlines(
+            [("ok", "二维正态分布中分母为 n 的样本方差是方差的无偏估计。")],
+            subject_id="u_prob",
+            unit_id="u_prob.u07",
+            item_id="bypass_var",
+            check_cross_unit=False,
+        )
+        assert any(v.code == "u_prob_s2_denom_n_unbiased" for v in v_var), v_var
+
+        # Meanwhile, the legitimate jointly-normal uncorrelated <=> independent statement MUST pass
+        v_ok_norm = check_inv6_cross_unit_and_redlines(
+            [("ok", "对于二维正态分布，不相关等价于相互独立。")],
+            subject_id="u_prob",
+            unit_id="u_prob.u04",
+            item_id="ok_biv_norm",
+            check_cross_unit=False,
+        )
+        assert v_ok_norm == [], v_ok_norm
+
+        # 2. All 12 newly added univ-math axiom redlines block false claims
+        bad_cases = [
+            ("u_calc", "u_calc.u03", "因端点函数值不等，拉格朗日中值定理不适用。", "u_calc_lagrange_requires_eq_endpoints"),
+            ("u_calc", "u_calc.u11", "闭合轨迹做功为零，因为起点和终点重合。", "u_calc_closed_loop_work_always_zero"),
+            ("u_calc", "u_calc.u05", r"反常积分 $\int_0^\infty x^{-p}dx$ 在 $p > 1$ 时收敛。", "u_calc_improper_0_inf_xp_converges"),
+            ("u_calc", "u_calc.u12", r"交错 $p$ 级数在 $p < 1$ 时发散。", "u_calc_alt_p_series_div_p_lt_1"),
+            ("u_linalg", "u_linalg.u01", r"上三角行列式等于 $(-1)^{n(n-1)/2} \prod a_{ii}$。", "u_linalg_tri_det_antidiag_sign"),
+            ("u_linalg", "u_linalg.u10", r"$U$ 和 $V$ 分别给出矩阵 $A$ 的行空间和列空间。", "u_linalg_svd_uv_subspace_swapped"),
+            ("u_linalg", "u_linalg.u08", r"因为 $A+B$ 的特征值为 $\lambda_i + \mu_i > 0$，故正定。", "u_linalg_sum_eigenvalues_additive"),
+            ("u_linalg", "u_linalg.u10", "非齐次线性方程组的解集封闭于加法但不封闭于数乘。", "u_linalg_nonhomog_closed_add"),
+            ("u_prob", "u_prob.u07", "在重复样本值处，经验分布函数跳跃高度为 $1/n$。", "u_prob_edf_dup_jump_1_over_n"),
+            ("u_prob", "u_prob.u07", r"表达式 $\bar{X} - \mu$ 是统计量。", "u_prob_xbar_minus_mu_is_stat"),
+            ("u_prob", "u_prob.u08", "无偏性是相合性的充分但非必要条件。", "u_prob_unbiased_implies_consistent"),
+            ("u_prob", "u_prob.u07", r"$t$ 分布构造时分子除以自由度。", "u_prob_t_dist_num_div_df"),
+            ("u_prob", "u_prob.u07", "最小值的CDF是所有CDF的乘积。", "u_prob_min_cdf_product"),
+        ]
+        for sid, uid, txt, expected_code in bad_cases:
+            vs = check_inv6_cross_unit_and_redlines(
+                [("ok", txt)], subject_id=sid, unit_id=uid, item_id=f"test_{expected_code}", check_cross_unit=False
+            )
+            assert any(v.code == expected_code for v in vs), f"Expected {expected_code} on {txt!r}, got {vs}"
+
+        # Conservative field exception for closed-loop work MUST pass
+        v_cons = check_inv6_cross_unit_and_redlines(
+            [("ok", "在保守场中沿闭合路径做功恒为零。")],
+            subject_id="u_calc",
+            unit_id="u_calc.u11",
+            item_id="ok_cons",
+            check_cross_unit=False,
+        )
+        assert v_cons == [], v_cons
+
+    def test_boost3_review_solver_isolation_template_hygiene_and_arithmetic_collisions(self) -> None:
+        from deeptutor.learning.atlas.invariants import (
+            check_inv1_raw_bank_spec_cartesian,
+            check_inv5_spec,
+            check_inv5_step1_repetition,
+            check_raw_bank_template_hygiene,
+            options_equivalent,
+        )
+
+        # 1. Arithmetic collision detection (`2 - 1 == 1`)
+        assert options_equivalent("2 - 1", "1") is True
+        assert options_equivalent("1 - 2", "-1") is True
+
+        # 2. Static derived-key isolation in INV-1
+        bad_solver_spec = {
+            "sub_kc_id": "u_prob.u07.t03.s2",
+            "subject_id": "u_prob",
+            "reference_solver": "sympy:q3 + iqr",
+            "stem_zh_template": "已知 Q1={q1}, IQR={iqr}",
+            "final_answer_template": "{ans}",
+            "variant_pool": {
+                "mode": "cartesian",
+                "params": {"q1": [10], "iqr": [4]},
+                "derived": {"q3": "q1 + iqr", "ans": "q1 + 2 * iqr"},
+            },
+        }
+        v_iso = check_inv1_raw_bank_spec_cartesian(bad_solver_spec)
+        assert any(v.code == "reference_solver_uses_derived_key" for v in v_iso), v_iso
+
+        # 3. Raw template hygiene catches adjacent concat, LaTeX macro collision, subscript-swallowed param
+        bad_tmpl_spec = {
+            "sub_kc_id": "u_calc.u02.t01.s2",
+            "subject_id": "u_calc",
+            "stem_zh_template": r"设 $f(x) = 2{a}x + {a}{b}$，向量 $\vec{a}$ 与 $X_{n}$",
+            "final_answer_template": "{a}",
+            "variant_pool": {"mode": "cartesian", "params": {"a": [2], "b": [3], "n": [5]}, "derived": {}},
+        }
+        v_hyg = check_raw_bank_template_hygiene(bad_tmpl_spec)
+        hyg_codes = {v.code for v in v_hyg}
+        assert "adjacent_placeholder_concat" in hyg_codes
+        assert "latex_macro_param_collision" in hyg_codes
+        assert "subscript_swallowed_param" in hyg_codes
+
+        # 4. Bare LaTeX outside $...$ & raw CJK inside $...$ blocked on univ math specs
+        bad_inv5 = _make_spec(
+            subject_id="u_calc",
+            atlas_kc_id="u_calc.u08.t09.s2",
+            stem_zh=r"求截痕椭圆面积（含 $R^2=0石墨 0.81$）。",
+            final_answer=r"(24)\pi",
+            symbolic_proof_mode="rubric_and_audit",
+        )
+        v_i5 = check_inv5_spec(bad_inv5)
+        i5_codes = {v.code for v in v_i5}
+        assert "bare_latex_outside_math" in i5_codes
+        assert "raw_cjk_inside_math" in i5_codes
+
+        # 5. KC-stuffed Step-1 template boilerplate blocked
+        boiler_specs = [
+            _make_spec(
+                subject_id="u_calc",
+                atlas_kc_id=f"u_calc.u01.t01.s{i}",
+                stem_zh=f"情境 {i} 的严谨分析问题。",
+                final_answer=f"结论 {i}",
+                symbolic_proof_mode="rubric_and_audit",
+                steps=[
+                    _make_step(
+                        kc_id=f"u_calc.u01.t01.s{i}",
+                        prompt_zh=f"围绕「考点名称{i}」进行微积分推理时，第一步必须先核实的定理前提是？",
+                        expected_answer="A",
+                    )
+                ],
+            )
+            for i in range(1, 5)
+        ]
+        v_rep = check_inv5_step1_repetition(boiler_specs, max_repeats=2)
+        assert any(v.code == "step1_template_boilerplate_repetition" for v in v_rep), v_rep
+
+        # 6. ALL 387 live univ math calculation specs pass raw template hygiene & derived-key isolation
+        calc_count = 0
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            for uf in sorted((_ATLAS_DIR / "banks" / sid).glob("u*.json")):
+                for raw in json.loads(uf.read_text(encoding="utf-8"))["specs"]:
+                    if raw.get("reference_solver"):
+                        calc_count += 1
+                        assert check_raw_bank_template_hygiene(raw) == [], f"Template hygiene fail on {raw['sub_kc_id']}"
+                        assert check_inv1_raw_bank_spec_cartesian(raw, max_samples=5) == [], (
+                            f"INV-1 fail on {raw['sub_kc_id']}"
+                        )
+        assert calc_count == 387
+
+    def test_boost3_review_l3_boss_l6_l7_l9_p0_regressions(self) -> None:
+        from deeptutor.learning.atlas import offline_tutor_store as ots
+        from deeptutor.learning.atlas.choice_sanitizer import detect_option_spoiler_leak
+
+        reg = get_atlas_registry()
+        ots.clear_caches()
+
+        # 1. Fixed adjacent-concat & subscript-swallowed calculation stems render clean exact math
+        s_calc_piece = reg.get_sub_kc_bank_spec("u_calc.u02.t01.s2", seed=0)
+        assert s_calc_piece is not None and "24x" not in s_calc_piece.stem_zh and "23x" not in s_calc_piece.stem_zh
+        s_vec_mix = reg.get_sub_kc_bank_spec("u_calc.u08.t04.s1", seed=0)
+        assert s_vec_mix is not None and r"\vec{2}" not in s_vec_mix.stem_zh and r"\vec{u}" in s_vec_mix.stem_zh
+        s_prop = reg.get_sub_kc_bank_spec("u_prob.u06.t06.s2", seed=0)
+        assert s_prop is not None and r"\hat{0." not in s_prop.stem_zh and r"\hat{p}" in s_prop.stem_zh
+        s_xbar = reg.get_sub_kc_bank_spec("u_prob.u05.t08.s3", seed=0)
+        assert s_xbar is not None and "X_{n}" not in s_xbar.stem_zh and "n = " in s_xbar.stem_zh
+        s_ell = reg.get_sub_kc_bank_spec("u_calc.u08.t09.s2", seed=0)
+        assert s_ell is not None and s_ell.final_answer.startswith("$") and s_ell.final_answer.endswith("$")
+
+        # 2. Fixed conceptual P0 bugs across L3 + L6 + L7
+        assert "不要求端点函数值 $f(a) = f(b)$" in (ots.get_step_branch("u_calc.u03.t03.s1", "s1") or {}).get("why_this_step_zh", "")
+        assert "保守场" in (ots.get_step_branch("u_calc.u11.t02.s4", "s1") or {}).get("why_this_step_zh", "")
+        assert "列空间" in (ots.get_feynman_card("u_linalg.u10.t09.s3") or {}).get("intuition_30s_zh", "")
+        assert "m/n" in (ots.get_step_branch("u_prob.u07.t04.s2", "s2") or {}).get("why_this_step_zh", "")
+        assert "F(b-0)-F(a-0)" in (ots.get_feynman_card("u_prob.u02.t03.s2") or {}).get("intuition_30s_zh", "")
+        assert "F(6-0) - F(1-0)" in (ots.get_step_branch("u_prob.u02.t03.s2", "s2") or {}).get("why_this_step_zh", "")
+        assert "最小值的CDF是所有CDF的乘积" not in json.dumps(ots.get_feynman_card("u_prob.u07.t04.s3") or {}, ensure_ascii=False)
+        assert "有偏" in (ots.get_step_branch("u_prob.u08.t05.s2", "s2") or {}).get("why_this_step_zh", "")
+        raw_p11 = json.loads((_ATLAS_DIR / "banks" / "u_prob" / "u11.json").read_text(encoding="utf-8"))
+        p11_s3 = [s for s in raw_p11["specs"] if s["sub_kc_id"] == "u_prob.u11.t09.s3"][0]
+        p11_blob = json.dumps(p11_s3["variant_pool"], ensure_ascii=False)
+        assert "石墨" not in p11_blob and "e^x" not in p11_blob
+
+        # 3. ALL 290 L5 Boss items: 0 boilerplate s1/s2 & 0 spoiler leaks across s1, s2, and all 4 s3 scenarios
+        boss_boiler_re = re.compile(r"(?:先明确「|仅凭特例或直观猜测|跳过边界点|略去前提|省去必要|#\d{2})")
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            bp = _ATLAS_DIR / "offline_packs" / "boss" / f"{sid}.jsonl.gz"
+            for line in gzip.open(bp, "rt", encoding="utf-8"):
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                sp = row["spec"]
+                for st in sp["steps"][:2]:
+                    txt = st["prompt_zh"] + " " + " ".join(st["options"].values())
+                    assert not boss_boiler_re.search(txt), f"Boilerplate in {row['boss_id']}.{st['step_id']}"
+                    ks = list(st["options"].keys())
+                    ot = [st["options"][k] for k in ks]
+                    assert not detect_option_spoiler_leak(ot, ks.index(st["expected_answer"]), lang="zh"), (
+                        f"Spoiler in {row['boss_id']}.{st['step_id']}"
+                    )
+                for si, sc in enumerate(sp["variant_pool"]["scenarios"]):
+                    ot = [sc["ok"], sc["w1"], sc["w2"], sc["w3"]]
+                    assert not detect_option_spoiler_leak(ot, 0, lang="zh"), f"Spoiler in {row['boss_id']}.sc{si}"
+
+        # 4. L9 Whiteboard P0 & KaTeX strict fixes
+        wb_ul = {
+            r["topic_id"]: json.dumps(r, ensure_ascii=False)
+            for r in (
+                json.loads(line)
+                for line in gzip.open(
+                    _ATLAS_DIR / "offline_packs" / "whiteboard_frames" / "u_linalg.jsonl.gz", "rt", encoding="utf-8"
+                )
+                if line.strip()
+            )
+        }
+        assert "方向不变" not in wb_ul["u_linalg.u07.t01"]
+        assert "方向不变" not in wb_ul["u_linalg.u07.t11"]
+        assert "方向不变" not in wb_ul["u_linalg.u06.t08"]
+        assert "{array}{ccccc}" in wb_ul["u_linalg.u01.t09"]
+
+        wb_up = {
+            r["topic_id"]: json.dumps(r, ensure_ascii=False)
+            for r in (
+                json.loads(line)
+                for line in gzip.open(
+                    _ATLAS_DIR / "offline_packs" / "whiteboard_frames" / "u_prob.jsonl.gz", "rt", encoding="utf-8"
+                )
+                if line.strip()
+            )
+        }
+        assert r"\text{正面}" in wb_up["u_prob.u01.t01"]
+        assert '"role_label_zh": "右极限"' not in wb_up["u_prob.u02.t03"]
+
+    def test_boost3_second_pass_gates_redlines_and_unquoted_step1_boilerplate(self) -> None:
+        from deeptutor.learning.atlas.invariants import (
+            SUBJECT_REDLINE_RULES,
+            check_inv5_step1_repetition,
+        )
+
+        # 1. Exact 45 univ-math axiom redlines locked (u_calc: 15, u_linalg: 16, u_prob: 14)
+        univ_counts = {
+            sid: sum(1 for r in SUBJECT_REDLINE_RULES if sid in r[1])
+            for sid in ("u_calc", "u_linalg", "u_prob")
+        }
+        assert univ_counts == {"u_calc": 15, "u_linalg": 16, "u_prob": 14}, univ_counts
+
+        # 2. Broadened u_linalg_eigvec_dir_unchanged_blanket + 6 new univ-math redlines
+        bad_cases = [
+            ("u_linalg", "u_linalg.u07", "矩阵变换后只是拉伸或压缩，而不改变方向。", "u_linalg_eigvec_dir_unchanged_blanket"),
+            ("u_linalg", "u_linalg.u07", "几何不变方向本质与特征向量非零律。", "u_linalg_eigvec_dir_unchanged_blanket"),
+            ("u_linalg", "u_linalg.u07", "寻找矩阵不变方向是特征值问题的核心。", "u_linalg_eigvec_dir_unchanged_blanket"),
+            ("u_linalg", "u_linalg.u07", "特征向量描述不变方向，满足 $Av=\\lambda v$。", "u_linalg_eigvec_dir_unchanged_blanket"),
+            ("u_linalg", "u_linalg.u04", "线性无关的定义为存在非全零系数使线性组合为零。", "u_linalg_lin_indep_nonzero_coeff"),
+            ("u_linalg", "u_linalg.u08", "半正定的判据是顺序主子式全部大于等于零。", "u_linalg_semidef_leading_minor_suff"),
+            ("u_linalg", "u_linalg.u09", "合同矩阵的行列式数值相等。", "u_linalg_congruence_preserves_det"),
+            ("u_linalg", "u_linalg.u03", "初等列变换会改变矩阵的秩。", "u_linalg_col_op_changes_rank"),
+            ("u_calc", "u_calc.u12", r"交错调和级数 $\sum \frac{(-1)^n}{n}$ 是绝对收敛的。", "u_calc_alt_harmonic_abs_conv"),
+            ("u_prob", "u_prob.u09", "当总体方差未知时，t 统计量不再是枢轴量。", "u_prob_t_stat_not_pivotal"),
+        ]
+        for sid, uid, txt, expected_code in bad_cases:
+            vs = check_inv6_cross_unit_and_redlines(
+                [("ok", txt)],
+                subject_id=sid,
+                unit_id=uid,
+                item_id=f"probe_{expected_code}",
+                check_cross_unit=False,
+            )
+            assert any(v.code == expected_code for v in vs), f"Expected {expected_code} on {txt!r}, got {vs}"
+
+        # Textbook-accurate statements MUST pass cleanly
+        safe_cases = [
+            ("u_linalg", "u_linalg.u07", "非零特征向量经线性变换后保持共线（保直线不变），λ<0 时反向伸缩。"),
+            ("u_linalg", "u_linalg.u04", "线性无关是指仅当组合系数全为零时线性组合才为零向量。"),
+            ("u_linalg", "u_linalg.u08", "半正定的充要判据是全部各阶主子式均大于等于零，仅看顺序主子式不充分。"),
+            ("u_linalg", "u_linalg.u09", "合同变换一般不保持行列式数值不变，仅保持符号与惯性指数不变。"),
+            ("u_linalg", "u_linalg.u03", "初等行变换与初等列变换均不改变矩阵的秩。"),
+            ("u_calc", "u_calc.u12", r"交错调和级数 $\sum \frac{(-1)^n}{n}$ 条件收敛而非绝对收敛。"),
+            ("u_prob", "u_prob.u09", "当总体方差未知时，t 统计量仍是分布已知且不含未知参数的枢轴量。"),
+        ]
+        for sid, uid, txt in safe_cases:
+            vs = check_inv6_cross_unit_and_redlines(
+                [("ok", txt)],
+                subject_id=sid,
+                unit_id=uid,
+                item_id="probe_safe",
+                check_cross_unit=False,
+            )
+            assert vs == [], f"Unexpected false positive on {sid} {txt!r}: {vs}"
+
+        # 3. Tightened check_inv5_step1_repetition blocks UNQUOTED <KC>-stuffed boilerplate wrappers
+        unquoted_boiler = [
+            _make_spec(
+                subject_id="u_calc",
+                atlas_kc_id=f"u_calc.u01.t0{i}.s1",
+                stem_zh=f"题目 {i} 的情境分析。",
+                final_answer=f"结论 {i}",
+                symbolic_proof_mode="rubric_and_audit",
+                steps=[
+                    _make_step(
+                        kc_id=f"u_calc.u01.t0{i}.s1",
+                        prompt_zh=f"处理第{i}类极限与连续性相关命题时，首要须确认的数学依据与边界规则是？",
+                        expected_answer="A",
+                    )
+                ],
+            )
+            for i in range(1, 5)
+        ]
+        v_unquoted = check_inv5_step1_repetition(unquoted_boiler, max_repeats=2)
+        assert any(v.code == "step1_template_boilerplate_repetition" for v in v_unquoted), v_unquoted
+
+    def test_boost3_second_pass_all_layer_hygiene_and_l6_l7_l9_regressions(self) -> None:
+        from deeptutor.learning.atlas import offline_tutor_store as ots
+        from deeptutor.learning.atlas.choice_sanitizer import detect_option_spoiler_leak
+
+        ots.clear_caches()
+
+        # 1. Zero "不变方向" / "不改变方向" / "不会改变它的方向" across ALL 8 u_linalg layers (incl. L11 kit_v2)
+        dir_re = re.compile(r"(?:不变方向|不改变(?:它的)?方向|不会改变(?:它的)?方向)")
+        u_linalg_paths = [
+            _ATLAS_DIR / "subjects" / "u_linalg" / "curriculum_plan.json",
+            *sorted((_ATLAS_DIR / "subjects" / "u_linalg" / "units").glob("u*.json")),
+            _ATLAS_DIR / "kc_templates" / "u_linalg.py",
+            _ATLAS_DIR / "kit_v2" / "subjects" / "u_linalg.py",
+            *sorted((_ATLAS_DIR / "banks" / "u_linalg").glob("u*.json")),
+        ]
+        for p in u_linalg_paths:
+            txt = p.read_text(encoding="utf-8")
+            assert not dir_re.search(txt), f"Stale 不变方向/不改变方向 in {p.name}"
+        for layer in ("boss", "feynman", "trees", "whiteboard_frames"):
+            gz = _ATLAS_DIR / "offline_packs" / layer / "u_linalg.jsonl.gz"
+            txt = gzip.open(gz, "rt", encoding="utf-8").read()
+            assert not dir_re.search(txt), f"Stale 不变方向/不改变方向 in {layer}/u_linalg.jsonl.gz"
+
+        # 2. Zero identical-ok text list specs, zero L3 spoiler leaks, zero leaked u_calc fallback codes
+        leaked_mc_rules = (
+            ("uc_alt_series_abs_cond", {"u12"}),
+            ("uc_antideriv_abs_ln_miss", {"u04", "u05", "u06", "u07"}),
+            ("uc_arc_len_ds_missing_one", {"u06", "u11"}),
+        )
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            for uf in sorted((_ATLAS_DIR / "banks" / sid).glob("u*.json")):
+                unit_tag = uf.stem
+                payload = json.loads(uf.read_text(encoding="utf-8"))
+                for raw in payload["specs"]:
+                    kid = raw["sub_kc_id"]
+                    vp = raw.get("variant_pool")
+                    if isinstance(vp, list) and len(vp) >= 2 and all(isinstance(v, dict) and "ok" in v for v in vp):
+                        if not raw.get("reference_solver"):
+                            oks = {str(v["ok"]).strip() for v in vp}
+                            assert len(oks) > 1, f"Identical ok across all list variants in {kid}"
+                    items = (
+                        vp
+                        if isinstance(vp, list)
+                        else (vp.get("scenarios") if isinstance(vp, dict) and isinstance(vp.get("scenarios"), list) else [])
+                    )
+                    for i, v in enumerate(items):
+                        if isinstance(v, dict) and all(k in v for k in ("ok", "w1", "w2", "w3")):
+                            leaks = detect_option_spoiler_leak(
+                                [str(v["ok"]), str(v["w1"]), str(v["w2"]), str(v["w3"])], 0, lang="zh"
+                            )
+                            assert leaks == [], f"L3 spoiler leak in {kid}.vp[{i}]: {leaks}"
+                    for st in raw.get("steps") or []:
+                        opts = st.get("options")
+                        if isinstance(opts, dict) and len(opts) >= 2:
+                            ks = list(opts.keys())
+                            txts = [str(opts[k]) for k in ks]
+                            exp = st.get("expected_answer")
+                            cidx = ks.index(exp) if exp in ks else -1
+                            leaks = detect_option_spoiler_leak(txts, cidx, lang="zh")
+                            assert leaks == [], f"L3 step spoiler leak in {kid}.{st.get('step_id')}: {leaks}"
+                    if sid == "u_calc":
+                        blob = json.dumps(raw, ensure_ascii=False)
+                        for mc_code, allowed_units in leaked_mc_rules:
+                            if unit_tag not in allowed_units:
+                                assert mc_code not in blob, f"Leaked fallback misconception {mc_code} in {kid}"
+
+        # 3. Zero Boss stem/prompt/scenario spoiler leaks or garbled distractors across all 290 items
+        boss_spoiler_re = re.compile(r"(?:严防|警示|防错|铁律|验证比值恒)")
+        boss_garble_re = re.compile(r"(?:算作或|顺序无需交换|推出广至|绝不不必|别无需|不必除以模长即错|分子分分母)")
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            bp = _ATLAS_DIR / "offline_packs" / "boss" / f"{sid}.jsonl.gz"
+            for line in gzip.open(bp, "rt", encoding="utf-8"):
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                sp = row["spec"]
+                student_texts = [sp.get("stem_zh_template", "")]
+                for st in sp.get("steps") or []:
+                    student_texts.append(str(st.get("prompt_zh") or ""))
+                    if isinstance(st.get("options"), dict):
+                        student_texts.extend(str(v) for v in st["options"].values())
+                for sc in sp["variant_pool"]["scenarios"]:
+                    student_texts.extend([str(sc["sc"]), str(sc["ok"]), str(sc["w1"]), str(sc["w2"]), str(sc["w3"])])
+                joined = "\n".join(student_texts)
+                assert not boss_spoiler_re.search(joined), f"Boss spoiler leak in {row['boss_id']}"
+                assert not boss_garble_re.search(joined), f"Boss garbled option in {row['boss_id']}"
+
+        # 4. Runtime spot-checks for second-pass L6 Feynman, L7 Trees, and L9 Whiteboard math repairs
+        f_lin = ots.get_feynman_card("u_linalg.u04.t12.s3")
+        assert f_lin is not None and "只有全零解" in f_lin["intuition_30s_zh"]
+        t_lin = ots.get_step_branch("u_linalg.u04.t12.s3", "s1")
+        assert t_lin is not None and "只有全零解" in t_lin["why_this_step_zh"]
+        t_diag = ots.get_step_branch("u_linalg.u07.t06.s2", "s2")
+        assert t_diag is not None and "可逆过渡矩阵" in t_diag["why_this_step_zh"]
+
+        wb_uc = {
+            r["topic_id"]: json.dumps(r, ensure_ascii=False)
+            for r in (
+                json.loads(line)
+                for line in gzip.open(
+                    _ATLAS_DIR / "offline_packs" / "whiteboard_frames" / "u_calc.jsonl.gz", "rt", encoding="utf-8"
+                )
+                if line.strip()
+            )
+        }
+        assert "条件收敛" in wb_uc["u_calc.u12.t06"]
+        assert "z^2" in wb_uc["u_calc.u08.t09"]
+
+        wb_ul = {
+            r["topic_id"]: json.dumps(r, ensure_ascii=False)
+            for r in (
+                json.loads(line)
+                for line in gzip.open(
+                    _ATLAS_DIR / "offline_packs" / "whiteboard_frames" / "u_linalg.jsonl.gz", "rt", encoding="utf-8"
+                )
+                if line.strip()
+            )
+        }
+        assert "全部主子式" in wb_ul["u_linalg.u08.t10"]
+        assert r"等价 \iff 相似 \iff 合同" not in wb_ul["u_linalg.u09.t03"]
+
+        wb_up = {
+            r["topic_id"]: json.dumps(r, ensure_ascii=False)
+            for r in (
+                json.loads(line)
+                for line in gzip.open(
+                    _ATLAS_DIR / "offline_packs" / "whiteboard_frames" / "u_prob.jsonl.gz", "rt", encoding="utf-8"
+                )
+                if line.strip()
+            )
+        }
+        assert "不再是枢轴量" not in wb_up["u_prob.u09.t04"]
+        assert "二维正态" in wb_up["u_prob.u04.t08"]
+
+    def test_boost3_third_pass_deep_audit_l11_l9_l6_l7_l3_boss_and_45_redlines(self) -> None:
+        from deeptutor.learning.atlas import offline_tutor_store as ots
+        from deeptutor.learning.atlas.invariants import (
+            check_inv5_spec,
+            options_equivalent,
+        )
+
+        ots.clear_caches()
+
+        # 1. Broadened 6 + newly added 6 univ-math redlines MUST block false claims
+        bad_cases = [
+            ("u_calc", "u_calc.u01", r"函数 $1/x$ 在 $x=0$ 处属于跳跃间断。", "u_calc_1_over_x_jump_disc"),
+            ("u_calc", "u01", r"当 $\lim \frac{\beta}{\alpha} = 0$ 时，说明 $\alpha$ 是 $\beta$ 的高阶无穷小。", "u_calc_infinitesimal_order_reversed"),
+            ("u_calc", "u_calc.u08", r"平行六面体体积 $\frac{1}{6}|[\vec{a}\vec{b}\vec{c}]|$。", "u_calc_parallelepiped_one_sixth"),
+            ("u_calc", "u_calc.u10", r"反常积分 $\int_0^\infty x^{-p}dx$ 的收敛条件为 $p > 1$。", "u_calc_improper_0_inf_xp_converges"),
+            ("u_linalg", "u_linalg.u07", "特征向量不变方向搜寻与 Av = λv（方向不变只做伸缩）。", "u_linalg_eigvec_dir_unchanged_blanket"),
+            ("u_linalg", "u_linalg.u04", "线性无关是指存在非零系数使组合为零。", "u_linalg_lin_indep_nonzero_coeff"),
+            ("u_linalg", "u_linalg.u01", "三阶行列式共有 8 项展开。", "u_linalg_3x3_det_8_terms"),
+            ("u_linalg", "u_linalg.u10", "奇异值就是特征值的平方根。", "u_linalg_svd_sqrt_eig_of_A"),
+            ("u_prob", "u_prob.u07", "三个相同的观测值处经验分布函数跳跃高度为 $1/n$。", "u_prob_edf_dup_jump_1_over_n"),
+            ("u_prob", "u_prob.u02", "分段概率密度出现跳跃导致分布函数不连续。", "u_prob_pdf_jump_cdf_discontinuous"),
+            ("u_prob", "u_prob.u05", "当两随机变量完全相关时不能拆分期望。", "u_prob_linearity_exp_needs_indep"),
+            ("u_prob", "u_prob.u05", "期望的线性可加性要求两随机变量相互独立。", "u_prob_linearity_exp_needs_indep"),
+        ]
+        for sid, uid, txt, expected_code in bad_cases:
+            vs = check_inv6_cross_unit_and_redlines(
+                [("ok", txt)],
+                subject_id=sid,
+                unit_id=uid,
+                item_id=f"p3_{expected_code}",
+                check_cross_unit=False,
+            )
+            assert any(v.code == expected_code for v in vs), f"Expected {expected_code} on {txt!r}, got {vs}"
+
+        # Safe textbook/interrogative statements MUST pass cleanly
+        safe_cases = [
+            ("u_calc", "u_calc.u12", r"交错调和级数 $\sum \frac{(-1)^n}{n}$ 是绝对收敛还是条件收敛？"),
+            ("u_calc", "u_calc.u01", r"$1/x$ 在 $x=0$ 处为第二类无穷间断点，并非跳跃间断。"),
+            ("u_linalg", "u_linalg.u01", "三阶行列式共有 6 项展开（3! = 6）。"),
+            ("u_linalg", "u_linalg.u10", r"奇异值是 $A^TA$ 特征值的算术平方根，而非 $A$ 本身特征值的平方根。"),
+            ("u_prob", "u_prob.u02", "连续型随机变量即使分段概率密度存在跳跃，其积分分布函数 $F(x)$ 仍处处连续。"),
+            ("u_prob", "u_prob.u05", "无论变量是否独立或完全相关，期望线性性 $E(aX+bY)=aE(X)+bE(Y)$ 恒成立。"),
+        ]
+        for sid, uid, txt in safe_cases:
+            vs = check_inv6_cross_unit_and_redlines(
+                [("ok", txt)],
+                subject_id=sid,
+                unit_id=uid,
+                item_id="p3_safe",
+                check_cross_unit=False,
+            )
+            assert vs == [], f"Unexpected false positive on {sid} {txt!r}: {vs}"
+
+        # 2. INV-5 blind_regex_garble_artifact blocks blind-regex option corruption
+        for garble_txt in (
+            r"拉格朗日余项无需除以以 $(n+1)!$",
+            "把合同变换和相似变换等价合并，可认为特征值相同",
+            "主体表达式结构正确，但在计算中丢掉常系数",
+            r"样本方差统计量自由度为 $,n$",
+        ):
+            bad_spec = _make_spec(
+                subject_id="u_calc",
+                atlas_kc_id="u_calc.u01.t01.s1",
+                stem_zh="判断下列微积分推论是否成立。",
+                final_answer="正确结论",
+                final_options=[
+                    {"key": "A", "text": "正确结论", "is_correct": "true"},
+                    {"key": "B", "text": garble_txt, "misconception_code": "uc_equiv_inf_in_sum"},
+                ],
+                symbolic_proof_mode="rubric_and_audit",
+            )
+            assert any(v.code == "blind_regex_garble_artifact" for v in check_inv5_spec(bad_spec)), garble_txt
+
+        # 3. L11 kit_v2/subjects/u_linalg.py has 0 "方向不变" / "不变方向"
+        kit_ul = (_ATLAS_DIR / "kit_v2" / "subjects" / "u_linalg.py").read_text(encoding="utf-8")
+        assert "不变方向" not in kit_ul and "方向不变" not in kit_ul
+
+        # 4. ALL 358 L9 Whiteboard topics: strict 1..N frame_index + 0 INV-6/INV-5 violations across all fields
+        wb_total = 0
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            wb_path = _ATLAS_DIR / "offline_packs" / "whiteboard_frames" / f"{sid}.jsonl.gz"
+            for line in gzip.open(wb_path, "rt", encoding="utf-8"):
+                if not line.strip():
+                    continue
+                wb_total += 1
+                row = json.loads(line)
+                tid = str(row["topic_id"])
+                uid = ".".join(tid.split(".")[:2])
+                frames = row.get("frames") or []
+                assert [f.get("frame_index") for f in frames] == list(range(1, len(frames) + 1)), (
+                    f"Corrupted frame_index in {tid}: {[f.get('frame_index') for f in frames]}"
+                )
+                texts: list[tuple[str, str]] = []
+                fac = row.get("formula_anatomy_card") or {}
+                if fac.get("intuition_one_liner_zh"):
+                    texts.append(("fac.intuition", str(fac["intuition_one_liner_zh"])))
+                tt = fac.get("top_trap") or {}
+                if tt.get("counterexample_zh"):
+                    texts.append(("fac.ce", str(tt["counterexample_zh"])))
+                for idx, fr in enumerate(frames):
+                    for k in ("board_markdown_zh", "spoken_narration_zh"):
+                        if fr.get(k):
+                            texts.append((f"fr[{idx}].{k}", str(fr[k])))
+                assert check_inv6_cross_unit_and_redlines(
+                    texts, subject_id=sid, unit_id=uid, item_id=tid, check_cross_unit=False
+                ) == [], f"L9 INV-6 violation in {tid}"
+                assert check_text_gibberish_and_placeholders(texts, subject_id=sid, item_id=tid) == [], (
+                    f"L9 INV-5 violation in {tid}"
+                )
+        assert wb_total == 358
+
+        # 5. L6/L7 spot-checks for third-pass P0 math repairs
+        f_indep = ots.get_feynman_card("u_linalg.u04.t12.s2")
+        assert f_indep is not None and "线性无关是指存在非零系数" not in json.dumps(f_indep, ensure_ascii=False)
+        t_eig_mb = ots.get_misconception_branch("u_linalg.u07.t04.s3", "ul_lin_indep_comb_err")
+        assert t_eig_mb is not None and "线性无关指的是存在非零系数" not in t_eig_mb["socratic_zh"]
+        t_det = ots.get_step_branch("u_linalg.u01.t01.s3", "s2")
+        assert t_det is not None and "8项" not in json.dumps(t_det, ensure_ascii=False)
+        f_exp_lin = ots.get_feynman_card("u_prob.u05.t03.s2")
+        assert f_exp_lin is not None and "不能拆分期望" not in json.dumps(f_exp_lin, ensure_ascii=False)
+
+        # 6. ALL L3 + UT + L5 Boss: 0 blind_regex_garble_artifact, 0 UT final_options desync, 0 collisions,
+        #    plus spot-checks on fixed true-statement-as-distractor bugs
+        for sid in ("u_calc", "u_linalg", "u_prob"):
+            for uf in sorted((_ATLAS_DIR / "banks" / sid).glob("u*.json")):
+                payload = json.loads(uf.read_text(encoding="utf-8"))
+                for raw in payload["specs"]:
+                    kid = raw["sub_kc_id"]
+                    blob = json.dumps(raw, ensure_ascii=False)
+                    vs_g = check_text_gibberish_and_placeholders([("raw", blob)], subject_id=sid, item_id=kid)
+                    assert not any(v.code == "blind_regex_garble_artifact" for v in vs_g), (
+                        f"Garble leak in L3 {kid}: {vs_g}"
+                    )
+                    ut = raw.get("unseen_transfer") or {}
+                    fopts = [str(o.get("text") or "") for o in (ut.get("final_options") or []) if isinstance(o, dict)]
+                    ut_steps = ut.get("steps") or []
+                    if fopts and ut_steps and isinstance(ut_steps[-1].get("options"), dict):
+                        last_vals = list(ut_steps[-1]["options"].values())
+                        assert set(fopts) == set(last_vals), f"UT final_options desync in {kid}"
+                        assert str(ut.get("expected_answer") or "") in fopts, f"UT exp missing in fopts {kid}"
+                        for i in range(len(fopts)):
+                            for j in range(i + 1, len(fopts)):
+                                assert not options_equivalent(fopts[i], fopts[j]), f"UT collision in {kid}"
+            bp = _ATLAS_DIR / "offline_packs" / "boss" / f"{sid}.jsonl.gz"
+            for line in gzip.open(bp, "rt", encoding="utf-8"):
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                bid = row["boss_id"]
+                vs_g = check_text_gibberish_and_placeholders([("boss", line)], subject_id=sid, item_id=bid)
+                assert not any(v.code == "blind_regex_garble_artifact" for v in vs_g), (
+                    f"Garble leak in BOSS {bid}: {vs_g}"
+                )
+
+        # Spot-checks for fatal true-statement-as-distractor & cross-unit UT repairs
+        p_u11 = {
+            s["sub_kc_id"]: s
+            for s in json.loads((_ATLAS_DIR / "banks" / "u_prob" / "u11.json").read_text(encoding="utf-8"))["specs"]
+        }
+        assert "通过增加样本量可以同时降低第一类错误与第二类错误的概率" not in json.dumps(
+            p_u11["u_prob.u11.t02.s1"], ensure_ascii=False
+        )
+        p_u07 = {
+            s["sub_kc_id"]: s
+            for s in json.loads((_ATLAS_DIR / "banks" / "u_prob" / "u07.json").read_text(encoding="utf-8"))["specs"]
+        }
+        assert r"样本均值 $\bar{X}$ 与样本方差 $S^2$ 是统计量，但 $\bar{X}-\mu$ 不是统计量" not in json.dumps(
+            p_u07["u_prob.u07.t10.s4"], ensure_ascii=False
+        )
+        ul_u07 = {
+            s["sub_kc_id"]: s
+            for s in json.loads((_ATLAS_DIR / "banks" / "u_linalg" / "u07.json").read_text(encoding="utf-8"))["specs"]
+        }
+        assert r"错误地记为 $P\Lambda P^{-1}=A$" not in json.dumps(
+            ul_u07["u_linalg.u07.t13.s2"], ensure_ascii=False
+        )
+        uc_u02 = {
+            s["sub_kc_id"]: s
+            for s in json.loads((_ATLAS_DIR / "banks" / "u_calc" / "u02.json").read_text(encoding="utf-8"))["specs"]
+        }
+        assert "得到 $V'(t) = 4\\pi r(t)^2 r'(t)$，未乘以" not in json.dumps(
+            uc_u02["u_calc.u02.t11.s1"], ensure_ascii=False
+        )
+        assert "未乘以内层导数 $g'(x)$，即 $y' = e^{x\\ln (x+1)}\\cdot (\\ln (x+1) + \\frac{x}{x+1})$" not in json.dumps(
+            uc_u02["u_calc.u02.t08.s2"], ensure_ascii=False
+        )
+        boss_uc = {
+            r["boss_id"]: r
+            for r in (
+                json.loads(ln)
+                for ln in gzip.open(_ATLAS_DIR / "offline_packs" / "boss" / "u_calc.jsonl.gz", "rt", encoding="utf-8")
+                if ln.strip()
+            )
+        }
+        assert boss_uc["u_calc.u08.boss06"]["spec"]["unseen_transfer"]["sub_kc_id"].startswith("u_calc.u08.")
