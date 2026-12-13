@@ -36,10 +36,6 @@ _ALLOWED_AUDIO_SUBJECTS = frozenset(
         "u_prob",
         "intl_en",
         "intl",
-        "intl_ap_calc_bc",
-        "intl_ap_phys_c",
-        "intl_mit_linalg",
-        "intl_mit_prob",
     }
 )
 _AUDIO_PACK_ID = "whiteboard-audio-1212"
@@ -448,7 +444,7 @@ def _build_international_catalog_sync() -> mastery_responses.InternationalCatalo
     openapi_extra={"x-contract-surface": "browser"},
 )
 async def get_international_catalog_endpoint():
-    """Return the 4 Apache-2.0 international open-core courses and bilingual KC catalog."""
+    """Return the international bilingual course catalog (currently empty while uncalibrated packs are retired)."""
     return await asyncio.to_thread(_build_international_catalog_sync)
 
 

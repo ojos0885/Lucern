@@ -420,9 +420,10 @@ def test_full_corpus_katex_zero_crash_hygiene() -> None:
                 if ps:
                     _record(f"feynman:{kid}.top3_pitfalls_zh[{p_idx}]", ps)
 
-    # 5. offline_packs/international_bilingual + compiled international decks
-    intl_files = sorted((_PACKS_ROOT / "international_bilingual").glob("*.jsonl.gz"))
-    assert intl_files, "Expected offline_packs/international_bilingual/*.jsonl.gz"
+    # 5. offline_packs/international_bilingual (retired uncalibrated packs must be absent)
+    intl_dir = _PACKS_ROOT / "international_bilingual"
+    intl_files = sorted(intl_dir.glob("*.jsonl.gz")) if intl_dir.is_dir() else []
+    assert intl_files == [], "Uncalibrated international_bilingual shards should be retired"
     for inf in intl_files:
         for idx, row in enumerate(_read_jsonl_gz(inf)):
             kid = str(row.get("kc_id") or f"{inf.stem}#{idx}")
@@ -550,82 +551,7 @@ def test_full_corpus_katex_zero_crash_hygiene() -> None:
 
 
 def test_international_courses_english_purity_zero_cjk_and_fuhao() -> None:
-    """Gate 2: All 280 international KCs compile with 0 CJK and 0 `"符号"` leaks."""
-    courses = offline_tutor_store.list_international_courses()
-    course_ids = {str(c["course_id"]) for c in courses}
-    assert course_ids == {
-        "intl_ap_calc_bc",
-        "intl_ap_phys_c",
-        "intl_mit_linalg",
-        "intl_mit_prob",
-    }, f"Unexpected international courses: {sorted(course_ids)}"
-
-    violations: list[str] = []
-    total_kcs = 0
-
-    def _check_text(location: str, value: Any) -> None:
-        if not isinstance(value, str) or not value:
-            return
-        if _CJK_RE.search(value) or "符号" in value:
-            violations.append(f"{location}: {value[:160]!r}")
-
-    def _check_block(location: str, blk: Any) -> None:
-        if isinstance(blk, ConceptHeadingBlock):
-            _check_text(f"{location}.title", blk.title)
-            _check_text(f"{location}.subtitle", blk.subtitle)
-        elif isinstance(blk, BoardMarkdownBlock):
-            _check_text(f"{location}.markdown", blk.markdown)
-        elif isinstance(blk, DiagramSvgBlock):
-            _check_text(f"{location}.caption", blk.caption)
-        elif isinstance(blk, QuickCheckAnchorBlock):
-            _check_text(f"{location}.prompt", blk.prompt)
-        elif isinstance(blk, KitLabBlock):
-            _check_text(f"{location}.title", blk.title)
-        elif isinstance(blk, MicroChartBlock):
-            _check_text(f"{location}.title_zh", blk.title_zh)
-            _check_text(f"{location}.subtitle_zh", blk.subtitle_zh)
-            spec_dump = blk.normalized_spec.model_dump(by_alias=True)
-            for path_str, val in _iter_strings_excluding(
-                spec_dump,
-                f"{location}.normalized_spec",
-                skip_keys=_MICRO_CHART_SKIP_KEYS,
-            ):
-                _check_text(path_str, val)
-
-    for cid in sorted(course_ids):
-        kcs = offline_tutor_store.get_international_kcs(cid)
-        assert len(kcs) > 0, f"No KCs for {cid}"
-        for kc_meta in kcs:
-            kid = str(kc_meta["kc_id"])
-            total_kcs += 1
-            deck = compile_international_whiteboard_deck(kid)
-            assert deck is not None, f"compile_international_whiteboard_deck({kid}) returned None"
-
-            _check_text(f"{kid}.feynman_intuition_zh", deck.feynman_intuition_zh)
-            for q_idx, q in enumerate(deck.suggested_questions_zh):
-                _check_text(f"{kid}.suggested_questions_zh[{q_idx}]", q)
-
-            if deck.persistent_visual is not None:
-                _check_block(f"{kid}.persistent_visual", deck.persistent_visual)
-
-            for fr in deck.frames:
-                f_loc = f"{kid}.{fr.frame_id}"
-                _check_text(f"{f_loc}.keypoint_zh", fr.keypoint_zh)
-                for blk in fr.blocks:
-                    _check_block(f"{f_loc}.{blk.id}", blk)
-                if fr.quick_check is not None:
-                    qc = fr.quick_check
-                    _check_text(f"{f_loc}.quick_check.question_zh", qc.question_zh)
-                    _check_text(
-                        f"{f_loc}.quick_check.expected_answer_canonical",
-                        qc.expected_answer_canonical,
-                    )
-                    for v_idx, var in enumerate(qc.accepted_variants):
-                        _check_text(f"{f_loc}.quick_check.accepted_variants[{v_idx}]", var)
-                    _check_text(f"{f_loc}.quick_check.praise_zh", qc.praise_zh)
-                    _check_text(f"{f_loc}.quick_check.gentle_nudge_zh", qc.gentle_nudge_zh)
-
-    assert total_kcs == 280, f"Expected 280 international KCs, checked {total_kcs}"
-    assert not violations, (
-        f"International English purity leaks ({len(violations)}):\n" + "\n".join(violations[:25])
-    )
+    """Gate 2: Uncalibrated AP/MIT international courses remain retired."""
+    assert offline_tutor_store.list_international_courses() == []
+    for cid in ("intl_ap_calc_bc", "intl_ap_phys_c", "intl_mit_linalg", "intl_mit_prob"):
+        assert offline_tutor_store.get_international_kcs(cid) == []

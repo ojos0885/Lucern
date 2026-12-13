@@ -231,16 +231,11 @@ def test_builtin_cn_and_intl_packs_and_craft_patterns_valid() -> None:
     assert intl_manifest.pack_id == "intl-open-core-v1"
     assert intl_manifest.distribution_tier == "open_core"
     assert intl_manifest.license_spdx == "Apache-2.0"
-    assert [s.subject_id for s in intl_manifest.subjects] == [
-        "intl_ap_calc_bc",
-        "intl_ap_phys_c",
-        "intl_mit_linalg",
-        "intl_mit_prob",
-    ]
+    assert intl_manifest.subjects == []
     assert validate_manifest_license_consistency(intl_dir, intl_manifest) == []
     sha_res = verify_pack_sha256sums(intl_dir, intl_manifest)
     assert sha_res["ok"] is True
-    assert sha_res["checked"] == 8
+    assert sha_res["checked"] == 4
 
     for sample_rel in (
         "u_calc/u_calc_craft_sample_01.json",

@@ -49,8 +49,8 @@ def test_v1_1_g7_l1_site_wide_gate_strict_json() -> None:
     assert report["domestic_kc_count"] == 3992
     assert report["domestic_double_gaps"] == 0
 
-    # 4. international_bilingual 165/165
-    assert report["intl_svg_count"] == 165
+    # 4. uncalibrated international_bilingual packs retired (0 SVGs, 0 failures)
+    assert report["intl_svg_count"] == 0
     assert report["intl_svg_failures"] == 0
     assert report["intl_cjk_hits"] == 0
     assert report["intl_semantic_mismatches"] == 0

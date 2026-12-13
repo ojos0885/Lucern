@@ -122,21 +122,6 @@
       "license": "Apache-2.0",
       "attribution_isolated": false,
       "status": "hydrated"
-    },
-    {
-      "asset_id": "s2d_b_international_bilingual",
-      "tier": 2,
-      "wave": "Stage 2D-B",
-      "target_relpath": "dt-src/deeptutor/learning/atlas/offline_packs/international_bilingual/",
-      "forge_relpath": "gpu_runs/s2d_open_core_and_sprint/open_core_intl_pack_v1.jsonl+s2e_multimodal_v3_and_classroom/whiteboard_intl_280_en.jsonl",
-      "file_sha256": "71200abe4ed4a1c0b13210d664f0c227fce5af17380fc771061878f751b48f10",
-      "envelope_sha256": null,
-      "feature_schema_hash": null,
-      "size_bytes": 582945,
-      "record_count": 528,
-      "license": "MIT",
-      "attribution_isolated": false,
-      "status": "hydrated"
     }
   ]
 }

@@ -20,7 +20,7 @@
     },
     {
       "id": "public_syllabus_objectives",
-      "statement": "Topic organization is derived exclusively from public AP and MIT OpenCourseWare syllabus objectives.",
+      "statement": "Topic and craft pattern organization is derived exclusively from public open-core syllabus objectives.",
       "attested": true
     },
     {
@@ -35,30 +35,6 @@
     }
   ],
   "items": [
-    {
-      "path": "../../offline_packs/international_bilingual/intl_ap_calc_bc.jsonl.gz",
-      "license": "Apache-2.0",
-      "upstream_source": "Lucern cleanroom AP Calculus BC syllabus authoring",
-      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
-    },
-    {
-      "path": "../../offline_packs/international_bilingual/intl_ap_phys_c.jsonl.gz",
-      "license": "Apache-2.0",
-      "upstream_source": "Lucern cleanroom AP Physics C syllabus authoring",
-      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
-    },
-    {
-      "path": "../../offline_packs/international_bilingual/intl_mit_linalg.jsonl.gz",
-      "license": "Apache-2.0",
-      "upstream_source": "Lucern cleanroom MIT Linear Algebra syllabus authoring",
-      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
-    },
-    {
-      "path": "../../offline_packs/international_bilingual/intl_mit_prob.jsonl.gz",
-      "license": "Apache-2.0",
-      "upstream_source": "Lucern cleanroom MIT Probability syllabus authoring",
-      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
-    },
     {
       "path": "../../master_craft_patterns/README.md",
       "license": "Apache-2.0",

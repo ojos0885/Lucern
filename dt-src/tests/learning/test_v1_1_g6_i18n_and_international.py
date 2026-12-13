@@ -55,40 +55,11 @@ def test_i18n_en_line_cap_and_pure_stdlib_ast() -> None:
 
 
 def test_intl_bindings_coverage_and_schema_validity() -> None:
-    payload = json.loads(_BINDINGS_PATH.read_text(encoding="utf-8"))
-    bindings = payload.get("bindings") or {}
-    assert isinstance(bindings, dict)
-
-    first_82 = set(KIT_V2_TEMPLATE_IDS[:82])
-    total_kcs = 0
-    bound_kcs = 0
-    for course in store.list_international_courses():
-        cid = str(course["course_id"])
-        kcs = store.get_international_kcs(cid)
-        assert len(kcs) > 0
-        c_bound = sum(1 for k in kcs if k["kc_id"] in bindings)
-        assert c_bound / len(kcs) >= 0.95, f"{cid} coverage {c_bound}/{len(kcs)} < 95%"
-        assert all(k.get("has_interactive_lab") == (k["kc_id"] in bindings) for k in kcs)
-        total_kcs += len(kcs)
-        bound_kcs += c_bound
-
-    assert total_kcs == 280
-    assert bound_kcs >= 266
-
-    for kc_id, vb in bindings.items():
-        eng = vb.get("engine")
-        if eng == "html_kit_v2":
-            tid = vb["template_id"]
-            dp = vb["default_params"]
-            assert tid in first_82, f"{kc_id}: {tid} not in [:82]"
-            assert isinstance(dp, dict) and dp
-            assert validate_params_strict(tid, dp) == []
-        elif eng == "lucern_geom_v1":
-            sc = get_geom_scene(vb["scene_id"])
-            assert sc is not None, f"{kc_id}: missing scene {vb['scene_id']}"
-            assert validate_geom_scene(sc) == []
-        else:
-            raise AssertionError(f"{kc_id}: invalid engine {eng!r}")
+    store.clear_caches()
+    assert not _BINDINGS_PATH.exists()
+    assert store.list_international_courses() == []
+    for cid in ("intl_ap_calc_bc", "intl_ap_phys_c", "intl_mit_linalg", "intl_mit_prob"):
+        assert store.get_international_kcs(cid) == []
 
 
 def test_localize_kit_html_chrome_zero_cjk_and_node_vm_script() -> None:
@@ -109,19 +80,19 @@ def test_localize_kit_html_chrome_zero_cjk_and_node_vm_script() -> None:
     assert 'data-kit-id="sample"' in loc_sample
     assert not _CJK_RE.findall(_visible_text(loc_sample))
 
-    bindings = json.loads(_BINDINGS_PATH.read_text(encoding="utf-8"))["bindings"]
-    tested_pairs: set[tuple[str, str]] = set()
+    sample_kits: tuple[tuple[str, dict[str, object]], ...] = (
+        ("ucalc_eps_delta_v1", {"fn_mode": "removable", "eps": 0.35, "delta": 0.25}),
+        ("ucalc_taylor_approx_v1", {"fn": "sin", "order": 3, "x0": 0.8, "zoom_cancel": False}),
+        ("phys_fbd_incline_v1", {"theta": 30, "mu": 0.20, "alpha": 0, "mode": "incline"}),
+        ("phys_electrostatic_cap_v1", {"mode": "field", "conn": "Q_const", "d_mm": 4, "eps_r": 1, "q_sign": 2}),
+        ("linalg_eigen_power_iter_v1", {"preset": "oblique", "angle": 20, "k_iter": 5}),
+        ("prob_ci_ht_duality_power_v1", {"tab": "ci", "conf": 95, "n": 25, "alpha": 0.05, "delta": 0.8, "seed": 11}),
+    )
     js_payloads: list[dict[str, str]] = []
-    for kc_id, vb in sorted(bindings.items()):
-        if vb.get("engine") != "html_kit_v2":
-            continue
-        tid = vb["template_id"]
-        dp = vb["default_params"]
-        key = (tid, json.dumps(dp, sort_keys=True))
-        if key in tested_pairs:
-            continue
-        tested_pairs.add(key)
-        raw_html = render_visualizer_template(tid, dp, kc_id=kc_id, lang="zh")
+    for tid, dp in sample_kits:
+        assert tid in KIT_V2_TEMPLATE_IDS
+        assert validate_params_strict(tid, dp) == []
+        raw_html = render_visualizer_template(tid, dp, kc_id=f"test.{tid}", lang="zh")
         loc_html = i18n_en.localize_kit_html(raw_html, tid)
         assert '<html lang="en"' in loc_html
         assert "$" not in loc_html
@@ -148,21 +119,20 @@ def test_localize_kit_html_chrome_zero_cjk_and_node_vm_script() -> None:
 
 
 def test_localize_geom_scene_obeys_schema_and_renders_clean_english() -> None:
-    bindings = json.loads(_BINDINGS_PATH.read_text(encoding="utf-8"))["bindings"]
-    seen_scenes: set[str] = set()
-    for kc_id, vb in sorted(bindings.items()):
-        if vb.get("engine") != "lucern_geom_v1":
-            continue
-        sid = vb["scene_id"]
-        if sid in seen_scenes:
-            continue
-        seen_scenes.add(sid)
+    sample_scenes: tuple[tuple[str, dict[str, float]], ...] = (
+        ("h_math.u03.t09.zero_bisection", {"a": 1.0, "b": 2.0}),
+        ("h_math.u13.t01.secant_to_tangent", {"x0": 1.5, "h": 0.8}),
+        ("u_calc.u06.disk_washer_rev", {"R_out": 2.4}),
+        ("h_phys.u10.lorentz_helix", {"B": 1.2, "v0": 2.25, "th": 55.0}),
+        ("u_linalg.u07.matrix_power_markov", {"k": 2.0}),
+    )
+    for sid, ov in sample_scenes:
         raw_sc = get_geom_scene(sid)
         assert raw_sc is not None
         loc_sc = i18n_en.localize_geom_scene(raw_sc)
         assert validate_geom_scene(loc_sc) == [], f"{sid} invalid after localization"
         assert loc_sc.get("title_en") and not _CJK_RE.search(str(loc_sc["title_en"]))
-        html = render_geom_scene_html(loc_sc, overrides=vb.get("param_overrides"), kc_id=kc_id, lang="en")
+        html = render_geom_scene_html(loc_sc, overrides=ov, kc_id=f"test.{sid}", lang="en")
         assert '<html lang="en"' in html
         assert len(html.encode("utf-8")) < 65_536
         assert "$" not in html
@@ -171,38 +141,14 @@ def test_localize_geom_scene_obeys_schema_and_renders_clean_english() -> None:
 
 def test_store_merge_and_compile_international_whiteboard_deck(tmp_path: Path) -> None:
     store.clear_caches()
-    wb = store.get_international_whiteboard("intl_ap_calc_bc.u01.k01")
-    assert wb is not None
-    assert isinstance(wb.get("visualizer_binding"), dict)
-
-    sample_kcs = (
+    for kc_id in (
         "intl_ap_calc_bc.u01.k01",
-        "intl_ap_calc_bc.u06.k05",
         "intl_ap_phys_c.u02.k01",
-        "intl_ap_phys_c.u09.k01",
         "intl_mit_linalg.u01.k01",
-        "intl_mit_linalg.u04.k01",
-        "intl_mit_prob.u02.k03",
-        "intl_mit_prob.u08.k04",
-    )
-    for kc_id in sample_kcs:
-        deck = compile_international_whiteboard_deck(kc_id)
-        assert deck is not None
-        assert deck.pinned_lab is not None, f"{kc_id} missing pinned_lab"
-        assert len(deck.pinned_lab.html.encode("utf-8")) < 65_536
-        assert '<html lang="en"' in deck.pinned_lab.html
-        assert not _CJK_RE.findall(_visible_text(deck.pinned_lab.html))
-        assert len(deck.pinned_lab.step_keyframes) == 4
-        assert any(b.kind == "kit_lab" for b in deck.frames[0].blocks)
-
-    # Real pack intl_mit_prob.u03.k01 emits a valid diagram_svg alongside kit_lab
-    prob_deck = compile_international_whiteboard_deck("intl_mit_prob.u03.k01")
-    assert prob_deck is not None
-    assert prob_deck.pinned_lab is not None
-    prob_diags = [b for f in prob_deck.frames for b in f.blocks if b.kind == "diagram_svg"]
-    assert len(prob_diags) >= 1
-    assert store.validate_diagram_v2_visual_quality(prob_diags[0].svg)[0] is True
-    assert not re.search(r'(?:width|height|r|rx|ry)\s*=\s*["\']-', prob_diags[0].svg)
+        "intl_mit_prob.u03.k01",
+    ):
+        assert store.get_international_whiteboard(kc_id) is None
+        assert compile_international_whiteboard_deck(kc_id) is None
 
     # Preserve G-08 negative-dimension SVG filtering on synthetic pack
     syn_intl = tmp_path / "syn_g6_intl" / "international_bilingual"
@@ -246,11 +192,5 @@ def test_clean_student_heading_area_identity_fix() -> None:
 
 
 def test_verify_only_cli_exits_zero() -> None:
-    script = _DT_SRC / "scripts" / "generate_g6_intl_bindings.py"
-    proc = subprocess.run(
-        [sys.executable, str(script), "--verify-only"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert not (_DT_SRC / "scripts" / "generate_g6_intl_bindings.py").exists()
+    assert not _BINDINGS_PATH.exists()

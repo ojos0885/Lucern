@@ -139,8 +139,8 @@ function main() {
     throw new Error(`Missing bundle index.json at ${indexJsonPath}`);
   }
   const indexData = JSON.parse(readFileSync(indexJsonPath, "utf-8"));
-  if (!Array.isArray(indexData.units) || indexData.units.length !== 14) {
-    throw new Error(`Expected 14 units in index.json, found ${indexData.units?.length}`);
+  if (!Array.isArray(indexData.units) || indexData.units.length !== 10) {
+    throw new Error(`Expected 10 units in index.json, found ${indexData.units?.length}`);
   }
   for (const unit of indexData.units) {
     const shardPath = path.join(targetBundleDir, unit.shard_path);

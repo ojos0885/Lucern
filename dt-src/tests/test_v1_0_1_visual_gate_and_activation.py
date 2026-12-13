@@ -113,17 +113,15 @@ def test_enrich_whiteboard_deck_audio_and_endpoints(
     assert br_dto.edge_id == "HB-01" and br_dto.bridge_hook_zh
     assert client.get("/api/mastery-paths/enrichment/bridge/h_bio.u01.t03.s1/nonexistent.u99.t99.s9").status_code == 404
 
-    # 4. International catalog & whiteboard
+    # 4. International catalog & whiteboard compatibility shells (uncalibrated AP/MIT packs retired)
     cat_resp = client.get("/api/mastery-paths/international/catalog")
     assert cat_resp.status_code == 200
     cat_dto = InternationalCatalogResponse.model_validate(cat_resp.json())
-    assert cat_dto.total_courses == 4
-    assert cat_dto.total_rows == 528
+    assert cat_dto.total_courses == 0
+    assert cat_dto.total_rows == 0
+    assert cat_dto.courses == []
 
-    iwb_resp = client.get("/api/mastery-paths/international/whiteboard/intl_ap_calc_bc.u01.k01")
-    assert iwb_resp.status_code == 200
-    iwb_dto = WhiteboardLessonDeckResponse.model_validate(iwb_resp.json())
-    assert iwb_dto.total_frames >= 1
+    assert client.get("/api/mastery-paths/international/whiteboard/intl_ap_calc_bc.u01.k01").status_code == 404
     assert client.get("/api/mastery-paths/international/whiteboard/intl_missing.u01.k99").status_code == 404
 
     # 5. Audio clip hit (200 audio/ogg), miss (404 install_pack_id), and traversal guard (400)

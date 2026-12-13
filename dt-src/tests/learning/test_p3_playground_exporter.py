@@ -30,7 +30,7 @@ EXPECTED_CN_UNITS = {
     "u_linalg.u01",
     "u_prob.u01",
 }
-EXPECTED_INTL_UNITS = {
+RETIRED_INTL_UNITS = {
     "intl_ap_calc_bc.u01",
     "intl_ap_phys_c.u01",
     "intl_mit_linalg.u01",
@@ -60,9 +60,10 @@ def test_export_playground_bundle_cli_and_schema(tmp_path: Path) -> None:
 
     index_data = json.loads((bundle_dir / "index.json").read_text(encoding="utf-8"))
     units = index_data["units"]
-    assert len(units) == 14
+    assert len(units) == 10
     unit_ids = {u["unit_id"] for u in units}
-    assert unit_ids == EXPECTED_CN_UNITS | EXPECTED_INTL_UNITS
+    assert unit_ids == EXPECTED_CN_UNITS
+    assert unit_ids.isdisjoint(RETIRED_INTL_UNITS)
 
     for unit in units:
         assert unit["kc_count"] > 0
@@ -117,7 +118,7 @@ def test_playground_build_mjs_and_budgets(tmp_path: Path) -> None:
     assert build_res.returncode == 0, build_res.stderr or build_res.stdout
     summary = json.loads(build_res.stdout.strip().splitlines()[-1])
     assert summary["ok"] is True
-    assert summary["unit_count"] == 14
+    assert summary["unit_count"] == 10
     assert summary["initial_shell_gzip_bytes"] < 180 * 1024
     assert summary["katex_fonts_count"] >= 10
 
@@ -317,26 +318,27 @@ def test_exported_shards_zero_black_filled_svg_paths(tmp_path: Path) -> None:
 
 
 def test_exported_intl_frames_zero_naked_latex(tmp_path: Path) -> None:
-    """Regression 4: 0 naked LaTeX lines across exported intl frames[].board_markdown_en."""
+    """Regression 4: uncalibrated AP/MIT units are retired and exported frames have 0 naked LaTeX."""
     _, shards = _load_exported_bundle(tmp_path)
+    assert set(shards).isdisjoint(RETIRED_INTL_UNITS)
     latex_cmd_re = re.compile(
         r"\\(?:lim|frac|quad|text|infty|to|implies|left|right|sin|cos|tan|Omega|sqrt|cdot|times|sum|int)\b"
     )
     naked: list[str] = []
-    for unit_id in EXPECTED_INTL_UNITS:
-        for kc in shards[unit_id]["kcs"]:
+    for unit_id, shard in shards.items():
+        for kc in shard["kcs"]:
             for fr in kc.get("frames") or []:
                 md = str(fr.get("board_markdown_en") or "").strip()
                 if latex_cmd_re.search(md) and "$" not in md and "\\(" not in md and "\\[" not in md:
-                    naked.append(f"{kc['kc_id']}#f{fr.get('frame_index')}: {md}")
+                    naked.append(f"{unit_id}/{kc['kc_id']}#f{fr.get('frame_index')}: {md}")
     assert not naked, f"Naked LaTeX lines found in exported frames: {naked}"
 
 
 def test_exported_intl_kcs_math_correctness(tmp_path: Path) -> None:
-    """Regression 5: 0 literal 'undefined' and exact mathematical fixes across international KCs."""
+    """Regression 5: 0 literal 'undefined' across all 10 calibrated CN shards and 0 retired AP/MIT KCs."""
     _, shards = _load_exported_bundle(tmp_path)
+    assert set(shards) == EXPECTED_CN_UNITS
     js_undef_re = re.compile(r"(?:^\s*undefined\s*$|\{\s*undefined\s*\}|[=:]\s*undefined\b)")
-    by_kc: dict[str, dict] = {}
 
     def _walk_strings(obj: object, ctx: str) -> None:
         if isinstance(obj, str):
@@ -348,114 +350,16 @@ def test_exported_intl_kcs_math_correctness(tmp_path: Path) -> None:
             for key, val in obj.items():
                 _walk_strings(val, f"{ctx}.{key}")
 
-    for unit_id in EXPECTED_INTL_UNITS:
-        _walk_strings(shards[unit_id], unit_id)
-        for kc in shards[unit_id]["kcs"]:
-            by_kc[kc["kc_id"]] = kc
-
-    assert len(by_kc) == 32
-
-    k01 = by_kc["intl_ap_calc_bc.u01.k01"]
-    assert "x^2 - 7x + 10" in k01["stem_en"]
-    assert _selected_answer_value(k01["steps"][0]) == "-3"
-    assert _selected_answer_value(k01["steps"][1]) == "DNE"
-
-    k02 = by_kc["intl_ap_calc_bc.u01.k02"]
-    assert _selected_answer_value(k02["steps"][1]) == "-inf"
-
-    k04 = by_kc["intl_ap_calc_bc.u01.k04"]
-    assert "x^2 \\sin(7/x)" in k04["stem_en"]
-    assert "x^2 / 6" in k04["diagram_svg"] and "x^0.3333" not in k04["diagram_svg"]
-    assert _selected_answer_value(k04["steps"][0]) == "1"
-    assert _selected_answer_value(k04["steps"][1]) == "0"
-
-    k05 = by_kc["intl_ap_calc_bc.u01.k05"]
-    assert "[-2, 0]" in k05["stem_en"]
-    assert "-8(7) + 2(6) + 1" in k05["steps"][0]["prompt_en"]
-    assert "-87 + 26" not in k05["steps"][0]["prompt_en"]
-
-    k06 = by_kc["intl_ap_calc_bc.u01.k06"]
-    assert "a x^2 + 6" in k06["stem_en"]
-    assert _selected_answer_value(k06["steps"][0]) == "10"
-    assert _selected_answer_value(k06["steps"][1]) == "1"
-
-    pk01 = by_kc["intl_ap_phys_c.u01.k01"]
-    assert _selected_answer_value(pk01["steps"][0]).startswith("112")
-    assert _selected_answer_value(pk01["steps"][1]) == "96"
-
-    pk06 = by_kc["intl_ap_phys_c.u01.k06"]
-    assert "{param." not in json.dumps(pk06, ensure_ascii=False)
-
-    pk07 = by_kc["intl_ap_phys_c.u01.k07"]
-    assert "10" in pk07["stem_en"]
-    assert _selected_answer_value(pk07["steps"][0]) == "2"
-    assert _selected_answer_value(pk07["steps"][1]) == "20"
-
-    lk03 = by_kc["intl_mit_linalg.u01.k03"]
-    assert _selected_answer_value(lk03["steps"][1]) == "13"
-
-    lk04 = by_kc["intl_mit_linalg.u01.k04"]
-    assert "$(2,2)$ pivot" in lk04["steps"][0]["prompt_en"]
-    assert _selected_answer_value(lk04["steps"][0]) == "36/7"
-
-    lk05 = by_kc["intl_mit_linalg.u01.k05"]
-    assert _selected_answer_value(lk05["steps"][1]) == "1681"
-
-    lk07 = by_kc["intl_mit_linalg.u01.k07"]
-    assert _selected_answer_value(lk07["steps"][1]) == "13"
-
-    mk02 = by_kc["intl_mit_prob.u01.k02"]
-    assert "14 people were surveyed" in mk02["stem_en"]
-    assert _selected_answer_value(mk02["steps"][0]) == "14"
-    assert _selected_answer_value(mk02["steps"][1]) == "2"
-
-    mk03 = by_kc["intl_mit_prob.u01.k03"]
-    assert "12 students" in mk03["stem_en"]
-    assert _selected_answer_value(mk03["steps"][0]) == "369600"
-    assert _selected_answer_value(mk03["steps"][1]) == "15400"
-
-    mk05 = by_kc["intl_mit_prob.u01.k05"]
-    assert "{c - 2}" not in mk05["steps"][1]["prompt_en"]
-    assert _selected_answer_value(mk05["steps"][1]) == "1575"
-
-    mk06 = by_kc["intl_mit_prob.u01.k06"]
-    assert _selected_answer_value(mk06["steps"][0]) == "5/18"
-    assert _selected_answer_value(mk06["steps"][1]) == "13/18"
+    for unit_id, shard in shards.items():
+        _walk_strings(shard, unit_id)
+        for kc in shard["kcs"]:
+            assert not str(kc.get("kc_id") or "").startswith("intl_")
 
 
 def test_g5_r4_playground_k04_svg_frames_and_l10n_regression(tmp_path: Path) -> None:
-    """R4.5 regression: k04 Squeeze Theorem SVG/frames, [hidden] cascade at bottom, and zh/en l10n."""
+    """R4.5 regression: [hidden] cascade at bottom, retired intl filter removed, and zh/en l10n."""
     _, shards = _load_exported_bundle(tmp_path)
-    calc_kcs = {kc["kc_id"]: kc for kc in shards["intl_ap_calc_bc.u01"]["kcs"]}
-    k04 = calc_kcs["intl_ap_calc_bc.u01.k04"]
-    svg = k04["diagram_svg"]
-
-    assert "a1,1 0 0 1 0,-51" not in svg
-    assert 'viewBox="0 0 360 220"' in svg
-    assert "#2c6a9e" in svg and "#a84b18" in svg and "#1e6f43" in svg
-    assert "M45,38 Q180,182 315,38" in svg
-    assert "M45,182 Q180,38 315,182" in svg
-
-    poly_m = re.search(r'<polyline\b[^>]*\bpoints="([^"]+)"', svg)
-    assert poly_m is not None
-    pts = [tuple(float(v) for v in p.split(",")) for p in poly_m.group(1).split()]
-    assert len(pts) == 160
-    # Every sampled point (px, py) stays within the ±x^2/6 envelope around (180, 110)
-    for px, py in pts:
-        x_val = (px - 180.0) / 45.0
-        max_dy = (x_val * x_val / 6.0) * 48.0 + 0.15
-        assert abs(py - 110.0) <= max_dy
-
-    pos_m = re.search(r'<text\b[^>]*\by="(\d+(?:\.\d+)?)"[^>]*>y\s*=\s*x\^2\s*/\s*6</text>', svg)
-    neg_m = re.search(r'<text\b[^>]*\by="(\d+(?:\.\d+)?)"[^>]*>y\s*=\s*-x\^2\s*/\s*6</text>', svg)
-    assert pos_m is not None and neg_m is not None
-    assert float(pos_m.group(1)) < float(neg_m.group(1))
-
-    frames_by_idx = {int(fr["frame_index"]): fr for fr in k04["frames"]}
-    for idx in (2, 3):
-        bm = frames_by_idx[idx]["board_markdown_en"]
-        assert r"$g(x) = x \sin(\frac{1}{x})$" not in bm
-        assert r"x^2 \sin" in bm
+    assert "intl_ap_calc_bc.u01" not in shards
 
     css = (_PLAYGROUND_DIR / "styles.css").read_text(encoding="utf-8")
     assert "!important" not in css
@@ -476,6 +380,9 @@ def test_g5_r4_playground_k04_svg_frames_and_l10n_regression(tmp_path: Path) -> 
     ):
         assert sel in css[media_pos:], f"Missing {sel} at bottom of styles.css"
 
+    html_raw = (_PLAYGROUND_DIR / "index.html").read_text(encoding="utf-8")
     app_mjs = (_PLAYGROUND_DIR / "app.mjs").read_text(encoding="utf-8")
-    for token in ("Lucern 双许可", "Apache-2.0 开源", "国内", "国际", "Lucern Dual-License", "Intl"):
+    assert "pg-filter-intl" not in html_raw
+    assert "pg-filter-intl" not in app_mjs
+    for token in ("Lucern 双许可", "Apache-2.0 开源", "国内", "Lucern Dual-License"):
         assert token in app_mjs

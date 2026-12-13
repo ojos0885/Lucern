@@ -19,12 +19,12 @@ import pytest
 from deeptutor.learning import whiteboard_compiler
 from deeptutor.learning.atlas import offline_tutor_store as store
 from deeptutor.learning.atlas.html_templates import (
+    _BRIDGE_JS,
+    _SHARED_CSS,
     G6_12_TEMPLATE_IDS,
     KIT_V2_TEMPLATE_IDS,
     TEMPLATE_BUILDERS,
     U_PROB_G2_TEMPLATE_IDS,
-    _BRIDGE_JS,
-    _SHARED_CSS,
     render_visualizer_template,
 )
 from deeptutor.learning.atlas.kit_v2.registry import WAVE_B_6_TEMPLATE_IDS
@@ -1081,7 +1081,8 @@ def test_g07_get_diagram_v2_multi_row_candidate_loop_recovers_kcs(tmp_path: Path
 
 
 def test_g08_international_whiteboard_deck_filters_invalid_and_negative_svgs(tmp_path: Path) -> None:
-    # Specific regression KCs: zero negative dimensions/heights & invalid SVGs filtered out
+    # Uncalibrated built-in AP/MIT courses are retired
+    assert store.list_international_courses() == []
     for kc_id in (
         "intl_mit_linalg.u02.k06",
         "intl_mit_prob.u03.k01",
@@ -1090,20 +1091,7 @@ def test_g08_international_whiteboard_deck_filters_invalid_and_negative_svgs(tmp
         "intl_ap_calc_bc.u03.k08",
         "intl_ap_phys_c.u05.k02",
     ):
-        deck = compile_international_whiteboard_deck(kc_id)
-        diag_blocks = [b for f in deck.frames for b in f.blocks if b.kind == "diagram_svg"]
-        for b in diag_blocks:
-            ok, reasons = store.validate_diagram_v2_visual_quality(b.svg)
-            assert ok, f"{kc_id} emitted invalid diagram_svg: {reasons}"
-            assert not re.search(r'(?:width|height|r|rx|ry)\s*=\s*["\']-', b.svg)
-            assert not re.search(r"dim\s*=\s*[^<]*=\s*-", b.svg)
-
-    # Real pack intl_mit_prob.u03.k01 now emits a valid non-negative diagram_svg
-    prob_deck = compile_international_whiteboard_deck("intl_mit_prob.u03.k01")
-    prob_diags = [b for f in prob_deck.frames for b in f.blocks if b.kind == "diagram_svg"]
-    assert len(prob_diags) >= 1
-    assert store.validate_diagram_v2_visual_quality(prob_diags[0].svg)[0] is True
-    assert not re.search(r'(?:width|height|r|rx|ry)\s*=\s*["\']-', prob_diags[0].svg)
+        assert compile_international_whiteboard_deck(kc_id) is None
 
     # Synthetic negative-height SVG must still be filtered out by G-08 guard
     syn_intl = tmp_path / "syn_g08" / "international_bilingual"
@@ -1139,16 +1127,6 @@ def test_g08_international_whiteboard_deck_filters_invalid_and_negative_svgs(tmp
         assert [b for f in bad_deck.frames for b in f.blocks if b.kind == "diagram_svg"] == []
     finally:
         store.clear_registered_pack_roots()
-
-    # Sweep all international KCs across all 4 courses
-    for course in store.list_international_courses():
-        for kc in store.get_international_kcs(course["course_id"]):
-            deck = compile_international_whiteboard_deck(kc["kc_id"])
-            for f in deck.frames:
-                for b in f.blocks:
-                    if b.kind == "diagram_svg":
-                        ok, reasons = store.validate_diagram_v2_visual_quality(b.svg)
-                        assert ok, f"{kc['kc_id']} failed strict L1: {reasons}"
 
 
 # ── 9. G-22 StepScaffoldRuntime & G-16 √(x^2) Source Cleanup ──────────────────

@@ -29,7 +29,6 @@ import {
 import {
   SUBJECT_COVER_TOKEN_MAP,
   SubjectCoverSvg,
-  type SubjectCoverId,
 } from "@/components/courses/SubjectCoverSvg";
 import {
   LearningEmptyState,
@@ -44,11 +43,6 @@ import {
   findStemAtlasSubject,
 } from "@/features/pedagogy/data/stem-atlas-catalog";
 import { QuickIntakeCard } from "@/features/pedagogy/components/QuickIntakeCard";
-import {
-  fetchInternationalCatalog,
-  type InternationalCatalogResponse,
-  type InternationalKcCatalogItem,
-} from "@/features/whiteboard/transport/enrichment-api";
 import { type MasteryTopic } from "@/lib/learning-api";
 import {
   learningLibrary,
@@ -64,9 +58,6 @@ import { LEARNING_HUB, masteryTopicRoute } from "@/lib/learning-routes";
 import { setPendingLLMSelection } from "@/lib/pending-llm-selection";
 import { setPendingPrompt } from "@/lib/pending-prompt";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
-import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
-import { Dialog } from "@/shared/ui/Dialog";
-import { InlineMathText } from "@/shared/ui/InlineMathText";
 
 const OneStopCourseBootstrapModal = dynamic(
   () =>
@@ -84,196 +75,7 @@ const CreateTopicWizard = dynamic(
   { ssr: false },
 );
 
-const WhiteboardLectureStage = dynamic(
-  () =>
-    import("@/features/whiteboard/components/WhiteboardLectureStage").then(
-      (mod) => mod.WhiteboardLectureStage,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        aria-hidden="true"
-        className="flex min-h-[420px] flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
-      >
-        <div className="h-5 w-48 animate-pulse rounded bg-[var(--secondary)] motion-reduce:animate-none" />
-        <div className="flex-1 animate-pulse rounded-xl bg-[var(--muted)] motion-reduce:animate-none" />
-      </div>
-    ),
-  },
-);
-
-type CourseHubFilter = "all" | "active" | "standard" | "custom" | "international";
-
-function formatIntlKcForInlineMath(raw: string): string {
-  const s = (raw || "").trim();
-  if (!s || s.includes("$") || s.includes("\\")) return s;
-  if (
-    !/[\^_{}]/.test(s) &&
-    !/(?<![A-Za-z])(?:Lambda|Sigma|omega|sigma|eps0|eps)(?![A-Za-z])/.test(s)
-  ) {
-    return s;
-  }
-
-  const normalized = s
-    .replace(/(?<![A-Za-z\\])eps0(?![A-Za-z0-9])/g, "\\varepsilon_0")
-    .replace(/(?<![A-Za-z\\])eps(?![A-Za-z0-9])/g, "\\varepsilon")
-    .replace(/(?<![A-Za-z\\])Lambda(?![A-Za-z])/g, "\\Lambda")
-    .replace(/(?<![A-Za-z\\])Sigma(?![A-Za-z])/g, "\\Sigma")
-    .replace(/(?<![A-Za-z\\])omega(?![A-Za-z])/g, "\\omega")
-    .replace(/(?<![A-Za-z\\])sigma_max(?![A-Za-z])/g, "\\sigma_{\\max}")
-    .replace(/(?<![A-Za-z\\])sigma_min(?![A-Za-z])/g, "\\sigma_{\\min}")
-    .replace(/(?<![A-Za-z\\])sigma(?![A-Za-z_])/g, "\\sigma")
-    .replace(/(?<![A-Za-z\\])I_cm(?![A-Za-z])/g, "I_{\\mathrm{cm}}")
-    .replace(/(?<![A-Za-z\\])x_hat(?![A-Za-z])/g, "\\hat{x}");
-
-  // Token-run grouper: merges adjacent math tokens (`S`, `\Lambda`, `S^{-1}`, `=`, `A^T`, `b`, etc.)
-  // and wraps each math run ONCE in `$...$` (never nesting `$`).
-  const PROSE_2CHAR = new Set(["on", "of", "is", "as", "to", "in", "by", "at", "or", "an"]);
-  const isHyphenWord = (tok: string) => /^[A-Za-z]{2,}(?:-[A-Za-z]{2,})+$/.test(tok);
-  const hasMathCore = (tok: string) =>
-    !isHyphenWord(tok) && /[\\^_{}]/.test(tok);
-  const isMathOpOrVar = (tok: string) =>
-    !isHyphenWord(tok) &&
-    !PROSE_2CHAR.has(tok.toLowerCase()) &&
-    (/^[=+\-*/0-9/()[\]]+$/.test(tok) ||
-      (/^[A-Za-z0-9(),[\]]+$/.test(tok) && tok.length <= 2) ||
-      /^[A-Za-z]\([A-Za-z0-9,]+\)$/.test(tok) ||
-      /^-?[A-Za-z]+\/[A-Za-z]+$/.test(tok) ||
-      /^(?:Var|MSE|Bias|E\[|1\/2)/.test(tok));
-
-  // Protect braced groups with spaces like `A(A^T A)^{-1}A^T` from splitting mid-paren
-  const parts: string[] = [];
-  let cur = "";
-  let parenDepth = 0;
-  let braceDepth = 0;
-  for (let i = 0; i < normalized.length; i += 1) {
-    const ch = normalized[i];
-    if (ch === "(") parenDepth += 1;
-    else if (ch === ")" && parenDepth > 0) parenDepth -= 1;
-    else if (ch === "{") braceDepth += 1;
-    else if (ch === "}" && braceDepth > 0) braceDepth -= 1;
-    if (/\s/.test(ch) && parenDepth === 0 && braceDepth === 0) {
-      if (cur) parts.push(cur);
-      parts.push(ch);
-      cur = "";
-    } else {
-      cur += ch;
-    }
-  }
-  if (cur) parts.push(cur);
-
-  // Build spans of non-space tokens
-  const isMathSpanToken = (tok: string) => hasMathCore(tok);
-  const out: string[] = [];
-  let i = 0;
-  while (i < parts.length) {
-    const tok = parts[i];
-    if (/^\s+$/.test(tok)) {
-      out.push(tok);
-      i += 1;
-      continue;
-    }
-    // Check if this token starts a math run (either core math token or single-var/LHS before `=` / core)
-    const nextTok = parts[i + 2] ?? "";
-    const startsRun =
-      isMathSpanToken(tok) ||
-      (isMathOpOrVar(tok) &&
-        parts[i + 1] &&
-        /^\s+$/.test(parts[i + 1]) &&
-        (nextTok === "=" || isMathSpanToken(nextTok)));
-    if (!startsRun) {
-      out.push(tok);
-      i += 1;
-      continue;
-    }
-
-    // Expand run right as long as we have math tokens, operators, or short variables
-    let end = i;
-    let hasCore = isMathSpanToken(tok);
-    let j = i + 1;
-    while (j + 1 < parts.length && /^\s+$/.test(parts[j])) {
-      const cand = parts[j + 1];
-      if (isMathSpanToken(cand) || isMathOpOrVar(cand)) {
-        if (isMathSpanToken(cand)) hasCore = true;
-        end = j + 1;
-        j += 2;
-      } else {
-        break;
-      }
-    }
-
-    if (!hasCore) {
-      out.push(tok);
-      i += 1;
-      continue;
-    }
-
-    // Trim trailing plain non-math single-letter connector? Keep short vars when preceded by `=` or operator or `A^T`
-    let runStr = parts.slice(i, end + 1).join("");
-    let prefix = "";
-    let suffix = "";
-    if (runStr.startsWith("(") && !runStr.includes(")")) {
-      prefix = "(";
-      runStr = runStr.slice(1);
-    }
-    if (runStr.endsWith(",") || runStr.endsWith(".")) {
-      suffix = runStr.slice(-1);
-      runStr = runStr.slice(0, -1);
-    }
-    if (runStr.endsWith(")") && !runStr.includes("(")) {
-      suffix = ")" + suffix;
-      runStr = runStr.slice(0, -1);
-    }
-    out.push(`${prefix}$${runStr}$${suffix}`);
-    i = end + 1;
-  }
-
-  return out.join("");
-}
-
-function formatIntlKcPlainTitle(raw: string): string {
-  const s = (raw || "").trim();
-  if (!s) return "";
-  const pre = s
-    .replace(/(?<![A-Za-z])eps0(?![A-Za-z0-9])/g, "ε₀")
-    .replace(/(?<![A-Za-z])eps(?![A-Za-z0-9])/g, "ε")
-    .replace(/(?<![A-Za-z])Lambda(?![A-Za-z])/g, "Λ")
-    .replace(/(?<![A-Za-z])Sigma(?![A-Za-z])/g, "Σ")
-    .replace(/(?<![A-Za-z])omega(?![A-Za-z])/g, "ω")
-    .replace(/(?<![A-Za-z])sigma(?![A-Za-z_]*[A-Za-z]{2,}|[A-Za-z])/g, "σ")
-    .replace(/(?<![A-Za-z])sigma(?=_)/g, "σ")
-    .replace(/\^\{-1\}/g, "⁻¹")
-    .replace(/\^T\b/g, "ᵀ")
-    .replace(/\^k\b/g, "ᵏ")
-    .replace(/\^([0-9])/g, (_m, d: string) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)] ?? d)
-    .replace(/\^\{([^}]+)\}/g, "^($1)")
-    .replace(/_\{([^}]+)\}/g, "_$1");
-  return stripMathDelimitersToPlainText(pre);
-}
-
-function resolveIntlCourseMeta(courseId: string): {
-  coverId: SubjectCoverId;
-  badge: "AP" | "MIT" | "INTL";
-} {
-  const lower = courseId.toLowerCase();
-  if (lower.includes("ap_calc") || lower.includes("calc")) {
-    return { coverId: "u_calc", badge: "AP" };
-  }
-  if (lower.includes("ap_phys") || lower.includes("phys")) {
-    return { coverId: "h_phys", badge: "AP" };
-  }
-  if (lower.includes("mit_linalg") || lower.includes("linalg")) {
-    return { coverId: "u_linalg", badge: "MIT" };
-  }
-  if (lower.includes("mit_prob") || lower.includes("prob")) {
-    return { coverId: "u_prob", badge: "MIT" };
-  }
-  return {
-    coverId: "general",
-    badge: lower.includes("_ap_") ? "AP" : lower.includes("_mit_") ? "MIT" : "INTL",
-  };
-}
+type CourseHubFilter = "all" | "active" | "standard" | "custom";
 
 function choosePrimaryAtlasTopic(a: MasteryTopic, b: MasteryTopic): MasteryTopic {
   const aProgress = (a.map?.counts?.mastered ?? 0) > 0 || a.session_count > 0 ? 1 : 0;
@@ -341,16 +143,6 @@ function MasteryPathRoute() {
   const [dismissedIntakePathIds, setDismissedIntakePathIds] = useState<
     Record<string, boolean>
   >({});
-  const [intlCatalog, setIntlCatalog] = useState<InternationalCatalogResponse | null>(
-    null,
-  );
-  const [intlLoading, setIntlLoading] = useState(false);
-  const [intlError, setIntlError] = useState<string | null>(null);
-  const [expandedIntlCourses, setExpandedIntlCourses] = useState<
-    Record<string, boolean>
-  >({});
-  const [activeIntlKc, setActiveIntlKc] =
-    useState<InternationalKcCatalogItem | null>(null);
   const wizardTriggerRef = useRef<HTMLElement | null>(null);
   const filterGroupRef = useRef<HTMLDivElement>(null);
 
@@ -376,34 +168,6 @@ function MasteryPathRoute() {
   useEffect(() => {
     void loadTopics();
   }, [loadTopics]);
-
-  const loadInternationalCatalog = useCallback(() => {
-    if (intlLoading) return;
-    setIntlLoading(true);
-    setIntlError(null);
-    void Promise.resolve(fetchInternationalCatalog())
-      .then((res) => {
-        setIntlCatalog(res);
-      })
-      .catch((reason) => {
-        setIntlError(
-          reason instanceof Error
-            ? reason.message
-            : t("b2b.courseHub.internationalLoadError", {
-                defaultValue: "Could not load international open-core courses.",
-              }),
-        );
-      })
-      .finally(() => {
-        setIntlLoading(false);
-      });
-  }, [intlLoading, t]);
-
-  useEffect(() => {
-    if (filter === "international" && !intlCatalog && !intlLoading && !intlError) {
-      loadInternationalCatalog();
-    }
-  }, [filter, intlCatalog, intlError, intlLoading, loadInternationalCatalog]);
 
   const scopedTopics = useMemo(() => {
     const active = topics.filter(
@@ -507,12 +271,6 @@ function MasteryPathRoute() {
     {
       id: "custom",
       label: t("b2b.courseHub.filterCustom", { defaultValue: "自传教材课" }),
-    },
-    {
-      id: "international",
-      label: t("b2b.courseHub.filterInternational", {
-        defaultValue: "国际公开课 (AP · MIT)",
-      }),
     },
   ];
 
@@ -719,160 +477,7 @@ function MasteryPathRoute() {
           </div>
         </div>
 
-        {filter === "international" ? (
-          <section
-            data-testid="course-hub-international-section"
-            aria-label={t("b2b.courseHub.filterInternational", {
-              defaultValue: "国际公开课 (AP · MIT)",
-            })}
-            className="mt-6 space-y-4 pb-10"
-          >
-            {intlLoading && !intlCatalog ? (
-              <LearningSkeleton count={4} />
-            ) : intlError ? (
-              <LearningErrorState
-                message={intlError}
-                onRetry={loadInternationalCatalog}
-              />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {(intlCatalog?.courses ?? []).map((course) => {
-                  const isOpen = Boolean(expandedIntlCourses[course.course_id]);
-                  const courseKcs =
-                    course.kcs && course.kcs.length > 0
-                      ? course.kcs
-                      : (course.units ?? []).flatMap((u) => u.kcs ?? []);
-                  const intlMeta = resolveIntlCourseMeta(course.course_id);
-                  const palette = SUBJECT_COVER_TOKEN_MAP[intlMeta.coverId];
-                  const intlTitle = isZh
-                    ? course.course_zh || course.course_en
-                    : course.course_en || course.course_zh;
-                  const badgeLabel =
-                    intlMeta.badge === "AP"
-                      ? t("v1_1_polish_a.trackC.intlBadgeAp", { defaultValue: "AP" })
-                      : intlMeta.badge === "MIT"
-                        ? t("v1_1_polish_a.trackC.intlBadgeMit", { defaultValue: "MIT" })
-                        : t("v1_1_polish_a.trackC.intlBadgeGeneral", { defaultValue: "Intl" });
-                  return (
-                    <article
-                      key={course.course_id}
-                      data-testid={`intl-course-card-${course.course_id}`}
-                      className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]"
-                    >
-                      <div
-                        className="h-28 w-full overflow-hidden border-b border-[var(--border)]"
-                        style={{ backgroundColor: palette.wash }}
-                      >
-                        <SubjectCoverSvg
-                          subjectId={intlMeta.coverId}
-                          title={intlTitle}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div className="flex flex-1 flex-col gap-3 p-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span
-                                data-testid={`intl-badge-${course.course_id}`}
-                                className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
-                                style={{
-                                  backgroundColor: palette.wash,
-                                  color: palette.ink,
-                                }}
-                              >
-                                {badgeLabel}
-                              </span>
-                              <span className="text-[12px] tabular-nums text-[var(--muted-foreground)]">
-                                {t("b2b.courseHub.intlKcCount", {
-                                  count: course.kc_count,
-                                  defaultValue: "{{count}} concepts",
-                                })}
-                              </span>
-                            </div>
-                            <h3 className="mt-1.5 font-serif text-[16px] font-semibold text-[var(--foreground)]">
-                              {intlTitle}
-                            </h3>
-                            {course.course_zh && course.course_en ? (
-                              <p className="text-[12.5px] text-[var(--muted-foreground)]">
-                                {isZh ? course.course_en : course.course_zh}
-                              </p>
-                            ) : null}
-                          </div>
-                          <button
-                            type="button"
-                            data-testid={`intl-course-toggle-${course.course_id}`}
-                            aria-expanded={isOpen}
-                            onClick={() =>
-                              setExpandedIntlCourses((prev) => ({
-                                ...prev,
-                                [course.course_id]: !prev[course.course_id],
-                              }))
-                            }
-                            className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-[12.5px] font-medium text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                          >
-                            {isOpen
-                              ? t("b2b.courseHub.intlCollapse", { defaultValue: "Collapse" })
-                              : t("b2b.courseHub.intlBrowse", { defaultValue: "Browse KCs" })}
-                          </button>
-                        </div>
-
-                        {isOpen && courseKcs.length > 0 ? (
-                          <ul className="max-h-72 space-y-1.5 overflow-y-auto border-t border-[var(--border)] pt-2.5">
-                            {courseKcs.map((kc) => (
-                              <li
-                                key={kc.kc_id}
-                                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px]"
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <div className="truncate font-medium text-[var(--foreground)]">
-                                    <InlineMathText
-                                      text={formatIntlKcForInlineMath(
-                                        isZh ? kc.kc_zh || kc.kc_en : kc.kc_en || kc.kc_zh,
-                                      )}
-                                      inlineDisplayMath
-                                    />
-                                  </div>
-                                  <div className="truncate text-[12px] text-[var(--muted-foreground)]">
-                                    <InlineMathText
-                                      text={formatIntlKcForInlineMath(
-                                        isZh ? kc.unit_zh || kc.unit_en : kc.unit_en || kc.unit_zh,
-                                      )}
-                                      inlineDisplayMath
-                                    />
-                                  </div>
-                                </div>
-                                <button
-                                  type="button"
-                                  data-testid={`intl-open-wb-${kc.kc_id}`}
-                                  onClick={() => setActiveIntlKc(kc)}
-                                  className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                                >
-                                  <Play size={11} aria-hidden="true" />
-                                  <span>
-                                    {t("Whiteboard Lesson", { defaultValue: "Whiteboard" })}
-                                  </span>
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : null}
-
-                        {course.license ? (
-                          <div className="mt-auto border-t border-[var(--border)] pt-2 text-[12px] text-[var(--muted-foreground)]">
-                            {course.license}
-                          </div>
-                        ) : null}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        ) : (
-          <>
-            {intakeCandidate && intakeKcs.length > 0 ? (
+        {intakeCandidate && intakeKcs.length > 0 ? (
           <QuickIntakeCard
             className="mt-5"
             pathId={intakeCandidate.path_id}
@@ -1008,39 +613,7 @@ function MasteryPathRoute() {
             />
           </div>
         ) : null}
-          </>
-        )}
       </LearningShell>
-
-      <Dialog
-        open={Boolean(activeIntlKc)}
-        title={
-          activeIntlKc
-            ? formatIntlKcPlainTitle(
-                isZh
-                  ? activeIntlKc.kc_zh || activeIntlKc.kc_en
-                  : activeIntlKc.kc_en || activeIntlKc.kc_zh,
-              )
-            : ""
-        }
-        size="xl"
-        closeLabel={t("Close")}
-        onClose={() => setActiveIntlKc(null)}
-      >
-        {activeIntlKc ? (
-          <div className="h-[72vh] min-h-[420px]">
-            <WhiteboardLectureStage
-              internationalMode
-              pathId=""
-              kpId={activeIntlKc.kc_id}
-              kpTitle={formatIntlKcForInlineMath(
-                isZh ? activeIntlKc.kc_zh || activeIntlKc.kc_en : activeIntlKc.kc_en,
-              )}
-              language={isZh ? "zh" : "en"}
-            />
-          </div>
-        ) : null}
-      </Dialog>
 
       {bootstrapOpen ? (
         <OneStopCourseBootstrapModal
@@ -1076,7 +649,7 @@ export default function MasteryPathPage() {
     <Suspense
       fallback={
         <div className="flex h-full items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
+          <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none text-[var(--muted-foreground)]" />
         </div>
       }
     >

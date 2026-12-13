@@ -67,10 +67,6 @@ const ALLOWED_WIKI_SUBJECTS = new Set([
   "u_calc",
   "u_linalg",
   "u_prob",
-  "intl_ap_calc_bc",
-  "intl_ap_phys_c",
-  "intl_mit_linalg",
-  "intl_mit_prob",
 ]);
 
 function inferSubjectFromKcId(kcId: string): string {
