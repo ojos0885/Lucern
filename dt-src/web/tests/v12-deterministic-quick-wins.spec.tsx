@@ -307,7 +307,40 @@ describe("v1.2 Deterministic Quick Wins", () => {
         ]),
       ).toBeNull();
 
-      // Self-healing retry (fail -> pass) surfaces only the verified run & strips boilerplate
+      // Orphan exec tool_result without paired tool_call (e.g. shell call evicted by preview compaction) must NOT false-positive
+      expect(
+        extractCodeVerification([
+          makeEvent({
+            type: "tool_result",
+            content: "README.md\n\nExit code: 0",
+            metadata: { tool: "exec", tool_metadata: { exit_code: 0 } },
+          }),
+        ]),
+      ).toBeNull();
+
+      // Raw sandbox/spec.py failure formats without exit_code metadata are rejected
+      for (const failedOutput of [
+        "Error: sandbox unavailable",
+        "partial output\n(command timed out)",
+        "AssertionError\nExit code: 2",
+      ]) {
+        expect(
+          extractCodeVerification([
+            makeEvent({
+              type: "tool_call",
+              content: "exec",
+              metadata: { call_id: "raw-fail", args: { language: "python", code: "assert False" } },
+            }),
+            makeEvent({
+              type: "tool_result",
+              content: failedOutput,
+              metadata: { call_id: "raw-fail", tool: "exec" },
+            }),
+          ]),
+        ).toBeNull();
+      }
+
+      // Self-healing retry (fail -> pass) surfaces only the verified run & strips both Exit code: 0 and artifact boilerplate
       const healed = extractCodeVerification([
         makeEvent({
           type: "tool_call",
@@ -332,7 +365,7 @@ describe("v1.2 Deterministic Quick Wins", () => {
         }),
         makeEvent({
           type: "tool_result",
-          content: "1/3\n\nNo new or changed artifacts were produced by this call.",
+          content: "1/3\n\nExit code: 0\n\nNo new or changed artifacts were produced by this call.",
           metadata: {
             call_id: "r2",
             tool: "exec",
@@ -482,8 +515,9 @@ describe("v1.2 Deterministic Quick Wins", () => {
         />,
       );
 
-      // >=120 chars shows live Go deeper inside guided-followup-bar and avoids duplicating adaptive-followup-capsules
+      // >=120 chars shows live Go deeper inside wrapping guided-followup-bar and avoids duplicating adaptive-followup-capsules
       expect(screen.queryByTestId("adaptive-followup-capsules")).toBeNull();
+      expect(screen.getByTestId("guided-followup-bar").className).toContain("flex-wrap");
       const deeperBtn = screen.getByTestId("followup-go-deeper-btn");
       expect(deeperBtn).toBeInTheDocument();
       fireEvent.click(deeperBtn);

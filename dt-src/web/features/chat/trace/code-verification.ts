@@ -40,6 +40,8 @@ const SYMBOLIC_ENGINE_RE =
 
 const ARTIFACT_BOILERPLATE_RE =
   /\n*No new or changed artifacts were produced by this call\.\s*$/i;
+const TRAILING_EXIT_ZERO_RE = /\n*Exit code:\s*0\s*$/i;
+const NONZERO_EXIT_RE = /\bExit code:\s*([1-9]\d*|-\d+)\b/i;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -92,7 +94,10 @@ function isResultVerified(result: StreamEvent): boolean {
   if (!content) return true;
   if (
     content.startsWith("Error executing ") ||
+    content.startsWith("Error: ") ||
     content.includes("Traceback (most recent call last):") ||
+    content.includes("(command timed out)") ||
+    NONZERO_EXIT_RE.test(content) ||
     /^\[error\]/i.test(content)
   ) {
     return false;
@@ -103,6 +108,7 @@ function isResultVerified(result: StreamEvent): boolean {
 function cleanSnippet(raw: string, maxChars: number): string {
   const cleaned = String(raw || "")
     .replace(ARTIFACT_BOILERPLATE_RE, "")
+    .replace(TRAILING_EXIT_ZERO_RE, "")
     .trim();
   if (cleaned.length <= maxChars) return cleaned;
   return `${cleaned.slice(0, maxChars - 1).trimEnd()}…`;
@@ -196,12 +202,24 @@ export function extractCodeVerification(
           }
         }
         // Handle persisted/resumed turns where only tool_result survived.
+        // For generic `exec`, never assume Python without a paired tool_call or
+        // explicit non-shell language metadata (avoids false positives if a
+        // shell `tool_call` was evicted by preview compaction).
         if (!matched) {
+          const toolMeta = asRecord(meta.tool_metadata);
+          const explicitLang =
+            typeof toolMeta.language === "string"
+              ? toolMeta.language.trim().toLowerCase()
+              : "";
+          const safeStandalone =
+            toolName !== "exec" ||
+            (Boolean(explicitLang) && !SHELL_LANGUAGES.has(explicitLang));
+          if (!safeStandalone) continue;
           const standalone: PendingCall = {
             id: callId || `code-result-${idx}`,
             callId,
             toolName,
-            language: "python",
+            language: explicitLang || "python",
             code: "",
             result: event,
           };

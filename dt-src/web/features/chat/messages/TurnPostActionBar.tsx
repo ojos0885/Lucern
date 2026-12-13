@@ -419,7 +419,7 @@ export function TurnPostActionBar({
         data-testid="guided-followup-bar"
         role="group"
         aria-label={t("cognitive.paceBarAria")}
-        className="inline-flex min-w-0 items-center gap-1.5"
+        className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
       >
         <Tooltip
           label={t("cognitive.paceSimpler")}
@@ -578,7 +578,7 @@ export function TurnPostActionBar({
       data-testid="guided-followup-bar"
       role="group"
       aria-label={t("Guided learning actions")}
-      className="inline-flex min-w-0 items-center gap-1.5"
+      className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
     >
       <button
         type="button"

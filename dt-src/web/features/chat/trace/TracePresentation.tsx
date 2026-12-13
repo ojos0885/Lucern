@@ -1795,7 +1795,7 @@ export function AssistantActivity({
       <CodeVerificationBadge
         events={events}
         isStreaming={isStreaming}
-        className="pl-5"
+        className={showMark ? "pl-5" : undefined}
       />
       {!open && reasoningMilestones.length > 0 && (
         <ReasoningMilestoneRail
