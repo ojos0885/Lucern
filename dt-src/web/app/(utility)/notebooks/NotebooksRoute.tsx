@@ -140,7 +140,7 @@ export default function NotebookPage() {
     <Suspense
       fallback={
         <div className="flex h-full items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
+          <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none text-[var(--muted-foreground)]" />
         </div>
       }
     >

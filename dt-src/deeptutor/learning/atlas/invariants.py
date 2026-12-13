@@ -48,7 +48,9 @@ ALL_10_SUBJECTS: tuple[str, ...] = (
 # Note: INV-7 (source_slices), loader.py LaTeX subscript protection, kit_v2,
 # and L1 visualizer_binding have ZERO exemptions (hard-blocking in Boost 1).
 # ---------------------------------------------------------------------------
-_CLEANED_SUBJECTS: frozenset[str] = frozenset({"h_phys", "j_phys", "u_calc", "u_linalg", "u_prob"})
+_CLEANED_SUBJECTS: frozenset[str] = frozenset(
+    {"h_phys", "j_phys", "u_calc", "u_linalg", "u_prob", "h_bio", "h_math", "j_math"}
+)
 _UNEXEMPTED_BASELINE: frozenset[str] = frozenset(
     s for s in ALL_10_SUBJECTS if s not in _CLEANED_SUBJECTS
 )

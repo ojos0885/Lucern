@@ -66,8 +66,13 @@ def _rows(layer):
             for p in sorted((ATLAS / "banks" / "h_bio").glob("u*.json"))
             for x in _json(p)["specs"]
         ]
-    filename = "h_bio_part01.jsonl.gz" if layer == "variants" else "h_bio.jsonl.gz"
-    with gzip.open(PACKS / layer / filename, "rt", encoding="utf-8") as reader:
+    if layer == "variants":
+        rows = []
+        for path in sorted((PACKS / "variants").glob("h_bio_part*.jsonl.gz")):
+            with gzip.open(path, "rt", encoding="utf-8") as reader:
+                rows.extend(json.loads(line) for line in reader if line.strip())
+        return rows
+    with gzip.open(PACKS / layer / "h_bio.jsonl.gz", "rt", encoding="utf-8") as reader:
         return [json.loads(line) for line in reader if line.strip()]
 
 

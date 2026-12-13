@@ -4,6 +4,24 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.0.4] — 2026-12-13
+
+### All 9 Engineering Audits Closed — Final P1 & Tier-1 P2 Hardening
+- **Document Hub, Vector Indexing & Web-Source Integrity (Audit #9 Pack 4B — Final 4 P1s + 4 P2s)**: Serialized unified book publication and resumed verified vector slab batches & imports safely (`doc_hub/ingest.py`, `doc_hub/unified_book.py`, `rag/vector_slab.py`, `web_source/sync.py`), while eliminating 4 pre-existing `numpy` cold-start leaks across ingestion/RAG modules.
+- **Agent Loop, Multi-Provider Protocols & Structured Retries (Audit #7 & #3 Pack P2-A)**: Hardened structured retry validation, reply language enforcement (`core/response_languages.py`), unified turn error mapping (`services/llm/turn_errors.py`), provider protocol parsing across OpenAI/Anthropic/Azure/Responses, and streaming session recovery.
+- **Async Reliability, Export & Workspace Safety (Audit #6 Pack P2-C)**: Added interrupted-answer recovery and draft/course-link preservation in Web UI (`en`/`zh` symmetric locale coverage), APKG hierarchical deck identity preservation, streaming page-by-page PDF extraction budgets, and safe short physical attachment filenames with legacy path backward compatibility.
+- **Frontend Visual Polish & PDF VRAM Bounds (Audit #1 P2-01..P2-05)**: Lowered all `ui-debt-ratchet.json` debt caps with zero violations, bounded PDF page VRAM/paints (`pdf-vram-manager.ts`, `PdfPage.tsx`), unified desktop titlebar overlay capabilities (`shell-tokens.css`, `titlebar-overlay-capability.test.mjs`), and tightened reading/video filmstrip typography and KaTeX styling.
+
+### Mastery Path Calibration — High/Junior Mathematics & High School Biology (Boost 4 & Boost 6)
+- **8/10 Subjects Certified at L3–L8 = 0**: Completed full L1–L11 calibration for High School Mathematics (`h_math`, 2,240 → 0 tickets), Junior Mathematics (`j_math`, 391 → 0 L3–L8 tickets), and High School Biology (`h_bio`, 2,074 → 0 L3–L8 tickets) — bringing 8 of 10 STEM Atlas subjects (`h_phys`, `j_phys`, `u_calc`, `u_linalg`, `u_prob`, `h_bio`, `h_math`, `j_math`) under zero-exemption hard-blocking invariants (`invariants.py`), backed by 132 new permanent discipline redlines (`test_atlas_bio_calibration_invariants.py`, `test_atlas_math_calibration_invariants.py`).
+- **Offline Asset Hygiene**: Deterministically sharded `variants/h_bio_part01/02.jsonl.gz` within the 2.0 MiB repo-hygiene ceiling, tightened spaced inline math spans, and refreshed `asset_sync_manifest.json` (`sync_cloud_assets.py --tier 1,2 --check` 9/9 verified).
+
+### Windows In-App Updater UX & Release CI Hygiene
+- **Visible Progress & Instant Relaunch on Windows Updates**: Added `/UPDATE` mode in `installer.nsi` (auto-skipping wizard Directory/Finish pages directly to a live native progress bar with `SetAutoClose true`), launched the newly committed `Lucern.exe` **before** deleting the old backup tree in `$BackupDir` (eliminating the 40–60s post-upgrade pause), and switched `update-handoff.mjs` from silent `/S` to visible `/UPDATE /AUTOSTART` while preserving headless `/S` CI smoke behavior.
+- **CI Trigger Hygiene**: Removed duplicate `push: branches: [main]` trigger from `.github/workflows/desktop-release.yml` so desktop builds trigger cleanly on releases, PRs, and manual `workflow_dispatch`.
+
+---
+
 ## [v1.0.3] — 2026-12-12
 
 ### Desktop Updater, Windows Installer & Embedded Learning Browser (Audit #9)

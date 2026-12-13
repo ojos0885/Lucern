@@ -944,10 +944,10 @@ class TestL1VisualizerBindingsFixed:
 # ===========================================================================
 class TestBaselineExemptionBehavior:
     def test_exempt_subject_warns_when_respected_and_blocks_when_strict(self) -> None:
-        # Use an uncleaned subject still in the baseline exemption list (h_bio until Boost 5)
+        # Use an uncleaned subject still in the baseline exemption list (h_chem until Boost 5)
         bad_spec = _make_spec(
-            subject_id="h_bio",
-            atlas_kc_id="h_bio.u01.t01.s1",
+            subject_id="h_chem",
+            atlas_kc_id="h_chem.u01.t01.s1",
             final_answer="A",
             symbolic_proof_mode="rubric_and_audit",
         )
@@ -974,11 +974,17 @@ class TestBaselineExemptionBehavior:
         assert any("[EXEMPT-BASELINE]" in w for w in exempt_rep.stages["QG-7"].warnings)
 
     def test_cleaned_physics_subjects_have_zero_exemptions_and_hard_block(self) -> None:
-        for inv_id in ("INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"):
-            assert is_invariant_exempt(inv_id, "h_phys") is False, f"{inv_id} must NOT exempt h_phys"
-            assert is_invariant_exempt(inv_id, "j_phys") is False, f"{inv_id} must NOT exempt j_phys"
+        for sid in ("h_phys", "j_phys", "u_calc", "u_linalg", "u_prob", "h_bio", "h_math", "j_math"):
+            for inv_id in ("INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"):
+                assert is_invariant_exempt(inv_id, sid) is False, f"{inv_id} must NOT exempt {sid}"
 
-        for sid, kid in (("h_phys", "h_phys.u01.t01.s1"), ("j_phys", "j_phys.u01.t01.s1")):
+        for sid, kid in (
+            ("h_phys", "h_phys.u01.t01.s1"),
+            ("j_phys", "j_phys.u01.t01.s1"),
+            ("h_bio", "h_bio.u01.t01.s1"),
+            ("h_math", "h_math.u01.t01.s1"),
+            ("j_math", "j_math.u01.t01.s1"),
+        ):
             bad_spec = _make_spec(
                 subject_id=sid,
                 atlas_kc_id=kid,

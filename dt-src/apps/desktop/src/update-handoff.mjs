@@ -105,8 +105,8 @@ export async function verifyHandoff({ input, userRoot, downloads, publicKey, res
 
 export async function spawnInstaller(file, spawn, requestQuit) {
   await new Promise((resolve, reject) => {
-    const child = spawn(file, ['/S', '/AUTOSTART'], {
-      detached: true, stdio: 'ignore', windowsHide: true, shell: false,
+    const child = spawn(file, ['/UPDATE', '/AUTOSTART'], {
+      detached: true, stdio: 'ignore', windowsHide: false, shell: false,
     });
     child.once('error', reject);
     child.once('spawn', () => {

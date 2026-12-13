@@ -20,11 +20,6 @@ name: Desktop Release
 #                                Required for signed and notarized Mac tag builds.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - dt-src/apps/desktop/**
-      - .github/workflows/desktop-release.yml
   release:
     types: [published]
   pull_request:

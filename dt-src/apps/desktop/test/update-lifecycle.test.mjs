@@ -196,7 +196,8 @@ test('an asynchronous child error leaves the app alive, only spawn commits quit'
   let quits = 0;
   const requestQuit = () => quits++;
   const spawn = event => (file, flags, options) => {
-    assert.deepEqual(flags, ['/S', '/AUTOSTART']);
+    assert.deepEqual(flags, ['/UPDATE', '/AUTOSTART']);
+    assert.equal(options.windowsHide, false);
     assert.equal(options.shell, false);
     const child = new EventEmitter();
     child.unref = () => {};
@@ -231,13 +232,15 @@ test('NSIS journals only packaged entries on the destination volume and rolls ba
     'GetTempFileName $0 "$INSTDIR"', 'SetOutPath "$StageDir"', 'File /r', 'IfErrors install_failed',
     'CheckPayload "$StageDir"', 'Payload CheckEntry', 'GracefulStopLucern', 'Payload BackupEntry',
     'Payload PublishEntry', 'CheckPayload "$INSTDIR" rollback_new', 'WriteUninstaller', 'CreateShortcut',
-    'WriteRegStr', 'Call CleanupTransaction', 'rollback_new:', 'Rename "$INSTDIR\\$0" "$StageDir\\$0"',
+    'WriteRegStr', 'Call LaunchAutostartIfRequested', 'Call CleanupTransaction', 'rollback_new:', 'Rename "$INSTDIR\\$0" "$StageDir\\$0"',
     'rollback_old:', 'Rename "$BackupDir\\$0" "$INSTDIR\\$0"', 'install_failed:', 'Call CleanupTransaction', 'Abort',
   ]) {
     const next = section.indexOf(token, pos + 1);
     assert.ok(next > pos, token);
     pos = next;
   }
+  assert.match(src, /Function \.onInit[\s\S]*\/UPDATE[\s\S]*SetAutoClose true/);
+  assert.match(src, /MUI_PAGE_CUSTOMFUNCTION_PRE SkipOnUpdate[\s\S]*MUI_PAGE_DIRECTORY[\s\S]*MUI_PAGE_INSTFILES[\s\S]*MUI_PAGE_CUSTOMFUNCTION_PRE SkipOnUpdate[\s\S]*MUI_PAGE_FINISH/);
   assert.match(src, /!macro BackupEntry[\s\S]*Rename .*\s+IfErrors rollback_old\s+Push /);
   assert.match(src, /!macro PublishEntry[\s\S]*Rename .*\s+IfErrors rollback_new\s+Push /);
   assert.match(src, /!macro CheckPayload[\s\S]*\\\$\{EXE\}" 0 [\s\S]*\\resources\\\*\.\*" 0 /);

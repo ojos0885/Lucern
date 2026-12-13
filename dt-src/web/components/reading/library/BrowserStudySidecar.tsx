@@ -1533,7 +1533,7 @@ function BoundSidecar({
             }`}
           >
             {liveAsr ? (
-              <MicOff size={12} className={asrBusy || wavAsr.busy ? "animate-pulse" : ""} />
+              <MicOff size={12} className={asrBusy || wavAsr.busy ? "animate-pulse motion-reduce:animate-none" : ""} />
             ) : (
               <Mic size={12} />
             )}

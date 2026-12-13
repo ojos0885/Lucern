@@ -35,8 +35,10 @@ VIAddVersionKey "FileVersion" "${FILEVERSION}"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipOnUpdate
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipOnUpdate
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 UninstPage custom un.DataCleanupPage un.DataCleanupPageLeave
@@ -54,6 +56,39 @@ Var BackupDir
 Var RestoreFailed
 Var ExistingApp
 Var FailStep
+Var UpdateMode
+Var AutoStartLaunched
+
+Function .onInit
+  StrCpy $UpdateMode "0"
+  StrCpy $AutoStartLaunched "0"
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/UPDATE" $R1
+  IfErrors _init_done
+  StrCpy $UpdateMode "1"
+  SetAutoClose true
+_init_done:
+FunctionEnd
+
+Function SkipOnUpdate
+  ${If} $UpdateMode == "1"
+    Abort
+  ${EndIf}
+FunctionEnd
+
+Function LaunchAutostartIfRequested
+  ${If} $AutoStartLaunched == "1"
+    Return
+  ${EndIf}
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/AUTOSTART" $R1
+  IfErrors _launch_autostart_skip
+  StrCpy $AutoStartLaunched "1"
+  Exec '"$INSTDIR\${EXE}"'
+_launch_autostart_skip:
+FunctionEnd
 LangString RESTORE_FAILED ${LANG_ENGLISH} "Close other programs. Files still in use could not be restored. The backup is in $BackupDir."
 LangString RESTORE_FAILED ${LANG_SIMPCHINESE} "部分文件仍被占用，未能自动还原。请关闭其他程序。原文件备份位于 $BackupDir。"
 LangString UN_DATA_TITLE ${LANG_ENGLISH} "Learning Data Options"
@@ -390,6 +425,9 @@ Section
   discard_old:
     Pop $0
     StrCmp $0 "" 0 discard_old
+  ; Launch the newly committed app before deleting tens of thousands of old
+  ; backup files in $BackupDir so in-app updates reopen without a 40-60s pause.
+  Call LaunchAutostartIfRequested
   Call CleanupTransaction
   Goto installed
 
@@ -428,10 +466,13 @@ Section
   installed:
 SectionEnd
 
-; Plan 1 in-app silent fallback: when invoked as `Setup.exe /S /AUTOSTART`,
-; relaunch Lucern automatically right after silent replacement completes.
-; Regular `/S` installs (e.g. CI smoke tests) without `/AUTOSTART` stay headless.
+; Plan 1 in-app fallback: relaunch Lucern after `/S /AUTOSTART` or `/UPDATE /AUTOSTART`
+; if not already launched right before backup cleanup. Regular `/S` installs (CI smoke)
+; without `/AUTOSTART` stay headless.
 Function .onInstSuccess
+  ${If} $AutoStartLaunched == "1"
+    Goto _autostart_done
+  ${EndIf}
   IfSilent 0 _autostart_done
   ${GetParameters} $R0
   ClearErrors
