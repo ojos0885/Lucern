@@ -41,6 +41,11 @@ const ImageOcclusionModal = dynamic(
 import { SLIDE_FILMSTRIP_COPY } from "./slide-filmstrip-copy";
 export { SLIDE_FILMSTRIP_COPY };
 
+const slideAction =
+  "inline-flex min-h-8 items-center gap-1 rounded-dt-md border px-2 py-1 font-medium transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none disabled:opacity-50";
+const secondaryAction =
+  `${slideAction} border-border bg-card text-foreground hover:border-primary hover:bg-accent`;
+
 export function VideoSlideFilmstrip({
   materialId,
   canExtractLocalVideo,
@@ -203,14 +208,14 @@ export function VideoSlideFilmstrip({
   }
 
   return (
-    <div data-testid="video-slide-filmstrip" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/65 bg-muted/25 p-3">
+    <div data-testid="video-slide-filmstrip" className="dt-caption min-w-0 space-y-3 [@media(pointer:coarse)]:[&_button]:min-h-11 [@media(pointer:coarse)]:[&_button]:min-w-11">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3">
         <div className="min-w-0">
-          <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--foreground)]">
+          <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <Film size={13.5} className="text-[var(--primary)]" aria-hidden="true" />
             <span>{copy.heading}</span>
           </h3>
-          <p className="mt-0.5 text-[11px] text-[var(--muted-foreground)]">
+          <p className="mt-0.5 dt-caption text-[var(--muted-foreground)]">
             {canExtractLocalVideo ? copy.subLocal : copy.subRemote}
           </p>
         </div>
@@ -221,10 +226,10 @@ export function VideoSlideFilmstrip({
               type="button"
               disabled={capturing}
               onClick={() => void handleCapture()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border/80 bg-[var(--background)] px-2.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] disabled:opacity-50"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border/80 bg-[var(--background)] px-2.5 dt-caption font-medium text-[var(--foreground)] transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none hover:bg-[var(--muted)] disabled:opacity-50"
             >
               {capturing ? (
-                <Loader2 size={12.5} className="animate-spin" />
+                <Loader2 size={12.5} className="animate-spin motion-reduce:animate-none" />
               ) : (
                 <Camera size={12.5} aria-hidden="true" />
               )}
@@ -237,10 +242,10 @@ export function VideoSlideFilmstrip({
             data-testid="extract-slides-btn"
             disabled={extracting}
             onClick={() => void handleExtract()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 dt-caption font-semibold text-[var(--primary-foreground)] transition-[background-color] duration-short ease-standard motion-reduce:transition-none hover:bg-accent-foreground disabled:opacity-50"
           >
             {extracting ? (
-              <Loader2 size={13} className="animate-spin" />
+              <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
             ) : (
               <Sparkles size={13} aria-hidden="true" />
             )}
@@ -256,7 +261,7 @@ export function VideoSlideFilmstrip({
       </div>
 
       {error && (
-        <p role="alert" className="text-xs text-[var(--destructive)]">
+        <p role="alert" className="dt-caption text-destructive">
           {error}
         </p>
       )}
@@ -264,7 +269,7 @@ export function VideoSlideFilmstrip({
       {activeSlideCheck && (
         <div
           data-testid="video-slide-micro-check-panel"
-          className="space-y-2.5 rounded-xl border border-primary/30 bg-card p-3.5 text-xs shadow-xs"
+          className="space-y-2.5 rounded-xl border border-border bg-card p-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -273,12 +278,12 @@ export function VideoSlideFilmstrip({
                 {t("closedLoop.slideCheckPanelTitle", { time: activeSlideCheck.time_label })}
               </span>
               {activeSlideCheck.blindspot_tag && (
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                <span className="rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">
                   {activeSlideCheck.blindspot_tag}
                 </span>
               )}
               {activeSlideCheck.is_offline_fallback && (
-                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-200">
+                <span className="rounded-full bg-warning-surface px-2 py-0.5 font-medium text-warning-foreground">
                   {t("closedLoop.readingBriefOfflineBadge")}
                 </span>
               )}
@@ -297,7 +302,7 @@ export function VideoSlideFilmstrip({
           </div>
 
           {activeSlideCheck.slide_takeaway && (
-            <p className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-[11.5px] text-muted-foreground">
+            <p className="rounded-lg bg-muted px-2.5 py-1.5 dt-caption text-muted-foreground">
               <InlineMathText text={activeSlideCheck.slide_takeaway} inlineDisplayMath />
             </p>
           )}
@@ -338,7 +343,7 @@ export function VideoSlideFilmstrip({
                   disabled={
                     slideCheckSubmitting || slideCheckResult !== null || !slideFreeInput.trim()
                   }
-                  className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-45"
+                  className="shrink-0 rounded-lg bg-primary px-3 py-1.5 dt-caption font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-45"
                 >
                   {t("closedLoop.clozeSubmitBtn")}
                 </button>
@@ -354,7 +359,7 @@ export function VideoSlideFilmstrip({
                   slideCheckResult === null
                     ? "border-border bg-background hover:border-primary/45 hover:bg-primary/[0.04]"
                     : isTarget
-                      ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100"
+                      ? "border-success bg-success-surface text-success-foreground"
                       : "border-border/60 bg-background/60 opacity-65";
                 return (
                   <button
@@ -363,7 +368,7 @@ export function VideoSlideFilmstrip({
                     data-testid={`slide-check-option-${optKey}`}
                     disabled={slideCheckSubmitting || slideCheckResult !== null}
                     onClick={() => void handleAnswerSlideCheck(optKey)}
-                    className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${cls}`}
+                    className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none ${cls}`}
                   >
                     <span className="shrink-0 font-semibold">{optKey}.</span>
                     <span className="min-w-0 leading-snug">
@@ -383,10 +388,10 @@ export function VideoSlideFilmstrip({
           {slideCheckResult && (
             <div
               data-testid="video-slide-micro-check-verdict"
-              className={`rounded-lg border px-3 py-2 text-[11.5px] ${
+              className={`rounded-lg border px-3 py-2 dt-caption ${
                 slideCheckResult.is_correct
-                  ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100"
-                  : "border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-100"
+                  ? "border-success bg-success-surface text-success-foreground"
+                  : "border-warning bg-warning-surface text-warning-foreground"
               }`}
             >
               <p className="inline-flex items-center gap-1.5 font-semibold">
@@ -415,17 +420,17 @@ export function VideoSlideFilmstrip({
       )}
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/75 p-6 text-center text-xs text-[var(--muted-foreground)]">
+        <div className="rounded-xl border border-dashed border-border/75 p-6 text-center dt-caption text-[var(--muted-foreground)]">
           {copy.emptyHint}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-dt-md">
           {items.map((item, idx) => {
             const imgSrc = resolveKeyframeImageUrl(item.image_url);
             const nextTs = items[idx + 1]?.timestamp ?? Infinity;
             const isCurrent =
               activeTime >= item.timestamp - 0.5 && activeTime < nextTs - 0.5;
-            const kindBadge =
+            const kindLabel =
               item.kind === "captured"
                 ? copy.kindCaptured
                 : imgSrc
@@ -435,19 +440,20 @@ export function VideoSlideFilmstrip({
               <div
                 key={item.id}
                 data-slide-card={item.id}
-                className={`group flex flex-col justify-between overflow-hidden rounded-xl border text-xs transition-all ${
+                className={`dt-caption flex min-w-0 flex-col overflow-hidden rounded-dt-xl border border-s-[3px] bg-card transition-[border-color] duration-short ease-standard motion-reduce:transition-none ${
                   isCurrent
-                    ? "border-primary bg-primary/[0.05] shadow-xs ring-1 ring-primary/25"
-                    : "border-border/80 bg-[var(--card)] hover:border-primary/40"
+                    ? "border-primary"
+                    : "border-border [@media(hover:hover)]:hover:border-primary"
                 }`}
               >
-                <div>
-                  <button
-                    type="button"
-                    aria-label={`${copy.jumpLabel} ${item.time_label}`}
-                    onClick={() => onSeek(item.timestamp, item.locator)}
-                    className="relative block aspect-video w-full overflow-hidden border-b border-border/60 bg-secondary/35 text-left"
-                  >
+                <button
+                  type="button"
+                  aria-current={isCurrent ? "time" : undefined}
+                  aria-label={`${copy.jumpLabel} ${item.time_label} · ${kindLabel}`}
+                  onClick={() => onSeek(item.timestamp, item.locator)}
+                  className="block w-full text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                >
+                  <span data-slide-preview className="block aspect-video w-full overflow-hidden bg-secondary">
                     {imgSrc ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -455,55 +461,58 @@ export function VideoSlideFilmstrip({
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="h-full w-full object-contain"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col justify-between bg-[var(--card)] p-3">
-                        <span className="font-mono text-[10px] font-semibold text-[var(--muted-foreground)]">
+                      <span className="flex h-full flex-col justify-center gap-2 p-3 text-foreground">
+                        <span className="font-medium tabular-nums text-muted-foreground">
                           {copy.slidePrefix} {String(idx + 1).padStart(2, "0")}
                         </span>
-                        <p className="line-clamp-3 font-serif text-[12px] font-medium leading-snug text-[var(--foreground)]">
+                        <span className="line-clamp-3 break-words font-serif text-sm">
                           {item.caption || item.time_label}
-                        </p>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--primary)]">
-                          <Play size={10} aria-hidden="true" />
-                          <span>{copy.jumpLabel}</span>
                         </span>
-                      </div>
+                      </span>
                     )}
-
-                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-slate-950/75 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-white backdrop-blur-xs">
-                      <Play size={9.5} aria-hidden="true" />
+                  </span>
+                  <span
+                    data-slide-meta
+                    className={`dt-caption flex min-h-9 items-center gap-2 border-y border-border px-3 py-2 ${
+                      isCurrent ? "bg-accent text-accent-foreground" : "bg-card text-foreground"
+                    }`}
+                  >
+                    <span className="inline-flex shrink-0 items-center gap-1 font-semibold tabular-nums">
+                      <Play size={13} aria-hidden="true" />
                       {item.time_label}
                     </span>
-                    <span className="absolute right-2 top-2 rounded-md bg-slate-950/60 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-100 backdrop-blur-xs">
-                      {kindBadge}
-                    </span>
-                  </button>
+                    <span className="min-w-0 flex-1">{kindLabel}</span>
+                    {isCurrent && (
+                      <span className="shrink-0 font-semibold">{t("studio.state.active")}</span>
+                    )}
+                  </span>
+                </button>
 
-                  {imgSrc && item.caption && (
-                    <p className="line-clamp-2 px-3 pt-2.5 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-                      {item.caption}
-                    </p>
-                  )}
-                </div>
+                {imgSrc && item.caption && (
+                  <p className="line-clamp-2 break-words px-3 pt-2 text-foreground">
+                    {item.caption}
+                  </p>
+                )}
 
-                <div className="mt-2 flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
-                  <span className="font-mono text-[10px] text-[var(--muted-foreground)]">
+                <div className="mt-auto flex flex-wrap items-center gap-2 p-3">
+                  <span className="tabular-nums text-muted-foreground">
                     #{String(idx + 1).padStart(2, "0")}
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5">
                     <button
                       type="button"
                       data-testid={`slide-micro-check-btn-${item.id}`}
                       disabled={slideCheckLoadingId === item.id}
                       onClick={() => void handleOpenSlideCheck(item)}
-                      className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:opacity-50 dark:text-emerald-300"
+                      className={secondaryAction}
                     >
                       {slideCheckLoadingId === item.id ? (
-                        <Loader2 size={11} className="animate-spin" aria-hidden="true" />
+                        <Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       ) : (
-                        <Target size={11} aria-hidden="true" />
+                        <Target size={13} aria-hidden="true" />
                       )}
                       <span>{t("closedLoop.slideCheckBtn")}</span>
                     </button>
@@ -512,18 +521,18 @@ export function VideoSlideFilmstrip({
                       data-testid={`slide-to-card-btn-${item.id}`}
                       disabled={slideCardSavingId === item.id || Boolean(slideCardSavedIds[item.id])}
                       onClick={() => void handleSlideToCard(item)}
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold transition-colors disabled:opacity-60 ${
+                      className={
                         slideCardSavedIds[item.id]
-                          ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                          : "border-border bg-background text-[var(--foreground)] hover:border-primary/40 hover:bg-primary/5"
-                      }`}
+                          ? `${slideAction} border-success bg-success-surface text-success-foreground`
+                          : secondaryAction
+                      }
                     >
                       {slideCardSavingId === item.id ? (
-                        <Loader2 size={10.5} className="animate-spin" aria-hidden="true" />
+                        <Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       ) : slideCardSavedIds[item.id] ? (
-                        <CheckCircle2 size={10.5} aria-hidden="true" />
+                        <CheckCircle2 size={13} aria-hidden="true" />
                       ) : (
-                        <Sparkles size={10.5} aria-hidden="true" />
+                        <Sparkles size={13} aria-hidden="true" />
                       )}
                       <span>
                         {slideCardSavedIds[item.id]
@@ -537,12 +546,12 @@ export function VideoSlideFilmstrip({
                         data-testid={`slide-occlusion-btn-${item.id}`}
                         disabled={occlusionLoadingId === item.id}
                         onClick={() => void handleOpenSlideOcclusion(item, imgSrc)}
-                        className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-[10.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50"
+                        className={secondaryAction}
                       >
                         {occlusionLoadingId === item.id ? (
-                          <Loader2 size={10.5} className="animate-spin" aria-hidden="true" />
+                          <Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                         ) : (
-                          <EyeOff size={10.5} aria-hidden="true" />
+                          <EyeOff size={13} aria-hidden="true" />
                         )}
                         <span>{t("r83.slides.maskSlideBtn")}</span>
                       </button>
@@ -550,9 +559,9 @@ export function VideoSlideFilmstrip({
                     <button
                       type="button"
                       onClick={() => onAskSlide(item)}
-                      className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)]"
+                      className={`${slideAction} border-border bg-accent text-accent-foreground hover:border-primary`}
                     >
-                      <MessageSquarePlus size={11} aria-hidden="true" />
+                      <MessageSquarePlus size={13} aria-hidden="true" />
                       <span>{copy.askBoardBtn}</span>
                     </button>
                   </div>

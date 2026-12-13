@@ -113,7 +113,9 @@ vi.mock("@/lib/pdfjs-loader", () => ({
 vi.mock("@/lib/pdf-vram-manager", () => ({
   pdfVram: {
     setPriority: vi.fn(),
-    reserve: vi.fn(() => 1),
+    reservePaint: vi.fn(() => 1),
+    commitPaint: vi.fn(() => true),
+    readPreview: vi.fn(() => null),
     release: vi.fn(),
   },
 }));
@@ -561,7 +563,7 @@ describe("Lucern v1.1 Batch F2 Track D: Reading, Wiki & Kit Fluency", () => {
     await screen.findByTestId("wiki-index-overview");
   });
 
-  it("3) PdfDocumentView applies CSS scale preview with 120ms debounce & buffer content-visibility, and PdfPage skips low-priority textLayer during fast scroll", async () => {
+  it("3) PdfDocumentView applies CSS scale preview with 140ms debounce & buffer content-visibility, and PdfPage skips low-priority textLayer during fast scroll", async () => {
     const fakeDoc = { numPages: 5 } as never;
     const { container, rerender } = render(
       <PdfDocumentView
@@ -587,7 +589,7 @@ describe("Lucern v1.1 Batch F2 Track D: Reading, Wiki & Kit Fluency", () => {
       pageEls.every((el) => el.className.includes("[contain:layout_style_paint]")),
     ).toBe(true);
 
-    // Zoom scale change applies instant CSS transform: scale(...) before 120ms commit
+    // Zoom scale change applies instant CSS transform: scale(...) before the 140ms commit
     vi.useFakeTimers();
     rerender(
       <PdfDocumentView
@@ -605,7 +607,11 @@ describe("Lucern v1.1 Batch F2 Track D: Reading, Wiki & Kit Fluency", () => {
     expect(canvasHost.style.transform).toBe("scale(1.5)");
 
     act(() => {
-      vi.advanceTimersByTime(120);
+      vi.advanceTimersByTime(139);
+    });
+    expect(canvasHost.style.transform).toBe("scale(1.5)");
+    act(() => {
+      vi.advanceTimersByTime(1);
     });
     expect(canvasHost.style.transform).toBe("");
     vi.useRealTimers();

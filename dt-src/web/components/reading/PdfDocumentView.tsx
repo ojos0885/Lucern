@@ -58,13 +58,9 @@ import { PdfPage } from "./PdfPage";
 
 import { PdfMarqueeLayer } from "./PdfMarqueeLayer";
 
-/** Pages kept rendered on each side of the viewport. */
-const RENDER_MARGIN = 1;
-/** Pages kept resident in canvas/worker cache on each side of the viewport. */
-const CACHE_MARGIN = 3;
-/** Pages this close keep their parsed form after their canvas is freed. */
+// Work scheduling, independent of UI animation durations and reduced motion.
+const ZOOM_SETTLE_MS = 140;
 const EMPTY_ANNOTATIONS: AnnotationItem[] = [];
-/** How long a `reader_goto` highlight pulses before fading. */
 const PAGE_GAP = 16;
 
 export interface SelectionPayload {
@@ -581,15 +577,19 @@ export const PdfDocumentView = memo(function PdfDocumentView({
   const [committedZoom, setCommittedZoom] = useState(safeZoom);
   useEffect(() => {
     if (safeZoom === committedZoom) return;
-    const timer = window.setTimeout(() => setCommittedZoom(safeZoom), 120);
+    const timer = window.setTimeout(() => setCommittedZoom(safeZoom), ZOOM_SETTLE_MS);
     return () => window.clearTimeout(timer);
   }, [safeZoom, committedZoom]);
   const effectivePageWidth =
     pageWidth > 0 ? Math.max(240, Math.round(pageWidth * committedZoom)) : 0;
-  const measuredRatios = useMemo(
-    () => new Map<number, number>(),
-    [materialId, cropMargins],
-  );
+  // Measurements are document-specific. Switching between Fit text and Fit
+  // page must never reuse cropped ratios as full-page geometry or vice versa.
+  const measurements = useMemo(() => ({
+    pageKey: (locator: number) => materialId + ":" + locator,
+    full: new Map<number, number>(),
+    cropped: new Map<number, number>(),
+  }), [materialId]);
+  const measuredRatios = cropMargins ? measurements.cropped : measurements.full;
   const layoutIndex = useMemo(
     () => new PageLayoutIndex(unitCount, effectivePageWidth, fallbackRatio, PAGE_GAP, measuredRatios),
     [unitCount, effectivePageWidth, fallbackRatio, measuredRatios],
@@ -898,41 +898,27 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     onVisibleLocatorChange?.(visibleLocator);
   }, [visibleLocator, onVisibleLocatorChange, jump?.nonce]);
 
-  /**
-   * Which pages hold a canvas: those near the viewport, plus those near an
-   * outstanding jump target.
-   *
-   * The jump anchor matters — a jump to a distant page has to render it *before*
-   * its text layer can be searched for the quote, and waiting for the smooth
-   * scroll to bring it into view first would time the search out.
-   */
   const [settledJump, setSettledJump] = useState<number | null>(null);
   const jumpAnchor =
     jump && jump.nonce !== settledJump
       ? Math.min(unitCount, Math.max(1, jump.locator))
       : undefined;
-  const isActive = useCallback(
-    (locator: number) => {
-      if (background || zoomTarget) return locator === visibleLocator;
-      if (movingFast) {
-        return (
-          locator === visibleLocator ||
-          (jumpAnchor !== undefined && locator === jumpAnchor)
-        );
-      }
-      if (jumpAnchor !== undefined && Math.abs(jumpAnchor - visibleLocator) > RENDER_MARGIN) {
-        // Reserve one of the three canvases for the citation before it arrives.
-        // The viewport and its neighbour towards the destination keep the other two.
-        return (
-          locator === visibleLocator ||
-          locator === visibleLocator + Math.sign(jumpAnchor - visibleLocator) ||
-          locator === jumpAnchor
-        );
-      }
-      return Math.abs(locator - visibleLocator) <= RENDER_MARGIN;
-    },
-    [background, movingFast, visibleLocator, jumpAnchor, zoomTarget],
-  );
+  // PageLayoutIndex.window retains geometry, finished text and parsed pages
+  // for ±3 and the jump target. At most three of them can own a canvas.
+  const activePages = useMemo(() => {
+    const pages = new Set([visibleLocator]);
+    if (background || zoomTarget) return pages;
+    // Search a pending citation before the scroll reaches its destination.
+    if (jumpAnchor !== undefined) pages.add(jumpAnchor);
+    if (movingFast) return pages;
+    if (jumpAnchor !== undefined && Math.abs(jumpAnchor - visibleLocator) > 1) {
+      pages.add(visibleLocator + Math.sign(jumpAnchor - visibleLocator));
+    } else {
+      pages.add(visibleLocator - 1);
+      pages.add(visibleLocator + 1);
+    }
+    return pages;
+  }, [background, movingFast, visibleLocator, jumpAnchor, zoomTarget]);
 
   // -- jumping -------------------------------------------------------------
 
@@ -1449,16 +1435,11 @@ export const PdfDocumentView = memo(function PdfDocumentView({
             }}
           >
             {layoutIndex.window(visibleLocator, jumpAnchor).map((locator) => {
-              const pageActive = isActive(locator);
-              const keepAlive =
-                Math.abs(locator - visibleLocator) <= CACHE_MARGIN ||
-                (jumpAnchor !== undefined && locator === jumpAnchor);
-              const shouldPrefetch =
-                !movingFast &&
-                Math.abs(locator - visibleLocator) <= RENDER_MARGIN;
+              const pageActive = activePages.has(locator);
+              const pageKey = measurements.pageKey(locator);
               return (
                 <div
-                  key={materialId + ":" + locator}
+                  key={pageKey}
                   className="absolute left-0 right-0"
                   style={{
                     top: layoutIndex.tops[locator],
@@ -1471,8 +1452,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                     width={effectivePageWidth}
                     fallbackRatio={fallbackRatio}
                     active={pageActive}
-                    keepAlive={keepAlive}
-                    shouldPrefetch={shouldPrefetch}
+                    committedZoom={committedZoom}
                     movingFast={movingFast}
                     priority={
                       locator === visibleLocator
@@ -1481,7 +1461,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                           ? 2
                           : 1
                     }
-                    retain={keepAlive}
+                    retain={!background}
                     onCropRatio={onPageRatio}
                     annotations={
                       annotationsByPage.get(locator) ?? EMPTY_ANNOTATIONS
@@ -1502,7 +1482,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                     cropMargins={cropMargins}
                     resonant={resonantPage === locator}
                     onAnnotationClick={onAnnotationClick}
-                    inkKey={`${materialId}:${locator}`}
+                    inkKey={pageKey}
                     onImageClick={onImageClick}
                   />
                   {locator === settledVisibleLocator && (

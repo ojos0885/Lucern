@@ -25,13 +25,7 @@ import {
   openLabIntent,
 } from "@/features/lab/model/lab-intent-bridge";
 import { MathErrorRescueCard } from "@/shared/ui/MathErrorRescueCard";
-import {
-  createKatexOptions,
-  ensureMhchemLoaded,
-  hasChemistryMacro,
-  isMhchemLoaded,
-  subscribeMhchemLoaded,
-} from "@/lib/katex-config";
+import { createKatexOptions } from "@/lib/katex-config";
 import { resolveDocumentEquationRefs } from "@/lib/math-equation-refs";
 import rehypeTexSource from "@/lib/rehype-tex-source";
 import { markdownRootClasses, MarkdownParagraph } from "./MarkdownTypography";
@@ -90,7 +84,6 @@ export default function RichMarkdownRenderer({
     [content, trackSourceLines],
   );
   const [rawPlugin, setRawPlugin] = useState<RawHtmlPlugin | undefined>(() => cachedRawPlugin);
-  const [mhchemReady, setMhchemReady] = useState(() => isMhchemLoaded());
   const isTrace = variant === "trace";
   const gap = variant === "compact" ? "my-2" : "my-4";
 
@@ -122,20 +115,6 @@ export default function RichMarkdownRenderer({
       : normalizedContent;
   }, [enableMath, enableMermaid, normalizedContent, trackSourceLines]);
 
-  const needsChem = enableMath && hasChemistryMacro(processedContent);
-  useEffect(() => {
-    if (!needsChem || mhchemReady) return;
-    let active = true;
-    const unsub = subscribeMhchemLoaded(() => {
-      if (active) setMhchemReady(true);
-    });
-    void ensureMhchemLoaded();
-    return () => {
-      active = false;
-      unsub();
-    };
-  }, [needsChem, mhchemReady]);
-
   const isStreamingRef = useRef(isStreaming);
   isStreamingRef.current = isStreaming;
 
@@ -154,9 +133,6 @@ export default function RichMarkdownRenderer({
           const fallbackTex = String(node?.properties?.dataFallbackTex ?? "").trim();
           const fallbackDisplay = String(node?.properties?.dataFallbackDisplay ?? "") === "true";
           if (fallbackTex) {
-            if (enableMath && !mhchemReady && hasChemistryMacro(fallbackTex)) {
-              return <span>{fallbackTex}</span>;
-            }
             return <MathErrorRescueCard tex={fallbackTex} display={fallbackDisplay} />;
           }
         }
@@ -274,7 +250,7 @@ export default function RichMarkdownRenderer({
         />
       ),
     };
-  }, [variant, enableImages, enableMath, mhchemReady, trackSourceLines, gap, enableCode, enableMermaid]);
+  }, [variant, enableImages, trackSourceLines, gap, enableCode, enableMermaid]);
 
   const rootClasses = markdownRootClasses(variant);
 
@@ -302,7 +278,6 @@ export default function RichMarkdownRenderer({
       p.push(rawPlugin, rehypeSafeHtml);
     }
     if (enableMath) {
-      void mhchemReady;
       p.push(rehypeTaggedMath, [rehypeKatex, createKatexOptions()]);
     }
     // After katex: it is the only point where `.katex` / `.katex-error` nodes
@@ -310,7 +285,7 @@ export default function RichMarkdownRenderer({
     if (enableMath) p.push(rehypeTexSource as never);
     p.push(rehypeDirAuto);
     return p;
-  }, [allowHtml, enableMath, mhchemReady, rawPlugin]);
+  }, [allowHtml, enableMath, rawPlugin]);
 
   return (
     <div data-md-variant={variant}

@@ -1,33 +1,7 @@
 import katex, { type KatexOptions } from "katex";
+// Register \ce and \pu before the first KaTeX render, including server rendering.
 import "katex/contrib/mhchem";
 import spec from "../../shared/academic-latex-spec.json";
-
-const CHEM_MACRO_RE = /\\(?:ce|pu)\s*\{/;
-const mhchemReady = true;
-const mhchemListeners = new Set<() => void>();
-
-export function hasChemistryMacro(tex: string): boolean {
-  return Boolean(tex && CHEM_MACRO_RE.test(tex));
-}
-
-export function isMhchemLoaded(): boolean {
-  return mhchemReady;
-}
-
-export function subscribeMhchemLoaded(listener: () => void): () => void {
-  mhchemListeners.add(listener);
-  return () => {
-    mhchemListeners.delete(listener);
-  };
-}
-
-/**
- * KaTeX's `mhchem` chemistry (\ce{...}, \pu{...}) extension is loaded synchronously
- * with `katex-config` so chemistry macros render on frame 1 without raw `\ce{...}` flicker.
- */
-export function ensureMhchemLoaded(): Promise<void> {
-  return Promise.resolve();
-}
 
 /**
  * Curated academic macro dictionary covering high-frequency arXiv CS/ML,

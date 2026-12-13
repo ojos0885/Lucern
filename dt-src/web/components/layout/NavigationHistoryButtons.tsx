@@ -83,7 +83,6 @@ export function NavigationHistoryButtons({
 
   return (
     <div
-      data-no-drag="true"
       data-testid="studio-nav-history"
       className="dt-studio-nav-group"
     >
@@ -95,6 +94,7 @@ export function NavigationHistoryButtons({
       >
         <button
           type="button"
+          data-no-drag="true"
           data-testid="nav-history-back"
           aria-label={backLabel}
           disabled={!canGoBack}
@@ -112,6 +112,7 @@ export function NavigationHistoryButtons({
       >
         <button
           type="button"
+          data-no-drag="true"
           data-testid="nav-history-forward"
           aria-label={forwardLabel}
           disabled={!canGoForward}

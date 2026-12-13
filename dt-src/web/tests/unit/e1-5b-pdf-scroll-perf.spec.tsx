@@ -571,7 +571,7 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
     });
   });
 
-  it("builds .textLayer only for primary pages (priority 0 / 2), clears DOM on priority 1, and cancels in-flight text work", async () => {
+  it("builds .textLayer only for primary pages (priority 0 / 2), retains completed text on priority 1, and cancels unfinished inactive work", async () => {
     const doc = makeTestDoc();
     const releaseSpy = vi.spyOn(pdfVram, "release");
 
@@ -584,7 +584,7 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
         width={600}
         fallbackRatio={1.4}
         active
-        keepAlive
+        retain
         priority={1}
         annotations={[]}
         inkKey="mat-textlayer:1"
@@ -610,7 +610,7 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
         width={600}
         fallbackRatio={1.4}
         active
-        keepAlive
+        retain
         priority={0}
         annotations={[]}
         inkKey="mat-textlayer:1"
@@ -620,7 +620,8 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
     await waitFor(() => expect(pdfMocks.textRenderCalls).toBe(1));
     expect(textLayer().childElementCount).toBeGreaterThan(0);
 
-    // Demoting back to priority=1 clears .textLayer while keeping canvas + VRAM intact.
+    // An active neighbour reuses its completed text without restarting work.
+    const span = textLayer().firstChild;
     releaseSpy.mockClear();
     view.rerender(
       <PdfPage
@@ -630,18 +631,19 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
         width={600}
         fallbackRatio={1.4}
         active
-        keepAlive
+        retain
         priority={1}
         annotations={[]}
         inkKey="mat-textlayer:1"
       />,
     );
 
-    await waitFor(() => expect(textLayer().childElementCount).toBe(0));
+    expect(textLayer().firstChild).toBe(span);
+    expect(pdfMocks.textRenderCalls).toBe(1);
     expect(canvas()?.dataset.readerPdfPainted).toBe("true");
     expect(releaseSpy).not.toHaveBeenCalled();
 
-    // In-flight text cancellation: start priority=0 with deferred getTextContent, demote before resolve.
+    // In-flight text cancellation: activate a different page with deferred getTextContent, deactivate before resolve.
     let resolveText!: (value: { items: Array<{ str: string }> }) => void;
     pdfMocks.customGetTextContent = () =>
       new Promise(resolve => {
@@ -653,14 +655,14 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
       <PdfPage
         doc={doc}
         materialId="mat-textlayer"
-        locator={1}
+        locator={2}
         width={600}
         fallbackRatio={1.4}
         active
-        keepAlive
+        retain
         priority={0}
         annotations={[]}
-        inkKey="mat-textlayer:1"
+        inkKey="mat-textlayer:2"
       />,
     );
 
@@ -670,14 +672,14 @@ describe("E1.5b Track T1 — PDF Reader True 60fps Root Fix", () => {
       <PdfPage
         doc={doc}
         materialId="mat-textlayer"
-        locator={1}
+        locator={2}
         width={600}
         fallbackRatio={1.4}
         active={false}
-        keepAlive
+        retain
         priority={1}
         annotations={[]}
-        inkKey="mat-textlayer:1"
+        inkKey="mat-textlayer:2"
       />,
     );
 

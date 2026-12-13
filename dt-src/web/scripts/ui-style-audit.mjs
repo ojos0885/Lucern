@@ -1,7 +1,10 @@
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import fs from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
 import ts from 'typescript'
+import { ratchetAgainstGit } from './ui-ratchet.mjs'
 
 const sourceRoots = ['app', 'components', 'features', 'shared', 'lib', 'hooks', 'context']
 const palettes =
@@ -16,7 +19,6 @@ const metrics = {
   transitionAll: /\btransition-all\b/g,
   staticWillChange:
     /\bwill-change\s*:\s*(?!auto\b)[\w,-]+|\bwill-change-(?:transform|opacity|scroll|contents|\[)/g,
-  literalCssMs: /(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)ms\b/g,
   aiSlopPurple:
     /\b(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|shadow)-(?:violet|indigo|purple|fuchsia)-\d{2,3}\b/g,
   arbitraryRgbaShadow: /\bshadow-\[[^\]]*rgba\(/g,
@@ -73,8 +75,8 @@ function stripJsComments(source) {
   return out
 }
 
-function countEmojiUiChrome(file, source) {
-  if (!emojiChromeRe.test(source)) return 0
+function collectEmojiUiChrome(file, source, findings) {
+  if (!emojiChromeRe.test(source)) return
   emojiChromeRe.lastIndex = 0
   const ast = ts.createSourceFile(
     file,
@@ -83,7 +85,6 @@ function countEmojiUiChrome(file, source) {
     true,
     file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   )
-  let count = 0
   const visit = node => {
     if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'EMBLEMS') return
     if (ts.isRegularExpressionLiteral(node)) return
@@ -132,26 +133,119 @@ function countEmojiUiChrome(file, source) {
             }
           }
         }
-        if (!excluded) count += hits.length
+        if (!excluded) {
+          const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1
+          for (const [token] of hits) findings.push({ metric: 'emojiUiChrome', token, line })
+        }
       }
     }
     ts.forEachChild(node, visit)
   }
   visit(ast)
-  return count
 }
 
-function countUnguardedPulseAnim(cleanBody) {
-  if (!pulseAnimRe.test(cleanBody)) return 0
-  pulseAnimRe.lastIndex = 0
-  let count = 0
-  for (const line of cleanBody.split(/\r?\n/)) {
-    const hits = [...line.matchAll(pulseAnimRe)]
-    if (hits.length > 0 && !line.includes('motion-reduce:animate-none')) {
-      count += hits.length
+// Read declaration values, so selector IDs, comments, quoted content and SVG
+// fragments such as url(#abc) cannot be mistaken for colors or durations.
+function cssDebt(rel, sheet) {
+  const hits = []
+  sheet.walkDecls(decl => {
+    const prop = decl.prop.toLowerCase()
+    // Only the generator owns these definitions. A consumer (even in this
+    // file), or an identically named module elsewhere, still gets checked.
+    if (rel === 'app/design-tokens.css' && prop.startsWith('--')) return
+    const value = decl.value.replace(
+      /url\((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^)])*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\//gi,
+      ' '
+    )
+    const add = (metric, token) => hits.push({
+      metric, token, line: decl.source.start.line,
+      owner: (decl.parent.selector ?? '') + ' ' + prop,
+    })
+    if (/^(?:font(?:-size)?|--.*(?:font-size|text-size)|--dt-text-[\w-]+)$/.test(prop)) {
+      // A font shorthand can also include a line-height after the slash.
+      const size = prop === 'font' ? value.split('/')[0] : value
+      for (const [token, number, unit] of size.matchAll(/(?<![\w.-])(\d*\.?\d+)(px|rem)\b/gi)) {
+        if (Number(number) < (unit.toLowerCase() === 'px' ? 12 : 0.75)) add('cssTinyFont', token)
+      }
+    }
+    for (const [token] of value.matchAll(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![\w-])/gi))
+      add('cssHexColor', token)
+    for (const [token, unit] of value.matchAll(/(?<![\w.-])[+-]?\d*\.?\d+(ms|s)\b/gi))
+      add(unit.toLowerCase() === 'ms' ? 'literalCssMs' : 'literalCssSeconds', token)
+    if (prop.includes('shadow') || (prop === 'filter' && /drop-shadow\(/i.test(value))) {
+      for (const [token] of value.matchAll(/\brgba?\(\s*[\d.][^)]*\)/gi))
+        add('cssRgbaShadow', token)
+    }
+    if (prop === 'will-change' && !/^auto\b/i.test(value)) add('staticWillChange', value)
+    if (/^transition(?:-property)?$/.test(prop) && /\ball\b/i.test(value)) add('transitionAll', 'all')
+  })
+  return hits
+}
+
+function scriptDebt(file, source, clean) {
+  const hits = []
+  for (const [metric, rule] of Object.entries(metrics)) {
+    const target = ['aiSlopPurple', 'arbitraryRgbaShadow', 'aiSlopCopy'].includes(metric)
+      ? clean
+      : source
+    for (const match of target.matchAll(rule)) {
+      hits.push({ metric, token: match[0], line: target.slice(0, match.index).split('\n').length })
     }
   }
-  return count
+  collectEmojiUiChrome(file, source, hits)
+  if (/\banimate-/.test(clean)) {
+    clean.split(/\r?\n/).forEach((line, i) => {
+      if (line.includes('motion-reduce:animate-none')) return
+      for (const [token] of line.matchAll(pulseAnimRe))
+        hits.push({ metric: 'unguardedPulseAnim', token, line: i + 1 })
+    })
+  }
+  return hits
+}
+
+// Match per file and occurrence, independent of line numbers. Removing debt
+// in another file or changing one hardcoded color to another buys no credit.
+function addedStyleDebt(previous, current) {
+  const key = hit => JSON.stringify([hit.metric, hit.owner, hit.token])
+  const counts = new Map()
+  for (const hit of previous) counts.set(key(hit), (counts.get(key(hit)) ?? 0) + 1)
+  return current.filter(hit => {
+    const id = key(hit)
+    const remaining = counts.get(id)
+    if (!remaining) return true
+    counts.set(id, remaining - 1)
+    return false
+  })
+}
+
+// Include unstaged, staged and untracked files. CI can supply the merge base
+// through UI_BASE_SHA. Source archives without Git still run the full ratchet.
+function changedSources(web, base) {
+  const run = (...args) => spawnSync('git', ['--no-optional-locks', ...args], {
+    cwd: web, encoding: 'utf8', windowsHide: true, maxBuffer: 32 * 1024 * 1024,
+  })
+  const prefix = run('rev-parse', '--show-prefix')
+  if (prefix.status !== 0) {
+    if (base) throw Error('Unavailable UI comparison revision: ' + base)
+    return new Map()
+  }
+  const git = (...args) => {
+    const result = run(...args)
+    if (result.status !== 0) throw Error('UI comparison failed: ' + (result.stderr || result.error))
+    return result.stdout
+  }
+  const rev = git('rev-parse', '--verify', '--end-of-options', (base || 'HEAD') + '^{commit}').trim()
+  const paths = git('diff', '--relative', '--name-status', '-z', '--diff-filter=AMT',
+    '--no-renames', rev, '--', ...sourceRoots).split('\0')
+  const changed = new Map()
+  for (let i = 0; i + 1 < paths.length; i += 2) {
+    const rel = paths[i + 1]
+    if (!/\.(?:[cm]?[jt]sx?|css)$/.test(rel)) continue
+    changed.set(rel, paths[i] === 'A' ? '' : git('show', rev + ':' + prefix.stdout.trim() + rel))
+  }
+  const others = git('ls-files', '--others', '--exclude-standard', '-z', '--', ...sourceRoots)
+  for (const rel of others.split('\0')) if (rel) changed.set(rel, '')
+  return changed
 }
 
 function walk(root, files) {
@@ -165,9 +259,13 @@ function walk(root, files) {
 
 /**
  * @param {string} web
+ * @param {{base?: string, previous?: Map<string, string>}} options
  * @returns {{ debt: Record<string, number>, violations: string[] }}
  */
-export function auditStyles(web) {
+export function auditStyles(web, { base, previous } = {}) {
+  const changed = previous ?? (base || fs.existsSync(path.join(web, 'scripts/ui-debt-ratchet.json'))
+    ? changedSources(web, base || process.env.UI_BASE_SHA)
+    : new Map())
   const files = []
   for (const root of sourceRoots) walk(path.join(web, root), files)
   const keyframes = new Map(),
@@ -176,6 +274,11 @@ export function auditStyles(web) {
   const violations = [],
     debt = {
       ...Object.fromEntries(Object.keys(metrics).map(k => [k, 0])),
+      cssTinyFont: 0,
+      cssHexColor: 0,
+      cssRgbaShadow: 0,
+      literalCssMs: 0,
+      literalCssSeconds: 0,
       emojiUiChrome: 0,
       unguardedPulseAnim: 0,
     }
@@ -186,21 +289,18 @@ export function auditStyles(web) {
       rel = path.relative(web, file).replaceAll('\\', '/')
     const body = css ? source.replace(/\/\*[\s\S]*?\*\//g, '') : source
     const jsCleanBody = css ? body : stripJsComments(source)
-    for (const [key, rule] of Object.entries(metrics)) {
-      if (
-        (key === 'literalCssMs' && !css) ||
-        (css && !['staticWillChange', 'literalCssMs'].includes(key))
-      )
-        continue
-      const target =
-        !css && ['aiSlopPurple', 'arbitraryRgbaShadow', 'aiSlopCopy'].includes(key)
-          ? jsCleanBody
-          : body
-      debt[key] += [...target.matchAll(rule)].length
+    const sheet = css ? postcss.parse(source, { from: file }) : null
+    const hits = sheet ? cssDebt(rel, sheet) : scriptDebt(rel, source, jsCleanBody)
+    for (const { metric } of hits) debt[metric]++
+    if (changed.has(rel)) {
+      const before = changed.get(rel)
+      const oldHits = css
+        ? cssDebt(rel, postcss.parse(before, { from: file }))
+        : scriptDebt(rel, before, stripJsComments(before))
+      for (const { metric, token, line } of addedStyleDebt(oldHits, hits))
+        violations.push(at(file, line) + ' new ' + metric + ': ' + token)
     }
     if (!css) {
-      debt.emojiUiChrome += countEmojiUiChrome(file, source)
-      debt.unguardedPulseAnim += countUnguardedPulseAnim(jsCleanBody)
       if (/feTurbulence/i.test(jsCleanBody)) {
         violations.push(at(file, 1) + ' feTurbulence is only allowed in app/study.css (U6)')
       }
@@ -225,7 +325,7 @@ export function auditStyles(web) {
       violations.push(at(file, 1) + ' undefined --font-mono variable (use --dt-font-mono)')
     if (css && /\b(?:SimSun|Microsoft YaHei|Microsoft JhengHei|PMingLiU|STSong)\b/.test(body))
       violations.push(at(file, 1) + ' forbidden legacy CJK font fallback (RL-4)')
-    if (css) {
+    if (sheet) {
       if (rel !== 'app/study.css' && /feTurbulence/i.test(body)) {
         violations.push(at(file, 1) + ' feTurbulence is only allowed in app/study.css (U6)')
       }
@@ -251,7 +351,6 @@ export function auditStyles(web) {
           }
         }
       }
-      const sheet = postcss.parse(source, { from: file })
       sheet.walkAtRules('keyframes', r => {
         const previous = keyframes.get(r.params)
         if (previous)
@@ -355,4 +454,22 @@ export function auditStyles(web) {
       )
   }
   return { debt, violations }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+  const args = process.argv.slice(2)
+  if (args.length && (args.length !== 2 || args[0] !== '--base' || !args[1]))
+    throw Error('Usage: node scripts/ui-style-audit.mjs [--base <revision>]')
+  const base = args[1] || process.env.UI_BASE_SHA
+  const { debt, violations } = auditStyles(web, { base })
+  const baseline = JSON.parse(fs.readFileSync(path.join(web, 'scripts/ui-debt-ratchet.json'), 'utf8'))
+  violations.push(...ratchetAgainstGit(web, baseline, base))
+  for (const [name, count] of Object.entries(debt)) {
+    const cap = baseline.limits[name]
+    if (!Number.isInteger(cap) || count > cap)
+      violations.push(name + ' debt grew to ' + count + ' (limit ' + cap + ')')
+  }
+  console.log(JSON.stringify({ debt, violations }, null, 2))
+  if (violations.length) process.exitCode = 1
 }

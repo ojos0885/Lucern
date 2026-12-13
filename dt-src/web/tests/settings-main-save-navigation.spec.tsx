@@ -2,6 +2,7 @@ import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import SettingsMain from '@/components/settings/SettingsMain'
+import { resetStudioChromeForTest } from '@/lib/studio-chrome'
 const mocks = vi.hoisted(() => ({ save: vi.fn(), push: vi.fn(), setActiveSection: vi.fn() }))
 vi.mock('next/navigation', () => ({
   usePathname: () => '/settings/appearance',
@@ -58,3 +59,17 @@ it.each([null, true, false])(
     else expect(screen.queryByRole('alert')).toBeNull()
   }
 )
+
+it.each([false, true])('hydrates a direct settings entry without the workspace shell (Overlay %s)', overlay => {
+  const host = window as Window & { deeptutorDesktop?: unknown }
+  host.deeptutorDesktop = { platform: 'win32', hasTitleBarOverlay: overlay }
+  try {
+    const { container } = render(<SettingsMain>General</SettingsMain>)
+    expect(container.querySelector('header[data-desktop-titlebar]')).not.toBeNull()
+    expect(document.documentElement.dataset.desktopPlatform).toBe('win32')
+    expect(document.documentElement.dataset.desktopOverlay).toBe(overlay ? 'true' : undefined)
+  } finally {
+    delete host.deeptutorDesktop
+    resetStudioChromeForTest()
+  }
+})

@@ -14,31 +14,21 @@
   text-autospace: no-autospace;
 }
 .dt-learning-prose:not(.dt-reader-content) {
-  --dt-prose-strong: #1e1b18;
-  --dt-prose-body: #1e1b18;
-  --dt-prose-em: #3b352f;
-  --dt-prose-quote: #4c463f;
-  --dt-prose-secondary: #4c463f;
-  --dt-prose-muted: #6e665d;
-  --dt-prose-code-fg: #2b2622;
-  --dt-prose-code-bg: #ece7dc;
+  --dt-prose-strong: var(--dt-color-ink);
+  --dt-prose-body: var(--dt-color-ink);
+  --dt-prose-em: color-mix(in srgb, var(--dt-color-ink), var(--dt-color-ink-2));
+  --dt-prose-quote: var(--dt-color-ink-2);
+  --dt-prose-secondary: var(--dt-color-ink-2);
+  --dt-prose-muted: var(--dt-color-ink-3);
+  --dt-prose-code-fg: var(--dt-color-ink);
+  --dt-prose-code-bg: var(--muted);
   --dt-cite-fg: var(--accent-foreground);
   --dt-cite-bg: var(--accent);
   --dt-cite-hover-bg: color-mix(in srgb, var(--primary) 16%, var(--accent));
   color: var(--dt-prose-body);
 }
 .dark .dt-learning-prose:not(.dt-reader-content) {
-  --dt-prose-strong: #f4f0ea;
-  --dt-prose-body: #e5e0d8;
-  --dt-prose-em: #dbd4c9;
-  --dt-prose-quote: #d2cbc0;
-  --dt-prose-secondary: #c8c1b7;
-  --dt-prose-muted: #a39b90;
-  --dt-prose-code-fg: #ebe5dc;
-  --dt-prose-code-bg: #282420;
-  --dt-cite-fg: #f3b088;
-  --dt-cite-bg: #342419;
-  --dt-cite-hover-bg: color-mix(in srgb, var(--primary) 24%, #342419);
+  --dt-cite-hover-bg: color-mix(in srgb, var(--primary) 24%, var(--accent));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: 0.008em;
@@ -76,26 +66,26 @@
 }
 /* D2: Narrow companion / compact cards always stay sans-serif at 14px / 1.68. */
 .md-renderer[data-md-variant="compact"] {
-  --dt-chat-body-size: 14px;
+  --dt-chat-body-size: var(--dt-text-body);
   --learning-line-height: 1.68;
   --dt-reading-paragraph-gap: 0.78em;
   --dt-reading-section-gap: 1.3em;
   --dt-reading-heading-gap: 0.44em;
   font-family: var(--dt-font-ui);
-  font-size: 14px;
+  font-size: var(--dt-text-body);
   line-height: 1.68;
   max-inline-size: 100%;
 }
 /* D3: Trace / tool thinking density stays >= 12.5px without prose spacing bloat. */
 .md-renderer[data-md-variant="trace"] {
   font-family: var(--dt-font-ui);
-  font-size: 12.5px;
+  font-size: var(--dt-text-caption);
   line-height: 1.58;
   max-inline-size: 100%;
 }
 .md-renderer[data-md-variant="trace"] :where(h1, h2, h3, h4, h5, h6) {
   margin-block: 0.85em 0.35em;
-  font-size: 12.5px;
+  font-size: var(--dt-text-caption);
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0;
@@ -257,12 +247,12 @@
 @container chat-surface (max-width: 460px) {
   [data-chat-column="true"] .dt-learning-prose:not(.dt-reader-content),
   .dt-assistant-response .dt-learning-prose:not(.dt-reader-content) {
-    --dt-chat-body-size: 14px;
+    --dt-chat-body-size: var(--dt-text-body);
     --learning-line-height: 1.68;
     --dt-reading-paragraph-gap: 0.78em;
     --dt-reading-section-gap: 1.3em;
     font-family: var(--dt-font-ui);
-    font-size: 14px;
+    font-size: var(--dt-text-body);
     line-height: 1.68;
   }
 }
@@ -279,7 +269,7 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   background: var(--dt-cite-bg, var(--accent));
   color: var(--dt-cite-fg, var(--accent-foreground));
   font-family: var(--dt-font-ui);
-  font-size: 0.74em;
+  font-size: max(var(--dt-text-caption), 0.74em);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.55;
@@ -315,7 +305,6 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   color: var(--dt-prose-body, var(--foreground));
 }
 .dark .md-renderer[data-md-variant] :where(blockquote, div)[data-callout] {
-  --dt-callout-label-color: #f3b088;
   background: color-mix(in srgb, var(--dt-callout-role) 8%, var(--card));
 }
 .md-renderer[data-md-variant] :where(blockquote, div)[data-callout="tip"] {
@@ -653,7 +642,7 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   padding-inline-start: 10px;
   border-inline-start: 2px solid var(--border);
   color: var(--muted-foreground);
-  font-size: 12.5px;
+  font-size: var(--dt-text-caption);
   line-height: 1.6;
   text-wrap: pretty;
   overflow-wrap: anywhere;
@@ -664,7 +653,7 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
 }
 .dt-bilingual-target .md-renderer[data-md-variant="compact"] {
   --dt-reading-paragraph-gap: 0.7em;
-  font-size: 14px;
+  font-size: var(--dt-text-body);
   line-height: 1.8;
   color: var(--foreground);
 }

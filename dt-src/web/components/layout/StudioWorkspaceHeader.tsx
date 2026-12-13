@@ -359,7 +359,6 @@ export function StudioWorkspaceHeader() {
     >
       {/* Layer 1: Primary Context Row (history + single-ws-aware switcher + breadcrumb + SubjectFocusScope) */}
       <div
-        data-no-drag="true"
         data-header-layer="context"
         className="flex min-w-0 flex-1 items-center gap-1"
       >
@@ -370,6 +369,7 @@ export function StudioWorkspaceHeader() {
             <div ref={wsRef} className="relative shrink-0">
               <Tooltip label={currentName} description={t("Workspace")} side="bottom" suppressed={wsOpen}>
                 <button
+                  data-no-drag="true"
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded={wsOpen}
@@ -414,6 +414,7 @@ export function StudioWorkspaceHeader() {
               suppressed={subjectOpen}
             >
               <button
+                data-no-drag="true"
                 type="button"
                 data-testid="header-subject-focus-trigger"
                 aria-haspopup="menu"
@@ -452,6 +453,7 @@ export function StudioWorkspaceHeader() {
                   <span>{t("navigation.subjectFocusLabel", { defaultValue: "Subject focus" })}</span>
                   {isScoped && (
                     <button
+                      data-no-drag="true"
                       type="button"
                       data-testid="header-subject-focus-clear"
                       onClick={() => selectFocus()}
@@ -463,6 +465,7 @@ export function StudioWorkspaceHeader() {
                   )}
                 </div>
                 <button
+                  data-no-drag="true"
                   type="button"
                   role="menuitemradio"
                   aria-checked={!isScoped}
@@ -497,6 +500,7 @@ export function StudioWorkspaceHeader() {
                 </div>
                 {activeSubject && (
                   <button
+                    data-no-drag="true"
                     type="button"
                     role="menuitem"
                     data-testid="header-subject-visit"
@@ -521,7 +525,6 @@ export function StudioWorkspaceHeader() {
 
       {/* Layer 2: Secondary Action Strip */}
       <div
-        data-no-drag="true"
         data-header-layer="actions"
         className="flex min-w-0 shrink items-center gap-1"
       >
@@ -557,6 +560,7 @@ export function StudioWorkspaceHeader() {
           side="bottom"
         >
           <button
+            data-no-drag="true"
             type="button"
             data-testid="studio-feedback-trigger"
             data-liquid-control="button"
@@ -580,6 +584,7 @@ export function StudioWorkspaceHeader() {
 
         <Tooltip label={t("navigation.search")} side="bottom" shortcut={SHORTCUTS.search}>
           <button
+            data-no-drag="true"
             type="button"
             data-liquid-control="button"
             data-shortcut-target="palette"
@@ -589,16 +594,17 @@ export function StudioWorkspaceHeader() {
             className="dt-studio-header-btn shrink-0 whitespace-nowrap border border-border/70 bg-secondary/50 px-2.5"
           >
             <Search size={13.5} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />
-            <span className="hidden whitespace-nowrap 2xl:inline text-[11.5px]">{t("studio.searchShort")}</span>
-            <kbd className="shrink-0 rounded bg-[var(--muted)] px-1 py-0.5 text-[10px] font-medium text-[var(--foreground)]">
+            <span className="dt-caption hidden whitespace-nowrap 2xl:inline">{t("studio.searchShort")}</span>
+            <kbd className="shrink-0 rounded bg-[var(--muted)] px-1 py-0.5 dt-caption font-medium text-[var(--foreground)]">
               {searchHint}
             </kbd>
           </button>
         </Tooltip>
 
         {zenMode && (
-          <Tooltip label={`${t("studio.exitZen")} (Esc)`} side="bottom">
+          <Tooltip label={`${t("studio.exitZen")} (${t("Esc")})`} side="bottom">
             <button
+              data-no-drag="true"
               type="button"
               data-testid="studio-exit-zen-btn"
               aria-label={t("studio.exitZen")}
@@ -610,9 +616,9 @@ export function StudioWorkspaceHeader() {
               <span>{t("studio.exitZenShort", { defaultValue: "Exit focus" })}</span>
               <kbd
                 aria-hidden="true"
-                className="hidden sm:inline-flex rounded bg-background/80 px-1 py-0.5 text-[10.5px] font-medium uppercase text-[var(--foreground)]"
+                className="hidden sm:inline-flex rounded bg-background/80 px-1 py-0.5 dt-caption font-medium uppercase text-[var(--foreground)]"
               >
-                esc
+                {t("Esc")}
               </kbd>
             </button>
           </Tooltip>
@@ -625,6 +631,7 @@ export function StudioWorkspaceHeader() {
         >
           <Tooltip label={t("Studio tools")} side="bottom" suppressed={toolsOpen}>
             <button
+              data-no-drag="true"
               type="button"
               data-testid="studio-tools-compact-trigger"
               data-liquid-control="icon"
@@ -648,10 +655,12 @@ export function StudioWorkspaceHeader() {
           {toolsOpen && activeCompactTool === null && (
             <div
               role="menu"
+              data-no-drag="true"
               data-testid="studio-tools-compact-menu"
               className="absolute right-0 top-[calc(100%+6px)] z-50 w-48 rounded-2xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[12.5px] text-[var(--popover-foreground)] shadow-xl"
             >
               <button
+                data-no-drag="true"
                 type="button"
                 role="menuitem"
                 onClick={() => setActiveCompactTool("theme")}
@@ -661,6 +670,7 @@ export function StudioWorkspaceHeader() {
                 <span>{t("Theme")}</span>
               </button>
               <button
+                data-no-drag="true"
                 type="button"
                 role="menuitem"
                 onClick={() => {
@@ -692,6 +702,7 @@ export function StudioWorkspaceHeader() {
         <div ref={themeRef} className="relative">
           <Tooltip label={t("Theme")} side="bottom" suppressed={themeOpen}>
             <button
+              data-no-drag="true"
               type="button"
               data-liquid-control="icon"
               aria-label={t("Theme")}
@@ -718,6 +729,7 @@ export function StudioWorkspaceHeader() {
         {!zenMode && (
           <Tooltip label={t("studio.enterZen")} side="bottom">
             <button
+              data-no-drag="true"
               type="button"
               data-liquid-control="icon"
               aria-label={t("studio.enterZen")}

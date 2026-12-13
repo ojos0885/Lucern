@@ -1,0 +1,9 @@
+/* Generated from DESIGN.md by npm run design:generate. Do not edit. */
+:root {
+    --dt-text-caption: 12.5px;
+    --dt-duration-micro: 80ms;
+    --dt-duration-short: 120ms;
+    --dt-duration-medium: 200ms;
+    --dt-duration-long: 280ms;
+    --dt-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}

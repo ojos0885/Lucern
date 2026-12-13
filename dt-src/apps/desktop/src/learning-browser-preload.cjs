@@ -1,5 +1,14 @@
 const {contextBridge,ipcRenderer}=require('electron');
 
+// A sandboxed WebContentsView cannot infer the parent BrowserWindow chrome.
+// Ignore missing, duplicate or malformed capabilities and keep native spacing.
+const chromeArgs = process.argv?.filter(arg => arg.startsWith('--lucern-window=')) ?? [];
+const chromeInfo = chromeArgs.length === 1
+  ? /^--lucern-window=(win32|darwin|linux):(true|false)$/.exec(chromeArgs[0])
+  : null;
+const platform = chromeInfo?.[1] ?? process.platform;
+const hasTitleBarOverlay = chromeInfo?.[2] === 'true';
+
 const visibilityListeners = new Set();
 let hiddenSince = 0;
 
@@ -60,6 +69,8 @@ document.addEventListener('click', event => {
 }, true);
 
 contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
+  platform,
+  hasTitleBarOverlay,
   vaultStatus:()=>ipcRenderer.invoke('desktop:vault-status'),
   vaultUnlock:input=>ipcRenderer.invoke('desktop:vault-unlock',input),
   vaultSetupPassphrase:input=>ipcRenderer.invoke('desktop:vault-setup-passphrase',input),
@@ -80,7 +91,7 @@ contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
   onWindowFocus:callback=>{if(typeof callback!=='function')return()=>{};const handler=()=>callback();ipcRenderer.on('desktop:window-focus',handler);return()=>ipcRenderer.removeListener('desktop:window-focus',handler);},
 }));
 contextBridge.exposeInMainWorld('desktop',Object.freeze({
-  platform:process.platform,
+  platform,
   exportDiagnostics:options=>ipcRenderer.invoke('desktop:export-diagnostics',options),
   vaultUnlock:input=>ipcRenderer.invoke('desktop:vault-unlock',input),
   backup:(action,ticket,profile)=>ipcRenderer.invoke('desktop:backup',action,ticket,profile),

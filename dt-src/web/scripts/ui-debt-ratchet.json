@@ -1,19 +1,23 @@
 {
   "limits": {
-    "palette": 1285,
-    "dark": 447,
-    "mutedOpacity": 87,
-    "mutedOpacity40to70": 80,
-    "tinyInteger": 866,
-    "tinyIncludingDecimal": 1339,
-    "transitionAll": 23,
+    "palette": 1231,
+    "dark": 432,
+    "mutedOpacity": 84,
+    "mutedOpacity40to70": 77,
+    "tinyInteger": 785,
+    "tinyIncludingDecimal": 1176,
+    "transitionAll": 21,
     "staticWillChange": 0,
-    "literalCssMs": 179,
+    "literalCssMs": 72,
     "aiSlopPurple": 0,
-    "arbitraryRgbaShadow": 38,
+    "arbitraryRgbaShadow": 32,
     "emojiUiChrome": 0,
-    "unguardedPulseAnim": 371,
-    "aiSlopCopy": 0
+    "unguardedPulseAnim": 364,
+    "aiSlopCopy": 0,
+    "cssTinyFont": 8,
+    "cssHexColor": 164,
+    "cssRgbaShadow": 18,
+    "literalCssSeconds": 25
   },
   "legacyFiles": {
     "app": [

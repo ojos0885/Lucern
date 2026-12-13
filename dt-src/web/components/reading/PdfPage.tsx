@@ -2,7 +2,9 @@
 
 import {
   memo,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -26,6 +28,8 @@ import type { AnnotationItem } from "@/lib/reading-api";
 import type { ReaderTheme } from "@/lib/reading-display-preferences";
 import { AnnotationLayer } from "./AnnotationLayer";
 
+const PANE_RESIZE_SETTLE_MS = 120;
+
 export interface PdfPageProps {
   doc: PdfDocument;
   materialId?: string;
@@ -34,22 +38,16 @@ export interface PdfPageProps {
   width: number;
   /** Placeholder aspect ratio (height / width) until the real page is measured. */
   fallbackRatio: number;
-  /** False while the page is far outside the viewport — keeps memory bounded. */
+  /** Sole owner of a mounted display canvas. */
   active: boolean;
-  /** Keep mounted canvas, VRAM, and parsed worker page resident while near viewport. */
-  keepAlive?: boolean;
+  /** Already debounced by PdfDocumentView, separately from pane resizing. */
+  committedZoom?: number;
   /** True while the user is actively wheel/trackpad scrolling. */
   isScrolling?: boolean;
-  /** False when pre-rendering off-screen adjacent pages should be deferred. */
-  shouldPrefetch?: boolean;
   /** True during fast scrolling — cancels low-priority textLayer work until scroll settles. */
   movingFast?: boolean;
   priority?: number;
-  /**
-   * Keep pdf.js's parsed copy of the page while it is near, even off-canvas:
-   * scrolling back a page or two then repaints instead of parsing again.
-   * Further away it is handed back. Defaults to ``active``.
-   */
+  /** Keep parsed data, completed text and a bounded CPU preview, never a canvas. */
   retain?: boolean;
   annotations: AnnotationItem[];
   highlightedAnnotationId?: string | null;
@@ -95,11 +93,10 @@ export const PdfPage = memo(function PdfPage({
   width,
   fallbackRatio,
   active,
-  keepAlive,
+  committedZoom = 1,
   isScrolling = false,
-  shouldPrefetch = true,
   movingFast = false,
-  retain,
+  retain = false,
   priority = 0,
   annotations,
   highlightedAnnotationId,
@@ -115,50 +112,20 @@ export const PdfPage = memo(function PdfPage({
   inkKey = `${doc ? "doc" : "none"}:${locator}`,
   renderInkOverlay,
 }: PdfPageProps) {
-  const effectiveKeep = keepAlive ?? retain ?? active;
+  const retained = active || retain;
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mountedCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scratchRef = useRef<HTMLCanvasElement | null>(null);
+  const previewRef = useRef<ImageData | null>(null);
   const textLayerRef = useRef<HTMLDivElement | null>(null);
   const priorityRef = useRef(priority);
-  const readerThemeRef = useRef(readerTheme);
-  const pendingRenderRef = useRef<Promise<void> | null>(null);
+  const paintQueuedRef = useRef(false);
   const evictedRef = useRef(false);
   const retryCountRef = useRef(0);
-  const canvasPaintedKeyRef = useRef("");
-  const canvasInFlightKeyRef = useRef("");
-  const canvasControllerRef = useRef<AbortController | null>(null);
-  const canvasRenderTaskRef = useRef<{ cancel: () => void; promise?: Promise<void> } | null>(null);
-  const canvasRetryTimerRef = useRef<number | undefined>(undefined);
-  const prevCanvasScopeRef = useRef<{ doc: PdfDocument; locator: number } | null>(null);
   const textLayerRenderedKeyRef = useRef("");
   const textLayerInFlightKeyRef = useRef("");
   const textLayerControllerRef = useRef<AbortController | null>(null);
   const textLayerTaskRef = useRef<{ cancel: () => void } | null>(null);
-  const prevTextScopeRef = useRef<{ doc: PdfDocument; locator: number } | null>(null);
-  const [canvasMounted, setCanvasMounted] = useState(() => active && effectiveKeep);
-  const [prevCanvasMountScope, setPrevCanvasMountScope] = useState(() => ({
-    doc,
-    materialId,
-    locator,
-  }));
-  if (
-    prevCanvasMountScope.doc !== doc ||
-    prevCanvasMountScope.materialId !== materialId ||
-    prevCanvasMountScope.locator !== locator
-  ) {
-    setPrevCanvasMountScope({ doc, materialId, locator });
-    setCanvasMounted(active && effectiveKeep);
-  } else if (!effectiveKeep && canvasMounted) {
-    setCanvasMounted(false);
-  } else if (active && effectiveKeep && !canvasMounted) {
-    setCanvasMounted(true);
-  }
-  const showCanvas = active || (effectiveKeep && canvasMounted);
-  // Whether this page was ever drawn, ink-measured, or measured for pictures, so only those are handed back.
-  const renderedRef = useRef(false);
-  const measuredRef = useRef(false);
-  const picturesMeasuredRef = useRef(false);
   const [ratio, setRatio] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [renderNonce, setRenderNonce] = useState(0);
@@ -178,41 +145,39 @@ export const PdfPage = memo(function PdfPage({
     () => cropLayout(width, ratio ?? fallbackRatio, inkBox, cropMargins),
     [width, ratio, fallbackRatio, inkBox, cropMargins],
   );
-  const [settledFullWidth, setSettledFullWidth] = useState<number>(() =>
-    layout.fullWidth > 0 ? layout.fullWidth : 0,
-  );
-
+  // A zoom arriving from the document has already settled. Only raw pane
+  // resizes need a local debounce, with the last pixels stretched via CSS.
+  const [rasterSize, setRasterSize] = useState({
+    width: layout.fullWidth, zoom: committedZoom,
+  });
+  const zoomCommitted = committedZoom !== rasterSize.zoom;
+  const settledFullWidth = zoomCommitted ? layout.fullWidth : rasterSize.width;
   useEffect(() => {
-    if (layout.fullWidth <= 0) return;
-    if (
-      settledFullWidth === 0 ||
-      canvasRef.current?.dataset.readerPdfPainted !== "true"
-    ) {
-      setSettledFullWidth(layout.fullWidth);
+    if (!zoomCommitted && layout.fullWidth === rasterSize.width) return;
+    const commit = () => setRasterSize({ width: layout.fullWidth, zoom: committedZoom });
+    if (zoomCommitted || !active || !canvasRef.current?.dataset.readerPdfPainted) {
+      commit();
       return;
     }
-    if (settledFullWidth === layout.fullWidth) return;
-    const timer = window.setTimeout(() => {
-      setSettledFullWidth(layout.fullWidth);
-    }, 120);
+    const timer = window.setTimeout(commit, PANE_RESIZE_SETTLE_MS);
     return () => window.clearTimeout(timer);
-  }, [layout.fullWidth, settledFullWidth]);
+  }, [active, committedZoom, zoomCommitted, layout.fullWidth, rasterSize.width]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const promoted = priorityRef.current > 0 && priority === 0;
     priorityRef.current = priority;
-    pdfVram.setPriority(mountedCanvasRef.current ?? canvasRef.current, priority);
-    if (active && evictedRef.current && priority <= 0) {
+    pdfVram.setPriority(canvasRef.current, priority);
+    pdfVram.setPriority(scratchRef.current, priority);
+    // A queued neighbour is suspended while scrolling. Promote that job
+    // immediately without restarting an already running or finished paint.
+    if (active && priority === 0 && (evictedRef.current || (promoted && paintQueuedRef.current))) {
       evictedRef.current = false;
       retryCountRef.current = 0;
       setRenderNonce(n => n + 1);
     }
   }, [active, priority]);
 
-  useEffect(() => {
-    readerThemeRef.current = readerTheme;
-  }, [readerTheme]);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     retryCountRef.current = 0;
     evictedRef.current = false;
   }, [doc, locator, active, settledFullWidth]);
@@ -234,7 +199,6 @@ export const PdfPage = memo(function PdfPage({
   useEffect(() => {
     if (!active || !cropMargins || inkBox !== undefined) return;
     let cancelled = false;
-    measuredRef.current = true;
     const controller = new AbortController();
     pdfScheduler
       .run("idle", priorityRef.current, controller.signal, async () => {
@@ -256,295 +220,146 @@ export const PdfPage = memo(function PdfPage({
     };
   }, [active, cropMargins, inkBox, doc, locator, inkKey]);
 
-  const canvasTargetKey = `${materialId ?? ""}:${locator}:${settledFullWidth}:${hideEmbeddedAnnotations ? 1 : 0}:${renderNonce}`;
-
-  // Effect A: lifecycle owner for the canvas render task & VRAM; never tears down on active/isScrolling/movingFast/priority toggles.
-  useEffect(() => {
-    const prev = prevCanvasScopeRef.current;
-    if (prev && (prev.doc !== doc || prev.locator !== locator)) {
-      canvasPaintedKeyRef.current = "";
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!active || !canvas) return;
+    if (previewRef.current) {
+      pdfVram.showPreview(canvas, previewRef.current, priorityRef.current, () => {});
     }
-    prevCanvasScopeRef.current = { doc, locator };
-
-    if (!effectiveKeep || settledFullWidth <= 0) {
-      canvasPaintedKeyRef.current = "";
-      canvasInFlightKeyRef.current = "";
-      if (canvasRetryTimerRef.current !== undefined) {
-        window.clearTimeout(canvasRetryTimerRef.current);
-        canvasRetryTimerRef.current = undefined;
-      }
-      canvasControllerRef.current?.abort();
-      canvasControllerRef.current = null;
-      try {
-        canvasRenderTaskRef.current?.cancel();
-      } catch {
-        // Already settled.
-      }
-      canvasRenderTaskRef.current = null;
-      const target = mountedCanvasRef.current ?? canvasRef.current;
-      if (target) delete target.dataset.readerPdfPainted;
-      pdfVram.release(target);
-      mountedCanvasRef.current = null;
-      return;
-    }
-
-    if (
-      canvasPaintedKeyRef.current &&
-      canvasPaintedKeyRef.current !== canvasTargetKey
-    ) {
-      canvasPaintedKeyRef.current = "";
-    }
-
+    // Capture this node. React clears canvasRef before passive unmount effects.
     return () => {
-      if (canvasRetryTimerRef.current !== undefined) {
-        window.clearTimeout(canvasRetryTimerRef.current);
-        canvasRetryTimerRef.current = undefined;
+      // A reversal can precede the first idle slot. Capture at most once
+      // before dropping a painted surface, even if idle work is still gated.
+      if (!previewRef.current && canvas.dataset.readerPdfPainted === "true") {
+        previewRef.current = pdfVram.readPreview(canvas);
       }
-      canvasControllerRef.current?.abort();
-      canvasControllerRef.current = null;
-      try {
-        canvasRenderTaskRef.current?.cancel();
-      } catch {
-        // Already settled.
-      }
-      canvasRenderTaskRef.current = null;
-      canvasInFlightKeyRef.current = "";
-      const target = mountedCanvasRef.current ?? canvasRef.current;
-      if (target) delete target.dataset.readerPdfPainted;
-      pdfVram.release(target);
-      mountedCanvasRef.current = null;
+      pdfVram.release(canvas);
     };
-  }, [
-    doc,
-    materialId,
-    locator,
-    settledFullWidth,
-    hideEmbeddedAnnotations,
-    renderNonce,
-    effectiveKeep,
-    canvasTargetKey,
-  ]);
+  }, [active, doc, materialId, locator, hideEmbeddedAnnotations]);
 
-  // Effect B: start canvas render when active and ready; active/isScrolling/movingFast/priority never cancel painted or in-flight work.
-  useEffect(() => {
-    if (!active || !effectiveKeep || settledFullWidth <= 0 || awaitingInk) return;
-    if (
-      settledFullWidth !== layout.fullWidth &&
-      canvasRef.current?.dataset.readerPdfPainted !== "true"
-    ) {
-      return;
-    }
-    if (
-      canvasPaintedKeyRef.current === canvasTargetKey ||
-      canvasInFlightKeyRef.current === canvasTargetKey
-    ) {
-      return;
-    }
-    const alreadyPainted = canvasRef.current?.dataset.readerPdfPainted === "true";
-    if (isScrolling) {
-      if (priority > 0) return;
-      if (alreadyPainted || movingFast) return;
-    }
-    if (shouldPrefetch === false && priority === 1) return;
+  // Invalidate the CPU preview on identity or rendering-policy changes.
+  // Scaling does not change content. At 320px per edge this is ≤400 KiB/page.
+  useLayoutEffect(() => () => {
+    previewRef.current = null;
+  }, [doc, materialId, locator, hideEmbeddedAnnotations, retained]);
+
+  const readyToPaint = !awaitingInk && settledFullWidth > 0 && settledFullWidth === layout.fullWidth;
+
+  // A job owns only its scratch surface. Priority changes, theme switches and
+  // scrolling do not discard the displayed frame or restart a running job.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!active || !canvas || !readyToPaint) return;
 
     const controller = new AbortController();
-    canvasControllerRef.current = controller;
-    canvasInFlightKeyRef.current = canvasTargetKey;
-    const paintTarget = canvasRef.current;
-    if (paintTarget) {
-      mountedCanvasRef.current = paintTarget;
-      delete paintTarget.dataset.readerPdfPainted;
-    }
-    setFailed(false);
-
-    const isAborted = () =>
-      controller.signal.aborted || canvasControllerRef.current !== controller;
-
-    (async () => {
+    const { signal } = controller;
+    let task: { cancel: () => void; promise: Promise<void> } | undefined;
+    let scratch: HTMLCanvasElement | null = null;
+    let retryTimer: number | undefined;
+    const cancelPaint = () => {
       try {
-        const page = await pdfPageCache(doc).get(locator);
-        renderedRef.current = true;
-        if (isAborted()) return;
-
-        const base = page.getViewport({ scale: 1 });
-        if (base.width > 0) {
-          setRatio(base.height / base.width);
-        }
-        const scale = settledFullWidth / base.width;
-        const viewport = page.getViewport({ scale });
-
-        const paintCanvas = async () => {
-          const canvas = canvasRef.current;
-          if (!canvas || isAborted()) return;
-          // Wait briefly for a previously cancelled render to unwind so VRAM stays
-          // bounded; because each pdf.js render() targets its own isolated scratch
-          // canvas, overlapping renders can never corrupt the visible page canvas or
-          // trigger pdf.js's "Cannot use the same canvas" error.
-          if (pendingRenderRef.current) {
-            await Promise.race([
-              pendingRenderRef.current,
-              new Promise<void>(resolve => window.setTimeout(resolve, 250)),
-            ]);
-          }
-          if (isAborted() || canvasRef.current !== canvas) return;
-          const desired = canvasPixelRatio(
-            viewport.width,
-            viewport.height,
-            outputScale(),
-          );
-          const currentPriority = priorityRef.current;
-          const dpr = pdfVram.reserve(
-            canvas,
-            viewport.width,
-            viewport.height,
-            desired,
-            readerThemeRef.current !== "auto" ||
-              document.documentElement.matches(
-                '[data-pdf-ink="adaptive"][data-theme-mode="dark"]',
-              )
-              ? 2
-              : 1,
-            currentPriority,
-            () => {
-              canvasRenderTaskRef.current?.cancel();
-              delete canvas.dataset.readerPdfPainted;
-              canvasPaintedKeyRef.current = "";
-              evictedRef.current = true;
-            },
-          );
-          if (!dpr) {
-            throw new Error("PDF canvas VRAM budget unavailable");
-          }
-          const targetWidth = Math.max(1, Math.floor(viewport.width * dpr));
-          const targetHeight = Math.max(1, Math.floor(viewport.height * dpr));
-          const scratch = document.createElement("canvas");
-          scratch.width = targetWidth;
-          scratch.height = targetHeight;
-          // `canvas` only, never alongside `canvasContext`: pdf.js documents the
-          // context parameter as backwards-compatibility requiring
-          // `canvas: null`, and passing both is an unsupported combination.
-          const task = page.render({
-            canvas: scratch,
-            viewport,
-            transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
-            annotationMode: hideEmbeddedAnnotations ? 0 : 1,
-          }) as unknown as { cancel: () => void; promise: Promise<void> };
-          canvasRenderTaskRef.current = task;
-          const settled = task.promise.then(
-            () => undefined,
-            () => undefined,
-          );
-          pendingRenderRef.current = settled;
-          try {
-            await task.promise;
-            if (!isAborted() && canvasRef.current === canvas) {
-              canvas.width = targetWidth;
-              canvas.height = targetHeight;
-              canvas.style.width = "100%";
-              canvas.style.height = "100%";
-              const ctx = canvas.getContext("2d", { alpha: false });
-              if (ctx && typeof ctx.drawImage === "function") {
-                if (typeof ctx.fillRect === "function") {
-                  ctx.fillStyle = "#ffffff";
-                  ctx.fillRect(0, 0, targetWidth, targetHeight);
-                }
-                ctx.drawImage(scratch, 0, 0);
-              }
-              evictedRef.current = false;
-              canvas.dataset.readerPdfPainted = "true";
-              canvasPaintedKeyRef.current = canvasTargetKey;
-            }
-          } finally {
-            // Release offscreen scratch backing store immediately.
-            scratch.width = 0;
-            scratch.height = 0;
-            if (pendingRenderRef.current === settled) {
-              pendingRenderRef.current = null;
-            }
-          }
-        };
-
-        const currentPriority = priorityRef.current;
-        const [canvasOutcome] = await Promise.allSettled([
-          pdfScheduler.run("canvas", currentPriority, controller.signal, paintCanvas),
-        ]);
-        if (isAborted()) return;
-        const canvasPainted =
-          canvasOutcome.status === "fulfilled" &&
-          canvasRef.current?.dataset.readerPdfPainted === "true";
-        if (canvasPainted) {
-          retryCountRef.current = 0;
-          evictedRef.current = false;
-          setFailed(false);
-          return;
-        }
-        const reasonName =
-          canvasOutcome.status === "rejected"
-            ? ((canvasOutcome.reason as { name?: string } | null)?.name ?? "")
-            : "";
-        if (reasonName === "RenderingCancelledException") {
-          // If evicted while still the primary visible page, schedule a clean repaint.
-          if (evictedRef.current && priorityRef.current <= 0 && retryCountRef.current < 2) {
-            retryCountRef.current += 1;
-            canvasRetryTimerRef.current = window.setTimeout(() => {
-              canvasRetryTimerRef.current = undefined;
-              if (!controller.signal.aborted) setRenderNonce(n => n + 1);
-            }, 180 * retryCountRef.current);
-          }
-          return;
-        }
-        if (retryCountRef.current < 2) {
-          retryCountRef.current += 1;
-          pdfPageCache(doc).release(locator);
-          canvasRetryTimerRef.current = window.setTimeout(() => {
-            canvasRetryTimerRef.current = undefined;
-            if (!controller.signal.aborted) setRenderNonce(n => n + 1);
-          }, 200 * retryCountRef.current);
-          return;
-        }
-        setFailed(true);
-      } catch (error) {
-        // pdf.js throws RenderingCancelledException on a cancelled task — that
-        // is the normal path when scrolling, not a failure to report.
-        const name = (error as { name?: string } | null)?.name ?? "";
-        if (!isAborted() && name !== "RenderingCancelledException") {
-          if (retryCountRef.current < 2) {
-            retryCountRef.current += 1;
-            pdfPageCache(doc).release(locator);
-            canvasRetryTimerRef.current = window.setTimeout(() => {
-              canvasRetryTimerRef.current = undefined;
-              if (!controller.signal.aborted) setRenderNonce(n => n + 1);
-            }, 200 * retryCountRef.current);
-          } else {
-            setFailed(true);
-          }
-        }
-      } finally {
-        if (canvasInFlightKeyRef.current === canvasTargetKey) {
-          canvasInFlightKeyRef.current = "";
-        }
-        if (canvasControllerRef.current === controller) {
-          canvasControllerRef.current = null;
-          canvasRenderTaskRef.current = null;
-        }
+        task?.cancel();
+      } catch {
+        // pdf.js can already have settled this task.
       }
-    })();
+      task = undefined;
+      pdfVram.release(scratch);
+      if (scratchRef.current === scratch) scratchRef.current = null;
+      scratch = null;
+    };
+    const onEvict = () => {
+      evictedRef.current = true;
+      if (priorityRef.current === 0 && canvasRef.current === canvas) {
+        setRenderNonce(n => n + 1);
+      }
+    };
+
+    setFailed(false);
+    paintQueuedRef.current = true;
+    void pdfScheduler.run("canvas", priorityRef.current, signal, async () => {
+      paintQueuedRef.current = false;
+      const page = await pdfPageCache(doc).get(locator);
+      signal.throwIfAborted();
+      const base = page.getViewport({ scale: 1 });
+      if (base.width > 0) setRatio(base.height / base.width);
+      const viewport = page.getViewport({ scale: settledFullWidth / base.width });
+      const desired = canvasPixelRatio(viewport.width, viewport.height, outputScale());
+
+      const surface = document.createElement("canvas");
+      scratch = scratchRef.current = surface;
+      const dpr = pdfVram.reservePaint(
+        canvas, surface, viewport.width, viewport.height, desired, priorityRef.current,
+        () => {
+          controller.abort();
+          cancelPaint();
+          onEvict();
+        },
+      );
+      if (!dpr) {
+        cancelPaint();
+        // A neighbour can be too expensive at high zoom. Preserve its parsed
+        // page and retry on promotion instead of showing a false PDF error.
+        if (priorityRef.current > 0) {
+          evictedRef.current = true;
+          return;
+        }
+        throw new Error("PDF canvas VRAM budget unavailable");
+      }
+
+      // Each task paints into a different surface. A late cancellation cannot
+      // overwrite a newer paint or trip pdf.js's same-canvas check.
+      task = page.render({
+        canvas: surface,
+        viewport,
+        transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
+        annotationMode: hideEmbeddedAnnotations ? 0 : 1,
+      });
+      await task.promise;
+      task = undefined;
+      signal.throwIfAborted();
+      if (canvasRef.current !== canvas || scratch !== surface) return;
+      if (!pdfVram.commitPaint(surface, canvas, onEvict)) {
+        throw new Error("PDF paint lost its reservation");
+      }
+      scratch = scratchRef.current = null;
+      canvas.dataset.readerPdfPainted = "true";
+      retryCountRef.current = 0;
+      evictedRef.current = false;
+
+      if (!previewRef.current) {
+        // Prefer an idle readback and reuse it across later zooms.
+        void pdfScheduler.run("idle", 3, signal, async () => {
+          if (!signal.aborted && canvas.dataset.readerPdfPainted === "true") {
+            previewRef.current = pdfVram.readPreview(canvas);
+          }
+        }).catch(() => {});
+      }
+    }).catch(() => {
+      if (signal.aborted) return;
+      // A scheduler timeout can precede pdf.js settling. Revoke the job and
+      // free its reservation even when cancel() never resolves the promise.
+      controller.abort();
+      cancelPaint();
+      if (retryCountRef.current >= 2) {
+        setFailed(true);
+        return;
+      }
+      retryCountRef.current += 1;
+      pdfPageCache(doc).release(locator);
+      retryTimer = window.setTimeout(() => {
+        setRenderNonce(n => n + 1);
+      }, 200 * retryCountRef.current);
+    });
+
+    return () => {
+      paintQueuedRef.current = false;
+      window.clearTimeout(retryTimer);
+      controller.abort();
+      cancelPaint();
+    };
   }, [
-    doc,
-    materialId,
-    locator,
-    active,
-    effectiveKeep,
-    isScrolling,
-    shouldPrefetch,
-    movingFast,
-    priority,
-    awaitingInk,
-    settledFullWidth,
-    layout.fullWidth,
-    hideEmbeddedAnnotations,
-    renderNonce,
-    canvasTargetKey,
+    doc, materialId, locator, active, readyToPaint, settledFullWidth,
+    hideEmbeddedAnnotations, renderNonce,
   ]);
 
   // Recover automatically if the canvas context is lost or its backing store
@@ -568,7 +383,7 @@ export const PdfPage = memo(function PdfPage({
         return;
       }
       retryCountRef.current += 1;
-      canvasPaintedKeyRef.current = "";
+
       delete canvas.dataset.readerPdfPainted;
       pdfPageCache(doc).release(locator);
       setRenderNonce(n => n + 1);
@@ -605,86 +420,43 @@ export const PdfPage = memo(function PdfPage({
     };
   }, [active, doc, locator]);
 
-  const textTargetKey = `${materialId ?? ""}:${locator}:${settledFullWidth}:${renderNonce}`;
+  const textTargetKey = `${materialId ?? ""}:${locator}:${settledFullWidth}`;
   const isPrimaryTextTarget = active && (priority === 0 || priority === 2);
 
-  // Primary-only .textLayer cleanup: non-primary pages cancel in-flight text work and clear DOM spans.
-  useEffect(() => {
-    if (isPrimaryTextTarget) return;
+  // Completed text survives demotion. An unfinished layer (including OCR)
+  // belongs only to this page, scale and document.
+  const clearTextLayer = useCallback((container: HTMLDivElement | null) => {
     textLayerControllerRef.current?.abort();
     textLayerControllerRef.current = null;
     try {
       textLayerTaskRef.current?.cancel();
     } catch {
-      // Already settled.
+      // pdf.js may have already settled this task.
     }
     textLayerTaskRef.current = null;
     textLayerInFlightKeyRef.current = "";
     textLayerRenderedKeyRef.current = "";
-    const container = textLayerRef.current;
     if (container) {
       container.replaceChildren();
       delete container.dataset.syntheticTextLayer;
       delete container.dataset.emptyTextLayer;
     }
-  }, [isPrimaryTextTarget]);
+  }, []);
 
-  // Lifecycle owner for the text layer: cancels in-flight work ONLY when scope, width, or keepAlive state changes.
-  useEffect(() => {
-    const prev = prevTextScopeRef.current;
-    if (prev && (prev.doc !== doc || prev.locator !== locator)) {
-      textLayerRenderedKeyRef.current = "";
-    }
-    prevTextScopeRef.current = { doc, locator };
+  useLayoutEffect(() => {
+    const container = textLayerRef.current;
+    return () => clearTextLayer(container);
+  }, [doc, textTargetKey, retained, awaitingInk, clearTextLayer]);
 
-    if (!effectiveKeep || awaitingInk || settledFullWidth <= 0) {
-      textLayerRenderedKeyRef.current = "";
-      textLayerControllerRef.current?.abort();
-      textLayerControllerRef.current = null;
-      try {
-        textLayerTaskRef.current?.cancel();
-      } catch {
-        // Already settled.
-      }
-      textLayerTaskRef.current = null;
-      textLayerInFlightKeyRef.current = "";
-      return;
-    }
-
-    if (
-      textLayerRenderedKeyRef.current &&
-      textLayerRenderedKeyRef.current !== textTargetKey
-    ) {
-      textLayerRenderedKeyRef.current = "";
-    }
-
-    return () => {
-      textLayerControllerRef.current?.abort();
-      textLayerControllerRef.current = null;
-      try {
-        textLayerTaskRef.current?.cancel();
-      } catch {
-        // Already settled.
-      }
-      textLayerTaskRef.current = null;
-      textLayerInFlightKeyRef.current = "";
-    };
-  }, [
-    doc,
-    materialId,
-    locator,
-    settledFullWidth,
-    effectiveKeep,
-    awaitingInk,
-    renderNonce,
-    textTargetKey,
-  ]);
+  useLayoutEffect(() => {
+    if (!active && textLayerControllerRef.current) clearTextLayer(textLayerRef.current);
+  }, [active, clearTextLayer]);
 
   // Trigger text layer rendering only on the primary visible (or jump target) page.
   useEffect(() => {
     if (
       !isPrimaryTextTarget ||
-      !effectiveKeep ||
+      !retained ||
       settledFullWidth <= 0 ||
       awaitingInk
     ) {
@@ -707,10 +479,18 @@ export const PdfPage = memo(function PdfPage({
     const controller = new AbortController();
     textLayerControllerRef.current = controller;
     textLayerInFlightKeyRef.current = textTargetKey;
+    const finishText = () => {
+      if (controller.signal.aborted || textLayerControllerRef.current !== controller) return;
+      textLayerRenderedKeyRef.current = textTargetKey;
+      textLayerInFlightKeyRef.current = "";
+      textLayerControllerRef.current = null;
+      textLayerTaskRef.current = null;
+    };
 
     void pdfScheduler
       .run("text", priorityRef.current, controller.signal, async () => {
         const pdfjs = await loadPdfjs();
+        if (controller.signal.aborted) return;
         const page = await pdfPageCache(doc).get(locator);
         if (controller.signal.aborted) return;
         const base = page.getViewport({ scale: 1 });
@@ -726,13 +506,9 @@ export const PdfPage = memo(function PdfPage({
         container.style.setProperty("--total-scale-factor", String(scale));
         if (textContent.items.length === 0) {
           container.dataset.emptyTextLayer = "true";
-          if (
-            !controller.signal.aborted &&
-            textLayerControllerRef.current === controller
-          ) {
-            textLayerRenderedKeyRef.current = textTargetKey;
-          }
           if (materialId) {
+            // Keep the text lane free during the network request. The layer
+            // becomes reusable only after its optional OCR has finished.
             void fetchPageOcrBlocks(materialId, locator, {
               signal: controller.signal,
             })
@@ -836,8 +612,11 @@ export const PdfPage = memo(function PdfPage({
                 }
               })
               .catch(() => {
-                // Ignore aborted OCR fetch.
-              });
+                // An empty layer remains usable if OCR is unavailable.
+              })
+              .finally(finishText);
+          } else {
+            finishText();
           }
           return;
         }
@@ -848,24 +627,11 @@ export const PdfPage = memo(function PdfPage({
         });
         textLayerTaskRef.current = layer as unknown as { cancel: () => void };
         await layer.render();
-        if (
-          !controller.signal.aborted &&
-          textLayerControllerRef.current === controller
-        ) {
-          textLayerRenderedKeyRef.current = textTargetKey;
-        }
+        finishText();
       })
       .catch(() => {
-        // Ignore cancelled text layer task during rapid scrolling
-      })
-      .finally(() => {
-        if (textLayerInFlightKeyRef.current === textTargetKey) {
-          textLayerInFlightKeyRef.current = "";
-        }
-        if (textLayerControllerRef.current === controller) {
-          textLayerControllerRef.current = null;
-          textLayerTaskRef.current = null;
-        }
+        // Revoke a timed-out task before it can publish stale spans.
+        if (textLayerControllerRef.current === controller) clearTextLayer(textLayerRef.current);
       });
   }, [
     doc,
@@ -875,13 +641,13 @@ export const PdfPage = memo(function PdfPage({
     layout.fullWidth,
     active,
     isPrimaryTextTarget,
-    effectiveKeep,
+    retained,
     awaitingInk,
     movingFast,
     isScrolling,
     priority,
-    renderNonce,
     textTargetKey,
+    clearTextLayer,
   ]);
 
   // Measure picture hotspots only for the settled primary active page so large
@@ -890,7 +656,6 @@ export const PdfPage = memo(function PdfPage({
   useEffect(() => {
     if (!active || priority > 0 || movingFast || isScrolling || imageBoxesMeasured) return;
     let cancelled = false;
-    picturesMeasuredRef.current = true;
     const controller = new AbortController();
     pdfScheduler
       .run("idle", priorityRef.current, controller.signal, async () => {
@@ -913,85 +678,11 @@ export const PdfPage = memo(function PdfPage({
     };
   }, [doc, locator, inkKey, active, priority, movingFast, isScrolling, imageBoxesMeasured]);
 
-  // Free the canvas bitmap and text layer only when the page leaves the keepAlive window.
+  // release() only looks up cached pages. It never loads one for cleanup.
   useEffect(() => {
-    if (effectiveKeep) return;
-    canvasPaintedKeyRef.current = "";
-    pdfVram.release(mountedCanvasRef.current ?? canvasRef.current);
-    mountedCanvasRef.current = null;
-    textLayerRenderedKeyRef.current = "";
-    const container = textLayerRef.current;
-    if (container) {
-      container.replaceChildren();
-      delete container.dataset.syntheticTextLayer;
-      delete container.dataset.emptyTextLayer;
-    }
-  }, [effectiveKeep]);
-
-  // The bitmap is only half of it: pdf.js keeps each page's decoded images
-  // and operator list until told to let go — tens of MB a page for a scan.
-  useEffect(() => {
-    // `cleanup` waits for a cancelled render to settle before it frees.
-    // Only pages that were drawn or measured: asking for the rest would load them.
-    if (
-      effectiveKeep ||
-      !(
-        renderedRef.current ||
-        measuredRef.current ||
-        picturesMeasuredRef.current
-      )
-    ) {
-      return;
-    }
-    pdfPageCache(doc).release(locator);
-    renderedRef.current =
-      measuredRef.current =
-      picturesMeasuredRef.current =
-        false;
-  }, [effectiveKeep, doc, locator]);
-
-  useEffect(
-    () => () => {
-      if (canvasRetryTimerRef.current !== undefined) {
-        window.clearTimeout(canvasRetryTimerRef.current);
-        canvasRetryTimerRef.current = undefined;
-      }
-      canvasControllerRef.current?.abort();
-      canvasControllerRef.current = null;
-      try {
-        canvasRenderTaskRef.current?.cancel();
-      } catch {
-        // Already settled.
-      }
-      canvasRenderTaskRef.current = null;
-      canvasPaintedKeyRef.current = "";
-      canvasInFlightKeyRef.current = "";
-      textLayerRenderedKeyRef.current = "";
-      textLayerControllerRef.current?.abort();
-      textLayerControllerRef.current = null;
-      try {
-        textLayerTaskRef.current?.cancel();
-      } catch {
-        // Already settled.
-      }
-      textLayerTaskRef.current = null;
-      textLayerInFlightKeyRef.current = "";
-      pdfVram.release(mountedCanvasRef.current ?? canvasRef.current);
-      mountedCanvasRef.current = null;
-      if (
-        renderedRef.current ||
-        measuredRef.current ||
-        picturesMeasuredRef.current
-      ) {
-        pdfPageCache(doc).release(locator);
-        renderedRef.current =
-          measuredRef.current =
-          picturesMeasuredRef.current =
-            false;
-      }
-    },
-    [doc, locator],
-  );
+    if (!retained) return;
+    return () => pdfPageCache(doc).release(locator);
+  }, [doc, locator, retained]);
 
   const pageAnnotations = useMemo(
     () => annotations.filter(a => a.locator === locator),
@@ -1017,7 +708,7 @@ export const PdfPage = memo(function PdfPage({
               : undefined,
         }}
       >
-        {showCanvas && <canvas ref={canvasRef} className="block h-full w-full" />}
+        {active && <canvas ref={canvasRef} width={0} height={0} className="block h-full w-full" />}
         {/* Picture hotspots sit UNDER the text layer so selectable text retains priority. */}
         {onImageClick && imageBoxes.length > 0 && (
           <div className="pointer-events-none absolute inset-0">
@@ -1062,12 +753,12 @@ export const PdfPage = memo(function PdfPage({
           active,
         })}
       </div>
-      {!showCanvas && (
+      {!active && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span className="font-mono text-[12px] text-[var(--muted-foreground)]">{locator}</span>
         </div>
       )}
-      {failed && (
+      {active && failed && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[color-mix(in_srgb,var(--card)_92%,transparent)] px-6 text-center">
           <span className="text-[12px] text-[var(--muted-foreground)]">
             {t("This page could not be rendered.")}
@@ -1077,7 +768,6 @@ export const PdfPage = memo(function PdfPage({
             onClick={() => {
               retryCountRef.current = 0;
               evictedRef.current = false;
-              canvasPaintedKeyRef.current = "";
               pdfPageCache(doc).release(locator);
               setFailed(false);
               setRenderNonce(n => n + 1);

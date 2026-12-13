@@ -46,8 +46,8 @@
 }
 
 .dt-studio-rail-label {
-  font-size: 11px;
-  line-height: 1.15;
+  font-size: var(--dt-text-caption);
+  line-height: var(--dt-leading-caption);
   font-weight: 500;
   letter-spacing: 0.01em;
   max-width: 100%;
@@ -271,11 +271,18 @@ html[data-desktop-shell="true"] :is(.dt-studio-header, .dt-mobile-toolbar, .read
   -webkit-app-region: drag;
 }
 
-html[data-desktop-shell="true"] [data-no-drag="true"],
-html[data-desktop-shell="true"] [data-no-drag="true"] *,
-html[data-desktop-shell="true"] .dt-popover,
-html[data-desktop-shell="true"] .dt-popover *,
-html[data-desktop-shell="true"] :is(button, a, input, select, textarea, label, summary, [role="menu"], [role="menu"] *, [role="menuitem"], [role="menuitemradio"], [role="button"], [role="tab"], [role="combobox"], [role="switch"]) {
+/* Let blank title space drag. Keep controls, portaled menus and their
+   descendants interactive without disabling drag for whole action rows. */
+html[data-desktop-shell="true"] :is(
+  [data-no-drag="true"], .dt-popover, button, a, input, select, textarea, label, summary,
+  [contenteditable="true"], [role="menu"], [role="dialog"], [role="alertdialog"],
+  [role="menuitem"], [role="menuitemradio"], [role="button"], [role="tab"],
+  [role="combobox"], [role="switch"], [role="listbox"]
+),
+html[data-desktop-shell="true"] :is(
+  [data-no-drag="true"], .dt-popover, [role="menu"], [role="dialog"], [role="alertdialog"],
+  [role="listbox"], button, a
+) * {
   -webkit-app-region: no-drag;
 }
 
@@ -284,17 +291,9 @@ html[data-desktop-shell="true"][data-desktop-overlay="true"] :is(.dt-studio-head
   padding-inline-end: 144px;
 }
 
-/* Dark / Adaptive PDF Ink preparation (shared by F1-4 command & F2-2 PDF canvas) */
-html[data-pdf-ink="adaptive"][data-theme-mode="dark"] .dt-reader-scroll .dt-pdf-page[data-reader-theme="auto"] canvas[data-reader-pdf-painted] {
-  filter: invert(0.88) hue-rotate(180deg) brightness(0.88) contrast(0.92);
-}
-
-html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-reader-scroll .dt-pdf-page[data-reader-theme="auto"] {
-  background-color: var(--card);
-}
-
-html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-reader-scroll .dt-pdf-page[data-reader-theme="auto"] canvas[data-reader-pdf-painted] {
-  filter: brightness(0.86) contrast(0.96);
+/* Manual paper themes take precedence. Only auto follows adaptive dark ink. */
+html[data-pdf-ink="adaptive"][data-theme-mode="dark"] .dt-pdf-page[data-reader-theme="auto"] {
+  --reader-paper-filter: invert(0.88) hue-rotate(180deg) brightness(0.88) contrast(0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {
