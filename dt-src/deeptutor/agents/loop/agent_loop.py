@@ -1054,7 +1054,10 @@ class AgentLoop:
             model_metadata=model_meta if isinstance(model_meta, dict) else None,
             has_sources=has_sources,
             is_r1_retry=bool(reasoning_effort_override is not None),
-            visualizer_mode=(self.source == "visualize"),
+            visualizer_mode=(
+                self.source == "visualize"
+                or bool((ctx_meta or {}).get("_inline_visual_round_active"))
+            ),
             language=str(getattr(self.context, "language", "en") or "en"),
         )
 

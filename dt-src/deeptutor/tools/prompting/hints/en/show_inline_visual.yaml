@@ -1,5 +1,5 @@
-short_description: "Embed an interactive visual card inline alongside prose (pinnable to side canvas with stateful follow-ups)."
-when_to_use: "Call after visualize_guide for interactive widgets, geometry/plots, or diagrams; do not overdraw on plain text Q&A."
+short_description: "Embed a compact interactive visual card inline alongside prose (pinnable to side canvas with stateful follow-ups)."
+when_to_use: "After visualize_guide, submit compact HTML (~80-160 lines, with Reset button and 2-arg window.sendPrompt(question, {param: val})) or geometry JSON; skip for plain prose Q&A."
 input_format: "{\"title\":\"Title\",\"visualizer\":\"html\",\"loading_messages\":[\"Building...\"],\"description\":\"Cue\",\"alt_text\":\"Summary\",\"payload\":\"...\"}"
-guideline: "Write brief prose around the visual and invite one tweak; never repeat raw code."
+guideline: "Write brief natural prose around the visual and invite one tweak; never repeat raw code."
 phase: "action"

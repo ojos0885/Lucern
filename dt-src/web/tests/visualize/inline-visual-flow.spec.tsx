@@ -620,4 +620,39 @@ describe("Lucern v1.1.0 inline interactive visuals flow", () => {
     const segs = extractMessageSegments(events, "", { streaming: true });
     expect(segs.filter((s) => s.kind === "inline_visual")).toHaveLength(0);
   });
+
+  it("injects syntactically valid BRIDGE_SCRIPT that executes window.sendPrompt(text, state) cleanly", async () => {
+    const { prepareIframeHtml } = await import("@/lib/iframe-html");
+    const html = prepareIframeHtml("<!doctype html><html><head></head><body><div>hi</div></body></html>");
+    const match = html.match(/<script data-dt-bridge>([\s\S]*?)<\/script>/);
+    expect(match).not.toBeNull();
+    const bridgeCode = match![1];
+    // Compile with Function to guarantee zero SyntaxError (e.g. unescaped newlines inside regex literals)
+    const runner = new Function("window", "parent", "document", bridgeCode);
+    const posted: unknown[] = [];
+    const fakeWin: Record<string, unknown> = {
+      addEventListener: () => {},
+      dispatchEvent: () => true,
+      getComputedStyle: () => ({ backgroundColor: "transparent" }),
+    };
+    const fakeParent = { postMessage: (msg: unknown) => posted.push(msg) };
+    const fakeDoc = {
+      body: null,
+      documentElement: null,
+      addEventListener: () => {},
+      querySelector: () => null,
+    };
+    runner(fakeWin, fakeParent, fakeDoc);
+    expect(typeof fakeWin.sendPrompt).toBe("function");
+    (fakeWin.sendPrompt as (t: string, s?: Record<string, unknown>) => void)(
+      "为什么条纹变宽了？",
+      { lambda_nm: 650, note: "red\nshift", arr: [1, NaN, "a\nb"] },
+    );
+    expect(posted).toHaveLength(1);
+    expect(posted[0]).toEqual({
+      type: "dt:visualize-prompt",
+      text: "为什么条纹变宽了？",
+      state: { lambda_nm: 650, note: "red shift", arr: [1, "a b"] },
+    });
+  });
 });

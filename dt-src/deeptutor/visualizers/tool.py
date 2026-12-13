@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 from deeptutor.core.context import UnifiedContext
@@ -21,20 +22,61 @@ from .protocol import (
 from .registry import VisualizerRegistry, get_visualizer_registry
 
 _INLINE_VISUAL_BRIDGE_GUIDE_EN = (
-    "Inline Interactive Visual Contract:\n"
-    "- Put `title`, `visualizer`, and 1-3 short `loading_messages` before `payload` so the learner sees a calm loading skeleton while code streams.\n"
-    "- For interactive `html`: self-contained HTML/CSS/JS only (zero external CDN URLs); theme CSS vars (`--bg`, `--surface`, `--text`, `--border`, `--accent`) auto-sync with light/dark mode; `window.LUCERN_VIZ_KIT` + offline KaTeX are pre-injected.\n"
-    "- Stateful follow-up bridge: interactive buttons can call `window.sendPrompt(question, { paramName: currentValue })` to send both a follow-up question and the live slider/control state back to the chat composer.\n"
-    "- Precision geometry: for Euclidean/solid/analytic geometry figures, pass `visualizer=\"html\"` with a `lucern.geom.v1` or `motherboard_id` JSON payload so the deterministic solver compiles an exact SVG."
+    "Inline Interactive Visual Contract (keep HTML compact: ~80-160 lines total):\n"
+    "- Put `title`, `visualizer`, and 1-3 short `loading_messages` BEFORE `payload` so the learner sees a calm loading skeleton while code streams.\n"
+    "- For interactive `html`: self-contained `<!doctype html>` document with `<html>`, `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`, `<body>`, and `<script>` (zero external CDN URLs); use modern system fonts (never `Microsoft YaHei`/`SimSun`), `<label>`/`aria-label` on controls, a `Reset` button, and host CSS vars (`--dt-bg`, `--dt-surface`, `--dt-fg`, `--dt-border`, `--dt-accent` with light fallbacks); `window.LUCERN_VIZ_KIT` + offline KaTeX are pre-injected.\n"
+    "- Stateful follow-up bridge (REQUIRED when interactive controls exist): wire at least one button with the 2-argument form `window.sendPrompt(\"Concise question\", { paramName: currentNumericOrStringValue })` so the learner's live slider state travels back to the chat composer.\n"
+    "- Precision geometry: for Euclidean/solid/analytic geometry figures, pass `visualizer=\"html\"` with a `motherboard_id` or `lucern.geom.v1` JSON payload so the deterministic solver compiles an exact SVG."
 )
 
 _INLINE_VISUAL_BRIDGE_GUIDE_ZH = (
-    "内嵌交互图解规范要点：\n"
-    "- 调用 `show_inline_visual` 时先填 `title`、`visualizer` 和 1–3 条简短 `loading_messages`，再输出 `payload`，前端会在生成期间显示轻骨架提示。\n"
-    "- 交互式 `html` 必须自包含（禁止外部 CDN URL），使用语义色变量适配明暗主题；沙箱已预置 `window.LUCERN_VIZ_KIT` 与离线 KaTeX。\n"
-    "- 状态回传追问：交互控件的追问按钮可调用 `window.sendPrompt(问题文本, { 参数名: 当前值 })`，把当前滑块/参数快照一并回传给聊天框，形成「调参→追问→老师接着讲」闭环。\n"
-    "- 精确几何图：平面/立体/解析几何优先用 `visualizer=\"html\"` 提交 `lucern.geom.v1` 或 `motherboard_id` JSON，由几何主板拦截器确定性求解编译，避免手算坐标错位。"
+    "内嵌交互图解规范（保持紧凑精简：整段 HTML 约 80–160 行，勿过度堆砌）：\n"
+    "- 调用 `show_inline_visual` 时先填 `title`、`visualizer` 和 1–3 条简短 `loading_messages`，再输出 `payload`，前端会在生成期间显示轻骨架。\n"
+    "- 交互式 `html` 必须自包含完整 `<!doctype html>` 文档（含 `<html>`、`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`、`<body>`、`<script>`，禁外部 CDN URL），用现代无衬线字体（禁 `Microsoft YaHei`/`SimSun`）、控件 `<label>`/`aria-label` 与一个「重置 / Reset」按钮；配色用 `--dt-bg`/`--dt-surface`/`--dt-fg`/`--dt-border`/`--dt-accent`（带浅色回退值），沙箱已预置 `window.LUCERN_VIZ_KIT` 与离线 KaTeX。\n"
+    "- 状态回传追问（有滑块/控件时必配）：至少配 1 个追问按钮并务必传双参数 `window.sendPrompt(\"具体追问问题\", { 参数名: 当前实时数值 })`，把当前调参状态带回聊天框。\n"
+    "- 精确几何图：平面/立体/解析几何直接用 `visualizer=\"html\"` 提交 `motherboard_id` 或 `lucern.geom.v1` JSON，由几何主板拦截器确定性求解编译。"
 )
+
+_LEGACY_CJK_FONT_TOKEN_RE = re.compile(
+    r"""(?:\s*,\s*)?["']?(?:Microsoft YaHei|SimSun|STSong)["']?(?:\s*,\s*)?""",
+    re.IGNORECASE,
+)
+_FONT_FAMILY_DECL_RE = re.compile(r"(font-family\s*:\s*)([^;{}]+)", re.IGNORECASE)
+_HEAD_OPEN_RE = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
+_HTML_OPEN_RE = re.compile(r"<html(?:\s[^>]*)?>", re.IGNORECASE)
+
+
+def _normalize_inline_html_payload(raw_payload: str) -> str:
+    """Deterministically repair trivial HTML boilerplate omissions for inline visuals.
+
+    Leaves JSON geometry/motherboard payloads untouched, injects missing
+    ``<meta name="viewport">``, and strips legacy CJK font names inside
+    ``font-family`` declarations so otherwise valid interactive widgets pass on
+    attempt 1 without wasting an extra full-HTML regeneration round.
+    """
+    text = str(raw_payload or "").strip()
+    if not text or text.startswith("{"):
+        return text
+    lowered = text.lower()
+    if 'name="viewport"' not in lowered and "name='viewport'" not in lowered:
+        viewport_tag = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        if _HEAD_OPEN_RE.search(text):
+            text = _HEAD_OPEN_RE.sub(lambda m: f"{m.group(0)}\n{viewport_tag}", text, count=1)
+        elif _HTML_OPEN_RE.search(text):
+            text = _HTML_OPEN_RE.sub(
+                lambda m: f"{m.group(0)}\n<head>{viewport_tag}</head>", text, count=1
+            )
+
+    def _clean_font_decl(match: re.Match[str]) -> str:
+        prefix, value = match.group(1), match.group(2)
+        cleaned = _LEGACY_CJK_FONT_TOKEN_RE.sub(", ", value)
+        cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned).strip(" ,")
+        if not cleaned:
+            cleaned = 'system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif'
+        return f"{prefix}{cleaned}"
+
+    text = _FONT_FAMILY_DECL_RE.sub(_clean_font_decl, text)
+    return text
 
 
 def _is_offline_mode() -> bool:
@@ -314,6 +356,9 @@ class VisualizeGuideTool(BaseTool):
         )
 
     async def execute(self, **kwargs: Any) -> ToolResult:
+        context = kwargs.get("_visualize_context")
+        if isinstance(context, UnifiedContext) and isinstance(context.metadata, dict):
+            context.metadata["_inline_visual_round_active"] = True
         registry = kwargs.get("_visualizer_registry")
         if not isinstance(registry, VisualizerRegistry):
             registry = get_visualizer_registry()
@@ -374,20 +419,24 @@ class VisualizeGuideTool(BaseTool):
             f"- `{p.manifest.id}` ({p.manifest.display_name}): {p.manifest.description}"
             for p in plugins
         ]
-        html_plugin = next((p for p in plugins if p.manifest.id == "html"), None)
-        html_rules = ""
-        if html_plugin is not None:
-            html_rules = (
-                "\n\n### Default Interactive HTML Rules (`visualizer=\"html\"`)\n"
-                + html_plugin.manifest.prompt.strip()
-            )
+        inline_recipe = (
+            "\n\n### 内嵌交互 HTML 精简配方 (`visualizer=\"html\"`)\n"
+            "- 用简洁的 `<canvas>` 或内联 `<svg>` + 1–3 个滑块/切换按钮 + 1 个「重置」按钮 + 1 个带状态的追问按钮；代码尽量控制在 80–160 行，直接开工不要过度设计。\n"
+            "- 按钮示例：`btn.onclick = () => window.sendPrompt('当前参数下为什么会这样？', { zeta: +slider.value });`\n"
+            "- 仅需画几何图时直接调 `visualize_guide(kind=\"geometry\")` 获取主板 ID，不必手写复杂几何坐标。"
+            if zh
+            else "\n\n### Compact Inline HTML Recipe (`visualizer=\"html\"`)\n"
+            "- Build a crisp `<canvas>` or inline `<svg>` + 1–3 sliders/toggles + 1 `Reset` button + 1 stateful follow-up button; keep total HTML concise (~80–160 lines).\n"
+            "- Button snippet: `btn.onclick = () => window.sendPrompt('Why does this happen here?', { zeta: +slider.value });`\n"
+            "- For geometry figures, call `visualize_guide(kind=\"geometry\")` to pick a deterministic motherboard ID instead of hand-computing coordinates."
+        )
         content = (
             f"{bridge_guide}\n\n"
             "### Available Visualizers\n"
             + "\n".join(overview_lines)
             + "\n\nCall `visualize_guide(kind=\"geometry\")` for deterministic geometry motherboards, "
-            "or `visualize_guide(kind=\"<id>\")` for any specific format's full schema."
-            + html_rules
+            "or `visualize_guide(kind=\"<id>\")` for another format's full schema."
+            + inline_recipe
         )
         return ToolResult(
             content=content,
@@ -474,11 +523,14 @@ class ShowInlineVisualTool(BaseTool):
         )
 
         visualizer_id = str(kwargs.get("visualizer") or "").strip().lower()
+        raw_payload = str(kwargs.get("payload") or "")
+        if visualizer_id == "html":
+            raw_payload = _normalize_inline_html_payload(raw_payload)
         envelope, audit, error_result = _validate_and_build_envelope(
             context=context,
             registry=registry,
             visualizer_id=visualizer_id,
-            raw_payload=str(kwargs.get("payload") or ""),
+            raw_payload=raw_payload,
             title=str(kwargs.get("title") or ""),
             description=str(kwargs.get("description") or ""),
             alt_text=str(kwargs.get("alt_text") or ""),
@@ -494,6 +546,7 @@ class ShowInlineVisualTool(BaseTool):
         # Reset the per-visual repair counter once a visual commits so a
         # subsequent inline visual in the same turn gets its own repair budget.
         context.metadata["_inline_viz_repair_attempts"] = 0
+        context.metadata.pop("_inline_visual_round_active", None)
         envelope_dict = envelope.model_dump(mode="json")
         inline_list = context.metadata.setdefault("_inline_visuals", [])
         if isinstance(inline_list, list):

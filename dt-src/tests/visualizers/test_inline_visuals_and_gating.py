@@ -757,3 +757,129 @@ async def test_show_inline_visual_allows_optional_metadata_and_blocks_geogebra_o
     )
     assert offline_res.success is False
     assert "offline mode" in offline_res.content.lower()
+
+
+@pytest.mark.asyncio
+async def test_show_inline_visual_auto_repairs_missing_viewport_and_legacy_cjk_fonts() -> None:
+    """Live-probe regression: missing viewport meta and Microsoft YaHei auto-repair on attempt 1."""
+    tool = ShowInlineVisualTool()
+    reg = get_visualizer_registry()
+    ctx = UnifiedContext(user_message="画个阻尼振子交互图", language="zh", metadata={})
+    raw_html = """<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: "PingFang SC", "Microsoft YaHei", SimSun, sans-serif; margin: 0; }
+  </style>
+</head>
+<body>
+  <label for="z">阻尼比</label>
+  <input id="z" type="range" min="0" max="2" step="0.1" value="0.5">
+  <button type="button" id="rst">重置</button>
+  <button type="button" onclick="window.sendPrompt('为什么？', { zeta: 0.5 })">追问</button>
+  <script>document.getElementById('rst').onclick = () => {};</script>
+</body>
+</html>"""
+    res = await tool.execute(
+        visualizer="html",
+        title="阻尼演示",
+        payload=raw_html,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="zh",
+    )
+    assert res.success is True, res.content
+    envelope = (res.metadata or {}).get("inline_visual") or {}
+    rendered = str((envelope.get("payload") or {}).get("data") or "")
+    assert 'name="viewport"' in rendered
+    assert "Microsoft YaHei" not in rendered
+    assert "SimSun" not in rendered
+    assert ctx.metadata.get("_visualizer_audit", {}).get("attempts") == 1
+
+
+@pytest.mark.asyncio
+async def test_visualize_guide_auto_stays_compact_with_two_arg_sendprompt() -> None:
+    """visualize_guide(kind='auto') must not emit conflicting 1-arg sendPrompt examples."""
+    guide = VisualizeGuideTool()
+    reg = get_visualizer_registry()
+    res = await guide.execute(kind="auto", _visualizer_registry=reg, _language="zh")
+    assert res.success is True
+    assert "window.sendPrompt(" in res.content
+    assert 'sendPrompt("short follow-up")' not in res.content
+    assert len(res.content) < 2200
+
+
+def test_stateful_visual_followup_gates_off_visual_redraw_unless_explicit() -> None:
+    """Follow-ups carrying [当前图解参数...] / [Visual state...] stay verbal unless user asks to redraw."""
+    d_zh = resolve_inline_visuals_gate(
+        UnifiedContext(
+            user_message="为什么阻尼变大后不振荡了？\n[当前图解参数（阻尼振动对比）: zeta=1.4, omega0=2.0]",
+            metadata={"_model_tier": "mid"},
+        )
+    )
+    assert d_zh.enabled is False
+    assert d_zh.reason == "disabled_stateful_followup"
+
+    d_en = resolve_inline_visuals_gate(
+        UnifiedContext(
+            user_message="Why did it stop oscillating?\n[Visual state (Oscillator): zeta=1.4]",
+            metadata={"_model_tier": "frontier"},
+        )
+    )
+    assert d_en.enabled is False
+    assert d_en.reason == "disabled_stateful_followup"
+
+    d_explicit = resolve_inline_visuals_gate(
+        UnifiedContext(
+            user_message="帮我再画一张相平面图\n[当前图解参数（阻尼振动对比）: zeta=1.4]",
+            metadata={"_model_tier": "mid"},
+        )
+    )
+    assert d_explicit.enabled is True
+
+
+@pytest.mark.asyncio
+async def test_siliconflow_reasoning_recovery_and_inline_visual_round_flag() -> None:
+    """SiliconFlow maps off/minimal recovery effort to enable_thinking=False and visual round flag toggles cleanly."""
+    from deeptutor.runtime.agentic.client import build_provider_extra_kwargs
+
+    off_kwargs = build_provider_extra_kwargs(
+        binding="siliconflow",
+        model="deepseek-ai/DeepSeek-V4.1-Flash",
+        reasoning_effort="none",
+    )
+    assert off_kwargs == {"extra_body": {"enable_thinking": False}}
+
+    default_kwargs = build_provider_extra_kwargs(
+        binding="siliconflow",
+        model="deepseek-ai/DeepSeek-V4.1-Flash",
+        reasoning_effort=None,
+    )
+    assert default_kwargs == {}
+
+    ctx = UnifiedContext(user_message="画个图", language="zh", metadata={})
+    reg = get_visualizer_registry()
+    guide = VisualizeGuideTool()
+    res_g = await guide.execute(
+        kind="auto", _visualize_context=ctx, _visualizer_registry=reg, _language="zh"
+    )
+    assert res_g.success is True
+    assert ctx.metadata.get("_inline_visual_round_active") is True
+
+    show = ShowInlineVisualTool()
+    valid_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">'
+        "<title>Line</title><desc>Segment</desc>"
+        '<line x1="0" y1="30" x2="120" y2="30" stroke="currentColor" /></svg>'
+    )
+    res_s = await show.execute(
+        visualizer="svg",
+        title="Line",
+        payload=valid_svg,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="zh",
+    )
+    assert res_s.success is True
+    assert "_inline_visual_round_active" not in ctx.metadata

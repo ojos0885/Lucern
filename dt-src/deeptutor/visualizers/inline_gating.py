@@ -58,6 +58,11 @@ _USER_TEXT_ONLY_RE = re.compile(
     re.IGNORECASE,
 )
 
+_STATEFUL_FOLLOWUP_RE = re.compile(
+    r"\[(?:当前图解参数|Visual state)\b",
+    re.IGNORECASE,
+)
+
 _PURE_TEXT_LOOKUP_RE = re.compile(
     r"(?:第几页|在哪一?页|页码是多少|哪个章节|哪一节|公式号是多少|式\s*[（(]\s*\d+|"
     r"校对.{0,12}(?:错字|语病|格式)|润色这段|翻译(?:一下|成|为)|只(?:需要|用|给).{0,6}(?:文字|一句话)|"
@@ -202,6 +207,18 @@ def resolve_inline_visuals_gate(
             reason="disabled_user_text_only",
             explicit_request=False,
             pure_text_lookup=True,
+        )
+
+    # A stateful follow-up from an already-open visual (`[当前图解参数: ...]` / `[Visual state: ...]`)
+    # wants a crisp verbal explanation of the current slider values, not a brand-new diagram,
+    # unless the learner explicitly asks to draw another visual.
+    if _STATEFUL_FOLLOWUP_RE.search(user_text) and not explicit_request:
+        return InlineVisualGateDecision(
+            enabled=False,
+            tier=tier,
+            reason="disabled_stateful_followup",
+            explicit_request=False,
+            pure_text_lookup=False,
         )
 
     if tier == TIER_LOCAL:

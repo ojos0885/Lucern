@@ -859,8 +859,11 @@ const BRIDGE_SCRIPT =
             cleanState[k] = v;
             count++;
           } else if (typeof v === "string") {
-            cleanState[k] = v.slice(0, 80);
-            count++;
+            var cleanStr = v.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 80);
+            if (cleanStr) {
+              cleanState[k] = cleanStr;
+              count++;
+            }
           } else if (Array.isArray(v)) {
             var arr = [];
             for (var j = 0; j < v.length && arr.length < 6; j++) {
@@ -870,7 +873,7 @@ const BRIDGE_SCRIPT =
               } else if (typeof item === "boolean") {
                 arr.push(item);
               } else if (typeof item === "string") {
-                var cleanItem = item.replace(/[\r\n\t]+/g, " ").trim().slice(0, 24);
+                var cleanItem = item.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 24);
                 if (cleanItem) arr.push(cleanItem);
               }
             }

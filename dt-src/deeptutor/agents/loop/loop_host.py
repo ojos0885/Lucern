@@ -341,6 +341,12 @@ class AgentLoopHost:
         self.override_after_tools = False
         await self.read_inbox()
         self.round_max_tokens = self.next_round_max_tokens or self.pipeline.loop_max_tokens
+        if (self.context.metadata or {}).get("_inline_visual_round_active"):
+            # After `visualize_guide` runs in ordinary chat, the next round emits a
+            # full interactive HTML/SVG payload inside `show_inline_visual`; raise the
+            # floor to 16384 (clamped to context window downstream) so reasoning models
+            # have headroom for both thinking and the complete widget payload.
+            self.round_max_tokens = max(self.round_max_tokens, 16384)
         self.next_round_max_tokens = None
         effort_override = self.next_round_reasoning_effort
         self.next_round_reasoning_effort = None
