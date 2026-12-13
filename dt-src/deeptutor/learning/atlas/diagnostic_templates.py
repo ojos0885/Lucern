@@ -12,11 +12,13 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 import hashlib
 import random
+import re
 from typing import Any, Literal
 
 from deeptutor.services.practice.misconceptions import MISCONCEPTION_TAXONOMY
 
 from .choice_sanitizer import (
+    detect_option_spoiler_leak,
     normalize_spaced_inline_math,
     sanitize_student_choice_text,
 )
@@ -1900,6 +1902,174 @@ def register_subject_generator(subject_id: str, generator_fn: Any, *, override: 
     _CUSTOM_SUBJECT_GENERATORS[sid] = generator_fn
 
 
+_BANK_DOUBLE_SUB_SUPER_RE = re.compile(r"(?<!_)__(?!_)|\^\^")
+_BANK_BROKEN_TEX_RE = re.compile(r"(?:\\_text\b|\$_text\b)")
+_BANK_RAW_VAR_RE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+_BANK_NUMERIC_RE = re.compile(r"^\$?\s*([+-]?\d+(?:\.\d+)?)\s*(.*?)\s*\$?$")
+_BANK_LATEX_UNIT_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    (r"\\Omega", "Ω"),
+    (r"\Omega", "Ω"),
+    (r"\\cdot", "·"),
+    (r"\cdot", "·"),
+    ("ohm", "Ω"),
+)
+_BANK_KNOWN_LATEX_BRACED_TOKENS: frozenset[str] = frozenset({
+    "text", "mathrm", "mathbf", "mathit", "mathbb", "mathcal", "operatorname",
+    "cdot", "times", "div", "pm", "mp", "le", "ge", "ne", "approx", "infty",
+    "alpha", "beta", "gamma", "delta", "theta", "lambda", "mu", "pi", "rho",
+    "sigma", "tau", "phi", "omega", "Delta", "Omega", "Sigma", "Pi",
+    "sin", "cos", "tan", "cot", "sec", "csc", "ln", "log", "exp", "lim",
+    "max", "min", "deg", "circ", "perp", "parallel", "angle", "triangle",
+})
+
+
+def _is_truthy_choice_flag(val: Any) -> bool:
+    return val is True or str(val or "").strip().lower() == "true"
+
+
+def _has_unexpanded_bank_placeholder(text: str) -> bool:
+    """Fast fail-closed guard catching bare `{var}` placeholders while allowing valid LaTeX."""
+    if not text:
+        return False
+    if "\t" in text or _BANK_DOUBLE_SUB_SUPER_RE.search(text) or _BANK_BROKEN_TEX_RE.search(text):
+        return True
+    if "{{" in text:
+        return True
+    if "{" not in text:
+        return False
+    for m in _BANK_RAW_VAR_RE.finditer(text):
+        token = m.group(1)
+        start = m.start()
+        # Single-letter math variables (`\frac1{x}`, `a_{n}`, `\{x\}`) are valid LaTeX.
+        if len(token) == 1:
+            continue
+        if token in _BANK_KNOWN_LATEX_BRACED_TOKENS:
+            continue
+        # Brace directly preceded by a LaTeX command (`\text{...}`, `\mathrm{...}`, `\frac{...}{...}`, `_{...}`, `^{...}`)
+        prefix = text[max(0, start - 24) : start]
+        if re.search(r"(?:\\[A-Za-z]+\*?|\}|_|\^)\s*$", prefix):
+            continue
+        return True
+    return False
+
+
+def _normalize_bank_unit_display(text: str) -> str:
+    """Normalize raw un-$'d LaTeX unit fragments (e.g. `45 \\Omega` -> `45 Ω`) consistently."""
+    cleaned = str(text or "").strip()
+    if not cleaned or "$" in cleaned:
+        return cleaned
+    out = cleaned
+    for old, new in _BANK_LATEX_UNIT_REPLACEMENTS:
+        if old in out:
+            out = out.replace(old, new)
+    return re.sub(r"\s+", " ", out).strip()
+
+
+def _format_numeric_with_unit(val: float, decimals: int, unit: str) -> str:
+    if decimals <= 0:
+        num_str = str(int(round(val)))
+    else:
+        num_str = f"{val:.{decimals}f}"
+        if "." in num_str and decimals <= 2 and num_str.endswith("0"):
+            # Preserve exact precision only when source explicitly carried trailing zeros (>=3dp).
+            num_str = num_str.rstrip("0").rstrip(".")
+    return f"{num_str} {unit}".strip() if unit else num_str
+
+
+def _derive_clean_numeric_distractor(
+    correct_text: str,
+    existing_texts: Sequence[str],
+    *,
+    unit_hint: str = "",
+) -> str | None:
+    """Derive 1 plausible same-unit numeric distractor when a bank item only supplies 2."""
+    m_corr = _BANK_NUMERIC_RE.match(correct_text.strip())
+    if not m_corr:
+        return None
+    raw_num, corr_unit = m_corr.group(1), m_corr.group(2).strip()
+    unit = corr_unit or unit_hint
+    try:
+        corr_val = float(raw_num)
+    except ValueError:
+        return None
+
+    decimals = len(raw_num.split(".", 1)[1]) if "." in raw_num else 0
+    existing_vals: list[float] = []
+    existing_norm = {correct_text.strip().casefold()}
+    for txt in existing_texts:
+        existing_norm.add(txt.strip().casefold())
+        m_ex = _BANK_NUMERIC_RE.match(txt.strip())
+        if m_ex:
+            try:
+                existing_vals.append(float(m_ex.group(1)))
+            except ValueError:
+                pass
+
+    deltas = [abs(corr_val - ev) for ev in existing_vals if abs(corr_val - ev) > 1e-9]
+    base_step = min(deltas) if deltas else (max(1.0, abs(corr_val) * 0.5) if corr_val != 0 else 1.0)
+    allow_negative = corr_val < 0 or any(ev < 0 for ev in existing_vals)
+
+    candidates: list[float] = []
+    if abs(corr_val) > 1e-9:
+        candidates.extend([
+            corr_val * 2.0,
+            corr_val * 0.5 if decimals > 0 or (abs(corr_val) % 2 == 0) else corr_val * 3.0,
+            corr_val + base_step,
+            corr_val - base_step,
+            corr_val + 2.0 * base_step,
+            corr_val * 1.5 if decimals > 0 or (abs(corr_val) % 2 == 0) else corr_val + 1.0,
+            corr_val * 4.0,
+            corr_val + (10.0 ** (-decimals) if decimals > 0 else 1.0),
+        ])
+    else:
+        candidates.extend([1.0, 2.0, -1.0, 0.5])
+
+    for cand in candidates:
+        if not allow_negative and cand <= 0:
+            continue
+        if decimals == 0 and abs(cand - round(cand)) > 1e-6:
+            continue
+        if any(abs(cand - ev) < (10.0 ** (-(decimals + 1))) for ev in [corr_val, *existing_vals]):
+            continue
+        cand_str = _format_numeric_with_unit(cand, decimals, unit)
+        if cand_str.casefold() not in existing_norm:
+            return cand_str
+    return None
+
+
+def _extract_bank_explanation_and_steps(
+    chosen: dict[str, Any],
+    fmt_fn: Any,
+    params: dict[str, Any],
+) -> tuple[str, str, tuple[str, ...]]:
+    expl_zh = fmt_fn(chosen.get("explanation_zh") or params.get("reason") or "")
+    expl_en = fmt_fn(chosen.get("explanation_en") or "")
+    steps_zh: list[str] = []
+    raw_steps = chosen.get("steps")
+    if isinstance(raw_steps, list):
+        for st in raw_steps:
+            if not isinstance(st, dict):
+                continue
+            action = fmt_fn(st.get("action_zh") or "")
+            why = fmt_fn(st.get("why_zh") or "")
+            line = why or action
+            if line and line not in steps_zh:
+                steps_zh.append(line)
+        if not expl_zh and steps_zh:
+            expl_zh = steps_zh[-1]
+    if not expl_zh:
+        rubric = chosen.get("concept_rubric")
+        if isinstance(rubric, list):
+            pts = [
+                fmt_fn(r.get("point_zh") or "")
+                for r in rubric
+                if isinstance(r, dict) and str(r.get("point_zh") or "").strip()
+            ]
+            if pts:
+                expl_zh = "；".join(pts[:2])
+    return expl_zh, expl_en, tuple(steps_zh[:4])
+
+
 def _generate_from_declarative_bank(
     kc_id: str,
     subject_id: str,
@@ -1907,7 +2077,9 @@ def _generate_from_declarative_bank(
     kc_meta: dict[str, Any] | None = None,
     unit_bank: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
-    """Render a deterministic diagnostic spec from a subject's declarative unit bank."""
+    """Render a deterministic, spoiler-free diagnostic spec from a calibrated L3 unit bank."""
+    from deeptutor.learning.atlas.loader import AtlasRegistry, get_atlas_registry
+
     bank = unit_bank
     if bank is None:
         unit_id = str((kc_meta or {}).get("unit_id") or "").strip()
@@ -1917,24 +2089,38 @@ def _generate_from_declarative_bank(
                 unit_id = parts[1]
         if unit_id:
             try:
-                from deeptutor.learning.atlas.loader import get_atlas_registry
-
                 bank = get_atlas_registry().load_unit_bank(subject_id, unit_id)
             except Exception:
                 bank = None
     if not isinstance(bank, dict) or not bank:
         return None
 
-    entry = bank.get(kc_id)
+    lookup_id = str((kc_meta or {}).get("atlas_kc_id") or kc_id).strip()
+    entry = bank.get(lookup_id) or bank.get(kc_id)
     if entry is None:
         return None
 
+    if isinstance(entry, dict) and str(entry.get("audit_status") or "").strip().lower() == "quarantined":
+        return None
+
     if isinstance(entry, list):
-        candidates = [x for x in entry if isinstance(x, dict)]
+        candidates = [
+            x
+            for x in entry
+            if isinstance(x, dict) and str(x.get("audit_status") or "").strip().lower() != "quarantined"
+        ]
     elif isinstance(entry, dict) and isinstance(entry.get("variants"), list):
-        candidates = [x for x in entry["variants"] if isinstance(x, dict)]
+        candidates = [
+            x
+            for x in entry["variants"]
+            if isinstance(x, dict) and str(x.get("audit_status") or "").strip().lower() != "quarantined"
+        ]
     elif isinstance(entry, dict) and isinstance(entry.get("specs"), list):
-        candidates = [x for x in entry["specs"] if isinstance(x, dict)]
+        candidates = [
+            x
+            for x in entry["specs"]
+            if isinstance(x, dict) and str(x.get("audit_status") or "").strip().lower() != "quarantined"
+        ]
     elif isinstance(entry, dict):
         candidates = [entry]
     else:
@@ -1943,87 +2129,253 @@ def _generate_from_declarative_bank(
     if not candidates:
         return None
 
-    digest = hashlib.sha256(f"decl:{kc_id}:{seed}".encode("utf-8")).digest()
-    chosen = dict(candidates[int.from_bytes(digest[:8], "big") % len(candidates)])
-
-    # Support nested problem_spec wrapper if present
-    ps = chosen.get("problem_spec")
-    if isinstance(ps, dict):
-        merged = dict(ps)
-        for k in ("stem_zh", "stem_en", "final_answer", "final_options", "steps"):
-            if k not in merged and k in chosen:
-                merged[k] = chosen[k]
-        chosen = merged
-
-    stem_zh = str(chosen.get("stem_zh") or chosen.get("prompt_zh") or "").strip()
-    stem_en = str(chosen.get("stem_en") or chosen.get("prompt_en") or stem_zh).strip()
-    if not stem_zh and stem_en:
-        stem_zh = stem_en
-    if not stem_zh:
-        return None
-
-    correct_text = str(chosen.get("final_answer") or chosen.get("correct") or "").strip()
-    distractors: list[tuple[str, str]] = []
-
-    raw_final_opts = chosen.get("final_options")
-    if isinstance(raw_final_opts, list) and raw_final_opts:
-        for opt in raw_final_opts:
-            if not isinstance(opt, dict):
-                continue
-            txt = str(opt.get("text") or "").strip()
-            is_corr = str(opt.get("is_correct") or "").strip().lower() == "true" or opt.get("is_correct") is True
-            if is_corr and not correct_text:
-                correct_text = txt
-            elif txt and not is_corr:
-                code = str(opt.get("misconception_code") or "formula_misapplied").strip()
-                distractors.append((txt, code))
-
-    if not distractors and isinstance(chosen.get("steps"), list):
-        for step in chosen["steps"]:
-            if not isinstance(step, dict):
-                continue
-            dm = step.get("distractor_misconceptions")
-            if isinstance(dm, dict):
-                for d_txt, d_code in dm.items():
-                    t = str(d_txt or "").strip()
-                    if t and t != correct_text and all(x[0] != t for x in distractors):
-                        distractors.append((t, str(d_code or "formula_misapplied")))
-            if not correct_text and step.get("expected_answer"):
-                correct_text = str(step["expected_answer"]).strip()
-
-    if not correct_text:
-        return None
-
     preferred_codes = list((kc_meta or {}).get("misconception_codes") or [])
     fallback_pool = _same_subject_fallback_pool(subject_id, preferred_codes)
-    seen_texts = {correct_text}
-    dedup_distractors: list[tuple[str, str]] = []
-    for txt, code in distractors:
-        if txt and txt not in seen_texts:
-            seen_texts.add(txt)
-            dedup_distractors.append((txt, code))
-        if len(dedup_distractors) == 3:
-            break
 
-    suffix_idx = 1
-    while len(dedup_distractors) < 3:
-        cand_txt = f"{correct_text} (alt {suffix_idx})" if suffix_idx > 1 else f"-({correct_text})"
-        if cand_txt in seen_texts:
-            cand_txt = f"{correct_text} + {suffix_idx}"
-        seen_texts.add(cand_txt)
-        fb_code = fallback_pool[(len(dedup_distractors)) % len(fallback_pool)] if fallback_pool else "formula_misapplied"
-        dedup_distractors.append((cand_txt, fb_code))
-        suffix_idx += 1
+    def _try_render_candidate(base_chosen: dict[str, Any], attempt_seed: int | str) -> dict[str, Any] | None:
+        chosen = dict(base_chosen)
+        ps = chosen.get("problem_spec")
+        if isinstance(ps, dict):
+            merged = dict(ps)
+            for k in ("stem_zh", "stem_en", "final_answer", "final_options", "eedi_choices", "steps"):
+                if k not in merged and k in chosen:
+                    merged[k] = chosen[k]
+            chosen = merged
 
-    return {
-        "qtype": "choice",
-        "zh": stem_zh,
-        "en": stem_en,
-        "correct": correct_text,
-        "distractors": dedup_distractors[:3],
-        "explanation_zh": str(chosen.get("explanation_zh") or ""),
-        "explanation_en": str(chosen.get("explanation_en") or ""),
-    }
+        params: dict[str, Any] = {}
+        raw_env: dict[str, Any] = {}
+        variant_pool = chosen.get("variant_pool")
+        if variant_pool is not None:
+            params, raw_env = AtlasRegistry._instantiate_variant_pool(
+                lookup_id, variant_pool, seed=attempt_seed
+            )
+
+        def _fmt(val: Any) -> str:
+            s = str(val or "")
+            if params or raw_env:
+                return AtlasRegistry._format_bank_template_text(s, params, raw_env).strip()
+            return s.strip()
+
+        stem_zh = _fmt(
+            params.get("stem_zh_template")
+            or chosen.get("stem_zh")
+            or chosen.get("stem_zh_template")
+            or chosen.get("prompt_zh")
+            or ""
+        )
+        stem_en = _fmt(
+            chosen.get("stem_en")
+            or chosen.get("stem_en_template")
+            or chosen.get("prompt_en")
+            or ""
+        )
+        if not stem_zh and stem_en:
+            stem_zh = stem_en
+        if not stem_zh:
+            return None
+        if not stem_en:
+            stem_en = stem_zh
+
+        final_ans = _fmt(
+            params.get("final_answer_template")
+            or chosen.get("final_answer")
+            or chosen.get("final_answer_template")
+            or chosen.get("correct")
+            or ""
+        )
+
+        def _extract_choice_list(raw_list: Any) -> tuple[str, list[tuple[str, str]]] | None:
+            if not isinstance(raw_list, list) or len(raw_list) < 4:
+                return None
+            corr = ""
+            dists: list[tuple[str, str]] = []
+            for opt in raw_list:
+                if not isinstance(opt, dict):
+                    continue
+                txt = _fmt(opt.get("text") or opt.get("text_zh") or opt.get("label") or "")
+                if not txt:
+                    continue
+                if _is_truthy_choice_flag(opt.get("is_correct")):
+                    if not corr:
+                        corr = txt
+                else:
+                    code = str(opt.get("misconception_code") or "").strip()
+                    dists.append((txt, code))
+            if not corr:
+                corr = final_ans
+            if not corr:
+                return None
+            seen = {corr}
+            dedup: list[tuple[str, str]] = []
+            for t, c in dists:
+                if t and t not in seen:
+                    seen.add(t)
+                    dedup.append((t, c))
+                if len(dedup) == 3:
+                    break
+            if len(dedup) == 3:
+                return corr, dedup
+            return None
+
+        def _extract_from_last_step(
+            raw_steps: Any,
+            ans_fallback: str,
+        ) -> tuple[str, list[tuple[str, str]]] | None:
+            if not isinstance(raw_steps, list) or not raw_steps:
+                return None
+            st = raw_steps[-1]
+            if not isinstance(st, dict):
+                return None
+            st_opts = st.get("options")
+            st_dm = st.get("distractor_misconceptions")
+            exp_raw = _fmt(st.get("expected_answer") or "")
+            unit_raw = _fmt(st.get("unit_suffix") or "")
+
+            # Case A: last step is a 4-option choice dict keyed by letter
+            if isinstance(st_opts, dict) and len(st_opts) >= 4 and exp_raw in st_opts:
+                c_txt = _fmt(st_opts[exp_raw])
+                if c_txt:
+                    dm_d = st_dm if isinstance(st_dm, dict) else {}
+                    seen = {c_txt}
+                    dedup: list[tuple[str, str]] = []
+                    for k, v in st_opts.items():
+                        if k == exp_raw:
+                            continue
+                        vt = _fmt(v)
+                        if vt and vt not in seen:
+                            seen.add(vt)
+                            dedup.append((vt, str(dm_d.get(k) or dm_d.get(vt) or "").strip()))
+                        if len(dedup) == 3:
+                            break
+                    if len(dedup) == 3:
+                        return c_txt, dedup
+
+            # Case B: last step distractor_misconceptions holds direct numeric/text values
+            if isinstance(st_dm, dict) and st_dm and not all(
+                str(k).strip() in {"A", "B", "C", "D"} for k in st_dm
+            ):
+                ans_norm = _normalize_bank_unit_display(ans_fallback)
+                unit_norm = _normalize_bank_unit_display(unit_raw)
+                # Infer clean unit from ans_norm when unit_suffix is absent (e.g. `60 m` with exp `60`)
+                if not unit_norm and ans_norm:
+                    m_ans = _BANK_NUMERIC_RE.match(ans_norm)
+                    if m_ans and m_ans.group(2).strip():
+                        unit_norm = m_ans.group(2).strip()
+
+                def _with_unit(v_raw: Any) -> str:
+                    v_txt = _normalize_bank_unit_display(_fmt(v_raw))
+                    if not v_txt:
+                        return ""
+                    if unit_norm and "$" not in v_txt and not v_txt.endswith(unit_norm):
+                        m_v = _BANK_NUMERIC_RE.match(v_txt)
+                        if m_v and not m_v.group(2).strip():
+                            return f"{m_v.group(1)} {unit_norm}"
+                    return v_txt
+
+                exp_u = _with_unit(st.get("expected_answer") or "")
+                c_txt = (
+                    ans_norm
+                    if (
+                        ans_norm
+                        and (
+                            not exp_u
+                            or ans_norm == exp_u
+                            or (unit_norm and unit_norm in ans_norm and exp_raw and exp_raw in ans_norm)
+                        )
+                    )
+                    else exp_u
+                )
+                if not c_txt:
+                    return None
+                seen = {c_txt}
+                dedup = []
+                for k, mc in st_dm.items():
+                    kt = _with_unit(k)
+                    if kt and kt not in seen:
+                        seen.add(kt)
+                        dedup.append((kt, str(mc or "").strip()))
+                    if len(dedup) == 3:
+                        break
+                if len(dedup) == 2:
+                    extra = _derive_clean_numeric_distractor(
+                        c_txt, [d[0] for d in dedup], unit_hint=unit_norm
+                    )
+                    if extra and extra not in seen:
+                        seen.add(extra)
+                        fb_code = fallback_pool[2 % len(fallback_pool)] if fallback_pool else "formula_misapplied"
+                        dedup.append((extra, fb_code))
+                if len(dedup) == 3:
+                    return c_txt, dedup
+            return None
+
+        extracted = (
+            _extract_choice_list(chosen.get("final_options"))
+            or _extract_choice_list(chosen.get("eedi_choices"))
+            or _extract_from_last_step(chosen.get("steps"), final_ans)
+        )
+        effective_stem_zh = stem_zh
+        effective_stem_en = stem_en
+
+        if extracted is None:
+            ut = chosen.get("unseen_transfer")
+            if isinstance(ut, dict):
+                ut_stem_zh = _fmt(ut.get("stem_zh") or ut.get("stem_zh_template") or "")
+                ut_stem_en = _fmt(ut.get("stem_en") or ut.get("stem_en_template") or "")
+                ut_ans = _fmt(ut.get("final_answer") or ut.get("final_answer_template") or final_ans)
+                ut_ext = (
+                    _extract_choice_list(ut.get("final_options"))
+                    or _extract_choice_list(ut.get("eedi_choices"))
+                    or _extract_from_last_step(ut.get("steps"), ut_ans)
+                )
+                if ut_ext is not None:
+                    extracted = ut_ext
+                    if ut_stem_zh:
+                        effective_stem_zh = ut_stem_zh
+                        effective_stem_en = ut_stem_en or ut_stem_zh
+
+        if extracted is None:
+            return None
+
+        correct_text, distractors = extracted
+        clean_correct = sanitize_student_choice_text(correct_text, lang="zh")
+        clean_dists = [(sanitize_student_choice_text(t, lang="zh"), c) for t, c in distractors]
+        choices = [clean_correct, *(t for t, _ in clean_dists)]
+        if len(set(choices)) != 4 or any(not c for c in choices):
+            return None
+        if detect_option_spoiler_leak(choices, 0, lang="zh"):
+            return None
+
+        expl_zh, expl_en, steps_zh = _extract_bank_explanation_and_steps(chosen, _fmt, params)
+        stem_zh_norm = normalize_spaced_inline_math(effective_stem_zh)
+        stem_en_norm = normalize_spaced_inline_math(effective_stem_en)
+        expl_zh_norm = normalize_spaced_inline_math(expl_zh)
+        expl_en_norm = normalize_spaced_inline_math(expl_en)
+        steps_zh_norm = tuple(normalize_spaced_inline_math(s) for s in steps_zh)
+
+        for field_text in (stem_zh_norm, stem_en_norm, expl_zh_norm, expl_en_norm, *choices, *steps_zh_norm):
+            if _has_unexpanded_bank_placeholder(field_text):
+                return None
+
+        spec_tq = str(chosen.get("template_quality") or "").strip().lower()
+        return {
+            "qtype": "choice",
+            "zh": stem_zh_norm,
+            "en": stem_en_norm,
+            "correct": clean_correct,
+            "distractors": clean_dists,
+            "explanation_zh": expl_zh_norm,
+            "explanation_en": expl_en_norm,
+            "steps_zh": steps_zh_norm,
+            "from_verified_bank": spec_tq in {"dedicated", "dedicated_verified", ""},
+        }
+
+    digest = hashlib.sha256(f"decl:{lookup_id}:{seed}".encode("utf-8")).digest()
+    chosen_base = candidates[int.from_bytes(digest[:8], "big") % len(candidates)]
+    for sub_seed in (seed, f"{seed}:r1", f"{seed}:r2", f"{seed}:r3"):
+        rendered = _try_render_candidate(chosen_base, sub_seed)
+        if rendered is not None:
+            return rendered
+    return None
 
 
 def render_diagnostic_item(
@@ -2036,6 +2388,9 @@ def render_diagnostic_item(
     """Render a deterministic parameterized diagnostic item in < 5ms (0 LLM)."""
     tid = str(template_id or "").strip()
     atlas_kc_id = tid[5:] if tid.startswith("diag.") else tid
+    resolved_kc_id = atlas_kc_id
+    kc_unit_id = ""
+    kc_declared_tq = ""
     if kc_meta is None:
         from deeptutor.learning.atlas.loader import get_atlas_registry
 
@@ -2047,18 +2402,35 @@ def render_diagnostic_item(
                 kc = reg.get_kc(v2_ids[0])
             else:
                 kc = reg.get_kc(atlas_kc_id)
+        resolved_kc_id = kc.atlas_kc_id
         subj_id = kc.subject_id
         kc_name = kc.name_zh
+        kc_unit_id = kc.unit_id or kc.module_id
+        kc_declared_tq = str(kc.template_quality or "")
         plugin = str(kc.verifier_binding.get("plugin") or "math_school")
         checker = str(kc.verifier_binding.get("checker") or "check_sign_flip")
         miscs = list(kc.misconception_codes)
+        effective_kc_meta: dict[str, Any] = {
+            "atlas_kc_id": resolved_kc_id,
+            "subject_id": subj_id,
+            "name_zh": kc_name,
+            "unit_id": kc_unit_id,
+            "verifier_binding": kc.verifier_binding,
+            "misconception_codes": miscs,
+            "template_quality": kc_declared_tq,
+        }
     else:
+        resolved_kc_id = str(kc_meta.get("atlas_kc_id") or atlas_kc_id)
         subj_id = str(kc_meta.get("subject_id") or atlas_kc_id.split(".")[0])
         kc_name = str(kc_meta.get("name_zh") or atlas_kc_id)
+        kc_unit_id = str(kc_meta.get("unit_id") or "")
+        kc_declared_tq = str(kc_meta.get("template_quality") or "")
         vb = kc_meta.get("verifier_binding") or {}
         plugin = str(vb.get("plugin") or "math_school")
         checker = str(vb.get("checker") or "check_sign_flip")
         miscs = list(kc_meta.get("misconception_codes") or [])
+        effective_kc_meta = dict(kc_meta)
+        effective_kc_meta.setdefault("atlas_kc_id", resolved_kc_id)
 
     rng = _seeded_rng(tid, seed)
     spec_fn = KC_TEMPLATE_REGISTRY.get(atlas_kc_id)
@@ -2095,21 +2467,33 @@ def render_diagnostic_item(
             steps_zh=tuple(normalize_spaced_inline_math(s) for s in spec.steps_zh),
         )
 
-    gen = _CUSTOM_SUBJECT_GENERATORS.get(subj_id) or _SUBJECT_GENERATORS.get(subj_id)
+    custom_gen = _CUSTOM_SUBJECT_GENERATORS.get(subj_id)
     primary_misc = miscs[0] if miscs else ""
     _, bare_checker = _normalize_checker_name(checker)
-    if gen is not None:
-        spec_dict = gen(rng, bare_checker, kc_name, primary_misc)
+    synthetic_checker_override = (
+        kc_meta is not None
+        and unit_bank is None
+        and not kc_meta.get("unit_id")
+        and not kc_meta.get("atlas_kc_id")
+    )
+    used_verified_bank = False
+    if custom_gen is not None:
+        spec_dict = custom_gen(rng, bare_checker, kc_name, primary_misc)
+    elif synthetic_checker_override and subj_id in _SUBJECT_GENERATORS:
+        spec_dict = _SUBJECT_GENERATORS[subj_id](rng, bare_checker, kc_name, primary_misc)
     else:
         spec_dict = _generate_from_declarative_bank(
-            atlas_kc_id,
+            resolved_kc_id,
             subj_id,
             seed,
-            kc_meta=kc_meta,
+            kc_meta=effective_kc_meta,
             unit_bank=unit_bank,
         )
-        if spec_dict is None:
-            spec_dict = _gen_j_math(rng, bare_checker, kc_name, primary_misc)
+        if spec_dict is not None:
+            used_verified_bank = bool(spec_dict.get("from_verified_bank"))
+        else:
+            subj_gen = _SUBJECT_GENERATORS.get(subj_id) or _gen_j_math
+            spec_dict = subj_gen(rng, bare_checker, kc_name, primary_misc)
 
     clean_correct = sanitize_student_choice_text(spec_dict["correct"], lang="zh")
     clean_distractors = [
@@ -2123,7 +2507,12 @@ def render_diagnostic_item(
         subject_id=subj_id,
         preferred_codes=miscs,
     )
-    template_quality = get_template_quality(atlas_kc_id, checker)
+    if kc_declared_tq == "generic":
+        template_quality: Literal["dedicated", "generic"] = "generic"
+    elif used_verified_bank:
+        template_quality = "dedicated"
+    else:
+        template_quality = get_template_quality(atlas_kc_id, checker)
     return DiagnosticItem(
         template_id=tid,
         atlas_kc_id=atlas_kc_id,
@@ -2140,6 +2529,9 @@ def render_diagnostic_item(
         template_quality=template_quality,
         explanation_zh=normalize_spaced_inline_math(str(spec_dict.get("explanation_zh") or "")),
         explanation_en=normalize_spaced_inline_math(str(spec_dict.get("explanation_en") or "")),
+        steps_zh=tuple(
+            normalize_spaced_inline_math(str(s)) for s in (spec_dict.get("steps_zh") or ())
+        ),
     )
 
 
@@ -2175,13 +2567,17 @@ def render_worked_example_ladder(
     bridge_zh = MISCONCEPTION_TAXONOMY.get(misc_code, {}).get("bridge_zh", "逐行核对前提与等价变换。")
     discipline_label = _PLUGIN_DISPLAY_ZH.get(diag_item.verifier_plugin, "数理逻辑推导")
 
-    if diag_item.steps_zh:
+    if len(diag_item.steps_zh) == 3:
         l0_steps = list(diag_item.steps_zh)
     else:
         step2_body = (
-            diag_item.explanation_zh
-            if diag_item.explanation_zh
-            else f"按「{discipline_label}」规范列出核心关系式并逐行代值求解，严禁跳步。"
+            "；".join(diag_item.steps_zh)
+            if diag_item.steps_zh
+            else (
+                diag_item.explanation_zh
+                if diag_item.explanation_zh
+                else f"按「{discipline_label}」规范列出核心关系式并逐行代值求解，严禁跳步。"
+            )
         )
         l0_steps = [
             f"第1步（审题定前提）：读清题目条件，{bridge_zh}",

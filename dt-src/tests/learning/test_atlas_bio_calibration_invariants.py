@@ -796,11 +796,32 @@ def test_diagnostic_and_bilingual_templates():
             for i, correct in enumerate((spec.correct_zh, spec.correct_en)):
                 _answers([correct, *[d[i] for d in spec.distractors]], correct, "en" if i else "zh")
             assert len(spec.steps_zh) == 3 and all(spec.steps_zh)
+    reg = get_atlas_registry()
+    seen_shared_checkers: set[str] = set()
     for kc, seed in product(_kcs(), range(N_SEEDS)):
         item = render_diagnostic_item(kc, seed)
-        if kc not in TEMPLATES:
-            _shared_diagnostic_oracle(item)
         _answers(list(item.options.values()), item.options[item.correct_answer])
+        if kc not in TEMPLATES:
+            kc_spec = reg.get_kc(kc)
+            chk = str(kc_spec.verifier_binding.get("checker") or "")
+            if chk not in seen_shared_checkers:
+                seen_shared_checkers.add(chk)
+                for fb_seed in range(N_SEEDS):
+                    fallback_item = render_diagnostic_item(
+                        kc,
+                        fb_seed,
+                        kc_meta={
+                            "subject_id": "h_bio",
+                            "name_zh": kc_spec.name_zh,
+                            "verifier_binding": kc_spec.verifier_binding,
+                            "misconception_codes": list(kc_spec.misconception_codes),
+                        },
+                    )
+                    _shared_diagnostic_oracle(fallback_item)
+                    _answers(
+                        list(fallback_item.options.values()),
+                        fallback_item.options[fallback_item.correct_answer],
+                    )
 
 
 def _split_claims(question, answer):
