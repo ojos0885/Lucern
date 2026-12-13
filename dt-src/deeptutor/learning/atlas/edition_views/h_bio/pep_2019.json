@@ -1,0 +1,1539 @@
+{
+  "schema_version": "lucern.edition_view.v1",
+  "provenance": "lucern_original_apache2",
+  "subject_id": "h_bio",
+  "edition_id": "pep_2019",
+  "edition_name_zh": "人教版（2019）",
+  "edition_name_en": "PEP Senior Biology (2019)",
+  "publisher_zh": "人民教育出版社",
+  "is_default": true,
+  "aliases": [
+    "人教版",
+    "人教",
+    "PEP"
+  ],
+  "volumes": [
+    {
+      "volume_id": "compulsory_1",
+      "title_zh": "必修1 分子与细胞",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第一—二章 走近细胞与组成细胞的分子",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 细胞学说与生命系统的结构层次",
+              "topic_ids": [
+                "h_bio.u01.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t01.s1",
+                "h_bio.u01.t01.s2",
+                "h_bio.u01.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 细胞类型与显微视野",
+              "topic_ids": [
+                "h_bio.u01.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t02.s1",
+                "h_bio.u01.t02.s2",
+                "h_bio.u01.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 细胞中的元素、水和无机盐",
+              "topic_ids": [
+                "h_bio.u01.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t03.s1",
+                "h_bio.u01.t03.s2",
+                "h_bio.u01.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 糖类、脂质与种子物质变化",
+              "topic_ids": [
+                "h_bio.u01.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t04.s1",
+                "h_bio.u01.t04.s2",
+                "h_bio.u01.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 生物组织成分的显色与对照",
+              "topic_ids": [
+                "h_bio.u01.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t05.s1",
+                "h_bio.u01.t05.s2",
+                "h_bio.u01.t05.s3",
+                "h_bio.u01.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 氨基酸、肽键和原子守恒",
+              "topic_ids": [
+                "h_bio.u01.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t06.s1",
+                "h_bio.u01.t06.s2",
+                "h_bio.u01.t06.s3",
+                "h_bio.u01.t06.s4"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 蛋白质的结构变化与水解",
+              "topic_ids": [
+                "h_bio.u01.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t07.s1",
+                "h_bio.u01.t07.s2",
+                "h_bio.u01.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "1.8 核酸的组成、分布与水解",
+              "topic_ids": [
+                "h_bio.u01.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u01.t08.s1",
+                "h_bio.u01.t08.s2",
+                "h_bio.u01.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch03",
+          "title_zh": "第三—四章 细胞的基本结构与物质输入输出",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 细胞膜的结构、流动性与信息识别",
+              "topic_ids": [
+                "h_bio.u02.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t01.s1",
+                "h_bio.u02.t01.s2",
+                "h_bio.u02.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 细胞器分工与细胞质流动",
+              "topic_ids": [
+                "h_bio.u02.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t02.s1",
+                "h_bio.u02.t02.s2",
+                "h_bio.u02.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 分泌蛋白的运输与膜面积变化",
+              "topic_ids": [
+                "h_bio.u02.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t03.s1",
+                "h_bio.u02.t03.s2",
+                "h_bio.u02.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 细胞核、核孔与核质协作",
+              "topic_ids": [
+                "h_bio.u02.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t04.s1",
+                "h_bio.u02.t04.s2",
+                "h_bio.u02.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "2.5 渗透作用与质壁分离",
+              "topic_ids": [
+                "h_bio.u02.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t05.s1",
+                "h_bio.u02.t05.s2",
+                "h_bio.u02.t05.s3",
+                "h_bio.u02.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "2.6 主动运输、自由扩散和协助扩散",
+              "topic_ids": [
+                "h_bio.u02.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t06.s1",
+                "h_bio.u02.t06.s2",
+                "h_bio.u02.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "2.7 胞吞胞吐与物质跨膜计数",
+              "topic_ids": [
+                "h_bio.u02.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t07.s1",
+                "h_bio.u02.t07.s2",
+                "h_bio.u02.t07.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch05",
+          "title_zh": "第五章 细胞的能量供应和利用",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 酶的催化、专一性与对照",
+              "topic_ids": [
+                "h_bio.u02.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t08.s1",
+                "h_bio.u02.t08.s2",
+                "h_bio.u02.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 酶促反应的速率曲线与控制变量",
+              "topic_ids": [
+                "h_bio.u02.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t09.s1",
+                "h_bio.u02.t09.s2",
+                "h_bio.u02.t09.s3",
+                "h_bio.u02.t09.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 ATP 的结构、周转与能量耦联",
+              "topic_ids": [
+                "h_bio.u02.t10"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u02.t10.s1",
+                "h_bio.u02.t10.s2",
+                "h_bio.u02.t10.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 酵母菌呼吸方式的证据判读",
+              "topic_ids": [
+                "h_bio.u03.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t01.s1",
+                "h_bio.u03.t01.s2",
+                "h_bio.u03.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 有氧呼吸的场所、产物与示踪",
+              "topic_ids": [
+                "h_bio.u03.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t02.s1",
+                "h_bio.u03.t02.s2",
+                "h_bio.u03.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "3.6 无氧呼吸的两类产物与 ATP 收支",
+              "topic_ids": [
+                "h_bio.u03.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t03.s1",
+                "h_bio.u03.t03.s2",
+                "h_bio.u03.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "3.7 混合呼吸的气体收支",
+              "topic_ids": [
+                "h_bio.u03.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t04.s1",
+                "h_bio.u03.t04.s2",
+                "h_bio.u03.t04.s3",
+                "h_bio.u03.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "3.8 环境条件与呼吸强度",
+              "topic_ids": [
+                "h_bio.u03.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t05.s1",
+                "h_bio.u03.t05.s2",
+                "h_bio.u03.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "3.9 叶绿体色素的层析与吸收光谱",
+              "topic_ids": [
+                "h_bio.u03.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t06.s1",
+                "h_bio.u03.t06.s2",
+                "h_bio.u03.t06.s3",
+                "h_bio.u03.t06.s4"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "3.10 光反应与暗反应的耦联",
+              "topic_ids": [
+                "h_bio.u03.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t07.s1",
+                "h_bio.u03.t07.s2",
+                "h_bio.u03.t07.s3",
+                "h_bio.u03.t07.s4"
+              ]
+            },
+            {
+              "section_id": "s11",
+              "title_zh": "3.11 总光合、净光合与呼吸的差量",
+              "topic_ids": [
+                "h_bio.u03.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t08.s1",
+                "h_bio.u03.t08.s2",
+                "h_bio.u03.t08.s3",
+                "h_bio.u03.t08.s4"
+              ]
+            },
+            {
+              "section_id": "s12",
+              "title_zh": "3.12 光补偿点、光饱和点与限制因素",
+              "topic_ids": [
+                "h_bio.u03.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t09.s1",
+                "h_bio.u03.t09.s2",
+                "h_bio.u03.t09.s3",
+                "h_bio.u03.t09.s4"
+              ]
+            },
+            {
+              "section_id": "s13",
+              "title_zh": "3.13 昼夜净积累与系统边界",
+              "topic_ids": [
+                "h_bio.u03.t10"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u03.t10.s1",
+                "h_bio.u03.t10.s2",
+                "h_bio.u03.t10.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch06",
+          "title_zh": "第六章 细胞的生命历程",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 细胞周期的起止与间期",
+              "topic_ids": [
+                "h_bio.u04.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u04.t01.s1",
+                "h_bio.u04.t01.s2",
+                "h_bio.u04.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 有丝分裂的时期与动植物差异",
+              "topic_ids": [
+                "h_bio.u04.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u04.t02.s1",
+                "h_bio.u04.t02.s2",
+                "h_bio.u04.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 根尖分生区装片的图像证据",
+              "topic_ids": [
+                "h_bio.u04.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u04.t03.s1",
+                "h_bio.u04.t03.s2",
+                "h_bio.u04.t03.s3",
+                "h_bio.u04.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "4.4 有丝分裂中的染色体、核 DNA 与染色单体",
+              "topic_ids": [
+                "h_bio.u04.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u04.t04.s1",
+                "h_bio.u04.t04.s2",
+                "h_bio.u04.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "4.5 细胞分化、全能性与干细胞",
+              "topic_ids": [
+                "h_bio.u04.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u04.t05.s1",
+                "h_bio.u04.t05.s2",
+                "h_bio.u04.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "4.6 衰老、自噬与细胞死亡",
+              "topic_ids": [
+                "h_bio.u04.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u04.t06.s1",
+                "h_bio.u04.t06.s2",
+                "h_bio.u04.t06.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "compulsory_2",
+      "title_zh": "必修2 遗传与进化",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第一章 遗传因子的发现",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 孟德尔豌豆实验与假说演绎法",
+              "topic_ids": [
+                "h_bio.u06.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t01.s1",
+                "h_bio.u06.t01.s2",
+                "h_bio.u06.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 分离定律与亲本基因型推断",
+              "topic_ids": [
+                "h_bio.u06.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t02.s1",
+                "h_bio.u06.t02.s2",
+                "h_bio.u06.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 自交、随机交配与逐代选择",
+              "topic_ids": [
+                "h_bio.u06.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t03.s1",
+                "h_bio.u06.t03.s2",
+                "h_bio.u06.t03.s3",
+                "h_bio.u06.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 自由组合与按位点拆分概率",
+              "topic_ids": [
+                "h_bio.u06.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t04.s1",
+                "h_bio.u06.t04.s2",
+                "h_bio.u06.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 基因互作与特殊表型比例",
+              "topic_ids": [
+                "h_bio.u06.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t05.s1",
+                "h_bio.u06.t05.s2",
+                "h_bio.u06.t05.s3",
+                "h_bio.u06.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 配子败育、合子致死与存活比例",
+              "topic_ids": [
+                "h_bio.u06.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t06.s1",
+                "h_bio.u06.t06.s2",
+                "h_bio.u06.t06.s3",
+                "h_bio.u06.t06.s4"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 复等位基因、从性遗传与连锁",
+              "topic_ids": [
+                "h_bio.u06.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t07.s1",
+                "h_bio.u06.t07.s2",
+                "h_bio.u06.t07.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch02",
+          "title_zh": "第二章 基因和染色体的关系",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 同源染色体、四分体与互换",
+              "topic_ids": [
+                "h_bio.u05.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u05.t01.s1",
+                "h_bio.u05.t01.s2",
+                "h_bio.u05.t01.s3",
+                "h_bio.u05.t01.s4"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 两次减数分裂与精卵形成",
+              "topic_ids": [
+                "h_bio.u05.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u05.t02.s1",
+                "h_bio.u05.t02.s2",
+                "h_bio.u05.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 分裂图像与三种数量的联合判断",
+              "topic_ids": [
+                "h_bio.u05.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u05.t03.s1",
+                "h_bio.u05.t03.s2",
+                "h_bio.u05.t03.s3",
+                "h_bio.u05.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 分裂图像的判期和细胞身份",
+              "topic_ids": [
+                "h_bio.u05.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u05.t04.s1",
+                "h_bio.u05.t04.s2",
+                "h_bio.u05.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "2.5 受精作用与染色体数的代际稳定",
+              "topic_ids": [
+                "h_bio.u05.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u05.t05.s1",
+                "h_bio.u05.t05.s2",
+                "h_bio.u05.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "2.6 异常配子与染色体不分离",
+              "topic_ids": [
+                "h_bio.u05.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u05.t06.s1",
+                "h_bio.u05.t06.s2",
+                "h_bio.u05.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "2.7 亲代链和荧光位点的分配",
+              "topic_ids": [
+                "h_bio.u05.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u05.t07.s1",
+                "h_bio.u05.t07.s2",
+                "h_bio.u05.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "2.8 基因在染色体上的证据与果蝇眼色",
+              "topic_ids": [
+                "h_bio.u06.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t08.s1",
+                "h_bio.u06.t08.s2",
+                "h_bio.u06.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "2.9 伴 X、伴 Y 与伴 Z 遗传",
+              "topic_ids": [
+                "h_bio.u06.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t09.s1",
+                "h_bio.u06.t09.s2",
+                "h_bio.u06.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "2.10 系谱判型与条件概率",
+              "topic_ids": [
+                "h_bio.u06.t10"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t10.s1",
+                "h_bio.u06.t10.s2",
+                "h_bio.u06.t10.s3",
+                "h_bio.u06.t10.s4"
+              ]
+            },
+            {
+              "section_id": "s11",
+              "title_zh": "2.11 两病独立遗传与互斥事件",
+              "topic_ids": [
+                "h_bio.u06.t11"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t11.s1",
+                "h_bio.u06.t11.s2",
+                "h_bio.u06.t11.s3"
+              ]
+            },
+            {
+              "section_id": "s12",
+              "title_zh": "2.12 遗传平衡、基因频率与携带概率",
+              "topic_ids": [
+                "h_bio.u06.t12"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u06.t12.s1",
+                "h_bio.u06.t12.s2",
+                "h_bio.u06.t12.s3",
+                "h_bio.u06.t12.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch03",
+          "title_zh": "第三—四章 基因的本质与基因的表达",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 遗传物质的实验依据与结论范围",
+              "topic_ids": [
+                "h_bio.u07.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t01.s1",
+                "h_bio.u07.t01.s2",
+                "h_bio.u07.t01.s3",
+                "h_bio.u07.t01.s4"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 DNA 双螺旋、反向平行与互补配对",
+              "topic_ids": [
+                "h_bio.u07.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t02.s1",
+                "h_bio.u07.t02.s2",
+                "h_bio.u07.t02.s3",
+                "h_bio.u07.t02.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 半保留复制与氮同位素密度带",
+              "topic_ids": [
+                "h_bio.u07.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t03.s1",
+                "h_bio.u07.t03.s2",
+                "h_bio.u07.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 基因的结构层次与 DNA 复制收支",
+              "topic_ids": [
+                "h_bio.u07.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t04.s1",
+                "h_bio.u07.t04.s2",
+                "h_bio.u07.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 转录的方向、RNA 分工与剪接",
+              "topic_ids": [
+                "h_bio.u07.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t05.s1",
+                "h_bio.u07.t05.s2",
+                "h_bio.u07.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "3.6 密码子、翻译读框与肽链长度",
+              "topic_ids": [
+                "h_bio.u07.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t06.s1",
+                "h_bio.u07.t06.s2",
+                "h_bio.u07.t06.s3",
+                "h_bio.u07.t06.s4"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "3.7 中心法则与基因控制性状",
+              "topic_ids": [
+                "h_bio.u07.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t07.s1",
+                "h_bio.u07.t07.s2",
+                "h_bio.u07.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "3.8 表观遗传与表达调控",
+              "topic_ids": [
+                "h_bio.u07.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t08.s1",
+                "h_bio.u07.t08.s2",
+                "h_bio.u07.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch05",
+          "title_zh": "第五—六章 基因突变、其他变异与生物的进化",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 基因突变、重组与细胞增殖调控",
+              "topic_ids": [
+                "h_bio.u07.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t09.s1",
+                "h_bio.u07.t09.s2",
+                "h_bio.u07.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 染色体结构、组数与倍性",
+              "topic_ids": [
+                "h_bio.u07.t10"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t10.s1",
+                "h_bio.u07.t10.s2",
+                "h_bio.u07.t10.s3",
+                "h_bio.u07.t10.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 遗传病调查与育种原理",
+              "topic_ids": [
+                "h_bio.u07.t11"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t11.s1",
+                "h_bio.u07.t11.s2",
+                "h_bio.u07.t11.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "4.4 进化证据、自然选择与基因频率",
+              "topic_ids": [
+                "h_bio.u07.t12"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t12.s1",
+                "h_bio.u07.t12.s2",
+                "h_bio.u07.t12.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "4.5 隔离、协同进化与物种形成",
+              "topic_ids": [
+                "h_bio.u07.t13"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u07.t13.s1",
+                "h_bio.u07.t13.s2",
+                "h_bio.u07.t13.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "selective_1",
+      "title_zh": "选择性必修1 稳态与调节",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第一—三章 内环境稳态、神经调节与体液调节",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 内环境的组成、交换与理化性质",
+              "topic_ids": [
+                "h_bio.u08.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t01.s1",
+                "h_bio.u08.t01.s2",
+                "h_bio.u08.t01.s3",
+                "h_bio.u08.t01.s4"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 稳态的调节网络与物质交换",
+              "topic_ids": [
+                "h_bio.u08.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t02.s1",
+                "h_bio.u08.t02.s2",
+                "h_bio.u08.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 神经系统与完整反射弧",
+              "topic_ids": [
+                "h_bio.u08.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t03.s1",
+                "h_bio.u08.t03.s2",
+                "h_bio.u08.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 静息电位与动作电位的离子机制",
+              "topic_ids": [
+                "h_bio.u08.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t04.s1",
+                "h_bio.u08.t04.s2",
+                "h_bio.u08.t04.s3",
+                "h_bio.u08.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 兴奋传导与双电极记录",
+              "topic_ids": [
+                "h_bio.u08.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t05.s1",
+                "h_bio.u08.t05.s2",
+                "h_bio.u08.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 化学突触的传递方向与突触后电位",
+              "topic_ids": [
+                "h_bio.u08.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t06.s1",
+                "h_bio.u08.t06.s2",
+                "h_bio.u08.t06.s3",
+                "h_bio.u08.t06.s4"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 分级调节、言语功能与反射通路",
+              "topic_ids": [
+                "h_bio.u08.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t07.s1",
+                "h_bio.u08.t07.s2",
+                "h_bio.u08.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "1.8 激素发现、靶细胞与信号作用",
+              "topic_ids": [
+                "h_bio.u08.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t08.s1",
+                "h_bio.u08.t08.s2",
+                "h_bio.u08.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "1.9 下丘脑、垂体和靶腺的分级与反馈",
+              "topic_ids": [
+                "h_bio.u08.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t09.s1",
+                "h_bio.u08.t09.s2",
+                "h_bio.u08.t09.s3",
+                "h_bio.u08.t09.s4"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "1.10 血糖来源、去路和胰岛激素",
+              "topic_ids": [
+                "h_bio.u08.t10"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t10.s1",
+                "h_bio.u08.t10.s2",
+                "h_bio.u08.t10.s3"
+              ]
+            },
+            {
+              "section_id": "s11",
+              "title_zh": "1.11 体温、水盐平衡与激素分工",
+              "topic_ids": [
+                "h_bio.u08.t11"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u08.t11.s1",
+                "h_bio.u08.t11.s2",
+                "h_bio.u08.t11.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch04",
+          "title_zh": "第四—五章 免疫调节与植物生命活动的调节",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 免疫系统的组成与三道防线",
+              "topic_ids": [
+                "h_bio.u09.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t01.s1",
+                "h_bio.u09.t01.s2",
+                "h_bio.u09.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 体液免疫、细胞免疫与免疫记忆",
+              "topic_ids": [
+                "h_bio.u09.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t02.s1",
+                "h_bio.u09.t02.s2",
+                "h_bio.u09.t02.s3",
+                "h_bio.u09.t02.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 过敏、自身免疫与免疫缺陷",
+              "topic_ids": [
+                "h_bio.u09.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t03.s1",
+                "h_bio.u09.t03.s2",
+                "h_bio.u09.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 免疫学应用与调节网络",
+              "topic_ids": [
+                "h_bio.u09.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t04.s1",
+                "h_bio.u09.t04.s2",
+                "h_bio.u09.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "2.5 生长素发现、感光与向光弯曲",
+              "topic_ids": [
+                "h_bio.u09.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t05.s1",
+                "h_bio.u09.t05.s2",
+                "h_bio.u09.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "2.6 生长素的运输方向与浓度效应",
+              "topic_ids": [
+                "h_bio.u09.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t06.s1",
+                "h_bio.u09.t06.s2",
+                "h_bio.u09.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "2.7 植物激素的分工、协同与拮抗",
+              "topic_ids": [
+                "h_bio.u09.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t07.s1",
+                "h_bio.u09.t07.s2",
+                "h_bio.u09.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "2.8 植物生长调节剂与生根资料判读",
+              "topic_ids": [
+                "h_bio.u09.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t08.s1",
+                "h_bio.u09.t08.s2",
+                "h_bio.u09.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "2.9 光、温度和重力对植物发育的影响",
+              "topic_ids": [
+                "h_bio.u09.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u09.t09.s1",
+                "h_bio.u09.t09.s2",
+                "h_bio.u09.t09.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "selective_2",
+      "title_zh": "选择性必修2 生物与环境",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第一—四章 种群、群落、生态系统与人与环境",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 种群数量特征与抽样偏差",
+              "topic_ids": [
+                "h_bio.u10.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t01.s1",
+                "h_bio.u10.t01.s2",
+                "h_bio.u10.t01.s3",
+                "h_bio.u10.t01.s4"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 J 型与 S 型增长、增长速率和年度倍数",
+              "topic_ids": [
+                "h_bio.u10.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t02.s1",
+                "h_bio.u10.t02.s2",
+                "h_bio.u10.t02.s3",
+                "h_bio.u10.t02.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 种群数量记录、抽样与网格估算",
+              "topic_ids": [
+                "h_bio.u10.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t03.s1",
+                "h_bio.u10.t03.s2",
+                "h_bio.u10.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 群落结构、生态位和种间关系",
+              "topic_ids": [
+                "h_bio.u10.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t04.s1",
+                "h_bio.u10.t04.s2",
+                "h_bio.u10.t04.s3",
+                "h_bio.u10.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 群落演替的起点与环境限制",
+              "topic_ids": [
+                "h_bio.u10.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t05.s1",
+                "h_bio.u10.t05.s2",
+                "h_bio.u10.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 生态系统成分与捕食食物网",
+              "topic_ids": [
+                "h_bio.u10.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t06.s1",
+                "h_bio.u10.t06.s2",
+                "h_bio.u10.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 摄入、同化与营养级内的能量去向",
+              "topic_ids": [
+                "h_bio.u10.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t07.s1",
+                "h_bio.u10.t07.s2",
+                "h_bio.u10.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "1.8 营养级间传递效率与人工生态系统收支",
+              "topic_ids": [
+                "h_bio.u10.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t08.s1",
+                "h_bio.u10.t08.s2",
+                "h_bio.u10.t08.s3",
+                "h_bio.u10.t08.s4"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "1.9 碳循环、污染物浓度与生态信息",
+              "topic_ids": [
+                "h_bio.u10.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t09.s1",
+                "h_bio.u10.t09.s2",
+                "h_bio.u10.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "1.10 负反馈、抵抗力和恢复力稳定性",
+              "topic_ids": [
+                "h_bio.u10.t10"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t10.s1",
+                "h_bio.u10.t10.s2",
+                "h_bio.u10.t10.s3"
+              ]
+            },
+            {
+              "section_id": "s11",
+              "title_zh": "1.11 生物多样性、生态足迹与生态工程",
+              "topic_ids": [
+                "h_bio.u10.t11"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u10.t11.s1",
+                "h_bio.u10.t11.s2",
+                "h_bio.u10.t11.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "selective_3",
+      "title_zh": "选择性必修3 生物技术与工程",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第一—二章 发酵工程与细胞工程",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 传统发酵食品的代谢与产物",
+              "topic_ids": [
+                "h_bio.u11.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t01.s1",
+                "h_bio.u11.t01.s2",
+                "h_bio.u11.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 营养成分、消毒灭菌与菌落图像",
+              "topic_ids": [
+                "h_bio.u11.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t02.s1",
+                "h_bio.u11.t02.s2",
+                "h_bio.u11.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 选择与鉴别作用、平行记录和计数误差",
+              "topic_ids": [
+                "h_bio.u11.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t03.s1",
+                "h_bio.u11.t03.s2",
+                "h_bio.u11.t03.s3",
+                "h_bio.u11.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 发酵工程中的物质去向与产品类型",
+              "topic_ids": [
+                "h_bio.u11.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t04.s1",
+                "h_bio.u11.t04.s2",
+                "h_bio.u11.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 植物细胞全能性与组织分化",
+              "topic_ids": [
+                "h_bio.u11.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t05.s1",
+                "h_bio.u11.t05.s2",
+                "h_bio.u11.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 植物体细胞杂交与染色体数量",
+              "topic_ids": [
+                "h_bio.u11.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t06.s1",
+                "h_bio.u11.t06.s2",
+                "h_bio.u11.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 动物细胞生长、核移植与分化潜能",
+              "topic_ids": [
+                "h_bio.u11.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t07.s1",
+                "h_bio.u11.t07.s2",
+                "h_bio.u11.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "1.8 细胞融合与单克隆抗体的特异性",
+              "topic_ids": [
+                "h_bio.u11.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t08.s1",
+                "h_bio.u11.t08.s2",
+                "h_bio.u11.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "1.9 受精、卵裂、囊胚与胚胎来源",
+              "topic_ids": [
+                "h_bio.u11.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u11.t09.s1",
+                "h_bio.u11.t09.s2",
+                "h_bio.u11.t09.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch03",
+          "title_zh": "第三—四章 基因工程与生物技术的安全性与伦理",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 限制酶、DNA 连接酶与质粒图谱",
+              "topic_ids": [
+                "h_bio.u12.t01"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t01.s1",
+                "h_bio.u12.t01.s2",
+                "h_bio.u12.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 DNA 断点、末端类型与排列方向",
+              "topic_ids": [
+                "h_bio.u12.t02"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t02.s1",
+                "h_bio.u12.t02.s2",
+                "h_bio.u12.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 转录元件、标记信息和图谱坐标",
+              "topic_ids": [
+                "h_bio.u12.t03"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t03.s1",
+                "h_bio.u12.t03.s2",
+                "h_bio.u12.t03.s3",
+                "h_bio.u12.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 遗传信息的来源、表达与证据层次",
+              "topic_ids": [
+                "h_bio.u12.t04"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t04.s1",
+                "h_bio.u12.t04.s2",
+                "h_bio.u12.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "2.5 核 DNA 的来源与鉴定资料",
+              "topic_ids": [
+                "h_bio.u12.t05"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t05.s1",
+                "h_bio.u12.t05.s2",
+                "h_bio.u12.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "2.6 PCR 的温度曲线与复制计数",
+              "topic_ids": [
+                "h_bio.u12.t06"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t06.s1",
+                "h_bio.u12.t06.s2",
+                "h_bio.u12.t06.s3",
+                "h_bio.u12.t06.s4"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "2.7 引物极性、配对区与重叠长度",
+              "topic_ids": [
+                "h_bio.u12.t07"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t07.s1",
+                "h_bio.u12.t07.s2",
+                "h_bio.u12.t07.s3",
+                "h_bio.u12.t07.s4"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "2.8 DNA 电泳的标尺、迁移和证据边界",
+              "topic_ids": [
+                "h_bio.u12.t08"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t08.s1",
+                "h_bio.u12.t08.s2",
+                "h_bio.u12.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "2.9 生物技术的功能证据与伦理判断",
+              "topic_ids": [
+                "h_bio.u12.t09"
+              ],
+              "sub_kc_ids": [
+                "h_bio.u12.t09.s1",
+                "h_bio.u12.t09.s2",
+                "h_bio.u12.t09.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

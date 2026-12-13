@@ -1,0 +1,1914 @@
+{
+  "schema_version": "lucern.edition_view.v1",
+  "provenance": "lucern_original_apache2",
+  "subject_id": "h_math",
+  "edition_id": "sujiao_2019",
+  "edition_name_zh": "苏教版（2019）",
+  "edition_name_en": "Jiangsu Education Press (2019)",
+  "publisher_zh": "江苏凤凰教育出版社",
+  "is_default": false,
+  "aliases": [
+    "苏教版",
+    "苏教",
+    "凤凰教育"
+  ],
+  "volumes": [
+    {
+      "volume_id": "compulsory_1",
+      "title_zh": "必修第一册",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第1章 集合",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 集合的概念、表示方法与元素三性",
+              "topic_ids": [
+                "h_math.u01.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t01.s1",
+                "h_math.u01.t01.s2",
+                "h_math.u01.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 集合间的基本关系与含参空集讨论",
+              "topic_ids": [
+                "h_math.u01.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t02.s1",
+                "h_math.u01.t02.s2",
+                "h_math.u01.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 集合的交并补混合运算与 Venn 图",
+              "topic_ids": [
+                "h_math.u01.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t03.s1",
+                "h_math.u01.t03.s2",
+                "h_math.u01.t03.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch02",
+          "title_zh": "第2章 常用逻辑用语",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 充分条件、必要条件与充要条件判定",
+              "topic_ids": [
+                "h_math.u01.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t04.s1",
+                "h_math.u01.t04.s2",
+                "h_math.u01.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 全称量词、存在量词与命题的否定",
+              "topic_ids": [
+                "h_math.u01.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t05.s1",
+                "h_math.u01.t05.s2",
+                "h_math.u01.t05.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch03",
+          "title_zh": "第3章 不等式",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 等式性质与不等式性质及作差比较",
+              "topic_ids": [
+                "h_math.u01.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t06.s1",
+                "h_math.u01.t06.s2",
+                "h_math.u01.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 基本不等式的条件、等号与最值",
+              "topic_ids": [
+                "h_math.u01.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t07.s1",
+                "h_math.u01.t07.s2",
+                "h_math.u01.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 基本不等式配凑、“1 的代换”与消元最值",
+              "topic_ids": [
+                "h_math.u01.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t08.s1",
+                "h_math.u01.t08.s2",
+                "h_math.u01.t08.s3",
+                "h_math.u01.t08.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 一元二次不等式与分式/高次穿针引线解法",
+              "topic_ids": [
+                "h_math.u01.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t09.s1",
+                "h_math.u01.t09.s2",
+                "h_math.u01.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 含参一元二次不等式分类讨论与绝对值分段不等式",
+              "topic_ids": [
+                "h_math.u01.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u01.t10.s1",
+                "h_math.u01.t10.s2",
+                "h_math.u01.t10.s3",
+                "h_math.u01.t10.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch04",
+          "title_zh": "第4章 指数与对数",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 $n$ 次方根、分数指数幂与有理数指数幂运算",
+              "topic_ids": [
+                "h_math.u03.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t01.s1",
+                "h_math.u03.t01.s2",
+                "h_math.u03.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 对数的概念、指对互化与基本运算律",
+              "topic_ids": [
+                "h_math.u03.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t03.s1",
+                "h_math.u03.t03.s2",
+                "h_math.u03.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 换底公式推导与复杂对数恒等化简",
+              "topic_ids": [
+                "h_math.u03.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t04.s1",
+                "h_math.u03.t04.s2",
+                "h_math.u03.t04.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch05",
+          "title_zh": "第5章 函数概念与性质",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "5.1 函数的概念、三要素与同一函数判定",
+              "topic_ids": [
+                "h_math.u02.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t01.s1",
+                "h_math.u02.t01.s2",
+                "h_math.u02.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "5.2 常见函数定义域（分母/偶次根式/零次幂）与解析式求法",
+              "topic_ids": [
+                "h_math.u02.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t02.s1",
+                "h_math.u02.t02.s2",
+                "h_math.u02.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "5.3 分段函数求值、方程求解与区间回验",
+              "topic_ids": [
+                "h_math.u02.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t03.s1",
+                "h_math.u02.t03.s2",
+                "h_math.u02.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "5.4 函数单调性的定义证明与单调区间规范书写",
+              "topic_ids": [
+                "h_math.u02.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t04.s1",
+                "h_math.u02.t04.s2",
+                "h_math.u02.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "5.5 函数的最大(小)值与“对勾函数”单调最值模型",
+              "topic_ids": [
+                "h_math.u02.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t05.s1",
+                "h_math.u02.t05.s2",
+                "h_math.u02.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "5.6 函数奇偶性的定义域对称前置校验与解析式推导",
+              "topic_ids": [
+                "h_math.u02.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t06.s1",
+                "h_math.u02.t06.s2",
+                "h_math.u02.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "5.7 函数的轴对称、中心对称与周期性综合推演",
+              "topic_ids": [
+                "h_math.u02.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t07.s1",
+                "h_math.u02.t07.s2",
+                "h_math.u02.t07.s3",
+                "h_math.u02.t07.s4"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "5.8 函数图像的平移、伸缩与绝对值翻折变换",
+              "topic_ids": [
+                "h_math.u02.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t08.s1",
+                "h_math.u02.t08.s2",
+                "h_math.u02.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "5.9 复合函数 $f(g(x))$ 内外层定义域与同增异减法则",
+              "topic_ids": [
+                "h_math.u02.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t09.s1",
+                "h_math.u02.t09.s2",
+                "h_math.u02.t09.s3",
+                "h_math.u02.t09.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch06",
+          "title_zh": "第6章 幂函数、指数函数和对数函数",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "6.1 五类常见幂函数图像性质与函数实际建模(一)",
+              "topic_ids": [
+                "h_math.u02.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u02.t10.s1",
+                "h_math.u02.t10.s2",
+                "h_math.u02.t10.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "6.2 指数函数的概念、图像定点与底数分类单调性",
+              "topic_ids": [
+                "h_math.u03.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t02.s1",
+                "h_math.u03.t02.s2",
+                "h_math.u03.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "6.3 对数函数真数 $>0$ 定义域、定点与底数分类图像",
+              "topic_ids": [
+                "h_math.u03.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t05.s1",
+                "h_math.u03.t05.s2",
+                "h_math.u03.t05.s3",
+                "h_math.u03.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "6.4 指数与对数的反函数对称关系及复合单调性",
+              "topic_ids": [
+                "h_math.u03.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t06.s1",
+                "h_math.u03.t06.s2",
+                "h_math.u03.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "6.5 指对幂比大小（中间量 0/1 与构造函数技巧）",
+              "topic_ids": [
+                "h_math.u03.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t07.s1",
+                "h_math.u03.t07.s2",
+                "h_math.u03.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "6.6 指数函数、幂函数与对数函数增长速度的比较",
+              "topic_ids": [
+                "h_math.u03.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t08.s1",
+                "h_math.u03.t08.s2",
+                "h_math.u03.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "6.7 函数零点存在定理、二分法与零点区间定位",
+              "topic_ids": [
+                "h_math.u03.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t09.s1",
+                "h_math.u03.t09.s2",
+                "h_math.u03.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "6.8 函数模型的应用(二)与指对同构初探",
+              "topic_ids": [
+                "h_math.u03.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u03.t10.s1",
+                "h_math.u03.t10.s2",
+                "h_math.u03.t10.s3",
+                "h_math.u03.t10.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch07",
+          "title_zh": "第7章 三角函数",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "7.1 任意角、象限角、终边相同角与弧度制扇形公式",
+              "topic_ids": [
+                "h_math.u04.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t01.s1",
+                "h_math.u04.t01.s2",
+                "h_math.u04.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "7.2 单位圆三角函数定义与各象限符号法则",
+              "topic_ids": [
+                "h_math.u04.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t02.s1",
+                "h_math.u04.t02.s2",
+                "h_math.u04.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "7.3 同角三角函数平方/商数关系与“知一求二”象限判号",
+              "topic_ids": [
+                "h_math.u04.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t03.s1",
+                "h_math.u04.t03.s2",
+                "h_math.u04.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "7.4 诱导公式“奇变偶不变、符号看象限”化简求值",
+              "topic_ids": [
+                "h_math.u04.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t04.s1",
+                "h_math.u04.t04.s2",
+                "h_math.u04.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "7.5 正弦/余弦/正切函数的图像、周期、单调区间与对称性",
+              "topic_ids": [
+                "h_math.u04.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t05.s1",
+                "h_math.u04.t05.s2",
+                "h_math.u04.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "7.6 函数 $y=A\\sin(\\omega x+\\varphi)$ 提 $\\omega$ 相位平移与伸缩变换",
+              "topic_ids": [
+                "h_math.u04.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t09.s1",
+                "h_math.u04.t09.s2",
+                "h_math.u04.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "7.7 由波形图像反求 $A,\\omega,\\varphi$ 与含参 $\\omega$ 零点/单调反推",
+              "topic_ids": [
+                "h_math.u04.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t10.s1",
+                "h_math.u04.t10.s2",
+                "h_math.u04.t10.s3",
+                "h_math.u04.t10.s4"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "7.8 三角函数周期现象建模与综合恒等化简",
+              "topic_ids": [
+                "h_math.u04.t11"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t11.s1",
+                "h_math.u04.t11.s2",
+                "h_math.u04.t11.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "compulsory_2",
+      "title_zh": "必修第二册",
+      "chapters": [
+        {
+          "chapter_id": "ch09",
+          "title_zh": "第9章 平面向量",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 平面向量概念、加减数乘几何法则与共线定理",
+              "topic_ids": [
+                "h_math.u05.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t01.s1",
+                "h_math.u05.t01.s2",
+                "h_math.u05.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 平面向量数量积定义、共起点夹角与投影向量",
+              "topic_ids": [
+                "h_math.u05.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t02.s1",
+                "h_math.u05.t02.s2",
+                "h_math.u05.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 平面向量基本定理、基底分解与三点共线系数和为 1",
+              "topic_ids": [
+                "h_math.u05.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t03.s1",
+                "h_math.u05.t03.s2",
+                "h_math.u05.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 平面向量坐标表示与平行/垂直/夹角/模长坐标运算",
+              "topic_ids": [
+                "h_math.u05.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t04.s1",
+                "h_math.u05.t04.s2",
+                "h_math.u05.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 平面向量在几何与物理中的应用及极化恒等式最值",
+              "topic_ids": [
+                "h_math.u05.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t05.s1",
+                "h_math.u05.t05.s2",
+                "h_math.u05.t05.s3",
+                "h_math.u05.t05.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch10",
+          "title_zh": "第10章 三角恒等变换",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 两角和与差的正弦、余弦与正切公式推导",
+              "topic_ids": [
+                "h_math.u04.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t06.s1",
+                "h_math.u04.t06.s2",
+                "h_math.u04.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 二倍角公式、升幂降幂变形与配角代换",
+              "topic_ids": [
+                "h_math.u04.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t07.s1",
+                "h_math.u04.t07.s2",
+                "h_math.u04.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 辅助角公式 $a\\sin x+b\\cos x$ 化一与区间值域最值",
+              "topic_ids": [
+                "h_math.u04.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u04.t08.s1",
+                "h_math.u04.t08.s2",
+                "h_math.u04.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch11",
+          "title_zh": "第11章 解三角形",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 余弦定理推导与已知两边夹角/三边解三角形",
+              "topic_ids": [
+                "h_math.u05.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t06.s1",
+                "h_math.u05.t06.s2",
+                "h_math.u05.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 正弦定理、外接圆 $2R$ 性质与边角互化",
+              "topic_ids": [
+                "h_math.u05.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t07.s1",
+                "h_math.u05.t07.s2",
+                "h_math.u05.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 解三角形多解判别（大边对大角）与三角形面积公式",
+              "topic_ids": [
+                "h_math.u05.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t08.s1",
+                "h_math.u05.t08.s2",
+                "h_math.u05.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 解三角形实际测量应用（距离/高度/角度）",
+              "topic_ids": [
+                "h_math.u05.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t09.s1",
+                "h_math.u05.t09.s2",
+                "h_math.u05.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 锐角/钝角三角形周长面积范围与角平分线/中线综合",
+              "topic_ids": [
+                "h_math.u05.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u05.t10.s1",
+                "h_math.u05.t10.s2",
+                "h_math.u05.t10.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch12",
+          "title_zh": "第12章 复数",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 数系扩充、虚数单位 $i$、纯虚数条件与复数相等",
+              "topic_ids": [
+                "h_math.u06.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u06.t01.s1",
+                "h_math.u06.t01.s2",
+                "h_math.u06.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 复平面、复数的几何意义、复数的模与共轭复数",
+              "topic_ids": [
+                "h_math.u06.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u06.t02.s1",
+                "h_math.u06.t02.s2",
+                "h_math.u06.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 复数的加减法及其平行四边形几何意义",
+              "topic_ids": [
+                "h_math.u06.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u06.t03.s1",
+                "h_math.u06.t03.s2",
+                "h_math.u06.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "4.4 复数的乘除法（分母实数化）与 $i^n$ 周期幂运算",
+              "topic_ids": [
+                "h_math.u06.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u06.t04.s1",
+                "h_math.u06.t04.s2",
+                "h_math.u06.t04.s3",
+                "h_math.u06.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "4.5 实系数一元二次方程虚根成对共轭与复数轨迹最值",
+              "topic_ids": [
+                "h_math.u06.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u06.t05.s1",
+                "h_math.u06.t05.s2",
+                "h_math.u06.t05.s3",
+                "h_math.u06.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "4.6 复数的三角表示与乘除旋转伸缩几何意义",
+              "topic_ids": [
+                "h_math.u06.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u06.t06.s1",
+                "h_math.u06.t06.s2",
+                "h_math.u06.t06.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch13",
+          "title_zh": "第13章 立体几何初步",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "5.1 棱柱棱锥棱台、圆柱圆锥圆台球的结构特征与斜二测直观图",
+              "topic_ids": [
+                "h_math.u07.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t01.s1",
+                "h_math.u07.t01.s2",
+                "h_math.u07.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "5.2 柱锥台球的表面积与体积公式（含割补与等体积法）",
+              "topic_ids": [
+                "h_math.u07.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t02.s1",
+                "h_math.u07.t02.s2",
+                "h_math.u07.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "5.3 空间几何体的外接球、内切球半径计算模型",
+              "topic_ids": [
+                "h_math.u07.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t03.s1",
+                "h_math.u07.t03.s2",
+                "h_math.u07.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "5.4 空间点线面位置关系、四大基本事实（公理）与异面直线",
+              "topic_ids": [
+                "h_math.u07.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t04.s1",
+                "h_math.u07.t04.s2",
+                "h_math.u07.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "5.5 直线与直线平行、线面平行判定定理与性质定理",
+              "topic_ids": [
+                "h_math.u07.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t05.s1",
+                "h_math.u07.t05.s2",
+                "h_math.u07.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "5.6 平面与平面平行判定定理、性质定理及中位线/平行四边形构造",
+              "topic_ids": [
+                "h_math.u07.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t06.s1",
+                "h_math.u07.t06.s2",
+                "h_math.u07.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "5.7 异面直线所成角与线面垂直判定定理及性质",
+              "topic_ids": [
+                "h_math.u07.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t07.s1",
+                "h_math.u07.t07.s2",
+                "h_math.u07.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "5.8 直线与平面所成角、二面角平面角构造与面面垂直判定性质",
+              "topic_ids": [
+                "h_math.u07.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t08.s1",
+                "h_math.u07.t08.s2",
+                "h_math.u07.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "5.9 立体几何翻折问题、动点轨迹与截面作图分析",
+              "topic_ids": [
+                "h_math.u07.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t09.s1",
+                "h_math.u07.t09.s2",
+                "h_math.u07.t09.s3",
+                "h_math.u07.t09.s4"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "5.10 几何法求点面距离（等体积转化法）与平行垂直综合证明",
+              "topic_ids": [
+                "h_math.u07.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u07.t10.s1",
+                "h_math.u07.t10.s2",
+                "h_math.u07.t10.s3",
+                "h_math.u07.t10.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch14",
+          "title_zh": "第14章 统计",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "6.1 简单随机抽样（抽签法/随机数法）与分层随机抽样比例计算",
+              "topic_ids": [
+                "h_math.u08.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t01.s1",
+                "h_math.u08.t01.s2",
+                "h_math.u08.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "6.2 频率分布表与频率分布直方图（纵轴为频率/组距，面积=频率）",
+              "topic_ids": [
+                "h_math.u08.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t02.s1",
+                "h_math.u08.t02.s2",
+                "h_math.u08.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "6.3 用样本估计总体的百分位数及四分位数",
+              "topic_ids": [
+                "h_math.u08.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t03.s1",
+                "h_math.u08.t03.s2",
+                "h_math.u08.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "6.4 样本平均数、中位数、众数及分层抽样总均值估计",
+              "topic_ids": [
+                "h_math.u08.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t04.s1",
+                "h_math.u08.t04.s2",
+                "h_math.u08.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "6.5 方差与标准差、分组数据方差的合成与统计案例",
+              "topic_ids": [
+                "h_math.u08.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t05.s1",
+                "h_math.u08.t05.s2",
+                "h_math.u08.t05.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch15",
+          "title_zh": "第15章 概率",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "7.1 样本空间、随机事件集合表示与事件间包含互斥对立关系",
+              "topic_ids": [
+                "h_math.u08.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t06.s1",
+                "h_math.u08.t06.s2",
+                "h_math.u08.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "7.2 古典概型等可能前提与样本点枚举",
+              "topic_ids": [
+                "h_math.u08.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t07.s1",
+                "h_math.u08.t07.s2",
+                "h_math.u08.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "7.3 概率的基本性质（互斥加法、对立减法与一般容斥公式）",
+              "topic_ids": [
+                "h_math.u08.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t08.s1",
+                "h_math.u08.t08.s2",
+                "h_math.u08.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "7.4 事件的相互独立性与乘法公式，辨析独立和互斥",
+              "topic_ids": [
+                "h_math.u08.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t09.s1",
+                "h_math.u08.t09.s2",
+                "h_math.u08.t09.s3",
+                "h_math.u08.t09.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "7.5 频率稳定性、随机模拟估计概率与概率统计实际决策",
+              "topic_ids": [
+                "h_math.u08.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u08.t10.s1",
+                "h_math.u08.t10.s2",
+                "h_math.u08.t10.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "selective_1",
+      "title_zh": "选择性必修第一册",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第1章 直线与方程、圆与方程",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 直线的倾斜角、斜率公式及斜率不存在（$90^\\circ$）边界",
+              "topic_ids": [
+                "h_math.u10.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t01.s1",
+                "h_math.u10.t01.s2",
+                "h_math.u10.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 两条直线平行与垂直的斜率及一般式判别",
+              "topic_ids": [
+                "h_math.u10.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t02.s1",
+                "h_math.u10.t02.s2",
+                "h_math.u10.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 直线的五种方程形式及设线漏竖直线陷阱",
+              "topic_ids": [
+                "h_math.u10.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t03.s1",
+                "h_math.u10.t03.s2",
+                "h_math.u10.t03.s3",
+                "h_math.u10.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 两条直线的交点、点到直线与平行线间距离及对称点问题",
+              "topic_ids": [
+                "h_math.u10.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t04.s1",
+                "h_math.u10.t04.s2",
+                "h_math.u10.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 圆的标准方程、一般方程（$D^2+E^2-4F>0$）与阿波罗尼斯圆",
+              "topic_ids": [
+                "h_math.u10.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t05.s1",
+                "h_math.u10.t05.s2",
+                "h_math.u10.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 直线与圆的位置关系，比较圆心到直线的距离与半径并用判别式检验",
+              "topic_ids": [
+                "h_math.u10.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t06.s1",
+                "h_math.u10.t06.s2",
+                "h_math.u10.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 圆的切线方程、切线长与垂径定理的应用",
+              "topic_ids": [
+                "h_math.u10.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t07.s1",
+                "h_math.u10.t07.s2",
+                "h_math.u10.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "1.8 圆与圆的位置关系、公切线条数与公共弦方程",
+              "topic_ids": [
+                "h_math.u10.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t08.s1",
+                "h_math.u10.t08.s2",
+                "h_math.u10.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "1.9 直线与圆中的最值问题与隐圆建模综合",
+              "topic_ids": [
+                "h_math.u10.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u10.t09.s1",
+                "h_math.u10.t09.s2",
+                "h_math.u10.t09.s3",
+                "h_math.u10.t09.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch02",
+          "title_zh": "第2章 圆锥曲线与方程",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 椭圆的定义（$2a>2c$ 边界）与标准方程及焦点轴判别",
+              "topic_ids": [
+                "h_math.u11.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t01.s1",
+                "h_math.u11.t01.s2",
+                "h_math.u11.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 椭圆的几何性质、离心率 $e=c/a$ 与焦点三角形余弦/面积公式",
+              "topic_ids": [
+                "h_math.u11.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t02.s1",
+                "h_math.u11.t02.s2",
+                "h_math.u11.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 双曲线的定义与标准方程，区分双支和单支，检查 $0<2a<2c$",
+              "topic_ids": [
+                "h_math.u11.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t03.s1",
+                "h_math.u11.t03.s2",
+                "h_math.u11.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 双曲线的渐近线、共渐近线方程系与离心率 ($e>1$)",
+              "topic_ids": [
+                "h_math.u11.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t04.s1",
+                "h_math.u11.t04.s2",
+                "h_math.u11.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "2.5 抛物线的定义、四种标准方程、准线与焦半径公式",
+              "topic_ids": [
+                "h_math.u11.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t05.s1",
+                "h_math.u11.t05.s2",
+                "h_math.u11.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "2.6 抛物线 $y^2=2px$（$p>0$）的焦点弦、通径与弦长",
+              "topic_ids": [
+                "h_math.u11.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t06.s1",
+                "h_math.u11.t06.s2",
+                "h_math.u11.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "2.7 曲线与方程及动点轨迹求法（定义法/相关点法/直译法）",
+              "topic_ids": [
+                "h_math.u11.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t07.s1",
+                "h_math.u11.t07.s2",
+                "h_math.u11.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "2.8 直线与圆锥曲线联立：斜率特判、二次项系数 $A=0$ 与 $\\Delta>0$",
+              "topic_ids": [
+                "h_math.u11.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t08.s1",
+                "h_math.u11.t08.s2",
+                "h_math.u11.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "2.9 韦达定理设而不求：弦长公式、三角形面积与向量数量积翻译",
+              "topic_ids": [
+                "h_math.u11.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t09.s1",
+                "h_math.u11.t09.s2",
+                "h_math.u11.t09.s3",
+                "h_math.u11.t09.s4"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "2.10 中点弦点差法、斜率乘积与交点存在性检验",
+              "topic_ids": [
+                "h_math.u11.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t10.s1",
+                "h_math.u11.t10.s2",
+                "h_math.u11.t10.s3"
+              ]
+            },
+            {
+              "section_id": "s11",
+              "title_zh": "2.11 解析几何定点与定值问题的结构消元策略",
+              "topic_ids": [
+                "h_math.u11.t11"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t11.s1",
+                "h_math.u11.t11.s2",
+                "h_math.u11.t11.s3"
+              ]
+            },
+            {
+              "section_id": "s12",
+              "title_zh": "2.12 解析几何最值范围、非对称韦达配凑与齐次化/定比点差",
+              "topic_ids": [
+                "h_math.u11.t12"
+              ],
+              "sub_kc_ids": [
+                "h_math.u11.t12.s1",
+                "h_math.u11.t12.s2",
+                "h_math.u11.t12.s3",
+                "h_math.u11.t12.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch04",
+          "title_zh": "第4章 数列",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 数列的概念、函数本质、单调性与递推周期性观察",
+              "topic_ids": [
+                "h_math.u12.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t01.s1",
+                "h_math.u12.t01.s2",
+                "h_math.u12.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 由前 $n$ 项和 $S_n$ 求通项 $a_n$ 与 $n=1$ 分段检验",
+              "topic_ids": [
+                "h_math.u12.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t02.s1",
+                "h_math.u12.t02.s2",
+                "h_math.u12.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 等差数列的定义、通项、下标和性质与单调最值",
+              "topic_ids": [
+                "h_math.u12.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t03.s1",
+                "h_math.u12.t03.s2",
+                "h_math.u12.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 等差数列前 $n$ 项和公式、次数与最值",
+              "topic_ids": [
+                "h_math.u12.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t04.s1",
+                "h_math.u12.t04.s2",
+                "h_math.u12.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 等比数列的定义、通项、等比中项（双号陷阱）与下标积性质",
+              "topic_ids": [
+                "h_math.u12.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t05.s1",
+                "h_math.u12.t05.s2",
+                "h_math.u12.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "3.6 等比数列前 $n$ 项和公式与公比 $q=1$ 分类讨论",
+              "topic_ids": [
+                "h_math.u12.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t06.s1",
+                "h_math.u12.t06.s2",
+                "h_math.u12.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "3.7 递推数列求通项：累加法、累乘法与构造辅助等比 ($a_{n+1}=pa_n+q$)",
+              "topic_ids": [
+                "h_math.u12.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t07.s1",
+                "h_math.u12.t07.s2",
+                "h_math.u12.t07.s3",
+                "h_math.u12.t07.s4"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "3.8 数列求和中的分组、并项与裂项相消",
+              "topic_ids": [
+                "h_math.u12.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t08.s1",
+                "h_math.u12.t08.s2",
+                "h_math.u12.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "3.9 差比数列错位相减求和规范步进与 $n=1,2$ 速验",
+              "topic_ids": [
+                "h_math.u12.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t09.s1",
+                "h_math.u12.t09.s2",
+                "h_math.u12.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "3.10 数学归纳法两步严格证明与数列不等式放缩综合",
+              "topic_ids": [
+                "h_math.u12.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u12.t10.s1",
+                "h_math.u12.t10.s2",
+                "h_math.u12.t10.s3",
+                "h_math.u12.t10.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch05",
+          "title_zh": "第5章 导数及其应用",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 平均变化率、瞬时变化率与导数的极限/几何意义",
+              "topic_ids": [
+                "h_math.u13.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t01.s1",
+                "h_math.u13.t01.s2",
+                "h_math.u13.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 基本初等函数导数公式表与导数四则运算法则",
+              "topic_ids": [
+                "h_math.u13.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t02.s1",
+                "h_math.u13.t02.s2",
+                "h_math.u13.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 简单复合函数的求导链式法则（由外向内逐层乘内导）",
+              "topic_ids": [
+                "h_math.u13.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t03.s1",
+                "h_math.u13.t03.s2",
+                "h_math.u13.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "4.4 在指定点处的切线、过给定点的切线与公切线",
+              "topic_ids": [
+                "h_math.u13.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t04.s1",
+                "h_math.u13.t04.s2",
+                "h_math.u13.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "4.5 用导数研究单调性与反求参数，注意定义域及导数为零的情形",
+              "topic_ids": [
+                "h_math.u13.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t05.s1",
+                "h_math.u13.t05.s2",
+                "h_math.u13.t05.s3",
+                "h_math.u13.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "4.6 函数的极值（驻点左右变号检验 + 不可导点辨析）与闭区间最值",
+              "topic_ids": [
+                "h_math.u13.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t06.s1",
+                "h_math.u13.t06.s2",
+                "h_math.u13.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "4.7 含参函数单调性与极值的多分支分类讨论（一次/二次分子型）",
+              "topic_ids": [
+                "h_math.u13.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t07.s1",
+                "h_math.u13.t07.s2",
+                "h_math.u13.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "4.8 导数实际优化建模与利用导数构造辅助函数证不等式",
+              "topic_ids": [
+                "h_math.u13.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t08.s1",
+                "h_math.u13.t08.s2",
+                "h_math.u13.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "4.9 恒成立与存在性双量词问题：参变分离与端点效应必要性探路",
+              "topic_ids": [
+                "h_math.u13.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t09.s1",
+                "h_math.u13.t09.s2",
+                "h_math.u13.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "4.10 导数研究函数零点个数（极值符号 + 极限趋势/取点定号）",
+              "topic_ids": [
+                "h_math.u13.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t10.s1",
+                "h_math.u13.t10.s2",
+                "h_math.u13.t10.s3"
+              ]
+            },
+            {
+              "section_id": "s11",
+              "title_zh": "4.11 隐零点代换消元与常见切线放缩/指对同构压轴",
+              "topic_ids": [
+                "h_math.u13.t11"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t11.s1",
+                "h_math.u13.t11.s2",
+                "h_math.u13.t11.s3",
+                "h_math.u13.t11.s4"
+              ]
+            },
+            {
+              "section_id": "s12",
+              "title_zh": "4.12 高阶导数凹凸性、拐点直观与极值点偏移对称构造",
+              "topic_ids": [
+                "h_math.u13.t12"
+              ],
+              "sub_kc_ids": [
+                "h_math.u13.t12.s1",
+                "h_math.u13.t12.s2",
+                "h_math.u13.t12.s3",
+                "h_math.u13.t12.s4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "selective_2",
+      "title_zh": "选择性必修第二册",
+      "chapters": [
+        {
+          "chapter_id": "ch06",
+          "title_zh": "第6章 空间向量与立体几何",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 空间向量的线性运算、共线定理与共面向量定理",
+              "topic_ids": [
+                "h_math.u09.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t01.s1",
+                "h_math.u09.t01.s2",
+                "h_math.u09.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 空间向量数量积与基底法求异面角/长度/垂直",
+              "topic_ids": [
+                "h_math.u09.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t02.s1",
+                "h_math.u09.t02.s2",
+                "h_math.u09.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 空间直角坐标系建系选点策略与空间向量坐标运算",
+              "topic_ids": [
+                "h_math.u09.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t03.s1",
+                "h_math.u09.t03.s2",
+                "h_math.u09.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 直线方向向量与平面法向量的方程组规范求解",
+              "topic_ids": [
+                "h_math.u09.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t04.s1",
+                "h_math.u09.t04.s2",
+                "h_math.u09.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 用空间向量证明空间平行与垂直关系",
+              "topic_ids": [
+                "h_math.u09.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t05.s1",
+                "h_math.u09.t05.s2",
+                "h_math.u09.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 用空间向量求点到直线与点到平面的距离",
+              "topic_ids": [
+                "h_math.u09.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t06.s1",
+                "h_math.u09.t06.s2",
+                "h_math.u09.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 用空间向量求异面直线所成角与直线和平面所成角",
+              "topic_ids": [
+                "h_math.u09.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t07.s1",
+                "h_math.u09.t07.s2",
+                "h_math.u09.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "1.8 二面角余弦值的计算与半平面方向的判定",
+              "topic_ids": [
+                "h_math.u09.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t08.s1",
+                "h_math.u09.t08.s2",
+                "h_math.u09.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "1.9 立体几何含参动点存在性与折叠建系高考解答大题",
+              "topic_ids": [
+                "h_math.u09.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u09.t09.s1",
+                "h_math.u09.t09.s2",
+                "h_math.u09.t09.s3",
+                "h_math.u09.t09.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch07",
+          "title_zh": "第7章 计数原理",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 分类加法与分步乘法计数原理（涂色/路径综合）",
+              "topic_ids": [
+                "h_math.u14.t01"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t01.s1",
+                "h_math.u14.t01.s2",
+                "h_math.u14.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 排列数与组合数公式及有限制排列（捆绑/插空/定序）",
+              "topic_ids": [
+                "h_math.u14.t02"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t02.s1",
+                "h_math.u14.t02.s2",
+                "h_math.u14.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 等大小分组的重复计数与隔板法模型",
+              "topic_ids": [
+                "h_math.u14.t03"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t03.s1",
+                "h_math.u14.t03.s2",
+                "h_math.u14.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 二项式定理通项、二项式系数 vs 项的系数与赋值求系数和",
+              "topic_ids": [
+                "h_math.u14.t04"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t04.s1",
+                "h_math.u14.t04.s2",
+                "h_math.u14.t04.s3",
+                "h_math.u14.t04.s4"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch08",
+          "title_zh": "第8章 概率",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 条件概率 $P(B\\mid A)$、乘法公式与计数结合的古典概率",
+              "topic_ids": [
+                "h_math.u14.t05"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t05.s1",
+                "h_math.u14.t05.s2",
+                "h_math.u14.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 全概率公式完备划分与贝叶斯逆概率后验更新",
+              "topic_ids": [
+                "h_math.u14.t06"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t06.s1",
+                "h_math.u14.t06.s2",
+                "h_math.u14.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 离散型随机变量及其分布列（非负归一性 + 两点分布）",
+              "topic_ids": [
+                "h_math.u14.t07"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t07.s1",
+                "h_math.u14.t07.s2",
+                "h_math.u14.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 离散型随机变量的均值 $E(X)$、方差 $D(X)$ 及线性变换 $aX+b$",
+              "topic_ids": [
+                "h_math.u14.t08"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t08.s1",
+                "h_math.u14.t08.s2",
+                "h_math.u14.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 二项分布 $B(n,p)$、最可能值与有限总体不放回抽样的超几何分布",
+              "topic_ids": [
+                "h_math.u14.t09"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t09.s1",
+                "h_math.u14.t09.s2",
+                "h_math.u14.t09.s3",
+                "h_math.u14.t09.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "3.6 正态分布曲线对称性、参数 $\\mu,\\sigma$ 含义与 $3\\sigma$ 原则计算",
+              "topic_ids": [
+                "h_math.u14.t10"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t10.s1",
+                "h_math.u14.t10.s2",
+                "h_math.u14.t10.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "3.7 状态转移中的概率递推与统计决策综合",
+              "topic_ids": [
+                "h_math.u14.t14"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t14.s1",
+                "h_math.u14.t14.s2",
+                "h_math.u14.t14.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch09",
+          "title_zh": "第9章 统计",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 成对数据散点图与样本相关系数 $r$ 线性相关强弱判定",
+              "topic_ids": [
+                "h_math.u14.t11"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t11.s1",
+                "h_math.u14.t11.s2",
+                "h_math.u14.t11.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 一元线性回归方程（最小二乘、样本中心 $(\\bar{x},\\bar{y})$、残差与 $R^2$ 及非线性转化）",
+              "topic_ids": [
+                "h_math.u14.t12"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t12.s1",
+                "h_math.u14.t12.s2",
+                "h_math.u14.t12.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 $2\\times 2$ 列联表、$\\chi^2$ 独立性检验与统计推断规范",
+              "topic_ids": [
+                "h_math.u14.t13"
+              ],
+              "sub_kc_ids": [
+                "h_math.u14.t13.s1",
+                "h_math.u14.t13.s2",
+                "h_math.u14.t13.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

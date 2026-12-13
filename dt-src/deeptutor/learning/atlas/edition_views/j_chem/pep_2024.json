@@ -1,0 +1,1123 @@
+{
+  "schema_version": "lucern.edition_view.v1",
+  "provenance": "lucern_original_apache2",
+  "subject_id": "j_chem",
+  "edition_id": "pep_2024",
+  "edition_name_zh": "人教版（2024）",
+  "edition_name_en": "PEP Junior Chemistry (2024)",
+  "publisher_zh": "人民教育出版社",
+  "is_default": true,
+  "aliases": [
+    "人教版",
+    "人教",
+    "PEP"
+  ],
+  "volumes": [
+    {
+      "volume_id": "grade9_a",
+      "title_zh": "九年级上册",
+      "chapters": [
+        {
+          "chapter_id": "ch01",
+          "title_zh": "第一单元 走进化学世界",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 化学的研究对象与物质变化（物理变化 vs 化学变化）",
+              "topic_ids": [
+                "j_chem.u01.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u01.t01.s1",
+                "j_chem.u01.t01.s2",
+                "j_chem.u01.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 物理性质与化学性质的辨析及用途关联",
+              "topic_ids": [
+                "j_chem.u01.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u01.t02.s1",
+                "j_chem.u01.t02.s2",
+                "j_chem.u01.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 蜡烛燃烧与科学探究流程（现象与结论分离）",
+              "topic_ids": [
+                "j_chem.u01.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u01.t03.s1",
+                "j_chem.u01.t03.s2",
+                "j_chem.u01.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 常见化学仪器识别与实验室安全规则",
+              "topic_ids": [
+                "j_chem.u01.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u01.t04.s1",
+                "j_chem.u01.t04.s2",
+                "j_chem.u01.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 固体与液体试剂的规范取用（量筒俯仰视与滴管）",
+              "topic_ids": [
+                "j_chem.u01.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u01.t05.s1",
+                "j_chem.u01.t05.s2",
+                "j_chem.u01.t05.s3",
+                "j_chem.u01.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 托盘天平称量规范与“左码右物”放反核算",
+              "topic_ids": [
+                "j_chem.u01.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u01.t06.s1",
+                "j_chem.u01.t06.s2",
+                "j_chem.u01.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 物质的加热、仪器连接、洗涤与气密性检验",
+              "topic_ids": [
+                "j_chem.u01.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u01.t07.s1",
+                "j_chem.u01.t07.s2",
+                "j_chem.u01.t07.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch02",
+          "title_zh": "第二单元 空气和氧气",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 空气的组成（体积分数）与氮气/稀有气体用途",
+              "topic_ids": [
+                "j_chem.u02.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t01.s1",
+                "j_chem.u02.t01.s2",
+                "j_chem.u02.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 红磷测定空气中氧气含量的原理与误差分析",
+              "topic_ids": [
+                "j_chem.u02.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t02.s1",
+                "j_chem.u02.t02.s2",
+                "j_chem.u02.t02.s3",
+                "j_chem.u02.t02.s4"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 纯净物与混合物的初步分类与空气污染防治",
+              "topic_ids": [
+                "j_chem.u02.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t03.s1",
+                "j_chem.u02.t03.s2",
+                "j_chem.u02.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 氧气的物理性质与常见物质在氧气中燃烧现象",
+              "topic_ids": [
+                "j_chem.u02.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t04.s1",
+                "j_chem.u02.t04.s2",
+                "j_chem.u02.t04.s3",
+                "j_chem.u02.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "2.5 化合反应、氧化反应与缓慢氧化的辨析",
+              "topic_ids": [
+                "j_chem.u02.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t05.s1",
+                "j_chem.u02.t05.s2",
+                "j_chem.u02.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "2.6 实验室制取氧气的原理、分解反应与催化剂探究",
+              "topic_ids": [
+                "j_chem.u02.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t06.s1",
+                "j_chem.u02.t06.s2",
+                "j_chem.u02.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "2.7 氧气的实验室制取操作、验满与防倒吸规范",
+              "topic_ids": [
+                "j_chem.u02.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t07.s1",
+                "j_chem.u02.t07.s2",
+                "j_chem.u02.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "2.8 工业制氧与简易供氧器跨学科实践",
+              "topic_ids": [
+                "j_chem.u02.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u02.t08.s1",
+                "j_chem.u02.t08.s2",
+                "j_chem.u02.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch03",
+          "title_zh": "第三单元 物质构成的奥秘",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 分子的基本性质与微观现象解释（氨水扩散探究）",
+              "topic_ids": [
+                "j_chem.u03.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t01.s1",
+                "j_chem.u03.t01.s2",
+                "j_chem.u03.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 从分子和原子角度看物理变化与化学变化本质",
+              "topic_ids": [
+                "j_chem.u03.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t02.s1",
+                "j_chem.u03.t02.s2",
+                "j_chem.u03.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 原子的内部构成与电中性关系（质子/中子/电子）",
+              "topic_ids": [
+                "j_chem.u03.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t03.s1",
+                "j_chem.u03.t03.s2",
+                "j_chem.u03.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 原子核外电子分层排布与原子结构示意图（1–20号）",
+              "topic_ids": [
+                "j_chem.u03.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t04.s1",
+                "j_chem.u03.t04.s2",
+                "j_chem.u03.t04.s3",
+                "j_chem.u03.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 离子的形成、离子结构示意图与离子符号规范",
+              "topic_ids": [
+                "j_chem.u03.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t05.s1",
+                "j_chem.u03.t05.s2",
+                "j_chem.u03.t05.s3",
+                "j_chem.u03.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "3.6 相对原子质量的定义与质子数+中子数近似关系",
+              "topic_ids": [
+                "j_chem.u03.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t06.s1",
+                "j_chem.u03.t06.s2",
+                "j_chem.u03.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "3.7 元素的概念、地壳/生物含量与元素符号书写",
+              "topic_ids": [
+                "j_chem.u03.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t07.s1",
+                "j_chem.u03.t07.s2",
+                "j_chem.u03.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "3.8 元素周期表单元格 4 项信息解读与原子结构模型史",
+              "topic_ids": [
+                "j_chem.u03.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u03.t08.s1",
+                "j_chem.u03.t08.s2",
+                "j_chem.u03.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch04",
+          "title_zh": "第四单元 自然界的水",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 爱护水资源与自来水厂净水流程（沉淀/吸附/消毒）",
+              "topic_ids": [
+                "j_chem.u04.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t01.s1",
+                "j_chem.u04.t01.s2",
+                "j_chem.u04.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 过滤操作“一贴二低三靠”、蒸馏与硬水软水鉴别",
+              "topic_ids": [
+                "j_chem.u04.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t02.s1",
+                "j_chem.u04.t02.s2",
+                "j_chem.u04.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 水的组成及变化的探究",
+              "topic_ids": [
+                "j_chem.u04.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t03.s1",
+                "j_chem.u04.t03.s2",
+                "j_chem.u04.t03.s3",
+                "j_chem.u04.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "4.4 单质、化合物与氧化物的严格层级分类树",
+              "topic_ids": [
+                "j_chem.u04.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t04.s1",
+                "j_chem.u04.t04.s2",
+                "j_chem.u04.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "4.5 化学式的宏微观意义与符号周围数字含义辨析",
+              "topic_ids": [
+                "j_chem.u04.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t05.s1",
+                "j_chem.u04.t05.s2",
+                "j_chem.u04.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "4.6 常见元素与原子团化合价口诀及标定规则",
+              "topic_ids": [
+                "j_chem.u04.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t06.s1",
+                "j_chem.u04.t06.s2",
+                "j_chem.u04.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "4.7 化合价交叉法书写化学式与已知化学式反推化合价",
+              "topic_ids": [
+                "j_chem.u04.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t07.s1",
+                "j_chem.u04.t07.s2",
+                "j_chem.u04.t07.s3",
+                "j_chem.u04.t07.s4"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "4.8 相对分子质量、元素质量比、质量分数与标签纯度计算",
+              "topic_ids": [
+                "j_chem.u04.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u04.t08.s1",
+                "j_chem.u04.t08.s2",
+                "j_chem.u04.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch05",
+          "title_zh": "第五单元 化学反应的定量关系",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "5.1 质量守恒定律的实验验证（密闭 vs 敞口质量差辨析）",
+              "topic_ids": [
+                "j_chem.u05.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t01.s1",
+                "j_chem.u05.t01.s2",
+                "j_chem.u05.t01.s3",
+                "j_chem.u05.t01.s4"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "5.2 质量守恒的微观实质（“六不变、两必变、两可能变”）",
+              "topic_ids": [
+                "j_chem.u05.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t02.s1",
+                "j_chem.u05.t02.s2",
+                "j_chem.u05.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "5.3 化学方程式的意义、书写原则与条件/`↑`/`↓`规范",
+              "topic_ids": [
+                "j_chem.u05.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t03.s1",
+                "j_chem.u05.t03.s2",
+                "j_chem.u05.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "5.4 化学方程式配平通法（最小公倍数、奇数配偶、定“1”法）",
+              "topic_ids": [
+                "j_chem.u05.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t04.s1",
+                "j_chem.u05.t04.s2",
+                "j_chem.u05.t04.s3",
+                "j_chem.u05.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "5.5 微观粒子反应示意图转化为规范化学方程式",
+              "topic_ids": [
+                "j_chem.u05.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t05.s1",
+                "j_chem.u05.t05.s2",
+                "j_chem.u05.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "5.6 密闭容器反应质量数据表分析与元素守恒推未知化学式",
+              "topic_ids": [
+                "j_chem.u05.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t06.s1",
+                "j_chem.u05.t06.s2",
+                "j_chem.u05.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "5.7 利用化学方程式的简单定量比例计算（纯净物标准步）",
+              "topic_ids": [
+                "j_chem.u05.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t07.s1",
+                "j_chem.u05.t07.s2",
+                "j_chem.u05.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "5.8 含杂质纯净物换算、差量法与简单过量判断计算",
+              "topic_ids": [
+                "j_chem.u05.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u05.t08.s1",
+                "j_chem.u05.t08.s2",
+                "j_chem.u05.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch06",
+          "title_zh": "第六单元 碳和碳的氧化物",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "6.1 碳单质的多样性（金刚石、石墨、$\\text{C}_{60}$ 结构与性质）",
+              "topic_ids": [
+                "j_chem.u06.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t01.s1",
+                "j_chem.u06.t01.s2",
+                "j_chem.u06.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "6.2 碳单质的化学性质（常温稳定、可燃性与高温还原氧化铜）",
+              "topic_ids": [
+                "j_chem.u06.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t02.s1",
+                "j_chem.u06.t02.s2",
+                "j_chem.u06.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "6.3 二氧化碳的物理与化学性质（石蕊小花对照与石灰水）",
+              "topic_ids": [
+                "j_chem.u06.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t03.s1",
+                "j_chem.u06.t03.s2",
+                "j_chem.u06.t03.s3",
+                "j_chem.u06.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "6.4 二氧化碳的实验室制取药品选择、原理与检验验满",
+              "topic_ids": [
+                "j_chem.u06.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t04.s1",
+                "j_chem.u06.t04.s2",
+                "j_chem.u06.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "6.5 常见气体制取发生/收集装置通法决策树与多功能瓶",
+              "topic_ids": [
+                "j_chem.u06.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t05.s1",
+                "j_chem.u06.t05.s2",
+                "j_chem.u06.t05.s3",
+                "j_chem.u06.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "6.6 一氧化碳的性质、还原氧化铜/氧化铁与 $\\text{CO}/\\text{CO}_2$ 鉴别除杂",
+              "topic_ids": [
+                "j_chem.u06.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t06.s1",
+                "j_chem.u06.t06.s2",
+                "j_chem.u06.t06.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch07",
+          "title_zh": "第七单元 能源的合理利用与开发",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "7.1 燃烧的条件探究与灭火原理",
+              "topic_ids": [
+                "j_chem.u06.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t07.s1",
+                "j_chem.u06.t07.s2",
+                "j_chem.u06.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "7.2 易燃易爆安全常识与促进燃料充分燃烧调控",
+              "topic_ids": [
+                "j_chem.u06.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t08.s1",
+                "j_chem.u06.t08.s2",
+                "j_chem.u06.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "7.3 化石能源、新能源（氢能）与“碳中和”低碳跨学科实践",
+              "topic_ids": [
+                "j_chem.u06.t09"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u06.t09.s1",
+                "j_chem.u06.t09.s2",
+                "j_chem.u06.t09.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "volume_id": "grade9_b",
+      "title_zh": "九年级下册",
+      "chapters": [
+        {
+          "chapter_id": "ch08",
+          "title_zh": "第八单元 金属和金属材料",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "1.1 金属材料的物理性质共性/特性与合金性能优势",
+              "topic_ids": [
+                "j_chem.u07.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t01.s1",
+                "j_chem.u07.t01.s2",
+                "j_chem.u07.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "1.2 金属与氧气的反应规律与铝抗腐蚀致密氧化膜",
+              "topic_ids": [
+                "j_chem.u07.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t02.s1",
+                "j_chem.u07.t02.s2",
+                "j_chem.u07.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "1.3 金属与稀酸置换反应及置换反应定义",
+              "topic_ids": [
+                "j_chem.u07.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t03.s1",
+                "j_chem.u07.t03.s2",
+                "j_chem.u07.t03.s3",
+                "j_chem.u07.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "1.4 金属活动性顺序与金属和盐溶液的置换规律",
+              "topic_ids": [
+                "j_chem.u07.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t04.s1",
+                "j_chem.u07.t04.s2",
+                "j_chem.u07.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "1.5 验证三种金属活动性顺序的实验方案设计（夹心法）",
+              "topic_ids": [
+                "j_chem.u07.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t05.s1",
+                "j_chem.u07.t05.s2",
+                "j_chem.u07.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "1.6 金属与酸反应产氢速率/质量双曲线图像精解",
+              "topic_ids": [
+                "j_chem.u07.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t06.s1",
+                "j_chem.u07.t06.s2",
+                "j_chem.u07.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "1.7 金属投入混合盐溶液的优先置换与滤渣/滤液五区间推断",
+              "topic_ids": [
+                "j_chem.u07.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t07.s1",
+                "j_chem.u07.t07.s2",
+                "j_chem.u07.t07.s3",
+                "j_chem.u07.t07.s4"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "1.8 工业炼铁（高炉 $\\text{CO}$ 还原 $\\text{Fe}_2\\text{O}_3$）与含杂质铁矿计算",
+              "topic_ids": [
+                "j_chem.u07.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t08.s1",
+                "j_chem.u07.t08.s2",
+                "j_chem.u07.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "1.9 钢铁锈蚀条件控制变量探究与金属资源保护",
+              "topic_ids": [
+                "j_chem.u07.t09"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u07.t09.s1",
+                "j_chem.u07.t09.s2",
+                "j_chem.u07.t09.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch09",
+          "title_zh": "第九单元 溶液",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "2.1 溶液的形成特征（均一稳定）、乳化现象与有色溶液",
+              "topic_ids": [
+                "j_chem.u08.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t01.s1",
+                "j_chem.u08.t01.s2",
+                "j_chem.u08.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "2.2 物质溶解时的吸热与放热现象及 U 形管压强联动",
+              "topic_ids": [
+                "j_chem.u08.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t02.s1",
+                "j_chem.u08.t02.s2",
+                "j_chem.u08.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "2.3 饱和溶液与不饱和溶液的相互转化及结晶两种方法",
+              "topic_ids": [
+                "j_chem.u08.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t03.s1",
+                "j_chem.u08.t03.s2",
+                "j_chem.u08.t03.s3"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "2.4 固体溶解度四要素、溶解度曲线读图与 $\\text{Ca(OH)}_2$/气体反常规律",
+              "topic_ids": [
+                "j_chem.u08.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t04.s1",
+                "j_chem.u08.t04.s2",
+                "j_chem.u08.t04.s3",
+                "j_chem.u08.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "2.5 溶质质量分数计算、饱和 $w=S/(100+S)$ 与溶液稀释守恒",
+              "topic_ids": [
+                "j_chem.u08.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t05.s1",
+                "j_chem.u08.t05.s2",
+                "j_chem.u08.t05.s3",
+                "j_chem.u08.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "2.6 一定溶质质量分数的氯化钠溶液配制与误差方向分析",
+              "topic_ids": [
+                "j_chem.u08.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t06.s1",
+                "j_chem.u08.t06.s2",
+                "j_chem.u08.t06.s3",
+                "j_chem.u08.t06.s4"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "2.7 粗盐中难溶性杂质的去除",
+              "topic_ids": [
+                "j_chem.u08.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t07.s1",
+                "j_chem.u08.t07.s2",
+                "j_chem.u08.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "2.8 双溶质降温析晶、蒸发溶剂与结合化学方程式的溶质质量分数综合",
+              "topic_ids": [
+                "j_chem.u08.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u08.t08.s1",
+                "j_chem.u08.t08.s2",
+                "j_chem.u08.t08.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch10",
+          "title_zh": "第十单元 常见的酸、碱、盐",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "3.1 酸碱指示剂变色规律与常见酸（浓盐酸/浓硫酸）特性及稀释",
+              "topic_ids": [
+                "j_chem.u09.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t01.s1",
+                "j_chem.u09.t01.s2",
+                "j_chem.u09.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "3.2 溶液酸碱度 pH 测定、试纸润湿误差与生活 pH 应用",
+              "topic_ids": [
+                "j_chem.u09.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t02.s1",
+                "j_chem.u09.t02.s2",
+                "j_chem.u09.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "3.3 稀酸的五条通性",
+              "topic_ids": [
+                "j_chem.u09.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t03.s1",
+                "j_chem.u09.t03.s2",
+                "j_chem.u09.t03.s3",
+                "j_chem.u09.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "3.4 常见碱性质、四条碱通性与 $\\text{CO}_2+\\text{NaOH}$ 压强验证",
+              "topic_ids": [
+                "j_chem.u09.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t04.s1",
+                "j_chem.u09.t04.s2",
+                "j_chem.u09.t04.s3",
+                "j_chem.u09.t04.s4"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "3.5 中和反应实质（$\\text{H}^++\\text{OH}^-=\\text{H}_2\\text{O}$）、无现象验证与 pH 曲线读图",
+              "topic_ids": [
+                "j_chem.u09.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t05.s1",
+                "j_chem.u09.t05.s2",
+                "j_chem.u09.t05.s3",
+                "j_chem.u09.t05.s4"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "3.6 常见盐（$\\text{NaCl}/\\text{Na}_2\\text{CO}_3/\\text{NaHCO}_3/\\text{CaCO}_3$）俗名、性质与碳酸根检验",
+              "topic_ids": [
+                "j_chem.u09.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t06.s1",
+                "j_chem.u09.t06.s2",
+                "j_chem.u09.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "3.7 初中酸碱盐溶解性口诀、特征沉淀色表与复分解反应三条件",
+              "topic_ids": [
+                "j_chem.u09.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t07.s1",
+                "j_chem.u09.t07.s2",
+                "j_chem.u09.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "3.8 离子共存隐含条件（无色/酸性/碱性）与复分解反应先后顺序",
+              "topic_ids": [
+                "j_chem.u09.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t08.s1",
+                "j_chem.u09.t08.s2",
+                "j_chem.u09.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "3.9 $\\text{NaOH}$ 与 $\\text{CaO}$ 变质程度探究（未变/部分变/全变）",
+              "topic_ids": [
+                "j_chem.u09.t09"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t09.s1",
+                "j_chem.u09.t09.s2",
+                "j_chem.u09.t09.s3"
+              ]
+            },
+            {
+              "section_id": "s10",
+              "title_zh": "3.10 化学肥料种类识别、铵态氮肥检验与合理施肥",
+              "topic_ids": [
+                "j_chem.u09.t10"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u09.t10.s1",
+                "j_chem.u09.t10.s2",
+                "j_chem.u09.t10.s3"
+              ]
+            }
+          ]
+        },
+        {
+          "chapter_id": "ch11",
+          "title_zh": "第十一单元 化学与社会及综合探究",
+          "sections": [
+            {
+              "section_id": "s01",
+              "title_zh": "4.1 常见气体检验与干燥净化顺序（先除杂后干燥）",
+              "topic_ids": [
+                "j_chem.u10.t01"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t01.s1",
+                "j_chem.u10.t01.s2",
+                "j_chem.u10.t01.s3"
+              ]
+            },
+            {
+              "section_id": "s02",
+              "title_zh": "4.2 常见离子检验与多物质一次鉴别策略（加试剂/不加试剂两两混合）",
+              "topic_ids": [
+                "j_chem.u10.t02"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t02.s1",
+                "j_chem.u10.t02.s2",
+                "j_chem.u10.t02.s3"
+              ]
+            },
+            {
+              "section_id": "s03",
+              "title_zh": "4.3 物质除杂三大原则（不增/不减/易分离）与粗盐除可溶性杂质顺序",
+              "topic_ids": [
+                "j_chem.u10.t03"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t03.s1",
+                "j_chem.u10.t03.s2",
+                "j_chem.u10.t03.s3",
+                "j_chem.u10.t03.s4"
+              ]
+            },
+            {
+              "section_id": "s04",
+              "title_zh": "4.4 初中酸碱盐与碳氧金属核心转化网络（“八大转化圈”）",
+              "topic_ids": [
+                "j_chem.u10.t04"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t04.s1",
+                "j_chem.u10.t04.s2",
+                "j_chem.u10.t04.s3"
+              ]
+            },
+            {
+              "section_id": "s05",
+              "title_zh": "4.5 物质框图推断突破口锁定与闭环检验通法",
+              "topic_ids": [
+                "j_chem.u10.t05"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t05.s1",
+                "j_chem.u10.t05.s2",
+                "j_chem.u10.t05.s3"
+              ]
+            },
+            {
+              "section_id": "s06",
+              "title_zh": "4.6 数字化传感器（pH/压强/电导率/氧气浓度）曲线与实验综合探究",
+              "topic_ids": [
+                "j_chem.u10.t06"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t06.s1",
+                "j_chem.u10.t06.s2",
+                "j_chem.u10.t06.s3"
+              ]
+            },
+            {
+              "section_id": "s07",
+              "title_zh": "4.7 工业流程微缩版（海水晒盐/制碱/废液回收铜和硫酸亚铁）",
+              "topic_ids": [
+                "j_chem.u10.t07"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t07.s1",
+                "j_chem.u10.t07.s2",
+                "j_chem.u10.t07.s3"
+              ]
+            },
+            {
+              "section_id": "s08",
+              "title_zh": "4.8 人类重要的营养物质与化学元素人体健康（常量/微量）",
+              "topic_ids": [
+                "j_chem.u10.t08"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t08.s1",
+                "j_chem.u10.t08.s2",
+                "j_chem.u10.t08.s3"
+              ]
+            },
+            {
+              "section_id": "s09",
+              "title_zh": "4.9 有机合成材料鉴别（羊毛/棉/涤纶）、环保与海洋垃圾分类实践",
+              "topic_ids": [
+                "j_chem.u10.t09"
+              ],
+              "sub_kc_ids": [
+                "j_chem.u10.t09.s1",
+                "j_chem.u10.t09.s2",
+                "j_chem.u10.t09.s3"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
