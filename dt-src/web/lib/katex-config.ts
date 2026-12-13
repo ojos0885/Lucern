@@ -112,6 +112,58 @@ function normalizeTextWithMiddleDots(tex: string): string {
 }
 
 /**
+ * Escape unescaped literal `%` signs inside LaTeX math expressions so KaTeX
+ * does not silently treat the rest of the line as a TeX comment (e.g.
+ * `$P(D|+) = 16.42 % \approx 1/6$`, `$\text{灵敏度 99% 与概率%}$`, `$a \\% b$`).
+ *
+ * - Counts consecutive preceding backslashes (`\\` is a line break, so even
+ *   counts mean `%` is unescaped; odd counts like `\%` stay idempotent).
+ * - Preserves genuine start-of-line `% TeX comments` inside multiline equations.
+ */
+export function escapeLiteralPercents(tex: string): string {
+  if (!tex || !tex.includes("%")) return tex;
+  const isMultiline = tex.includes("\n") || tex.includes("\r");
+  let out = "";
+  let lineStart = true;
+  let inLineComment = false;
+
+  for (let i = 0; i < tex.length; i += 1) {
+    const ch = tex[i];
+    if (ch === "\n" || ch === "\r") {
+      out += ch;
+      lineStart = true;
+      inLineComment = false;
+      continue;
+    }
+    if (inLineComment) {
+      out += ch;
+      continue;
+    }
+    if (ch === "%") {
+      let backslashes = 0;
+      for (let j = i - 1; j >= 0 && tex[j] === "\\"; j -= 1) {
+        backslashes += 1;
+      }
+      if (backslashes % 2 === 1) {
+        out += "%";
+      } else if (isMultiline && lineStart) {
+        out += "%";
+        inLineComment = true;
+      } else {
+        out += "\\%";
+      }
+      lineStart = false;
+      continue;
+    }
+    if (ch !== " " && ch !== "\t") {
+      lineStart = false;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+/**
  * Normalize legacy or outer LaTeX environments that KaTeX rejects into
  * semantically equivalent KaTeX-compatible environments, while keeping the
  * underlying source mathematically faithful.
@@ -151,9 +203,9 @@ export function normalizeExtendedLatex(tex: string): string {
   // Non-essential LaTeX numbering suppressors & labels that KaTeX rejects
   out = out.replace(/\\label\*?\{[^{}]{1,120}\}/g, "");
   out = out.replace(/\\(?:nonumber|notag)\b/g, "");
-  // Escape literal percentage signs inside math (e.g. `50% + x`, `\frac{50%}{2}`)
-  // while leaving start-of-line `% TeX comments` intact.
-  out = out.replace(/([\d})A-Za-z])(?<!\\)%/g, "$1\\%");
+  // Escape literal percentage signs inside math (including space/CJK/punctuation-preceded
+  // and post-linebreak `\\%` cases) while preserving multiline start-of-line TeX comments.
+  out = escapeLiteralPercents(out);
   return out;
 }
 

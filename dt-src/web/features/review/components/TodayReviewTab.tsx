@@ -10,6 +10,7 @@ import {
   Check,
   ChevronDown,
   Clock,
+  Download,
   Library,
   Loader2,
   Palmtree,
@@ -144,6 +145,7 @@ export interface TodayReviewTabProps {
   onStart: (requestScope?: string, overrideLimit?: number, allowManualOverride?: boolean) => void;
   onStartIds: (ids: number[], cramOnly?: boolean) => void;
   onOpenImport: () => void;
+  onOpenExport?: () => void;
   onRefresh: () => void;
   onSetNotice: (msg: string) => void;
   starting: boolean;
@@ -194,6 +196,7 @@ export function TodayReviewTab({
   onStart,
   onStartIds,
   onOpenImport,
+  onOpenExport,
   onRefresh,
   onSetNotice,
   starting,
@@ -207,7 +210,11 @@ export function TodayReviewTab({
   activeSubjectId,
   activeModuleId,
 }: TodayReviewTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isZhLocale = String(i18n?.resolvedLanguage ?? i18n?.language ?? "zh")
+    .toLowerCase()
+    .startsWith("zh");
+  const freeApkgBadgeText = isZhLocale ? "免费 · 零锁定" : "Free · Zero lock-in";
   const [planningOpen, setPlanningOpen] = useState(false);
   const [vacationSheetOpen, setVacationSheetOpen] = useState(false);
   const [resumingVacation, setResumingVacation] = useState(false);
@@ -1143,6 +1150,18 @@ export function TodayReviewTab({
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-[12.5px] text-[var(--muted-foreground)]">
         <p>{t("Recall first, then check. Forgotten questions come back in this round.")}</p>
         <div className="flex flex-wrap items-center gap-4">
+          {onOpenExport ? (
+            <button
+              type="button"
+              data-testid="today-free-apkg-export-btn"
+              onClick={onOpenExport}
+              className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <Download size={13} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+              <span>{t("export_btn_apkg")}</span>
+              <span className="text-[var(--muted-foreground)]">{freeApkgBadgeText}</span>
+            </button>
+          ) : null}
           <Link
             href={scopedUrl(
               "/learning/reading/materials",
