@@ -9,6 +9,7 @@ import type {
   TurnPedagogyMeta,
 } from "@/contracts/generated/turn-protocol";
 import { extractInteractivePrompt } from "@/lib/chat-interactive-choices";
+import { parseTeachingMicrocards } from "@/lib/teaching-microcards";
 import Tooltip from "@/shared/ui/Tooltip";
 import {
   TurnMicroCheckBar,
@@ -61,6 +62,12 @@ export interface TurnPostActionBarProps {
 
 const MIN_SUBSTANTIVE_LENGTH = 120;
 const MIN_ADAPTIVE_CAPSULE_LENGTH = 60;
+const LUCERN_CARD_FENCE_STRIP_RE = /```lucern-card[ \t]*\r?\n[\s\S]*?(?:\r?\n?```|$)/gi;
+
+function stripMicrocardFences(markdown: string): string {
+  if (!markdown || !/```lucern-card/i.test(markdown)) return markdown;
+  return markdown.replace(LUCERN_CARD_FENCE_STRIP_RE, "").trim();
+}
 
 export function TurnPostActionBar({
   userPrompt,
@@ -83,9 +90,21 @@ export function TurnPostActionBar({
 }: TurnPostActionBarProps) {
   const { t } = useTranslation();
   const cleanAnswer = (assistantAnswer || "").trim();
-  const hasInteractiveChoices = useMemo(
-    () => extractInteractivePrompt(cleanAnswer) !== null,
+  const proseAnswer = useMemo(
+    () => stripMicrocardFences(cleanAnswer),
     [cleanAnswer],
+  );
+  const hasInteractiveMicrocard = useMemo(() => {
+    if (!cleanAnswer || !/```lucern-card/i.test(cleanAnswer)) return false;
+    return parseTeachingMicrocards(cleanAnswer).some(
+      (seg) =>
+        seg.kind === "microcard" &&
+        (seg.card.type === "quick_check" || seg.card.type === "stop_think"),
+    );
+  }, [cleanAnswer]);
+  const hasInteractiveChoices = useMemo(
+    () => extractInteractivePrompt(proseAnswer) !== null,
+    [proseAnswer],
   );
   const offerKey = `${turnId ?? ""}:${turnPedagogyMeta?.pace_delta ?? ""}:${turnPedagogyMeta?.suggested_direction ?? ""}`;
   const [prevOfferKey, setPrevOfferKey] = useState(offerKey);
@@ -117,8 +136,8 @@ export function TurnPostActionBar({
     isLastAssistant &&
     hasActionHandler &&
     !compactActions &&
-    cleanAnswer.length >= MIN_ADAPTIVE_CAPSULE_LENGTH &&
-    cleanAnswer.length < MIN_SUBSTANTIVE_LENGTH &&
+    proseAnswer.length >= MIN_ADAPTIVE_CAPSULE_LENGTH &&
+    proseAnswer.length < MIN_SUBSTANTIVE_LENGTH &&
     capability !== "mastery_path" &&
     capability !== "video_lesson" &&
     !hasMasteryQuestion &&
@@ -155,7 +174,7 @@ export function TurnPostActionBar({
         pedagogyTurn: {
           cognitive_lens: "analogy",
           explanation_move: "plain_analogy",
-          lens_selection_excerpt: cleanAnswer.slice(0, 1200),
+          lens_selection_excerpt: proseAnswer.slice(0, 1200),
         } as PedagogyTurnWithExplanationMove,
         icon: Sparkles,
       },
@@ -196,7 +215,7 @@ export function TurnPostActionBar({
     isLastAssistant &&
     hasActionHandler &&
     !compactActions &&
-    cleanAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
+    proseAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
     capability !== "mastery_path" &&
     capability !== "video_lesson" &&
     !hasMasteryQuestion &&
@@ -372,13 +391,14 @@ export function TurnPostActionBar({
 
     const showMicroCheck =
       !compactActions &&
-      shouldShowTurnPedagogyBar(userPrompt, cleanAnswer) &&
+      !hasInteractiveMicrocard &&
+      shouldShowTurnPedagogyBar(userPrompt, proseAnswer) &&
       (capability !== "mastery_path" || !hasMasteryQuestion);
 
     const showPaceControls =
       isLastAssistant &&
       hasActionHandler &&
-      cleanAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
+      proseAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
       capability !== "mastery_path" &&
       capability !== "video_lesson";
 
@@ -476,7 +496,7 @@ export function TurnPostActionBar({
         ? () =>
             dispatchAction(t("cognitive.lensAnalogyPrompt"), {
               cognitive_lens: "analogy",
-              lens_selection_excerpt: cleanAnswer.slice(0, 1200),
+              lens_selection_excerpt: proseAnswer.slice(0, 1200),
             })
         : undefined;
 
@@ -498,7 +518,7 @@ export function TurnPostActionBar({
             {showMicroCheck ? (
               <TurnMicroCheckBar
                 userPrompt={userPrompt}
-                assistantAnswer={cleanAnswer}
+                assistantAnswer={proseAnswer}
                 sessionId={sessionId}
                 turnId={turnId}
                 materialId={materialId}
@@ -535,13 +555,14 @@ export function TurnPostActionBar({
   // Legacy fallback when turnPedagogyMeta is omitted (historical records / r51, r58, r73 tests).
   const showMicroCheck =
     !compactActions &&
-    shouldShowTurnPedagogyBar(userPrompt, cleanAnswer) &&
+    !hasInteractiveMicrocard &&
+    shouldShowTurnPedagogyBar(userPrompt, proseAnswer) &&
     (capability !== "mastery_path" || !hasMasteryQuestion);
 
   const showFollowupPills =
     isLastAssistant &&
     Boolean(onSendFollowup) &&
-    cleanAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
+    proseAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
     capability !== "mastery_path" &&
     capability !== "video_lesson";
 

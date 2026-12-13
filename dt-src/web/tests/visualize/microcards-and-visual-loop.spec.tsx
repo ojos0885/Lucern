@@ -330,7 +330,7 @@ describe("Lucern v1.2.0 Passive Visual State Observation Bridge", () => {
     expect(prepared).toContain("dt:visualize-health");
     expect(prepared).toContain("nonce_test_123");
     expect(prepared).toContain("window.__lucernState");
-    expect(prepared).toContain('svgEl.hasAttribute("data-lucern-defs")');
+    expect(prepared).toContain('"lucernDefs" in svgEl.dataset');
 
     // Doctype fragments without <html>/<head> must keep <!doctype html> at offset 0
     const fragPrepared = prepareIframeHtml("<!doctype html><div>Plain fragment</div>", undefined, "", {

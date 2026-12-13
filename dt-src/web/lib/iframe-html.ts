@@ -1341,7 +1341,7 @@ function buildBridgeScript(nonce?: string): string {
     for (var s = 0; s < svgs.length; s++) {
       var svgEl = svgs[s];
       if (
-        svgEl.hasAttribute("data-lucern-defs") ||
+        (svgEl.dataset && "lucernDefs" in svgEl.dataset) ||
         svgEl.getAttribute("aria-hidden") === "true" ||
         !isElementVisiblyRendered(svgEl, hasLayoutEngine)
       ) {
