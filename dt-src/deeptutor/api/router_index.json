@@ -1,5 +1,5 @@
 {
-  "fingerprint": "d2168e0ccd433ca127dff0c1798660c9febd45ef71363957c513bb59ae6bac22",
+  "fingerprint": "49734705beda1f990bab3c3c47fe6c110bebfab389c064a04e7e5b3a60454da3",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -1542,6 +1542,30 @@
       {
         "path": "/stem-atlas/subjects/{subject_id}/outline",
         "name": "get_stem_subject_outline_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/stem-atlas/editions",
+        "name": "list_all_stem_editions_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/stem-atlas/subjects/{subject_id}/editions",
+        "name": "list_stem_subject_editions_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/stem-atlas/subjects/{subject_id}/editions/{edition_id}/outline",
+        "name": "get_stem_edition_outline_endpoint",
         "kind": "http",
         "methods": [
           "GET"
