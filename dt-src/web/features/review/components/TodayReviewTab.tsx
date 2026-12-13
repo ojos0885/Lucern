@@ -14,6 +14,7 @@ import {
   Loader2,
   Palmtree,
   ShieldCheck,
+  Wind,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ProgressRing } from "@/components/space/learning/ProgressRing";
@@ -35,6 +36,7 @@ import { StagedInboxCallout } from "./StagedInboxCallout";
 import type { ReviewPracticeMode } from "../model/review-scope";
 import { practicePrefetchQueue, useNextCardPrefetch } from "../hooks/useNextCardPrefetch";
 import { resumeFromPracticeVacation } from "../transport/vacation-api";
+import { smoothOverdueBacklog } from "@/lib/practice-export-api";
 import { useSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
 
 const GuidedDailyDirectorCard = dynamic(
@@ -209,6 +211,7 @@ export function TodayReviewTab({
   const [planningOpen, setPlanningOpen] = useState(false);
   const [vacationSheetOpen, setVacationSheetOpen] = useState(false);
   const [resumingVacation, setResumingVacation] = useState(false);
+  const [smoothingOverdueDays, setSmoothingOverdueDays] = useState<number | null>(null);
   const focusScope = useSubjectFocusScope(
     scope && scope !== "*" ? { workspaceId: scope } : undefined,
   );
@@ -273,6 +276,44 @@ export function TodayReviewTab({
     typeof totalTodayDue === "number" && !isVacationActive
       ? Math.max(0, totalTodayDue - dailyBudget)
       : 0;
+  const overdueRescueCount = Math.max(
+    summary?.overdue ?? 0,
+    typeof totalTodayDue === "number" ? totalTodayDue : 0,
+  );
+  const showTopOverdueRescue = Boolean(
+    !isFocusedStudySurface &&
+      !isVacationActive &&
+      !needsVacationRamp &&
+      !isGentleNoDebtView &&
+      overdueRescueCount >= 30,
+  );
+
+  const handleSmoothOverdueFromTop = async (spreadDays: number) => {
+    if (smoothingOverdueDays !== null) return;
+    setSmoothingOverdueDays(spreadDays);
+    const tz =
+      typeof Intl !== "undefined"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai"
+        : "Asia/Shanghai";
+    try {
+      const res = await smoothOverdueBacklog(
+        { spread_days: spreadDays, keep_today: 15, timezone: tz },
+        scope === "*" ? undefined : scope,
+      );
+      onSetNotice(
+        t("r79.backlogSmoothedNotice", {
+          moved: res.rescheduled_count,
+          kept: res.kept_today,
+          days: res.spread_days,
+        }),
+      );
+      onRefresh();
+    } catch {
+      onSetNotice(t("r79.backlogSmoothFailed"));
+    } finally {
+      setSmoothingOverdueDays(null);
+    }
+  };
 
   const handleResumeFromBanner = async () => {
     if (resumingVacation) return;
@@ -388,7 +429,7 @@ export function TodayReviewTab({
                 className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
               >
                 {resumingVacation ? (
-                  <Loader2 size={12} className="animate-spin" aria-hidden="true" />
+                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
                   <ShieldCheck size={12} className="text-[var(--primary)]" aria-hidden="true" />
                 )}
@@ -432,77 +473,46 @@ export function TodayReviewTab({
         </SemanticCallout>
       )}
 
-      {!isFocusedStudySurface &&
-        reminderPrefs &&
-        !reminderPrefs.asked_once &&
-        (totalTodayDue ?? 0) > 0 && (
-          <SemanticCallout
-            tone="info"
-            data-testid="review-reminder-optin-banner"
-            title={t("closedLoop.reminderOptInTitle")}
-            action={
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="time"
-                  data-testid="review-reminder-time-input"
-                  value={reminderTimeDraft}
-                  onChange={(e) => setReminderTimeDraft(e.target.value)}
-                  className="h-8 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 text-[12.5px] tabular-nums text-[var(--foreground)]"
-                />
-                <button
-                  type="button"
-                  data-testid="review-reminder-enable-btn"
-                  disabled={reminderBusy}
-                  onClick={() => onSaveReminder(true)}
-                  className="rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-45"
-                >
-                  {t("closedLoop.reminderEnableBtn")}
-                </button>
-                <button
-                  type="button"
-                  data-testid="review-reminder-calendar-btn"
-                  disabled={reminderBusy}
-                  onClick={onSyncReminderCalendar}
-                  className="rounded-[var(--dt-radius-md)] border border-primary/35 bg-[var(--background)] px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--primary)] hover:bg-primary/10 disabled:opacity-45"
-                >
-                  {t("closedLoop.reminderCalendarBtn")}
-                </button>
-                <button
-                  type="button"
-                  data-testid="review-reminder-dismiss-btn"
-                  disabled={reminderBusy}
-                  onClick={() => onSaveReminder(false)}
-                  className="rounded-[var(--dt-radius-md)] border border-[var(--border)] px-2.5 py-1.5 text-[12.5px] text-[var(--muted-foreground)] hover:bg-muted disabled:opacity-45"
-                >
-                  {t("closedLoop.reminderDismissBtn")}
-                </button>
-              </div>
-            }
-          >
-            <p className="text-[12.5px] text-[var(--muted-foreground)]">
-              {t("closedLoop.reminderOptInSubtitle")}
-            </p>
-          </SemanticCallout>
-        )}
-
-      {stagedInbox && (
-        <StagedInboxCallout
-          visibleStagedItems={visibleStagedItems}
-          visibleAutoEnqueuedItems={visibleAutoEnqueuedItems}
-          pendingCount={
-            isResearchStudioSurface ? visibleStagedItems.length : stagedInbox.pending_count
+      {showTopOverdueRescue && (
+        <SemanticCallout
+          tone="warning"
+          data-testid="today-overdue-rescue-card"
+          title={t("r79.backlogAlertTitle", { count: overdueRescueCount })}
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="today-smooth-3d-btn"
+                disabled={smoothingOverdueDays !== null}
+                onClick={() => void handleSmoothOverdueFromTop(3)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-45"
+              >
+                {smoothingOverdueDays === 3 ? (
+                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                ) : (
+                  <Wind size={12} aria-hidden="true" />
+                )}
+                <span>{t("r79.smooth3DaysBtn")}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="today-smooth-5d-btn"
+                disabled={smoothingOverdueDays !== null}
+                onClick={() => void handleSmoothOverdueFromTop(5)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-45"
+              >
+                {smoothingOverdueDays === 5 ? (
+                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                ) : null}
+                <span>{t("r79.smooth5DaysBtn")}</span>
+              </button>
+            </div>
           }
-          autoEnqueuedCount={
-            isResearchStudioSurface
-              ? visibleAutoEnqueuedItems.length
-              : (stagedInbox.auto_enqueued_count ?? visibleAutoEnqueuedItems.length)
-          }
-          acceptanceRatePct={stagedInbox.acceptance_rate_pct}
-          stagedBusy={stagedBusy}
-          onDecideStaged={onDecideStaged}
-          onBatchStaged={onBatchStaged}
-          onUndoAutoEnqueued={onUndoAutoEnqueued}
-        />
+        >
+          <p className="text-[12.5px] text-[var(--muted-foreground)]">
+            {t("r79.backlogAlertSubtitle")}
+          </p>
+        </SemanticCallout>
       )}
 
       <section
@@ -771,7 +781,7 @@ export function TodayReviewTab({
                   className="inline-flex h-8 items-center gap-1 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 text-[12.5px] font-medium text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50"
                 >
                   {savingTarget ? (
-                    <Loader2 size={12} className="animate-spin" />
+                    <Loader2 size={12} className="animate-spin motion-reduce:animate-none" />
                   ) : (
                     <Check size={12} />
                   )}
@@ -809,7 +819,7 @@ export function TodayReviewTab({
                 }
               >
                 {starting ? (
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />
                 ) : (
                   <ArrowRight size={16} />
                 )}
@@ -1005,6 +1015,79 @@ export function TodayReviewTab({
           )}
       </section>
 
+      {stagedInbox && (
+        <StagedInboxCallout
+          visibleStagedItems={visibleStagedItems}
+          visibleAutoEnqueuedItems={visibleAutoEnqueuedItems}
+          pendingCount={
+            isResearchStudioSurface ? visibleStagedItems.length : stagedInbox.pending_count
+          }
+          autoEnqueuedCount={
+            isResearchStudioSurface
+              ? visibleAutoEnqueuedItems.length
+              : (stagedInbox.auto_enqueued_count ?? visibleAutoEnqueuedItems.length)
+          }
+          acceptanceRatePct={stagedInbox.acceptance_rate_pct}
+          stagedBusy={stagedBusy}
+          onDecideStaged={onDecideStaged}
+          onBatchStaged={onBatchStaged}
+          onUndoAutoEnqueued={onUndoAutoEnqueued}
+        />
+      )}
+
+      {!isFocusedStudySurface &&
+        reminderPrefs &&
+        !reminderPrefs.asked_once &&
+        (totalTodayDue ?? 0) > 0 && (
+          <SemanticCallout
+            tone="info"
+            data-testid="review-reminder-optin-banner"
+            title={t("closedLoop.reminderOptInTitle")}
+            action={
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="time"
+                  data-testid="review-reminder-time-input"
+                  value={reminderTimeDraft}
+                  onChange={(e) => setReminderTimeDraft(e.target.value)}
+                  className="h-8 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 text-[12.5px] tabular-nums text-[var(--foreground)]"
+                />
+                <button
+                  type="button"
+                  data-testid="review-reminder-enable-btn"
+                  disabled={reminderBusy}
+                  onClick={() => onSaveReminder(true)}
+                  className="rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-45"
+                >
+                  {t("closedLoop.reminderEnableBtn")}
+                </button>
+                <button
+                  type="button"
+                  data-testid="review-reminder-calendar-btn"
+                  disabled={reminderBusy}
+                  onClick={onSyncReminderCalendar}
+                  className="rounded-[var(--dt-radius-md)] border border-primary/35 bg-[var(--background)] px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--primary)] hover:bg-primary/10 disabled:opacity-45"
+                >
+                  {t("closedLoop.reminderCalendarBtn")}
+                </button>
+                <button
+                  type="button"
+                  data-testid="review-reminder-dismiss-btn"
+                  disabled={reminderBusy}
+                  onClick={() => onSaveReminder(false)}
+                  className="rounded-[var(--dt-radius-md)] border border-[var(--border)] px-2.5 py-1.5 text-[12.5px] text-[var(--muted-foreground)] hover:bg-muted disabled:opacity-45"
+                >
+                  {t("closedLoop.reminderDismissBtn")}
+                </button>
+              </div>
+            }
+          >
+            <p className="text-[12.5px] text-[var(--muted-foreground)]">
+              {t("closedLoop.reminderOptInSubtitle")}
+            </p>
+          </SemanticCallout>
+        )}
+
       <AmbientAutopilotStrip
         showClosedBookInline
         onRetestCleared={onRefresh}
@@ -1044,6 +1127,7 @@ export function TodayReviewTab({
                 revision={revision}
                 totalCards={summary?.total ?? 0}
                 dueCount={isGentleNoDebtView ? 0 : (totalTodayDue ?? summary?.due ?? 0)}
+                hideBacklogRescue={showTopOverdueRescue}
                 onStartQuickContract={(limit) => onStart(scope, limit)}
                 onOpenAnkiImport={onOpenImport}
                 onChanged={(msg) => {

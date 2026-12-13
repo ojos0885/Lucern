@@ -303,7 +303,7 @@ export default function DocumentParsingSettingsPage() {
                       className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--foreground)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--background)] transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       {quickInstallingEngine === scenarioNotice.installEngineId ? (
-                        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                        <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       ) : (
                         <Download className="h-3 w-3" aria-hidden="true" />
                       )}
@@ -406,65 +406,80 @@ export default function DocumentParsingSettingsPage() {
 
           {data.engine === "text_only" && <TextOnlyPanel />}
 
-          {data.engine === "mineru" && <MinerUEngineSettings />}
+          {data.engine !== "text_only" &&
+            (() => {
+              const activeMeta = availableEngines.find((e) => e.id === data.engine);
+              const needsInstallAttention = Boolean(activeMeta && !activeMeta.available);
+              const engineTitle = ENGINE_NAME_KEYS[data.engine]
+                ? t(ENGINE_NAME_KEYS[data.engine])
+                : (activeMeta?.name ?? data.engine);
+              return (
+                <details
+                  data-testid="parsing-engine-params-fold"
+                  open={enginesFoldOpen || needsInstallAttention || undefined}
+                  className="mb-8 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3"
+                >
+                  <summary
+                    data-testid="parsing-engine-params-summary"
+                    className="cursor-pointer select-none text-[13px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+                  >
+                    {`${t("Advanced")} · ${engineTitle}`}
+                  </summary>
+                  <div className="mt-4">
+                    {data.engine === "mineru" && <MinerUEngineSettings />}
 
-          {data.engine === "docling" && (
-            <DoclingPanel
-              slice={data.engines.docling || {}}
-              readiness={readiness.docling}
-              available={
-                availableEngines.find((e) => e.id === "docling")
-                  ?.available ?? false
-              }
-              busy={busy}
-              onInstalled={load}
-              tokenSet={data.docling?.api_token_set ?? false}
-              onSave={(patch) =>
-                putDocumentParsing({ engines: { docling: patch } })
-              }
-            />
-          )}
+                    {data.engine === "docling" && (
+                      <DoclingPanel
+                        slice={data.engines.docling || {}}
+                        readiness={readiness.docling}
+                        available={activeMeta?.available ?? false}
+                        busy={busy}
+                        onInstalled={load}
+                        tokenSet={data.docling?.api_token_set ?? false}
+                        onSave={(patch) =>
+                          putDocumentParsing({ engines: { docling: patch } })
+                        }
+                      />
+                    )}
 
-          {data.engine === "markitdown" && (
-            <MarkItDownPanel
-              slice={data.engines.markitdown || {}}
-              available={
-                availableEngines.find((e) => e.id === "markitdown")
-                  ?.available ?? false
-              }
-              busy={busy}
-              onInstalled={load}
-              onSave={(patch) =>
-                putDocumentParsing({ engines: { markitdown: patch } })
-              }
-            />
-          )}
+                    {data.engine === "markitdown" && (
+                      <MarkItDownPanel
+                        slice={data.engines.markitdown || {}}
+                        available={activeMeta?.available ?? false}
+                        busy={busy}
+                        onInstalled={load}
+                        onSave={(patch) =>
+                          putDocumentParsing({ engines: { markitdown: patch } })
+                        }
+                      />
+                    )}
 
-          {data.engine === "liteparse" && (
-            <LiteParsePanel
-              slice={data.engines.liteparse || {}}
-              available={
-                availableEngines.find((e) => e.id === "liteparse")
-                  ?.available ?? false
-              }
-              busy={busy}
-              onInstalled={load}
-              onSave={(patch) =>
-                putDocumentParsing({ engines: { liteparse: patch } })
-              }
-            />
-          )}
+                    {data.engine === "liteparse" && (
+                      <LiteParsePanel
+                        slice={data.engines.liteparse || {}}
+                        available={activeMeta?.available ?? false}
+                        busy={busy}
+                        onInstalled={load}
+                        onSave={(patch) =>
+                          putDocumentParsing({ engines: { liteparse: patch } })
+                        }
+                      />
+                    )}
 
-          {data.engine === "tika" && (
-            <TikaPanel
-              slice={data.engines.tika || {}}
-              readiness={readiness.tika}
-              busy={busy}
-              onSave={(patch) =>
-                putDocumentParsing({ engines: { tika: patch } })
-              }
-            />
-          )}
+                    {data.engine === "tika" && (
+                      <TikaPanel
+                        slice={data.engines.tika || {}}
+                        readiness={readiness.tika}
+                        busy={busy}
+                        onSave={(patch) =>
+                          putDocumentParsing({ engines: { tika: patch } })
+                        }
+                      />
+                    )}
+                  </div>
+                </details>
+              );
+            })()}
         </>
       )}
 

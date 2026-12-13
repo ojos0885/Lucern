@@ -1,5 +1,5 @@
-import { CoWriterArchiveShell } from "./archive-shell";
+import { redirect } from "next/navigation";
 
 export default function CoWriterIndexPage() {
-  return <CoWriterArchiveShell />;
+  redirect("/notebooks");
 }
