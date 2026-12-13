@@ -838,12 +838,39 @@ function injectKitAssets(html: string): string {
 const BRIDGE_SCRIPT =
   `<script data-dt-bridge>
 (function () {
-  window.sendPrompt = function (text) {
+  window.sendPrompt = function (text, state) {
     try {
-      parent.postMessage({
+      var payload = {
         type: "dt:visualize-prompt",
         text: String(text || "")
-      }, "*");
+      };
+      if (state && typeof state === "object" && !Array.isArray(state)) {
+        var cleanState = {};
+        var keys = Object.keys(state);
+        var count = 0;
+        for (var i = 0; i < keys.length && count < 16; i++) {
+          var k = String(keys[i] || "").trim().slice(0, 40);
+          if (!k || k === "__proto__" || k === "constructor" || k === "prototype") continue;
+          var v = state[keys[i]];
+          if (typeof v === "number" && isFinite(v)) {
+            cleanState[k] = v;
+            count++;
+          } else if (typeof v === "boolean") {
+            cleanState[k] = v;
+            count++;
+          } else if (typeof v === "string") {
+            cleanState[k] = v.slice(0, 80);
+            count++;
+          } else if (Array.isArray(v)) {
+            cleanState[k] = v.slice(0, 6).map(function (item) {
+              return typeof item === "number" || typeof item === "boolean" ? item : String(item).slice(0, 24);
+            });
+            count++;
+          }
+        }
+        if (count > 0) payload.state = cleanState;
+      }
+      parent.postMessage(payload, "*");
     } catch (error) {}
   };
 

@@ -639,6 +639,8 @@ class SQLiteMessagesMixin:
             OR json_extract(metadata_json, '$.tool_metadata.study_plan_proposal') IS NOT NULL
             OR json_extract(metadata_json, '$.mastery_course_proposal') IS NOT NULL
             OR json_extract(metadata_json, '$.tool_metadata.mastery_course_proposal') IS NOT NULL
+            OR json_extract(metadata_json, '$.inline_visual') IS NOT NULL
+            OR json_extract(metadata_json, '$.tool_metadata.inline_visual') IS NOT NULL
             OR (
                 type = 'content'
                 AND json_extract(metadata_json, '$.call_kind') = 'quiz_question_emitted'

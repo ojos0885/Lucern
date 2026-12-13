@@ -3,8 +3,9 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import { Code2, Copy, Check, ExternalLink, FlaskConical, Maximize2, X } from "lucide-react";
+import { Code2, Copy, Check, ExternalLink, FlaskConical, Maximize2, PanelRightOpen, X } from "lucide-react";
 import { openLabIntent } from "@/features/lab/model/lab-intent-bridge";
+import { sanitizeVisualState } from "@/lib/visual-artifact-bridge";
 import { useTranslation } from "react-i18next";
 import { Mermaid } from "@/components/Mermaid";
 import { loadIframeMathHead, prepareIframeHtml, readHostIframeTheme } from "@/lib/iframe-html";
@@ -137,7 +138,7 @@ function postIframeTheme(
   );
 }
 
-function HtmlRenderer({ html }: { html: string }) {
+function HtmlRenderer({ html, title }: { html: string; title?: string }) {
   const { t } = useTranslation();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(560);
@@ -184,13 +185,23 @@ function HtmlRenderer({ html }: { html: string }) {
       ) {
         return;
       }
-      const data = e.data as { type?: string; text?: string; height?: number };
+      const data = e.data as {
+        type?: string;
+        text?: string;
+        state?: unknown;
+        height?: number;
+      };
       if (!data || typeof data !== "object") return;
       if (data.type === "dt:visualize-prompt" && typeof data.text === "string") {
         const cleanText = data.text.trim().slice(0, 500);
         if (cleanText) {
+          const cleanState = sanitizeVisualState(data.state);
           window.dispatchEvent(
-            new CustomEvent("dt:visualize-prompt", { detail: cleanText }),
+            new CustomEvent("dt:visualize-prompt", {
+              detail: cleanState
+                ? { text: cleanText, state: cleanState, ...(title ? { title } : {}) }
+                : cleanText,
+            }),
           );
         }
       } else if (
@@ -203,7 +214,7 @@ function HtmlRenderer({ html }: { html: string }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [title]);
 
   const handleOpenInNewTab = () => {
     try {
@@ -273,6 +284,7 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
       const data = event.data as {
         type?: string;
         text?: string;
+        state?: unknown;
         height?: number;
       };
       if (!data || typeof data !== "object") return;
@@ -283,8 +295,14 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
       ) {
         const cleanText = data.text.trim().slice(0, 500);
         if (cleanText) {
+          const cleanState = sanitizeVisualState(data.state);
+          const vizTitle = result.presentation.title || undefined;
           window.dispatchEvent(
-            new CustomEvent("dt:visualize-prompt", { detail: cleanText }),
+            new CustomEvent("dt:visualize-prompt", {
+              detail: cleanState
+                ? { text: cleanText, state: cleanState, ...(vizTitle ? { title: vizTitle } : {}) }
+                : cleanText,
+            }),
           );
         }
       }
@@ -299,7 +317,7 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [result.presentation.title]);
 
   useEffect(
     () => subscribeToThemeChanges((resolved) => postIframeTheme(iframeRef.current, resolved)),
@@ -417,7 +435,7 @@ function CanvasVisualization({ result }: { result: VisualizeCanvasResult }) {
     return <Mermaid chart={result.code.content} />;
   }
   if (renderer === "html") {
-    return <HtmlRenderer html={result.code.content} />;
+    return <HtmlRenderer html={result.code.content} title={result.presentation.title || undefined} />;
   }
   if (renderer === "chartjs") {
     return <ChartJsRenderer config={result.code.content} />;
@@ -502,8 +520,14 @@ function visualizationLabel(result: VisualizeCanvasResult): string {
 
 export default function VisualizationViewer({
   result,
+  onPinToCanvas,
+  inSidePanel = false,
+  hidePinAction = false,
 }: {
   result: VisualizeResult;
+  onPinToCanvas?: () => void;
+  inSidePanel?: boolean;
+  hidePinAction?: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -601,6 +625,18 @@ export default function VisualizationViewer({
           )}
           {copied ? t("Copied") : t("Copy code")}
         </button>
+
+        {!inSidePanel && !hidePinAction && onPinToCanvas ? (
+          <button
+            type="button"
+            data-testid="viz-pin-to-canvas-btn"
+            onClick={onPinToCanvas}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+          >
+            <PanelRightOpen size={12} strokeWidth={1.8} />
+            {t("inlineVisual.pinToCanvas")}
+          </button>
+        ) : null}
 
         {((result.renderer.native_renderer || result.render_type) === "interactive_math" ||
           (result.renderer.native_renderer || result.render_type) === "reactive_notebook") && (

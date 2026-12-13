@@ -149,7 +149,8 @@ import {
   extractQuizQuestionsForMessage,
   extractQuizTurnId,
 } from "@/lib/quiz-types";
-import { extractVisualizeResult } from "@/lib/visualize-types";
+import { extractVisualizeResult, isManimResult } from "@/lib/visualize-types";
+import { requestOpenVisualArtifactTab } from "@/lib/visual-artifact-bridge";
 import type { StreamEvent } from "@/features/chat/model/protocol";
 import { hasVisibleMarkdownContent } from "@/lib/markdown-display";
 import type { SelectedBookReference } from "@/lib/book-references";
@@ -178,6 +179,10 @@ const AskUserOptions = dynamic(
 );
 const LearningProposalCard = dynamic(
   () => import("@/components/chat/home/LearningProposalCard").then((m) => m.LearningProposalCard),
+  { ssr: false, loading: InlineViewerSkeleton },
+);
+const InlineVisualCard = dynamic(
+  () => import("@/components/visualize/InlineVisualCard").then((m) => m.InlineVisualCard),
   { ssr: false, loading: InlineViewerSkeleton },
 );
 import {
@@ -569,7 +574,9 @@ function buildMessageBlocks(
     }
   };
   segments.forEach((segment, index) => {
-    if (segment.kind === "mastery_question") preserveTeachingBefore(index);
+    if (segment.kind === "mastery_question" || segment.kind === "inline_visual") {
+      preserveTeachingBefore(index);
+    }
   });
   // Keep Mastery teaching/feedback visible before an assessment arrives and
   // when a turn ends with bookkeeping without posing an assessment at all.
@@ -586,6 +593,7 @@ function buildMessageBlocks(
       (segment.kind === "ask_user" && !segment.data.resolved) ||
       segment.kind === "mastery_question" ||
       segment.kind === "learning_proposal" ||
+      segment.kind === "inline_visual" ||
       // A presented lesson page is part of the lesson, not working-out.
       segment.kind === "source_view" ||
       // The learner's own words are conversation, not working-out to fold.
@@ -1182,7 +1190,8 @@ export const AssistantMessage = memo(function AssistantMessage({
       (seg) =>
         seg.kind === "ask_user" ||
         seg.kind === "mastery_question" ||
-        seg.kind === "learning_proposal",
+        seg.kind === "learning_proposal" ||
+        seg.kind === "inline_visual",
     );
   // Lay the body out from the segments whenever there is more to place than
   // one run of prose. A message with nothing but text gets the plain body
@@ -1426,7 +1435,32 @@ export const AssistantMessage = memo(function AssistantMessage({
           ) : null}
         </>
       ) : visualizeResult ? (
-        <VisualizationViewer result={visualizeResult} />
+        <>
+          {msg.content && !/^\s*```[\s\S]*```\s*$/.test(msg.content) ? (
+            <AssistantResponse
+              density={density}
+              content={msg.content}
+              language={language}
+              isStreaming={isStreaming}
+              readingMaterialId={readingMaterialId}
+              readingMaterialRevision={readingMaterialRevision}
+              events={events}
+            />
+          ) : null}
+          <VisualizationViewer
+            result={visualizeResult}
+            onPinToCanvas={() =>
+              requestOpenVisualArtifactTab({
+                id: `viz-${String(msg.id)}`,
+                title:
+                  (!isManimResult(visualizeResult) &&
+                    visualizeResult.presentation.title) ||
+                  t("inlineVisual.visualCanvasTab"),
+                result: visualizeResult,
+              })
+            }
+          />
+        </>
       ) : (mathAnimatorResult || videoLessonResult) ? (
         <>
           {msg.content ? (
@@ -1500,6 +1534,12 @@ export const AssistantMessage = memo(function AssistantMessage({
               <LearningProposalCard
                 key={block.key}
                 proposal={block.segment.proposal}
+              />
+            ) : block.segment.kind === "inline_visual" ? (
+              <InlineVisualCard
+                key={block.key}
+                segmentKey={block.key}
+                data={block.segment.data}
               />
             ) : block.segment.kind === "user_input" ? (
               <SentMidTurn key={block.key} messages={block.segment.messages} />

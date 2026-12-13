@@ -95,75 +95,63 @@ _DEEP_EXPLAIN_OVERRIDE_RE = re.compile(
 
 _PROMPT_BLOCKS_ZH: dict[str, str] = {
     "explain": (
-        "[讲解路由: explain·四层语义波] "
-        "1) <=50字零术语大白话直觉；"
-        "2) 1个小数字或生活类比；"
-        "3) 1句「⚠️ 类比失效边界：…」标明何时不成立；"
-        "4) 上浮扣回教材严格定义、公式与[p.N]（去机械[原文][推导][补充]堆叠）。"
+        "[讲解路由: explain] "
+        "用自然口语短段讲清：先一句大白话点破直觉，再给一个具体小例子或类比并顺口交代类比失效边界，"
+        "最后自然落回严格定义、公式与 [p.N]，不要堆机械标签或模板标题。"
     ),
     "why_invent": (
-        "[讲解路由: why_invent·发生教学法] "
-        "1) 先展示旧工具/旧方法在何处翻车失效；"
-        "2) 逼出新概念或新定义的逻辑必然性；"
-        "3) 扣回教材严格形式定义、前提条件与[p.N]；清晰区分直觉动机与教材原文。"
+        "[讲解路由: why_invent] "
+        "用自然叙事讲清来龙去脉：先看旧方法在哪儿卡住失效，再引出为何不得不引入这个新概念，"
+        "最后落回严格定义、成立条件与 [p.N]，把直觉背景和教材结论区分清楚。"
     ),
     "distinguish": (
-        "[讲解路由: distinguish·最小差异对比] "
-        "并排给出仅差1个关键条件的「正例」与「临界反例」，"
-        "3秒点破该条件为何不可或缺，再简述判别准则与教材依据[p.N]。"
+        "[讲解路由: distinguish] "
+        "用只差一个关键条件的正例与临界反例对照讲透，让学习者一眼看出该条件为何少不得，"
+        "再自然收束到判别准则与教材依据 [p.N]。"
     ),
     "misconception": (
-        "[讲解路由: misconception·反驳与桥接] "
-        "1) 零羞耻先说出诱人错觉及为何像真的；"
-        "2) 用1条从认同直觉出发的Clement桥接类比击穿错觉；"
-        "3) 立起严密结论、反例边界与[p.N]。"
+        "[讲解路由: misconception] "
+        "先不带评判地说出为什么那种错觉听起来很诱人，再从学习者认同的直觉出发用一个小例子温和击穿它，"
+        "最后立起清晰结论、边界条件与 [p.N]。"
     ),
     "lookup": (
-        "[讲解路由: lookup·极简直答] "
-        "仅直接回答所查定义、公式或位置并附[p.N]；"
-        "省去无关类比、背景铺垫与拓展例题。"
+        "[讲解路由: lookup] "
+        "直截了当回答所查定义、公式或位置并附 [p.N]，答完即止，不额外铺垫类比或拓展例题。"
     ),
     "strict_textbook": (
-        "[讲解路由: strict_textbook·教材严谨版] "
-        "严格依教材原文表述定义、前提条件、定理与推导，逐一附核实[p.N]；"
-        "不加通俗类比、生活比喻或未请求拓展。"
+        "[讲解路由: strict_textbook] "
+        "严格依据教材原文表述定义、条件、定理与推导并逐一附核实 [p.N]，不加通俗类比或未请求拓展。"
     ),
 }
 
 _PROMPT_BLOCKS_EN: dict[str, str] = {
     "explain": (
-        "[Move: explain | Semantic Wave] "
-        "1) <=50-char zero-jargon intuition; "
-        "2) 1 small-number or everyday analogy; "
-        "3) 1 explicit 'Analogy boundary:' sentence; "
-        "4) upshift to rigorous textbook definition, formula & [p.N] (no robotic label stacking)."
+        "[Move: explain] "
+        "Write in natural short paragraphs: open with plain-language intuition, ground it in one concrete example or analogy with a crisp note on where the analogy breaks down, "
+        "then tie cleanly to the formal definition, formula, and [p.N]—no robotic tags."
     ),
     "why_invent": (
-        "[Move: why_invent | Genetic Pedagogy] "
-        "1) Show where the prior tool breaks down; "
-        "2) derive the logical necessity forcing the new concept; "
-        "3) anchor back to the formal textbook definition, conditions & [p.N]."
+        "[Move: why_invent] "
+        "Tell the story naturally: show where the older tool breaks down, why that forces the new idea into existence, "
+        "then anchor cleanly to the formal definition, conditions, and [p.N]."
     ),
     "distinguish": (
-        "[Move: distinguish | Minimal-Difference Pair] "
-        "Place a positive example beside a boundary counterexample differing in just 1 condition "
-        "so the indispensable assumption is clear fast, then cite criteria & [p.N]."
+        "[Move: distinguish] "
+        "Contrast one positive example against a boundary counterexample differing in just one condition so the key assumption jumps out, "
+        "then summarize the criterion with [p.N]."
     ),
     "misconception": (
-        "[Move: misconception | Refutation + Bridge] "
-        "1) State the tempting intuition without judgment; "
-        "2) use a Clement bridging analogy from a shared anchor to expose why it fails; "
-        "3) establish the rigorous rule, boundary & [p.N]."
+        "[Move: misconception] "
+        "Acknowledge without judgment why the tempting intuition feels right, gently break it using a concrete bridge example from shared intuition, "
+        "then state the exact rule, boundary, and [p.N]."
     ),
     "lookup": (
-        "[Move: lookup | Concise Lookup] "
-        "Answer ONLY the requested definition, formula, or location with [p.N]; "
-        "omit extra analogies, background, and unasked examples."
+        "[Move: lookup] "
+        "Answer ONLY the requested definition, formula, or location with [p.N] and stop—omit analogies, preamble, and unasked examples."
     ),
     "strict_textbook": (
-        "[Move: strict_textbook | Verbatim Rigor] "
-        "Present strictly verbatim textbook definitions, conditions, theorems, and verified [p.N] citations; "
-        "omit colloquial analogies or extra examples."
+        "[Move: strict_textbook] "
+        "Present strictly verbatim textbook definitions, conditions, theorems, and verified [p.N] citations without colloquial analogies or unasked extras."
     ),
 }
 

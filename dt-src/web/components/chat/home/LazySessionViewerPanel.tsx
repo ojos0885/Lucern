@@ -101,6 +101,8 @@ const LazySessionViewerPanel = forwardRef<
         ),
       openGeogebraTab: (payload) =>
         callPanel((panel) => panel.openGeogebraTab(payload)),
+      openVisualArtifactTab: (payload) =>
+        callPanel((panel) => panel.openVisualArtifactTab?.(payload)),
       openSubagentTab: (callId, label, events, focus) =>
         callPanel((panel) => panel.openSubagentTab(callId, label, events, focus)),
       focusActivityHome: () => callPanel((panel) => panel.focusActivityHome()),

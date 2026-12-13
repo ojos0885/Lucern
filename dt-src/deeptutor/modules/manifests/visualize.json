@@ -50,6 +50,14 @@
     "submit_visualization": {
       "class_path": "deeptutor.visualizers.tool:SubmitVisualizationTool",
       "order": 37
+    },
+    "visualize_guide": {
+      "class_path": "deeptutor.visualizers.tool:VisualizeGuideTool",
+      "order": 38
+    },
+    "show_inline_visual": {
+      "class_path": "deeptutor.visualizers.tool:ShowInlineVisualTool",
+      "order": 39
     }
   },
   "routes": [

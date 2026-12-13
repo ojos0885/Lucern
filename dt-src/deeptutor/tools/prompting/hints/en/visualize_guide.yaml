@@ -1,0 +1,5 @@
+short_description: "Load on-demand specs for inline interactive visuals, geometry motherboards, and state bridge."
+when_to_use: "Call once before creating an inline visual; never for plain text Q&A, lookups, or translation."
+input_format: "{\"kind\": \"auto\"}"
+guideline: "Use only when an interactive visual genuinely clarifies the concept or the learner asks for one."
+phase: "exploration"

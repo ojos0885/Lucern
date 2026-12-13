@@ -80,6 +80,11 @@ import {
   SESSION_LOAD_TIMEOUT_MS,
   shouldSurfaceLoadFailure,
 } from "@/lib/session-load";
+import {
+  formatVisualizePromptWithState,
+  subscribeOpenVisualArtifactTab,
+  type VisualizePromptDetail,
+} from "@/lib/visual-artifact-bridge";
 import { usePageCustomization } from "@/context/PageCustomizationContext";
 import StarterSuggestions from "@/components/chat/home/StarterSuggestions";
 const LargeFileHandoffBanner = dynamic(
@@ -874,14 +879,21 @@ export default function ChatWorkspace() {
   // the composer as a prefilled follow-up (user confirms before sending).
   useEffect(() => {
     const onVizPrompt = (e: Event) => {
-      const detail = (e as CustomEvent<string | { text?: string; handled?: boolean }>).detail;
+      const detail = (e as CustomEvent<VisualizePromptDetail>).detail;
       if (typeof detail === "string" && detail) {
         handlePrefillComposer(detail);
         return;
       }
       if (detail && typeof detail === "object" && typeof detail.text === "string" && detail.text) {
-        handlePrefillComposer(detail.text);
-        detail.handled = true;
+        const formatted = formatVisualizePromptWithState(
+          detail.text,
+          detail.state,
+          detail.title,
+        );
+        if (formatted) {
+          handlePrefillComposer(formatted);
+          detail.handled = true;
+        }
       }
     };
     window.addEventListener("dt:visualize-prompt", onVizPrompt);
@@ -3659,6 +3671,11 @@ function GeogebraTabBridge({
     });
     return () => controller.setOpenHandler(null);
   }, [controller, viewerPanelRef]);
+  useEffect(() => {
+    return subscribeOpenVisualArtifactTab((payload) => {
+      viewerPanelRef.current?.openVisualArtifactTab?.(payload);
+    });
+  }, [viewerPanelRef]);
   return null;
 }
 

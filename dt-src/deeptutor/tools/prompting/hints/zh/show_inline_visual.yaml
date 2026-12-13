@@ -1,0 +1,5 @@
+short_description: "在回答中内嵌可交互图解卡片（与文字同框，支持固定右侧画布与调参追问）。"
+when_to_use: "读过 visualize_guide 后用于动态演示、几何/函数图或结构图；普通文本提问勿滥画。"
+input_format: "{\"title\":\"标题\",\"visualizer\":\"html\",\"loading_messages\":[\"构建中...\"],\"description\":\"导览\",\"alt_text\":\"说明\",\"payload\":\"...\"}"
+guideline: "先简短引入再嵌图，完成后 1–2 句引导调参，不在正文复述代码。"
+phase: "action"

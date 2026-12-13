@@ -1,0 +1,5 @@
+short_description: "按需读取内嵌交互图解规范、几何防错主板清单与参数回传接口。"
+when_to_use: "准备在对话中生成交互图解前调用一次；纯文字问答、查页或翻译不调用。"
+input_format: "{\"kind\": \"auto\"}"
+guideline: "仅当交互图解显著优于文字或用户要求画图时调用。"
+phase: "exploration"
