@@ -1,0 +1,498 @@
+"""Multi-edition textbook chapter projection views over the canonical 10-subject STEM Atlas.
+
+This module decouples Lucern's canonical concept space (the 3,992 ``sub_kc_id`` nodes,
+problem banks, verifiers, and visualizers) from publisher-specific textbook structures
+(volumes, chapters, and sections). All edition views are clean-room Apache-2.0 JSON
+projections stored under ``deeptutor/learning/atlas/edition_views/<subject_id>/``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+import copy
+from functools import lru_cache
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+EDITION_VIEW_SCHEMA_VERSION = "lucern.edition_view.v1"
+EDITION_VIEW_PROVENANCE = "lucern_original_apache2"
+EDITION_VIEWS_ROOT = Path(__file__).resolve().parent
+ATLAS_SUBJECTS_ROOT = EDITION_VIEWS_ROOT.parent / "subjects"
+
+_SAFE_SLUG_RE = re.compile(r"^[a-z0-9_]+$")
+_ALIAS_STRIP_RE = re.compile(r"[\s\-_()（）《》·/.,，。:：]+")
+
+
+def _validate_slug(value: str, *, field_name: str) -> str:
+    slug = (value or "").strip()
+    if not slug or not _SAFE_SLUG_RE.match(slug):
+        raise ValueError(f"Invalid {field_name}: {value!r}")
+    return slug
+
+
+def _normalize_alias(text: str) -> str:
+    return _ALIAS_STRIP_RE.sub("", (text or "").strip().lower())
+
+
+def _canonical_sub_kc_ids(subject_id: str) -> tuple[str, ...]:
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    cp_path = ATLAS_SUBJECTS_ROOT / sid / "curriculum_plan.json"
+    if not cp_path.exists():
+        raise KeyError(f"Unknown atlas subject: {sid!r}")
+    data = json.loads(cp_path.read_text(encoding="utf-8"))
+    ordered: list[str] = []
+    for unit in data.get("units") or []:
+        for topic in unit.get("topics") or []:
+            for sk in topic.get("sub_kc_ids") or []:
+                ordered.append(str(sk))
+    return tuple(ordered)
+
+
+@lru_cache(maxsize=128)
+def _load_edition_view_cached(subject_id: str, edition_id: str) -> dict[str, Any]:
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    eid = _validate_slug(edition_id, field_name="edition_id")
+    path = EDITION_VIEWS_ROOT / sid / f"{eid}.json"
+    if not path.is_file():
+        raise KeyError(f"Edition view not found: {sid}/{eid}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=32)
+def _subject_edition_ids_cached(subject_id: str) -> tuple[str, ...]:
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    subj_dir = EDITION_VIEWS_ROOT / sid
+    if not subj_dir.is_dir():
+        return ()
+    ids = [p.stem for p in sorted(subj_dir.glob("*.json")) if _SAFE_SLUG_RE.match(p.stem)]
+    # Sort default edition first, then alphabetically by edition_id.
+    ids.sort(key=lambda eid: (0 if _load_edition_view_cached(sid, eid).get("is_default") else 1, eid))
+    return tuple(ids)
+
+
+@lru_cache(maxsize=32)
+def _edition_summary_list_cached(subject_id: str) -> tuple[dict[str, Any], ...]:
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    out: list[dict[str, Any]] = []
+    for eid in _subject_edition_ids_cached(sid):
+        raw = _load_edition_view_cached(sid, eid)
+        volumes = raw.get("volumes") or []
+        chapter_count = sum(len(v.get("chapters") or []) for v in volumes)
+        section_count = sum(
+            len(c.get("sections") or [])
+            for v in volumes
+            for c in (v.get("chapters") or [])
+        )
+        sub_kc_count = sum(
+            len(s.get("sub_kc_ids") or [])
+            for v in volumes
+            for c in (v.get("chapters") or [])
+            for s in (c.get("sections") or [])
+        )
+        out.append(
+            {
+                "subject_id": sid,
+                "edition_id": eid,
+                "edition_name_zh": str(raw.get("edition_name_zh") or ""),
+                "edition_name_en": str(raw.get("edition_name_en") or ""),
+                "publisher_zh": str(raw.get("publisher_zh") or ""),
+                "is_default": bool(raw.get("is_default")),
+                "aliases": list(raw.get("aliases") or []),
+                "volume_count": len(volumes),
+                "chapter_count": chapter_count,
+                "section_count": section_count,
+                "sub_kc_count": sub_kc_count,
+            }
+        )
+    return tuple(out)
+
+
+@lru_cache(maxsize=128)
+def _sub_kc_index_cached(subject_id: str, edition_id: str) -> tuple[tuple[str, ...], dict[str, dict[str, Any]]]:
+    raw = _load_edition_view_cached(subject_id, edition_id)
+    edition_name_zh = str(raw.get("edition_name_zh") or edition_id)
+    ordered: list[str] = []
+    index: dict[str, dict[str, Any]] = {}
+    pos = 0
+    for vol in raw.get("volumes") or []:
+        vol_id = str(vol.get("volume_id") or "")
+        vol_title = str(vol.get("title_zh") or "")
+        for ch in vol.get("chapters") or []:
+            ch_id = str(ch.get("chapter_id") or "")
+            ch_title = str(ch.get("title_zh") or "")
+            for sec in ch.get("sections") or []:
+                sec_id = str(sec.get("section_id") or "")
+                sec_title = str(sec.get("title_zh") or "")
+                topic_ids = tuple(str(tid) for tid in (sec.get("topic_ids") or []))
+                coord = " · ".join(p for p in (edition_name_zh, vol_title, ch_title, sec_title) if p)
+                for sk in sec.get("sub_kc_ids") or []:
+                    sk_id = str(sk)
+                    ordered.append(sk_id)
+                    if sk_id not in index:
+                        index[sk_id] = {
+                            "subject_id": subject_id,
+                            "edition_id": edition_id,
+                            "edition_name_zh": edition_name_zh,
+                            "volume_id": vol_id,
+                            "volume_title_zh": vol_title,
+                            "chapter_id": ch_id,
+                            "chapter_title_zh": ch_title,
+                            "section_id": sec_id,
+                            "section_title_zh": sec_title,
+                            "topic_ids": topic_ids,
+                            "position_index": pos,
+                            "coordinate_label_zh": coord,
+                        }
+                    pos += 1
+    return tuple(ordered), index
+
+
+def list_editions(subject_id: str) -> list[dict[str, Any]]:
+    """Return edition catalog summaries for a subject (default edition first)."""
+    return copy.deepcopy(list(_edition_summary_list_cached(subject_id)))
+
+
+def list_all_editions() -> dict[str, list[dict[str, Any]]]:
+    """Return edition catalog summaries keyed by subject_id for all subjects with views."""
+    result: dict[str, list[dict[str, Any]]] = {}
+    if not EDITION_VIEWS_ROOT.is_dir():
+        return result
+    for entry in sorted(EDITION_VIEWS_ROOT.iterdir()):
+        if entry.is_dir() and _SAFE_SLUG_RE.match(entry.name):
+            editions = list_editions(entry.name)
+            if editions:
+                result[entry.name] = editions
+    return result
+
+
+def resolve_edition_id(
+    subject_id: str,
+    edition_or_alias: str | None = None,
+    *,
+    strict: bool = False,
+) -> str:
+    """Resolve an edition slug or fuzzy publisher alias to a canonical ``edition_id``."""
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    editions = _edition_summary_list_cached(sid)
+    if not editions:
+        raise KeyError(f"No edition views registered for subject: {sid!r}")
+
+    default_id = editions[0]["edition_id"]
+    raw_query = (edition_or_alias or "").strip()
+    if not raw_query:
+        return default_id
+
+    if _SAFE_SLUG_RE.match(raw_query):
+        for item in editions:
+            if item["edition_id"] == raw_query:
+                return raw_query
+
+    norm_q = _normalize_alias(raw_query)
+    if norm_q:
+        # 1. Exact normalized match against edition_id, edition_name, publisher, or aliases.
+        for item in editions:
+            candidates = [
+                item["edition_id"],
+                item["edition_name_zh"],
+                item["edition_name_en"],
+                item["publisher_zh"],
+                *item["aliases"],
+            ]
+            if any(_normalize_alias(c) == norm_q for c in candidates if c):
+                return item["edition_id"]
+        # 2. Substring match (longest alias/name match first to avoid ambiguous short prefixes).
+        scored: list[tuple[int, int, str]] = []
+        for idx, item in enumerate(editions):
+            candidates = [
+                item["edition_id"],
+                item["edition_name_zh"],
+                item["edition_name_en"],
+                item["publisher_zh"],
+                *item["aliases"],
+            ]
+            best_len = 0
+            for c in candidates:
+                nc = _normalize_alias(c)
+                if not nc:
+                    continue
+                if norm_q in nc or nc in norm_q:
+                    best_len = max(best_len, min(len(norm_q), len(nc)))
+            if best_len >= 2:
+                scored.append((best_len, -idx, item["edition_id"]))
+        if scored:
+            scored.sort(reverse=True)
+            return scored[0][2]
+
+    if strict:
+        raise KeyError(f"Unknown edition {edition_or_alias!r} for subject {sid!r}")
+    return default_id
+
+
+def load_edition_view(subject_id: str, edition_id: str | None = None) -> dict[str, Any]:
+    """Load a defensive copy of an edition view JSON (resolving default/alias if needed)."""
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    if edition_id is None or not edition_id.strip():
+        eid = resolve_edition_id(sid, None)
+    elif _SAFE_SLUG_RE.match(edition_id.strip()):
+        eid = edition_id.strip()
+        if eid not in _subject_edition_ids_cached(sid):
+            eid = resolve_edition_id(sid, eid, strict=True)
+    elif any(ch in edition_id for ch in ("/", "\\", "..")):
+        _validate_slug(edition_id, field_name="edition_id")
+        eid = edition_id
+    else:
+        eid = resolve_edition_id(sid, edition_id, strict=True)
+    return copy.deepcopy(_load_edition_view_cached(sid, eid))
+
+
+def project_sub_kc_order(subject_id: str, edition_id: str | None = None) -> list[str]:
+    """Return canonical ``sub_kc_id``s ordered according to the textbook edition's TOC."""
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    eid = resolve_edition_id(sid, edition_id, strict=bool(edition_id))
+    ordered, _ = _sub_kc_index_cached(sid, eid)
+    return list(ordered)
+
+
+def locate_sub_kc_in_edition(
+    subject_id: str,
+    sub_kc_id: str,
+    edition_id: str | None = None,
+) -> dict[str, Any] | None:
+    """Return the exact Volume/Chapter/Section coordinate of a ``sub_kc_id`` in an edition."""
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    eid = resolve_edition_id(sid, edition_id, strict=bool(edition_id))
+    _, index = _sub_kc_index_cached(sid, eid)
+    hit = index.get(sub_kc_id)
+    if hit is None:
+        return None
+    out = dict(hit)
+    out["topic_ids"] = list(hit["topic_ids"])
+    return out
+
+
+def project_curriculum_outline(
+    subject_id: str,
+    edition_id: str | None = None,
+    *,
+    completed_sub_kc_ids: Iterable[str] | None = None,
+) -> dict[str, Any]:
+    """Project a textbook edition into a renderable outline with progress statistics."""
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    eid = resolve_edition_id(sid, edition_id, strict=bool(edition_id))
+    raw = _load_edition_view_cached(sid, eid)
+    completed = set(completed_sub_kc_ids or ())
+
+    total_all = 0
+    done_all = 0
+    next_sub_kc: str | None = None
+    projected_volumes: list[dict[str, Any]] = []
+
+    for vol in raw.get("volumes") or []:
+        vol_total = 0
+        vol_done = 0
+        projected_chapters: list[dict[str, Any]] = []
+        for ch in vol.get("chapters") or []:
+            ch_total = 0
+            ch_done = 0
+            projected_sections: list[dict[str, Any]] = []
+            for sec in ch.get("sections") or []:
+                sids = [str(sk) for sk in (sec.get("sub_kc_ids") or [])]
+                sec_total = len(sids)
+                sec_done = sum(1 for sk in sids if sk in completed)
+                if next_sub_kc is None:
+                    for sk in sids:
+                        if sk not in completed:
+                            next_sub_kc = sk
+                            break
+                ch_total += sec_total
+                ch_done += sec_done
+                projected_sections.append(
+                    {
+                        "section_id": str(sec.get("section_id") or ""),
+                        "title_zh": str(sec.get("title_zh") or ""),
+                        "topic_ids": list(sec.get("topic_ids") or []),
+                        "sub_kc_ids": sids,
+                        "total_sub_kcs": sec_total,
+                        "completed_sub_kcs": sec_done,
+                        "progress_pct": round((sec_done / sec_total) * 100.0, 1) if sec_total else 0.0,
+                    }
+                )
+            vol_total += ch_total
+            vol_done += ch_done
+            projected_chapters.append(
+                {
+                    "chapter_id": str(ch.get("chapter_id") or ""),
+                    "title_zh": str(ch.get("title_zh") or ""),
+                    "sections": projected_sections,
+                    "total_sub_kcs": ch_total,
+                    "completed_sub_kcs": ch_done,
+                    "progress_pct": round((ch_done / ch_total) * 100.0, 1) if ch_total else 0.0,
+                }
+            )
+        total_all += vol_total
+        done_all += vol_done
+        projected_volumes.append(
+            {
+                "volume_id": str(vol.get("volume_id") or ""),
+                "title_zh": str(vol.get("title_zh") or ""),
+                "chapters": projected_chapters,
+                "total_sub_kcs": vol_total,
+                "completed_sub_kcs": vol_done,
+                "progress_pct": round((vol_done / vol_total) * 100.0, 1) if vol_total else 0.0,
+            }
+        )
+
+    return {
+        "schema_version": EDITION_VIEW_SCHEMA_VERSION,
+        "subject_id": sid,
+        "edition_id": eid,
+        "edition_name_zh": str(raw.get("edition_name_zh") or ""),
+        "edition_name_en": str(raw.get("edition_name_en") or ""),
+        "publisher_zh": str(raw.get("publisher_zh") or ""),
+        "is_default": bool(raw.get("is_default")),
+        "total_sub_kcs": total_all,
+        "completed_sub_kcs": done_all,
+        "progress_pct": round((done_all / total_all) * 100.0, 1) if total_all else 0.0,
+        "next_sub_kc_id": next_sub_kc,
+        "volumes": projected_volumes,
+    }
+
+
+def validate_edition_view(subject_id: str, edition_id: str) -> list[str]:
+    """Validate structural integrity, Apache-2.0 provenance, and 100% bijective KC coverage."""
+    errors: list[str] = []
+    sid = _validate_slug(subject_id, field_name="subject_id")
+    eid = _validate_slug(edition_id, field_name="edition_id")
+    raw = _load_edition_view_cached(sid, eid)
+
+    if raw.get("schema_version") != EDITION_VIEW_SCHEMA_VERSION:
+        errors.append(f"{sid}/{eid}: invalid schema_version {raw.get('schema_version')!r}")
+    if raw.get("provenance") != EDITION_VIEW_PROVENANCE:
+        errors.append(f"{sid}/{eid}: invalid provenance {raw.get('provenance')!r}")
+    if raw.get("subject_id") != sid:
+        errors.append(f"{sid}/{eid}: subject_id mismatch {raw.get('subject_id')!r}")
+    if raw.get("edition_id") != eid:
+        errors.append(f"{sid}/{eid}: edition_id mismatch {raw.get('edition_id')!r}")
+    for req_field in ("edition_name_zh", "edition_name_en", "publisher_zh"):
+        if not str(raw.get(req_field) or "").strip():
+            errors.append(f"{sid}/{eid}: missing {req_field}")
+
+    volumes = raw.get("volumes")
+    if not isinstance(volumes, list) or not volumes:
+        errors.append(f"{sid}/{eid}: volumes must be a non-empty list")
+        return errors
+
+    canonical_list = _canonical_sub_kc_ids(sid)
+    canonical_set = set(canonical_list)
+    seen_vol_ids: set[str] = set()
+    seen_ch_ids: set[str] = set()
+    seen_sec_ids: set[str] = set()
+    seen_sub_kcs: list[str] = []
+    seen_sub_kc_set: set[str] = set()
+
+    for vol in volumes:
+        vol_id = str(vol.get("volume_id") or "").strip()
+        if not vol_id or vol_id in seen_vol_ids:
+            errors.append(f"{sid}/{eid}: invalid or duplicate volume_id {vol_id!r}")
+        seen_vol_ids.add(vol_id)
+        if not str(vol.get("title_zh") or "").strip():
+            errors.append(f"{sid}/{eid}: volume {vol_id!r} missing title_zh")
+
+        chapters = vol.get("chapters")
+        if not isinstance(chapters, list) or not chapters:
+            errors.append(f"{sid}/{eid}: volume {vol_id!r} has no chapters")
+            continue
+        for ch in chapters:
+            ch_id = str(ch.get("chapter_id") or "").strip()
+            ch_key = f"{vol_id}/{ch_id}"
+            if not ch_id or ch_key in seen_ch_ids:
+                errors.append(f"{sid}/{eid}: invalid or duplicate chapter_id {ch_key!r}")
+            seen_ch_ids.add(ch_key)
+            if not str(ch.get("title_zh") or "").strip():
+                errors.append(f"{sid}/{eid}: chapter {ch_key!r} missing title_zh")
+
+            sections = ch.get("sections")
+            if not isinstance(sections, list) or not sections:
+                errors.append(f"{sid}/{eid}: chapter {ch_key!r} has no sections")
+                continue
+            for sec in sections:
+                sec_id = str(sec.get("section_id") or "").strip()
+                sec_key = f"{ch_key}/{sec_id}"
+                if not sec_id or sec_key in seen_sec_ids:
+                    errors.append(f"{sid}/{eid}: invalid or duplicate section_id {sec_key!r}")
+                seen_sec_ids.add(sec_key)
+                if not str(sec.get("title_zh") or "").strip():
+                    errors.append(f"{sid}/{eid}: section {sec_key!r} missing title_zh")
+
+                sids = sec.get("sub_kc_ids")
+                if not isinstance(sids, list) or not sids:
+                    errors.append(f"{sid}/{eid}: section {sec_key!r} has no sub_kc_ids")
+                    continue
+                for sk in sids:
+                    sk_id = str(sk)
+                    if sk_id not in canonical_set:
+                        errors.append(f"{sid}/{eid}: dangling sub_kc_id {sk_id!r} in {sec_key}")
+                    elif sk_id in seen_sub_kc_set:
+                        errors.append(f"{sid}/{eid}: duplicate sub_kc_id {sk_id!r} in {sec_key}")
+                    seen_sub_kc_set.add(sk_id)
+                    seen_sub_kcs.append(sk_id)
+
+    missing = sorted(canonical_set - seen_sub_kc_set)
+    if missing:
+        errors.append(
+            f"{sid}/{eid}: missing {len(missing)} canonical sub_kc_ids (sample: {missing[:5]})"
+        )
+    if len(seen_sub_kcs) != len(canonical_list) and not missing:
+        errors.append(
+            f"{sid}/{eid}: sub_kc count {len(seen_sub_kcs)} != canonical {len(canonical_list)}"
+        )
+
+    return errors
+
+
+def validate_all_edition_views() -> dict[str, list[str]]:
+    """Validate every registered edition view across all subjects; returns ``{key: errors}`` for failures only."""
+    failures: dict[str, list[str]] = {}
+    all_editions = list_all_editions()
+    for sid, items in all_editions.items():
+        defaults = [it["edition_id"] for it in items if it["is_default"]]
+        if len(defaults) != 1:
+            failures[f"{sid}/_meta"] = [f"Expected exactly 1 default edition, found {defaults}"]
+        default_order = project_sub_kc_order(sid, defaults[0]) if defaults else []
+        for it in items:
+            eid = it["edition_id"]
+            errs = validate_edition_view(sid, eid)
+            if not it["is_default"] and default_order:
+                alt_order = project_sub_kc_order(sid, eid)
+                default_vols = [
+                    (v["volume_id"], v["title_zh"])
+                    for v in (_load_edition_view_cached(sid, defaults[0]).get("volumes") or [])
+                ]
+                alt_vols = [
+                    (v["volume_id"], v["title_zh"])
+                    for v in (_load_edition_view_cached(sid, eid).get("volumes") or [])
+                ]
+                if alt_order == default_order and alt_vols == default_vols:
+                    errs.append(f"{sid}/{eid}: non-default edition has identical order and volumes to default")
+            if errs:
+                failures[f"{sid}/{eid}"] = errs
+    return failures
+
+
+__all__ = [
+    "ATLAS_SUBJECTS_ROOT",
+    "EDITION_VIEWS_ROOT",
+    "EDITION_VIEW_PROVENANCE",
+    "EDITION_VIEW_SCHEMA_VERSION",
+    "list_all_editions",
+    "list_editions",
+    "load_edition_view",
+    "locate_sub_kc_in_edition",
+    "project_curriculum_outline",
+    "project_sub_kc_order",
+    "resolve_edition_id",
+    "validate_all_edition_views",
+    "validate_edition_view",
+]
