@@ -12,7 +12,10 @@ def extract_document_text(
     max_bytes: int | None,
     max_chars: int | None,
 ) -> str:
-    from deeptutor.utils.document_extractor import extract_text_from_path
+    from deeptutor.utils.document_extractor import MAX_PDF_INDEX_CHARS, extract_text_from_path
+
+    if max_chars is None and Path(filename_hint or source_path).suffix.lower() == ".pdf":
+        max_chars = MAX_PDF_INDEX_CHARS
 
     return extract_text_from_path(
         source_path,

@@ -38,7 +38,8 @@ async def test_chat_pdf_always_uses_configured_parser(
 
     class Parser:
         def parse(self, path: Path, **_: object) -> ParsedDocument:
-            assert path.name == "pdf_notes.pdf"
+            assert path.suffix == ".pdf" and len(path.name) <= 48
+            assert "notes" not in path.name and path.read_bytes() == b"pdf"
             return ParsedDocument(markdown="# Parsed layout\n\n![figure](image.png)")
 
     monkeypatch.setattr("deeptutor.services.parsing.get_parse_service", lambda: Parser())
@@ -135,7 +136,8 @@ async def test_scan_pdf_uses_parser_and_reports_structured_progress(
 
     class Parser:
         def parse(self, path: Path, *, on_output=None) -> ParsedDocument:
-            assert path.name == "scan_scan.pdf"
+            assert path.suffix == ".pdf" and len(path.name) <= 48
+            assert "scan" not in path.name and path.read_bytes() == b"image"
             if on_output:
                 on_output("MinerU page 1/1")
             return ParsedDocument(markdown="![page](page-1.png)")

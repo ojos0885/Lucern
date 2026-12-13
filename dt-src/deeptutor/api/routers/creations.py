@@ -14,7 +14,9 @@ next to the Skills and Personas routers.
 from __future__ import annotations
 
 import asyncio
+import threading
 from typing import Any
+from weakref import WeakValueDictionary
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -22,24 +24,21 @@ from pydantic import BaseModel
 from deeptutor.api.contracts.responses import workspace as workspace_responses
 from deeptutor.multi_user.context import get_current_user
 from deeptutor.services.creations import CreationDraftStore, get_creation_kind
+from deeptutor.services.creations.drafts import object_locks
 from deeptutor.services.creations.kinds import CreationKind
 
 router = APIRouter()
 
-# Per-(user, draft) lock, matching the Partner draft confirm routes: two
-# concurrent Approves on the same draft must not both publish.
-_approve_locks: dict[tuple[str, str], asyncio.Lock] = {}
-_approve_locks_mutex = asyncio.Lock()
+# Coalesce local waiters without tying up worker threads. The store also locks
+# the draft across loops and processes, including after an HTTP disconnect.
+_approve_locks: WeakValueDictionary[tuple, asyncio.Lock] = WeakValueDictionary()
+_approve_locks_mutex = threading.Lock()
 
 
-async def _get_approve_lock(draft_id: str) -> asyncio.Lock:
-    key = (get_current_user().id, draft_id)
-    async with _approve_locks_mutex:
-        lock = _approve_locks.get(key)
-        if lock is None:
-            lock = asyncio.Lock()
-            _approve_locks[key] = lock
-        return lock
+def _get_approve_lock(draft_id: str) -> asyncio.Lock:
+    key = (asyncio.get_running_loop(), get_current_user().id, draft_id)
+    with _approve_locks_mutex:
+        return _approve_locks.setdefault(key, asyncio.Lock())
 
 
 class ApproveCreationRequest(BaseModel):
@@ -57,7 +56,8 @@ def _classify(draft: Any, kind: CreationKind, name: str) -> str:
         return "done"
     if not kind.name_in_use(name):
         return "create"
-    if CreationDraftStore().created_by_session(draft.session_id, kind.key, name):
+    store = CreationDraftStore()
+    if store.owns_target(draft) or store.created_by_session(draft.session_id, kind.key, name):
         return "update"
     return "conflict"
 
@@ -92,18 +92,27 @@ def get_creation_draft(draft_id: str) -> dict[str, Any]:
     response_model_exclude_unset=True,
 )
 async def approve_creation_draft(draft_id: str, payload: ApproveCreationRequest) -> dict[str, Any]:
-    lock = await _get_approve_lock(draft_id)
-    async with lock:
-        return await _approve_creation_draft(draft_id, payload)
+    async with _get_approve_lock(draft_id):
+        return await asyncio.to_thread(_approve_creation_draft, draft_id, payload)
 
 
-async def _approve_creation_draft(
-    draft_id: str,
+def _approve_creation_draft(draft_id: str, payload: ApproveCreationRequest) -> dict[str, Any]:
+    store = CreationDraftStore()
+    try:
+        lock = store.approval_lock(draft_id)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Creation draft not found") from None
+    with lock:
+        draft, kind = _load_draft(draft_id)
+        return _publish_or_confirm(store, draft, kind, payload)
+
+
+def _publish_or_confirm(
+    store: CreationDraftStore,
+    draft: Any,
+    kind: CreationKind,
     payload: ApproveCreationRequest,
 ) -> dict[str, Any]:
-    store = CreationDraftStore()
-    draft, kind = _load_draft(draft_id)
-
     if draft.status == "created":
         return {
             "draft": draft.to_dict(),
@@ -128,33 +137,41 @@ async def _approve_creation_draft(
         raise HTTPException(status_code=400, detail=str(exc)) from None
 
     name = normalized["name"]
-    replace = kind.name_in_use(name)
-    if replace and not store.created_by_session(draft.session_id, kind.key, name):
-        raise HTTPException(
-            status_code=409,
-            detail=f"A {kind.label.lower()} named “{name}” already exists. Rename the draft.",
-        )
-
+    if name != draft.name and store.owns_target(draft):
+        raise HTTPException(status_code=409, detail="Confirm the existing publication first.")
     draft.name = name
     draft.description = normalized["description"]
     draft.content = normalized["content"]
     draft.tags = normalized.get("tags") or []
-    draft.references = normalized.get("references") or draft.references
+    draft.references = normalized.get("references") or []
 
-    try:
-        saved_name = kind.publish(draft, replace=replace)
-    except Exception as exc:  # noqa: BLE001 - mapped to HTTP status below
-        mapped = _map_publish_error(exc)
-        if mapped is not None:
-            raise mapped from exc
-        raise
+    with object_locks(store.target(draft).parent):
+        replace = kind.name_in_use(name)
+        published = replace and store.owns_target(draft)
+        if published:
+            replace = draft.publication["replace"]
+            saved_name = name
+        else:
+            if replace and not store.created_by_session(draft.session_id, kind.key, name):
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"A {kind.label.lower()} named “{name}” already exists. Rename the draft.",
+                )
+            try:
+                with store.preparing(draft, replace=replace):
+                    saved_name = kind.publish(draft, replace=replace)
+            except Exception as exc:  # noqa: BLE001 - mapped to HTTP status below
+                mapped = _map_publish_error(exc)
+                if mapped is not None:
+                    raise mapped from exc
+                raise
 
-    store.mark_created(draft, created_name=saved_name, replaced=replace)
+        store.mark_created(draft, created_name=saved_name, replaced=replace)
     return {
         "draft": draft.to_dict(),
         "saved_name": saved_name,
         "replaced": replace,
-        "already_created": False,
+        "already_created": published,
         "href": kind.href,
     }
 

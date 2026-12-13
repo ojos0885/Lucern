@@ -1,17 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { apiFetch, apiUrl } from "@/lib/api";
-import { EXTENSION_ENDPOINTS } from "@/lib/settings-extensions";
 import {
   SettingRow,
   SettingSection,
   SettingsPageHeader,
 } from "@/components/settings/shared";
 import { useSettings } from "@/features/settings/store/SettingsStore";
+import { useSettingsRequests } from "@/features/settings/store/settings-state";
 
 // ── Shape mirrors deeptutor/services/config/capabilities_settings.py ──────
 
@@ -85,96 +84,99 @@ function isValidCapabilitiesDTO(
 }
 
 export default function CapabilitiesSettingsPage() {
-  const { t } = useTranslation();
-  const { registerExtension, pendingExtensionPayload, draftRevision } =
-    useSettings();
-  const [settings, setSettings] = useState<CapabilitiesSettingsDTO | null>(
-    null,
-  );
-  const [serverSnapshot, setServerSnapshot] =
-    useState<CapabilitiesSettingsDTO | null>(null);
+  const { t, i18n } = useTranslation();
+  const { registerExtension, pendingExtensionPayload, draftRevision, applying } = useSettings();
+  const { startRead, cancelRead, startWrite, owner } = useSettingsRequests<CapabilitiesSettingsDTO>("capabilities");
+  const [form, setForm] = useState<{
+    draft: CapabilitiesSettingsDTO;
+    baseline: CapabilitiesSettingsDTO;
+    revision: number;
+    owner: number;
+  } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
-  const load = useCallback(async () => {
+  const load = useEffectEvent(async () => {
+    const { response, isCurrent } = startRead();
     try {
-      const res = await apiFetch(apiUrl(EXTENSION_ENDPOINTS.capabilities));
+      const res = await response;
+      if (!isCurrent()) return;
       if (!res.ok) {
-        setLoadError(
-          t(
-            "Failed to load capability settings (HTTP {{status}}). Make sure the backend is running the latest build — the /api/capabilities/settings endpoint was added in this release.",
-            { status: res.status },
-          ),
-        );
-        return;
+        throw new Error(t(
+          "Failed to load capability settings (HTTP {{status}}). Make sure the backend is running the latest build — the /api/capabilities/settings endpoint was added in this release.",
+          { status: res.status },
+        ));
       }
       const data: unknown = await res.json();
+      if (!isCurrent()) return;
       if (!isValidCapabilitiesDTO(data)) {
-        setLoadError(
-          t(
-            "The backend returned an unexpected payload for /api/capabilities/settings. Restart the backend to pick up the latest schema.",
-          ),
-        );
-        return;
+        throw new Error(t(
+          "The backend returned an unexpected payload for /api/capabilities/settings. Restart the backend to pick up the latest schema.",
+        ));
       }
-      const pending = pendingExtensionPayload("capabilities") as
-        | CapabilitiesSettingsDTO
-        | undefined;
-      setSettings(pending ?? data);
-      setServerSnapshot(data);
+      const pending = pendingExtensionPayload("capabilities");
+      setForm({
+        draft: isValidCapabilitiesDTO(pending) ? pending : data,
+        baseline: data,
+        revision: draftRevision,
+        owner,
+      });
       setLoadError(null);
     } catch (err) {
-      setLoadError(
-        err instanceof Error
-          ? err.message
-          : t("Failed to load capability settings."),
-      );
+      if (isCurrent()) {
+        setLoadError(err instanceof Error ? err.message : t("Failed to load capability settings."));
+      }
     }
-  }, [pendingExtensionPayload, t]);
+  });
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void load();
-    }, 0);
-    return () => window.clearTimeout(timer);
-    // Re-read when a draft is discarded so the page drops its stale copy.
-  }, [draftRevision, load]);
+    void load();
+    return cancelRead;
+  }, [attempt, cancelRead, draftRevision, i18n.language, owner]);
 
-  const dirty =
-    !!settings &&
-    !!serverSnapshot &&
-    JSON.stringify(settings) !== JSON.stringify(serverSnapshot);
-
-  const settingsRef = useRef(settings);
-  useEffect(() => {
-    settingsRef.current = settings;
-  }, [settings]);
+  const settings = form?.owner === owner ? form.draft : null;
+  const setSettings = (draft: CapabilitiesSettingsDTO) => {
+    setForm((current) => current && { ...current, draft, revision: draftRevision });
+  };
+  // All edits replace the DTO. Its reference is the version registered with
+  // Apply, which may run this callback after saving several other sections.
   const save = useCallback(async () => {
-    const current = settingsRef.current;
-    if (!current) return;
-    const res = await apiFetch(apiUrl(EXTENSION_ENDPOINTS.capabilities), {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(current),
-    });
+    const submitted = settings;
+    if (!submitted) return;
+    const { response, isCurrent } = startWrite(submitted);
+    const res = await response;
     if (!res.ok) {
-      throw new Error(
-        t("Failed to save capability settings (HTTP {{status}})", {
-          status: res.status,
-        }),
-      );
+      throw new Error(t("Failed to save capability settings (HTTP {{status}})", {
+        status: res.status,
+      }));
     }
     const data: unknown = await res.json();
     if (!isValidCapabilitiesDTO(data)) {
       throw new Error(t("Backend returned an unexpected payload after save."));
     }
-    setSettings(data);
-    setServerSnapshot(data);
-  }, [t]);
+    if (!isCurrent()) return;
+    cancelRead();
+    setLoadError(null);
+    setForm((current) => current && {
+      ...current,
+      baseline: data,
+      draft: current.draft === submitted ? data : current.draft,
+    });
+  }, [cancelRead, settings, startWrite, t]);
 
-  useEffect(() => {
+  // Reverting to the old baseline while a different value is being applied
+  // is also a new edit. Keep it in the provider if this page unmounts.
+  const dirty = !!settings && !!form && settings !== form.baseline && (
+    applying || form.revision !== draftRevision ||
+    JSON.stringify(settings) !== JSON.stringify(form.baseline)
+  );
+  useLayoutEffect(() => {
+    if (form?.revision !== draftRevision && pendingExtensionPayload("capabilities") !== settings) {
+      return;
+    }
     registerExtension("capabilities", { dirty, save, payload: settings });
     return () => registerExtension("capabilities", null);
-  }, [dirty, save, settings, registerExtension]);
+  }, [dirty, draftRevision, form?.revision, pendingExtensionPayload, registerExtension, save, settings]);
 
   function patchChat<K extends keyof ChatBlock>(key: K, value: ChatBlock[K]) {
     if (!settings) return;
@@ -273,7 +275,7 @@ export default function CapabilitiesSettingsPage() {
           <div>{loadError}</div>
           <button
             type="button"
-            onClick={() => void load()}
+            onClick={() => setAttempt((value) => value + 1)}
             className="mt-3 rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-[12px] hover:bg-[var(--muted)]"
           >
             {t("Retry")}

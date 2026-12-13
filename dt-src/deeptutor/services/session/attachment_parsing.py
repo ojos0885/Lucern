@@ -16,6 +16,15 @@ logger = logging.getLogger(__name__)
 _PDF_PAGE_HEADER = re.compile(r"--- Page (\d+) ---")
 
 
+def _pdf_content(markdown: str) -> str:
+    text = markdown.strip()
+    if all(
+        not line.strip() or _PDF_PAGE_HEADER.fullmatch(line.strip()) for line in text.splitlines()
+    ):
+        return ""
+    return text
+
+
 async def parse_chat_pdf_attachments(
     records: Iterable[dict[str, Any]],
     *,
@@ -55,13 +64,16 @@ async def parse_chat_pdf_attachments(
         )
         error = ""
         text = ""
-        fallback_text = str(record.get("extracted_text") or "").strip()
+        cap = max(0, min(limits.max_chars_per_doc, limits.max_chars_total - total_chars))
+        fallback_text = _pdf_content(str(record.get("extracted_text") or "")[:cap])
         if path is None:
             error = "stored attachment could not be found for configured parsing"
-        elif limits.max_chars_total - total_chars <= 0:
+        elif not cap:
             error = "total extracted-text quota exceeded"
         else:
             try:
+                if (await asyncio.to_thread(path.stat)).st_size > limits.max_file_bytes:
+                    raise ValueError("PDF exceeds the per-file size limit")
                 parsed = await asyncio.to_thread(
                     get_parse_service().parse,
                     path,
@@ -71,14 +83,13 @@ async def parse_chat_pdf_attachments(
                 )
                 if on_progress:
                     on_progress(attachment_id, "retrieving", "Retrieving parsed document result")
-                text = str(parsed.markdown or "").strip()
+                text = _pdf_content(str(parsed.markdown or ""))
                 if not text:
                     error = "configured parser produced no content"
             except Exception as exc:
                 logger.info("Configured parser failed for chat PDF %s: %s", filename, exc)
                 error = str(exc)
         if text:
-            cap = min(limits.max_chars_per_doc, limits.max_chars_total - total_chars)
             image_locations = _pdf_image_locations(fallback_text, text)
             if image_locations:
                 # Reserve room for the original page-to-image mapping even if
@@ -93,14 +104,17 @@ async def parse_chat_pdf_attachments(
                 else:
                     text = text[:cap]
             elif len(text) > cap:
-                text = text[:cap] + f"... (truncated, {len(text)} chars total; chat quota hit)"
+                note = "\n[truncated: chat quota hit]"
+                text = text[: cap - len(note)] + note if cap > len(note) else text[:cap]
+                record["truncated"] = True
             record["extracted_text"] = text
             record["extracted_chars"] = len(text)
             record.pop("extraction_error", None)
             record.pop("parser_error", None)
             total_chars += len(text)
-            phase = "completed"
-            detail = "Document parsing completed"
+            partial = text.startswith("[PDF partial:")
+            phase = "partial" if partial else "completed"
+            detail = text.splitlines()[0] if partial else "Document parsing completed"
         elif fallback_text:
             # A configured cloud/local engine can be temporarily unavailable.
             # Preserve usable native text rather than turning a readable PDF
@@ -121,7 +135,7 @@ async def parse_chat_pdf_attachments(
             _replace_context(contexts, filename, text, error)
             phase = "failed"
             detail = f"Document parsing failed: {error}"
-        if text and phase == "completed":
+        if text and phase in {"completed", "partial"}:
             _replace_context(contexts, filename, text, "")
         if on_progress:
             on_progress(

@@ -123,7 +123,7 @@ def _resolve_authorized_file(path: str, query: dict[str, list[str]]) -> tuple[Pa
         )
         if target is None:
             raise HTTPException(status_code=404, detail="Preview source not found")
-        return target, match.group(3)
+        return target, store.display_name(match.group(3))
 
     if path.startswith("/files/outputs/"):
         from deeptutor.api.routers.outputs import (
@@ -184,6 +184,8 @@ def _cache_dir() -> Path:
 
 def _read_bounded(path: Path) -> bytes:
     try:
+        if path.stat().st_size > MAX_OFFICE_BYTES:
+            raise HTTPException(status_code=422, detail="Office file is too large to preview")
         with path.open("rb") as source:
             return source.read(MAX_OFFICE_BYTES + 1)
     except OSError as exc:

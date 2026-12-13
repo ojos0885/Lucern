@@ -578,14 +578,14 @@ class _FormulaOnnxRuntime:
             }
 
         async with self._get_async_lock():
-            await get_heavy_engine_mutex().acquire(
-                "local_formula_ocr",
-                est_ram_mb=350,
-                on_evict=unload_formula_onnx_engine,
-            )
             try:
                 return await asyncio.wait_for(
-                    asyncio.to_thread(self._recognize_sync, png_bytes, artifacts, timeout_sec),
+                    get_heavy_engine_mutex().run_in_thread(
+                        "local_formula_ocr",
+                        350,
+                        unload_formula_onnx_engine,
+                        lambda: self._recognize_sync(png_bytes, artifacts, timeout_sec),
+                    ),
                     timeout=max(0.2, float(timeout_sec)),
                 )
             except (asyncio.TimeoutError, TimeoutError):

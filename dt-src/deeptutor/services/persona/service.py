@@ -40,6 +40,7 @@ from typing import Any
 import yaml
 
 from deeptutor.multi_user.paths import get_account_path_service
+from deeptutor.services.creations.drafts import object_locks, replace_object_body
 
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
 _NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -229,11 +230,16 @@ class PersonaService:
     def create(self, name: str, description: str, content: str) -> PersonaInfo:
         slug = self._validate_name(name)
         target_dir = self._persona_dir(slug)
-        if target_dir.exists():
-            raise PersonaExistsError(slug)
-        body = self._normalize_content(slug, description, content)
-        target_dir.mkdir(parents=True, exist_ok=False)
-        self._persona_file(slug).write_text(body, encoding="utf-8")
+        with object_locks(target_dir):
+            if target_dir.exists():
+                raise PersonaExistsError(slug)
+            body = self._normalize_content(slug, description, content)
+            target_dir.mkdir(parents=True, exist_ok=False)
+            try:
+                replace_object_body(target_dir, target_dir, PERSONA_FILE, body)
+            except BaseException:
+                target_dir.rmdir()
+                raise
         return PersonaInfo(name=slug, description=description.strip())
 
     def update(
@@ -246,31 +252,27 @@ class PersonaService:
     ) -> PersonaInfo:
         slug = self._validate_name(name)
         target_dir = self._persona_dir(slug)
-        if not target_dir.exists():
-            raise PersonaNotFoundError(slug)
-
-        current = self.get_detail(slug)
-        new_description = description if description is not None else current.description
-        new_body_source = content if content is not None else current.content
-
-        if rename_to and rename_to != slug:
-            new_slug = self._validate_name(rename_to)
-            new_dir = self._persona_dir(new_slug)
-            if new_dir.exists():
+        new_slug = self._validate_name(rename_to) if rename_to else slug
+        new_dir = self._persona_dir(new_slug)
+        with object_locks(target_dir, new_dir):
+            current = self.get_detail(slug)
+            if new_slug != slug and new_dir.exists():
                 raise PersonaExistsError(new_slug)
-            target_dir.rename(new_dir)
-            slug = new_slug
-
-        text = self._normalize_content(slug, new_description, new_body_source)
-        self._persona_file(slug).write_text(text, encoding="utf-8")
-        return PersonaInfo(name=slug, description=new_description.strip())
+            new_description = description if description is not None else current.description
+            new_body_source = content if content is not None else current.content
+            text = self._normalize_content(new_slug, new_description, new_body_source)
+            if self._parse_frontmatter(text)[0].get("name") != new_slug:
+                raise ValueError("Invalid persona header")
+            replace_object_body(target_dir, new_dir, PERSONA_FILE, text)
+        return PersonaInfo(name=new_slug, description=new_description.strip())
 
     def delete(self, name: str) -> None:
         slug = self._validate_name(name)
         target_dir = self._persona_dir(slug)
-        if not target_dir.exists():
-            raise PersonaNotFoundError(slug)
-        shutil.rmtree(target_dir)
+        with object_locks(target_dir):
+            if not target_dir.exists():
+                raise PersonaNotFoundError(slug)
+            shutil.rmtree(target_dir)
 
     # ── default-preset seeding ──────────────────────────────────────────
 

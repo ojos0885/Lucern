@@ -134,9 +134,12 @@ async def export_practice_cards_endpoint(payload: PracticeExportRequest):
     if payload.format == "worksheet_json":
         return {"total": len(rows), "items": rows}
     if payload.format == "apkg":
-        apkg_bytes = await asyncio.to_thread(
-            build_apkg_bytes, rows, deck_name=payload.deck_name
-        )
+        try:
+            apkg_bytes = await asyncio.to_thread(
+                build_apkg_bytes, rows, deck_name=payload.deck_name
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         return Response(
             content=apkg_bytes,
             media_type="application/octet-stream",
@@ -1177,7 +1180,8 @@ async def export_blank_self_test_endpoint(payload: BlankSelfTestExportRequest | 
             media_type="text/markdown; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="lucern_blank_self_test.md"'},
         )
-    doc_html = build_blank_self_test_html(
+    doc_html = await asyncio.to_thread(
+        build_blank_self_test_html,
         rows,
         title=req.title,
         language=req.language,

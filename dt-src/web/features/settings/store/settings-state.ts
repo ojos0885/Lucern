@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { recoveryPrincipal } from "@/lib/recovery-principal";
+import { recoveryPrincipal, recoveryPrincipalVersion } from "@/lib/recovery-principal";
+import { apiFetch, apiUrl } from "@/lib/api";
+import { EXTENSION_ENDPOINTS, type ExtensionKey } from "@/lib/settings-extensions";
 import { DEFAULT_LEARNING_DISPLAY } from "@/lib/learning-display";
 import { type ProseFont, type RevealOrigin, type Theme } from "@/lib/theme";
 import { type IncompleteModel, type ModelTestState } from "@/lib/model-settings";
@@ -27,6 +29,57 @@ import {
   readStoredDiagnosticsResults,
   type SettingsExtension,
 } from "./settings-model";
+
+/** One mounted editor owns a read at a time. A write fences both older
+ * reads and reads started during the PUT, even if fetch ignores its signal. */
+export function useSettingsRequests<Payload>(objectKey: ExtensionKey) {
+  const endpoint = EXTENSION_ENDPOINTS[objectKey];
+  const owner = recoveryPrincipalVersion();
+  const active = useRef(false);
+  const read = useRef<AbortController | null>(null);
+  const writeSequence = useRef(0);
+
+  const cancelRead = useCallback(() => {
+    read.current?.abort();
+    read.current = null;
+  }, []);
+
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      writeSequence.current += 1;
+      cancelRead();
+    };
+  }, [objectKey, owner, cancelRead]);
+
+  const startRead = useCallback(() => {
+    cancelRead();
+    const controller = new AbortController();
+    read.current = controller;
+    return {
+      response: apiFetch(apiUrl(endpoint), { signal: controller.signal }),
+      isCurrent: () => active.current && read.current === controller &&
+        !controller.signal.aborted && owner === recoveryPrincipalVersion(),
+    };
+  }, [cancelRead, endpoint, owner]);
+
+  const startWrite = useCallback((payload: Payload) => {
+    cancelRead();
+    const sequence = ++writeSequence.current;
+    return {
+      response: apiFetch(apiUrl(endpoint), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }),
+      isCurrent: () => active.current && sequence === writeSequence.current &&
+        owner === recoveryPrincipalVersion(),
+    };
+  }, [cancelRead, endpoint, owner]);
+
+  return { startRead, cancelRead, startWrite, owner };
+}
 
 interface CodeBlockPreferences {
   codeBlockTheme: string;

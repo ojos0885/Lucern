@@ -148,6 +148,40 @@ def _decompress_anki21b(raw: bytes) -> bytes:
         ) from exc
 
 
+def _anki_deck_paths(conn, tables):
+    """Read both legacy col.decks and modern decks without requiring either."""
+    from deeptutor.notes.anki_export import practice_deck_path
+
+    if "cards" not in tables:
+        return {}
+    decks = {}
+    try:
+        if "decks" in tables:
+            names = conn.execute("SELECT id, name FROM decks")
+        elif "col" in tables:
+            row = conn.execute("SELECT decks FROM col LIMIT 1").fetchone()
+            raw = json.loads(row[0]) if row and len(row[0]) <= 2_000_000 else {}
+            if not isinstance(raw, dict):
+                return {}
+            names = ((k, d.get("name")) for k, d in raw.items() if isinstance(d, dict))
+        else:
+            return {}
+        for did, name in names:
+            if isinstance(name, str):
+                try:
+                    decks[int(did)] = practice_deck_path(name.replace("\x1f", "::"))
+                except (ValueError, TypeError):
+                    continue
+        # A legacy cloze note may have several cards. Keep one note/history as before.
+        return {
+            nid: decks[did]
+            for nid, did in conn.execute("SELECT nid, MIN(did) FROM cards GROUP BY nid")
+            if did in decks
+        }
+    except (sqlite3.DatabaseError, ValueError, TypeError, RecursionError):
+        return {}
+
+
 def _parse_apkg_rows_with_meta(data: bytes, *, existing_match=None) -> tuple[list[tuple[int, dict]], dict]:
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
@@ -194,7 +228,11 @@ def _parse_apkg_rows_with_meta(data: bytes, *, existing_match=None) -> tuple[lis
         selected: dict[int, dict] = {}
         parsed = _read_anki_notes(
             conn.execute(f"SELECT id, {guid_expr}, flds, tags FROM notes ORDER BY id"),  # nosec B608
-            existing_match, history_ids, selected,
+            existing_match,
+            history_ids,
+            selected,
+            _anki_deck_paths(conn, tables),
+            warnings,
         )
         if not parsed:
             raise ValueError("No importable cards were found in this .apkg deck")
@@ -287,25 +325,41 @@ def _parse_apkg_rows_with_meta(data: bytes, *, existing_match=None) -> tuple[lis
     }
 
 
-def _read_anki_notes(note_rows, existing_match, history_ids, selected):
+def _read_anki_notes(note_rows, existing_match, history_ids, selected, decks, warnings):
+    from deeptutor.notes.anki_export import MAX_LUCERN_META, practice_metadata
+
     parsed: list[tuple[int, dict]] = []
     new_ids: set[str] = set()
+    simplified = 0
     for idx, (nid, anki_guid_raw, flds, raw_tags) in enumerate(note_rows, 1):
         parts = str(flds or "").split("\x1f")
         front_raw = parts[0] if len(parts) >= 1 else ""
         back_raw = parts[1] if len(parts) >= 2 else ""
         meta_sync_key = ""
+        meta = None
         extra_parts: list[str] = []
         for part in parts[2:]:
             stripped_part = part.strip()
             if stripped_part.startswith("{") and '"sync_key"' in stripped_part:
                 try:
-                    parsed_meta = json.loads(stripped_part)
-                    if isinstance(parsed_meta, dict) and parsed_meta.get("sync_key"):
-                        meta_sync_key = str(parsed_meta["sync_key"]).strip()
+                    if len(stripped_part) > MAX_LUCERN_META:
                         continue
-                except ValueError:
+                    parsed_meta = json.loads(stripped_part)
+                    if isinstance(parsed_meta, dict):
+                        if "version" in parsed_meta:
+                            candidate = practice_metadata(parsed_meta)
+                            # Validate the type and the option/answer relationship too.
+                            # A bad hidden field must not discard a usable front/back.
+                            normalize_question(candidate)
+                            meta = candidate
+                            meta_sync_key = meta["sync_key"]
+                        elif isinstance(parsed_meta.get("sync_key"), str) and not meta:
+                            legacy_key = parsed_meta["sync_key"].strip()
+                            if re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", legacy_key):
+                                meta_sync_key = legacy_key
+                except (ValueError, RecursionError):
                     pass
+                continue
             extra_parts.append(part)
         extra_raw = "\n".join(extra_parts)
 
@@ -325,9 +379,16 @@ def _read_anki_notes(note_rows, existing_match, history_ids, selected):
                 tags.append(clean_tok)
 
         anki_guid = str(anki_guid_raw or "").strip()
-        lucern_sync_key = tag_sync_key or meta_sync_key
+        lucern_sync_key = meta_sync_key or tag_sync_key
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", lucern_sync_key):
+            lucern_sync_key = ""
         nid_int = int(nid)
-        if _ANKI_CLOZE_RE.search(front_raw):
+        if meta:
+            question = meta["question"]
+            correct_answer = meta["correct_answer"]
+            explanation = meta["explanation"]
+            q_type = meta["question_type"]
+        elif _ANKI_CLOZE_RE.search(front_raw):
             answers = [m.group(1).strip() for m in _ANKI_CLOZE_RE.finditer(front_raw) if m.group(1).strip()]
             stem = _ANKI_CLOZE_RE.sub(
                 lambda m: f"____({m.group(2).strip()})" if (m.group(2) and m.group(2).strip()) else "____",
@@ -363,6 +424,25 @@ def _read_anki_notes(note_rows, existing_match, history_ids, selected):
             "explanation": explanation[:MAX_CELL],
             "tags": tags,
         }
+        if meta:
+            row_obj["options"] = meta["options"]
+            row_obj["citation"] = meta["citation"]
+            row_obj["source"] = meta["source"]
+            row_obj["deck_path"] = meta["deck_path"]
+        else:
+            # A plain, two-field Anki Basic note already is a question/answer.
+            # Warn when we had to flatten a richer note or a legacy Lucern export.
+            if (
+                len(parts) > 2
+                or nid_int in decks
+                or lucern_sync_key
+                or anki_guid.startswith("lc_")
+                or _ANKI_CLOZE_RE.search(front_raw)
+                or "tarn-opts" in front_raw
+            ):
+                simplified += 1
+            if nid_int in decks:
+                row_obj["deck_path"] = decks[nid_int]
         if anki_guid:
             row_obj["anki_guid"] = anki_guid[:128]
         if lucern_sync_key:
@@ -386,6 +466,11 @@ def _read_anki_notes(note_rows, existing_match, history_ids, selected):
             new_ids.add(qid)
         selected[nid_int] = row_obj
         parsed.append((idx, row_obj))
+    if simplified:
+        warnings.append(
+            f"{simplified} Anki notes used simplified front/back import because structured "
+            "Lucern metadata was missing or invalid. Check choices and sources."
+        )
     return parsed
 
 
@@ -570,6 +655,15 @@ def normalize_question(raw: dict) -> dict:
     identity = {
         key: result[key] for key in ("question", "question_type", "options", "correct_answer")
     }
+    if "deck_path" in raw:
+        from deeptutor.notes.anki_export import practice_deck_path
+
+        path = practice_deck_path(raw["deck_path"])
+        identity["deck_path"] = result["deck_path"] = path
+        identity["note"] = raw.get("lucern_sync_key") or raw.get("anki_guid") or ""
+        result["deck_name"] = "::".join(path)
+        result["citation"] = _cell(raw.get("citation"))
+        result["source"] = _cell(raw.get("source"))
     result["question_id"] = (
         "import:"
         + hashlib.sha256(

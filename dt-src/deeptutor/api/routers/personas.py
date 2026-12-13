@@ -132,7 +132,7 @@ def create_persona(payload: CreatePersonaRequest) -> dict[str, object]:
             status_code=409,
             detail=t("api.persona_already_exists", name=payload.name),
         )
-    except InvalidPersonaNameError as exc:
+    except (InvalidPersonaNameError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
@@ -151,7 +151,7 @@ def update_persona(name: str, payload: UpdatePersonaRequest) -> dict[str, object
         raise HTTPException(status_code=404, detail=t("api.persona_not_found", name=name))
     except PersonaExistsError as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    except InvalidPersonaNameError as exc:
+    except (InvalidPersonaNameError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 

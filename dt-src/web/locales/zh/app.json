@@ -12117,5 +12117,10 @@
   "lecture.sidecar.coverage": "已纳入 {{count}} 段内容，覆盖至 {{time}}。",
   "lecture.sidecar.transcriptFailed": "部分字幕没有读完，请重试以恢复完整时间轴。",
   "lecture.sidecar.seekFailed": "无法确认播放位置。请等视频就绪后重试。",
-  "lecture.sidecar.seekMoved": "你已拖动进度条，将从你选择的位置继续播放。"
+  "lecture.sidecar.seekMoved": "你已拖动进度条，将从你选择的位置继续播放。",
+  "m9Flow.audio.interrupted": "回答中断了，可以重新提问。",
+  "notebooks.courseLoadFailed": "无法加载这门课程的收藏夹。",
+  "notebooks.linkFailed": "收藏夹已创建，暂时未能加入课程。重试时会使用同一个收藏夹。",
+  "notebooks.retryLink": "重新关联",
+  "notebooks.keepUnlinked": "保留为独立收藏夹"
 }

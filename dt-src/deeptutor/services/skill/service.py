@@ -60,6 +60,12 @@ from uuid import uuid4
 import yaml
 
 from deeptutor.runtime.providers.text import sanitize_provider_text
+from deeptutor.services.creations.drafts import (
+    object_locks,
+    record_staged_publication,
+    replace_object_body,
+)
+from deeptutor.services.file_io import atomic_write_text
 from deeptutor.services.path_service import get_path_service
 
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
@@ -291,10 +297,7 @@ class SkillService:
     def _write_tag_vocab(self, tags: list[str]) -> None:
         self._root.mkdir(parents=True, exist_ok=True)
         payload = {"tags": self._dedupe_tags(tags)}
-        self._tags_path().write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        atomic_write_text(self._tags_path(), json.dumps(payload, ensure_ascii=False, indent=2))
 
     def _tags_from_meta(self, meta: dict[str, Any]) -> list[str]:
         raw = meta.get("tags")
@@ -566,9 +569,16 @@ class SkillService:
             content,
             tags=clean_tags,
         )
-        target_dir.mkdir(parents=True, exist_ok=False)
-        self._skill_file(slug).write_text(body, encoding="utf-8")
-        self._merge_tags_into_vocab(clean_tags)
+        with object_locks(target_dir):
+            if target_dir.exists():
+                raise SkillExistsError(slug)
+            self._merge_tags_into_vocab(clean_tags)
+            target_dir.mkdir(parents=True, exist_ok=False)
+            try:
+                replace_object_body(target_dir, target_dir, "SKILL.md", body)
+            except BaseException:
+                target_dir.rmdir()
+                raise
         return SkillInfo(name=slug, description=description.strip(), tags=clean_tags)
 
     def update(
@@ -581,45 +591,41 @@ class SkillService:
         tags: list[str] | None = None,
     ) -> SkillInfo:
         slug = self._validate_name(name)
-        self._assert_writable(slug)
+        new_slug = self._validate_name(rename_to) if rename_to else slug
         target_dir = self._skill_dir(slug)
-
-        if content is not None:
-            text = content
-        else:
-            text = self._skill_file(slug).read_text(encoding="utf-8")
-
-        if description is not None:
-            text = self._rewrite_frontmatter(text, description=description.strip())
-
-        clean_tags: list[str] | None = None
-        if tags is not None:
-            clean_tags = self._validate_tag_list(tags)
-            text = self._rewrite_frontmatter(text, tags=clean_tags)
-
-        meta, _ = self._parse_frontmatter(text)
-        final_description = str(meta.get("description") or "").strip()
-        final_tags = self._tags_from_meta(meta)
-
-        if rename_to and rename_to != slug:
-            new_slug = self._validate_name(rename_to)
-            new_dir = self._skill_dir(new_slug)
-            if new_dir.exists():
+        new_dir = self._skill_dir(new_slug)
+        with object_locks(target_dir, new_dir):
+            self._assert_writable(slug)
+            if new_slug != slug and new_dir.exists():
                 raise SkillExistsError(new_slug)
-            text = self._rewrite_frontmatter(text, name=new_slug)
-            target_dir.rename(new_dir)
-            slug = new_slug
-            target_dir = new_dir
-
-        self._skill_file(slug).write_text(text, encoding="utf-8")
-        if clean_tags is not None:
-            self._merge_tags_into_vocab(clean_tags)
-        return SkillInfo(name=slug, description=final_description, tags=final_tags)
+            text = (
+                content
+                if content is not None
+                else self._skill_file(slug).read_text(encoding="utf-8")
+            )
+            clean_tags = self._validate_tag_list(tags) if tags is not None else None
+            if new_slug != slug or description is not None or tags is not None:
+                text = self._rewrite_frontmatter(
+                    text,
+                    name=new_slug if new_slug != slug else None,
+                    description=description.strip() if description is not None else None,
+                    tags=clean_tags,
+                )
+            meta, _ = self._parse_frontmatter(text)
+            if new_slug != slug and meta.get("name") != new_slug:
+                raise ValueError("Invalid skill header")
+            final_description = str(meta.get("description") or "").strip()
+            final_tags = self._tags_from_meta(meta)
+            if clean_tags is not None:
+                self._merge_tags_into_vocab(clean_tags)
+            replace_object_body(target_dir, new_dir, "SKILL.md", text)
+        return SkillInfo(name=new_slug, description=final_description, tags=final_tags)
 
     def delete(self, name: str) -> None:
         slug = self._validate_name(name)
-        self._assert_writable(slug)
-        shutil.rmtree(self._skill_dir(slug))
+        with object_locks(self._skill_dir(slug)):
+            self._assert_writable(slug)
+            shutil.rmtree(self._skill_dir(slug))
 
     # ── imported skill packages (hub) ────────────────────────────────────
 
@@ -658,7 +664,13 @@ class SkillService:
         text = skill_md.read_text(encoding="utf-8", errors="replace")
         meta, body = self._parse_frontmatter(text)
 
-        slug = self._validate_name(self._slugify(str(rename_to or meta.get("name") or source.name)))
+        # A validated draft slug must identify exactly the directory we locked.
+        # Hub titles which aren't already slugs still need adaptation.
+        slug = self._validate_name(
+            rename_to
+            if rename_to and _NAME_RE.fullmatch(rename_to)
+            else self._slugify(str(rename_to or meta.get("name") or source.name))
+        )
         description = (
             str(meta.get("description") or "").strip() or (fallback_description or "").strip()
         )
@@ -670,9 +682,6 @@ class SkillService:
         )
 
         target_dir = self._skill_dir(slug)
-        if target_dir.exists() and not force:
-            raise SkillExistsError(slug)
-
         header = yaml.safe_dump(
             self._compose_imported_frontmatter(meta, slug=slug, description=description, tags=tags),
             sort_keys=False,
@@ -680,30 +689,34 @@ class SkillService:
         ).strip()
         adapted = f"---\n{header}\n---\n\n{body.lstrip()}".rstrip() + "\n"
 
-        staging = self._root / f".install-{slug}.tmp"
-        if staging.exists():
-            shutil.rmtree(staging)
-        try:
-            staging.mkdir(parents=True)
-            skipped = self._copy_support_tree(source, staging)
-            (staging / "SKILL.md").write_text(adapted, encoding="utf-8")
-            previous = self._root / f".{slug}.previous-{uuid4().hex}"
-            had_previous = target_dir.exists()
-            if had_previous:
-                target_dir.rename(previous)
-            try:
-                staging.rename(target_dir)
-            except BaseException:
-                if had_previous:
-                    previous.rename(target_dir)
-                raise
-            if had_previous:
-                shutil.rmtree(previous)
-        finally:
+        with object_locks(target_dir):
+            if target_dir.exists() and not force:
+                raise SkillExistsError(slug)
+            staging = self._root / f".install-{slug}.tmp"
             if staging.exists():
-                shutil.rmtree(staging, ignore_errors=True)
+                shutil.rmtree(staging)
+            try:
+                staging.mkdir(parents=True)
+                skipped = self._copy_support_tree(source, staging)
+                (staging / "SKILL.md").write_text(adapted, encoding="utf-8")
+                self._merge_tags_into_vocab(tags)
+                record_staged_publication(staging / "SKILL.md")
+                previous = self._root / f".{slug}.previous-{uuid4().hex}"
+                had_previous = target_dir.exists()
+                if had_previous:
+                    target_dir.rename(previous)
+                try:
+                    staging.rename(target_dir)
+                except BaseException:
+                    if had_previous:
+                        previous.rename(target_dir)
+                    raise
+                if had_previous:
+                    shutil.rmtree(previous)
+            finally:
+                if staging.exists():
+                    shutil.rmtree(staging, ignore_errors=True)
 
-        self._merge_tags_into_vocab(tags)
         return SkillInstallResult(
             info=SkillInfo(name=slug, description=description, tags=tags),
             skipped=skipped,
@@ -868,19 +881,22 @@ class SkillService:
         for entry in sorted(self._root.iterdir()):
             if not entry.is_dir() or not (entry / "SKILL.md").exists():
                 continue
-            info = self._load_info(entry, "user")
-            if info is None or old_tag not in info.tags:
+            if entry.name.startswith("."):
                 continue
-            updated: list[str] = []
-            for t in info.tags:
-                if t == old_tag:
-                    if new_tag and new_tag not in updated:
-                        updated.append(new_tag)
-                elif t not in updated:
-                    updated.append(t)
-            text = (entry / "SKILL.md").read_text(encoding="utf-8")
-            new_text = self._rewrite_frontmatter(text, tags=updated)
-            (entry / "SKILL.md").write_text(new_text, encoding="utf-8")
+            with object_locks(entry):
+                info = self._load_info(entry, "user")
+                if info is None or old_tag not in info.tags:
+                    continue
+                updated: list[str] = []
+                for t in info.tags:
+                    if t == old_tag:
+                        if new_tag and new_tag not in updated:
+                            updated.append(new_tag)
+                    elif t not in updated:
+                        updated.append(t)
+                text = (entry / "SKILL.md").read_text(encoding="utf-8")
+                new_text = self._rewrite_frontmatter(text, tags=updated)
+                atomic_write_text(entry / "SKILL.md", new_text)
 
     # ── content helpers ────────────────────────────────────────────────
 

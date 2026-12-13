@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 from deeptutor.runtime.isolated_worker import IsolatedWorkerError, run_in_isolated_process_sync
-from deeptutor.utils.document_extractor import SUPPORTED_DOC_EXTENSIONS
+from deeptutor.utils.document_extractor import MAX_PDF_INDEX_CHARS, SUPPORTED_DOC_EXTENSIONS
 from deeptutor.utils.document_validator import DocumentValidator
 
 from ...base import ReadinessReport
@@ -31,7 +31,7 @@ class TextOnlyParser:
         return SUPPORTED_DOC_EXTENSIONS
 
     def signature(self, _config: dict[str, Any]) -> ParserSignature:
-        return ParserSignature.build("text_only", "builtin-v1", {})
+        return ParserSignature.build("text_only", "builtin-v2", {})
 
     def is_ready(self, _config: dict[str, Any]) -> ReadinessReport:
         return ReadinessReport(ready=True)
@@ -57,7 +57,9 @@ class TextOnlyParser:
                 str(output_path),
                 kwargs={
                     "max_bytes": DocumentValidator.MAX_FILE_SIZE,
-                    "max_chars": None,
+                    "max_chars": MAX_PDF_INDEX_CHARS
+                    if source_path.suffix.lower() == ".pdf"
+                    else None,
                 },
             )
         except (IsolatedWorkerError, OSError) as exc:

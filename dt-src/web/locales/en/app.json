@@ -12117,5 +12117,10 @@
   "lecture.sidecar.coverage": "Included {{count}} segments through {{time}}.",
   "lecture.sidecar.transcriptFailed": "Some captions could not be loaded. Retry to restore the full timeline.",
   "lecture.sidecar.seekFailed": "Could not confirm the playback position. Wait for the video to load and try again.",
-  "lecture.sidecar.seekMoved": "You moved the playhead. Playback will continue from your position."
+  "lecture.sidecar.seekMoved": "You moved the playhead. Playback will continue from your position.",
+  "m9Flow.audio.interrupted": "The answer was interrupted. You can retry your question.",
+  "notebooks.courseLoadFailed": "Could not load collections for this course.",
+  "notebooks.linkFailed": "Collection created. Linking it to this course failed. Retry to link the same collection.",
+  "notebooks.retryLink": "Retry linking",
+  "notebooks.keepUnlinked": "Keep unlinked"
 }

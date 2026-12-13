@@ -31,7 +31,7 @@ from weakref import WeakKeyDictionary
 
 import httpx
 
-from deeptutor.runtime.heavy_engine_mutex import get_heavy_engine_mutex
+from deeptutor.runtime.heavy_engine_mutex import EngineLease, get_heavy_engine_mutex
 from deeptutor.runtime.power_lifecycle import (
     register_power_suspend_hook,
     unregister_power_suspend_hook,
@@ -320,6 +320,7 @@ class LocalLlamaSupervisor:
         )
         self._start_locks: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakKeyDictionary()
         self._generation = 0
+        self._engine_lease: EngineLease | None = None
         self._hooks_registered = False
         self._ensure_hooks_registered()
 
@@ -804,7 +805,8 @@ class LocalLlamaSupervisor:
 
         mutex = get_heavy_engine_mutex()
         est_ram_mb = max(1, int(paths.est_ram_bytes // (1024 * 1024)))
-        acquired = ready = False
+        lease = None
+        ready = False
         failure = None
 
         async def evict() -> None:
@@ -814,8 +816,7 @@ class LocalLlamaSupervisor:
             # The previous owner can be this supervisor. Never wait for its
             # eviction callback while holding the lifecycle lock it needs.
             async with asyncio.timeout(30):
-                await mutex.acquire(pack_id, est_ram_mb, evict)
-            acquired = True
+                lease = await mutex.acquire(pack_id, est_ram_mb, evict, active=True)
             async with self._get_lifecycle_lock():
                 if generation != self._generation:
                     raise asyncio.CancelledError
@@ -857,6 +858,8 @@ class LocalLlamaSupervisor:
                     self._unload_after_turn = False
                 self._ensure_watchdog_running()
                 result = self.status()
+                self._engine_lease = lease
+                mutex.mark_resident(lease)
                 ready = True
                 return result
         except Exception as exc:
@@ -877,8 +880,8 @@ class LocalLlamaSupervisor:
                                         self._error_code = failure.error_code
                                         self._error_detail = str(failure)
                     finally:
-                        if acquired:
-                            await mutex.release(pack_id)
+                        if lease is not None:
+                            await mutex.release(lease)
 
                 cleanup_task = asyncio.create_task(cleanup())
                 try:
@@ -914,7 +917,7 @@ class LocalLlamaSupervisor:
     ) -> dict[str, Any]:
         with self._lock:
             self._generation += 1
-            prev_pack = self._pack_id
+            lease, self._engine_lease = self._engine_lease, None
             watchdog = self._watchdog_task
             self._watchdog_task = None
             if not _keep_swapping_state and self._state != "stopped":
@@ -927,8 +930,8 @@ class LocalLlamaSupervisor:
 
         await asyncio.to_thread(self._cleanup_process_sync, timeout_s=timeout_s)
 
-        if prev_pack and not _from_mutex_evict:
-            await get_heavy_engine_mutex().release(prev_pack)
+        if lease is not None and not _from_mutex_evict:
+            await get_heavy_engine_mutex().release(lease)
 
         with self._lock:
             if not _keep_swapping_state:

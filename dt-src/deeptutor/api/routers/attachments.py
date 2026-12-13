@@ -66,7 +66,8 @@ def get_attachment(
     if target is None:
         raise HTTPException(status_code=404, detail="Attachment not found")
 
-    media_type, _ = mimetypes.guess_type(target.name)
+    display_name = store.display_name(filename)
+    media_type, _ = mimetypes.guess_type(display_name)
     if not media_type:
         media_type = "application/octet-stream"
 
@@ -78,9 +79,9 @@ def get_attachment(
         "text/javascript",
     }
     disposition = (
-        _content_disposition(target.name).replace("inline;", "attachment;", 1)
+        _content_disposition(display_name).replace("inline;", "attachment;", 1)
         if is_active
-        else _content_disposition(target.name)
+        else _content_disposition(display_name)
     )
     headers = {
         "Content-Disposition": disposition,

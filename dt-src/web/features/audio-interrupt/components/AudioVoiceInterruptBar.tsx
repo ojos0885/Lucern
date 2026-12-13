@@ -28,6 +28,7 @@ import {
   streamAudioInterruptQa,
   type InterruptCitationRef,
   type InterruptPedagogyMode,
+  type InterruptQaPayload,
 } from "../transport/interrupt-sse";
 import { playInterruptCue } from "../transport/webaudio-cue";
 
@@ -101,12 +102,11 @@ function startAudioClipPlayback(
   audioHost.current = el;
   el.playbackRate = 1.0;
   const finish = () => {
+    if (urlHost.current !== url) return;
     el.onended = null;
     el.onerror = null;
-    if (urlHost.current === url) {
-      URL.revokeObjectURL(url);
-      urlHost.current = null;
-    }
+    URL.revokeObjectURL(url);
+    urlHost.current = null;
     onComplete();
   };
   el.onended = finish;
@@ -119,7 +119,14 @@ function startAudioClipPlayback(
   return true;
 }
 
-export function AudioVoiceInterruptBar({
+export function AudioVoiceInterruptBar(props: AudioVoiceInterruptBarProps) {
+  // Stream callbacks, queued speech, retry payload and resume timer all belong
+  // to the episode that paused playback, even if the player itself is reused.
+  const episode = props.episodeId || props.manifest?.episode_id || "brief";
+  return <EpisodeInterrupt key={episode} {...props} />;
+}
+
+function EpisodeInterrupt({
   episodeId,
   language = "zh",
   currentTimeSec,
@@ -141,7 +148,7 @@ export function AudioVoiceInterruptBar({
   const [citations, setCitations] = useState<InterruptCitationRef[]>([]);
   const [voiceDegraded, setVoiceDegraded] = useState(() => Boolean(manifest?.voice_degraded));
   const [ttsTierUsed, setTtsTierUsed] = useState("");
-  const [errorText, setErrorText] = useState("");
+  const [retryPayload, setRetryPayload] = useState<InterruptQaPayload | null>(null);
 
   const fsmRef = useRef<AudioInterruptState>("IDLE_OR_PLAYING");
   const resumeMsRef = useRef(0);
@@ -227,10 +234,9 @@ export function AudioVoiceInterruptBar({
   }, []);
 
   const abortActiveSse = useCallback(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
+    const controller = abortControllerRef.current;
+    abortControllerRef.current = null;
+    controller?.abort();
   }, []);
 
   const stopAllInterrupt = useCallback(() => {
@@ -244,8 +250,9 @@ export function AudioVoiceInterruptBar({
   }, [abortActiveSse, clearCapTimer, clearResumeTimer, stopOutputPlayback]);
 
   const finishAndResumeMainPodcast = useCallback(
-    (overrideMs?: number) => {
-      if (fsmRef.current === "RESUMING" || fsmRef.current === "IDLE_OR_PLAYING") {
+    (overrideMs?: number, owner = abortControllerRef.current) => {
+      if (owner !== abortControllerRef.current) return;
+      if (fsmRef.current === "RESUMING" || (fsmRef.current === "IDLE_OR_PLAYING" && !textOpen)) {
         return;
       }
       clearCapTimer();
@@ -253,6 +260,7 @@ export function AudioVoiceInterruptBar({
       stopOutputPlayback();
       sentenceMapRef.current.clear();
       streamDoneRef.current = false;
+      setTextOpen(false);
       setFsm("RESUMING");
 
       const targetMs =
@@ -263,24 +271,27 @@ export function AudioVoiceInterruptBar({
             : Math.max(0, resumeMsRef.current - REWIND_ON_RESUME_MS);
 
       clearResumeTimer();
-      resumeTimerRef.current = setTimeout(() => {
-        if (!mountedRef.current) return;
+      const timer = setTimeout(() => {
+        if (!mountedRef.current || resumeTimerRef.current !== timer) return;
+        resumeTimerRef.current = null;
         releaseActivePlayback(interruptOwnerRef.current);
         setFsm("IDLE_OR_PLAYING");
         onResumeMainAudio(targetMs);
       }, RESUME_BUFFER_MS);
+      resumeTimerRef.current = timer;
     },
-    [abortActiveSse, clearCapTimer, clearResumeTimer, onResumeMainAudio, setFsm, stopOutputPlayback],
+    [abortActiveSse, clearCapTimer, clearResumeTimer, onResumeMainAudio, setFsm, stopOutputPlayback, textOpen],
   );
 
   const drainPlaybackQueue = useCallback(() => {
-    if (!mountedRef.current) return;
+    const owner = abortControllerRef.current;
+    if (!mountedRef.current || !owner || owner.signal.aborted) return;
     if (playingQueueRef.current) return;
 
     const next = playbackQueueRef.current.shift();
     if (!next) {
       if (streamDoneRef.current && fsmRef.current === "SPEAKING_ANSWER") {
-        finishAndResumeMainPodcast();
+        finishAndResumeMainPodcast(undefined, owner);
       }
       return;
     }
@@ -304,6 +315,7 @@ export function AudioVoiceInterruptBar({
           next.base64,
           next.mimeType,
           () => {
+            if (abortControllerRef.current !== owner) return;
             playingQueueRef.current = false;
             drainQueueRef.current();
           },
@@ -327,6 +339,7 @@ export function AudioVoiceInterruptBar({
     ) {
       const chunks = chunkSpeechForBrowser(next.text, 140);
       const speakChunk = (idx: number) => {
+        if (abortControllerRef.current !== owner) return;
         if (!mountedRef.current || fsmRef.current !== "SPEAKING_ANSWER") {
           playingQueueRef.current = false;
           return;
@@ -367,13 +380,14 @@ export function AudioVoiceInterruptBar({
   }, [drainPlaybackQueue]);
 
   const startInterruptQaStream = useCallback(
-    async (question: string) => {
+    async (question: string, retry?: InterruptQaPayload) => {
       const cleanQ = question.trim();
       if (cleanQ.length < 2) {
         finishAndResumeMainPodcast();
         return;
       }
 
+      clearResumeTimer();
       abortActiveSse();
       stopOutputPlayback();
       sentenceMapRef.current.clear();
@@ -382,13 +396,15 @@ export function AudioVoiceInterruptBar({
       resumeHintMsRef.current = null;
       setAnswerDisplayText("");
       setCitations([]);
-      setErrorText("");
+      setRetryPayload(null);
       setTtsTierUsed("");
       setTextOpen(false);
       setFsm("THINKING_AND_STREAMING");
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      const isCurrent = () =>
+        mountedRef.current && abortControllerRef.current === controller && !controller.signal.aborted;
 
       const segs = manifest?.segments ?? [];
       const prevSeg = activeIndex > 0 ? segs[activeIndex - 1] : undefined;
@@ -402,10 +418,9 @@ export function AudioVoiceInterruptBar({
       const locMatch = /(\d+)/.exec(rawLocator);
       const parsedLocator = locMatch ? Number(locMatch[1]) : null;
 
-      try {
-        await streamAudioInterruptQa(
-          episodeId || manifest?.episode_id || "brief",
-          {
+      const payload: InterruptQaPayload = retry
+        ? { ...retry, current_time_ms: resumeMsRef.current }
+        : {
             question: cleanQ,
             segment_index: Math.max(0, activeIndex),
             current_time_ms: resumeMsRef.current,
@@ -422,14 +437,18 @@ export function AudioVoiceInterruptBar({
               voice_degraded: Boolean(manifest?.voice_degraded),
               voice_engine: manifest?.voice_engine || "",
             },
-          },
+          };
+      try {
+        await streamAudioInterruptQa(
+          episodeId || manifest?.episode_id || "brief",
+          payload,
           {
             onTextDelta: (ev) => {
-              if (!mountedRef.current || controller.signal.aborted) return;
+              if (!isCurrent() || streamDoneRef.current) return;
               setAnswerDisplayText((prev) => prev + ev.delta);
             },
             onSentenceReady: (ev) => {
-              if (!mountedRef.current || controller.signal.aborted) return;
+              if (!isCurrent() || streamDoneRef.current) return;
               sentenceMapRef.current.set(ev.sentence_idx, {
                 displayText: ev.display_text,
                 spokenText: ev.spoken_text,
@@ -437,7 +456,7 @@ export function AudioVoiceInterruptBar({
               });
             },
             onAudioChunk: (ev) => {
-              if (!mountedRef.current || controller.signal.aborted) return;
+              if (!isCurrent() || streamDoneRef.current) return;
               const existing = sentenceMapRef.current.get(ev.sentence_idx);
               if (existing) {
                 existing.hasAudio = true;
@@ -456,7 +475,7 @@ export function AudioVoiceInterruptBar({
               drainPlaybackQueue();
             },
             onDone: (ev) => {
-              if (!mountedRef.current || controller.signal.aborted) return;
+              if (!isCurrent() || streamDoneRef.current) return;
               streamDoneRef.current = true;
               setCitations(ev.citations || []);
               setVoiceDegraded(Boolean(ev.voice_degraded));
@@ -481,25 +500,24 @@ export function AudioVoiceInterruptBar({
               if (playbackQueueRef.current.length > 0 || playingQueueRef.current) {
                 drainPlaybackQueue();
               } else {
-                finishAndResumeMainPodcast(ev.resume_hint_ms);
+                finishAndResumeMainPodcast(ev.resume_hint_ms, controller);
               }
             },
           },
           controller.signal,
         );
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        if (mountedRef.current) {
-          setErrorText(err instanceof Error ? err.message : String(err));
-          setFsm("SPEAKING_ANSWER");
-        }
+      } catch {
+        // An upstream AbortError is a failed stream unless we aborted this turn.
+        if (!isCurrent()) return;
+        setRetryPayload(payload);
+        finishAndResumeMainPodcast(undefined, controller);
       }
     },
     [
       abortActiveSse,
       activeIndex,
       activeSegment,
+      clearResumeTimer,
       drainPlaybackQueue,
       episodeId,
       finishAndResumeMainPodcast,
@@ -541,8 +559,9 @@ export function AudioVoiceInterruptBar({
     streamDoneRef.current = false;
     cancelledByEscRef.current = false;
     transcriptDeliveredRef.current = false;
-    setErrorText("");
+    setRetryPayload(null);
     setTextOpen(false);
+    resumeHintMsRef.current = null;
     resumeMsRef.current = Math.round(currentTimeSecRef.current * 1000);
     onPauseMainAudio();
     claimActivePlayback(interruptOwnerRef.current, stopAllInterrupt);
@@ -629,13 +648,11 @@ export function AudioVoiceInterruptBar({
         cancelListening();
       } else if (
         fsmRef.current === "THINKING_AND_STREAMING" ||
-        fsmRef.current === "SPEAKING_ANSWER"
+        fsmRef.current === "SPEAKING_ANSWER" ||
+        textOpen
       ) {
         e.preventDefault();
         finishAndResumeMainPodcast();
-      } else if (textOpen) {
-        e.preventDefault();
-        setTextOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -664,14 +681,17 @@ export function AudioVoiceInterruptBar({
   }, [recorder]);
 
   const openTextAsk = useCallback(() => {
+    clearResumeTimer();
     abortActiveSse();
     stopOutputPlayback();
+    resumeHintMsRef.current = null;
     resumeMsRef.current = Math.round(currentTimeSecRef.current * 1000);
     onPauseMainAudio();
     claimActivePlayback(interruptOwnerRef.current, stopAllInterrupt);
-    setErrorText("");
+    setRetryPayload(null);
+    setFsm("IDLE_OR_PLAYING");
     setTextOpen(true);
-  }, [abortActiveSse, onPauseMainAudio, stopAllInterrupt, stopOutputPlayback]);
+  }, [abortActiveSse, clearResumeTimer, onPauseMainAudio, setFsm, stopAllInterrupt, stopOutputPlayback]);
 
   const controller = useMemo<AudioVoiceInterruptController>(
     () => ({
@@ -714,8 +734,7 @@ export function AudioVoiceInterruptBar({
   const showSideChatLane =
     fsmState !== "IDLE_OR_PLAYING" ||
     textOpen ||
-    Boolean(answerDisplayText) ||
-    Boolean(errorText) ||
+    Boolean(retryPayload) ||
     Boolean(recorder.error);
 
   return (
@@ -901,20 +920,28 @@ export function AudioVoiceInterruptBar({
             </form>
           )}
 
-          {(errorText || recorder.error) && (
+          {(retryPayload || recorder.error) && (
             <DockedComposerBanner
               tone="danger"
-              title={errorText || recorder.error || ""}
+              title={retryPayload ? t("m9Flow.audio.interrupted") : recorder.error || ""}
+              primaryAction={retryPayload ? {
+                label: t("Retry"),
+                disabled: fsmState === "RESUMING",
+                onClick: () => {
+                  openTextAsk();
+                  void startInterruptQaStream(retryPayload.question, retryPayload);
+                },
+              } : undefined}
               secondaryAction={{
                 label: t("m9Flow.audio.typeQuestion", { defaultValue: "文字提问" }),
                 onClick: () => {
-                  setErrorText("");
+                  if (retryPayload) setQuestionDraft(retryPayload.question);
                   recorder.clearError();
                   openTextAsk();
                 },
               }}
               onDismiss={() => {
-                setErrorText("");
+                setRetryPayload(null);
                 recorder.clearError();
                 if (fsmRef.current !== "IDLE_OR_PLAYING") {
                   finishAndResumeMainPodcast();
