@@ -679,6 +679,18 @@ def select_next_kc(session: PlacementSession) -> str | None:
     anchors = [kid for kid in candidates if session.kc_meta.get(kid, {}).get("placement_anchor")]
     pool = anchors if anchors else candidates
 
+    # Strictly prefer dedicated/verified diagnostic KCs over generic fallbacks whenever available.
+    dedicated_pool = [
+        kid
+        for kid in pool
+        if normalize_template_quality(
+            _resolve_raw_tq(session.kc_meta.get(kid, {}).get("template_quality"), default_tq="dedicated")
+        )
+        == "dedicated_verified"
+    ]
+    if dedicated_pool:
+        pool = dedicated_pool
+
     # Patch #15: Ensure external prereq anchors are eligible/prioritized if we're approaching Q8
     # and haven't tested >= 2 external prereqs yet.
     ext_set = set(session.ext_kc_ids)

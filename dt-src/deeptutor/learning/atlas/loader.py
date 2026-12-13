@@ -1736,20 +1736,18 @@ class AtlasRegistry:
         tid = str(template_id or "").strip()
         kid = tid[5:] if tid.startswith("diag.") else tid
         kc = self.get_kc(kid)
-        unit_bank = (
-            self.load_unit_bank(kc.subject_id, kc.unit_id or kc.module_id)
-            if kc.subject_id not in _SUBJECT_META_DEFAULTS
-            else None
-        )
+        unit_bank = self.load_unit_bank(kc.subject_id, kc.unit_id or kc.module_id)
         return _render_diagnostic_item(
             tid,
             seed=seed,
             kc_meta={
+                "atlas_kc_id": kc.atlas_kc_id,
                 "subject_id": kc.subject_id,
                 "name_zh": kc.name_zh,
                 "unit_id": kc.unit_id or kc.module_id,
                 "verifier_binding": kc.verifier_binding,
                 "misconception_codes": kc.misconception_codes,
+                "template_quality": kc.template_quality,
             },
             unit_bank=unit_bank,
         )
