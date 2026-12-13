@@ -49,6 +49,7 @@ import {
   NotebookPen,
   Paperclip,
   Plus,
+  Sparkles,
   Square,
   UserRound,
   UsersRound,
@@ -78,6 +79,8 @@ import {
   useOptionalQuizFollowupController,
 } from "@/context/QuizFollowupContext";
 import type { GeogebraTabPayload } from "@/context/GeogebraTabContext";
+import type { VisualArtifactTabPayload } from "@/lib/visual-artifact-bridge";
+import type { VisualizeResult } from "@/lib/visualize-types";
 import { apiUrl } from "@/lib/api";
 import type { MessageAttachment } from "@/features/chat/ChatStateAdapter";
 import type { StreamEvent } from "@/features/chat/model/protocol";
@@ -135,6 +138,10 @@ const ChatMarkdownNoteTabBody = dynamic(
 const Geogebra = dynamic(() => import("@/components/Geogebra"), {
   ssr: false,
 });
+const VisualizationViewer = dynamic(
+  () => import("@/components/visualize/VisualizationViewer"),
+  { ssr: false },
+);
 
 /* Resizable width — the panel overlays from the right and the chat shell
    reserves space for it via the ``--viewer-width`` CSS var (see globals.css).
@@ -196,6 +203,12 @@ type ViewerTab =
       /** A blank board the learner draws on, with GeoGebra's own tools. */
       editable?: boolean;
     }
+  | {
+      kind: "visual_artifact";
+      id: string;
+      label: string;
+      result: VisualizeResult;
+    }
   | { kind: "new"; id: string; label: string }
   | {
       kind: "subagent";
@@ -233,6 +246,8 @@ export interface SessionViewerPanelHandle {
   clearSideChatSource(sessionId: string, sourceMessageId: number | string | null): void;
   /** Opens (or focuses) an interactive GeoGebra applet tab. */
   openGeogebraTab(payload: GeogebraTabPayload): void;
+  /** Opens (or focuses) a pinned interactive visual artifact tab. */
+  openVisualArtifactTab?(payload: VisualArtifactTabPayload): void;
   /** Opens (first time) or live-updates a connected subagent's run tab. */
   openSubagentTab(callId: string, label: string, events: StreamEvent[], focus?: boolean): void;
   /** Opens the panel and switches to the Activity home (where the
@@ -325,6 +340,10 @@ function geogebraTabIdFor(payloadId: string): string {
   return `geogebra:${payloadId}`;
 }
 
+function visualArtifactTabIdFor(payloadId: string): string {
+  return `visual_artifact:${payloadId}`;
+}
+
 function subagentTabIdFor(callId: string): string {
   return `subagent:${callId}`;
 }
@@ -342,6 +361,8 @@ function tabIcon(tab: ViewerTab): LucideIcon {
       return MessageSquarePlus;
     case "geogebra":
       return Compass;
+    case "visual_artifact":
+      return Sparkles;
     case "subagent":
       return Bot;
     case "new":
@@ -832,6 +853,31 @@ function SessionViewerPanelInner(
     [onAutoOpen],
   );
 
+  const openVisualArtifactTab = useCallback(
+    (payload: VisualArtifactTabPayload) => {
+      const id = visualArtifactTabIdFor(payload.id || `viz-${Date.now().toString(36)}`);
+      const label = payload.title?.trim() || t("inlineVisual.visualCanvasTab");
+      setTabs((prev) => {
+        const existingIdx = prev.findIndex((tab) => tab.id === id);
+        const nextTab: ViewerTab = {
+          kind: "visual_artifact",
+          id,
+          label,
+          result: payload.result,
+        };
+        if (existingIdx >= 0) {
+          const updated = [...prev];
+          updated[existingIdx] = nextTab;
+          return updated;
+        }
+        return [...prev, nextTab];
+      });
+      setActiveTabId(id);
+      onAutoOpen();
+    },
+    [onAutoOpen, t],
+  );
+
   // A connected subagent's run streams into its own tab. The first call (when
   // the consult starts) reveals + focuses the tab; later calls only refresh its
   // events, so live streaming never yanks the user off whatever they're viewing.
@@ -970,6 +1016,7 @@ function SessionViewerPanelInner(
       closeSideChatThread,
       clearSideChatSource,
       openGeogebraTab,
+      openVisualArtifactTab,
       openSubagentTab,
       focusActivityHome,
     }),
@@ -983,6 +1030,7 @@ function SessionViewerPanelInner(
       closeSideChatThread,
       clearSideChatSource,
       openGeogebraTab,
+      openVisualArtifactTab,
       openSubagentTab,
       focusActivityHome,
     ],
@@ -1214,6 +1262,12 @@ function SessionViewerPanelInner(
             key={activeTab.id}
             script={activeTab.script}
             editable={activeTab.editable}
+          />
+        ) : activeTab?.kind === "visual_artifact" ? (
+          <VisualArtifactTabBody
+            key={activeTab.id}
+            title={activeTab.label}
+            result={activeTab.result}
           />
         ) : activeTab?.kind === "new" ? (
           <ViewerLauncher
@@ -1758,6 +1812,29 @@ function GeogebraTabBody({
           className="m-0 border-0 bg-transparent"
         />
       ) : null}
+    </div>
+  );
+}
+
+function VisualArtifactTabBody({
+  title,
+  result,
+}: {
+  title: string;
+  result: VisualizeResult;
+}) {
+  return (
+    <div
+      data-testid="visual-artifact-tab-body"
+      className="h-full w-full overflow-auto bg-[var(--card)] p-4"
+    >
+      <div className="mb-3 flex items-center gap-2">
+        <Sparkles size={14} strokeWidth={1.8} className="shrink-0 text-[var(--primary)]" />
+        <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">
+          {title}
+        </h3>
+      </div>
+      <VisualizationViewer result={result} inSidePanel />
     </div>
   );
 }

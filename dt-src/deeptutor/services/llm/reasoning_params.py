@@ -29,6 +29,7 @@ _PROVIDER_THINKING_STYLES = {
     "byteplus": "thinking_type",
     "byteplus_coding_plan": "thinking_type",
     "dashscope": "enable_thinking",
+    "siliconflow": "enable_thinking",
     "minimax": "reasoning_split",
 }
 _PROVIDER_REASONING_PATTERNS = {

@@ -1087,6 +1087,30 @@ class AgenticLoopPipeline:
             logger.warning("exec policy gate failed; disabling exec", exc_info=True)
             return False
 
+    def _inline_visuals_available(self, context: UnifiedContext) -> bool:
+        try:
+            from deeptutor.modules.catalog import contribution_enabled
+
+            if not (
+                contribution_enabled("tools", "visualize_guide")
+                and contribution_enabled("tools", "show_inline_visual")
+            ):
+                return False
+            from deeptutor.visualizers.inline_gating import resolve_inline_visuals_gate
+
+            decision = resolve_inline_visuals_gate(
+                context,
+                binding=str(getattr(self, "binding", "") or ""),
+                model=str(getattr(self, "model", "") or ""),
+                base_url=getattr(self, "base_url", None),
+            )
+            if isinstance(context.metadata, dict):
+                context.metadata["_inline_visual_gate"] = decision.to_metadata()
+            return decision.enabled
+        except Exception:
+            logger.debug("inline visuals gate failed; disabling", exc_info=True)
+            return False
+
     def _compose_enabled_tools(self, context: UnifiedContext) -> list[str]:
         is_partner = self._is_partner_turn(context)
         scientific = False
@@ -1169,6 +1193,9 @@ class AgenticLoopPipeline:
                 has_mastery_topics=(
                     self._mastery_nav_available(context)
                     and not context.metadata.get("mastery_mode")
+                ),
+                has_inline_visuals=(
+                    not withhold_local_tools and self._inline_visuals_available(context)
                 ),
             ),
             capability_owned=self._capability_owned_tools(context),
@@ -1925,6 +1952,15 @@ class AgenticLoopPipeline:
                     kwargs["_turn_tool_state"] = turn_tool_state
         elif tool_name == "load_tools":
             kwargs["_tool_loader"] = self._deferred_loader
+        elif tool_name in {"visualize_guide", "show_inline_visual"}:
+            from deeptutor.visualizers.registry import get_visualizer_registry
+
+            kwargs["_visualize_context"] = context
+            kwargs["_visualizer_registry"] = get_visualizer_registry()
+            kwargs["_language"] = context.language or getattr(self, "language", "en") or "en"
+            gate_meta = (context.metadata or {}).get("_inline_visual_gate")
+            if isinstance(gate_meta, dict) and gate_meta.get("allowed_visualizers"):
+                kwargs["_allowed_visualizers"] = list(gate_meta["allowed_visualizers"])
         elif tool_name == "cron":
             # Owner routing is supplied server-side — the model never picks
             # where a scheduled task's output lands.

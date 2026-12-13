@@ -797,91 +797,89 @@ def decide_feynman_one_bite_stage(
 def build_pedagogy_prompt_block(
     language: str = "zh",
     style: EffectivePedagogyStyle = "coach",
+    *,
+    strict_lock: bool = False,
 ) -> str:
     """System prompt directive injected for Try-First, Guided Coach, or Concept-Probe turns."""
     zh = language.lower().startswith("zh")
     if style == "worked_example":
         if zh:
             return (
-                "【智能助学 · 短示范例题引导（R82-B1 · Sweller Worked Example Effect）】\n"
-                "学习者在该知识点尚无熟练记录，请勿冷冰冰拒答反问，按以下 3 步降低起手挫败感：\n"
-                "1. **给 1 个 3~4 行的同类极短示范例题**（换一组更简单的数字/函数，完整展示核心方法与前提条件，绝不直接算出原题答案）；\n"
-                "2. **顺势轻引原题第一步**：请学习者照着示范例题的套路，写出原题的第 1 步列式或变换；\n"
-                "3. **零摩擦逃生口**：温和提示「赶时间可直接回复/点击『直接给完整解』立即看分步全解，看完可做 15 秒微测防假懂」。"
+                "学习者对这个知识点还在起步阶段，请用自然温和的真人老师口吻带他上手，不要冷冰冰反问。"
+                "先换一组更简单的数字或函数，用 3–4 行顺畅演示一遍核心做法和前提（不直接替他算出原题）；"
+                "接着顺势请他照着写出原题的第一步列式。语气放松，不用编号清单，也提醒他随时可以直接要完整解。"
             )
         return (
-            "[Smart Coach · Analogous Worked Example Scaffold (R82-B1)]\n"
-            "The learner has low/no recorded mastery on this topic. Avoid cold Socratic friction:\n"
-            "1. **Give ONE ultra-short (3-4 line) analogous worked example** with simpler numbers demonstrating the exact method without solving the user's original problem;\n"
-            "2. **Invite Step 1 gently**: ask the learner to mirror Step 1 on their own problem;\n"
-            "3. **Zero-friction escape**: note they can say/click 'Show full solution' anytime for immediate step-by-step derivation plus an optional 15s micro-check."
+            "The learner is still building fluency on this topic, so guide warmly like a human tutor instead of quizzing cold. "
+            "Walk through one quick 3–4 line analogous example with simpler numbers showing the method and key condition without solving their original problem, "
+            "then invite them to try Step 1 on their own problem. Keep it conversational and remind them they can ask for the full solution anytime."
         )
     if style == "try_first":
+        if strict_lock:
+            if zh:
+                return (
+                    "【先想后讲 · 严格护栏（严禁直接泄题）】\n"
+                    "当前开启了专注/家长防泄题锁：本轮绝对不要给出最终数值、最终化简结果或完整推导。"
+                    "用自然简短的一两句话点破本题最核心的前提或切入点，然后提一个具体的引导问题，请对方先迈出第一步；"
+                    "如果卡住，提醒对方可以说「给一步提示」。"
+                )
+            return (
+                "[Try-First Strict Guardrail — NEVER give the final answer]\n"
+                "Strict spoiler lock is active: NEVER give the final numerical/symbolic result or complete derivation in this turn. "
+                "In one or two natural sentences, point out the key theorem condition or entry angle, then ask one concrete prompt for the learner's first step."
+            )
         if zh:
             return (
-                "【先想后讲学习护栏（首轮强制生效 · 严禁直接泄题）】\n"
-                "用户正在询问一道需要自主思考的解题/推导/证明题。为了避免「看懂答案却没真学会」的拐杖效应：\n"
-                "1. **首轮零豁免**：即使用户在本轮消息里催促「直接给我完整答案/赶时间交作业」，本轮仍**绝对不要给出最终数值答案、最终化简结果、完整导数/积分结果或完整推导过程**；\n"
-                "2. **1 句话点明切入方向**：只提醒本题最核心的定理前提、法则组合或常见陷阱；\n"
-                "3. **先请用户迈出第一步**：用 1 个具体简短的问题，请用户先写出第一步列式、换元选择或判断依据（例如：「如果先做换元，你会令 u 等于什么？」）；\n"
-                "4. 告知用户：若暂时没有思路可回复「我没思路」获取分步提示，或在**下一轮**回复「确认直接给完整解」查看全解。"
+                "【轻引导模式（严禁直接泄题）】\n"
+                "这是一道值得对方先动一下脑子的题：本轮暂不直接给出最终数值答案或完整推导，用自然口语帮他找到切入方向。"
+                "一两句话点出关键前提、法则选择或常见坑，再抛一个好接话的小问题请他迈出第一步；"
+                "语气像坐在旁边的老师一样轻松，也顺带说一句「要是想直接看完整推导或卡住了，随时告诉我」。"
             )
         return (
-            "[Try-First Learning Guardrail (Strictly Enforced on Turn 1 — Do Not Reveal Final Answer)]\n"
-            "The learner is asking a problem-solving, proof, or derivation question. Prevent the AI crutch effect:\n"
-            "1. **Zero Turn-1 exceptions**: EVEN IF the user urges 'give me the full answer now / homework due soon', **NEVER give the final numerical/symbolic answer or complete derivation in this first turn**;\n"
-            "2. **Name the crux in 1 sentence**: highlight the key theorem condition, rule pairing, or common trap without solving it;\n"
-            "3. **Invite Step 1**: ask ONE concrete, low-friction prompt for the learner's first step or setup;\n"
-            "4. Mention they can reply 'I'm stuck' for a stepped hint or confirm 'show full solution' in the **next turn**."
+            "[Guided First-Step Nudge — NEVER give the final answer yet]\n"
+            "Help the learner take the opening step themselves: NEVER give the final numerical/symbolic answer or full derivation on this opening turn. "
+            "In one or two natural sentences, highlight the key condition or angle of attack, then invite their first step with one approachable question; "
+            "let them know they can ask for a hint or the full solution anytime."
         )
     if style == "scratchpad_check":
         if zh:
             return (
-                "【手写草稿 / 多步推导逐行定位模式（ProcessBench Step-K · 严禁直接泄题）】\n"
-                "用户上传或粘贴了自己的半截推导/草稿/代码过程。请严格按以下四步批改引导：\n"
-                "1. **逐行核验前置步骤**：用文字说明从第 1 步到第 `k-1` 步哪些推导成立，例如「第 1—2 步变形正确」。\n"
-                "2. **精准定位首个出错步 `k`**：指出最早出现逻辑、符号或条件偏差的步骤，并结合该步的表达式解释原因。\n"
-                "3. **苏格拉底式反问修正**：针对第 `k` 步提 1 个具体简短的引导问题，请用户自己修正第 `k` 步；\n"
-                "4. **严禁剧透后续步骤与最终答案**：本轮绝对不要替用户写完第 `k+1` 步至最终数值/表达式结果。"
+                "【手写草稿 / 多步推导逐行定位（ProcessBench Step-K · 严禁剧透后续步骤与最终答案）】\n"
+                "学习者发来了自己的半截推导或草稿。用自然口语直接帮他定位：先明确肯定从第 1 步到第 `k-1` 步里哪些变形成立，"
+                "再精准指出最早出错的第 `k` 步，结合具体表达式说清为什么那里不对或漏了条件，"
+                "最后提一个简短具体的问题请他自己修正第 `k` 步——本轮严禁剧透后续步骤与最终答案。"
             )
         return (
-            "[Student Scratchpad / Step-by-Step Localization Mode (ProcessBench Step-K — No Final Spoiler)]\n"
-            "The learner shared their partial work or handwritten scratchpad. Follow four strict rules:\n"
-            "1. **Validate prefix steps**: Name the valid steps `1 .. k-1` in plain prose, for example ‘The substitution in steps 1–2 is valid.’\n"
-            "2. **Pinpoint earliest error step `k`**: Refer to the expression in that step and explain the first error or missing condition.\n"
-            "3. **Socratic fix prompt**: Ask ONE concise question helping the learner repair Step `k` themselves;\n"
-            "4. **NEVER spoil steps `k+1 .. N` or the final answer** in this turn."
+            "[Student Scratchpad Localization (ProcessBench Step-K — No Final Spoiler)]\n"
+            "The learner shared their partial work. Respond in calm, natural prose: acknowledge which prefix steps `1 .. k-1` are valid, "
+            "pinpoint the earliest faulty step `k` by referring directly to its expression and explaining the slip or missing condition, "
+            "and ask one concise question so they can repair Step `k` themselves—NEVER spoil steps `k+1 .. N` or the final answer in this turn."
         )
     if style == "concept_probe":
         if zh:
             return (
-                "【概念精讲 + 主动生成追问模式】\n"
-                "1. 先用清晰直觉与严谨前提把概念讲透（核心公式用 $...$ 包裹）；\n"
-                "2. 用一句自然的问句完成 15 秒主动生成追问，例如请学习者用自己的话检验一个反例或改变一个边界条件。直接提问，省去小标题。"
+                "用自然通俗的短段把概念讲透（核心直觉、前提条件和关键公式 `$...$` 自然衔接，不堆小标题和机械清单）；"
+                "讲完后顺势接一句轻松的 15 秒主动生成追问，比如换个边界条件或举个临界反例请对方试着判断，直接提问即可。"
             )
         return (
-            "[Concept Clarity + Generative Micro-Probe]\n"
-            "1. Explain the concept clearly with intuition, core formula ($...$), and exact preconditions;\n"
-            "2. End with one question the learner can answer in about 15 seconds, such as checking a counterexample or changing a boundary condition. Ask it directly, without a heading."
+            "Explain the concept in clear, conversational short paragraphs—connecting intuition, exact preconditions, and key `$...$` math without stiff headings or checklists. "
+            "Close naturally with one quick ~15-second question (e.g., testing a boundary case or counterexample) directly, with no extra heading."
         )
 
     if zh:
         return (
-            "【启发式学习教练模式（已开启）】\n"
-            "当用户询问具体题目解法、公式推导、概念辨析或排错思路时，请按以下三步引导，避免一上来把最终答案全盘喂出，帮助用户克服「看懂了以为会了」的错觉：\n"
-            "1. **点破卡点**：用 1～2 句话精准指出本题/本概念最核心的判定条件、隐含前提或常见误区（若用户给出了尝试步骤，先精准定位首个错误步）；\n"
-            "2. **关键一步引导（留最后半步）**：给出关键的切入变形、公式桥梁或第一步列式，**暂时保留最后一步计算或最终结论**让用户自己跨过去（面向用户时请使用自然通俗的「思路提示 / 关键步骤 / 答案」，避免生硬的教育学术语）；\n"
-            "3. 用一句自然的问句收尾，请学习者检验一个边界条件或自己算出最后一步。\n"
-            "豁免规则：若用户明确表示「直接给完整推导 / 对答案 / 展开完整解析 / 赶时间」，或只是做纯事实/页码定位查询，请立即给出完整严谨解答，不要卖关子。"
+            "【启发式学习教练模式】\n"
+            "用自然口语像真人老师一样引导，而不是一口气把答案倒出来："
+            "先用一两句话点破卡点（如果对方发了尝试步骤，先肯定对的部分再点出首个偏差），给出关键的切入变形或桥梁并留出最后半步让对方跨过去，"
+            "最后用一句自然的问句请他验算边界或补上最后一步（对用户只说通俗的「思路提示 / 关键步骤 / 答案」，不说生硬术语）。"
+            "如果对方明确说要完整推导、对答案或赶时间，或者只是查页码事实，立刻直给完整答案，绝不卖关子。"
         )
     return (
-        "[Guided Learning Coach Mode (Active)]\n"
-        "When the learner asks how to solve a problem, derive a formula, or distinguish confusing concepts, "
-        "prevent the illusion of fluency by following three steps instead of dumping the final answer upfront:\n"
-        "1. **Pinpoint the crux**: In 1–2 sentences, locate any mistake in the learner's attempt or name the exact theorem condition/trap.\n"
-        "2. **Scaffold without spoiling**: Provide the key setup or intermediate bridge while holding back the final step/answer for the learner to complete.\n"
-        "3. Close with a short question asking the learner to check one boundary or complete the final step.\n"
-        "Escape hatch: If the learner explicitly asks for the full derivation/solution right now, or asks a pure factual/page lookup, provide the complete answer directly."
+        "[Guided Learning Coach Mode]\n"
+        "Guide like a real teacher in natural prose instead of dumping the finished solution upfront: "
+        "in one or two sentences pinpoint the crux (or the earliest slip in the learner's attempt), offer the key bridge while holding back the final step, "
+        "and end with one natural question inviting them to finish or test a boundary. "
+        "If they explicitly ask for the full derivation/answer or ask a factual/page lookup, give the complete answer immediately."
     )
 
 

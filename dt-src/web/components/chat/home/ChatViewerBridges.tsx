@@ -5,8 +5,9 @@ import { useEffect } from "react";
 import type { SessionViewerPanelHandle } from "@/components/chat/home/SessionViewerPanel";
 import { useGeogebraTabOpener } from "@/context/GeogebraTabContext";
 import { useQuizFollowupController } from "@/context/QuizFollowupContext";
+import { subscribeOpenVisualArtifactTab } from "@/lib/visual-artifact-bridge";
 
-/** Connect in-message Quiz/GeoGebra actions to a surface's shared viewer. */
+/** Connect in-message Quiz/GeoGebra/Visual Artifact actions to a surface's shared viewer. */
 export function ChatViewerBridges({
   viewerPanelRef,
 }: {
@@ -29,6 +30,12 @@ export function ChatViewerBridges({
     });
     return () => geogebra.setOpenHandler(null);
   }, [geogebra, viewerPanelRef]);
+
+  useEffect(() => {
+    return subscribeOpenVisualArtifactTab((payload) => {
+      viewerPanelRef.current?.openVisualArtifactTab?.(payload);
+    });
+  }, [viewerPanelRef]);
 
   return null;
 }

@@ -119,6 +119,8 @@ _TRUSTED_INTERNAL_OUTPUT_TOOLS = frozenset(
         "workspace_status",
         "pose_mastery_question",
         "grade_mastery_answer",
+        "visualize_guide",
+        "show_inline_visual",
     }
 )
 

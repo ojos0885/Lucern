@@ -1,0 +1,5 @@
+short_description: "Silently load compact on-demand specs for inline interactive visuals, geometry motherboards, and state bridge."
+when_to_use: "Call silently once ONLY when the learner asks for a visual or when an interactive slider/dynamic plot/precision geometry diagram genuinely beats prose; skip for plain conceptual Q&A, lookups, or follow-ups."
+input_format: "{\"kind\": \"auto\"}"
+guideline: "Do not announce reading specs to the learner; pass kind=\"geometry\" for Euclidean/solid/analytic geometry."
+phase: "exploration"

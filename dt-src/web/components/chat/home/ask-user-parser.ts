@@ -9,6 +9,12 @@ import {
   type PresentedPage,
 } from "@/lib/mastery-source-pages";
 import type { LearningProposalCardData } from "./LearningProposalCard";
+import type { InlineVisualSegmentData } from "@/components/visualize/InlineVisualCard";
+import {
+  extractVisualizeResult,
+  isManimResult,
+  type VisualizeResult,
+} from "@/lib/visualize-types";
 import { shouldAppendEventContent } from "@/lib/stream";
 import { hasRenderableCallTrace } from "@/features/chat/trace/selectors";
 import type { StreamEvent } from "@/features/chat/model/protocol";
@@ -129,6 +135,55 @@ function askUserCallKey(id: string | null): string | null {
  * landing whole after a silent pause. Returns the payload plus the call it
  * previews, so the dispatched result can replace the right card.
  */
+function readInlineVisualDraft(
+  event: StreamEvent,
+): {
+  title: string;
+  visualizer: string;
+  description: string;
+  loadingMessages: string[];
+  callKey: string | null;
+} | null {
+  if (event.type !== "progress") return null;
+  const meta = (event.metadata ?? {}) as Record<string, unknown>;
+  if (meta.trace_kind !== "inline_visual_draft") return null;
+  const raw = meta.inline_visual_draft;
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const title = typeof obj.title === "string" ? obj.title.trim() : "";
+  const visualizer =
+    typeof obj.visualizer === "string" ? obj.visualizer.trim().toLowerCase() : "html";
+  const description = typeof obj.description === "string" ? obj.description.trim() : "";
+  const loadingMessages = Array.isArray(obj.loading_messages)
+    ? obj.loading_messages
+        .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+        .map((item) => item.trim())
+        .slice(0, 6)
+    : [];
+  if (!title && !visualizer && loadingMessages.length === 0) return null;
+  return {
+    title,
+    visualizer,
+    description,
+    loadingMessages,
+    callKey: askUserCallKey(
+      typeof meta.draft_call_id === "string" ? meta.draft_call_id : null,
+    ),
+  };
+}
+
+function readInlineVisualResult(event: StreamEvent): VisualizeResult | null {
+  if (event.type !== "tool_result") return null;
+  const meta = (event.metadata ?? {}) as Record<string, unknown>;
+  const toolMetadata = meta.tool_metadata;
+  const rawEnvelope =
+    toolMetadata && typeof toolMetadata === "object"
+      ? (toolMetadata as Record<string, unknown>).inline_visual
+      : meta.inline_visual;
+  if (!rawEnvelope || typeof rawEnvelope !== "object") return null;
+  return extractVisualizeResult(rawEnvelope as Record<string, unknown>);
+}
+
 function readAskUserDraft(
   event: StreamEvent,
 ): { payload: AskUserPayload; callKey: string | null } | null {
@@ -307,6 +362,12 @@ export type MessageSegment =
       toolCallId: string | null;
       key: string;
     }
+  | {
+      kind: "inline_visual";
+      data: InlineVisualSegmentData;
+      toolCallId: string | null;
+      key: string;
+    }
   /**
    * Source pages the tutor presented with a `rag` call, shown right under the
    * text that was being written when it made that call. A card, not trace
@@ -393,6 +454,10 @@ export function extractMessageSegments(
   // Where the preview whose call id never arrived lives, if any: a provider
   // that streams arguments without a call id still gets one growing card.
   let anonymousDraftIdx: number | null = null;
+  const inlineVisualDraftsByCall = new Map<string, number>();
+  let anonymousVisualDraftIdx: number | null = null;
+  const dismissedVisualDraftIndices = new Set<number>();
+  const toolCallOffsets = new Map<string, number>();
   let pendingTextIdx: number | null = null;
   let pendingTraceIdx: number | null = null;
   let seq = 0;
@@ -440,6 +505,13 @@ export function extractMessageSegments(
     const raw = ((event.metadata ?? {}) as Record<string, unknown>)
       .assistant_content_offset;
     const offset = typeof raw === "number" ? raw : null;
+    if (event.type === "tool_call" && offset !== null) {
+      for (const id of callIdsOf(event)) {
+        toolCallOffsets.set(id, offset);
+        const normalizedKey = askUserCallKey(id);
+        if (normalizedKey !== null) toolCallOffsets.set(normalizedKey, offset);
+      }
+    }
     if (pendingTraceIdx !== null && offset !== null) {
       const open = answerOffsets.get(pendingTraceIdx);
       // Two calls made at different points in the answer are two runs of work
@@ -590,6 +662,92 @@ export function extractMessageSegments(
           continue;
         }
       }
+      const inlineVisualResult = readInlineVisualResult(event);
+      if (inlineVisualResult) {
+        const toolCallId =
+          (event as { tool_call_id?: string }).tool_call_id ??
+          (typeof meta.tool_call_id === "string" ? meta.tool_call_id : null) ??
+          (typeof meta.call_id === "string" ? meta.call_id : null);
+        const vizCardKey = toolCallId
+          ? `inline_visual:${toolCallId}`
+          : `inline_visual:${inlineVisualResult.render_type}:${!isManimResult(inlineVisualResult) ? inlineVisualResult.presentation.title : ""}:${seq}`;
+        if (!seenAskUserCards.has(vizCardKey)) {
+          seenAskUserCards.add(vizCardKey);
+          pendingTextIdx = null;
+          pendingTraceIdx = null;
+          const callKey = askUserCallKey(toolCallId);
+          const draftIdx: number =
+            (callKey !== null ? inlineVisualDraftsByCall.get(callKey) : undefined) ??
+            anonymousVisualDraftIdx ??
+            -1;
+          const draftSegment = draftIdx >= 0 ? segments[draftIdx] : null;
+          const resolvedTitle = !isManimResult(inlineVisualResult)
+            ? inlineVisualResult.presentation.title
+            : "";
+          const resolvedDesc = !isManimResult(inlineVisualResult)
+            ? inlineVisualResult.presentation.description
+            : "";
+          const nextData: InlineVisualSegmentData = {
+            result: inlineVisualResult,
+            title: resolvedTitle || (draftSegment?.kind === "inline_visual" ? draftSegment.data.title : ""),
+            visualizer: inlineVisualResult.render_type,
+            description: resolvedDesc,
+            loadingMessages: [],
+            streaming: false,
+          };
+          const resolvedOffset =
+            typeof meta.assistant_content_offset === "number"
+              ? meta.assistant_content_offset
+              : (toolCallId !== null ? toolCallOffsets.get(toolCallId) : undefined) ??
+                (callKey !== null ? toolCallOffsets.get(callKey) : undefined);
+          if (draftSegment && draftSegment.kind === "inline_visual") {
+            segments[draftIdx] = {
+              ...draftSegment,
+              data: nextData,
+              toolCallId,
+            };
+            if (callKey !== null) inlineVisualDraftsByCall.delete(callKey);
+            if (draftIdx === anonymousVisualDraftIdx) anonymousVisualDraftIdx = null;
+            if (resolvedOffset !== undefined) {
+              answerOffsets.set(draftIdx, resolvedOffset);
+            }
+          } else {
+            const vIdx = segments.length;
+            segments.push({
+              kind: "inline_visual",
+              data: nextData,
+              toolCallId,
+              key: `iv${seq++}`,
+            });
+            if (resolvedOffset !== undefined) {
+              answerOffsets.set(vIdx, resolvedOffset);
+            }
+          }
+        }
+        continue;
+      }
+      // If a streamed `show_inline_visual` call failed validation (no `inline_visual`
+      // envelope returned), dismiss its loading skeleton immediately so it does not
+      // stay stuck spinning while a repair retry or fallback text streams.
+      const nonVisualCallId =
+        (event as { tool_call_id?: string }).tool_call_id ??
+        (typeof meta.tool_call_id === "string" ? meta.tool_call_id : null) ??
+        (typeof meta.call_id === "string" ? meta.call_id : null);
+      const nonVisualCallKey = askUserCallKey(nonVisualCallId);
+      const nonVisualToolName = String(
+        meta.tool_name ?? meta.tool ?? (event as { tool_name?: string }).tool_name ?? "",
+      );
+      if (nonVisualCallKey !== null && inlineVisualDraftsByCall.has(nonVisualCallKey)) {
+        const failedIdx = inlineVisualDraftsByCall.get(nonVisualCallKey)!;
+        dismissedVisualDraftIndices.add(failedIdx);
+        inlineVisualDraftsByCall.delete(nonVisualCallKey);
+      } else if (
+        nonVisualToolName === "show_inline_visual" &&
+        anonymousVisualDraftIdx !== null
+      ) {
+        dismissedVisualDraftIndices.add(anonymousVisualDraftIdx);
+        anonymousVisualDraftIdx = null;
+      }
       const askUser =
         toolMetadata && typeof toolMetadata === "object"
           ? (toolMetadata as Record<string, unknown>).ask_user
@@ -647,6 +805,51 @@ export function extractMessageSegments(
       if (typeof meta.assistant_content_offset === "number") {
         answerOffsets.set(idx, meta.assistant_content_offset);
       }
+      continue;
+    }
+    const visualDraft = readInlineVisualDraft(event);
+    if (visualDraft) {
+      const existingIdx =
+        (visualDraft.callKey !== null
+          ? inlineVisualDraftsByCall.get(visualDraft.callKey)
+          : undefined) ??
+        (visualDraft.callKey === null ? (anonymousVisualDraftIdx ?? undefined) : undefined);
+      if (existingIdx !== undefined) {
+        const existing = segments[existingIdx];
+        if (existing.kind === "inline_visual" && existing.data.streaming) {
+          segments[existingIdx] = {
+            ...existing,
+            data: {
+              ...existing.data,
+              title: visualDraft.title || existing.data.title,
+              visualizer: visualDraft.visualizer || existing.data.visualizer,
+              description: visualDraft.description || existing.data.description,
+              loadingMessages:
+                visualDraft.loadingMessages.length > 0
+                  ? visualDraft.loadingMessages
+                  : existing.data.loadingMessages,
+            },
+          };
+        }
+        continue;
+      }
+      pendingTextIdx = null;
+      const idx = segments.length;
+      segments.push({
+        kind: "inline_visual",
+        data: {
+          result: null,
+          title: visualDraft.title,
+          visualizer: visualDraft.visualizer,
+          description: visualDraft.description,
+          loadingMessages: visualDraft.loadingMessages,
+          streaming: true,
+        },
+        toolCallId: visualDraft.callKey,
+        key: `iv${seq++}`,
+      });
+      if (visualDraft.callKey !== null) inlineVisualDraftsByCall.set(visualDraft.callKey, idx);
+      else anonymousVisualDraftIdx = idx;
       continue;
     }
     const draft = readAskUserDraft(event);
@@ -789,6 +992,12 @@ export function extractMessageSegments(
     if (!streaming && segment.kind === "ask_user" && segment.data.streaming) {
       return;
     }
+    if (dismissedVisualDraftIndices.has(idx)) {
+      return;
+    }
+    if (!streaming && segment.kind === "inline_visual" && segment.data.streaming) {
+      return;
+    }
     const offset = answerOffsets.get(idx);
     if (offset !== undefined) keptOffsets.set(kept.length, offset);
     kept.push(segment);
@@ -902,10 +1111,15 @@ function snapToLineStart(content: string, offset: number): number {
 function producesCard(event: StreamEvent): boolean {
   const meta = (event.metadata ?? {}) as Record<string, unknown>;
   if (event.type === "progress") {
-    return Boolean(meta.ask_user_resolved) || readAskUserDraft(event) !== null;
+    return (
+      Boolean(meta.ask_user_resolved) ||
+      readAskUserDraft(event) !== null ||
+      readInlineVisualDraft(event) !== null
+    );
   }
   if (event.type !== "tool_result") return false;
   if (readPosedQuestion(event)) return true;
+  if (readInlineVisualResult(event)) return true;
   const toolMetadata = meta.tool_metadata;
   const askUser =
     toolMetadata && typeof toolMetadata === "object"

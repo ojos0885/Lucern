@@ -63,6 +63,8 @@ _CONDITIONAL_MOUNT_FLAGS: dict[str, str] = {
     "mastery_sessions": "has_mastery_nav",
     "mastery_open_session": "has_mastery_nav",
     "mastery_new_session": "has_mastery_nav",
+    "visualize_guide": "has_inline_visuals",
+    "show_inline_visual": "has_inline_visuals",
 }
 
 # Built-ins that survive an exclusive knowledge capability when other KBs are
@@ -176,6 +178,10 @@ class ToolMountFlags:
     #: another topic's own screen is safer mid-course than re-pointing the
     #: conversation under them.
     has_mastery_topics: bool = False
+    #: Inline interactive visuals (``visualize_guide`` + ``show_inline_visual``)
+    #: gated by model tier and intent so local 7B-14B models and plain lookups
+    #: stay protected.
+    has_inline_visuals: bool = False
 
 
 def compose_enabled_tools(

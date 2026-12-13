@@ -1,0 +1,5 @@
+short_description: "静默按需读取内嵌交互图解规范、几何防错主板与参数回传接口。"
+when_to_use: "仅当用户明确要求画图，或遇到必须靠滑块/动态曲线/精确几何才能讲清的机制时静默调用一次；纯文字能讲清的概念题、查页、翻译或调参追问一律不调用。"
+input_format: "{\"kind\": \"auto\"}"
+guideline: "静默调用，勿向用户预告「先读规范」；几何题传 kind=\"geometry\"。"
+phase: "exploration"

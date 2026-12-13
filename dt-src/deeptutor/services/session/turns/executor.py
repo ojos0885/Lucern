@@ -2258,21 +2258,21 @@ class TurnExecutor:
                     turn_pedagogy_parts.append(interaction_policy.prompt_block.turn_delta)
                 if fsm_decision.stage == "feynman_invite":
                     turn_pedagogy_parts.append(
-                        "【费曼热身诱导 (feynman_invite)】先用 1 句温和自然的话邀请学习者用自己的直觉说说这个概念大概在做什么（<=45字），暂不展开长文；同时告知随时回复「直接讲」即可立即听完整讲解。"
+                        "先像真人老师聊天一样，用一句轻松自然的话请学习者说说自己对这个概念的第一直觉（不用展开长文，也不必端着考官架子）；顺带轻说一句「想让我直接讲也随时说」。"
                         if turn_lang.startswith("zh")
-                        else "[Feynman Warm-Up (feynman_invite)] Gently invite the learner in 1 short sentence (<=30 words) to share their intuitive guess first before explaining; note they can reply 'just explain' anytime."
+                        else "Like a real teacher starting a conversation, ask in one warm, brief sentence what their first intuition about this idea is before diving in; add casually that you're happy to explain directly anytime."
                     )
                 elif fsm_decision.stage == "feynman_diagnose":
                     turn_pedagogy_parts.append(
-                        f"【费曼诊断 + 第 1 步微块 (feynman_diagnose)】先用 1 句肯定其直觉中合理的点并点破偏差，随后只讲第 1 个核心微块（<=220字）+ 1 句确认微问；文末附 `<<pace-meta {{\"has_more\": {str(fsm_decision.one_bite_has_more).lower()}, \"next_label\": \"继续下一块\"}}>>`。"
+                        f"先自然回应学习者的直觉（肯定说对的点，温和点明偏差），接着用一两段通顺短文把第一个核心意思讲明白（正文约 200 字以内），顺口问一句是否清楚；文末附 `<<pace-meta {{\"has_more\": {str(fsm_decision.one_bite_has_more).lower()}, \"next_label\": \"继续下一步\"}}>>`。"
                         if turn_lang.startswith("zh")
-                        else f"[Feynman Diagnose + Step 1 (feynman_diagnose)] Validate what is accurate in 1 sentence and clarify any gap, then deliver Step 1 only (<=160 words) + 1 short check question; end with `<<pace-meta {{\"has_more\": {str(fsm_decision.one_bite_has_more).lower()}, \"next_label\": \"Next bite\"}}>>`."
+                        else f"Respond naturally to the learner's intuition (credit what fits, gently clarify what drifts), then unpack just the first core idea in 1–2 short conversational paragraphs (~150 words) with a quick check-in; end with `<<pace-meta {{\"has_more\": {str(fsm_decision.one_bite_has_more).lower()}, \"next_label\": \"Continue\"}}>>`."
                     )
                 elif fsm_decision.stage == "one_bite_step":
                     turn_pedagogy_parts.append(
-                        f"【一次一小块 第 {fsm_decision.one_bite_step_index} 步 (one_bite_step)】本轮只讲这 1 个微步，核心正文严格 <=220 汉字（不含公式），结尾附 1 句简短确认问题；文末必须附 `<<pace-meta {{\"has_more\": true, \"next_label\": \"继续第 {fsm_decision.one_bite_step_index + 1} 步\"}}>>`（若已是最后一步则设 `\"has_more\": false`）。"
+                        f"一次一小块，继续自然讲第 {fsm_decision.one_bite_step_index} 步：只把眼前这一个关键点说透（正文约 200 字以内，不含公式），结尾顺手问一句听懂没有；文末附 `<<pace-meta {{\"has_more\": true, \"next_label\": \"继续第 {fsm_decision.one_bite_step_index + 1} 步\"}}>>`（若已讲完则设 `\"has_more\": false`）。"
                         if turn_lang.startswith("zh")
-                        else f"[One-Bite Step {fsm_decision.one_bite_step_index}] Cover ONLY this single micro-step (<=160 words excluding math), close with 1 quick check question, and append `<<pace-meta {{\"has_more\": true, \"next_label\": \"Continue step {fsm_decision.one_bite_step_index + 1}\"}}>>` (set `\"has_more\": false` on final step)."
+                        else f"One-Bite Step {fsm_decision.one_bite_step_index}: continue naturally with just this one key idea (~150 words excluding math) and check in briefly; append `<<pace-meta {{\"has_more\": true, \"next_label\": \"Continue step {fsm_decision.one_bite_step_index + 1}\"}}>>` (set `\"has_more\": false` on the final step)."
                     )
                 elif cognitive_lens is not None:
                     from deeptutor.reading.cognitive_lenses import (
@@ -2305,7 +2305,9 @@ class TurnExecutor:
                     )
                 elif _effective_pedagogy_for_guard != "direct":
                     coach_block = build_pedagogy_prompt_block(
-                        turn_lang, style=_effective_pedagogy_for_guard  # type: ignore[arg-type]
+                        turn_lang,
+                        style=_effective_pedagogy_for_guard,  # type: ignore[arg-type]
+                        strict_lock=_strict_lock_problem_guard,
                     )
                     if coach_block:
                         turn_pedagogy_parts.append(coach_block)
@@ -3823,26 +3825,22 @@ def _format_answer_bands(
     if not has_material and not theorem:
         if not enable_details_fold:
             return (
-                "教学排版要求：\n"
-                "1. **直觉先导**：首段先用 1–2 句点破核心直觉，未挂载教材时不要编造 `[原文]` 标签或页码。\n"
-                "2. **分步结构化拆解**：每段只讲 1 个要点（不超过 3 句），用**加粗关键词**做扫读锚点；公式用独立 `$$ ... $$` 块展示并在紧随其后用 1 句人话解释符号意义。"
+                "自然短段直接讲解（每段 2–3 句），关键公式用独立 `$$ ... $$` 块并紧随一句白话解释；"
+                "未挂载教材时不要编造 `[原文]` 标签或页码。"
                 if zh
-                else "Pedagogical formatting guide:\n"
-                "1. **Key takeaway first**: Open with a concise 1-2 sentence intuition; never fabricate `[原文]` excerpts or page citations without attached materials.\n"
-                "2. **Scannable hierarchy**: Keep each paragraph to 1 idea (up to ~3 sentences) with **bold anchors**; place key equations in standalone `$$ ... $$` blocks followed by a 1-line plain-language note."
+                else "Explain in natural short paragraphs (2–3 sentences each), placing key equations in standalone `$$ ... $$` blocks with a quick plain-language note. "
+                "Never fabricate `[原文]` excerpts or page citations without attached materials."
             )
         return (
-            "教学排版要求：\n"
-            "1. **直觉先导**：首段先用 1–2 句点破核心直觉，并用 `> [!KEY] ...` 单独拎出一句话结论卡，让眼睛 2 秒抓住重点。\n"
-            "2. **分步结构化拆解**：中长解答用简短 `##` 小标题分层，每段只讲 1 个要点（不超过 3 句），用**加粗关键词**做扫读锚点；对比 2 个及以上概念/方法/性质时优先使用紧凑 Markdown 表格。\n"
-            "3. **公式与直觉双轨**：主要公式用独立 `$$ ... $$` 块展示，并在紧随其后用 1 句人话解释符号意义；提示直观图像或易踩坑边界时，优先使用 `> [!TIP]` 或 `> [!WARN]` 语义卡片。\n"
-            "4. **交互式自检收尾**：未挂载教材时不要编造 `[原文]` 标签或页码；适合检验理解时，末尾可用 1 句反问或 `<details><summary>先自己想一步，点此核对答案</summary>简明答案</details>` 收尾。"
+            "用自然口语短段直接把核心直觉和结论讲清（每段 2–3 句，不硬塞小标题或套话）；"
+            "关键公式用独立 `$$ ... $$` 块配一句白话释义，未挂载教材时不要编造 `[原文]` 标签或页码。"
+            "若涉及多步推导或可验证的练习，可把详细演算收进可点开的分步折叠块 "
+            "`<details><summary>展开逐步推导</summary>分步过程</details>`，让正文清爽好读。"
             if zh
-            else "Pedagogical formatting guide:\n"
-            "1. **Key takeaway first**: Open with a concise 1-2 sentence intuition and highlight the core conclusion inside a `> [!KEY] ...` callout.\n"
-            "2. **Scannable hierarchy**: Break multi-part explanations into concise `##` sections with short paragraphs (1 idea, up to ~3 sentences) and **bold anchors**; use a compact Markdown table whenever comparing 2+ concepts or cases.\n"
-            "3. **Dual-track math**: Place key equations in standalone `$$ ... $$` blocks followed by a 1-line plain-language intuition note; use `> [!TIP]` or `> [!WARN]` for visual intuition or common edge-case pitfalls.\n"
-            "4. **Interactive close**: Never fabricate `[原文]` excerpts or page citations without attached materials; optionally end with a crisp check question or `<details><summary>Check your intuition</summary>concise verification</details>`."
+            else "Lead directly with natural short paragraphs (2–3 sentences each, no boilerplate headings or filler); "
+            "put key equations in standalone `$$ ... $$` blocks with a one-line plain note. Never fabricate `[原文]` tags or page citations without attached materials. "
+            "When a multi-step derivation or quick self-check helps, tuck the detailed steps into an expandable block "
+            "`<details><summary>Show step-by-step walkthrough</summary>step-by-step work</details>` so the main prose stays clean."
         )
     parts: list[str] = []
     if has_material:

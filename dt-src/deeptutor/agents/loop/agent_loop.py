@@ -47,6 +47,7 @@ from deeptutor.agents.loop.answer_review import (
     resolve_answer_review_mode,
 )
 from deeptutor.agents.loop.ask_user_drafts import AskUserDraftEmitter
+from deeptutor.agents.loop.inline_visual_drafts import InlineVisualDraftEmitter
 from deeptutor.agents.loop.context_budget import LLMRequestSnapshot
 from deeptutor.agents.loop.deterministic_audit import (
     _deterministic_summary,
@@ -810,9 +811,9 @@ class AgentLoop:
             )
         if _preserve_scaffolds:
             preserve_directive = (
-                "保留教学所需的 1 个类比（含边界）或 3 行同类短例题（同时保留清晰标注的大白话直觉 <=50 字、1 个小数字或生活类比及类比失效边界、1 组最小差异正反例与 1 段概念动机桥），仅删减编造页码、将类比冒充教材原结论或错误推导。"
+                "保持草稿自然口语的老师声线与短段节奏，不要把通顺讲解洗成公文清单；保留教学所需的 1 个类比（含边界）或 3 行同类短例题（同时保留清晰标注的大白话直觉 <=50 字、1 个小数字或生活类比及类比失效边界、1 组最小差异正反例与 1 段概念动机桥），仅删减编造页码、将类比冒充教材原结论或错误推导。"
                 if self.pipeline.language.startswith("zh")
-                else "Preserve pedagogical scaffolds needed for teaching: plain-language intuition (<=50 chars), 1 small-number/real-life analogy (with its explicit analogy failure boundary note), 1 minimal-difference positive/counterexample pair, 1 conceptual motivation bridge, or a 3-line analogous worked example (clearly separated from verbatim textbook claims); remove only fabricated page numbers, analogies masquerading as textbook theorems, or flawed derivations."
+                else "Keep the draft's natural conversational tutor voice and short-paragraph flow—never rewrite prose into bureaucratic checklists. Preserve pedagogical scaffolds needed for teaching: plain-language intuition (<=50 chars), 1 small-number/real-life analogy (with its explicit analogy failure boundary note), 1 minimal-difference positive/counterexample pair, 1 conceptual motivation bridge, or a 3-line analogous worked example (clearly separated from verbatim textbook claims); remove only fabricated page numbers, analogies masquerading as textbook theorems, or flawed derivations."
             )
             instruction += "\n\n" + preserve_directive
         await self.stream.progress(
@@ -1053,7 +1054,10 @@ class AgentLoop:
             model_metadata=model_meta if isinstance(model_meta, dict) else None,
             has_sources=has_sources,
             is_r1_retry=bool(reasoning_effort_override is not None),
-            visualizer_mode=(self.source == "visualize"),
+            visualizer_mode=(
+                self.source == "visualize"
+                or bool((ctx_meta or {}).get("_inline_visual_round_active"))
+            ),
             language=str(getattr(self.context, "language", "en") or "en"),
         )
 
@@ -1176,6 +1180,24 @@ class AgentLoop:
                 None
                 if defer_visible_output
                 else AskUserDraftEmitter(
+                    stream=self.stream,
+                    source=self.source,
+                    stage=stage,
+                    metadata=trace_meta,
+                )
+            )
+            # Unlike deferred prose drafts, ``show_inline_visual`` executes live
+            # even when grounded answer review defers text output (e.g. Reading /
+            # KB-grounded turns), so keep its loading skeleton active unless the
+            # capability itself buffers visible output (standalone visualize mode).
+            inline_visual_drafts = (
+                None
+                if (
+                    not tool_schemas
+                    or tool_choice == "none"
+                    or self.pipeline._capability_buffers_visible_output(self.context)
+                )
+                else InlineVisualDraftEmitter(
                     stream=self.stream,
                     source=self.source,
                     stage=stage,
@@ -1487,14 +1509,26 @@ class AgentLoop:
                             native_seen = True
                         if isinstance(preview, dict) and preview.get("arguments"):
                             output_emitted = True
-                        if isinstance(preview, dict) and ask_user_drafts is not None:
+                        if isinstance(preview, dict) and (
+                            ask_user_drafts is not None or inline_visual_drafts is not None
+                        ):
                             if str(preview.get("arguments") or ""):
                                 action_started = True
-                            await ask_user_drafts.observe(
-                                call_id=str(preview.get("id") or ""),
-                                tool_name=str(preview.get("name") or ""),
-                                arguments=str(preview.get("arguments") or ""),
-                            )
+                            preview_call_id = str(preview.get("id") or "")
+                            preview_name = str(preview.get("name") or "")
+                            preview_args = str(preview.get("arguments") or "")
+                            if ask_user_drafts is not None:
+                                await ask_user_drafts.observe(
+                                    call_id=preview_call_id,
+                                    tool_name=preview_name,
+                                    arguments=preview_args,
+                                )
+                            if inline_visual_drafts is not None:
+                                await inline_visual_drafts.observe(
+                                    call_id=preview_call_id,
+                                    tool_name=preview_name,
+                                    arguments=preview_args,
+                                )
                         signed_blocks = provider_fields.get("thinking_blocks")
                         if isinstance(signed_blocks, list) and signed_blocks:
                             thinking_blocks = [
@@ -1582,17 +1616,27 @@ class AgentLoop:
                         if fed_chars:
                             action_started = True
                             output_emitted = True
-                        if ask_user_drafts is not None:
+                        if ask_user_drafts is not None or inline_visual_drafts is not None:
                             slot = tool_acc.last_slot
                             if slot is None:
                                 slot = int(getattr(tc_delta, "index", 0) or 0)
                             part = tool_acc.part_at(slot)
                             if part is not None:
-                                await ask_user_drafts.observe(
-                                    call_id=str(part.get("id") or f"call_{slot}"),
-                                    tool_name=str(part.get("name") or ""),
-                                    arguments=str(part.get("arguments") or ""),
-                                )
+                                part_call_id = str(part.get("id") or f"call_{slot}")
+                                part_name = str(part.get("name") or "")
+                                part_args = str(part.get("arguments") or "")
+                                if ask_user_drafts is not None:
+                                    await ask_user_drafts.observe(
+                                        call_id=part_call_id,
+                                        tool_name=part_name,
+                                        arguments=part_args,
+                                    )
+                                if inline_visual_drafts is not None:
+                                    await inline_visual_drafts.observe(
+                                        call_id=part_call_id,
+                                        tool_name=part_name,
+                                        arguments=part_args,
+                                    )
 
                     if await _check_think_watchdog():
                         break
@@ -1775,6 +1819,8 @@ class AgentLoop:
             # that replaces it (or, for a call that is never dispatched,
             # instead of it).
             await ask_user_drafts.settle(tool_calls)
+        if inline_visual_drafts is not None:
+            await inline_visual_drafts.settle(tool_calls)
 
         # Commit once, after native deltas and the response terminal have
         # arrived. Never re-scan the raw transcript with a looser parser.

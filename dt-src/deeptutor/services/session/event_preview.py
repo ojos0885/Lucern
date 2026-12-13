@@ -44,6 +44,7 @@ _CARD_METADATA_KEYS = (
     "mastery_question",
     "study_plan_proposal",
     "mastery_course_proposal",
+    "inline_visual",
 )
 
 

@@ -86,6 +86,8 @@ def e2e_env(mu_isolated_root, isolated_vault_paths, tmp_path, monkeypatch) -> di
     """Isolate multi-user paths, runtime home, PathService caches, telemetry, and workspace roots."""
     from deeptutor.api.routers import auth as auth_router
     from deeptutor.services import auth as auth_service
+    from deeptutor.services import config as config_package
+    from deeptutor.services.config import loader as config_loader
     from deeptutor.services.settings import beta_telemetry
 
     root = mu_isolated_root.resolve()
@@ -102,7 +104,14 @@ def e2e_env(mu_isolated_root, isolated_vault_paths, tmp_path, monkeypatch) -> di
     monkeypatch.setenv("DEEPTUTOR_DATA_DIR", str(data_root))
     monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", str(root))
     monkeypatch.setenv("DEEPTUTOR_WARMUP", "0")
+    monkeypatch.setattr(config_package, "PROJECT_ROOT", root)
+    monkeypatch.setattr(config_loader, "PROJECT_ROOT", root)
     _reset_runtime_singletons()
+    from deeptutor.api import main as api_main
+
+    api_main._ensure_minimal_config_files()
+    api_main._ensure_home_initialized_sync()
+    api_main._write_migration_stamp()
 
     telemetry_db = (data_root / "beta_funnel_telemetry.sqlite3").resolve()
     monkeypatch.setattr(beta_telemetry, "default_telemetry_db_path", lambda: telemetry_db)

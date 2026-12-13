@@ -9,6 +9,7 @@ import {
   VIDEO_FREEZE_FRAME_EVENT,
   type VideoFreezeFrameAttachment,
 } from "@/lib/video-frame-capture";
+import { subscribeVisualizePrompt } from "@/lib/visual-artifact-bridge";
 
 export function VideoStudyComposer({
   linked,
@@ -85,6 +86,15 @@ export function VideoStudyComposer({
       prefillRef.current = null;
     };
   }, [prefillRef]);
+
+  useEffect(
+    () =>
+      subscribeVisualizePrompt((formatted) => {
+        setDraft(formatted);
+        field.current?.focus();
+      }),
+    [],
+  );
 
   useEffect(() => {
     const onFreezeFrame = (event: Event) => {

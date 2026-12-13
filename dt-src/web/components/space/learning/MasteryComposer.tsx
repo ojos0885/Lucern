@@ -20,7 +20,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { COMMAND_CONFIRMATION_FAILED } from "@/features/chat/transport/command-delivery";
 import { useTranslation } from "react-i18next";
 import type { MathInsertMode, MathSymbolItem } from "@/lib/math-input";
@@ -48,6 +48,7 @@ import {
 } from "@/lib/ask-user-state";
 import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 import { notify } from "@/lib/notifications";
+import { subscribeVisualizePrompt } from "@/lib/visual-artifact-bridge";
 
 export function MasteryComposer({
   placeholder,
@@ -106,6 +107,15 @@ export function MasteryComposer({
   const { t } = useTranslation();
   const fallbackInputRef = useRef<((text: string) => void) | null>(null);
   const replyInputRef = prefillInputRef ?? fallbackInputRef;
+  useEffect(
+    () =>
+      subscribeVisualizePrompt((formatted) => {
+        if (!replyInputRef.current) return false;
+        replyInputRef.current(formatted);
+        return true;
+      }),
+    [replyInputRef],
+  );
   const insertMathItemRef = useRef<
     | ((
         item: MathSymbolItem,

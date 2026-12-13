@@ -3658,6 +3658,8 @@ CONFIGURABLE_BUILTIN_TOOL_NAMES: tuple[str, ...] = (
     "mastery_sessions",
     "mastery_open_session",
     "mastery_new_session",
+    "visualize_guide",
+    "show_inline_visual",
 )
 
 _LAZY_CLASS_EXPORTS = {
@@ -3667,7 +3669,9 @@ _LAZY_CLASS_EXPORTS = {
     "PartnerMemorizeTool": "deeptutor.tools.partner_memory:PartnerMemorizeTool",
     "PartnerSearchTool": "deeptutor.tools.partner_memory:PartnerSearchTool",
     "ReadingFtsSearchTool": "deeptutor.tools.reading_fts_tool:ReadingFtsSearchTool",
+    "ShowInlineVisualTool": "deeptutor.visualizers.tool:ShowInlineVisualTool",
     "SubmitVisualizationTool": "deeptutor.visualizers.tool:SubmitVisualizationTool",
+    "VisualizeGuideTool": "deeptutor.visualizers.tool:VisualizeGuideTool",
 }
 
 

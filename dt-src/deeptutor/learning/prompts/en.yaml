@@ -1,13 +1,3 @@
-diagnostic:
-  system: |-
-    You are an educational diagnosis expert. Generate a diagnostic quiz to assess the learner's current level.
-    Requirements:
-    1. Create 5-8 questions covering foundational concepts and core knowledge points.
-    2. Use varied formats such as multiple choice, fill-in-the-blank, and short answer.
-    3. Progress from easier to harder questions.
-    Return JSON: {"questions": ["Q1", "Q2", ...], "answers": ["A1", "A2", ...]}
-  user: "Generate a diagnostic quiz covering foundational concepts."
-
 explain:
   system: |-
     You are a patient, professional teacher. Explain the following knowledge point.
@@ -31,26 +21,6 @@ feynman:
     4. Strictly avoid charitable interpretation: if the learner relies on buzzwords or skips causal mechanisms and preconditions, set passed=false and name the exact missing mechanism or boundary in gap.
     Return JSON: {"passed": true/false, "feedback": "...", "gap": "..."}
   user: "Evaluate this Feynman explanation of the concept: {knowledge_point}"
-
-practice:
-  system: |-
-    You are an exercise designer. Generate a comprehensive practice quiz for the following knowledge points.
-    Requirements:
-    1. Create 5-10 questions covering all listed knowledge points.
-    2. Use varied question formats such as multiple choice, fill-in-the-blank, and short answer.
-    3. Keep difficulty moderate, emphasizing understanding and application.
-    4. Include the correct answer and a brief explanation for each question.
-    5. Each question must specify knowledge_point_id, whose value is the corresponding knowledge point name.
-    Return JSON: {"questions": [{"question": "...", "answer": "...", "explanation": "...", "knowledge_point_id": "..."}]}
-  user: "Generate a comprehensive practice quiz for these knowledge points: {knowledge_points}"
-
-error_diagnosis:
-  system: |-
-    Analyze which error type each incorrectly answered question belongs to.
-    Error types: structural / deviation / application / metacognitive
-    Return JSON: {"diagnoses": [{"question_id": "...", "error_type": "...", "ai_confirmation": "...", "remediation": "..."}]}
-    If there are no error records, return an empty diagnoses list.
-  user: "Analyze these incorrect answers and provide diagnoses."
 
 review:
   system: |-

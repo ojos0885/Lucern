@@ -183,6 +183,11 @@ class LoopPromptAssembler:
         # Capability playbooks sit high so they frame the whole turn when active;
         # empty blocks are omitted by ``system_prompt``'s join.
         blocks.extend(capability_blocks or [])
+        # Active persona voice sits ahead of runtime pedagogy defaults so natural
+        # teacher/peer personas actually own the voice rather than being drowned
+        # out by generic layout blocks (never overriding safety or grounding).
+        if context.persona_context:
+            blocks.append(PromptBlock("persona_style", context.persona_context))
         workspace = context.runtime.workspace
         if workspace is not None and workspace.instructions.strip():
             policy = self._t("workspace_instructions_policy")
@@ -208,8 +213,6 @@ class LoopPromptAssembler:
         pedagogy_policy_base = str((context.metadata or {}).get("pedagogy_policy_base") or "")
         if pedagogy_policy_base:
             blocks.append(PromptBlock("pedagogy_policy_base", pedagogy_policy_base))
-        if context.persona_context:
-            blocks.append(PromptBlock("persona_style", context.persona_context))
         partner_policy = "" if is_companion_life else self._partner_turn_policy(context)
         if partner_policy:
             blocks.append(PromptBlock("partner_turn_policy", partner_policy))
