@@ -357,7 +357,7 @@ export function TurnMicroCheckBar({
                   className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted)] disabled:opacity-50"
                 >
                   {capturing ? (
-                    <Loader2 size={12} className="animate-spin text-[var(--primary)]" aria-hidden="true" />
+                    <Loader2 size={12} className="animate-spin motion-reduce:animate-none text-[var(--primary)]" aria-hidden="true" />
                   ) : (
                     <BookmarkPlus size={12.5} className="text-[var(--primary)]" aria-hidden="true" />
                   )}
@@ -512,7 +512,7 @@ export function TurnMicroCheckBar({
 
           {loading ? (
             <div className="mt-3 flex items-center gap-2 py-2 text-xs text-[var(--muted-foreground)]">
-              <Loader2 size={14} className="animate-spin text-[var(--primary)]" aria-hidden="true" />
+              <Loader2 size={14} className="animate-spin motion-reduce:animate-none text-[var(--primary)]" aria-hidden="true" />
               <span>{t("closedLoop.microCheckGenerating")}</span>
             </div>
           ) : error ? (
@@ -555,7 +555,7 @@ export function TurnMicroCheckBar({
                       disabled={submitting || !freeInput.trim()}
                       className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
                     >
-                      {submitting && <Loader2 size={12} className="animate-spin" aria-hidden="true" />}
+                      {submitting && <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
                       <span>{t("closedLoop.generativeSubmit")}</span>
                     </button>
                   )}

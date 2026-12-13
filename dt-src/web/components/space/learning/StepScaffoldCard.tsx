@@ -574,6 +574,8 @@ export function StepScaffoldCard({
   );
   const [guidancePolicy, setGuidancePolicy] = useState<GuidancePolicySettings | null>(null);
   const [workedExample, setWorkedExample] = useState<RevealWorkedExampleResponse | null>(null);
+  const [workedExampleRevealedCount, setWorkedExampleRevealedCount] = useState(1);
+  const [demoRevealedCount, setDemoRevealedCount] = useState(1);
   const [revealingExample, setRevealingExample] = useState(false);
   const [remixLoading, setRemixLoading] = useState(false);
   const [strictLockNotice, setStrictLockNotice] = useState(false);
@@ -605,6 +607,8 @@ export function StepScaffoldCard({
       setOfflineChipMode(null);
       setError(null);
       setWorkedExample(null);
+      setWorkedExampleRevealedCount(1);
+      setDemoRevealedCount(1);
       setStrictLockNotice(false);
       setFireCreditedLabels([]);
       setInterventionPrompt(null);
@@ -1019,6 +1023,7 @@ export function StepScaffoldCard({
         language,
       });
       setWorkedExample(res);
+      setWorkedExampleRevealedCount(1);
       updateSession({
         ...localSession,
         independent_pass: false,
@@ -1056,6 +1061,7 @@ export function StepScaffoldCard({
         workspaceId,
       );
       setWorkedExample(null);
+      setWorkedExampleRevealedCount(1);
       setAnswer("");
       setActiveHint(null);
       setRemediation(null);
@@ -1550,7 +1556,18 @@ export function StepScaffoldCard({
         ) : null}
       </div>
 
-      {workedExample ? (
+      {workedExample ? (() => {
+        const totalExampleSteps = workedExample.worked_example_steps.length;
+        const visibleExampleCount =
+          totalExampleSteps <= 1
+            ? totalExampleSteps
+            : Math.min(Math.max(1, workedExampleRevealedCount), totalExampleSteps);
+        const allExampleStepsVisible = visibleExampleCount >= totalExampleSteps;
+        const nextExampleStep =
+          !allExampleStepsVisible
+            ? workedExample.worked_example_steps[visibleExampleCount]
+            : null;
+        return (
         <div
           data-testid="step-worked-example-panel"
           className="mt-4 space-y-3 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-4"
@@ -1560,12 +1577,64 @@ export function StepScaffoldCard({
               <BookOpenCheck size={14} aria-hidden="true" />
               <span>{t("b2b.practice.workedExampleTitle")}</span>
             </span>
-            <span className="text-[12px] text-[var(--muted-foreground)]">
-              {t("b2b.practice.workedExampleZeroShameNote")}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {totalExampleSteps > 1 ? (
+                <>
+                  <span
+                    data-testid="step-worked-example-progress"
+                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-xs font-medium text-[var(--muted-foreground)]"
+                  >
+                    {t("phase1_ui.stepCard.stepProgress", {
+                      current: visibleExampleCount,
+                      total: totalExampleSteps,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="step-worked-example-toggle-all-btn"
+                    onClick={() =>
+                      setWorkedExampleRevealedCount(
+                        allExampleStepsVisible ? 1 : totalExampleSteps,
+                      )
+                    }
+                    className="rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-xs font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                  >
+                    {allExampleStepsVisible ? t("Show less") : t("Show all")}
+                  </button>
+                </>
+              ) : null}
+              <span className="text-xs text-[var(--muted-foreground)]">
+                {t("b2b.practice.workedExampleZeroShameNote")}
+              </span>
+            </div>
           </div>
           <ol className="space-y-2.5">
-            {workedExample.worked_example_steps.map((exStep) => (
+            {workedExample.worked_example_steps.map((exStep, idx) => {
+              const isVisible = idx < visibleExampleCount;
+              if (!isVisible) {
+                return (
+                  <li
+                    key={exStep.step_index}
+                    className="rounded-[var(--dt-radius-md)] border border-dashed border-[var(--border)] bg-[var(--card)]"
+                  >
+                    <button
+                      type="button"
+                      data-testid={`step-worked-example-reveal-${exStep.step_index}`}
+                      onClick={() => setWorkedExampleRevealedCount(idx + 1)}
+                      className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]"
+                    >
+                      <span className="min-w-0 truncate">
+                        <InlineMathText text={exStep.title_zh} inlineDisplayMath />
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[var(--primary)]">
+                        <span>{t("Expand")}</span>
+                        <ChevronDown size={13} aria-hidden="true" />
+                      </span>
+                    </button>
+                  </li>
+                );
+              }
+              return (
               <li
                 key={exStep.step_index}
                 className="rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] p-3"
@@ -1587,10 +1656,31 @@ export function StepScaffoldCard({
                   </p>
                 ) : null}
               </li>
-            ))}
+              );
+            })}
           </ol>
-          {workedExample.final_answer_markdown ? (
-            <div className="rounded-[var(--dt-radius-md)] bg-[var(--success-surface)] px-3 py-2 text-[14px] text-[var(--success-foreground)]">
+          {nextExampleStep ? (
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                data-testid="step-worked-example-next-btn"
+                onClick={() =>
+                  setWorkedExampleRevealedCount((c) => Math.min(totalExampleSteps, c + 1))
+                }
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--primary)] bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              >
+                <span>
+                  {t("Continue")} · {t("phase1_ui.stepCard.stepLabel", { index: nextExampleStep.step_index })}
+                </span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+          {allExampleStepsVisible && workedExample.final_answer_markdown ? (
+            <div
+              data-testid="step-worked-example-final-answer"
+              className="rounded-[var(--dt-radius-md)] bg-[var(--success-surface)] px-3 py-2 text-sm text-[var(--success-foreground)]"
+            >
               <Markdown
                 content={workedExample.final_answer_markdown}
                 allowHtml={false}
@@ -1605,15 +1695,16 @@ export function StepScaffoldCard({
                 data-testid="step-remix-variant-btn"
                 disabled={remixLoading}
                 onClick={() => void handleStartRemixVariant()}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--primary)] bg-[var(--accent)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--accent-foreground)] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--primary)] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent-foreground)] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
               >
-                <RefreshCw size={14} className={remixLoading ? "animate-spin" : ""} aria-hidden="true" />
+                <RefreshCw size={14} className={remixLoading ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden="true" />
                 <span>{t("b2b.practice.remixVariant")}</span>
               </button>
             </div>
           ) : null}
         </div>
-      ) : null}
+        );
+      })() : null}
 
       {hasVisualizerHtml ? (
         <div
@@ -1702,53 +1793,129 @@ export function StepScaffoldCard({
         </div>
       ) : null}
 
-      {/* L0 Worked Demo */}
-      {isWorkedDemo ? (
+      {/* L0 Worked Demo — Photomath-style client-side progressive step-by-step reveal */}
+      {isWorkedDemo ? (() => {
+        const totalDemoSteps = localSession.steps.length;
+        const visibleDemoCount =
+          totalDemoSteps <= 1
+            ? totalDemoSteps
+            : Math.min(Math.max(1, demoRevealedCount), totalDemoSteps);
+        const allDemoStepsVisible = visibleDemoCount >= totalDemoSteps;
+        const nextDemoStep = !allDemoStepsVisible ? localSession.steps[visibleDemoCount] : null;
+        return (
         <div className="mt-5 space-y-3" data-testid="step-scaffold-worked-demo">
-          <p className="text-[13px] text-[var(--muted-foreground)]">
-            {t("phase1_ui.stepCard.workedDemoNote")}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-[var(--muted-foreground)]">
+              {t("phase1_ui.stepCard.workedDemoNote")}
+            </p>
+            {totalDemoSteps > 1 ? (
+              <div className="flex items-center gap-2">
+                <span
+                  data-testid="worked-demo-progress"
+                  className="rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]"
+                >
+                  {t("phase1_ui.stepCard.stepProgress", {
+                    current: visibleDemoCount,
+                    total: totalDemoSteps,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  data-testid="worked-demo-toggle-all-btn"
+                  onClick={() =>
+                    setDemoRevealedCount(allDemoStepsVisible ? 1 : totalDemoSteps)
+                  }
+                  className="rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--background)] px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                >
+                  {allDemoStepsVisible ? t("Show less") : t("Show all")}
+                </button>
+              </div>
+            ) : null}
+          </div>
           <ol className="space-y-2.5">
-            {localSession.steps.map((step) => (
+            {localSession.steps.map((step, idx) => {
+              const isVisible = idx < visibleDemoCount;
+              if (!isVisible) {
+                return (
+                  <li
+                    key={step.step_id}
+                    className="rounded-[var(--dt-radius-lg)] border border-dashed border-[var(--border)] bg-[var(--background)]"
+                  >
+                    <button
+                      type="button"
+                      data-testid={`worked-demo-reveal-step-${step.step_index}`}
+                      onClick={() => setDemoRevealedCount(idx + 1)}
+                      className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]"
+                    >
+                      <span>{t("phase1_ui.stepCard.stepLabel", { index: step.step_index })}</span>
+                      <span className="inline-flex items-center gap-1 text-[var(--primary)]">
+                        <span>{t("Expand")}</span>
+                        <ChevronDown size={13} aria-hidden="true" />
+                      </span>
+                    </button>
+                  </li>
+                );
+              }
+              return (
               <li
                 key={step.step_id}
+                data-testid={`worked-demo-step-open-${step.step_index}`}
                 className="rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-3.5"
               >
-                <div className="text-[13px] font-semibold text-[var(--primary)]">
+                <div className="text-xs font-semibold text-[var(--primary)]">
                   {t("phase1_ui.stepCard.stepLabel", { index: step.step_index })}
                 </div>
-                <p className="mt-1 text-[14px] leading-[22px] text-[var(--foreground)]">
+                <p className="mt-1 text-sm leading-6 text-[var(--foreground)]">
                   <InlineMathText text={step.action_zh || step.prompt_zh} />
                 </p>
                 {step.why_zh ? (
-                  <p className="mt-1 text-[13px] text-[var(--foreground-secondary)]">
+                  <p className="mt-1 text-xs text-[var(--foreground-secondary)]">
                     <InlineMathText text={step.why_zh} />
                   </p>
                 ) : null}
                 {step.worked_answer ? (
-                  <div className="mt-2 inline-block rounded-[var(--dt-radius-sm)] bg-[var(--success-surface)] px-2.5 py-1 text-[13px] font-medium text-[var(--success-foreground)]">
+                  <div className="mt-2 inline-block rounded-[var(--dt-radius-sm)] bg-[var(--success-surface)] px-2.5 py-1 text-xs font-medium text-[var(--success-foreground)]">
                     <InlineMathText text={step.worked_answer} inlineDisplayMath />
                   </div>
                 ) : null}
               </li>
-            ))}
+              );
+            })}
           </ol>
-          {onStartMode || onStartPracticeMode ? (
-            <button
-              type="button"
-              data-testid="step-scaffold-start-guided-btn"
-              onClick={() => {
-                if (onStartMode) onStartMode("L1");
-                else onStartPracticeMode?.();
-              }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-4 py-2 text-[14px] font-medium text-[var(--primary-foreground)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-            >
-              <span>{t("phase1_ui.stepCard.startGuidedBtn")}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {nextDemoStep ? (
+              <button
+                type="button"
+                data-testid="worked-demo-next-step-btn"
+                onClick={() =>
+                  setDemoRevealedCount((c) => Math.min(totalDemoSteps, c + 1))
+                }
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--dt-radius-md)] border border-[var(--primary)] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              >
+                <span>
+                  {t("Continue")} · {t("phase1_ui.stepCard.stepLabel", { index: nextDemoStep.step_index })}
+                </span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            ) : null}
+            {onStartMode || onStartPracticeMode ? (
+              <button
+                type="button"
+                data-testid="step-scaffold-start-guided-btn"
+                onClick={() => {
+                  if (onStartMode) onStartMode("L1");
+                  else onStartPracticeMode?.();
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-foreground)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              >
+                <span>{t("phase1_ui.stepCard.startGuidedBtn")}</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
         </div>
-      ) : localSession.completed ? (
+        );
+      })() : localSession.completed ? (
         <div
           data-testid="step-scaffold-completed-banner"
           className="mt-5 rounded-[var(--dt-radius-lg)] border border-[var(--success)] bg-[var(--success-surface)] p-4 text-[var(--success-foreground)]"

@@ -760,11 +760,14 @@ class SocraticDrillService:
                 if erow is not None:
                     committed_entry_id = int(erow["id"])
                     conn.execute(
-                        """INSERT OR IGNORE INTO practice_review_state(
+                        """INSERT INTO practice_review_state(
                             entry_id, is_mistake, first_wrong_at, due_at, interval_days,
                             ease, streak, lapses, review_count, last_review_at, version
-                        ) VALUES (?, 1, ?, ?, 1.0, 2.5, 0, 0, 0, NULL, 1)""",
-                        (committed_entry_id, now, now + DAY),
+                        ) VALUES (?, 1, ?, ?, 1.0, 2.5, 0, 0, 0, NULL, 1)
+                        ON CONFLICT(entry_id) DO UPDATE SET
+                            is_mistake = 1,
+                            due_at = MIN(practice_review_state.due_at, excluded.due_at)""",
+                        (committed_entry_id, now, now),
                     )
                     status_val = "auto_enqueued"
                     decided_at_val = now
@@ -1027,11 +1030,14 @@ class SocraticDrillService:
                 if erow is not None:
                     eid = int(erow["id"])
                     conn.execute(
-                        """INSERT OR IGNORE INTO practice_review_state(
+                        """INSERT INTO practice_review_state(
                             entry_id, is_mistake, first_wrong_at, due_at, interval_days,
                             ease, streak, lapses, review_count, last_review_at, version
-                        ) VALUES (?, 1, ?, ?, 1.0, 2.5, 0, 0, 0, NULL, 1)""",
-                        (eid, now, now + DAY),
+                        ) VALUES (?, 1, ?, ?, 1.0, 2.5, 0, 0, 0, NULL, 1)
+                        ON CONFLICT(entry_id) DO UPDATE SET
+                            is_mistake = 1,
+                            due_at = MIN(practice_review_state.due_at, excluded.due_at)""",
+                        (eid, now, now),
                     )
                     entry_ids.append(eid)
                     item.routed_destination = "fsrs_opt_in"
