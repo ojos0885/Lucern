@@ -8,13 +8,13 @@ from deeptutor.services.session.turns.executor import _format_answer_bands
 
 def test_format_answer_bands_guides_general_qa_without_material():
     zh_prompt = _format_answer_bands(has_material=False, user_text="什么是梯度下降？", language="zh")
-    assert "[!KEY]" in zh_prompt
+    assert "<details>" in zh_prompt
     assert "不要编造 `[原文]`" in zh_prompt
 
     en_prompt = _format_answer_bands(
         has_material=False, user_text="Explain gradient descent intuitively", language="en"
     )
-    assert "[!KEY]" in en_prompt
+    assert "<details>" in en_prompt
     assert "Never fabricate" in en_prompt
 
 

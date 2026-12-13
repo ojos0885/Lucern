@@ -862,10 +862,22 @@ const BRIDGE_SCRIPT =
             cleanState[k] = v.slice(0, 80);
             count++;
           } else if (Array.isArray(v)) {
-            cleanState[k] = v.slice(0, 6).map(function (item) {
-              return typeof item === "number" || typeof item === "boolean" ? item : String(item).slice(0, 24);
-            });
-            count++;
+            var arr = [];
+            for (var j = 0; j < v.length && arr.length < 6; j++) {
+              var item = v[j];
+              if (typeof item === "number" && isFinite(item)) {
+                arr.push(item);
+              } else if (typeof item === "boolean") {
+                arr.push(item);
+              } else if (typeof item === "string") {
+                var cleanItem = item.replace(/[\r\n\t]+/g, " ").trim().slice(0, 24);
+                if (cleanItem) arr.push(cleanItem);
+              }
+            }
+            if (arr.length > 0) {
+              cleanState[k] = arr;
+              count++;
+            }
           }
         }
         if (count > 0) payload.state = cleanState;

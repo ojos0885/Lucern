@@ -37,6 +37,14 @@ _INLINE_VISUAL_BRIDGE_GUIDE_ZH = (
 )
 
 
+def _is_offline_mode() -> bool:
+    return os.environ.get("LUCERN_OFFLINE_MODE", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+
+
 def _validate_and_build_envelope(
     *,
     context: UnifiedContext,
@@ -51,6 +59,18 @@ def _validate_and_build_envelope(
     language: str = "",
 ) -> tuple[VisualizationEnvelope | None, dict[str, Any], ToolResult | None]:
     """Shared validation, geom_interceptor repair audit, and envelope builder."""
+    if _is_offline_mode() and visualizer_id == "geogebra":
+        return (
+            None,
+            {},
+            ToolResult(
+                content=(
+                    "Visualizer 'geogebra' is disabled in offline mode. "
+                    "Use an offline visualizer such as 'html' (lucern.geom.v1) or 'svg'."
+                ),
+                success=False,
+            ),
+        )
     if allowed_visualizers and visualizer_id not in allowed_visualizers:
         allowed_csv = ", ".join(allowed_visualizers)
         return (
@@ -265,6 +285,8 @@ class SubmitVisualizationTool(BaseTool):
 class VisualizeGuideTool(BaseTool):
     """On-demand authoring spec loader (lazy-loads rules to keep normal chat lean)."""
 
+    untrusted_output: bool = False
+
     def get_prompt_hints(self, language: str = "en"):
         return load_prompt_hints(self.name, language=language)
 
@@ -304,11 +326,7 @@ class VisualizeGuideTool(BaseTool):
         lang = str(kwargs.get("_language") or "en").lower()
         zh = lang.startswith("zh")
         kind = str(kwargs.get("kind") or "auto").strip().lower() or "auto"
-        offline = os.environ.get("LUCERN_OFFLINE_MODE", "").strip().lower() in {
-            "1",
-            "true",
-            "yes",
-        }
+        offline = _is_offline_mode()
 
         bridge_guide = _INLINE_VISUAL_BRIDGE_GUIDE_ZH if zh else _INLINE_VISUAL_BRIDGE_GUIDE_EN
 
@@ -380,6 +398,8 @@ class VisualizeGuideTool(BaseTool):
 class ShowInlineVisualTool(BaseTool):
     """Embed one validated interactive visual alongside prose in ordinary chat."""
 
+    untrusted_output: bool = False
+
     def get_prompt_hints(self, language: str = "en"):
         return load_prompt_hints(self.name, language=language)
 
@@ -417,11 +437,15 @@ class ShowInlineVisualTool(BaseTool):
                 ToolParameter(
                     name="description",
                     type="string",
+                    required=False,
+                    default="",
                     description="One sentence guiding what the learner can tweak or notice.",
                 ),
                 ToolParameter(
                     name="alt_text",
                     type="string",
+                    required=False,
+                    default="",
                     description="Accessible text summary of the visual content.",
                 ),
                 ToolParameter(

@@ -2270,9 +2270,9 @@ class TurnExecutor:
                     )
                 elif fsm_decision.stage == "one_bite_step":
                     turn_pedagogy_parts.append(
-                        f"继续自然往下讲第 {fsm_decision.one_bite_step_index} 步：只把眼前这一个关键点说透（正文约 200 字以内，不含公式），结尾顺手问一句听懂没有；文末附 `<<pace-meta {{\"has_more\": true, \"next_label\": \"继续第 {fsm_decision.one_bite_step_index + 1} 步\"}}>>`（若已讲完则设 `\"has_more\": false`）。"
+                        f"一次一小块，继续自然讲第 {fsm_decision.one_bite_step_index} 步：只把眼前这一个关键点说透（正文约 200 字以内，不含公式），结尾顺手问一句听懂没有；文末附 `<<pace-meta {{\"has_more\": true, \"next_label\": \"继续第 {fsm_decision.one_bite_step_index + 1} 步\"}}>>`（若已讲完则设 `\"has_more\": false`）。"
                         if turn_lang.startswith("zh")
-                        else f"Continue naturally with step {fsm_decision.one_bite_step_index}: explain just this one key idea cleanly (~150 words excluding math) and check in briefly; append `<<pace-meta {{\"has_more\": true, \"next_label\": \"Continue step {fsm_decision.one_bite_step_index + 1}\"}}>>` (set `\"has_more\": false` on the final step)."
+                        else f"One-Bite Step {fsm_decision.one_bite_step_index}: continue naturally with just this one key idea (~150 words excluding math) and check in briefly; append `<<pace-meta {{\"has_more\": true, \"next_label\": \"Continue step {fsm_decision.one_bite_step_index + 1}\"}}>>` (set `\"has_more\": false` on the final step)."
                     )
                 elif cognitive_lens is not None:
                     from deeptutor.reading.cognitive_lenses import (
@@ -3826,19 +3826,19 @@ def _format_answer_bands(
         if not enable_details_fold:
             return (
                 "自然短段直接讲解（每段 2–3 句），关键公式用独立 `$$ ... $$` 块并紧随一句白话解释；"
-                "未挂载教材时绝不编造 `[原文]` 标签或页码。"
+                "未挂载教材时不要编造 `[原文]` 标签或页码。"
                 if zh
-                else "Explain in natural short paragraphs (2–3 sentences each), placing key equations in standalone `$$ ... $$` blocks with a quick plain-language note; "
-                "never fabricate `[原文]` excerpts or page citations without attached materials."
+                else "Explain in natural short paragraphs (2–3 sentences each), placing key equations in standalone `$$ ... $$` blocks with a quick plain-language note. "
+                "Never fabricate `[原文]` excerpts or page citations without attached materials."
             )
         return (
             "用自然口语短段直接把核心直觉和结论讲清（每段 2–3 句，不硬塞小标题或套话）；"
-            "关键公式用独立 `$$ ... $$` 块配一句白话释义，未挂载教材时绝不编造 `[原文]` 标签或页码。"
+            "关键公式用独立 `$$ ... $$` 块配一句白话释义，未挂载教材时不要编造 `[原文]` 标签或页码。"
             "若涉及多步推导或可验证的练习，可把详细演算收进可点开的分步折叠块 "
             "`<details><summary>展开逐步推导</summary>分步过程</details>`，让正文清爽好读。"
             if zh
             else "Lead directly with natural short paragraphs (2–3 sentences each, no boilerplate headings or filler); "
-            "put key equations in standalone `$$ ... $$` blocks with a one-line plain note, and never fabricate `[原文]` tags or page citations without attached materials. "
+            "put key equations in standalone `$$ ... $$` blocks with a one-line plain note. Never fabricate `[原文]` tags or page citations without attached materials. "
             "When a multi-step derivation or quick self-check helps, tuck the detailed steps into an expandable block "
             "`<details><summary>Show step-by-step walkthrough</summary>step-by-step work</details>` so the main prose stays clean."
         )

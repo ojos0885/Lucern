@@ -666,7 +666,8 @@ export function extractMessageSegments(
       if (inlineVisualResult) {
         const toolCallId =
           (event as { tool_call_id?: string }).tool_call_id ??
-          (typeof meta.tool_call_id === "string" ? meta.tool_call_id : null);
+          (typeof meta.tool_call_id === "string" ? meta.tool_call_id : null) ??
+          (typeof meta.call_id === "string" ? meta.call_id : null);
         const vizCardKey = toolCallId
           ? `inline_visual:${toolCallId}`
           : `inline_visual:${inlineVisualResult.render_type}:${!isManimResult(inlineVisualResult) ? inlineVisualResult.presentation.title : ""}:${seq}`;
@@ -734,7 +735,7 @@ export function extractMessageSegments(
         (typeof meta.call_id === "string" ? meta.call_id : null);
       const nonVisualCallKey = askUserCallKey(nonVisualCallId);
       const nonVisualToolName = String(
-        meta.tool_name ?? (event as { tool_name?: string }).tool_name ?? "",
+        meta.tool_name ?? meta.tool ?? (event as { tool_name?: string }).tool_name ?? "",
       );
       if (nonVisualCallKey !== null && inlineVisualDraftsByCall.has(nonVisualCallKey)) {
         const failedIdx = inlineVisualDraftsByCall.get(nonVisualCallKey)!;

@@ -599,3 +599,161 @@ async def test_show_inline_visual_resets_repair_attempts_between_visuals_and_res
     assert v2_r3.metadata["honest_degradation"] is True
     degraded_html = str(v2_r3.metadata["inline_visual"]["payload"]["data"])
     assert "几何验证未通过" not in degraded_html
+
+
+@pytest.mark.asyncio
+async def test_inline_visual_tools_are_trusted_internal_outputs_and_do_not_taint_turn() -> None:
+    """visualize_guide and show_inline_visual must never falsely taint TurnTrust on clean turns."""
+    from deeptutor.runtime.agentic.tool_dispatch import (
+        dispatch_tool_calls,
+        is_trusted_internal_output_tool,
+    )
+    from deeptutor.runtime.registry import ToolRegistry
+    from deeptutor.runtime.stream_bus import StreamBus
+
+    guide_tool = VisualizeGuideTool()
+    show_tool = ShowInlineVisualTool()
+    assert guide_tool.untrusted_output is False
+    assert show_tool.untrusted_output is False
+    assert is_trusted_internal_output_tool("visualize_guide", guide_tool) is True
+    assert is_trusted_internal_output_tool("show_inline_visual", show_tool) is True
+    assert is_trusted_internal_output_tool("visualize_guide") is True
+    assert is_trusted_internal_output_tool("show_inline_visual") is True
+
+    reg = ToolRegistry()
+    reg.register(guide_tool)
+    reg.register(show_tool)
+    ctx = UnifiedContext(user_message="Draw a damped oscillator", language="en", metadata={})
+    stream = StreamBus()
+    viz_reg = get_visualizer_registry()
+
+    valid_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">'
+        "<title>Line</title><desc>Segment</desc>"
+        '<line x1="0" y1="30" x2="120" y2="30" stroke="currentColor" /></svg>'
+    )
+    outcome = await dispatch_tool_calls(
+        tool_calls=[
+            {"id": "call_vg_1", "name": "visualize_guide", "arguments": '{"kind": "auto"}'},
+            {
+                "id": "call_iv_1",
+                "name": "show_inline_visual",
+                "arguments": json.dumps(
+                    {
+                        "title": "Trust Test SVG",
+                        "visualizer": "svg",
+                        "payload": valid_svg,
+                    }
+                ),
+            },
+        ],
+        registry=reg,
+        context=ctx,
+        stream=stream,
+        source="chat",
+        stage="exploring",
+        iteration_index=1,
+        kwarg_augmenter=lambda _name, kwargs, _ctx: {
+            **kwargs,
+            "_visualize_context": ctx,
+            "_visualizer_registry": viz_reg,
+            "_language": "en",
+        },
+    )
+    assert ctx.runtime.trust.turn_tainted_by_untrusted_data is False
+    assert len(outcome.tool_messages) == 2
+    assert "_untrusted_nonce" not in outcome.tool_messages[0]
+    assert "_untrusted_nonce" not in outcome.tool_messages[1]
+    assert "<!doctype html>" in outcome.tool_messages[0]["content"].lower()
+    assert "rendered as svg" in outcome.tool_messages[1]["content"].lower()
+
+
+def test_chinese_bie_in_qubie_is_not_falsely_blocked() -> None:
+    """'区别...画个交互图' contains '别' inside '区别' and must NOT trigger opt-out."""
+    from deeptutor.visualizers.inline_gating import has_explicit_visual_request
+
+    prompt = "欠阻尼、临界阻尼和过阻尼的振动曲线有什么区别？可以边讲边画个交互图让我调阻尼系数吗？"
+    assert has_explicit_visual_request(prompt) is True
+    decision = resolve_inline_visuals_gate(
+        UnifiedContext(user_message=prompt, metadata={"_model_tier": "frontier"})
+    )
+    assert decision.enabled is True
+    assert decision.reason == "frontier_default"
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "别给我画图，直接讲原理",
+        "不用配图，纯文字解释一下",
+        "don't draw a diagram, just explain gradient descent",
+        "do not visualize this, keep it in plain text",
+        "without any diagram, explain Bayes theorem",
+    ],
+)
+@pytest.mark.parametrize("tier", ["frontier", "local_7b_14b"])
+def test_negated_visual_requests_never_trigger_inline_visuals(prompt: str, tier: str) -> None:
+    """Explicit negations override both frontier default and local explicit-request triggers."""
+    from deeptutor.visualizers.inline_gating import has_explicit_visual_request
+
+    assert has_explicit_visual_request(prompt) is False
+    decision = resolve_inline_visuals_gate(
+        UnifiedContext(user_message=prompt, metadata={"_model_tier": tier})
+    )
+    assert decision.enabled is False
+    assert decision.reason == "disabled_user_text_only"
+
+
+def test_why_dont_we_draw_is_not_falsely_blocked() -> None:
+    """Conversational suggestion 'Why don't we draw a diagram?' still counts as explicit request."""
+    from deeptutor.visualizers.inline_gating import has_explicit_visual_request
+
+    prompt = "Why don't we draw a diagram to compare damped vs critically damped oscillations?"
+    assert has_explicit_visual_request(prompt) is True
+    decision = resolve_inline_visuals_gate(
+        UnifiedContext(user_message=prompt, metadata={"_model_tier": "local_7b_14b"})
+    )
+    assert decision.enabled is True
+    assert decision.reason == "local_explicit_request"
+
+
+@pytest.mark.asyncio
+async def test_show_inline_visual_allows_optional_metadata_and_blocks_geogebra_offline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """description/alt_text are optional in schema, and offline mode rejects geogebra consistently."""
+    tool = ShowInlineVisualTool()
+    schema = tool.get_definition().to_openai_schema()
+    required_fields = set(schema["function"]["parameters"]["required"])
+    assert {"title", "visualizer", "payload"}.issubset(required_fields)
+    assert "description" not in required_fields
+    assert "alt_text" not in required_fields
+
+    reg = get_visualizer_registry()
+    ctx = UnifiedContext(user_message="Show triangle", language="en", metadata={})
+    valid_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">'
+        "<title>Line</title><desc>Segment</desc>"
+        '<line x1="0" y1="30" x2="120" y2="30" stroke="currentColor" /></svg>'
+    )
+    ok_res = await tool.execute(
+        visualizer="svg",
+        title="Minimal SVG",
+        payload=valid_svg,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert ok_res.success is True
+
+    monkeypatch.setenv("LUCERN_OFFLINE_MODE", "1")
+    offline_res = await tool.execute(
+        visualizer="geogebra",
+        title="Offline GGB",
+        payload='{"commands":["A=(0,0)"]}',
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert offline_res.success is False
+    assert "offline mode" in offline_res.content.lower()

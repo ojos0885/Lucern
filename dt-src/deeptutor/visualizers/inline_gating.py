@@ -48,6 +48,16 @@ _EXPLICIT_VISUAL_RE = re.compile(
     re.IGNORECASE,
 )
 
+_USER_TEXT_ONLY_RE = re.compile(
+    r"(?:(?:不要|不用|无需|不必|不需要|千万别)(?:给我|帮我|再|去|用)?(?:画图|画|配图|图解|可视化|交互图|插图|示意图)|"
+    r"(?:^|[\s，,。；;！!？?（(：:、])别(?:给我|帮我|再|去)?(?:画图|画|配图|图解|可视化|交互图|插图|示意图)|"
+    r"纯文字|只(?:需要|用|给|要).{0,6}(?:文字|一句话|纯文本)|"
+    r"\b(?:no|without(?:\s+any)?)\s+(?:diagram|visual|chart|plot|figure|graph|sketch|drawing)s?\b|"
+    r"\b(?:plain\s+)?text\s+only\b|"
+    r"\b(?:don['’]?t|do\s+not)\s+(?:draw|plot|visuali[sz]e|sketch|make|show|generate|create|add|include)\b)",
+    re.IGNORECASE,
+)
+
 _PURE_TEXT_LOOKUP_RE = re.compile(
     r"(?:第几页|在哪一?页|页码是多少|哪个章节|哪一节|公式号是多少|式\s*[（(]\s*\d+|"
     r"校对.{0,12}(?:错字|语病|格式)|润色这段|翻译(?:一下|成|为)|只(?:需要|用|给).{0,6}(?:文字|一句话)|"
@@ -84,7 +94,7 @@ class InlineVisualGateDecision:
 def has_explicit_visual_request(text: str) -> bool:
     """Return True when the learner explicitly asks for a diagram/visual/interactive demo."""
     cleaned = str(text or "").strip()
-    if not cleaned:
+    if not cleaned or _USER_TEXT_ONLY_RE.search(cleaned):
         return False
     return bool(_EXPLICIT_VISUAL_RE.search(cleaned))
 
@@ -185,11 +195,7 @@ def resolve_inline_visuals_gate(
     )
 
     # Explicit "don't draw / text only" overrides everything.
-    if re.search(
-        r"不要画图|不用画图|别画图|\bno\s+(?:diagram|visual|chart|plot|figure)s?\b|\btext\s+only\b",
-        user_text,
-        re.IGNORECASE,
-    ):
+    if _USER_TEXT_ONLY_RE.search(user_text):
         return InlineVisualGateDecision(
             enabled=False,
             tier=tier,

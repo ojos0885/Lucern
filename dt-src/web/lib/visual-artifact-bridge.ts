@@ -57,8 +57,16 @@ export function sanitizeVisualState(
     } else if (Array.isArray(rawVal)) {
       const flat = rawVal
         .slice(0, 6)
-        .filter((v) => typeof v === "number" || typeof v === "string" || typeof v === "boolean")
-        .map((v) => String(v).trim())
+        .map((v): string => {
+          if (typeof v === "number") {
+            return Number.isFinite(v) ? String(Number(v.toFixed(4))) : "";
+          }
+          if (typeof v === "boolean") return String(v);
+          if (typeof v === "string") {
+            return v.replace(/[\r\n\t]+/g, " ").trim();
+          }
+          return "";
+        })
         .filter(Boolean)
         .join(", ")
         .slice(0, MAX_VALUE_CHARS);

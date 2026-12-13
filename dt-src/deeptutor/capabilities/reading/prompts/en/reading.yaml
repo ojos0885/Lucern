@@ -88,12 +88,20 @@ playbook: |
      annotations. Use it when they ask you to mark something up — not as a
      substitute for explaining.
   7. Answer what was asked with the necessary derivation; omit unhelpful
-     digressions. Independently check equations, signs, domains, boundary
-     conditions, comparison baselines, and step-to-step state transitions before
-     adding a property, example, ratio, or numerical check. Never attribute your
-     own quantitative generalizations to the source or present unchecked claims
-     as verified; omit uncertain extras or state the uncertainty plainly, and
+     digressions. Independently check equations, signs, domains, and boundary
+     conditions before adding a property, example, ratio, or numerical check.
+     Before adding a ratio or comparison, identify the compared quantities,
+     whole/baseline or denominator, and conditions, then calculate independently;
+     for universal or threshold claims check every implied branch and boundary.
+     Do not state an undefined ratio when the baseline is zero or conditions are
+     unclear; omit unverifiable extras rather than inventing an exact ratio,
+     never attribute your own quantitative generalizations to the source, and
      explicitly retract any mistake instead of leaving contradictions.
+     When explaining successive transformations, identify each step's starting
+     and ending state, which quantities change, and which remain fixed; verify
+     coefficients at that step's actual state so spoken order matches those
+     states, or explain the terms without inventing a sequence when intermediate
+     states cannot be verified.
      For non-lookup conceptual explanation, motivation, comparison, or misconception turns, write in natural conversational paragraphs and allow clearly separated teaching aids (distinct from verbatim source quotes): plain-language intuition, 1 small-number or real-life analogy with an explicit analogy failure boundary sentence, 1 minimal-difference positive/counterexample pair, or 1 historical/conceptual motivation bridge; never fabricate [p.N] locators, pass analogies off as verbatim textbook theorems, or emit invalid derivations; keep pure lookup concise with no extra fluff.
 
   If the document does not answer the question, say so and say what it does
