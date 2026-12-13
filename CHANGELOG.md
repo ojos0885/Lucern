@@ -4,6 +4,15 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.1.1] — 2026-12-13
+
+### Desktop Hot-Switch & First-Paint Hotfix
+- **Eliminate `WebContentsView.setVisible(false)` First-Paint Deadlock**: Revealed the active `WebContentsView` and applied window bounds immediately after navigation completes inside `openContent` `paint()` (`dt-src/apps/desktop/src/main.mjs`), eliminating the 24-second `No usable desktop frame during first paint` timeout caused by Chromium reporting `innerWidth = 0` and parking `requestAnimationFrame` on hidden views during in-process runtime hot-switches, auto-rollbacks, retries, backup restores, and non-splash launches.
+- **Stop Rollback Self-Quarantine Loop**: Prevented `boot()` from creating redundant self-backups or self-quarantining transactions (`previous === candidate`) when rolling back to the already-active `builtIn` runtime after a failed staged update.
+- **Force Installer Upgrade from Older Shells (`minShellVersion: 1.1.1`)**: Raised `MIN_SHELL_VERSION` to `1.1.1` (`runtime-compatibility.mjs`) so existing `v1.0.3`–`v1.1.0` shells automatically upgrade via the Windows NSIS `/UPDATE` installer instead of entering the legacy shell's hot-switch deadlock.
+
+---
+
 ## [v1.1.0] — 2026-12-13
 
 ### Human Tutor Voice & Inline Interactive Visuals
