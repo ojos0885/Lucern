@@ -231,189 +231,205 @@ export function ReviewFeedback({
           compact
         />
       )}
-      {/* R80 P0-2 Progressive Disclosure: fold multi-tool diagnosis behind 1 clean drawer */}
+      {/* Wave 2: 1-click wrong-answer isomorphic transfer on surface (above deep-diagnosis fold) */}
       {correct === false && (() => {
         const isStubbornMiss = (question?.state?.lapses ?? 0) >= 2 || confidence === 'certain'
-        const shouldAutoOpen = Boolean(
-          isStubbornMiss || checkPrereqRootCause || (question?.state?.lapses ?? 0) >= 4 || activeRemediation !== 'none',
-        )
         const effectiveTool =
           activeRemediation !== 'none'
             ? activeRemediation
             : isStubbornMiss
               ? 'ladder'
               : 'none'
+        const shouldAutoOpen = Boolean(
+          isStubbornMiss ||
+            checkPrereqRootCause ||
+            (question?.state?.lapses ?? 0) >= 4 ||
+            activeRemediation === 'ladder' ||
+            activeRemediation === 'micro',
+        )
+        const transferOpen = effectiveTool === 'transfer'
         return (
-          <details
-            data-testid="deep-diagnosis-drawer"
-            open={shouldAutoOpen ? true : undefined}
-            className="group rounded-xl border border-border/80 bg-muted/20"
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground">
-              <span>{t('r80.deepDiagnosisTitle')}</span>
-              <ChevronDown size={14} aria-hidden="true" className="transition group-open:rotate-180" />
-            </summary>
-            <div className="space-y-3 border-t border-border/60 p-3.5">
-              {/* Upstream prerequisite root-cause diagnosis */}
-              {checkPrereqRootCause && (
-                <div
-                  data-testid="prereq-root-cause-banner"
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-info/35 bg-info-surface px-3.5 py-2.5 text-xs"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="flex items-center gap-1.5 font-semibold text-info-foreground">
-                      <GitBranch size={13.5} aria-hidden="true" />
-                      <span>
-                        {t('closedLoop.prereqRootCauseTitle', {
-                          prereq: checkPrereqRootCause.prereq_kp_name,
-                          pct: Math.round(checkPrereqRootCause.prereq_mastery * 100),
-                        })}
-                      </span>
-                    </p>
-                    <div className="text-foreground/85 [&_p]:mb-0">
-                      <Markdown learningTextSize={14} variant="compact" content={checkPrereqRootCause.causal_bridge} allowHtml={false} />
-                    </div>
-                  </div>
-                  <Link
-                    href={scopedUrl(`/learning/mastery/${encodeURIComponent(checkPrereqRootCause.path_id)}`, workspaceId)}
-                    data-testid="prereq-root-cause-link"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground hover:opacity-95"
-                  >
-                    <span>{t('closedLoop.prereqRootCausePatchBtn')}</span>
-                    <ArrowRight size={11.5} aria-hidden="true" />
-                  </Link>
-                </div>
+          <div className="space-y-2.5">
+            <div
+              data-testid="wrong-answer-quick-transfer-bar"
+              className="flex flex-wrap items-center gap-2 text-xs"
+            >
+              <button
+                type="button"
+                data-testid="open-isomorphic-transfer-btn"
+                aria-expanded={transferOpen}
+                onClick={() => setActiveRemediation(transferOpen ? 'none' : 'transfer')}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-medium transition-colors ${
+                  transferOpen
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-primary/35 bg-primary/10 text-foreground hover:border-primary hover:text-primary'
+                }`}
+              >
+                <Sparkles size={13} className="text-primary" aria-hidden="true" />
+                <span>{t('closedLoop.remediationTransferBtn')}</span>
+              </button>
+              {ladderCleared && (
+                <span className="rounded-full bg-success-surface px-2 py-0.5 text-xs font-medium text-success-foreground">
+                  {t('closedLoop.ladderClearedPill')}
+                </span>
               )}
-              {/* Anki V3 Leech Scalpel (lapses >= 4) */}
-              {(question?.state?.lapses ?? 0) >= 4 && (
-                <div
-                  data-testid="leech-scalpel-banner"
-                  className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-2.5 text-xs"
-                >
-                  <div className="flex min-w-0 flex-1 items-start gap-2">
-                    <AlertTriangle size={14} className="mt-0.5 shrink-0 text-destructive" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <p className="font-semibold text-destructive">
-                        {t('closedLoop.leechAlertTitle', { count: question?.state?.lapses ?? 4 })}
+            </div>
+            {transferOpen && (
+              <div data-testid="wrong-answer-isomorphic-panel">
+                <SymPyIsomorphicVariantPanel
+                  key={`transfer-${id}`}
+                  entryId={id}
+                  misconceptionCode={checkMisconception?.code}
+                  assessmentModality={effectiveModality}
+                  workspaceId={workspaceId}
+                  language={i18n.language}
+                  onVerdictChange={setTransferVerdict}
+                />
+              </div>
+            )}
+            <details
+              data-testid="deep-diagnosis-drawer"
+              open={shouldAutoOpen ? true : undefined}
+              className="group rounded-xl border border-border/80 bg-muted/20"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+                <span>{t('r80.deepDiagnosisTitle')}</span>
+                <ChevronDown size={14} aria-hidden="true" className="transition group-open:rotate-180" />
+              </summary>
+              <div className="space-y-3 border-t border-border/60 p-3.5">
+                {/* Upstream prerequisite root-cause diagnosis */}
+                {checkPrereqRootCause && (
+                  <div
+                    data-testid="prereq-root-cause-banner"
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-info/35 bg-info-surface px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="flex items-center gap-1.5 font-semibold text-info-foreground">
+                        <GitBranch size={13.5} aria-hidden="true" />
+                        <span>
+                          {t('closedLoop.prereqRootCauseTitle', {
+                            prereq: checkPrereqRootCause.prereq_kp_name,
+                            pct: Math.round(checkPrereqRootCause.prereq_mastery * 100),
+                          })}
+                        </span>
                       </p>
-                      <p className="mt-0.5 text-muted-foreground">
-                        {t('closedLoop.leechAlertBody')}
-                      </p>
+                      <div className="text-foreground/85 [&_p]:mb-0">
+                        <Markdown learningTextSize={14} variant="compact" content={checkPrereqRootCause.causal_bridge} allowHtml={false} />
+                      </div>
+                    </div>
+                    <Link
+                      href={scopedUrl(`/learning/mastery/${encodeURIComponent(checkPrereqRootCause.path_id)}`, workspaceId)}
+                      data-testid="prereq-root-cause-link"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-95"
+                    >
+                      <span>{t('closedLoop.prereqRootCausePatchBtn')}</span>
+                      <ArrowRight size={11.5} aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
+                {/* Anki V3 Leech Scalpel (lapses >= 4) */}
+                {(question?.state?.lapses ?? 0) >= 4 && (
+                  <div
+                    data-testid="leech-scalpel-banner"
+                    className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="flex min-w-0 flex-1 items-start gap-2">
+                      <AlertTriangle size={14} className="mt-0.5 shrink-0 text-destructive" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-destructive">
+                          {t('closedLoop.leechAlertTitle', { count: question?.state?.lapses ?? 4 })}
+                        </p>
+                        <p className="mt-0.5 text-muted-foreground">
+                          {t('closedLoop.leechAlertBody')}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {sourceMaterialHref && (
+                        <Link
+                          href={sourceMaterialHref}
+                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+                        >
+                          <BookOpen size={11.5} aria-hidden="true" />
+                          <span>{t('closedLoop.leechRereadSourceBtn')}</span>
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        data-testid="leech-suspend-btn"
+                        disabled={busy || leechSuspending}
+                        onClick={() => void handleSuspendLeech()}
+                        className="inline-flex items-center gap-1 rounded-lg border border-destructive/35 bg-background px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-45"
+                      >
+                        <PauseCircle size={11.5} aria-hidden="true" />
+                        <span>{t('closedLoop.leechSuspendBtn')}</span>
+                      </button>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {sourceMaterialHref && (
-                      <Link
-                        href={sourceMaterialHref}
-                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted"
-                      >
-                        <BookOpen size={11.5} aria-hidden="true" />
-                        <span>{t('closedLoop.leechRereadSourceBtn')}</span>
-                      </Link>
-                    )}
+                )}
+                {/* Tiered single-focus scaffolding */}
+                <div className="space-y-2.5" data-testid="tiered-remediation-zone">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
                     <button
                       type="button"
-                      data-testid="leech-suspend-btn"
-                      disabled={busy || leechSuspending}
-                      onClick={() => void handleSuspendLeech()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-destructive/35 bg-background px-2.5 py-1 text-[11px] font-medium text-destructive hover:bg-destructive/10 disabled:opacity-45"
+                      data-testid="open-stepdown-ladder-btn"
+                      onClick={() => setActiveRemediation(effectiveTool === 'ladder' ? 'none' : 'ladder')}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition ${
+                        effectiveTool === 'ladder'
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
+                      }`}
                     >
-                      <PauseCircle size={11.5} aria-hidden="true" />
-                      <span>{t('closedLoop.leechSuspendBtn')}</span>
+                      <Layers size={12.5} aria-hidden="true" />
+                      <span>
+                        {isStemSymbolic
+                          ? t('closedLoop.remediationStepDownBtn')
+                          : t('closedLoop.remediationReasoningBreakdownBtn')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="open-micro-remediation-btn"
+                      onClick={() => setActiveRemediation(effectiveTool === 'micro' ? 'none' : 'micro')}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition ${
+                        effectiveTool === 'micro'
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
+                      }`}
+                    >
+                      <Sparkles size={12.5} aria-hidden="true" />
+                      <span>{t('closedLoop.remediationMicroBtn')}</span>
                     </button>
                   </div>
-                </div>
-              )}
-              {/* Tiered single-focus scaffolding */}
-              <div className="space-y-2.5" data-testid="tiered-remediation-zone">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <button
-                    type="button"
-                    data-testid="open-stepdown-ladder-btn"
-                    onClick={() => setActiveRemediation(effectiveTool === 'ladder' ? 'none' : 'ladder')}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition ${
-                      effectiveTool === 'ladder'
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-                    }`}
-                  >
-                    <Layers size={12.5} aria-hidden="true" />
-                    <span>
-                      {isStemSymbolic
-                        ? t('closedLoop.remediationStepDownBtn')
-                        : t('closedLoop.remediationReasoningBreakdownBtn')}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="open-micro-remediation-btn"
-                    onClick={() => setActiveRemediation(effectiveTool === 'micro' ? 'none' : 'micro')}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition ${
-                      effectiveTool === 'micro'
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-                    }`}
-                  >
-                    <Sparkles size={12.5} aria-hidden="true" />
-                    <span>{t('closedLoop.remediationMicroBtn')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="open-isomorphic-transfer-btn"
-                    onClick={() => setActiveRemediation(effectiveTool === 'transfer' ? 'none' : 'transfer')}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition ${
-                      effectiveTool === 'transfer'
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-                    }`}
-                  >
-                    <span>{t('closedLoop.remediationTransferBtn')}</span>
-                  </button>
-                  {ladderCleared && (
-                    <span className="rounded-full bg-success-surface px-2 py-0.5 text-[11px] font-medium text-success-foreground">
-                      {t('closedLoop.ladderClearedPill')}
-                    </span>
+                  {effectiveTool === 'ladder' && (
+                    <div data-testid="stubborn-stepdown-ladder">
+                      <WorkedExampleLadderCard
+                        key={`ladder-${id}`}
+                        userPrompt={entry.question}
+                        assistantAnswer={reference?.explanation || reference?.correct_answer || ''}
+                        kcId={entry.knowledge_point_id || ''}
+                        kcLabel={entry.knowledge_point_id || entry.section_title || ''}
+                        materialId={entry.material_id || ''}
+                        assessmentModality={effectiveModality}
+                        autoStart
+                        onClose={() => setActiveRemediation('none')}
+                        onCompleted={() => setLadderCleared(true)}
+                      />
+                    </div>
+                  )}
+                  {effectiveTool === 'micro' && (
+                    <TargetedMicroRemediationCard
+                      key={`remed-${id}`}
+                      entryId={id}
+                      wrongAnswer={answer}
+                      workspaceId={workspaceId}
+                      autoStart
+                    />
                   )}
                 </div>
-                {effectiveTool === 'ladder' && (
-                  <div data-testid="stubborn-stepdown-ladder">
-                    <WorkedExampleLadderCard
-                      key={`ladder-${id}`}
-                      userPrompt={entry.question}
-                      assistantAnswer={reference?.explanation || reference?.correct_answer || ''}
-                      kcId={entry.knowledge_point_id || ''}
-                      kcLabel={entry.knowledge_point_id || entry.section_title || ''}
-                      materialId={entry.material_id || ''}
-                      assessmentModality={effectiveModality}
-                      autoStart
-                      onClose={() => setActiveRemediation('none')}
-                      onCompleted={() => setLadderCleared(true)}
-                    />
-                  </div>
-                )}
-                {effectiveTool === 'micro' && (
-                  <TargetedMicroRemediationCard
-                    key={`remed-${id}`}
-                    entryId={id}
-                    wrongAnswer={answer}
-                    workspaceId={workspaceId}
-                    autoStart
-                  />
-                )}
-                {effectiveTool === 'transfer' && (
-                  <SymPyIsomorphicVariantPanel
-                    key={`transfer-${id}`}
-                    entryId={id}
-                    misconceptionCode={checkMisconception?.code}
-                    assessmentModality={effectiveModality}
-                    workspaceId={workspaceId}
-                    language={i18n.language}
-                    onVerdictChange={setTransferVerdict}
-                  />
-                )}
               </div>
-            </div>
-          </details>
+            </details>
+          </div>
         )
       })()}
       {/* Lucky guess verification: single-focus isomorphic check */}
@@ -459,9 +475,9 @@ export function ReviewFeedback({
               type="button"
               data-testid="review-open-web-ai-relay-btn"
               onClick={() => setRelayOpen(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 text-[12.5px] font-medium text-[var(--muted-foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
             >
-              <Sparkles size={13.5} aria-hidden="true" />
+              <Sparkles size={12.5} aria-hidden="true" />
               <span>
                 {t('v1_1_triage.relay.openTriggerBtn', {
                   defaultValue: '免 Key 网页 AI 接力',
