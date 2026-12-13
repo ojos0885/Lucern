@@ -34,7 +34,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":2.0}
+        "default_params": {
+          "fn_type": "coord",
+          "k": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -43,7 +46,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t01",
-      "name_zh": "综合分母非零与偶次根号非负求自变量取值范围",
+      "name_zh": "分母非零与偶次根式被开方数非负，结合实际条件确定自变量取值范围",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -73,7 +76,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.48}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.48
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -110,7 +116,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.35}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.35
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -148,7 +157,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":-2.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -157,7 +170,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t02",
-      "name_zh": "已知一点求正比例解析式与由 $k$ 正负比较两点纵坐标",
+      "name_zh": "已知图像上的非原点求正比例函数解析式，结合比例系数的符号比较函数值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -186,7 +199,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":4.0,"b":5.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 4.0,
+          "b": 5.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -225,7 +242,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-4.0,"b":2.2}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -4.0,
+          "b": 2.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -265,7 +286,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":1.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": 1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -305,7 +330,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":3.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": 3.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -346,7 +375,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":6.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": 6.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -385,7 +418,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-4.0,"b":-2.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -4.0,
+          "b": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -424,7 +461,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":4.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -433,7 +474,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t04",
-      "name_zh": "直线关于坐标轴对称解析式及两直线垂直 $k_1k_2=-1$ 拓展",
+      "name_zh": "直线关于坐标轴对称的解析式。两条斜率均存在的直线垂直时 $k_1k_2=-1$，水平与竖直另查",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -463,7 +504,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-4.0,"b":2.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -4.0,
+          "b": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -502,7 +547,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-4.0,"b":1.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -4.0,
+          "b": 1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -541,7 +590,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":-3.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": -3.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -579,7 +632,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":1.0,"b":-2.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 1.0,
+          "b": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -618,7 +675,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-3.87,"b":-2.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -3.87,
+          "b": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -657,7 +718,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-3.87,"b":2.2}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -3.87,
+          "b": 2.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -696,7 +761,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":-0.2}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": -0.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -734,7 +803,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.22}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.22
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -743,7 +815,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t07",
-      "name_zh": "算术平均数、加权平均数（权重之和作分母）计算",
+      "name_zh": "算术平均数和加权平均数的计算，权重非负且不全为零，分母为权重之和",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -773,7 +845,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":true,"n":4}
+        "default_params": {
+          "with_replacement": true,
+          "n": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -782,7 +857,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t07",
-      "name_zh": "先排序求中位数（奇中间/偶两中均）与众数（可不唯一）",
+      "name_zh": "数据排序后，奇数个取中间一个，偶数个取中间两个的平均数作为中位数。众数可不唯一",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -813,7 +888,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":5,"title_zh":"先排序求中位数（奇中间/偶两中均）与众数（可不唯一）"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 5,
+          "title_zh": "先排序求中位数（奇中间/偶两中均）与众数（可不唯一）"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -853,7 +932,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":6,"title_zh":"极端值对平均数/中位数/众数影响及统计量组合特征辨析"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 6,
+          "title_zh": "极端值对平均数/中位数/众数影响及统计量组合特征辨析"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -862,7 +945,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t08",
-      "name_zh": "极差与方差定义公式 $s^2=\\frac{1}{n}\\sum (x_i-\\bar{x})^2$ 及其物理意义",
+      "name_zh": "极差与方差 $s^2=\\frac1n\\sum_{i=1}^n (x_i-\\bar x)^2$ 描述数据离散程度",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -893,7 +976,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":3,"title_zh":"极差与方差定义公式 s² = (1/n)∑(xᵢ - x̄)² 及其物理意义"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 3,
+          "title_zh": "极差与方差定义公式 s² = (1/n)∑(xᵢ - x̄)² 及其物理意义"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -902,7 +989,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t08",
-      "name_zh": "计算数据集方差并依“先均值后方差小者稳”作选拔决策",
+      "name_zh": "计算方差，结合平均水平和选拔目标比较成绩波动与稳定性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -933,7 +1020,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":5,"title_zh":"计算数据集方差并依“先均值后方差小者稳”作选拔决策"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 5,
+          "title_zh": "计算数据集方差并依“先均值后方差小者稳”作选拔决策"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -970,7 +1061,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":6,"title_zh":"数据线性变换 axᵢ+b 后均值与方差 a²s² 规律及体质分析"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 6,
+          "title_zh": "数据线性变换 axᵢ+b 后均值与方差 a²s² 规律及体质分析"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1007,7 +1102,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":5,"title_zh":"下四分位数 Q₁、中位数 Q₂、上四分位数 Q₃ 与四分位距概念"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 5,
+          "title_zh": "下四分位数 Q₁、中位数 Q₂、上四分位数 Q₃ 与四分位距概念"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1016,7 +1115,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u10",
       "topic_id": "j_math.u10.t09",
-      "name_zh": "有序数据集计算四分位数与五数概括并绘制箱线图",
+      "name_zh": "按题设指定的取法求四分位数，利用五数概括绘制箱线图",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1045,7 +1144,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":6,"title_zh":"有序数据集计算四分位数与五数概括并绘制箱线图"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 6,
+          "title_zh": "有序数据集计算四分位数与五数概括并绘制箱线图"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1084,7 +1187,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":3,"title_zh":"利用并列箱线图直观对比两组数据中心位置、离散度与偏态"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 3,
+          "title_zh": "利用并列箱线图直观对比两组数据中心位置、离散度与偏态"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1123,7 +1230,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-3.74,"b":-2.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -3.74,
+          "b": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1163,7 +1274,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":-3.74,"b":2.2}
+        "default_params": {
+          "fn_type": "linear",
+          "k": -3.74,
+          "b": 2.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1203,7 +1318,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":0.2}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": 0.2
+        }
       },
       "template_quality": "dedicated_verified"
     }

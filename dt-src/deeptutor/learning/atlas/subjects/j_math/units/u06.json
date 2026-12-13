@@ -6,7 +6,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t01",
-      "name_zh": "三角形三边不等关系（较短两边之和大于第三边）与稳定性",
+      "name_zh": "已知两边时，第三边严格大于两边之差的绝对值且严格小于两边之和，认识三角形的稳定性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -36,7 +36,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":47},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 47
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t01.tri_ineq"
       },
@@ -76,7 +79,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bisector","angle":60},
+        "default_params": {
+          "mode": "bisector",
+          "angle": 60
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t01.median_equal_area"
       },
@@ -117,7 +123,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":48}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 48
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -157,7 +166,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":49},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 49
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t02.angle_sum_180"
       },
@@ -199,7 +211,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":51}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 51
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -240,7 +255,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bisector","angle":42},
+        "default_params": {
+          "mode": "bisector",
+          "angle": 42
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t02.dart_eight_model"
       },
@@ -279,7 +297,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":52}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 52
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -288,7 +309,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t03",
-      "name_zh": "多边形外角和恒 $360^\\circ$ 与正多边形内外角互求",
+      "name_zh": "凸多边形每个顶点取一个同向外角，其和为 $360^\\circ$，据此求正多边形的内外角",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -317,7 +338,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":140}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 140
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -356,7 +380,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":53}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 53
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -394,7 +421,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":0}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -432,7 +462,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":5}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -441,7 +474,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t04",
-      "name_zh": "无“$\\cong$”符号时全等对应顶点分类讨论与共边导平行",
+      "name_zh": "未指明全等对应顺序时按顶点分类，利用对应角相等和位置关系判定平行",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -471,7 +504,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":3}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -480,7 +516,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t05",
-      "name_zh": "SSS/SAS/ASA/AAS 四大判定条件识别与 SSA/AAA 失效反例",
+      "name_zh": "用 SSS、SAS、ASA、AAS 判定全等，构造反例说明 SSA、AAA 一般不足以判定全等",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -511,7 +547,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":55},
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 55
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t05.ssa_counterexample"
       },
@@ -554,7 +593,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":1}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -594,7 +636,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":71}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 71
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -634,7 +679,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":2}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -672,7 +720,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":4}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -711,7 +762,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":6},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 6
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t06.k_congruence"
       },
@@ -722,7 +776,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t06",
-      "name_zh": "尺规按 SSS/SAS/ASA/HL 作唯一三角形（并回溯 SSS 严格证作等角原理）",
+      "name_zh": "按 SSS、SAS、ASA 或直角三角形的 HL 作图，先检查条件能否构成三角形，再用全等解释唯一性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -752,7 +806,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":49}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 49
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -761,7 +818,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t07",
-      "name_zh": "角平分线性质与判定互逆辨析（必须强调“到两边垂线段”）",
+      "name_zh": "角内部到两边距离相等的点在角平分线上，距离用垂线段的长表示，辨析性质与判定",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -791,7 +848,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":7},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 7
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t07.angle_bisect_perp"
       },
@@ -832,7 +892,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":8}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -841,7 +904,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t07",
-      "name_zh": "三角形内心与旁心（三条角平分线交点）等距建模",
+      "name_zh": "内心是三条内角平分线的交点，旁心是一条内角平分线与另外两角外角平分线的交点",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -870,7 +933,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":9}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 9
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -907,7 +973,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":45}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 45
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -916,7 +985,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t08",
-      "name_zh": "线段垂直平分线性质与判定（双条件缺一不可）及尺规作中垂线",
+      "name_zh": "到线段两端等距的点与线段垂直平分线的关系及尺规作图",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -948,7 +1017,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":70}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 70
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -985,7 +1057,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":10},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 10
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t08.perp_bisector_circum"
       },
@@ -1028,7 +1103,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":11}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 11
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1069,7 +1147,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":12}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 12
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1108,7 +1189,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":13}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 13
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1117,7 +1201,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t10",
-      "name_zh": "等腰三角形等边对等角、等角对等边与“三线合一”条件",
+      "name_zh": "等边对等角与等角对等边，等腰三角形的顶角平分线、底边中线和底边上的高重合",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1149,7 +1233,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":14},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 14
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t10.isosceles_three_in_one"
       },
@@ -1192,7 +1279,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":32}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 32
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1232,7 +1322,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":15}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 15
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1241,7 +1334,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u06",
       "topic_id": "j_math.u06.t10",
-      "name_zh": "尺规已知底边及底边上的高线作等腰三角形（中垂线法，2022 课标必作）",
+      "name_zh": "根据底边及底边上的高，用底边的垂直平分线作等腰三角形",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1271,7 +1364,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":16}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 16
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1309,7 +1405,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":17}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 17
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1347,7 +1446,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":18}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 18
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1386,7 +1488,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":19},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 19
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t11.s3.hand_in_hand"
       },
@@ -1427,7 +1532,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":20}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 20
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1466,7 +1574,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":21},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 21
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t12.double_median"
       },
@@ -1506,7 +1617,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":22},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 22
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u06.t09.general_horse"
       },
@@ -1547,7 +1661,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":23}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 23
+        }
       },
       "template_quality": "dedicated_verified"
     }

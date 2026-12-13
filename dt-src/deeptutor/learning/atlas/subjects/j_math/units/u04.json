@@ -78,7 +78,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"area":1.0},
+        "default_params": {
+          "area": 1.0
+        },
         "scene_id": "j_math.u04.t01.sqrt_square_area"
       },
       "template_quality": "dedicated_verified"
@@ -118,7 +120,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"area":1.5},
+        "default_params": {
+          "area": 1.5
+        },
         "scene_id": "j_math.u04.t01.sqrt_square_area"
       },
       "template_quality": "dedicated_verified"
@@ -197,7 +201,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"c":0.5},
+        "default_params": {
+          "c": 0.5
+        },
         "scene_id": "j_math.u04.t02.two_square_roots"
       },
       "template_quality": "dedicated_verified"
@@ -207,7 +213,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u04",
       "topic_id": "j_math.u04.t02",
-      "name_zh": "已知一个正数的两个平方根求原数（同根与异根讨论）",
+      "name_zh": "已知同一正数的两个平方根求原数，区分两个不同平方根与同一根的重复表示",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -236,7 +242,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"c":1.0},
+        "default_params": {
+          "c": 1.0
+        },
         "scene_id": "j_math.u04.t02.two_square_roots"
       },
       "template_quality": "dedicated_verified"
@@ -246,7 +254,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u04",
       "topic_id": "j_math.u04.t03",
-      "name_zh": "立方根定义及正负零均有唯一同号立方根性质",
+      "name_zh": "每个实数恰有一个实立方根，正数的立方根为正，负数的立方根为负，零的立方根为零",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -315,7 +323,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"b":-8.0},
+        "default_params": {
+          "b": -8.0
+        },
         "scene_id": "j_math.u04.t03.cbrt_cube_edge"
       },
       "template_quality": "dedicated_verified"
@@ -325,7 +335,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u04",
       "topic_id": "j_math.u04.t03",
-      "name_zh": "被开方数小数点 2 位/3 位移动规律速算",
+      "name_zh": "被开方数乘一百时算术平方根乘十，被开方数乘一千时立方根乘十",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -355,7 +365,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"b":-7.5},
+        "default_params": {
+          "b": -7.5
+        },
         "scene_id": "j_math.u04.t03.cbrt_cube_edge"
       },
       "template_quality": "dedicated_verified"
@@ -365,7 +377,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u04",
       "topic_id": "j_math.u04.t04",
-      "name_zh": "无理数三类常见形态识别与实数分类表",
+      "name_zh": "无理数是无限不循环小数，根式需先判断能否化为有理数",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -395,7 +407,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-8.0,"a":5}
+        "default_params": {
+          "mode": "abs",
+          "x": -8.0,
+          "a": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -434,7 +450,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"b":6},
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "b": 6
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t04.irrational_numline"
       },
@@ -474,7 +494,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":-4,"b":1}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": -4,
+          "b": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -512,7 +537,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"a":5,"b":6}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "a": 5,
+          "b": 6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -550,7 +580,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-8.0,"a":-4,"b":1}
+        "default_params": {
+          "mode": "abs",
+          "x": -8.0,
+          "a": -4,
+          "b": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -588,7 +623,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":5}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 0,
+          "b": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -597,7 +637,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u04",
       "topic_id": "j_math.u04.t06",
-      "name_zh": "平面直角坐标系象限符号与坐标轴上点特征",
+      "name_zh": "各象限坐标的符号及坐标轴上的点不属于任何象限",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -629,7 +669,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":4.0}
+        "default_params": {
+          "fn_type": "coord",
+          "k": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -638,7 +681,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u04",
       "topic_id": "j_math.u04.t06",
-      "name_zh": "点 $P(x,y)$ 到 $x$ 轴、$y$ 轴距离与反求点坐标",
+      "name_zh": "点 $P(x,y)$ 到横轴的距离为 $\\lvert y\\rvert$，到纵轴的距离为 $\\lvert x\\rvert$，由距离反求坐标",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -670,7 +713,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":3.0}
+        "default_params": {
+          "fn_type": "coord",
+          "k": 3.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -708,7 +754,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":1.0},
+        "default_params": {
+          "fn_type": "coord",
+          "k": 1.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t06.quadrant_bisector"
       },
@@ -749,7 +798,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":2.0}
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -787,7 +840,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"linear","k":2.0,"b":2.2},
+        "default_params": {
+          "fn_type": "linear",
+          "k": 2.0,
+          "b": 2.2
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t07.coord_tri_area"
       },
@@ -798,7 +855,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u04",
       "topic_id": "j_math.u04.t07",
-      "name_zh": "已知坐标三角形面积反求坐标轴上动点双解",
+      "name_zh": "已知三角形面积，分类讨论坐标轴上动点的位置与解的个数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -827,7 +884,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-4.0}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -866,7 +926,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.87},
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.87
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u04.t08.coord_translate"
       },
@@ -906,7 +969,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"quad","k":2.0}
+        "default_params": {
+          "fn_type": "quad",
+          "k": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -943,7 +1009,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.0}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -981,7 +1050,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_func_linear_quad_inv_v1",
-        "default_params": {"fn_type":"coord","k":-3.74}
+        "default_params": {
+          "fn_type": "coord",
+          "k": -3.74
+        }
       },
       "template_quality": "dedicated_verified"
     }

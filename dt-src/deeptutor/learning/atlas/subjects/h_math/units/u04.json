@@ -35,7 +35,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":-0.63}
+        "default_params": {
+          "path": "shift_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": -0.63
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -86,7 +91,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":2.25,"omega":2.0,"phi":-0.63}
+        "default_params": {
+          "path": "shift_first",
+          "A": 2.25,
+          "omega": 2.0,
+          "phi": -0.63
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -125,7 +135,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":-2.51},
+        "default_params": {
+          "path": "shift_first",
+          "A": 1.5,
+          "omega": 3.0,
+          "phi": -2.51
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u04.t01.radian_sector_max"
       },
@@ -136,7 +151,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t02",
-      "name_zh": "单位圆及终边任一点 $P(x,y)$ 定义 $\\sin,\\cos,\\tan$（$r=\\sqrt{x^2+y^2}>0$）",
+      "name_zh": "由单位圆和终边上非原点 $P(x,y)$ 定义正弦、余弦与正切，正切还要求 $x\\ne0$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -186,7 +201,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":2.51},
+        "default_params": {
+          "path": "shift_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": 2.51
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u04.t02.unit_circle_trig"
       },
@@ -228,7 +248,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":-1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": -1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -237,7 +262,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t02",
-      "name_zh": "已知终边落在过原点直线 $y=kx$ 上分两象限讨论求三角值",
+      "name_zh": "终边落在过原点的直线上时分两条射线讨论，若在坐标轴上则单独求值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -266,7 +291,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 1.5,
+          "omega": 3.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -275,7 +305,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t03",
-      "name_zh": "同角平方和与商数关系及“开方必按象限定正负”硬法则",
+      "name_zh": "同角三角函数平方和与商数关系，开平方后结合终边位置判号",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -315,7 +345,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -355,7 +390,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":2.25,"omega":2.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 2.25,
+          "omega": 2.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -395,7 +435,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.5,"omega":3.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.5,
+          "omega": 3.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -435,7 +480,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.5,"omega":2.0,"phi":1.88},
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.5,
+          "omega": 2.0,
+          "phi": 1.88
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u04.t04.induction_unit_rot"
       },
@@ -478,7 +528,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.55,"omega":2.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.55,
+          "omega": 2.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -516,7 +571,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.55,"omega":3.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.55,
+          "omega": 3.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -525,7 +585,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t05",
-      "name_zh": "五点作图法与 $\\sin x,\\cos x,\\tan x$ 周期、值域、奇偶与渐近线对比",
+      "name_zh": "用五点法画正弦和余弦曲线，比较三种三角函数的周期、值域、奇偶性与正切的渐近线",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -555,7 +615,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":1.0,"omega":2.0,"phi":-1.88},
+        "default_params": {
+          "path": "scale_first",
+          "A": 1.0,
+          "omega": 2.0,
+          "phi": -1.88
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u04.t05.sine_wave_five_pt"
       },
@@ -566,7 +631,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t05",
-      "name_zh": "整体代换法求 $A\\sin(\\omega x+\\varphi)$ 与 $\\tan(\\omega x+\\varphi)$ 单调区间、对称轴与对称中心",
+      "name_zh": "用整体代换求正弦型与正切型函数的单调区间和对称中心，辨认正弦型函数的对称轴",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -597,7 +662,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":2.0,"omega":2.0,"phi":1.88}
+        "default_params": {
+          "path": "scale_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -639,7 +709,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":1.5,"omega":3.0,"phi":0.63}
+        "default_params": {
+          "path": "scale_first",
+          "A": 1.5,
+          "omega": 3.0,
+          "phi": 0.63
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -677,7 +752,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.5,"omega":2.0,"phi":-1.88},
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.5,
+          "omega": 2.0,
+          "phi": -1.88
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u04.t06.cos_diff_proof"
       },
@@ -688,7 +768,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t06",
-      "name_zh": "两角和差公式正用、逆用合并及正切变式 $\\tan\\alpha+\\tan\\beta=\\tan(\\alpha+\\beta)(1-\\tan\\alpha\\tan\\beta)$",
+      "name_zh": "两角和差公式的展开与逆用，使用正切变式时先核对各正切值与分母有意义",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -719,7 +799,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":-1.26}
+        "default_params": {
+          "path": "shift_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": -1.26
+        }
       },
       "template_quality": "generic"
     },
@@ -728,7 +813,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t06",
-      "name_zh": "拆角配角求值（$\\alpha=(\\alpha+\\beta)-\\beta$）与给值求角必缩角范围定唯一解",
+      "name_zh": "拆角和配角求值，结合角的取值范围保留所有符合条件的解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -758,7 +843,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.5,"omega":3.0,"phi":-2.51}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.5,
+          "omega": 3.0,
+          "phi": -2.51
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -796,7 +886,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":1.0,"omega":2.0,"phi":-2.51}
+        "default_params": {
+          "path": "shift_first",
+          "A": 1.0,
+          "omega": 2.0,
+          "phi": -2.51
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -837,7 +932,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.55,"omega":2.0,"phi":-1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.55,
+          "omega": 2.0,
+          "phi": -1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -875,7 +975,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":0.63}
+        "default_params": {
+          "path": "shift_first",
+          "A": 1.5,
+          "omega": 3.0,
+          "phi": 0.63
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -884,7 +989,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t08",
-      "name_zh": "辅助角公式 $a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\sin(x+\\varphi)$ 振幅与相角定位",
+      "name_zh": "当 $a,b$ 不全为零时，将 $a\\sin x+b\\cos x$ 写成 $\\sqrt{a^2+b^2}\\sin(x+\\varphi)$，用两系数确定相位",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -913,7 +1018,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.5,"omega":2.0,"phi":2.51},
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.5,
+          "omega": 2.0,
+          "phi": 2.51
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u04.t08.aux_angle_phasor"
       },
@@ -956,7 +1066,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":2.0,"omega":2.0,"phi":2.51}
+        "default_params": {
+          "path": "scale_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": 2.51
+        }
       },
       "template_quality": "generic"
     },
@@ -998,7 +1113,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.6,"omega":3.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.6,
+          "omega": 3.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1007,7 +1127,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t09",
-      "name_zh": "“先平移后伸缩”vs“先伸缩后平移”两种路径对象辨析（始终只替换单独 $x$）",
+      "name_zh": "先平移后伸缩与先伸缩后平移的不同参数，检查自变量替换的范围",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1038,7 +1158,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":0.5,"omega":2.0,"phi":1.88},
+        "default_params": {
+          "path": "scale_first",
+          "A": 0.5,
+          "omega": 2.0,
+          "phi": 1.88
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u04.t09.wave_shift_scale"
       },
@@ -1049,7 +1174,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t09",
-      "name_zh": "提系数 $\\omega$ 求平移量 $\\varphi/\\omega$ 与同名化异名（$\\sin\\leftrightarrow\\cos$）最短平移",
+      "name_zh": "当 $\\omega\\ne0$ 时，$y=A\\sin(\\omega x+\\varphi)$ 相对 $y=A\\sin(\\omega x)$ 的有向水平位移为 $-\\varphi/\\omega$，向右为正",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1081,7 +1206,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":2.0,"omega":2.0,"phi":0.0}
+        "default_params": {
+          "path": "scale_first",
+          "A": 2.0,
+          "omega": 2.0,
+          "phi": 0.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1120,7 +1250,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":-1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 1.5,
+          "omega": 3.0,
+          "phi": -1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1129,7 +1264,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u04",
       "topic_id": "h_math.u04.t10",
-      "name_zh": "由部分波形图像五点定位依次求 $A$、周期 $T\\to\\omega$ 与代最值点定 $\\varphi$",
+      "name_zh": "由振幅、相邻特征点和最小正周期确定频率，用指定范围和变化方向确定初相",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1158,7 +1293,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":1.5,"omega":3.0,"phi":1.88}
+        "default_params": {
+          "path": "scale_first",
+          "A": 1.5,
+          "omega": 3.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1197,7 +1337,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":0.5,"omega":3.0,"phi":0.63}
+        "default_params": {
+          "path": "scale_first",
+          "A": 0.5,
+          "omega": 3.0,
+          "phi": 0.63
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1235,7 +1380,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":3.0,"omega":3.0,"phi":-1.26}
+        "default_params": {
+          "path": "scale_first",
+          "A": 3.0,
+          "omega": 3.0,
+          "phi": -1.26
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1273,7 +1423,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"scale_first","A":3.0,"omega":3.0,"phi":2.51}
+        "default_params": {
+          "path": "scale_first",
+          "A": 3.0,
+          "omega": 3.0,
+          "phi": 2.51
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1312,7 +1467,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.65,"omega":3.0,"phi":1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.65,
+          "omega": 3.0,
+          "phi": 1.88
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1350,7 +1510,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":-1.26}
+        "default_params": {
+          "path": "shift_first",
+          "A": 1.5,
+          "omega": 3.0,
+          "phi": -1.26
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1389,7 +1554,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_trig_wave_v1",
-        "default_params": {"path":"shift_first","A":0.5,"omega":3.0,"phi":-1.88}
+        "default_params": {
+          "path": "shift_first",
+          "A": 0.5,
+          "omega": 3.0,
+          "phi": -1.88
+        }
       },
       "template_quality": "dedicated_verified"
     }

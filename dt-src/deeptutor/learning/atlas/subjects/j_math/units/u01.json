@@ -35,7 +35,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":6.0,"a":-1,"b":-4}
+        "default_params": {
+          "mode": "abs",
+          "x": 6.0,
+          "a": -1,
+          "b": -4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -75,7 +80,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":6.0,"b":-4,"a":1}
+        "default_params": {
+          "mode": "abs",
+          "x": 6.0,
+          "b": -4,
+          "a": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -84,7 +94,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t01",
-      "name_zh": "数轴上距定点定长的双向点定位",
+      "name_zh": "数轴上到定点的距离给定时，区分距离为零和大于零的情形",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -115,7 +125,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":6.0,"a":0,"b":-2}
+        "default_params": {
+          "mode": "abs",
+          "x": 6.0,
+          "a": 0,
+          "b": -2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -155,7 +170,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"a":5}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "a": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -195,7 +214,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"a":1}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "a": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -235,7 +258,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":4.0,"a":-1,"b":-5}
+        "default_params": {
+          "mode": "abs",
+          "x": 4.0,
+          "a": -1,
+          "b": -5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -275,7 +303,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"a":-2}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "a": -2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -315,7 +347,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"a":3}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "a": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -355,7 +391,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":1,"b":2}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 1,
+          "b": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -364,7 +405,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t04",
-      "name_zh": "有理数乘除奇负偶正符号法则与倒数",
+      "name_zh": "非零数相乘时按负因数个数的奇偶判号，除法转化为乘非零除数的倒数",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -393,7 +434,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"b":2}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "b": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -431,7 +476,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"b":-3,"a":2}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "b": -3,
+          "a": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -440,7 +490,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t04",
-      "name_zh": "除法无左分配律辨伪与含绝对值四则混合",
+      "name_zh": "区分 $(a+b)/c$ 与 $a/(b+c)$ 的运算，核对分母非零并处理绝对值",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -469,7 +519,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":-1}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 0,
+          "b": -1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -507,7 +562,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"b":-1,"a":2}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "b": -1,
+          "a": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -545,7 +605,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":2}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 0,
+          "b": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -583,7 +648,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":4,"b":2}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 4,
+          "b": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -621,7 +691,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":4.0,"a":-1,"b":0}
+        "default_params": {
+          "mode": "abs",
+          "x": 4.0,
+          "a": -1,
+          "b": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -659,7 +734,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-8.0,"a":-2}
+        "default_params": {
+          "mode": "abs",
+          "x": -8.0,
+          "a": -2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -697,7 +776,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":-4}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 0,
+          "b": -4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -706,7 +790,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t07",
-      "name_zh": "同类项“两相同两无关”识别准则",
+      "name_zh": "识别同类项，比较所含字母及各字母的指数，与系数和字母排列顺序无关",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -738,7 +822,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"a":3,"b":2}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "a": 3,
+          "b": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -778,7 +867,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"a":4}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "a": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -818,7 +911,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":-3}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 0,
+          "b": -3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -857,7 +955,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":4.0,"a":-1,"b":1}
+        "default_params": {
+          "mode": "abs",
+          "x": 4.0,
+          "a": -1,
+          "b": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -895,7 +998,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":4}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 0,
+          "b": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -904,7 +1012,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t08",
-      "name_zh": "奇偶个绝对值之和最小值的数轴中点段法",
+      "name_zh": "到若干定点的距离之和最小时，奇数个点取中间位置，偶数个点取中间两点之间的闭线段",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -933,7 +1041,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-5.0,"a":1,"b":0}
+        "default_params": {
+          "mode": "abs",
+          "x": -5.0,
+          "a": 1,
+          "b": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -971,7 +1084,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":6.0,"a":0,"b":2}
+        "default_params": {
+          "mode": "abs",
+          "x": 6.0,
+          "a": 0,
+          "b": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1020,7 +1138,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t09",
-      "name_zh": "等式两条基本性质与除以含参字母禁区",
+      "name_zh": "等式两边同乘或同除以含参式子时，区分因子为零和非零的情形",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1258,7 +1376,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t11",
-      "name_zh": "去分母解一元一次方程（整数项同乘与分子加括号）",
+      "name_zh": "去分母时各项都乘最小公倍数，分子为多项式时保留括号",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1414,7 +1532,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t12",
-      "name_zh": "含绝对值一元一次方程双分支求解与验根",
+      "name_zh": "含绝对值的一元方程分段求解，讨论绝对值能否等于给定的数并验根",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1681,7 +1799,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u01",
       "topic_id": "j_math.u01.t15",
-      "name_zh": "阶梯水电费/个税分段计费临界点区间判别",
+      "name_zh": "阶梯水电费的分段计费与临界点归属",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,

@@ -36,7 +36,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":45}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 45
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +48,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u09",
       "topic_id": "j_math.u09.t01",
-      "name_zh": "利用平行四边形性质及“角平分线+平行=等腰”算周长角",
+      "name_zh": "利用角平分线和一组平行边构造等腰三角形，计算平行四边形的周长和内角",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -75,7 +78,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":24}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 24
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -112,7 +118,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":3},
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t01.parallelogram_center"
       },
@@ -154,7 +163,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":8}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -194,7 +206,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":71}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 71
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -203,7 +218,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u09",
       "topic_id": "j_math.u09.t02",
-      "name_zh": "已知三点坐标求平行四边形第四顶点（对角线分类三解）",
+      "name_zh": "三个不共线点确定平行四边形，未指定顶点顺序时按对角线分类求三个可能的第四点",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -233,7 +248,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":1},
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 1
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t02.parallelogram_3pts"
       },
@@ -275,7 +293,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":6},
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 6
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t03.tri_midline"
       },
@@ -317,7 +338,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":0}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -356,7 +380,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":25}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -365,7 +392,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u09",
       "topic_id": "j_math.u09.t04",
-      "name_zh": "矩形特有性质（四角 $90^\\circ$、对角线相等）与三判定路径",
+      "name_zh": "矩形四个角都是直角，对角线相等，给平行四边形添加适当条件判定矩形",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -394,7 +421,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":4}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -435,7 +465,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":90},
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 90
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t04.rect_hyp_median"
       },
@@ -476,7 +509,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":26}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 26
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -485,7 +521,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u09",
       "topic_id": "j_math.u09.t05",
-      "name_zh": "菱形特有性质（四边等、对角线垂直且平分对角）与判定",
+      "name_zh": "菱形四边相等、对角线互相垂直且各平分一组对角，区分性质与判定",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -514,7 +550,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":2}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -555,7 +594,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":5},
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t05.rhombus_diagonals"
       },
@@ -596,7 +638,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":27}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 27
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -637,7 +682,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":7}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -678,7 +726,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":28},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 28
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t06.square_cross"
       },
@@ -719,7 +770,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":29},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 29
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t06.square_half_angle"
       },
@@ -730,7 +784,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u09",
       "topic_id": "j_math.u09.t07",
-      "name_zh": "任意四边形中点四边形形状取决于原对角线（相等/垂直）",
+      "name_zh": "凸四边形的两条对角线相等或垂直时，分别研究中点四边形的形状",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -760,7 +814,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":31},
+        "default_params": {
+          "mode": "general_path",
+          "rot": 31
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u09.t07.varignon_midquad"
       },
@@ -771,7 +828,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u09",
       "topic_id": "j_math.u09.t07",
-      "name_zh": "梯形中位线公式 $m=\\frac{a+b}{2}$ 与平分面积/高线转化（拓展，非 2022 必学）",
+      "name_zh": "梯形中位线长为两底长度的平均数，高被平分而面积一般不被平分（拓展）",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -802,7 +859,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":9}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 9
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -811,7 +871,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u09",
       "topic_id": "j_math.u09.t07",
-      "name_zh": "等腰梯形平移腰/作双高辅助线转化三角形与矩形计算（拓展，非 2022 必学）",
+      "name_zh": "等腰梯形中平移一条腰或作两条高，转化为三角形和矩形求解（拓展）",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -843,7 +903,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":10}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 10
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -882,7 +945,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":33}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 33
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -921,7 +987,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"ssa_counter","rot":30}
+        "default_params": {
+          "mode": "ssa_counter",
+          "rot": 30
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -960,7 +1029,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":34}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 34
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -999,7 +1071,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":35}
+        "default_params": {
+          "mode": "general_path",
+          "rot": 35
+        }
       },
       "template_quality": "dedicated_verified"
     }

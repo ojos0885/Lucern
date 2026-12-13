@@ -46,7 +46,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":15,"d":0.4,"r":1.2}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 15,
+          "d": 0.4,
+          "r": 1.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -86,7 +91,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":28,"d":0.7,"r":1.4}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 28,
+          "d": 0.7,
+          "r": 1.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -124,7 +134,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":41,"d":1.0,"r":1.6}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 41,
+          "d": 1.0,
+          "r": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -163,7 +178,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":54,"d":1.3,"r":1.8},
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 54,
+          "d": 1.3,
+          "r": 1.8
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t02.line_para_perp"
       },
@@ -174,7 +194,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t02",
-      "name_zh": "含参两直线平行（必代回剔除重合！）与垂直（勿漏 $k=0\\perp\\text{竖直线}$）求参",
+      "name_zh": "含参直线平行时排除重合，垂直时另查水平线和竖直线的组合",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -205,7 +225,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":67,"d":1.6,"r":2.0}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 67,
+          "d": 1.6,
+          "r": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -243,7 +268,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":80,"d":1.9,"r":2.2}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 80,
+          "d": 1.9,
+          "r": 2.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -252,7 +282,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t03",
-      "name_zh": "点斜式/斜截式/两点式/截距式适用限制对比及一般式唯一普适性",
+      "name_zh": "比较点斜式、斜截式、两点式、截距式的限制与一般式 $Ax+By+C=0$（$A,B$ 不同时为零）",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 5,
@@ -281,7 +311,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":93,"d":2.2,"r":2.4}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 93,
+          "d": 2.2,
+          "r": 2.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -321,7 +356,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":106,"d":2.5,"r":2.6}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 106,
+          "d": 2.5,
+          "r": 2.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -361,7 +401,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":119,"d":2.8,"r":2.8}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 119,
+          "d": 2.8,
+          "r": 2.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -400,7 +445,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":132,"d":3.1,"r":3.0},
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 132,
+          "d": 3.1,
+          "r": 3.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t03.line_pencil_fixed"
       },
@@ -440,7 +490,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":145,"d":3.4,"r":3.2}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 145,
+          "d": 3.4,
+          "r": 3.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -481,7 +536,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":158,"d":3.7,"r":3.4},
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 158,
+          "d": 3.7,
+          "r": 3.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t04.point_line_dist"
       },
@@ -492,7 +552,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t04",
-      "name_zh": "点关于直线对称（垂直+中点在轴上双方程）与直线关于点/直线对称（将军饮马）",
+      "name_zh": "点在对称轴上时保持不动，点在轴外时由中点在轴上和连线垂直于轴求对称点",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -521,7 +581,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"slope_angle","alpha":16,"d":4.0,"r":1.2}
+        "default_params": {
+          "mode": "slope_angle",
+          "alpha": 16,
+          "d": 4.0,
+          "r": 1.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -530,7 +595,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t05",
-      "name_zh": "圆标准式与一般式互化及二元二次方程表圆的充要判别 $D^2+E^2-4F>0$",
+      "name_zh": "$x^2+y^2+Dx+Ey+F=0$ 表示圆的充要条件是 $D^2+E^2-4F>0$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -580,7 +645,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":29,"d":4.3,"r":1.4},
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 29,
+          "d": 4.3,
+          "r": 1.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t05.circle_general_cond"
       },
@@ -622,7 +692,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":42,"d":0.4,"r":1.6}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 42,
+          "d": 0.4,
+          "r": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -631,7 +706,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t05",
-      "name_zh": "点与圆位置判定及阿波罗尼斯圆（$\\lvert PA\\rvert /\\lvert PB\\rvert=\\lambda\\neq 1$）轨迹方程推导",
+      "name_zh": "已知不同定点 $A,B$，由 $PA/PB=\\lambda$ 求轨迹。$\\lambda>0$ 且 $\\lambda\\ne1$ 时为阿波罗尼斯圆",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -660,7 +735,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":55,"d":0.7,"r":1.8}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 55,
+          "d": 0.7,
+          "r": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -669,7 +749,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t06",
-      "name_zh": "优先用几何法比较圆心距 $d$ 与半径 $r$（优于繁琐代数 $\\Delta$）及定点在圆内必相交",
+      "name_zh": "比较圆心到直线的距离 $d$ 与半径 $r$，解释过圆内一点的直线与圆有两个交点",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -699,7 +779,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":68,"d":1.0,"r":2.0},
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 68,
+          "d": 1.0,
+          "r": 2.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t06.line_circle_d_r"
       },
@@ -741,7 +826,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":81,"d":1.3,"r":2.2}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 81,
+          "d": 1.3,
+          "r": 2.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -750,7 +840,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t06",
-      "name_zh": "圆上到定直线距离等于给定值 $h$ 的点的个数分类讨论（$\\lvert r-d\\rvert$ 临界）",
+      "name_zh": "将距离条件转化为一条或两条平行线与圆的交点，单独讨论距离为零与相切的情形",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -779,7 +869,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":94,"d":1.6,"r":2.4}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 94,
+          "d": 1.6,
+          "r": 2.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -788,7 +883,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t07",
-      "name_zh": "先判点在圆上（唯一切线）还是圆外（必有两条切线，谨防漏竖直切线 $x=x_0$！）",
+      "name_zh": "判断点在圆内、圆上或圆外，分类讨论经过该点的切线条数，另查竖直切线",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -817,7 +912,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":107,"d":1.9,"r":2.6}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 107,
+          "d": 1.9,
+          "r": 2.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -857,7 +957,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":120,"d":2.2,"r":2.8},
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 120,
+          "d": 2.2,
+          "r": 2.8
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t07.circle_two_tangents"
       },
@@ -897,7 +1002,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":133,"d":2.5,"r":3.0}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 133,
+          "d": 2.5,
+          "r": 3.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -906,7 +1016,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t08",
-      "name_zh": "圆心距 $d$ 与 $\\lvert r_1-r_2\\rvert, r_1+r_2$ 五态对应及公切线条数（4/3/2/1/0）判别",
+      "name_zh": "两个不重合的圆外离、外切、相交、内切、内含时公切线条数依次为四、三、二、一、零",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -935,7 +1045,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"circle_circle","alpha":146,"d":2.8,"r":3.2}
+        "default_params": {
+          "mode": "circle_circle",
+          "alpha": 146,
+          "d": 2.8,
+          "r": 3.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -974,7 +1089,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"circle_circle","alpha":159,"d":3.1,"r":3.4},
+        "default_params": {
+          "mode": "circle_circle",
+          "alpha": 159,
+          "d": 3.1,
+          "r": 3.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t08.two_circles_chord"
       },
@@ -1014,7 +1134,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"circle_circle","alpha":17,"d":3.4,"r":1.2}
+        "default_params": {
+          "mode": "circle_circle",
+          "alpha": 17,
+          "d": 3.4,
+          "r": 1.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1053,7 +1178,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":30,"d":3.7,"r":1.4},
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 30,
+          "d": 3.7,
+          "r": 1.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u10.t09.circle_linear_opt"
       },
@@ -1094,7 +1224,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":43,"d":4.0,"r":1.6}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 43,
+          "d": 4.0,
+          "r": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1133,7 +1268,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":56,"d":4.3,"r":1.8}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 56,
+          "d": 4.3,
+          "r": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1142,7 +1282,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u10",
       "topic_id": "h_math.u10.t09",
-      "name_zh": "直线截圆最短弦（垂直圆心连线）与动弦端点向量数量积范围综合",
+      "name_zh": "过圆内非圆心定点的最短弦垂直于该点与圆心的连线，过圆心的弦等长",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1172,7 +1312,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_line_circle_v1",
-        "default_params": {"mode":"line_circle","alpha":69,"d":0.4,"r":2.0}
+        "default_params": {
+          "mode": "line_circle",
+          "alpha": 69,
+          "d": 0.4,
+          "r": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -44,7 +44,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u05",
       "topic_id": "j_math.u05.t01",
-      "name_zh": "代入消元法标准求解（禁代回原方程死循环）",
+      "name_zh": "代入消元，把一个方程给出的表达式代入另一个方程并回代检验",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -504,7 +504,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-2,"b":3,"x":-1.6}
+        "default_params": {
+          "mode": "ineq",
+          "a": -2,
+          "b": 3,
+          "x": -1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -513,7 +518,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u05",
       "topic_id": "j_math.u05.t05",
-      "name_zh": "不等式三大性质与同乘/同除负数必变号法则",
+      "name_zh": "不等式两边同乘或同除以负数时，不等号的方向改变",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -545,7 +550,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":1,"b":3,"x":-3.2}
+        "default_params": {
+          "mode": "ineq",
+          "a": 1,
+          "b": 3,
+          "x": -3.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -554,7 +564,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u05",
       "topic_id": "j_math.u05.t05",
-      "name_zh": "含字母系数乘除不等式对 $c>0, c=0, c<0$ 辨伪",
+      "name_zh": "不等式两边同乘含参因子时区分正、负、零三种情形，除数不能为零",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -585,7 +595,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-4,"b":5,"x":0.0}
+        "default_params": {
+          "mode": "ineq",
+          "a": -4,
+          "b": 5,
+          "x": 0.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -623,7 +638,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"abs","x":-3.0,"b":5}
+        "default_params": {
+          "mode": "abs",
+          "x": -3.0,
+          "b": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -661,7 +680,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-3,"b":3,"x":1.6}
+        "default_params": {
+          "mode": "ineq",
+          "a": -3,
+          "b": 3,
+          "x": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -699,7 +723,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-4,"b":5,"x":-4.8}
+        "default_params": {
+          "mode": "ineq",
+          "a": -4,
+          "b": 5,
+          "x": -4.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -739,7 +768,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-2,"b":3,"x":0.0}
+        "default_params": {
+          "mode": "ineq",
+          "a": -2,
+          "b": 3,
+          "x": 0.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -779,7 +813,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":1,"b":0,"x":0.0}
+        "default_params": {
+          "mode": "ineq",
+          "a": 1,
+          "b": 0,
+          "x": 0.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -819,7 +858,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-4,"b":5,"x":-1.6}
+        "default_params": {
+          "mode": "ineq",
+          "a": -4,
+          "b": 5,
+          "x": -1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -857,7 +901,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-4,"b":5,"x":-8.0}
+        "default_params": {
+          "mode": "ineq",
+          "a": -4,
+          "b": 5,
+          "x": -8.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -896,7 +945,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":0,"b":5,"x":1.6}
+        "default_params": {
+          "mode": "ineq",
+          "a": 0,
+          "b": 5,
+          "x": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -935,7 +989,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_numline_abs_v1",
-        "default_params": {"mode":"ineq","a":-4,"b":5,"x":4.8}
+        "default_params": {
+          "mode": "ineq",
+          "a": -4,
+          "b": 5,
+          "x": 4.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1133,7 +1192,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":4}
+        "default_params": {
+          "with_replacement": false,
+          "n": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1173,7 +1235,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":5}
+        "default_params": {
+          "with_replacement": false,
+          "n": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1212,7 +1277,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":6}
+        "default_params": {
+          "with_replacement": false,
+          "n": 6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1221,7 +1289,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u05",
       "topic_id": "j_math.u05.t10",
-      "name_zh": "趋势图（2022 课标新增）绘制与随时间/顺序变化趋势判读",
+      "name_zh": "绘制趋势图，按时间或顺序读出增减与变化幅度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -1249,7 +1317,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":3}
+        "default_params": {
+          "with_replacement": false,
+          "n": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1287,7 +1358,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":true,"n":5}
+        "default_params": {
+          "with_replacement": true,
+          "n": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1324,7 +1398,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":true,"n":6}
+        "default_params": {
+          "with_replacement": true,
+          "n": 6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1361,7 +1438,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":true,"n":3}
+        "default_params": {
+          "with_replacement": true,
+          "n": 3
+        }
       },
       "template_quality": "dedicated_verified"
     }

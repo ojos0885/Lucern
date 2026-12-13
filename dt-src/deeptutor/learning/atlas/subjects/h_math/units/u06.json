@@ -74,7 +74,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.5},
+        "default_params": {
+          "a": -2.5
+        },
         "scene_id": "h_math.u06.t01.complex_axis_type"
       },
       "template_quality": "dedicated_verified"
@@ -84,7 +86,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u06",
       "topic_id": "h_math.u06.t01",
-      "name_zh": "复数不可比大小判别及“复数能比大小即隐含皆为实数”反推参数",
+      "name_zh": "复数不按实数的不等关系排序，比较两个复数的模与比较两个实数的大小",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -113,7 +115,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.0},
+        "default_params": {
+          "a": -2.0
+        },
         "scene_id": "h_math.u06.t01.complex_axis_type"
       },
       "template_quality": "dedicated_verified"
@@ -192,7 +196,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.5},
+        "default_params": {
+          "a": -2.5
+        },
         "scene_id": "h_math.u06.t02.argand_conjugate"
       },
       "template_quality": "dedicated_verified"
@@ -231,7 +237,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.0},
+        "default_params": {
+          "a": -2.0
+        },
         "scene_id": "h_math.u06.t02.argand_conjugate"
       },
       "template_quality": "dedicated_verified"
@@ -310,7 +318,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x2":0.5},
+        "default_params": {
+          "x2": 0.5
+        },
         "scene_id": "h_math.u06.t03.complex_dist_para"
       },
       "template_quality": "dedicated_verified"
@@ -359,7 +369,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u06",
       "topic_id": "h_math.u06.t04",
-      "name_zh": "复数乘法展开 $i^2=-1$ 规则、共轭分配律及模乘除性质 $\\lvert z_1/z_2\\rvert=\\lvert z_1\\rvert /\\lvert z_2\\rvert$",
+      "name_zh": "利用 $i^2=-1$ 展开复数乘法，研究共轭与模的运算性质，除法中须有 $z_2\\ne0$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -398,7 +408,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u06",
       "topic_id": "h_math.u06.t04",
-      "name_zh": "复数除法分子分母同乘共轭复数实数化标准运算（分母为 $c^2+d^2$）",
+      "name_zh": "用非零分母的共轭复数同乘分子和分母，实数化后的分母为 $c^2+d^2>0$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -427,7 +437,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.0},
+        "default_params": {
+          "a": 1.0
+        },
         "scene_id": "h_math.u06.t04.complex_mul_rot90"
       },
       "template_quality": "dedicated_verified"
@@ -466,7 +478,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.25},
+        "default_params": {
+          "a": 1.25
+        },
         "scene_id": "h_math.u06.t04.complex_mul_rot90"
       },
       "template_quality": "dedicated_verified"
@@ -506,7 +520,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.5},
+        "default_params": {
+          "a": 1.5
+        },
         "scene_id": "h_math.u06.t04.complex_mul_rot90"
       },
       "template_quality": "dedicated_verified"
@@ -516,7 +532,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u06",
       "topic_id": "h_math.u06.t05",
-      "name_zh": "实系数一元二次方程 $\\Delta<0$ 求根公式与虚根成对共轭定理（虚系数反例！）",
+      "name_zh": "实系数二次方程判别式为负时的共轭虚根与非实系数反例",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 4,
@@ -605,7 +621,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"b":-2.0},
+        "default_params": {
+          "b": -2.0
+        },
         "scene_id": "h_math.u06.t05.conjugate_roots"
       },
       "template_quality": "dedicated_verified"
@@ -685,7 +703,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"r":0.8},
+        "default_params": {
+          "r": 0.8
+        },
         "scene_id": "h_math.u06.t05.complex_locus_ellipse"
       },
       "template_quality": "dedicated_verified"
@@ -695,7 +715,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u06",
       "topic_id": "h_math.u06.t06",
-      "name_zh": "复数三角形式 $r(\\cos\\theta+i\\sin\\theta)$ 四要素（$r>0$、同角、中间加号、主辐角）",
+      "name_zh": "非零复数的三角形式 $r(\\cos\\theta+i\\sin\\theta)$，模 $r>0$，辐角可相差 $2\\pi$ 的整数倍",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -765,7 +785,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"th1":15.0},
+        "default_params": {
+          "th1": 15.0
+        },
         "scene_id": "h_math.u06.t06.complex_trig_rot"
       },
       "template_quality": "dedicated_verified"
@@ -805,7 +827,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"th1":20.0},
+        "default_params": {
+          "th1": 20.0
+        },
         "scene_id": "h_math.u06.t06.complex_trig_rot"
       },
       "template_quality": "dedicated_verified"

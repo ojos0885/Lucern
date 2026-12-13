@@ -58,7 +58,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":17}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 17
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -98,7 +103,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":13}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 13
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -136,7 +146,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":4.0,"show_pow":false,"show_diag":true,"x_max":17}
+        "default_params": {
+          "a": 4.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 17
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -175,7 +190,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":11},
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 11
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u03.t02.exp_base_branches"
       },
@@ -218,7 +238,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":9}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 9
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -256,7 +281,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":3.0,"show_pow":false,"show_diag":true,"x_max":13}
+        "default_params": {
+          "a": 3.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 13
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -294,7 +324,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":18}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 18
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -334,7 +369,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":14}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 14
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -343,7 +383,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t03",
-      "name_zh": "含未知数对数式化简中真数正负符号保持（如 $\\log_a x^2=2\\log_a\\lvert x\\rvert$）",
+      "name_zh": "对数化简保留原真数为正的限制，$a>0,a\\ne1,x\\ne0$ 时 $\\log_a(x^2)=2\\log_a\\lvert x\\rvert$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -373,7 +413,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":13}
+        "default_params": {
+          "a": 0.2,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 13
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -382,7 +427,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t04",
-      "name_zh": "换底公式 $\\log_a b=\\frac{\\ln b}{\\ln a}$ 推导及推论 $\\log_{a^m} b^n=\\frac{n}{m}\\log_a b$",
+      "name_zh": "在 $a,b>0,a\\ne1,m\\ne0$ 下用换底公式推导 $\\log_{a^m}(b^n)=\\frac{n}{m}\\log_a b$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -411,7 +456,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":15}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 15
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -451,7 +501,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":19}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 19
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -460,7 +515,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t04",
-      "name_zh": "连等指对条件（$2^x=3^y=6^z=k$）取对数求倒数和综合",
+      "name_zh": "由 $2^x=3^y=6^z=k$ 取对数，求指数倒数的关系时排除 $k=1$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -489,7 +544,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":18}
+        "default_params": {
+          "a": 0.2,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 18
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -530,7 +590,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":4},
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u03.t05.log_fixed_point"
       },
@@ -571,7 +636,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":19}
+        "default_params": {
+          "a": 0.2,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 19
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -612,7 +682,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":8}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -621,7 +696,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t05",
-      "name_zh": "典型对数奇函数模型 $\\ln\\frac{a-x}{a+x}$ 与 $\\ln(\\sqrt{x^2+1}+x)$ 奇偶单调应用",
+      "name_zh": "讨论 $a\\ne0$ 时 $\\ln\\frac{a-x}{a+x}$ 的定义域与奇偶性，比较 $\\ln(\\sqrt{x^2+1}+x)$ 的性质",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -651,7 +726,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":15}
+        "default_params": {
+          "a": 0.2,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 15
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -690,7 +770,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":13},
+        "default_params": {
+          "a": 0.26,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 13
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u03.t06.exp_log_inverse"
       },
@@ -701,7 +786,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t06",
-      "name_zh": "利用反函数对称性求 $a^x+x=c$ 与 $\\log_a x+x=c$ 两根之和 $x_1+x_2$",
+      "name_zh": "利用反函数图像对称性配对 $a^x+x=c$ 与 $\\log_a x+x=c$ 的解，求和前先确认对应关系",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -730,7 +815,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":17},
+        "default_params": {
+          "a": 0.2,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 17
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u03.t06.exp_log_sum_roots"
       },
@@ -771,7 +861,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":7}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -810,7 +905,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":15},
+        "default_params": {
+          "a": 0.26,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 15
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u03.t07.growth_race"
       },
@@ -853,7 +953,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":19}
+        "default_params": {
+          "a": 0.26,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 19
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -891,7 +996,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":12}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 12
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -900,7 +1010,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t08",
-      "name_zh": "趋于 $+\\infty$ 时“指数爆炸 $>$ 任意正幂 $>$ 对数增长”的渐近定序",
+      "name_zh": "当 $a>1,n>0$ 时，$x$ 充分大后有 $a^x>x^n>\\log_a x$，区分最终趋势与局部大小",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -932,7 +1042,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":17}
+        "default_params": {
+          "a": 0.26,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 17
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -972,7 +1087,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.32,"show_pow":false,"show_diag":true,"x_max":19}
+        "default_params": {
+          "a": 0.32,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 19
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1010,7 +1130,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.38,"show_pow":false,"show_diag":true,"x_max":17}
+        "default_params": {
+          "a": 2.38,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 17
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1051,7 +1176,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":16}
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 16
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1091,7 +1221,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":18},
+        "default_params": {
+          "a": 0.26,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 18
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u03.t09.zero_bisection"
       },
@@ -1132,7 +1267,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":1.0,"show_pow":false,"show_diag":true,"x_max":12}
+        "default_params": {
+          "a": 1.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 12
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1171,7 +1311,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.32,"show_pow":false,"show_diag":true,"x_max":18}
+        "default_params": {
+          "a": 0.32,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 18
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1210,7 +1355,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":7}
+        "default_params": {
+          "a": 0.2,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1219,7 +1369,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t10",
-      "name_zh": "恒等变形 $x=e^{\\ln x}$ 与指对同构单调函数求解超越方程",
+      "name_zh": "在 $x>0$ 下使用 $x=e^{\\ln x}$ 构造同一单调函数求解超越方程",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1249,7 +1399,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.32,"show_pow":false,"show_diag":true,"x_max":13},
+        "default_params": {
+          "a": 0.32,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 13
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u03.t10.isomorphic_exp_log"
       },
@@ -1260,7 +1415,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u03",
       "topic_id": "h_math.u03.t10",
-      "name_zh": "数学建模：多方案金融复利与药物代谢血药浓度安全窗口探究",
+      "name_zh": "数学建模中的复利增长、指数衰减与阈值时间计算",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1290,7 +1445,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":9}
+        "default_params": {
+          "a": 0.2,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 9
+        }
       },
       "template_quality": "dedicated_verified"
     }

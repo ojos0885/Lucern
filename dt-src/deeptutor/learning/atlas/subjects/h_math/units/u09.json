@@ -6,7 +6,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t01",
-      "name_zh": "空间任意两向量恒共面认识及空间向量共面充要定理 $\\vec{p}=x\\vec{a}+y\\vec{b}$",
+      "name_zh": "空间任意两个向量共面。若 $\\vec a,\\vec b$ 不共线，则 $\\vec p$ 与它们共面当且仅当 $\\vec p=x\\vec a+y\\vec b$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -36,7 +36,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":79},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 79
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.coplanar_vectors"
       },
@@ -47,7 +52,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t01",
-      "name_zh": "平行六面体中空间向量加减线性表示与四点共面系数和为 1（$x+y+z=1$）求参",
+      "name_zh": "以三个不共线点的位置向量作系数和为一的线性组合，求同一平面内第四点的位置",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -77,7 +82,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":31},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": 31
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.coplanar_vectors"
       },
@@ -118,7 +128,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":49},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 49
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.coplanar_vectors"
       },
@@ -159,7 +174,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":-50},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": -50
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.basis_parallelepiped"
       },
@@ -200,7 +220,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":60,"yaw":50,"pitch":0},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 60,
+          "yaw": 50,
+          "pitch": 0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.basis_parallelepiped"
       },
@@ -241,7 +266,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":-180,"pitch":77},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": -180,
+          "pitch": 77
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.skew_vector_angle"
       },
@@ -282,7 +312,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":-17},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": -17
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.coord_axes_cube"
       },
@@ -325,7 +360,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":-43},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -43
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.coord_axes_cube"
       },
@@ -366,7 +406,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-21},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -21
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.coord_axes_cube"
       },
@@ -406,7 +451,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":45,"yaw":35,"pitch":-20},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": -20
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.plane_normal_vector"
       },
@@ -448,7 +498,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":45,"yaw":50,"pitch":-11},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -11
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.plane_normal_vector"
       },
@@ -459,7 +514,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t04",
-      "name_zh": "坐标平面法向量直读与截距式平面法向量速算及正交双验（$\\vec{n}\\cdot\\vec{u}=0$）",
+      "name_zh": "坐标平面和有非零截距的平面的法向量，验证其非零且与面内两个不共线向量的数量积均为零",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -488,7 +543,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":-79},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -79
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.plane_normal_vector"
       },
@@ -499,7 +559,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t05",
-      "name_zh": "空间平行与垂直的向量等价表（线面平行 $\\vec{d}\\cdot\\vec{n}=0$ 必补写“线在面外”！）",
+      "name_zh": "检查直线的方向向量与平面的法向量是否垂直，再排除直线在平面内的情况",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -529,7 +589,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":55,"yaw":35,"pitch":68},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 55,
+          "yaw": 35,
+          "pitch": 68
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.vec_parallel_perp"
       },
@@ -540,7 +605,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t05",
-      "name_zh": "用法向量内积为零证线面平行/面面垂直，用法向量共线证线面垂直/面面平行",
+      "name_zh": "方向向量与法向量共线可证线面垂直。两平面的法向量垂直可证面面垂直，法向量共线时须区分平行与重合",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -569,7 +634,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":-54},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -54
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.vec_parallel_perp"
       },
@@ -609,7 +679,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-18},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -18
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.vec_parallel_perp"
       },
@@ -620,7 +695,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t06",
-      "name_zh": "点到直线距离勾股投影法 $d=\\sqrt{\\lvert \\vec{a}\\rvert^2-(\\vec{a}\\cdot\\vec{u})^2}$ 与点面距法向投影原理",
+      "name_zh": "用单位方向向量 $\\vec u$ 求点到直线的距离 $d=\\sqrt{\\lvert\\vec a\\rvert^2-(\\vec a\\cdot\\vec u)^2}$，其中 $\\vec a$ 从直线上一点指向待测点",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -650,7 +725,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":15},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 15
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.point_plane_dist"
       },
@@ -692,7 +772,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":42},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": 42
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.point_plane_dist"
       },
@@ -733,7 +818,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":68},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 68
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.point_plane_dist"
       },
@@ -744,7 +834,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t07",
-      "name_zh": "异面直线角 $\\cos\\theta=\\lvert \\cos\\langle\\vec{u},\\vec{v}\\rangle\\rvert$ vs 线面角 $\\sin\\theta=\\lvert \\cos\\langle\\vec{d},\\vec{n}\\rangle\\rvert$ 几何互余本质",
+      "name_zh": "两异面直线所成角用方向向量夹角余弦的绝对值。线面角的正弦等于方向向量与法向量夹角余弦的绝对值",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -774,7 +864,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":-67},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": -67
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.skew_vector_angle"
       },
@@ -816,7 +911,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":45,"yaw":50,"pitch":-37},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -37
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.line_plane_angle_sin"
       },
@@ -857,7 +957,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-79},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -79
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.line_plane_angle_sin"
       },
@@ -868,7 +973,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t08",
-      "name_zh": "“两平面夹角”$[0,\\frac{\\pi}{2}]$ 与“二面角”$[0,\\pi]$ 区分及法向量“一进一出同角”判锐钝",
+      "name_zh": "区分两平面夹角 $[0,\\pi/2]$ 和指定二面角的平面角 $[0,\\pi]$，由半平面判断法向量夹角是否取补角",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -898,7 +1003,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":45,"yaw":35,"pitch":57},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 57
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.dihedral_normals"
       },
@@ -909,7 +1019,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u09",
       "topic_id": "h_math.u09.t08",
-      "name_zh": "求两平面法向量计算夹角余弦值并结合几何直观确定二面角余弦/正弦值",
+      "name_zh": "结合半平面的位置和法向量的取向确定二面角余弦的符号，用同角关系求正弦",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -940,7 +1050,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":45,"yaw":50,"pitch":-64},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -64
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.dihedral_normals"
       },
@@ -980,7 +1095,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":67},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 67
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.dihedral_normals"
       },
@@ -1021,7 +1141,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-80},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -80
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.fold_coord_strategy"
       },
@@ -1062,7 +1187,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":-76},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -76
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.fold_coord_strategy"
       },
@@ -1103,7 +1233,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":70,"yaw":50,"pitch":13},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 70,
+          "yaw": 50,
+          "pitch": 13
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.fold_coord_strategy"
       },
@@ -1144,7 +1279,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":70,"yaw":50,"pitch":52},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 70,
+          "yaw": 50,
+          "pitch": 52
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u09.fold_coord_strategy"
       },

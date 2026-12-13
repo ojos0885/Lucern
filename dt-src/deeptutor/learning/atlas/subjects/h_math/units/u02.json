@@ -45,7 +45,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t01",
-      "name_zh": "区间表示法与利用三要素（定义域+对应关系）判定同一函数",
+      "name_zh": "区间表示法与同一函数的判定，比较定义域及每个自变量对应的函数值",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -74,7 +74,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":0.5},
+        "default_params": {
+          "x0": 0.5
+        },
         "scene_id": "h_math.u02.t01.vertical_line_test"
       },
       "template_quality": "dedicated_verified"
@@ -114,7 +116,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":0.75},
+        "default_params": {
+          "x0": 0.75
+        },
         "scene_id": "h_math.u02.t01.vertical_line_test"
       },
       "template_quality": "dedicated_verified"
@@ -124,7 +128,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t02",
-      "name_zh": "具体函数定义域三大硬约束（分母 $\\neq 0$、偶次根 $\\ge 0$、$0^0$ 无意义）",
+      "name_zh": "实函数有意义的条件，包括分母非零、偶次根式的被开方数非负及零次幂的底数非零",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -229,7 +233,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-2.0},
+        "default_params": {
+          "x0": -2.0
+        },
         "scene_id": "h_math.u02.t02.domain_clipping"
       },
       "template_quality": "dedicated_verified"
@@ -269,7 +275,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-1.75},
+        "default_params": {
+          "x0": -1.75
+        },
         "scene_id": "h_math.u02.t02.domain_clipping"
       },
       "template_quality": "generic"
@@ -349,7 +357,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"k":0.0},
+        "default_params": {
+          "k": 0.0
+        },
         "scene_id": "h_math.u02.t03.piecewise_junction"
       },
       "template_quality": "dedicated_verified"
@@ -391,7 +401,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"k":0.5},
+        "default_params": {
+          "k": 0.5
+        },
         "scene_id": "h_math.u02.t03.piecewise_junction"
       },
       "template_quality": "dedicated_verified"
@@ -401,7 +413,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t04",
-      "name_zh": "区间单调性任意性本质与断开单调区间严禁用 $\\cup$ 连接",
+      "name_zh": "用区间内任意两点定义单调性，分开书写不同的单调区间",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -504,7 +516,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x1":0.5},
+        "default_params": {
+          "x1": 0.5
+        },
         "scene_id": "h_math.u02.t04.monotone_secant"
       },
       "template_quality": "dedicated_verified"
@@ -545,7 +559,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x1":0.75},
+        "default_params": {
+          "x1": 0.75
+        },
         "scene_id": "h_math.u02.t04.monotone_secant"
       },
       "template_quality": "dedicated_verified"
@@ -624,7 +640,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":0.5},
+        "default_params": {
+          "a": 0.5
+        },
         "scene_id": "h_math.u02.t05.tick_function"
       },
       "template_quality": "dedicated_verified"
@@ -757,7 +775,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":0.5},
+        "default_params": {
+          "x0": 0.5
+        },
         "scene_id": "h_math.u02.t06.parity_symmetry"
       },
       "template_quality": "dedicated_verified"
@@ -767,7 +787,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t06",
-      "name_zh": "奇偶性与单调性联动解抽象不等式（如偶函数 $f(a)<f(b)\\Leftrightarrow \\lvert a\\rvert<\\lvert b\\rvert$）",
+      "name_zh": "偶函数在定义域的非负部分严格递增时，用 $\\lvert a\\rvert,\\lvert b\\rvert$ 比较 $f(a),f(b)$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -797,7 +817,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":0.75},
+        "default_params": {
+          "x0": 0.75
+        },
         "scene_id": "h_math.u02.t06.parity_symmetry"
       },
       "template_quality": "dedicated_verified"
@@ -807,7 +829,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t07",
-      "name_zh": "轴对称 $f(a+x)=f(b-x)$、中心对称 $f(a+x)+f(b-x)=2c$ 与周期式辨析",
+      "name_zh": "检查定义域的对称性，由 $f(a+x)=f(b-x)$ 确定对称轴，由 $f(a+x)+f(b-x)=2c$ 确定对称中心",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -846,7 +868,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t07",
-      "name_zh": "由 $f(x+a)=-f(x)$、$f(x+a)=1/f(x)$ 及双对称条件推导最小正周期 $T$",
+      "name_zh": "利用 $f(x+a)=-f(x)$ 或 $f(x+a)=1/f(x)$ 推导周期，区分一个正周期与最小正周期",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -877,7 +899,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.0},
+        "default_params": {
+          "a": 1.0
+        },
         "scene_id": "h_math.u02.t07.dual_sym_period"
       },
       "template_quality": "dedicated_verified"
@@ -917,7 +941,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.25},
+        "default_params": {
+          "a": 1.25
+        },
         "scene_id": "h_math.u02.t07.dual_sym_period"
       },
       "template_quality": "dedicated_verified"
@@ -957,7 +983,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.5},
+        "default_params": {
+          "a": 1.5
+        },
         "scene_id": "h_math.u02.t07.dual_sym_period"
       },
       "template_quality": "dedicated_verified"
@@ -967,7 +995,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t08",
-      "name_zh": "图像平移“左加右减只换单独 $x$”与关于轴/原点/直线对称变换规则",
+      "name_zh": "水平平移须替换解析式内的全部自变量，辨认图像关于坐标轴、原点和直线的对称变换",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1037,7 +1065,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-1.2},
+        "default_params": {
+          "x0": -1.2
+        },
         "scene_id": "h_math.u02.t08.abs_fold_transform"
       },
       "template_quality": "dedicated_verified"
@@ -1077,7 +1107,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-1.0},
+        "default_params": {
+          "x0": -1.0
+        },
         "scene_id": "h_math.u02.t08.abs_fold_transform"
       },
       "template_quality": "dedicated_verified"
@@ -1087,7 +1119,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t09",
-      "name_zh": "抽象复合函数 $f(g(x))$ 同一对应法则括号整体等价与 $x$ 为定义域本质",
+      "name_zh": "复合函数 $f(g(x))$ 的自变量是 $x$，内层的输出必须属于外层的定义域",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1128,7 +1160,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u02",
       "topic_id": "h_math.u02.t09",
-      "name_zh": "已知 $f(x)$ 求 $f(g(x))$ 或已知 $f(g(x))$ 求 $f(h(x))$ 定义域两步法",
+      "name_zh": "由外层定义域求复合函数定义域，逆推时检查内层能否遍及外层定义域",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1159,7 +1191,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-1.8},
+        "default_params": {
+          "x0": -1.8
+        },
         "scene_id": "h_math.u02.t09.nested_roots"
       },
       "template_quality": "dedicated_verified"
@@ -1199,7 +1233,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-1.6},
+        "default_params": {
+          "x0": -1.6
+        },
         "scene_id": "h_math.u02.t09.nested_roots"
       },
       "template_quality": "dedicated_verified"
@@ -1239,7 +1275,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-1.4},
+        "default_params": {
+          "x0": -1.4
+        },
         "scene_id": "h_math.u02.t09.nested_roots"
       },
       "template_quality": "dedicated_verified"
@@ -1280,7 +1318,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":true,"show_diag":false,"x_max":17},
+        "default_params": {
+          "a": 2.0,
+          "show_pow": true,
+          "show_diag": false,
+          "x_max": 17
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u02.t10.power_family"
       },
@@ -1323,7 +1366,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":true,"show_diag":false,"x_max":15},
+        "default_params": {
+          "a": 2.0,
+          "show_pow": true,
+          "show_diag": false,
+          "x_max": 15
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u02.t10.power_family"
       },
@@ -1364,7 +1412,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_exp_log_inv_v1",
-        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":5},
+        "default_params": {
+          "a": 2.0,
+          "show_pow": false,
+          "show_diag": true,
+          "x_max": 5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u02.t10.power_family"
       },

@@ -6,7 +6,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t01",
-      "name_zh": "旋转三要素（中心、方向、旋转角）与对应点到中心等距全等",
+      "name_zh": "旋转中心、旋转方向与旋转角，旋转前后图形全等，原像点与像点到中心等距",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -34,7 +34,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":45}
+        "default_params": {
+          "mode": "rotation",
+          "rot": 45
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -73,7 +76,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":1}
+        "default_params": {
+          "mode": "rotation",
+          "rot": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -82,7 +88,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t01",
-      "name_zh": "由对应点连线的中垂线交点反找旋转中心并求旋转角",
+      "name_zh": "利用两组不同对应点连线的垂直平分线确定旋转中心，检查两条垂直平分线是否有唯一交点",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -112,7 +118,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":75},
+        "default_params": {
+          "mode": "rotation",
+          "rot": 75
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t01.rotation_center"
       },
@@ -152,7 +161,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":0}
+        "default_params": {
+          "mode": "rotation",
+          "rot": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -191,7 +203,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":2}
+        "default_params": {
+          "mode": "rotation",
+          "rot": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -230,7 +245,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":3}
+        "default_params": {
+          "mode": "rotation",
+          "rot": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -269,7 +287,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":4}
+        "default_params": {
+          "mode": "rotation",
+          "rot": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -308,7 +329,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":90}
+        "default_params": {
+          "mode": "rotation",
+          "rot": 90
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -317,7 +341,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t03",
-      "name_zh": "旋转 $60^\\circ$ 转化 $PA+PB+PC$ 最小值（费马点思想启蒙）",
+      "name_zh": "用旋转研究到三角形三个顶点的距离和最小值，检查最大角是否达到 $120^\\circ$（拓展）",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -347,7 +371,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"rotation","rot":71},
+        "default_params": {
+          "mode": "rotation",
+          "rot": 71
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t03.fermat_point"
       },
@@ -390,7 +417,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":4,"d":8.0}
+        "default_params": {
+          "radius": 4,
+          "d": 8.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -431,7 +461,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":8,"d":13.0},
+        "default_params": {
+          "radius": 8,
+          "d": 13.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t04.chord_perp_bisect"
       },
@@ -442,7 +475,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t04",
-      "name_zh": "圆内两平行弦间距（圆心同侧/异侧双解）与过圆内定点最短弦",
+      "name_zh": "平行弦在圆心同侧和异侧时的间距，过圆心与过圆内其他点的最短弦",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -472,7 +505,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":7,"d":5.0}
+        "default_params": {
+          "radius": 7,
+          "d": 5.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -481,7 +517,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t05",
-      "name_zh": "同圆等圆中弧、弦、圆心角互推及圆周角等于同弧圆心角一半",
+      "name_zh": "在同圆或等圆中比较弦和所对的劣弧，区分优弧与劣弧，应用同弧所对的圆周角定理",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -513,7 +549,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":8,"d":10.0},
+        "default_params": {
+          "radius": 8,
+          "d": 10.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t05.inscribed_angle_arc"
       },
@@ -555,7 +594,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":8,"d":7.2}
+        "default_params": {
+          "radius": 8,
+          "d": 7.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -564,7 +606,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t05",
-      "name_zh": "同弦所对优弧与劣弧两互补圆周角双解讨论",
+      "name_zh": "同一弦所对圆周角在同侧相等、异侧互补，直径所对圆周角都是直角",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -595,7 +637,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":8,"d":4.8},
+        "default_params": {
+          "radius": 8,
+          "d": 4.8
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t05.major_minor_arc"
       },
@@ -635,7 +680,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":7,"d":4.0}
+        "default_params": {
+          "radius": 7,
+          "d": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -644,7 +692,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t06",
-      "name_zh": "尺规过三点作圆、求直角/等腰三角形外接圆半径与反证法入门",
+      "name_zh": "用两条边的垂直平分线作三角形外接圆，求直角三角形或等腰三角形的外接圆半径",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -673,7 +721,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":7,"d":3.0},
+        "default_params": {
+          "radius": 7,
+          "d": 3.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t06.circumcircle_3pt"
       },
@@ -714,7 +765,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":8,"d":5.0}
+        "default_params": {
+          "radius": 8,
+          "d": 5.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -755,7 +809,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":7,"d":9.0}
+        "default_params": {
+          "radius": 7,
+          "d": 9.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -764,7 +821,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t07",
-      "name_zh": "切线判定双方法证明（有交点连半径证垂直 vs 无交点作垂直证等于半径）",
+      "name_zh": "已知圆上接触点时证半径与直线垂直，未指定接触点时证圆心到直线的距离等于半径",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -795,7 +852,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":6,"d":6.0}
+        "default_params": {
+          "radius": 6,
+          "d": 6.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -804,7 +864,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t07",
-      "name_zh": "切线长定理求角/周长转化及切线与勾股定理综合求半径（2022 课标 `*` 选学，`optional_in_2022_std: true`）",
+      "name_zh": "从同一圆外点引出的两条切线长相等，用于角、周长和半径的计算（拓展）",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -836,7 +896,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":6,"d":5.0},
+        "default_params": {
+          "radius": 6,
+          "d": 5.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t07.power_of_point"
       },
@@ -879,7 +942,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":6,"d":7.2}
+        "default_params": {
+          "radius": 6,
+          "d": 7.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -888,7 +954,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t08",
-      "name_zh": "尺规作三角形内切圆（双角平分线定内心、过内心作垂线定半径，2022 课标必作）",
+      "name_zh": "作两条内角平分线确定内心，作到边的垂线段确定半径，再作内切圆",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -918,7 +984,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":4,"d":4.0}
+        "default_params": {
+          "radius": 4,
+          "d": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -927,7 +996,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t08",
-      "name_zh": "三角形内切圆面积法半径 $r=\\frac{2S}{a+b+c}$ 与直角三角形 $r=\\frac{a+b-c}{2}$ 计算",
+      "name_zh": "用面积求内切圆半径 $r=2S/(a+b+c)$，若 $c$ 为直角三角形斜边，另有 $r=(a+b-c)/2$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -957,7 +1026,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":7,"d":7.2},
+        "default_params": {
+          "radius": 7,
+          "d": 7.2
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t08.incircle_area"
       },
@@ -968,7 +1040,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t08",
-      "name_zh": "尺规过圆外一点作圆的切线（以 $OP$ 为直径作圆原理，2022 课标新增 `*` 选学，`optional_in_2022_std: true`）",
+      "name_zh": "过圆外点 $P$ 作圆的切线，利用以 $OP$ 为直径的圆确定两个切点（拓展）",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
@@ -998,7 +1070,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":4,"d":6.0}
+        "default_params": {
+          "radius": 4,
+          "d": 6.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1037,7 +1112,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":4,"d":5.0},
+        "default_params": {
+          "radius": 4,
+          "d": 5.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.apollonius_circle"
       },
@@ -1080,7 +1158,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":7,"d":10.0}
+        "default_params": {
+          "radius": 7,
+          "d": 10.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1121,7 +1202,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":4,"d":7.2}
+        "default_params": {
+          "radius": 4,
+          "d": 7.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1162,7 +1246,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":7,"d":4.8}
+        "default_params": {
+          "radius": 7,
+          "d": 4.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1171,7 +1258,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t10",
-      "name_zh": "弧长公式 $l=\\frac{n\\pi R}{180}$ 与扇形面积 $S=\\frac{n\\pi R^2}{360}=\\frac{1}{2}lR$ 区分",
+      "name_zh": "圆心角为 $n^\\circ$ 时弧长 $l=n\\pi R/180$，扇形面积 $S=n\\pi R^2/360=lR/2$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -1202,7 +1289,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":10,"d":5.0},
+        "default_params": {
+          "radius": 10,
+          "d": 5.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u12.t10.sector_arc_area"
       },
@@ -1245,7 +1335,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":10,"d":4.0}
+        "default_params": {
+          "radius": 10,
+          "d": 4.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1254,7 +1347,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t10",
-      "name_zh": "圆锥侧面展开（底周长 $2\\pi r=$ 展开弧长、母线 $l=$ 扇形半径）算侧面积与最短爬行",
+      "name_zh": "圆锥侧面展开为扇形，扇形半径为母线长，弧长为底面周长，用展开图求侧面积和最短路径",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1286,7 +1379,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_circle_tangent_v1",
-        "default_params": {"radius":5,"d":5.0}
+        "default_params": {
+          "radius": 5,
+          "d": 5.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1323,7 +1419,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":6,"title_zh":"必然事件、不可能事件、随机事件判别与概率范围 0≤ P(A)≤ 1"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 6,
+          "title_zh": "必然事件、不可能事件、随机事件判别与概率范围 0≤ P(A)≤ 1"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1332,7 +1432,7 @@
       "subject_id": "j_math",
       "unit_id": "j_math.u12",
       "topic_id": "j_math.u12.t11",
-      "name_zh": "单步古典等可能事件概率与几何区域面积比概率计算",
+      "name_zh": "有限等可能结果的概率计算，区域内均匀随机取点时用面积比求概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -1361,7 +1461,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":5,"title_zh":"单步古典等可能事件概率与几何区域面积比概率计算"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 5,
+          "title_zh": "单步古典等可能事件概率与几何区域面积比概率计算"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1399,7 +1503,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":3,"title_zh":"区分大量重复试验频率与理论概率并用稳定频率估计池塘鱼数/黑球数"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 3,
+          "title_zh": "区分大量重复试验频率与理论概率并用稳定频率估计池塘鱼数/黑球数"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1438,7 +1546,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":5,"title_zh":"辨析有放回与不放回（或一次摸两球）等可能结果总数差异"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 5,
+          "title_zh": "辨析有放回与不放回（或一次摸两球）等可能结果总数差异"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1477,7 +1589,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":3,"title_zh":"用列表法（两步）与树状图法（两步/三步）求精确分数概率"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 3,
+          "title_zh": "用列表法（两步）与树状图法（两步/三步）求精确分数概率"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1516,7 +1632,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_stat_prob_tree_v1",
-        "default_params": {"with_replacement":false,"n":6,"title_zh":"结合概率计算评判游戏规则公平性并修改转盘/抽签使其公平"}
+        "default_params": {
+          "with_replacement": false,
+          "n": 6,
+          "title_zh": "结合概率计算评判游戏规则公平性并修改转盘/抽签使其公平"
+        }
       },
       "template_quality": "dedicated_verified"
     }
