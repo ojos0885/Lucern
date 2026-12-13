@@ -95,6 +95,8 @@ export async function downloadPracticeExport(
     entry_ids?: number[];
     material_id?: string;
     kc_tag?: string;
+    subject_id?: string;
+    module_id?: string;
     deck_name?: string;
     limit?: number;
   },
@@ -114,7 +116,7 @@ export async function downloadPracticeExport(
     payload.format === "apkg" ? "apkg" : payload.format === "csv" ? "csv" : "md";
   const disposition = response.headers.get("Content-Disposition") || "";
   const match = /filename="?([^";]+)"?/i.exec(disposition);
-  const filename = match?.[1] || `tarn-review-export.${fallbackExt}`;
+  const filename = match?.[1] || `lucern-review-export.${fallbackExt}`;
   return { blob, filename };
 }
 
@@ -124,6 +126,8 @@ export async function fetchPracticeWorksheet(
     entry_ids?: number[];
     material_id?: string;
     kc_tag?: string;
+    subject_id?: string;
+    module_id?: string;
     deck_name?: string;
     limit?: number;
   },

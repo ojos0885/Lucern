@@ -151,6 +151,13 @@ describe("v1.2 Deterministic Quick Wins", () => {
       expect(escapeLiteralPercents(String.raw`\text{灵敏度 99% 与概率%}`)).toBe(
         String.raw`\text{灵敏度 99\% 与概率\%}`,
       );
+      expect(escapeLiteralPercents(String.raw`\text{大约 16.42 % 左右}`)).toBe(
+        String.raw`\text{大约 16.42 \% 左右}`,
+      );
+      // Genuine space-preceded TeX comment (e.g. `x=1 % \tag{2}`) stays untouched!
+      expect(escapeLiteralPercents(String.raw`x=1 % \tag{2}`)).toBe(
+        String.raw`x=1 % \tag{2}`,
+      );
       expect(escapeLiteralPercents(String.raw`50.% + [x]%`)).toBe(
         String.raw`50.\% + [x]\%`,
       );
@@ -410,7 +417,7 @@ describe("v1.2 Deterministic Quick Wins", () => {
       // Visible once settled
       rerender(<CodeVerificationBadge events={events} isStreaming={false} />);
       const badge = screen.getByTestId("code-verification-badge");
-      expect(badge).toHaveTextContent("已通过本地符号与代码验算");
+      expect(badge).toHaveTextContent("SymPy 验算 · 已通过");
       expect(badge).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByTestId("code-verification-details")).toBeNull();
 
@@ -428,7 +435,7 @@ describe("v1.2 Deterministic Quick Wins", () => {
       await i18nInstance.changeLanguage("en");
       render(<CodeVerificationBadge events={events} isStreaming={false} />);
       expect(screen.getByTestId("code-verification-badge")).toHaveTextContent(
-        "Verified with local symbolic code",
+        "Verify with SymPy · Verified",
       );
     });
   });
@@ -443,7 +450,7 @@ describe("v1.2 Deterministic Quick Wins", () => {
       expect(answer.length).toBeLessThan(120);
 
       const onPedagogyAction = vi.fn<(payload: TurnPedagogyActionPayload) => void>();
-      const { rerender } = render(
+      render(
         <TurnPostActionBar
           userPrompt="直觉上怎么理解贝叶斯定理？"
           assistantAnswer={answer}
@@ -456,9 +463,9 @@ describe("v1.2 Deterministic Quick Wins", () => {
       expect(screen.queryByTestId("explanation-refinement-bar")).toBeNull();
       const capsuleBar = screen.getByTestId("adaptive-followup-capsules");
       expect(capsuleBar.querySelectorAll("button")).toHaveLength(3);
-      expect(screen.getByTestId("adaptive-capsule-simpler")).toHaveTextContent("再通俗点");
-      expect(screen.getByTestId("adaptive-capsule-deeper")).toHaveTextContent("挖深一层");
-      expect(screen.getByTestId("adaptive-capsule-analogy")).toHaveTextContent("给个类比");
+      expect(screen.getByTestId("adaptive-capsule-simpler")).toHaveTextContent("讲通俗一点");
+      expect(screen.getByTestId("adaptive-capsule-deeper")).toHaveTextContent("深入推导一步");
+      expect(screen.getByTestId("adaptive-capsule-analogy")).toHaveTextContent("换个类比");
 
       fireEvent.click(screen.getByTestId("adaptive-capsule-simpler"));
       expect(onPedagogyAction).toHaveBeenLastCalledWith(
@@ -485,8 +492,12 @@ describe("v1.2 Deterministic Quick Wins", () => {
         }),
       );
 
-      // EN bilingual copy
-      rerender(
+      // EN bilingual copy via i18n catalog
+      cleanup();
+      const i18nInstance = initI18n("en");
+      await ensureLanguage("en");
+      await i18nInstance.changeLanguage("en");
+      render(
         <TurnPostActionBar
           userPrompt="Explain Bayes theorem intuitively"
           assistantAnswer={answer}
@@ -496,9 +507,9 @@ describe("v1.2 Deterministic Quick Wins", () => {
           onPedagogyAction={onPedagogyAction}
         />,
       );
-      expect(screen.getByTestId("adaptive-capsule-simpler")).toHaveTextContent("Simpler");
+      expect(screen.getByTestId("adaptive-capsule-simpler")).toHaveTextContent("Explain more simply");
       expect(screen.getByTestId("adaptive-capsule-deeper")).toHaveTextContent("Go deeper");
-      expect(screen.getByTestId("adaptive-capsule-analogy")).toHaveTextContent("Analogy");
+      expect(screen.getByTestId("adaptive-capsule-analogy")).toHaveTextContent("Try another analogy");
     });
 
     it("adds Go deeper capsule to live pace controls on >=120-char turns and suppresses adaptive capsules on C4 exclusive modes", () => {

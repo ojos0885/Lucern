@@ -62,21 +62,6 @@ export interface TurnPostActionBarProps {
 const MIN_SUBSTANTIVE_LENGTH = 120;
 const MIN_ADAPTIVE_CAPSULE_LENGTH = 60;
 
-const ADAPTIVE_CAPSULE_COPY = {
-  zh: {
-    groupLabel: "追问方向",
-    simpler: "再通俗点",
-    deeper: "挖深一层",
-    analogy: "给个类比",
-  },
-  en: {
-    groupLabel: "Follow-up angles",
-    simpler: "Simpler",
-    deeper: "Go deeper",
-    analogy: "Analogy",
-  },
-} as const;
-
 export function TurnPostActionBar({
   userPrompt,
   assistantAnswer,
@@ -86,7 +71,6 @@ export function TurnPostActionBar({
   materialTitle,
   materialKind,
   locator,
-  language,
   capability,
   isLastAssistant = false,
   compactActions = false,
@@ -97,13 +81,7 @@ export function TurnPostActionBar({
   onPedagogyAction,
   onPrefillComposer,
 }: TurnPostActionBarProps) {
-  const { t, i18n } = useTranslation();
-  const resolvedLang = String(
-    language || i18n?.resolvedLanguage || i18n?.language || "zh",
-  ).toLowerCase();
-  const adaptiveCopy = resolvedLang.startsWith("zh")
-    ? ADAPTIVE_CAPSULE_COPY.zh
-    : ADAPTIVE_CAPSULE_COPY.en;
+  const { t } = useTranslation();
   const cleanAnswer = (assistantAnswer || "").trim();
   const hasInteractiveChoices = useMemo(
     () => extractInteractivePrompt(cleanAnswer) !== null,
@@ -153,7 +131,7 @@ export function TurnPostActionBar({
     const capsules = [
       {
         id: "simpler" as const,
-        label: adaptiveCopy.simpler,
+        label: t("Explain more simply"),
         prompt: t("cognitive.paceSimplerPrompt"),
         pedagogyTurn:
           paceDelta > -2
@@ -163,7 +141,7 @@ export function TurnPostActionBar({
       },
       {
         id: "deeper" as const,
-        label: adaptiveCopy.deeper,
+        label: t("Go deeper"),
         prompt: t(
           "Please go one step deeper into the underlying mechanism, boundary conditions, and common pitfalls.",
         ),
@@ -172,7 +150,7 @@ export function TurnPostActionBar({
       },
       {
         id: "analogy" as const,
-        label: adaptiveCopy.analogy,
+        label: t("cognitive.lensAnalogyBtn"),
         prompt: t("cognitive.lensAnalogyPrompt"),
         pedagogyTurn: {
           cognitive_lens: "analogy",
@@ -187,7 +165,7 @@ export function TurnPostActionBar({
         data-study-actions=""
         data-testid="adaptive-followup-capsules"
         role="group"
-        aria-label={adaptiveCopy.groupLabel}
+        aria-label={t("Guided learning actions")}
         className={
           hasSiblingMainBar
             ? "mt-1.5 flex flex-wrap items-center gap-1.5"

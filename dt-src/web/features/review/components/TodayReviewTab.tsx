@@ -32,6 +32,7 @@ import type {
 } from "@/lib/closed-loop-api";
 import { SemanticCallout } from "@/shared/ui/SemanticCallout";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import Tooltip from "@/shared/ui/Tooltip";
 import { WarmSelect } from "@/shared/ui/WarmSelect";
 import { StagedInboxCallout } from "./StagedInboxCallout";
 import type { ReviewPracticeMode } from "../model/review-scope";
@@ -210,11 +211,7 @@ export function TodayReviewTab({
   activeSubjectId,
   activeModuleId,
 }: TodayReviewTabProps) {
-  const { t, i18n } = useTranslation();
-  const isZhLocale = String(i18n?.resolvedLanguage ?? i18n?.language ?? "zh")
-    .toLowerCase()
-    .startsWith("zh");
-  const freeApkgBadgeText = isZhLocale ? "免费 · 零锁定" : "Free · Zero lock-in";
+  const { t } = useTranslation();
   const [planningOpen, setPlanningOpen] = useState(false);
   const [vacationSheetOpen, setVacationSheetOpen] = useState(false);
   const [resumingVacation, setResumingVacation] = useState(false);
@@ -1151,16 +1148,20 @@ export function TodayReviewTab({
         <p>{t("Recall first, then check. Forgotten questions come back in this round.")}</p>
         <div className="flex flex-wrap items-center gap-4">
           {onOpenExport ? (
-            <button
-              type="button"
-              data-testid="today-free-apkg-export-btn"
-              onClick={onOpenExport}
-              className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            <Tooltip
+              label={t("export_btn_apkg")}
+              description={t("export_modal_subtitle")}
             >
-              <Download size={13} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
-              <span>{t("export_btn_apkg")}</span>
-              <span className="text-[var(--muted-foreground)]">{freeApkgBadgeText}</span>
-            </button>
+              <button
+                type="button"
+                data-testid="today-free-apkg-export-btn"
+                onClick={onOpenExport}
+                className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              >
+                <Download size={13} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+                <span>{t("export_btn_apkg")}</span>
+              </button>
+            </Tooltip>
           ) : null}
           <Link
             href={scopedUrl(

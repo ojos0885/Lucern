@@ -111,6 +111,9 @@ function normalizeTextWithMiddleDots(tex: string): string {
   return out;
 }
 
+const SPACE_PERCENT_CONTINUATION_RE =
+  /^(?:[=<>+\-*/^_),;}\]|≈≤≥≠±×÷·&]|\\\\|\\(?:approx|sim|simeq|equiv|neq|le|leq|ge|geq|ll|gg|times|cdot|div|pm|mp|to|rightarrow|longrightarrow|Rightarrow|iff|in|notin|subset|cup|cap|frac|dfrac|tfrac|text|mathrm|left|right|quad|qquad|end|cr)(?![A-Za-z])|\\[,;:!])/;
+
 /**
  * Escape unescaped literal `%` signs inside LaTeX math expressions so KaTeX
  * does not silently treat the rest of the line as a TeX comment (e.g.
@@ -118,7 +121,13 @@ function normalizeTextWithMiddleDots(tex: string): string {
  *
  * - Counts consecutive preceding backslashes (`\\` is a line break, so even
  *   counts mean `%` is unescaped; odd counts like `\%` stay idempotent).
- * - Preserves genuine start-of-line `% TeX comments` inside multiline equations.
+ * - Always escapes unescaped `%` inside `\text{...}` / `\mbox{...}` (a comment
+ *   there swallows the closing `}` and crashes KaTeX).
+ * - Always escapes `%` directly attached to a non-whitespace token (`50%`,
+ *   `50.%`, `[x]%`, `概率%`, `a\\%`).
+ * - Preserves genuine TeX comments: multiline start-of-line `% ...` and
+ *   space-preceded comments like `x=1 % \tag{2}` while still escaping
+ *   space-preceded literal percentages at end-of-line or before math operators.
  */
 export function escapeLiteralPercents(tex: string): string {
   if (!tex || !tex.includes("%")) return tex;
@@ -126,6 +135,7 @@ export function escapeLiteralPercents(tex: string): string {
   let out = "";
   let lineStart = true;
   let inLineComment = false;
+  let textArgDepth = 0;
 
   for (let i = 0; i < tex.length; i += 1) {
     const ch = tex[i];
@@ -139,6 +149,47 @@ export function escapeLiteralPercents(tex: string): string {
       out += ch;
       continue;
     }
+
+    if (textArgDepth === 0 && ch === "\\") {
+      const textOpen = /^\\(?:text|mbox)\s*\{/.exec(tex.slice(i));
+      if (textOpen) {
+        out += textOpen[0];
+        i += textOpen[0].length - 1;
+        textArgDepth = 1;
+        lineStart = false;
+        continue;
+      }
+    }
+
+    if (textArgDepth > 0) {
+      if (ch === "\\") {
+        out += ch + (tex[i + 1] ?? "");
+        i += 1;
+        lineStart = false;
+        continue;
+      }
+      if (ch === "{") {
+        textArgDepth += 1;
+        out += ch;
+        lineStart = false;
+        continue;
+      }
+      if (ch === "}") {
+        textArgDepth -= 1;
+        out += ch;
+        lineStart = false;
+        continue;
+      }
+      if (ch === "%") {
+        out += "\\%";
+        lineStart = false;
+        continue;
+      }
+      out += ch;
+      if (ch !== " " && ch !== "\t") lineStart = false;
+      continue;
+    }
+
     if (ch === "%") {
       let backslashes = 0;
       for (let j = i - 1; j >= 0 && tex[j] === "\\"; j -= 1) {
@@ -150,7 +201,26 @@ export function escapeLiteralPercents(tex: string): string {
         out += "%";
         inLineComment = true;
       } else {
-        out += "\\%";
+        const prev = i > 0 ? tex[i - 1] : "";
+        const attachedToToken = i > 0 && prev !== " " && prev !== "\t";
+        if (attachedToToken || (i === 0 && !isMultiline)) {
+          out += "\\%";
+        } else {
+          let lineEnd = tex.length;
+          for (let k = i + 1; k < tex.length; k += 1) {
+            if (tex[k] === "\n" || tex[k] === "\r") {
+              lineEnd = k;
+              break;
+            }
+          }
+          const after = tex.slice(i + 1, lineEnd).trimStart();
+          if (after === "" || SPACE_PERCENT_CONTINUATION_RE.test(after)) {
+            out += "\\%";
+          } else {
+            out += "%";
+            inLineComment = true;
+          }
+        }
       }
       lineStart = false;
       continue;

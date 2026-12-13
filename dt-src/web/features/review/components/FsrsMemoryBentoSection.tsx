@@ -16,17 +16,6 @@ export interface FsrsMemoryBentoSectionProps {
   onOpenExport?: () => void;
 }
 
-const PORTABILITY_COPY = {
-  zh: {
-    title: "本地自适应间隔记忆 · 数据归你所有",
-    subtitle: "支持随时免费导出标准 Anki .apkg、Markdown 与矢量重做卷，不设订阅墙、零平台锁定。",
-  },
-  en: {
-    title: "Local adaptive spaced memory · You own your deck",
-    subtitle: "Export standard Anki .apkg, Markdown, and vector worksheets free anytime — no paywall, zero lock-in.",
-  },
-} as const;
-
 const MATURITY_ORDER: readonly string[] = [
   "new",
   "learning",
@@ -67,12 +56,7 @@ export function FsrsMemoryBentoSection({
   subjectId = "",
   onOpenExport,
 }: FsrsMemoryBentoSectionProps) {
-  const { t, i18n } = useTranslation();
-  const portabilityCopy = String(i18n?.resolvedLanguage ?? i18n?.language ?? "zh")
-    .toLowerCase()
-    .startsWith("zh")
-    ? PORTABILITY_COPY.zh
-    : PORTABILITY_COPY.en;
+  const { t } = useTranslation();
   const forecastTitleId = useId();
   const retentionTitleId = useId();
   const hourlyTitleId = useId();
@@ -371,9 +355,11 @@ export function FsrsMemoryBentoSection({
       className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[12.5px]"
     >
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-[var(--foreground)]">{portabilityCopy.title}</p>
+        <p className="font-semibold text-[var(--foreground)]">
+          {t("Export flashcards (Anki)")}
+        </p>
         <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
-          {portabilityCopy.subtitle}
+          {t("export_modal_subtitle")}
         </p>
       </div>
       <button
