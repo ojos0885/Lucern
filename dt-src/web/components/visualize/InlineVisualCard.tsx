@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { VisualizeResult } from "@/lib/visualize-types";
 import { isManimResult } from "@/lib/visualize-types";
 import { requestOpenVisualArtifactTab } from "@/lib/visual-artifact-bridge";
+import type { VisualRepairRequestInput, VisualRepairResult } from "@/lib/visual-self-heal";
 
 const VisualizationViewer = dynamic(
   () => import("@/components/visualize/VisualizationViewer"),
@@ -24,9 +25,15 @@ export interface InlineVisualSegmentData {
 export function InlineVisualCard({
   segmentKey,
   data,
+  sessionKey,
+  onRequestRepair,
+  maxAutoRepairs,
 }: {
   segmentKey: string;
   data: InlineVisualSegmentData;
+  sessionKey?: string | null;
+  onRequestRepair?: (input: VisualRepairRequestInput) => Promise<VisualRepairResult>;
+  maxAutoRepairs?: number;
 }) {
   const { t } = useTranslation();
 
@@ -116,6 +123,10 @@ export function InlineVisualCard({
       </div>
       <VisualizationViewer
         result={data.result}
+        visualId={segmentKey}
+        sessionKey={sessionKey}
+        onRequestRepair={onRequestRepair}
+        maxAutoRepairs={maxAutoRepairs}
         onPinToCanvas={handlePinToCanvas}
         hidePinAction
       />

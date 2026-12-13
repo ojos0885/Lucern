@@ -3,12 +3,29 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import { Code2, Copy, Check, ExternalLink, FlaskConical, Maximize2, PanelRightOpen, X } from "lucide-react";
+import { AlertTriangle, Code2, Copy, Check, ExternalLink, FlaskConical, Loader2, Maximize2, PanelRightOpen, X } from "lucide-react";
 import { openLabIntent } from "@/features/lab/model/lab-intent-bridge";
 import { sanitizeVisualState } from "@/lib/visual-artifact-bridge";
+import { publishObservedVisualState } from "@/lib/visual-state-store";
+import {
+  buildVisualRepairKey,
+  markVisualRepairFailed,
+  MAX_AUTO_REPAIRS,
+  requestSilentVisualRepair,
+  runVisualRepairOnce,
+  type VisualRepairRequestInput,
+  type VisualRepairResult,
+  type VisualRuntimeErrorPhase,
+  type VisualRuntimeHealthFailure,
+} from "@/lib/visual-self-heal";
 import { useTranslation } from "react-i18next";
 import { Mermaid } from "@/components/Mermaid";
-import { loadIframeMathHead, prepareIframeHtml, readHostIframeTheme } from "@/lib/iframe-html";
+import {
+  createIframeBridgeNonce,
+  loadIframeMathHead,
+  prepareIframeHtml,
+  readHostIframeTheme,
+} from "@/lib/iframe-html";
 import { sanitizeSvg, splitSvgBlocks } from "@/lib/svg-sanitize";
 import { subscribeToThemeChanges } from "@/lib/theme";
 import {
@@ -138,10 +155,45 @@ function postIframeTheme(
   );
 }
 
-function HtmlRenderer({ html, title }: { html: string; title?: string }) {
-  const { t } = useTranslation();
+function HtmlRenderer({
+  html,
+  title,
+  description,
+  altText,
+  visualId,
+  sessionKey,
+  onRequestRepair,
+  maxAutoRepairs = MAX_AUTO_REPAIRS,
+}: {
+  html: string;
+  title?: string;
+  description?: string;
+  altText?: string;
+  visualId?: string;
+  sessionKey?: string | null;
+  onRequestRepair?: (input: VisualRepairRequestInput) => Promise<VisualRepairResult>;
+  maxAutoRepairs?: number;
+}) {
+  const { t, i18n } = useTranslation();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(560);
+  const [activeHtml, setActiveHtml] = useState(html || "");
+  const [bridgeNonce, setBridgeNonce] = useState(() => createIframeBridgeNonce());
+  const [healthState, setHealthState] = useState<
+    "idle" | "ok" | "repairing" | "repaired" | "degraded"
+  >("idle");
+  const [lastFailure, setLastFailure] = useState<VisualRuntimeHealthFailure | null>(null);
+  const repairKey = useMemo(() => buildVisualRepairKey(visualId, html || ""), [visualId, html]);
+  const mountedRef = useRef(true);
+  const hasAppliedRepairRef = useRef(false);
+  const lastAppliedSrcdocRef = useRef<string>("");
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const [localHead, setLocalHead] = useState<string | null>(null);
   useEffect(() => {
@@ -153,18 +205,30 @@ function HtmlRenderer({ html, title }: { html: string; title?: string }) {
     return () => { active = false; };
   }, []);
 
-  // Capture initial host theme only when `html` changes; theme switches use
+  // Capture initial host theme only when `activeHtml` changes; theme switches use
   // `postMessage('dt:theme-change')` so `srcdoc` never reloads and resets state.
   const prepared = useMemo(
-    () => localHead === null ? "" : prepareIframeHtml(html || "", readHostIframeTheme(), localHead),
-    [html, localHead],
+    () =>
+      localHead === null
+        ? ""
+        : prepareIframeHtml(activeHtml || "", readHostIframeTheme(), localHead, {
+            nonce: bridgeNonce,
+          }),
+    [activeHtml, bridgeNonce, localHead],
   );
 
   useEffect(() => {
     const iframe = iframeRef.current;
-    if (!iframe || !prepared) return;
+    if (!iframe || !prepared || healthState === "degraded") {
+      if (healthState === "degraded") {
+        lastAppliedSrcdocRef.current = "";
+      }
+      return;
+    }
+    if (lastAppliedSrcdocRef.current === prepared) return;
+    lastAppliedSrcdocRef.current = prepared;
     iframe.srcdoc = prepared;
-  }, [prepared]);
+  }, [prepared, healthState]);
 
   const syncTheme = useCallback((forcedMode?: "light" | "dark") => {
     postIframeTheme(iframeRef.current, forcedMode);
@@ -172,8 +236,8 @@ function HtmlRenderer({ html, title }: { html: string; title?: string }) {
 
   useEffect(() => subscribeToThemeChanges((resolved) => syncTheme(resolved)), [syncTheme]);
 
-  // Listen for the iframe bridge: a sendPrompt() call (mirror into the composer
-  // via the shared window event) or a height report (grow to fit, no clipping).
+  // Listen for the iframe bridge: sendPrompt(), passive slider state observation,
+  // nonce-verified runtime health telemetry (with max-1 silent self-heal), and height.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       const iframe = iframeRef.current;
@@ -187,11 +251,95 @@ function HtmlRenderer({ html, title }: { html: string; title?: string }) {
       }
       const data = e.data as {
         type?: string;
+        nonce?: unknown;
         text?: string;
         state?: unknown;
         height?: number;
+        status?: string;
+        phase?: string;
+        message?: string;
       };
       if (!data || typeof data !== "object") return;
+      const incomingNonce = typeof data.nonce === "string" ? data.nonce : "";
+      const hasValidNonce = Boolean(incomingNonce) && incomingNonce === bridgeNonce;
+
+      if (data.type === "dt:visualize-health") {
+        if (!hasValidNonce) return;
+        if (data.status === "ok") {
+          setHealthState((prev) =>
+            prev === "repairing" || prev === "repaired" ? "repaired" : "ok",
+          );
+          return;
+        }
+        if (data.status === "error") {
+          const rawPhase = String(data.phase || "runtime_error");
+          const phase: VisualRuntimeErrorPhase =
+            rawPhase === "unhandled_rejection" || rawPhase === "blank_render"
+              ? rawPhase
+              : "runtime_error";
+          const failure: VisualRuntimeHealthFailure = {
+            phase,
+            message: String(data.message || phase).trim().slice(0, 320),
+          };
+          setLastFailure(failure);
+          if (hasAppliedRepairRef.current) {
+            markVisualRepairFailed(repairKey, failure.message);
+            setHealthState("degraded");
+            return;
+          }
+          const visualKey = repairKey;
+          const repairFn = onRequestRepair ?? requestSilentVisualRepair;
+          const lang: "zh" | "en" = String(i18n.language || "zh")
+            .toLowerCase()
+            .startsWith("zh")
+            ? "zh"
+            : "en";
+          const repairPromise = runVisualRepairOnce(visualKey, maxAutoRepairs, () =>
+            repairFn({
+              visualKey,
+              title,
+              description,
+              html: activeHtml,
+              failure,
+              language: lang,
+            }),
+          );
+          if (!repairPromise) {
+            setHealthState("degraded");
+            return;
+          }
+          setHealthState("repairing");
+          void repairPromise.then((repairRes) => {
+            if (!mountedRef.current) return;
+            if (repairRes.ok && repairRes.repairedHtml) {
+              hasAppliedRepairRef.current = true;
+              setBridgeNonce(createIframeBridgeNonce());
+              setActiveHtml(repairRes.repairedHtml);
+              setHealthState("repaired");
+            } else {
+              setHealthState("degraded");
+            }
+          });
+        }
+        return;
+      }
+
+      if (data.type === "dt:visualize-state") {
+        if (!hasValidNonce) return;
+        const cleanState = sanitizeVisualState(data.state);
+        if (cleanState) {
+          publishObservedVisualState({
+            visualId: visualId || title || repairKey,
+            title,
+            state: cleanState,
+            sessionKey,
+          });
+        }
+        return;
+      }
+
+      if (incomingNonce && !hasValidNonce) return;
+
       if (data.type === "dt:visualize-prompt" && typeof data.text === "string") {
         const cleanText = data.text.trim().slice(0, 500);
         if (cleanText) {
@@ -214,12 +362,23 @@ function HtmlRenderer({ html, title }: { html: string; title?: string }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [title]);
+  }, [
+    activeHtml,
+    bridgeNonce,
+    description,
+    i18n.language,
+    maxAutoRepairs,
+    onRequestRepair,
+    repairKey,
+    sessionKey,
+    title,
+    visualId,
+  ]);
 
   const handleOpenInNewTab = () => {
     try {
       const liveHtml = prepareIframeHtml(
-        html || "",
+        activeHtml || "",
         readHostIframeTheme(),
         localHead ?? "",
       );
@@ -240,15 +399,71 @@ function HtmlRenderer({ html, title }: { html: string; title?: string }) {
     }
   };
 
+  if (healthState === "degraded") {
+    return (
+      <div
+        role="status"
+        data-testid="viz-honest-degradation"
+        className="rounded-lg border border-[var(--warning)] bg-[var(--warning-surface)] p-4 text-[var(--foreground)]"
+      >
+        <div className="flex items-start gap-2.5">
+          <AlertTriangle
+            size={16}
+            strokeWidth={1.8}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0 text-[var(--warning)]"
+          />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="m-0 text-[13.5px] font-semibold text-[var(--foreground)]">
+              {t("inlineVisual.degradedTitle")}
+            </p>
+            <p className="m-0 text-[13px] leading-relaxed text-[var(--foreground-secondary)]">
+              {altText || description || t("inlineVisual.degradedDescription")}
+            </p>
+            {lastFailure?.message ? (
+              <p className="m-0 font-mono text-[12px] text-[var(--muted-foreground)]">
+                {t("inlineVisual.degradedReason", { reason: lastFailure.message })}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full">
+      {healthState === "repairing" ? (
+        <div
+          role="status"
+          data-testid="viz-self-healing-banner"
+          className="mb-2 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-[12.5px] text-[var(--foreground)]"
+        >
+          <Loader2
+            size={13}
+            strokeWidth={1.8}
+            aria-hidden="true"
+            className="shrink-0 animate-spin text-[var(--primary)] motion-reduce:animate-none"
+          />
+          <span>{t("inlineVisual.selfHealRepairing")}</span>
+        </div>
+      ) : healthState === "repaired" ? (
+        <div
+          role="status"
+          data-testid="viz-self-healed-badge"
+          className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--success)] bg-[var(--success-surface)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--success)]"
+        >
+          <Check size={12} aria-hidden="true" />
+          <span>{t("inlineVisual.selfHealRecovered")}</span>
+        </div>
+      ) : null}
       <button
         type="button"
         disabled={!prepared}
         onClick={handleOpenInNewTab}
-        className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-[10px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+        className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-[12px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
       >
-        <ExternalLink size={10} strokeWidth={1.8} />
+        <ExternalLink size={11} strokeWidth={1.8} />
         {t("Open in new tab")}
       </button>
       {localHead === "" && <p role="status">{t("Local math fonts and formulas are unavailable.")}</p>}
@@ -256,6 +471,7 @@ function HtmlRenderer({ html, title }: { html: string; title?: string }) {
         ref={iframeRef}
         title={t("HTML visualization")}
         sandbox="allow-scripts"
+        data-bridge-nonce={bridgeNonce}
         onLoad={() => syncTheme()}
         className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)]"
         style={{ minHeight: 320, height }}
@@ -421,7 +637,19 @@ function SvgRenderer({ svg }: { svg: string }) {
   );
 }
 
-function CanvasVisualization({ result }: { result: VisualizeCanvasResult }) {
+function CanvasVisualization({
+  result,
+  visualId,
+  sessionKey,
+  onRequestRepair,
+  maxAutoRepairs,
+}: {
+  result: VisualizeCanvasResult;
+  visualId?: string;
+  sessionKey?: string | null;
+  onRequestRepair?: (input: VisualRepairRequestInput) => Promise<VisualRepairResult>;
+  maxAutoRepairs?: number;
+}) {
   const { t } = useTranslation();
   if (result.renderer.target === "iframe") {
     return <PluginIframeRenderer result={result} />;
@@ -435,7 +663,19 @@ function CanvasVisualization({ result }: { result: VisualizeCanvasResult }) {
     return <Mermaid chart={result.code.content} />;
   }
   if (renderer === "html") {
-    return <HtmlRenderer html={result.code.content} title={result.presentation.title || undefined} />;
+    return (
+      <HtmlRenderer
+        key={buildVisualRepairKey(visualId, result.code.content)}
+        html={result.code.content}
+        title={result.presentation.title || undefined}
+        description={result.presentation.description || undefined}
+        altText={result.presentation.alt_text || undefined}
+        visualId={visualId}
+        sessionKey={sessionKey}
+        onRequestRepair={onRequestRepair}
+        maxAutoRepairs={maxAutoRepairs}
+      />
+    );
   }
   if (renderer === "chartjs") {
     return <ChartJsRenderer config={result.code.content} />;
@@ -523,11 +763,19 @@ export default function VisualizationViewer({
   onPinToCanvas,
   inSidePanel = false,
   hidePinAction = false,
+  visualId,
+  sessionKey,
+  onRequestRepair,
+  maxAutoRepairs,
 }: {
   result: VisualizeResult;
   onPinToCanvas?: () => void;
   inSidePanel?: boolean;
   hidePinAction?: boolean;
+  visualId?: string;
+  sessionKey?: string | null;
+  onRequestRepair?: (input: VisualRepairRequestInput) => Promise<VisualRepairResult>;
+  maxAutoRepairs?: number;
 }) {
   const { t } = useTranslation();
 
@@ -599,7 +847,13 @@ export default function VisualizationViewer({
             {t("Fullscreen")}
           </button>
         )}
-        <CanvasVisualization result={result} />
+        <CanvasVisualization
+          result={result}
+          visualId={visualId}
+          sessionKey={sessionKey}
+          onRequestRepair={onRequestRepair}
+          maxAutoRepairs={maxAutoRepairs}
+        />
       </div>
 
       {/* Toolbar */}
@@ -740,7 +994,13 @@ export default function VisualizationViewer({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="dt-viz-fullscreen m-auto w-full max-w-[1600px]">
-                <CanvasVisualization result={result} />
+                <CanvasVisualization
+                  result={result}
+                  visualId={visualId}
+                  sessionKey={sessionKey}
+                  onRequestRepair={onRequestRepair}
+                  maxAutoRepairs={maxAutoRepairs}
+                />
               </div>
             </div>
           </div>,

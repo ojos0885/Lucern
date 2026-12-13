@@ -59,7 +59,7 @@ _USER_TEXT_ONLY_RE = re.compile(
 )
 
 _STATEFUL_FOLLOWUP_RE = re.compile(
-    r"\[(?:当前图解参数|Visual state)\b",
+    r"\[(?:当前图解参数|Visual state)(?:[\s:：(（]|$)",
     re.IGNORECASE,
 )
 

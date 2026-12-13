@@ -49,6 +49,13 @@ import {
 import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 import { notify } from "@/lib/notifications";
 import { subscribeVisualizePrompt } from "@/lib/visual-artifact-bridge";
+import {
+  attachObservedVisualStateToPrompt,
+  clearObservedVisualState,
+  getObservedVisualState,
+  shouldConsumeObservedVisualState,
+} from "@/lib/visual-state-store";
+import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
 
 export function MasteryComposer({
   placeholder,
@@ -116,6 +123,15 @@ export function MasteryComposer({
       }),
     [replyInputRef],
   );
+  const prevObservedSessionIdRef = useRef<string | null>(state.sessionId ?? null);
+  useEffect(() => {
+    const prev = prevObservedSessionIdRef.current;
+    const next = state.sessionId ?? null;
+    if (prev !== next) {
+      clearObservedVisualState(undefined, prev);
+    }
+    prevObservedSessionIdRef.current = next;
+  }, [state.sessionId]);
   const insertMathItemRef = useRef<
     | ((
         item: MathSymbolItem,
@@ -140,9 +156,13 @@ export function MasteryComposer({
   const handleSubmit = useCallback(
     (submission: StandaloneComposerSubmission) => {
       if (disabled) return;
-      const sendAsNewMessage = () =>
+      const sendAsNewMessage = () => {
+        const observedVisual = getObservedVisualState(state.sessionId ?? null);
+        const outgoingContent = observedVisual
+          ? attachObservedVisualStateToPrompt(submission.content, observedVisual)
+          : submission.content;
         sendMessage(
-          submission.content,
+          outgoingContent,
           submission.attachments,
           // How many times the tutor may consult the selected agent this turn.
           // Absent when no agent is picked, which is the ordinary case.
@@ -164,6 +184,13 @@ export function MasteryComposer({
           submission.persona ?? undefined,
           submission.memoryReferences,
         );
+        if (
+          observedVisual &&
+          shouldConsumeObservedVisualState(submission.content, outgoingContent)
+        ) {
+          clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
+        }
+      };
 
       // A turn paused on a question: what the learner typed is their answer,
       // not a new message. See ChatWorkspace's handleSend for the same routing
@@ -183,7 +210,7 @@ export function MasteryComposer({
       }
       sendAsNewMessage();
     },
-    [awaitingUserReply, disabled, sendMessage, submitUserReply, replyInputRef, t],
+    [awaitingUserReply, disabled, sendMessage, state.sessionId, submitUserReply, replyInputRef, t],
   );
 
   return (
@@ -213,16 +240,19 @@ export function MasteryComposer({
       inputPlaceholder={stripMathDelimitersToPlainText(askHint || placeholder)}
       inputPlaceholderCompletion={askHint}
       inputHeader={
-        <StemQuickSymbolBar
-          subjectId={subjectId}
-          defaultExpanded={false}
-          onInsertSymbol={(item, options) => {
-            insertMathItemRef.current?.(item, options);
-          }}
-          onOpenPalette={() => {
-            openMathPaletteRef.current?.();
-          }}
-        />
+        <>
+          <ObservedVisualStateChip sessionKey={state.sessionId ?? null} />
+          <StemQuickSymbolBar
+            subjectId={subjectId}
+            defaultExpanded={false}
+            onInsertSymbol={(item, options) => {
+              insertMathItemRef.current?.(item, options);
+            }}
+            onOpenPalette={() => {
+              openMathPaletteRef.current?.();
+            }}
+          />
+        </>
       }
       compact={compact}
       prefillInputRef={replyInputRef}

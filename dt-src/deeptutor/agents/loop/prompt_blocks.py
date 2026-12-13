@@ -30,6 +30,7 @@ RUNTIME_BLOCK_NAMES = frozenset(
         "setup",
         "sidebar_tutor_context",
         "pedagogy_policy_base",
+        "teaching_microcards",
         "learner_preferences",
         "learner_profile",
         "course_conventions",
@@ -213,6 +214,13 @@ class LoopPromptAssembler:
         pedagogy_policy_base = str((context.metadata or {}).get("pedagogy_policy_base") or "")
         if pedagogy_policy_base:
             blocks.append(PromptBlock("pedagogy_policy_base", pedagogy_policy_base))
+        teaching_microcards = (
+            ""
+            if is_companion_life
+            else str((context.metadata or {}).get("teaching_microcards_prompt") or "")
+        )
+        if teaching_microcards:
+            blocks.append(PromptBlock("teaching_microcards", teaching_microcards))
         partner_policy = "" if is_companion_life else self._partner_turn_policy(context)
         if partner_policy:
             blocks.append(PromptBlock("partner_turn_policy", partner_policy))

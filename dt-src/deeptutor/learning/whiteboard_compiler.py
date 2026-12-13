@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 from collections import deque
 import hashlib
+import logging
 import math
 import re
 from typing import Annotated, Any, Literal, Mapping, Union
@@ -20,6 +21,8 @@ from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.models import LearningProgress
 from deeptutor.services.asset_path_resolver import resolve_asset_path
 from deeptutor.utils.latex.text_safe import iter_math_segments
+
+wb_logger = logging.getLogger(__name__)
 
 AnatomyTone = Literal["focal", "info", "ok", "risk"]
 MicroChartKind = Literal[
@@ -5174,7 +5177,10 @@ def _resolve_intl_kit_lab_block(
         if isinstance(v, (str, int, float, bool)) or v is None
     }
     try:
-        from deeptutor.learning.atlas.html_templates import TEMPLATE_BUILDERS, render_visualizer_template
+        from deeptutor.learning.atlas.html_templates import (
+            TEMPLATE_BUILDERS,
+            render_visualizer_template,
+        )
         from deeptutor.learning.atlas.kit_v2.geom_html_host import render_geom_scene_html
         from deeptutor.learning.atlas.kit_v2.i18n_en import localize_geom_scene, localize_kit_html
         from deeptutor.learning.atlas.kit_v2.scene_store import get_geom_scene
@@ -5533,6 +5539,7 @@ def compile_international_whiteboard_deck(kc_id: str) -> WhiteboardLessonDeck | 
         feynman_intuition_zh=_resolve_feynman_intuition(feynman, fallback=kc_en, is_intl=True),
         suggested_questions_zh=_build_suggested_questions(kc_en, feynman, is_intl=True),
     )
+    _log_whiteboard_svg_conflicts(deck, language="en")
     return enrich_whiteboard_deck_audio(deck)
 
 
@@ -5549,9 +5556,36 @@ def restore_whiteboard_progress(
     return deck.model_copy(update={"familiar_progress": familiar, "last_frame_id": last})
 
 
+def _log_whiteboard_svg_conflicts(
+    deck: WhiteboardLessonDeck,
+    *,
+    language: str = "zh",
+) -> None:
+    """Log deterministic 2D SVG layout conflicts when a compiled deck contains diagram_svg blocks."""
+    has_svg_blocks = (
+        deck.persistent_visual is not None
+        and getattr(deck.persistent_visual, "kind", "") == "diagram_svg"
+    ) or any(
+        getattr(block, "kind", "") == "diagram_svg"
+        for frame in deck.frames
+        for block in frame.blocks
+    )
+    if not has_svg_blocks:
+        return
+    audit = audit_whiteboard_deck_layout_conflicts(deck, language=language)
+    if audit["conflict_count"] > 0:
+        wb_logger.info(
+            "Whiteboard 2D SVG layout conflicts for kp=%s (%d conflicts across %d blocks)",
+            deck.kp_id,
+            audit["conflict_count"],
+            len(audit["by_block"]),
+        )
+
+
 def _versioned_deck(
     deck: WhiteboardLessonDeck, progress: LearningProgress | None
 ) -> WhiteboardLessonDeck:
+    _log_whiteboard_svg_conflicts(deck, language="zh")
     # No per-user resume data or machine-dependent audio URLs in the content identity.
     content = deck.model_dump_json(exclude={
         "deck_id": True, "last_frame_id": True, "familiar_progress": True,
@@ -5657,9 +5691,7 @@ async def compile_ai_whiteboard_deck(
     """
     import asyncio
     import inspect
-    import logging
 
-    wb_logger = logging.getLogger(__name__)
     base_deck = await asyncio.to_thread(
         compile_whiteboard_deck,
         kp_id,
@@ -5867,6 +5899,41 @@ async def compile_ai_whiteboard_deck(
     return _versioned_deck(upgraded, progress)
 
 
+def audit_whiteboard_deck_layout_conflicts(
+    deck: WhiteboardLessonDeck,
+    *,
+    language: str = "zh",
+) -> dict[str, Any]:
+    """Run deterministic 2D SVG layout conflict checks across a compiled whiteboard deck."""
+    from deeptutor.learning.whiteboard_conflicts import (
+        build_whiteboard_conflicts_summary,
+        detect_svg_layout_conflicts,
+    )
+
+    all_conflicts = []
+    by_block: dict[str, list[str]] = {}
+    blocks_to_check: list[tuple[str, str]] = []
+
+    if deck.persistent_visual is not None and getattr(deck.persistent_visual, "kind", "") == "diagram_svg":
+        blocks_to_check.append((str(deck.persistent_visual.id), str(deck.persistent_visual.svg or "")))
+    for frame in deck.frames:
+        for block in frame.blocks:
+            if getattr(block, "kind", "") == "diagram_svg":
+                blocks_to_check.append((str(block.id), str(block.svg or "")))
+
+    for block_id, svg_xml in blocks_to_check:
+        report = detect_svg_layout_conflicts(svg_xml, language=language)
+        if report.has_conflicts:
+            by_block[block_id] = [c.message for c in report.conflicts]
+            all_conflicts.extend(report.conflicts)
+
+    return {
+        "conflict_count": len(all_conflicts),
+        "by_block": by_block,
+        "summary": build_whiteboard_conflicts_summary(all_conflicts, language=language),
+    }
+
+
 def deck_to_sse_events(deck: WhiteboardLessonDeck) -> list[dict[str, Any]]:
     """Serialize a WhiteboardLessonDeck into isomorphic SSE frame_delta / frame_commit events."""
     events: list[dict[str, Any]] = []
@@ -5897,6 +5964,7 @@ __all__ = [
     "WhiteboardQuickCheckSpec",
     "_clean_student_heading",
     "_normalize_board_katex",
+    "audit_whiteboard_deck_layout_conflicts",
     "compile_ai_whiteboard_deck",
     "compile_international_whiteboard_deck",
     "compile_whiteboard_deck",

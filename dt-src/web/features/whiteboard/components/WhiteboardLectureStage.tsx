@@ -22,6 +22,7 @@ import {
   Download,
   Loader2,
   MapPin,
+  MessageCircleQuestion,
   MessageSquareText,
   Minus,
   Plus,
@@ -46,6 +47,7 @@ import { useWhiteboardViewport } from "../hooks/useWhiteboardViewport";
 import { formatLatexForInline } from "../lib/exportSvgAsset";
 import { fetchInternationalWhiteboard } from "../transport/enrichment-api";
 import {
+  askWhiteboardBtw,
   exportWhiteboardSvgToWiki,
   fetchWhiteboardLessonDeck,
   gradeWhiteboardQuickCheck,
@@ -67,6 +69,10 @@ import {
 } from "../transport/whiteboard-api";
 import { WhiteboardSubtitleBar } from "./WhiteboardSubtitleBar";
 import { WhiteboardTutorRail } from "./WhiteboardTutorRail";
+import {
+  WhiteboardInlineQaSection,
+  type InlineInterruptQaItem,
+} from "./WhiteboardInlineQaCard";
 import "../whiteboard.css";
 
 function MicroCardSkeleton() {
@@ -610,6 +616,14 @@ function WhiteboardLesson({
   const [interruptPaused, setInterruptPaused] = useState(false);
   const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false);
   const [drawerPauseSignal, setDrawerPauseSignal] = useState(0);
+  const [narrationResumeSignal, setNarrationResumeSignal] = useState(0);
+  const [narrationPlaying, setNarrationPlaying] = useState(false);
+  const [inlineQaComposerOpen, setInlineQaComposerOpen] = useState(false);
+  const [inlineQaAsking, setInlineQaAsking] = useState(false);
+  const [inlineQaWasPlaying, setInlineQaWasPlaying] = useState(false);
+  const [inlineQaByFrame, setInlineQaByFrame] = useState<
+    Record<string, InlineInterruptQaItem[]>
+  >({});
   const [zoomControlsOpen, setZoomControlsOpen] = useState(false);
   const [isNarrowViewport, setIsNarrowViewport] = useState(false);
   const [persistentVisualOpen, setPersistentVisualOpen] = useState(true);
@@ -734,6 +748,9 @@ function WhiteboardLesson({
         serverFrame.current = data.last_frame_id ?? null;
         setDeck(data);
         setFramePos(readPosition(bookmarkKey(workspaceId, data), data));
+        setInlineQaByFrame({});
+        setInlineQaComposerOpen(false);
+        setInlineQaWasPlaying(false);
         const initialProgress = data.familiar_progress ?? 0;
         setFamiliarProgress(initialProgress);
         progressCallback.current?.(initialProgress);
@@ -1040,6 +1057,8 @@ function WhiteboardLesson({
       const next = frames[nextIdx];
       const draft = drafts.current.get(next.frame_id);
       setFramePos(nextIdx);
+      setInlineQaComposerOpen(false);
+      setInlineQaWasPlaying(false);
       setQcInput(draft?.input ?? "");
       setQcResult(draft?.result ?? null);
       setQcSkipped(draft?.skipped ?? false);
@@ -1129,6 +1148,143 @@ function WhiteboardLesson({
       return next;
     });
   };
+
+  const handleOpenInlineInterruptQa = () => {
+    if (inlineQaComposerOpen) {
+      setInlineQaComposerOpen(false);
+      return;
+    }
+    if (narrationPlaying) {
+      setInlineQaWasPlaying(true);
+      setDrawerPauseSignal((n) => n + 1);
+    }
+    setInlineQaComposerOpen(true);
+  };
+
+  const handlePauseNarration = useCallback(() => {
+    setDrawerPauseSignal((n) => n + 1);
+  }, []);
+
+  const handleResumeNarration = useCallback(() => {
+    setInlineQaWasPlaying(false);
+    setInterruptPaused(false);
+    setNarrationResumeSignal((n) => n + 1);
+  }, []);
+
+  const handleSubmitInlineInterruptQa = useCallback(
+    async (rawQuestion: string) => {
+      const q = rawQuestion.trim().slice(0, 1000);
+      if (!q || !currentFrame || inlineQaAsking) return;
+      if (narrationPlaying) {
+        setInlineQaWasPlaying(true);
+        setDrawerPauseSignal((n) => n + 1);
+      }
+      setInlineQaAsking(true);
+      setInterruptPaused(true);
+      const targetFrameId = currentFrame.frame_id;
+      const targetFrameNumber = framePos + 1;
+      try {
+        const res = await askWhiteboardBtw(
+          {
+            question: q,
+            context_excerpt: frameContextText.slice(0, 2900),
+            frame_id: targetFrameId,
+            language,
+          },
+          workspaceId,
+        );
+        const rawReplyAnchor = res.jump_anchor_id?.trim() || "";
+        const normalizedReplyAnchor = rawReplyAnchor
+          ? rawReplyAnchor.startsWith("wb-block-")
+            ? rawReplyAnchor
+            : `wb-block-${rawReplyAnchor}`
+          : "";
+        const matchedIdx = normalizedReplyAnchor
+          ? blockAnchorIds.indexOf(normalizedReplyAnchor)
+          : -1;
+        const anchorId =
+          matchedIdx >= 0
+            ? blockAnchorIds[matchedIdx]
+            : (blockAnchorIds[0] ?? null);
+        const anchorNumber =
+          matchedIdx >= 0
+            ? matchedIdx + 1
+            : blockAnchorIds.length > 0
+              ? 1
+              : targetFrameNumber;
+        const item: InlineInterruptQaItem = {
+          id: `iqa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          frameId: targetFrameId,
+          question: q,
+          answer:
+            res.answer ||
+            res.spoiler_notice ||
+            t("whiteboard.inlineQaFallbackAnswer"),
+          collapsed: false,
+          anchorId,
+          anchorNumber,
+        };
+        setInlineQaByFrame((prev) => ({
+          ...prev,
+          [targetFrameId]: [...(prev[targetFrameId] ?? []), item],
+        }));
+      } catch (err) {
+        const item: InlineInterruptQaItem = {
+          id: `iqa-err-${Date.now()}`,
+          frameId: targetFrameId,
+          question: q,
+          answer: err instanceof Error ? err.message : String(err),
+          collapsed: false,
+          anchorId: blockAnchorIds[0] ?? null,
+          anchorNumber: blockAnchorIds.length > 0 ? 1 : targetFrameNumber,
+        };
+        setInlineQaByFrame((prev) => ({
+          ...prev,
+          [targetFrameId]: [...(prev[targetFrameId] ?? []), item],
+        }));
+      } finally {
+        setInlineQaAsking(false);
+        setInterruptPaused(false);
+      }
+    },
+    [
+      blockAnchorIds,
+      currentFrame,
+      frameContextText,
+      framePos,
+      inlineQaAsking,
+      language,
+      narrationPlaying,
+      t,
+      workspaceId,
+    ],
+  );
+
+  const handleToggleInlineQaCard = useCallback(
+    (cardId: string) => {
+      if (!currentFrame) return;
+      const fid = currentFrame.frame_id;
+      setInlineQaByFrame((prev) => ({
+        ...prev,
+        [fid]: (prev[fid] ?? []).map((item) =>
+          item.id === cardId ? { ...item, collapsed: !item.collapsed } : item,
+        ),
+      }));
+    },
+    [currentFrame],
+  );
+
+  const handleRemoveInlineQaCard = useCallback(
+    (cardId: string) => {
+      if (!currentFrame) return;
+      const fid = currentFrame.frame_id;
+      setInlineQaByFrame((prev) => ({
+        ...prev,
+        [fid]: (prev[fid] ?? []).filter((item) => item.id !== cardId),
+      }));
+    },
+    [currentFrame],
+  );
 
   const handleQuickCheckSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -1776,6 +1932,28 @@ function WhiteboardLesson({
       </section>
     ) : null;
 
+  const currentFrameInlineQaItems = currentFrame
+    ? (inlineQaByFrame[currentFrame.frame_id] ?? [])
+    : [];
+
+  const inlineQaNode = (
+    <WhiteboardInlineQaSection
+      frameIndex={framePos}
+      composerOpen={inlineQaComposerOpen}
+      asking={inlineQaAsking}
+      items={currentFrameInlineQaItems}
+      narrationPlaying={narrationPlaying}
+      wasPausedByInterrupt={inlineQaWasPlaying}
+      onSubmitQuestion={handleSubmitInlineInterruptQa}
+      onToggleCollapse={handleToggleInlineQaCard}
+      onRemoveCard={handleRemoveInlineQaCard}
+      onCloseComposer={() => setInlineQaComposerOpen(false)}
+      onPauseNarration={handlePauseNarration}
+      onResumeNarration={handleResumeNarration}
+      onJumpToAnchor={jumpToAnchor}
+    />
+  );
+
   return (
     <div
       data-testid="whiteboard-lecture-stage"
@@ -1909,6 +2087,26 @@ function WhiteboardLesson({
               {t("whiteboard.keypointsProgress", { defaultValue: "Class Keypoints" })}
             </span>
           </div>
+
+          {/* Mid-lecture In-Place Interrupt Q&A Trigger */}
+          <button
+            type="button"
+            data-testid="wb-interrupt-ask-btn"
+            aria-expanded={inlineQaComposerOpen}
+            onClick={handleOpenInlineInterruptQa}
+            className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)]"
+          >
+            <MessageCircleQuestion size={13} className="text-[var(--primary)]" aria-hidden="true" />
+            <span>{t("whiteboard.interruptAskBtn")}</span>
+            {currentFrameInlineQaItems.length > 0 ? (
+              <span
+                data-testid="wb-interrupt-ask-count"
+                className="wb-mono-num rounded-full bg-[var(--accent)] px-1.5 text-[12px] font-semibold text-[var(--accent-foreground)]"
+              >
+                {currentFrameInlineQaItems.length}
+              </span>
+            ) : null}
+          </button>
 
           {/* Ask Tutor Slide-Over Drawer Toggle */}
           <button
@@ -2058,6 +2256,7 @@ function WhiteboardLesson({
                   {quickCheckNode}
                 </div>
               )}
+              {inlineQaNode}
             </div>
           </div>
 
@@ -2179,6 +2378,8 @@ function WhiteboardLesson({
           language={language}
           pausedByInterrupt={interruptPaused}
           pauseSignal={drawerPauseSignal}
+          resumeSignal={narrationResumeSignal}
+          onPlayingChange={setNarrationPlaying}
           frameIndex={framePos}
           totalFrames={totalFrames}
           isFinalFrame={isFinalFrame}

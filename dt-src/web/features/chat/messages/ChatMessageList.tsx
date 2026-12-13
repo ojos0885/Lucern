@@ -1449,6 +1449,8 @@ export const AssistantMessage = memo(function AssistantMessage({
           ) : null}
           <VisualizationViewer
             result={visualizeResult}
+            visualId={`viz-${String(msg.id)}`}
+            sessionKey={sessionId ?? null}
             onPinToCanvas={() =>
               requestOpenVisualArtifactTab({
                 id: `viz-${String(msg.id)}`,
@@ -1540,6 +1542,7 @@ export const AssistantMessage = memo(function AssistantMessage({
                 key={block.key}
                 segmentKey={`${String(msg.id)}:${block.segment.toolCallId || block.key}`}
                 data={block.segment.data}
+                sessionKey={sessionId ?? null}
               />
             ) : block.segment.kind === "user_input" ? (
               <SentMidTurn key={block.key} messages={block.segment.messages} />

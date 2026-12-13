@@ -41,6 +41,13 @@ import {
 import { notify } from "@/lib/notifications";
 import { setReadingViewport } from "@/lib/reading-turn-state";
 import { subscribeVisualizePrompt } from "@/lib/visual-artifact-bridge";
+import {
+  attachObservedVisualStateToPrompt,
+  clearObservedVisualState,
+  getObservedVisualState,
+  shouldConsumeObservedVisualState,
+} from "@/lib/visual-state-store";
+import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
 import type { ReadingLibraryMaterial } from "@/lib/reading-workspace-api";
 import { browserStorage } from "@/shared/storage";
 import {
@@ -130,6 +137,15 @@ export function ReadingComposer({
       }),
     [replyInputRef],
   );
+  const prevObservedSessionIdRef = useRef<string | null>(state.sessionId ?? null);
+  useEffect(() => {
+    const prev = prevObservedSessionIdRef.current;
+    const next = state.sessionId ?? null;
+    if (prev !== next) {
+      clearObservedVisualState(undefined, prev);
+    }
+    prevObservedSessionIdRef.current = next;
+  }, [state.sessionId]);
   const [btwFallback, setBtwFallback] = useState<{
     open: boolean;
     initialQuestion?: string;
@@ -237,8 +253,12 @@ export function ReadingComposer({
         const historyReferences = Array.from(
           new Set([...linkedSessionIds, ...submission.historyReferences]),
         );
+        const observedVisual = getObservedVisualState(state.sessionId ?? null);
+        const outgoingContent = observedVisual
+          ? attachObservedVisualStateToPrompt(submission.content, observedVisual)
+          : submission.content;
         sendMessage(
-          submission.content,
+          outgoingContent,
           submission.attachments,
           {
             ...(submission.config ?? {}),
@@ -268,6 +288,12 @@ export function ReadingComposer({
           submission.persona ?? undefined,
           submission.memoryReferences,
         );
+        if (
+          observedVisual &&
+          shouldConsumeObservedVisualState(submission.content, outgoingContent)
+        ) {
+          clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
+        }
         onSent();
         window.setTimeout(() => setReadingViewport({ selection: "" }), 0);
       };
@@ -300,6 +326,7 @@ export function ReadingComposer({
       searchScope,
       scopePageRange,
       bookDismissed,
+      state.sessionId,
       t,
     ],
   );
@@ -369,12 +396,15 @@ export function ReadingComposer({
         />
       }
       inputHeader={
-        selection ? (
-          <QuotedPassage
-            quote={selection.quote}
-            onRemove={handleRemoveSelection}
-          />
-        ) : null
+        <>
+          <ObservedVisualStateChip sessionKey={state.sessionId ?? null} />
+          {selection ? (
+            <QuotedPassage
+              quote={selection.quote}
+              onRemove={handleRemoveSelection}
+            />
+          ) : null}
+        </>
       }
       prefillInputRef={replyInputRef}
     />

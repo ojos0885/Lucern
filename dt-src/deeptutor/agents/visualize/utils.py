@@ -1807,6 +1807,11 @@ def audit_visualization_payload(
         svg_hard, svg_soft = audit_svg_text_legibility(escaped_for_downstream, "html")
         hard_errors.extend(svg_hard)
         soft_warnings.extend(svg_soft)
+        if "<svg" in escaped_for_downstream.lower():
+            from deeptutor.learning.whiteboard_conflicts import detect_svg_layout_conflicts
+
+            conflict_report = detect_svg_layout_conflicts(escaped_for_downstream)
+            soft_warnings.extend(c.message for c in conflict_report.conflicts[:4])
         slop_hard, slop_soft = audit_anti_slop(escaped_for_downstream, "html", attempt=attempt)
         hard_errors.extend(slop_hard)
         soft_warnings.extend(slop_soft)
@@ -1814,6 +1819,10 @@ def audit_visualization_payload(
         svg_hard, svg_soft = audit_svg_text_legibility(text, "svg")
         hard_errors.extend(svg_hard)
         soft_warnings.extend(svg_soft)
+        from deeptutor.learning.whiteboard_conflicts import detect_svg_layout_conflicts
+
+        conflict_report = detect_svg_layout_conflicts(text)
+        soft_warnings.extend(c.message for c in conflict_report.conflicts[:4])
         slop_hard, slop_soft = audit_anti_slop(text, "svg", attempt=attempt)
         hard_errors.extend(slop_hard)
         soft_warnings.extend(slop_soft)

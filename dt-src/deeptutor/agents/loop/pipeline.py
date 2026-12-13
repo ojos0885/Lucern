@@ -765,6 +765,33 @@ class AgenticLoopPipeline:
                 prompts=self._prompts, language=language,
             )
 
+    def _prepare_microcards_runtime_prompt(self, context: UnifiedContext) -> None:
+        """Lazily attach optional on-demand microcard guidance into Zone B/C runtime snapshots."""
+        meta = context.metadata if isinstance(context.metadata, dict) else None
+        if meta is None or "teaching_microcards_prompt" in meta:
+            return
+        if meta.get("companion_strip_tools") or meta.get("companion_mode") == "companion_life":
+            return
+        try:
+            from deeptutor.services.cognition.microcard_gating import (
+                build_microcards_runtime_hint,
+                resolve_microcards_gate,
+            )
+
+            decision = resolve_microcards_gate(
+                context,
+                binding=str(getattr(self, "binding", "") or ""),
+                model=str(getattr(self, "model", "") or ""),
+                base_url=getattr(self, "base_url", None),
+            )
+            meta["_microcard_gate"] = decision.to_metadata()
+            if decision.enabled:
+                meta["teaching_microcards_prompt"] = build_microcards_runtime_hint(
+                    self.language, decision
+                )
+        except Exception:
+            logger.debug("microcards gate failed; keeping plain prose", exc_info=True)
+
     def _build_system_prompt(
         self,
         enabled_tools: list[str],
@@ -773,6 +800,7 @@ class AgenticLoopPipeline:
         include_tool_manifest: bool = True,
     ) -> str:
         self._bind_reply_language(context)
+        self._prepare_microcards_runtime_prompt(context)
         # Assemble once, then render: the context-budget breakdown is measured
         # from these very blocks, so a second ``blocks()`` call could drift from
         # the prompt actually sent.
