@@ -748,6 +748,9 @@ function WhiteboardLesson({
         serverFrame.current = data.last_frame_id ?? null;
         setDeck(data);
         setFramePos(readPosition(bookmarkKey(workspaceId, data), data));
+        setInlineQaByFrame({});
+        setInlineQaComposerOpen(false);
+        setInlineQaWasPlaying(false);
         const initialProgress = data.familiar_progress ?? 0;
         setFamiliarProgress(initialProgress);
         progressCallback.current?.(initialProgress);
@@ -1054,6 +1057,8 @@ function WhiteboardLesson({
       const next = frames[nextIdx];
       const draft = drafts.current.get(next.frame_id);
       setFramePos(nextIdx);
+      setInlineQaComposerOpen(false);
+      setInlineQaWasPlaying(false);
       setQcInput(draft?.input ?? "");
       setQcResult(draft?.result ?? null);
       setQcSkipped(draft?.skipped ?? false);
@@ -1145,6 +1150,10 @@ function WhiteboardLesson({
   };
 
   const handleOpenInlineInterruptQa = () => {
+    if (inlineQaComposerOpen) {
+      setInlineQaComposerOpen(false);
+      return;
+    }
     if (narrationPlaying) {
       setInlineQaWasPlaying(true);
       setDrawerPauseSignal((n) => n + 1);
@@ -1172,7 +1181,7 @@ function WhiteboardLesson({
       setInlineQaAsking(true);
       setInterruptPaused(true);
       const targetFrameId = currentFrame.frame_id;
-      const targetAnchorFallback = Math.max(1, framePos);
+      const targetFrameNumber = framePos + 1;
       try {
         const res = await askWhiteboardBtw(
           {
@@ -1183,8 +1192,25 @@ function WhiteboardLesson({
           },
           workspaceId,
         );
-        const anchorId = res.jump_anchor_id || blockAnchorIds[0] || null;
-        const anchorIdx = anchorId ? blockAnchorIds.indexOf(anchorId) : -1;
+        const rawReplyAnchor = res.jump_anchor_id?.trim() || "";
+        const normalizedReplyAnchor = rawReplyAnchor
+          ? rawReplyAnchor.startsWith("wb-block-")
+            ? rawReplyAnchor
+            : `wb-block-${rawReplyAnchor}`
+          : "";
+        const matchedIdx = normalizedReplyAnchor
+          ? blockAnchorIds.indexOf(normalizedReplyAnchor)
+          : -1;
+        const anchorId =
+          matchedIdx >= 0
+            ? blockAnchorIds[matchedIdx]
+            : (blockAnchorIds[0] ?? null);
+        const anchorNumber =
+          matchedIdx >= 0
+            ? matchedIdx + 1
+            : blockAnchorIds.length > 0
+              ? 1
+              : targetFrameNumber;
         const item: InlineInterruptQaItem = {
           id: `iqa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           frameId: targetFrameId,
@@ -1195,7 +1221,7 @@ function WhiteboardLesson({
             t("whiteboard.inlineQaFallbackAnswer"),
           collapsed: false,
           anchorId,
-          anchorNumber: anchorIdx >= 0 ? anchorIdx + 1 : targetAnchorFallback,
+          anchorNumber,
         };
         setInlineQaByFrame((prev) => ({
           ...prev,
@@ -1208,8 +1234,8 @@ function WhiteboardLesson({
           question: q,
           answer: err instanceof Error ? err.message : String(err),
           collapsed: false,
-          anchorId: blockAnchorIds[0] || null,
-          anchorNumber: targetAnchorFallback,
+          anchorId: blockAnchorIds[0] ?? null,
+          anchorNumber: blockAnchorIds.length > 0 ? 1 : targetFrameNumber,
         };
         setInlineQaByFrame((prev) => ({
           ...prev,

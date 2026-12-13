@@ -64,7 +64,7 @@ export function ObservedVisualStateChip({
           type="button"
           data-testid="observed-visual-state-clear"
           aria-label={t("inlineVisual.clearObservedState")}
-          onClick={() => clearObservedVisualState(observed.visualId)}
+          onClick={() => clearObservedVisualState(observed.visualId, sessionKey)}
           className="-mr-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
         >
           <X size={12} aria-hidden="true" />

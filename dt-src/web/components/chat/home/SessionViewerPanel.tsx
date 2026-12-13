@@ -1266,6 +1266,8 @@ function SessionViewerPanelInner(
         ) : activeTab?.kind === "visual_artifact" ? (
           <VisualArtifactTabBody
             key={activeTab.id}
+            visualId={activeTab.id}
+            sessionKey={sessionId ?? null}
             title={activeTab.label}
             result={activeTab.result}
           />
@@ -1817,9 +1819,13 @@ function GeogebraTabBody({
 }
 
 function VisualArtifactTabBody({
+  visualId,
+  sessionKey,
   title,
   result,
 }: {
+  visualId: string;
+  sessionKey: string | null;
   title: string;
   result: VisualizeResult;
 }) {
@@ -1834,7 +1840,12 @@ function VisualArtifactTabBody({
           {title}
         </h3>
       </div>
-      <VisualizationViewer result={result} inSidePanel />
+      <VisualizationViewer
+        result={result}
+        visualId={visualId}
+        sessionKey={sessionKey}
+        inSidePanel
+      />
     </div>
   );
 }

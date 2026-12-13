@@ -450,7 +450,7 @@ export default function ChatWorkspace() {
     const prev = prevObservedSessionIdRef.current;
     const next = state.sessionId ?? null;
     if (prev && prev !== next) {
-      clearObservedVisualState();
+      clearObservedVisualState(undefined, prev);
     }
     prevObservedSessionIdRef.current = next;
   }, [state.sessionId]);
@@ -2661,7 +2661,7 @@ export default function ChatWorkspace() {
         setRetryingTurn(null);
       }
       if (observedVisual && finalMessageContent !== messageContent) {
-        clearObservedVisualState(observedVisual.visualId);
+        clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
       }
       setKBs(retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy));
       if (!resourceReuse.policy.persona) setPersonaSelection("");

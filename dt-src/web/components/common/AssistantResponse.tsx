@@ -156,42 +156,50 @@ function AssistantResponseImpl({
           );
         }
         const cardSegments = parseTeachingMicrocards(segment.content, { isStreaming });
-        return (
-          <div key={`text-${index}`} data-chat-answer-text={answerAnchor || undefined}>
-            {cardSegments.map((cardSeg) => {
-              if (cardSeg.kind === "microcard") {
-                return (
-                  <TeachingMicrocard
-                    key={`${index}-${cardSeg.key}`}
-                    card={cardSeg.card}
-                  />
-                );
-              }
-              if (cardSeg.kind === "microcard_loading") {
-                return <TeachingMicrocardSkeleton key={`${index}-${cardSeg.key}`} />;
-              }
-              const streamingSafe = isStreaming
-                ? healStreamingTailMarkdown(stabilizeStreamingMarkdown(cardSeg.content))
-                : cardSeg.content;
-              const repairedContent = isStreaming
-                ? repairMalformedStrongEmphasis(streamingSafe)
-                : repairChineseEmphasis(repairMalformedStrongEmphasis(streamingSafe));
-
-              if (!hasVisibleMarkdownContent(repairedContent)) {
-                return <Fragment key={`${index}-${cardSeg.key}`} />;
-              }
-
+        const renderedChildren = cardSegments
+          .map((cardSeg) => {
+            if (cardSeg.kind === "microcard") {
               return (
-                <MarkdownRenderer
+                <TeachingMicrocard
                   key={`${index}-${cardSeg.key}`}
-                  content={repairedContent}
-                  variant={density}
-                  learningTextSize={learningTextSize}
-                  isStreaming={isStreaming}
-                  className="learning-text text-[var(--foreground)]"
+                  card={cardSeg.card}
                 />
               );
-            })}
+            }
+            if (cardSeg.kind === "microcard_loading") {
+              return <TeachingMicrocardSkeleton key={`${index}-${cardSeg.key}`} />;
+            }
+            const streamingSafe = isStreaming
+              ? healStreamingTailMarkdown(stabilizeStreamingMarkdown(cardSeg.content))
+              : cardSeg.content;
+            const repairedContent = isStreaming
+              ? repairMalformedStrongEmphasis(streamingSafe)
+              : repairChineseEmphasis(repairMalformedStrongEmphasis(streamingSafe));
+
+            if (!hasVisibleMarkdownContent(repairedContent)) {
+              return null;
+            }
+
+            return (
+              <MarkdownRenderer
+                key={`${index}-${cardSeg.key}`}
+                content={repairedContent}
+                variant={density}
+                learningTextSize={learningTextSize}
+                isStreaming={isStreaming}
+                className="learning-text text-[var(--foreground)]"
+              />
+            );
+          })
+          .filter(Boolean);
+
+        if (renderedChildren.length === 0) {
+          return <Fragment key={`text-${index}`} />;
+        }
+
+        return (
+          <div key={`text-${index}`} data-chat-answer-text={answerAnchor || undefined}>
+            {renderedChildren}
           </div>
         );
       })}

@@ -987,20 +987,35 @@ function buildBridgeScript(nonce?: string): string {
     } catch (error) {}
   };
 
+  function extractLabelText(labelEl) {
+    if (!labelEl) return "";
+    try {
+      var clone = labelEl.cloneNode(true);
+      var strip = clone.querySelectorAll("select, option, input, textarea, output, button, script, style");
+      for (var i = 0; i < strip.length; i++) {
+        if (strip[i].parentNode) strip[i].parentNode.removeChild(strip[i]);
+      }
+      return (clone.textContent || "").replace(/\\s+/g, " ").replace(/[\\s:：]+$/g, "").trim();
+    } catch (e) {
+      return "";
+    }
+  }
+
   function resolveControlKey(el, fallbackIdx) {
     try {
       var explicit = el.getAttribute("data-state-key") || el.getAttribute("aria-label");
       if (explicit && explicit.trim()) return explicit.trim().slice(0, 40);
       if (el.id) {
         var lbl = document.querySelector('label[for="' + el.id.replace(/"/g, "") + '"]');
-        if (lbl && lbl.textContent && lbl.textContent.trim()) {
-          return lbl.textContent.replace(/[\\s:：]+$/g, "").trim().slice(0, 40);
+        var lblTxt = extractLabelText(lbl);
+        if (lblTxt) {
+          return lblTxt.slice(0, 40);
         }
       }
       var parentLbl = el.closest ? el.closest("label") : null;
-      if (parentLbl && parentLbl.textContent) {
-        var txt = parentLbl.textContent.replace(/[\\s:：]+$/g, "").trim();
-        if (txt) return txt.slice(0, 40);
+      var parentTxt = extractLabelText(parentLbl);
+      if (parentTxt) {
+        return parentTxt.slice(0, 40);
       }
       if (el.name && String(el.name).trim()) return String(el.name).trim().slice(0, 40);
       if (el.id && String(el.id).trim()) return String(el.id).trim().slice(0, 40);
@@ -1074,8 +1089,9 @@ function buildBridgeScript(nonce?: string): string {
       var snap = explicitState ? sanitizeStateMap(explicitState) : collectPassiveState();
       if (!snap) return;
       var serialized = JSON.stringify(snap);
-      if (!forceEmit && (serialized === lastPostedStateJson || serialized === baselineStateJson)) {
-        return;
+      if (!forceEmit) {
+        if (serialized === lastPostedStateJson) return;
+        if (!lastPostedStateJson && serialized === baselineStateJson) return;
       }
       lastPostedStateJson = serialized;
       parent.postMessage({
@@ -1198,45 +1214,152 @@ function buildBridgeScript(nonce?: string): string {
     } catch (error) {}
   }
 
-  function runPostMountHealthCheck() {
+  function extractVisibleBodyText(bodyEl) {
+    if (!bodyEl) return "";
+    if (typeof bodyEl.innerText === "string") {
+      return bodyEl.innerText.replace(/\\s+/g, " ").trim();
+    }
     try {
-      if (window.__dtHealthSent) return;
-      var body = document.body;
-      var root = document.documentElement;
-      if (!body) {
-        if (window.__dtReportHealth) window.__dtReportHealth("error", "blank_render", "Missing document body");
-        return;
+      var clone = bodyEl.cloneNode(true);
+      var ignored = clone.querySelectorAll("script, style, noscript, template");
+      for (var k = 0; k < ignored.length; k++) {
+        if (ignored[k].parentNode) ignored[k].parentNode.removeChild(ignored[k]);
       }
-      var rect = body.getBoundingClientRect ? body.getBoundingClientRect() : { height: 0 };
-      var height = Math.max(body.scrollHeight || 0, root ? root.scrollHeight || 0 : 0, rect.height || 0);
-      var visibleText = (body.innerText || body.textContent || "").replace(/\\s+/g, " ").trim();
-      var svgs = body.querySelectorAll("svg");
-      var hasDrawableSvg = false;
-      for (var s = 0; s < svgs.length; s++) {
-        if (svgs[s].querySelector("path, circle, rect, line, polygon, polyline, ellipse, text, use, image")) {
-          hasDrawableSvg = true;
-          break;
+      return (clone.textContent || "").replace(/\\s+/g, " ").trim();
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function measureRenderedContentHeight(bodyEl) {
+    if (!bodyEl) return 0;
+    var maxH = 0;
+    try {
+      if (bodyEl.getBoundingClientRect) {
+        var br = bodyEl.getBoundingClientRect();
+        if (br && isFinite(br.height)) maxH = Math.max(maxH, br.height);
+      }
+      var kids = bodyEl.children || [];
+      for (var i = 0; i < kids.length; i++) {
+        var el = kids[i];
+        var tag = (el.tagName || "").toLowerCase();
+        if (tag === "script" || tag === "style" || tag === "noscript" || tag === "template" || tag === "link" || tag === "meta") {
+          continue;
+        }
+        if (el.getBoundingClientRect) {
+          var r = el.getBoundingClientRect();
+          if (r && isFinite(r.height)) maxH = Math.max(maxH, r.height);
         }
       }
-      var canvases = body.querySelectorAll("canvas");
-      var hasLiveCanvas = false;
-      for (var c = 0; c < canvases.length; c++) {
-        var cv = canvases[c];
-        if (cv.width > 0 && cv.height > 0) {
-          hasLiveCanvas = true;
-          break;
+      if (maxH <= 0 && bodyEl.scrollHeight > 0) {
+        maxH = bodyEl.scrollHeight;
+      }
+    } catch (e) {}
+    return maxH;
+  }
+
+  function isCanvasNonBlank(cv) {
+    if (!cv || !(cv.width > 0 && cv.height > 0)) return false;
+    try {
+      if (cv.getBoundingClientRect) {
+        var rect = cv.getBoundingClientRect();
+        if (rect && (rect.width === 0 || rect.height === 0)) {
+          // Only treat zero-size layout box as hidden if layout engine is active (body has nonzero width)
+          var bodyRect = document.body && document.body.getBoundingClientRect ? document.body.getBoundingClientRect() : null;
+          if (bodyRect && bodyRect.width > 0) return false;
         }
       }
-      var hasControls = Boolean(body.querySelector("input, select, button, table, img"));
-      if (height <= 8) {
-        if (window.__dtReportHealth) window.__dtReportHealth("error", "blank_render", "Widget collapsed to zero height");
+      var ctx = cv.getContext ? cv.getContext("2d") : null;
+      if (!ctx || typeof ctx.getImageData !== "function") {
+        // WebGL / non-2D canvas or headless stub without 2D pixel buffer: assume live
+        return true;
+      }
+      var w = Math.min(cv.width, 1200);
+      var h = Math.min(cv.height, 900);
+      var img = ctx.getImageData(0, 0, w, h);
+      var data = img && img.data;
+      if (!data || data.length < 4) return false;
+      var r0 = data[0], g0 = data[1], b0 = data[2], a0 = data[3];
+      var anyOpaque = a0 > 0;
+      var hasVariance = false;
+      for (var p = 4; p < data.length; p += 4) {
+        var a = data[p + 3];
+        if (a > 0) anyOpaque = true;
+        if (data[p] !== r0 || data[p + 1] !== g0 || data[p + 2] !== b0 || a !== a0) {
+          hasVariance = true;
+          if (anyOpaque) return true;
+        }
+      }
+      return anyOpaque && hasVariance;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  var healthOkSent = false;
+  var blankRetryTimer = 0;
+
+  function assessMountHealth() {
+    var body = document.body;
+    if (!body) {
+      return { ok: false, reason: "Missing document body" };
+    }
+    var contentHeight = measureRenderedContentHeight(body);
+    var visibleText = extractVisibleBodyText(body);
+    var svgs = body.querySelectorAll("svg");
+    var hasDrawableSvg = false;
+    for (var s = 0; s < svgs.length; s++) {
+      if (svgs[s].querySelector("path, circle, rect, line, polygon, polyline, ellipse, text, use, image")) {
+        hasDrawableSvg = true;
+        break;
+      }
+    }
+    var canvases = body.querySelectorAll("canvas");
+    var hasLiveCanvas = false;
+    for (var c = 0; c < canvases.length; c++) {
+      if (isCanvasNonBlank(canvases[c])) {
+        hasLiveCanvas = true;
+        break;
+      }
+    }
+    var hasControls = Boolean(body.querySelector("input, select, button, table, img"));
+    if (contentHeight <= 8 && !hasDrawableSvg && !hasLiveCanvas && !hasControls && visibleText.length < 2) {
+      return { ok: false, reason: "Widget collapsed to zero height" };
+    }
+    if (!hasDrawableSvg && !hasLiveCanvas && !hasControls && visibleText.length < 2) {
+      return {
+        ok: false,
+        reason: canvases.length > 0 ? "Widget canvas remained blank after mount" : "Widget mounted with empty canvas/DOM"
+      };
+    }
+    return { ok: true, reason: "" };
+  }
+
+  function runPostMountHealthCheck(isFinalAttempt) {
+    try {
+      if (window.__dtHealthSent || healthOkSent) return;
+      var verdict = assessMountHealth();
+      if (verdict.ok) {
+        healthOkSent = true;
+        if (blankRetryTimer) {
+          clearTimeout(blankRetryTimer);
+          blankRetryTimer = 0;
+        }
+        if (window.__dtReportHealth) window.__dtReportHealth("ok", "mounted", "");
         return;
       }
-      if (!hasDrawableSvg && !hasLiveCanvas && !hasControls && visibleText.length < 2) {
-        if (window.__dtReportHealth) window.__dtReportHealth("error", "blank_render", "Widget mounted with empty canvas/DOM");
+      if (!isFinalAttempt) {
+        if (!blankRetryTimer) {
+          blankRetryTimer = setTimeout(function () {
+            blankRetryTimer = 0;
+            runPostMountHealthCheck(true);
+          }, 950);
+        }
         return;
       }
-      if (window.__dtReportHealth) window.__dtReportHealth("ok", "mounted", "");
+      if (window.__dtReportHealth) {
+        window.__dtReportHealth("error", "blank_render", verdict.reason || "Widget mounted with empty canvas/DOM");
+      }
     } catch (e) {}
   }
 
@@ -1274,7 +1397,7 @@ function buildBridgeScript(nonce?: string): string {
     } catch (error) {
       reportHeight();
     }
-    setTimeout(runPostMountHealthCheck, 450);
+    setTimeout(function () { runPostMountHealthCheck(false); }, 350);
   }
 
   if (document.body) {
@@ -1284,7 +1407,7 @@ function buildBridgeScript(nonce?: string): string {
   }
   window.addEventListener("load", function () {
     scheduleHeightReport();
-    setTimeout(runPostMountHealthCheck, 250);
+    setTimeout(function () { runPostMountHealthCheck(false); }, 350);
   });
 })();
 <` + "/script>"

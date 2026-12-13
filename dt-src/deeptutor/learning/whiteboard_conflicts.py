@@ -420,6 +420,8 @@ def auto_resolve_layout_conflicts(
     *,
     canvas_width: float = DEFAULT_CANVAS_WIDTH,
     canvas_height: float = DEFAULT_CANVAS_HEIGHT,
+    canvas_min_x: float = 0.0,
+    canvas_min_y: float = 0.0,
     overlap_threshold: float = DEFAULT_OVERLAP_THRESHOLD,
     padding: float = 8.0,
     max_passes: int = 8,
@@ -431,6 +433,8 @@ def auto_resolve_layout_conflicts(
     :class:`LayoutConflictReport` (never mutates the caller's list).
     """
     resolved = [deepcopy(el) for el in elements if isinstance(el, dict)]
+    max_x = canvas_min_x + canvas_width
+    max_y = canvas_min_y + canvas_height
 
     def _get_coords(el: dict[str, Any]) -> tuple[str, str, str, str, float, float, float, float] | None:
         if str(el.get("type") or "").strip().lower() == "line":
@@ -458,10 +462,79 @@ def auto_resolve_layout_conflicts(
         if h > canvas_height:
             h = max(20.0, canvas_height - 2 * padding)
             el[hk] = round(h, 2)
-        x = max(0.0, min(x, canvas_width - w))
-        y = max(0.0, min(y, canvas_height - h))
+        x = max(canvas_min_x, min(x, max_x - w))
+        y = max(canvas_min_y, min(y, max_y - h))
         el[xk] = round(x, 2)
         el[yk] = round(y, 2)
+
+    def _collides_with_others(
+        idx: int,
+        cx: float,
+        cy: float,
+        cw: float,
+        ch: float,
+    ) -> bool:
+        probe = BBox(id="", type="box", label="", x=cx, y=cy, w=cw, h=ch)
+        for k, other in enumerate(resolved):
+            if k == idx:
+                continue
+            co = _get_coords(other)
+            if co is None:
+                continue
+            _, _, _, _, ox, oy, ow, oh = co
+            if relative_overlap(probe, BBox(id="", type="box", label="", x=ox, y=oy, w=ow, h=oh)) >= overlap_threshold:
+                return True
+        return False
+
+    def _find_open_slot(
+        idx: int,
+        bx: float,
+        by: float,
+        bw: float,
+        bh: float,
+        ax: float,
+        ay: float,
+        aw: float,
+        ah: float,
+    ) -> tuple[float, float] | None:
+        # 1) Immediate cardinal neighbors around anchor box A
+        neighbors: list[tuple[float, float]] = [
+            (bx, ay + ah + padding),  # below A
+            (ax + aw + padding, by),  # right of A
+            (bx, ay - bh - padding),  # above A
+            (ax - bw - padding, by),  # left of A
+            (ax - bw - padding, ay - bh - padding),  # top-left diagonal
+            (ax + aw + padding, ay - bh - padding),  # top-right diagonal
+            (ax - bw - padding, ay + ah + padding),  # bottom-left diagonal
+            (ax + aw + padding, ay + ah + padding),  # bottom-right diagonal
+        ]
+        for cx, cy in neighbors:
+            if (
+                canvas_min_x <= cx <= max_x - bw
+                and canvas_min_y <= cy <= max_y - bh
+                and not _collides_with_others(idx, cx, cy, bw, bh)
+            ):
+                return (cx, cy)
+
+        # 2) Deterministic coarse-grid scan across the canvas, preferring closest open slot
+        step_x = max(24.0, min(bw + padding, canvas_width / 6.0))
+        step_y = max(20.0, min(bh + padding, canvas_height / 6.0))
+        best: tuple[float, float] | None = None
+        best_dist = float("inf")
+        y = canvas_min_y + padding
+        while y <= max_y - bh + 1e-6:
+            x = canvas_min_x + padding
+            while x <= max_x - bw + 1e-6:
+                cx = min(max_x - bw, x)
+                cy = min(max_y - bh, y)
+                if not _collides_with_others(idx, cx, cy, bw, bh):
+                    dist = (cx - bx) ** 2 + (cy - by) ** 2
+                    if dist < best_dist:
+                        best_dist = dist
+                        best = (cx, cy)
+                x += step_x
+            y += step_y
+        return best
 
     for el in resolved:
         _clamp_box(el)
@@ -483,24 +556,25 @@ def auto_resolve_layout_conflicts(
                 if relative_overlap(box_a, box_b) < overlap_threshold:
                     continue
 
-                candidates = (
-                    (bx, ay + ah + padding),  # below A
-                    (ax + aw + padding, by),  # right of A
-                    (bx, ay - bh - padding),  # above A
-                    (ax - bw - padding, by),  # left of A
-                )
-                placed = False
-                for cx, cy in candidates:
-                    if 0.0 <= cx <= canvas_width - bw and 0.0 <= cy <= canvas_height - bh:
-                        resolved[j][bxk] = round(cx, 2)
-                        resolved[j][byk] = round(cy, 2)
-                        moved = True
-                        placed = True
-                        break
-                if not placed:
-                    # Fallback: shift down/right clamped to canvas bounds
-                    resolved[j][byk] = round(min(canvas_height - bh, ay + ah + padding), 2)
+                slot = _find_open_slot(j, bx, by, bw, bh, ax, ay, aw, ah)
+                if slot is not None:
+                    resolved[j][bxk] = round(slot[0], 2)
+                    resolved[j][byk] = round(slot[1], 2)
                     moved = True
+                else:
+                    # Canvas saturated: try nearest in-bounds shift away from A
+                    fallback_candidates = (
+                        (bx, ay + ah + padding),
+                        (ax + aw + padding, by),
+                        (bx, ay - bh - padding),
+                        (ax - bw - padding, by),
+                    )
+                    for cx, cy in fallback_candidates:
+                        if canvas_min_x <= cx <= max_x - bw and canvas_min_y <= cy <= max_y - bh:
+                            resolved[j][bxk] = round(cx, 2)
+                            resolved[j][byk] = round(cy, 2)
+                            moved = True
+                            break
         if not moved:
             break
 
@@ -508,6 +582,8 @@ def auto_resolve_layout_conflicts(
         resolved,
         canvas_width=canvas_width,
         canvas_height=canvas_height,
+        canvas_min_x=canvas_min_x,
+        canvas_min_y=canvas_min_y,
         overlap_threshold=overlap_threshold,
         language=language,
     )
@@ -564,46 +640,44 @@ def _parse_svg_viewbox(root: Any) -> tuple[float, float, float, float]:
     return 0.0, 0.0, max(1.0, w), max(1.0, h)
 
 
-def detect_svg_layout_conflicts(
-    svg_xml: str,
-    *,
-    overlap_threshold: float = DEFAULT_OVERLAP_THRESHOLD,
-    edge_tolerance: float = 2.5,
-    language: str = "en",
-) -> LayoutConflictReport:
-    """Detect deterministic 2D text/shape overlaps, line-over-text crossings, and viewBox clipping in SVG."""
-    raw = str(svg_xml or "").strip()
-    if not raw or "<svg" not in raw.lower():
-        return LayoutConflictReport(
-            conflicts=(),
-            canvas_width=DEFAULT_CANVAS_WIDTH,
-            canvas_height=DEFAULT_CANVAS_HEIGHT,
-            summary="",
-        )
+_SVG_BLOCK_RE = re.compile(r"<svg\b[^>]*>[\s\S]*?</svg>", re.IGNORECASE)
+_BARE_AMP_RE = re.compile(r"&(?!#?\w+;)")
 
-    # Extract first standalone <svg ...>...</svg> block if embedded in HTML
-    start = raw.lower().find("<svg")
-    end = raw.lower().rfind("</svg>")
-    snippet = raw[start : end + 6] if start != -1 and end != -1 and end > start else raw
 
+def _parse_svg_element(snippet: str) -> Any | None:
     try:
         root = ET.fromstring(snippet)
+        return root if _local_tag(root.tag) == "svg" else None
     except ET.ParseError:
-        return LayoutConflictReport(
-            conflicts=(),
-            canvas_width=DEFAULT_CANVAS_WIDTH,
-            canvas_height=DEFAULT_CANVAS_HEIGHT,
-            summary="",
-        )
+        escaped = _BARE_AMP_RE.sub("&amp;", snippet)
+        if escaped != snippet:
+            try:
+                root = ET.fromstring(escaped)
+                return root if _local_tag(root.tag) == "svg" else None
+            except ET.ParseError:
+                return None
+        return None
 
-    if _local_tag(root.tag) != "svg":
-        return LayoutConflictReport(
-            conflicts=(),
-            canvas_width=DEFAULT_CANVAS_WIDTH,
-            canvas_height=DEFAULT_CANVAS_HEIGHT,
-            summary="",
-        )
 
+def _extract_svg_roots(raw: str) -> list[Any]:
+    blocks = _SVG_BLOCK_RE.findall(raw)
+    if not blocks:
+        root = _parse_svg_element(raw)
+        return [root] if root is not None else []
+    roots: list[Any] = []
+    for block in blocks:
+        root = _parse_svg_element(block)
+        if root is not None:
+            roots.append(root)
+    return roots
+
+
+def _scan_single_svg_root(
+    root: Any,
+    *,
+    overlap_threshold: float,
+    edge_tolerance: float,
+) -> tuple[list[LayoutConflict], float, float]:
     vb_x, vb_y, vb_w, vb_h = _parse_svg_viewbox(root)
     canvas_area = max(1.0, vb_w * vb_h)
 
@@ -623,10 +697,12 @@ def detect_svg_layout_conflicts(
         transform = str(node.attrib.get("transform") or "")
         dx, dy = 0.0, 0.0
         if "translate(" in transform:
-            m = re.search(r"translate\(\s*([-+]?\d+(?:\.\d+)?)(?:[\s,]+([-+]?\d+(?:\.\d+)?))?\s*\)", transform)
-            if m:
-                dx = float(m.group(1))
-                dy = float(m.group(2)) if m.group(2) is not None else 0.0
+            for m in re.finditer(
+                r"translate\(\s*([-+]?\d+(?:\.\d+)?)(?:[\s,]+([-+]?\d+(?:\.\d+)?))?\s*\)",
+                transform,
+            ):
+                dx += float(m.group(1))
+                dy += float(m.group(2)) if m.group(2) is not None else 0.0
         cur_tx = tx + dx
         cur_ty = ty + dy
 
@@ -827,11 +903,61 @@ def detect_svg_layout_conflicts(
                 )
             )
 
-    conflict_tuple = tuple(conflicts)
+    return conflicts, vb_w, vb_h
+
+
+def detect_svg_layout_conflicts(
+    svg_xml: str,
+    *,
+    overlap_threshold: float = DEFAULT_OVERLAP_THRESHOLD,
+    edge_tolerance: float = 2.5,
+    language: str = "en",
+) -> LayoutConflictReport:
+    """Detect deterministic 2D text/shape overlaps, line-over-text crossings, and viewBox clipping in SVG.
+
+    Supports both standalone SVG documents and HTML documents embedding multiple ``<svg>``
+    elements (e.g., button icons alongside the main diagram) by parsing each ``<svg>`` block
+    independently.
+    """
+    raw = str(svg_xml or "").strip()
+    if not raw or "<svg" not in raw.lower():
+        return LayoutConflictReport(
+            conflicts=(),
+            canvas_width=DEFAULT_CANVAS_WIDTH,
+            canvas_height=DEFAULT_CANVAS_HEIGHT,
+            summary="",
+        )
+
+    roots = _extract_svg_roots(raw)
+    if not roots:
+        return LayoutConflictReport(
+            conflicts=(),
+            canvas_width=DEFAULT_CANVAS_WIDTH,
+            canvas_height=DEFAULT_CANVAS_HEIGHT,
+            summary="",
+        )
+
+    all_conflicts: list[LayoutConflict] = []
+    primary_w = DEFAULT_CANVAS_WIDTH
+    primary_h = DEFAULT_CANVAS_HEIGHT
+    largest_area = -1.0
+    for root in roots:
+        sub_conflicts, vb_w, vb_h = _scan_single_svg_root(
+            root,
+            overlap_threshold=overlap_threshold,
+            edge_tolerance=edge_tolerance,
+        )
+        all_conflicts.extend(sub_conflicts)
+        area = vb_w * vb_h
+        if area > largest_area:
+            largest_area = area
+            primary_w, primary_h = vb_w, vb_h
+
+    conflict_tuple = tuple(all_conflicts)
     return LayoutConflictReport(
         conflicts=conflict_tuple,
-        canvas_width=vb_w,
-        canvas_height=vb_h,
+        canvas_width=primary_w,
+        canvas_height=primary_h,
         summary=build_whiteboard_conflicts_summary(conflict_tuple, language=language),
     )
 

@@ -24,10 +24,22 @@ export interface ObservedVisualState {
 }
 
 const DEFAULT_STALE_TTL_MS = 15 * 60 * 1000;
+const MAX_TRACKED_SESSIONS = 16;
+const UNSCOPED_SESSION_KEY = "__unscoped__";
 const ALREADY_TAGGED_RE = /\[(?:当前图解参数|Visual state)(?:[\s:：(（]|$)/i;
 
-let currentSnapshot: ObservedVisualState | null = null;
+const snapshotsBySession = new Map<string, ObservedVisualState>();
 const listeners = new Set<() => void>();
+
+function normalizeSessionKey(sessionKey?: string | null): string | null {
+  return typeof sessionKey === "string" && sessionKey.trim()
+    ? sessionKey.trim()
+    : null;
+}
+
+function sessionBucket(sessionKey?: string | null): string {
+  return normalizeSessionKey(sessionKey) ?? UNSCOPED_SESSION_KEY;
+}
 
 function emitChange(): void {
   for (const listener of listeners) {
@@ -52,10 +64,8 @@ export function publishObservedVisualState(input: {
     .replace(/[\r\n\t]+/g, " ")
     .trim()
     .slice(0, 60);
-  const cleanSession =
-    typeof input.sessionKey === "string" && input.sessionKey.trim()
-      ? input.sessionKey.trim()
-      : null;
+  const cleanSession = normalizeSessionKey(input.sessionKey);
+  const bucket = cleanSession ?? UNSCOPED_SESSION_KEY;
 
   const next: ObservedVisualState = {
     visualId: cleanId,
@@ -64,36 +74,64 @@ export function publishObservedVisualState(input: {
     updatedAt: Date.now(),
     sessionKey: cleanSession,
   };
-  currentSnapshot = next;
+  snapshotsBySession.delete(bucket);
+  snapshotsBySession.set(bucket, next);
+  while (snapshotsBySession.size > MAX_TRACKED_SESSIONS) {
+    const oldestKey = snapshotsBySession.keys().next().value;
+    if (oldestKey !== undefined) snapshotsBySession.delete(oldestKey);
+    else break;
+  }
   emitChange();
   return next;
 }
 
-export function clearObservedVisualState(visualId?: string): void {
-  if (!currentSnapshot) return;
-  if (visualId && currentSnapshot.visualId !== visualId) return;
-  currentSnapshot = null;
-  emitChange();
+export function clearObservedVisualState(
+  visualId?: string,
+  sessionKey?: string | null,
+): void {
+  if (snapshotsBySession.size === 0) return;
+  let changed = false;
+  if (sessionKey !== undefined) {
+    const bucket = sessionBucket(sessionKey);
+    const existing = snapshotsBySession.get(bucket);
+    if (existing && (!visualId || existing.visualId === visualId)) {
+      snapshotsBySession.delete(bucket);
+      changed = true;
+    }
+  } else if (visualId) {
+    for (const [bucket, snap] of snapshotsBySession.entries()) {
+      if (snap.visualId === visualId) {
+        snapshotsBySession.delete(bucket);
+        changed = true;
+      }
+    }
+  } else {
+    snapshotsBySession.clear();
+    changed = true;
+  }
+  if (changed) emitChange();
 }
 
 export function getRawObservedVisualState(): ObservedVisualState | null {
-  return currentSnapshot;
+  let latest: ObservedVisualState | null = null;
+  for (const snap of snapshotsBySession.values()) {
+    if (!latest || snap.updatedAt >= latest.updatedAt) {
+      latest = snap;
+    }
+  }
+  return latest;
 }
 
 export function getObservedVisualState(
   sessionKey?: string | null,
   options: { now?: number; ttlMs?: number } = {},
 ): ObservedVisualState | null {
-  const snap = currentSnapshot;
+  const bucket = sessionBucket(sessionKey);
+  const snap = snapshotsBySession.get(bucket) ?? null;
   if (!snap) return null;
   const now = options.now ?? Date.now();
   const ttlMs = options.ttlMs ?? DEFAULT_STALE_TTL_MS;
   if (now - snap.updatedAt > ttlMs) {
-    return null;
-  }
-  const normalizedTarget =
-    typeof sessionKey === "string" && sessionKey.trim() ? sessionKey.trim() : null;
-  if (snap.sessionKey && normalizedTarget && snap.sessionKey !== normalizedTarget) {
     return null;
   }
   return snap;
@@ -135,6 +173,6 @@ export function attachObservedVisualStateToPrompt(
 }
 
 export function resetObservedVisualStateForTest(): void {
-  currentSnapshot = null;
+  snapshotsBySession.clear();
   emitChange();
 }

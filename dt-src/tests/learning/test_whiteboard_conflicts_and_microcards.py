@@ -164,6 +164,20 @@ class TestMicrocardGatingAndPersistence:
         assert len(reloaded_cards) == 2
         assert reloaded_cards[0]["truth"] == cards[0]["truth"]
 
+        # Prose \nin / \nnotably must stay intact while single-escaped LaTeX inside math is restored
+        edge_md = (
+            "```lucern-card\n"
+            '{"type":"stop_think","prompt":"Check $x \\rightarrow 0$",'
+            '"reveal":"First check continuity.\\nin $[-1, 1]$ we get $\\textbf{No}: \\boxed{0}, \\tfrac{1}{2}, 0 \\notin S$."}\n'
+            "```"
+        )
+        edge_cards = extract_teaching_microcards(edge_md)
+        assert len(edge_cards) == 1
+        assert edge_cards[0]["prompt"] == r"Check $x \rightarrow 0$"
+        assert "\nin $[-1, 1]$" in edge_cards[0]["reveal"]
+        assert r"\nin" not in edge_cards[0]["reveal"]
+        assert r"\textbf{No}: \boxed{0}, \tfrac{1}{2}, 0 \notin S" in edge_cards[0]["reveal"]
+
         # Schema alias tolerance: common_misconception, stop_and_think, correct_id
         alias_md = (
             "```lucern-card\n"
@@ -336,6 +350,15 @@ class TestWhiteboard2DConflictDetector:
         assert elements[2]["left"] == 920
         assert resolved[2]["left"] <= 1000 - resolved[2]["width"]
 
+        # 3 stacked boxes jammed in the bottom-right corner also resolve to 0 conflicts
+        corner_boxes = [
+            {"id": "c1", "type": "text", "content": "A", "left": 780, "top": 460, "width": 200, "height": 90},
+            {"id": "c2", "type": "text", "content": "B", "left": 785, "top": 465, "width": 200, "height": 90},
+            {"id": "c3", "type": "text", "content": "C", "left": 790, "top": 470, "width": 200, "height": 90},
+        ]
+        _, corner_after = auto_resolve_layout_conflicts(corner_boxes)
+        assert not corner_after.has_conflicts
+
     def test_svg_conflict_detector_and_audit_integration(self) -> None:
         bad_svg = (
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">'
@@ -350,6 +373,17 @@ class TestWhiteboard2DConflictDetector:
         svg_report = detect_svg_layout_conflicts(bad_svg)
         kinds = {c.kind for c in svg_report.conflicts}
         assert {"overlap", "line_crosses", "out_of_canvas"}.issubset(kinds)
+
+        # HTML containing multiple <svg> elements (e.g. button icon + main diagram) scans each independently
+        multi_svg_html = (
+            '<html><body><button><svg viewBox="0 0 16 16"><path d="M2 2 L14 14"/></svg>Reset</button>'
+            f"{bad_svg}</body></html>"
+        )
+        multi_report = detect_svg_layout_conflicts(multi_svg_html)
+        assert {"overlap", "line_crosses", "out_of_canvas"}.issubset(
+            {c.kind for c in multi_report.conflicts}
+        )
+        assert multi_report.canvas_width == 360.0
 
         # validate_and_audit_visualization surfaces 2D conflict warnings
         audit = validate_and_audit_visualization("svg", bad_svg)

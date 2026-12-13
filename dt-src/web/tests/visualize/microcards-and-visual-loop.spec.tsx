@@ -16,6 +16,8 @@ import {
   resetObservedVisualStateForTest,
 } from "@/lib/visual-state-store";
 import {
+  buildVisualRepairBtwBody,
+  buildVisualRepairKey,
   claimAutoRepairSlot,
   MAX_AUTO_REPAIRS,
   resetVisualSelfHealForTest,
@@ -176,6 +178,34 @@ describe("Lucern v1.2.0 Teaching Microcards", () => {
     if (degraded[0].kind === "markdown") {
       expect(degraded[0].content).toContain("缺选项题");
     }
+
+    // Prose \nin must NOT be corrupted while single-escaped LaTeX inside math is restored
+    const proseAndLatex = parseTeachingMicrocards(
+      '```lucern-card\n{"type":"stop_think","prompt":"Check $x \\rightarrow 0$","reveal":"Step 1.\\nin $[-1, 1]$ we get $\\textbf{No}: \\boxed{0}, \\tfrac{1}{2}, 0 \\notin S$."}\n```',
+      { isStreaming: false },
+    );
+    expect(proseAndLatex).toHaveLength(1);
+    expect(proseAndLatex[0].kind).toBe("microcard");
+    if (proseAndLatex[0].kind === "microcard" && proseAndLatex[0].card.type === "stop_think") {
+      expect(proseAndLatex[0].card.prompt).toBe("Check $x \\rightarrow 0$");
+      expect(proseAndLatex[0].card.reveal).toContain("\nin $[-1, 1]$");
+      expect(proseAndLatex[0].card.reveal).not.toContain("\\nin");
+      expect(proseAndLatex[0].card.reveal).toContain("\\textbf{No}: \\boxed{0}, \\tfrac{1}{2}, 0 \\notin S");
+    }
+
+    // Completed message with an unclosed lucern-card fence rescues complete JSON and never leaks raw fence
+    const rescued = parseTeachingMicrocards(
+      '先看结论：\n\n```lucern-card\n{"type":"misconception","trap":"连续必可导","truth":"尖点不可导"}',
+      { isStreaming: false },
+    );
+    expect(rescued.map((s) => s.kind)).toEqual(["markdown", "microcard"]);
+    const truncated = parseTeachingMicrocards(
+      '先看结论：\n\n```lucern-card\n{"type":"misconception","trap":"半截',
+      { isStreaming: false },
+    );
+    expect(
+      truncated.every((s) => s.kind !== "markdown" || !s.content.includes("```lucern-card")),
+    ).toBe(true);
   });
 
   it("renders Common Misconception with KaTeX and zero raw $ source leakage", () => {
@@ -309,8 +339,17 @@ describe("Lucern v1.2.0 Passive Visual State Observation Bridge", () => {
     expect(chip.textContent).toContain("贝叶斯后验滑块演示");
     expect(screen.getByTestId("observed-visual-state-summary").textContent).toContain("prior=0.001");
 
-    // Session isolation prevents cross-session pollution
+    // Session isolation prevents cross-session AND draft-null pollution
     expect(getObservedVisualState("sess-B")).toBeNull();
+    expect(getObservedVisualState(null)).toBeNull();
+    publishObservedVisualState({
+      visualId: "side-unscoped",
+      title: "Unscoped Side Canvas",
+      state: { k: 42 },
+      sessionKey: null,
+    });
+    expect(getObservedVisualState("sess-B")).toBeNull();
+    expect(getObservedVisualState("sess-A")?.visualId).toBe("viz-bayes-1");
 
     // Direct composer follow-up attaches active slider state cleanly and idempotently
     const snap = getObservedVisualState("sess-A");
@@ -341,6 +380,58 @@ describe("Lucern v1.2.0 Sandbox Runtime Self-Heal (maxAutoRepairs = 1) & Honest 
     expect(MAX_AUTO_REPAIRS).toBe(1);
     expect(claimAutoRepairSlot("v-lock", 99)).toBe(true);
     expect(claimAutoRepairSlot("v-lock", 99)).toBe(false);
+
+    // Repair key hashes full HTML beyond 4KB style preambles & repair excerpt preserves author <script>
+    const preamble = `<!doctype html><html><head><style>${"a{color:red}".repeat(400)}</style></head><body>`;
+    expect(buildVisualRepairKey("v1", `${preamble}<div>A</div></body></html>`)).not.toBe(
+      buildVisualRepairKey("v1", `${preamble}<div>B</div></body></html>`),
+    );
+    const bigWidget = `${preamble}${"<div>cell</div>".repeat(300)}<script>function brokenDraw(){return missingVar+1;}brokenDraw();</script></body></html>`;
+    const repairPayload = buildVisualRepairBtwBody({
+      visualKey: "v1",
+      title: "Large Widget",
+      html: bigWidget,
+      failure: { phase: "runtime_error", message: "missingVar is not defined" },
+    });
+    expect(repairPayload.context_excerpt).toContain("missingVar");
+    expect(repairPayload.context_excerpt.length).toBeLessThanOrEqual(2950);
+  });
+
+  it("does NOT reload iframe.srcdoc when healthy widget posts dt:visualize-health ok", async () => {
+    const result = makeHtmlResult(
+      "<!doctype html><html><body><div>Healthy Slider</div></body></html>",
+      "健康图解",
+    );
+    render(<VisualizationViewer result={result} visualId="viz-healthy-1" sessionKey="sess-ok" />);
+    const iframe = (await screen.findByTitle("HTML visualization")) as HTMLIFrameElement;
+    const nonce = iframe.getAttribute("data-bridge-nonce") || "";
+    // Wait for initial async loadIframeMathHead() + first srcdoc assignment to settle
+    await waitFor(() => {
+      expect(iframe.srcdoc).toContain("Healthy Slider");
+    });
+
+    const srcdocSets: string[] = [];
+    const protoDesc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc");
+    Object.defineProperty(iframe, "srcdoc", {
+      configurable: true,
+      get() {
+        return protoDesc?.get?.call(this) ?? "";
+      },
+      set(val: string) {
+        srcdocSets.push(val);
+        protoDesc?.set?.call(this, val);
+      },
+    });
+
+    dispatchIframeMessage(iframe, {
+      type: "dt:visualize-health",
+      nonce,
+      status: "ok",
+      phase: "mounted",
+      message: "",
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(srcdocSets).toHaveLength(0);
   });
 
   it("ignores spoofed nonce health events, executes at most 1 silent repair, and degrades honestly if repaired widget still fails", async () => {
@@ -525,6 +616,7 @@ describe("Lucern v1.2.0 Whiteboard Mid-Lecture In-Place Interrupt Q&A Card", () 
     wbMocks.fetchWhiteboardLessonDeck.mockResolvedValue(deck);
     wbMocks.listWhiteboardHighlights.mockResolvedValue([]);
     wbMocks.fetchCoreMemoryCard.mockResolvedValue({ rendered_text: "" });
+    // Real backend /api/chat/btw echoes frame_id (not block_id): stage resolves a valid wb-block anchor
     wbMocks.askWhiteboardBtw.mockResolvedValue({
       answer: "因为在 $x=0$ 处左导数为 $-1$、右导数为 $+1$，导数不存在。",
       spoiler_guarded: false,
@@ -533,7 +625,7 @@ describe("Lucern v1.2.0 Whiteboard Mid-Lecture In-Place Interrupt Q&A Card", () 
       copyable_prompt: "",
       latency_ms: 42,
       source: "llm",
-      jump_anchor_id: "wb-block-b1",
+      jump_anchor_id: "frame_1",
       core_memory_card_text: "",
     });
 
@@ -562,6 +654,12 @@ describe("Lucern v1.2.0 Whiteboard Mid-Lecture In-Place Interrupt Q&A Card", () 
       expect(playBtn.textContent).toMatch(/播放|Play/i);
     });
 
+    // Clicking interrupt button again toggles composer closed cleanly, then re-opens
+    fireEvent.click(screen.getByTestId("wb-interrupt-ask-btn"));
+    expect(screen.queryByTestId("wb-inline-qa-composer")).toBeNull();
+    fireEvent.click(screen.getByTestId("wb-interrupt-ask-btn"));
+    expect(screen.getByTestId("wb-inline-qa-composer")).toBeTruthy();
+
     // Submit in-place question -> inserts collapsible card directly under frame 1 without resetting frame
     fireEvent.change(screen.getByTestId("wb-inline-qa-input"), {
       target: { value: "为什么 f(x)=|x| 在 0 点不能用？" },
@@ -573,6 +671,14 @@ describe("Lucern v1.2.0 Whiteboard Mid-Lecture In-Place Interrupt Q&A Card", () 
     expect(qaCard.textContent).toContain("为什么 f(x)=|x| 在 0 点不能用？");
     expect(screen.getByTestId("wb-inline-qa-body").textContent).toContain("左导数为");
     expect(screen.getByTestId("wb-subtitle-frame-counter").textContent).toContain("1 / 2");
+
+    // Clicking anchor jump button resolves real DOM block wb-block-b1 (even when btw returned frame_id)
+    const blockEl = document.getElementById("wb-block-b1");
+    expect(blockEl).toBeTruthy();
+    const scrollIntoViewSpy = vi.fn();
+    if (blockEl) blockEl.scrollIntoView = scrollIntoViewSpy;
+    fireEvent.click(screen.getByTestId("wb-inline-qa-locate"));
+    expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1);
 
     // Collapse & expand card works cleanly
     const toggleBtn = screen.getByTestId("wb-inline-qa-toggle");

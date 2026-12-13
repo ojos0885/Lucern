@@ -136,6 +136,15 @@ export function ReadingComposer({
       }),
     [replyInputRef],
   );
+  const prevObservedSessionIdRef = useRef<string | null>(state.sessionId ?? null);
+  useEffect(() => {
+    const prev = prevObservedSessionIdRef.current;
+    const next = state.sessionId ?? null;
+    if (prev && prev !== next) {
+      clearObservedVisualState(undefined, prev);
+    }
+    prevObservedSessionIdRef.current = next;
+  }, [state.sessionId]);
   const [btwFallback, setBtwFallback] = useState<{
     open: boolean;
     initialQuestion?: string;
@@ -279,7 +288,7 @@ export function ReadingComposer({
           submission.memoryReferences,
         );
         if (observedVisual && outgoingContent !== submission.content) {
-          clearObservedVisualState(observedVisual.visualId);
+          clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
         }
         onSent();
         window.setTimeout(() => setReadingViewport({ selection: "" }), 0);

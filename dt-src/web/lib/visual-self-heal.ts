@@ -53,14 +53,14 @@ const repairStateByVisual = new Map<string, VisualRepairSlotState>();
 
 export function buildVisualRepairKey(visualId: string | undefined, html: string): string {
   const idPart = String(visualId || "").trim();
+  const full = String(html || "");
   let h = 0x811c9dc5;
-  const sample = String(html || "").slice(0, 4096);
-  for (let i = 0; i < sample.length; i += 1) {
-    h ^= sample.charCodeAt(i);
+  for (let i = 0; i < full.length; i += 1) {
+    h ^= full.charCodeAt(i);
     h = Math.imul(h, 0x01000193);
   }
   const hash = (h >>> 0).toString(16).padStart(8, "0");
-  return idPart ? `${idPart}:${hash}` : `anon:${hash}`;
+  return idPart ? `${idPart}:${full.length}:${hash}` : `anon:${full.length}:${hash}`;
 }
 
 export function getAutoRepairAttempts(visualKey: string): number {
@@ -137,6 +137,20 @@ export function runVisualRepairOnce(
   return promise;
 }
 
+export function markVisualRepairFailed(visualKey: string, reason: string): void {
+  const existing = repairStateByVisual.get(visualKey);
+  if (existing) {
+    existing.attempts = Math.max(existing.attempts, MAX_AUTO_REPAIRS);
+    existing.inFlight = undefined;
+    existing.settled = { ok: false, reason };
+  } else {
+    repairStateByVisual.set(visualKey, {
+      attempts: MAX_AUTO_REPAIRS,
+      settled: { ok: false, reason },
+    });
+  }
+}
+
 export function resetVisualSelfHealForTest(): void {
   repairStateByVisual.clear();
 }
@@ -184,13 +198,39 @@ export function buildVisualRepairBtwBody(input: VisualRepairRequestInput): {
     .join(" ")
     .slice(0, 980);
 
-  // Keep body + script prioritized within the 3000-char zero-pollution /btw budget.
+  // Keep BOTH key body structure AND author <script> blocks within the 3000-char /btw budget.
+  // Simply slicing the start of <body> cuts off the <script> at the bottom where runtime errors live.
   const rawHtml = String(input.html || "").trim();
   let excerpt = rawHtml;
   if (rawHtml.length > 2900) {
+    const scriptMatches = Array.from(
+      rawHtml.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi),
+      (m) => m[0],
+    ).filter(
+      (blk) =>
+        !/data-dt-(?:bridge|health-early|katex)/i.test(blk) &&
+        !/data-lucern-kit/i.test(blk),
+    );
     const bodyIdx = rawHtml.toLowerCase().indexOf("<body");
-    const sliced = bodyIdx >= 0 ? rawHtml.slice(bodyIdx) : rawHtml;
-    excerpt = sliced.slice(0, 2900);
+    const bodyRaw = bodyIdx >= 0 ? rawHtml.slice(bodyIdx) : rawHtml;
+    const bodyNoScripts = bodyRaw
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+    if (scriptMatches.length > 0) {
+      const joinedScripts = scriptMatches.join("\n");
+      const maxScriptBudget = 1750;
+      const scriptPart =
+        joinedScripts.length > maxScriptBudget
+          ? joinedScripts.slice(0, maxScriptBudget - 24) + "\n/* ... */\n</script>"
+          : joinedScripts;
+      const remainingForBody = Math.max(400, 2900 - scriptPart.length - 32);
+      const bodyPart = bodyNoScripts.slice(0, remainingForBody);
+      excerpt = `${bodyPart}\n<!-- author scripts -->\n${scriptPart}`;
+    } else {
+      excerpt = bodyRaw.slice(0, 2900);
+    }
   }
 
   return {

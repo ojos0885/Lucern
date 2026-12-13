@@ -122,6 +122,15 @@ export function MasteryComposer({
       }),
     [replyInputRef],
   );
+  const prevObservedSessionIdRef = useRef<string | null>(state.sessionId ?? null);
+  useEffect(() => {
+    const prev = prevObservedSessionIdRef.current;
+    const next = state.sessionId ?? null;
+    if (prev && prev !== next) {
+      clearObservedVisualState(undefined, prev);
+    }
+    prevObservedSessionIdRef.current = next;
+  }, [state.sessionId]);
   const insertMathItemRef = useRef<
     | ((
         item: MathSymbolItem,
@@ -175,7 +184,7 @@ export function MasteryComposer({
           submission.memoryReferences,
         );
         if (observedVisual && outgoingContent !== submission.content) {
-          clearObservedVisualState(observedVisual.visualId);
+          clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
         }
       };
 

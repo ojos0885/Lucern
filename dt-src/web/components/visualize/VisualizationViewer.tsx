@@ -9,6 +9,7 @@ import { sanitizeVisualState } from "@/lib/visual-artifact-bridge";
 import { publishObservedVisualState } from "@/lib/visual-state-store";
 import {
   buildVisualRepairKey,
+  markVisualRepairFailed,
   MAX_AUTO_REPAIRS,
   requestSilentVisualRepair,
   runVisualRepairOnce,
@@ -185,6 +186,7 @@ function HtmlRenderer({
   const repairKey = useMemo(() => buildVisualRepairKey(visualId, html || ""), [visualId, html]);
   const mountedRef = useRef(true);
   const hasAppliedRepairRef = useRef(false);
+  const lastAppliedSrcdocRef = useRef<string>("");
 
   useEffect(() => {
     mountedRef.current = true;
@@ -217,7 +219,14 @@ function HtmlRenderer({
 
   useEffect(() => {
     const iframe = iframeRef.current;
-    if (!iframe || !prepared || healthState === "degraded") return;
+    if (!iframe || !prepared || healthState === "degraded") {
+      if (healthState === "degraded") {
+        lastAppliedSrcdocRef.current = "";
+      }
+      return;
+    }
+    if (lastAppliedSrcdocRef.current === prepared) return;
+    lastAppliedSrcdocRef.current = prepared;
     iframe.srcdoc = prepared;
   }, [prepared, healthState]);
 
@@ -274,6 +283,7 @@ function HtmlRenderer({
           };
           setLastFailure(failure);
           if (hasAppliedRepairRef.current) {
+            markVisualRepairFailed(repairKey, failure.message);
             setHealthState("degraded");
             return;
           }

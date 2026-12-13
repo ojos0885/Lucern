@@ -49,7 +49,7 @@ _DIRECT_ESCAPE_RE = re.compile(
 _CARD_OPT_OUT_RE = re.compile(
     r"(?:不要(?:发|给|出|加|用)?(?:微?卡片|小测|翻面卡|对照卡|测验卡)|"
     r"别(?:发|给|出|加|用)?(?:微?卡片|小测|翻面卡|对照卡)|"
-    r"纯文字|只用(?:文字|一句话|三句话|几句话)|"
+    r"纯文字|只用(?:文字|一句话|两句话|三句话|几句话)|(?:一句话|两句话|三句话)(?:就行|概括|总结|回答|说明)|"
     r"\b(?:plain\s+)?text\s+only\b|\bno\s+(?:micro)?cards?\b)",
     re.IGNORECASE,
 )
@@ -79,7 +79,7 @@ _MISCONCEPTION_CUE_RE = re.compile(
 )
 
 _PLAIN_SHORT_FACT_RE = re.compile(
-    r"^(?:.{0,12}(?:哪一年|几几年|首都是|作者是谁|全称是什么|英文怎么说|中文怎么说|怎么读|怎么拼)|"
+    r"^(?:.{0,12}(?:哪一年|几几年|首都是|作者是谁|是什么朝代|哪个朝代|哪位(?:诗人|作家|作者)|全称是什么|英文怎么说|中文怎么说|怎么读|怎么拼)|"
     r"(?:who\s+wrote|what\s+year\s+was|capital\s+of|what\s+does\s+\w+\s+stand\s+for|how\s+do\s+you\s+spell)\b)",
     re.IGNORECASE,
 )
@@ -89,12 +89,79 @@ _LUCERN_CARD_FENCE_RE = re.compile(
     re.IGNORECASE,
 )
 
-_MANGLED_LATEX_REPAIRS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\x0c(rac|orall)\b"), r"\\f\1"),
-    (re.compile(r"\t(ext|imes|heta|au|an|o)(?=[^A-Za-z]|$)"), r"\\t\1"),
-    (re.compile(r"\x08(eta|egin|inom|ar|ig|igg|igl|igr)\b"), r"\\b\1"),
-    (re.compile(r"\r(ight|ho|angle)\b"), r"\\r\1"),
-    (re.compile(r"\n(eq|abla|eg|in)(?=[^A-Za-z]|$)"), r"\\n\1"),
+_LATEX_FBR_COMMANDS: frozenset[str] = frozenset(
+    {
+        "frac",
+        "forall",
+        "flat",
+        "fbox",
+        "beta",
+        "begin",
+        "binom",
+        "bar",
+        "big",
+        "bigg",
+        "bigl",
+        "bigr",
+        "Big",
+        "Bigg",
+        "boxed",
+        "bold",
+        "boldsymbol",
+        "bmatrix",
+        "bot",
+        "bullet",
+        "bmod",
+        "right",
+        "rightarrow",
+        "Rightarrow",
+        "rho",
+        "rangle",
+        "rceil",
+        "rfloor",
+        "rm",
+        "mathrm",
+    }
+)
+
+_LATEX_NT_COMMANDS: frozenset[str] = frozenset(
+    {
+        "text",
+        "textbf",
+        "textit",
+        "textrm",
+        "texttt",
+        "textsf",
+        "times",
+        "theta",
+        "tau",
+        "tan",
+        "tanh",
+        "tfrac",
+        "tilde",
+        "triangle",
+        "top",
+        "to",
+        "neq",
+        "nabla",
+        "neg",
+        "notin",
+        "not",
+        "nu",
+        "ni",
+        "natural",
+    }
+)
+
+_MANGLED_CONTROL_LATEX_REPAIRS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\x0c(rac|orall|lat|box)\b"), r"\\f\1"),
+    (
+        re.compile(
+            r"\x08(eta|egin|inom|ar|ig|igg|igl|igr|oxed|old|oldsymbol|matrix|ot|ullet|mod)\b"
+        ),
+        r"\\b\1",
+    ),
+    (re.compile(r"\r(ightarrow|ight|ho|angle|ceil|floor|m|athrm)\b"), r"\\r\1"),
 )
 
 
@@ -271,15 +338,22 @@ def build_microcards_runtime_hint(
 
 def _restore_mangled_latex_escapes(value: str) -> str:
     out = value
-    for pattern, repl in _MANGLED_LATEX_REPAIRS:
+    for pattern, repl in _MANGLED_CONTROL_LATEX_REPAIRS:
         out = pattern.sub(repl, out)
     return out
 
 
 def _repair_json_latex_escapes(raw: str) -> str:
-    """Fix single-escaped LaTeX backslashes & trailing commas inside JSON text."""
+    """Repair single-escaped LaTeX backslashes & trailing commas inside JSON text.
+
+    Tracks inline/display math delimiters inside JSON string literals so single-escaped
+    LaTeX commands (e.g. ``\\frac``, ``\\rightarrow``, ``\\boxed``, ``\\textbf``, ``\\neq``,
+    ``\\notin``) are preserved without corrupting genuine prose escapes like ``\\nin``
+    or ``\\nnotably``.
+    """
     out: list[str] = []
     in_string = False
+    math_delim: str | None = None
     i = 0
     n = len(raw)
     valid_json_escapes = {'"', "\\", "/", "b", "f", "n", "r", "t", "u"}
@@ -288,16 +362,62 @@ def _repair_json_latex_escapes(raw: str) -> str:
         if not in_string:
             if ch == '"':
                 in_string = True
+                math_delim = None
             out.append(ch)
             i += 1
             continue
         if ch == '"':
             in_string = False
+            math_delim = None
             out.append(ch)
+            i += 1
+            continue
+        if ch == "$":
+            if raw[i : i + 2] == "$$":
+                if math_delim == "$$":
+                    math_delim = None
+                elif math_delim is None:
+                    math_delim = "$$"
+                out.append("$$")
+                i += 2
+                continue
+            if math_delim == "$":
+                math_delim = None
+            elif math_delim is None:
+                math_delim = "$"
+            out.append("$")
             i += 1
             continue
         if ch == "\\" and i + 1 < n:
             nxt = raw[i + 1]
+            if nxt == "\\":
+                # Already-escaped backslash: check for \\( \\) \\[ \\] math delimiters
+                if i + 2 < n and raw[i + 2] in "()[]":
+                    bracket = raw[i + 2]
+                    if bracket == "(" and math_delim is None:
+                        math_delim = "\\("
+                    elif bracket == ")" and math_delim == "\\(":
+                        math_delim = None
+                    elif bracket == "[" and math_delim is None:
+                        math_delim = "\\["
+                    elif bracket == "]" and math_delim == "\\[":
+                        math_delim = None
+                out.append("\\\\")
+                i += 2
+                continue
+            if nxt in "()[]":
+                if nxt == "(" and math_delim is None:
+                    math_delim = "\\("
+                elif nxt == ")" and math_delim == "\\(":
+                    math_delim = None
+                elif nxt == "[" and math_delim is None:
+                    math_delim = "\\["
+                elif nxt == "]" and math_delim == "\\[":
+                    math_delim = None
+                out.append("\\\\")
+                out.append(nxt)
+                i += 2
+                continue
             if nxt == "u":
                 hex_part = raw[i + 2 : i + 6]
                 if len(hex_part) == 4 and all(c in "0123456789abcdefABCDEF" for c in hex_part):
@@ -307,6 +427,20 @@ def _repair_json_latex_escapes(raw: str) -> str:
                 out.append("\\\\u")
                 i += 2
                 continue
+            if nxt in {"b", "f", "n", "r", "t"}:
+                j = i + 2
+                while j < n and raw[j].isalpha():
+                    j += 1
+                cmd = raw[i + 1 : j]
+                is_latex = (
+                    (nxt in {"b", "f", "r"} and cmd in _LATEX_FBR_COMMANDS)
+                    or (math_delim is not None and nxt in {"n", "t"} and cmd in _LATEX_NT_COMMANDS)
+                )
+                if is_latex:
+                    out.append("\\\\")
+                    out.append(nxt)
+                    i += 2
+                    continue
             if nxt in valid_json_escapes:
                 out.append(ch)
                 out.append(nxt)
@@ -328,11 +462,12 @@ def _parse_card_json(raw: str) -> dict[str, Any] | None:
     if not text:
         return None
     parsed: Any = None
+    repaired = _repair_json_latex_escapes(text)
     try:
-        parsed = json.loads(text)
+        parsed = json.loads(repaired)
     except Exception:
         try:
-            parsed = json.loads(_repair_json_latex_escapes(text))
+            parsed = json.loads(text)
         except Exception:
             return None
     if not isinstance(parsed, dict):

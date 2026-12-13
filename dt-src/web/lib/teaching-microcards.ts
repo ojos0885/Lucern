@@ -49,12 +49,73 @@ export type MicrocardContentSegment =
 const CLOSED_CARD_FENCE_RE = /```lucern-card[ \t]*\r?\n([\s\S]*?)\r?\n?```/gi;
 const OPEN_TAIL_CARD_FENCE_RE = /```lucern-card(?:[ \t]*\r?\n[\s\S]*)?$/i;
 
-const MANGLED_LATEX_REPAIRS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\x0c(rac|orall)\b/g, "\\f$1"],
-  [/\t(ext|imes|heta|au|an|o)(?=[^A-Za-z]|$)/g, "\\t$1"],
-  [/\x08(eta|egin|inom|ar|ig|igg|igl|igr)\b/g, "\\b$1"],
-  [/\r(ight|ho|angle)\b/g, "\\r$1"],
-  [/\n(eq|abla|eg|in)(?=[^A-Za-z]|$)/g, "\\n$1"],
+const LATEX_FBR_COMMANDS = new Set([
+  "frac",
+  "forall",
+  "flat",
+  "fbox",
+  "beta",
+  "begin",
+  "binom",
+  "bar",
+  "big",
+  "bigg",
+  "bigl",
+  "bigr",
+  "Big",
+  "Bigg",
+  "boxed",
+  "bold",
+  "boldsymbol",
+  "bmatrix",
+  "bot",
+  "bullet",
+  "bmod",
+  "right",
+  "rightarrow",
+  "Rightarrow",
+  "rho",
+  "rangle",
+  "rceil",
+  "rfloor",
+  "rm",
+  "mathrm",
+]);
+
+const LATEX_NT_COMMANDS = new Set([
+  "text",
+  "textbf",
+  "textit",
+  "textrm",
+  "texttt",
+  "textsf",
+  "times",
+  "theta",
+  "tau",
+  "tan",
+  "tanh",
+  "tfrac",
+  "tilde",
+  "triangle",
+  "top",
+  "to",
+  "neq",
+  "nabla",
+  "neg",
+  "notin",
+  "not",
+  "nu",
+  "ni",
+  "natural",
+]);
+
+const MANGLED_CONTROL_LATEX_REPAIRS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\x0c(rac|orall|lat|box)\b/g, "\\f$1"],
+  [
+    /\x08(eta|egin|inom|ar|ig|igg|igl|igr|oxed|old|oldsymbol|matrix|ot|ullet|mod)\b/g,
+    "\\b$1",
+  ],
+  [/\r(ightarrow|ight|ho|angle|ceil|floor|m|athrm)\b/g, "\\r$1"],
 ];
 
 const MATH_SPAN_RE =
@@ -78,7 +139,7 @@ export function escapeLiteralPercentsInMath(text: string): string {
 export function sanitizeMicrocardMathText(raw: string): string {
   let out = String(raw ?? "").trim();
   if (!out) return "";
-  for (const [pattern, replacement] of MANGLED_LATEX_REPAIRS) {
+  for (const [pattern, replacement] of MANGLED_CONTROL_LATEX_REPAIRS) {
     out = out.replace(pattern, replacement);
   }
   out = escapeLiteralPercentsInMath(out);
@@ -89,25 +150,63 @@ function repairJsonLatexEscapes(raw: string): string {
   const validEscapes = new Set(['"', "\\", "/", "b", "f", "n", "r", "t", "u"]);
   let out = "";
   let inString = false;
+  let mathDelim: "$" | "$$" | "\\(" | "\\[" | null = null;
   let i = 0;
   const n = raw.length;
 
   while (i < n) {
     const ch = raw[i];
     if (!inString) {
-      if (ch === '"') inString = true;
+      if (ch === '"') {
+        inString = true;
+        mathDelim = null;
+      }
       out += ch;
       i += 1;
       continue;
     }
     if (ch === '"') {
       inString = false;
+      mathDelim = null;
       out += ch;
+      i += 1;
+      continue;
+    }
+    if (ch === "$") {
+      if (raw[i + 1] === "$") {
+        if (mathDelim === "$$") mathDelim = null;
+        else if (mathDelim === null) mathDelim = "$$";
+        out += "$$";
+        i += 2;
+        continue;
+      }
+      if (mathDelim === "$") mathDelim = null;
+      else if (mathDelim === null) mathDelim = "$";
+      out += "$";
       i += 1;
       continue;
     }
     if (ch === "\\" && i + 1 < n) {
       const next = raw[i + 1];
+      if (next === "\\") {
+        const bracket = i + 2 < n ? raw[i + 2] : "";
+        if (bracket === "(" && mathDelim === null) mathDelim = "\\(";
+        else if (bracket === ")" && mathDelim === "\\(") mathDelim = null;
+        else if (bracket === "[" && mathDelim === null) mathDelim = "\\[";
+        else if (bracket === "]" && mathDelim === "\\[") mathDelim = null;
+        out += "\\\\";
+        i += 2;
+        continue;
+      }
+      if (next === "(" || next === ")" || next === "[" || next === "]") {
+        if (next === "(" && mathDelim === null) mathDelim = "\\(";
+        else if (next === ")" && mathDelim === "\\(") mathDelim = null;
+        else if (next === "[" && mathDelim === null) mathDelim = "\\[";
+        else if (next === "]" && mathDelim === "\\[") mathDelim = null;
+        out += "\\\\" + next;
+        i += 2;
+        continue;
+      }
       if (next === "u") {
         const hex = raw.slice(i + 2, i + 6);
         if (/^[0-9a-fA-F]{4}$/.test(hex)) {
@@ -118,6 +217,21 @@ function repairJsonLatexEscapes(raw: string): string {
         out += "\\\\u";
         i += 2;
         continue;
+      }
+      if (next === "b" || next === "f" || next === "n" || next === "r" || next === "t") {
+        let j = i + 2;
+        while (j < n && /[A-Za-z]/.test(raw[j])) j += 1;
+        const cmd = raw.slice(i + 1, j);
+        const isLatex =
+          ((next === "b" || next === "f" || next === "r") && LATEX_FBR_COMMANDS.has(cmd)) ||
+          (mathDelim !== null &&
+            (next === "n" || next === "t") &&
+            LATEX_NT_COMMANDS.has(cmd));
+        if (isLatex) {
+          out += "\\\\" + next;
+          i += 2;
+          continue;
+        }
       }
       if (validEscapes.has(next)) {
         out += ch + next;
@@ -138,16 +252,17 @@ function repairJsonLatexEscapes(raw: string): string {
 function parseRawCardObject(raw: string): Record<string, unknown> | null {
   const trimmed = raw.trim();
   if (!trimmed || !trimmed.startsWith("{")) return null;
+  const repairedText = repairJsonLatexEscapes(trimmed);
   try {
-    const parsed = JSON.parse(trimmed);
+    const parsed = JSON.parse(repairedText);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as Record<string, unknown>;
     }
   } catch {
     try {
-      const repaired = JSON.parse(repairJsonLatexEscapes(trimmed));
-      if (repaired && typeof repaired === "object" && !Array.isArray(repaired)) {
-        return repaired as Record<string, unknown>;
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
       }
     } catch {
       return null;
@@ -306,11 +421,25 @@ export function parseTeachingMicrocards(
 
   const tail = source.slice(cursor);
   if (tail) {
-    const openTailMatch = options.isStreaming ? OPEN_TAIL_CARD_FENCE_RE.exec(tail) : null;
+    const openTailMatch = OPEN_TAIL_CARD_FENCE_RE.exec(tail);
     if (openTailMatch) {
       const beforeOpen = tail.slice(0, openTailMatch.index);
       if (beforeOpen.trim()) pushMarkdown(beforeOpen);
-      segments.push({ kind: "microcard_loading", key: `mc-load-${seq++}` });
+      if (options.isStreaming) {
+        segments.push({ kind: "microcard_loading", key: `mc-load-${seq++}` });
+      } else {
+        // Completed message with an unclosed ```lucern-card fence (e.g. token truncation):
+        // rescue a complete JSON payload or degrade cleanly instead of leaking raw JSON.
+        const rawBody = openTailMatch[0].replace(/^```lucern-card[ \t]*\r?\n?/i, "");
+        const parsed = parseRawCardObject(rawBody);
+        const rescued = parsed ? normalizeTeachingMicrocard(parsed) : null;
+        if (rescued) {
+          segments.push({ kind: "microcard", card: rescued, key: `mc-${seq++}` });
+        } else {
+          const degraded = degradeInvalidCardToMarkdown(rawBody);
+          if (degraded) pushMarkdown(degraded);
+        }
+      }
     } else {
       pushMarkdown(tail);
     }

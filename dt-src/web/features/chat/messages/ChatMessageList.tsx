@@ -1449,6 +1449,8 @@ export const AssistantMessage = memo(function AssistantMessage({
           ) : null}
           <VisualizationViewer
             result={visualizeResult}
+            visualId={`viz-${String(msg.id)}`}
+            sessionKey={sessionId ?? null}
             onPinToCanvas={() =>
               requestOpenVisualArtifactTab({
                 id: `viz-${String(msg.id)}`,
