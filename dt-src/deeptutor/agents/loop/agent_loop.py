@@ -1183,9 +1183,17 @@ class AgentLoop:
                     metadata=trace_meta,
                 )
             )
+            # Unlike deferred prose drafts, ``show_inline_visual`` executes live
+            # even when grounded answer review defers text output (e.g. Reading /
+            # KB-grounded turns), so keep its loading skeleton active unless the
+            # capability itself buffers visible output (standalone visualize mode).
             inline_visual_drafts = (
                 None
-                if defer_visible_output
+                if (
+                    not tool_schemas
+                    or tool_choice == "none"
+                    or self.pipeline._capability_buffers_visible_output(self.context)
+                )
                 else InlineVisualDraftEmitter(
                     stream=self.stream,
                     source=self.source,

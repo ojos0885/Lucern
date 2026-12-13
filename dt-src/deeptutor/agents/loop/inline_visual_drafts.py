@@ -31,8 +31,47 @@ _MIN_INTERVAL_S = 0.20
 _TITLE_RE = re.compile(r'"title"\s*:\s*"((?:[^"\\]|\\.)*)"')
 _VISUALIZER_RE = re.compile(r'"visualizer"\s*:\s*"((?:[^"\\]|\\.)*)"')
 _DESC_RE = re.compile(r'"description"\s*:\s*"((?:[^"\\]|\\.)*)"')
-_LOADING_LIST_RE = re.compile(r'"loading_messages"\s*:\s*\[([^\]]*)\]?')
-_JSON_STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
+_LOADING_ARRAY_START_RE = re.compile(r'"loading_messages"\s*:\s*\[')
+
+
+def _extract_partial_string_array(text: str, start_idx: int, *, limit: int = 6) -> list[str]:
+    """Quote-aware extractor for partial JSON string arrays (handles brackets like ``[0, 1]``)."""
+    out: list[str] = []
+    n = len(text)
+    i = start_idx
+    while i < n and len(out) < limit:
+        ch = text[i]
+        if ch == "]":
+            break
+        if ch != '"':
+            i += 1
+            continue
+        i += 1
+        buf: list[str] = []
+        escaped = False
+        closed = False
+        while i < n:
+            c = text[i]
+            if escaped:
+                buf.append("\\" + c)
+                escaped = False
+                i += 1
+                continue
+            if c == "\\":
+                escaped = True
+                i += 1
+                continue
+            if c == '"':
+                closed = True
+                i += 1
+                break
+            buf.append(c)
+            i += 1
+        if closed:
+            cleaned = _unescape_json_fragment("".join(buf)).strip()[:120]
+            if cleaned:
+                out.append(cleaned)
+    return out
 
 
 def _call_key(call_id: str) -> str:
@@ -86,14 +125,9 @@ def build_inline_visual_preview(arguments_text: str) -> dict[str, Any] | None:
         m_desc = _DESC_RE.search(text)
         if m_desc:
             description = _unescape_json_fragment(m_desc.group(1)).strip()[:300]
-        m_msgs = _LOADING_LIST_RE.search(text)
+        m_msgs = _LOADING_ARRAY_START_RE.search(text)
         if m_msgs:
-            for item in _JSON_STRING_RE.findall(m_msgs.group(1)):
-                cleaned = _unescape_json_fragment(item).strip()[:120]
-                if cleaned:
-                    loading_messages.append(cleaned)
-                if len(loading_messages) >= 6:
-                    break
+            loading_messages = _extract_partial_string_array(text, m_msgs.end(), limit=6)
 
     if not (title or visualizer or loading_messages):
         return None

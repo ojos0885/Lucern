@@ -33,6 +33,7 @@ const CARD_METADATA_KEYS = [
   "mastery_question",
   "study_plan_proposal",
   "mastery_course_proposal",
+  "inline_visual",
 ] as const;
 
 function carriesCard(event: StreamEvent): boolean {
@@ -200,9 +201,18 @@ export function settleMessageTrace(
       answerLength += event.content.length;
       return event;
     }
+    const toolMeta = meta.tool_metadata;
+    const carriesInlineVisual = Boolean(
+      meta.inline_visual ||
+        (typeof toolMeta === "object" &&
+          toolMeta !== null &&
+          typeof (toolMeta as Record<string, unknown>).inline_visual === "object" &&
+          (toolMeta as Record<string, unknown>).inline_visual !== null),
+    );
     if (
-      event.type === "progress" &&
-      meta.ask_user_resolved &&
+      ((event.type === "progress" && meta.ask_user_resolved) ||
+        event.type === "tool_call" ||
+        (event.type === "tool_result" && carriesInlineVisual)) &&
       meta.assistant_content_offset === undefined
     ) {
       return {

@@ -134,3 +134,41 @@ export function subscribeOpenVisualArtifactTab(
   window.addEventListener(OPEN_VISUAL_ARTIFACT_EVENT, listener);
   return () => window.removeEventListener(OPEN_VISUAL_ARTIFACT_EVENT, listener);
 }
+
+/**
+ * Subscribe to `dt:visualize-prompt` events from inline or side-canvas visuals
+ * (supporting both legacy plain-string and stateful `{ text, state, title }`
+ * payloads while honoring the shared `detail.handled` receipt contract).
+ */
+export function subscribeVisualizePrompt(
+  onPrefill: (formattedPrompt: string) => boolean | void,
+): () => void {
+  if (typeof window === "undefined") return () => {};
+  const listener = (event: Event) => {
+    const detail = (event as CustomEvent<VisualizePromptDetail>).detail;
+    if (typeof detail === "string" && detail) {
+      onPrefill(detail);
+      return;
+    }
+    if (
+      detail &&
+      typeof detail === "object" &&
+      !detail.handled &&
+      typeof detail.text === "string" &&
+      detail.text
+    ) {
+      const formatted = formatVisualizePromptWithState(
+        detail.text,
+        detail.state,
+        detail.title,
+      );
+      if (formatted) {
+        if (onPrefill(formatted) !== false) {
+          detail.handled = true;
+        }
+      }
+    }
+  };
+  window.addEventListener("dt:visualize-prompt", listener);
+  return () => window.removeEventListener("dt:visualize-prompt", listener);
+}

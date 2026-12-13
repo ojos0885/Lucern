@@ -1436,7 +1436,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         </>
       ) : visualizeResult ? (
         <>
-          {msg.content && !/^\s*```[\s\S]*```\s*$/.test(msg.content) ? (
+          {hasVisibleMarkdownContent(msg.content) && !/^\s*```[\s\S]*```\s*$/.test(msg.content) ? (
             <AssistantResponse
               density={density}
               content={msg.content}
@@ -1538,7 +1538,7 @@ export const AssistantMessage = memo(function AssistantMessage({
             ) : block.segment.kind === "inline_visual" ? (
               <InlineVisualCard
                 key={block.key}
-                segmentKey={block.key}
+                segmentKey={`${String(msg.id)}:${block.segment.toolCallId || block.key}`}
                 data={block.segment.data}
               />
             ) : block.segment.kind === "user_input" ? (

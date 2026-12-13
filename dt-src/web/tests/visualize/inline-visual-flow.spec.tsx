@@ -10,8 +10,10 @@ import {
   OPEN_VISUAL_ARTIFACT_EVENT,
   sanitizeVisualState,
   subscribeOpenVisualArtifactTab,
+  subscribeVisualizePrompt,
   type VisualArtifactTabPayload,
 } from "@/lib/visual-artifact-bridge";
+import { settleMessageTrace } from "@/features/chat/trace/memory";
 import type { VisualizeCanvasResult } from "@/lib/visualize-types";
 import type { StreamEvent } from "@/features/chat/model/protocol";
 import { buildSessionActivity } from "@/lib/session-activity";
@@ -381,5 +383,194 @@ describe("Lucern v1.1.0 inline interactive visuals flow", () => {
       "Fourier Harmonics",
     );
     expect(onAutoOpen).toHaveBeenCalled();
+
+    // Pinning a second visual with a distinct message-scoped id opens a second tab without overwriting the first
+    const htmlResult2 = makeHtmlCanvasResult("Damped Pendulum");
+    act(() => {
+      panelRef.current?.openVisualArtifactTab?.({
+        id: "msg2:iv0",
+        title: "Damped Pendulum",
+        result: htmlResult2,
+      });
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("visual-artifact-tab-body").textContent).toContain(
+        "Damped Pendulum",
+      );
+    });
+    expect(screen.getByText("Fourier Harmonics")).toBeTruthy();
+  });
+
+  it("preserves intro -> inline_visual -> outro interleaving across settleMessageTrace and reload", () => {
+    const intro = "先看阻尼比对曲线的影响。\n\n";
+    const outro = "\n\n现在拖动滑块把阻尼比调到 1.2 试试。";
+    const fullAnswer = intro + outro;
+    const liveEvents: StreamEvent[] = [
+      {
+        type: "content",
+        content: intro,
+        source: "chat",
+        stage: "responding",
+        timestamp: 1,
+        metadata: { call_kind: "agent_loop_round" },
+      },
+      {
+        type: "tool_call",
+        content: "show_inline_visual",
+        source: "chat",
+        stage: "exploring",
+        timestamp: 2,
+        metadata: { call_id: "call_viz_settle", tool_name: "show_inline_visual" },
+      },
+      {
+        type: "tool_result",
+        content: "Inline visual rendered.",
+        source: "chat",
+        stage: "exploring",
+        timestamp: 3,
+        metadata: {
+          tool_call_id: "call_viz_settle",
+          tool_name: "show_inline_visual",
+          tool_metadata: { inline_visual: makeSvgEnvelope("Settled Oscillator") },
+        },
+      },
+      {
+        type: "content",
+        content: outro,
+        source: "chat",
+        stage: "responding",
+        timestamp: 4,
+        metadata: { call_kind: "llm_final_response" },
+      },
+      {
+        type: "done",
+        content: "",
+        source: "chat",
+        stage: "done",
+        timestamp: 5,
+        metadata: {},
+      },
+    ];
+
+    const settled = settleMessageTrace(liveEvents, "turn-viz-1");
+    const vizEvent = settled.events.find(
+      (ev) =>
+        ev.type === "tool_result" &&
+        Boolean((ev.metadata?.tool_metadata as Record<string, unknown> | undefined)?.inline_visual),
+    );
+    expect(vizEvent).toBeTruthy();
+    expect(vizEvent?.metadata?.assistant_content_offset).toBe(intro.length);
+
+    const segments = extractMessageSegments(settled.events, fullAnswer, {
+      streaming: false,
+    });
+    const visualIdx = segments.findIndex((s) => s.kind === "inline_visual");
+    expect(visualIdx).toBeGreaterThan(0);
+    const beforeTexts = segments
+      .slice(0, visualIdx)
+      .filter((s) => s.kind === "text")
+      .map((s) => (s.kind === "text" ? s.text : ""))
+      .join("");
+    const afterTexts = segments
+      .slice(visualIdx + 1)
+      .filter((s) => s.kind === "text")
+      .map((s) => (s.kind === "text" ? s.text : ""))
+      .join("");
+    expect(beforeTexts).toContain("阻尼比对曲线的影响");
+    expect(afterTexts).toContain("调到 1.2");
+  });
+
+  it("dismisses a failed show_inline_visual skeleton immediately during streaming before repair succeeds", () => {
+    const events: StreamEvent[] = [
+      {
+        type: "progress",
+        content: "",
+        source: "chat",
+        stage: "exploring",
+        timestamp: 1,
+        metadata: {
+          trace_kind: "inline_visual_draft",
+          draft_call_id: "call_fail_1",
+          inline_visual_draft: {
+            title: "First Attempt",
+            visualizer: "html",
+            description: "",
+            loading_messages: ["Building v1..."],
+          },
+        },
+      },
+      {
+        type: "tool_result",
+        content: "Validation failed",
+        source: "chat",
+        stage: "exploring",
+        timestamp: 2,
+        metadata: {
+          tool_call_id: "call_fail_1",
+          tool_name: "show_inline_visual",
+          tool_metadata: { validation_error: "bad syntax" },
+        },
+      },
+      {
+        type: "progress",
+        content: "",
+        source: "chat",
+        stage: "exploring",
+        timestamp: 3,
+        metadata: {
+          trace_kind: "inline_visual_draft",
+          draft_call_id: "call_ok_2",
+          inline_visual_draft: {
+            title: "Repaired Attempt",
+            visualizer: "svg",
+            description: "",
+            loading_messages: ["Rebuilding v2..."],
+          },
+        },
+      },
+      {
+        type: "tool_result",
+        content: "Inline visual rendered.",
+        source: "chat",
+        stage: "exploring",
+        timestamp: 4,
+        metadata: {
+          tool_call_id: "call_ok_2",
+          tool_name: "show_inline_visual",
+          tool_metadata: { inline_visual: makeSvgEnvelope("Repaired Attempt") },
+        },
+      },
+    ];
+
+    const segsWhileStreaming = extractMessageSegments(events, "", { streaming: true });
+    const visualSegs = segsWhileStreaming.filter((s) => s.kind === "inline_visual");
+    expect(visualSegs).toHaveLength(1);
+    expect(visualSegs[0].kind === "inline_visual" && visualSegs[0].data.streaming).toBe(false);
+    expect(visualSegs[0].kind === "inline_visual" && visualSegs[0].data.title).toBe("Repaired Attempt");
+  });
+
+  it("subscribeVisualizePrompt delivers stateful prompts once and respects handled receipt", () => {
+    const receivedA: string[] = [];
+    const receivedB: string[] = [];
+    const unsubA = subscribeVisualizePrompt((text) => {
+      receivedA.push(text);
+    });
+    const unsubB = subscribeVisualizePrompt((text) => {
+      receivedB.push(text);
+    });
+
+    const detail: { text: string; state: Record<string, number>; title: string; handled?: boolean } = {
+      text: "为什么这里过冲消失了？",
+      state: { zeta: 1.4 },
+      title: "弹簧振子",
+    };
+    window.dispatchEvent(new CustomEvent("dt:visualize-prompt", { detail }));
+
+    expect(detail.handled).toBe(true);
+    expect(receivedA).toEqual(["为什么这里过冲消失了？\n[当前图解参数（弹簧振子）: zeta=1.4]"]);
+    expect(receivedB).toEqual([]);
+
+    unsubA();
+    unsubB();
   });
 });

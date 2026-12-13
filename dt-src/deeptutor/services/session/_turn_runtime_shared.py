@@ -311,10 +311,16 @@ def _stamp_content_offset(
     metadata = payload_event.get("metadata")
     if not isinstance(metadata, dict):
         return
+    tool_meta = metadata.get("tool_metadata")
+    carries_inline_visual = bool(
+        metadata.get("inline_visual")
+        or (isinstance(tool_meta, dict) and isinstance(tool_meta.get("inline_visual"), dict))
+    )
     anchors_layout = (
         bool(metadata.get("ask_user_resolved"))
         or metadata.get("trace_kind") == "user_input"
         or payload_event.get("type") == StreamEventType.TOOL_CALL.value
+        or (payload_event.get("type") == StreamEventType.TOOL_RESULT.value and carries_inline_visual)
     )
     if anchors_layout and "assistant_content_offset" not in metadata:
         content = assistant_content() if callable(assistant_content) else assistant_content

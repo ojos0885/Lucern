@@ -20,7 +20,7 @@ const BtwOverlay = dynamic(
  * before the message does, exactly like the retired bespoke textarea did.
  */
 
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import { COMMAND_CONFIRMATION_FAILED } from "@/features/chat/transport/command-delivery";
 import { useTranslation } from "react-i18next";
@@ -40,6 +40,7 @@ import {
 } from "@/lib/ask-user-state";
 import { notify } from "@/lib/notifications";
 import { setReadingViewport } from "@/lib/reading-turn-state";
+import { subscribeVisualizePrompt } from "@/lib/visual-artifact-bridge";
 import type { ReadingLibraryMaterial } from "@/lib/reading-workspace-api";
 import { browserStorage } from "@/shared/storage";
 import {
@@ -120,6 +121,15 @@ export function ReadingComposer({
   const { t } = useTranslation();
   const fallbackInputRef = useRef<((text: string) => void) | null>(null);
   const replyInputRef = prefillInputRef ?? fallbackInputRef;
+  useEffect(
+    () =>
+      subscribeVisualizePrompt((formatted) => {
+        if (!replyInputRef.current) return false;
+        replyInputRef.current(formatted);
+        return true;
+      }),
+    [replyInputRef],
+  );
   const [btwFallback, setBtwFallback] = useState<{
     open: boolean;
     initialQuestion?: string;

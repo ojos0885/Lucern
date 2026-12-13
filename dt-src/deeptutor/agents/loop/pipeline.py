@@ -1194,7 +1194,9 @@ class AgenticLoopPipeline:
                     self._mastery_nav_available(context)
                     and not context.metadata.get("mastery_mode")
                 ),
-                has_inline_visuals=self._inline_visuals_available(context),
+                has_inline_visuals=(
+                    not withhold_local_tools and self._inline_visuals_available(context)
+                ),
             ),
             capability_owned=self._capability_owned_tools(context),
             exclusive=self._exclusive_capability_active(context),

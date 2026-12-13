@@ -81,9 +81,8 @@ import {
   shouldSurfaceLoadFailure,
 } from "@/lib/session-load";
 import {
-  formatVisualizePromptWithState,
   subscribeOpenVisualArtifactTab,
-  type VisualizePromptDetail,
+  subscribeVisualizePrompt,
 } from "@/lib/visual-artifact-bridge";
 import { usePageCustomization } from "@/context/PageCustomizationContext";
 import StarterSuggestions from "@/components/chat/home/StarterSuggestions";
@@ -877,28 +876,10 @@ export default function ChatWorkspace() {
   // A clickable node inside an inlined visualization SVG (data-prompt) — and the
   // html widget's sendPrompt bridge — dispatch this window event; mirror it into
   // the composer as a prefilled follow-up (user confirms before sending).
-  useEffect(() => {
-    const onVizPrompt = (e: Event) => {
-      const detail = (e as CustomEvent<VisualizePromptDetail>).detail;
-      if (typeof detail === "string" && detail) {
-        handlePrefillComposer(detail);
-        return;
-      }
-      if (detail && typeof detail === "object" && typeof detail.text === "string" && detail.text) {
-        const formatted = formatVisualizePromptWithState(
-          detail.text,
-          detail.state,
-          detail.title,
-        );
-        if (formatted) {
-          handlePrefillComposer(formatted);
-          detail.handled = true;
-        }
-      }
-    };
-    window.addEventListener("dt:visualize-prompt", onVizPrompt);
-    return () => window.removeEventListener("dt:visualize-prompt", onVizPrompt);
-  }, [handlePrefillComposer]);
+  useEffect(
+    () => subscribeVisualizePrompt(handlePrefillComposer),
+    [handlePrefillComposer],
+  );
 
   const activeCap = useMemo(
     () =>

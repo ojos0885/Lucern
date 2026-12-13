@@ -468,3 +468,134 @@ def test_kv_cache_zone_a_prefix_invariant_when_inline_visuals_toggle() -> None:
     h_on = hashlib.sha256(str(msgs_on[0]["content"]).encode("utf-8")).hexdigest()
     h_off = hashlib.sha256(str(msgs_off[0]["content"]).encode("utf-8")).hexdigest()
     assert h_on == h_off
+
+
+def test_inline_visual_draft_handles_brackets_inside_loading_messages() -> None:
+    """Partial streaming JSON with math intervals like [0, 2π] must not truncate loading_messages."""
+    partial = (
+        '{"title": "定积分演示", "visualizer": "html", '
+        '"loading_messages": ["绘制区间 [0, 2π] 上的曲线", "绑定分割数 n 滑块"], '
+        '"payload": "<!doctype html><html'
+    )
+    preview = build_inline_visual_preview(partial)
+    assert preview is not None
+    assert preview["title"] == "定积分演示"
+    assert preview["loading_messages"] == [
+        "绘制区间 [0, 2π] 上的曲线",
+        "绑定分割数 n 滑块",
+    ]
+
+
+def test_stamp_content_offset_marks_inline_visual_tool_result() -> None:
+    """Reload interleaving requires assistant_content_offset on inline_visual tool_result events."""
+    from deeptutor.services.session._turn_runtime_shared import _stamp_content_offset
+
+    intro = "先看阻尼比对曲线的影响。\n\n"
+    payload_event = {
+        "type": "tool_result",
+        "content": "Inline visual rendered.",
+        "metadata": {
+            "tool_name": "show_inline_visual",
+            "tool_metadata": {
+                "inline_visual": {
+                    "schema_version": "deeptutor.visualization/v1",
+                    "render_type": "svg",
+                    "payload": {"format": "svg", "data": "<svg></svg>"},
+                }
+            },
+        },
+    }
+    _stamp_content_offset(payload_event, intro)
+    assert payload_event["metadata"]["assistant_content_offset"] == len(intro)
+
+
+@pytest.mark.asyncio
+async def test_show_inline_visual_resets_repair_attempts_between_visuals_and_respects_english() -> None:
+    """Visual 2 gets a fresh repair budget after Visual 1 commits; English context degrades in English."""
+    tool = ShowInlineVisualTool()
+    reg = get_visualizer_registry()
+    ctx = UnifiedContext(user_message="Draw two geometry diagrams", language="en", metadata={})
+    bad_geom = json.dumps({"schema_version": "lucern.geom.v1", "nodes": [{"id": "A", "op": "nope"}]})
+    valid_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">'
+        "<title>Line</title><desc>Horizontal segment</desc>"
+        '<line x1="0" y1="30" x2="120" y2="30" stroke="currentColor" /></svg>'
+    )
+
+    # Visual 1: fails twice, then commits cleanly -> counter MUST reset to 0.
+    r1 = await tool.execute(
+        visualizer="html",
+        title="Geom 1",
+        description="test",
+        alt_text="test",
+        payload=bad_geom,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert r1.success is False
+    r2 = await tool.execute(
+        visualizer="html",
+        title="Geom 1",
+        description="test",
+        alt_text="test",
+        payload=bad_geom,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert r2.success is False
+    r_ok = await tool.execute(
+        visualizer="svg",
+        title="Clean SVG 1",
+        description="test",
+        alt_text="test",
+        payload=valid_svg,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert r_ok.success is True
+    assert ctx.metadata.get("_inline_viz_repair_attempts") == 0
+
+    # Visual 2: first failure must be Attempt 1 (NOT immediate Round 3 degradation!)
+    v2_r1 = await tool.execute(
+        visualizer="html",
+        title="Geom 2",
+        description="test",
+        alt_text="test",
+        payload=bad_geom,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert v2_r1.success is False
+    assert v2_r1.metadata["attempt"] == 1
+    assert v2_r1.metadata["honest_degradation"] is False
+
+    # Drive Visual 2 to Round 3 degradation and confirm English text (not Chinese fallback)
+    v2_r2 = await tool.execute(
+        visualizer="html",
+        title="Geom 2",
+        description="test",
+        alt_text="test",
+        payload=bad_geom,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert v2_r2.success is False
+    v2_r3 = await tool.execute(
+        visualizer="html",
+        title="Geom 2",
+        description="test",
+        alt_text="test",
+        payload=bad_geom,
+        _visualize_context=ctx,
+        _visualizer_registry=reg,
+        _language="en",
+    )
+    assert v2_r3.success is True
+    assert v2_r3.metadata["honest_degradation"] is True
+    degraded_html = str(v2_r3.metadata["inline_visual"]["payload"]["data"])
+    assert "几何验证未通过" not in degraded_html

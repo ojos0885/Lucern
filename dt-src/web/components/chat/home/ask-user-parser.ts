@@ -456,6 +456,8 @@ export function extractMessageSegments(
   let anonymousDraftIdx: number | null = null;
   const inlineVisualDraftsByCall = new Map<string, number>();
   let anonymousVisualDraftIdx: number | null = null;
+  const dismissedVisualDraftIndices = new Set<number>();
+  const toolCallOffsets = new Map<string, number>();
   let pendingTextIdx: number | null = null;
   let pendingTraceIdx: number | null = null;
   let seq = 0;
@@ -503,6 +505,13 @@ export function extractMessageSegments(
     const raw = ((event.metadata ?? {}) as Record<string, unknown>)
       .assistant_content_offset;
     const offset = typeof raw === "number" ? raw : null;
+    if (event.type === "tool_call" && offset !== null) {
+      for (const id of callIdsOf(event)) {
+        toolCallOffsets.set(id, offset);
+        const normalizedKey = askUserCallKey(id);
+        if (normalizedKey !== null) toolCallOffsets.set(normalizedKey, offset);
+      }
+    }
     if (pendingTraceIdx !== null && offset !== null) {
       const open = answerOffsets.get(pendingTraceIdx);
       // Two calls made at different points in the answer are two runs of work
@@ -685,6 +694,11 @@ export function extractMessageSegments(
             loadingMessages: [],
             streaming: false,
           };
+          const resolvedOffset =
+            typeof meta.assistant_content_offset === "number"
+              ? meta.assistant_content_offset
+              : (toolCallId !== null ? toolCallOffsets.get(toolCallId) : undefined) ??
+                (callKey !== null ? toolCallOffsets.get(callKey) : undefined);
           if (draftSegment && draftSegment.kind === "inline_visual") {
             segments[draftIdx] = {
               ...draftSegment,
@@ -693,8 +707,8 @@ export function extractMessageSegments(
             };
             if (callKey !== null) inlineVisualDraftsByCall.delete(callKey);
             if (draftIdx === anonymousVisualDraftIdx) anonymousVisualDraftIdx = null;
-            if (typeof meta.assistant_content_offset === "number") {
-              answerOffsets.set(draftIdx, meta.assistant_content_offset);
+            if (resolvedOffset !== undefined) {
+              answerOffsets.set(draftIdx, resolvedOffset);
             }
           } else {
             const vIdx = segments.length;
@@ -704,12 +718,34 @@ export function extractMessageSegments(
               toolCallId,
               key: `iv${seq++}`,
             });
-            if (typeof meta.assistant_content_offset === "number") {
-              answerOffsets.set(vIdx, meta.assistant_content_offset);
+            if (resolvedOffset !== undefined) {
+              answerOffsets.set(vIdx, resolvedOffset);
             }
           }
         }
         continue;
+      }
+      // If a streamed `show_inline_visual` call failed validation (no `inline_visual`
+      // envelope returned), dismiss its loading skeleton immediately so it does not
+      // stay stuck spinning while a repair retry or fallback text streams.
+      const nonVisualCallId =
+        (event as { tool_call_id?: string }).tool_call_id ??
+        (typeof meta.tool_call_id === "string" ? meta.tool_call_id : null) ??
+        (typeof meta.call_id === "string" ? meta.call_id : null);
+      const nonVisualCallKey = askUserCallKey(nonVisualCallId);
+      const nonVisualToolName = String(
+        meta.tool_name ?? (event as { tool_name?: string }).tool_name ?? "",
+      );
+      if (nonVisualCallKey !== null && inlineVisualDraftsByCall.has(nonVisualCallKey)) {
+        const failedIdx = inlineVisualDraftsByCall.get(nonVisualCallKey)!;
+        dismissedVisualDraftIndices.add(failedIdx);
+        inlineVisualDraftsByCall.delete(nonVisualCallKey);
+      } else if (
+        nonVisualToolName === "show_inline_visual" &&
+        anonymousVisualDraftIdx !== null
+      ) {
+        dismissedVisualDraftIndices.add(anonymousVisualDraftIdx);
+        anonymousVisualDraftIdx = null;
       }
       const askUser =
         toolMetadata && typeof toolMetadata === "object"
@@ -953,6 +989,9 @@ export function extractMessageSegments(
       return;
     }
     if (!streaming && segment.kind === "ask_user" && segment.data.streaming) {
+      return;
+    }
+    if (dismissedVisualDraftIndices.has(idx)) {
       return;
     }
     if (!streaming && segment.kind === "inline_visual" && segment.data.streaming) {

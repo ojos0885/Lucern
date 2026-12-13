@@ -48,6 +48,7 @@ def _validate_and_build_envelope(
     alt_text: str,
     attempt_key: str,
     allowed_visualizers: tuple[str, ...] = (),
+    language: str = "",
 ) -> tuple[VisualizationEnvelope | None, dict[str, Any], ToolResult | None]:
     """Shared validation, geom_interceptor repair audit, and envelope builder."""
     if allowed_visualizers and visualizer_id not in allowed_visualizers:
@@ -84,7 +85,13 @@ def _validate_and_build_envelope(
 
     attempt = int(context.metadata.get(attempt_key, 0) or 0) + 1
     context.metadata[attempt_key] = attempt
-    eff_lang = str(context.metadata.get("lang") or context.metadata.get("language") or "zh")
+    eff_lang = str(
+        language
+        or context.metadata.get("lang")
+        or context.metadata.get("language")
+        or getattr(context, "language", "")
+        or "zh"
+    )
     report = validate_and_audit_visualization(
         visualizer_id,
         str(raw_payload or ""),
@@ -453,12 +460,16 @@ class ShowInlineVisualTool(BaseTool):
             alt_text=str(kwargs.get("alt_text") or ""),
             attempt_key="_inline_viz_repair_attempts",
             allowed_visualizers=allowed,
+            language=str(kwargs.get("_language") or ""),
         )
         if error_result is not None or envelope is None:
             return error_result or ToolResult(
                 content="Inline visual validation failed.", success=False
             )
 
+        # Reset the per-visual repair counter once a visual commits so a
+        # subsequent inline visual in the same turn gets its own repair budget.
+        context.metadata["_inline_viz_repair_attempts"] = 0
         envelope_dict = envelope.model_dump(mode="json")
         inline_list = context.metadata.setdefault("_inline_visuals", [])
         if isinstance(inline_list, list):
