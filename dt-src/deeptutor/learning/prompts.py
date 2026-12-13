@@ -135,16 +135,10 @@ def default_module_name(language: str, index: int) -> str:
     return template.format(index=index)
 
 
-DIAGNOSTIC_SYSTEM = prompt_text("zh", "diagnostic.system")
-DIAGNOSTIC_USER = prompt_text("zh", "diagnostic.user")
 EXPLAIN_SYSTEM = prompt_text("zh", "explain.system")
 EXPLAIN_USER = prompt_text("zh", "explain.user")
 FEYNMAN_SYSTEM = prompt_text("zh", "feynman.system")
 FEYNMAN_USER = prompt_text("zh", "feynman.user")
-PRACTICE_SYSTEM = prompt_text("zh", "practice.system")
-PRACTICE_USER = prompt_text("zh", "practice.user")
-ERROR_DIAGNOSIS_SYSTEM = prompt_text("zh", "error_diagnosis.system")
-ERROR_DIAGNOSIS_USER = prompt_text("zh", "error_diagnosis.user")
 REVIEW_SYSTEM = prompt_text("zh", "review.system")
 REVIEW_USER = prompt_text("zh", "review.user")
 NOTEBOOK_SYSTEM = prompt_text("zh", "notebook.system")
@@ -152,18 +146,12 @@ NOTEBOOK_USER = prompt_text("zh", "notebook.user")
 
 
 __all__ = [
-    "DIAGNOSTIC_SYSTEM",
-    "DIAGNOSTIC_USER",
-    "ERROR_DIAGNOSIS_SYSTEM",
-    "ERROR_DIAGNOSIS_USER",
     "EXPLAIN_SYSTEM",
     "EXPLAIN_USER",
     "FEYNMAN_SYSTEM",
     "FEYNMAN_USER",
     "NOTEBOOK_SYSTEM",
     "NOTEBOOK_USER",
-    "PRACTICE_SYSTEM",
-    "PRACTICE_USER",
     "REVIEW_SYSTEM",
     "REVIEW_USER",
     "default_module_name",
