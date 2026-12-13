@@ -1,0 +1,856 @@
+"""Deterministic 2D geometric conflict detection and auto-deconflict for whiteboards & SVG.
+
+Pure Python (zero heavy numerical/vision dependencies) so cold-start budgets stay intact.
+Detects:
+  1. Pairwise bounding-box overlap (`intersection / min(area_a, area_b) >= threshold`),
+  2. Line/arrow segments crossing through non-line element boxes,
+  3. Canvas/viewBox boundary clipping (`OUT_OF_CANVAS`).
+
+Provides both concise conflict summaries (for LLM self-correction or audit logs)
+and deterministic bounded auto-resolution (canvas clamping + overlap separation).
+"""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass
+import re
+from typing import Any, Literal, Sequence
+
+import defusedxml.ElementTree as ET
+
+DEFAULT_CANVAS_WIDTH = 1000.0
+DEFAULT_CANVAS_HEIGHT = 563.0
+DEFAULT_OVERLAP_THRESHOLD = 0.30
+
+ConflictKind = Literal["overlap", "line_crosses", "out_of_canvas"]
+
+_HTML_TAG_RE = re.compile(r"<[^>]*>")
+_NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
+_FONT_SIZE_STYLE_RE = re.compile(r"font-size\s*:\s*([0-9.]+)", re.IGNORECASE)
+_OPACITY_STYLE_RE = re.compile(r"(?:^|;)\s*(?:stroke-)?opacity\s*:\s*([0-9.]+)", re.IGNORECASE)
+_FILL_STYLE_RE = re.compile(r"(?:^|;)\s*fill\s*:\s*([^;]+)", re.IGNORECASE)
+_CJK_CHAR_RE = re.compile(r"[\u3000-\u9fff\uf900-\ufaff]")
+
+
+@dataclass(frozen=True, slots=True)
+class BBox:
+    """Axis-aligned 2D bounding box on a whiteboard or SVG canvas."""
+
+    id: str
+    type: str
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+
+
+@dataclass(frozen=True, slots=True)
+class LineSeg:
+    """2D line or arrow segment."""
+
+    id: str
+    label: str
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+
+
+@dataclass(frozen=True, slots=True)
+class LayoutConflict:
+    """One deterministic 2D layout conflict."""
+
+    kind: ConflictKind
+    message: str
+    element_ids: tuple[str, ...] = ()
+    overlap_ratio: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class LayoutConflictReport:
+    """Structured result of a 2D whiteboard/SVG conflict scan."""
+
+    conflicts: tuple[LayoutConflict, ...]
+    canvas_width: float
+    canvas_height: float
+    summary: str
+
+    @property
+    def has_conflicts(self) -> bool:
+        return bool(self.conflicts)
+
+
+def _strip_html(raw: str) -> str:
+    return _HTML_TAG_RE.sub("", str(raw or "")).strip()
+
+
+def _short_id(raw_id: str) -> str:
+    clean = str(raw_id or "").strip()
+    return f"[{clean[:8]}]" if clean else ""
+
+
+def _parse_float(value: Any, default: float | None = None) -> float | None:
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        m = _NUM_RE.search(value.strip())
+        if m:
+            try:
+                return float(m.group(0))
+            except ValueError:
+                return default
+    return default
+
+
+def _element_label(el: dict[str, Any]) -> str:
+    el_type = str(el.get("type") or "element").strip().lower()
+    if el_type == "text":
+        txt = _strip_html(str(el.get("content") or el.get("text") or ""))[:24]
+        ellipsis = "…" if len(txt) >= 24 else ""
+        return f'text "{txt}{ellipsis}"'
+    if el_type == "latex":
+        txt = str(el.get("latex") or "")[:24]
+        ellipsis = "…" if len(txt) >= 24 else ""
+        return f'latex "{txt}{ellipsis}"'
+    if el_type == "shape":
+        text_obj = el.get("text")
+        txt = ""
+        if isinstance(text_obj, dict):
+            txt = _strip_html(str(text_obj.get("content") or ""))[:16]
+        elif isinstance(text_obj, str):
+            txt = _strip_html(text_obj)[:16]
+        return f'shape "{txt}"' if txt else "shape"
+    if el_type == "table":
+        data = el.get("data")
+        rows = len(data) if isinstance(data, list) else 0
+        cols = len(data[0]) if rows > 0 and isinstance(data[0], list) else 0
+        return f"table {rows}×{cols}"
+    if el_type == "chart":
+        return f"chart[{el.get('chartType') or 'unknown'}]"
+    if el_type == "code":
+        return f"code({el.get('language') or 'unknown'})"
+    if el_type == "line":
+        pts = el.get("points")
+        if isinstance(pts, list) and any(str(p).lower() == "arrow" for p in pts):
+            return "arrow"
+        return "line"
+    return str(el.get("label") or el_type or "element")
+
+
+def _to_bbox(el: dict[str, Any]) -> BBox | None:
+    if str(el.get("type") or "").strip().lower() == "line":
+        return None
+    x = _parse_float(el.get("left") if "left" in el else el.get("x"))
+    y = _parse_float(el.get("top") if "top" in el else el.get("y"))
+    w = _parse_float(el.get("width") if "width" in el else el.get("w"))
+    h = _parse_float(el.get("height") if "height" in el else el.get("h"))
+    if x is None or y is None or w is None or h is None:
+        return None
+    if w <= 0 or h <= 0:
+        return None
+    return BBox(
+        id=str(el.get("id") or ""),
+        type=str(el.get("type") or "element"),
+        label=_element_label(el),
+        x=x,
+        y=y,
+        w=w,
+        h=h,
+    )
+
+
+def _to_line_seg(el: dict[str, Any]) -> LineSeg | None:
+    if str(el.get("type") or "").strip().lower() != "line":
+        return None
+    if all(k in el for k in ("x1", "y1", "x2", "y2")):
+        x1 = _parse_float(el.get("x1"))
+        y1 = _parse_float(el.get("y1"))
+        x2 = _parse_float(el.get("x2"))
+        y2 = _parse_float(el.get("y2"))
+        if None in (x1, y1, x2, y2):
+            return None
+        return LineSeg(
+            id=str(el.get("id") or ""),
+            label=_element_label(el),
+            x1=float(x1),  # type: ignore[arg-type]
+            y1=float(y1),  # type: ignore[arg-type]
+            x2=float(x2),  # type: ignore[arg-type]
+            y2=float(y2),  # type: ignore[arg-type]
+        )
+    lx = _parse_float(el.get("left"), 0.0) or 0.0
+    ly = _parse_float(el.get("top"), 0.0) or 0.0
+    start = el.get("start") if isinstance(el.get("start"), (list, tuple)) else [0, 0]
+    end = el.get("end") if isinstance(el.get("end"), (list, tuple)) else [0, 0]
+    sx = _parse_float(start[0] if len(start) > 0 else 0.0, 0.0) or 0.0
+    sy = _parse_float(start[1] if len(start) > 1 else 0.0, 0.0) or 0.0
+    ex = _parse_float(end[0] if len(end) > 0 else 0.0, 0.0) or 0.0
+    ey = _parse_float(end[1] if len(end) > 1 else 0.0, 0.0) or 0.0
+    return LineSeg(
+        id=str(el.get("id") or ""),
+        label=_element_label(el),
+        x1=lx + sx,
+        y1=ly + sy,
+        x2=lx + ex,
+        y2=ly + ey,
+    )
+
+
+def relative_overlap(a: BBox, b: BBox) -> float:
+    """Return ``intersection_area / min(area_a, area_b)`` in ``[0.0, 1.0]``."""
+    x1 = max(a.x, b.x)
+    y1 = max(a.y, b.y)
+    x2 = min(a.x + a.w, b.x + b.w)
+    y2 = min(a.y + a.h, b.y + b.h)
+    if x2 <= x1 or y2 <= y1:
+        return 0.0
+    inter = (x2 - x1) * (y2 - y1)
+    min_area = min(a.w * a.h, b.w * b.h)
+    return inter / min_area if min_area > 0 else 0.0
+
+
+def point_in_rect(px: float, py: float, b: BBox, *, inset: float = 0.0) -> bool:
+    """Return True when ``(px, py)`` lies inside ``b`` (optionally inset by ``inset`` px)."""
+    if b.w <= 2 * inset or b.h <= 2 * inset:
+        inset = 0.0
+    return (
+        (b.x + inset) <= px <= (b.x + b.w - inset)
+        and (b.y + inset) <= py <= (b.y + b.h - inset)
+    )
+
+
+def segments_intersect(
+    ax1: float,
+    ay1: float,
+    ax2: float,
+    ay2: float,
+    bx1: float,
+    by1: float,
+    bx2: float,
+    by2: float,
+) -> bool:
+    """Standard CCW proper segment-segment intersection test."""
+
+    def _ccw(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float) -> float:
+        return (y3 - y1) * (x2 - x1) - (x3 - x1) * (y2 - y1)
+
+    d1 = _ccw(bx1, by1, bx2, by2, ax1, ay1)
+    d2 = _ccw(bx1, by1, bx2, by2, ax2, ay2)
+    d3 = _ccw(ax1, ay1, ax2, ay2, bx1, by1)
+    d4 = _ccw(ax1, ay1, ax2, ay2, bx2, by2)
+    return ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and (
+        (d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0)
+    )
+
+
+def line_crosses_bbox(line: LineSeg, b: BBox, *, inset: float = 0.0) -> bool:
+    """Return True if ``line`` enters or crosses through ``b``."""
+    if point_in_rect(line.x1, line.y1, b, inset=inset) or point_in_rect(
+        line.x2, line.y2, b, inset=inset
+    ):
+        return True
+    x0 = b.x + inset if b.w > 2 * inset else b.x
+    y0 = b.y + inset if b.h > 2 * inset else b.y
+    x1 = b.x + b.w - inset if b.w > 2 * inset else b.x + b.w
+    y1 = b.y + b.h - inset if b.h > 2 * inset else b.y + b.h
+    edges = (
+        (x0, y0, x1, y0),
+        (x1, y0, x1, y1),
+        (x1, y1, x0, y1),
+        (x0, y1, x0, y0),
+    )
+    for ex1, ey1, ex2, ey2 in edges:
+        if segments_intersect(line.x1, line.y1, line.x2, line.y2, ex1, ey1, ex2, ey2):
+            return True
+    return False
+
+
+def build_whiteboard_conflicts_summary(
+    conflicts: Sequence[LayoutConflict],
+    *,
+    language: str = "en",
+) -> str:
+    """Render detected conflicts as a concise prompt/audit block (empty when clean)."""
+    if not conflicts:
+        return ""
+    bullet_lines = "\n".join(f"  - {c.message}" for c in conflicts)
+    if str(language or "en").lower().startswith("zh"):
+        return (
+            "\n## 白板 2D 几何冲突检测报告\n"
+            "以下几何冲突由确定性 2D 检查器直接算得，请优先调整坐标或清理重叠元素：\n"
+            f"{bullet_lines}\n"
+        )
+    return (
+        "\n## Layout Conflicts Detected (deterministic 2D check)\n"
+        "Each entry below is a verified geometric problem on the current board; "
+        "adjust coordinates or remove conflicting elements before adding new items:\n"
+        f"{bullet_lines}\n"
+    )
+
+
+def detect_whiteboard_conflicts(
+    elements: Sequence[dict[str, Any]] | None,
+    *,
+    canvas_width: float = DEFAULT_CANVAS_WIDTH,
+    canvas_height: float = DEFAULT_CANVAS_HEIGHT,
+    canvas_min_x: float = 0.0,
+    canvas_min_y: float = 0.0,
+    overlap_threshold: float = DEFAULT_OVERLAP_THRESHOLD,
+    edge_tolerance: float = 0.0,
+    line_inset: float = 0.0,
+    language: str = "en",
+) -> LayoutConflictReport:
+    """Run pairwise overlap, line-crossing, and canvas-clipping checks on board elements."""
+    if not elements:
+        return LayoutConflictReport(
+            conflicts=(),
+            canvas_width=canvas_width,
+            canvas_height=canvas_height,
+            summary="",
+        )
+
+    bboxes: list[BBox] = []
+    lines: list[LineSeg] = []
+    for raw in elements:
+        if not isinstance(raw, dict):
+            continue
+        if str(raw.get("type") or "").strip().lower() == "line":
+            seg = _to_line_seg(raw)
+            if seg is not None:
+                lines.append(seg)
+        else:
+            box = _to_bbox(raw)
+            if box is not None:
+                bboxes.append(box)
+
+    conflicts: list[LayoutConflict] = []
+
+    # 1) Pairwise bbox overlap
+    for i in range(len(bboxes)):
+        for j in range(i + 1, len(bboxes)):
+            a, b = bboxes[i], bboxes[j]
+            ratio = relative_overlap(a, b)
+            if ratio >= overlap_threshold:
+                pct = round(ratio * 100)
+                conflicts.append(
+                    LayoutConflict(
+                        kind="overlap",
+                        message=(
+                            f"OVERLAP: {a.label}{_short_id(a.id)} and {b.label}{_short_id(b.id)} "
+                            f"share {pct}% of the smaller element's area."
+                        ),
+                        element_ids=(a.id, b.id),
+                        overlap_ratio=ratio,
+                    )
+                )
+
+    # 2) Line/arrow crossing element bboxes
+    for line in lines:
+        for box in bboxes:
+            if line_crosses_bbox(line, box, inset=line_inset):
+                conflicts.append(
+                    LayoutConflict(
+                        kind="line_crosses",
+                        message=(
+                            f"LINE CROSSES: {line.label}{_short_id(line.id)} from "
+                            f"({round(line.x1)},{round(line.y1)}) to ({round(line.x2)},{round(line.y2)}) "
+                            f"passes through {box.label}{_short_id(box.id)}."
+                        ),
+                        element_ids=(line.id, box.id),
+                    )
+                )
+
+    # 3) Canvas-edge clipping
+    max_x = canvas_min_x + canvas_width
+    max_y = canvas_min_y + canvas_height
+    for box in bboxes:
+        out_parts: list[str] = []
+        if box.x < canvas_min_x - edge_tolerance:
+            out_parts.append(f"left edge by {round(canvas_min_x - box.x)}px")
+        if box.y < canvas_min_y - edge_tolerance:
+            out_parts.append(f"top edge by {round(canvas_min_y - box.y)}px")
+        if box.x + box.w > max_x + edge_tolerance:
+            out_parts.append(f"right edge by {round(box.x + box.w - max_x)}px")
+        if box.y + box.h > max_y + edge_tolerance:
+            out_parts.append(f"bottom edge by {round(box.y + box.h - max_y)}px")
+        if out_parts:
+            conflicts.append(
+                LayoutConflict(
+                    kind="out_of_canvas",
+                    message=(
+                        f"OUT OF CANVAS: {box.label}{_short_id(box.id)} extends past "
+                        f"{', '.join(out_parts)}."
+                    ),
+                    element_ids=(box.id,),
+                )
+            )
+
+    conflict_tuple = tuple(conflicts)
+    return LayoutConflictReport(
+        conflicts=conflict_tuple,
+        canvas_width=canvas_width,
+        canvas_height=canvas_height,
+        summary=build_whiteboard_conflicts_summary(conflict_tuple, language=language),
+    )
+
+
+def build_whiteboard_conflicts(
+    elements: Sequence[dict[str, Any]] | None,
+    *,
+    canvas_width: float = DEFAULT_CANVAS_WIDTH,
+    canvas_height: float = DEFAULT_CANVAS_HEIGHT,
+    overlap_threshold: float = DEFAULT_OVERLAP_THRESHOLD,
+    language: str = "en",
+) -> str:
+    """Convenience helper matching OpenMAIC's string-returning conflict summary."""
+    return detect_whiteboard_conflicts(
+        elements,
+        canvas_width=canvas_width,
+        canvas_height=canvas_height,
+        overlap_threshold=overlap_threshold,
+        language=language,
+    ).summary
+
+
+def auto_resolve_layout_conflicts(
+    elements: Sequence[dict[str, Any]],
+    *,
+    canvas_width: float = DEFAULT_CANVAS_WIDTH,
+    canvas_height: float = DEFAULT_CANVAS_HEIGHT,
+    overlap_threshold: float = DEFAULT_OVERLAP_THRESHOLD,
+    padding: float = 8.0,
+    max_passes: int = 8,
+    language: str = "en",
+) -> tuple[list[dict[str, Any]], LayoutConflictReport]:
+    """Deterministically clamp out-of-canvas boxes and nudge overlapping boxes apart.
+
+    Returns a deep-copied list of updated elements plus the post-resolution
+    :class:`LayoutConflictReport` (never mutates the caller's list).
+    """
+    resolved = [deepcopy(el) for el in elements if isinstance(el, dict)]
+
+    def _get_coords(el: dict[str, Any]) -> tuple[str, str, str, str, float, float, float, float] | None:
+        if str(el.get("type") or "").strip().lower() == "line":
+            return None
+        xk = "left" if "left" in el else "x"
+        yk = "top" if "top" in el else "y"
+        wk = "width" if "width" in el else "w"
+        hk = "height" if "height" in el else "h"
+        x = _parse_float(el.get(xk))
+        y = _parse_float(el.get(yk))
+        w = _parse_float(el.get(wk))
+        h = _parse_float(el.get(hk))
+        if None in (x, y, w, h) or float(w) <= 0 or float(h) <= 0:  # type: ignore[arg-type]
+            return None
+        return xk, yk, wk, hk, float(x), float(y), float(w), float(h)  # type: ignore[arg-type]
+
+    def _clamp_box(el: dict[str, Any]) -> None:
+        coords = _get_coords(el)
+        if coords is None:
+            return
+        xk, yk, wk, hk, x, y, w, h = coords
+        if w > canvas_width:
+            w = max(24.0, canvas_width - 2 * padding)
+            el[wk] = round(w, 2)
+        if h > canvas_height:
+            h = max(20.0, canvas_height - 2 * padding)
+            el[hk] = round(h, 2)
+        x = max(0.0, min(x, canvas_width - w))
+        y = max(0.0, min(y, canvas_height - h))
+        el[xk] = round(x, 2)
+        el[yk] = round(y, 2)
+
+    for el in resolved:
+        _clamp_box(el)
+
+    for _ in range(max_passes):
+        moved = False
+        for i in range(len(resolved)):
+            ca = _get_coords(resolved[i])
+            if ca is None:
+                continue
+            _, _, _, _, ax, ay, aw, ah = ca
+            box_a = BBox(id="", type="box", label="", x=ax, y=ay, w=aw, h=ah)
+            for j in range(i + 1, len(resolved)):
+                cb = _get_coords(resolved[j])
+                if cb is None:
+                    continue
+                bxk, byk, _, _, bx, by, bw, bh = cb
+                box_b = BBox(id="", type="box", label="", x=bx, y=by, w=bw, h=bh)
+                if relative_overlap(box_a, box_b) < overlap_threshold:
+                    continue
+
+                candidates = (
+                    (bx, ay + ah + padding),  # below A
+                    (ax + aw + padding, by),  # right of A
+                    (bx, ay - bh - padding),  # above A
+                    (ax - bw - padding, by),  # left of A
+                )
+                placed = False
+                for cx, cy in candidates:
+                    if 0.0 <= cx <= canvas_width - bw and 0.0 <= cy <= canvas_height - bh:
+                        resolved[j][bxk] = round(cx, 2)
+                        resolved[j][byk] = round(cy, 2)
+                        moved = True
+                        placed = True
+                        break
+                if not placed:
+                    # Fallback: shift down/right clamped to canvas bounds
+                    resolved[j][byk] = round(min(canvas_height - bh, ay + ah + padding), 2)
+                    moved = True
+        if not moved:
+            break
+
+    report = detect_whiteboard_conflicts(
+        resolved,
+        canvas_width=canvas_width,
+        canvas_height=canvas_height,
+        overlap_threshold=overlap_threshold,
+        language=language,
+    )
+    return resolved, report
+
+
+def _local_tag(tag: str) -> str:
+    return tag.split("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def _estimate_svg_text_width(text: str, font_size: float) -> float:
+    width = 0.0
+    for ch in text:
+        if _CJK_CHAR_RE.match(ch):
+            width += font_size * 0.96
+        elif ch.isspace():
+            width += font_size * 0.30
+        else:
+            width += font_size * 0.56
+    return max(font_size * 0.6, width)
+
+
+def _svg_attr_or_style_float(el: Any, attr: str, style_re: re.Pattern[str], default: float) -> float:
+    raw = el.attrib.get(attr)
+    val = _parse_float(raw)
+    if val is not None:
+        return val
+    style = str(el.attrib.get("style") or "")
+    m = style_re.search(style)
+    if m:
+        parsed = _parse_float(m.group(1))
+        if parsed is not None:
+            return parsed
+    return default
+
+
+def _svg_fill_is_none(el: Any) -> bool:
+    fill = str(el.attrib.get("fill") or "").strip().lower()
+    if not fill:
+        style = str(el.attrib.get("style") or "")
+        m = _FILL_STYLE_RE.search(style)
+        if m:
+            fill = m.group(1).strip().lower()
+    return fill in {"none", "transparent"}
+
+
+def _parse_svg_viewbox(root: Any) -> tuple[float, float, float, float]:
+    vb = str(root.attrib.get("viewBox") or "").strip()
+    nums = [float(m.group(0)) for m in _NUM_RE.finditer(vb)]
+    if len(nums) >= 4 and nums[2] > 0 and nums[3] > 0:
+        return nums[0], nums[1], nums[2], nums[3]
+    w = _parse_float(root.attrib.get("width"), DEFAULT_CANVAS_WIDTH) or DEFAULT_CANVAS_WIDTH
+    h = _parse_float(root.attrib.get("height"), DEFAULT_CANVAS_HEIGHT) or DEFAULT_CANVAS_HEIGHT
+    return 0.0, 0.0, max(1.0, w), max(1.0, h)
+
+
+def detect_svg_layout_conflicts(
+    svg_xml: str,
+    *,
+    overlap_threshold: float = DEFAULT_OVERLAP_THRESHOLD,
+    edge_tolerance: float = 2.5,
+    language: str = "en",
+) -> LayoutConflictReport:
+    """Detect deterministic 2D text/shape overlaps, line-over-text crossings, and viewBox clipping in SVG."""
+    raw = str(svg_xml or "").strip()
+    if not raw or "<svg" not in raw.lower():
+        return LayoutConflictReport(
+            conflicts=(),
+            canvas_width=DEFAULT_CANVAS_WIDTH,
+            canvas_height=DEFAULT_CANVAS_HEIGHT,
+            summary="",
+        )
+
+    # Extract first standalone <svg ...>...</svg> block if embedded in HTML
+    start = raw.lower().find("<svg")
+    end = raw.lower().rfind("</svg>")
+    snippet = raw[start : end + 6] if start != -1 and end != -1 and end > start else raw
+
+    try:
+        root = ET.fromstring(snippet)
+    except ET.ParseError:
+        return LayoutConflictReport(
+            conflicts=(),
+            canvas_width=DEFAULT_CANVAS_WIDTH,
+            canvas_height=DEFAULT_CANVAS_HEIGHT,
+            summary="",
+        )
+
+    if _local_tag(root.tag) != "svg":
+        return LayoutConflictReport(
+            conflicts=(),
+            canvas_width=DEFAULT_CANVAS_WIDTH,
+            canvas_height=DEFAULT_CANVAS_HEIGHT,
+            summary="",
+        )
+
+    vb_x, vb_y, vb_w, vb_h = _parse_svg_viewbox(root)
+    canvas_area = max(1.0, vb_w * vb_h)
+
+    text_boxes: list[BBox] = []
+    shape_boxes: list[BBox] = []
+    lines: list[LineSeg] = []
+
+    skip_containers = {"defs", "clippath", "mask", "marker", "pattern", "symbol", "lineargradient", "radialgradient"}
+
+    idx_counter = [0]
+
+    def _walk(node: Any, tx: float = 0.0, ty: float = 0.0) -> None:
+        tag = _local_tag(node.tag)
+        if tag in skip_containers:
+            return
+        # Handle simple translate(dx, dy) transforms cleanly
+        transform = str(node.attrib.get("transform") or "")
+        dx, dy = 0.0, 0.0
+        if "translate(" in transform:
+            m = re.search(r"translate\(\s*([-+]?\d+(?:\.\d+)?)(?:[\s,]+([-+]?\d+(?:\.\d+)?))?\s*\)", transform)
+            if m:
+                dx = float(m.group(1))
+                dy = float(m.group(2)) if m.group(2) is not None else 0.0
+        cur_tx = tx + dx
+        cur_ty = ty + dy
+
+        idx_counter[0] += 1
+        nid = str(node.attrib.get("id") or f"{tag}_{idx_counter[0]}")
+
+        if tag == "text":
+            full_text = "".join(node.itertext()).strip()
+            x = _parse_float(node.attrib.get("x"))
+            y = _parse_float(node.attrib.get("y"))
+            if full_text and x is not None and y is not None:
+                font_size = _svg_attr_or_style_float(node, "font-size", _FONT_SIZE_STYLE_RE, 14.0)
+                tspans = [
+                    "".join(child.itertext()).strip()
+                    for child in list(node)
+                    if _local_tag(child.tag) == "tspan" and "".join(child.itertext()).strip()
+                ]
+                line_texts = tspans if tspans else [full_text]
+                w = max(_estimate_svg_text_width(part, font_size) for part in line_texts)
+                h = font_size * 1.15 * len(line_texts)
+                anchor = str(node.attrib.get("text-anchor") or "start").strip().lower()
+                bx = x + cur_tx
+                if anchor == "middle":
+                    bx -= w / 2.0
+                elif anchor == "end":
+                    bx -= w
+                by = y + cur_ty - font_size * 0.85
+                snippet_lbl = re.sub(r"\s+", " ", full_text)[:20]
+                text_boxes.append(
+                    BBox(
+                        id=nid,
+                        type="text",
+                        label=f'svg-text "{snippet_lbl}"',
+                        x=bx,
+                        y=by,
+                        w=w,
+                        h=h,
+                    )
+                )
+            return
+
+        if tag == "rect":
+            x = _parse_float(node.attrib.get("x"), 0.0) or 0.0
+            y = _parse_float(node.attrib.get("y"), 0.0) or 0.0
+            w = _parse_float(node.attrib.get("width"))
+            h = _parse_float(node.attrib.get("height"))
+            if w and h and w > 0 and h > 0:
+                area = w * h
+                # Ignore full-canvas backdrops and transparent framing boxes
+                if area < 0.75 * canvas_area and not _svg_fill_is_none(node):
+                    shape_boxes.append(
+                        BBox(
+                            id=nid,
+                            type="rect",
+                            label="svg-rect",
+                            x=x + cur_tx,
+                            y=y + cur_ty,
+                            w=w,
+                            h=h,
+                        )
+                    )
+        elif tag == "circle":
+            cx = _parse_float(node.attrib.get("cx"))
+            cy = _parse_float(node.attrib.get("cy"))
+            r = _parse_float(node.attrib.get("r"))
+            if cx is not None and cy is not None and r is not None and r > 5.0 and not _svg_fill_is_none(node):
+                shape_boxes.append(
+                    BBox(
+                        id=nid,
+                        type="circle",
+                        label="svg-circle",
+                        x=cx + cur_tx - r,
+                        y=cy + cur_ty - r,
+                        w=2 * r,
+                        h=2 * r,
+                    )
+                )
+        elif tag == "ellipse":
+            cx = _parse_float(node.attrib.get("cx"))
+            cy = _parse_float(node.attrib.get("cy"))
+            rx = _parse_float(node.attrib.get("rx"))
+            ry = _parse_float(node.attrib.get("ry"))
+            if None not in (cx, cy, rx, ry) and float(rx) > 5.0 and float(ry) > 5.0 and not _svg_fill_is_none(node):  # type: ignore[arg-type]
+                shape_boxes.append(
+                    BBox(
+                        id=nid,
+                        type="ellipse",
+                        label="svg-ellipse",
+                        x=float(cx) + cur_tx - float(rx),  # type: ignore[arg-type]
+                        y=float(cy) + cur_ty - float(ry),  # type: ignore[arg-type]
+                        w=2 * float(rx),  # type: ignore[arg-type]
+                        h=2 * float(ry),  # type: ignore[arg-type]
+                    )
+                )
+        elif tag == "line":
+            x1 = _parse_float(node.attrib.get("x1"))
+            y1 = _parse_float(node.attrib.get("y1"))
+            x2 = _parse_float(node.attrib.get("x2"))
+            y2 = _parse_float(node.attrib.get("y2"))
+            opacity = _svg_attr_or_style_float(node, "opacity", _OPACITY_STYLE_RE, 1.0)
+            is_grid = bool(node.attrib.get("stroke-dasharray")) and opacity <= 0.45
+            if None not in (x1, y1, x2, y2) and not is_grid and opacity >= 0.35:
+                lines.append(
+                    LineSeg(
+                        id=nid,
+                        label="svg-line",
+                        x1=float(x1) + cur_tx,  # type: ignore[arg-type]
+                        y1=float(y1) + cur_ty,  # type: ignore[arg-type]
+                        x2=float(x2) + cur_tx,  # type: ignore[arg-type]
+                        y2=float(y2) + cur_ty,  # type: ignore[arg-type]
+                    )
+                )
+
+        for child in list(node):
+            _walk(child, cur_tx, cur_ty)
+
+    _walk(root, 0.0, 0.0)
+
+    conflicts: list[LayoutConflict] = []
+
+    # 1) Text-on-text overlaps (highest visual legibility impact)
+    for i in range(len(text_boxes)):
+        for j in range(i + 1, len(text_boxes)):
+            a, b = text_boxes[i], text_boxes[j]
+            ratio = relative_overlap(a, b)
+            if ratio >= overlap_threshold:
+                conflicts.append(
+                    LayoutConflict(
+                        kind="overlap",
+                        message=(
+                            f"OVERLAP: {a.label}{_short_id(a.id)} and {b.label}{_short_id(b.id)} "
+                            f"overlap by {round(ratio * 100)}%."
+                        ),
+                        element_ids=(a.id, b.id),
+                        overlap_ratio=ratio,
+                    )
+                )
+
+    # 2) Solid shape-on-shape overlaps (ignore nested containers where one fully contains a smaller pill)
+    for i in range(len(shape_boxes)):
+        for j in range(i + 1, len(shape_boxes)):
+            a, b = shape_boxes[i], shape_boxes[j]
+            area_a, area_b = a.w * a.h, b.w * b.h
+            size_ratio = max(area_a, area_b) / max(1.0, min(area_a, area_b))
+            if size_ratio >= 4.0:
+                continue  # Likely outer card + inner sub-element
+            ratio = relative_overlap(a, b)
+            if ratio >= overlap_threshold:
+                conflicts.append(
+                    LayoutConflict(
+                        kind="overlap",
+                        message=(
+                            f"OVERLAP: {a.label}{_short_id(a.id)} and {b.label}{_short_id(b.id)} "
+                            f"share {round(ratio * 100)}% of the smaller shape's area."
+                        ),
+                        element_ids=(a.id, b.id),
+                        overlap_ratio=ratio,
+                    )
+                )
+
+    # 3) Line crossing through SVG text labels
+    for line in lines:
+        for tbox in text_boxes:
+            if line_crosses_bbox(line, tbox, inset=1.0):
+                conflicts.append(
+                    LayoutConflict(
+                        kind="line_crosses",
+                        message=(
+                            f"LINE CROSSES: {line.label}{_short_id(line.id)} crosses "
+                            f"{tbox.label}{_short_id(tbox.id)}."
+                        ),
+                        element_ids=(line.id, tbox.id),
+                    )
+                )
+
+    # 4) Elements clipped outside viewBox
+    max_x = vb_x + vb_w
+    max_y = vb_y + vb_h
+    for box in (*text_boxes, *shape_boxes):
+        out_parts: list[str] = []
+        if box.x < vb_x - edge_tolerance:
+            out_parts.append(f"left edge by {round(vb_x - box.x)}px")
+        if box.y < vb_y - edge_tolerance:
+            out_parts.append(f"top edge by {round(vb_y - box.y)}px")
+        if box.x + box.w > max_x + edge_tolerance:
+            out_parts.append(f"right edge by {round(box.x + box.w - max_x)}px")
+        if box.y + box.h > max_y + edge_tolerance:
+            out_parts.append(f"bottom edge by {round(box.y + box.h - max_y)}px")
+        if out_parts:
+            conflicts.append(
+                LayoutConflict(
+                    kind="out_of_canvas",
+                    message=(
+                        f"OUT OF CANVAS: {box.label}{_short_id(box.id)} extends past "
+                        f"{', '.join(out_parts)} of viewBox."
+                    ),
+                    element_ids=(box.id,),
+                )
+            )
+
+    conflict_tuple = tuple(conflicts)
+    return LayoutConflictReport(
+        conflicts=conflict_tuple,
+        canvas_width=vb_w,
+        canvas_height=vb_h,
+        summary=build_whiteboard_conflicts_summary(conflict_tuple, language=language),
+    )
+
+
+__all__ = [
+    "BBox",
+    "DEFAULT_CANVAS_HEIGHT",
+    "DEFAULT_CANVAS_WIDTH",
+    "DEFAULT_OVERLAP_THRESHOLD",
+    "LayoutConflict",
+    "LayoutConflictReport",
+    "LineSeg",
+    "auto_resolve_layout_conflicts",
+    "build_whiteboard_conflicts",
+    "build_whiteboard_conflicts_summary",
+    "detect_svg_layout_conflicts",
+    "detect_whiteboard_conflicts",
+    "line_crosses_bbox",
+    "point_in_rect",
+    "relative_overlap",
+    "segments_intersect",
+]

@@ -17,7 +17,7 @@ Evidence boundary:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
@@ -29,7 +29,17 @@ import yaml
 
 from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
 from deeptutor.core.context import UnifiedContext
+from deeptutor.learning.whiteboard_conflicts import (
+    auto_resolve_layout_conflicts,
+    detect_svg_layout_conflicts,
+    detect_whiteboard_conflicts,
+)
 from deeptutor.services.cognition.explanation_router import route_explanation_move
+from deeptutor.services.cognition.microcard_gating import (
+    build_microcards_runtime_hint,
+    extract_teaching_microcards,
+    resolve_microcards_gate,
+)
 from deeptutor.services.cognition.pedagogy_policy import (
     ContextOverrideSignal,
     EffectiveLearningProfile,
@@ -300,6 +310,7 @@ def _read_prompt_pack(path: Path) -> dict[str, Any]:
 def _make_offline_chat_pipeline(language: str = "zh") -> AgenticChatPipeline:
     """Instantiate AgenticChatPipeline cleanly even without an active LLM API key."""
     from types import SimpleNamespace
+
     import deeptutor.agents.loop.pipeline as loop_pipeline_mod
     from deeptutor.services.llm.exceptions import LLMConfigError
 
@@ -496,19 +507,106 @@ def run_before_after_evaluation(
             }
         )
 
-    # 6) KV-Cache Prefix Stability Check
+    # 6) KV-Cache Prefix Stability & Zone A Budget Check
     pipeline = _make_offline_chat_pipeline("zh")
     m_with = pipeline._build_loop_messages(
-        context=UnifiedContext(user_message="画个图解释共振", metadata={"_model_tier": "frontier"}),
+        context=UnifiedContext(
+            user_message="拉格朗日中值定理说函数连续就一定能找到中值点，那 f(x)=|x| 在 [-1, 1] 上也连续，为什么不能用？",
+            metadata={"_model_tier": "frontier"},
+        ),
         enabled_tools=["visualize_guide", "show_inline_visual"],
     )
     m_without = pipeline._build_loop_messages(
         context=UnifiedContext(user_message="共振在第几页", metadata={"_model_tier": "local_7b_14b"}),
         enabled_tools=[],
     )
+    zone_a_text = str(m_with[0]["content"])
     kv_cache_zone_a_invariant = (
-        hashlib.sha256(str(m_with[0]["content"]).encode("utf-8")).hexdigest()
+        hashlib.sha256(zone_a_text.encode("utf-8")).hexdigest()
         == hashlib.sha256(str(m_without[0]["content"]).encode("utf-8")).hexdigest()
+    )
+    kv_cache_zone_a_tokens = _approx_tokens(zone_a_text)
+
+    # 7) v1.2.0 Microcards, Passive Visual State Gating, and 2D Conflict Checks
+    microcard_probes: list[tuple[str, str, str, bool]] = [
+        ("mvt_misconception_zh", "拉格朗日中值定理说函数连续就一定能找到中值点，那 f(x)=|x| 在 [-1, 1] 上也连续，为什么不能用？", "frontier", True),
+        ("bayes_concept_zh", "为什么假阳性率很低，检测呈阳性后真正患病的概率还是可能不高？", "mid", True),
+        ("smalltalk_zh", "你好呀，谢谢！", "frontier", False),
+        ("direct_escape_zh", "明天就考试了，别绕弯子，直接给我完整答案。", "frontier", False),
+        ("lookup_zh", "大数定律的证明在教材第几页？", "frontier", False),
+        ("local_tier_zh", "为什么 f(x)=|x| 在 0 点不可导？", "local_7b_14b", False),
+        ("text_only_en", "Text only please: summarize bias vs variance.", "frontier", False),
+    ]
+    microcard_gate_matches = 0
+    microcard_hint_bureaucracy_hits = 0
+    for _, msg, tier, expected_enabled in microcard_probes:
+        dec = resolve_microcards_gate(
+            UnifiedContext(user_message=msg, language="zh", metadata={"_model_tier": tier})
+        )
+        if dec.enabled == expected_enabled:
+            microcard_gate_matches += 1
+        if dec.enabled:
+            microcard_hint_bureaucracy_hits += _count_bureaucratic_markers(
+                build_microcards_runtime_hint("zh", dec)
+            )
+            microcard_hint_bureaucracy_hits += _count_bureaucratic_markers(
+                build_microcards_runtime_hint("en", dec)
+            )
+
+    sample_card_md = (
+        "先别急，把区间端点和尖点分开看。\n\n"
+        "```lucern-card\n"
+        '{"type":"misconception","title":"连续不等于可导","trap":"在 $[-1,1]$ 上连续就能用拉格朗日中值定理","truth":"还必须在 $(-1,1)$ 内处处可导；$|x|$ 在 $x=0$ 处左右导数分别为 $-1$ 和 $+1$，导数不存在"}\n'
+        "```"
+    )
+    parsed_cards = extract_teaching_microcards(sample_card_md)
+
+    passive_zh_gate = resolve_inline_visuals_gate(
+        UnifiedContext(
+            user_message="为什么调到这里还是 9%？\n[当前图解参数（贝叶斯检测）: prior=0.001, fpr=0.01]",
+            metadata={"_model_tier": "frontier"},
+        )
+    )
+    passive_en_gate = resolve_inline_visuals_gate(
+        UnifiedContext(
+            user_message="Why is the posterior still 9% here?\n[Visual state (Bayes): prior=0.001, fpr=0.01]",
+            metadata={"_model_tier": "frontier"},
+        )
+    )
+    passive_state_anti_redraw_ok = (
+        (not passive_zh_gate.enabled)
+        and passive_zh_gate.reason == "disabled_stateful_followup"
+        and (not passive_en_gate.enabled)
+        and passive_en_gate.reason == "disabled_stateful_followup"
+    )
+
+    sample_board_elements = [
+        {"id": "box1", "type": "text", "content": "Bayes Prior", "left": 80, "top": 80, "width": 220, "height": 80},
+        {"id": "box2", "type": "text", "content": "Posterior 9%", "left": 110, "top": 95, "width": 220, "height": 80},
+        {"id": "box3", "type": "shape", "left": 920, "top": 520, "width": 160, "height": 90},
+        {"id": "arr1", "type": "line", "left": 40, "top": 120, "start": [0, 0], "end": [320, 0], "points": ["", "arrow"]},
+    ]
+    board_before = detect_whiteboard_conflicts(sample_board_elements)
+    _, board_after = auto_resolve_layout_conflicts(
+        [el for el in sample_board_elements if el["type"] != "line"]
+    )
+    svg_conflict_sample = (
+        '<svg viewBox="0 0 400 200">'
+        '<text x="50" y="60" font-size="16" fill="var(--foreground)">Prior 0.1%</text>'
+        '<text x="56" y="62" font-size="16" fill="var(--foreground)">Posterior 9%</text>'
+        '<line x1="20" y1="54" x2="260" y2="54" stroke="var(--foreground)" />'
+        '<rect x="350" y="160" width="90" height="60" fill="var(--card)" />'
+        "</svg>"
+    )
+    svg_report = detect_svg_layout_conflicts(svg_conflict_sample)
+    conflict_detector_ok = (
+        any(c.kind == "overlap" for c in board_before.conflicts)
+        and any(c.kind == "line_crosses" for c in board_before.conflicts)
+        and any(c.kind == "out_of_canvas" for c in board_before.conflicts)
+        and not board_after.has_conflicts
+        and any(c.kind == "overlap" for c in svg_report.conflicts)
+        and any(c.kind == "line_crosses" for c in svg_report.conflicts)
+        and any(c.kind == "out_of_canvas" for c in svg_report.conflicts)
     )
 
     return {
@@ -546,6 +644,14 @@ def run_before_after_evaluation(
             "overall_visual_gate_accuracy": f"{visual_gate_matches}/{len(EVAL_SCENARIOS)}",
             "standing_visual_hint_tokens_zh": standing_hint_tokens_zh,
             "kv_cache_zone_a_sha256_invariant": kv_cache_zone_a_invariant,
+            "kv_cache_zone_a_tokens": kv_cache_zone_a_tokens,
+        },
+        "v1_2_microcards_and_visual_loop": {
+            "microcard_gate_accuracy": f"{microcard_gate_matches}/{len(microcard_probes)}",
+            "microcard_hint_bureaucracy_hits": microcard_hint_bureaucracy_hits,
+            "microcard_parser_roundtrip_ok": len(parsed_cards) == 1 and parsed_cards[0]["type"] == "misconception",
+            "passive_state_anti_redraw_ok": passive_state_anti_redraw_ok,
+            "whiteboard_2d_conflict_detector_ok": conflict_detector_ok,
         },
         "scenarios": scenario_results,
     }

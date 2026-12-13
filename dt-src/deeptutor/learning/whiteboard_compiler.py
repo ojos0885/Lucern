@@ -5867,6 +5867,41 @@ async def compile_ai_whiteboard_deck(
     return _versioned_deck(upgraded, progress)
 
 
+def audit_whiteboard_deck_layout_conflicts(
+    deck: WhiteboardLessonDeck,
+    *,
+    language: str = "zh",
+) -> dict[str, Any]:
+    """Run deterministic 2D SVG layout conflict checks across a compiled whiteboard deck."""
+    from deeptutor.learning.whiteboard_conflicts import (
+        build_whiteboard_conflicts_summary,
+        detect_svg_layout_conflicts,
+    )
+
+    all_conflicts = []
+    by_block: dict[str, list[str]] = {}
+    blocks_to_check: list[tuple[str, str]] = []
+
+    if deck.persistent_visual is not None and getattr(deck.persistent_visual, "kind", "") == "diagram_svg":
+        blocks_to_check.append((str(deck.persistent_visual.id), str(deck.persistent_visual.svg or "")))
+    for frame in deck.frames:
+        for block in frame.blocks:
+            if getattr(block, "kind", "") == "diagram_svg":
+                blocks_to_check.append((str(block.id), str(block.svg or "")))
+
+    for block_id, svg_xml in blocks_to_check:
+        report = detect_svg_layout_conflicts(svg_xml, language=language)
+        if report.has_conflicts:
+            by_block[block_id] = [c.message for c in report.conflicts]
+            all_conflicts.extend(report.conflicts)
+
+    return {
+        "conflict_count": len(all_conflicts),
+        "by_block": by_block,
+        "summary": build_whiteboard_conflicts_summary(all_conflicts, language=language),
+    }
+
+
 def deck_to_sse_events(deck: WhiteboardLessonDeck) -> list[dict[str, Any]]:
     """Serialize a WhiteboardLessonDeck into isomorphic SSE frame_delta / frame_commit events."""
     events: list[dict[str, Any]] = []
@@ -5897,6 +5932,7 @@ __all__ = [
     "WhiteboardQuickCheckSpec",
     "_clean_student_heading",
     "_normalize_board_katex",
+    "audit_whiteboard_deck_layout_conflicts",
     "compile_ai_whiteboard_deck",
     "compile_international_whiteboard_deck",
     "compile_whiteboard_deck",

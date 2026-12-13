@@ -37,6 +37,15 @@ def test_before_after_tutor_voice_and_inline_visuals_eval() -> None:
     assert summary["overall_visual_gate_accuracy"] == f"{len(EVAL_SCENARIOS)}/{len(EVAL_SCENARIOS)}"
     assert summary["standing_visual_hint_tokens_zh"] <= 400
     assert summary["kv_cache_zone_a_sha256_invariant"] is True
+    assert summary["kv_cache_zone_a_tokens"] <= 1500
+
+    # Part C (v1.2.0): microcards gating & anti-abuse, passive visual state anti-redraw, 2D conflicts
+    v12 = report["v1_2_microcards_and_visual_loop"]
+    assert v12["microcard_gate_accuracy"] == "7/7"
+    assert v12["microcard_hint_bureaucracy_hits"] == 0
+    assert v12["microcard_parser_roundtrip_ok"] is True
+    assert v12["passive_state_anti_redraw_ok"] is True
+    assert v12["whiteboard_2d_conflict_detector_ok"] is True
 
     # Zero bureaucratic markers across every single compiled scenario policy
     assert all(row["policy_bureaucracy_hits"] == 0 for row in report["scenarios"])

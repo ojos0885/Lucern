@@ -890,6 +890,102 @@ def _apply_spoiler_firewall_impl(
     return (safe_answer, True, notice)
 
 
+_VISUAL_REPAIR_FRAME_ID = "__lucern_visual_repair__"
+_VISUAL_REPAIR_MAX_TOKENS = 2600
+_VISUAL_REPAIR_TIMEOUT_SEC = 25.0
+
+
+async def _handle_visual_runtime_repair(
+    *,
+    question: str,
+    context_excerpt: str | None,
+    language: Literal["zh", "en"],
+    started: float,
+) -> BtwServiceResult:
+    """Zero-pollution single-shot HTML sandbox repair invoked via /api/chat/btw."""
+    system_prompt = (
+        "You are repairing a broken self-contained interactive HTML educational widget that threw a "
+        "sandbox runtime error or rendered blank. Output ONLY the complete, repaired `<!doctype html>` "
+        "document with zero Markdown explanation. Hard rules: zero external CDN/script/font URLs, "
+        "zero eval/new Function, valid `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`, "
+        "theme-safe CSS vars (`--dt-bg`, `--dt-surface`, `--dt-fg`, `--dt-border`, `--dt-accent`), "
+        "a `<script>` block with zero syntax/runtime errors, `<label>`/`aria-label` on every interactive "
+        "control, a Reset button, and non-empty visible content immediately on load."
+    )
+    user_prompt = (
+        f"Repair request:\n{question}\n\n"
+        f"Broken widget snippet / context:\n{str(context_excerpt or '').strip()[:2900]}\n\n"
+        "Return ONLY the complete repaired HTML document."
+    )
+    try:
+        raw = await asyncio.wait_for(
+            complete(
+                prompt=user_prompt,
+                system_prompt=system_prompt,
+                tools=None,
+                max_tokens=_VISUAL_REPAIR_MAX_TOKENS,
+                max_retries=0,
+                temperature=0.15,
+            ),
+            timeout=_VISUAL_REPAIR_TIMEOUT_SEC,
+        )
+        from deeptutor.agents.visualize.utils import (
+            extract_code_block,
+            validate_and_audit_visualization,
+        )
+
+        candidate = extract_code_block(str(raw or ""), "html").strip()
+        if not candidate or "<" not in candidate:
+            raise RuntimeError("Repair model returned empty or non-HTML output")
+        report = validate_and_audit_visualization(
+            "html",
+            candidate,
+            attempt=2,
+            lang=language,
+        )
+        if not report.ok or not report.normalized_payload:
+            raise RuntimeError(f"Repaired HTML failed validation: {report.error}")
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        return {
+            "answer": report.normalized_payload,
+            "spoiler_guarded": False,
+            "spoiler_notice": "",
+            "status": "ok",
+            "copyable_prompt": "",
+            "latency_ms": elapsed_ms,
+            "source": "llm",
+            "jump_anchor_id": _VISUAL_REPAIR_FRAME_ID,
+            "core_memory_card_text": "",
+        }
+    except (LLMConfigError, PermissionError):
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        return {
+            "answer": "",
+            "spoiler_guarded": False,
+            "spoiler_notice": "",
+            "status": "no_llm_configured",
+            "copyable_prompt": "",
+            "latency_ms": elapsed_ms,
+            "source": "fallback",
+            "jump_anchor_id": _VISUAL_REPAIR_FRAME_ID,
+            "core_memory_card_text": "",
+        }
+    except Exception as exc:
+        logger.warning("Visual runtime repair failed: %s", exc)
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        return {
+            "answer": "",
+            "spoiler_guarded": False,
+            "spoiler_notice": "",
+            "status": "error",
+            "copyable_prompt": "",
+            "latency_ms": elapsed_ms,
+            "source": "fallback",
+            "jump_anchor_id": _VISUAL_REPAIR_FRAME_ID,
+            "core_memory_card_text": "",
+        }
+
+
 async def _call_btw_llm(system_prompt: str, user_prompt: str) -> str:
     return await asyncio.wait_for(
         complete(
@@ -926,6 +1022,13 @@ async def answer_btw_question(
     if not clean_question:
         raise ValueError("question must not be empty")
     clean_frame_id = str(frame_id or "").strip() or None
+    if clean_frame_id == _VISUAL_REPAIR_FRAME_ID:
+        return await _handle_visual_runtime_repair(
+            question=clean_question,
+            context_excerpt=context_excerpt,
+            language=language,
+            started=started,
+        )
 
     history_summary = _read_parent_session_summary(
         parent_session_id,
