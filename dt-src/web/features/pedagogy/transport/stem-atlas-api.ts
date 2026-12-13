@@ -304,13 +304,19 @@ export function fetchStemSubjectOutline(
   options?: {
     pathId?: string;
     editionId?: string;
+    includeUnits?: boolean;
     workspaceId?: string;
     signal?: AbortSignal;
   },
 ): Promise<AtlasSubjectOutlineResponse> {
-  const query: { path_id?: string; edition_id?: string } = {};
+  const query: {
+    path_id?: string;
+    edition_id?: string;
+    include_units?: boolean;
+  } = {};
   if (options?.pathId) query.path_id = options.pathId;
   if (options?.editionId) query.edition_id = options.editionId;
+  if (options?.includeUnits === false) query.include_units = false;
   return apiRequest(
     "get",
     "/api/mastery-paths/stem-atlas/subjects/{subject_id}/outline",

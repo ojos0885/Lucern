@@ -19,6 +19,8 @@ import type {
   AtlasEditionSummary,
   AtlasSubjectOutlineResponse,
 } from "@/features/pedagogy/transport/stem-atlas-api";
+import * as workspaceScope from "@/lib/workspace-scope";
+import { rememberWorkspaceId } from "@/lib/workspace-scope";
 import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
 
 const mocks = vi.hoisted(() => ({
@@ -260,6 +262,8 @@ afterEach(() => {
 describe("Mastery Path textbook edition preference & switcher", () => {
   it("sanitizes edition slugs and scopes persistence by principal, path, and subject", () => {
     expect(sanitizeEditionSlug("  BNU_2019 ")).toBe("bnu_2019");
+    expect(sanitizeEditionSlug("default")).toBe("");
+    expect(sanitizeEditionSlug("DEFAULT")).toBe("");
     expect(sanitizeEditionSlug("../secret")).toBe("");
     expect(sanitizeEditionSlug("bad:slug!")).toBe("");
 
@@ -598,5 +602,216 @@ describe("Mastery Path textbook edition preference & switcher", () => {
         screen.getByTestId("stem-catalog-edition-volumes-h_math"),
       ).toHaveTextContent("必修第一册（北师大）");
     });
+  });
+
+  it("never renders stale Edition A chapters under failed/loading Edition B pill, supports volume keyboard nav, and isolates expansion by pathId", () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(
+      <TextbookEditionOutlinePanel
+        pathId="path_1"
+        sessionId="sess-1"
+        editions={H_MATH_EDITIONS}
+        selectedEditionId="bnu_2019"
+        onSelectEdition={vi.fn()}
+        editionOutline={PEP_OUTLINE}
+        error="Server 500"
+        onRetry={onRetry}
+      />,
+    );
+
+    // Publisher metadata must match the selected pill (BNU), not stale PEP_OUTLINE
+    expect(
+      screen.getByTestId("textbook-edition-outline-panel"),
+    ).toHaveTextContent("北京师范大学出版社");
+    // Stale PEP chapters must NOT render below the error banner under BNU pill
+    expect(screen.queryByTestId("edition-chapter-ch01")).toBeNull();
+    expect(screen.getByTestId("edition-outline-error")).toHaveTextContent(
+      "Server 500",
+    );
+
+    // When loading BNU while stale PEP_OUTLINE is still held, render loading panel instead of PEP chapters
+    rerender(
+      <TextbookEditionOutlinePanel
+        pathId="path_1"
+        sessionId="sess-1"
+        editions={H_MATH_EDITIONS}
+        selectedEditionId="bnu_2019"
+        onSelectEdition={vi.fn()}
+        editionOutline={PEP_OUTLINE}
+        loading={true}
+      />,
+    );
+    expect(
+      screen.getByTestId("edition-outline-loading-panel"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("edition-chapter-ch01")).toBeNull();
+
+    // Volume keyboard ArrowRight navigation + pathId expansion isolation
+    rerender(
+      <TextbookEditionOutlinePanel
+        pathId="path_1"
+        sessionId="sess-1"
+        editions={H_MATH_EDITIONS}
+        selectedEditionId="pep_a_2019"
+        onSelectEdition={vi.fn()}
+        editionOutline={PEP_OUTLINE}
+      />,
+    );
+    const vol1Tab = screen.getByTestId("edition-volume-tab-compulsory_1");
+    fireEvent.keyDown(vol1Tab, { key: "ArrowRight" });
+    expect(screen.getByTestId("edition-chapter-ch06")).toBeInTheDocument();
+
+    // Switching to a different pathId of the same subject resets manual volume selection
+    rerender(
+      <TextbookEditionOutlinePanel
+        pathId="path_2"
+        sessionId="sess-2"
+        editions={H_MATH_EDITIONS}
+        selectedEditionId="pep_a_2019"
+        onSelectEdition={vi.fn()}
+        editionOutline={PEP_OUTLINE}
+      />,
+    );
+    expect(screen.getByTestId("edition-chapter-ch01")).toBeInTheDocument();
+  });
+
+  it("carries chosen edition across workspaces via ?edition= and keeps per-subject loading isolated in StemAtlasCatalogPanel", async () => {
+    rememberWorkspaceId("ws_root");
+    const selectSpy = vi
+      .spyOn(workspaceScope, "selectWorkspace")
+      .mockResolvedValue(undefined);
+
+    const makeBaseOutline = (subjectId: string): AtlasSubjectOutlineResponse => ({
+      subject_id: subjectId,
+      name_zh: subjectId === "h_math" ? "高中数学" : "初中数学",
+      name_en: subjectId,
+      grade_band: subjectId === "h_math" ? "high_school" : "junior_high",
+      discipline_family: "math",
+      schema_version: "stem_atlas_v2",
+      curriculum_spine_zh: "新课标",
+      total_units: 1,
+      total_topics: 1,
+      total_sub_kcs: 100,
+      total_hours: 40,
+      units: [
+        {
+          unit_id: `${subjectId}.u01`,
+          module_id: `${subjectId}.u01`,
+          semester_id: "compulsory_1",
+          semester_order: 1,
+          order: 1,
+          name_zh: `${subjectId}-通用单元`,
+          core_literacy_goals_zh: [],
+          recommended_hours: 8,
+          mandatory_experiments: [],
+          prereq_units: [],
+          successor_units: [],
+          topics: [],
+        },
+      ],
+      default_edition_id: subjectId === "h_math" ? "pep_a_2019" : "pep_2024",
+      editions:
+        subjectId === "h_math"
+          ? H_MATH_EDITIONS
+          : [
+              {
+                ...H_MATH_EDITIONS[0],
+                subject_id: "j_math",
+                edition_id: "pep_2024",
+                edition_name_zh: "人教版（2024）",
+              },
+            ],
+      active_edition: null,
+    });
+
+    const pendingHm: {
+      resolve?: (val: AtlasSubjectOutlineResponse) => void;
+    } = {};
+    mocks.fetchStemSubjectOutline.mockImplementation(
+      (subjectId: string, opts?: { editionId?: string; includeUnits?: boolean }) => {
+        if (!opts?.editionId) {
+          return Promise.resolve(makeBaseOutline(subjectId));
+        }
+        if (subjectId === "h_math" && opts.editionId === "bnu_2019") {
+          expect(opts.includeUnits).toBe(false);
+          return new Promise<AtlasSubjectOutlineResponse>((resolve) => {
+            pendingHm.resolve = resolve;
+          });
+        }
+        return Promise.resolve({
+          ...makeBaseOutline(subjectId),
+          active_edition: {
+            ...BNU_OUTLINE,
+            subject_id: subjectId,
+            edition_id: opts.editionId,
+          },
+        });
+      },
+    );
+    mocks.commitStemPlacement.mockResolvedValue({
+      path_id: "stem_h_math_new",
+      content_workspace_id: "ws_subj_h_math",
+      placement_completed: true,
+      exempted_count: 0,
+      m0_prereqs: [],
+    });
+
+    render(<StemAtlasCatalogPanel />);
+
+    // Expand h_math and click bnu_2019 (stays in-flight)
+    fireEvent.click(screen.getByTestId("stem-subject-outline-toggle-h_math"));
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("stem-catalog-edition-pill-h_math-bnu_2019"),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(
+      screen.getByTestId("stem-catalog-edition-pill-h_math-bnu_2019"),
+    );
+
+    // Switch to j_math and load pep_2024 while h_math:bnu_2019 is still pending
+    fireEvent.click(screen.getByTestId("stem-subject-outline-toggle-j_math"));
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("stem-catalog-edition-pill-j_math-pep_2024"),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(
+      screen.getByTestId("stem-catalog-edition-pill-j_math-pep_2024"),
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("stem-catalog-edition-volumes-j_math"),
+      ).toBeInTheDocument();
+    });
+
+    // Return to h_math: MUST show loading (NEVER lie by rendering canonical h_math-通用单元!)
+    fireEvent.click(screen.getByTestId("stem-subject-outline-toggle-h_math"));
+    expect(
+      screen.getByTestId("stem-catalog-edition-loading-h_math"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("stem-subject-outline-preview-h_math"),
+    ).not.toHaveTextContent("h_math-通用单元");
+
+    // Resolve h_math:bnu_2019 and click Zero-base -> must carry ?edition=bnu_2019 across workspaces!
+    pendingHm.resolve?.({
+      ...makeBaseOutline("h_math"),
+      active_edition: BNU_OUTLINE,
+    });
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("stem-catalog-edition-volumes-h_math"),
+      ).toHaveTextContent("必修第一册（北师大）");
+    });
+
+    fireEvent.click(screen.getByTestId("stem-subject-faststart-h_math"));
+    await waitFor(() => {
+      expect(selectSpy).toHaveBeenCalledWith(
+        "ws_subj_h_math",
+        "/learning/mastery/stem_h_math_new?edition=bnu_2019",
+      );
+    });
+    selectSpy.mockRestore();
   });
 });

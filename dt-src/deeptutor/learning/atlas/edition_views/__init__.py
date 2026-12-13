@@ -23,6 +23,51 @@ ATLAS_SUBJECTS_ROOT = EDITION_VIEWS_ROOT.parent / "subjects"
 
 _SAFE_SLUG_RE = re.compile(r"^[a-z0-9_]+$")
 _ALIAS_STRIP_RE = re.compile(r"[\s\-_()（）《》·/.,，。:：]+")
+_FUZZY_ALIAS_STOPWORDS = frozenset(
+    {
+        "edition",
+        "editions",
+        "ed",
+        "math",
+        "mathematics",
+        "physics",
+        "chemistry",
+        "biology",
+        "book",
+        "textbook",
+        "version",
+        "default",
+        "standard",
+        "curriculum",
+        "senior",
+        "junior",
+        "press",
+        "science",
+        "education",
+        "educational",
+        "technology",
+        "university",
+        "publishing",
+        "house",
+        "higher",
+        "calculus",
+        "linear",
+        "algebra",
+        "probability",
+        "statistics",
+        "mathematical",
+        "introduction",
+        "course",
+        "first",
+        "view",
+        "syllabus",
+        "inference",
+    }
+)
+
+
+def _has_cjk(text: str) -> bool:
+    return any("\u4e00" <= ch <= "\u9fff" for ch in text)
 
 
 def _validate_slug(value: str, *, field_name: str) -> str:
@@ -203,27 +248,40 @@ def resolve_edition_id(
             if any(_normalize_alias(c) == norm_q for c in candidates if c):
                 return item["edition_id"]
         # 2. Substring match (longest alias/name match first to avoid ambiguous short prefixes).
-        scored: list[tuple[int, int, str]] = []
-        for idx, item in enumerate(editions):
-            candidates = [
-                item["edition_id"],
-                item["edition_name_zh"],
-                item["edition_name_en"],
-                item["publisher_zh"],
-                *item["aliases"],
-            ]
-            best_len = 0
-            for c in candidates:
-                nc = _normalize_alias(c)
-                if not nc:
-                    continue
-                if norm_q in nc or nc in norm_q:
-                    best_len = max(best_len, min(len(norm_q), len(nc)))
-            if best_len >= 2:
-                scored.append((best_len, -idx, item["edition_id"]))
-        if scored:
-            scored.sort(reverse=True)
-            return scored[0][2]
+        min_len = 2 if _has_cjk(norm_q) else 4
+        if (
+            len(norm_q) >= min_len
+            and not norm_q.isdigit()
+            and norm_q not in _FUZZY_ALIAS_STOPWORDS
+        ):
+            scored: list[tuple[int, int, str]] = []
+            for idx, item in enumerate(editions):
+                candidates = [
+                    item["edition_id"],
+                    item["edition_name_zh"],
+                    item["edition_name_en"],
+                    item["publisher_zh"],
+                    *item["aliases"],
+                ]
+                best_len = 0
+                for c in candidates:
+                    nc = _normalize_alias(c)
+                    if not nc:
+                        continue
+                    if norm_q in nc:
+                        best_len = max(best_len, len(norm_q))
+                    elif nc in norm_q:
+                        cand_min = 2 if _has_cjk(nc) else 4
+                        if len(nc) >= cand_min and len(nc) * 2 >= len(norm_q):
+                            best_len = max(best_len, len(nc))
+                if best_len >= min_len:
+                    scored.append((best_len, -idx, item["edition_id"]))
+            if scored:
+                scored.sort(reverse=True)
+                top_len = scored[0][0]
+                tied = [row for row in scored if row[0] == top_len]
+                if not strict or len(tied) == 1:
+                    return scored[0][2]
 
     if strict:
         raise KeyError(f"Unknown edition {edition_or_alias!r} for subject {sid!r}")

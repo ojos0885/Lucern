@@ -39,7 +39,10 @@ import {
   type AtlasSubjectOutlineResponse,
   type StemPlacementSummary,
 } from "../transport/stem-atlas-api";
-import { writeTextbookEditionPreference } from "../model/edition-preference";
+import {
+  sanitizeEditionSlug,
+  writeTextbookEditionPreference,
+} from "../model/edition-preference";
 
 const LazyAdaptivePlacementDialog = dynamic(
   () =>
@@ -98,17 +101,30 @@ export function StemAtlasCatalogPanel({
   const [editionOutlineCache, setEditionOutlineCache] = useState<
     Record<string, AtlasEditionOutlineResponse>
   >({});
-  const [loadingEditionKey, setLoadingEditionKey] = useState<string | null>(
-    null,
-  );
+  const [loadingEditionBySubject, setLoadingEditionBySubject] = useState<
+    Record<string, string | null>
+  >({});
   const [editionErrorBySubject, setEditionErrorBySubject] = useState<
     Record<string, boolean>
   >({});
   const editionPreviewSeqRef = useRef<Record<string, number>>({});
+  const editionAbortControllersRef = useRef<Record<string, AbortController>>(
+    {},
+  );
   const pendingRedirectRef = useRef<{
     pathId: string;
     workspaceId?: string;
+    editionId?: string;
   } | null>(null);
+
+  useEffect(() => {
+    const controllers = editionAbortControllersRef.current;
+    return () => {
+      for (const controller of Object.values(controllers)) {
+        controller.abort();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const querySubject =
@@ -145,10 +161,14 @@ export function StemAtlasCatalogPanel({
   );
 
   const navigateToPath = useCallback(
-    (pathId: string, workspaceId?: string) => {
+    (pathId: string, workspaceId?: string, editionId?: string) => {
       if (!pathId) return;
       const targetWsId = workspaceId ?? activeWorkspaceId();
-      const dest = `${MASTERY_HOME}/${encodeURIComponent(pathId.trim())}`;
+      const safeEdition = sanitizeEditionSlug(editionId);
+      const baseDest = `${MASTERY_HOME}/${encodeURIComponent(pathId.trim())}`;
+      const dest = safeEdition
+        ? `${baseDest}?edition=${encodeURIComponent(safeEdition)}`
+        : baseDest;
       if (targetWsId !== activeWorkspaceId()) {
         void selectWorkspace(targetWsId, dest);
         return;
@@ -175,7 +195,11 @@ export function StemAtlasCatalogPanel({
         )) as StemPlacementSummary & { content_workspace_id?: string };
         const targetPathId = summary.path_id || "";
         if (targetPathId) {
-          navigateToPath(targetPathId, summary.content_workspace_id);
+          navigateToPath(
+            targetPathId,
+            summary.content_workspace_id,
+            selectedEditionBySubject[subject.subjectId],
+          );
         }
       } catch (err) {
         setError(
@@ -189,7 +213,7 @@ export function StemAtlasCatalogPanel({
         setFastStartingId(null);
       }
     },
-    [fastStartingId, language, navigateToPath, t],
+    [fastStartingId, language, navigateToPath, selectedEditionBySubject, t],
   );
 
   const handlePlacementApplied = useCallback(
@@ -197,13 +221,15 @@ export function StemAtlasCatalogPanel({
       summary: StemPlacementSummary & { content_workspace_id?: string },
     ) => {
       if (summary.path_id) {
+        const subjKey = summary.subject_id || activeSubject?.subjectId || "";
         pendingRedirectRef.current = {
           pathId: summary.path_id,
           workspaceId: summary.content_workspace_id,
+          editionId: subjKey ? selectedEditionBySubject[subjKey] : undefined,
         };
       }
     },
-    [],
+    [activeSubject?.subjectId, selectedEditionBySubject],
   );
 
   const handleDialogClose = useCallback(() => {
@@ -211,7 +237,7 @@ export function StemAtlasCatalogPanel({
     pendingRedirectRef.current = null;
     setActiveSubject(null);
     if (target?.pathId) {
-      navigateToPath(target.pathId, target.workspaceId);
+      navigateToPath(target.pathId, target.workspaceId, target.editionId);
     }
   }, [navigateToPath]);
 
@@ -240,32 +266,71 @@ export function StemAtlasCatalogPanel({
 
   const handleSelectCatalogEdition = useCallback(
     async (subjectId: string, editionId: string) => {
+      const safeEdition = sanitizeEditionSlug(editionId);
+      editionAbortControllersRef.current[subjectId]?.abort();
+      delete editionAbortControllersRef.current[subjectId];
+
       setSelectedEditionBySubject((prev) => ({
         ...prev,
-        [subjectId]: editionId,
+        [subjectId]: safeEdition,
       }));
       setEditionErrorBySubject((prev) =>
         prev[subjectId] ? { ...prev, [subjectId]: false } : prev,
       );
-      if (!editionId) {
+      if (!safeEdition) {
         editionPreviewSeqRef.current[subjectId] =
           (editionPreviewSeqRef.current[subjectId] ?? 0) + 1;
+        setLoadingEditionBySubject((prev) =>
+          prev[subjectId] ? { ...prev, [subjectId]: null } : prev,
+        );
         return;
       }
-      writeTextbookEditionPreference({ subjectId, editionId });
-      const cacheKey = `${subjectId}:${editionId}`;
-      if (editionOutlineCache[cacheKey]) return;
+
+      const existingTopic = existingBySubject.get(subjectId);
+      const sameWorkspaceExistingPathId =
+        existingTopic &&
+        (existingTopic.content_workspace_id ?? activeWorkspaceId()) ===
+          activeWorkspaceId()
+          ? existingTopic.path_id
+          : undefined;
+      writeTextbookEditionPreference({
+        pathId: sameWorkspaceExistingPathId,
+        subjectId,
+        editionId: safeEdition,
+      });
+
+      const cacheKey = `${subjectId}:${safeEdition}`;
+      if (editionOutlineCache[cacheKey]) {
+        editionPreviewSeqRef.current[subjectId] =
+          (editionPreviewSeqRef.current[subjectId] ?? 0) + 1;
+        setLoadingEditionBySubject((prev) =>
+          prev[subjectId] ? { ...prev, [subjectId]: null } : prev,
+        );
+        return;
+      }
 
       const reqSeq = (editionPreviewSeqRef.current[subjectId] ?? 0) + 1;
       editionPreviewSeqRef.current[subjectId] = reqSeq;
-      setLoadingEditionKey(cacheKey);
+      const controller = new AbortController();
+      editionAbortControllersRef.current[subjectId] = controller;
+      setLoadingEditionBySubject((prev) => ({
+        ...prev,
+        [subjectId]: cacheKey,
+      }));
       try {
         const res = await fetchStemSubjectOutline(subjectId, {
-          editionId,
+          editionId: safeEdition,
+          includeUnits: false,
           workspaceId: activeWorkspaceId() || undefined,
+          signal: controller.signal,
         });
-        if (editionPreviewSeqRef.current[subjectId] !== reqSeq) return;
-        if (res.active_edition) {
+        if (
+          controller.signal.aborted ||
+          editionPreviewSeqRef.current[subjectId] !== reqSeq
+        ) {
+          return;
+        }
+        if (res.active_edition && res.active_edition.volumes.length > 0) {
           const activeEd = res.active_edition;
           setEditionOutlineCache((prev) => ({
             ...prev,
@@ -275,15 +340,27 @@ export function StemAtlasCatalogPanel({
           setEditionErrorBySubject((prev) => ({ ...prev, [subjectId]: true }));
         }
       } catch {
-        if (editionPreviewSeqRef.current[subjectId] !== reqSeq) return;
+        if (
+          controller.signal.aborted ||
+          editionPreviewSeqRef.current[subjectId] !== reqSeq
+        ) {
+          return;
+        }
         setEditionErrorBySubject((prev) => ({ ...prev, [subjectId]: true }));
       } finally {
+        if (
+          editionAbortControllersRef.current[subjectId] === controller
+        ) {
+          delete editionAbortControllersRef.current[subjectId];
+        }
         if (editionPreviewSeqRef.current[subjectId] === reqSeq) {
-          setLoadingEditionKey((curr) => (curr === cacheKey ? null : curr));
+          setLoadingEditionBySubject((prev) =>
+            prev[subjectId] === cacheKey ? { ...prev, [subjectId]: null } : prev,
+          );
         }
       }
     },
-    [editionOutlineCache],
+    [editionOutlineCache, existingBySubject],
   );
 
   const activeExisting = activeSubject
@@ -441,7 +518,13 @@ export function StemAtlasCatalogPanel({
                         {existing ? (() => {
                           const targetWsId =
                             existing.content_workspace_id ?? activeWorkspaceId();
-                          const dest = `${MASTERY_HOME}/${encodeURIComponent(existing.path_id.trim())}`;
+                          const chosenEdition = sanitizeEditionSlug(
+                            selectedEditionBySubject[subject.subjectId],
+                          );
+                          const baseDest = `${MASTERY_HOME}/${encodeURIComponent(existing.path_id.trim())}`;
+                          const dest = chosenEdition
+                            ? `${baseDest}?edition=${encodeURIComponent(chosenEdition)}`
+                            : baseDest;
                           return (
                             <>
                               <Link
@@ -623,64 +706,77 @@ export function StemAtlasCatalogPanel({
                                       </div>
                                     ) : null}
 
-                                    {selectedEdId &&
-                                    loadingEditionKey === cacheKey ? (
-                                      <p className="text-[var(--muted-foreground)]">
-                                        {t("Loading…")}
-                                      </p>
-                                    ) : selectedEdId &&
+                                    {selectedEdId ? (
                                       editionErrorBySubject[
                                         subject.subjectId
                                       ] ? (
-                                      <div
-                                        data-testid={`stem-catalog-edition-error-${subject.subjectId}`}
-                                        className="flex items-center justify-between gap-2 rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2.5 py-1.5 text-[12px] text-[var(--muted-foreground)]"
-                                      >
-                                        <span>
-                                          {t("The map could not be loaded")}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          data-testid={`stem-catalog-edition-retry-${subject.subjectId}`}
-                                          onClick={() =>
-                                            void handleSelectCatalogEdition(
-                                              subject.subjectId,
-                                              selectedEdId,
-                                            )
-                                          }
-                                          className="font-medium text-[var(--primary)] hover:underline"
+                                        <div
+                                          data-testid={`stem-catalog-edition-error-${subject.subjectId}`}
+                                          className="flex items-center justify-between gap-2 rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2.5 py-1.5 text-[12px] text-[var(--muted-foreground)]"
                                         >
-                                          {t("Try again")}
-                                        </button>
-                                      </div>
-                                    ) : selectedEdId &&
-                                      projectedEdition?.volumes?.length ? (
-                                      <ul
-                                        data-testid={`stem-catalog-edition-volumes-${subject.subjectId}`}
-                                        className="max-h-44 space-y-1.5 overflow-y-auto pr-1"
-                                      >
-                                        {projectedEdition.volumes.map((vol) => (
-                                          <li
-                                            key={vol.volume_id}
-                                            className="rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2 py-1.5"
+                                          <span>
+                                            {t("The map could not be loaded")}
+                                          </span>
+                                          <button
+                                            type="button"
+                                            data-testid={`stem-catalog-edition-retry-${subject.subjectId}`}
+                                            onClick={() =>
+                                              void handleSelectCatalogEdition(
+                                                subject.subjectId,
+                                                selectedEdId,
+                                              )
+                                            }
+                                            className="font-medium text-[var(--primary)] hover:underline"
                                           >
-                                            <div className="flex items-center justify-between gap-2 font-medium text-[var(--foreground)]">
-                                              <span className="truncate">
-                                                {vol.title_zh}
-                                              </span>
-                                              <span className="shrink-0 text-[12px] tabular-nums text-[var(--muted-foreground)]">
-                                                {vol.total_sub_kcs}{" "}
-                                                {t("knowledge points")}
-                                              </span>
-                                            </div>
-                                            <p className="mt-0.5 line-clamp-2 text-[12px] text-[var(--muted-foreground)]">
-                                              {vol.chapters
-                                                .map((ch) => ch.title_zh)
-                                                .join(" · ")}
-                                            </p>
-                                          </li>
-                                        ))}
-                                      </ul>
+                                            {t("Try again")}
+                                          </button>
+                                        </div>
+                                      ) : loadingEditionBySubject[
+                                          subject.subjectId
+                                        ] === cacheKey ||
+                                        !projectedEdition?.volumes?.length ? (
+                                        <p
+                                          data-testid={`stem-catalog-edition-loading-${subject.subjectId}`}
+                                          className="text-[var(--muted-foreground)]"
+                                        >
+                                          {t("Loading…")}
+                                        </p>
+                                      ) : (
+                                        <ul
+                                          data-testid={`stem-catalog-edition-volumes-${subject.subjectId}`}
+                                          className="max-h-44 space-y-1.5 overflow-y-auto pr-1"
+                                        >
+                                          {projectedEdition.volumes.map(
+                                            (vol) => (
+                                              <li
+                                                key={vol.volume_id}
+                                                className="rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2 py-1.5"
+                                              >
+                                                <div className="flex items-center justify-between gap-2 font-medium text-[var(--foreground)]">
+                                                  <span className="truncate">
+                                                    <InlineMathText
+                                                      text={vol.title_zh}
+                                                      inlineDisplayMath
+                                                    />
+                                                  </span>
+                                                  <span className="shrink-0 text-[12px] tabular-nums text-[var(--muted-foreground)]">
+                                                    {vol.total_sub_kcs}{" "}
+                                                    {t("knowledge points")}
+                                                  </span>
+                                                </div>
+                                                <p className="mt-0.5 line-clamp-2 text-[12px] text-[var(--muted-foreground)]">
+                                                  <InlineMathText
+                                                    text={vol.chapters
+                                                      .map((ch) => ch.title_zh)
+                                                      .join(" · ")}
+                                                    inlineDisplayMath
+                                                  />
+                                                </p>
+                                              </li>
+                                            ),
+                                          )}
+                                        </ul>
+                                      )
                                     ) : (
                                       <ul className="max-h-40 space-y-1 overflow-y-auto pr-1">
                                         {outline.units.map((unit) => (

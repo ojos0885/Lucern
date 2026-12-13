@@ -263,3 +263,160 @@ def test_outline_default_edition_is_graceful_when_subject_has_no_edition_views(
         params={"edition_id": "nonexistent_edition"},
     )
     assert res_explicit.status_code == 404
+
+
+def test_round3_hardening_slim_payload_pdf_isolation_next_priority_and_strict_aliases(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from deeptutor.learning.models import (
+        KnowledgePoint,
+        KnowledgeType,
+        LearningModule,
+        PlacementTestOut,
+        QuizAttempt,
+    )
+
+    client, store = _build_client(monkeypatch, tmp_path)
+
+    # 1. include_units=false trims canonical units while preserving totals + active_edition
+    slim = client.get(
+        "/api/mastery-paths/stem-atlas/subjects/h_math/outline",
+        params={"edition_id": "bnu_2019", "include_units": "false"},
+    )
+    assert slim.status_code == 200
+    slim_body = slim.json()
+    assert slim_body["units"] == []
+    assert slim_body["total_units"] > 0
+    assert slim_body["total_sub_kcs"] == 454
+    assert slim_body["active_edition"]["edition_id"] == "bnu_2019"
+    assert len(slim_body["active_edition"]["volumes"]) == 4
+
+    # 2. Custom PDF path (empty atlas_subject_id, custom KPs) must NEVER leak global live_kc into STEM outlines
+    monkeypatch.setattr(
+        mastery_router,
+        "_load_live_kc_states",
+        lambda _now: {
+            "h_math.u01.t01.s1": {
+                "epistemic_tier": "mastered_fresh",
+                "verified_attempts": 3,
+                "p_mastery": 0.95,
+            }
+        },
+    )
+    pdf_progress = LearningProgress(
+        book_id="custom_pdf_path_1",
+        name="自传 PDF 笔记",
+        atlas_subject_id="",
+        modules=[
+            LearningModule(
+                id="m1",
+                name="Chapter 1",
+                order=1,
+                knowledge_points=[
+                    KnowledgePoint(
+                        id="pdf_kp_1",
+                        name="自定义概念",
+                        type=KnowledgeType.CONCEPT,
+                        module_id="m1",
+                    )
+                ],
+            )
+        ],
+    )
+    store.save(pdf_progress)
+    pdf_leak_resp = client.get(
+        "/api/mastery-paths/stem-atlas/subjects/h_math/outline",
+        params={"path_id": "custom_pdf_path_1", "edition_id": "pep_a_2019", "include_units": "false"},
+    )
+    assert pdf_leak_resp.status_code == 200
+    assert pdf_leak_resp.json()["active_edition"]["completed_sub_kcs"] == 0
+    assert pdf_leak_resp.json()["active_edition"]["state_summary"]["verified"] == 0
+
+    # Reset live_kc to empty for deterministic next_sub_kc_id priority checks
+    monkeypatch.setattr(mastery_router, "_load_live_kc_states", lambda _now: {})
+
+    # 3. next_sub_kc_id prioritizes decaying -> practicing -> unseen -> familiar (never dragging back to exempted KCs)
+    sync_progress = LearningProgress(
+        book_id="stem_h_math_sync",
+        name="高中数学同步",
+        atlas_subject_id="h_math",
+        placement_test_outs={
+            "h_math.u01.t01.s1": PlacementTestOut(
+                atlas_kc_id="h_math.u01.t01.s1",
+                mode="inferred_ancestor",
+                template_quality="dedicated_verified",
+            )
+        },
+        quiz_attempts=[
+            QuizAttempt(
+                question_id="q1",
+                knowledge_point_id="h_math.u06.t01.s1",
+                module_id="h_math.u06",
+                is_correct=False,
+                result="incorrect",
+                independent=True,
+            )
+        ],
+    )
+    store.save(sync_progress)
+    # School-sync learner practicing Vol 2 (u06.t01.s1) while u01.t01.s1 is exempted (familiar) & u01.t01.s2 is unseen
+    sync_resp = client.get(
+        "/api/mastery-paths/stem-atlas/subjects/h_math/editions/pep_a_2019/outline",
+        params={"path_id": "stem_h_math_sync"},
+    )
+    assert sync_resp.status_code == 200
+    assert sync_resp.json()["next_sub_kc_id"] == "h_math.u06.t01.s1"
+
+    # When a decaying KC exists, review_due takes top priority over practicing
+    sync_progress.review_decay_warnings["h_math.u02.t01.s1"] = 1
+    store.save(sync_progress)
+    decay_resp = client.get(
+        "/api/mastery-paths/stem-atlas/subjects/h_math/editions/pep_a_2019/outline",
+        params={"path_id": "stem_h_math_sync"},
+    )
+    assert decay_resp.status_code == 200
+    assert decay_resp.json()["next_sub_kc_id"] == "h_math.u02.t01.s1"
+
+    # Placement test-out alone (no decaying, no practicing) advances to first unseen (s2), not exempted s1
+    exempt_progress = LearningProgress(
+        book_id="stem_h_math_exempt",
+        name="高中数学免修",
+        atlas_subject_id="h_math",
+        placement_test_outs={
+            "h_math.u01.t01.s1": PlacementTestOut(
+                atlas_kc_id="h_math.u01.t01.s1",
+                mode="inferred_ancestor",
+                template_quality="dedicated_verified",
+            )
+        },
+    )
+    store.save(exempt_progress)
+    exempt_resp = client.get(
+        "/api/mastery-paths/stem-atlas/subjects/h_math/editions/pep_a_2019/outline",
+        params={"path_id": "stem_h_math_exempt"},
+    )
+    assert exempt_resp.status_code == 200
+    assert exempt_resp.json()["next_sub_kc_id"] == "h_math.u01.t01.s2"
+
+    # 4. Strict alias matching rejects generic/ambiguous/short words with 404, and malformed tokens/subjects with 400
+    for bogus in ("edition", "2019", "pe", "ab", "xx_pep_yy", "press"):
+        r = client.get(
+            "/api/mastery-paths/stem-atlas/subjects/h_math/outline",
+            params={"edition_id": bogus, "include_units": "false"},
+        )
+        assert r.status_code == 404, f"Expected 404 for bogus edition_id={bogus!r}, got {r.status_code}"
+
+    assert (
+        client.get(
+            "/api/mastery-paths/stem-atlas/subjects/BAD-SLUG!/outline",
+        ).status_code
+        == 400
+    )
+    assert (
+        client.get(
+            "/api/mastery-paths/stem-atlas/subjects/h_math/outline",
+            params={"edition_id": "pep\x7fa"},
+        ).status_code
+        == 400
+    )

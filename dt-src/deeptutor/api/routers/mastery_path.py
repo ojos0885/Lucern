@@ -3517,10 +3517,47 @@ async def update_pacing_preferences_endpoint(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+def _progress_attempt_kc_sets(
+    progress: LearningProgress | None,
+) -> tuple[frozenset[str], frozenset[str]]:
+    if progress is None:
+        return frozenset(), frozenset()
+    quiz_kp_ids = frozenset(
+        a.knowledge_point_id
+        for a in (getattr(progress, "quiz_attempts", None) or ())
+        if getattr(a, "knowledge_point_id", None)
+    )
+    scaffold_kc_ids = frozenset(
+        s.atlas_kc_id
+        for s in (getattr(progress, "step_scaffold_sessions", None) or {}).values()
+        if getattr(s, "atlas_kc_id", None) and bool(getattr(s, "attempts", None))
+    )
+    return quiz_kp_ids, scaffold_kc_ids
+
+
+def _progress_matches_subject(
+    progress: LearningProgress,
+    subject_id: str,
+    kc_by_id: dict[str, object],
+) -> bool:
+    """Return True iff `progress` belongs to `subject_id` (preventing custom PDF paths from leaking live_kc)."""
+    prog_subject = str(getattr(progress, "atlas_subject_id", "") or "").strip()
+    if prog_subject:
+        return prog_subject == subject_id
+    return any(
+        (kp.atlas_kc_id or kp.id) in kc_by_id
+        for mod in (progress.modules or ())
+        for kp in (mod.knowledge_points or ())
+    )
+
+
 def _resolve_outline_mastery_tier(
     kc_id: str,
     progress: LearningProgress | None,
     live_kc: dict,
+    *,
+    quiz_kp_ids: set[str] | frozenset[str] | None = None,
+    scaffold_kc_ids: set[str] | frozenset[str] | None = None,
 ) -> str:
     if progress is None:
         return "unseen"
@@ -3538,14 +3575,20 @@ def _resolve_outline_mastery_tier(
         return "placement_provisional"
     if float((getattr(progress, "mastery_levels", None) or {}).get(kc_id, 0.0)) >= 0.85:
         return "provisional_mastered"
-    if (
-        int(st.get("total_attempts") or 0) > 0
-        or any(a.knowledge_point_id == kc_id for a in getattr(progress, "quiz_attempts", ()))
-        or any(
+    has_quiz = (
+        kc_id in quiz_kp_ids
+        if quiz_kp_ids is not None
+        else any(a.knowledge_point_id == kc_id for a in getattr(progress, "quiz_attempts", ()))
+    )
+    has_scaffold = (
+        kc_id in scaffold_kc_ids
+        if scaffold_kc_ids is not None
+        else any(
             s.atlas_kc_id == kc_id and bool(s.attempts)
             for s in (getattr(progress, "step_scaffold_sessions", None) or {}).values()
         )
-    ):
+    )
+    if int(st.get("total_attempts") or 0) > 0 or has_quiz or has_scaffold:
         return "practiced_assisted"
     return "unseen"
 
@@ -3558,12 +3601,14 @@ async def get_stem_subject_outline_endpoint(
     subject_id: str,
     path_id: str = Query(default="", max_length=128),
     edition_id: str = Query(default="", max_length=64),
+    include_units: bool = Query(default=True),
 ) -> dict[str, object]:
     """Return the full unit/topic/Sub-KC outline for a STEM Atlas subject (with optional path & textbook edition overlay)."""
     from deeptutor.learning.atlas.edition_views import list_editions
     from deeptutor.learning.atlas.loader import get_atlas_registry
     from deeptutor.learning.lesson_phase import discipline_from_subject
 
+    clean_sid = _validate_edition_subject_slug(subject_id)
     clean_pid = (path_id or "").strip()
     if clean_pid:
         _validate_book_id(clean_pid)
@@ -3571,11 +3616,11 @@ async def get_stem_subject_outline_endpoint(
 
     def _build_outline() -> dict[str, object]:
         reg = get_atlas_registry()
-        subj = reg.get_subject_or_none(subject_id)
+        subj = reg.get_subject_or_none(clean_sid)
         if subj is None:
-            raise KeyError(f"Unknown atlas subject_id: {subject_id!r}")
-        v2_plan = reg.get_v2_plan(subject_id)
-        kcs = reg.iter_subject_kcs(subject_id)
+            raise KeyError(f"Unknown atlas subject_id: {clean_sid!r}")
+        v2_plan = reg.get_v2_plan(clean_sid)
+        kcs = reg.iter_subject_kcs(clean_sid)
         kc_by_id = {kc.atlas_kc_id: kc for kc in kcs}
 
         progress: LearningProgress | None = None
@@ -3583,11 +3628,11 @@ async def get_stem_subject_outline_endpoint(
         ref_now = time.time()
         if clean_pid:
             loaded = LearningStore().load(clean_pid)
-            if loaded is not None and (
-                not loaded.atlas_subject_id or loaded.atlas_subject_id == subj.subject_id
-            ):
+            if loaded is not None and _progress_matches_subject(loaded, subj.subject_id, kc_by_id):
                 progress = loaded
                 live_kc = _load_live_kc_states(ref_now)
+
+        quiz_kp_ids, scaffold_kc_ids = _progress_attempt_kc_sets(progress)
 
         def _sub_kc_payload(kc) -> dict[str, object]:
             return {
@@ -3601,89 +3646,99 @@ async def get_stem_subject_outline_endpoint(
                 "template_quality": normalize_template_quality(kc.template_quality),
                 "prerequisite_ids": list(kc.prerequisite_ids or ()),
                 "soft_reference_ids": list(kc.soft_reference_ids or ()),
-                "mastery_tier": _resolve_outline_mastery_tier(kc.atlas_kc_id, progress, live_kc),
+                "mastery_tier": _resolve_outline_mastery_tier(
+                    kc.atlas_kc_id,
+                    progress,
+                    live_kc,
+                    quiz_kp_ids=quiz_kp_ids,
+                    scaffold_kc_ids=scaffold_kc_ids,
+                ),
             }
 
         units_out: list[dict[str, object]] = []
-        if v2_plan is not None:
-            for unit in v2_plan.units:
-                topics_out: list[dict[str, object]] = []
-                for topic in unit.topics:
-                    sub_kcs = [
-                        _sub_kc_payload(kc_by_id[kid])
-                        for kid in topic.sub_kc_ids
-                        if kid in kc_by_id
-                    ]
-                    topics_out.append(
-                        {
-                            "topic_id": topic.topic_id,
-                            "unit_id": topic.unit_id or unit.unit_id,
-                            "title_zh": topic.title_zh,
-                            "textbook_section": topic.textbook_section,
-                            "est_minutes": int(topic.est_minutes or sum(s["est_minutes"] for s in sub_kcs)),
-                            "tier": topic.tier,
-                            "sub_kcs": sub_kcs,
-                        }
-                    )
-                units_out.append(
-                    {
-                        "unit_id": unit.unit_id,
-                        "module_id": unit.module_id or unit.unit_id,
-                        "semester_id": unit.semester_id,
-                        "semester_order": int(unit.semester_order or 1),
-                        "order": int(unit.order or 1),
-                        "name_zh": unit.name_zh,
-                        "core_literacy_goals_zh": list(unit.core_literacy_goals_zh or ()),
-                        "recommended_hours": float(unit.recommended_hours or 0.0),
-                        "mandatory_experiments": list(unit.mandatory_experiments or ()),
-                        "prereq_units": list(unit.prereq_units or ()),
-                        "successor_units": list(unit.successor_units or ()),
-                        "topics": topics_out,
-                    }
-                )
-        else:
-            kcs_by_mod: dict[str, list] = {}
-            for kc in kcs:
-                kcs_by_mod.setdefault(kc.module_id, []).append(kc)
-            for mod in sorted(subj.modules, key=lambda m: int(m.order)):
-                mod_kcs = [kc_by_id[kid] for kid in mod.kc_ids if kid in kc_by_id] or kcs_by_mod.get(
-                    mod.module_id, []
-                )
-                sub_kcs = [_sub_kc_payload(kc) for kc in mod_kcs]
-                est_mins = sum(int(s["est_minutes"]) for s in sub_kcs)
-                units_out.append(
-                    {
-                        "unit_id": mod.module_id,
-                        "module_id": mod.module_id,
-                        "semester_id": "",
-                        "semester_order": 1,
-                        "order": int(mod.order or 1),
-                        "name_zh": mod.name_zh,
-                        "core_literacy_goals_zh": [mod.objective_zh] if mod.objective_zh else [],
-                        "recommended_hours": round(est_mins / 60.0, 2),
-                        "mandatory_experiments": [],
-                        "prereq_units": [],
-                        "successor_units": [],
-                        "topics": [
+        if include_units:
+            if v2_plan is not None:
+                for unit in v2_plan.units:
+                    topics_out: list[dict[str, object]] = []
+                    for topic in unit.topics:
+                        sub_kcs = [
+                            _sub_kc_payload(kc_by_id[kid])
+                            for kid in topic.sub_kc_ids
+                            if kid in kc_by_id
+                        ]
+                        topics_out.append(
                             {
-                                "topic_id": f"{mod.module_id}.t01",
-                                "unit_id": mod.module_id,
-                                "title_zh": mod.name_zh,
-                                "textbook_section": "",
-                                "est_minutes": est_mins,
-                                "tier": "A",
+                                "topic_id": topic.topic_id,
+                                "unit_id": topic.unit_id or unit.unit_id,
+                                "title_zh": topic.title_zh,
+                                "textbook_section": topic.textbook_section,
+                                "est_minutes": int(topic.est_minutes or sum(s["est_minutes"] for s in sub_kcs)),
+                                "tier": topic.tier,
                                 "sub_kcs": sub_kcs,
                             }
-                        ],
-                    }
-                )
+                        )
+                    units_out.append(
+                        {
+                            "unit_id": unit.unit_id,
+                            "module_id": unit.module_id or unit.unit_id,
+                            "semester_id": unit.semester_id,
+                            "semester_order": int(unit.semester_order or 1),
+                            "order": int(unit.order or 1),
+                            "name_zh": unit.name_zh,
+                            "core_literacy_goals_zh": list(unit.core_literacy_goals_zh or ()),
+                            "recommended_hours": float(unit.recommended_hours or 0.0),
+                            "mandatory_experiments": list(unit.mandatory_experiments or ()),
+                            "prereq_units": list(unit.prereq_units or ()),
+                            "successor_units": list(unit.successor_units or ()),
+                            "topics": topics_out,
+                        }
+                    )
+            else:
+                kcs_by_mod: dict[str, list] = {}
+                for kc in kcs:
+                    kcs_by_mod.setdefault(kc.module_id, []).append(kc)
+                for mod in sorted(subj.modules, key=lambda m: int(m.order)):
+                    mod_kcs = [kc_by_id[kid] for kid in mod.kc_ids if kid in kc_by_id] or kcs_by_mod.get(
+                        mod.module_id, []
+                    )
+                    sub_kcs = [_sub_kc_payload(kc) for kc in mod_kcs]
+                    est_mins = sum(int(s["est_minutes"]) for s in sub_kcs)
+                    units_out.append(
+                        {
+                            "unit_id": mod.module_id,
+                            "module_id": mod.module_id,
+                            "semester_id": "",
+                            "semester_order": 1,
+                            "order": int(mod.order or 1),
+                            "name_zh": mod.name_zh,
+                            "core_literacy_goals_zh": [mod.objective_zh] if mod.objective_zh else [],
+                            "recommended_hours": round(est_mins / 60.0, 2),
+                            "mandatory_experiments": [],
+                            "prereq_units": [],
+                            "successor_units": [],
+                            "topics": [
+                                {
+                                    "topic_id": f"{mod.module_id}.t01",
+                                    "unit_id": mod.module_id,
+                                    "title_zh": mod.name_zh,
+                                    "textbook_section": "",
+                                    "est_minutes": est_mins,
+                                    "tier": "A",
+                                    "sub_kcs": sub_kcs,
+                                }
+                            ],
+                        }
+                    )
 
         editions: list[dict[str, object]] = []
         default_edition_id = ""
         if _SAFE_EDITION_SUBJECT_RE.fullmatch(subj.subject_id):
             editions = list_editions(subj.subject_id)
             if editions:
-                default_edition_id = str(editions[0]["edition_id"])
+                default_edition_id = next(
+                    (str(e["edition_id"]) for e in editions if e.get("is_default")),
+                    str(editions[0]["edition_id"]),
+                )
 
         active_edition: dict[str, object] | None = None
         if clean_eid and (editions or clean_eid.lower() != "default"):
@@ -3694,12 +3749,31 @@ async def get_stem_subject_outline_endpoint(
                 progress=progress,
                 live_kc=live_kc,
                 ref_now=ref_now,
+                quiz_kp_ids=quiz_kp_ids,
+                scaffold_kc_ids=scaffold_kc_ids,
             )
 
-        total_units = len(units_out)
-        total_topics = sum(len(u["topics"]) for u in units_out)
-        total_sub_kcs = sum(len(t["sub_kcs"]) for u in units_out for t in u["topics"])
-        total_hours = round(sum(float(u["recommended_hours"]) for u in units_out), 2)
+        if include_units:
+            total_units = len(units_out)
+            total_topics = sum(len(u["topics"]) for u in units_out)
+            total_sub_kcs = sum(len(t["sub_kcs"]) for u in units_out for t in u["topics"])
+            total_hours = round(sum(float(u["recommended_hours"]) for u in units_out), 2)
+        elif v2_plan is not None:
+            total_units = len(v2_plan.units)
+            total_topics = sum(len(u.topics) for u in v2_plan.units)
+            total_sub_kcs = sum(
+                sum(1 for kid in t.sub_kc_ids if kid in kc_by_id)
+                for u in v2_plan.units
+                for t in u.topics
+            )
+            total_hours = round(sum(float(u.recommended_hours or 0.0) for u in v2_plan.units), 2)
+        else:
+            total_units = len(subj.modules)
+            total_topics = len(subj.modules)
+            total_sub_kcs = len(kc_by_id)
+            total_hours = round(
+                sum(max(1, int(kc.est_minutes or 6)) for kc in kcs) / 60.0, 2
+            )
         return {
             "subject_id": subj.subject_id,
             "name_zh": subj.name_zh,
@@ -3753,7 +3827,7 @@ def _validate_edition_query_token(edition_id: str) -> str:
         or "/" in clean_eid
         or "\\" in clean_eid
         or ":" in clean_eid
-        or any(ord(ch) < 32 for ch in clean_eid)
+        or any(ord(ch) < 32 or ord(ch) == 127 or not ch.isprintable() for ch in clean_eid)
     ):
         raise HTTPException(status_code=400, detail=f"Invalid edition_id: {edition_id!r}")
     return clean_eid
@@ -3767,6 +3841,8 @@ def _project_edition_outline_sync(
     progress: LearningProgress | None,
     live_kc: dict,
     ref_now: float,
+    quiz_kp_ids: set[str] | frozenset[str] | None = None,
+    scaffold_kc_ids: set[str] | frozenset[str] | None = None,
 ) -> dict[str, object]:
     from deeptutor.learning.atlas.edition_views import (
         project_curriculum_outline,
@@ -3779,14 +3855,30 @@ def _project_edition_outline_sync(
         else resolve_edition_id(subject_id, edition_token, strict=True)
     )
 
+    if quiz_kp_ids is None or scaffold_kc_ids is None:
+        quiz_kp_ids, scaffold_kc_ids = _progress_attempt_kc_sets(progress)
+
     completed_ids: set[str] = set()
     state_by_kc: dict[
         str, tuple[mastery_responses.RawMasteryState, mastery_responses.UiMasteryBucket, str]
     ] = {}
     state_summary = {"verified": 0, "learning": 0, "review_due": 0, "unseen": 0}
     for kid in kc_by_id:
-        raw_s, ui_s, _ = _resolve_knowledge_map_raw_state(kid, progress, live_kc, now=ref_now)
-        m_tier = _resolve_outline_mastery_tier(kid, progress, live_kc)
+        raw_s, ui_s, _ = _resolve_knowledge_map_raw_state(
+            kid,
+            progress,
+            live_kc,
+            now=ref_now,
+            quiz_kp_ids=quiz_kp_ids,
+            scaffold_kc_ids=scaffold_kc_ids,
+        )
+        m_tier = _resolve_outline_mastery_tier(
+            kid,
+            progress,
+            live_kc,
+            quiz_kp_ids=quiz_kp_ids,
+            scaffold_kc_ids=scaffold_kc_ids,
+        )
         state_by_kc[kid] = (raw_s, ui_s, m_tier)
         if raw_s == "verified":
             completed_ids.add(kid)
@@ -3796,6 +3888,11 @@ def _project_edition_outline_sync(
         resolved_eid,
         completed_sub_kc_ids=completed_ids,
     )
+
+    first_decaying: str | None = None
+    first_practicing: str | None = None
+    first_unseen: str | None = None
+    first_familiar: str | None = None
 
     for vol in projected.get("volumes") or []:
         for ch in vol.get("chapters") or []:
@@ -3807,6 +3904,14 @@ def _project_edition_outline_sync(
                         kid, ("unseen", "unseen", "unseen")
                     )
                     state_summary[ui_s] += 1
+                    if raw_s == "decaying" and first_decaying is None:
+                        first_decaying = kid
+                    elif raw_s == "practicing" and first_practicing is None:
+                        first_practicing = kid
+                    elif raw_s == "unseen" and first_unseen is None:
+                        first_unseen = kid
+                    elif raw_s == "familiar" and first_familiar is None:
+                        first_familiar = kid
                     enriched.append(
                         {
                             "sub_kc_id": kid,
@@ -3829,6 +3934,10 @@ def _project_edition_outline_sync(
                     )
                 sec["sub_kcs"] = enriched
 
+    if progress is not None:
+        projected["next_sub_kc_id"] = (
+            first_decaying or first_practicing or first_unseen or first_familiar
+        )
     projected["state_summary"] = state_summary
     return projected
 
@@ -3871,7 +3980,14 @@ async def list_stem_subject_editions_endpoint(subject_id: str) -> dict[str, obje
         editions = list_editions(clean_sid)
         if not editions and reg.get_subject_or_none(clean_sid) is None:
             raise KeyError(f"Unknown atlas subject_id: {clean_sid!r}")
-        default_id = str(editions[0]["edition_id"]) if editions else ""
+        default_id = (
+            next(
+                (str(e["edition_id"]) for e in editions if e.get("is_default")),
+                str(editions[0]["edition_id"]),
+            )
+            if editions
+            else ""
+        )
         return {
             "subject_id": clean_sid,
             "default_edition_id": default_id,
@@ -3919,9 +4035,7 @@ async def get_stem_edition_outline_endpoint(
         ref_now = time.time()
         if clean_pid:
             loaded = LearningStore().load(clean_pid)
-            if loaded is not None and (
-                not loaded.atlas_subject_id or loaded.atlas_subject_id == clean_sid
-            ):
+            if loaded is not None and _progress_matches_subject(loaded, clean_sid, kc_by_id):
                 progress = loaded
                 live_kc = _load_live_kc_states(ref_now)
 
@@ -4115,6 +4229,8 @@ def _resolve_knowledge_map_raw_state(
     live_kc: dict,
     *,
     now: float,
+    quiz_kp_ids: set[str] | frozenset[str] | None = None,
+    scaffold_kc_ids: set[str] | frozenset[str] | None = None,
 ) -> tuple[
     mastery_responses.RawMasteryState,
     mastery_responses.UiMasteryBucket,
@@ -4146,11 +4262,19 @@ def _resolve_knowledge_map_raw_state(
         return ("verified", "verified", fam_prog)
 
     # 3. Active practice / scaffolded attempts
-    has_scaffold_attempt = any(
-        s.atlas_kc_id == kc_id and bool(s.attempts)
-        for s in (progress.step_scaffold_sessions or {}).values()
+    has_scaffold_attempt = (
+        kc_id in scaffold_kc_ids
+        if scaffold_kc_ids is not None
+        else any(
+            s.atlas_kc_id == kc_id and bool(s.attempts)
+            for s in (progress.step_scaffold_sessions or {}).values()
+        )
     )
-    has_quiz_attempt = any(a.knowledge_point_id == kc_id for a in (progress.quiz_attempts or ()))
+    has_quiz_attempt = (
+        kc_id in quiz_kp_ids
+        if quiz_kp_ids is not None
+        else any(a.knowledge_point_id == kc_id for a in (progress.quiz_attempts or ()))
+    )
     if (
         int(st.get("total_attempts") or 0) > 0
         or ep_tier in {"learning", "provisional_mastered"}

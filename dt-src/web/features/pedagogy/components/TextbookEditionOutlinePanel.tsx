@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -132,8 +132,9 @@ export function TextbookEditionOutlinePanel({
   );
 
   const editionKey = editionOutline
-    ? `${editionOutline.subject_id}:${editionOutline.edition_id}`
+    ? `${pathId}:${editionOutline.subject_id}:${editionOutline.edition_id}`
     : "";
+  const volumeTabListRef = useRef<HTMLDivElement>(null);
 
   const [volumeSelection, setVolumeSelection] = useState<{
     editionKey: string;
@@ -215,14 +216,21 @@ export function TextbookEditionOutlinePanel({
     }));
   };
 
+  const outlineMatchesSelection = Boolean(
+    editionOutline &&
+      (!selectedEditionId || editionOutline.edition_id === selectedEditionId),
+  );
+  const visibleOutline = outlineMatchesSelection ? editionOutline : null;
+
   const activeEditionMeta = useMemo(
     () =>
-      editions.find((e) => e.edition_id === (editionOutline?.edition_id || selectedEditionId)) ??
+      editions.find((e) => e.edition_id === selectedEditionId) ??
+      editions.find((e) => e.edition_id === editionOutline?.edition_id) ??
       editions[0],
     [editions, editionOutline?.edition_id, selectedEditionId],
   );
 
-  const summary = editionOutline?.state_summary ?? {
+  const summary = visibleOutline?.state_summary ?? {
     verified: 0,
     learning: 0,
     review_due: 0,
@@ -230,7 +238,7 @@ export function TextbookEditionOutlinePanel({
   };
   const overallPct = Math.max(
     0,
-    Math.min(100, Math.round(editionOutline?.progress_pct ?? 0)),
+    Math.min(100, Math.round(visibleOutline?.progress_pct ?? 0)),
   );
 
   return (
@@ -327,21 +335,24 @@ export function TextbookEditionOutlinePanel({
         </div>
       ) : null}
 
-      {!editionOutline && loading ? (
-        <div className="flex min-h-32 items-center justify-center">
+      {!visibleOutline && loading ? (
+        <div
+          data-testid="edition-outline-loading-panel"
+          className="flex min-h-32 items-center justify-center"
+        >
           <Loader2
             size={18}
             className="animate-spin text-[var(--muted-foreground)] motion-reduce:animate-none"
             aria-hidden="true"
           />
         </div>
-      ) : editionOutline ? (
+      ) : visibleOutline ? (
         <>
           {/* Progress + Next-Up Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5">
             <div className="flex flex-wrap items-center gap-2 text-[12px] tabular-nums">
               <span className="font-semibold text-[var(--foreground)]">
-                {editionOutline.completed_sub_kcs}/{editionOutline.total_sub_kcs}{" "}
+                {visibleOutline.completed_sub_kcs}/{visibleOutline.total_sub_kcs}{" "}
                 {t("knowledge points")} ({overallPct}%)
               </span>
               <span
@@ -391,21 +402,27 @@ export function TextbookEditionOutlinePanel({
           </div>
 
           {/* Volume Selector Tabs */}
-          {editionOutline.volumes.length > 0 ? (
+          {visibleOutline.volumes.length > 0 ? (
             <div
+              ref={volumeTabListRef}
               role="tablist"
               aria-label={t("Chapter Outline")}
               data-testid="edition-volume-tabs"
               className="flex flex-wrap items-center gap-1.5"
             >
-              {editionOutline.volumes.map((vol) => {
+              {visibleOutline.volumes.map((vol, volIdx) => {
                 const isSelected = vol.volume_id === activeVolume?.volume_id;
+                const tabId = `edition-volume-tab-${vol.volume_id}`;
+                const panelId = `edition-volume-panel-${vol.volume_id}`;
                 return (
                   <button
                     key={vol.volume_id}
+                    id={tabId}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
+                    aria-controls={panelId}
+                    tabIndex={isSelected ? 0 : -1}
                     data-testid={`edition-volume-tab-${vol.volume_id}`}
                     onClick={() =>
                       setVolumeSelection({
@@ -413,13 +430,45 @@ export function TextbookEditionOutlinePanel({
                         volumeId: vol.volume_id,
                       })
                     }
-                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-xl border px-3 py-1 text-[12.5px] font-medium transition-colors ${
+                    onKeyDown={(event) => {
+                      if (
+                        !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                          event.key,
+                        )
+                      ) {
+                        return;
+                      }
+                      event.preventDefault();
+                      const vols = visibleOutline.volumes;
+                      const nextIdx =
+                        event.key === "Home"
+                          ? 0
+                          : event.key === "End"
+                            ? vols.length - 1
+                            : event.key === "ArrowRight"
+                              ? (volIdx + 1) % vols.length
+                              : (volIdx - 1 + vols.length) % vols.length;
+                      const nextVol = vols[nextIdx];
+                      if (!nextVol) return;
+                      setVolumeSelection({
+                        editionKey,
+                        volumeId: nextVol.volume_id,
+                      });
+                      volumeTabListRef.current
+                        ?.querySelector<HTMLButtonElement>(
+                          `[data-testid="edition-volume-tab-${nextVol.volume_id}"]`,
+                        )
+                        ?.focus();
+                    }}
+                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-xl border px-3 py-1 text-[12.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
                       isSelected
                         ? "border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] shadow-xs"
                         : "border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                     }`}
                   >
-                    <span>{vol.title_zh}</span>
+                    <span>
+                      <InlineMathText text={vol.title_zh} />
+                    </span>
                     <span className="tabular-nums text-[12px] opacity-75">
                       {vol.completed_sub_kcs}/{vol.total_sub_kcs}
                     </span>
@@ -432,6 +481,9 @@ export function TextbookEditionOutlinePanel({
           {/* Chapters -> Sections -> Sub-KCs */}
           {activeVolume ? (
             <div
+              id={`edition-volume-panel-${activeVolume.volume_id}`}
+              role="tabpanel"
+              aria-labelledby={`edition-volume-tab-${activeVolume.volume_id}`}
               data-testid={`edition-volume-panel-${activeVolume.volume_id}`}
               className="flex flex-col gap-2.5"
             >
@@ -453,7 +505,7 @@ export function TextbookEditionOutlinePanel({
                       aria-expanded={isChapterOpen}
                       data-testid={`edition-chapter-toggle-${ch.chapter_id}`}
                       onClick={() => toggleChapter(chapterKey)}
-                      className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left"
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         {isChapterOpen ? (
@@ -499,10 +551,13 @@ export function TextbookEditionOutlinePanel({
                             >
                               <button
                                 type="button"
-                                aria-expanded={isSecOpen}
+                                aria-expanded={
+                                  sec.sub_kcs.length > 0 ? isSecOpen : false
+                                }
+                                disabled={sec.sub_kcs.length === 0}
                                 data-testid={`edition-section-toggle-${ch.chapter_id}-${sec.section_id}`}
                                 onClick={() => toggleSection(sectionKey)}
-                                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+                                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)] disabled:cursor-default disabled:opacity-70"
                               >
                                 <div className="flex min-w-0 items-center gap-1.5">
                                   {isSecOpen ? (
@@ -534,7 +589,7 @@ export function TextbookEditionOutlinePanel({
                                       RAW_STATE_STYLES[kc.raw_state] ??
                                       RAW_STATE_STYLES.unseen;
                                     const isNext =
-                                      editionOutline.next_sub_kc_id ===
+                                      visibleOutline.next_sub_kc_id ===
                                       kc.sub_kc_id;
                                     return (
                                       <li

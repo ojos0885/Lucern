@@ -2557,6 +2557,7 @@ export interface Paths {
       readonly parameters: {
         readonly query?: {
           readonly edition_id?: string;
+          readonly include_units?: boolean;
           readonly path_id?: string;
         };
         readonly header?: {

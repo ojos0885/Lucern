@@ -11,6 +11,7 @@ const SAFE_SCOPE_ID_RE = /^[A-Za-z0-9_.-]{1,128}$/;
 
 export function sanitizeEditionSlug(value: string | null | undefined): string {
   const cleaned = String(value ?? "").trim().toLowerCase();
+  if (!cleaned || cleaned === "default") return "";
   return SAFE_EDITION_SLUG_RE.test(cleaned) ? cleaned : "";
 }
 
