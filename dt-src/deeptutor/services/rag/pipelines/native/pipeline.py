@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
-import asyncio, hashlib, json, logging, threading, time, traceback
+import asyncio
+from contextlib import nullcontext
 from contextvars import copy_context
+import hashlib
+import json
+import logging
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+import threading
+import time
+import traceback
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 from deeptutor.runtime.home import get_runtime_data_root
 from deeptutor.services.embedding import get_embedding_config
@@ -19,7 +26,6 @@ from deeptutor.services.rag.index_versioning import (
 from deeptutor.services.rag.kb_paths import resolve_kb_dir
 from deeptutor.services.rag.visual_assets import VisualAssetStore
 
-from . import storage
 from .config import default_top_k, should_show_progress
 from .document_loader import NativeDocumentLoader
 from .embedding_adapter import (
@@ -30,6 +36,18 @@ from .embedding_adapter import (
     verify_embedding_connectivity,
 )
 from .source_context import format_source_context, physical_page, visual_asset_matches
+
+if TYPE_CHECKING:
+    from . import storage
+
+
+def __getattr__(name: str):
+    # Keep the historical pipeline.storage entry point lazy for lexical/IR-only users.
+    if name == "storage":
+        from . import storage
+
+        return storage
+    raise AttributeError(name)
 
 
 class PageScopeUnavailable(ValueError):
@@ -265,6 +283,8 @@ class NativeRagPipeline:
     def _cleanup_failed_version_dir(self, storage_dir: Path, signature: Optional[Any]) -> None:
         _ = signature
         try:
+            from . import storage
+
             if storage.cleanup_failed_version_dir(storage_dir):
                 self.logger.info(f"Removed empty version dir after failed pipeline run: {storage_dir}")
         except Exception as cleanup_exc:  # pragma: no cover
@@ -272,6 +292,8 @@ class NativeRagPipeline:
 
     @staticmethod
     def _embedding_source_records(run: Any) -> dict[str, storage.EmbeddingSourceRecord]:
+        from . import storage
+
         return {k: storage.EmbeddingSourceRecord(key=k, path=p, source_hash=h) for k, (p, h) in run.source_receipts().items()}
 
     async def initialize(self, kb_name: str, file_paths: List[str], **kwargs) -> bool:
@@ -309,6 +331,8 @@ class NativeRagPipeline:
             f"Initializing KB '{kb_name}' with {len(file_paths)} files using NativeHybrid"
             + (" (lexical FTS5 fallback)" if lexical_fallback else "")
         )
+        from . import storage
+
         signature = storage.LEXICAL_FALLBACK_SIGNATURE if lexical_fallback else self._current_signature()
         run = current_run()
         source_records = self._embedding_source_records(run) if run is not None else {}
@@ -339,12 +363,23 @@ class NativeRagPipeline:
 
             def checkpoint_document(path: Path, embedding_reused: bool) -> None:
                 if run is not None:
-                    run.document(path, "completed", embedding_checkpoint=True, embedding_reused=embedding_reused)
+                    # External archives retain independent resumable Slab checkpoints.
+                    # Managed sources defer document completion to the verified publication.
+                    external = not path.resolve().is_relative_to((kb_dir / "raw").resolve())
+                    run.document(
+                        path,
+                        "completed" if external else "prepared",
+                        embedding_checkpoint=True,
+                        embedding_reused=embedding_reused,
+                    )
 
             if lexical_fallback:
                 await _run_with_stall_guard(
-                    lambda: storage.create_lexical_only_index(documents, storage_dir, show_progress=should_show_progress()),
-                    progress_callback=progress_callback, worker_key=str(kb_dir.resolve()),
+                    lambda: storage.create_lexical_only_index(
+                        documents, storage_dir, show_progress=should_show_progress()
+                    ),
+                    progress_callback=progress_callback,
+                    worker_key=str(kb_dir.resolve()),
                 )
             else:
                 self.logger.info(f"Creating native hybrid index with {len(documents)} documents (chunking + embedding)...")
@@ -418,6 +453,8 @@ class NativeRagPipeline:
         self.logger.info("Searching selected knowledge base (query_chars=%d)", len(query))
 
         kb_dir = resolve_kb_dir(self.kb_base_dir, kb_name)
+        from . import storage
+
         signature = storage.LEXICAL_FALLBACK_SIGNATURE if lexical_fallback else self._current_signature()
         storage_dir = resolve_storage_dir_for_read(kb_dir, signature)
         if storage_dir is None and not lexical_fallback:
@@ -654,6 +691,8 @@ class NativeRagPipeline:
             lexical_fallback = True
 
         self.logger.info(f"Adding {len(file_paths)} documents to KB '{kb_name}' using NativeHybrid")
+        from . import storage
+
         signature = storage.LEXICAL_FALLBACK_SIGNATURE if lexical_fallback else self._current_signature()
         plan = storage.resolve_add_storage_plan(kb_dir, signature)
 
@@ -710,20 +749,33 @@ class NativeRagPipeline:
 
     async def _publish_verified(self, kb_dir, storage_dir, signature, documents):
         from deeptutor.knowledge.indexing_run import current_run
+        from deeptutor.services.doc_hub.ingest import settle_worker
         from deeptutor.services.file_io import atomic_write_json
+
+        from . import storage
 
         run = current_run()
         if run:
             run.phase("verifying")
-        await asyncio.to_thread(storage.verify_persisted_index, storage_dir)
+        await settle_worker(asyncio.to_thread(storage.verify_persisted_index, storage_dir))
         if run:
-            await asyncio.to_thread(run.verify_sources)
-        if signature is not None:
-            write_version_meta(kb_dir, signature, storage_dir=storage_dir)
-        else:
-            atomic_write_json(storage_dir / "meta.json", {"version": storage_dir.name, "provider": "native", "state": "published", "readiness_verified": True})
+            await settle_worker(asyncio.to_thread(run.verify_sources))
+        with run.publication() if run else nullcontext():
+            if signature is not None:
+                write_version_meta(kb_dir, signature, storage_dir=storage_dir)
+            else:
+                atomic_write_json(
+                    storage_dir / "meta.json",
+                    {
+                        "version": storage_dir.name,
+                        "provider": "native",
+                        "state": "published",
+                        "readiness_verified": True,
+                    },
+                )
+            if run:
+                run.data["usable_version"] = storage_dir.name
         if run:
-            run.data["usable_version"] = storage_dir.name
             for document in documents:
                 path = (getattr(document, "metadata", None) or {}).get("file_path")
                 if path:
@@ -731,6 +783,8 @@ class NativeRagPipeline:
 
     async def delete(self, kb_name: str) -> bool:
         kb_dir = resolve_kb_dir(self.kb_base_dir, kb_name)
+        from . import storage
+
         deleted = storage.delete_kb_dir(kb_dir)
         if deleted:
             self.logger.info(f"Deleted KB '{kb_name}'")

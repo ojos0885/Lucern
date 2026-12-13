@@ -1,8 +1,11 @@
 """Publish owner-local documents to KB collections and migrate existing source identities."""
 
 import asyncio
+from contextlib import nullcontext
+from dataclasses import dataclass
+from hashlib import sha256
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import time
 
@@ -37,40 +40,160 @@ IR_INPUT_EXTENSIONS = {
 _RECEIPT = "doc-ir-index.json"
 
 
-def ready_documents(kb_dir):
-    path = Path(kb_dir) / _RECEIPT
-    if not path.is_file():
-        return set()
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-        docs = value.get("documents")
-        if (
-            value.get("schema") == "lucern.doc-ir.v1"
-            and value.get("ready") is True
-            and isinstance(docs, list)
-            and all(
-                isinstance(i, str) and len(i) == 16 and all(c in "0123456789abcdef" for c in i)
-                for i in docs
+_HISTORY = ".doc-ir-confirmed.json"
+
+
+@dataclass(frozen=True)
+class Publication:
+    state: str
+    payload: dict | None = None
+
+    @property
+    def documents(self) -> set[str]:
+        return set(self.payload["documents"]) if self.payload and self.payload["ready"] else set()
+
+    def writable(self):
+        if self.state == "damaged" or (self.state == "pending" and self.payload["documents"]):
+            raise ValueError(
+                "Unreadable document publication. Restore a confirmed receipt before writing."
             )
-        ):
-            return set(docs)
+        return self
+
+
+def _validated(payload):
+    if not isinstance(payload, dict) or payload.get("schema") != "lucern.doc-ir.v1":
+        raise ValueError("Invalid document receipt schema")
+    docs = payload.get("documents")
+    if (
+        type(payload.get("ready")) is not bool
+        or not isinstance(docs, list)
+        or not all(isinstance(d, str) and re.fullmatch("[0-9a-f]{16}", d) for d in docs)
+        or len(set(docs)) != len(docs)
+    ):
+        raise ValueError("Invalid document receipt")
+    paths = payload.get("path_documents", {})
+    members = set(docs)
+    if not isinstance(paths, dict) or any(
+        not isinstance(k, str)
+        or not k
+        or ":" in k
+        or "\\" in k
+        or k.startswith("/")
+        or ".." in PurePosixPath(k).parts
+        or PurePosixPath(k).as_posix() != k
+        or not isinstance(v, str)
+        or v not in members
+        for k, v in paths.items()
+    ):
+        raise ValueError("Invalid document path receipt")
+    return payload
+
+
+def _checksum(payload):
+    return sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _confirmed(kb_dir):
+    history = json.loads((kb_dir / _HISTORY).read_text(encoding="utf-8"))
+    if not isinstance(history, dict) or history.get("kb") != kb_dir.name:
+        raise ValueError("Invalid publication history")
+    payload = _validated(history.get("receipt"))
+    if not payload["ready"] or history.get("sha256") != _checksum(payload):
+        raise ValueError("Invalid publication checksum")
+    return payload
+
+
+def read_publication(kb_dir) -> Publication:
+    """Never infer a published set from attachments after a receipt read failure."""
+    kb_dir = Path(kb_dir)
+    missing = False
+    try:
+        record = _validated(json.loads((kb_dir / _RECEIPT).read_text(encoding="utf-8")))
+        return Publication("ready" if record["ready"] else "pending", record)
+    except FileNotFoundError:
+        missing = True
     except (OSError, ValueError):
         pass
-    return set()
+    try:
+        return Publication("damaged", _confirmed(kb_dir))
+    except FileNotFoundError:
+        return Publication("missing" if missing else "damaged")
+    except (OSError, ValueError):
+        return Publication("damaged")
 
 
-def _publish(kb_dir, docs, *, replace):
+def ready_documents(kb_dir):
+    return read_publication(kb_dir).documents
+
+
+def restore_confirmed_publication(kb_dir):
+    """Explicit repair only. A missing historical mount must not be resurrected."""
+    kb_dir = Path(kb_dir)
+    with material_lock(kb_dir, "doc-ir-publish"):
+        current = read_publication(kb_dir)
+        if current.state != "damaged" or current.payload is None:
+            raise ValueError("No confirmed publication to restore")
+        if not current.documents <= DocumentHub.for_kb(kb_dir).collection_ids(kb_dir.name):
+            raise ValueError("Confirmed document is no longer mounted")
+        atomic_write_json(kb_dir / _RECEIPT, current.payload)
+        if read_publication(kb_dir) != Publication("ready", current.payload):
+            raise OSError("Restored publication could not be verified")
+        return current.documents
+
+
+def _commit_receipt(kb_dir, receipt, previous):
+    """Advance the recovery copy only after read-back. Undo a lost write reply too."""
+    target = kb_dir / _RECEIPT
+    history = kb_dir / _HISTORY
+    updating_history = False
+    try:
+        atomic_write_json(target, _validated(receipt))
+        if read_publication(kb_dir) != Publication("ready", receipt):
+            raise OSError("Publication receipt verification failed")
+        updating_history = True
+        atomic_write_json(
+            history,
+            {"kb": kb_dir.name, "receipt": receipt, "sha256": _checksum(receipt)},
+        )
+        if _confirmed(kb_dir) != receipt:
+            raise OSError("Publication history verification failed")
+    except BaseException:
+        if previous.payload is None:
+            target.unlink(missing_ok=True)
+        else:
+            atomic_write_json(target, previous.payload)
+        if updating_history:
+            if previous.state == "ready":
+                atomic_write_json(
+                    history,
+                    {
+                        "kb": kb_dir.name,
+                        "receipt": previous.payload,
+                        "sha256": _checksum(previous.payload),
+                    },
+                )
+            else:
+                history.unlink(missing_ok=True)
+        raise
+
+
+def _publish(kb_dir, docs, *, replace, paths=None, commit_summary=None, hub=None):
     from .catalog import compute_searchable_text_ratio
 
     kb_dir = Path(kb_dir)
     with material_lock(kb_dir, "doc-ir-publish"):
-        current = set() if replace else ready_documents(kb_dir)
+        previous = read_publication(kb_dir).writable()
+        current = set() if replace else previous.documents
+        references = {} if replace else dict((previous.payload or {}).get("path_documents", {}))
+        displaced = {references[key] for key in (paths or {}) if key in references}
+        references.update(paths or {})
+        current.difference_update(displaced - set(references.values()))
         all_docs = sorted(current | set(docs))
         ratios: list[float] = []
         toc_source_seen: str | None = None
         printed_offset_seen: int | None = None
         outline_count_total = 0
-        hub = DocumentHub.for_kb(kb_dir)
+        hub = hub or DocumentHub.for_kb(kb_dir)
         if all_docs and hub.db_path.is_file():
             try:
                 with hub.connect(read_only=True) as conn:
@@ -117,6 +240,8 @@ def _publish(kb_dir, docs, *, replace):
                         if ratio_val is not None:
                             ratios.append(ratio_val)
             except Exception:
+                if commit_summary:
+                    raise
                 ratios = []
         overall_ratio = round(sum(ratios) / len(ratios), 4) if ratios else None
         readiness_state: str | None = None
@@ -131,15 +256,24 @@ def _publish(kb_dir, docs, *, replace):
             schema="lucern.doc-ir.v1",
             ready=True,
             documents=all_docs,
+            path_documents=references,
         )
         if overall_ratio is not None:
             receipt["searchable_text_ratio"] = overall_ratio
             receipt["scan_ocr_required"] = overall_ratio < 0.05
             receipt["readiness_state"] = readiness_state
             receipt["outline_count"] = outline_count_total
-            if toc_source_seen:
+            if len(all_docs) == 1 and toc_source_seen:
                 receipt["toc_source"] = toc_source_seen
-        atomic_write_json(kb_dir / _RECEIPT, receipt)
+        if len(all_docs) == 1 and printed_offset_seen is not None:
+            receipt["printed_page_offset"] = printed_offset_seen
+        if commit_summary:
+            if len(ratios) != len(all_docs):
+                raise ValueError("Cannot verify all documents for library aggregation")
+            commit_summary(receipt)
+        _commit_receipt(kb_dir, receipt, previous)
+        if commit_summary:
+            return receipt
         metadata_path = kb_dir / "metadata.json"
         if overall_ratio is not None and metadata_path.is_file():
             try:
@@ -151,8 +285,10 @@ def _publish(kb_dir, docs, *, replace):
                     kb_meta["outline_count"] = outline_count_total
                     if toc_source_seen:
                         kb_meta["toc_source"] = toc_source_seen
-                    if printed_offset_seen is not None:
+                    if len(all_docs) == 1 and printed_offset_seen is not None:
                         kb_meta["printed_page_offset"] = printed_offset_seen
+                    else:
+                        kb_meta.pop("printed_page_offset", None)
                     atomic_write_json(metadata_path, kb_meta)
             except (OSError, ValueError):
                 pass
@@ -172,11 +308,12 @@ def _publish(kb_dir, docs, *, replace):
                     }
                     if toc_source_seen:
                         patch["toc_source"] = toc_source_seen
-                    if printed_offset_seen is not None:
-                        patch["printed_page_offset"] = printed_offset_seen
+                    patch["printed_page_offset"] = receipt.get("printed_page_offset")
                     cfg_svc.set_kb_config(kb_dir.name, patch)
             except Exception:
                 pass
+
+        return receipt
 
 
 def _configured_extraction(parser, source, snapshot, engine):
@@ -184,7 +321,7 @@ def _configured_extraction(parser, source, snapshot, engine):
     from hashlib import file_digest
 
     from deeptutor.reading.cached_ocr import _page_text
-    from deeptutor.reading.extract import Extraction, extract_material, split_into_sections
+    from deeptutor.reading.extract import extract_material
 
     parsed = parser.parse(source, engine=engine)
     with snapshot.open("rb") as stream:
@@ -204,14 +341,45 @@ def _configured_extraction(parser, source, snapshot, engine):
                 tuple(page or native.units[i] for i, page in enumerate(located))
             ),
         )
-    if not parsed.markdown.strip():
-        raise ValueError("The selected parser returned no readable text")
-    return Extraction(
-        units=split_into_sections(parsed.markdown),
-        unit="section",
-        extractor=parsed.engine,
-        title=source.stem,
+    return _non_pdf_extraction(source, parsed.engine, parsed.markdown, parsed.blocks)
+
+
+def _non_pdf_extraction(source, engine, markdown, blocks):
+    """Convert both fresh and verified cached IR with identical empty-output semantics."""
+    from deeptutor.reading.extract import (
+        Extraction,
+        split_into_sections,
+        split_markdown_by_headings,
     )
+    from deeptutor.services.rag.source_pages import is_page_furniture, page_block_text
+
+    if markdown and markdown.strip():
+        md_units, md_outline = split_markdown_by_headings(markdown)
+        if md_units:
+            return Extraction(
+                units=md_units,
+                unit="section",
+                extractor=engine,
+                title=source.stem,
+                outline=md_outline,
+            )
+
+    if blocks:
+        joined = "\n\n".join(
+            txt
+            for block in blocks
+            if isinstance(block, dict)
+            and not is_page_furniture(block)
+            and (txt := page_block_text(block))
+        )
+        if joined.strip():
+            return Extraction(
+                units=split_into_sections(joined),
+                unit="section",
+                extractor=engine,
+                title=source.stem,
+            )
+    raise ValueError("The selected parser returned no readable text")
 
 
 def _outline_from_cached_blocks(blocks, searchable: set[int]):
@@ -255,12 +423,10 @@ def _cached_extraction_from_dir(source: Path, snapshot: Path, cache_dir: Path):
     from deeptutor.reading.extract import (
         Extraction,
         extract_material,
-        split_into_sections,
         split_markdown_by_headings,
     )
     from deeptutor.reading.models import OutlineEntry
     from deeptutor.services.parsing import cache
-    from deeptutor.services.rag.source_pages import is_page_furniture, page_block_text
 
     manifest = cache.read_manifest(cache_dir) or {}
     cached_engine = str(manifest.get("engine") or "mineru")
@@ -340,31 +506,7 @@ def _cached_extraction_from_dir(source: Path, snapshot: Path, cache_dir: Path):
                 )
         return extract_material(snapshot)
 
-    if markdown.strip():
-        md_units, md_outline = split_markdown_by_headings(markdown)
-        if md_units:
-            return Extraction(
-                units=md_units,
-                unit="section",
-                extractor=cached_engine,
-                title=source.stem,
-                outline=md_outline,
-            )
-
-    if blocks:
-        joined = "\n\n".join(
-            txt
-            for block in blocks
-            if isinstance(block, dict) and not is_page_furniture(block) and (txt := page_block_text(block))
-        )
-        if joined.strip():
-            return Extraction(
-                units=split_into_sections(joined),
-                unit="section",
-                extractor=cached_engine,
-                title=source.stem,
-            )
-    return None
+    return _non_pdf_extraction(source, cached_engine, markdown, blocks)
 
 
 def _ensure_source_meta_ratio(
@@ -439,7 +581,9 @@ def maybe_upgrade_doc_from_parse_cache(
 
     from .catalog import compute_searchable_text_ratio
 
-    if not hub.db_path.is_file():
+    # This is an optional upgrade on the empty-shell retrieval path. Avoid
+    # resolving all configured roots (including auth settings) on a definite miss.
+    if not parse_cache.may_have_entry(doc_id) or not hub.db_path.is_file():
         return False
     with hub.connect(read_only=True) as conn:
         row = conn.execute(
@@ -512,6 +656,45 @@ def maybe_upgrade_doc_from_parse_cache(
     return True
 
 
+async def settle_worker(awaitable):
+    """A cancelled coroutine must not race its still-running filesystem/SQLite worker."""
+    worker = asyncio.ensure_future(awaitable)
+    try:
+        return await asyncio.shield(worker)
+    except asyncio.CancelledError:
+        while not worker.done():
+            try:
+                await asyncio.shield(worker)
+            except (asyncio.CancelledError, Exception):
+                continue
+        if not worker.cancelled():
+            worker.exception()
+        raise
+
+
+async def _thread(fn, *args, **kwargs):
+    return await settle_worker(asyncio.to_thread(fn, *args, **kwargs))
+
+
+def begin_publication(kb_dir):
+    with material_lock(kb_dir, "doc-ir-publish"):
+        if read_publication(kb_dir).writable().state == "missing":
+            atomic_write_json(
+                kb_dir / _RECEIPT, dict(schema="lucern.doc-ir.v1", ready=False, documents=[])
+            )
+
+
+def discard_unpublished(hub, kb_dir, introduced):
+    if not introduced:
+        return
+    with material_lock(kb_dir, "doc-ir-publish"):
+        current = read_publication(kb_dir)
+        if current.state == "damaged" and current.payload is None:
+            return
+        for doc in (introduced - current.documents) & hub.collection_ids(kb_dir.name):
+            hub.detach_kb(doc, kb_dir.name)
+
+
 async def ingest_kb_sources(
     kb_dir,
     files,
@@ -526,7 +709,6 @@ async def ingest_kb_sources(
 ):
     """Use shared IR for managed files. Linked collections keep their original external source."""
     from deeptutor.knowledge.kb_types import is_connected_kb
-    from deeptutor.services.rag.vector_retrieval import index_native_vectors
 
     kb_dir = Path(kb_dir).resolve()
     raw = kb_dir / "raw"
@@ -550,20 +732,51 @@ async def ingest_kb_sources(
     metadata = kb_dir / "metadata.json"
     if metadata.is_file() and is_connected_kb(json.loads(metadata.read_text(encoding="utf-8"))):
         return False
-    with material_lock(kb_dir, "doc-ir-publish"):
-        if not (kb_dir / _RECEIPT).exists():
-            atomic_write_json(
-                kb_dir / _RECEIPT, dict(schema="lucern.doc-ir.v1", ready=False, documents=[])
-            )
+    begin_publication(kb_dir)
     hub = DocumentHub.for_kb(kb_dir)
+    introduced = set()
+    try:
+        return await _prepare_and_publish(
+            hub,
+            kb_dir,
+            paths,
+            introduced,
+            replace=replace,
+            run=run,
+            indexed_file_callback=indexed_file_callback,
+            progress_callback=progress_callback,
+            phase_callback=phase_callback,
+            parsing_progress_callback=parsing_progress_callback,
+            vision_client=vision_client,
+        )
+    finally:
+        discard_unpublished(hub, kb_dir, introduced)
+
+
+async def _prepare_and_publish(
+    hub,
+    kb_dir,
+    paths,
+    introduced,
+    *,
+    replace,
+    run,
+    indexed_file_callback,
+    progress_callback,
+    phase_callback,
+    parsing_progress_callback,
+    vision_client,
+):
     from deeptutor.services.parsing import cache as parse_cache
     from deeptutor.services.parsing import get_parse_service
     from deeptutor.services.parsing.progress import IndexingCancelled, _redact, failure_code
+    from deeptutor.services.rag.vector_retrieval import index_native_vectors
 
+    raw = kb_dir / "raw"
     parser = get_parse_service()
     engine = parser.active_engine()
     published = set()
-    successful_paths = set()
+    successful_paths = {}
     failures = []
     total_files = max(1, len(paths))
 
@@ -602,6 +815,12 @@ async def ingest_kb_sources(
         except Exception:  # noqa: BLE001
             pass
 
+    def mount(doc):
+        with material_lock(kb_dir, "doc-ir-publish"):
+            if doc not in hub.collection_ids(kb_dir.name):
+                introduced.add(doc)
+            hub.mount_kb(doc, kb_dir.name)
+
     for file_idx, source in enumerate(paths):
         if run:
             run.check()
@@ -614,8 +833,8 @@ async def ingest_kb_sources(
             cached_engine = None
             cached_extraction = None
 
-            source_digest = await asyncio.to_thread(parse_cache.source_digest_from_path, source)
-            cached_hit_dir = await asyncio.to_thread(parse_cache.lookup_best_ready, source_digest)
+            source_digest = await _thread(parse_cache.source_digest_from_path, source)
+            cached_hit_dir = await _thread(parse_cache.lookup_best_ready, source_digest)
             if cached_hit_dir is not None:
                 manifest = parse_cache.read_manifest(cached_hit_dir) or {}
                 cached_engine = str(manifest.get("engine") or "mineru")
@@ -641,7 +860,7 @@ async def ingest_kb_sources(
                     parsed_for_registration = True
                     return _configured_extraction(parser, original, snapshot, engine)
 
-            doc = await asyncio.to_thread(hub.register, source, extractor=extract)
+            doc = await _thread(hub.register, source, extractor=extract)
             did_upgrade = False
             if cached_hit_dir is not None and cached_extraction is None:
                 # Document already existed in hub (e.g., previously registered as an empty shell);
@@ -656,16 +875,16 @@ async def ingest_kb_sources(
                     else 0.0
                 )
                 if prev_ratio < 0.05:
-                    upgraded = await asyncio.to_thread(
+                    upgraded = await _thread(
                         _cached_extraction_from_dir, source, source, cached_hit_dir
                     )
                     if upgraded is not None:
                         from .catalog import compute_searchable_text_ratio
 
                         if compute_searchable_text_ratio(upgraded.units) >= 0.05:
-                            await asyncio.to_thread(hub.update_transcript, doc, upgraded)
+                            await _thread(hub.update_transcript, doc, upgraded)
                             did_upgrade = True
-            await asyncio.to_thread(
+            await _thread(
                 _ensure_source_meta_ratio,
                 hub,
                 doc,
@@ -684,7 +903,7 @@ async def ingest_kb_sources(
                         _project_smart_toc,
                     )
 
-                    doc_ext = await asyncio.to_thread(hub.extraction, doc)
+                    doc_ext = await _thread(hub.extraction, doc)
                     if is_scanned_without_toc(doc_ext):
                         _emit_step(file_idx, source, "smart_toc", 50)
 
@@ -719,7 +938,7 @@ async def ingest_kb_sources(
                             outline_tuple, smart_payloads, hints = _project_smart_toc(
                                 smart_res, len(doc_ext.units)
                             )
-                            await asyncio.to_thread(
+                            await _thread(
                                 _persist_smart_toc_to_hub,
                                 hub,
                                 doc,
@@ -746,132 +965,161 @@ async def ingest_kb_sources(
                     phase_callback("embedding")
                 except Exception:  # noqa: BLE001
                     pass
-            await asyncio.to_thread(hub.mount_kb, doc, kb_dir.name)
-            # Ensure uploaded readable textbooks/docs also appear immediately in
-            # Learning -> Materials Library (`ReadingCatalogStore`) without needing
-            # an extra "Open reader" click first (fail-open, scoped to real workspace).
-            if source.suffix.lower() in {
-                ".pdf",
-                ".md",
-                ".markdown",
-                ".txt",
-                ".epub",
-                ".docx",
-                ".pptx",
-            }:
-                try:
-                    from deeptutor.reading.catalog_store import ReadingCatalogStore
-                    from deeptutor.reading.store import ReadingStore
-                    from deeptutor.services.path_service import get_path_service
-
-                    kb_root = get_path_service().get_knowledge_bases_root().resolve()
-                    if kb_dir.resolve().is_relative_to(kb_root):
-                        def _sync_reading_catalog(
-                            _src=source,
-                            _doc_id=doc,
-                            _kb_name=kb_dir.name,
-                            _extract=extract,
-                        ) -> None:
-                            catalog = ReadingCatalogStore()
-                            if catalog.get_material(_doc_id) is not None:
-                                return
-                            rstore = ReadingStore(catalog.root)
-                            manifest = rstore.ingest(
-                                _src,
-                                filename=_src.name,
-                                extraction=_extract,
-                                kb_id=_kb_name,
-                            )
-                            if int(getattr(manifest, "unit_count", 0) or 0) > 0:
-                                catalog.register_manifest(manifest)
-
-                        await asyncio.to_thread(_sync_reading_catalog)
-                except Exception as exc:  # noqa: BLE001
-                    import logging
-
-                    logging.getLogger(__name__).warning(
-                        "Failed to auto-register %s in ReadingCatalogStore: %s",
-                        source.name,
-                        exc,
-                    )
-            _emit_step(file_idx, source, "document_ready", 88)
-            try:
-                from deeptutor.knowledge.doc_roles import (
-                    infer_document_role,
-                    load_stored_document_roles,
-                    set_kb_document_role,
-                    sync_doc_role_to_hub,
+            if doc != source_digest[:16] or (
+                run
+                and run.data["documents"][run.source_key(source)]["source_hash"] != source_digest
+            ):
+                raise ValueError("Source changed during registration")
+            await _thread(mount, doc)
+            if run:
+                run.document(source, "embedding", doc_id=doc, introduced=doc in introduced)
+            vectors = await settle_worker(
+                index_native_vectors(
+                    hub, kb_id=kb_dir.name, doc_id=doc, chunks=hub.iter_chunks(doc)
                 )
-
-                raw_dir = kb_dir / "raw"
-                try:
-                    rel_source = source.resolve().relative_to(raw_dir.resolve()).as_posix()
-                except ValueError:
-                    rel_source = source.name
-                stored_roles, _stored_srcs = await asyncio.to_thread(
-                    load_stored_document_roles, kb_dir
-                )
-                if rel_source in stored_roles:
-                    await asyncio.to_thread(
-                        sync_doc_role_to_hub,
-                        kb_dir,
-                        rel_source,
-                        stored_roles[rel_source],
-                        doc_id=doc,
-                    )
-                else:
-                    inferred_role = await asyncio.to_thread(
-                        infer_document_role, source, filename=rel_source
-                    )
-                    await asyncio.to_thread(
-                        set_kb_document_role,
-                        kb_dir,
-                        rel_source,
-                        inferred_role,
-                        manual=False,
-                        doc_id=doc,
-                    )
-            except Exception:  # noqa: BLE001
-                pass
-            vectors = await index_native_vectors(
-                hub, kb_id=kb_dir.name, doc_id=doc, chunks=hub.iter_chunks(doc)
             )
             _emit_step(file_idx, source, "document_ready", 96)
-            if progress_callback is not None:
-                try:
-                    progress_callback(file_idx + 1, total_files)
-                except Exception:  # noqa: BLE001
-                    pass
             if run:
-                run.check()
                 run.document(
                     source,
-                    "completed",
-                    embedding_checkpoint=True,
+                    "prepared",
+                    doc_id=doc,
                     embedding_reused=bool(vectors["reused"]),
+                    confirmed_chunks=vectors.get("confirmed_chunks", 0),
                 )
             published.add(doc)
-            successful_paths.add(str(source))
+            successful_paths[source] = (source_digest, extract)
         except (IndexingCancelled, asyncio.CancelledError):
             raise
         except Exception as exc:
             if run:
                 run.check()
-                run.document(source, "failed", reason=failure_code(exc), detail=_redact(str(exc)))
+                run.document(
+                    source,
+                    "failed",
+                    reason=failure_code(exc),
+                    detail=_redact(str(exc)),
+                    confirmed_chunks=getattr(exc, "confirmed_chunks", 0),
+                )
             failures.append(exc)
     if not published:
         raise RuntimeError(
             "No source could be indexed: " + _redact(str(failures[0]))
         ) from failures[0]
     if run:
-        await asyncio.to_thread(run.verify_sources)
-    # An interrupted or partial rebuild must keep the last verified collection
-    # accessible. A successful full rebuild may retire its removed sources.
-    await asyncio.to_thread(_publish, kb_dir, published, replace=replace and not failures)
-    if run:
-        run.data["usable_version"] = _RECEIPT
+        await _thread(run.verify_sources)
+    else:
+        for source, (digest, _) in successful_paths.items():
+            if await _thread(parse_cache.source_digest_from_path, source) != digest:
+                raise RuntimeError("Source changed during indexing")
+
+    references = {
+        path.resolve().relative_to(raw).as_posix(): digest[:16]
+        for path, (digest, _) in successful_paths.items()
+    }
+    # No await between the final ownership check and the verified receipt.
+    with run.publication() if run else nullcontext():
+        _publish(kb_dir, published, paths=references, replace=replace and not failures)
+        if run:
+            run.data["usable_version"] = _RECEIPT
+    for count, source in enumerate(successful_paths, 1):
+        if run:
+            run.document(source, "completed", embedding_checkpoint=True)
+        if progress_callback is not None:
+            try:
+                progress_callback(count, total_files)
+            except Exception:  # noqa: BLE001
+                pass
     if indexed_file_callback is not None:
-        indexed_file_callback(sorted(successful_paths))
+        indexed_file_callback(sorted(map(str, successful_paths)))
+
+    for source, (digest, extract) in successful_paths.items():
+        doc = digest[:16]
+        # Ensure uploaded readable textbooks/docs also appear immediately in
+        # Learning -> Materials Library (`ReadingCatalogStore`) without needing
+        # an extra "Open reader" click first (fail-open, scoped to real workspace).
+        if source.suffix.lower() in {
+            ".pdf",
+            ".md",
+            ".markdown",
+            ".txt",
+            ".epub",
+            ".docx",
+            ".pptx",
+        }:
+            try:
+                from deeptutor.reading.catalog_store import ReadingCatalogStore
+                from deeptutor.reading.store import ReadingStore
+                from deeptutor.services.path_service import get_path_service
+
+                kb_root = get_path_service().get_knowledge_bases_root().resolve()
+                if kb_dir.resolve().is_relative_to(kb_root):
+                    def _sync_reading_catalog(
+                        _src=source,
+                        _doc_id=doc,
+                        _kb_name=kb_dir.name,
+                        _extract=extract,
+                    ) -> None:
+                        catalog = ReadingCatalogStore()
+                        if catalog.get_material(_doc_id) is not None:
+                            return
+                        rstore = ReadingStore(catalog.root)
+                        manifest = rstore.ingest(
+                            _src,
+                            filename=_src.name,
+                            extraction=_extract,
+                            kb_id=_kb_name,
+                        )
+                        if int(getattr(manifest, "unit_count", 0) or 0) > 0:
+                            catalog.register_manifest(manifest)
+
+                    await _thread(_sync_reading_catalog)
+            except Exception as exc:  # noqa: BLE001
+                import logging
+
+                logging.getLogger(__name__).warning(
+                    "Failed to auto-register %s in ReadingCatalogStore: %s",
+                    source.name,
+                    exc,
+                )
+        try:
+            from deeptutor.knowledge.doc_roles import (
+                infer_document_role,
+                load_stored_document_roles,
+                set_kb_document_role,
+                sync_doc_role_to_hub,
+            )
+
+            raw_dir = kb_dir / "raw"
+            try:
+                rel_source = source.resolve().relative_to(raw_dir.resolve()).as_posix()
+            except ValueError:
+                rel_source = source.name
+            stored_roles, _stored_srcs = await _thread(
+                load_stored_document_roles, kb_dir
+            )
+            if rel_source in stored_roles:
+                await _thread(
+                    sync_doc_role_to_hub,
+                    kb_dir,
+                    rel_source,
+                    stored_roles[rel_source],
+                    doc_id=doc,
+                )
+            else:
+                inferred_role = await _thread(
+                    infer_document_role, source, filename=rel_source
+                )
+                await _thread(
+                    set_kb_document_role,
+                    kb_dir,
+                    rel_source,
+                    inferred_role,
+                    manual=False,
+                    doc_id=doc,
+                )
+        except Exception:  # noqa: BLE001
+            pass
     return True
 
 
@@ -902,7 +1150,7 @@ async def mount_reading_document(reading, material_id, kb_dir, *, allowed_doc_id
     raw.mkdir(exist_ok=True)
     if raw.resolve().parent != kb_dir:
         raise ValueError("Invalid managed source directory")
-    if not ready_documents(kb_dir):
+    if not read_publication(kb_dir).writable().documents:
         # Do not select a partial native index over an existing, complete legacy one.
         files = [path for path in raw.rglob("*") if path.is_file()]
         if files and not await ingest_kb_sources(kb_dir, files, replace=True):
@@ -925,14 +1173,21 @@ async def mount_reading_document(reading, material_id, kb_dir, *, allowed_doc_id
                     raise ValueError("Collection contains a conflicting source filename")
             else:
                 hub.link_raw(doc, target, allowed_doc_ids=allowed_doc_ids)
-    await asyncio.to_thread(hub.mount_kb, doc, kb_dir.name, allowed_doc_ids=allowed_doc_ids)
-    vectors = await index_native_vectors(
-        hub,
-        kb_id=kb_dir.name,
-        doc_id=doc,
-        chunks=hub.iter_chunks(doc, allowed_doc_ids=allowed_doc_ids),
-    )
-    await asyncio.to_thread(_publish, kb_dir, {doc}, replace=False)
+    begin_publication(kb_dir)
+    introduced = {doc} - hub.collection_ids(kb_dir.name)
+    try:
+        await _thread(hub.mount_kb, doc, kb_dir.name, allowed_doc_ids=allowed_doc_ids)
+        vectors = await settle_worker(
+            index_native_vectors(
+                hub,
+                kb_id=kb_dir.name,
+                doc_id=doc,
+                chunks=hub.iter_chunks(doc, allowed_doc_ids=allowed_doc_ids),
+            )
+        )
+        _publish(kb_dir, {doc}, replace=False, paths={target.name: doc} if has_source else {})
+    finally:
+        discard_unpublished(hub, kb_dir, introduced)
     return {
         "material_id": material_id,
         "document_id": doc,

@@ -1001,7 +1001,14 @@ class DocumentHub:
             raise
         except OSError:
             # External-volume imports cannot share a native filesystem link.
-            shutil.copyfile(source, target)
+            with source.open("rb") as reader, Path(target).open("xb") as writer:
+                try:
+                    shutil.copyfileobj(reader, writer)
+                    writer.flush()
+                except BaseException:
+                    writer.close()
+                    Path(target).unlink(missing_ok=True)
+                    raise
 
 
 class FederatedDocuments:

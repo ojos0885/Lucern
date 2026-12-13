@@ -285,11 +285,12 @@ class DocumentAdder:
                 continue
 
             current_hash = self._get_file_hash(source_path)
-            if current_hash in ingested_hashes.values() and not allow_duplicates:
+            resolved_source = source_path.resolve()
+            # A web page can move to a hash already owned by another path.
+            web_path = resolved_source.is_relative_to(self.raw_dir.resolve() / "_web")
+            if current_hash in ingested_hashes.values() and not allow_duplicates and not web_path:
                 logger.info(f"Skipped (content already indexed): {source_path.name}")
                 continue
-
-            resolved_source = source_path.resolve()
 
             # Files already saved under raw/ (e.g. by the upload route, possibly
             # inside a folder) are indexed in place — never flattened to the
@@ -669,15 +670,27 @@ async def bind_staged_documents(kb_dir: Path, candidate: Path, files: dict[str, 
         return
 
     from deeptutor.services.doc_hub.catalog import DocumentHub
-    from deeptutor.services.doc_hub.ingest import ready_documents
+    from deeptutor.services.doc_hub.ingest import (
+        discard_unpublished,
+        read_publication,
+        settle_worker,
+    )
     from deeptutor.services.rag.vector_retrieval import index_native_vectors
 
     staged = DocumentHub.for_kb(candidate)
     live = DocumentHub.for_kb(kb_dir)
     expected = {digest[:16]: candidate / "raw" / key for key, digest in files.items()}
-    if ready_documents(candidate) != expected.keys():
-        raise RuntimeError("Incomplete staged document receipt")
-    previous = ready_documents(kb_dir)
+    publication = read_publication(candidate).writable()
+    mapping = {name: digest[:16] for name, digest in files.items()}
+    if (
+        publication.state != "ready"
+        or publication.documents != expected.keys()
+        or publication.payload.get("path_documents") != mapping
+    ):
+        raise PartialIndex(
+            mapping, (publication.payload or {}).get("path_documents", {}), "invalid receipt"
+        )
+    previous = read_publication(kb_dir).writable().documents
     mounted = live.collection_ids(kb_dir.name)
     added = set()
     try:
@@ -688,21 +701,37 @@ async def bind_staged_documents(kb_dir: Path, candidate: Path, files: dict[str, 
                 raise RuntimeError("Staged document identity changed")
             added.add(doc)
             live.mount_kb(doc, kb_dir.name)
-            await index_native_vectors(
-                live, kb_id=kb_dir.name, doc_id=doc, chunks=live.iter_chunks(doc)
+            await settle_worker(
+                index_native_vectors(
+                    live, kb_id=kb_dir.name, doc_id=doc, chunks=live.iter_chunks(doc)
+                )
             )
         yield
     except BaseException:
-        for doc in added:
-            live.detach_kb(doc, kb_dir.name)
+        discard_unpublished(live, kb_dir, added)
         raise
     # Readers are already restricted to the new verified receipt. Never
     # retire an old attachment until metadata and raw files are committed.
-    for doc in (previous & mounted) - expected.keys():
-        try:
-            live.detach_kb(doc, kb_dir.name)
-        except Exception:
-            logger.exception("Failed to retire superseded web document %s", doc)
+    try:
+        discard_unpublished(live, kb_dir, previous & mounted)
+    except Exception:
+        logger.exception("Failed to retire superseded web documents")
+
+
+class PartialIndex(RuntimeError):
+    """Staging evidence for a retry. Never treat the input list as a receipt."""
+
+    def __init__(self, expected, confirmed, state):
+        expected, confirmed = set(expected), set(confirmed)
+        self.details = {
+            "state": state,
+            "confirmed": sorted(confirmed & expected),
+            "missing": sorted(expected - confirmed),
+            "unexpected": sorted(confirmed - expected),
+        }
+        super().__init__(
+            f"Incomplete staged index ({state}): {len(confirmed & expected)}/{len(expected)} paths confirmed"
+        )
 
 
 async def add_documents(
@@ -721,7 +750,7 @@ async def add_documents(
         # The supplied paths already have their final raw-relative names.
         # The normal upload path would copy/rename them and publish progress
         # against the live KB before the caller has checked its lease.
-        from deeptutor.knowledge.indexing_run import load_run
+        from deeptutor.knowledge.indexing_run import indexing_source_key, load_run
 
         candidate = Path(base_dir) / kb_name
         if not all(
@@ -729,14 +758,37 @@ async def add_documents(
             for path in source_files
         ):
             raise ValueError("Index source outside the candidate snapshot")
-        success = await RAGService(kb_base_dir=base_dir).initialize(
-            kb_name=kb_name,
-            file_paths=source_files,
-        )
-        run = load_run(candidate)
-        if not success or (run and (run["state"] != "completed" or not run.get("usable_version"))):
-            raise RuntimeError("The staged knowledge-base index is incomplete")
-        return len(source_files)
+
+        expected = {indexing_source_key(candidate, Path(p)) for p in source_files}
+        confirmed = set()
+
+        def indexed(paths):
+            confirmed.update(indexing_source_key(candidate, Path(p)) for p in paths)
+
+        try:
+            success = await RAGService(kb_base_dir=base_dir).initialize(
+                kb_name=kb_name,
+                file_paths=source_files,
+                indexed_file_callback=indexed,
+            )
+        except Exception as exc:
+            if confirmed:
+                raise PartialIndex(expected, confirmed, "interrupted") from exc
+            raise
+        run = load_run(candidate) or {}
+        completed = {
+            key for key, doc in run.get("documents", {}).items() if doc.get("status") == "completed"
+        }
+        if (
+            not success
+            or run.get("state") != "completed"
+            or not run.get("usable_version")
+            or completed != expected
+            or confirmed != expected
+        ):
+            agreed = (confirmed & completed) | ((confirmed | completed) - expected)
+            raise PartialIndex(expected, agreed, run.get("state", "missing"))
+        return len(confirmed)
 
     from deeptutor.knowledge.manager import KnowledgeBaseManager
 

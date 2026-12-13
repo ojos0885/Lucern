@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import replace
+from contextlib import ExitStack
+from copy import deepcopy
+from dataclasses import dataclass, replace
 from datetime import datetime
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -27,16 +30,23 @@ from deeptutor.reading.material_lock import material_lock
 from deeptutor.reading.models import OutlineEntry, ReadingError
 from deeptutor.reading.smart_toc import SmartTocResult, extract_smart_toc, is_scanned_without_toc
 from deeptutor.reading.store import ReadingStore, _safe_filename
-from deeptutor.services.config.knowledge_base_config import KnowledgeBaseConfigService
+from deeptutor.services.config.vault_settings import read_kb_config, write_kb_config
 from deeptutor.services.doc_hub.catalog import DocumentHub, compute_searchable_text_ratio
 from deeptutor.services.doc_hub.ingest import (
     _cached_extraction_from_dir,
     _ensure_source_meta_ratio,
     _publish,
+    begin_publication,
+    read_publication,
+    settle_worker,
+)
+from deeptutor.services.doc_hub.ingest import (
+    ready_documents as _ready_documents,
 )
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.parsing import cache as parse_cache
 from deeptutor.services.rag.vector_retrieval import index_native_vectors
+from deeptutor.utils.vault_fields import credential_file_lock
 
 logger = logging.getLogger(__name__)
 
@@ -145,24 +155,6 @@ def _sanitize_kb_candidate(raw: str, *, fallback_doc_id: str) -> str:
     if len(cleaned) > 100:
         cleaned = cleaned[:100].rstrip(". ")
     return cleaned or f"book-{fallback_doc_id[:8]}"
-
-
-def _ready_documents(kb_dir: Path) -> set[str]:
-    receipt = kb_dir / "doc-ir-index.json"
-    if not receipt.is_file():
-        return set()
-    try:
-        payload = json.loads(receipt.read_text(encoding="utf-8"))
-        if (
-            isinstance(payload, dict)
-            and payload.get("schema") == "lucern.doc-ir.v1"
-            and payload.get("ready") is True
-            and isinstance(payload.get("documents"), list)
-        ):
-            return {str(d) for d in payload["documents"] if isinstance(d, str)}
-    except (OSError, ValueError):
-        pass
-    return set()
 
 
 def _resolve_kb_name(
@@ -484,6 +476,77 @@ def sync_account_unified_materials_to_store(
                 logger.debug("Account unified sync skipped for %s", mid, exc_info=True)
 
 
+def _json_object(path: Path) -> dict | None:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Cannot read existing {path.name}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"Invalid existing {path.name}")
+    return value
+
+
+def _validate_target(kb_dir: Path):
+    """Validate raw provider names before any normalizer can silently coerce them."""
+    from deeptutor.services.rag.factory import COMPATIBLE_NATIVE_PROVIDERS
+
+    if kb_dir.is_symlink() or kb_dir.resolve().parent != kb_dir.parent.resolve():
+        raise ValueError("Invalid knowledge base location")
+    read_publication(kb_dir).writable()
+    metadata = _json_object(kb_dir / "metadata.json")
+    config = _json_object(kb_dir.parent / "kb_config.json") or {}
+    entries = config.get("knowledge_bases", {})
+    if not isinstance(entries, dict) or not isinstance(entries.get(kb_dir.name, {}), dict):
+        raise ValueError("Invalid existing knowledge base configuration")
+    entry = entries.get(kb_dir.name, {})
+    for record in (metadata or {}, entry):
+        if (
+            str(record.get("type") or "indexed").strip().lower() != "indexed"
+            or record.get("external_path")
+            or record.get("vault_path")
+            or (record.get("path") and record["path"] != kb_dir.name)
+        ):
+            raise ValueError("Book imports require a managed, indexed knowledge base")
+        provider = str(record.get("rag_provider") or "").strip().lower()
+        if provider and provider not in COMPATIBLE_NATIVE_PROVIDERS:
+            raise ValueError("Incompatible knowledge base provider for book import")
+        for field in ("file_hashes", "vector_status"):
+            if not isinstance(record.get(field, {}), dict):
+                raise ValueError(f"Invalid knowledge base {field}")
+    return metadata, entry
+
+
+def _reserve_book_target(hub, base, digest, intent, resolved_title, existing_kbs):
+    """Remember the selected target before either the reading or KB mount."""
+    key = hashlib.sha256(json.dumps(intent, sort_keys=True).encode()).hexdigest()
+    journal = hub.root / "pending-book-imports" / f"{digest}-{key}.json"
+    with material_lock(hub.root, "book-targets"):
+        previous = _json_object(journal)
+        if previous is not None:
+            if previous.get("sha256") != digest or previous.get("intent") != intent:
+                raise ValueError("Pending book identity mismatch")
+            name = validate_knowledge_base_name(previous.get("target"))
+            if intent["kb"] and name != intent["kb"]:
+                raise ValueError("Pending book target mismatch")
+        else:
+            name = _resolve_kb_name(
+                hub,
+                base,
+                doc_id=digest[:16],
+                requested_kb_name=intent["kb"],
+                title_or_stem=resolved_title,
+                existing_kbs=existing_kbs,
+            )
+        kb_dir = base / name
+        _validate_target(kb_dir)
+        if previous is None:
+            atomic_write_json(journal, {"sha256": digest, "intent": intent, "target": name})
+        begin_publication(kb_dir)
+    return name, journal
+
+
 def _link_raw_and_mount_sync(
     hub: DocumentHub,
     kb_dir: Path,
@@ -492,98 +555,196 @@ def _link_raw_and_mount_sync(
     resolved_kb_name: str,
 ) -> Path:
     raw_dir = kb_dir / "raw"
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    raw_target = raw_dir / display_name
-    blob_path = hub.resolve_raw(doc_id)
-    with material_lock(kb_dir, "doc-ir-raw"):
-        if raw_target.exists():
+    blob = hub.resolve_raw(doc_id)
+    digest = parse_cache.source_digest_from_path(blob)
+    if digest[:16] != doc_id:
+        raise ValueError("Invalid book blob")
+    with material_lock(kb_dir, "doc-ir-publish"), material_lock(kb_dir, "doc-ir-raw"):
+        _validate_target(kb_dir)
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        if raw_dir.resolve().parent != kb_dir.resolve():
+            raise ValueError("Invalid book source directory")
+        display = Path(display_name)
+        targets = [raw_dir / display, raw_dir / f"{display.stem}-{doc_id}{display.suffix}"]
+        available = None
+        for target in targets:
+            if not target.exists():
+                available = available or target
+                continue
+            if target.is_symlink() or not target.is_file():
+                continue
             try:
-                same_blob = raw_target.samefile(blob_path)
+                same = target.samefile(blob)
             except OSError:
-                same_blob = False
-            if not same_blob:
-                raw_target = raw_dir / (
-                    f"{Path(display_name).stem}-{doc_id}{Path(display_name).suffix}"
-                )
-        if not raw_target.exists():
-            hub.link_raw(doc_id, raw_target)
-    hub.mount_kb(doc_id, resolved_kb_name)
-    return raw_target
+                same = False
+            if same or parse_cache.source_digest_from_path(target) == digest:
+                break
+        else:
+            if available is None:
+                raise ValueError("Collection contains conflicting source filenames")
+            target = available
+            hub.link_raw(doc_id, target)
+            if parse_cache.source_digest_from_path(target) != digest:
+                target.unlink()
+                raise OSError("Copied book failed verification")
+        hub.mount_kb(doc_id, resolved_kb_name)
+        return target
 
 
-def _write_kb_metadata_and_config_sync(
-    kb_base_dir: Path,
-    kb_dir: Path,
-    resolved_kb_name: str,
-    raw_filename: str,
-    *,
-    sha256: str,
-    doc_id: str,
-    readiness_state: DocReadinessState,
-    searchable_text_ratio: float,
-    toc_source: TocSource,
-    printed_page_offset: int | None,
-    outline_count: int,
-    subject_id: str | None,
-    resolved_title: str,
-    display_name: str,
-) -> None:
-    _publish(kb_dir, {doc_id}, replace=False)
+async def _book_vector_state(hub, kb_name, doc_id):
+    from deeptutor.services.parsing.progress import _redact
 
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    metadata_file = kb_dir / "metadata.json"
-    existing_kb_meta: dict[str, Any] = {}
-    if metadata_file.is_file():
-        try:
-            existing_kb_meta = json.loads(metadata_file.read_text(encoding="utf-8"))
-        except Exception:
-            existing_kb_meta = {}
-    file_hashes = dict(existing_kb_meta.get("file_hashes") or {})
-    file_hashes[raw_filename] = sha256
-    metadata_payload = {
-        **existing_kb_meta,
-        "name": resolved_kb_name,
-        "created_at": existing_kb_meta.get("created_at") or now_str,
-        "last_updated": now_str,
-        "last_indexed_at": now_str,
-        "last_indexed_count": len(file_hashes),
-        "last_indexed_action": existing_kb_meta.get("last_indexed_action") or "create",
-        "description": existing_kb_meta.get("description")
-        or f"Knowledge base: {resolved_kb_name}",
-        "version": existing_kb_meta.get("version") or "1.0",
-        "rag_provider": "native",
-        "needs_reindex": False,
-        "file_hashes": file_hashes,
-        "readiness_state": readiness_state,
-        "searchable_text_ratio": searchable_text_ratio,
-        "toc_source": toc_source,
-        "printed_page_offset": printed_page_offset,
-        "outline_count": outline_count,
-    }
-    atomic_write_json(metadata_file, metadata_payload)
-
-    config_service = KnowledgeBaseConfigService.get_instance(kb_base_dir / "kb_config.json")
-    existing_cfg = config_service.get_kb_config(resolved_kb_name)
-    kb_cfg_patch: dict[str, Any] = {
-        "path": resolved_kb_name,
-        "rag_provider": "native",
-        "status": "ready",
-        "needs_reindex": False,
-        "readiness_state": readiness_state,
-        "searchable_text_ratio": searchable_text_ratio,
-        "toc_source": toc_source,
-        "printed_page_offset": printed_page_offset,
-        "outline_count": outline_count,
-    }
-    if subject_id and subject_id.strip():
-        kb_cfg_patch["subject_id"] = subject_id.strip()
-        kb_cfg_patch["subject_source"] = "user_override"
-    elif not existing_cfg.get("subject_id"):
-        kb_cfg_patch["subject_id"] = infer_material_subject(
-            resolved_title or resolved_kb_name, [display_name]
+    chunks = await asyncio.to_thread(lambda: list(hub.iter_chunks(doc_id)))
+    state = dict(mode="no_text", expected_chunks=0, confirmed_chunks=0, last_error=None)
+    if not chunks:
+        return state
+    try:
+        result = await settle_worker(
+            index_native_vectors(
+                hub,
+                kb_id=kb_name,
+                doc_id=doc_id,
+                chunks=chunks,
+            )
         )
-        kb_cfg_patch["subject_source"] = "inferred"
-    config_service.set_kb_config(resolved_kb_name, kb_cfg_patch)
+        if result["mode"] == "lexical":
+            return {**state, "mode": "lexical"}
+        state.update(
+            mode="vector",
+            expected_chunks=len(chunks),
+            signature=result.get("signature"),
+            confirmed_chunks=result["confirmed_chunks"],
+        )
+        if state["confirmed_chunks"] != len(chunks):
+            raise ValueError("Incomplete text vectors")
+    except Exception as exc:
+        state.update(
+            mode="partial",
+            expected_chunks=len(chunks),
+            signature=getattr(exc, "signature", state.get("signature")),
+            confirmed_chunks=getattr(exc, "confirmed_chunks", state["confirmed_chunks"]),
+            last_error=_redact(str(exc) or type(exc).__name__),
+        )
+        logger.warning("Book vector indexing incomplete for %s: %s", kb_name, state["last_error"])
+    return state
+
+
+@dataclass(frozen=True)
+class _Book:
+    doc_id: str
+    digest: str
+    filename: str
+    title: str
+    subject: str
+    vectors: dict
+
+
+def _commit_library(kb_dir: Path, *, hub=None, book: _Book | None = None):
+    """Re-read and merge both library files under the same lock as the receipt."""
+    name = kb_dir.name
+    metadata_file = kb_dir / "metadata.json"
+    config_file = kb_dir.parent / "kb_config.json"
+    with (
+        material_lock(kb_dir, "doc-ir-publish"),
+        credential_file_lock(config_file),
+        ExitStack() as rollback,
+    ):
+        original, existing_entry = _validate_target(kb_dir)
+        original_config = read_kb_config(config_file)
+        config = deepcopy(original_config)
+        entry = config.setdefault("knowledge_bases", {}).setdefault(name, {})
+        if existing_entry and not entry:
+            raise ValueError("Cannot safely merge existing knowledge base configuration")
+        metadata = deepcopy(original or {})
+        paths = {}
+        if book is not None:
+            if parse_cache.source_digest_from_path(kb_dir / "raw" / book.filename) != book.digest:
+                raise ValueError("Book source changed before publication")
+            paths[book.filename] = book.doc_id
+            hashes = metadata.setdefault("file_hashes", {})
+            hashes[book.filename] = book.digest
+            if "file_hashes" in entry:
+                entry["file_hashes"][book.filename] = book.digest
+            now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            metadata.setdefault("name", name)
+            metadata.setdefault("created_at", now)
+            metadata.setdefault("description", f"Knowledge base: {name}")
+            metadata.setdefault("version", "1.0")
+            metadata.update(
+                last_updated=now,
+                last_indexed_at=now,
+                last_indexed_count=len(hashes),
+                last_indexed_action="upload" if original else "create",
+            )
+            provider = metadata.get("rag_provider") or entry.get("rag_provider") or "native"
+            if not metadata.get("rag_provider"):
+                metadata["rag_provider"] = provider
+            if not entry.get("rag_provider"):
+                entry["rag_provider"] = provider
+            entry.setdefault("path", name)
+            entry.setdefault("status", "ready")
+            if book.subject:
+                entry.update(subject_id=book.subject, subject_source="user_override")
+            elif not entry.get("subject_id"):
+                entry.update(
+                    subject_id=infer_material_subject(book.title or name, [book.filename]),
+                    subject_source="inferred",
+                )
+
+        def save_summary(receipt):
+            summary = {
+                key: receipt[key]
+                for key in (
+                    "searchable_text_ratio",
+                    "scan_ocr_required",
+                    "readiness_state",
+                    "outline_count",
+                )
+                if key in receipt
+            }
+            if len(receipt["documents"]) == 1:
+                summary.update(
+                    toc_source=receipt.get("toc_source", "none"),
+                    printed_page_offset=receipt.get("printed_page_offset"),
+                )
+            if book is not None:
+                vectors = {**entry.get("vector_status", {}), **metadata.get("vector_status", {})}
+                vectors[book.doc_id] = book.vectors
+                active = {
+                    doc: state for doc, state in vectors.items() if doc in receipt["documents"]
+                }
+                incomplete = any(state["mode"] == "partial" for state in active.values())
+                other_rebuild = any(
+                    target.get("needs_reindex") and not target.get("vector_reindex_only")
+                    for target in (metadata, entry)
+                )
+                summary.update(
+                    vector_status=active,
+                    needs_reindex=incomplete or other_rebuild,
+                    vector_reindex_only=incomplete and not other_rebuild,
+                )
+            for target in (metadata, entry):
+                if len(receipt["documents"]) > 1:
+                    target.pop("printed_page_offset", None)
+                    target.pop("toc_source", None)
+                target.update(summary)
+            if original is None:
+                rollback.callback(metadata_file.unlink, missing_ok=True)
+            else:
+                rollback.callback(atomic_write_json, metadata_file, original)
+            atomic_write_json(metadata_file, metadata)
+            rollback.callback(write_kb_config, config_file, original_config, previous=config)
+            write_kb_config(config_file, config, previous=original_config)
+
+        _publish(
+            kb_dir,
+            set(paths.values()),
+            paths=paths,
+            replace=False,
+            commit_summary=save_summary,
+            hub=hub,
+        )
+        rollback.pop_all()
 
 
 async def unified_book_ingest(
@@ -619,6 +780,9 @@ async def unified_book_ingest(
     kb_base_dir = account_paths.get_knowledge_bases_root()
     kb_base_dir.mkdir(parents=True, exist_ok=True)
     account_reading_dir = account_paths.get_reading_dir()
+    if kb_name is not None and kb_name.strip():
+        kb_name = validate_knowledge_base_name(kb_name)
+        await asyncio.to_thread(_validate_target, kb_base_dir / kb_name)
 
     already_in_hub, existing_kbs, existing_readings, existing_meta, existing_ir_rows = (
         await asyncio.to_thread(_hub_doc_state, hub, doc_id)
@@ -741,13 +905,18 @@ async def unified_book_ingest(
 
     # 3. Resolve target global KB name & account:kb:<name>
     resolved_title = (title or "").strip() or extraction.title or Path(display_name).stem
-    resolved_kb_name = _resolve_kb_name(
-        hub,
-        kb_base_dir,
-        doc_id=doc_id,
-        requested_kb_name=kb_name,
-        title_or_stem=resolved_title,
-        existing_kbs=existing_kbs,
+    if await asyncio.to_thread(parse_cache.source_digest_from_path, path) != sha256:
+        raise ValueError("Book source changed during import")
+    intent = {
+        "kb": (kb_name or "").strip(),
+        "title": (title or "").strip(),
+        "filename": display_name,
+        "subject": (subject_id or "").strip(),
+        "kind": material_kind,
+        "global": is_global_reading,
+    }
+    resolved_kb_name, pending = await asyncio.to_thread(
+        _reserve_book_target, hub, kb_base_dir, sha256, intent, resolved_title, existing_kbs
     )
     kb_id = f"account:kb:{resolved_kb_name}"
 
@@ -791,39 +960,22 @@ async def unified_book_ingest(
 
     # 5. Mount global account:kb:<name> with zero-copy hub.link_raw (off-loop)
     kb_dir = kb_base_dir / resolved_kb_name
-    raw_target = await asyncio.to_thread(
-        _link_raw_and_mount_sync,
-        hub,
-        kb_dir,
-        doc_id,
-        display_name,
-        resolved_kb_name,
+    raw_target = await settle_worker(
+        asyncio.to_thread(
+            _link_raw_and_mount_sync,
+            hub,
+            kb_dir,
+            doc_id,
+            display_name,
+            resolved_kb_name,
+        )
     )
-    try:
-        chunks = list(await asyncio.to_thread(lambda: list(hub.iter_chunks(doc_id))))
-        if chunks:
-            await index_native_vectors(hub, kb_id=resolved_kb_name, doc_id=doc_id, chunks=chunks)
-    except Exception as exc:  # noqa: BLE001
-        logger.debug("Optional vector indexing skipped for %s: %s", resolved_kb_name, exc)
+    vectors = await _book_vector_state(hub, resolved_kb_name, doc_id)
 
-    # 6. Publish receipt, metadata.json & kb_config.json (off-loop)
-    await asyncio.to_thread(
-        _write_kb_metadata_and_config_sync,
-        kb_base_dir,
-        kb_dir,
-        resolved_kb_name,
-        raw_target.name,
-        sha256=sha256,
-        doc_id=doc_id,
-        readiness_state=readiness_state,
-        searchable_text_ratio=searchable_text_ratio,
-        toc_source=toc_source,
-        printed_page_offset=printed_page_offset,
-        outline_count=len(smart_entries),
-        subject_id=subject_id,
-        resolved_title=resolved_title,
-        display_name=display_name,
-    )
+    # 6. The reservation survives any interrupted commit, including a failed receipt write.
+    book = _Book(doc_id, sha256, raw_target.name, resolved_title, intent["subject"], vectors)
+    await settle_worker(asyncio.to_thread(_commit_library, kb_dir, hub=hub, book=book))
+    pending.unlink(missing_ok=True)
 
     return UnifiedBookIngestResponse(
         doc_id=doc_id,
@@ -840,48 +992,6 @@ async def unified_book_ingest(
         outline_count=len(smart_entries),
         outline_preview=smart_entries[:50],
     )
-
-
-def _sync_kb_smart_toc_metadata(
-    kb_base_dir: Path,
-    kb_name: str,
-    *,
-    readiness_state: DocReadinessState,
-    searchable_text_ratio: float,
-    toc_source: TocSource,
-    printed_page_offset: int | None,
-    outline_count: int,
-) -> None:
-    kb_dir = kb_base_dir / kb_name
-    if not kb_dir.is_dir():
-        return
-    metadata_file = kb_dir / "metadata.json"
-    if metadata_file.is_file():
-        try:
-            existing_meta = json.loads(metadata_file.read_text(encoding="utf-8"))
-            if isinstance(existing_meta, dict):
-                existing_meta["readiness_state"] = readiness_state
-                existing_meta["searchable_text_ratio"] = searchable_text_ratio
-                existing_meta["toc_source"] = toc_source
-                existing_meta["printed_page_offset"] = printed_page_offset
-                existing_meta["outline_count"] = outline_count
-                atomic_write_json(metadata_file, existing_meta)
-        except Exception:  # noqa: BLE001
-            pass
-    try:
-        config_service = KnowledgeBaseConfigService.get_instance(kb_base_dir / "kb_config.json")
-        config_service.set_kb_config(
-            kb_name,
-            {
-                "readiness_state": readiness_state,
-                "searchable_text_ratio": searchable_text_ratio,
-                "toc_source": toc_source,
-                "printed_page_offset": printed_page_offset,
-                "outline_count": outline_count,
-            },
-        )
-    except Exception:  # noqa: BLE001
-        pass
 
 
 def _resolve_target_doc_and_pdf(
@@ -1147,15 +1257,9 @@ async def extract_smart_toc_for_target(
                     )
                     ReadingCatalogStore(store.root).register_manifest(manifest)
         for name in kb_names:
-            _sync_kb_smart_toc_metadata(
-                kb_base_dir,
-                name,
-                readiness_state=readiness_state,
-                searchable_text_ratio=searchable_text_ratio,
-                toc_source="vision_smart_toc",
-                printed_page_offset=smart_res.printed_page_offset,
-                outline_count=len(smart_entries),
-            )
+            directory = kb_base_dir / name
+            if directory.is_dir() and resolved_doc_id in _ready_documents(directory):
+                _commit_library(directory, hub=hub)
 
     await asyncio.to_thread(_sync_stores_and_kbs)
 
