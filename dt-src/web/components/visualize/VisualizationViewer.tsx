@@ -995,12 +995,12 @@ export default function VisualizationViewer({
             >
               <div className="dt-viz-fullscreen m-auto w-full max-w-[1600px]">
                 <CanvasVisualization
-          result={result}
-          visualId={visualId}
-          sessionKey={sessionKey}
-          onRequestRepair={onRequestRepair}
-          maxAutoRepairs={maxAutoRepairs}
-        />
+                  result={result}
+                  visualId={visualId}
+                  sessionKey={sessionKey}
+                  onRequestRepair={onRequestRepair}
+                  maxAutoRepairs={maxAutoRepairs}
+                />
               </div>
             </div>
           </div>,

@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 from collections import deque
 import hashlib
+import logging
 import math
 import re
 from typing import Annotated, Any, Literal, Mapping, Union
@@ -20,6 +21,8 @@ from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.models import LearningProgress
 from deeptutor.services.asset_path_resolver import resolve_asset_path
 from deeptutor.utils.latex.text_safe import iter_math_segments
+
+wb_logger = logging.getLogger(__name__)
 
 AnatomyTone = Literal["focal", "info", "ok", "risk"]
 MicroChartKind = Literal[
@@ -5174,7 +5177,10 @@ def _resolve_intl_kit_lab_block(
         if isinstance(v, (str, int, float, bool)) or v is None
     }
     try:
-        from deeptutor.learning.atlas.html_templates import TEMPLATE_BUILDERS, render_visualizer_template
+        from deeptutor.learning.atlas.html_templates import (
+            TEMPLATE_BUILDERS,
+            render_visualizer_template,
+        )
         from deeptutor.learning.atlas.kit_v2.geom_html_host import render_geom_scene_html
         from deeptutor.learning.atlas.kit_v2.i18n_en import localize_geom_scene, localize_kit_html
         from deeptutor.learning.atlas.kit_v2.scene_store import get_geom_scene
@@ -5675,9 +5681,7 @@ async def compile_ai_whiteboard_deck(
     """
     import asyncio
     import inspect
-    import logging
 
-    wb_logger = logging.getLogger(__name__)
     base_deck = await asyncio.to_thread(
         compile_whiteboard_deck,
         kp_id,

@@ -5,6 +5,7 @@ passive visual-state anti-redraw gating, and zero-pollution silent visual repair
 from __future__ import annotations
 
 import hashlib
+import logging
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -15,6 +16,7 @@ from deeptutor.agents.visualize.utils import validate_and_audit_visualization
 from deeptutor.core.context import UnifiedContext
 from deeptutor.learning.whiteboard_compiler import (
     WhiteboardLessonDeck,
+    _versioned_deck,
     audit_whiteboard_deck_layout_conflicts,
 )
 from deeptutor.learning.whiteboard_conflicts import (
@@ -425,3 +427,108 @@ class TestWhiteboard2DConflictDetector:
         deck_audit = audit_whiteboard_deck_layout_conflicts(deck, language="zh")
         assert deck_audit["conflict_count"] >= 3
         assert "svg_blk" in deck_audit["by_block"]
+
+    def test_versioned_deck_logs_svg_conflicts_without_name_error(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        overlapping_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">'
+            '<text x="40" y="60" font-size="16">Prior 0.1%</text>'
+            '<text x="44" y="62" font-size="16">Posterior 9%</text>'
+            "</svg>"
+        )
+        clean_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">'
+            '<text x="24" y="50" font-size="16">Prior</text>'
+            '<text x="200" y="120" font-size="16">Posterior</text>'
+            "</svg>"
+        )
+        deck_with_conflicts = WhiteboardLessonDeck.model_validate(
+            {
+                "deck_id": "d_raw_conflict",
+                "path_id": "p1",
+                "kp_id": "kp_overlap_regression",
+                "source_mode": "offline_compiled",
+                "estimated_minutes": 2.0,
+                "total_frames": 1,
+                "persistent_visual": {
+                    "id": "pv_svg",
+                    "kind": "diagram_svg",
+                    "svg": overlapping_svg,
+                    "caption": "持久冲突图",
+                },
+                "frames": [
+                    {
+                        "frame_id": "f1",
+                        "frame_index": 1,
+                        "lesson_phase": "p1_hook",
+                        "keypoint_zh": "冲突日志回归",
+                        "blocks": [
+                            {
+                                "id": "blk_svg",
+                                "kind": "diagram_svg",
+                                "svg": overlapping_svg,
+                                "caption": "帧内冲突图",
+                            }
+                        ],
+                        "narration": {
+                            "spoken_narration_zh": "检查几何布局。",
+                            "duration_ms": 2000,
+                            "captions": [],
+                        },
+                    }
+                ],
+            }
+        )
+        with caplog.at_level(logging.INFO, logger="deeptutor.learning.whiteboard_compiler"):
+            versioned = _versioned_deck(deck_with_conflicts, progress=None)
+
+        assert versioned.deck_id.startswith("deck:")
+        assert len(versioned.deck_id) == len("deck:") + 32
+        assert any(
+            "Whiteboard 2D SVG layout conflicts for kp=kp_overlap_regression" in rec.getMessage()
+            and "across 2 blocks" in rec.getMessage()
+            for rec in caplog.records
+        )
+
+        # Clean SVG block should version cleanly without emitting a conflict log
+        caplog.clear()
+        clean_deck = WhiteboardLessonDeck.model_validate(
+            {
+                "deck_id": "d_raw_clean",
+                "path_id": "p1",
+                "kp_id": "kp_clean_regression",
+                "source_mode": "offline_compiled",
+                "estimated_minutes": 1.0,
+                "total_frames": 1,
+                "frames": [
+                    {
+                        "frame_id": "f1",
+                        "frame_index": 1,
+                        "lesson_phase": "p1_hook",
+                        "keypoint_zh": "干净图测试",
+                        "blocks": [
+                            {
+                                "id": "blk_clean",
+                                "kind": "diagram_svg",
+                                "svg": clean_svg,
+                                "caption": "干净图",
+                            }
+                        ],
+                        "narration": {
+                            "spoken_narration_zh": "干净图示。",
+                            "duration_ms": 1500,
+                            "captions": [],
+                        },
+                    }
+                ],
+            }
+        )
+        with caplog.at_level(logging.INFO, logger="deeptutor.learning.whiteboard_compiler"):
+            clean_versioned = _versioned_deck(clean_deck, progress=None)
+
+        assert clean_versioned.deck_id.startswith("deck:")
+        assert not any(
+            "Whiteboard 2D SVG layout conflicts" in rec.getMessage()
+            for rec in caplog.records
+        )
