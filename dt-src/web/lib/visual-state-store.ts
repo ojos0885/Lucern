@@ -160,6 +160,7 @@ export function formatObservedVisualStateSummary(
 /**
  * Attach the currently observed visual slider state to a learner's outgoing message
  * unless the message already carries an explicit state tag or is a `/btw` command.
+ * Preserves full learner composer text without truncating long questions.
  */
 export function attachObservedVisualStateToPrompt(
   content: string,
@@ -169,7 +170,26 @@ export function attachObservedVisualStateToPrompt(
   if (!trimmed || !snapshot) return content;
   if (/^\/btw\b/i.test(trimmed)) return content;
   if (ALREADY_TAGGED_RE.test(trimmed)) return content;
-  return formatVisualizePromptWithState(trimmed, snapshot.state, snapshot.title || undefined);
+  return formatVisualizePromptWithState(
+    trimmed,
+    snapshot.state,
+    snapshot.title || undefined,
+    { maxTextChars: Number.POSITIVE_INFINITY },
+  );
+}
+
+/**
+ * Return true when sending `finalContent` (derived from `originalContent`) should
+ * consume & clear the active observed-state chip — covering both passively attached
+ * state AND messages already tagged via in-widget `window.sendPrompt(text, state)`.
+ */
+export function shouldConsumeObservedVisualState(
+  originalContent: string,
+  finalContent: string,
+): boolean {
+  const trimmed = String(originalContent ?? "").trim();
+  if (!trimmed || /^\/btw\b/i.test(trimmed)) return false;
+  return finalContent !== originalContent || ALREADY_TAGGED_RE.test(trimmed);
 }
 
 export function resetObservedVisualStateForTest(): void {

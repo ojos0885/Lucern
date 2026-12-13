@@ -53,6 +53,7 @@ import {
   attachObservedVisualStateToPrompt,
   clearObservedVisualState,
   getObservedVisualState,
+  shouldConsumeObservedVisualState,
 } from "@/lib/visual-state-store";
 import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
 
@@ -126,7 +127,7 @@ export function MasteryComposer({
   useEffect(() => {
     const prev = prevObservedSessionIdRef.current;
     const next = state.sessionId ?? null;
-    if (prev && prev !== next) {
+    if (prev !== next) {
       clearObservedVisualState(undefined, prev);
     }
     prevObservedSessionIdRef.current = next;
@@ -183,7 +184,10 @@ export function MasteryComposer({
           submission.persona ?? undefined,
           submission.memoryReferences,
         );
-        if (observedVisual && outgoingContent !== submission.content) {
+        if (
+          observedVisual &&
+          shouldConsumeObservedVisualState(submission.content, outgoingContent)
+        ) {
           clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
         }
       };

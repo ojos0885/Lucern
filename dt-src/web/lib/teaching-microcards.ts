@@ -54,6 +54,7 @@ const LATEX_FBR_COMMANDS = new Set([
   "forall",
   "flat",
   "fbox",
+  "frown",
   "beta",
   "begin",
   "binom",
@@ -64,6 +65,15 @@ const LATEX_FBR_COMMANDS = new Set([
   "bigr",
   "Big",
   "Bigg",
+  "bigcup",
+  "bigcap",
+  "bigoplus",
+  "bigotimes",
+  "bigvee",
+  "bigwedge",
+  "bigsqcup",
+  "bigodot",
+  "biguplus",
   "boxed",
   "bold",
   "boldsymbol",
@@ -74,10 +84,17 @@ const LATEX_FBR_COMMANDS = new Set([
   "right",
   "rightarrow",
   "Rightarrow",
+  "rightharpoonup",
+  "rightharpoondown",
+  "rightleftharpoons",
   "rho",
   "rangle",
+  "rbrace",
+  "rbrack",
   "rceil",
   "rfloor",
+  "rvert",
+  "rVert",
   "rm",
   "mathrm",
 ]);
@@ -89,6 +106,11 @@ const LATEX_NT_COMMANDS = new Set([
   "textrm",
   "texttt",
   "textsf",
+  "textnormal",
+  "textstyle",
+  "therefore",
+  "thickapprox",
+  "thinspace",
   "times",
   "theta",
   "tau",
@@ -104,18 +126,29 @@ const LATEX_NT_COMMANDS = new Set([
   "neg",
   "notin",
   "not",
+  "nless",
+  "ngtr",
+  "nleq",
+  "ngeq",
+  "nrightarrow",
+  "newline",
+  "noindent",
+  "normalsize",
   "nu",
   "ni",
   "natural",
 ]);
 
 const MANGLED_CONTROL_LATEX_REPAIRS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\x0c(rac|orall|lat|box)\b/g, "\\f$1"],
+  [/\x0c(rac|orall|lat|box|rown)\b/g, "\\f$1"],
   [
-    /\x08(eta|egin|inom|ar|ig|igg|igl|igr|oxed|old|oldsymbol|matrix|ot|ullet|mod)\b/g,
+    /\x08(eta|egin|inom|ar|ig(?:g|l|r|cup|cap|oplus|otimes|vee|wedge|sqcup|odot|uplus)?|oxed|old(?:symbol)?|matrix|ot|ullet|mod)\b/g,
     "\\b$1",
   ],
-  [/\r(ightarrow|ight|ho|angle|ceil|floor|m|athrm)\b/g, "\\r$1"],
+  [
+    /\r(ight(?:arrow|harpoonup|harpoondown|leftharpoons)?|ho|angle|brace|brack|ceil|floor|vert|Vert|m|athrm)\b/g,
+    "\\r$1",
+  ],
 ];
 
 const MATH_SPAN_RE =
@@ -189,6 +222,12 @@ function repairJsonLatexEscapes(raw: string): string {
     if (ch === "\\" && i + 1 < n) {
       const next = raw[i + 1];
       if (next === "\\") {
+        // Already-escaped backslash: preserve literal \\$ without toggling math mode
+        if (i + 2 < n && raw[i + 2] === "$") {
+          out += "\\\\$";
+          i += 3;
+          continue;
+        }
         const bracket = i + 2 < n ? raw[i + 2] : "";
         if (bracket === "(" && mathDelim === null) mathDelim = "\\(";
         else if (bracket === ")" && mathDelim === "\\(") mathDelim = null;
@@ -329,16 +368,25 @@ export function normalizeTeachingMicrocard(raw: unknown): TeachingMicrocard | nu
       .toUpperCase();
     if (!question || rawOptions.length < 2) return null;
     const options: QuickCheckOption[] = [];
+    const seenIds = new Set<string>();
     for (let i = 0; i < Math.min(4, rawOptions.length); i += 1) {
       const entry = rawOptions[i];
       if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
       const opt = entry as Record<string, unknown>;
       const label = readCleanString(opt, "label", "text");
       if (!label) continue;
-      const id =
-        typeof opt.id === "string" && opt.id.trim()
-          ? opt.id.trim().slice(0, 8)
-          : String.fromCharCode(65 + options.length);
+      const rawId = typeof opt.id === "string" ? opt.id.trim().slice(0, 8) : "";
+      let id = rawId && !seenIds.has(rawId.toUpperCase()) ? rawId : "";
+      if (!id) {
+        for (let k = options.length; k < 8; k += 1) {
+          const candidateId = String.fromCharCode(65 + k);
+          if (!seenIds.has(candidateId)) {
+            id = candidateId;
+            break;
+          }
+        }
+      }
+      seenIds.add(id.toUpperCase());
       options.push({
         id,
         label,

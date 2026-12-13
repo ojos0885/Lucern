@@ -757,6 +757,15 @@ function insertBeforeLastTag(html: string, closeTag: string, chunk: string): str
   return html.slice(0, idx) + chunk + "\n" + html.slice(idx);
 }
 
+function prependPreservingDoctype(html: string, chunk: string): string {
+  const doctypeM = /^\s*<!doctype\b[^>]*>/i.exec(html);
+  if (doctypeM) {
+    const insertAt = doctypeM.index + doctypeM[0].length;
+    return html.slice(0, insertAt) + "\n" + chunk + "\n" + html.slice(insertAt).replace(/^\r?\n/, "");
+  }
+  return chunk + "\n" + html;
+}
+
 function injectThemeHead(
   html: string,
   theme: IframeThemeSnapshot,
@@ -785,7 +794,7 @@ function injectThemeHead(
     const insertAt = headOpenM.index + headOpenM[0].length;
     return cleaned.slice(0, insertAt) + "\n  " + themeHead + cleaned.slice(insertAt);
   }
-  return themeHead + "\n" + cleaned;
+  return prependPreservingDoctype(cleaned, themeHead);
 }
 
 function injectKitAssets(html: string): string {
@@ -1299,20 +1308,55 @@ function buildBridgeScript(nonce?: string): string {
   var healthOkSent = false;
   var blankRetryTimer = 0;
 
+  function isElementVisiblyRendered(el, hasLayoutEngine) {
+    if (!el) return false;
+    try {
+      if (el.hidden) return false;
+      var style = typeof window.getComputedStyle === "function" ? window.getComputedStyle(el) : null;
+      if (style && (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")) {
+        return false;
+      }
+      if (hasLayoutEngine && el.getBoundingClientRect) {
+        var r = el.getBoundingClientRect();
+        if (r && (r.width <= 0 || r.height <= 0)) return false;
+      }
+    } catch (e) {}
+    return true;
+  }
+
   function assessMountHealth() {
     var body = document.body;
     if (!body) {
       return { ok: false, reason: "Missing document body" };
     }
+    var bodyRect = body.getBoundingClientRect ? body.getBoundingClientRect() : null;
+    var hasLayoutEngine = Boolean(bodyRect && bodyRect.width > 0);
     var contentHeight = measureRenderedContentHeight(body);
+    if (hasLayoutEngine && contentHeight <= 8) {
+      return { ok: false, reason: "Widget collapsed to zero height" };
+    }
     var visibleText = extractVisibleBodyText(body);
     var svgs = body.querySelectorAll("svg");
     var hasDrawableSvg = false;
     for (var s = 0; s < svgs.length; s++) {
-      if (svgs[s].querySelector("path, circle, rect, line, polygon, polyline, ellipse, text, use, image")) {
+      var svgEl = svgs[s];
+      if (
+        svgEl.hasAttribute("data-lucern-defs") ||
+        svgEl.getAttribute("aria-hidden") === "true" ||
+        !isElementVisiblyRendered(svgEl, hasLayoutEngine)
+      ) {
+        continue;
+      }
+      var primitives = svgEl.querySelectorAll("path, circle, rect, line, polygon, polyline, ellipse, text, use, image");
+      for (var pr = 0; pr < primitives.length; pr++) {
+        var node = primitives[pr];
+        if (node.closest && node.closest("defs, symbol, clipPath, mask, pattern, marker")) {
+          continue;
+        }
         hasDrawableSvg = true;
         break;
       }
+      if (hasDrawableSvg) break;
     }
     var canvases = body.querySelectorAll("canvas");
     var hasLiveCanvas = false;
@@ -1322,7 +1366,16 @@ function buildBridgeScript(nonce?: string): string {
         break;
       }
     }
-    var hasControls = Boolean(body.querySelector("input, select, button, table, img"));
+    var controlEls = body.querySelectorAll("input, select, button, table, img");
+    var hasControls = false;
+    for (var ci = 0; ci < controlEls.length; ci++) {
+      var ctrl = controlEls[ci];
+      if ((ctrl.type || "").toLowerCase() === "hidden") continue;
+      if (isElementVisiblyRendered(ctrl, hasLayoutEngine)) {
+        hasControls = true;
+        break;
+      }
+    }
     if (contentHeight <= 8 && !hasDrawableSvg && !hasLiveCanvas && !hasControls && visibleText.length < 2) {
       return { ok: false, reason: "Widget collapsed to zero height" };
     }
@@ -1427,7 +1480,7 @@ function injectEarlyHealth(html: string, nonce?: string): string {
     const insertAt = htmlOpenM.index + htmlOpenM[0].length;
     return html.slice(0, insertAt) + "\n" + script + html.slice(insertAt);
   }
-  return script + "\n" + html;
+  return prependPreservingDoctype(html, script);
 }
 
 function injectBridge(html: string, nonce?: string): string {

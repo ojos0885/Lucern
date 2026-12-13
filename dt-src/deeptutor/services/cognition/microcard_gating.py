@@ -36,8 +36,9 @@ MICROCARD_CAPABILITIES: frozenset[str] = frozenset(
 )
 
 _DIRECT_ESCAPE_RE = re.compile(
-    r"(?:别绕弯子|不要绕弯|直接给(?:我)?(?:完整)?(?:答案|解|结论|步骤)|"
-    r"直接告诉(?:我)?|直接说答案|快点给答案|急着交|马上考试|明天就考|两小时后考试|"
+    r"(?:别绕弯子|不要绕弯|别废话.{0,12}(?:答案|结论|结果|步骤)|"
+    r"直接给(?:我)?(?:个|一个)?(?:完整)?(?:答案|解|结论|步骤|结果)|"
+    r"直接告诉(?:我)?|直接说(?:答案|结论)|先直接说结论|快点给答案|急着交|马上考试|明天就考|两小时后考试|"
     r"不用引导|不要追问|别卖关子|直接出结果|"
     r"\b(?:just\s+give\s+me\s+(?:the\s+)?(?:direct\s+)?(?:answer|solution|result)|"
     r"skip\s+(?:the\s+)?(?:hints?|socratic|questions?)|"
@@ -49,7 +50,8 @@ _DIRECT_ESCAPE_RE = re.compile(
 _CARD_OPT_OUT_RE = re.compile(
     r"(?:不要(?:发|给|出|加|用)?(?:微?卡片|小测|翻面卡|对照卡|测验卡)|"
     r"别(?:发|给|出|加|用)?(?:微?卡片|小测|翻面卡|对照卡)|"
-    r"纯文字|只用(?:文字|一句话|两句话|三句话|几句话)|(?:一句话|两句话|三句话)(?:就行|概括|总结|回答|说明)|"
+    r"纯文字|只用(?:文字|一句话|两句话|三句话|几句话)|"
+    r"用?(?:一句话|两句话|三句话)(?:就行|概括|总结|回答|说明|说说|介绍|讲讲)|"
     r"\b(?:plain\s+)?text\s+only\b|\bno\s+(?:micro)?cards?\b)",
     re.IGNORECASE,
 )
@@ -95,6 +97,7 @@ _LATEX_FBR_COMMANDS: frozenset[str] = frozenset(
         "forall",
         "flat",
         "fbox",
+        "frown",
         "beta",
         "begin",
         "binom",
@@ -105,6 +108,15 @@ _LATEX_FBR_COMMANDS: frozenset[str] = frozenset(
         "bigr",
         "Big",
         "Bigg",
+        "bigcup",
+        "bigcap",
+        "bigoplus",
+        "bigotimes",
+        "bigvee",
+        "bigwedge",
+        "bigsqcup",
+        "bigodot",
+        "biguplus",
         "boxed",
         "bold",
         "boldsymbol",
@@ -115,10 +127,17 @@ _LATEX_FBR_COMMANDS: frozenset[str] = frozenset(
         "right",
         "rightarrow",
         "Rightarrow",
+        "rightharpoonup",
+        "rightharpoondown",
+        "rightleftharpoons",
         "rho",
         "rangle",
+        "rbrace",
+        "rbrack",
         "rceil",
         "rfloor",
+        "rvert",
+        "rVert",
         "rm",
         "mathrm",
     }
@@ -132,6 +151,11 @@ _LATEX_NT_COMMANDS: frozenset[str] = frozenset(
         "textrm",
         "texttt",
         "textsf",
+        "textnormal",
+        "textstyle",
+        "therefore",
+        "thickapprox",
+        "thinspace",
         "times",
         "theta",
         "tau",
@@ -147,6 +171,14 @@ _LATEX_NT_COMMANDS: frozenset[str] = frozenset(
         "neg",
         "notin",
         "not",
+        "nless",
+        "ngtr",
+        "nleq",
+        "ngeq",
+        "nrightarrow",
+        "newline",
+        "noindent",
+        "normalsize",
         "nu",
         "ni",
         "natural",
@@ -154,14 +186,20 @@ _LATEX_NT_COMMANDS: frozenset[str] = frozenset(
 )
 
 _MANGLED_CONTROL_LATEX_REPAIRS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\x0c(rac|orall|lat|box)\b"), r"\\f\1"),
+    (re.compile(r"\x0c(rac|orall|lat|box|rown)\b"), r"\\f\1"),
     (
         re.compile(
-            r"\x08(eta|egin|inom|ar|ig|igg|igl|igr|oxed|old|oldsymbol|matrix|ot|ullet|mod)\b"
+            r"\x08(eta|egin|inom|ar|ig(?:g|l|r|cup|cap|oplus|otimes|vee|wedge|sqcup|odot|uplus)?|"
+            r"oxed|old(?:symbol)?|matrix|ot|ullet|mod)\b"
         ),
         r"\\b\1",
     ),
-    (re.compile(r"\r(ightarrow|ight|ho|angle|ceil|floor|m|athrm)\b"), r"\\r\1"),
+    (
+        re.compile(
+            r"\r(ight(?:arrow|harpoonup|harpoondown|leftharpoons)?|ho|angle|brace|brack|ceil|floor|vert|Vert|m|athrm)\b"
+        ),
+        r"\\r\1",
+    ),
 )
 
 
@@ -391,7 +429,12 @@ def _repair_json_latex_escapes(raw: str) -> str:
         if ch == "\\" and i + 1 < n:
             nxt = raw[i + 1]
             if nxt == "\\":
-                # Already-escaped backslash: check for \\( \\) \\[ \\] math delimiters
+                # Already-escaped backslash: preserve literal \\$ without toggling math mode
+                if i + 2 < n and raw[i + 2] == "$":
+                    out.append("\\\\$")
+                    i += 3
+                    continue
+                # Check for \\( \\) \\[ \\] math delimiters
                 if i + 2 < n and raw[i + 2] in "()[]":
                     bracket = raw[i + 2]
                     if bracket == "(" and math_delim is None:
@@ -521,13 +564,22 @@ def _parse_card_json(raw: str) -> dict[str, Any] | None:
         if not question or not isinstance(raw_opts, list):
             return None
         options: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
         for idx, item in enumerate(raw_opts[:4]):
             if not isinstance(item, dict):
                 continue
             label = str(item.get("label") or item.get("text") or "").strip()
             if not label:
                 continue
-            opt_id = str(item.get("id") or chr(ord("A") + idx)).strip()
+            raw_opt_id = str(item.get("id") or "").strip()[:8]
+            opt_id = raw_opt_id if raw_opt_id and raw_opt_id.upper() not in seen_ids else ""
+            if not opt_id:
+                for letter_idx in range(idx, 8):
+                    candidate_id = chr(ord("A") + letter_idx)
+                    if candidate_id not in seen_ids:
+                        opt_id = candidate_id
+                        break
+            seen_ids.add(opt_id.upper())
             options.append(
                 {
                     "id": opt_id,

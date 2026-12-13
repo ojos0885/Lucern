@@ -5539,6 +5539,7 @@ def compile_international_whiteboard_deck(kc_id: str) -> WhiteboardLessonDeck | 
         feynman_intuition_zh=_resolve_feynman_intuition(feynman, fallback=kc_en, is_intl=True),
         suggested_questions_zh=_build_suggested_questions(kc_en, feynman, is_intl=True),
     )
+    _log_whiteboard_svg_conflicts(deck, language="en")
     return enrich_whiteboard_deck_audio(deck)
 
 
@@ -5555,10 +5556,12 @@ def restore_whiteboard_progress(
     return deck.model_copy(update={"familiar_progress": familiar, "last_frame_id": last})
 
 
-def _versioned_deck(
-    deck: WhiteboardLessonDeck, progress: LearningProgress | None
-) -> WhiteboardLessonDeck:
-    # Deterministic 2D layout conflict audit for any compiled diagram_svg blocks.
+def _log_whiteboard_svg_conflicts(
+    deck: WhiteboardLessonDeck,
+    *,
+    language: str = "zh",
+) -> None:
+    """Log deterministic 2D SVG layout conflicts when a compiled deck contains diagram_svg blocks."""
     has_svg_blocks = (
         deck.persistent_visual is not None
         and getattr(deck.persistent_visual, "kind", "") == "diagram_svg"
@@ -5567,15 +5570,22 @@ def _versioned_deck(
         for frame in deck.frames
         for block in frame.blocks
     )
-    if has_svg_blocks:
-        audit = audit_whiteboard_deck_layout_conflicts(deck, language="zh")
-        if audit["conflict_count"] > 0:
-            wb_logger.info(
-                "Whiteboard 2D SVG layout conflicts for kp=%s (%d conflicts across %d blocks)",
-                deck.kp_id,
-                audit["conflict_count"],
-                len(audit["by_block"]),
-            )
+    if not has_svg_blocks:
+        return
+    audit = audit_whiteboard_deck_layout_conflicts(deck, language=language)
+    if audit["conflict_count"] > 0:
+        wb_logger.info(
+            "Whiteboard 2D SVG layout conflicts for kp=%s (%d conflicts across %d blocks)",
+            deck.kp_id,
+            audit["conflict_count"],
+            len(audit["by_block"]),
+        )
+
+
+def _versioned_deck(
+    deck: WhiteboardLessonDeck, progress: LearningProgress | None
+) -> WhiteboardLessonDeck:
+    _log_whiteboard_svg_conflicts(deck, language="zh")
     # No per-user resume data or machine-dependent audio URLs in the content identity.
     content = deck.model_dump_json(exclude={
         "deck_id": True, "last_frame_id": True, "familiar_progress": True,

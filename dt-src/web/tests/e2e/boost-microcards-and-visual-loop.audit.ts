@@ -302,6 +302,17 @@ const BLANK_CANVAS_WIDGET_HTML = `<!doctype html>
 </body>
 </html>`;
 
+const BLANK_KIT_WIDGET_HTML = `<!doctype html>
+<html lang="zh-CN" data-lucern-kit>
+<head><meta charset="utf-8" /></head>
+<body style="margin:0;padding:0;background:#faf9f6;">
+  <div id="kit-empty"></div>
+  <script>
+    /* demo_blank_kit_bug: lucern-kit widget with hidden data-lucern-defs SVG only */
+  </script>
+</body>
+</html>`;
+
 const MICROCARDS_ASSISTANT_MARKDOWN = [
   "拉格朗日中值定理要求函数在闭区间 $[a,b]$ 上连续、**并且在开区间 $(a,b)$ 内处处可导**。对 $f(x)=|x|$ 来说，虽然它在 $[-1,1]$ 上连续，但在 $x=0$ 处形成尖点，左导数 $-1 \\neq$ 右导数 $+1$，因此找不到切线斜率等于割线斜率 $0$ 的中值点。",
   "",
@@ -761,7 +772,8 @@ test.describe("Lucern v1.2.0 Boost Real Chromium E2E Proof", () => {
         const excerpt = String(body.context_excerpt ?? "");
         if (
           excerpt.includes("demo_widget_runtime_crash") ||
-          excerpt.includes("demo_blank_canvas_bug")
+          excerpt.includes("demo_blank_canvas_bug") ||
+          excerpt.includes("demo_blank_kit_bug")
         ) {
           return {
             status: 200,
@@ -821,6 +833,13 @@ test.describe("Lucern v1.2.0 Boost Real Chromium E2E Proof", () => {
               offset: 32,
               timestamp: 1700000013,
             }),
+            ...buildInlineVisualEvents({
+              callId: "call_self_heal_blank_kit",
+              title: "空 Kit 微件（忽略隐藏 defs SVG 并触发单次自愈）",
+              html: BLANK_KIT_WIDGET_HTML,
+              offset: 36,
+              timestamp: 1700000014,
+            }),
           ],
           attachments: [],
           metadata: {},
@@ -836,7 +855,7 @@ test.describe("Lucern v1.2.0 Boost Real Chromium E2E Proof", () => {
     await page.goto(`/chat/${SELF_HEAL_SESSION_ID}`, { waitUntil: "domcontentloaded" });
 
     const cards = page.getByTestId("inline-visual-card");
-    await expect(cards).toHaveCount(3, { timeout: 15_000 });
+    await expect(cards).toHaveCount(4, { timeout: 15_000 });
 
     // Card 1: self-healed cleanly on attempt 1 -> renders repaired interactive widget + badge
     const firstCard = cards.nth(0);
@@ -865,6 +884,15 @@ test.describe("Lucern v1.2.0 Boost Real Chromium E2E Proof", () => {
       thirdCard.frameLocator("iframe").locator("#repaired-root"),
     ).toBeVisible({ timeout: 10_000 });
 
+    // Card 4: empty lucern-kit widget (with injected hidden data-lucern-defs <svg>) triggers blank_render -> single silent self-heal!
+    const fourthCard = cards.nth(3);
+    await expect(fourthCard.getByTestId("viz-self-healed-badge")).toBeVisible({
+      timeout: 12_000,
+    });
+    await expect(
+      fourthCard.frameLocator("iframe").locator("#repaired-root"),
+    ).toBeVisible({ timeout: 10_000 });
+
     // Give a brief settle window to prove NO retry loop fires
     await page.waitForTimeout(800);
     const card2Repairs = repairRequests.filter((r) =>
@@ -873,9 +901,14 @@ test.describe("Lucern v1.2.0 Boost Real Chromium E2E Proof", () => {
     const card3Repairs = repairRequests.filter((r) =>
       String(r.context_excerpt ?? "").includes("demo_blank_canvas_bug"),
     );
+    const card4Repairs = repairRequests.filter((r) =>
+      String(r.context_excerpt ?? "").includes("demo_blank_kit_bug"),
+    );
     expect(card2Repairs.length).toBe(1);
     expect(card3Repairs.length).toBe(1);
+    expect(card4Repairs.length).toBe(1);
     expect(String(card3Repairs[0]?.question ?? "")).toContain("blank_render");
+    expect(String(card4Repairs[0]?.question ?? "")).toContain("blank_render");
     expect(repairRequests.every((r) => r.frame_id === "__lucern_visual_repair__")).toBe(true);
 
     await firstCard.scrollIntoViewIfNeeded();

@@ -1167,12 +1167,13 @@ function WhiteboardLesson({
 
   const handleResumeNarration = useCallback(() => {
     setInlineQaWasPlaying(false);
+    setInterruptPaused(false);
     setNarrationResumeSignal((n) => n + 1);
   }, []);
 
   const handleSubmitInlineInterruptQa = useCallback(
     async (rawQuestion: string) => {
-      const q = rawQuestion.trim();
+      const q = rawQuestion.trim().slice(0, 1000);
       if (!q || !currentFrame || inlineQaAsking) return;
       if (narrationPlaying) {
         setInlineQaWasPlaying(true);

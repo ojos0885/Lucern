@@ -247,25 +247,42 @@ def segments_intersect(
 
 
 def line_crosses_bbox(line: LineSeg, b: BBox, *, inset: float = 0.0) -> bool:
-    """Return True if ``line`` enters or crosses through ``b``."""
-    if point_in_rect(line.x1, line.y1, b, inset=inset) or point_in_rect(
-        line.x2, line.y2, b, inset=inset
+    """Return True if ``line`` enters or crosses through ``b`` (Liang-Barsky AABB clip)."""
+    eff_inset = inset if (b.w > 2 * inset and b.h > 2 * inset) else 0.0
+    x0 = b.x + eff_inset
+    y0 = b.y + eff_inset
+    x1 = b.x + b.w - eff_inset
+    y1 = b.y + b.h - eff_inset
+    if (x0 <= line.x1 <= x1 and y0 <= line.y1 <= y1) or (
+        x0 <= line.x2 <= x1 and y0 <= line.y2 <= y1
     ):
         return True
-    x0 = b.x + inset if b.w > 2 * inset else b.x
-    y0 = b.y + inset if b.h > 2 * inset else b.y
-    x1 = b.x + b.w - inset if b.w > 2 * inset else b.x + b.w
-    y1 = b.y + b.h - inset if b.h > 2 * inset else b.y + b.h
-    edges = (
-        (x0, y0, x1, y0),
-        (x1, y0, x1, y1),
-        (x1, y1, x0, y1),
-        (x0, y1, x0, y0),
-    )
-    for ex1, ey1, ex2, ey2 in edges:
-        if segments_intersect(line.x1, line.y1, line.x2, line.y2, ex1, ey1, ex2, ey2):
-            return True
-    return False
+
+    dx = line.x2 - line.x1
+    dy = line.y2 - line.y1
+    t0, t1 = 0.0, 1.0
+    for p, q in (
+        (-dx, line.x1 - x0),
+        (dx, x1 - line.x1),
+        (-dy, line.y1 - y0),
+        (dy, y1 - line.y1),
+    ):
+        if p == 0.0:
+            if q < 0.0:
+                return False
+        else:
+            t = q / p
+            if p < 0.0:
+                if t > t1:
+                    return False
+                if t > t0:
+                    t0 = t
+            else:
+                if t < t0:
+                    return False
+                if t < t1:
+                    t1 = t
+    return t0 < t1
 
 
 def build_whiteboard_conflicts_summary(
@@ -630,13 +647,42 @@ def _svg_fill_is_none(el: Any) -> bool:
     return fill in {"none", "transparent"}
 
 
+def _parse_svg_length(
+    value: Any,
+    *,
+    reference: float | None = None,
+    default: float | None = None,
+) -> float | None:
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            return default
+        if stripped.endswith("%"):
+            if reference is None:
+                return default
+            pct = _parse_float(stripped[:-1])
+            return (pct / 100.0) * reference if pct is not None else default
+        return _parse_float(stripped, default)
+    return default
+
+
 def _parse_svg_viewbox(root: Any) -> tuple[float, float, float, float]:
     vb = str(root.attrib.get("viewBox") or "").strip()
     nums = [float(m.group(0)) for m in _NUM_RE.finditer(vb)]
     if len(nums) >= 4 and nums[2] > 0 and nums[3] > 0:
         return nums[0], nums[1], nums[2], nums[3]
-    w = _parse_float(root.attrib.get("width"), DEFAULT_CANVAS_WIDTH) or DEFAULT_CANVAS_WIDTH
-    h = _parse_float(root.attrib.get("height"), DEFAULT_CANVAS_HEIGHT) or DEFAULT_CANVAS_HEIGHT
+    w = (
+        _parse_svg_length(root.attrib.get("width"), reference=None, default=DEFAULT_CANVAS_WIDTH)
+        or DEFAULT_CANVAS_WIDTH
+    )
+    h = (
+        _parse_svg_length(root.attrib.get("height"), reference=None, default=DEFAULT_CANVAS_HEIGHT)
+        or DEFAULT_CANVAS_HEIGHT
+    )
     return 0.0, 0.0, max(1.0, w), max(1.0, h)
 
 
@@ -711,8 +757,8 @@ def _scan_single_svg_root(
 
         if tag == "text":
             full_text = "".join(node.itertext()).strip()
-            x = _parse_float(node.attrib.get("x"))
-            y = _parse_float(node.attrib.get("y"))
+            x = _parse_svg_length(node.attrib.get("x"), reference=vb_w)
+            y = _parse_svg_length(node.attrib.get("y"), reference=vb_h)
             if full_text and x is not None and y is not None:
                 font_size = _svg_attr_or_style_float(node, "font-size", _FONT_SIZE_STYLE_RE, 14.0)
                 tspans = [
@@ -745,10 +791,10 @@ def _scan_single_svg_root(
             return
 
         if tag == "rect":
-            x = _parse_float(node.attrib.get("x"), 0.0) or 0.0
-            y = _parse_float(node.attrib.get("y"), 0.0) or 0.0
-            w = _parse_float(node.attrib.get("width"))
-            h = _parse_float(node.attrib.get("height"))
+            x = _parse_svg_length(node.attrib.get("x"), reference=vb_w, default=0.0) or 0.0
+            y = _parse_svg_length(node.attrib.get("y"), reference=vb_h, default=0.0) or 0.0
+            w = _parse_svg_length(node.attrib.get("width"), reference=vb_w)
+            h = _parse_svg_length(node.attrib.get("height"), reference=vb_h)
             if w and h and w > 0 and h > 0:
                 area = w * h
                 # Ignore full-canvas backdrops and transparent framing boxes
@@ -765,9 +811,9 @@ def _scan_single_svg_root(
                         )
                     )
         elif tag == "circle":
-            cx = _parse_float(node.attrib.get("cx"))
-            cy = _parse_float(node.attrib.get("cy"))
-            r = _parse_float(node.attrib.get("r"))
+            cx = _parse_svg_length(node.attrib.get("cx"), reference=vb_w)
+            cy = _parse_svg_length(node.attrib.get("cy"), reference=vb_h)
+            r = _parse_svg_length(node.attrib.get("r"), reference=min(vb_w, vb_h))
             if cx is not None and cy is not None and r is not None and r > 5.0 and not _svg_fill_is_none(node):
                 shape_boxes.append(
                     BBox(
@@ -781,10 +827,10 @@ def _scan_single_svg_root(
                     )
                 )
         elif tag == "ellipse":
-            cx = _parse_float(node.attrib.get("cx"))
-            cy = _parse_float(node.attrib.get("cy"))
-            rx = _parse_float(node.attrib.get("rx"))
-            ry = _parse_float(node.attrib.get("ry"))
+            cx = _parse_svg_length(node.attrib.get("cx"), reference=vb_w)
+            cy = _parse_svg_length(node.attrib.get("cy"), reference=vb_h)
+            rx = _parse_svg_length(node.attrib.get("rx"), reference=vb_w)
+            ry = _parse_svg_length(node.attrib.get("ry"), reference=vb_h)
             if None not in (cx, cy, rx, ry) and float(rx) > 5.0 and float(ry) > 5.0 and not _svg_fill_is_none(node):  # type: ignore[arg-type]
                 shape_boxes.append(
                     BBox(
@@ -798,10 +844,10 @@ def _scan_single_svg_root(
                     )
                 )
         elif tag == "line":
-            x1 = _parse_float(node.attrib.get("x1"))
-            y1 = _parse_float(node.attrib.get("y1"))
-            x2 = _parse_float(node.attrib.get("x2"))
-            y2 = _parse_float(node.attrib.get("y2"))
+            x1 = _parse_svg_length(node.attrib.get("x1"), reference=vb_w)
+            y1 = _parse_svg_length(node.attrib.get("y1"), reference=vb_h)
+            x2 = _parse_svg_length(node.attrib.get("x2"), reference=vb_w)
+            y2 = _parse_svg_length(node.attrib.get("y2"), reference=vb_h)
             opacity = _svg_attr_or_style_float(node, "opacity", _OPACITY_STYLE_RE, 1.0)
             is_grid = bool(node.attrib.get("stroke-dasharray")) and opacity <= 0.45
             if None not in (x1, y1, x2, y2) and not is_grid and opacity >= 0.35:

@@ -914,7 +914,7 @@ async def _handle_visual_runtime_repair(
     )
     user_prompt = (
         f"Repair request:\n{question}\n\n"
-        f"Broken widget snippet / context:\n{str(context_excerpt or '').strip()[:2900]}\n\n"
+        f"Broken widget snippet / context:\n{str(context_excerpt or '').strip()[:3000]}\n\n"
         "Return ONLY the complete repaired HTML document."
     )
     try:

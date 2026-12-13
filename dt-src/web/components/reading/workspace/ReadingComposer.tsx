@@ -45,6 +45,7 @@ import {
   attachObservedVisualStateToPrompt,
   clearObservedVisualState,
   getObservedVisualState,
+  shouldConsumeObservedVisualState,
 } from "@/lib/visual-state-store";
 import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
 import type { ReadingLibraryMaterial } from "@/lib/reading-workspace-api";
@@ -140,7 +141,7 @@ export function ReadingComposer({
   useEffect(() => {
     const prev = prevObservedSessionIdRef.current;
     const next = state.sessionId ?? null;
-    if (prev && prev !== next) {
+    if (prev !== next) {
       clearObservedVisualState(undefined, prev);
     }
     prevObservedSessionIdRef.current = next;
@@ -287,7 +288,10 @@ export function ReadingComposer({
           submission.persona ?? undefined,
           submission.memoryReferences,
         );
-        if (observedVisual && outgoingContent !== submission.content) {
+        if (
+          observedVisual &&
+          shouldConsumeObservedVisualState(submission.content, outgoingContent)
+        ) {
           clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
         }
         onSent();

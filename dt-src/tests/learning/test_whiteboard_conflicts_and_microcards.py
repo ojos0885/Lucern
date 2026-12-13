@@ -98,6 +98,9 @@ class TestMicrocardGatingAndPersistence:
             ),
             ("大数定律的证明在教材第几页？", "frontier", False, "disabled_lookup"),
             ("不要微卡片，纯文字讲一下特征值。", "frontier", False, "disabled_user_opt_out"),
+            ("别废话，给我最终结果", "frontier", False, "disabled_direct_escape"),
+            ("直接给个结论就行", "frontier", False, "disabled_direct_escape"),
+            ("用三句话说说《红楼梦》的主题", "frontier", False, "disabled_user_opt_out"),
             ("为什么 f(x)=|x| 在 0 点不可导？", "local_7b_14b", False, "disabled_local_tier"),
         ],
     )
@@ -197,6 +200,25 @@ class TestMicrocardGatingAndPersistence:
         assert [c["type"] for c in alias_cards] == ["misconception", "stop_think", "quick_check"]
         assert alias_cards[2]["options"][1]["correct"] is True
         assert alias_cards[2]["options"][0]["correct"] is False
+
+        # Extended LaTeX commands (\therefore, \bigcup, \rbrace, \textstyle),
+        # escaped currency \\$ before math, and duplicate quick_check option IDs
+        hardened_md = (
+            "```lucern-card\n"
+            r'{"type":"misconception","trap":"Cost is \\$100 and $x \neq 0$","truth":"$\therefore x \in \bigcup A_i \rbrace \textstyle \sum$"}'
+            "\n```\n"
+            "```lucern-card\n"
+            '{"type":"quick_check","question":"Dup ID test","options":['
+            '{"id":"A","label":"opt 1","correct":false,"feedback":"wrong"},'
+            '{"id":"A","label":"opt 2","correct":true,"feedback":"right"}]}'
+            "\n```"
+        )
+        hardened_cards = extract_teaching_microcards(hardened_md)
+        assert len(hardened_cards) == 2
+        assert r"\neq" in hardened_cards[0]["trap"]
+        for cmd in (r"\therefore", r"\bigcup", r"\rbrace", r"\textstyle", r"\sum"):
+            assert cmd in hardened_cards[0]["truth"]
+        assert [o["id"] for o in hardened_cards[1]["options"]] == ["A", "B"]
 
     def test_kv_cache_zone_a_stays_invariant_with_microcards_runtime_snapshot(self) -> None:
         pipeline = _make_offline_pipeline("zh")
@@ -319,6 +341,13 @@ class TestWhiteboard2DConflictDetector:
 
         seg = LineSeg("l1", "arrow", 50, 140, 350, 140)
         assert line_crosses_bbox(seg, a) is True
+        # Diagonal line slicing straight through box center via opposite corners
+        square = BBox("sq", "shape", "Square", 100, 100, 100, 100)
+        diag_seg = LineSeg("d1", "arrow", 50, 50, 250, 250)
+        assert line_crosses_bbox(diag_seg, square) is True
+        # Single-point exterior corner graze must NOT false-positive
+        graze_seg = LineSeg("g1", "line", 50, 150, 150, 50)
+        assert line_crosses_bbox(graze_seg, square) is False
         far_seg = LineSeg("l2", "line", 50, 20, 350, 20)
         assert line_crosses_bbox(far_seg, a) is False
 
@@ -386,6 +415,23 @@ class TestWhiteboard2DConflictDetector:
             {c.kind for c in multi_report.conflicts}
         )
         assert multi_report.canvas_width == 360.0
+
+        # Percentage width/height backdrop (100% x 100%) and responsive root width="100%" produce 0 false positives
+        pct_backdrop_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">'
+            '<rect x="0" y="0" width="100%" height="100%" fill="#faf9f6"/>'
+            '<rect x="10" y="10" width="80" height="80" fill="#ffffff"/>'
+            "</svg>"
+        )
+        assert detect_svg_layout_conflicts(pct_backdrop_svg).conflicts == ()
+        pct_root_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="300">'
+            '<text x="200" y="50" font-size="16">Hello</text>'
+            "</svg>"
+        )
+        pct_root_rep = detect_svg_layout_conflicts(pct_root_svg)
+        assert pct_root_rep.canvas_width == 1000.0
+        assert pct_root_rep.conflicts == ()
 
         # validate_and_audit_visualization surfaces 2D conflict warnings
         audit = validate_and_audit_visualization("svg", bad_svg)
@@ -530,5 +576,52 @@ class TestWhiteboard2DConflictDetector:
         assert clean_versioned.deck_id.startswith("deck:")
         assert not any(
             "Whiteboard 2D SVG layout conflicts" in rec.getMessage()
+            for rec in caplog.records
+        )
+
+    def test_compile_international_whiteboard_deck_audits_svg_conflicts(
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        import deeptutor.learning.whiteboard_compiler as wc_mod
+
+        overlapping_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">'
+            "<title>MVT Diagram</title><desc>Secant and tangent diagram</desc>"
+            '<rect x="0" y="0" width="360" height="180" fill="#faf9f6"/>'
+            '<path d="M 30 140 Q 180 20 330 140" fill="none" stroke="#1e1b18" stroke-width="2"/>'
+            '<line x1="20" y1="54" x2="220" y2="54" stroke="#a84b18" stroke-width="2"/>'
+            '<circle cx="180" cy="80" r="4" fill="#a84b18"/>'
+            '<text x="40" y="60" font-size="16" fill="#1e1b18">Secant Slope</text>'
+            '<rect x="310" y="140" width="80" height="60" fill="#ffffff" stroke="#1e1b18"/>'
+            "</svg>"
+        )
+        fake_record = {
+            "course_id": "ap_calc",
+            "unit_id": "u1",
+            "kc_en": "Mean Value Theorem",
+            "course_en": "AP Calculus",
+            "unit_en": "Derivatives",
+            "diagram_svg": overlapping_svg,
+            "frames": [
+                {
+                    "frame_id": "f1",
+                    "keypoint_en": "Secant equals tangent",
+                    "spoken_narration_en": "Check the slope.",
+                }
+            ],
+        }
+        monkeypatch.setattr(
+            wc_mod.offline_tutor_store,
+            "get_international_whiteboard",
+            lambda _kc: fake_record,
+        )
+        monkeypatch.setattr(wc_mod, "enrich_whiteboard_deck_audio", lambda deck: deck)
+
+        with caplog.at_level(logging.INFO, logger="deeptutor.learning.whiteboard_compiler"):
+            intl_deck = wc_mod.compile_international_whiteboard_deck("ap_calc.mvt")
+
+        assert intl_deck is not None
+        assert any(
+            "Whiteboard 2D SVG layout conflicts for kp=ap_calc.mvt" in rec.getMessage()
             for rec in caplog.records
         )

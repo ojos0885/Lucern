@@ -88,6 +88,7 @@ import {
   attachObservedVisualStateToPrompt,
   clearObservedVisualState,
   getObservedVisualState,
+  shouldConsumeObservedVisualState,
 } from "@/lib/visual-state-store";
 import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
 import { usePageCustomization } from "@/context/PageCustomizationContext";
@@ -449,7 +450,7 @@ export default function ChatWorkspace() {
   useEffect(() => {
     const prev = prevObservedSessionIdRef.current;
     const next = state.sessionId ?? null;
-    if (prev && prev !== next) {
+    if (prev !== next) {
       clearObservedVisualState(undefined, prev);
     }
     prevObservedSessionIdRef.current = next;
@@ -2660,7 +2661,10 @@ export default function ChatWorkspace() {
         sendMessage(...send);
         setRetryingTurn(null);
       }
-      if (observedVisual && finalMessageContent !== messageContent) {
+      if (
+        observedVisual &&
+        shouldConsumeObservedVisualState(messageContent, finalMessageContent)
+      ) {
         clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
       }
       setKBs(retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy));

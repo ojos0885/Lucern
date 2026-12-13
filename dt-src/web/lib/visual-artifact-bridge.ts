@@ -93,8 +93,13 @@ export function formatVisualizePromptWithState(
   text: string,
   state?: VisualStateSnapshot,
   title?: string,
+  options?: { maxTextChars?: number },
 ): string {
-  const cleanText = String(text || "").trim().slice(0, 500);
+  const trimmedText = String(text || "").trim();
+  const maxTextChars = options?.maxTextChars ?? 500;
+  const cleanText = Number.isFinite(maxTextChars)
+    ? trimmedText.slice(0, Math.max(0, maxTextChars))
+    : trimmedText;
   if (!cleanText) return "";
   const safeState = sanitizeVisualState(state);
   if (!safeState) return cleanText;

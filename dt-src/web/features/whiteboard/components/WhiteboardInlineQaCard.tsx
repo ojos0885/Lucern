@@ -133,6 +133,7 @@ export function WhiteboardInlineQaSection({
             <input
               type="text"
               data-testid="wb-inline-qa-input"
+              maxLength={1000}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={t("whiteboard.inlineQaPlaceholder")}

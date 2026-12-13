@@ -14,6 +14,7 @@ import {
   getObservedVisualState,
   publishObservedVisualState,
   resetObservedVisualStateForTest,
+  shouldConsumeObservedVisualState,
 } from "@/lib/visual-state-store";
 import {
   buildVisualRepairBtwBody,
@@ -206,6 +207,31 @@ describe("Lucern v1.2.0 Teaching Microcards", () => {
     expect(
       truncated.every((s) => s.kind !== "markdown" || !s.content.includes("```lucern-card")),
     ).toBe(true);
+
+    // Extended LaTeX commands (\therefore, \bigcup, \rbrace, \textstyle),
+    // double-escaped currency \\$ before math, and duplicate quick_check ID deduplication
+    const hardenedSegs = parseTeachingMicrocards(
+      [
+        "```lucern-card",
+        '{"type":"misconception","trap":"Cost is \\\\$100 and $x \\neq 0$","truth":"$\\therefore x \\in \\bigcup A_i \\rbrace \\textstyle \\sum$"}',
+        "```",
+        "```lucern-card",
+        '{"type":"quick_check","question":"Dup ID","options":[{"id":"A","label":"one","correct":false,"feedback":"no"},{"id":"A","label":"two","correct":true,"feedback":"yes"}]}',
+        "```",
+      ].join("\n"),
+      { isStreaming: false },
+    );
+    expect(hardenedSegs).toHaveLength(2);
+    if (hardenedSegs[0].kind === "microcard" && hardenedSegs[0].card.type === "misconception") {
+      expect(hardenedSegs[0].card.trap).toContain("\\neq");
+      expect(hardenedSegs[0].card.truth).toContain("\\therefore");
+      expect(hardenedSegs[0].card.truth).toContain("\\bigcup");
+      expect(hardenedSegs[0].card.truth).toContain("\\rbrace");
+      expect(hardenedSegs[0].card.truth).toContain("\\textstyle");
+    }
+    if (hardenedSegs[1].kind === "microcard" && hardenedSegs[1].card.type === "quick_check") {
+      expect(hardenedSegs[1].card.options.map((o) => o.id)).toEqual(["A", "B"]);
+    }
   });
 
   it("renders Common Misconception with KaTeX and zero raw $ source leakage", () => {
@@ -304,6 +330,13 @@ describe("Lucern v1.2.0 Passive Visual State Observation Bridge", () => {
     expect(prepared).toContain("dt:visualize-health");
     expect(prepared).toContain("nonce_test_123");
     expect(prepared).toContain("window.__lucernState");
+    expect(prepared).toContain('svgEl.hasAttribute("data-lucern-defs")');
+
+    // Doctype fragments without <html>/<head> must keep <!doctype html> at offset 0
+    const fragPrepared = prepareIframeHtml("<!doctype html><div>Plain fragment</div>", undefined, "", {
+      nonce: "nonce_frag",
+    });
+    expect(fragPrepared.trimStart().toLowerCase().startsWith("<!doctype html>")).toBe(true);
   });
 
   it("captures nonce-verified passive slider state, displays removable composer chip, and attaches state without duplication", async () => {
@@ -351,11 +384,20 @@ describe("Lucern v1.2.0 Passive Visual State Observation Bridge", () => {
     expect(getObservedVisualState("sess-B")).toBeNull();
     expect(getObservedVisualState("sess-A")?.visualId).toBe("viz-bayes-1");
 
-    // Direct composer follow-up attaches active slider state cleanly and idempotently
+    // Direct composer follow-up attaches active slider state cleanly, idempotently, and WITHOUT truncating >500-char messages
     const snap = getObservedVisualState("sess-A");
     const attached = attachObservedVisualStateToPrompt("为什么调到这里还是 9%？", snap);
     expect(attached).toContain("[当前图解参数（贝叶斯后验滑块演示）: prior=0.001, fpr=0.01]");
     expect(attachObservedVisualStateToPrompt(attached, snap)).toBe(attached);
+    expect(shouldConsumeObservedVisualState("为什么调到这里还是 9%？", attached)).toBe(true);
+    expect(shouldConsumeObservedVisualState(attached, attached)).toBe(true);
+    expect(shouldConsumeObservedVisualState("/btw 什么是先验？", "/btw 什么是先验？")).toBe(false);
+
+    const longQuestion = `长问题前缀：${"这是一段详细的推导说明。".repeat(55)}结尾关键问句：为什么还是 9%？`;
+    expect(longQuestion.length).toBeGreaterThan(600);
+    const attachedLong = attachObservedVisualStateToPrompt(longQuestion, snap);
+    expect(attachedLong).toContain("结尾关键问句：为什么还是 9%？");
+    expect(attachedLong).toContain("[当前图解参数（贝叶斯后验滑块演示）: prior=0.001, fpr=0.01]");
 
     // Manual one-click clear dismisses chip
     fireEvent.click(screen.getByTestId("observed-visual-state-clear"));
