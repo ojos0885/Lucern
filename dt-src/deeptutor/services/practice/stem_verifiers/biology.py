@@ -2216,27 +2216,31 @@ def _extract_calvin_species(part: str) -> tuple[str | None, str]:
 
 
 def _check_calvin_answer(exp_raw: str, ans_raw: str, bare_checker: str, zh: bool) -> StemVerifyResult | None:
+    if len(re.findall(r"[①②③④⑤]", exp_raw)) >= 2 or len(re.findall(r"[①②③④⑤]", ans_raw)) >= 2:
+        return None
     e_parts = [p.strip() for p in re.split(r"[；;，,、&]|以及|或者|和|与|及|且|(?<![A-Za-z])and(?![A-Za-z])", _strip_latex_wrappers(exp_raw), flags=re.IGNORECASE) if p.strip()]
     a_parts = [p.strip() for p in re.split(r"[；;，,、&]|以及|或者|和|与|及|且|(?<![A-Za-z])and(?![A-Za-z])", _strip_latex_wrappers(ans_raw), flags=re.IGNORECASE) if p.strip()]
     valid = {"up", "down", "left", "right", "down_left", "up_right"}
-    if len(e_parts) >= 2 and len(e_parts) == len(a_parts):
-        e_items = [_extract_calvin_species(p) for p in e_parts]
-        a_items = [_extract_calvin_species(p) for p in a_parts]
-        e_dirs = [d for _, d in e_items]
-        a_dirs = [d for _, d in a_items]
-        if all(x in valid for x in e_dirs) and all(x in valid for x in a_dirs):
-            e_has_sp = all(sp is not None for sp, _ in e_items)
-            a_has_sp = all(sp is not None for sp, _ in a_items)
-            if e_has_sp and a_has_sp:
-                e_map = {sp: d for sp, d in e_items if sp is not None}
-                a_map = {sp: d for sp, d in a_items if sp is not None}
-                matched = len(e_map) == len(e_items) and len(a_map) == len(a_items) and e_map == a_map
-            else:
-                matched = e_dirs == a_dirs
-            if matched:
-                return _sv_ok("光合暗反应或光曲线变化方向完全正确。", exp_raw, ans_raw)
-            code = "hb_light_comp_sat_shift" if any(x in ("left", "right", "down_left", "up_right") for x in e_dirs) else "hb_photo_c3_c5_shift_err"
-            return _sv_fail(code, details=f"变化方向不匹配（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+    if len(e_parts) >= 2 or len(a_parts) >= 2:
+        if len(e_parts) == len(a_parts):
+            e_items = [_extract_calvin_species(p) for p in e_parts]
+            a_items = [_extract_calvin_species(p) for p in a_parts]
+            e_dirs = [d for _, d in e_items]
+            a_dirs = [d for _, d in a_items]
+            if all(x in valid for x in e_dirs) and all(x in valid for x in a_dirs):
+                e_has_sp = all(sp is not None for sp, _ in e_items)
+                a_has_sp = all(sp is not None for sp, _ in a_items)
+                if e_has_sp and a_has_sp:
+                    e_map = {sp: d for sp, d in e_items if sp is not None}
+                    a_map = {sp: d for sp, d in a_items if sp is not None}
+                    matched = len(e_map) == len(e_items) and len(a_map) == len(a_items) and e_map == a_map
+                else:
+                    matched = e_dirs == a_dirs
+                if matched:
+                    return _sv_ok("光合暗反应或光曲线变化方向完全正确。", exp_raw, ans_raw)
+                code = "hb_light_comp_sat_shift" if any(x in ("left", "right", "down_left", "up_right") for x in e_dirs) else "hb_photo_c3_c5_shift_err"
+                return _sv_fail(code, details=f"变化方向不匹配（期望 {exp_raw}）。", expected_answer=exp_raw, zh=zh)
+        return None
     e_sp, ed = _extract_calvin_species(exp_raw)
     a_sp, ad = _extract_calvin_species(ans_raw)
     if ed in valid and ad in valid:

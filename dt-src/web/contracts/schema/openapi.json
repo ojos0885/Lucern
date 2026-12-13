@@ -103621,7 +103621,7 @@
     },
     "/api/mastery-paths/international/catalog": {
       "get": {
-        "description": "Return the 4 Apache-2.0 international open-core courses and bilingual KC catalog.",
+        "description": "Return the international bilingual course catalog (currently empty while uncalibrated packs are retired).",
         "operationId": "get_international_catalog",
         "parameters": [
           {

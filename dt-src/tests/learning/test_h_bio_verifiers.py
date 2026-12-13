@@ -771,6 +771,15 @@ def test_iter2_frac_labeled_ratios_units_calvin_pcr_and_plasmid_promoter() -> No
     assert r_cal_ok is not None and r_cal_ok.passed
     r_cal_swap = verify_biology_answer("C3上升，C5下降", "C5上升，C3下降", checker="check_calvin_and_light_shift")
     assert r_cal_swap is not None and not r_cal_swap.passed
+    # Numbered multi-subquestion compound choices must not falsely pass on a single shared shift word
+    r_cal_compound_bad = verify_biology_answer(
+        "①负值　②较低　③右移", "①正值　②较高　③右移", checker="check_calvin_and_light_shift"
+    )
+    assert r_cal_compound_bad is not None and not r_cal_compound_bad.passed
+    r_cal_compound_ok = verify_biology_answer(
+        "①负值　②较低　③右移", "①负值　②较低　③右移", checker="check_calvin_and_light_shift"
+    )
+    assert r_cal_compound_ok is not None and r_cal_compound_ok.passed
 
     # solve_pcr_and_primer trailing 3' placement
     assert solve_pcr_and_primer(3, enzyme_site_5="GAATTC-3'")["site_placement_valid"] is False
