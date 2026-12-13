@@ -800,15 +800,9 @@ describe("Lucern v1.0.1 Track 3 Frontend Suite", () => {
     expect(screen.getByTestId("course-hub-lesson-new_unstarted")).not.toHaveAttribute("data-primary-course");
     expect(screen.getByTestId("course-hub-card-new_unstarted")).not.toHaveTextContent("0%");
 
-    fireEvent.click(screen.getByTestId("course-hub-filter-international"));
-    const intlCard = await screen.findByTestId(
-      "intl-course-card-intl_ap_calc_bc",
-    );
-    expect(intlCard).toHaveTextContent("AP 微积分 BC");
-    fireEvent.click(screen.getByTestId("intl-course-toggle-intl_ap_calc_bc"));
-    expect(
-      screen.getByTestId("intl-open-wb-intl_ap_calc_bc.u01.t01.s1"),
-    ).toBeInTheDocument();
+    expect(screen.queryByTestId("course-hub-filter-international")).toBeNull();
+    expect(screen.queryByTestId("intl-course-card-intl_ap_calc_bc")).toBeNull();
+    expect(mocks.fetchInternationalCatalog).not.toHaveBeenCalled();
   });
 
   it("6) fetchAuthStatus cold-boot single-user resolution preserves lucern.llm_options.v1::single-user and does not emit MODEL_CATALOG_INVALIDATED, while cross-user transition invalidates", async () => {

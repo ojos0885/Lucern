@@ -389,17 +389,20 @@ def test_sync_cloud_assets_latex_braces_and_hygiene_gates(tmp_path: Path) -> Non
     for token in ("*.gguf", "*.opus", "*.bin", "*.safetensors", "model_cache/"):
         assert token in gitignore_text
 
-    # Hydrated Tier-2 shards must all exist and stay <= MAX_SHARD_BYTES
+    # Hydrated Tier-2 shards must all exist and stay <= MAX_SHARD_BYTES (retired intl dir absent)
     packs_root = REPO_ROOT / "dt-src" / "deeptutor" / "learning" / "atlas" / "offline_packs"
-    for subdir in ("diagrams_v2", "whiteboard_frames", "kaoyan_packs", "international_bilingual"):
+    for subdir in ("diagrams_v2", "whiteboard_frames", "kaoyan_packs"):
         shards = sorted((packs_root / subdir).glob("*.jsonl.gz"))
         assert shards, f"Expected hydrated shards in {subdir}"
         for shard in shards:
             assert shard.stat().st_size <= sync_cloud_assets.MAX_SHARD_BYTES
+    intl_dir = packs_root / "international_bilingual"
+    assert not (intl_dir.is_dir() and list(intl_dir.glob("*.jsonl.gz")))
 
 
 def test_offline_tutor_store_diagrams_v2_all_1007_rows_render_cleanly() -> None:
     import gzip
+
     from deeptutor.learning.atlas import offline_tutor_store as store
 
     store.clear_caches()

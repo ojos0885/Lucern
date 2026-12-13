@@ -79,12 +79,7 @@ _SVG_TEXT_LATEX_RE = re.compile(
     r"degree|circ|bar|max|min|text|mathrm|mathbf|mathbb|left|right|quad|qquad"
     r")(?![A-Za-z])"
 )
-_INTL_COURSE_IDS = (
-    "intl_ap_calc_bc",
-    "intl_ap_phys_c",
-    "intl_mit_linalg",
-    "intl_mit_prob",
-)
+_INTL_COURSE_IDS: tuple[str, ...] = ()
 
 PREBAKED_INTENT_RE = re.compile(
     r"为什么这一步|为什么这么做|干嘛做这步|思路是什么|why\s+this\s+step|"

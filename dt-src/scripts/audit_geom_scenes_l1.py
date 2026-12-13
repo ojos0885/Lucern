@@ -493,8 +493,9 @@ def run_l1_audit(*, strict: bool = False) -> dict[str, Any]:
                 domestic_double_gaps += 1
                 errors.append(f"domestic_double_gap[{kid}]")
 
-        # ── 4. international_bilingual/*.jsonl.gz (165 diagram_svg entries) ────
-        for shard in sorted(_INTL_DIR.glob("*.jsonl.gz")):
+        # ── 4. international_bilingual/*.jsonl.gz (if any calibrated packs exist) ────
+        intl_shards = sorted(_INTL_DIR.glob("*.jsonl.gz")) if _INTL_DIR.is_dir() else []
+        for shard in intl_shards:
             cid = shard.name[: -len(".jsonl.gz")]
             for row in _read_jsonl_gz(shard):
                 raw_svg = str(row.get("diagram_svg") or "").strip()
@@ -566,8 +567,6 @@ def run_l1_audit(*, strict: bool = False) -> dict[str, Any]:
         errors.append(f"diagrams_v2_count={diagrams_v2_count} < 1137")
     if strict and domestic_kc_count != 3992:
         errors.append(f"domestic_kc_count={domestic_kc_count} != 3992")
-    if intl_svg_count != 165:
-        errors.append(f"intl_svg_count={intl_svg_count} != 165")
 
     elapsed_sec = round(time.perf_counter() - t0, 4)
     all_ok = (

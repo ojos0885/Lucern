@@ -34,13 +34,12 @@ const DESKTOP_RELEASES = {
 const UI_COPY = {
   zh: {
     title: "Lucern · 澄灯在线实验台",
-    subtitle: "零后端纯静态运行 · 14 个旗舰 STEM 单元 · 本地离线数学渲染与判题",
+    subtitle: "零后端纯静态运行 · 10 个旗舰 STEM 单元 · 本地离线数学渲染与判题",
     privacy: "0 后端 · 0 遥测",
     convertHeadline: "需要本地 PDF 精读、3,992 知识点图谱与私有错题库？升级桌面完整版：",
     altDownload: "全平台与 SHA256SUMS.txt",
-    filterAll: "全部 (14)",
+    filterAll: "全部 (10)",
     filterCn: "国内 (10)",
-    filterIntl: "国际 (4)",
     labHeading: "交互实验台与图解",
     problemHeading: "分步脚手架与即时判题",
     feynmanHeading: "费曼直觉卡片",
@@ -69,13 +68,12 @@ const UI_COPY = {
   },
   en: {
     title: "Lucern STEM Playground",
-    subtitle: "100% Static Zero-Backend Lab · 14 Flagship STEM Units · Offline KaTeX & Grader",
+    subtitle: "100% Static Zero-Backend Lab · 10 Flagship STEM Units · Offline KaTeX & Grader",
     privacy: "0 Backend · 0 Telemetry",
     convertHeadline: "Want full local PDF reading, 3,992-KC Mastery Atlas & private vault?",
     altDownload: "All Platforms & SHA256SUMS.txt",
-    filterAll: "All (14)",
+    filterAll: "All (10)",
     filterCn: "CN (10)",
-    filterIntl: "Intl (4)",
     labHeading: "Interactive Visualizer",
     problemHeading: "Step Scaffold & Grader",
     feynmanHeading: "Feynman Intuition Card",
@@ -134,7 +132,6 @@ const el = {
   downloadAltLabel: document.getElementById("pg-download-alt-label"),
   filterAll: document.getElementById("pg-filter-all"),
   filterCn: document.getElementById("pg-filter-cn"),
-  filterIntl: document.getElementById("pg-filter-intl"),
   unitList: document.getElementById("pg-unit-list"),
   unitTitle: document.getElementById("pg-unit-title"),
   unitMeta: document.getElementById("pg-unit-meta"),
@@ -255,10 +252,8 @@ function renderChrome() {
 
   el.filterAll.textContent = copy.filterAll;
   el.filterCn.textContent = copy.filterCn;
-  el.filterIntl.textContent = copy.filterIntl;
   el.filterAll.setAttribute("aria-pressed", state.trackFilter === "all" ? "true" : "false");
   el.filterCn.setAttribute("aria-pressed", state.trackFilter === "cn" ? "true" : "false");
-  el.filterIntl.setAttribute("aria-pressed", state.trackFilter === "intl" ? "true" : "false");
 
   el.labHeading.textContent = copy.labHeading;
   el.problemHeading.textContent = copy.problemHeading;
@@ -705,7 +700,7 @@ function bindEvents() {
     renderCatalog();
     renderActiveWorkspace();
   });
-  for (const btn of [el.filterAll, el.filterCn, el.filterIntl]) {
+  for (const btn of [el.filterAll, el.filterCn]) {
     btn.addEventListener("click", () => {
       state.trackFilter = btn.dataset.track || "all";
       renderChrome();

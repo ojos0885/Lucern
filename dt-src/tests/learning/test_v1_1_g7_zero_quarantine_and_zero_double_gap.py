@@ -193,39 +193,10 @@ def test_domestic_3992_kcs_zero_double_gaps() -> None:
 
 def test_international_165_of_165_svgs_pass_l1_and_zero_cjk() -> None:
     store.clear_caches()
-    shards = sorted((_PACKS_ROOT / "international_bilingual").glob("*.jsonl.gz"))
-    assert len(shards) == 4
-
-    total_svg = 0
-    for shard in shards:
-        cid = shard.name[: -len(".jsonl.gz")]
-        with gzip.open(shard, "rt", encoding="utf-8") as fh:
-            for line in fh:
-                if not line.strip():
-                    continue
-                row = json.loads(line)
-                raw_svg = str(row.get("diagram_svg") or "").strip()
-                if not raw_svg:
-                    continue
-                total_svg += 1
-                kid = str(row.get("kc_id") or "").strip()
-                title_en = str(row.get("kc_en") or kid)
-                deck = compile_international_whiteboard_deck(kid)
-                assert deck is not None
-                diags = [b for fr in deck.frames for b in fr.blocks if b.kind == "diagram_svg"]
-                assert len(diags) >= 1, f"{kid} emitted no diagram_svg"
-                rendered = diags[0].svg
-                ok, reasons = store.validate_diagram_v2_visual_quality(rendered)
-                assert ok, f"{kid} failed L1: {reasons}"
-                assert not _CJK_RE.search(rendered), f"{kid} leaked CJK into international SVG"
-                assert not _FORBIDDEN_RE.search(rendered)
-                assert not re.search(r'(?:width|height|r|rx|ry)\s*=\s*["\']-', rendered)
-                if cid == "intl_ap_phys_c":
-                    for term in _ANTI_MISMATCH_TERMS:
-                        if term not in title_en:
-                            assert term not in rendered, f"{kid} anti-mismatch leak: {term}"
-
-    assert total_svg == 165
+    intl_dir = _PACKS_ROOT / "international_bilingual"
+    shards = sorted(intl_dir.glob("*.jsonl.gz")) if intl_dir.is_dir() else []
+    assert shards == []
+    assert store.list_international_courses() == []
 
 
 def test_generate_g7_semantic_diagrams_verify_only_and_manifest_merkle() -> None:
@@ -235,14 +206,11 @@ def test_generate_g7_semantic_diagrams_verify_only_and_manifest_merkle() -> None
 
     manifest = json.loads((_PACKS_ROOT / "asset_sync_manifest.json").read_text(encoding="utf-8"))
     by_id = {e["asset_id"]: e for e in manifest["entries"]}
-    for aid, subdir in (
-        ("s2d_a1_diagrams_v2", "diagrams_v2"),
-        ("s2d_b_international_bilingual", "international_bilingual"),
-    ):
-        sha, sz, cnt = sync_cloud_assets._directory_merkle_sha256(_PACKS_ROOT / subdir)
-        assert by_id[aid]["file_sha256"] == sha
-        assert by_id[aid]["size_bytes"] == sz
-        assert by_id[aid]["record_count"] == cnt
+    assert "s2d_b_international_bilingual" not in by_id
+    sha, sz, cnt = sync_cloud_assets._directory_merkle_sha256(_PACKS_ROOT / "diagrams_v2")
+    assert by_id["s2d_a1_diagrams_v2"]["file_sha256"] == sha
+    assert by_id["s2d_a1_diagrams_v2"]["size_bytes"] == sz
+    assert by_id["s2d_a1_diagrams_v2"]["record_count"] == cnt
 
     script = _SCRIPTS_DIR / "generate_g7_semantic_diagrams.py"
     proc = subprocess.run(

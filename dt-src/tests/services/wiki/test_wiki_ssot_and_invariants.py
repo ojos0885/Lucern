@@ -106,7 +106,6 @@ def test_paths_closed_schema_and_traversal_defense(tmp_path: Path) -> None:
     assert validate_page_key("log").page_kind == "log"
     assert validate_page_key("errors/index").page_kind == "errors_index"
     assert validate_page_key("subjects/u_calc/u_calc.limit").page_kind == "subject_kc"
-    assert validate_page_key("subjects/intl_ap_calc_bc/intl_ap_calc_bc.taylor").page_kind == "subject_kc"
 
     folder = book_folder_slug("Thomas Calculus", "mat_1234567890")
     sec1 = section_slug("Limits", 1)
@@ -120,6 +119,7 @@ def test_paths_closed_schema_and_traversal_defense(tmp_path: Path) -> None:
         "../etc/passwd",
         "/index",
         "subjects/unknown_subj/kc1",
+        "subjects/intl_ap_calc_bc/intl_ap_calc_bc.taylor",
         "subjects/u_calc/kc.md",
         "subjects/u_calc/a/b",
         "books/bad/_book",

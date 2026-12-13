@@ -273,11 +273,9 @@ def test_wiki_tree_lazy_subject_id_hydration_and_router_validation(
         assert subj["pages"][0]["section_key"] != ""
         assert lazy_tree["books"] == []
 
-        # International course also hydrates on demand
-        intl_tree = get_wiki_tree(conn, subject_id="intl_ap_calc_bc")
-        assert len(intl_tree["subjects"]) == 1
-        assert intl_tree["subjects"][0]["subject_id"] == "intl_ap_calc_bc"
-        assert len(intl_tree["subjects"][0]["pages"]) > 0
+        # Retired uncalibrated international course is rejected by the closed allowlist
+        with pytest.raises(ValueError, match="allowlist"):
+            get_wiki_tree(conn, subject_id="intl_ap_calc_bc")
 
         # Non-allowlisted subject_id rejected
         with pytest.raises(ValueError, match="allowlist"):

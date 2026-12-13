@@ -1406,6 +1406,8 @@ def _load_domestic_kcs() -> dict[str, dict[str, Any]]:
 
 
 def _load_intl_bindings() -> dict[str, dict[str, Any]]:
+    if not INTL_BINDINGS_PATH.is_file():
+        return {}
     raw = json.loads(INTL_BINDINGS_PATH.read_text(encoding="utf-8"))
     return raw.get("bindings") if isinstance(raw.get("bindings"), dict) else raw
 
@@ -1541,28 +1543,33 @@ def _compile_layer_a_or_b(
     return svg_b, "semantic_blueprint", bp_id
 
 
-def _recompute_manifest(dry_run: bool, *, include_intl: bool = True) -> dict[str, tuple[str, int, int]]:
+def _recompute_manifest(dry_run: bool, *, include_intl: bool = False) -> dict[str, tuple[str, int, int]]:
     from scripts.sync_cloud_assets import _directory_merkle_sha256
 
     diag_merkle = _directory_merkle_sha256(DIAGRAMS_V2_DIR)
-    intl_merkle = _directory_merkle_sha256(INTL_DIR)
+    out: dict[str, tuple[str, int, int]] = {"s2d_a1_diagrams_v2": diag_merkle}
+    intl_merkle: tuple[str, int, int] | None = None
+    if include_intl and INTL_DIR.is_dir() and any(INTL_DIR.glob("*.jsonl.gz")):
+        intl_merkle = _directory_merkle_sha256(INTL_DIR)
+        out["s2d_b_international_bilingual"] = intl_merkle
     if not dry_run:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         for entry in manifest.get("entries") or []:
             aid = entry.get("asset_id")
             if aid == "s2d_a1_diagrams_v2":
                 entry["file_sha256"], entry["size_bytes"], entry["record_count"] = diag_merkle
-            elif include_intl and aid == "s2d_b_international_bilingual":
+            elif intl_merkle is not None and aid == "s2d_b_international_bilingual":
                 entry["file_sha256"], entry["size_bytes"], entry["record_count"] = intl_merkle
         MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return {"s2d_a1_diagrams_v2": diag_merkle, "s2d_b_international_bilingual": intl_merkle}
+    return out
 
 
 def _recompute_intl_open_core_sha256sums(dry_run: bool) -> dict[str, str]:
     sums_doc = json.loads(INTL_OPEN_CORE_SHA256_PATH.read_text(encoding="utf-8"))
     files_map = sums_doc.get("files") or {}
     expected: dict[str, str] = {}
-    for shard in sorted(INTL_DIR.glob("intl_*.jsonl.gz")):
+    intl_shards = sorted(INTL_DIR.glob("intl_*.jsonl.gz")) if INTL_DIR.is_dir() else []
+    for shard in intl_shards:
         rel_key = f"../../offline_packs/international_bilingual/{shard.name}"
         digest = hashlib.sha256(shard.read_bytes()).hexdigest().lower()
         expected[rel_key] = digest
@@ -1817,12 +1824,13 @@ def run_verify_only() -> int:
     if double_gaps != 0:
         errors.append(f"domestic double_gaps={double_gaps} != 0")
 
-    # 3. Verify 165 / 165 international SVGs
+    # 3. Verify any present international SVGs (0 when uncalibrated packs are retired)
     from deeptutor.learning.whiteboard_compiler import compile_international_whiteboard_deck
 
     intl_total = 0
     intl_pass = 0
-    for shard in sorted(INTL_DIR.glob("*.jsonl.gz")):
+    intl_shards = sorted(INTL_DIR.glob("*.jsonl.gz")) if INTL_DIR.is_dir() else []
+    for shard in intl_shards:
         cid = shard.name[: -len(".jsonl.gz")]
         with gzip.open(shard, "rt", encoding="utf-8") as fh:
             for line in fh:
@@ -1858,11 +1866,11 @@ def run_verify_only() -> int:
                                 errors.append(f"{cid}:{kid} anti_mismatch:{term}")
                     intl_pass += 1
 
-    if intl_total != 165 or intl_pass != 165:
-        errors.append(f"intl_pass={intl_pass}/{intl_total} != 165/165")
+    if intl_total > 0 and intl_pass != intl_total:
+        errors.append(f"intl_pass={intl_pass}/{intl_total} != {intl_total}/{intl_total}")
 
     # 4. Verify manifest merkle hashes & intl-open-core-v1 SHA256SUMS match
-    merkle = _recompute_manifest(dry_run=True)
+    merkle = _recompute_manifest(dry_run=True, include_intl=bool(intl_shards))
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     for entry in manifest.get("entries") or []:
         aid = entry.get("asset_id")

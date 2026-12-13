@@ -10,12 +10,7 @@ from typing import Literal
 
 from deeptutor.services.practice.taxonomy import STEM_SUBJECT_IDS
 
-INTL_COURSE_IDS: tuple[str, ...] = (
-    "intl_ap_calc_bc",
-    "intl_ap_phys_c",
-    "intl_mit_linalg",
-    "intl_mit_prob",
-)
+INTL_COURSE_IDS: tuple[str, ...] = ()
 ALLOWED_SUBJECT_IDS: frozenset[str] = frozenset(STEM_SUBJECT_IDS) | frozenset(INTL_COURSE_IDS)
 
 WikiPageKind = Literal[

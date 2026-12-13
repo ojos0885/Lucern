@@ -717,11 +717,6 @@ def _build_default_registry(source_root: Path | None = None) -> list[dict[str, A
         "s2d_open_core_and_sprint/kaoyan_multi_method_cards_500.jsonl",
     ]
 
-    intl_subpaths = ["s2d_open_core_and_sprint/open_core_intl_pack_v1.jsonl"]
-    intl_wb_opt = "s2e_multimodal_v3_and_classroom/whiteboard_intl_280_en.jsonl"
-    if source_root is None or (source_root / intl_wb_opt).is_file():
-        intl_subpaths.append(intl_wb_opt)
-
     return [
         {
             "asset_id": "s2d_ocr_bucket_calibrator_v7",
@@ -819,18 +814,6 @@ def _build_default_registry(source_root: Path | None = None) -> list[dict[str, A
             "forge_relpath": "gpu_runs/" + "+".join(kaoyan_subpaths),
             "source_subpaths": kaoyan_subpaths,
             "license": "Apache-2.0",
-            "attribution_isolated": False,
-            "default_b1_hydrate": True,
-        },
-        {
-            "asset_id": "s2d_b_international_bilingual",
-            "tier": 2,
-            "wave": "Stage 2D-B",
-            "kind": "international_bilingual",
-            "target_relpath": "dt-src/deeptutor/learning/atlas/offline_packs/international_bilingual/",
-            "forge_relpath": "gpu_runs/" + "+".join(intl_subpaths),
-            "source_subpaths": intl_subpaths,
-            "license": "MIT",
             "attribution_isolated": False,
             "default_b1_hydrate": True,
         },

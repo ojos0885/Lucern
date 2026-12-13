@@ -8,7 +8,7 @@ and unit banks to emit:
 
 Supports:
   --out <dir>   Write bundle to <dir>
-  --check       Validate all 14 flagship units (determinism, 0 XSS, 0 NaN/empty)
+  --check       Validate all 10 flagship units (determinism, 0 XSS, 0 NaN/empty)
                 and, if --out is also provided, verify on-disk files match.
 """
 
@@ -115,35 +115,6 @@ FLAGSHIP_UNITS: tuple[dict[str, str], ...] = (
         "track": "cn",
         "license": "Lucern-Dual-License",
         "title_en": "Random Events, Conditional Probability & Bayes",
-    },
-    # 4 International Open-Core courses (Apache-2.0)
-    {
-        "unit_id": "intl_ap_calc_bc.u01",
-        "subject_id": "intl_ap_calc_bc",
-        "track": "intl",
-        "license": "Apache-2.0",
-        "title_en": "Limits and Continuity",
-    },
-    {
-        "unit_id": "intl_ap_phys_c.u01",
-        "subject_id": "intl_ap_phys_c",
-        "track": "intl",
-        "license": "Apache-2.0",
-        "title_en": "Kinematics in 1D and 2D",
-    },
-    {
-        "unit_id": "intl_mit_linalg.u01",
-        "subject_id": "intl_mit_linalg",
-        "track": "intl",
-        "license": "Apache-2.0",
-        "title_en": "Vectors, Dot Products & Linear Combinations",
-    },
-    {
-        "unit_id": "intl_mit_prob.u01",
-        "subject_id": "intl_mit_prob",
-        "track": "intl",
-        "license": "Apache-2.0",
-        "title_en": "Probability Spaces & Counting",
     },
 )
 
@@ -1336,12 +1307,12 @@ def write_bundle(out_dir: Path) -> dict[str, Any]:
 
 
 def check_bundle(out_dir: Path | None = None) -> dict[str, Any]:
-    """Verify deterministic export, 14 flagship units, 0 XSS, 0 NaN/empty shells."""
+    """Verify deterministic export, 10 calibrated CN flagship units, 0 XSS, 0 NaN/empty shells."""
     idx_a, shards_a = build_playground_bundle_payloads()
     idx_b, shards_b = build_playground_bundle_payloads()
 
-    if len(idx_a["units"]) != 14:
-        raise ValueError(f"Expected 14 flagship units, got {len(idx_a['units'])}")
+    if len(idx_a["units"]) != 10:
+        raise ValueError(f"Expected 10 flagship units, got {len(idx_a['units'])}")
 
     bytes_idx_a = _canonical_json_bytes(idx_a)
     bytes_idx_b = _canonical_json_bytes(idx_b)
