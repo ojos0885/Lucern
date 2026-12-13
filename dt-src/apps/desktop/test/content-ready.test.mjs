@@ -212,3 +212,23 @@ test('handoff watchdog covers navigation, first paint and mount and rejects stal
   let current = true;
   await assert.rejects(handoff({ current: () => current, mount: () => { current = false; } }), /superseded/);
 });
+
+test('main.mjs reveals WebContentsView before first-paint check and avoids self-backup on rollback to active builtIn', () => {
+  const mainPath = fileURLToPath(new URL('../src/main.mjs', import.meta.url));
+  const mainSrc = readFileSync(mainPath, 'utf8');
+  const paintMatch = mainSrc.match(/paint:\s*\(\)\s*=>\s*\{([\s\S]*?)\},\s*\r?\n\s*health:/);
+  assert.ok(paintMatch, 'openContent must pass a paint callback to handoffDesktopPage');
+  const paintBody = paintMatch[1];
+  const visibleIdx = paintBody.indexOf('view.setVisible?.(true)');
+  const layoutIdx = paintBody.indexOf('layout()');
+  const afterPaintIdx = paintBody.indexOf('afterDesktopContentPaint(content');
+  assert.ok(
+    visibleIdx >= 0 && layoutIdx > visibleIdx && afterPaintIdx > layoutIdx,
+    'openContent paint() must call view.setVisible(true) and layout() before afterDesktopContentPaint() so hidden views do not deadlock at innerWidth=0 / parked rAF',
+  );
+  assert.match(
+    mainSrc,
+    /recoveringToSameBuiltIn\s*=\s*alreadyActiveBuiltIn\s*&&\s*previousTransaction\?\.phase\s*===\s*'recovered'/,
+    'boot() must not re-backup or self-quarantine the already-active builtIn runtime after rolling back a failed candidate',
+  );
+});

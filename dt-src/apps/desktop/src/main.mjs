@@ -426,7 +426,15 @@ async function openContent(url, runtimeId = worker?.runtimeId, signal) {
     await abortable(handoffDesktopPage({
       preload, runtimeId, current,
       navigate: () => safeLoadDesktopURL(content, url),
-      paint: () => { layout(); return afterDesktopContentPaint(content, 24000); },
+      paint: () => {
+        // Electron WebContentsView keeps innerWidth/innerHeight at 0 and parks
+        // requestAnimationFrame while setVisible(false); reveal after navigation
+        // so first-paint verification runs on a live composited frame during
+        // hot-switch updates, rollbacks, retries, restores, and non-splash boots.
+        if (view?.webContents === content) view.setVisible?.(true);
+        layout();
+        return afterDesktopContentPaint(content, 24000);
+      },
       health: () => supervisorRequest(owner, 'runtime-health', {}, signal),
       mount: async assertCurrent => {
         view.setVisible?.(true);
@@ -898,10 +906,14 @@ async function boot(confirmedManifest) {
     };
     if (selection.source === 'builtIn') {
       active = { manifest: selection.manifest, destination: path.join(process.resourcesPath, 'runtime') };
+      const alreadyActiveBuiltIn = Boolean(saved && saved.signature === selection.manifest.signature);
+      const recoveringToSameBuiltIn = alreadyActiveBuiltIn && previousTransaction?.phase === 'recovered';
       needsBackup = Boolean(selection.previous || selection.replaceUntrusted)
-        || previousTransaction?.phase !== 'complete'
-        || previousTransaction.candidate?.signature !== selection.manifest.signature;
-      rollbackManifest = selection.previous ?? saved;
+        || (!recoveringToSameBuiltIn && (
+          previousTransaction?.phase !== 'complete'
+          || previousTransaction.candidate?.signature !== selection.manifest.signature
+        ));
+      rollbackManifest = selection.previous ?? (alreadyActiveBuiltIn ? null : saved);
     } else if (selection.source === 'staged') {
       active = await loadInstalledOrFallback(selection.manifest, selection.previous);
       promotedFromStaging = active.manifest.runtimeId === selection.manifest.runtimeId;

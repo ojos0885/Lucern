@@ -18,8 +18,8 @@ import { sealRuntimeManifest, verifyReleaseManifest } from '../scripts/lib/runti
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const target = { arch: process.arch, platform: process.platform };
 const fields = {
-  ...target, formatVersion: 1, protocolVersion: 1, coreVersion: '1.0.4',
-  runtimeId: '1.0.4-abcdef-x64', archive: 'core.tar.gz', sha256: 'a'.repeat(64),
+  ...target, formatVersion: 1, protocolVersion: 1, coreVersion: '1.1.2',
+  runtimeId: '1.1.2-abcdef-x64', archive: 'core.tar.gz', sha256: 'a'.repeat(64),
 };
 const seal = overrides => sealRuntimeManifest({ ...fields, ...overrides }, privateKey);
 const json = (file, data) => writeFile(file, JSON.stringify(data));
@@ -30,9 +30,9 @@ async function fixture(t) {
   const downloads = path.join(userRoot, 'downloads');
   await mkdir(downloads);
   const manifestFile = path.join(downloads, 'runtime.json');
-  const shellVersion = '1.0.3';
+  const shellVersion = '1.1.1';
   return {
-    userRoot, downloads, publicKey, shellVersion, coreVersion: '1.0.3',
+    userRoot, downloads, publicKey, shellVersion, coreVersion: '1.1.1',
     currentManifest: { coreVersion: shellVersion, runtimeId: 'old' },
     manifestFile, operationId: 'operation-a', runtimeId: fields.runtimeId,
     expectedVersion: fields.coreVersion,
@@ -54,19 +54,21 @@ test('only ordered newer stable versions can enter desktop staging', () => {
 test('release sealing signs the checked-in minimum shell, verifies platform and keeps legacy readers', async t => {
   const options = await fixture(t);
   const signed = seal({ minShellVersion: '0.1' });
-  assert.equal(verifyReleaseManifest(signed, publicKey, target, '1.0.4').minShellVersion, '1.0.3');
-  const unavailable = resolveBootSelection({ staged: signed, shellVersion: '1.0.2', publicKey });
+  assert.equal(verifyReleaseManifest(signed, publicKey, target, '1.1.2').minShellVersion, '1.1.1');
+  const olderCheckout = seal({ coreVersion: '1.0.4', runtimeId: '1.0.4-abcdef-x64' });
+  assert.equal(verifyReleaseManifest(olderCheckout, publicKey, target, '1.0.4').minShellVersion, '1.0.4');
+  const unavailable = resolveBootSelection({ staged: signed, shellVersion: '1.1.0', publicKey });
   assert.equal(unavailable.clearStaging, true);
   assert.notEqual(unavailable.source, 'staged');
   const legacy = { ...fields, signature: sign(null, Buffer.from(canonicalManifest(fields)), privateKey).toString('base64') };
   assert.equal(verifyManifest(legacy, publicKey).runtimeId, fields.runtimeId);
-  assert.throws(() => verifyReleaseManifest(legacy, publicKey, target, '1.0.4'), /minShellVersion/);
-  assert.throws(() => verifyReleaseManifest(signed, publicKey, { ...target, arch: 'other' }, '1.0.4'));
+  assert.throws(() => verifyReleaseManifest(legacy, publicKey, target, '1.1.2'), /minShellVersion/);
+  assert.throws(() => verifyReleaseManifest(signed, publicKey, { ...target, arch: 'other' }, '1.1.2'));
   for (const [manifest, code] of [
     [signed, 'shell_incompatible'], [{ ...signed, minShellVersion: '3.0.0' }, 'signature_invalid'],
   ]) {
     await json(options.manifestFile, manifest);
-    await assert.rejects(stageRuntimeUpdate({ ...options, manifestSha256: await sha256(options.manifestFile), shellVersion: '1.0.2' }), e => stagingErrorCode(e) === code);
+    await assert.rejects(stageRuntimeUpdate({ ...options, manifestSha256: await sha256(options.manifestFile), shellVersion: '1.1.0' }), e => stagingErrorCode(e) === code);
   }
 });
 
@@ -85,7 +87,7 @@ test('real extraction and post-rename barriers exclude GC and serialize publishe
   const pointer = path.join(options.userRoot, STAGING_RUNTIME_FILE);
   await assert.rejects(stageRuntimeUpdate({ ...options, manifestSha256: undefined }), /Incomplete/);
   const otherFile = path.join(options.downloads, 'next.json');
-  const otherManifest = seal({ coreVersion: '1.0.5', runtimeId: 'next', sha256: manifest.sha256 });
+  const otherManifest = seal({ coreVersion: '1.1.3', runtimeId: 'next', sha256: manifest.sha256 });
   await json(otherFile, otherManifest);
   const other = { ...options, manifestFile: otherFile, manifestSha256: await sha256(otherFile),
     runtimeId: otherManifest.runtimeId, expectedVersion: otherManifest.coreVersion, operationId: 'operation-b' };
@@ -159,7 +161,7 @@ test('GC respects 24 hours for both temporary patterns and all three live pointe
 test('recovered candidates cannot be staged again or silently selected after a rollback', async t => {
   const options = await fixture(t);
   const candidate = seal();
-  const previous = seal({ coreVersion: '1.0.3', runtimeId: 'old' });
+  const previous = seal({ coreVersion: '1.1.1', runtimeId: 'old' });
   const transaction = { phase: 'recovered', candidate, previous };
   await json(path.join(options.userRoot, 'upgrade.json'), transaction);
   await json(options.manifestFile, candidate);
@@ -176,7 +178,7 @@ test('recovered candidates cannot be staged again or silently selected after a r
 
 test('installer requires intact receipt, version, path and final file hash before launch', async t => {
   const options = await fixture(t);
-  const name = 'Lucern-Windows-v1.0.4-Setup.exe';
+  const name = 'Lucern-Windows-v1.1.2-Setup.exe';
   const installerPath = path.join(options.downloads, name);
   await writeFile(installerPath, 'fixture only');
   const installerSha256 = await sha256(installerPath);

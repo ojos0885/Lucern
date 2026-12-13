@@ -213,17 +213,17 @@ async def test_desktop_installer_updater_verifies_sha256_and_fails_closed_on_mis
 
     payload_bytes = b"MZ-fake-nsis-installer-payload"
     good_sha = hashlib.sha256(payload_bytes).hexdigest()
-    installer_url = f"{repo.REPOSITORY_URL}/releases/download/v1.1/Lucern-Windows-v1.1-Setup.exe"
-    sums_url = f"{repo.REPOSITORY_URL}/releases/download/v1.1/SHA256SUMS.txt"
+    installer_url = f"{repo.REPOSITORY_URL}/releases/download/v9.9.0/Lucern-Windows-v9.9.0-Setup.exe"
+    sums_url = f"{repo.REPOSITORY_URL}/releases/download/v9.9.0/SHA256SUMS.txt"
     release_info = updates.ReleaseInfo(
-        version="1.1",
-        name="Lucern v1.1",
+        version="9.9.0",
+        name="Lucern v9.9.0",
         published_at="",
-        url=f"{repo.REPOSITORY_URL}/releases/tag/v1.1",
+        url=f"{repo.REPOSITORY_URL}/releases/tag/v9.9.0",
         excerpt="",
         migration_warning=False,
         installer_url=installer_url,
-        installer_name="Lucern-Windows-v1.1-Setup.exe",
+        installer_name="Lucern-Windows-v9.9.0-Setup.exe",
         installer_size=len(payload_bytes),
         checksums_url=sums_url,
     )
@@ -233,7 +233,7 @@ async def test_desktop_installer_updater_verifies_sha256_and_fails_closed_on_mis
 
     def bad_handler(request):
         if str(request.url) == sums_url:
-            return httpx.Response(200, text=f"{'0' * 64}  Lucern-Windows-v1.1-Setup.exe\n")
+            return httpx.Response(200, text=f"{'0' * 64}  Lucern-Windows-v9.9.0-Setup.exe\n")
         return httpx.Response(200, content=payload_bytes, headers={"content-length": str(len(payload_bytes))})
 
     bad_updater = updates.DesktopInstallerUpdater(
@@ -253,7 +253,7 @@ async def test_desktop_installer_updater_verifies_sha256_and_fails_closed_on_mis
 
     def good_handler(request):
         if str(request.url) == sums_url:
-            return httpx.Response(200, text=f"{good_sha}  Lucern-Windows-v1.1-Setup.exe\n")
+            return httpx.Response(200, text=f"{good_sha}  Lucern-Windows-v9.9.0-Setup.exe\n")
         if str(request.url) == installer_url:
             return httpx.Response(302, headers={"Location": redirect_url})
         if str(request.url) == redirect_url:
@@ -273,7 +273,7 @@ async def test_desktop_installer_updater_verifies_sha256_and_fails_closed_on_mis
     restarting = await good_updater.launch_staged_update(handled_by_shell=False)
     assert restarting.status == "restarting"
     assert len(launched) == 1
-    assert launched[0].name == "Lucern-Windows-v1.1-Setup.exe"
+    assert launched[0].name == "Lucern-Windows-v9.9.0-Setup.exe"
     assert launched[0].read_bytes() == payload_bytes
 
 

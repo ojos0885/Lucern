@@ -1,9 +1,10 @@
 import { sign } from 'node:crypto';
 import { canonicalManifest, versionAbove, versionParts, verifyManifest } from '../../src/bundles.mjs';
 
-// The candidate-bound restart protocol and installer receipts first ship in 1.0.3.
-// Older checkouts must remain buildable without declaring an impossible floor.
-export const MIN_SHELL_VERSION = '1.0.3';
+// 1.1.1 fixes the WebContentsView.setVisible(false) first-paint deadlock during
+// in-process runtime hot-switch updates, rollbacks, and retries; older shells
+// must upgrade through the native installer first. Older checkouts remain buildable.
+export const MIN_SHELL_VERSION = '1.1.1';
 
 export function requiredShell(coreVersion) {
   const version = versionParts(coreVersion);
