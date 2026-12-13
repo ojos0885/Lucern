@@ -959,6 +959,9 @@ class AtlasSubjectOutlineResponse(StrictMasteryPayload):
     total_sub_kcs: int = Field(default=0, ge=0)
     total_hours: float = Field(default=0.0, ge=0.0)
     units: list[AtlasOutlineUnitNode] = Field(default_factory=list)
+    default_edition_id: str = ""
+    editions: list[AtlasEditionSummaryView] = Field(default_factory=list)
+    active_edition: AtlasEditionOutlineResponse | None = None
 
 
 class OfflinePitfallItem(StrictMasteryPayload):
@@ -1170,6 +1173,89 @@ class KnowledgeMapResponse(StrictMasteryPayload):
     cross_subject_bridges: list[KnowledgeMapCrossBridge] = Field(default_factory=list)
 
 
+class AtlasEditionSummaryView(StrictMasteryPayload):
+    subject_id: str
+    edition_id: str
+    edition_name_zh: str
+    edition_name_en: str = ""
+    publisher_zh: str = ""
+    is_default: bool = False
+    aliases: list[str] = Field(default_factory=list)
+    volume_count: int = Field(default=0, ge=0)
+    chapter_count: int = Field(default=0, ge=0)
+    section_count: int = Field(default=0, ge=0)
+    sub_kc_count: int = Field(default=0, ge=0)
+
+
+class AtlasSubjectEditionsResponse(StrictMasteryPayload):
+    subject_id: str
+    default_edition_id: str = ""
+    total_editions: int = Field(default=0, ge=0)
+    editions: list[AtlasEditionSummaryView] = Field(default_factory=list)
+
+
+class AtlasAllEditionsResponse(StrictMasteryPayload):
+    total_subjects: int = Field(default=0, ge=0)
+    total_editions: int = Field(default=0, ge=0)
+    subjects: dict[str, list[AtlasEditionSummaryView]] = Field(default_factory=dict)
+
+
+class AtlasEditionSubKcNode(StrictMasteryPayload):
+    sub_kc_id: str
+    name_zh: str
+    kp_type: KnowledgeType = KnowledgeType.CONCEPT
+    tier: KnowledgeTier = "A"
+    est_minutes: int = Field(default=6, ge=1)
+    mastery_tier: MasteryTier = "unseen"
+    raw_state: RawMasteryState = "unseen"
+    ui_state: UiMasteryBucket = "unseen"
+
+
+class AtlasEditionSectionNode(StrictMasteryPayload):
+    section_id: str
+    title_zh: str
+    topic_ids: list[str] = Field(default_factory=list)
+    sub_kc_ids: list[str] = Field(default_factory=list)
+    sub_kcs: list[AtlasEditionSubKcNode] = Field(default_factory=list)
+    total_sub_kcs: int = Field(default=0, ge=0)
+    completed_sub_kcs: int = Field(default=0, ge=0)
+    progress_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+
+
+class AtlasEditionChapterNode(StrictMasteryPayload):
+    chapter_id: str
+    title_zh: str
+    sections: list[AtlasEditionSectionNode] = Field(default_factory=list)
+    total_sub_kcs: int = Field(default=0, ge=0)
+    completed_sub_kcs: int = Field(default=0, ge=0)
+    progress_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+
+
+class AtlasEditionVolumeNode(StrictMasteryPayload):
+    volume_id: str
+    title_zh: str
+    chapters: list[AtlasEditionChapterNode] = Field(default_factory=list)
+    total_sub_kcs: int = Field(default=0, ge=0)
+    completed_sub_kcs: int = Field(default=0, ge=0)
+    progress_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+
+
+class AtlasEditionOutlineResponse(StrictMasteryPayload):
+    schema_version: str = "lucern.edition_view.v1"
+    subject_id: str
+    edition_id: str
+    edition_name_zh: str
+    edition_name_en: str = ""
+    publisher_zh: str = ""
+    is_default: bool = False
+    total_sub_kcs: int = Field(default=0, ge=0)
+    completed_sub_kcs: int = Field(default=0, ge=0)
+    progress_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    state_summary: KnowledgeMapStateCounts = Field(default_factory=KnowledgeMapStateCounts)
+    next_sub_kc_id: str | None = None
+    volumes: list[AtlasEditionVolumeNode] = Field(default_factory=list)
+
+
 class PacingRecomputeRequest(StrictMasteryPayload):
     study_goal: Literal["sync_class", "self_study", "remediate_gaps", "exam_sprint"] | None = None
     target_exam_date: str | None = None
@@ -1372,3 +1458,4 @@ class InternationalCatalogResponse(StrictMasteryPayload):
 
 
 StepScaffoldSessionResponse.model_rebuild()
+AtlasSubjectOutlineResponse.model_rebuild()

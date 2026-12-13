@@ -1113,6 +1113,240 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** AtlasAllEditionsResponse */
+    readonly AtlasAllEditionsResponse: {
+      /** Subjects */
+      readonly subjects?: {
+        readonly [
+          key: string
+        ]: readonly components["schemas"]["AtlasEditionSummaryView"][];
+      };
+      /**
+       * Total Editions
+       * @default 0
+       */
+      readonly total_editions?: number;
+      /**
+       * Total Subjects
+       * @default 0
+       */
+      readonly total_subjects?: number;
+    };
+    /** AtlasEditionChapterNode */
+    readonly AtlasEditionChapterNode: {
+      /** Chapter Id */
+      readonly chapter_id: string;
+      /**
+       * Completed Sub Kcs
+       * @default 0
+       */
+      readonly completed_sub_kcs?: number;
+      /**
+       * Progress Pct
+       * @default 0
+       */
+      readonly progress_pct?: number;
+      /** Sections */
+      readonly sections?: readonly components["schemas"]["AtlasEditionSectionNode"][];
+      /** Title Zh */
+      readonly title_zh: string;
+      /**
+       * Total Sub Kcs
+       * @default 0
+       */
+      readonly total_sub_kcs?: number;
+    };
+    /** AtlasEditionOutlineResponse */
+    readonly AtlasEditionOutlineResponse: {
+      /**
+       * Completed Sub Kcs
+       * @default 0
+       */
+      readonly completed_sub_kcs?: number;
+      /** Edition Id */
+      readonly edition_id: string;
+      /**
+       * Edition Name En
+       * @default
+       */
+      readonly edition_name_en?: string;
+      /** Edition Name Zh */
+      readonly edition_name_zh: string;
+      /**
+       * Is Default
+       * @default false
+       */
+      readonly is_default?: boolean;
+      /** Next Sub Kc Id */
+      readonly next_sub_kc_id?: string | null;
+      /**
+       * Progress Pct
+       * @default 0
+       */
+      readonly progress_pct?: number;
+      /**
+       * Publisher Zh
+       * @default
+       */
+      readonly publisher_zh?: string;
+      /**
+       * Schema Version
+       * @default lucern.edition_view.v1
+       */
+      readonly schema_version?: string;
+      readonly state_summary?: components["schemas"]["KnowledgeMapStateCounts"];
+      /** Subject Id */
+      readonly subject_id: string;
+      /**
+       * Total Sub Kcs
+       * @default 0
+       */
+      readonly total_sub_kcs?: number;
+      /** Volumes */
+      readonly volumes?: readonly components["schemas"]["AtlasEditionVolumeNode"][];
+    };
+    /** AtlasEditionSectionNode */
+    readonly AtlasEditionSectionNode: {
+      /**
+       * Completed Sub Kcs
+       * @default 0
+       */
+      readonly completed_sub_kcs?: number;
+      /**
+       * Progress Pct
+       * @default 0
+       */
+      readonly progress_pct?: number;
+      /** Section Id */
+      readonly section_id: string;
+      /** Sub Kc Ids */
+      readonly sub_kc_ids?: readonly string[];
+      /** Sub Kcs */
+      readonly sub_kcs?: readonly components["schemas"]["AtlasEditionSubKcNode"][];
+      /** Title Zh */
+      readonly title_zh: string;
+      /** Topic Ids */
+      readonly topic_ids?: readonly string[];
+      /**
+       * Total Sub Kcs
+       * @default 0
+       */
+      readonly total_sub_kcs?: number;
+    };
+    /** AtlasEditionSubKcNode */
+    readonly AtlasEditionSubKcNode: {
+      /**
+       * Est Minutes
+       * @default 6
+       */
+      readonly est_minutes?: number;
+      /** @default concept */
+      readonly kp_type?: components["schemas"]["KnowledgeType"];
+      /**
+       * Mastery Tier
+       * @default unseen
+       * @enum {string}
+       */
+      readonly mastery_tier?:
+        | "unseen"
+        | "placement_provisional"
+        | "practiced_assisted"
+        | "provisional_mastered"
+        | "verified_mastered";
+      /** Name Zh */
+      readonly name_zh: string;
+      /**
+       * Raw State
+       * @default unseen
+       * @enum {string}
+       */
+      readonly raw_state?:
+        "unseen" | "familiar" | "practicing" | "verified" | "decaying";
+      /** Sub Kc Id */
+      readonly sub_kc_id: string;
+      /**
+       * Tier
+       * @default A
+       * @enum {string}
+       */
+      readonly tier?: "A" | "B" | "C";
+      /**
+       * Ui State
+       * @default unseen
+       * @enum {string}
+       */
+      readonly ui_state?: "verified" | "learning" | "review_due" | "unseen";
+    };
+    /** AtlasEditionSummaryView */
+    readonly AtlasEditionSummaryView: {
+      /** Aliases */
+      readonly aliases?: readonly string[];
+      /**
+       * Chapter Count
+       * @default 0
+       */
+      readonly chapter_count?: number;
+      /** Edition Id */
+      readonly edition_id: string;
+      /**
+       * Edition Name En
+       * @default
+       */
+      readonly edition_name_en?: string;
+      /** Edition Name Zh */
+      readonly edition_name_zh: string;
+      /**
+       * Is Default
+       * @default false
+       */
+      readonly is_default?: boolean;
+      /**
+       * Publisher Zh
+       * @default
+       */
+      readonly publisher_zh?: string;
+      /**
+       * Section Count
+       * @default 0
+       */
+      readonly section_count?: number;
+      /**
+       * Sub Kc Count
+       * @default 0
+       */
+      readonly sub_kc_count?: number;
+      /** Subject Id */
+      readonly subject_id: string;
+      /**
+       * Volume Count
+       * @default 0
+       */
+      readonly volume_count?: number;
+    };
+    /** AtlasEditionVolumeNode */
+    readonly AtlasEditionVolumeNode: {
+      /** Chapters */
+      readonly chapters?: readonly components["schemas"]["AtlasEditionChapterNode"][];
+      /**
+       * Completed Sub Kcs
+       * @default 0
+       */
+      readonly completed_sub_kcs?: number;
+      /**
+       * Progress Pct
+       * @default 0
+       */
+      readonly progress_pct?: number;
+      /** Title Zh */
+      readonly title_zh: string;
+      /**
+       * Total Sub Kcs
+       * @default 0
+       */
+      readonly total_sub_kcs?: number;
+      /** Volume Id */
+      readonly volume_id: string;
+    };
     /** AtlasOutlineSubKcNode */
     readonly AtlasOutlineSubKcNode: {
       /**
@@ -1233,18 +1467,44 @@ export interface components {
       /** Unit Id */
       readonly unit_id: string;
     };
+    /** AtlasSubjectEditionsResponse */
+    readonly AtlasSubjectEditionsResponse: {
+      /**
+       * Default Edition Id
+       * @default
+       */
+      readonly default_edition_id?: string;
+      /** Editions */
+      readonly editions?: readonly components["schemas"]["AtlasEditionSummaryView"][];
+      /** Subject Id */
+      readonly subject_id: string;
+      /**
+       * Total Editions
+       * @default 0
+       */
+      readonly total_editions?: number;
+    };
     /** AtlasSubjectOutlineResponse */
     readonly AtlasSubjectOutlineResponse: {
+      readonly active_edition?:
+        components["schemas"]["AtlasEditionOutlineResponse"] | null;
       /**
        * Curriculum Spine Zh
        * @default
        */
       readonly curriculum_spine_zh?: string;
       /**
+       * Default Edition Id
+       * @default
+       */
+      readonly default_edition_id?: string;
+      /**
        * Discipline Family
        * @enum {string}
        */
       readonly discipline_family: "math" | "physics" | "chemistry" | "biology";
+      /** Editions */
+      readonly editions?: readonly components["schemas"]["AtlasEditionSummaryView"][];
       /** Grade Band */
       readonly grade_band: string;
       /**
@@ -38446,6 +38706,27 @@ export type SchemaApproveCreationRequest =
 export type SchemaAskBrowserSidecarResponse =
   components["schemas"]["AskBrowserSidecarResponse"];
 
+export type SchemaAtlasAllEditionsResponse =
+  components["schemas"]["AtlasAllEditionsResponse"];
+
+export type SchemaAtlasEditionChapterNode =
+  components["schemas"]["AtlasEditionChapterNode"];
+
+export type SchemaAtlasEditionOutlineResponse =
+  components["schemas"]["AtlasEditionOutlineResponse"];
+
+export type SchemaAtlasEditionSectionNode =
+  components["schemas"]["AtlasEditionSectionNode"];
+
+export type SchemaAtlasEditionSubKcNode =
+  components["schemas"]["AtlasEditionSubKcNode"];
+
+export type SchemaAtlasEditionSummaryView =
+  components["schemas"]["AtlasEditionSummaryView"];
+
+export type SchemaAtlasEditionVolumeNode =
+  components["schemas"]["AtlasEditionVolumeNode"];
+
 export type SchemaAtlasOutlineSubKcNode =
   components["schemas"]["AtlasOutlineSubKcNode"];
 
@@ -38454,6 +38735,9 @@ export type SchemaAtlasOutlineTopicNode =
 
 export type SchemaAtlasOutlineUnitNode =
   components["schemas"]["AtlasOutlineUnitNode"];
+
+export type SchemaAtlasSubjectEditionsResponse =
+  components["schemas"]["AtlasSubjectEditionsResponse"];
 
 export type SchemaAtlasSubjectOutlineResponse =
   components["schemas"]["AtlasSubjectOutlineResponse"];

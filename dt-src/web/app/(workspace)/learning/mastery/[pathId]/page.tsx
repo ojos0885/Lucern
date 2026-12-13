@@ -5,10 +5,17 @@ import { PageContainer, PAGE_DESCRIPTION_CLASS } from '@/components/layout/Featu
 import { rememberWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { MASTERY_HOME, masterySessionRoute as existingMasterySessionRoute, masterySessionsRoute } from "@/lib/learning-routes";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
@@ -86,7 +93,43 @@ import {
   type UiMasteryBucket,
   type WeeklyPacingPlanV2Response,
 } from "@/features/pedagogy/transport/knowledge-map-api";
+import {
+  fetchStemSubjectOutline,
+  type AtlasEditionOutlineResponse,
+  type AtlasEditionSummary,
+} from "@/features/pedagogy/transport/stem-atlas-api";
+import {
+  readTextbookEditionPreference,
+  sanitizeEditionSlug,
+  writeTextbookEditionPreference,
+} from "@/features/pedagogy/model/edition-preference";
+import {
+  recoveryPrincipal,
+  recoveryPrincipalVersion,
+  subscribeRecoveryPrincipal,
+} from "@/lib/recovery-principal";
 import { ThreeColPrerequisiteTree } from "@/features/pedagogy/components/ThreeColPrerequisiteTree";
+
+const serverPrincipalVersion = () => 0;
+
+const TextbookEditionOutlinePanel = dynamic(
+  () =>
+    import("@/features/pedagogy/components/TextbookEditionOutlinePanel").then(
+      (mod) => mod.TextbookEditionOutlinePanel,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="flex h-[240px] flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+      >
+        <div className="h-5 w-44 animate-pulse rounded bg-[var(--secondary)] motion-reduce:animate-none" />
+        <div className="flex-1 animate-pulse rounded-xl bg-[var(--muted)] motion-reduce:animate-none" />
+      </div>
+    ),
+  },
+);
 
 const MasteryStarMap = dynamic(
   () =>
@@ -268,8 +311,16 @@ export default function MasteryTopicPage() {
   const params = useParams<{ pathId: string }>();
   const pathId = String(params.pathId || "");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { t, i18n } = useTranslation();
   const zh = Boolean(i18n.language?.toLowerCase().startsWith("zh"));
+  const principalVersion = useSyncExternalStore(
+    subscribeRecoveryPrincipal,
+    recoveryPrincipalVersion,
+    serverPrincipalVersion,
+  );
+  const urlEditionRaw = (searchParams?.get("edition") ?? "").trim();
+  const urlViewRaw = (searchParams?.get("view") ?? "").trim();
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     setHydrated(true);
@@ -287,8 +338,42 @@ export default function MasteryTopicPage() {
   const [confirmAction, setConfirmAction] = useState<"reset" | "delete" | null>(
     null,
   );
-  const [topicView, setTopicView] = useState<"outline" | "board">("outline");
+  const [topicView, setTopicView] = useState<"edition" | "outline" | "board">(
+    "outline",
+  );
   const [mainTab, setMainTab] = useState<"map" | "schedule" | "outline">("map");
+  const [availableEditions, setAvailableEditions] = useState<
+    AtlasEditionSummary[]
+  >([]);
+  const [editionSelection, setEditionSelection] = useState<{
+    scope: string;
+    editionId: string;
+  }>({ scope: "", editionId: "" });
+  const [editionOutline, setEditionOutline] =
+    useState<AtlasEditionOutlineResponse | null>(null);
+  const [editionLoading, setEditionLoading] = useState(false);
+  const [editionError, setEditionError] = useState<string | null>(null);
+  const [editionReloadNonce, setEditionReloadNonce] = useState(0);
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+  const editionReqSeqRef = useRef(0);
+  const prevBaseScopeRef = useRef<string>("");
+  const prevPrincipalRef = useRef<string | null>(recoveryPrincipal());
+  const prevPrincipalVersionRef = useRef<number>(principalVersion);
+  const appliedUrlEditionRef = useRef<string>("");
+  const pendingManualEditionRef = useRef<{
+    scope: string;
+    editionId: string;
+  } | null>(null);
+  const pendingUrlPersistRef = useRef<{
+    scope: string;
+    editionId: string;
+    verified: boolean;
+  } | null>(null);
+  const lastLoadedEditionKeyRef = useRef<string>("");
+  const editionFallbackTriedRef = useRef<string>("");
   const [mapSubView, setMapSubView] = useState<"tree" | "starmap">("tree");
   const [selectedTreeUnitId, setSelectedTreeUnitId] = useState<string | null>(
     null,
@@ -353,6 +438,314 @@ export default function MasteryTopicPage() {
   }, [pathId, t]);
 
   const topicWorkspaceId = topic?.content_workspace_id || undefined;
+  const hasRunnableOutline = Boolean(topic && topic.map.counts.total > 0);
+  const editionRevision = Math.max(topic?.path_revision ?? 0, activity.revision);
+  const atlasSubjectId = useMemo(() => {
+    const raw = (topic?.atlas_subject_id || "").trim();
+    return raw && raw !== "general" ? raw : "";
+  }, [topic?.atlas_subject_id]);
+  const editionBaseScope = atlasSubjectId
+    ? `${pathId}:${atlasSubjectId}:${topicWorkspaceId ?? ""}`
+    : "";
+  const selectedEditionId =
+    editionBaseScope && editionSelection.scope === editionBaseScope
+      ? editionSelection.editionId
+      : "";
+
+  // Restore persisted textbook edition, react to cold-boot/family principal changes,
+  // and honor explicit ?edition= deep links (including client-side navigation).
+  useEffect(() => {
+    const baseScope = editionBaseScope;
+    const baseScopeChanged = prevBaseScopeRef.current !== baseScope;
+    const prevPrincipal = prevPrincipalRef.current;
+    const curPrincipal = recoveryPrincipal();
+    const principalChanged =
+      prevPrincipalVersionRef.current !== principalVersion;
+    const urlEditionKey = urlEditionRaw
+      ? `${pathId}:${atlasSubjectId}:${urlEditionRaw}`
+      : "";
+    const freshUrlEdition = Boolean(
+      atlasSubjectId &&
+        urlEditionKey &&
+        appliedUrlEditionRef.current !== urlEditionKey,
+    );
+
+    if (!baseScopeChanged && !principalChanged && !freshUrlEdition) return;
+
+    prevBaseScopeRef.current = baseScope;
+    prevPrincipalRef.current = curPrincipal;
+    prevPrincipalVersionRef.current = principalVersion;
+
+    if (!atlasSubjectId) {
+      lastLoadedEditionKeyRef.current = "";
+      editionFallbackTriedRef.current = "";
+      pendingManualEditionRef.current = null;
+      pendingUrlPersistRef.current = null;
+      setAvailableEditions([]);
+      setEditionSelection({ scope: "", editionId: "" });
+      setEditionOutline(null);
+      setEditionError(null);
+      setEditionLoading(false);
+      setTopicView((prev) => (prev === "edition" ? "outline" : prev));
+      return;
+    }
+
+    if (baseScopeChanged) {
+      lastLoadedEditionKeyRef.current = "";
+      editionFallbackTriedRef.current = "";
+      setEditionOutline(null);
+      setEditionError(null);
+    }
+
+    // 1. Fresh ?edition= deep link takes priority (handles both concrete slugs and "default").
+    if (freshUrlEdition) {
+      appliedUrlEditionRef.current = urlEditionKey;
+      const sanitizedQuery = sanitizeEditionSlug(urlEditionRaw);
+      const isDefaultQuery = urlEditionRaw.toLowerCase() === "default";
+      if (sanitizedQuery || isDefaultQuery) {
+        pendingManualEditionRef.current = null;
+        pendingUrlPersistRef.current = sanitizedQuery
+          ? { scope: baseScope, editionId: sanitizedQuery, verified: false }
+          : null;
+        setEditionSelection({ scope: baseScope, editionId: sanitizedQuery });
+        if (urlViewRaw !== "map" && urlViewRaw !== "schedule") {
+          setMainTab("outline");
+          setTopicView("edition");
+        }
+        return;
+      }
+    }
+
+    // 2. Principal update on the same path/subject/workspace (cold auth hydration or family switch).
+    if (!baseScopeChanged && principalChanged) {
+      const wasHydratingPrincipal = !prevPrincipal && Boolean(curPrincipal);
+      if (wasHydratingPrincipal) {
+        if (pendingManualEditionRef.current?.scope === baseScope) {
+          const picked = pendingManualEditionRef.current.editionId;
+          pendingManualEditionRef.current = null;
+          writeTextbookEditionPreference({
+            pathId,
+            subjectId: atlasSubjectId,
+            editionId: picked,
+          });
+          return;
+        }
+        if (pendingUrlPersistRef.current?.scope === baseScope) {
+          if (pendingUrlPersistRef.current.verified) {
+            const deepLinked = pendingUrlPersistRef.current.editionId;
+            pendingUrlPersistRef.current = null;
+            writeTextbookEditionPreference({
+              pathId,
+              subjectId: atlasSubjectId,
+              editionId: deepLinked,
+            });
+          }
+          return;
+        }
+        const saved = readTextbookEditionPreference({
+          pathId,
+          subjectId: atlasSubjectId,
+        });
+        if (saved) {
+          setEditionSelection({ scope: baseScope, editionId: saved });
+        }
+        return;
+      }
+
+      // Real family/account switch or sign-out: isolate state and re-read for the new principal.
+      pendingManualEditionRef.current = null;
+      pendingUrlPersistRef.current = null;
+      lastLoadedEditionKeyRef.current = "";
+      editionFallbackTriedRef.current = "";
+      const saved = readTextbookEditionPreference({
+        pathId,
+        subjectId: atlasSubjectId,
+      });
+      setEditionSelection({ scope: baseScope, editionId: saved });
+      return;
+    }
+
+    // 3. Initial load or scope change without a fresh URL deep link.
+    const saved = readTextbookEditionPreference({
+      pathId,
+      subjectId: atlasSubjectId,
+    });
+    setEditionSelection({ scope: baseScope, editionId: saved });
+  }, [
+    atlasSubjectId,
+    editionBaseScope,
+    pathId,
+    principalVersion,
+    topicWorkspaceId,
+    urlEditionRaw,
+    urlViewRaw,
+  ]);
+
+  useEffect(() => {
+    // Wait until the restore/deep-link effect has bound editionSelection to this scope
+    // so we never fire a wasted "default" fetch ahead of a saved preference or ?edition=.
+    if (
+      !atlasSubjectId ||
+      !hasRunnableOutline ||
+      !editionBaseScope ||
+      editionSelection.scope !== editionBaseScope
+    ) {
+      return;
+    }
+    const requestedEdition = selectedEditionId || "default";
+    const fetchKey = `${pathId}:${atlasSubjectId}:${requestedEdition}:${editionRevision}:${editionReloadNonce}`;
+    if (lastLoadedEditionKeyRef.current === fetchKey) {
+      editionReqSeqRef.current += 1;
+      setEditionLoading(false);
+      setEditionError(null);
+      return;
+    }
+
+    const reqSeq = ++editionReqSeqRef.current;
+    const controller = new AbortController();
+    setEditionLoading(true);
+    setEditionError(null);
+
+    void fetchStemSubjectOutline(atlasSubjectId, {
+      pathId,
+      editionId: requestedEdition,
+      includeUnits: false,
+      workspaceId: topicWorkspaceId,
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (controller.signal.aborted || reqSeq !== editionReqSeqRef.current) {
+          return;
+        }
+        const nextEditions = Array.isArray(res.editions) ? res.editions : [];
+        setAvailableEditions(nextEditions);
+        setEditionOutline(res.active_edition ?? null);
+        const resolvedId =
+          res.active_edition?.edition_id || res.default_edition_id || "";
+        // Mark the resolved edition key as already loaded so syncing ""/"default" -> resolvedId
+        // does not fire a redundant second HTTP request.
+        const resolvedKey = `${pathId}:${atlasSubjectId}:${resolvedId || requestedEdition}:${editionRevision}:${editionReloadNonce}`;
+        lastLoadedEditionKeyRef.current = resolvedKey;
+        if (resolvedId && selectedEditionId !== resolvedId) {
+          setEditionSelection({
+            scope: editionBaseScope,
+            editionId: resolvedId,
+          });
+        }
+        if (
+          resolvedId &&
+          pendingUrlPersistRef.current?.scope === editionBaseScope
+        ) {
+          if (recoveryPrincipal()) {
+            pendingUrlPersistRef.current = null;
+            writeTextbookEditionPreference({
+              pathId,
+              subjectId: atlasSubjectId,
+              editionId: resolvedId,
+            });
+          } else {
+            pendingUrlPersistRef.current = {
+              scope: editionBaseScope,
+              editionId: resolvedId,
+              verified: true,
+            };
+          }
+        }
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || reqSeq !== editionReqSeqRef.current) {
+          return;
+        }
+        const statusCode =
+          typeof err === "object" && err !== null && "status" in err
+            ? Number((err as { status?: unknown }).status)
+            : 0;
+        const msg = err instanceof Error ? err.message : "";
+        const isNotFound =
+          statusCode === 404 || /unknown edition|not found/i.test(msg);
+        // Only clear a saved preference when the server explicitly rejects the edition as unknown/404,
+        // never on transient network or 5xx errors.
+        const fallbackKey = `${pathId}:${atlasSubjectId}:${selectedEditionId}`;
+        if (
+          selectedEditionId &&
+          isNotFound &&
+          editionFallbackTriedRef.current !== fallbackKey
+        ) {
+          editionFallbackTriedRef.current = fallbackKey;
+          pendingUrlPersistRef.current = null;
+          writeTextbookEditionPreference({
+            pathId,
+            subjectId: atlasSubjectId,
+            editionId: "",
+          });
+          setEditionSelection({ scope: editionBaseScope, editionId: "" });
+          return;
+        }
+        setEditionError(msg || tRef.current("The map could not be loaded"));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted && reqSeq === editionReqSeqRef.current) {
+          setEditionLoading(false);
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    atlasSubjectId,
+    editionBaseScope,
+    editionReloadNonce,
+    editionRevision,
+    editionSelection.scope,
+    hasRunnableOutline,
+    pathId,
+    selectedEditionId,
+    topicWorkspaceId,
+  ]);
+
+  const handleSelectEdition = useCallback(
+    (nextEditionId: string, options?: { openOutline?: boolean }) => {
+      const cleanId = sanitizeEditionSlug(nextEditionId);
+      if (!cleanId || !atlasSubjectId || !editionBaseScope) return;
+      pendingUrlPersistRef.current = null;
+      if (recoveryPrincipal()) {
+        pendingManualEditionRef.current = null;
+        writeTextbookEditionPreference({
+          pathId,
+          subjectId: atlasSubjectId,
+          editionId: cleanId,
+        });
+      } else {
+        pendingManualEditionRef.current = {
+          scope: editionBaseScope,
+          editionId: cleanId,
+        };
+      }
+      setEditionSelection({ scope: editionBaseScope, editionId: cleanId });
+      setEditionError(null);
+      if (typeof window !== "undefined") {
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has("edition")) {
+            url.searchParams.delete("edition");
+            window.history.replaceState(
+              window.history.state,
+              "",
+              `${url.pathname}${url.search}${url.hash}`,
+            );
+          }
+        } catch {
+          /* ignore history sync errors in restricted environments */
+        }
+      }
+      if (options?.openOutline) {
+        setMainTab("outline");
+        setTopicView("edition");
+      }
+    },
+    [atlasSubjectId, editionBaseScope, pathId],
+  );
 
   const loadSessions = useCallback(async () => {
     try {
@@ -647,6 +1040,7 @@ export default function MasteryTopicPage() {
     try {
       await redoProgress(pathId);
       setSelectedId(null);
+      setEditionReloadNonce((n) => n + 1);
       await refresh();
       setConfirmAction(null);
     } finally {
@@ -658,6 +1052,7 @@ export default function MasteryTopicPage() {
     setMutationBusy(true);
     try {
       await deleteProgress(pathId);
+      writeTextbookEditionPreference({ pathId, editionId: "" });
       router.replace(scopedUrl(MASTERY_HOME));
     } finally {
       setMutationBusy(false);
@@ -1095,15 +1490,71 @@ export default function MasteryTopicPage() {
               </button>
             </div>
 
-            <button
-              type="button"
-              data-testid="path-open-cheatsheet-btn"
-              onClick={() => setCheatsheetOpen(true)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-            >
-              <FileText size={14} aria-hidden="true" />
-              <span>{t("closedLoop.cheatsheetBtn")}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {availableEditions.length > 0 ? (
+                <div className="inline-flex min-h-9 min-w-0 max-w-full items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
+                  <button
+                    type="button"
+                    data-testid="mastery-edition-open-btn"
+                    aria-label={t("Textbook")}
+                    onClick={() => {
+                      setMainTab("outline");
+                      setTopicView("edition");
+                    }}
+                    className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--primary)] transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                  >
+                    <BookOpen size={14} aria-hidden="true" />
+                  </button>
+                  <select
+                    data-testid="mastery-edition-switcher"
+                    aria-label={t("Choose textbook")}
+                    value={
+                      selectedEditionId ||
+                      availableEditions[0]?.edition_id ||
+                      ""
+                    }
+                    onChange={(event) =>
+                      handleSelectEdition(event.target.value, {
+                        openOutline: true,
+                      })
+                    }
+                    className="min-w-0 max-w-[200px] cursor-pointer bg-[var(--card)] pr-1 text-[12.5px] font-medium text-[var(--foreground)] focus:outline-none"
+                  >
+                    {availableEditions.map((ed) => (
+                      <option
+                        key={ed.edition_id}
+                        value={ed.edition_id}
+                        className="bg-[var(--popover)] text-[var(--popover-foreground)]"
+                      >
+                        {zh
+                          ? ed.edition_name_zh
+                          : ed.edition_name_en || ed.edition_name_zh}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : atlasSubjectId && editionError ? (
+                <button
+                  type="button"
+                  data-testid="mastery-edition-toolbar-retry"
+                  onClick={() => setEditionReloadNonce((n) => n + 1)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)]"
+                >
+                  <BookOpen size={14} aria-hidden="true" />
+                  <span>{t("Try again")}</span>
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                data-testid="path-open-cheatsheet-btn"
+                onClick={() => setCheatsheetOpen(true)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              >
+                <FileText size={14} aria-hidden="true" />
+                <span>{t("closedLoop.cheatsheetBtn")}</span>
+              </button>
+            </div>
           </div>
         ) : null}
 
@@ -1233,9 +1684,12 @@ export default function MasteryTopicPage() {
                 <h2 className="px-2.5 text-[13px] font-semibold text-[var(--foreground)]">
                   {t("Mastery outline")}
                 </h2>
-                <div className="flex items-center gap-0.5 rounded-lg bg-[var(--muted)] p-0.5">
+                <div className="flex flex-wrap items-center gap-0.5 rounded-lg bg-[var(--muted)] p-0.5">
                   {(
                     [
+                      ...(availableEditions.length > 0
+                        ? ([["edition", BookOpen, t("Textbook")]] as const)
+                        : []),
                       ["outline", List, t("Outline")],
                       ["board", LayoutGrid, t("Board")],
                     ] as const
@@ -1243,6 +1697,7 @@ export default function MasteryTopicPage() {
                     <button
                       key={value}
                       type="button"
+                      data-testid={`mastery-outline-mode-${value}`}
                       onClick={() => setTopicView(value)}
                       aria-pressed={topicView === value}
                       className={`flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition ${
@@ -1275,7 +1730,24 @@ export default function MasteryTopicPage() {
                     : "lg:overflow-y-auto lg:pr-1"
                 }`}
               >
-                {topicView === "outline" ? (
+                {topicView === "edition" && availableEditions.length > 0 ? (
+                  <TextbookEditionOutlinePanel
+                    pathId={pathId}
+                    sessionId={continuationSessionId || "new"}
+                    workspaceId={topicWorkspaceId}
+                    editions={availableEditions}
+                    selectedEditionId={
+                      selectedEditionId ||
+                      availableEditions[0]?.edition_id ||
+                      ""
+                    }
+                    onSelectEdition={(nextId) => handleSelectEdition(nextId)}
+                    editionOutline={editionOutline}
+                    loading={editionLoading}
+                    error={editionError}
+                    onRetry={() => setEditionReloadNonce((n) => n + 1)}
+                  />
+                ) : topicView === "outline" ? (
                 <ModuleOutline
                   key={topic.path_id}
                   topic={topic}
@@ -1328,15 +1800,20 @@ export default function MasteryTopicPage() {
                 zh={zh}
                 onSelect={(objectiveId) => {
                   setSelectedId(objectiveId);
-                  document
-                    .getElementById("mastery-outline-start")
-                    ?.scrollIntoView({
-                      behavior: window.matchMedia(
-                        "(prefers-reduced-motion: reduce)",
-                      ).matches
-                        ? "auto"
-                        : "smooth",
-                    });
+                  if (topicView !== "outline") {
+                    setTopicView("outline");
+                  }
+                  requestAnimationFrame(() => {
+                    document
+                      .getElementById("mastery-outline-start")
+                      ?.scrollIntoView({
+                        behavior: window.matchMedia(
+                          "(prefers-reduced-motion: reduce)",
+                        ).matches
+                          ? "auto"
+                          : "smooth",
+                      });
+                  });
                 }}
                 onStartReview={startReview}
               />
@@ -1414,6 +1891,7 @@ export default function MasteryTopicPage() {
         onApplied={() => {
           void loadTopic();
           setBoardRequestNonce((n) => n + 1);
+          setEditionReloadNonce((n) => n + 1);
         }}
       />
       <Dialog

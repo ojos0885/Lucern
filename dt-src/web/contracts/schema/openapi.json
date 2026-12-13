@@ -2427,6 +2427,412 @@
         "title": "AskBrowserSidecarResponse",
         "type": "object"
       },
+      "AtlasAllEditionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "subjects": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/AtlasEditionSummaryView"
+              },
+              "type": "array"
+            },
+            "title": "Subjects",
+            "type": "object"
+          },
+          "total_editions": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Editions",
+            "type": "integer"
+          },
+          "total_subjects": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Subjects",
+            "type": "integer"
+          }
+        },
+        "title": "AtlasAllEditionsResponse",
+        "type": "object"
+      },
+      "AtlasEditionChapterNode": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "completed_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Completed Sub Kcs",
+            "type": "integer"
+          },
+          "progress_pct": {
+            "default": 0.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Progress Pct",
+            "type": "number"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/AtlasEditionSectionNode"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "title_zh": {
+            "title": "Title Zh",
+            "type": "string"
+          },
+          "total_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Sub Kcs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "title_zh"
+        ],
+        "title": "AtlasEditionChapterNode",
+        "type": "object"
+      },
+      "AtlasEditionOutlineResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Completed Sub Kcs",
+            "type": "integer"
+          },
+          "edition_id": {
+            "title": "Edition Id",
+            "type": "string"
+          },
+          "edition_name_en": {
+            "default": "",
+            "title": "Edition Name En",
+            "type": "string"
+          },
+          "edition_name_zh": {
+            "title": "Edition Name Zh",
+            "type": "string"
+          },
+          "is_default": {
+            "default": false,
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "next_sub_kc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Sub Kc Id"
+          },
+          "progress_pct": {
+            "default": 0.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Progress Pct",
+            "type": "number"
+          },
+          "publisher_zh": {
+            "default": "",
+            "title": "Publisher Zh",
+            "type": "string"
+          },
+          "schema_version": {
+            "default": "lucern.edition_view.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "state_summary": {
+            "$ref": "#/components/schemas/KnowledgeMapStateCounts"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "total_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Sub Kcs",
+            "type": "integer"
+          },
+          "volumes": {
+            "items": {
+              "$ref": "#/components/schemas/AtlasEditionVolumeNode"
+            },
+            "title": "Volumes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "subject_id",
+          "edition_id",
+          "edition_name_zh"
+        ],
+        "title": "AtlasEditionOutlineResponse",
+        "type": "object"
+      },
+      "AtlasEditionSectionNode": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Completed Sub Kcs",
+            "type": "integer"
+          },
+          "progress_pct": {
+            "default": 0.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Progress Pct",
+            "type": "number"
+          },
+          "section_id": {
+            "title": "Section Id",
+            "type": "string"
+          },
+          "sub_kc_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sub Kc Ids",
+            "type": "array"
+          },
+          "sub_kcs": {
+            "items": {
+              "$ref": "#/components/schemas/AtlasEditionSubKcNode"
+            },
+            "title": "Sub Kcs",
+            "type": "array"
+          },
+          "title_zh": {
+            "title": "Title Zh",
+            "type": "string"
+          },
+          "topic_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topic Ids",
+            "type": "array"
+          },
+          "total_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Sub Kcs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section_id",
+          "title_zh"
+        ],
+        "title": "AtlasEditionSectionNode",
+        "type": "object"
+      },
+      "AtlasEditionSubKcNode": {
+        "additionalProperties": false,
+        "properties": {
+          "est_minutes": {
+            "default": 6,
+            "minimum": 1.0,
+            "title": "Est Minutes",
+            "type": "integer"
+          },
+          "kp_type": {
+            "$ref": "#/components/schemas/KnowledgeType",
+            "default": "concept"
+          },
+          "mastery_tier": {
+            "default": "unseen",
+            "enum": [
+              "unseen",
+              "placement_provisional",
+              "practiced_assisted",
+              "provisional_mastered",
+              "verified_mastered"
+            ],
+            "title": "Mastery Tier",
+            "type": "string"
+          },
+          "name_zh": {
+            "title": "Name Zh",
+            "type": "string"
+          },
+          "raw_state": {
+            "default": "unseen",
+            "enum": [
+              "unseen",
+              "familiar",
+              "practicing",
+              "verified",
+              "decaying"
+            ],
+            "title": "Raw State",
+            "type": "string"
+          },
+          "sub_kc_id": {
+            "title": "Sub Kc Id",
+            "type": "string"
+          },
+          "tier": {
+            "default": "A",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "ui_state": {
+            "default": "unseen",
+            "enum": [
+              "verified",
+              "learning",
+              "review_due",
+              "unseen"
+            ],
+            "title": "Ui State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sub_kc_id",
+          "name_zh"
+        ],
+        "title": "AtlasEditionSubKcNode",
+        "type": "object"
+      },
+      "AtlasEditionSummaryView": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "chapter_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
+          "edition_id": {
+            "title": "Edition Id",
+            "type": "string"
+          },
+          "edition_name_en": {
+            "default": "",
+            "title": "Edition Name En",
+            "type": "string"
+          },
+          "edition_name_zh": {
+            "title": "Edition Name Zh",
+            "type": "string"
+          },
+          "is_default": {
+            "default": false,
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "publisher_zh": {
+            "default": "",
+            "title": "Publisher Zh",
+            "type": "string"
+          },
+          "section_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Section Count",
+            "type": "integer"
+          },
+          "sub_kc_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Sub Kc Count",
+            "type": "integer"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "volume_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Volume Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subject_id",
+          "edition_id",
+          "edition_name_zh"
+        ],
+        "title": "AtlasEditionSummaryView",
+        "type": "object"
+      },
+      "AtlasEditionVolumeNode": {
+        "additionalProperties": false,
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/AtlasEditionChapterNode"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "completed_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Completed Sub Kcs",
+            "type": "integer"
+          },
+          "progress_pct": {
+            "default": 0.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Progress Pct",
+            "type": "number"
+          },
+          "title_zh": {
+            "title": "Title Zh",
+            "type": "string"
+          },
+          "total_sub_kcs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Sub Kcs",
+            "type": "integer"
+          },
+          "volume_id": {
+            "title": "Volume Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "volume_id",
+          "title_zh"
+        ],
+        "title": "AtlasEditionVolumeNode",
+        "type": "object"
+      },
       "AtlasOutlineSubKcNode": {
         "additionalProperties": false,
         "properties": {
@@ -2644,12 +3050,59 @@
         "title": "AtlasOutlineUnitNode",
         "type": "object"
       },
+      "AtlasSubjectEditionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "default_edition_id": {
+            "default": "",
+            "title": "Default Edition Id",
+            "type": "string"
+          },
+          "editions": {
+            "items": {
+              "$ref": "#/components/schemas/AtlasEditionSummaryView"
+            },
+            "title": "Editions",
+            "type": "array"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "total_editions": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Editions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subject_id"
+        ],
+        "title": "AtlasSubjectEditionsResponse",
+        "type": "object"
+      },
       "AtlasSubjectOutlineResponse": {
         "additionalProperties": false,
         "properties": {
+          "active_edition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtlasEditionOutlineResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "curriculum_spine_zh": {
             "default": "",
             "title": "Curriculum Spine Zh",
+            "type": "string"
+          },
+          "default_edition_id": {
+            "default": "",
+            "title": "Default Edition Id",
             "type": "string"
           },
           "discipline_family": {
@@ -2661,6 +3114,13 @@
             ],
             "title": "Discipline Family",
             "type": "string"
+          },
+          "editions": {
+            "items": {
+              "$ref": "#/components/schemas/AtlasEditionSummaryView"
+            },
+            "title": "Editions",
+            "type": "array"
           },
           "grade_band": {
             "title": "Grade Band",
@@ -105787,6 +106247,73 @@
         "x-contract-surface": "browser"
       }
     },
+    "/api/mastery-paths/stem-atlas/editions": {
+      "get": {
+        "description": "List all clean-room multi-edition textbook views across all 10 STEM Atlas subjects.",
+        "operationId": "list_all_stem_editions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasAllEditionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List All Stem Editions Endpoint",
+        "tags": [
+          "mastery-path"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/mastery-paths/stem-atlas/placement/answer": {
       "post": {
         "description": "Submit an answer or skip signal for the active adaptive placement item.",
@@ -106024,9 +106551,181 @@
         "x-contract-surface": "browser"
       }
     },
+    "/api/mastery-paths/stem-atlas/subjects/{subject_id}/editions": {
+      "get": {
+        "description": "List available textbook edition views for a single STEM Atlas subject.",
+        "operationId": "list_stem_subject_editions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject_id",
+            "required": true,
+            "schema": {
+              "title": "Subject Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasSubjectEditionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Stem Subject Editions Endpoint",
+        "tags": [
+          "mastery-path"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/mastery-paths/stem-atlas/subjects/{subject_id}/editions/{edition_id}/outline": {
+      "get": {
+        "description": "Project a STEM subject's canonical KCs into a specific textbook edition's volumes, chapters, and sections.",
+        "operationId": "get_stem_edition_outline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject_id",
+            "required": true,
+            "schema": {
+              "title": "Subject Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "edition_id",
+            "required": true,
+            "schema": {
+              "title": "Edition Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "path_id",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 128,
+              "title": "Path Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasEditionOutlineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Stem Edition Outline Endpoint",
+        "tags": [
+          "mastery-path"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/mastery-paths/stem-atlas/subjects/{subject_id}/outline": {
       "get": {
-        "description": "Return the full unit/topic/Sub-KC outline for a STEM Atlas subject (with optional path overlay).",
+        "description": "Return the full unit/topic/Sub-KC outline for a STEM Atlas subject (with optional path & textbook edition overlay).",
         "operationId": "get_stem_subject_outline_endpoint_api_mastery_paths_stem_atlas_subjects__subject_id__outline_get",
         "parameters": [
           {
@@ -106047,6 +106746,27 @@
               "maxLength": 128,
               "title": "Path Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "edition_id",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 64,
+              "title": "Edition Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_units",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Units",
+              "type": "boolean"
             }
           },
           {
