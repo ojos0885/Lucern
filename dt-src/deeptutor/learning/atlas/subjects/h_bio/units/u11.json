@@ -6,7 +6,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t01",
-      "name_zh": "泡菜（乳酸菌厌氧原核）、果酒（酵母菌兼性真核 18–30℃）与果醋（醋酸菌好氧原核 30–35℃）对比",
+      "name_zh": "传统发酵的生物与产物",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -33,9 +33,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "传统发酵的生物与产物",
+          "subtitle_zh": "传统发酵食品的代谢与产物"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -44,7 +47,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t01",
-      "name_zh": "果酒发酵预留 1/3 空间、定时拧松盖排 $\\text{CO}_2$ 与转果醋升温通氧反应式推导",
+      "name_zh": "酒精发酵与醋酸形成的物质变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -70,9 +73,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "酒精发酵与醋酸形成的物质变化",
+          "subtitle_zh": "传统发酵食品的代谢与产物"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -81,7 +87,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t01",
-      "name_zh": "泡菜坛水封防氧、盐水煮沸冷却（除氧杀杂菌保乳酸菌）及发酵过程亚硝酸盐先升后降曲线分析",
+      "name_zh": "乳酸发酵与时间曲线",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -107,9 +113,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "乳酸发酵与时间曲线",
+          "subtitle_zh": "传统发酵食品的代谢与产物"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -118,7 +127,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t02",
-      "name_zh": "培养基四大基础营养（碳源/氮源/水/无机盐）与消毒（煮沸/巴氏/酒精/紫外）vs 灭菌（灼烧/干热/高压蒸汽）区分",
+      "name_zh": "营养物质的来源、消毒与灭菌的概念",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -144,9 +153,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "营养物质的来源、消毒与灭菌的概念",
+          "subtitle_zh": "营养成分、消毒灭菌与菌落图像"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -155,7 +167,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t02",
-      "name_zh": "制备牛肉膏蛋白胨固体培养基流程（先调 pH 后灭菌！50℃ 倒平板冷凝后倒置防冷凝水滴落污染）",
+      "name_zh": "培养基的物理状态、琼脂的作用与空白对照",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -181,9 +193,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "培养基的物理状态、琼脂的作用与空白对照",
+          "subtitle_zh": "营养成分、消毒灭菌与菌落图像"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -192,7 +207,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t02",
-      "name_zh": "平板划线法操作规范：每次划线前灼烧接种环（首次灭菌、后续杀残留菌逐次稀释）且末次划线结束后再灼烧防污染环境与操作者（划 $n$ 区共 $n+1$ 次），从上次末端起划、末次不与首次相交（不可计数！）",
+      "name_zh": "平板划线图中的菌落分布与分离证据",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -218,9 +233,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "平板划线图中的菌落分布与分离证据",
+          "subtitle_zh": "营养成分、消毒灭菌与菌落图像"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -229,7 +247,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t03",
-      "name_zh": "选择培养基（尿素唯一氮源筛选脲酶菌）vs 鉴别培养基（酚红遇氨变红环、刚果红透明圈）及牛肉膏对照组",
+      "name_zh": "选择培养基与鉴别培养基的作用和证据范围",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 7,
@@ -255,9 +273,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "选择培养基与鉴别培养基的作用和证据范围",
+          "subtitle_zh": "选择与鉴别作用、平行记录和计数误差"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -266,7 +287,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t03",
-      "name_zh": "梯度稀释与稀释涂布平板活菌数公式 $N = \\frac{C}{V}\\times M$ 计算（严选 30–300 菌落平板取均值）",
+      "name_zh": "平板菌落计数的平均值与活细胞数估计",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -303,9 +324,12 @@
         "checker": "check_microbe_dilution_count"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "平板菌落计数的平均值与活细胞数估计",
+          "subtitle_zh": "选择与鉴别作用、平行记录和计数误差"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -314,7 +338,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t03",
-      "name_zh": "稀释涂布法计数结果偏小（多菌重叠成单菌落）vs 血细胞计数板镜检偏大（死活全计）误差原因剖析",
+      "name_zh": "可见细胞数与独立计数单位",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -343,9 +367,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "可见细胞数与独立计数单位",
+          "subtitle_zh": "选择与鉴别作用、平行记录和计数误差"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -354,7 +381,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t03",
-      "name_zh": "利用透明圈/变色圈直径与菌落直径比值 ($D/d$) 筛选高效降解塑料/纤维素/尿素工程菌株实验设计",
+      "name_zh": "透明圈直径与菌落直径的比值及证据范围",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -380,9 +407,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "透明圈直径与菌落直径的比值及证据范围",
+          "subtitle_zh": "选择与鉴别作用、平行记录和计数误差"
+        }
       },
       "template_quality": "generic"
     },
@@ -391,7 +421,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t04",
-      "name_zh": "发酵工程六步流程（菌种选育→扩大培养→配培养基→灭菌→接种发酵→分离提纯）及产物提取法（过滤沉淀 vs 萃取蒸馏）",
+      "name_zh": "发酵工程的物质去向",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -417,9 +447,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "发酵工程的物质去向",
+          "subtitle_zh": "发酵工程中的物质去向与产品类型"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -428,7 +461,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t04",
-      "name_zh": "发酵罐实时监测调控（溶氧搅拌、pH、温度夹套、通无菌空气防杂菌污染致减产分解产物）",
+      "name_zh": "工程记录中溶解氧、温度与酸碱度的关系",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -454,9 +487,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "工程记录中溶解氧、温度与酸碱度的关系",
+          "subtitle_zh": "发酵工程中的物质去向与产品类型"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -465,7 +501,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t04",
-      "name_zh": "单细胞蛋白（即微生物菌体本身）、谷氨酸棒状杆菌制味精（中性弱碱条件）与微生物农药应用",
+      "name_zh": "菌体产品与代谢产物",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -491,9 +527,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {
+          "title_zh": "菌体产品与代谢产物",
+          "subtitle_zh": "发酵工程中的物质去向与产品类型"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -502,7 +541,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t05",
-      "name_zh": "植物组培原理（细胞全能性）与流程：外植体消毒（酒精+次氯酸钠）→避光脱分化形成愈伤组织→见光再分化",
+      "name_zh": "植物细胞全能性与分化状态",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -529,9 +568,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "植物细胞全能性与分化状态",
+          "subtitle_zh": "植物细胞全能性与组织分化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -540,7 +582,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t05",
-      "name_zh": "生长素 / 细胞分裂素比值调控法则：比值高促生根、比值低促生芽、比值适中促愈伤组织生长",
+      "name_zh": "生长素和细胞分裂素相对水平与分化趋势",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -567,9 +609,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "生长素和细胞分裂素相对水平与分化趋势",
+          "subtitle_zh": "植物细胞全能性与组织分化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -578,7 +623,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t05",
-      "name_zh": "茎尖分生区脱毒苗（不含或极少病毒，非抗毒基因！）、微型繁殖、单倍体育种与次生代谢物细胞产物的区分",
+      "name_zh": "植物繁殖与遗传来源",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -605,9 +650,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "植物繁殖与遗传来源",
+          "subtitle_zh": "植物细胞全能性与组织分化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -616,7 +664,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t06",
-      "name_zh": "纤维素酶+果胶酶去壁得原生质体→物理（电融合/离心）或化学（PEG）诱导融合→再生细胞壁标志融合完成",
+      "name_zh": "原生质体与细胞融合",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -635,17 +683,20 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_plant_tc_hormone_ratio_err",
-        "hb_membrane_fluid_vs_select"
+        "hb_membrane_fluid_vs_select",
+        "hb_cell_diff_totipotency"
       ],
       "verifier_binding": {
         "plugin": "biology",
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "原生质体与细胞融合",
+          "subtitle_zh": "植物体细胞杂交与染色体数量"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -654,7 +705,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t06",
-      "name_zh": "杂种细胞染色体数与倍性（$2n_1+2n_2$ 异源多倍体）、培育过程不涉及减数分裂（无性）及筛选杂种原生质体",
+      "name_zh": "体细胞融合后的染色体计数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -673,17 +724,20 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_plant_tc_hormone_ratio_err",
-        "hb_ploidy_monoploid_vs_haploid"
+        "hb_ploidy_monoploid_vs_haploid",
+        "hb_concept_wording_causal_gap"
       ],
       "verifier_binding": {
         "plugin": "biology",
         "checker": "check_division_counts"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "体细胞融合后的染色体计数",
+          "subtitle_zh": "植物体细胞杂交与染色体数量"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -692,7 +746,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t06",
-      "name_zh": "植物体细胞杂交打破生殖隔离优势与融合后出现 AA/BB/AB 三类细胞需进一步筛选再组培分析",
+      "name_zh": "双亲标记与体细胞杂交",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -710,17 +764,20 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_plant_tc_hormone_ratio_err",
-        "hb_speciation_isolation_order_err"
+        "hb_exp_conclusion_overreach",
+        "hb_cell_diff_totipotency"
       ],
       "verifier_binding": {
         "plugin": "biology",
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "双亲标记与体细胞杂交",
+          "subtitle_zh": "植物体细胞杂交与染色体数量"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -729,7 +786,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t07",
-      "name_zh": "动物细胞培养条件（血清未知成分、95%空气+5% $\\text{CO}_2$ 维 pH、防接触抑制用胰蛋白酶分散传代）",
+      "name_zh": "动物细胞的生长曲线",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -748,17 +805,20 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_animal_cell_mab_screen_err",
-        "hb_selective_vs_diff_medium_err"
+        "hb_graph_axis_unit_misread",
+        "hb_control_var_multi_change"
       ],
       "verifier_binding": {
         "plugin": "biology",
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "动物细胞的生长曲线",
+          "subtitle_zh": "动物细胞生长、核移植与分化潜能"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -767,7 +827,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t07",
-      "name_zh": "体细胞核移植流程（供体体细胞核移入去核 MII 期卵母细胞→电融合激活→重构胚移植）与核质遗传性状归属",
+      "name_zh": "体细胞核移植中核与细胞质的遗传来源",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -786,7 +846,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hb_animal_cell_mab_screen_err",
+        "hb_nucleus_control_center_err",
         "hb_cell_diff_totipotency"
       ],
       "verifier_binding": {
@@ -794,9 +854,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "体细胞核移植中核与细胞质的遗传来源",
+          "subtitle_zh": "动物细胞生长、核移植与分化潜能"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -805,7 +868,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t07",
-      "name_zh": "iPS 诱导多能干细胞（转入特定转录因子重编程体细胞）用于自体移植免免疫排斥的机理分析",
+      "name_zh": "诱导多能干细胞的分化潜能",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -825,16 +888,19 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hb_cell_diff_totipotency",
-        "hb_immune_disorder_type_mix"
+        "hb_exp_conclusion_overreach"
       ],
       "verifier_binding": {
         "plugin": "biology",
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "诱导多能干细胞的分化潜能",
+          "subtitle_zh": "动物细胞生长、核移植与分化潜能"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -843,7 +909,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t08",
-      "name_zh": "灭活病毒（动物特有融合剂）+ PEG/电融合诱导已免疫 B 淋巴细胞与骨髓瘤细胞融合",
+      "name_zh": "杂交瘤细胞的性状来源",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -870,9 +936,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "杂交瘤细胞的性状来源",
+          "subtitle_zh": "细胞融合与单克隆抗体的特异性"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -881,7 +950,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t08",
-      "name_zh": "单抗制备两次筛选目的严辨：第一次（特定选择培养基 HAT 筛杂交瘤细胞），第二次（克隆化培养+专一抗体阳性检测）",
+      "name_zh": "杂交瘤筛选与单克隆抗体特异性的不同证据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -907,9 +976,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "杂交瘤筛选与单克隆抗体特异性的不同证据",
+          "subtitle_zh": "细胞融合与单克隆抗体的特异性"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -918,7 +990,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t08",
-      "name_zh": "杂交瘤双特性（既能无限增殖又能分泌特定单一抗体）与抗体-药物偶联物（ADC）靶向治癌机理设计",
+      "name_zh": "单克隆抗体的识别与作用",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 10,
@@ -944,9 +1016,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "单克隆抗体的识别与作用",
+          "subtitle_zh": "细胞融合与单克隆抗体的特异性"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -955,7 +1030,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t09",
-      "name_zh": "受精前精子获能与卵母细胞 MII 期成熟、防止多精入卵两屏障（透明带反应+卵细胞膜反应）及卵裂特点（总体积不增）",
+      "name_zh": "受精与卵裂的数量变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -979,12 +1054,15 @@
       ],
       "verifier_binding": {
         "plugin": "biology",
-        "checker": "check_concept_rubric"
+        "checker": "check_division_counts"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "受精与卵裂的数量变化",
+          "subtitle_zh": "受精、卵裂、囊胚与胚胎来源"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -993,7 +1071,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t09",
-      "name_zh": "桑葚胚→囊胚（内细胞团发育胎儿、滋养层发育胎膜胎盘）→原肠胚；胚胎分割必均等分割内细胞团（属无性繁殖）",
+      "name_zh": "桑葚胚、囊胚、原肠胚与内细胞团的发育",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1019,9 +1097,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "桑葚胚、囊胚、原肠胚与内细胞团的发育",
+          "subtitle_zh": "受精、卵裂、囊胚与胚胎来源"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1030,7 +1111,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u11",
       "topic_id": "h_bio.u11.t09",
-      "name_zh": "胚胎移植四生理基础（同期发情、游离态、母体基本不排斥外来胚胎、供体遗传特性不受受体影响）与超数排卵",
+      "name_zh": "胚胎来源与受体的作用",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1057,9 +1138,12 @@
         "checker": "check_concept_rubric"
       },
       "visualizer_binding": {
-        "engine": "interactive_math",
-        "template_id": null,
-        "default_params": {}
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {
+          "title_zh": "胚胎来源与受体的作用",
+          "subtitle_zh": "受精、卵裂、囊胚与胚胎来源"
+        }
       },
       "template_quality": "dedicated_verified"
     }

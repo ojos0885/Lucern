@@ -6,7 +6,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t01",
-      "name_zh": "磷脂双分子层支架、糖被外侧定位与膜蛋白决定功能复杂程度",
+      "name_zh": "生物膜的组成与朝向",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -37,7 +37,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":20,"temp_c":15,"ph":2.0,"atp_on":false}
+        "default_params": {
+          "title_zh": "生物膜的组成与朝向",
+          "subtitle_zh": "细胞膜的结构、流动性与信息识别"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -46,7 +49,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t01",
-      "name_zh": "流动性（结构特点，人鼠细胞荧光融合证据）与选择透过性（功能特性）因果关联",
+      "name_zh": "膜的流动性与选择透过性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -76,7 +79,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":30,"temp_c":25,"ph":3.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "膜的流动性与选择透过性",
+          "subtitle_zh": "细胞膜的结构、流动性与信息识别"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -85,7 +91,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t01",
-      "name_zh": "细胞间信息交流三方式（激素体液/膜直接接触/高等植物胞间连丝）辨析",
+      "name_zh": "细胞间信息交流",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -115,7 +121,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":40,"temp_c":35,"ph":5.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "细胞间信息交流",
+          "subtitle_zh": "细胞膜的结构、流动性与信息识别"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -124,7 +133,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t02",
-      "name_zh": "按膜层数（双膜/单膜/无膜）、含核酸/色素与动植物分布分类八大细胞器及细胞骨架（蛋白质纤维网架，锚定支撑细胞器与细胞运动分裂）",
+      "name_zh": "细胞器的膜层数、分布和功能",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -155,7 +164,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":50,"temp_c":45,"ph":6.5,"atp_on":false}
+        "default_params": {
+          "title_zh": "细胞器的膜层数、分布和功能",
+          "subtitle_zh": "细胞器分工与细胞质流动"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -164,7 +176,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t02",
-      "name_zh": "差速离心法分离细胞器原理及高倍镜观察黑藻/藓类叶绿体与胞质环流操作",
+      "name_zh": "差速离心与叶绿体观察",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -195,7 +207,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":60,"temp_c":55,"ph":8.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "差速离心与叶绿体观察",
+          "subtitle_zh": "细胞器分工与细胞质流动"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -204,7 +219,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t02",
-      "name_zh": "视野中细胞质环流方向与实际方向一致性判定及温光预处理优化探究",
+      "name_zh": "细胞质环流与显微镜倒像",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -234,7 +249,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":70,"temp_c":65,"ph":9.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "细胞质环流与显微镜倒像",
+          "subtitle_zh": "细胞器分工与细胞质流动"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -243,7 +261,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t03",
-      "name_zh": "$^{3}\\text{H}$ 亮氨酸追踪分泌蛋白“游离核糖体→信号肽→ER→高尔基体→细胞膜”路径",
+      "name_zh": "分泌蛋白的合成与去向",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -273,7 +291,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":80,"temp_c":15,"ph":2.0,"atp_on":false}
+        "default_params": {
+          "title_zh": "分泌蛋白的合成与去向",
+          "subtitle_zh": "分泌蛋白的运输与膜面积变化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -282,7 +303,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t03",
-      "name_zh": "分泌前后内质网膜（减小）、高尔基体膜（先增后减基本不变）、细胞膜（增大）面积曲线判读",
+      "name_zh": "囊泡运输中的膜面积收支",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -312,7 +333,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":90,"temp_c":25,"ph":3.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "囊泡运输中的膜面积收支",
+          "subtitle_zh": "分泌蛋白的运输与膜面积变化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -321,7 +345,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t03",
-      "name_zh": "囊泡定向运输故障突变体（如 sec 突变株）表型反推与生物膜系统边界辨析",
+      "name_zh": "分泌通路受阻的定位",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -352,7 +376,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":20,"temp_c":35,"ph":5.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "分泌通路受阻的定位",
+          "subtitle_zh": "分泌蛋白的运输与膜面积变化"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -361,7 +388,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t04",
-      "name_zh": "核膜（双层四层磷脂）、核仁（rRNA与核糖体装配）、核孔（选择性大分子通道）与染色质",
+      "name_zh": "细胞核的区室结构",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -390,7 +417,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":30,"temp_c":45,"ph":6.5,"atp_on":false}
+        "default_params": {
+          "title_zh": "细胞核的区室结构",
+          "subtitle_zh": "细胞核、核孔与核质协作"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -399,7 +429,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t04",
-      "name_zh": "美西螈核移植、蝾螈受精卵横缢、变形虫去核与伞藻嫁接/核移植对照逻辑拆解",
+      "name_zh": "核移植与去核实验的证据",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -428,7 +458,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":40,"temp_c":55,"ph":8.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "核移植与去核实验的证据",
+          "subtitle_zh": "细胞核、核孔与核质协作"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -437,7 +470,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t04",
-      "name_zh": "细胞核为“遗传和代谢控制中心”（非代谢主要场所）及核质依存因果长句表达",
+      "name_zh": "核质相互依存",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -467,7 +500,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":50,"temp_c":65,"ph":9.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "核质相互依存",
+          "subtitle_zh": "细胞核、核孔与核质协作"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -476,7 +512,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t05",
-      "name_zh": "渗透作用两条件（半透膜+浓度差）及平衡时漏斗液面差与内外溶液浓度关系",
+      "name_zh": "渗透作用的方向、压力平衡与液面差",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -517,7 +553,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":60,"temp_c":15,"ph":2.0,"atp_on":false}
+        "default_params": {
+          "title_zh": "渗透作用的方向、压力平衡与液面差",
+          "subtitle_zh": "渗透作用与质壁分离"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -526,7 +565,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t05",
-      "name_zh": "原生质层构成及紫色洋葱外表皮质壁分离与复原自身对照实验操作与现象",
+      "name_zh": "质壁分离中的结构变化",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -556,7 +595,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":70,"temp_c":25,"ph":3.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "质壁分离中的结构变化",
+          "subtitle_zh": "渗透作用与质壁分离"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -565,7 +607,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t05",
-      "name_zh": "蔗糖溶液（不自动复原）vs $\\text{KNO}_3$/尿素/甘油溶液（自动复原）与死细胞陷阱判别",
+      "name_zh": "质壁分离后自动复原的条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -595,7 +637,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":80,"temp_c":35,"ph":5.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "质壁分离后自动复原的条件",
+          "subtitle_zh": "渗透作用与质壁分离"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -604,7 +649,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t05",
-      "name_zh": "利用梯度蔗糖溶液测定未知植物细胞液等渗浓度区间实验设计",
+      "name_zh": "用初始质壁分离估计浓度",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -635,7 +680,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":90,"temp_c":45,"ph":6.5,"atp_on":false}
+        "default_params": {
+          "title_zh": "用初始质壁分离估计浓度",
+          "subtitle_zh": "渗透作用与质壁分离"
+        }
       },
       "template_quality": "generic"
     },
@@ -644,7 +692,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t06",
-      "name_zh": "自由扩散、协助扩散（通道蛋白不结合 vs 载体蛋白构象改变）与主动运输三判据",
+      "name_zh": "自由扩散、协助扩散与主动运输的判断依据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -674,7 +722,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":20,"temp_c":55,"ph":8.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "自由扩散、协助扩散与主动运输的判断依据",
+          "mode": "transport",
+          "conc": 45,
+          "atp_on": true
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -683,7 +736,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t06",
-      "name_zh": "运输速率随底物浓度、$\\text{O}_2$ 浓度变化曲线拐点与限制因素（载体数量/能量）分析",
+      "name_zh": "转运速率与限制因素",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -713,7 +766,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":30,"temp_c":65,"ph":9.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "转运速率与限制因素",
+          "mode": "transport",
+          "conc": 86,
+          "atp_on": true
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -722,7 +780,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t06",
-      "name_zh": "协同转运（如小肠上皮 $\\text{Na}^+$ 梯度驱动葡萄糖次级主动运输）与呼吸抑制剂对照设计",
+      "name_zh": "离子梯度与协同转运",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -752,7 +810,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":40,"temp_c":15,"ph":2.0,"atp_on":false}
+        "default_params": {
+          "title_zh": "离子梯度与协同转运",
+          "mode": "transport",
+          "conc": 40,
+          "atp_on": false
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -761,7 +824,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t07",
-      "name_zh": "胞吞胞吐依赖膜流动性、需膜蛋白识别且消耗能量，跨膜层数记为 0 层",
+      "name_zh": "胞吞胞吐的能量需求、膜流动性与膜层计数",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -792,7 +855,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":50,"temp_c":25,"ph":3.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "胞吞胞吐的能量需求、膜流动性与膜层计数",
+          "subtitle_zh": "胞吞胞吐与物质跨膜计数"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -801,7 +867,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t07",
-      "name_zh": "小分子特例辨析（神经递质胞吐释放、水分子借水通道蛋白协助扩散为主）",
+      "name_zh": "小分子的不同运输路径",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -831,7 +897,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":60,"temp_c":35,"ph":5.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "小分子的不同运输路径",
+          "mode": "transport",
+          "conc": 20,
+          "atp_on": true
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -840,7 +911,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t07",
-      "name_zh": "综合陌生物质运输情境（离子/抗体/$\\text{O}_2$/甘油）决策树快速判别",
+      "name_zh": "由运输证据判断路径",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -870,7 +941,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":70,"temp_c":45,"ph":6.5,"atp_on":false}
+        "default_params": {
+          "title_zh": "由运输证据判断路径",
+          "mode": "transport",
+          "conc": 70,
+          "atp_on": false
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -879,7 +955,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t08",
-      "name_zh": "酶化学本质（绝大多数蛋白质、少数 RNA）及降低活化能而不改变化学平衡点本质",
+      "name_zh": "酶的本质与催化作用",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -910,7 +986,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"enzyme_curve","conc":80,"temp_c":55,"ph":8.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "酶的本质与催化作用",
+          "subtitle_zh": "酶的催化、专一性与对照"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -919,7 +998,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t08",
-      "name_zh": "比较 $\\text{H}_2\\text{O}_2$ 在加热/$\\text{FeCl}_3$/过氧化氢酶下分解的自变量、因变量与对照原则",
+      "name_zh": "过氧化氢分解的对照设计",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -949,7 +1028,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"enzyme_curve","conc":90,"temp_c":65,"ph":9.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "过氧化氢分解的对照设计",
+          "subtitle_zh": "酶的催化、专一性与对照"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -958,7 +1040,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t08",
-      "name_zh": "淀粉酶催化淀粉/蔗糖专一性实验选用斐林试剂而非碘液的严谨逻辑论证",
+      "name_zh": "淀粉酶专一性的证据",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -989,7 +1071,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"enzyme_curve","conc":20,"temp_c":15,"ph":2.0,"atp_on":false}
+        "default_params": {
+          "title_zh": "淀粉酶专一性的证据",
+          "subtitle_zh": "酶的催化、专一性与对照"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -998,7 +1083,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t09",
-      "name_zh": "低温可逆抑制（适于低温保存）vs 高温/过酸/过碱破坏空间结构不可逆失活",
+      "name_zh": "温度和酸碱度对酶活性及结构的影响",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1061,7 +1146,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"inhibition","conc":30,"temp_c":25,"ph":3.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "温度和酸碱度对酶活性及结构的影响",
+          "mode": "enzyme_curve",
+          "temp_c": 37,
+          "ph": 7,
+          "conc": 60
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1070,7 +1161,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t09",
-      "name_zh": "温度/pH 影响酶活性实验选材禁区（温忌 $\\text{H}_2\\text{O}_2$、pH 忌淀粉）与先调温/pH 后混合操作",
+      "name_zh": "探究酶活性时的变量控制",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1100,7 +1191,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"enzyme_curve","conc":40,"temp_c":35,"ph":5.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "探究酶活性时的变量控制",
+          "mode": "enzyme_curve",
+          "temp_c": 19,
+          "ph": 7,
+          "conc": 60
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1109,7 +1206,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t09",
-      "name_zh": "酶浓度、底物浓度、产物总量时间曲线与最适温度/pH 回调失活陷阱判读",
+      "name_zh": "初始速率与产物平台",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1140,7 +1237,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"enzyme_curve","conc":50,"temp_c":45,"ph":6.5,"atp_on":false}
+        "default_params": {
+          "title_zh": "初始速率与产物平台",
+          "mode": "enzyme_curve",
+          "temp_c": 37,
+          "ph": 7,
+          "conc": 25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1149,7 +1252,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t09",
-      "name_zh": "竞争性抑制剂（增大底物可解除）与非竞争性抑制剂（$V_{\\max}$ 下降）曲线辨析与验证设计",
+      "name_zh": "竞争性抑制与非竞争性抑制",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1180,7 +1283,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"inhibition","conc":60,"temp_c":55,"ph":8.0,"atp_on":true}
+        "default_params": {
+          "title_zh": "竞争性抑制与非竞争性抑制",
+          "mode": "inhibition",
+          "conc": 65
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1189,7 +1296,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t10",
-      "name_zh": "$\\text{A-P}\\sim\\text{P}\\sim\\text{P}$ 结构拆解（A=腺苷；脱 2 磷酸为 RNA 原料腺嘌呤核糖核苷酸）",
+      "name_zh": "ATP 的分子结构",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -1219,7 +1326,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":10,"temp_c":65,"ph":9.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "ATP 的分子结构",
+          "subtitle_zh": "ATP 的结构、周转与能量耦联"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1228,7 +1338,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t10",
-      "name_zh": "ATP 含量少转化极快、合成酶/水解酶不同及非可逆反应本质辨析",
+      "name_zh": "ATP 的快速周转",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1259,7 +1369,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"enzyme_curve","conc":80,"temp_c":15,"ph":2.0,"atp_on":false}
+        "default_params": {
+          "title_zh": "ATP 的快速周转",
+          "subtitle_zh": "ATP 的结构、周转与能量耦联"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1268,7 +1381,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u02",
       "topic_id": "h_bio.u02.t10",
-      "name_zh": "ATP 水解耦联吸能反应（主动运输/蛋白磷酸化变构）与合成耦联放能反应综合",
+      "name_zh": "ATP 与吸能反应的耦联",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1299,7 +1412,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_membrane_transport_enzyme_v1",
-        "default_params": {"mode":"transport","conc":10,"temp_c":25,"ph":3.5,"atp_on":true}
+        "default_params": {
+          "title_zh": "ATP 与吸能反应的耦联",
+          "mode": "transport",
+          "conc": 55,
+          "atp_on": true
+        }
       },
       "template_quality": "dedicated_verified"
     }

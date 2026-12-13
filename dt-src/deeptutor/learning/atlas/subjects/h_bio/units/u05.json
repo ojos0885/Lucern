@@ -6,7 +6,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t01",
-      "name_zh": "同源染色体三要素（来源一父一母、形态大小一般相同、减 I 联会）及非同源染色体辨析",
+      "name_zh": "同源染色体的识别",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -36,7 +36,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":8,"title_zh":"同源染色体三要素（来源一父一母、形态大小一般相同、减 I 联会）及非同源染色体辨析"}
+        "default_params": {
+          "title_zh": "同源染色体的识别",
+          "stage": 2,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +49,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t01",
-      "name_zh": "四分体定量换算（$1$ 四分体 $=1$ 对同源 $=2$ 染色体 $=4$ 染色单体 $=4$ 核 DNA）",
+      "name_zh": "四分体与染色单体数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -75,7 +79,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"四分体定量换算（1 四分体 =1 对同源 =2 染色体 =4 染色单体 =4 核 DNA）"}
+        "default_params": {
+          "title_zh": "四分体与染色单体数",
+          "stage": 3,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -84,7 +92,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t01",
-      "name_zh": "减 I 前期非姐妹染色单体互换（基因重组）vs 姐妹单体误判及非同源易位边界辨析",
+      "name_zh": "同源染色体的互换与非同源染色体的易位",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -114,7 +122,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":3,"title_zh":"减 I 前期非姐妹染色单体互换（基因重组）vs 姐妹单体误判及非同源易位边界辨析"}
+        "default_params": {
+          "title_zh": "同源染色体的互换与非同源染色体的易位",
+          "subtitle_zh": "同源染色体、四分体与互换"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -123,7 +134,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t01",
-      "name_zh": "发生一次互换后一个初级精母细胞产生配子种类（$2\\to 4$ 种）与基因型组合推演",
+      "name_zh": "一次互换与四种配子",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -153,7 +164,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":6,"title_zh":"发生一次互换后一个初级精母细胞产生配子种类（2→ 4 种）与基因型组合推演"}
+        "default_params": {
+          "title_zh": "一次互换与四种配子",
+          "subtitle_zh": "同源染色体、四分体与互换"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -162,7 +176,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t02",
-      "name_zh": "减 I 后期同源分离+非同源自由组合（着丝粒不裂）与减 II 后期着丝粒分裂对比",
+      "name_zh": "减数第一次和第二次分裂的分离对象与自由组合",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -192,7 +206,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"减 I 后期同源分离+非同源自由组合（着丝粒不裂）与减 II 后期着丝粒分裂对比"}
+        "default_params": {
+          "title_zh": "减数第一次和第二次分裂的分离对象与自由组合",
+          "stage": 4,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -201,7 +219,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t02",
-      "name_zh": "精子（两次均等分裂+变形，产 4 精）vs 卵细胞（初/次级不均等+第一极体均等，产 1 卵 3 极体）",
+      "name_zh": "精子与卵细胞形成的差异",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -231,7 +249,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"精子（两次均等分裂+变形，产 4 精）vs 卵细胞（初/次级不均等+第一极体均等，产 1 卵 3 极体）"}
+        "default_params": {
+          "title_zh": "精子与卵细胞形成的差异",
+          "subtitle_zh": "两次减数分裂与精卵形成"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -240,7 +261,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t02",
-      "name_zh": "1 个精原细胞 vs 1 个雄性个体产生配子种类数（$2$ vs $2^n$）经典边界陷阱",
+      "name_zh": "单个细胞与个体的配子种类",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -270,7 +291,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"1 个精原细胞 vs 1 个雄性个体产生配子种类数（2 vs 2n）经典边界陷阱"}
+        "default_params": {
+          "title_zh": "单个细胞与个体的配子种类",
+          "stage": 8,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -279,7 +304,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t03",
-      "name_zh": "有丝 vs 减 I vs 减 II 各时期染色体、染色单体、核 DNA、同源对数与染色体组数全表",
+      "name_zh": "有丝分裂与减数分裂的三项计数和统计范围",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -310,7 +335,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":3,"title_zh":"有丝 vs 减 I vs 减 II 各时期染色体、染色单体、核 DNA、同源对数与染色体组数全表"}
+        "default_params": {
+          "title_zh": "有丝分裂与减数分裂的三项计数和统计范围",
+          "stage": 7,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -319,7 +348,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t03",
-      "name_zh": "纵轴“细胞核 DNA 数”与“每条染色体 DNA 数”双曲线叠加及骤降点（着丝粒裂 vs 胞质裂）定位",
+      "name_zh": "两次分裂的 DNA 曲线",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -350,7 +379,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"纵轴“细胞核 DNA 数”与“每条染色体 DNA 数”双曲线叠加及骤降点（着丝粒裂 vs 胞质裂）定位"}
+        "default_params": {
+          "title_zh": "两次分裂的 DNA 曲线",
+          "stage": 5,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -359,7 +392,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t03",
-      "name_zh": "柱状图（染色体/单体/DNA 比例 $2n:4n:4n$、$n:2n:2n$、$2n:0:2n$）与分裂时期双向映射",
+      "name_zh": "三种计数能否唯一判期",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -389,7 +422,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"柱状图（染色体/单体/DNA 比例 2n:4n:4n、n:2n:2n、2n:0:2n）与分裂时期双向映射"}
+        "default_params": {
+          "title_zh": "三种计数能否唯一判期",
+          "stage": 3,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -398,7 +435,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t03",
-      "name_zh": "坐标轴含“同源染色体对数”或“染色体/核 DNA 比值（$1 \\to 1/2 \\to 1$）”变式折线判读",
+      "name_zh": "染色体数与核 DNA 数之比",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -428,7 +465,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":6,"title_zh":"坐标轴含“同源染色体对数”或“染色体/核 DNA 比值（1 → 1/2 → 1）”变式折线判读"}
+        "default_params": {
+          "title_zh": "染色体数与核 DNA 数之比",
+          "stage": 6,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -437,7 +478,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t04",
-      "name_zh": "观察蝗虫精母细胞减数分裂装片选材原因（雄性精母多、染色体大易辨）及低高倍查找流程",
+      "name_zh": "精母细胞装片的观察",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -468,7 +509,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"观察蝗虫精母细胞减数分裂装片选材原因（雄性精母多、染色体大易辨）及低高倍查找流程"}
+        "default_params": {
+          "title_zh": "精母细胞装片的观察",
+          "subtitle_zh": "分裂图像的判期和细胞身份"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -477,7 +521,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t04",
-      "name_zh": "二倍体分裂图“一看奇偶→二看有无同源→三看联会/分离行为”三步决策法",
+      "name_zh": "综合图像判断分裂时期",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -507,7 +551,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"二倍体分裂图“一看奇偶→二看有无同源→三看联会/分离行为”三步决策法"}
+        "default_params": {
+          "title_zh": "综合图像判断分裂时期",
+          "stage": 4,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -516,7 +564,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t04",
-      "name_zh": "由细胞质均等/不均等分裂判定性别及减 II 后期均等分裂双解（次级精母或第一极体）陷阱",
+      "name_zh": "胞质分配与细胞身份",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 7,
@@ -547,7 +595,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"由细胞质均等/不均等分裂判定性别及减 II 后期均等分裂双解（次级精母或第一极体）陷阱"}
+        "default_params": {
+          "title_zh": "胞质分配与细胞身份",
+          "subtitle_zh": "分裂图像的判期和细胞身份"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -556,7 +607,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t05",
-      "name_zh": "受精作用精卵识别融合（膜流动性）及核基因父母各半、质基因（线粒体）几乎全来自卵细胞",
+      "name_zh": "受精时的识别和核质遗传",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -585,7 +636,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"受精作用精卵识别融合（膜流动性）及核基因父母各半、质基因（线粒体）几乎全来自卵细胞"}
+        "default_params": {
+          "title_zh": "受精时的识别和核质遗传",
+          "subtitle_zh": "受精作用与染色体数的代际稳定"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -594,7 +648,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t05",
-      "name_zh": "减数分裂与受精作用共同维持前后代染色体数恒定及配子随机结合（非基因重组！）辨析",
+      "name_zh": "染色体数的代际恒定",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -622,7 +676,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"减数分裂与受精作用共同维持前后代染色体数恒定及配子随机结合（非基因重组！）辨析"}
+        "default_params": {
+          "title_zh": "染色体数的代际恒定",
+          "stage": 8,
+          "div_type": "meiosis"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -631,7 +689,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t05",
-      "name_zh": "受精卵核 DNA 恢复 $2n$ 而总 DNA 略大于 $2n$（含胞质 DNA）精细概念辨析",
+      "name_zh": "受精卵核 DNA 与总 DNA",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -659,7 +717,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":3,"title_zh":"受精卵核 DNA 恢复 2n 而总 DNA 略大于 2n（含胞质 DNA）精细概念辨析"}
+        "default_params": {
+          "title_zh": "受精卵核 DNA 与总 DNA",
+          "subtitle_zh": "受精作用与染色体数的代际稳定"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -668,7 +729,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t06",
-      "name_zh": "减 I 同源未分离（产含等位基因 $Aa$ 或 $XY$ 异常配子）vs 减 II 姐妹未分离（产 $AA/aa/YY$）",
+      "name_zh": "减数分裂不分离的判据",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -698,7 +759,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"减 I 同源未分离（产含等位基因 Aa 或 XY 异常配子）vs 减 II 姐妹未分离（产 AA/aa/YY）"}
+        "default_params": {
+          "title_zh": "减数分裂不分离的判据",
+          "subtitle_zh": "异常配子与染色体不分离"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -707,7 +771,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t06",
-      "name_zh": "结合亲本红绿色盲基因型逆推 $X^B X^B Y$、$X^b X^b Y$、$X^B X^b Y$ 与 $X^b O$ 的异常亲方与时期",
+      "name_zh": "从性染色体组成反推异常配子",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -737,7 +801,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"结合亲本红绿色盲基因型逆推 XB XB Y、Xb Xb Y、XB Xb Y 与 Xb O 的异常亲方与时期"}
+        "default_params": {
+          "title_zh": "从性染色体组成反推异常配子",
+          "subtitle_zh": "异常配子与染色体不分离"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -746,7 +813,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t06",
-      "name_zh": "兼顾交叉互换时减 I 与减 II 均可能产生异常等位组合的双解讨论边界",
+      "name_zh": "互换后的不分离推断",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -777,7 +844,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":7,"title_zh":"兼顾交叉互换时减 I 与减 II 均可能产生异常等位组合的双解讨论边界"}
+        "default_params": {
+          "title_zh": "互换后的不分离推断",
+          "subtitle_zh": "异常配子与染色体不分离"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -786,7 +856,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t07",
-      "name_zh": "放射性 $^{3}\\text{H}$ 标记双链 DNA 经 1 次和 2 次无标记有丝分裂后，带标记染色体与子细胞数上下界",
+      "name_zh": "有丝分裂中的亲代链示踪",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -814,8 +884,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"mitosis","stage":6}
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "有丝分裂中的亲代链示踪",
+          "subtitle_zh": "亲代链和荧光位点的分配"
+        }
       },
       "template_quality": "generic"
     },
@@ -824,7 +897,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t07",
-      "name_zh": "1 个精原细胞先 1 次有丝再 1 次减数分裂后带标记精细胞数区间推导（明确双口径：追踪单个子细胞所产 4 个精细胞在 $n\\ge 2$ 时为 $[2, 4]$，追踪全部 8 个精细胞为 $[4, 8]$）",
+      "name_zh": "有丝分裂后再减数分裂的亲代链示踪",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -852,8 +925,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":8,"title_zh":"1 个精原细胞先 1 次有丝再 1 次减数分裂后带标记精细胞数区间推导（明确双口径：追踪单个子细胞所产 4 个精细胞在 n≥ 2 时为 [2, 4]，追踪全部 8 个精细胞为 [4, 8]）"}
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "有丝分裂后再减数分裂的亲代链示踪",
+          "subtitle_zh": "亲代链和荧光位点的分配"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -862,7 +938,7 @@
       "subject_id": "h_bio",
       "unit_id": "h_bio.u05",
       "topic_id": "h_bio.u05.t07",
-      "name_zh": "细胞分裂过程中四色荧光基因位点在细胞两极分布推理及异常亮斑成因分析",
+      "name_zh": "荧光位点与染色体分配",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -890,8 +966,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "bio_cell_division_sync_v1",
-        "default_params": {"div_type":"meiosis","stage":7,"title_zh":"细胞分裂过程中四色荧光基因位点在细胞两极分布推理及异常亮斑成因分析"}
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {
+          "title_zh": "荧光位点与染色体分配",
+          "subtitle_zh": "亲代链和荧光位点的分配"
+        }
       },
       "template_quality": "dedicated_verified"
     }

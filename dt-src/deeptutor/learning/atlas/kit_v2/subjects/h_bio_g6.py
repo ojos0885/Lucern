@@ -1,16 +1,22 @@
-"""High School Biology Batch G6 Kit v2 interactive template builders (2 templates).
+"""High school biology diagrams, shared controls and topic comparisons.
 
-Pure headless module: imports only stdlib and ``..shell`` craft helpers.
+The numeric views use the same equations for labels and geometry. Topic
+comparisons link the course metadata to the corresponding
+offline explanations, keeping the 9 public Kit v2 template IDs stable.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import lru_cache
+import gzip
+from html import escape
+import json
+from pathlib import Path
 from typing import Any
 
 from ..shell import (
-    _JS_SEG_HELPER,
-    _defs_4layer_extra,
+    _defs_4layer,
     _doc,
     _js_str,
     _parse_flag,
@@ -27,342 +33,530 @@ H_BIO_G6_TEMPLATE_IDS: tuple[str, ...] = (
 )
 
 
-def _build_bio_membrane_transport_enzyme(params: dict[str, Any]) -> str:
-    mode = _safe_str(params.get("mode"), "transport")
-    if mode not in ("transport", "enzyme_curve", "inhibition"):
-        mode = "transport"
-    conc = _safe_int(params.get("conc"), 50, lo=10, hi=100)
-    temp_c = _safe_int(params.get("temp_c"), 37, lo=0, hi=80)
-    ph = _safe_float(params.get("ph"), 7.0, 1.0, 11.0)
-    atp_on = _parse_flag(params.get("atp_on"), True)
+# Keep the selected button and the displayed model state in sync on every
+# click, range change and reset. Values stay in the DOM, never in markup.
+_UI = """
+(function () {
+  'use strict';
+  function el(id) { return document.getElementById(id); }
+  function text(id, value) { el(id).textContent=String(value); }
+  function attr(id, key, value) { el(id).setAttribute(key,String(value)); }
+  function show(id, yes) { el(id).style.display=yes?'':'none'; }
+  function select(id, value) {
+    el(id).querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed',String(b.getAttribute('data-val')===value));
+    });
+  }
+  function value(id) {
+    const b=Array.from(el(id).querySelectorAll('button')).find(b=>b.getAttribute('aria-pressed')==='true');
+    return b?b.getAttribute('data-val'):el(id).value;
+  }
+  function bind(segments, sliders, reset, draw) {
+    const initial={};
+    segments.forEach(function(id){
+      initial[id]=value(id);
+      el(id).querySelectorAll('button').forEach(function(b){
+        b.addEventListener('click',function(){
+          select(id,b.getAttribute('data-val')); draw(id);
+        });
+      });
+    });
+    sliders.forEach(function(id){
+      initial[id]=el(id).value;
+      ['input','change'].forEach(type=>el(id).addEventListener(type,()=>draw(id)));
+    });
+    el(reset).addEventListener('click',function(){
+      segments.forEach(id=>select(id,initial[id]));
+      sliders.forEach(id=>{el(id).value=initial[id];});
+      draw('reset');
+    });
+    draw('initial');
+  }
+"""
 
-    seg_mode = _seg_group(
-        "bte-mode",
-        "选择生物膜跨膜运输或酶动力学模式",
-        [
-            ("transport", "跨膜运输速率"),
-            ("enzyme_curve", "酶活性温度/pH"),
-            ("inhibition", "酶抑制剂竞争"),
-        ],
-        mode,
+
+def _panel(
+    prefix: str,
+    register: str,
+    title: str,
+    subtitle: str,
+    controls: str,
+    kpis: list[tuple[str, str]],
+    svg: str,
+    caption: str,
+    notes: tuple[str, str, str],
+    script: str,
+    *,
+    height: int = 380,
+    detail: str = "",
+) -> str:
+    values = "".join(
+        f'<span class="lk-kpi" id="{key}">{escape(label)}</span>' for key, label in kpis
     )
-    seg_atp = _seg_group(
-        "bte-atp",
-        "切换呼吸供能 ATP 状态",
-        [("true", "ATP 供能正常"), ("false", "抑制呼吸/无ATP")],
-        "true" if atp_on else "false",
-    )
+    items = "".join(f"<li>{escape(line)}</li>" for line in notes)
     body = f"""<section class="ctrl-bar">
-  {seg_mode}
-  {seg_atp}
-  {_slider("bte-conc", "底物/膜外浓度", "bte-cv", f"{conc}", 10, 100, conc, "调节底物或膜外溶质浓度")}
-  {_slider("bte-temp", "温度 T", "bte-tv", f"{temp_c} ℃", 0, 80, temp_c, "调节反应温度")}
-  {_slider("bte-ph", "酸碱度 pH", "bte-pv", f"{ph:.1f}", 1.0, 11.0, ph, "调节溶液 pH", step=0.5)}
-  <button type="button" id="bte-reset" data-go="reset" aria-label="重置 Reset">重置</button>
+{controls}
+<button type="button" id="{prefix}-reset" data-go="reset" aria-label="重置">重置</button>
 </section>
-<div class="lk-kpi-bar" aria-live="polite">
-  <span class="lk-kpi" id="bte-k1">自由/协助/主动: 2.5 / 3.8 / 4.2</span>
-  <span class="lk-kpi" id="bte-k2">酶空间结构: 最适高活性</span>
-  <span class="lk-kpi" id="bte-k3">动力学特征: 载体饱和受限于数量</span>
-</div>
+<div class="lk-kpi-bar" aria-live="polite">{values}</div>
 <figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="磷脂双分子层跨膜运输速率与酶活性温度pH及抑制剂曲线">
-      <title>生物膜跨膜运输与酶动力学曲线仪</title>
-      <desc>同步展示自由扩散、协助扩散与主动运输饱和差异，以及低温可逆抑制、高温/极端pH变性失活和竞争非竞争抑制曲线</desc>
-      {_defs_4layer_extra("bte", 640, 400, '<clipPath id="bte-clip"><rect x="30" y="34" width="580" height="328" rx="6"/></clipPath>')}
-      <g clip-path="url(#bte-clip)">
-        <rect x="44" y="58" width="234" height="252" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-        <rect x="296" y="58" width="300" height="252" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-        <g id="bte-g-mem" data-s="1">
-          <rect x="64" y="156" width="194" height="56" rx="6" fill="url(#bte-wash-i)" stroke="var(--info)" stroke-width="1.4"/>
-          <rect x="114" y="144" width="28" height="80" rx="6" fill="url(#bte-wash-o)" stroke="var(--ok)" stroke-width="1.8"/>
-          <rect id="bte-pump" x="190" y="144" width="32" height="80" rx="6" fill="url(#bte-wash-a)" stroke="var(--accent)" stroke-width="2"/>
-          <circle id="bte-sol1" cx="84" cy="116" r="7" fill="var(--info)"/>
-          <circle id="bte-sol2" cx="128" cy="116" r="7" fill="var(--ok)"/>
-          <circle id="bte-sol3" cx="206" cy="248" r="7" fill="var(--accent)"/>
-          <line x1="84" y1="126" x2="84" y2="246" stroke="var(--info)" stroke-width="1.8" marker-end="url(#bte-ah-i)"/>
-          <line x1="128" y1="126" x2="128" y2="246" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#bte-ah-o)"/>
-          <line id="bte-atp-arr" x1="206" y1="238" x2="206" y2="118" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#bte-ah-a)"/>
-        </g>
-        <g id="bte-g-plot" data-s="2">
-          <line x1="330" y1="276" x2="574" y2="276" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#bte-ah-t)"/>
-          <line x1="330" y1="276" x2="330" y2="86" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#bte-ah-t)"/>
-          <path id="bte-c1" d="" fill="none" stroke="var(--info)" stroke-width="2.3"/>
-          <path id="bte-c2" d="" fill="none" stroke="var(--ok)" stroke-width="2.4"/>
-          <path id="bte-c3" d="" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 3"/>
-          <circle id="bte-dot" cx="440" cy="170" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.6"/>
-        </g>
-      </g>
-      <text class="th lk-halo" id="bte-tit" x="320" y="42" text-anchor="middle">跨膜运输与酶促动力学仪</text>
-      <text class="ts lk-halo" id="bte-l-lbl" x="161" y="294" text-anchor="middle">磷脂双分子层与载体蛋白</text>
-      <text class="ts lk-halo" id="bte-r-lbl" x="452" y="294" text-anchor="middle">速率曲线 (虚线: 主动/抑制)</text>
-      <text class="ve-el lk-halo" id="bte-foot" x="320" y="366" text-anchor="middle">载体饱和平台 | 缺ATP阻断主动</text>
-    </svg>
-  </div>
-  <figcaption><span class="fig-n"></span>协助扩散与主动运输受<strong>载体数量饱和</strong>限制；低温仅可逆降低酶活性，<strong>高温/过酸/过碱</strong>破坏空间结构导致不可逆失活。</figcaption>
-  <ol class="ve-cap">
-    <li>自由扩散呈直线上升；协助扩散呈饱和曲线但不耗能；主动运输可逆浓度梯度且依赖 ATP，无氧或呼吸抑制时降为零。</li>
-    <li>胃蛋白酶最适 pH 约为 1.8，淀粉酶约为 7.0，胰蛋白酶约为 8.5；高温变性后降温活性无法恢复。</li>
-    <li>竞争性抑制剂增大表观 <i>K</i><sub>m</sub> 但不改变 <i>V</i><sub>max</sub>（高底物可解除）；非竞争性抑制剂降低 <i>V</i><sub>max</sub> 且无法靠加底物解除。</li>
-  </ol>
+<div class="frame">
+<svg class="ve-svg" viewBox="0 0 640 {height}" role="img" aria-label="{escape(title)}">
+<title>{escape(title)}</title><desc>{escape(subtitle)}</desc>
+{_defs_4layer(prefix)}
+<rect width="640" height="{height}" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect width="640" height="{height}" rx="12" fill="url(#{prefix}-dots)"/>
+{svg}
+</svg>
+</div>
+<figcaption><span class="fig-n"></span>{escape(caption)}</figcaption>
+{detail}
+<ol class="ve-cap">{items}</ol>
 </figure>"""
-
-    js = (
-        "(function(){"
-        + _JS_SEG_HELPER
-        + "var sc=document.getElementById('bte-conc'),st=document.getElementById('bte-temp'),sp=document.getElementById('bte-ph'),"
-        + "cv=document.getElementById('bte-cv'),tv=document.getElementById('bte-tv'),pv=document.getElementById('bte-pv'),"
-        + "k1=document.getElementById('bte-k1'),k2=document.getElementById('bte-k2'),k3=document.getElementById('bte-k3'),"
-        + "c1=document.getElementById('bte-c1'),c2=document.getElementById('bte-c2'),c3=document.getElementById('bte-c3'),"
-        + "dot=document.getElementById('bte-dot'),atpArr=document.getElementById('bte-atp-arr'),pump=document.getElementById('bte-pump'),"
-        + "tit=document.getElementById('bte-tit'),ll=document.getElementById('bte-l-lbl'),rl=document.getElementById('bte-r-lbl'),"
-        + "ft=document.getElementById('bte-foot'),rst=document.getElementById('bte-reset');"
-        + "function px(u){return 348+u*172;}function py(v){return 274-Math.max(0,Math.min(1,v))*172;}"
-        + "function upd(){var md=_gs('bte-mode','transport'),atp=_gs('bte-atp','true')==='true';"
-        + "var cc=sc?+sc.value:50,tp=st?+st.value:37,phv=sp?+sp.value:7.0;"
-        + "if(cv)cv.textContent=String(cc);if(tv)tv.textContent=tp+' ℃';if(pv)pv.textContent=phv.toFixed(1);"
-        + "var tempF=tp>55?Math.max(0,1-(tp-55)/22):Math.exp(-Math.pow((tp-37)/18,2));"
-        + "var phF=Math.exp(-Math.pow((phv-7.0)/2.1,2));"
-        + "var actF=tempF*phF;"
-        + "if(atpArr)atpArr.style.display=atp?'inline':'none';"
-        + "if(pump)pump.setAttribute('stroke',atp?'var(--accent)':'var(--risk)');"
-        + "var p1=[],p2=[],p3=[],dx=0,dy=0;"
-        + "if(md==='transport'){var u0=cc/100;"
-        + "for(var i=0;i<=40;i++){var u=i/40,vFree=0.75*u,vFac=0.82*u/(0.22+u),vAct=atp?(0.96*u/(0.18+u)):0;"
-        + "p1.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(vFree).toFixed(1));"
-        + "p2.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(vFac).toFixed(1));"
-        + "p3.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(vAct).toFixed(1));}"
-        + "dx=px(u0);dy=py(atp?(0.96*u0/(0.18+u0)):(0.82*u0/(0.22+u0)));"
-        + "var rFree=(0.75*u0*5).toFixed(2),rFac=(0.82*u0/(0.22+u0)*5).toFixed(2),rAct=(atp?(0.96*u0/(0.18+u0)*5):0).toFixed(2);"
-        + "if(tit)tit.textContent='跨膜运输速率: 自由 vs 协助 vs 主动';"
-        + "if(ll)ll.textContent=atp?'主动泵消耗 ATP 逆梯度运输':'缺ATP: 主动运输停滞 (协助不受影响)';"
-        + "if(rl)rl.textContent='蓝:自由 | 绿:协助 | 橙虚:主动';"
-        + "if(ft)ft.textContent='浓度='+cc+' | ATP='+(atp?'有':'无')+' → 主动速率='+rAct;"
-        + "if(k1)k1.textContent='自由/协助/主动: '+rFree+' / '+rFac+' / '+rAct;"
-        + "if(k2)k2.textContent='ATP 供给: '+(atp?'正常供能':'受阻(主动归零)');"
-        + "if(k3)k3.textContent='饱和限制: 载体蛋白数量有限';"
-        + "}else if(md==='enzyme_curve'){var uT=tp/80;"
-        + "for(var i=0;i<=40;i++){var u=i/40,tc=u*80,tf=tc>55?Math.max(0,1-(tc-55)/22):Math.exp(-Math.pow((tc-37)/18,2));"
-        + "var phx=1+u*10,pfPep=Math.exp(-Math.pow((phx-1.8)/1.4,2)),pfAmy=Math.exp(-Math.pow((phx-7.0)/1.8,2));"
-        + "p1.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(tf*phF).toFixed(1));"
-        + "p2.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(pfAmy).toFixed(1));"
-        + "p3.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(pfPep).toFixed(1));}"
-        + "dx=px(uT);dy=py(actF);"
-        + "var stMsg=tp>55?'高温不可逆变性失活':(tp<15?'低温可逆抑制(结构完整)':(Math.abs(phv-7)>3?'极端pH变性':'最适高活性区'));"
-        + "if(tit)tit.textContent='酶活性受温度与 pH 影响钟形曲线';"
-        + "if(ll)ll.textContent='温度 '+tp+'℃ | pH '+phv.toFixed(1);"
-        + "if(rl)rl.textContent='蓝:温度效应 | 绿:淀粉酶 | 橙:胃蛋白酶';"
-        + "if(ft)ft.textContent='当前状态: '+stMsg+' (相对活性 '+(actF*100).toFixed(0)+'%)';"
-        + "if(k1)k1.textContent='相对活性: '+(actF*100).toFixed(0)+'%';"
-        + "if(k2)k2.textContent='酶空间结构: '+stMsg;"
-        + "if(k3)k3.textContent='胃/唾液/胰酶最适pH: 1.8 / 7.0 / 8.5';"
-        + "}else{var u0=cc/100;"
-        + "for(var i=0;i<=40;i++){var u=i/40,v0=0.92*u/(0.16+u),vComp=0.92*u/(0.45+u),vNon=0.50*u/(0.16+u);"
-        + "p1.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(v0).toFixed(1));"
-        + "p2.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(vComp).toFixed(1));"
-        + "p3.push((i===0?'M':'L')+px(u).toFixed(1)+' '+py(vNon).toFixed(1));}"
-        + "dx=px(u0);dy=py(0.92*u0/(0.45+u0));"
-        + "if(tit)tit.textContent='酶动力学: 竞争性 vs 非竞争性抑制';"
-        + "if(ll)ll.textContent='竞争性抢活性中心 | 非竞争改变构象';"
-        + "if(rl)rl.textContent='蓝:无抑制 | 绿:竞争(Km↑) | 橙:非竞争(Vmax↓)';"
-        + "if(ft)ft.textContent='高底物 [S]='+cc+' 可缓解竞争抑制，但无法缓解非竞争';"
-        + "if(k1)k1.textContent='无抑制/竞争/非竞争: '+(0.92*u0/(0.16+u0)*5).toFixed(2)+' / '+(0.92*u0/(0.45+u0)*5).toFixed(2)+' / '+(0.50*u0/(0.16+u0)*5).toFixed(2);"
-        + "if(k2)k2.textContent='竞争性: Vmax不变, Km增大';"
-        + "if(k3)k3.textContent='非竞争性: Vmax下降, Km不变';}"
-        + "if(c1)c1.setAttribute('d',p1.join(' '));if(c2)c2.setAttribute('d',p2.join(' '));if(c3)c3.setAttribute('d',p3.join(' '));"
-        + "if(dot){dot.setAttribute('cx',dx.toFixed(1));dot.setAttribute('cy',dy.toFixed(1));}}"
-        + "_bs('bte-mode',upd);_bs('bte-atp',upd);"
-        + "[sc,st,sp].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        + f"if(rst)rst.addEventListener('click',function(){{_ss('bte-mode',{_js_str(mode)});_ss('bte-atp',{'true' if atp_on else 'false'!r});"
-        + f"if(sc)sc.value='{conc}';if(st)st.value='{temp_c}';if(sp)sp.value='{ph}';upd();}});"
-        + "upd();})();"
-    )
     return _doc(
-        register="instrument",
-        title="生物膜跨膜运输与酶动力学曲线仪",
-        subtitle="定量联动底物浓度、ATP 供能、温度/pH 变性失活及竞争/非竞争抑制曲线",
+        register=register,
+        title=title,
+        subtitle=subtitle,
         body_html=body,
-        script_js=js,
+        script_js=_UI + script + "\n})();",
+    )
+
+
+@lru_cache(maxsize=1)
+def _topic_cards() -> dict[tuple[str, str], tuple[dict[str, Any], list[dict[str, Any]], int]]:
+    """Index the two curated display names only. Parameters never form paths."""
+    root = Path(__file__).resolve().parents[2] / "offline_packs"
+    with gzip.open(root / "feynman" / "h_bio.jsonl.gz", "rt", encoding="utf-8") as f:
+        lessons = {r["sub_kc_id"]: r for r in map(json.loads, f)}
+    catalog = {}
+    with gzip.open(root / "whiteboard_frames" / "h_bio.jsonl.gz", "rt", encoding="utf-8") as f:
+        for chapter in map(json.loads, f):
+            records = [lessons[k] for k in chapter["sub_kc_ids"]]
+            for i, lesson in enumerate(records):
+                catalog[lesson["name_zh"], chapter["topic_name_zh"]] = (chapter, records, i)
+    return catalog
+
+
+def _topic_view(params: dict[str, Any], register: str) -> str | None:
+    """Use the topic's own concept map where no quantitative model applies.
+
+    A binding must match both the KC and the topic. A free-form request to
+    rename a native simulation still uses that simulation.
+    """
+    title, topic = params.get("title_zh"), params.get("subtitle_zh")
+    if not isinstance(title, str) or not isinstance(topic, str):
+        return None
+    found = _topic_cards().get((title, topic))
+    if not found:
+        return None
+    chapter, records, current = found
+    card = chapter["formula_anatomy_card"]
+    fields = chapter["declarative_micro_chart"]["data"]["nodes"][1:]
+    count = len(fields)
+    labels = [f["name"] for f in fields]
+    controls = _seg_group(
+        "bc-point", "选择知识点", [(str(i), label) for i, label in enumerate(labels)], str(current)
+    )
+    controls += _seg_group(
+        "bc-side",
+        "切换解释角度",
+        [("idea", "原理"), ("boundary", "反例与条件"), ("example", "随堂问答")],
+        "idea",
+    )
+    # Use the topic diagram’s term and criterion, both in short, complete phrases.
+    drawing = []
+    for i, field in enumerate(fields):
+        x = (i + 0.5) * 640 / count
+        w = 640 / count - 16
+        rows = [field["symbol_latex"].removeprefix(r"\text{").removesuffix("}"), field["label"]]
+        drawing.append(f"""<g data-s="2">
+<path id="bc-link-{i}" d="M320 64 Q320 88 {x} 114" fill="none" stroke="var(--border-bright)" stroke-width="2"/>
+<rect id="bc-cell-{i}" x="{x-w/2}" y="115" width="{w}" height="100" rx="10" stroke="var(--info)" fill="url(#bc-g-info)"/>
+<text class="th" x="{x}" y="141" text-anchor="middle">{i+1:02d}</text>""")
+        for j, row in enumerate(rows):
+            drawing.append(
+                f'<text class="{"ts" if j else "t"} lk-halo" x="{x}" y="{166+26*j}" text-anchor="middle">{escape(row)}</text>'
+            )
+        drawing.append("</g>")
+    svg = f"""<g data-s="1">
+<rect x="136" y="12" width="368" height="52" rx="12" fill="url(#bc-g-acc)" stroke="var(--accent)"/>
+<text id="bc-view" class="th lk-halo" x="320" y="45" text-anchor="middle">本节知识点</text>
+</g>{''.join(drawing)}
+<g data-s="3"><rect id="bc-focus" x="30" y="225" width="80" height="5" rx="2" fill="var(--accent)"/></g>"""
+    data = []
+    for record in records:
+        example = record["why_invent_zh"].partition("为例，")[-1]
+        q, mark, answer = example.rpartition("？")
+        data.append(
+            [
+                record["name_zh"],
+                record["intuition_30s_zh"],
+                record["boundary_counterexample_zh"],
+                q + mark,
+                answer,
+            ]
+        )
+    detail = f"""<p id="bc-detail" aria-live="polite">{escape(data[current][1])}</p>
+<button type="button" id="bc-check" aria-controls="bc-answer" aria-expanded="false" style="display:none">核对答案</button>
+<p id="bc-answer" aria-live="polite"></p>"""
+    js = (
+        "const rows=JSON.parse("
+        + _js_str(json.dumps(data, ensure_ascii=False))
+        + ");"
+        + """
+  function answer(visible){
+    const i=Number(value('bc-point'));
+    text('bc-answer',visible?rows[i][4]+' '+rows[i][1]:'');
+    text('bc-check',visible?'收起答案':'核对答案');
+    attr('bc-check','aria-expanded',visible);
+    show('bc-answer',visible);
+  }
+  el('bc-check').addEventListener('click',function(){
+    answer(el('bc-check').getAttribute('aria-expanded')!=='true');
+  });
+  function draw(){
+    const i=Number(value('bc-point')),side=value('bc-side'),isIdea=side==='idea';
+    const idx={idea:1,boundary:2,example:3}[side];
+    text('bc-current',rows[i][0]);
+    text('bc-view',['','原理','适用条件','随堂问答'][idx]+' · '+(i+1)+' / '+rows.length);
+    text('bc-detail',rows[i][idx]);
+    show('bc-check',side==='example'); answer(false);
+    attr('bc-focus','x',(i+0.5)*640/rows.length-40);
+    rows.forEach(function(row,j){
+      const focus=i===j, col=isIdea?'acc':'ok', tone=isIdea?'accent':'ok';
+      attr('bc-cell-'+j,'stroke-width',focus?2.6:1);
+      attr('bc-cell-'+j,'stroke',focus?'var(--'+tone+')':'var(--border)');
+      attr('bc-cell-'+j,'fill',focus?'url(#bc-g-'+col+')':'var(--surface)');
+      attr('bc-link-'+j,'stroke',focus?'var(--'+tone+')':'var(--border)');
+    });
+  }
+  bind(['bc-point','bc-side'],[],'bc-reset',draw);
+"""
+    )
+    return _panel(
+        "bc",
+        register,
+        title,
+        topic,
+        controls,
+        [("bc-current", title)],
+        svg,
+        card["problem_it_solves_zh"],
+        (
+            card["intuition_one_liner_zh"],
+            card["prev_next_bridge_zh"],
+            card["top_trap"]["counterexample_zh"],
+        ),
+        js,
+        height=244,
+        detail=detail,
+    )
+
+
+def _choice(cid: str, label: str, options: list[tuple[str, str]], default: Any) -> str:
+    chosen = _safe_str(default, options[0][0])
+    return _seg_group(cid, label, options, chosen if chosen in dict(options) else options[0][0])
+
+
+def _build_bio_membrane_transport_enzyme(params: dict[str, Any]) -> str:
+    if comparison := _topic_view(params, "instrument"):
+        return comparison
+    c = _safe_int(params.get("conc"), 50, 10, 100)
+    temp = _safe_int(params.get("temp_c"), 37, 0, 80)
+    ph = round(_safe_float(params.get("ph"), 7, 1, 11) * 2) / 2
+    powered = str(_parse_flag(params.get("atp_on"), True)).lower()
+    controls = _choice(
+        "bte-mode",
+        "曲线类型",
+        [("transport", "跨膜运输"), ("enzyme_curve", "温度与酶活性"), ("inhibition", "酶抑制")],
+        params.get("mode"),
+    )
+    controls += _choice(
+        "bte-atp", "ATP 驱动的泵", [("true", "供给 ATP"), ("false", "停止供给")], powered
+    )
+    controls += _slider("bte-conc", "相对浓度", "bte-cv", str(c), 10, 100, c, "相对浓度")
+    controls += '<div id="bte-env">'
+    controls += _slider("bte-temp", "温度", "bte-tv", f"{temp} ℃", 0, 80, temp, "温度")
+    controls += _slider("bte-ph", "pH", "bte-pv", f"{ph:g}", 1, 11, ph, "酸碱度", 0.5) + "</div>"
+    lines = "".join(
+        f"""
+<g id="bte-series-{i}">
+<line x1="{68+185*i}" y1="30" x2="{96+185*i}" y2="30" stroke="var(--{tone})" stroke-width="3"/>
+<text id="bte-legend-{i}" class="t" x="{106+185*i}" y="35">{label}</text>
+<polyline id="bte-curve-{i}" fill="none" stroke="var(--{tone})" stroke-width="2.7" stroke-linejoin="round" points="60,260 61,260"/>
+<circle id="bte-dot-{i}" cx="60" cy="260" r="5" stroke="var(--surface)" stroke-width="1.6" fill="var(--{tone})"/>
+</g>"""
+        for i, (tone, label) in enumerate(
+            [("accent", "自由扩散"), ("info", "协助扩散"), ("risk", "主动运输")]
+        )
+    )
+    svg = (
+        """<g data-s="1">
+<path d="M60 70 V260 H608" stroke="var(--text-2)" stroke-width="1.4" fill="none"/>
+<path d="M60 170 H608 M60 80 H608" stroke="var(--border)" fill="none" stroke-dasharray="4 4"/>
+<text id="bte-y" class="ts" x="60" y="60">相对速率</text>
+<text class="ts" x="48" y="276">0</text>
+<text id="bte-end" class="ts" x="600" y="277" text-anchor="middle">100</text>
+<text id="bte-x" class="th" x="330" y="284">外侧相对浓度</text>
+</g>
+<g data-s="2"><path id="bte-guide" d="M330 72 V260" stroke="var(--border-bright)" stroke-dasharray="4 3"/>
+"""
+        + lines
+        + """</g>
+<g data-s="3">
+<rect x="26" y="302" width="588" height="46" rx="8" stroke="var(--border)" fill="url(#bte-g-info)"/>
+<text id="bte-note" class="th lk-halo" x="320" y="330">能量供应与转运蛋白</text>
+</g>"""
+    )
+    script = """
+  function draw(){
+    const c=Number(value('bte-conc')), temp=Number(value('bte-temp')), pH=Number(value('bte-ph'));
+    const mode=value('bte-mode'), membrane=mode==='transport', thermal=mode==='enzyme_curve';
+    const pump=value('bte-atp')==='true';
+    text('bte-cv',c); text('bte-tv',temp+' ℃'); text('bte-pv',pH);
+    show('bte-env',thermal); show('bte-atp',membrane);
+    const limit=thermal?80:100, current=thermal?temp:c;
+    const X=v=>60+5.4*v*100/limit, Y=v=>260-18*v;
+    const activity=t=>10*Math.exp(-Math.pow((t-37)/(t<37?24:13),2)-Math.pow((pH-7)/2.7,2))*c/(c+12);
+    const series=membrane?[
+      ['自由扩散',x=>0.09*x],['载体协助扩散',x=>8*x/(x+18)],['ATP 驱动的泵',x=>pump?6*x/(x+24):0]
+    ]:thermal?[
+      ['相对初速率',activity]
+    ]:[
+      ['无抑制剂',x=>10*x/(x+12)],['竞争性抑制',x=>10*x/(x+42)],['纯非竞争性抑制',x=>5*x/(x+12)]
+    ];
+    const rates=series.map(p=>p[1](current).toFixed(2));
+    [0,1,2].forEach(function(i){
+      show('bte-series-'+i,i<series.length);
+      if(i>=series.length){
+        text('bte-legend-'+i,'');
+        attr('bte-curve-'+i,'points','60,260 61,260');
+        attr('bte-dot-'+i,'cx',60); attr('bte-dot-'+i,'cy',260);
+        return;
+      }
+      const fn=series[i][1], pts=[];
+      for(let v=0;v<=limit;v++)pts.push(X(v)+','+Y(fn(v)));
+      text('bte-legend-'+i,series[i][0]); attr('bte-curve-'+i,'points',pts.join(' '));
+      attr('bte-dot-'+i,'cx',X(current)); attr('bte-dot-'+i,'cy',Y(fn(current)));
+    });
+    attr('bte-guide','d','M'+X(current)+' 72 V260');
+    text('bte-x',membrane?'外侧相对浓度':thermal?'温度（℃）':'相对底物浓度');
+    text('bte-end',limit);
+    text('bte-k1',(membrane?'自由 / 协助 / 主动 ':thermal?'相对初速率 ':'对照 / 竞争 / 非竞争 ')+rates.join(' / '));
+    text('bte-k2',membrane?(pump?'泵有能量供应':'泵停止转运'):thermal?'pH '+pH:'抑制剂浓度固定');
+    text('bte-k3',membrane?'各曲线代表不同物质':'底物相对浓度 '+c);
+    text('bte-note',membrane?(pump?'载体数目有限，转运会趋于饱和':'此泵停止，两种扩散仍可进行'):
+      thermal?'比较同一种酶在不同温度下的初速率':'竞争性抑制不改变极限速率');
+    text('bte-why',membrane?'两种扩散都顺浓度梯度，图中内侧浓度近于零。另一种溶质由消耗 ATP 的泵逆浓度梯度转入，内侧浓度高于整个横轴范围。':
+      thermal?'每一点代表独立样本。本例酶在图示条件下的峰值约在 37 ℃，不能据此推断其他酶的最适温度，也不能推断受热变性后能恢复。':
+      '比较同一种酶的三组资料。相同底物浓度下，纯非竞争性抑制组的初速率恰为对照的一半，竞争性抑制组与对照的差距随底物充分增加而缩小。');
+  }
+  bind(['bte-mode','bte-atp'],['bte-conc','bte-temp','bte-ph'],'bte-reset',draw);
+"""
+    return _panel(
+        "bte",
+        "instrument",
+        "跨膜运输与酶促反应",
+        "由曲线判断限制速率的因素",
+        controls,
+        [("bte-k1", "相对速率"), ("bte-k2", "条件"), ("bte-k3", "比较对象")],
+        svg,
+        "图中数值为教学模型的相对量，圆点标记所选条件。",
+        (
+            "自由扩散不需要转运蛋白。协助扩散依靠通道或载体，不需要细胞为这次扩散供能。",
+            "主动运输需要能量。停止供氧与停止供给 ATP 是两个条件，细胞在缺氧时仍可能合成 ATP。",
+            "酶降低反应的活化能。判读曲线要先核对横轴、纵轴和各组的控制条件。",
+        ),
+        script,
+        height=365,
+        detail='<p id="bte-why" aria-live="polite"></p>',
     )
 
 
 def _build_bio_population_ecosystem_flow(params: dict[str, Any]) -> str:
-    mode = _safe_str(params.get("mode"), "growth_js")
-    if mode not in ("growth_js", "predator_prey", "energy_pyramid", "carbon_cycle"):
-        mode = "growth_js"
-    r_rate = _safe_float(params.get("r_rate"), 0.6, 0.2, 1.0)
-    k_cap = _safe_int(params.get("k_cap"), 600, lo=200, hi=1000)
-    eff_pct = _safe_int(params.get("eff_pct"), 15, lo=10, hi=20)
-
-    seg_mode = _seg_group(
+    if comparison := _topic_view(params, "instrument"):
+        return comparison
+    r = _safe_float(params.get("r_rate"), 0.6, 0.2, 1.0)
+    k = _safe_int(params.get("k_cap"), 600, 200, 1000)
+    eff = _safe_int(params.get("eff_pct"), 15, 10, 20)
+    controls = _choice(
         "pef-mode",
-        "选择种群增长或生态系统功能模块",
+        "生态模型",
         [
-            ("growth_js", "J形 vs S形增长"),
-            ("predator_prey", "捕食者-猎物波动"),
-            ("energy_pyramid", "10%-20%能量金字塔"),
-            ("carbon_cycle", "生态碳循环"),
+            ("growth_js", "种群增长"),
+            ("predator_prey", "捕食关系"),
+            ("energy_pyramid", "能量金字塔"),
+            ("carbon_cycle", "碳循环"),
         ],
-        mode,
+        params.get("mode"),
     )
-    body = f"""<section class="ctrl-bar">
-  {seg_mode}
-  {_slider("pef-r", "增长率 r", "pef-rv", f"{r_rate:.1f}", 0.2, 1.0, r_rate, "调节种群内禀增长率 r", step=0.1)}
-  {_slider("pef-k", "环境容纳量 K", "pef-kv", f"{k_cap}", 200, 1000, k_cap, "调节环境容纳量 K", step=50)}
-  {_slider("pef-eff", "能量传递效率", "pef-ev", f"{eff_pct}%", 10, 20, eff_pct, "调节营养级间能量传递效率")}
-  <button type="button" id="pef-reset" data-go="reset" aria-label="重置 Reset">重置</button>
-</section>
-<div class="lk-kpi-bar" aria-live="polite">
-  <span class="lk-kpi" id="pef-k1">最大增长速率点: K/2 = 300</span>
-  <span class="lk-kpi" id="pef-k2">峰值 dN/dt = 90.0 /单位时间</span>
-  <span class="lk-kpi" id="pef-k3">三级消费者能量: 20.3 kJ</span>
-</div>
-<figure id="fig-1" class="ve-steps" data-start="1">
-  <div class="frame">
-    <svg class="ve-svg" viewBox="0 0 640 400" role="img" aria-label="种群J/S型增长与K/2峰值、捕食波动、10%-20%能量金字塔与碳循环">
-      <title>种群 J/S 增长与生态系统能量碳循环图谱</title>
-      <desc>演示种群逻辑斯蒂 S 形曲线及 K/2 最大增长速率点、捕食波动、能量逐级递减金字塔及温室碳循环</desc>
-      {_defs_4layer_extra("pef", 640, 400, '<clipPath id="pef-clip"><rect x="30" y="34" width="580" height="328" rx="6"/></clipPath>')}
-      <g clip-path="url(#pef-clip)">
-        <g id="pef-g-plot" data-s="1">
-          <rect x="44" y="56" width="552" height="252" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <line x1="80" y1="278" x2="564" y2="278" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#pef-ah-t)"/>
-          <line x1="80" y1="278" x2="80" y2="76" stroke="var(--border-bright)" stroke-width="1.5" marker-end="url(#pef-ah-t)"/>
-          <line id="pef-kline" x1="80" y1="104" x2="564" y2="104" stroke="var(--info)" stroke-dasharray="5 4" stroke-width="1.4"/>
-          <line id="pef-k2line" x1="80" y1="191" x2="564" y2="191" stroke="var(--ok)" stroke-dasharray="4 3" stroke-width="1.4"/>
-          <path id="pef-c1" d="" fill="none" stroke="var(--info)" stroke-width="2.2" stroke-dasharray="5 3"/>
-          <path id="pef-c2" d="" fill="none" stroke="var(--accent)" stroke-width="2.8"/>
-          <path id="pef-c3" d="" fill="none" stroke="var(--ok)" stroke-width="2.2"/>
-          <circle id="pef-k2dot" cx="280" cy="191" r="6" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.8"/>
-        </g>
-        <g id="pef-g-pyr" style="display:none" data-s="2">
-          <rect x="44" y="56" width="552" height="252" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect id="pef-p1" x="120" y="246" width="400" height="44" rx="5" fill="url(#pef-wash-o)" stroke="var(--ok)" stroke-width="1.8"/>
-          <rect id="pef-p2" x="180" y="194" width="280" height="44" rx="5" fill="url(#pef-wash-i)" stroke="var(--info)" stroke-width="1.8"/>
-          <rect id="pef-p3" x="230" y="142" width="180" height="44" rx="5" fill="url(#pef-wash-a)" stroke="var(--accent)" stroke-width="1.8"/>
-          <rect id="pef-p4" x="270" y="90" width="100" height="44" rx="5" fill="url(#pef-wash-r)" stroke="var(--risk)" stroke-width="1.8"/>
-        </g>
-        <g id="pef-g-carb" style="display:none" data-s="3">
-          <rect x="44" y="56" width="552" height="252" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--border-bright)" stroke-width="1.2"/>
-          <rect x="230" y="76" width="180" height="46" rx="8" fill="url(#pef-wash-i)" stroke="var(--info)" stroke-width="2"/>
-          <rect x="78" y="218" width="130" height="54" rx="8" fill="url(#pef-wash-o)" stroke="var(--ok)" stroke-width="2"/>
-          <rect x="255" y="218" width="130" height="54" rx="8" fill="url(#pef-wash-a)" stroke="var(--accent)" stroke-width="2"/>
-          <rect x="432" y="218" width="130" height="54" rx="8" fill="url(#pef-wash-r)" stroke="var(--risk)" stroke-width="2"/>
-          <line x1="260" y1="122" x2="152" y2="216" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#pef-ah-o)"/>
-          <line x1="176" y1="216" x2="284" y2="122" stroke="var(--info)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#pef-ah-i)"/>
-          <line x1="208" y1="245" x2="252" y2="245" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#pef-ah-a)"/>
-          <line x1="385" y1="245" x2="428" y2="245" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#pef-ah-a)"/>
-          <line x1="320" y1="218" x2="320" y2="126" stroke="var(--info)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#pef-ah-i)"/>
-          <line x1="497" y1="218" x2="386" y2="122" stroke="var(--risk)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#pef-ah-a)"/>
-        </g>
-      </g>
-      <text class="th lk-halo" id="pef-tit" x="320" y="42" text-anchor="middle">种群 J 形与 S 形逻辑斯蒂增长曲线</text>
-      <text class="ts lk-halo" id="pef-klbl" x="88" y="96" text-anchor="start">K 线</text>
-      <text class="ve-el lk-halo" id="pef-k2lbl" x="88" y="183" text-anchor="start">K/2 最大速率点</text>
-      <text class="ts lk-halo" id="pef-pl1" x="320" y="272" text-anchor="middle" style="display:none">生产者 6000 kJ</text>
-      <text class="ts lk-halo" id="pef-pl2" x="320" y="220" text-anchor="middle" style="display:none">初级消费者 900 kJ</text>
-      <text class="ts lk-halo" id="pef-pl3" x="320" y="168" text-anchor="middle" style="display:none">次级消费者 135 kJ</text>
-      <text class="ts lk-halo" id="pef-pl4" x="320" y="116" text-anchor="middle" style="display:none">三级 20.3 kJ</text>
-      <text class="th lk-halo" id="pef-cb0" x="320" y="104" text-anchor="middle" style="display:none">大气 CO<tspan dy="0.25em" font-size="0.72em">2</tspan><tspan dy="-0.25em"> 库</tspan></text>
-      <text class="ts lk-halo" id="pef-cb1" x="143" y="249" text-anchor="middle" style="display:none">生产者 (光合固定)</text>
-      <text class="ts lk-halo" id="pef-cb2" x="320" y="249" text-anchor="middle" style="display:none">消费者 (有机物)</text>
-      <text class="ts lk-halo" id="pef-cb3" x="497" y="249" text-anchor="middle" style="display:none">分解者 (分解归还)</text>
-      <text class="ts lk-halo" id="pef-foot" x="320" y="366" text-anchor="middle">K/2 渔业收益最高 | 鼠害控在 K/2 下</text>
-    </svg>
-  </div>
-  <figcaption><span class="fig-n"></span>S 形增长在 <strong><i>N</i> = <i>K</i>/2</strong> 时增长速率最大；生态系统能量<strong>单向流动、逐级递减（10%~20%）</strong>，而碳等物质可循环利用。</figcaption>
-  <ol class="ve-cap">
-    <li>“J”形增长假设资源无限且 <i>&lambda;</i> 恒定；“S”形增长因环境阻力，增长速率先增后减至 0，在 <i>K</i>/2 达峰值 <i>rK</i>/4。</li>
-    <li>能量传递效率 = 下一营养级同化量 / 上一营养级同化量（注意同化量 = 摄入量 - 粪便量，粪便属上一营养级）。</li>
-    <li>碳在生物群落与无机环境间主要以 CO<sub>2</sub> 循环，在群落内部以含碳有机物沿食物链传递。</li>
-  </ol>
-</figure>"""
-
-    js = (
-        "(function(){"
-        + _JS_SEG_HELPER
-        + "var sr=document.getElementById('pef-r'),sk=document.getElementById('pef-k'),se=document.getElementById('pef-eff'),"
-        + "rv=document.getElementById('pef-rv'),kv=document.getElementById('pef-kv'),ev=document.getElementById('pef-ev'),"
-        + "k1=document.getElementById('pef-k1'),k2=document.getElementById('pef-k2'),k3=document.getElementById('pef-k3'),"
-        + "gPl=document.getElementById('pef-g-plot'),gPy=document.getElementById('pef-g-pyr'),gCb=document.getElementById('pef-g-carb'),"
-        + "kl=document.getElementById('pef-kline'),k2l=document.getElementById('pef-k2line'),k2d=document.getElementById('pef-k2dot'),"
-        + "klb=document.getElementById('pef-klbl'),k2lb=document.getElementById('pef-k2lbl'),"
-        + "c1=document.getElementById('pef-c1'),c2=document.getElementById('pef-c2'),c3=document.getElementById('pef-c3'),"
-        + "p1=document.getElementById('pef-p1'),p2=document.getElementById('pef-p2'),p3=document.getElementById('pef-p3'),p4=document.getElementById('pef-p4'),"
-        + "pl1=document.getElementById('pef-pl1'),pl2=document.getElementById('pef-pl2'),pl3=document.getElementById('pef-pl3'),pl4=document.getElementById('pef-pl4'),"
-        + "cbs=[document.getElementById('pef-cb0'),document.getElementById('pef-cb1'),document.getElementById('pef-cb2'),document.getElementById('pef-cb3')],"
-        + "tit=document.getElementById('pef-tit'),ft=document.getElementById('pef-foot'),rst=document.getElementById('pef-reset');"
-        + "function upd(){var md=_gs('pef-mode','growth_js');"
-        + "var r=sr?+sr.value:0.6,K=sk?+sk.value:600,eff=se?+se.value:15;"
-        + "if(rv)rv.textContent=r.toFixed(1);if(kv)kv.textContent=String(K);if(ev)ev.textContent=eff+'%';"
-        + "if(gPl)gPl.style.display=(md==='growth_js'||md==='predator_prey')?'inline':'none';"
-        + "if(gPy)gPy.style.display=md==='energy_pyramid'?'inline':'none';"
-        + "if(gCb)gCb.style.display=md==='carbon_cycle'?'inline':'none';"
-        + "var plShow=(md==='growth_js'||md==='predator_prey')?'inline':'none';"
-        + "[klb,k2lb].forEach(function(e){if(e)e.style.display=plShow;});"
-        + "var pyShow=md==='energy_pyramid'?'inline':'none';"
-        + "[pl1,pl2,pl3,pl4].forEach(function(e){if(e)e.style.display=pyShow;});"
-        + "var cbShow=md==='carbon_cycle'?'inline':'none';"
-        + "cbs.forEach(function(e){if(e)e.style.display=cbShow;});"
-        + "var e1=K*10,e2=e1*(eff/100),e3=e2*(eff/100),e4=e3*(eff/100);"
-        + "var maxR=r*K/4;"
-        + "if(md==='growth_js'){var n0=Math.max(20,K*0.06),tMax=12,tInf=Math.log((K-n0)/n0)/r;"
-        + "var yK=278-(K/1050)*185,yK2=278-((K/2)/1050)*185,xK2=90+Math.min(1,Math.max(0.1,tInf/tMax))*450;"
-        + "if(kl){kl.setAttribute('y1',yK.toFixed(1));kl.setAttribute('y2',yK.toFixed(1));kl.style.display='inline';}"
-        + "if(k2l){k2l.setAttribute('y1',yK2.toFixed(1));k2l.setAttribute('y2',yK2.toFixed(1));k2l.style.display='inline';}"
-        + "if(k2d){k2d.setAttribute('cx',xK2.toFixed(1));k2d.setAttribute('cy',yK2.toFixed(1));k2d.style.display='inline';}"
-        + "if(klb){klb.setAttribute('y',(yK-6).toFixed(1));klb.textContent='K='+K;}"
-        + "if(k2lb){k2lb.setAttribute('y',(yK2-6).toFixed(1));k2lb.textContent='K/2='+(K/2);}"
-        + "var pJ=[],pS=[],pRate=[];"
-        + "for(var i=0;i<=50;i++){var t=tMax*i/50,xx=90+(t/tMax)*450;"
-        + "var nj=n0*Math.exp(r*t),ns=K/(1+((K-n0)/n0)*Math.exp(-r*t)),gr=r*ns*(1-ns/K);"
-        + "var yj=Math.max(66,278-(nj/1050)*185),ys=278-(ns/1050)*185,yr=278-(gr/Math.max(50,maxR*1.25))*140;"
-        + "pJ.push((i===0?'M':'L')+xx.toFixed(1)+' '+yj.toFixed(1));"
-        + "pS.push((i===0?'M':'L')+xx.toFixed(1)+' '+ys.toFixed(1));"
-        + "pRate.push((i===0?'M':'L')+xx.toFixed(1)+' '+yr.toFixed(1));}"
-        + "if(c1)c1.setAttribute('d',pJ.join(' '));if(c2)c2.setAttribute('d',pS.join(' '));if(c3)c3.setAttribute('d',pRate.join(' '));"
-        + "if(tit)tit.textContent='种群 J 形 vs S 形增长与 K/2 最大增长速率';"
-        + "if(ft)ft.textContent='在 N = K/2 = '+(K/2)+' 时 dN/dt 达到峰值 '+maxR.toFixed(1);"
-        + "}else if(md==='predator_prey'){var pPrey=[],pPred=[];"
-        + "if(kl)kl.style.display='none';if(k2l)k2l.style.display='none';if(k2d)k2d.style.display='none';"
-        + "if(klb)klb.textContent='猎物先增先减';if(k2lb)k2lb.textContent='捕食者后增后减';"
-        + "for(var i=0;i<=60;i++){var u=i/60,xx=90+u*450,ph=2*Math.PI*(1.5+r)*u;"
-        + "var nPrey=0.52*K+0.26*K*Math.sin(ph),nPred=0.35*K+0.18*K*Math.sin(ph-1.15);"
-        + "pPrey.push((i===0?'M':'L')+xx.toFixed(1)+' '+(278-(nPrey/1050)*185).toFixed(1));"
-        + "pPred.push((i===0?'M':'L')+xx.toFixed(1)+' '+(278-(nPred/1050)*185).toFixed(1));}"
-        + "if(c1)c1.setAttribute('d','');if(c2)c2.setAttribute('d',pPrey.join(' '));if(c3)c3.setAttribute('d',pPred.join(' '));"
-        + "if(tit)tit.textContent='捕食者与猎物种群负反馈周期波动';"
-        + "if(ft)ft.textContent='同增同减错位振荡 (捕食者相位滞后)';"
-        + "}else if(md==='energy_pyramid'){var sc=eff/15;"
-        + "var w1=360*(K/1000+0.35);if(w1>440)w1=440;var w2=w1*(0.45+0.25*sc),w3=w2*(0.45+0.25*sc),w4=w3*(0.45+0.25*sc);"
-        + "if(p1){p1.setAttribute('x',(320-w1/2).toFixed(1));p1.setAttribute('width',w1.toFixed(1));}"
-        + "if(p2){p2.setAttribute('x',(320-w2/2).toFixed(1));p2.setAttribute('width',w2.toFixed(1));}"
-        + "if(p3){p3.setAttribute('x',(320-w3/2).toFixed(1));p3.setAttribute('width',w3.toFixed(1));}"
-        + "if(p4){p4.setAttribute('x',(320-w4/2).toFixed(1));p4.setAttribute('width',w4.toFixed(1));}"
-        + "if(pl1)pl1.textContent='生产者 '+e1.toFixed(0)+' kJ';"
-        + "if(pl2)pl2.textContent='初级消费者 '+e2.toFixed(0)+' kJ';"
-        + "if(pl3)pl3.textContent='次级消费者 '+e3.toFixed(1)+' kJ';"
-        + "if(pl4)pl4.textContent='三级 '+e4.toFixed(1)+' kJ';"
-        + "if(tit)tit.textContent='10%-20% 能量金字塔 (逐级递减)';"
-        + "if(ft)ft.textContent='传递效率 '+eff+'% | 营养级通常不超过 4-5 级';"
-        + "}else{if(tit)tit.textContent='生态系统碳循环 (大气 CO₂ ↔ 生物群落)';"
-        + "if(ft)ft.textContent='能量单向递减 | 物质碳可反复循环 | K='+K+' | eff='+eff+'%';}"
-        + "if(k1)k1.textContent='最大增长速率点: K/2 = '+(K/2);"
-        + "if(k2)k2.textContent='峰值 dN/dt = '+maxR.toFixed(1)+' /单位时间';"
-        + "if(k3)k3.textContent='三级消费者能量: '+e4.toFixed(1)+' kJ';}"
-        + "_bs('pef-mode',upd);"
-        + "[sr,sk,se].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
-        + f"if(rst)rst.addEventListener('click',function(){{_ss('pef-mode',{_js_str(mode)});"
-        + f"if(sr)sr.value='{r_rate}';if(sk)sk.value='{k_cap}';if(se)se.value='{eff_pct}';upd();}});"
-        + "upd();})();"
+    controls += _slider("pef-r", "内禀增长率 r", "pef-rv", str(r), 0.2, 1, r, "内禀增长率", 0.01)
+    controls += _slider("pef-k", "容纳量 K", "pef-kv", str(k), 200, 1000, k, "环境容纳量")
+    controls += _slider("pef-eff", "逐级传递效率", "pef-ev", f"{eff}%", 10, 20, eff, "传递效率")
+    controls += _slider("pef-day", "观察时刻", "pef-dv", "5", 0, 32, 5, "观察时刻")
+    controls += (
+        '<div id="pef-csteps">'
+        + _choice(
+            "pef-carbon",
+            "碳的去向",
+            [("fix", "光合固定"), ("eat", "取食"), ("decay", "分解"), ("release", "呼吸释放")],
+            "fix",
+        )
+        + "</div>"
     )
-    return _doc(
-        register="paper",
-        title="种群 J/S 增长与生态系统能量碳循环图谱",
-        subtitle="定量联动增长率 r、容纳量 K 与传递效率，剖析 K/2 峰值、捕食周期与能量金字塔",
-        body_html=body,
-        script_js=js,
+    levels = "".join(
+        f"""<g>
+<rect id="pef-bar-{i}" x="118" y="{249-65*i}" width="330" height="50" rx="6" fill="url(#pef-g-{tone})" stroke="var(--{color})"/>
+<text x="24" y="{279-65*i}" class="t">{name}</text>
+<text id="pef-j-{i}" x="605" y="{279-65*i}" class="ts" text-anchor="end">同化量</text>
+</g>"""
+        for i, (name, tone, color) in enumerate(
+            [
+                ("生产者", "ok", "ok"),
+                ("初级消费者", "info", "info"),
+                ("次级消费者", "acc", "accent"),
+                ("三级消费者", "risk", "risk"),
+            ]
+        )
+    )
+    carbon = "".join(
+        f"""<g>
+<rect x="{x-72}" y="{y-23}" width="144" height="46" rx="9" fill="url(#pef-g-info)" stroke="var(--info)"/>
+<text class="th lk-halo" x="{x}" y="{y+5}">{name}</text></g>"""
+        for x, y, name in [
+            (320, 48, "大气 CO₂"),
+            (115, 160, "生产者"),
+            (525, 160, "消费者"),
+            (320, 268, "分解者"),
+        ]
+    )
+    carbon += "".join(
+        f'<path id="pef-arrow-{i}" d="{d}" fill="none" stroke="var(--info)" stroke-width="2" marker-end="url(#pef-ah-info)"/>'
+        for i, d in enumerate(
+            [
+                "M247 41 Q115 33 115 134",
+                "M190 160 H450",
+                "M120 185 Q145 262 245 268",
+                "M524 185 Q495 262 395 268",
+                "M176 136 Q220 98 282 73",
+                "M525 134 Q525 36 395 48",
+                "M320 243 V75",
+            ]
+        )
+    )
+    svg = (
+        """<g data-s="1" id="pef-plot">
+<path d="M66 57 V280 H608" fill="none" stroke="var(--text-2)" stroke-width="1.5"/>
+<text x="20" y="32" class="ts" id="pef-y">数量</text>
+<text x="335" y="304" class="ts" text-anchor="middle">时间（相对单位）</text>
+<text x="50" y="296" class="ts">0</text><text x="595" y="296" class="ts">32</text>
+<path d="M154 27 h30" stroke="var(--accent)" stroke-width="3"/>
+<text id="pef-name-a" class="t" x="197" y="32">J 型</text>
+<path d="M355 27 h30" stroke="var(--info)" stroke-width="3"/>
+<text id="pef-name-b" class="t" x="398" y="32">S 型</text>
+<g id="pef-threshold">
+<path d="M66 80 H600 M66 180 H600" stroke="var(--border-bright)" fill="none" stroke-dasharray="4 4"/>
+<text class="ts" x="54" y="84" text-anchor="end">K</text><text class="ts" x="54" y="184" text-anchor="end">K/2</text>
+<circle id="pef-peak" cx="150" cy="180" r="6" fill="var(--ok)"/>
+</g>
+<polyline id="pef-line-a" fill="none" stroke="var(--accent)" stroke-width="2.8" points="66,260 68,258"/>
+<polyline id="pef-line-b" fill="none" stroke="var(--info)" stroke-width="2.8" points="66,260 68,258"/>
+<path id="pef-now" d="M150 60 V280" stroke="var(--risk)" stroke-dasharray="5 4" fill="none"/>
+<circle id="pef-track" cx="150" cy="180" r="5" fill="var(--info)" stroke="var(--surface)"/>
+</g>
+<g id="pef-energy" data-s="2" style="display:none">
+<text class="th" x="320" y="29">各营养级同化量（kJ）</text>
+"""
+        + levels
+        + """</g><g id="pef-cycle" data-s="2" style="display:none">"""
+        + carbon
+        + """</g>
+<g data-s="3">
+<rect x="32" y="320" width="576" height="44" rx="9" fill="url(#pef-g-ok)" stroke="var(--border)"/>
+<text class="th lk-halo" x="320" y="347" id="pef-note">关注曲线的斜率</text></g>"""
+    )
+    script = """
+  function draw(){
+    const mode=value('pef-mode'), growth=mode==='growth_js', pred=mode==='predator_prey';
+    const energy=mode==='energy_pyramid', cycle=mode==='carbon_cycle';
+    const r=Number(value('pef-r')), K=Number(value('pef-k')), eff=Number(value('pef-eff')), t=Number(value('pef-day'));
+    text('pef-rv',r); text('pef-kv',K); text('pef-ev',eff+'%'); text('pef-dv',t);
+    const flows=[0,1,2,3].map(i=>6000*Math.pow(eff/100,i));
+    const fmt=v=>(Math.round(v*10+1e-8)/10).toFixed(1);
+    text('pef-k1','S 型 · K/2 = '+K/2);
+    text('pef-k2','最大增长速率 '+fmt(r*K/4)+' 个体/单位时间');
+    text('pef-k3','第四营养级 '+fmt(flows[3])+' kJ');
+    show('pef-plot',growth||pred); show('pef-energy',energy); show('pef-cycle',cycle);
+    show('pef-threshold',growth); show('pef-csteps',cycle);
+    // Render hidden panels too, so reset always restores every panel.
+    {
+      const X=u=>66+534*u/32, Y=f=>280-200*f;
+      const a=growth?u=>Math.exp(r*u)/10:u=>0.58+0.32*Math.sin(Math.PI*u/7);
+      const b=growth?u=>1/(1+9*Math.exp(-r*u)):u=>0.43+0.23*Math.sin(Math.PI*(u-2)/7);
+      function curve(fn){
+        const pts=[];
+        for(let i=0;i<=320;i++){
+          const u=i/10, fraction=fn(u);
+          if(fraction>1.13)break;
+          pts.push(X(u)+','+Y(fraction));
+        }
+        return pts.join(' ');
+      }
+      attr('pef-line-a','points',curve(a)); attr('pef-line-b','points',curve(b));
+      attr('pef-peak','cx',X(Math.log(9)/r)); attr('pef-now','d','M'+X(t)+' 58 V280');
+      attr('pef-track','cx',X(t)); attr('pef-track','cy',Y(b(t)));
+      text('pef-y',growth?'数量':'相对数量');
+      text('pef-name-a',growth?'J 型':'猎物'); text('pef-name-b',growth?'S 型':'捕食者');
+      if(growth||pred)text('pef-note',growth?'S 型数量 '+fmt(K*b(t))+' · 增长速率 '+fmt(r*K*b(t)*(1-b(t))):
+        '猎物 '+fmt(100*a(t))+' · 捕食者 '+fmt(100*b(t)));
+      if(growth||pred)text('pef-why',growth?'假设两群体初始数量都为 K 的十分之一。J 型曲线超出图框后仍按指数增长。S 型在绿点处斜率最大，此后增长速率下降。此刻 S 型的单位个体增长率为 '+(r*(1-b(t))).toFixed(3)+'，随密度上升而降低。':
+        '两条曲线各按相对量绘制。本例中捕食者的峰值比猎物晚两个时间单位。先后顺序可提供线索，单凭这两条曲线无法确定种间关系。');
+    }
+    {
+      flows.forEach(function(f,i){
+        const width=330*Math.sqrt(f/6000);
+        attr('pef-bar-'+i,'x',289-width/2); attr('pef-bar-'+i,'width',width);
+        text('pef-j-'+i,fmt(f)+' kJ');
+      });
+      if(energy){
+      text('pef-note','三次传递，每次按 '+eff+'% 计算');
+      text('pef-why','同一时段内，生产者固定的能量为 6000 kJ。用下一营养级同化量除以上一营养级同化量求效率。为便于看到顶层，条宽按同化量的平方根缩放，比较数值请读右列。');
+      }
+    }
+    {
+      const row={
+        fix:[[0],'光合作用','生产者把二氧化碳中的碳固定到有机物中。'],
+        eat:[[1],'捕食食物链','碳主要以有机物形式沿食物链传递，分解者不列入这条捕食食物链。'],
+        decay:[[2,3],'遗体、残体与排遗物','分解者利用有机物，其中一部分碳经呼吸作用回到非生物环境。'],
+        release:[[4,5,6],'呼吸释放 CO₂','生产者、消费者和分解者都可通过呼吸作用释放二氧化碳。']
+      }[value('pef-carbon')];
+      for(let i=0;i<7;i++){
+        const active=row[0].includes(i);
+        attr('pef-arrow-'+i,'opacity',active?1:0.23); attr('pef-arrow-'+i,'stroke-width',active?3:1.6);
+      }
+      if(cycle){
+      text('pef-note',row[1]); text('pef-why',row[2]+' 图中只列部分碳转移途径。物质可循环利用，能量沿食物链单向流动、逐级递减。');
+      }
+    }
+  }
+  bind(['pef-mode','pef-carbon'],['pef-r','pef-k','pef-eff','pef-day'],'pef-reset',draw);
+"""
+    return _panel(
+        "pef",
+        "instrument",
+        "种群增长与生态系统的能量、物质",
+        "对照曲线斜率、同化量和碳的去向",
+        controls,
+        [("pef-k1", "拐点"), ("pef-k2", "增长速率"), ("pef-k3", "同化量")],
+        svg,
+        "r 和 K 描述种群，传递效率用于另一份能量记录。观察时刻用于前两幅曲线图。",
+        (
+            "理想逻辑斯谛模型中，增长速率等于 rN(1−N/K)。除以 N 才是单位个体增长率。",
+            "能量传递效率一般约为 10% 到 20%，计算时按题给条件取值。消费者粪便中的能量归入上一营养级同化量。",
+            "群落与非生物环境之间的碳循环涉及多条路径。能量最终主要以热能形式散失。",
+        ),
+        script,
+        detail='<p id="pef-why" aria-live="polite"></p>',
     )
 
 
