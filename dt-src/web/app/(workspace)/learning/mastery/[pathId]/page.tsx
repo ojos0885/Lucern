@@ -86,7 +86,36 @@ import {
   type UiMasteryBucket,
   type WeeklyPacingPlanV2Response,
 } from "@/features/pedagogy/transport/knowledge-map-api";
+import {
+  fetchStemSubjectOutline,
+  type AtlasEditionOutlineResponse,
+  type AtlasEditionSummary,
+} from "@/features/pedagogy/transport/stem-atlas-api";
+import {
+  readTextbookEditionPreference,
+  sanitizeEditionSlug,
+  writeTextbookEditionPreference,
+} from "@/features/pedagogy/model/edition-preference";
 import { ThreeColPrerequisiteTree } from "@/features/pedagogy/components/ThreeColPrerequisiteTree";
+
+const TextbookEditionOutlinePanel = dynamic(
+  () =>
+    import("@/features/pedagogy/components/TextbookEditionOutlinePanel").then(
+      (mod) => mod.TextbookEditionOutlinePanel,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="flex h-[240px] flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+      >
+        <div className="h-5 w-44 animate-pulse rounded bg-[var(--secondary)] motion-reduce:animate-none" />
+        <div className="flex-1 animate-pulse rounded-xl bg-[var(--muted)] motion-reduce:animate-none" />
+      </div>
+    ),
+  },
+);
 
 const MasteryStarMap = dynamic(
   () =>
@@ -287,8 +316,23 @@ export default function MasteryTopicPage() {
   const [confirmAction, setConfirmAction] = useState<"reset" | "delete" | null>(
     null,
   );
-  const [topicView, setTopicView] = useState<"outline" | "board">("outline");
+  const [topicView, setTopicView] = useState<"edition" | "outline" | "board">(
+    "outline",
+  );
   const [mainTab, setMainTab] = useState<"map" | "schedule" | "outline">("map");
+  const [availableEditions, setAvailableEditions] = useState<
+    AtlasEditionSummary[]
+  >([]);
+  const [selectedEditionId, setSelectedEditionId] = useState<string>("");
+  const [editionOutline, setEditionOutline] =
+    useState<AtlasEditionOutlineResponse | null>(null);
+  const [editionLoading, setEditionLoading] = useState(false);
+  const [editionError, setEditionError] = useState<string | null>(null);
+  const [editionReloadNonce, setEditionReloadNonce] = useState(0);
+  const editionReqSeqRef = useRef(0);
+  const editionScopeKeyRef = useRef<string>("");
+  const lastLoadedEditionKeyRef = useRef<string>("");
+  const editionFallbackTriedRef = useRef<string>("");
   const [mapSubView, setMapSubView] = useState<"tree" | "starmap">("tree");
   const [selectedTreeUnitId, setSelectedTreeUnitId] = useState<string | null>(
     null,
@@ -353,6 +397,151 @@ export default function MasteryTopicPage() {
   }, [pathId, t]);
 
   const topicWorkspaceId = topic?.content_workspace_id || undefined;
+  const hasRunnableOutline = Boolean(topic && topic.map.counts.total > 0);
+  const editionRevision = Math.max(topic?.path_revision ?? 0, activity.revision);
+  const atlasSubjectId = useMemo(() => {
+    const raw = (topic?.atlas_subject_id || "").trim();
+    return raw && raw !== "general" ? raw : "";
+  }, [topic?.atlas_subject_id]);
+
+  // Restore persisted textbook edition (or explicit ?edition= deep link) when opening/switching STEM paths.
+  useEffect(() => {
+    const scopeKey = `${pathId}:${atlasSubjectId}:${topicWorkspaceId ?? ""}`;
+    if (editionScopeKeyRef.current === scopeKey) return;
+    editionScopeKeyRef.current = scopeKey;
+    lastLoadedEditionKeyRef.current = "";
+    editionFallbackTriedRef.current = "";
+    if (!atlasSubjectId) {
+      setAvailableEditions([]);
+      setSelectedEditionId("");
+      setEditionOutline(null);
+      setEditionError(null);
+      setTopicView((prev) => (prev === "edition" ? "outline" : prev));
+      return;
+    }
+    const queryEdition =
+      typeof window !== "undefined"
+        ? sanitizeEditionSlug(
+            new URLSearchParams(window.location.search).get("edition"),
+          )
+        : "";
+    const saved =
+      queryEdition ||
+      readTextbookEditionPreference({
+        pathId,
+        subjectId: atlasSubjectId,
+      });
+    setSelectedEditionId(saved);
+    if (queryEdition) {
+      setMainTab("outline");
+      setTopicView("edition");
+    }
+    setEditionOutline(null);
+    setEditionError(null);
+  }, [atlasSubjectId, pathId, topicWorkspaceId]);
+
+  useEffect(() => {
+    if (!atlasSubjectId || !hasRunnableOutline) return;
+    const requestedEdition = selectedEditionId || "default";
+    const fetchKey = `${pathId}:${atlasSubjectId}:${requestedEdition}:${editionRevision}:${editionReloadNonce}`;
+    if (lastLoadedEditionKeyRef.current === fetchKey) return;
+
+    const reqSeq = ++editionReqSeqRef.current;
+    const controller = new AbortController();
+    setEditionLoading(true);
+    setEditionError(null);
+
+    void fetchStemSubjectOutline(atlasSubjectId, {
+      pathId,
+      editionId: requestedEdition,
+      workspaceId: topicWorkspaceId,
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (controller.signal.aborted || reqSeq !== editionReqSeqRef.current) {
+          return;
+        }
+        const nextEditions = Array.isArray(res.editions) ? res.editions : [];
+        setAvailableEditions(nextEditions);
+        setEditionOutline(res.active_edition ?? null);
+        const resolvedId =
+          res.active_edition?.edition_id || res.default_edition_id || "";
+        // Mark the resolved edition key as already loaded so syncing "" -> resolvedId
+        // does not fire a redundant second HTTP request.
+        const resolvedKey = `${pathId}:${atlasSubjectId}:${resolvedId || requestedEdition}:${editionRevision}:${editionReloadNonce}`;
+        lastLoadedEditionKeyRef.current = resolvedKey;
+        if (!selectedEditionId && resolvedId) {
+          setSelectedEditionId(resolvedId);
+        }
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || reqSeq !== editionReqSeqRef.current) {
+          return;
+        }
+        const statusCode =
+          typeof err === "object" && err !== null && "status" in err
+            ? Number((err as { status?: unknown }).status)
+            : 0;
+        const msg = err instanceof Error ? err.message : "";
+        const isNotFound =
+          statusCode === 404 || /unknown edition|not found/i.test(msg);
+        // Only clear a saved preference when the server explicitly rejects the edition as unknown/404,
+        // never on transient network or 5xx errors.
+        const fallbackKey = `${pathId}:${atlasSubjectId}:${selectedEditionId}`;
+        if (
+          selectedEditionId &&
+          isNotFound &&
+          editionFallbackTriedRef.current !== fallbackKey
+        ) {
+          editionFallbackTriedRef.current = fallbackKey;
+          writeTextbookEditionPreference({
+            pathId,
+            subjectId: atlasSubjectId,
+            editionId: "",
+          });
+          setSelectedEditionId("");
+          return;
+        }
+        setEditionError(msg || t("The map could not be loaded"));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted && reqSeq === editionReqSeqRef.current) {
+          setEditionLoading(false);
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    atlasSubjectId,
+    editionReloadNonce,
+    editionRevision,
+    hasRunnableOutline,
+    pathId,
+    selectedEditionId,
+    t,
+    topicWorkspaceId,
+  ]);
+
+  const handleSelectEdition = useCallback(
+    (nextEditionId: string, options?: { openOutline?: boolean }) => {
+      const cleanId = nextEditionId.trim();
+      if (!cleanId || !atlasSubjectId) return;
+      setSelectedEditionId(cleanId);
+      setEditionError(null);
+      writeTextbookEditionPreference({
+        pathId,
+        subjectId: atlasSubjectId,
+        editionId: cleanId,
+      });
+      if (options?.openOutline) {
+        setMainTab("outline");
+        setTopicView("edition");
+      }
+    },
+    [atlasSubjectId, pathId],
+  );
 
   const loadSessions = useCallback(async () => {
     try {
@@ -647,6 +836,7 @@ export default function MasteryTopicPage() {
     try {
       await redoProgress(pathId);
       setSelectedId(null);
+      setEditionReloadNonce((n) => n + 1);
       await refresh();
       setConfirmAction(null);
     } finally {
@@ -658,6 +848,7 @@ export default function MasteryTopicPage() {
     setMutationBusy(true);
     try {
       await deleteProgress(pathId);
+      writeTextbookEditionPreference({ pathId, editionId: "" });
       router.replace(scopedUrl(MASTERY_HOME));
     } finally {
       setMutationBusy(false);
@@ -1095,15 +1286,55 @@ export default function MasteryTopicPage() {
               </button>
             </div>
 
-            <button
-              type="button"
-              data-testid="path-open-cheatsheet-btn"
-              onClick={() => setCheatsheetOpen(true)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-            >
-              <FileText size={14} aria-hidden="true" />
-              <span>{t("closedLoop.cheatsheetBtn")}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {availableEditions.length > 0 ? (
+                <label className="inline-flex min-h-9 min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
+                  <BookOpen
+                    size={14}
+                    className="shrink-0 text-[var(--primary)]"
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only">{t("Choose textbook")}</span>
+                  <select
+                    data-testid="mastery-edition-switcher"
+                    aria-label={t("Choose textbook")}
+                    value={
+                      selectedEditionId ||
+                      availableEditions[0]?.edition_id ||
+                      ""
+                    }
+                    onChange={(event) =>
+                      handleSelectEdition(event.target.value, {
+                        openOutline: true,
+                      })
+                    }
+                    className="min-w-0 max-w-[200px] cursor-pointer bg-[var(--card)] pr-1 text-[12.5px] font-medium text-[var(--foreground)] focus:outline-none"
+                  >
+                    {availableEditions.map((ed) => (
+                      <option
+                        key={ed.edition_id}
+                        value={ed.edition_id}
+                        className="bg-[var(--popover)] text-[var(--popover-foreground)]"
+                      >
+                        {zh
+                          ? ed.edition_name_zh
+                          : ed.edition_name_en || ed.edition_name_zh}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+
+              <button
+                type="button"
+                data-testid="path-open-cheatsheet-btn"
+                onClick={() => setCheatsheetOpen(true)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              >
+                <FileText size={14} aria-hidden="true" />
+                <span>{t("closedLoop.cheatsheetBtn")}</span>
+              </button>
+            </div>
           </div>
         ) : null}
 
@@ -1233,9 +1464,12 @@ export default function MasteryTopicPage() {
                 <h2 className="px-2.5 text-[13px] font-semibold text-[var(--foreground)]">
                   {t("Mastery outline")}
                 </h2>
-                <div className="flex items-center gap-0.5 rounded-lg bg-[var(--muted)] p-0.5">
+                <div className="flex flex-wrap items-center gap-0.5 rounded-lg bg-[var(--muted)] p-0.5">
                   {(
                     [
+                      ...(availableEditions.length > 0
+                        ? ([["edition", BookOpen, t("Textbook")]] as const)
+                        : []),
                       ["outline", List, t("Outline")],
                       ["board", LayoutGrid, t("Board")],
                     ] as const
@@ -1243,6 +1477,7 @@ export default function MasteryTopicPage() {
                     <button
                       key={value}
                       type="button"
+                      data-testid={`mastery-outline-mode-${value}`}
                       onClick={() => setTopicView(value)}
                       aria-pressed={topicView === value}
                       className={`flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition ${
@@ -1275,7 +1510,24 @@ export default function MasteryTopicPage() {
                     : "lg:overflow-y-auto lg:pr-1"
                 }`}
               >
-                {topicView === "outline" ? (
+                {topicView === "edition" && availableEditions.length > 0 ? (
+                  <TextbookEditionOutlinePanel
+                    pathId={pathId}
+                    sessionId={continuationSessionId || "new"}
+                    workspaceId={topicWorkspaceId}
+                    editions={availableEditions}
+                    selectedEditionId={
+                      selectedEditionId ||
+                      availableEditions[0]?.edition_id ||
+                      ""
+                    }
+                    onSelectEdition={(nextId) => handleSelectEdition(nextId)}
+                    editionOutline={editionOutline}
+                    loading={editionLoading}
+                    error={editionError}
+                    onRetry={() => setEditionReloadNonce((n) => n + 1)}
+                  />
+                ) : topicView === "outline" ? (
                 <ModuleOutline
                   key={topic.path_id}
                   topic={topic}
@@ -1414,6 +1666,7 @@ export default function MasteryTopicPage() {
         onApplied={() => {
           void loadTopic();
           setBoardRequestNonce((n) => n + 1);
+          setEditionReloadNonce((n) => n + 1);
         }}
       />
       <Dialog

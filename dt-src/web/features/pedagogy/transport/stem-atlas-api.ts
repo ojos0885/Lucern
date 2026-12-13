@@ -201,6 +201,86 @@ export interface AtlasOutlineUnitNode {
   topics: AtlasOutlineTopicNode[];
 }
 
+export interface AtlasEditionSummary {
+  subject_id: string;
+  edition_id: string;
+  edition_name_zh: string;
+  edition_name_en: string;
+  publisher_zh: string;
+  is_default: boolean;
+  aliases: string[];
+  volume_count: number;
+  chapter_count: number;
+  section_count: number;
+  sub_kc_count: number;
+}
+
+export interface AtlasEditionSubKcNode {
+  sub_kc_id: string;
+  name_zh: string;
+  kp_type: "memory" | "concept" | "procedure" | "design";
+  tier: "A" | "B" | "C";
+  est_minutes: number;
+  mastery_tier:
+    | "unseen"
+    | "placement_provisional"
+    | "practiced_assisted"
+    | "provisional_mastered"
+    | "verified_mastered";
+  raw_state: "unseen" | "familiar" | "practicing" | "verified" | "decaying";
+  ui_state: "verified" | "learning" | "review_due" | "unseen";
+}
+
+export interface AtlasEditionSectionNode {
+  section_id: string;
+  title_zh: string;
+  topic_ids: string[];
+  sub_kc_ids: string[];
+  sub_kcs: AtlasEditionSubKcNode[];
+  total_sub_kcs: number;
+  completed_sub_kcs: number;
+  progress_pct: number;
+}
+
+export interface AtlasEditionChapterNode {
+  chapter_id: string;
+  title_zh: string;
+  sections: AtlasEditionSectionNode[];
+  total_sub_kcs: number;
+  completed_sub_kcs: number;
+  progress_pct: number;
+}
+
+export interface AtlasEditionVolumeNode {
+  volume_id: string;
+  title_zh: string;
+  chapters: AtlasEditionChapterNode[];
+  total_sub_kcs: number;
+  completed_sub_kcs: number;
+  progress_pct: number;
+}
+
+export interface AtlasEditionOutlineResponse {
+  schema_version: string;
+  subject_id: string;
+  edition_id: string;
+  edition_name_zh: string;
+  edition_name_en: string;
+  publisher_zh: string;
+  is_default: boolean;
+  total_sub_kcs: number;
+  completed_sub_kcs: number;
+  progress_pct: number;
+  state_summary: {
+    verified: number;
+    learning: number;
+    review_due: number;
+    unseen: number;
+  };
+  next_sub_kc_id: string | null;
+  volumes: AtlasEditionVolumeNode[];
+}
+
 export interface AtlasSubjectOutlineResponse {
   subject_id: string;
   name_zh: string;
@@ -214,18 +294,30 @@ export interface AtlasSubjectOutlineResponse {
   total_sub_kcs: number;
   total_hours: number;
   units: AtlasOutlineUnitNode[];
+  default_edition_id?: string;
+  editions?: AtlasEditionSummary[];
+  active_edition?: AtlasEditionOutlineResponse | null;
 }
 
 export function fetchStemSubjectOutline(
   subjectId: string,
-  options?: { pathId?: string; workspaceId?: string },
+  options?: {
+    pathId?: string;
+    editionId?: string;
+    workspaceId?: string;
+    signal?: AbortSignal;
+  },
 ): Promise<AtlasSubjectOutlineResponse> {
+  const query: { path_id?: string; edition_id?: string } = {};
+  if (options?.pathId) query.path_id = options.pathId;
+  if (options?.editionId) query.edition_id = options.editionId;
   return apiRequest(
     "get",
     "/api/mastery-paths/stem-atlas/subjects/{subject_id}/outline",
     {
       path: { subject_id: subjectId },
-      ...(options?.pathId ? { query: { path_id: options.pathId } } : {}),
+      ...(Object.keys(query).length > 0 ? { query } : {}),
+      ...(options?.signal ? { signal: options.signal } : {}),
       fallbackMessage: "Failed to load subject outline",
       ...(options?.workspaceId !== undefined
         ? { workspaceId: options.workspaceId }

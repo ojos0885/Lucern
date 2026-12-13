@@ -35,9 +35,11 @@ import {
 import {
   commitStemPlacement,
   fetchStemSubjectOutline,
+  type AtlasEditionOutlineResponse,
   type AtlasSubjectOutlineResponse,
   type StemPlacementSummary,
 } from "../transport/stem-atlas-api";
+import { writeTextbookEditionPreference } from "../model/edition-preference";
 
 const LazyAdaptivePlacementDialog = dynamic(
   () =>
@@ -90,6 +92,19 @@ export function StemAtlasCatalogPanel({
   const [outlineCache, setOutlineCache] = useState<
     Record<string, AtlasSubjectOutlineResponse>
   >({});
+  const [selectedEditionBySubject, setSelectedEditionBySubject] = useState<
+    Record<string, string>
+  >({});
+  const [editionOutlineCache, setEditionOutlineCache] = useState<
+    Record<string, AtlasEditionOutlineResponse>
+  >({});
+  const [loadingEditionKey, setLoadingEditionKey] = useState<string | null>(
+    null,
+  );
+  const [editionErrorBySubject, setEditionErrorBySubject] = useState<
+    Record<string, boolean>
+  >({});
+  const editionPreviewSeqRef = useRef<Record<string, number>>({});
   const pendingRedirectRef = useRef<{
     pathId: string;
     workspaceId?: string;
@@ -221,6 +236,54 @@ export function StemAtlasCatalogPanel({
       }
     },
     [expandedOutlineId, outlineCache],
+  );
+
+  const handleSelectCatalogEdition = useCallback(
+    async (subjectId: string, editionId: string) => {
+      setSelectedEditionBySubject((prev) => ({
+        ...prev,
+        [subjectId]: editionId,
+      }));
+      setEditionErrorBySubject((prev) =>
+        prev[subjectId] ? { ...prev, [subjectId]: false } : prev,
+      );
+      if (!editionId) {
+        editionPreviewSeqRef.current[subjectId] =
+          (editionPreviewSeqRef.current[subjectId] ?? 0) + 1;
+        return;
+      }
+      writeTextbookEditionPreference({ subjectId, editionId });
+      const cacheKey = `${subjectId}:${editionId}`;
+      if (editionOutlineCache[cacheKey]) return;
+
+      const reqSeq = (editionPreviewSeqRef.current[subjectId] ?? 0) + 1;
+      editionPreviewSeqRef.current[subjectId] = reqSeq;
+      setLoadingEditionKey(cacheKey);
+      try {
+        const res = await fetchStemSubjectOutline(subjectId, {
+          editionId,
+          workspaceId: activeWorkspaceId() || undefined,
+        });
+        if (editionPreviewSeqRef.current[subjectId] !== reqSeq) return;
+        if (res.active_edition) {
+          const activeEd = res.active_edition;
+          setEditionOutlineCache((prev) => ({
+            ...prev,
+            [cacheKey]: activeEd,
+          }));
+        } else {
+          setEditionErrorBySubject((prev) => ({ ...prev, [subjectId]: true }));
+        }
+      } catch {
+        if (editionPreviewSeqRef.current[subjectId] !== reqSeq) return;
+        setEditionErrorBySubject((prev) => ({ ...prev, [subjectId]: true }));
+      } finally {
+        if (editionPreviewSeqRef.current[subjectId] === reqSeq) {
+          setLoadingEditionKey((curr) => (curr === cacheKey ? null : curr));
+        }
+      }
+    },
+    [editionOutlineCache],
   );
 
   const activeExisting = activeSubject
@@ -490,25 +553,165 @@ export function StemAtlasCatalogPanel({
                                 })}
                               </p>
                             ) : outlineCache[subject.subjectId]?.units?.length ? (
-                              <ul className="max-h-40 space-y-1 overflow-y-auto pr-1">
-                                {outlineCache[subject.subjectId].units.map((unit) => (
-                                  <li
-                                    key={unit.unit_id}
-                                    className="flex items-center justify-between gap-2 rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2 py-1"
-                                  >
-                                    <span className="min-w-0 truncate text-[var(--foreground)]">
-                                      <InlineMathText text={unit.name_zh} inlineDisplayMath />
-                                    </span>
-                                    <span className="shrink-0 tabular-nums text-[var(--muted-foreground)]">
-                                      {t("phase1_ui.catalog.unitMeta", {
-                                        topics: unit.topics.length,
-                                        hours: Math.round(unit.recommended_hours * 10) / 10,
-                                        defaultValue: "{{topics}} topics · {{hours}}h",
-                                      })}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
+                              (() => {
+                                const outline = outlineCache[subject.subjectId];
+                                const subjectEditions = outline.editions ?? [];
+                                const selectedEdId =
+                                  selectedEditionBySubject[subject.subjectId] ??
+                                  "";
+                                const cacheKey = selectedEdId
+                                  ? `${subject.subjectId}:${selectedEdId}`
+                                  : "";
+                                const projectedEdition = cacheKey
+                                  ? editionOutlineCache[cacheKey]
+                                  : undefined;
+                                return (
+                                  <div className="space-y-2">
+                                    {subjectEditions.length > 0 ? (
+                                      <div
+                                        role="group"
+                                        aria-label={t("Choose textbook")}
+                                        data-testid={`stem-catalog-editions-${subject.subjectId}`}
+                                        className="flex flex-wrap items-center gap-1"
+                                      >
+                                        <button
+                                          type="button"
+                                          aria-pressed={!selectedEdId}
+                                          data-testid={`stem-catalog-edition-pill-${subject.subjectId}-canonical`}
+                                          onClick={() =>
+                                            void handleSelectCatalogEdition(
+                                              subject.subjectId,
+                                              "",
+                                            )
+                                          }
+                                          className={`rounded-full border px-2 py-0.5 text-[12px] font-medium transition-colors ${
+                                            !selectedEdId
+                                              ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--primary)]"
+                                              : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                                          }`}
+                                        >
+                                          {t("Default order")}
+                                        </button>
+                                        {subjectEditions.map((ed) => {
+                                          const isSelected =
+                                            selectedEdId === ed.edition_id;
+                                          return (
+                                            <button
+                                              key={ed.edition_id}
+                                              type="button"
+                                              aria-pressed={isSelected}
+                                              data-testid={`stem-catalog-edition-pill-${subject.subjectId}-${ed.edition_id}`}
+                                              onClick={() =>
+                                                void handleSelectCatalogEdition(
+                                                  subject.subjectId,
+                                                  ed.edition_id,
+                                                )
+                                              }
+                                              className={`rounded-full border px-2 py-0.5 text-[12px] font-medium transition-colors ${
+                                                isSelected
+                                                  ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--primary)]"
+                                                  : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                                              }`}
+                                            >
+                                              {zh
+                                                ? ed.edition_name_zh
+                                                : ed.edition_name_en ||
+                                                  ed.edition_name_zh}
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    ) : null}
+
+                                    {selectedEdId &&
+                                    loadingEditionKey === cacheKey ? (
+                                      <p className="text-[var(--muted-foreground)]">
+                                        {t("Loading…")}
+                                      </p>
+                                    ) : selectedEdId &&
+                                      editionErrorBySubject[
+                                        subject.subjectId
+                                      ] ? (
+                                      <div
+                                        data-testid={`stem-catalog-edition-error-${subject.subjectId}`}
+                                        className="flex items-center justify-between gap-2 rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2.5 py-1.5 text-[12px] text-[var(--muted-foreground)]"
+                                      >
+                                        <span>
+                                          {t("The map could not be loaded")}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          data-testid={`stem-catalog-edition-retry-${subject.subjectId}`}
+                                          onClick={() =>
+                                            void handleSelectCatalogEdition(
+                                              subject.subjectId,
+                                              selectedEdId,
+                                            )
+                                          }
+                                          className="font-medium text-[var(--primary)] hover:underline"
+                                        >
+                                          {t("Try again")}
+                                        </button>
+                                      </div>
+                                    ) : selectedEdId &&
+                                      projectedEdition?.volumes?.length ? (
+                                      <ul
+                                        data-testid={`stem-catalog-edition-volumes-${subject.subjectId}`}
+                                        className="max-h-44 space-y-1.5 overflow-y-auto pr-1"
+                                      >
+                                        {projectedEdition.volumes.map((vol) => (
+                                          <li
+                                            key={vol.volume_id}
+                                            className="rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2 py-1.5"
+                                          >
+                                            <div className="flex items-center justify-between gap-2 font-medium text-[var(--foreground)]">
+                                              <span className="truncate">
+                                                {vol.title_zh}
+                                              </span>
+                                              <span className="shrink-0 text-[12px] tabular-nums text-[var(--muted-foreground)]">
+                                                {vol.total_sub_kcs}{" "}
+                                                {t("knowledge points")}
+                                              </span>
+                                            </div>
+                                            <p className="mt-0.5 line-clamp-2 text-[12px] text-[var(--muted-foreground)]">
+                                              {vol.chapters
+                                                .map((ch) => ch.title_zh)
+                                                .join(" · ")}
+                                            </p>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    ) : (
+                                      <ul className="max-h-40 space-y-1 overflow-y-auto pr-1">
+                                        {outline.units.map((unit) => (
+                                          <li
+                                            key={unit.unit_id}
+                                            className="flex items-center justify-between gap-2 rounded-[var(--dt-radius-sm)] bg-[var(--card)] px-2 py-1"
+                                          >
+                                            <span className="min-w-0 truncate text-[var(--foreground)]">
+                                              <InlineMathText
+                                                text={unit.name_zh}
+                                                inlineDisplayMath
+                                              />
+                                            </span>
+                                            <span className="shrink-0 tabular-nums text-[var(--muted-foreground)]">
+                                              {t("phase1_ui.catalog.unitMeta", {
+                                                topics: unit.topics.length,
+                                                hours:
+                                                  Math.round(
+                                                    unit.recommended_hours * 10,
+                                                  ) / 10,
+                                                defaultValue:
+                                                  "{{topics}} topics · {{hours}}h",
+                                              })}
+                                            </span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                  </div>
+                                );
+                              })()
                             ) : null}
                           </div>
                         ) : null}
