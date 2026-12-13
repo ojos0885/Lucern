@@ -367,14 +367,6 @@ export function CommandPalette({
         icon: glyph(ClipboardList),
       },
       {
-        href: '/co-writer',
-        id: 'retired:co-writer',
-        label: t('Co-Writer'),
-        detail: t('studio.domain.knowledge'),
-        keywords: 'co-writer 写作 笔记本',
-        icon: glyph(PenLine),
-      },
-      {
         href: '/space',
         id: 'retired:space',
         label: t('studio.extensionsSpace'),

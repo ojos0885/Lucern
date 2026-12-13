@@ -1,10 +1,5 @@
-import { CoWriterArchiveShell } from "../archive-shell";
+import { redirect } from "next/navigation";
 
-export default async function CoWriterDocArchivePage({
-  params,
-}: {
-  params: Promise<{ docId?: string }>;
-}) {
-  const resolved = await params;
-  return <CoWriterArchiveShell docId={resolved?.docId} />;
+export default async function CoWriterDocArchivePage() {
+  redirect("/notebooks");
 }

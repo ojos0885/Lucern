@@ -27,6 +27,7 @@ export interface CuratedPacksAndRetentionStripProps {
   revision?: number;
   totalCards?: number;
   dueCount?: number;
+  hideBacklogRescue?: boolean;
   onStartQuickContract: (limit: number) => void;
   onOpenAnkiImport: () => void;
   onChanged: (notice: string) => void;
@@ -43,6 +44,7 @@ export function CuratedPacksAndRetentionStrip({
   revision = 0,
   totalCards = 0,
   dueCount = 0,
+  hideBacklogRescue = false,
   onStartQuickContract,
   onOpenAnkiImport,
   onChanged,
@@ -185,8 +187,8 @@ export function CuratedPacksAndRetentionStrip({
         </div>
       )}
 
-      {/* 1. Anti-Backlog Bankruptcy Rescue Banner (auto-surfaces ONLY when overdue >= 30) */}
-      {contract && contract.backlog_alert && (
+      {/* 1. Anti-Backlog Bankruptcy Rescue Banner (auto-surfaces ONLY when overdue >= 30 and not already pinned top-level) */}
+      {!hideBacklogRescue && contract && contract.backlog_alert && (
         <section
           data-testid="r79-backlog-rescue-card"
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/[0.06] px-5 py-3.5 text-xs"

@@ -146,17 +146,11 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
     };
     void checkClipboard();
     const unsubDesktopFocus = onDesktopWindowFocus(onTrigger);
-    const pollTimer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void checkClipboard();
-      }
-    }, 1000);
     window.addEventListener("focus", onTrigger);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
       unsubDesktopFocus();
-      window.clearInterval(pollTimer);
       window.removeEventListener("focus", onTrigger);
       document.removeEventListener("visibilitychange", onVisibility);
     };
