@@ -4,6 +4,23 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.1.0] — 2026-12-13
+
+### Human Tutor Voice & Inline Interactive Visuals
+- **Natural Tutor Voice Reshaping**: Retired bureaucratic templates, forced 75-character openers, `[原文]/[推导]/[补充]` mechanical prefixes, and interrogative boundary drills across `agentic_chat.yaml`, `reading.yaml`, `pedagogy_policy.py`, and `explanation_router.py`; elevated `persona_style` above `pedagogy_policy_base` while preserving KV-cache Zone A prefix stability, `[p.N]` PDF citation fidelity, prompt-injection immunity, and explicit Guardian `strict_lock` enforcement (`tutor_voice_visuals_eval` 20/20).
+- **Inline Interactive Visuals in Ordinary Chat**: Added on-demand two-step `visualize_guide` + `show_inline_visual` tools with Model-Tier Gating (`inline_gating.py`, protecting local 7B–14B models and blocking text-only/overdraw turns), lifted prose-vs-visual mutual exclusion with SQLite persistence (`InlineVisualCard.tsx`), added streaming loading skeletons (`inline_visual_drafts.py`), right-pane `visual_artifact` pinning (`SessionViewerPanel.tsx`), and sanitized `window.sendPrompt(text, state?)` live-parameter follow-up bridging across Chat, Reading, Video Study, and Mastery workspaces.
+
+### UX Pruning, Study Loop Polish & Progressive Step Reveal
+- **UX Pruning Wave 1 & `/co-writer*` Retirement**: Hoisted overdue (`>= 30`) rescue actions above Today's Review (`TodayReviewTab.tsx`), moved secondary reminder/staged strips below primary hero controls, folded developer parser knobs into `<details>` (`DocumentParsingSettingsSection.tsx`), removed 1-second clipboard polling (`OnboardingLaunchpad.tsx`), and cleanly redirected legacy `/co-writer*` routes to `/notebooks`.
+- **Photomath-Style Progressive Step Reveal & Same-Day Drill Recovery**: Added progressive step-by-step reveal in `StepScaffoldCard.tsx` (both L0 Worked Demo and Zero-Shame worked example panels), hoisted one-click wrong-answer isomorphic transfer above collapsed diagnosis details (`ReviewFeedback.tsx`), added `motion-reduce:animate-none` guards (`TurnMicroCheckBar.tsx`), and fixed `socratic_drill.py` `ON CONFLICT DO UPDATE` so reading-drill mistakes are due the same day.
+
+### STEM Mastery Atlas Calibration & Curriculum Reliability
+- **L2 Diagnostic Bank Bridge & Biology Verifier Hardening**: Bridged calibrated STEM bank items into `diagnostic_templates.py` and `stem_placement.py` (reducing 8 calibrated subjects' generic fallback to `0/3,296`), and hardened `biology.py::_check_calvin_answer` so numbered multi-clause compound options (`①…②…③…`) cannot falsely pass on a single shared shift keyword (20-seed QG-1..QG-7 36/36 PASS).
+- **Clean-Room Multi-Edition Textbook Chapter Views**: Added Apache-2.0 clean-room `edition_views/` covering 30 textbook editions across all 10 STEM subjects (12,231 projections with 100% bijective coverage of all 3,992 canonical `sub_kc_id`s, zero heavy cold-start imports).
+- **Uncalibrated AP/MIT Course Removal**: Removed the 4 uncalibrated international open courses (`intl_ap_calc_bc`, `intl_ap_phys_c`, `intl_mit_linalg`, `intl_mit_prob`), deleted `intl_bindings.json` and `generate_g6_intl_bindings.py`, hid the Mastery Course Hub international tab (`-430` lines) and Playground `Intl` filter (`10` calibrated CN flagship units), updated `asset_sync_manifest.json` (`8/8` verified) and `intl-open-core-v1` (Apache-2.0 Master Craft Pattern shell preserved, `--distribution-profile open-core` `errors=0`), and kept empty/404 OpenAPI compatibility shells with refreshed `router_index.json` and `openapi.json`.
+
+---
+
 ## [v1.0.4] — 2026-12-13
 
 ### All 9 Engineering Audits Closed — Final P1 & Tier-1 P2 Hardening
