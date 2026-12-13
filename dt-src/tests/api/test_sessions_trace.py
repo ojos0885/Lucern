@@ -4,6 +4,7 @@ import asyncio
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+import pytest
 
 from deeptutor.api.routers import sessions as sessions_router
 from deeptutor.services.session.sqlite_store import SQLiteSessionStore
@@ -70,8 +71,15 @@ def test_message_trace_is_paginated_and_session_scoped(tmp_path, monkeypatch) ->
     assert trace["ended_at"] >= last["timestamp"]
 
 
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("en", "The worker handling this turn disconnected. Regenerate the answer to retry."),
+        ("zh", "处理本轮请求的服务已断开，请重新生成回答。"),
+    ],
+)
 def test_worker_lost_without_assistant_is_visible_after_session_reload(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, language, expected
 ) -> None:
     store = SQLiteSessionStore(tmp_path / "chat.db")
     session = asyncio.run(store.ensure_session(None))
@@ -83,7 +91,7 @@ def test_worker_lost_without_assistant_is_visible_after_session_reload(
             "My mastery answer is B",
             metadata={
                 "turn_id": turn["id"],
-                "request_snapshot": {"content": "My mastery answer is B"},
+                "request_snapshot": {"content": "My mastery answer is B", "language": language},
             },
         )
     )
@@ -91,7 +99,7 @@ def test_worker_lost_without_assistant_is_visible_after_session_reload(
         store.transition_turn(
             turn["id"],
             "failed",
-            error="Worker lost during this turn",
+            error="Worker lost during this turn. UPSTREAM_PRIVATE_BODY",
             failure_code="worker_lost",
             retryable=True,
         )
@@ -103,6 +111,7 @@ def test_worker_lost_without_assistant_is_visible_after_session_reload(
     with TestClient(app) as client:
         response = client.get(f"/api/sessions/{session['id']}")
         assert response.status_code == 200
+        assert "UPSTREAM_PRIVATE_BODY" not in response.text
         detail = response.json()
         assert detail["status"] == "failed"
         assert len(detail["messages"]) == 1
@@ -111,7 +120,7 @@ def test_worker_lost_without_assistant_is_visible_after_session_reload(
         assert saved["metadata"]["request_snapshot"]["content"] == "My mastery answer is B"
         assert saved["metadata"]["orphaned_failed_turn"] == {
             "turn_id": turn["id"],
-            "error": "Worker lost during this turn",
+            "error": expected,
             "failure_code": "worker_lost",
             "retryable": True,
             "finished_at": saved["metadata"]["orphaned_failed_turn"]["finished_at"],

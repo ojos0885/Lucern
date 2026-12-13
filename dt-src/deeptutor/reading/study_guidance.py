@@ -90,7 +90,7 @@ class StudyGuidanceExtension:
             )
 
         with task_llm_scope(TaskKind.READING_GUIDANCE):
-            data = await json_with_reasoning_retry(_run, expected_key="steps")
+            data = await json_with_reasoning_retry(_run, expected_key="steps", expected_type=list)
         guidance = _guidance(data)
         return ReadingExtensionResult(
             type="card",

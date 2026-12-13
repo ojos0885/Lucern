@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -11,9 +12,9 @@ from deeptutor.app.service import TurnApplicationService
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.runtime.coordination.memory import MemoryCoordinator
 from deeptutor.runtime.coordination.redis import (
+    _GET_SESSION_LEASE_LUA,
     CoordinationUnavailableError,
     RedisCoordinator,
-    _GET_SESSION_LEASE_LUA,
 )
 from deeptutor.services.session.sqlite_store import SQLiteSessionStore
 from deeptutor.services.session.turn_runtime import TurnRuntimeManager
@@ -64,7 +65,9 @@ async def test_terminal_owner_waits_for_cleanup_and_renewal_is_same_owner(tmp_pa
     monkeypatch.setattr(request_preparer, "_TERMINAL_CLEANUP_POLL_SECONDS", 0.001)
     waiting = asyncio.create_task(runtime._acquire_turn_after_terminal_cleanup("next", session["id"]))
     try:
-        await asyncio.sleep(0.01)
+        # On Windows a 10 ms timer can fire within the original 15.625 ms
+        # clock tick. Cross a tick before comparing absolute lease expiries.
+        await asyncio.sleep(max(0.01, 2 * time.get_clock_info("monotonic").resolution))
         assert not waiting.done()
         renewed = await coordinator.renew_turn(old)
         assert renewed.expires_at != old.expires_at
@@ -317,6 +320,7 @@ async def test_done_then_immediate_followup_waits_for_slow_title_without_journal
         durable = await store.get_turn_events(first["id"])
         assert [event["seq"] for event in durable] == list(range(1, len(durable) + 1))
         assert durable == events
+        assert "_reply_language" not in events[0]["metadata"]
         done_position = next(i for i, event in enumerate(durable) if event["type"] == "done")
         assert durable[done_position + 1]["type"] == "session_meta"
         assert (await store.get_session(session["id"]))["title"] == "safe title"

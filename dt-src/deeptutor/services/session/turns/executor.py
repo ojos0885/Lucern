@@ -20,6 +20,12 @@ from typing import TYPE_CHECKING, Any
 from deeptutor.core import grounding
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.core.turn_request import TurnPedagogyMeta
+from deeptutor.services.llm.turn_errors import (
+    exception_fields,
+    failure_text,
+    localized_terminal,
+    terminal_failure_metadata,
+)
 from deeptutor.services.session.artifact_attachments import (
     artifact_attachments,
     fill_preview_text,
@@ -491,6 +497,7 @@ class TurnExecutor:
     async def _run_turn(self, execution: _TurnExecution) -> None:
         _turn_started_at = time.perf_counter()
         payload = execution.payload
+        turn_lang = str(payload.get("language") or "en")
         session_id = execution.session_id
         capability_name = execution.capability
         workspace_mode = _workspace_mode(payload.get("workspace_mode"), capability=capability_name)
@@ -512,6 +519,25 @@ class TurnExecutor:
             # never be persisted as the user-facing answer.
             return _assemble_persisted_answer(content_segments)
 
+        def _visible_prefix() -> str:
+            # A failed stream may leave unexposed text in the spoiler or
+            # pacing buffer. Only retain answer chunks already published.
+            accepted = {call_id for call_id, _ in content_segments}
+            published = []
+            visible = []
+            for event in assistant_events:
+                if event.get("type") != StreamEventType.CONTENT.value:
+                    continue
+                text = str(event.get("content") or "")
+                visible.append(text)
+                call_id = (event.get("metadata") or {}).get("call_id")
+                if (str(call_id) if call_id else None) in accepted:
+                    published.append((None, text))
+            settled = _persisted_answer()
+            if settled and "".join(visible).endswith(settled):
+                return settled
+            return _assemble_persisted_answer(published)
+
         # Files the model generated this turn (exec artifacts),
         # persisted as assistant-message attachments so the UI shows openable
         # cards. Deduped by URL across the turn's SOURCES events.
@@ -520,8 +546,11 @@ class TurnExecutor:
         stream_done_sent = False
         assistant_message_id: int | str | None = None
         assistant_parent: int | str | None = None
+        assistant_commit_started = False
 
         async def _commit_assistant(content: str, metadata: dict[str, Any] | None):
+            nonlocal assistant_commit_started
+            assistant_commit_started = True
             kwargs = dict(
                 session_id=session_id, content=content, capability=capability_name,
                 attachments=generated_attachments or None, metadata=metadata,
@@ -608,8 +637,15 @@ class TurnExecutor:
             )
         )
         try:
+            if execution.shutdown_requested or execution.cancel_requested or execution.lease_lost:
+                # A stop immediately after admission must enter this handler
+                # before dispatch, even when the request has no user row yet.
+                await asyncio.sleep(0)
+                raise asyncio.CancelledError
+            from deeptutor.core.response_languages import reply_language_scope
             from deeptutor.services.llm.attribution import call_attribution_scope
 
+            resource_scope.enter_context(reply_language_scope(turn_lang))
             resource_scope.enter_context(
                 call_attribution_scope(
                     operation_id=turn_id,
@@ -788,7 +824,7 @@ class TurnExecutor:
                         session_id=session_id,
                         turn_id=turn_id,
                         capability_name=capability_name,
-                        language=str(payload.get("language", "en") or "en"),
+                        language=turn_lang,
                         raw_user_content=raw_user_content,
                         llm_config=llm_config,
                         persist_user_fn=_persist_user_row_early,
@@ -809,7 +845,7 @@ class TurnExecutor:
                             await self._maybe_generate_session_title(
                                 execution=execution,
                                 session_id=session_id,
-                                ui_language=str(payload.get("language", "en") or "en"),
+                                ui_language=turn_lang,
                             )
                         except Exception:
                             logger.warning(
@@ -837,9 +873,6 @@ class TurnExecutor:
                 classify_learning_intent,
                 get_pedagogy_mode,
                 resolve_effective_pedagogy_mode,
-            )
-            from deeptutor.services.practice.closed_loop_engine.pedagogy import (
-                decide_feynman_one_bite_stage,
             )
             from deeptutor.services.settings.cognitive_profile import (
                 EffectiveLearningProfile,
@@ -873,7 +906,7 @@ class TurnExecutor:
                             role="system",
                             content=_format_followup_question_context(
                                 followup_question_context,
-                                language=str(payload.get("language", "en") or "en"),
+                                language=turn_lang,
                             ),
                             capability=capability_name or "chat",
                         )
@@ -1354,7 +1387,7 @@ class TurnExecutor:
             if side_chat_context:
                 sidebar_system_context = _format_side_chat_context(
                     side_chat_context,
-                    language=str(payload.get("language", "en") or "en"),
+                    language=turn_lang,
                 )
             scope_payload = payload.get("search_scope") or request_config.get("search_scope")
             scope_hint = _format_search_scope(scope_payload)
@@ -1378,7 +1411,7 @@ class TurnExecutor:
                     reading_references=reading_references,
                     reading_material_id=material_id,
                     user_text=raw_user_content,
-                    language=str(payload.get("language", "en") or "en"),
+                    language=turn_lang,
                 )
                 if no_kb_guard:
                     sidebar_system_context = (
@@ -1606,7 +1639,7 @@ class TurnExecutor:
                         fresh_question_entry_ids=question_notebook_references,
                         fresh_partner_group_references=partner_group_references,
                         fresh_reading_references=reading_references,
-                        language=str(payload.get("language", "en") or "en"),
+                        language=turn_lang,
                         preloaded_lineage=_preloaded_lineage,
                     )
                     local_manifest, local_source_index = render_manifest(inventory)
@@ -1620,7 +1653,7 @@ class TurnExecutor:
                         )
                         if referenced_records:
                             analysis_agent = NotebookAnalysisAgent(
-                                language=str(payload.get("language", "en") or "en")
+                                language=turn_lang
                             )
                             local_nb_ctx = await analysis_agent.analyze(
                                 user_question=raw_user_content,
@@ -1649,7 +1682,7 @@ class TurnExecutor:
                             transcript = serialize_referenced_transcript(
                                 history_session,
                                 history_messages,
-                                language=str(payload.get("language", "en") or "en"),
+                                language=turn_lang,
                             )
                             if not transcript:
                                 continue
@@ -1688,7 +1721,7 @@ class TurnExecutor:
 
                         if history_records:
                             analysis_agent = NotebookAnalysisAgent(
-                                language=str(payload.get("language", "en") or "en")
+                                language=turn_lang
                             )
                             local_hist_ctx = await analysis_agent.analyze(
                                 user_question=raw_user_content,
@@ -1765,7 +1798,7 @@ class TurnExecutor:
                 builder.build(
                     session_id=session_id,
                     llm_config=llm_config,
-                    language=payload.get("language", "en"),
+                    language=turn_lang,
                     on_event=_emit_context_event,
                     leaf_message_id=branch_parent_id,
                 ),
@@ -1786,12 +1819,6 @@ class TurnExecutor:
                     for rec in prior_images
                 )
 
-            _raw_lang = str(payload.get("language") or "zh")
-            turn_lang = (
-                "zh"
-                if any("\u4e00" <= ch <= "\u9fff" for ch in (raw_user_content or ""))
-                else (_raw_lang if _raw_lang != "auto" else "zh")
-            )
             raw_db_path = getattr(self.store, "db_path", None)
             is_mastery_cap = (capability_name or "") == "mastery_path"
             raw_video_task = str(request_config.get("video_study_task") or "").strip()
@@ -1915,7 +1942,7 @@ class TurnExecutor:
                     payload.get("knowledge_bases") or book_references or reading_references
                 ),
                 user_text=raw_user_content,
-                language=str(payload.get("language", "en") or "en"),
+                language=turn_lang,
                 enable_details_fold=interaction_policy.enable_answer_bands_details_fold,
                 suppress_all=(
                     interaction_policy.effective_band == "research_pro"
@@ -2470,7 +2497,7 @@ class TurnExecutor:
                     turn_id=turn_id,
                     capability_name=capability_name,
                     workspace_mode=workspace_mode,
-                    language=str(payload.get("language", "en") or "en"),
+                    language=turn_lang,
                     turn_lang=turn_lang,
                     raw_user_content=raw_user_content,
                     llm_config=llm_config,
@@ -2516,7 +2543,7 @@ class TurnExecutor:
                             await self._maybe_generate_session_title(
                                 execution=execution,
                                 session_id=session_id,
-                                ui_language=str(payload.get("language", "en") or "en"),
+                                ui_language=turn_lang,
                             )
                     except Exception:
                         logger.warning(
@@ -2571,7 +2598,7 @@ class TurnExecutor:
                 knowledge_bases=payload.get("knowledge_bases", []),
                 attachments=attachments,
                 config_overrides=request_config,
-                language=payload.get("language", "en"),
+                language=turn_lang,
                 memory_context=memory_context,
                 learning_journal_context=learning_journal_context,
                 persona_context=persona_context,
@@ -2603,6 +2630,7 @@ class TurnExecutor:
                     "history_token_count": history_result.token_count,
                     "history_budget": history_result.budget,
                     "reply_language_fixed": bool(payload.get("_reply_language_fixed")),
+                    "reply_language": turn_lang,
                     "turn_id": turn_id,
                     "question_followup_context": followup_question_context or {},
                     "side_chat_context": side_chat_context or {},
@@ -2756,6 +2784,11 @@ class TurnExecutor:
                         raise asyncio.CancelledError
                     if event.type == StreamEventType.SESSION:
                         continue
+                    failure = terminal_failure_metadata(event.type.value, event.metadata)
+                    if failure is not None:
+                        event.content, event.metadata = localized_terminal(
+                            event.type.value, turn_lang, failure
+                        )
                     if (
                         _spoiler_gate is not None
                         and not _strict_lock_problem_guard
@@ -3009,7 +3042,7 @@ class TurnExecutor:
             )
             assistant_content = _repair_chinese_emphasis_for_persistence(
                 _stripped_answer,
-                str(payload.get("language", "en") or "en"),
+                turn_lang,
             )
 
             # Finalize turn_pedagogy_meta and trust_posture_meta BEFORE add_message()
@@ -3117,6 +3150,16 @@ class TurnExecutor:
                     **pending_done_event.metadata,
                     "status": turn_status,
                 }
+            if turn_status in ("failed", "cancelled"):
+                # A custom engine can report failure on DONE alone, or omit
+                # the status on DONE after an ERROR. Do not trust its free text.
+                pending_done_event.content, pending_done_event.metadata = localized_terminal(
+                    "done", turn_lang, pending_done_event.metadata
+                )
+                if not turn_error:
+                    turn_error = failure_text(turn_lang, pending_done_event.metadata)
+                    failure_code = pending_done_event.metadata.get("error_code", "")
+                    retryable = pending_done_event.metadata.get("retryable", False)
             if failure_code:
                 pending_done_event.metadata["error_code"] = failure_code
             if retryable:
@@ -3174,11 +3217,6 @@ class TurnExecutor:
                             if (reference_task is not None and _ref_ready)
                             else {}  # Publish a generic fold without requesting a second reference.
                         )
-                        _guard_lang = (
-                            "zh"
-                            if any("\u4e00" <= ch <= "\u9fff" for ch in (raw_user_content or ""))
-                            else str(payload.get("language") or "zh")
-                        )
                         _inline_guard = await finalize_turn_tutor_guard(
                             Path(self.store.db_path),
                             turn_id=turn_id,
@@ -3190,7 +3228,7 @@ class TurnExecutor:
                             is_first_turn=_is_first_problem_turn,
                             ref_sol=_inline_ref,
                             material_id=active_mat_id,
-                            language=_guard_lang,
+                            language=turn_lang,
                             allow_llm_judge=False,
                             forced_fold_offset=(
                                 _spoiler_gate.trip_offset
@@ -3414,7 +3452,6 @@ class TurnExecutor:
                             else 0
                         )
                         _post_db = Path(self.store.db_path)
-                        _post_lang = str(payload.get("language") or "zh")
                         _post_mat_id = str(_reading_material_id(payload.get("reading_material_id")) or "")
                         _post_msg_id = int(assistant_message_id) if assistant_message_id else None
 
@@ -3437,7 +3474,7 @@ class TurnExecutor:
                                         elif defer_local_reference and ref_sol is None:
                                             ref_sol = await solve_reference_solution(
                                                 raw_user_content,
-                                                language=_post_lang,
+                                                language=turn_lang,
                                                 image_data_url=_first_img_data_url,
                                                 extracted_text=_attachment_extracted_text,
                                             )
@@ -3452,7 +3489,7 @@ class TurnExecutor:
                                             is_first_turn=_is_first_problem_turn,
                                             ref_sol=ref_sol,
                                             material_id=_post_mat_id,
-                                            language=_post_lang,
+                                            language=turn_lang,
                                             allow_llm_judge=False,
                                             forced_fold_offset=(
                                                 _spoiler_gate.trip_offset
@@ -3482,7 +3519,7 @@ class TurnExecutor:
                                             turn_id=turn_id,
                                             material_id=_post_mat_id,
                                             locator=_loc_post,
-                                            language=_post_lang,
+                                            language=turn_lang,
                                             reference_solution=ref_sol,
                                         )
                                     except Exception:  # noqa: BLE001
@@ -3495,7 +3532,7 @@ class TurnExecutor:
                                             user_message_id=new_user_message_id,
                                             student_text=raw_user_content,
                                             turn_id=turn_id,
-                                            language=_post_lang,
+                                            language=turn_lang,
                                         )
                                     except Exception:  # noqa: BLE001
                                         logger.debug("Student follow-up attempt grading skipped", exc_info=True)
@@ -3523,7 +3560,7 @@ class TurnExecutor:
                         await self._maybe_generate_session_title(
                             execution=execution,
                             session_id=session_id,
-                            ui_language=str(payload.get("language", "en") or "en"),
+                            ui_language=turn_lang,
                         )
                 except Exception:
                     # Not debug: this step is the only thing that names a
@@ -3551,13 +3588,17 @@ class TurnExecutor:
                 # preserves the shared stream and writes worker_lost.
                 raise
             terminal_status = "failed" if execution.shutdown_requested else "cancelled"
-            terminal_error = (
-                "Server shutdown interrupted this turn"
-                if execution.shutdown_requested
-                else "Turn cancelled"
-            )
             failure_code = "server_shutdown" if execution.shutdown_requested else ""
             retryable = execution.shutdown_requested
+            partial_content = _visible_prefix()
+            stop_fields = {
+                "status": terminal_status,
+                "error_code": failure_code,
+                "retryable": retryable,
+            }
+            if partial_content:
+                stop_fields["partial_response"] = True
+            terminal_error = failure_text(turn_lang, stop_fields)
             if not stream_done_sent:
                 await self._publish_live_event(
                     execution,
@@ -3565,12 +3606,7 @@ class TurnExecutor:
                         type=StreamEventType.ERROR,
                         source=capability_name,
                         content=terminal_error,
-                        metadata={
-                            "turn_terminal": True,
-                            "status": terminal_status,
-                            "error_code": failure_code,
-                            "retryable": retryable,
-                        },
+                        metadata={"turn_terminal": True, **stop_fields},
                     ),
                 )
             with contextlib.suppress(Exception):
@@ -3582,7 +3618,6 @@ class TurnExecutor:
             # we are already unwinding a cancellation. Every step is
             # suppressed separately so the status update below always runs —
             # a turn left "running" gets mislabelled as a restart orphan.
-            partial_content = _persisted_answer()
             if not stream_done_sent and assistant_message_id is None and (
                 partial_content or generated_attachments or assistant_events
             ):
@@ -3622,11 +3657,7 @@ class TurnExecutor:
                     StreamEvent(
                         type=StreamEventType.DONE,
                         source=capability_name,
-                        metadata={
-                            "status": terminal_status,
-                            "error_code": failure_code,
-                            "retryable": retryable,
-                        },
+                        metadata=stop_fields,
                     ),
                 )
                 stream_done_sent = True
@@ -3634,18 +3665,23 @@ class TurnExecutor:
                     await self._flush_buffered_events(execution)
             raise
         except Exception as exc:
-            failure_code = str(getattr(exc, "error_code", "") or "")
-            retryable_attr = getattr(exc, "retryable", None)
-            retryable = retryable_attr if isinstance(retryable_attr, bool) else False
+            fields = exception_fields(exc)
+            failure_code = fields.get("error_code")
             resolved_failure_code = failure_code or "internal_error"
-            resolved_retryable = retryable if failure_code else True
+            resolved_retryable = fields.get("retryable", not failure_code)
+            fields.update(
+                status="failed", error_code=resolved_failure_code, retryable=resolved_retryable
+            )
+            prefix = _visible_prefix() if not assistant_commit_started else ""
+            if prefix:
+                fields["partial_response"] = True
+            terminal_error = failure_text(turn_lang, fields)
+            logger.error(
+                "Turn %s failed (%s, code=%s, status=%s, done=%s)",
+                turn_id, type(exc).__name__, resolved_failure_code, fields.get("http_status"),
+                stream_done_sent,
+            )
             if stream_done_sent:
-                logger.error(
-                    "Post-stream persistence for turn %s failed: %s",
-                    turn_id,
-                    exc,
-                    exc_info=True,
-                )
                 # Suppress each step separately: a flush failure must not
                 # also skip the status update, or the turn stays "running"
                 # forever and gets mislabelled as a server-restart orphan.
@@ -3655,34 +3691,33 @@ class TurnExecutor:
                     await self._transition_execution(
                         execution,
                         "failed",
-                        str(exc),
+                        terminal_error,
                         failure_code=resolved_failure_code,
                         retryable=resolved_retryable,
                     )
             else:
-                logger.error("Turn %s failed: %s", turn_id, exc, exc_info=True)
                 await self._publish_live_event(
                     execution,
                     StreamEvent(
                         type=StreamEventType.ERROR,
                         source=capability_name,
-                        content=str(exc),
-                        metadata={
-                            "turn_terminal": True,
-                            "status": "failed",
-                            "error_code": resolved_failure_code,
-                            "retryable": resolved_retryable,
-                        },
+                        content=terminal_error,
+                        metadata={"turn_terminal": True, **fields},
                     ),
                 )
                 with contextlib.suppress(Exception):
                     await self._flush_buffered_events(execution)
+                # A custom engine can raise after emitting a visible prefix.
+                # Never repeat a failed commit, or persist withheld drafts.
+                if prefix:
+                    with contextlib.suppress(Exception):
+                        assistant_message_id = await _commit_assistant(prefix, None)
                 # As with cancellation, a subscriber may resubmit immediately
                 # on DONE. Make the fenced terminal row observable first.
                 transitioned = await self._transition_execution(
                     execution,
                     "failed",
-                    str(exc),
+                    terminal_error,
                     failure_code=resolved_failure_code,
                     retryable=resolved_retryable,
                 )
@@ -3692,11 +3727,7 @@ class TurnExecutor:
                         StreamEvent(
                             type=StreamEventType.DONE,
                             source=capability_name,
-                            metadata={
-                                "status": "failed",
-                                "error_code": resolved_failure_code,
-                                "retryable": resolved_retryable,
-                            },
+                            metadata=fields,
                         ),
                     )
         finally:

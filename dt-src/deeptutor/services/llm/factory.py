@@ -23,7 +23,7 @@ from deeptutor.services.provider_registry import (
 from .attribution import attribution_for_config, call_attribution_scope
 from .capabilities import supports_response_format, supports_vision
 from .config import LLMConfig, get_llm_config
-from .error_mapping import map_error
+from .error_mapping import map_error, map_response_error
 from .multimodal import has_image_payload, prepare_multimodal_messages
 from .provider_core.base import LLMProvider
 from .provider_factory import build_isolated_provider, get_runtime_provider
@@ -427,9 +427,7 @@ async def _complete_with_resolved_config(
     if require_image and response.finish_reason in {"length", "content_filter", "incomplete"}:
         raise ValueError("Incomplete vision completion.")
     if response.finish_reason == "error":
-        raise map_error(
-            RuntimeError(response.content or "LLM request failed"), provider=config.provider_name
-        )
+        raise map_response_error(response, provider=config.provider_name)
     # Provider adapters keep hidden reasoning in ``reasoning_content``.  A
     # few gateways duplicate that field into ``content`` when no visible
     # answer is present; never let that duplicate become user-facing text.
@@ -679,10 +677,7 @@ async def stream(
                     )
                 if (response.finish_reason == "error" and not saw_output
                         and not (getattr(response, "provider_specific_fields", None) or {}).get("stream_opened")):
-                    raise map_error(
-                        RuntimeError(response.content or "LLM request failed"),
-                        provider=config.provider_name,
-                    )
+                    raise map_response_error(response, provider=config.provider_name)
                 return response
 
             response = await run_routed(
@@ -716,19 +711,13 @@ async def stream(
                 saw_output = True
                 await queue.put(response.content)
             if failed_stream:
-                from .exceptions import LLMProviderTransportError
-
-                if response.finish_reason == "error" and not saw_content:
-                    failure = map_error(
-                        RuntimeError(response.content or "LLM request failed"),
-                        provider=config.provider_name,
-                    )
-                    failure.partial_response = saw_output
-                else:
-                    failure = LLMProviderTransportError(
-                        "The model stream ended without a successful terminal frame.",
-                        partial_response=saw_output,
-                    )
+                failure = map_response_error(
+                    response, provider=config.provider_name,
+                    interrupted=response.finish_reason != "error" or saw_content,
+                )
+                if saw_output or getattr(failure, "stream_opened", False):
+                    failure.partial_response = True
+                    failure.retryable = False
                 await queue.put(failure)
         except Exception as exc:
             await queue.put(map_error(exc, provider=config.provider_name))

@@ -35,11 +35,10 @@ from deeptutor.services.session.turn_runtime import TurnRuntimeManager
 from deeptutor.services.settings.beta_telemetry import (
     _SAFE_ENUM_VALUES,
     _SAFE_INT_LIMITS,
-    sanitize_event_meta,
     record_beta_event,
+    sanitize_event_meta,
 )
 from deeptutor.services.skill.service import SkillService
-
 
 # ---------------------------------------------------------------------------
 # 1. Anti-Spoiler False-Positive Fix (Pedagogy Intent + Orphan Think Routing)
@@ -463,7 +462,13 @@ async def test_turn_executor_prep_dag_iron_rules_spoiler_and_latency_contract(
             "content": content_prompt,
             "session_id": None,
             "capability": "chat",
-            **({"workspace_mode": "immersive_reading"} if mode == "direct_concept" else {}),
+            # Enter coaching explicitly. The chat default can select a direct
+            # walkthrough even when the learner's pedagogy mode is "coach".
+            **(
+                {"workspace_mode": "immersive_reading"}
+                if mode == "direct_concept"
+                else {"guidance_policy": "guided_flexible"}
+            ),
             "tools": [],
             "knowledge_bases": [],
             "attachments": [
@@ -500,6 +505,7 @@ async def test_turn_executor_prep_dag_iron_rules_spoiler_and_latency_contract(
 
     # 3) Cross-track contracts on UnifiedContext
     ctx = captured_contexts[0]
+    assert ctx.language == "zh"
     assert ctx.metadata["strict_answer_review"] is True
     assert "fresh_source_ids" in ctx.metadata
     if mode == "direct_concept":

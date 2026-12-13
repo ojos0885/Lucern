@@ -610,6 +610,8 @@ class SQLiteMessagesMixin:
         conn: sqlite3.Connection,
         turn_id: str,
         session_id: str,
+        status: str = "",
+        code: str = "",
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         stats = conn.execute(
             """
@@ -669,6 +671,7 @@ class SQLiteMessagesMixin:
         events = [self._turn_event_row_to_payload(rows_by_seq[seq]) for seq in sorted(rows_by_seq)]
         for event in events:
             event["session_id"] = session_id
+        self._localize_trace_failures(conn, events, session_id, turn_id, status, code)
         preview, compacted = compact_trace_preview(events)
         total = int(stats["total"])
         metadata = {
@@ -732,9 +735,9 @@ class SQLiteMessagesMixin:
                 """
                 SELECT m.id, m.session_id, m.role, m.content, m.capability,
                        m.events_json, m.attachments_json, m.metadata_json,
-                       m.created_at, m.parent_message_id, t.id AS trace_turn_id
+                       m.created_at, m.parent_message_id, t.id AS trace_turn_id, t.status, t.failure_code
                 FROM messages AS m
-                LEFT JOIN turns AS t ON t.assistant_message_id = m.id
+                LEFT JOIN turns AS t ON t.assistant_message_id = m.id AND t.session_id = m.session_id
                 WHERE m.session_id = ?
                 ORDER BY m.id ASC
                 """,
@@ -744,11 +747,14 @@ class SQLiteMessagesMixin:
             for row in rows:
                 turn_id = row["trace_turn_id"]
                 if row["role"] == "assistant" and turn_id is not None:
-                    events, trace = self._canonical_trace_preview_sync(conn, turn_id, session_id)
+                    events, trace = self._canonical_trace_preview_sync(
+                        conn, turn_id, session_id, row["status"], row["failure_code"]
+                    )
                     result.append(self._serialize_message(row, events=events, trace=trace))
                     continue
                 legacy_events = _json_loads(row["events_json"], [])
                 if row["role"] == "assistant" and isinstance(legacy_events, list):
+                    self._localize_trace_failures(conn, legacy_events, session_id, None)
                     events, trace = self._legacy_trace_preview_sync(legacy_events)
                     result.append(
                         self._serialize_message(

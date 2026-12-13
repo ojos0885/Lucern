@@ -10,7 +10,11 @@ import pytest
 
 from deeptutor.agents.loop.pipeline import CONTEXT_WINDOW_GUARD_RATIO, AgenticLoopPipeline
 from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.session.context_builder import _count_model_context_tokens, count_tokens
+from deeptutor.services.session.context_builder import (
+    RequestContextExceeded,
+    _count_model_context_tokens,
+    count_tokens,
+)
 
 WINDOW = 8192
 BUDGET = int(WINDOW * CONTEXT_WINDOW_GUARD_RATIO)
@@ -104,19 +108,15 @@ def test_estimate_counts_tool_call_arguments_like_history_planning() -> None:
 
 
 @pytest.mark.asyncio
-async def test_guard_warns_and_proceeds_when_nothing_is_left_to_trim(caplog) -> None:
+async def test_guard_rejects_a_hard_overflow_when_nothing_is_left_to_trim() -> None:
     pipeline = _pipeline()
     messages: list[dict[str, Any]] = [{"role": "user", "content": _text(BUDGET + 1000)}]
     before = copy.deepcopy(messages)
-    caplog.clear()
-
-    with caplog.at_level(logging.WARNING, logger="deeptutor.agents.loop.pipeline"):
+    with pytest.raises(RequestContextExceeded, match="context window") as exc:
         await pipeline._guard_context_window(messages, StreamBus())
 
     assert messages == before
-    assert any(
-        "no tool results are left to trim" in record.getMessage() for record in caplog.records
-    )
+    assert exc.value.retryable is False
 
 
 @pytest.mark.asyncio

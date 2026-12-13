@@ -443,7 +443,9 @@ class TurnApplicationService:
             "waiting_input",
         }:
             return False
-        error = "The worker executing this turn was lost; resend your answer as a new message"
+        from deeptutor.services.session.turns.subscription import stored_failure_text
+
+        error = await stored_failure_text(store, turn, code="worker_lost")
         metadata = {
             "turn_terminal": True,
             "status": "failed",

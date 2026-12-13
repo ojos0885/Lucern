@@ -238,17 +238,23 @@ class ReadingQuizExtension:
                 reasoning_effort=reasoning_effort,
             )
 
+        quiz: _Quiz | None = None
+        validation_error = ""
+
         def is_usable(data: Any) -> bool:
+            nonlocal quiz, validation_error
             try:
-                _quiz(data, context)
-            except ValueError:
+                quiz = _quiz(data, context)
+            except ValueError as exc:
+                validation_error = str(exc)
                 return False
             return True
 
         with task_llm_scope(TaskKind.READING_QUIZ):
             # JSON, shape and source-quote failures share this one retry budget.
-            data = await payload_with_reasoning_retry(_run, is_usable=is_usable)
-        quiz = _quiz(data, context)
+            await payload_with_reasoning_retry(_run, is_usable=is_usable, strict=True)
+        if quiz is None:
+            raise ValueError(validation_error)
         return ReadingExtensionResult(
             type="quiz",
             title="阅读测验" if _is_zh(context.locale) else "Reading quiz",

@@ -16,6 +16,50 @@ from typing import Any
 from deeptutor.agents.base_agent import BaseAgent
 
 
+def _clean_json_object(text: str) -> str:
+    """Remove only out-of-string comments and commas before a closing delimiter."""
+    out: list[str] = []
+    quoted = escaped = False
+    last_token = -1
+    depth = pos = 0
+    while pos < len(text):
+        char = text[pos]
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif text.startswith("//", pos):
+            while pos < len(text) and text[pos] not in "\r\n":
+                pos += 1
+            continue
+        elif text.startswith("/*", pos):
+            end = text.find("*/", pos + 2)
+            if end < 0:
+                raise json.JSONDecodeError("Unterminated comment", text, pos)
+            out.append(" ")  # never fuse distinct tokens (e.g. 1/*...*/2)
+            pos = end + 2
+            continue
+        elif char in "{[":
+            depth += 1
+        elif char in "}]":
+            if last_token >= 0 and out[last_token] == ",":
+                out[last_token] = " "
+            depth -= 1
+            if depth == 0:
+                out.append(char)
+                break
+        if not char.isspace():
+            last_token = len(out)
+        out.append(char)
+        pos += 1
+    return "".join(out)
+
+
 class VisionSolverAgent(BaseAgent):
     """Analyze a math-problem image and produce GeoGebra commands in one shot."""
 
@@ -110,7 +154,7 @@ class VisionSolverAgent(BaseAgent):
         try:
             data = self._extract_json(response)
         except (json.JSONDecodeError, ValueError):
-            self.logger.warning("geogebra analysis - JSON parse failed: %s", response[:300])
+            self.logger.warning("geogebra analysis - JSON parse failed (%d chars)", len(response))
             return {}
         return data if isinstance(data, dict) else {}
 
@@ -142,33 +186,31 @@ class VisionSolverAgent(BaseAgent):
 
     @staticmethod
     def _extract_json(response: str) -> dict[str, Any]:
-        """Pull the JSON object out of an LLM response.
-
-        Handles the shapes real models produce:
-          * a ```json fenced block (possibly after a ``<think>`` preamble);
-          * bare JSON in the tail of a reasoning-model answer (``<think>``
-            blocks are stripped first — e.g. Qwen3-VL-*-Thinking emits a long
-            thinking preamble before the final JSON object);
-          * prose appended after the object (start at the first object brace
-            and drop everything after the final closing brace);
-          * inline comments and trailing commas, common model slips.
-        """
-        text = re.sub(r"<think>[\s\S]*?</think>", "", response)
-        matches = re.findall(r"```(?:json)?\s*([\s\S]*?)\s*```", text)
-        json_str = matches[-1] if matches else text
-        json_str = re.sub(r"//.*?$", "", json_str, flags=re.MULTILINE)
-        json_str = re.sub(r"/\*.*?\*/", "", json_str, flags=re.DOTALL)
-        start = json_str.find("{")
-        if start > 0:
-            json_str = json_str[start:]
-        end = json_str.rfind("}")
-        if end >= 0 and end < len(json_str) - 1:
-            json_str = json_str[: end + 1]
+        """Prefer the unmodified object, then the final fenced answer."""
         try:
-            return json.loads(json_str)
+            parsed = json.loads(response)
         except json.JSONDecodeError:
-            # Last resort: strip trailing commas, a common model slip.
-            return json.loads(re.sub(r",\s*([}\]])", r"\1", json_str))
+            # Only a leading reasoning block can be discarded. Tags inside
+            # commands, URLs and descriptions are ordinary string data.
+            text = re.sub(
+                r"^\s*<(think(?:ing)?)>.*?</\1>\s*", "", response, flags=re.I | re.S,
+            )
+            fences = re.findall(
+                r"^[ \t]*```(?:json)?[ \t]*\r?\n(.*?)^[ \t]*```", text, re.I | re.M | re.S,
+            )
+            if fences:
+                text = fences[-1]
+            start = text.find("{")
+            if start < 0:
+                raise json.JSONDecodeError("Expected a JSON object", text, 0) from None
+            candidate = text[start:]
+            try:
+                parsed = json.loads(candidate)
+            except json.JSONDecodeError:
+                parsed = json.loads(_clean_json_object(candidate))
+        if not isinstance(parsed, dict):
+            raise json.JSONDecodeError("Expected a JSON object", response, 0)
+        return parsed
 
     @staticmethod
     def _format_commands(commands: list[dict[str, Any]]) -> str:

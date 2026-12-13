@@ -70,6 +70,7 @@ _REPLAY_SNAPSHOT_FIELDS: dict[str, str] = {
     "tools": "enabledTools",
     "knowledge_bases": "knowledgeBases",
     "language": "language",
+    "reply_language_override": "replyLanguageOverride",
     "config": "config",
     "notebook_references": "notebookReferences",
     "history_references": "historyReferences",
@@ -326,8 +327,12 @@ class TurnRequestPreparer:
             reply_language_override = payload["reply_language_override"]
         else:
             reply_language_override = preferences.get("reply_language_override")
-        if reply_language_override:
-            payload["language"] = reply_language_override
+        from deeptutor.core.response_languages import resolve_reply_language
+
+        account_language = str(payload.get("language") or "en")
+        payload["language"] = resolve_reply_language(
+            account_language, str(payload.get("content") or ""), fixed=reply_language_override,
+        )
         payload["_reply_language_fixed"] = bool(reply_language_override)
 
         # Freeze the content binding at admission, before scheduling the turn.
@@ -766,7 +771,7 @@ class TurnRequestPreparer:
             "capability": requested_capability,
             "tools": list(payload.get("tools") or []),
             "knowledge_bases": list(payload.get("knowledge_bases") or []),
-            "language": str(payload.get("language") or "en"),
+            "language": account_language,
             # Who this conversation is handed to; "" when DeepTutor answers.
             # The client restates it every turn, so the last one is current.
             "answer_by": str(payload.get("answer_by") or ""),
@@ -1085,6 +1090,9 @@ class TurnRequestPreparer:
             session_metadata: dict[str, Any] = {
                 "session_id": session["id"],
                 "turn_id": turn["id"],
+                # Private journal marker. Regenerations have no user row and a
+                # shutdown may predate it. Strip this at the subscription boundary.
+                "_reply_language": payload["language"],
             }
             if video_task in ("points", "article"):
                 # This admission event is durable before the execution task starts. An
@@ -1206,6 +1214,9 @@ class TurnRequestPreparer:
         exc: BaseException,
     ) -> None:
         cancelled = isinstance(exc, asyncio.CancelledError)
+        from deeptutor.services.llm.turn_errors import failure_text
+
+        language = (execution.payload if execution else {}).get("language") or "en"
         try:
             if turn_id is not None:
                 try:
@@ -1214,7 +1225,7 @@ class TurnRequestPreparer:
                         "cancelled" if cancelled else "failed",
                         expected_status="running",
                         fencing_token=lease.fencing_token if lease is not None else 0,
-                        error="" if cancelled else str(exc),
+                        error="" if cancelled else failure_text(language, {"error_code": "rejected"}),
                         failure_code="" if cancelled else "rejected",
                     )
                 except Exception:
@@ -1640,6 +1651,8 @@ class TurnRequestPreparer:
         }
         if previous_turn_id:
             payload["superseded_turn_id"] = previous_turn_id
+        if "reply_language_override" in overrides:
+            payload["reply_language_override"] = overrides["reply_language_override"]
         if llm_selection:
             payload["llm_selection"] = llm_selection
 
@@ -1655,6 +1668,10 @@ class TurnRequestPreparer:
                     payload[field] = overrides[field]
                 elif snapshot_key in snapshot:
                     payload[field] = snapshot[snapshot_key]
+            if "reply_language_override" in overrides and overrides["reply_language_override"] is None:
+                # The saved language already includes a former fixed choice.
+                # Explicitly clearing it restores the current default.
+                payload["language"] = language
 
         # Validate the complete replay request before removing the answer it
         # supersedes. A malformed stored snapshot or override must leave the

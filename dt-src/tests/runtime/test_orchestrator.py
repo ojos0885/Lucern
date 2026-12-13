@@ -239,7 +239,8 @@ class TestOrchestratorErrorHandling:
 
         error_events = [e for e in events if e.type == StreamEventType.ERROR]
         assert len(error_events) == 1
-        assert "intentional failure" in error_events[0].content
+        assert "intentional failure" not in error_events[0].content
+        assert "This turn could not be completed" in error_events[0].content
         assert error_events[0].metadata == {
             "turn_terminal": True,
             "status": "failed",

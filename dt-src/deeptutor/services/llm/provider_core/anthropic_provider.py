@@ -12,6 +12,7 @@ import re
 import secrets
 import string
 from typing import Any
+from urllib.parse import urlsplit
 
 import json_repair
 
@@ -40,6 +41,10 @@ def _gen_tool_id() -> str:
     return "toolu_" + "".join(secrets.choice(_ALNUM) for _ in range(22))
 
 
+def _tools_disabled(choice: Any) -> bool:
+    return choice == "none" or (isinstance(choice, dict) and choice.get("type") == "none")
+
+
 class AnthropicProvider(LLMProvider):
     """LLM provider using the native Anthropic SDK for Claude models."""
 
@@ -52,12 +57,14 @@ class AnthropicProvider(LLMProvider):
         supports_prompt_caching: bool = True,
         binding: str = "anthropic",
         llm_network: dict[str, str] | None = None,
+        respect_output_limit: bool = False,
     ):
         super().__init__(api_key, api_base)
         self.default_model = default_model
         self.extra_headers = extra_headers or {}
         self._supports_prompt_caching = supports_prompt_caching
         self._binding = binding
+        self._respect_output_limit = respect_output_limit
 
         from anthropic import AsyncAnthropic
 
@@ -79,6 +86,7 @@ class AnthropicProvider(LLMProvider):
         if extra_headers:
             client_kw["default_headers"] = extra_headers
         import anthropic._base_client as _anthropic_base
+
         from deeptutor.services.llm.openai_http_client import openai_client_kwargs
 
         _anthropic_http_lib = getattr(_anthropic_base, "httpx2", None) or getattr(_anthropic_base, "httpx", None)
@@ -91,20 +99,7 @@ class AnthropicProvider(LLMProvider):
 
     @classmethod
     def _handle_error(cls, e: Exception) -> LLMResponse:
-        payload = (
-            getattr(e, "body", None)
-            or getattr(e, "doc", None)
-            or getattr(getattr(e, "response", None), "text", None)
-        )
-        payload_text = (
-            payload if isinstance(payload, str) else str(payload) if payload is not None else ""
-        )
-        msg = (
-            f"Error: {payload_text.strip()[:500]}"
-            if payload_text.strip()
-            else f"Error calling LLM: {e}"
-        )
-        return LLMResponse(content=msg, finish_reason="error")
+        return LLMResponse.from_error(e)
 
     @staticmethod
     def _strip_prefix(model: str) -> str:
@@ -338,14 +333,14 @@ class AnthropicProvider(LLMProvider):
         tool_choice: str | dict[str, Any] | None,
         thinking_enabled: bool = False,
     ) -> dict[str, Any] | None:
+        if _tools_disabled(tool_choice):
+            return {"type": "none"}
         if thinking_enabled:
             return {"type": "auto"}
         if tool_choice is None or tool_choice == "auto":
             return {"type": "auto"}
         if tool_choice == "required":
             return {"type": "any"}
-        if tool_choice == "none":
-            return None
         if isinstance(tool_choice, dict):
             name = tool_choice.get("function", {}).get("name")
             if name:
@@ -381,6 +376,14 @@ class AnthropicProvider(LLMProvider):
         tool_choice: str | dict[str, Any] | None,
     ) -> dict[str, Any]:
         model_name = self._strip_prefix(model or self.default_model)
+        if _tools_disabled(tool_choice):
+            # Native Messages has ToolChoiceNone. A compatible gateway may
+            # accept the tool list while ignoring an unknown choice; omit
+            # both fields there, before marking any cache breakpoints.
+            endpoint = getattr(self, "api_base", None) or "https://api.anthropic.com"
+            if (getattr(self, "_binding", "anthropic") != "anthropic"
+                    or urlsplit(endpoint).hostname != "api.anthropic.com"):
+                tools = None
         if self._supports_prompt_caching:
             from deeptutor.services.llm.prompt_cache import apply_prompt_cache_policy
 
@@ -430,9 +433,17 @@ class AnthropicProvider(LLMProvider):
             # `adaptive` lands on the default budget rather than a 400.
             budget_map = {"low": 1024, "medium": 4096, "high": max(8192, max_tokens)}
             budget = budget_map.get(effort, 4096)
-            kwargs["thinking"] = {"type": "enabled", "budget_tokens": budget}
-            kwargs["max_tokens"] = max(max_tokens, budget + 4096)
-            kwargs.setdefault("extra_body", {})["temperature"] = 1.0
+            if getattr(self, "_respect_output_limit", False):
+                # The loop already reserved the entire generation window.
+                # Do not add another 4096 tokens after its admission check.
+                budget = min(budget, max_tokens - min(4096, max(256, max_tokens // 2)))
+            else:
+                kwargs["max_tokens"] = max(max_tokens, budget + 4096)
+            if budget >= 1024:
+                kwargs["thinking"] = {"type": "enabled", "budget_tokens": budget}
+                kwargs.setdefault("extra_body", {})["temperature"] = 1.0
+            else:
+                thinking_enabled = False
         elif not effort_based:
             kwargs.setdefault("extra_body", {})["temperature"] = temperature
 
@@ -582,8 +593,10 @@ class AnthropicProvider(LLMProvider):
             extra_kwargs.pop(key, None)
         kwargs.update({k: v for k, v in extra_kwargs.items() if v is not None})
         idle_timeout_s = 90
+        opened = False
         try:
             async with stream_with_cache_fallback(self._client.messages.stream, kwargs) as stream:
+                opened = True
                 if on_content_delta or on_reasoning_delta:
                     # Iterate the raw event stream rather than ``text_stream``.
                     # ``text_stream`` yields text blocks only, so an extended
@@ -617,13 +630,15 @@ class AnthropicProvider(LLMProvider):
                     timeout=idle_timeout_s,
                 )
             return self._parse_response(response)
-        except asyncio.TimeoutError:
-            return LLMResponse(
-                content=f"Error calling LLM: stream stalled for more than {idle_timeout_s} seconds",
-                finish_reason="error",
+        except asyncio.TimeoutError as exc:
+            failure = LLMResponse.from_error(
+                exc, f"Error calling LLM: stream stalled for more than {idle_timeout_s} seconds",
             )
         except Exception as e:
-            return self._handle_error(e)
+            failure = self._handle_error(e)
+        if opened:
+            failure.provider_specific_fields.update(stream_opened=True, retryable=False)
+        return failure
 
     def get_default_model(self) -> str:
         return self.default_model

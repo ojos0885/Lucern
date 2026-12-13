@@ -60,6 +60,7 @@ from deeptutor.agents.loop.loop_state import (
     AgentLoopState,
     LLMCallResult,
     LoopOutcome,
+    _answer_complete,
     _assistant_round_message,
     _join_answer_parts,
     _provider_response_state,
@@ -83,6 +84,7 @@ from deeptutor.services.llm import (
     supports_streaming,
 )
 from deeptutor.services.llm import finish_was_truncated as _finish_was_truncated
+from deeptutor.services.llm.exceptions import ProviderContextWindowError
 from deeptutor.services.llm.image_replay import deduplicate_user_images
 from deeptutor.services.llm.multimodal import (
     has_image_parts,
@@ -97,7 +99,6 @@ from deeptutor.services.llm.request_compat import (
     is_stream_options_unsupported,
     is_tool_schema_unsupported,
     is_transient_transport_error,
-    logged_error_text,
 )
 from deeptutor.services.llm.stream_progress import (
     DEFAULT_STREAM_IDLE_TIMEOUT_S,
@@ -106,9 +107,10 @@ from deeptutor.services.llm.stream_progress import (
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
+from deeptutor.services.llm.turn_errors import failure_text
 from deeptutor.services.llm.types import complete_tool_arguments, finish_allows_tools
 from deeptutor.services.llm.usage_frame import usage_breakdown
-from deeptutor.services.llm.utils import unreachable_endpoint_hint
+from deeptutor.services.llm.utils import local_endpoint_address
 
 if TYPE_CHECKING:  # pragma: no cover
     from deeptutor.agents.loop.pipeline import AgenticLoopPipeline
@@ -548,15 +550,13 @@ class AgentLoop:
             outcome.final_text = _join_answer_parts(continued_answer_parts or [], "")
             return outcome
         if reason == "error":
-            # The caller has the exception and logs it; without it here the
-            # reader is told a step failed and never which one or why — the
-            # same silence ``tool_error_message_factory`` was built to end.
+            # Never interpolate a provider's diagnostic body in public progress.
+            zh = self.pipeline.language.startswith("zh")
             notice = self.pipeline._t(
                 "notices.loop_error_finish",
-                error=error,
-                default=f"A step failed ({error}); answering with what has been gathered."
-                if error
-                else "A step failed; answering with what has been gathered.",
+                error="模型请求未完成" if zh else "model request incomplete",
+                default="某步执行失败，将根据已有材料作答。" if zh
+                else "A step failed. Answering with the material gathered so far.",
             )
         else:
             notice = self.pipeline._t(
@@ -580,7 +580,7 @@ class AgentLoop:
                 tool_schemas=None,  # tools disabled so the model must finish
                 defer_visible_output=self._answer_review,
             )
-        except LLMProviderTransportError:
+        except (LLMProviderTransportError, ProviderContextWindowError):
             # Preserve the structured retryable error. Treating an unavailable
             # provider as a successful empty answer hides the real failure and
             # prevents callers from offering an accurate retry action.
@@ -588,7 +588,13 @@ class AgentLoop:
         except Exception as exc:
             from deeptutor.core.capability_protocol import CapabilityPrerequisiteError
 
-            if isinstance(exc, CapabilityPrerequisiteError):
+            if (
+                isinstance(exc, CapabilityPrerequisiteError)
+                or getattr(exc, "error_code", None) == "provider_cooldown"
+                or getattr(exc, "status_code", None)
+                or getattr(exc, "partial_response", False)
+                or getattr(exc, "stream_opened", False)
+            ):
                 raise
             if self._answer_review:
                 # Never turn withheld partial drafts into a successful answer
@@ -597,9 +603,10 @@ class AgentLoop:
             # The salvage call itself failed (e.g. the provider is still
             # returning unusable data). Don't bubble up and lose the turn —
             # emit the graceful fallback answer instead.
-            logger.warning("forced-finish LLM call failed: %s", exc)
+            logger.warning("forced-finish LLM call failed: %s", type(exc).__name__)
             return await self._finalize_finish(
                 "",
+                completed=False,
                 continued_answer_parts=continued_answer_parts,
             )
         state.rounds += 1
@@ -610,6 +617,7 @@ class AgentLoop:
         # it. Everything else that reasoned without answering is a softer
         # miss: the turn still ends, but it says which kind of empty it was
         # rather than reporting an opaque model failure.
+        output_budget = getattr(result, "requested_max_tokens", None) or output_budget
         if _reasoning_budget_exhausted(result, output_budget):
             message = self.pipeline._t(
                 "notices.reasoning_budget_exhausted",
@@ -633,14 +641,19 @@ class AgentLoop:
             result.text.strip() and not self._clean(result.text)
         )
         if self._answer_review:
-            if self._clean(result.text):
+            if _answer_complete(result, self._clean(result.text)):
                 result = await self._review_answer(messages, result, continued_answer_parts or [])
             else:
                 await self._discard_deferred_output(result)
+                raise LLMProviderTransportError(self.pipeline._t(
+                    "grounded_answer_review.failed",
+                    default="The textbook answer check did not complete. Please retry.",
+                ))
             continued_answer_parts = []
         await self._release_deferred_output(result)
         messages.append(_assistant_round_message(result))
-        if not self._answer_review and self._clean(result.text):
+        completed = _answer_complete(result, self._clean(result.text))
+        if not self._answer_review and completed:
             await self._run_post_answer_audit(
                 answer_text=_join_answer_parts(
                     continued_answer_parts or [], self._clean(result.text)
@@ -648,6 +661,7 @@ class AgentLoop:
             )
         return await self._finalize_finish(
             result.text,
+            completed=completed,
             visible_text=result.visible_text,
             continued_answer_parts=continued_answer_parts,
             empty_response_kind=("reasoning_only" if reasoning_without_answer else None),
@@ -829,8 +843,7 @@ class AgentLoop:
                 float(lat.get("review_ms") or 0.0) + (monotonic() - review_t0) * 1000.0,
                 2,
             )
-        if (reviewed.tool_calls or not self._clean(reviewed.text)
-                or _finish_was_truncated(reviewed.finish_reason)
+        if (not _answer_complete(reviewed, self._clean(reviewed.text))
                 or formula_absence_conflicts(self._clean(reviewed.text))):
             await self._discard_deferred_output(reviewed)
             raise LLMProviderTransportError(failure)
@@ -856,6 +869,7 @@ class AgentLoop:
         visible_text: str | None = None,
         continued_answer_parts: list[str] | None = None,
         allow_empty: bool = False,
+        completed: bool = True,
         empty_response_kind: str | None = None,
         provider_response_state: dict[str, Any] | None = None,
     ) -> LoopOutcome:
@@ -868,6 +882,7 @@ class AgentLoop:
         else:
             final_text = cleaned_text
         if not final_text and not allow_empty:
+            completed = False
             # The finish round produced no usable text; nothing streamed to
             # the user, so emit a fallback answer here.
             if empty_response_kind == "reasoning_only":
@@ -889,8 +904,8 @@ class AgentLoop:
             await self.pipeline._emit_protocol_fallback_final_response(self.stream, final_text)
         return LoopOutcome(
             final_text=final_text,
-            completed=True,
-            provider_response_state=provider_response_state,
+            completed=completed,
+            provider_response_state=provider_response_state if completed else None,
         )
 
     async def _release_deferred_output(self, result: LLMCallResult) -> None:
@@ -951,26 +966,34 @@ class AgentLoop:
         project = getattr(self.pipeline, "project_model_request", None)
         if project is not None:
             request_messages = project(request_messages)
-        projected_messages = deduplicate_user_images(
-            [
+        from deeptutor.services.session.model_history import close_pending_tool_groups
+
+        projected_messages = close_pending_tool_groups(request_messages)
+        page_references = self.context.extension("kb_lookup").get("page_references")
+
+        def project_request(retained: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            projected = deduplicate_user_images([
                 {
                     key: value
                     for key, value in message.items()
                     if key not in {"_context_snapshot", "_lesson_packet", "_ephemeral_turn"}
                 }
-                for message in request_messages
-            ]
-        )
-        await self.pipeline._guard_context_window(
-            projected_messages, self.stream, tool_schemas=tool_schemas
-        )
-        page_references = self.context.extension("kb_lookup").get("page_references")
-        if page_references or self._rag_tool_references:
-            from deeptutor.services.rag.pipelines.native.source_context import (
-                compact_repeated_page_text,
-            )
+                for message in retained
+            ])
+            if page_references or self._rag_tool_references:
+                from deeptutor.services.rag.pipelines.native.source_context import (
+                    compact_repeated_page_text,
+                )
 
-            compact_repeated_page_text(projected_messages, page_references or {}, self._rag_tool_references)
+                compact_repeated_page_text(projected, page_references or {}, self._rag_tool_references)
+            return projected
+
+        cap = await self.pipeline._guard_context_window(
+            projected_messages, self.stream, tool_schemas=tool_schemas,
+            max_tokens=max_tokens, project=project_request,
+        )
+        if cap is not None:
+            max_tokens = cap
         stage = self.stage
         call_id = new_call_id(f"{self.source}-{stage}")
         # Runtime-only invocation identity: reviewed mutations can require a
@@ -1202,6 +1225,7 @@ class AgentLoop:
                 enabled=bool(text_schemas)
                 and call_kind == "agent_loop_round"
                 and tool_choice != "none",
+                suppress_invalid=True,
             )
             visible_text_parts: list[str] = []
             output_emitted = False
@@ -1603,7 +1627,7 @@ class AgentLoop:
                         "provider stream failed before output (attempt %d/%d); retrying: %s",
                         attempt + 1,
                         len(_PROVIDER_RETRY_DELAYS) + 1,
-                        exc,
+                        type(exc).__name__,
                     )
                     await self.stream.progress(
                         self.pipeline._t(
@@ -1650,32 +1674,19 @@ class AgentLoop:
                         },
                     ),
                 )
-                message = self.pipeline._t(
-                    (
-                        "notices.provider_stream_interrupted"
-                        if partial_response
-                        else "notices.provider_unavailable"
-                    ),
-                    default=(
-                        "The model provider interrupted this response. Please retry."
-                        if partial_response
-                        else "Unable to reach the model provider. Please retry."
-                    ),
+                address = "" if partial_response else local_endpoint_address(self.pipeline.base_url)
+                message = failure_text(
+                    self.pipeline.language,
+                    {
+                        "error_code": "provider_transport",
+                        "partial_response": partial_response,
+                        "local_endpoint": address,
+                    },
                 )
-                if not partial_response:
-                    # "Please retry" is the whole story for a cloud endpoint and
-                    # none of it for a self-hosted one, where the connection was
-                    # refused because nothing is listening — or because the
-                    # container's own ``localhost`` is not the host running
-                    # Ollama. Say which, instead of leaving the reader a bare
-                    # ``ConnectError`` in the server log.
-                    hint = unreachable_endpoint_hint(self.pipeline.base_url)
-                    if hint:
-                        message = f"{message} {hint}"
-                raise LLMProviderTransportError(
-                    message,
-                    partial_response=partial_response,
-                ) from exc
+                failure = LLMProviderTransportError(message, partial_response=partial_response)
+                if address:
+                    failure.local_endpoint = address
+                raise failure from exc
             finally:
                 from deeptutor.core.stream_cleanup import close_stream
 
@@ -1767,11 +1778,11 @@ class AgentLoop:
 
         # Commit once, after native deltas and the response terminal have
         # arrived. Never re-scan the raw transcript with a looser parser.
-        if dsml_filter.calls:
+        if dsml_filter.calls or dsml_filter.invalid_arguments:
             text = text.strip()
             if not native_seen:
                 tool_calls = dsml_filter.calls
-                arguments_complete = not dsml_filter.invalid_arguments
+                arguments_complete = arguments_complete and not dsml_filter.invalid_arguments
         if native_seen:
             arguments_complete = arguments_complete and all(
                 part.get("name") and complete_tool_arguments(part.get("arguments"))
@@ -1817,7 +1828,7 @@ class AgentLoop:
                 }
             ]
 
-        truncated_round = call_kind == "agent_loop_round" and _finish_was_truncated(finish_reason)
+        truncated_round = _finish_was_truncated(finish_reason)
         visible_text = "".join(visible_text_parts)
         reasoning_budget_exhausted = bool(
             call_kind == "agent_loop_round"
@@ -1914,6 +1925,7 @@ class AgentLoop:
             tool_call_chars=tool_call_chars,
             finish_reason=finish_reason,
             tool_arguments_complete=arguments_complete,
+            requested_max_tokens=max_tokens,
             aborted_for_budget=aborted_for_budget,
             completion_metadata=completion_event_metadata,
             deferred_chunk_metadata=chunk_meta if defer_visible_output else None,
@@ -1966,7 +1978,7 @@ class AgentLoop:
                 logger.warning(
                     "provider rejected tool_choice='none' for model=%s; stripping tools and tool_choice. error=%s",
                     kwargs.get("model"),
-                    logged_error_text(exc),
+                    type(exc).__name__,
                 )
                 await close_rejected_response(exc)
                 retry_kwargs = {
@@ -1984,16 +1996,11 @@ class AgentLoop:
                 retry_kwargs = {**kwargs, "tool_choice": "auto"}
                 return await self._create_response_stream(retry_kwargs, trace_meta, stage)
             if kwargs.get("tools") and is_tool_schema_unsupported(exc):
-                # Capture the provider's raw rejection body. Without it there is
-                # no way to tell *which* parameter/shape a new model family
-                # objects to — the fallback below silently strips tools and the
-                # model degrades to prose with no visible error (see #708:
-                # gpt-5.6-luna/-terra/-sol 400 on tools, root cause still
-                # unconfirmed for lack of this exact log line).
+                # Record the failing adapter class without logging an upstream body.
                 logger.warning(
                     "provider rejected tool schemas for model=%s; retrying without tools. error=%s",
                     kwargs.get("model"),
-                    logged_error_text(exc),
+                    type(exc).__name__,
                 )
                 await self.stream.progress(
                     self.pipeline._t(

@@ -409,6 +409,9 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
     client.chat.completions.create = reject_latest_images
     pipeline = AgenticChatPipeline(language="en")
     pipeline.model = "gpt-3.5-turbo"
+    # This probes the four-image replay limit and upstream image rejection.
+    # Four vision allowances alone occupy 16,384 tokens before the prompt.
+    pipeline.llm_config.context_window = 32768
     pipeline.registry = Registry()
     monkeypatch.setattr(pipeline, "_compose_enabled_tools", lambda _: ["doc_search"])
     monkeypatch.setattr(pipeline, "_build_openai_client", lambda: client)
@@ -4304,7 +4307,7 @@ async def test_reasoning_only_hard_finish_has_distinct_fallback(
         "The model produced internal reasoning but no usable answer. "
         "Please try again or narrow the request."
     )
-    assert result.metadata["completed"] is True
+    assert result.metadata["completed"] is False
     assert result.metadata["settlement_rounds"] == 1
 
 
@@ -4688,7 +4691,8 @@ async def test_request_guard_budgets_projected_images_and_preserves_tool_history
     pipeline = AgenticChatPipeline(language="en")
     pipeline.llm_config = SimpleNamespace(context_window=60000, max_tokens=4096)
     pipeline.registry = _Registry()
-    pipeline._model_turn_start = 0
+    # Only the first three exchanges are history. Never split the latest one.
+    pipeline._model_turn_start = len(messages) - 4
     monkeypatch.setattr(pipeline, "_compose_enabled_tools", lambda _context: [])
     monkeypatch.setattr(pipeline, "_build_openai_client", lambda: client)
     monkeypatch.setattr(pipeline, "_build_loop_messages", lambda *_args, **_kwargs: messages)
@@ -4698,12 +4702,11 @@ async def test_request_guard_budgets_projected_images_and_preserves_tool_history
     wire_tools = [
         message["content"] for message in client.calls[0]["messages"] if message["role"] == "tool"
     ]
-    expected = (
-        [pipeline._tool_result_snip_marker()] * 4
-        if distinct
-        else [f"evidence {turn}" for turn in range(4)]
-    )
+    # Snipping a short receipt would grow the payload. Drop one complete
+    # old exchange only when 16 distinct images exceed the hard window.
+    expected = [f"evidence {turn}" for turn in range(int(distinct), 4)]
     assert wire_tools == expected
+    assert pipeline._estimate_messages_tokens(client.calls[0]["messages"]) + client.calls[0]["max_tokens"] <= 60000
     assert messages[: len(original)] == original
 
 

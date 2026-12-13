@@ -481,7 +481,7 @@ async def bridge_scanned_reading_pages(
         return ScannedBridgeResult()
 
     filename = getattr(manifest, "filename", "") or material_id
-    state_key = f"reading:{material_id}"
+    state_key = f"reading:{material_id}:{manifest.revision}"
     stopped_before = _has_stop_loss(binding_state, state_key)
     failures: dict[int, str] = {}
 
@@ -533,7 +533,8 @@ async def bridge_scanned_reading_pages(
         if not text:
             text, eng = await _probe_missing_page(
                 raw_pdf, loc, identity=material_id, revision=base.revision,
-                state=binding_state, key=state_key, language=language, deadline=deadline,
+                state=binding_state, key=f"reading:{material_id}:{base.revision}",
+                language=language, deadline=deadline,
                 per_page_timeout=per_page_timeout_sec, failures=failures, event_sink=event_sink,
                 allow_vlm=allow_vlm,
             )

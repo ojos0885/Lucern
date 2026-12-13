@@ -182,6 +182,7 @@ async def test_failed_turn_cancels_reference_solver(tmp_path, monkeypatch):
     solver_cancelled = asyncio.Event()
 
     async def solve_reference(*_args, **_kwargs):
+        assert _kwargs["language"] == "en"
         solver_started.set()
         try:
             await asyncio.Event().wait()
@@ -205,7 +206,15 @@ async def test_failed_turn_cancels_reference_solver(tmp_path, monkeypatch):
     monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FailingOrchestrator)
     runtime = TurnRuntimeManager(SQLiteSessionStore(tmp_path / "guard.db"))
     session, turn = await _run_turn(
-        runtime, {"content": "求解方程 x + 1 = 2", "capability": "chat", "language": "zh"}
+        runtime,
+        {
+            "content": "求解方程 x + 1 = 2",
+            "capability": "chat",
+            "language": "zh",
+            "reply_language_override": "en",
+            # Direct walkthrough does not start the solver being cancelled.
+            "guidance_policy": "strict_lock",
+        },
     )
 
     await asyncio.wait_for(solver_cancelled.wait(), timeout=2.0)

@@ -106,7 +106,14 @@ def _settle_answer_round(event: StreamEvent, segments: list[tuple[str | None, st
         # The loop owns the accepted answer, including token-limit continuations
         # and protocol-driven endings. Other capabilities may emit intermediate results.
         if isinstance(meta.get("response"), str):
-            segments[:] = [] if meta.get("completed") is False else [(None, meta["response"])]
+            response = meta["response"]
+            if meta.get("completed") is False:
+                # Preserve the visible prefix once. An incomplete RESULT is
+                # never permission to publish a withheld or rejected draft.
+                visible = _assemble_persisted_answer(segments)
+                segments[:] = [(None, response)] if response and visible.endswith(response) else []
+            else:
+                segments[:] = [(None, response)]
     elif (
         event.type == StreamEventType.PROGRESS
         and meta.get("call_kind") == "agent_loop_round"
@@ -976,6 +983,7 @@ def _request_snapshot_metadata(
         "enabledTools": _string_list(payload.get("tools")),
         "knowledgeBases": _string_list(payload.get("knowledge_bases")),
         "language": str(payload.get("language", "en") or "en"),
+        "replyLanguageOverride": payload.get("language") if payload.get("_reply_language_fixed") else None,
         # Keep empty values too. A failed turn can be resent after the
         # conversation preferences have changed; absence would otherwise
         # cause the retry to pick up the newer tools, sources, or persona.

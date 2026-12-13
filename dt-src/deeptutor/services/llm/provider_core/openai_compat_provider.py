@@ -20,14 +20,14 @@ from urllib.parse import urlsplit
 
 import json_repair
 from loguru import logger
-from openai import AsyncOpenAI
 
-from deeptutor.services.keypool import KeyPool, parse_retry_after
+from deeptutor.services.keypool import KeyPool
 from deeptutor.services.llm.capabilities import (
     disable_forced_tool_choice_at_runtime,
     disable_response_format_at_runtime,
     is_forced_tool_choice_disabled_at_runtime,
 )
+from deeptutor.services.llm.error_mapping import http_status, retry_after_seconds
 from deeptutor.services.llm.exceptions import LLMConfigError, LLMOperationPaused
 from deeptutor.services.llm.local_concurrency import (
     build_ollama_native_chat_payload,
@@ -245,6 +245,13 @@ def _responses_circuit_key(
 _SEMANTIC_SILENCE_REPORT_S = 90.0
 
 
+def AsyncOpenAI(**kwargs: Any) -> Any:
+    """Keep SDK initialization out of provider discovery and parsing."""
+    from openai import AsyncOpenAI as Client
+
+    return Client(**kwargs)
+
+
 class OpenAICompatProvider(LLMProvider):
     """Unified provider for all OpenAI-compatible APIs.
 
@@ -317,9 +324,7 @@ class OpenAICompatProvider(LLMProvider):
 
     @staticmethod
     def _status_code(exc: Exception) -> int | None:
-        return getattr(exc, "status_code", None) or getattr(
-            getattr(exc, "response", None), "status_code", None
-        )
+        return http_status(exc)
 
     async def _create_with_key_rotation(self, create, kwargs: dict[str, Any]) -> Any:
         if not self._key_pool:
@@ -334,20 +339,10 @@ class OpenAICompatProvider(LLMProvider):
             try:
                 return await create_with_cache_fallback(create, request)
             except Exception as exc:
-                if self._status_code(exc) != 429:
+                if (self._status_code(exc) != 429 or getattr(exc, "retryable", None) is False
+                        or getattr(exc, "stream_opened", False) or getattr(exc, "partial_response", False)):
                     raise
-                resp_headers = getattr(getattr(exc, "response", None), "headers", None)
-                if resp_headers is None:
-                    resp_headers = getattr(exc, "headers", None)
-                retry_after_s = parse_retry_after(resp_headers)
-                if retry_after_s is None:
-                    raw_retry = getattr(exc, "retry_after", None)
-                    if raw_retry is not None:
-                        try:
-                            retry_after_s = float(raw_retry)
-                        except (TypeError, ValueError):
-                            retry_after_s = None
-                self._key_pool.mark_429(api_key, retry_after_s=retry_after_s)
+                self._key_pool.mark_429(api_key, retry_after_s=retry_after_seconds(exc))
                 if attempt == attempts - 1:
                     raise
                 api_key = self._key_pool.next()
@@ -560,9 +555,9 @@ class OpenAICompatProvider(LLMProvider):
             base_url=getattr(self, "_effective_base", None),
         ):
             return False
-        if not isinstance(AsyncOpenAI, type) or not isinstance(
-            getattr(self, "_client", None), AsyncOpenAI
-        ):
+        from openai import AsyncOpenAI as Client
+
+        if not isinstance(Client, type) or not isinstance(getattr(self, "_client", None), Client):
             return False
         # Only engage native `/api/chat` when the real SDK HTTP client is untouched (not monkeypatched).
         create_fn = getattr(getattr(getattr(self._client, "chat", None), "completions", None), "create", None)
@@ -607,7 +602,10 @@ class OpenAICompatProvider(LLMProvider):
             if "think" in payload and "think" in err_l:
                 payload.pop("think", None)
                 return True
-            if "format" in payload and any(tok in err_l for tok in ("format", "schema", "json")):
+            if "format" in payload and is_response_format_unsupported(
+                ValueError(err_l), ollama=True,
+                mode="json_schema" if isinstance(payload["format"], dict) else "json_object",
+            ):
                 binding_name = self._binding_name()
                 model_name = str(payload.get("model") or "")
                 base = getattr(self, "_effective_base", None)
@@ -1030,9 +1028,18 @@ class OpenAICompatProvider(LLMProvider):
         )
         return endpoint_unsupported or reasoning_replay_rejected
 
-    @staticmethod
-    def _is_response_format_error(exc: Exception) -> bool:
-        return is_response_format_unsupported(exc)
+    def _note_format_rejection(self, exc: Exception, request: dict[str, Any]) -> bool:
+        wire_format = request.get("response_format")
+        if not isinstance(wire_format, dict):
+            return False
+        mode = wire_format.get("type")
+        if mode not in ("json_object", "json_schema") or not is_response_format_unsupported(exc, mode=mode):
+            return False
+        disable_response_format_at_runtime(
+            self._binding_name(), request.get("model"), mode=mode,
+            base_url=getattr(self, "_effective_base", None),
+        )
+        return True
 
     def _binding_name(self) -> str:
         spec = getattr(self, "_spec", None)
@@ -1082,7 +1089,7 @@ class OpenAICompatProvider(LLMProvider):
             "provider refused a forced tool_choice for model={}; retrying with "
             "tool_choice=required. error={}",
             target,
-            str(exc)[:200],
+            type(exc).__name__,
         )
         disable_forced_tool_choice_at_runtime(self._binding_name(), target)
         return True
@@ -1358,16 +1365,7 @@ class OpenAICompatProvider(LLMProvider):
 
     @staticmethod
     def _handle_error(e: Exception) -> LLMResponse:
-        body = (
-            getattr(e, "doc", None)
-            or getattr(e, "body", None)
-            or getattr(getattr(e, "response", None), "text", None)
-        )
-        body_text = body if isinstance(body, str) else str(body) if body is not None else ""
-        msg = (
-            f"Error: {body_text.strip()[:500]}" if body_text.strip() else f"Error calling LLM: {e}"
-        )
-        return LLMResponse(content=msg, finish_reason="error")
+        return LLMResponse.from_error(e)
 
     # ------------------------------------------------------------------
     # Public API
@@ -1471,18 +1469,7 @@ class OpenAICompatProvider(LLMProvider):
                 )
             except Exception as exc:
                 rejection = exc
-                if request_kwargs.get(
-                    "response_format"
-                ) is not None and self._is_response_format_error(exc):
-                    binding = self._provider_name or (self._spec.name if self._spec else "openai")
-                    rf = request_kwargs.get("response_format")
-                    rf_mode = str(rf.get("type") or "json_object") if isinstance(rf, dict) else "json_object"
-                    disable_response_format_at_runtime(
-                        binding,
-                        request_kwargs.get("model"),
-                        mode=rf_mode,
-                        base_url=getattr(self, "_effective_base", None),
-                    )
+                if self._note_format_rejection(exc, request_kwargs):
                     await close_rejected_response(exc)
                     retry_kwargs = dict(request_kwargs)
                     retry_kwargs.pop("response_format", None)
@@ -1777,18 +1764,7 @@ class OpenAICompatProvider(LLMProvider):
                 )
             except Exception as exc:
                 rejection = exc
-                if request_kwargs.get(
-                    "response_format"
-                ) is not None and self._is_response_format_error(exc):
-                    binding = self._provider_name or (self._spec.name if self._spec else "openai")
-                    rf = request_kwargs.get("response_format")
-                    rf_mode = str(rf.get("type") or "json_object") if isinstance(rf, dict) else "json_object"
-                    disable_response_format_at_runtime(
-                        binding,
-                        request_kwargs.get("model"),
-                        mode=rf_mode,
-                        base_url=getattr(self, "_effective_base", None),
-                    )
+                if self._note_format_rejection(exc, request_kwargs):
                     await close_rejected_response(exc)
                     retry_kwargs = dict(request_kwargs)
                     retry_kwargs.pop("response_format", None)
@@ -1851,16 +1827,17 @@ class OpenAICompatProvider(LLMProvider):
             return response
         except LLMOperationPaused:
             raise
-        except asyncio.TimeoutError:
-            return LLMResponse(
-                content=(
+        except asyncio.TimeoutError as exc:
+            response = LLMResponse.from_error(
+                exc, (
                     f"Error calling LLM: connection timed out before the response stream opened ({open_timeout_s:g}s)"
                     if stream is None else
                     "Error calling LLM: stream stalled while waiting for model output"
                 ),
-                provider_specific_fields={"stream_opened": stream is not None},
-                finish_reason="error",
             )
+            if stream is not None:
+                response.provider_specific_fields.update(stream_opened=True, retryable=False)
+            return response
         except Exception as e:
             if stream is None and rejection is e and self._note_forced_tool_choice_rejected(e, tool_choice, model):
                 await close_rejected_response(e)
@@ -1879,7 +1856,7 @@ class OpenAICompatProvider(LLMProvider):
                 )
             response = self._handle_error(e)
             if stream is not None:
-                response.provider_specific_fields["stream_opened"] = True
+                response.provider_specific_fields.update(stream_opened=True, retryable=False)
             return response
 
         finally:

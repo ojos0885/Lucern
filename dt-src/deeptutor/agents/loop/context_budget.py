@@ -7,13 +7,13 @@ received, so everything here measures *already-assembled* material — the
 schemas that went into the call kwargs, and the final call's message list.
 Re-deriving any of it would let the readout drift from what was sent.
 
-The public entry point never raises: a context readout is an informational
-extra and must never sink a turn.
+The context readout is informational. Request admission is separate and
+must fail locally when the final projection cannot fit.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 import json
 import logging
@@ -29,6 +29,22 @@ from deeptutor.services.llm.context_window import (
 logger = logging.getLogger(__name__)
 
 TokenCounter = Callable[[str], int]
+
+
+def historical_exchanges(
+    messages: list[dict[str, Any]], boundary: int,
+) -> Iterator[range]:
+    """Only complete past exchanges. Protect system and runtime constraints."""
+    start = None
+    for i, message in enumerate(messages[:boundary]):
+        role = message.get("role")
+        if role == "system" or message.get("_context_snapshot") or message.get("_ephemeral_turn"):
+            start = None
+        elif role == "user" and start is None:
+            start = i
+        elif role == "assistant" and not message.get("tool_calls") and start is not None:
+            yield range(start, i + 1)
+            start = None
 
 #: ``PromptBlock.name`` -> segment key. The standing foundation is
 #: the loop's fixed preamble and reads as one line to a user; every other named
