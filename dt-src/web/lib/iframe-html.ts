@@ -824,70 +824,295 @@ function injectKitAssets(html: string): string {
   return withScript;
 }
 
+export interface PrepareIframeOptions {
+  nonce?: string;
+}
+
+export function createIframeBridgeNonce(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+    }
+  } catch {
+    /* fallback below */
+  }
+  return (
+    Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 12)
+  ).slice(0, 24);
+}
+
+function serializeNonceLiteral(nonce?: string): string {
+  const clean = String(nonce || "")
+    .replace(/[^A-Za-z0-9_-]/g, "")
+    .slice(0, 48);
+  return JSON.stringify(clean);
+}
+
+/**
+ * Early runtime-health hook injected at the top of `<head>` BEFORE author scripts
+ * execute so synchronous `window.onerror` throws and `unhandledrejection` errors
+ * are captured and reported with nonce verification.
+ */
+function buildEarlyHealthScript(nonce?: string): string {
+  const nonceLit = serializeNonceLiteral(nonce);
+  return (
+    `<script data-dt-health-early>
+(function () {
+  var BRIDGE_NONCE = ${nonceLit};
+  window.__dtBridgeNonce = BRIDGE_NONCE;
+  window.__dtHealthSent = false;
+  window.__dtReportHealth = function (status, phase, message) {
+    try {
+      if (status === "error") {
+        if (window.__dtHealthSent) return;
+        window.__dtHealthSent = true;
+      }
+      parent.postMessage({
+        type: "dt:visualize-health",
+        nonce: BRIDGE_NONCE,
+        status: status === "ok" ? "ok" : "error",
+        phase: String(phase || "runtime_error").slice(0, 40),
+        message: String(message || "").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 320)
+      }, "*");
+    } catch (e) {}
+  };
+  window.addEventListener("error", function (ev) {
+    try {
+      var msg = (ev && (ev.message || (ev.error && ev.error.message))) || "Runtime script error";
+      window.__dtReportHealth("error", "runtime_error", msg);
+      if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+    } catch (e) {}
+  });
+  var prevOnError = window.onerror;
+  window.onerror = function (msg, src, line, col, err) {
+    try {
+      var detail = (err && err.message) ? err.message : String(msg || "Runtime script error");
+      window.__dtReportHealth("error", "runtime_error", detail);
+    } catch (e) {}
+    if (typeof prevOnError === "function") {
+      try { prevOnError.apply(this, arguments); } catch (e) {}
+    }
+    return true;
+  };
+  window.addEventListener("unhandledrejection", function (ev) {
+    try {
+      var reason = ev && ev.reason;
+      var msg = (reason && reason.message) ? reason.message : String(reason || "Unhandled promise rejection");
+      window.__dtReportHealth("error", "unhandled_rejection", msg);
+      if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+    } catch (e) {}
+  });
+})();
+<` + "/script>"
+  );
+}
+
 /**
  * Bridge injected into every widget iframe. The iframe runs in a null origin
  * (sandbox="allow-scripts", no allow-same-origin), so it talks to the host only
  * via postMessage:
- *   - `window.sendPrompt(text)` → posts a follow-up question; the host prefills
- *     it into the composer (the widget analogue of an SVG node's data-prompt).
+ *   - `window.sendPrompt(text, state?)` → posts a follow-up question; the host
+ *     prefills it into the composer (the widget analogue of an SVG data-prompt).
+ *   - throttled passive observation of `<input>`/`<select>`/`window.__lucernState`
+ *     posts `dt:visualize-state` with nonce so direct chat follow-ups see live
+ *     slider values without clicking an in-widget button.
+ *   - post-mount blank-canvas / zero-height check posts `dt:visualize-health`
+ *     with nonce so the host can trigger at most 1 silent repair or degrade honestly.
  *   - observers post the current body content height so the host can grow and
  *     shrink the iframe instead of retaining an old viewport height.
  *   - `dt:theme-change` from the host updates `--dt-*` tokens, `data-dt-theme-mode`,
  *     `<meta name="color-scheme">` and dispatches `dt:theme-change` in place.
  */
-const BRIDGE_SCRIPT =
-  `<script data-dt-bridge>
+function buildBridgeScript(nonce?: string): string {
+  const nonceLit = serializeNonceLiteral(nonce);
+  return (
+    `<script data-dt-bridge>
 (function () {
+  var BRIDGE_NONCE = window.__dtBridgeNonce || ${nonceLit};
+
+  function sanitizeStateMap(state) {
+    if (!state || typeof state !== "object" || Array.isArray(state)) return null;
+    var cleanState = {};
+    var keys = Object.keys(state);
+    var count = 0;
+    for (var i = 0; i < keys.length && count < 16; i++) {
+      var k = String(keys[i] || "").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 40);
+      if (!k || k === "__proto__" || k === "constructor" || k === "prototype") continue;
+      var v = state[keys[i]];
+      if (typeof v === "number" && isFinite(v)) {
+        cleanState[k] = Number(v.toFixed(4));
+        count++;
+      } else if (typeof v === "boolean") {
+        cleanState[k] = v;
+        count++;
+      } else if (typeof v === "string") {
+        var cleanStr = v.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 80);
+        if (cleanStr) {
+          cleanState[k] = cleanStr;
+          count++;
+        }
+      } else if (Array.isArray(v)) {
+        var arr = [];
+        for (var j = 0; j < v.length && arr.length < 6; j++) {
+          var item = v[j];
+          if (typeof item === "number" && isFinite(item)) {
+            arr.push(Number(item.toFixed(4)));
+          } else if (typeof item === "boolean") {
+            arr.push(item);
+          } else if (typeof item === "string") {
+            var cleanItem = item.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 24);
+            if (cleanItem) arr.push(cleanItem);
+          }
+        }
+        if (arr.length > 0) {
+          cleanState[k] = arr;
+          count++;
+        }
+      }
+    }
+    return count > 0 ? cleanState : null;
+  }
+
   window.sendPrompt = function (text, state) {
     try {
       var payload = {
         type: "dt:visualize-prompt",
         text: String(text || "")
       };
-      if (state && typeof state === "object" && !Array.isArray(state)) {
-        var cleanState = {};
-        var keys = Object.keys(state);
-        var count = 0;
-        for (var i = 0; i < keys.length && count < 16; i++) {
-          var k = String(keys[i] || "").trim().slice(0, 40);
-          if (!k || k === "__proto__" || k === "constructor" || k === "prototype") continue;
-          var v = state[keys[i]];
-          if (typeof v === "number" && isFinite(v)) {
-            cleanState[k] = v;
-            count++;
-          } else if (typeof v === "boolean") {
-            cleanState[k] = v;
-            count++;
-          } else if (typeof v === "string") {
-            var cleanStr = v.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 80);
-            if (cleanStr) {
-              cleanState[k] = cleanStr;
-              count++;
-            }
-          } else if (Array.isArray(v)) {
-            var arr = [];
-            for (var j = 0; j < v.length && arr.length < 6; j++) {
-              var item = v[j];
-              if (typeof item === "number" && isFinite(item)) {
-                arr.push(item);
-              } else if (typeof item === "boolean") {
-                arr.push(item);
-              } else if (typeof item === "string") {
-                var cleanItem = item.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 24);
-                if (cleanItem) arr.push(cleanItem);
-              }
-            }
-            if (arr.length > 0) {
-              cleanState[k] = arr;
-              count++;
-            }
-          }
-        }
-        if (count > 0) payload.state = cleanState;
-      }
+      if (BRIDGE_NONCE) payload.nonce = BRIDGE_NONCE;
+      var cleanState = sanitizeStateMap(state);
+      if (cleanState) payload.state = cleanState;
       parent.postMessage(payload, "*");
     } catch (error) {}
   };
+
+  function resolveControlKey(el, fallbackIdx) {
+    try {
+      var explicit = el.getAttribute("data-state-key") || el.getAttribute("aria-label");
+      if (explicit && explicit.trim()) return explicit.trim().slice(0, 40);
+      if (el.id) {
+        var lbl = document.querySelector('label[for="' + el.id.replace(/"/g, "") + '"]');
+        if (lbl && lbl.textContent && lbl.textContent.trim()) {
+          return lbl.textContent.replace(/[\\s:：]+$/g, "").trim().slice(0, 40);
+        }
+      }
+      var parentLbl = el.closest ? el.closest("label") : null;
+      if (parentLbl && parentLbl.textContent) {
+        var txt = parentLbl.textContent.replace(/[\\s:：]+$/g, "").trim();
+        if (txt) return txt.slice(0, 40);
+      }
+      if (el.name && String(el.name).trim()) return String(el.name).trim().slice(0, 40);
+      if (el.id && String(el.id).trim()) return String(el.id).trim().slice(0, 40);
+    } catch (e) {}
+    return (el.type || el.tagName || "ctrl").toLowerCase() + "_" + fallbackIdx;
+  }
+
+  function collectPassiveState() {
+    var raw = {};
+    var hasAny = false;
+    try {
+      var custom = null;
+      if (typeof window.getLucernState === "function") {
+        custom = window.getLucernState();
+      } else if (window.__lucernState && typeof window.__lucernState === "object") {
+        custom = window.__lucernState;
+      }
+      if (custom && typeof custom === "object" && !Array.isArray(custom)) {
+        var cKeys = Object.keys(custom);
+        for (var c = 0; c < cKeys.length && c < 16; c++) {
+          raw[cKeys[c]] = custom[cKeys[c]];
+          hasAny = true;
+        }
+      }
+      var controls = document.querySelectorAll("input, select, textarea");
+      for (var i = 0; i < controls.length; i++) {
+        var el = controls[i];
+        var tag = (el.tagName || "").toLowerCase();
+        var type = (el.type || "").toLowerCase();
+        if (type === "password" || type === "hidden" || type === "file" || type === "button" || type === "submit" || type === "reset") {
+          continue;
+        }
+        var key = resolveControlKey(el, i);
+        if (!key || Object.prototype.hasOwnProperty.call(raw, key)) continue;
+        if (type === "checkbox") {
+          raw[key] = Boolean(el.checked);
+          hasAny = true;
+        } else if (type === "radio") {
+          if (el.checked) {
+            raw[key] = el.value;
+            hasAny = true;
+          }
+        } else if (type === "range" || type === "number") {
+          var num = Number(el.value);
+          if (isFinite(num)) {
+            raw[key] = num;
+            hasAny = true;
+          }
+        } else if (tag === "select") {
+          var selOpt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+          var selVal = (selOpt && selOpt.text ? selOpt.text : el.value || "").trim();
+          if (selVal) {
+            raw[key] = selVal;
+            hasAny = true;
+          }
+        } else if (typeof el.value === "string" && el.value.trim()) {
+          raw[key] = el.value.trim();
+          hasAny = true;
+        }
+      }
+    } catch (e) {}
+    return hasAny ? sanitizeStateMap(raw) : null;
+  }
+
+  var lastPostedStateJson = "";
+  var baselineStateJson = "";
+  var stateTimer = 0;
+
+  function emitObservedState(explicitState, forceEmit) {
+    try {
+      var snap = explicitState ? sanitizeStateMap(explicitState) : collectPassiveState();
+      if (!snap) return;
+      var serialized = JSON.stringify(snap);
+      if (!forceEmit && (serialized === lastPostedStateJson || serialized === baselineStateJson)) {
+        return;
+      }
+      lastPostedStateJson = serialized;
+      parent.postMessage({
+        type: "dt:visualize-state",
+        nonce: BRIDGE_NONCE,
+        state: snap
+      }, "*");
+    } catch (e) {}
+  }
+
+  window.reportVisualState = function (state) {
+    emitObservedState(state, true);
+  };
+
+  function scheduleObservedState(forceEmit) {
+    if (stateTimer) clearTimeout(stateTimer);
+    stateTimer = setTimeout(function () {
+      stateTimer = 0;
+      emitObservedState(null, Boolean(forceEmit));
+    }, 150);
+  }
+
+  function startPassiveStateObservers() {
+    try {
+      var initial = collectPassiveState();
+      baselineStateJson = initial ? JSON.stringify(initial) : "";
+    } catch (e) {}
+    document.addEventListener("input", function () { scheduleObservedState(true); }, true);
+    document.addEventListener("change", function () { scheduleObservedState(true); }, true);
+    document.addEventListener("pointerup", function () { scheduleObservedState(false); }, true);
+    document.addEventListener("click", function (ev) {
+      var target = ev && ev.target;
+      if (target && target.closest && target.closest("button, [role='switch'], [aria-pressed]")) {
+        scheduleObservedState(false);
+      }
+    }, true);
+  }
 
   function isTransparent(value) {
     return !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
@@ -964,11 +1189,55 @@ const BRIDGE_SCRIPT =
         ? body.scrollHeight
         : root.scrollHeight;
       if (!height || !isFinite(height)) height = root.scrollHeight || 0;
-      parent.postMessage({
+      var heightPayload = {
         type: "dt:visualize-height",
         height: height
-      }, "*");
+      };
+      if (BRIDGE_NONCE) heightPayload.nonce = BRIDGE_NONCE;
+      parent.postMessage(heightPayload, "*");
     } catch (error) {}
+  }
+
+  function runPostMountHealthCheck() {
+    try {
+      if (window.__dtHealthSent) return;
+      var body = document.body;
+      var root = document.documentElement;
+      if (!body) {
+        if (window.__dtReportHealth) window.__dtReportHealth("error", "blank_render", "Missing document body");
+        return;
+      }
+      var rect = body.getBoundingClientRect ? body.getBoundingClientRect() : { height: 0 };
+      var height = Math.max(body.scrollHeight || 0, root ? root.scrollHeight || 0 : 0, rect.height || 0);
+      var visibleText = (body.innerText || body.textContent || "").replace(/\\s+/g, " ").trim();
+      var svgs = body.querySelectorAll("svg");
+      var hasDrawableSvg = false;
+      for (var s = 0; s < svgs.length; s++) {
+        if (svgs[s].querySelector("path, circle, rect, line, polygon, polyline, ellipse, text, use, image")) {
+          hasDrawableSvg = true;
+          break;
+        }
+      }
+      var canvases = body.querySelectorAll("canvas");
+      var hasLiveCanvas = false;
+      for (var c = 0; c < canvases.length; c++) {
+        var cv = canvases[c];
+        if (cv.width > 0 && cv.height > 0) {
+          hasLiveCanvas = true;
+          break;
+        }
+      }
+      var hasControls = Boolean(body.querySelector("input, select, button, table, img"));
+      if (height <= 8) {
+        if (window.__dtReportHealth) window.__dtReportHealth("error", "blank_render", "Widget collapsed to zero height");
+        return;
+      }
+      if (!hasDrawableSvg && !hasLiveCanvas && !hasControls && visibleText.length < 2) {
+        if (window.__dtReportHealth) window.__dtReportHealth("error", "blank_render", "Widget mounted with empty canvas/DOM");
+        return;
+      }
+      if (window.__dtReportHealth) window.__dtReportHealth("ok", "mounted", "");
+    } catch (e) {}
   }
 
   var scheduledFrame = 0;
@@ -985,6 +1254,7 @@ const BRIDGE_SCRIPT =
 
   function startHeightObservers() {
     detectAuthorBackground();
+    startPassiveStateObservers();
     try {
       var body = document.body;
       if (body && typeof ResizeObserver !== "undefined") {
@@ -1004,6 +1274,7 @@ const BRIDGE_SCRIPT =
     } catch (error) {
       reportHeight();
     }
+    setTimeout(runPostMountHealthCheck, 450);
   }
 
   if (document.body) {
@@ -1011,27 +1282,50 @@ const BRIDGE_SCRIPT =
   } else {
     document.addEventListener("DOMContentLoaded", startHeightObservers, { once: true });
   }
-  window.addEventListener("load", scheduleHeightReport);
+  window.addEventListener("load", function () {
+    scheduleHeightReport();
+    setTimeout(runPostMountHealthCheck, 250);
+  });
 })();
-<` + "/script>";
+<` + "/script>"
+  );
+}
 
-function injectBridge(html: string): string {
+function injectEarlyHealth(html: string, nonce?: string): string {
+  const script = buildEarlyHealthScript(nonce);
+  const masked = maskHtmlForTagSearch(html, true);
+  const headOpenM = /<head\b[^>]*>/i.exec(masked);
+  if (headOpenM) {
+    const insertAt = headOpenM.index + headOpenM[0].length;
+    return html.slice(0, insertAt) + "\n" + script + html.slice(insertAt);
+  }
+  const htmlOpenM = /<html\b[^>]*>/i.exec(masked);
+  if (htmlOpenM) {
+    const insertAt = htmlOpenM.index + htmlOpenM[0].length;
+    return html.slice(0, insertAt) + "\n" + script + html.slice(insertAt);
+  }
+  return script + "\n" + html;
+}
+
+function injectBridge(html: string, nonce?: string): string {
+  const bridge = buildBridgeScript(nonce);
   return (
-    insertBeforeLastTag(html, "</body>", BRIDGE_SCRIPT) ??
-    insertBeforeLastTag(html, "</html>", BRIDGE_SCRIPT) ??
-    html + "\n" + BRIDGE_SCRIPT
+    insertBeforeLastTag(html, "</body>", bridge) ??
+    insertBeforeLastTag(html, "</html>", bridge) ??
+    html + "\n" + bridge
   );
 }
 
 /**
  * Convenience: sanitize, escape raw KaTeX `<letter` hazards, inject KaTeX,
  * inject initial theme tokens/color-scheme, optionally inject opt-in Kit v2
- * CSS/defs/JS, then add the host bridge.
+ * CSS/defs/JS, then add early runtime health hooks and the host bridge.
  */
 export function prepareIframeHtml(
   html: string,
   initialTheme: IframeThemeSnapshot = DEFAULT_IFRAME_THEME,
   localHead = "",
+  options?: PrepareIframeOptions,
 ): string {
   const kitMode = hasLucernKitOptIn(html);
   let out = sanitizeIframeHtml(html, kitMode);
@@ -1041,5 +1335,6 @@ export function prepareIframeHtml(
   if (kitMode) {
     out = injectKitAssets(out);
   }
-  return injectBridge(out);
+  out = injectEarlyHealth(out, options?.nonce);
+  return injectBridge(out, options?.nonce);
 }

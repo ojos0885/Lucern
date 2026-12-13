@@ -1540,6 +1540,7 @@ export const AssistantMessage = memo(function AssistantMessage({
                 key={block.key}
                 segmentKey={`${String(msg.id)}:${block.segment.toolCallId || block.key}`}
                 data={block.segment.data}
+                sessionKey={sessionId ?? null}
               />
             ) : block.segment.kind === "user_input" ? (
               <SentMidTurn key={block.key} messages={block.segment.messages} />

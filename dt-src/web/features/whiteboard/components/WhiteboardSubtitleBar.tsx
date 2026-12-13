@@ -31,6 +31,8 @@ export interface WhiteboardSubtitleBarProps {
   language?: "zh" | "en";
   pausedByInterrupt?: boolean;
   pauseSignal?: number;
+  resumeSignal?: number;
+  onPlayingChange?: (playing: boolean) => void;
   onActiveBlockChange?: (blockId: string | null) => void;
   frameIndex?: number;
   totalFrames?: number;
@@ -121,6 +123,8 @@ export function WhiteboardSubtitleBar({
   language = "zh",
   pausedByInterrupt = false,
   pauseSignal,
+  resumeSignal,
+  onPlayingChange,
   onActiveBlockChange,
   frameIndex,
   totalFrames,
@@ -164,6 +168,8 @@ export function WhiteboardSubtitleBar({
   const priorChunksDurationMsRef = useRef(0);
   const lastBlockRef = useRef<string | null>(null);
   const lastPauseSignalRef = useRef<number>(pauseSignal ?? 0);
+  const lastResumeSignalRef = useRef<number>(resumeSignal ?? 0);
+  const startPlayRef = useRef<() => void>(() => {});
   const lastFocusTickAtRef = useRef<number>(0);
   const hasOpusAudio =
     narration.tts_fallback_mode === "opus_pack" && Boolean(narration.audio_url);
@@ -287,6 +293,22 @@ export function WhiteboardSubtitleBar({
       lastPauseSignalRef.current = nextSignal;
     }
   }, [pauseSignal, playing, stopSpeech]);
+
+  // Notify parent when playback state toggles (used by in-place interrupt Q&A card)
+  useEffect(() => {
+    onPlayingChange?.(playing);
+  }, [onPlayingChange, playing]);
+
+  // Rising-edge resume signal (e.g. resuming lecture audio after an inline interrupt Q&A)
+  useEffect(() => {
+    const nextResume = resumeSignal ?? 0;
+    if (nextResume > lastResumeSignalRef.current) {
+      lastResumeSignalRef.current = nextResume;
+      startPlayRef.current();
+    } else {
+      lastResumeSignalRef.current = nextResume;
+    }
+  }, [resumeSignal]);
 
   // Unmount cleanup: cancel in-flight playback & revoke all session blob URLs
   useEffect(() => {
@@ -677,6 +699,12 @@ export function WhiteboardSubtitleBar({
       setUsingSilentFallback(true);
     }
     setPlaying(true);
+  };
+
+  startPlayRef.current = () => {
+    if (!playing) {
+      handleTogglePlay();
+    }
   };
 
   const progressPct = Math.min(

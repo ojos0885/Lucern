@@ -4,6 +4,11 @@ import { Fragment, memo, useMemo } from "react";
 
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 import ModelThinkingCard from "@/components/common/ModelThinkingCard";
+import {
+  TeachingMicrocard,
+  TeachingMicrocardSkeleton,
+} from "@/components/chat/home/TeachingMicrocard";
+import { parseTeachingMicrocards } from "@/lib/teaching-microcards";
 import { useReading } from "@/context/ReadingContext";
 import type { StreamEvent } from "@/features/chat/model/protocol";
 import {
@@ -150,26 +155,43 @@ function AssistantResponseImpl({
             />
           );
         }
-        const streamingSafe = isStreaming
-          ? healStreamingTailMarkdown(stabilizeStreamingMarkdown(segment.content))
-          : segment.content;
-        const repairedContent = isStreaming
-          ? repairMalformedStrongEmphasis(streamingSafe)
-          : repairChineseEmphasis(repairMalformedStrongEmphasis(streamingSafe));
-
-        if (!hasVisibleMarkdownContent(repairedContent)) {
-          return <Fragment key={`text-${index}`} />;
-        }
-
+        const cardSegments = parseTeachingMicrocards(segment.content, { isStreaming });
         return (
           <div key={`text-${index}`} data-chat-answer-text={answerAnchor || undefined}>
-            <MarkdownRenderer
-              content={repairedContent}
-              variant={density}
-              learningTextSize={learningTextSize}
-              isStreaming={isStreaming}
-              className="learning-text text-[var(--foreground)]"
-            />
+            {cardSegments.map((cardSeg) => {
+              if (cardSeg.kind === "microcard") {
+                return (
+                  <TeachingMicrocard
+                    key={`${index}-${cardSeg.key}`}
+                    card={cardSeg.card}
+                  />
+                );
+              }
+              if (cardSeg.kind === "microcard_loading") {
+                return <TeachingMicrocardSkeleton key={`${index}-${cardSeg.key}`} />;
+              }
+              const streamingSafe = isStreaming
+                ? healStreamingTailMarkdown(stabilizeStreamingMarkdown(cardSeg.content))
+                : cardSeg.content;
+              const repairedContent = isStreaming
+                ? repairMalformedStrongEmphasis(streamingSafe)
+                : repairChineseEmphasis(repairMalformedStrongEmphasis(streamingSafe));
+
+              if (!hasVisibleMarkdownContent(repairedContent)) {
+                return <Fragment key={`${index}-${cardSeg.key}`} />;
+              }
+
+              return (
+                <MarkdownRenderer
+                  key={`${index}-${cardSeg.key}`}
+                  content={repairedContent}
+                  variant={density}
+                  learningTextSize={learningTextSize}
+                  isStreaming={isStreaming}
+                  className="learning-text text-[var(--foreground)]"
+                />
+              );
+            })}
           </div>
         );
       })}

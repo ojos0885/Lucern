@@ -84,6 +84,12 @@ import {
   subscribeOpenVisualArtifactTab,
   subscribeVisualizePrompt,
 } from "@/lib/visual-artifact-bridge";
+import {
+  attachObservedVisualStateToPrompt,
+  clearObservedVisualState,
+  getObservedVisualState,
+} from "@/lib/visual-state-store";
+import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
 import { usePageCustomization } from "@/context/PageCustomizationContext";
 import StarterSuggestions from "@/components/chat/home/StarterSuggestions";
 const LargeFileHandoffBanner = dynamic(
@@ -439,6 +445,15 @@ export default function ChatWorkspace() {
   } = useChatStateAdapter();
 
   const entrySessionId = useRef(state.sessionId);
+  const prevObservedSessionIdRef = useRef<string | null>(state.sessionId ?? null);
+  useEffect(() => {
+    const prev = prevObservedSessionIdRef.current;
+    const next = state.sessionId ?? null;
+    if (prev && prev !== next) {
+      clearObservedVisualState();
+    }
+    prevObservedSessionIdRef.current = next;
+  }, [state.sessionId]);
   const [replyLanguageSavingKey, setReplyLanguageSavingKey] = useState<string | null>(null);
   const replyLanguageSaveRef = useRef<{ key: string; pending: Promise<void> } | null>(null);
   const handleReplyLanguageChange = useCallback((value: string) => {
@@ -2595,11 +2610,15 @@ export default function ChatWorkspace() {
         (attachments.some((a) => a.type === "image")
           ? t("Please analyze the attached image(s).")
           : "");
+      const observedVisual = getObservedVisualState(state.sessionId ?? null);
+      const finalMessageContent = observedVisual
+        ? attachObservedVisualStateToPrompt(messageContent, observedVisual)
+        : messageContent;
       // Persona is NOT passed per-call here: it is a session-level
       // preference (state.personaSelection) that sendMessage resolves and
       // sends with every turn.
       const send: Parameters<typeof sendMessage> = [
-        messageContent,
+        finalMessageContent,
         extraAttachments,
         config,
         notebookReferencesPayload,
@@ -2636,10 +2655,13 @@ export default function ChatWorkspace() {
           !isVisualizeMode &&
           !selectedPartner &&
           !selectedPartnerGroup;
-        queueMessage(messageContent, send, plainWords);
+        queueMessage(finalMessageContent, send, plainWords);
       } else {
         sendMessage(...send);
         setRetryingTurn(null);
+      }
+      if (observedVisual && finalMessageContent !== messageContent) {
+        clearObservedVisualState(observedVisual.visualId);
       }
       setKBs(retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy));
       if (!resourceReuse.policy.persona) setPersonaSelection("");
@@ -3463,41 +3485,40 @@ export default function ChatWorkspace() {
                 focusInputRef={focusComposerRef}
                 queueWhileStreaming
                 inputHeader={
-                  retrying || handoffFiles.length > 0 ? (
-                    <>
-                      {retrying ? (
-                        <div className="flex items-center gap-2 px-4 pt-3 text-[12.5px]">
-                          <RotateCcw
-                            size={13}
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                            className="shrink-0 text-[var(--muted-foreground)]"
-                          />
-                          <span className="shrink-0 font-medium text-[var(--foreground)]">
-                            {t("Retrying this turn")}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate text-[var(--muted-foreground)]">
-                            {t("The earlier attempt stays as a version you can switch back to.")}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={t("Cancel retry")}
-                            onClick={() => setRetryingTurn(null)}
-                            className="-mr-1 inline-flex size-5 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-                          >
-                            <X size={12} />
-                          </button>
-                        </div>
-                      ) : null}
-                      {handoffFiles.length > 0 ? (
-                        <LargeFileHandoffBanner
-                          files={handoffFiles}
-                          onDismiss={() => setHandoffFiles([])}
-                          onKnowledgeBaseCreated={handleKnowledgeBaseCreatedFromHandoff}
+                  <>
+                    <ObservedVisualStateChip sessionKey={state.sessionId ?? null} />
+                    {retrying ? (
+                      <div className="flex items-center gap-2 px-4 pt-3 text-[12.5px]">
+                        <RotateCcw
+                          size={13}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                          className="shrink-0 text-[var(--muted-foreground)]"
                         />
-                      ) : null}
-                    </>
-                  ) : undefined
+                        <span className="shrink-0 font-medium text-[var(--foreground)]">
+                          {t("Retrying this turn")}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[var(--muted-foreground)]">
+                          {t("The earlier attempt stays as a version you can switch back to.")}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={t("Cancel retry")}
+                          onClick={() => setRetryingTurn(null)}
+                          className="-mr-1 inline-flex size-5 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    ) : null}
+                    {handoffFiles.length > 0 ? (
+                      <LargeFileHandoffBanner
+                        files={handoffFiles}
+                        onDismiss={() => setHandoffFiles([])}
+                        onKnowledgeBaseCreated={handleKnowledgeBaseCreatedFromHandoff}
+                      />
+                    ) : null}
+                  </>
                 }
                 inputFooter={
                   state.queuedMessages.length > 0 ? (
