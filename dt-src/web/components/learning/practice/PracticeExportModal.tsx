@@ -109,6 +109,7 @@ export function PracticeExportModal({
   useEffect(() => {
     if (!open) return;
     // R15-LOW-01: Reset transient banners, results & default tab cleanly every time the persistent modal reopens
+    setScope(defaultScope);
     setActiveTab("export");
     setReturnOpen(Boolean(initialOpenReturn));
     setErrorMsg("");
@@ -134,7 +135,7 @@ export function PracticeExportModal({
     return () => {
       active = false;
     };
-  }, [open, initialOpenReturn, effectiveIds, workspaceId]);
+  }, [open, defaultScope, initialOpenReturn, effectiveIds, workspaceId]);
 
   useEffect(() => {
     if (!open) return;

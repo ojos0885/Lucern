@@ -339,6 +339,9 @@ export function ReviewWorkbenchShell() {
   const [starting, setStarting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [exportDefaultScope, setExportDefaultScope] = useState<
+    "mistakes" | "due" | "all"
+  >("mistakes");
   const [exportScopeOverride, setExportScopeOverride] = useState<{
     subjectId?: string;
     moduleId?: string;
@@ -1071,20 +1074,26 @@ export function ReviewWorkbenchShell() {
       action={
         !session && (
           <div className="flex items-center gap-1.5">
-            <Tooltip label={t("export_toolbar_btn", { defaultValue: "导出 / 重做卷" })}>
+            <Tooltip
+              label={t("export_toolbar_btn", { defaultValue: "导出 / 重做卷" })}
+              description={t("export_modal_subtitle")}
+            >
               <button
                 type="button"
                 data-testid="review-open-export-btn"
                 aria-label={t("export_toolbar_btn", { defaultValue: "导出 / 重做卷" })}
                 onClick={() => {
                   setExportScopeOverride(null);
+                  setExportDefaultScope(
+                    (summary?.mistakes ?? 0) > 0 ? "mistakes" : "all",
+                  );
                   setExportInitialReturn(false);
                   setExportOpen(true);
                 }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 text-[12.5px] text-[var(--muted-foreground)] transition-colors hover:bg-muted hover:text-[var(--foreground)]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 text-[12.5px] text-[var(--muted-foreground)] transition-colors motion-reduce:transition-none hover:bg-muted hover:text-[var(--foreground)]"
               >
                 <Download size={14} className="shrink-0 text-[var(--primary)]" />
-                <span className="hidden xl:inline">
+                <span className="hidden md:inline">
                   {t("export_toolbar_btn", { defaultValue: "导出 / 重做卷" })}
                 </span>
               </button>
@@ -1127,6 +1136,9 @@ export function ReviewWorkbenchShell() {
                     onClick={() => {
                       setMoreToolsOpen(false);
                       setExportScopeOverride(null);
+                      setExportDefaultScope(
+                        (summary?.mistakes ?? 0) > 0 ? "mistakes" : "all",
+                      );
                       setExportInitialReturn(true);
                       setExportOpen(true);
                     }}
@@ -1369,6 +1381,12 @@ export function ReviewWorkbenchShell() {
                     }
                     onStartIds={(ids, cramOnly) => startIds(ids, cramOnly)}
                     onOpenImport={() => setImporting(true)}
+                    onOpenExport={() => {
+                      setExportScopeOverride(null);
+                      setExportDefaultScope("all");
+                      setExportInitialReturn(false);
+                      setExportOpen(true);
+                    }}
                     onRefresh={() => {
                       setRevision((v) => v + 1);
                       void refresh({ force: true });
@@ -1401,6 +1419,7 @@ export function ReviewWorkbenchShell() {
                     onInspectEntry={handleInspectEntry}
                     onOpenExport={(params) => {
                       setExportScopeOverride(params);
+                      setExportDefaultScope("mistakes");
                       setExportInitialReturn(false);
                       setExportOpen(true);
                     }}
@@ -1413,6 +1432,12 @@ export function ReviewWorkbenchShell() {
                     <FsrsMemoryBentoSection
                       workspaceId={workspaceScope}
                       subjectId={reviewScope.subjectId || undefined}
+                      onOpenExport={() => {
+                        setExportScopeOverride(null);
+                        setExportDefaultScope("all");
+                        setExportInitialReturn(false);
+                        setExportOpen(true);
+                      }}
                     />
                     <PracticeHistoryTimeline
                       scope={reviewScope}
@@ -1493,6 +1518,7 @@ export function ReviewWorkbenchShell() {
             setExportScopeOverride(null);
           }}
           workspaceId={workspaceScope}
+          defaultScope={exportDefaultScope}
           subjectId={exportScopeOverride?.subjectId ?? (reviewScope.subjectId || undefined)}
           moduleId={exportScopeOverride?.moduleId ?? (reviewScope.moduleId || undefined)}
           initialOpenReturn={exportInitialReturn}

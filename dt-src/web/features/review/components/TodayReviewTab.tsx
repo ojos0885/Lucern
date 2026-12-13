@@ -10,6 +10,7 @@ import {
   Check,
   ChevronDown,
   Clock,
+  Download,
   Library,
   Loader2,
   Palmtree,
@@ -31,6 +32,7 @@ import type {
 } from "@/lib/closed-loop-api";
 import { SemanticCallout } from "@/shared/ui/SemanticCallout";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import Tooltip from "@/shared/ui/Tooltip";
 import { WarmSelect } from "@/shared/ui/WarmSelect";
 import { StagedInboxCallout } from "./StagedInboxCallout";
 import type { ReviewPracticeMode } from "../model/review-scope";
@@ -144,6 +146,7 @@ export interface TodayReviewTabProps {
   onStart: (requestScope?: string, overrideLimit?: number, allowManualOverride?: boolean) => void;
   onStartIds: (ids: number[], cramOnly?: boolean) => void;
   onOpenImport: () => void;
+  onOpenExport?: () => void;
   onRefresh: () => void;
   onSetNotice: (msg: string) => void;
   starting: boolean;
@@ -194,6 +197,7 @@ export function TodayReviewTab({
   onStart,
   onStartIds,
   onOpenImport,
+  onOpenExport,
   onRefresh,
   onSetNotice,
   starting,
@@ -1143,6 +1147,22 @@ export function TodayReviewTab({
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-[12.5px] text-[var(--muted-foreground)]">
         <p>{t("Recall first, then check. Forgotten questions come back in this round.")}</p>
         <div className="flex flex-wrap items-center gap-4">
+          {onOpenExport ? (
+            <Tooltip
+              label={t("export_btn_apkg")}
+              description={t("export_modal_subtitle")}
+            >
+              <button
+                type="button"
+                data-testid="today-free-apkg-export-btn"
+                onClick={onOpenExport}
+                className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[12px] font-medium text-[var(--foreground)] transition-colors motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              >
+                <Download size={13} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+                <span>{t("export_btn_apkg")}</span>
+              </button>
+            </Tooltip>
+          ) : null}
           <Link
             href={scopedUrl(
               "/learning/reading/materials",

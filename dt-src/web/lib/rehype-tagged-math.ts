@@ -21,7 +21,7 @@ type MathNode = {
 };
 
 const EXTENDED_LATEX_RE =
-  /\\(?:begin|end)\s*\{\s*(?:eqnarray|flalign|multline|[A-Za-z]+\*?)\s*\}|\\mbox\s*\{|\\(?:nonumber|notag)\b|\\(?:frac|dfrac|tfrac|sqrt|mathrm|mathbf|mathbb|mathcal|mathfrak|mathscr|boldsymbol|hat|tilde|bar|vec|overline|underline|text|operatorname)\s+\{|\\left\s*\\\{|\\right\s*\\\}|[\d})A-Za-z](?<!\\)%/;
+  /\\(?:begin|end)\s*\{\s*(?:eqnarray|flalign|multline|[A-Za-z]+\*?)\s*\}|\\mbox\s*\{|\\(?:nonumber|notag)\b|\\(?:frac|dfrac|tfrac|sqrt|mathrm|mathbf|mathbb|mathcal|mathfrak|mathscr|boldsymbol|hat|tilde|bar|vec|overline|underline|text|operatorname)\s+\{|\\left\s*\\\{|\\right\s*\\\}|%/;
 const DISPLAY_ONLY_ENV_RE =
   /\\begin\{(?:align|alignedat|alignat|equation|gather|multline|flalign|eqnarray)\*?\}/;
 

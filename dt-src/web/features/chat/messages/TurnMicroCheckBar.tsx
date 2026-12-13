@@ -212,7 +212,7 @@ export function TurnMicroCheckBar({
 
   return (
     <div className={effectiveOverflowOnly ? "contents [&>div:not(:first-child)]:order-last [&>div:not(:first-child)]:w-full" : undefined} data-study-actions="" data-testid="turn-closed-loop-bar">
-      <div className="relative inline-flex max-w-full items-center gap-1.5">
+      <div className="relative inline-flex max-w-full flex-wrap items-center gap-1.5">
         {!effectiveOverflowOnly && (problemPrimary ? (
           <button
             type="button"

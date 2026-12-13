@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   fetchPracticeFsrsBentoAnalytics,
@@ -13,6 +13,7 @@ import { SixMonthConsistencyHeatmap } from "./SixMonthConsistencyHeatmap";
 export interface FsrsMemoryBentoSectionProps {
   workspaceId?: string;
   subjectId?: string;
+  onOpenExport?: () => void;
 }
 
 const MATURITY_ORDER: readonly string[] = [
@@ -53,6 +54,7 @@ function formatShortMonthDay(dateStr: string): string {
 export function FsrsMemoryBentoSection({
   workspaceId = "*",
   subjectId = "",
+  onOpenExport,
 }: FsrsMemoryBentoSectionProps) {
   const { t } = useTranslation();
   const forecastTitleId = useId();
@@ -347,16 +349,44 @@ export function FsrsMemoryBentoSection({
 
   if (!data) return null;
 
+  const portabilityStrip = onOpenExport ? (
+    <div
+      data-testid="memory-bento-apkg-strip"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[12.5px]"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-[var(--foreground)]">
+          {t("Export flashcards (Anki)")}
+        </p>
+        <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
+          {t("export_modal_subtitle")}
+        </p>
+      </div>
+      <button
+        type="button"
+        data-testid="memory-bento-apkg-export-btn"
+        onClick={onOpenExport}
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-primary/35 bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+      >
+        <Download size={13} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+        <span>{t("export_btn_apkg")}</span>
+      </button>
+    </div>
+  ) : null;
+
   if (isEmptyState) {
     return (
-      <div
-        data-testid="memory-bento-empty"
-        className="rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[13px] text-[var(--muted-foreground)]"
-      >
-        {t("reviewBento.emptyState", {
-          defaultValue:
-            "Complete your first graded review card to unlock memory stability trends and your 6-month recall heatmap.",
-        })}
+      <div className="space-y-3">
+        <div
+          data-testid="memory-bento-empty"
+          className="rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[13px] text-[var(--muted-foreground)]"
+        >
+          {t("reviewBento.emptyState", {
+            defaultValue:
+              "Complete your first graded review card to unlock memory stability trends and your 6-month recall heatmap.",
+          })}
+        </div>
+        {portabilityStrip}
       </div>
     );
   }
@@ -913,6 +943,7 @@ export function FsrsMemoryBentoSection({
           </svg>
         </section>
       </div>
+      {portabilityStrip}
     </div>
   );
 }

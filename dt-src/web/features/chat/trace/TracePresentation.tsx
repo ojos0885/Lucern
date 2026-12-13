@@ -32,6 +32,7 @@ import {
 } from "@/components/activity";
 import { MODE_SPEED, MODE_TO_ORB } from "./ActivityOrb";
 import { AnswererMark } from "./AnswererMark";
+import { CodeVerificationBadge } from "./CodeVerificationBadge";
 import type { Answerer } from "./answerer";
 import type {
   TraceDisplayItem,
@@ -1790,6 +1791,11 @@ export function AssistantActivity({
         showMark={showMark}
         className={headerClassName}
         traceBounds={traceBounds}
+      />
+      <CodeVerificationBadge
+        events={events}
+        isStreaming={isStreaming}
+        className={showMark ? "pl-5" : undefined}
       />
       {!open && reasoningMilestones.length > 0 && (
         <ReasoningMilestoneRail

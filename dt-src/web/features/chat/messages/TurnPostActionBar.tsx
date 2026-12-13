@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { BookOpen, Compass, Lightbulb, Scale } from "lucide-react";
+import { BookOpen, Compass, Lightbulb, Scale, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type {
   PedagogyTurnClientConfig,
@@ -60,6 +60,7 @@ export interface TurnPostActionBarProps {
 }
 
 const MIN_SUBSTANTIVE_LENGTH = 120;
+const MIN_ADAPTIVE_CAPSULE_LENGTH = 60;
 
 export function TurnPostActionBar({
   userPrompt,
@@ -111,6 +112,85 @@ export function TurnPostActionBar({
   };
 
   const hasActionHandler = Boolean(onPedagogyAction || onSendFollowup);
+
+  const showAdaptiveCapsules =
+    isLastAssistant &&
+    hasActionHandler &&
+    !compactActions &&
+    cleanAnswer.length >= MIN_ADAPTIVE_CAPSULE_LENGTH &&
+    cleanAnswer.length < MIN_SUBSTANTIVE_LENGTH &&
+    capability !== "mastery_path" &&
+    capability !== "video_lesson" &&
+    !hasMasteryQuestion &&
+    turnPedagogyMeta?.stage !== "feynman_invite" &&
+    turnPedagogyMeta?.one_bite_has_more !== true;
+
+  const renderAdaptiveCapsules = (hasSiblingMainBar: boolean) => {
+    if (!showAdaptiveCapsules) return null;
+    const paceDelta = turnPedagogyMeta?.pace_delta ?? 0;
+    const capsules = [
+      {
+        id: "simpler" as const,
+        label: t("Explain more simply"),
+        prompt: t("cognitive.paceSimplerPrompt"),
+        pedagogyTurn:
+          paceDelta > -2
+            ? ({ pace_delta_step: -1 } as PedagogyTurnWithExplanationMove)
+            : ({ explanation_move: "plain_analogy" } as PedagogyTurnWithExplanationMove),
+        icon: Lightbulb,
+      },
+      {
+        id: "deeper" as const,
+        label: t("Go deeper"),
+        prompt: t(
+          "Please go one step deeper into the underlying mechanism, boundary conditions, and common pitfalls.",
+        ),
+        pedagogyTurn: {} as PedagogyTurnWithExplanationMove,
+        icon: Compass,
+      },
+      {
+        id: "analogy" as const,
+        label: t("cognitive.lensAnalogyBtn"),
+        prompt: t("cognitive.lensAnalogyPrompt"),
+        pedagogyTurn: {
+          cognitive_lens: "analogy",
+          explanation_move: "plain_analogy",
+          lens_selection_excerpt: cleanAnswer.slice(0, 1200),
+        } as PedagogyTurnWithExplanationMove,
+        icon: Sparkles,
+      },
+    ];
+    return (
+      <div
+        data-study-actions=""
+        data-testid="adaptive-followup-capsules"
+        role="group"
+        aria-label={t("Guided learning actions")}
+        className={
+          hasSiblingMainBar
+            ? "mt-1.5 flex flex-wrap items-center gap-1.5"
+            : "mt-2.5 flex flex-wrap items-center gap-1.5"
+        }
+      >
+        {capsules.map(({ id, label, prompt, pedagogyTurn, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            data-testid={`adaptive-capsule-${id}`}
+            onClick={() => dispatchAction(prompt, pedagogyTurn)}
+            className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            <Icon
+              size={12.5}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--primary)]"
+            />
+            <span className="break-words">{label}</span>
+          </button>
+        ))}
+      </div>
+    );
+  };
 
   const showRefinementChips =
     isLastAssistant &&
@@ -304,7 +384,7 @@ export function TurnPostActionBar({
 
     const showMainBar = showMicroCheck || showPaceControls;
 
-    if (!showMainBar && !showRefinementChips) {
+    if (!showMainBar && !showRefinementChips && !showAdaptiveCapsules) {
       return null;
     }
 
@@ -317,7 +397,7 @@ export function TurnPostActionBar({
         data-testid="guided-followup-bar"
         role="group"
         aria-label={t("cognitive.paceBarAria")}
-        className="inline-flex min-w-0 items-center gap-1.5"
+        className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
       >
         <Tooltip
           label={t("cognitive.paceSimpler")}
@@ -367,6 +447,22 @@ export function TurnPostActionBar({
             <span className="break-words">{t("cognitive.paceTighter")}</span>
           </button>
         </Tooltip>
+        <button
+          type="button"
+          data-testid="followup-go-deeper-btn"
+          onClick={() =>
+            dispatchAction(
+              t(
+                "Please go one step deeper into the underlying mechanism, boundary conditions, and common pitfalls.",
+              ),
+              {},
+            )
+          }
+          className="inline-flex min-h-7 min-w-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+        >
+          <Compass size={12.5} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+          <span className="break-words">{t("Go deeper")}</span>
+        </button>
       </div>
     ) : null;
 
@@ -431,6 +527,7 @@ export function TurnPostActionBar({
           </div>
         ) : null}
         {renderRefinementBar(showMainBar)}
+        {renderAdaptiveCapsules(showMainBar)}
       </>
     );
   }
@@ -450,7 +547,7 @@ export function TurnPostActionBar({
 
   const showMainBar = showMicroCheck || showFollowupPills;
 
-  if (!showMainBar && !showRefinementChips) {
+  if (!showMainBar && !showRefinementChips && !showAdaptiveCapsules) {
     return null;
   }
 
@@ -459,7 +556,7 @@ export function TurnPostActionBar({
       data-testid="guided-followup-bar"
       role="group"
       aria-label={t("Guided learning actions")}
-      className="inline-flex min-w-0 items-center gap-1.5"
+      className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
     >
       <button
         type="button"
@@ -522,6 +619,7 @@ export function TurnPostActionBar({
         </div>
       ) : null}
       {renderRefinementBar(showMainBar)}
+      {renderAdaptiveCapsules(showMainBar)}
     </>
   );
 }
