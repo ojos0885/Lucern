@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -28,6 +29,7 @@ import {
   toRectLike,
 } from "@/shared/ui/floating-collision";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { OverlayDepth } from "@/shared/ui/overlay-stack";
 import type { TooltipSide } from "@/shared/ui/tooltip-position";
 
 export interface EmbeddedMathBlankScaffoldProps {
@@ -66,8 +68,8 @@ interface BlankDropdownProps {
   value: string;
   status: BlankCellStatus;
   disabled: boolean;
-  onSelect: (value: string) => void;
-  onAdvanceNext: () => void;
+  onSelect: (value: string, moveNext?: boolean) => void;
+  onAdvanceNext: (currentValue?: string) => void;
   registerTrigger: (node: HTMLButtonElement | HTMLInputElement | null) => void;
 }
 
@@ -82,6 +84,7 @@ function EmbeddedBlankDropdown({
   registerTrigger,
 }: BlankDropdownProps) {
   const { t } = useTranslation();
+  const depth = useContext(OverlayDepth);
   const listboxId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -118,16 +121,14 @@ function EmbeddedBlankDropdown({
 
   const commitOption = useCallback(
     (option: MathBlankOption, moveNext = false) => {
-      onSelect(option.value);
+      onSelect(option.value, moveNext);
       setOpen(false);
       flashKeycapEcho(triggerRef.current);
-      if (moveNext) {
-        requestAnimationFrame(() => onAdvanceNext());
-      } else {
+      if (!moveNext) {
         requestAnimationFrame(() => triggerRef.current?.focus());
       }
     },
-    [onAdvanceNext, onSelect],
+    [onSelect],
   );
 
   useLayoutEffect(() => {
@@ -152,7 +153,15 @@ function EmbeddedBlankDropdown({
         margin: 8,
         avoidRects: collectProtectedSubmitRects(menu),
       });
-      setMenuPos(placed);
+      setMenuPos((prev) =>
+        prev &&
+        prev.left === placed.left &&
+        prev.top === placed.top &&
+        prev.side === placed.side &&
+        prev.maxHeight === placed.maxHeight
+          ? prev
+          : placed,
+      );
     };
     updatePosition();
     window.addEventListener("resize", updatePosition);
@@ -192,6 +201,10 @@ function EmbeddedBlankDropdown({
       return;
     }
 
+    if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -264,7 +277,7 @@ function EmbeddedBlankDropdown({
             if (event.key === "Enter") {
               event.preventDefault();
               event.stopPropagation();
-              onAdvanceNext();
+              onAdvanceNext(event.currentTarget.value);
             }
           }}
           className={`min-h-[36px] w-[104px] max-w-[168px] rounded-[var(--dt-radius-md)] border px-2.5 py-1 text-[13.5px] font-medium text-[var(--foreground)] transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-65 ${toneClass}`}
@@ -334,7 +347,7 @@ function EmbeddedBlankDropdown({
                     }
                   : { position: "fixed", left: -9999, top: -9999 }
               }
-              className="z-popover min-w-[136px] max-w-[260px] overflow-y-auto overscroll-contain rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1 text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+              className={`${depth ? "z-modal-popover" : "z-popover"} min-w-[136px] max-w-[260px] overflow-y-auto overscroll-contain rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1 text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]`}
             >
               {safeOptions.map((opt, optIdx) => {
                 const isSelected = opt.value === value;
@@ -351,7 +364,7 @@ function EmbeddedBlankDropdown({
                     }}
                     onMouseEnter={() => setActiveIndex(optIdx)}
                     onClick={() => commitOption(opt, false)}
-                    className={`flex min-h-[34px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13.5px] transition-colors duration-micro ease-standard motion-reduce:transition-none ${
+                    className={`flex min-h-[34px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13.5px] transition-colors duration-short ease-standard motion-reduce:transition-none ${
                       isSelected
                         ? "bg-[var(--accent)] font-semibold text-[var(--accent-foreground)]"
                         : isActive
@@ -411,11 +424,10 @@ export function EmbeddedMathBlankScaffold({
   const { t } = useTranslation();
   const slots = useMemo(() => collectBlankSlots(spec), [spec]);
   const triggerRefs = useRef<Array<HTMLButtonElement | HTMLInputElement | null>>([]);
-  const slotIndexById = useMemo(() => {
-    const map = new Map<string, number>();
-    slots.forEach((slot, index) => map.set(slot.id, index));
-    return map;
-  }, [slots]);
+  const onCompleteSubmitRef = useRef(onCompleteSubmit);
+  useEffect(() => {
+    onCompleteSubmitRef.current = onCompleteSubmit;
+  }, [onCompleteSubmit]);
 
   const safeValues = useMemo(
     () => (values && typeof values === "object" ? values : {}),
@@ -427,27 +439,57 @@ export function EmbeddedMathBlankScaffold({
       slots.filter((slot) => Boolean((safeValues[slot.id] ?? "").trim())).length,
     [slots, safeValues],
   );
-  const allFilled = slots.length > 0 && filledCount === slots.length;
+
+  const advanceFromSlot = useCallback(
+    (currentIdx: number, nextValues: Record<string, string>) => {
+      // Prefer the next unfilled slot (wrapping if earlier slots are still empty),
+      // or focus the next slot in reading order; if all slots are filled, submit cleanly
+      // via the latest callback ref after React flushes `onChange`.
+      for (let offset = 1; offset < slots.length; offset += 1) {
+        const candidateIdx = (currentIdx + offset) % slots.length;
+        const candidateSlot = slots[candidateIdx];
+        if (candidateSlot && !(nextValues[candidateSlot.id] ?? "").trim()) {
+          requestAnimationFrame(() => triggerRefs.current[candidateIdx]?.focus());
+          return;
+        }
+      }
+      const allNowFilled =
+        slots.length > 0 &&
+        slots.every((slot) => Boolean((nextValues[slot.id] ?? "").trim()));
+      if (allNowFilled && onCompleteSubmitRef.current) {
+        requestAnimationFrame(() => {
+          onCompleteSubmitRef.current?.();
+        });
+        return;
+      }
+      const nextIdx = currentIdx + 1;
+      if (nextIdx < slots.length) {
+        requestAnimationFrame(() => triggerRefs.current[nextIdx]?.focus());
+      }
+    },
+    [slots],
+  );
 
   const handleSelectSlot = useCallback(
-    (slotId: string, nextVal: string) => {
-      onChange({ ...safeValues, [slotId]: nextVal });
+    (slotId: string, slotIdx: number, nextVal: string, moveNext = false) => {
+      const nextValues = { ...safeValues, [slotId]: nextVal };
+      onChange(nextValues);
+      if (moveNext) {
+        advanceFromSlot(slotIdx, nextValues);
+      }
     },
-    [onChange, safeValues],
+    [advanceFromSlot, onChange, safeValues],
   );
 
   const focusNextBlank = useCallback(
-    (currentIdx: number) => {
-      const nextIdx = currentIdx + 1;
-      if (nextIdx < slots.length) {
-        triggerRefs.current[nextIdx]?.focus();
-        return;
-      }
-      if (allFilled && onCompleteSubmit) {
-        onCompleteSubmit();
-      }
+    (currentIdx: number, slotId: string, currentVal?: string) => {
+      const nextValues =
+        currentVal !== undefined
+          ? { ...safeValues, [slotId]: currentVal }
+          : { ...safeValues };
+      advanceFromSlot(currentIdx, nextValues);
     },
-    [allFilled, onCompleteSubmit, slots.length],
+    [advanceFromSlot, safeValues],
   );
 
   const isStructurallyValid =
@@ -541,135 +583,151 @@ export function EmbeddedMathBlankScaffold({
         </span>
       </div>
 
-      {spec.kind === "formula" ? (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5 overflow-x-auto py-1 text-[16px] leading-relaxed text-[var(--foreground)]">
-          {spec.segments.map((seg, idx) => {
-            if (!seg || typeof seg !== "object") return null;
-            if (seg.type === "math") {
+      {spec.kind === "formula" ? (() => {
+        let blankOccurrence = 0;
+        return (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5 overflow-x-auto py-1 text-[16px] leading-relaxed text-[var(--foreground)]">
+            {spec.segments.map((seg, idx) => {
+              if (!seg || typeof seg !== "object") return null;
+              if (seg.type === "math") {
+                return (
+                  <span key={`math-${idx}`} className="inline-flex items-center">
+                    <InlineMathText
+                      text={formatMathToken(typeof seg.latex === "string" ? seg.latex : "")}
+                      inlineDisplayMath
+                    />
+                  </span>
+                );
+              }
+              if (seg.type === "text") {
+                return (
+                  <span key={`text-${idx}`} className="text-[14px]">
+                    {typeof seg.text === "string" ? seg.text : ""}
+                  </span>
+                );
+              }
+              if (!seg.slot?.id) return null;
+              const slotIdx = blankOccurrence;
+              blankOccurrence += 1;
               return (
-                <span key={`math-${idx}`} className="inline-flex items-center">
-                  <InlineMathText
-                    text={formatMathToken(typeof seg.latex === "string" ? seg.latex : "")}
-                    inlineDisplayMath
-                  />
-                </span>
+                <EmbeddedBlankDropdown
+                  key={`${seg.slot.id}-${idx}`}
+                  slot={seg.slot}
+                  slotIndex={slotIdx}
+                  value={safeValues[seg.slot.id] ?? ""}
+                  status={statuses?.[seg.slot.id] ?? "idle"}
+                  disabled={disabled}
+                  onSelect={(val, moveNext) =>
+                    handleSelectSlot(seg.slot.id, slotIdx, val, moveNext)
+                  }
+                  onAdvanceNext={(curVal) =>
+                    focusNextBlank(slotIdx, seg.slot.id, curVal)
+                  }
+                  registerTrigger={(node) => {
+                    triggerRefs.current[slotIdx] = node;
+                  }}
+                />
               );
-            }
-            if (seg.type === "text") {
-              return (
-                <span key={`text-${idx}`} className="text-[14px]">
-                  {typeof seg.text === "string" ? seg.text : ""}
-                </span>
-              );
-            }
-            if (!seg.slot?.id) return null;
-            const slotIdx = slotIndexById.get(seg.slot.id) ?? 0;
-            return (
-              <EmbeddedBlankDropdown
-                key={seg.slot.id}
-                slot={seg.slot}
-                slotIndex={slotIdx}
-                value={safeValues[seg.slot.id] ?? ""}
-                status={statuses?.[seg.slot.id] ?? "idle"}
-                disabled={disabled}
-                onSelect={(val) => handleSelectSlot(seg.slot.id, val)}
-                onAdvanceNext={() => focusNextBlank(slotIdx)}
-                registerTrigger={(node) => {
-                  triggerRefs.current[slotIdx] = node;
-                }}
-              />
-            );
-          })}
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3 overflow-x-auto py-1.5 text-[16px] text-[var(--foreground)]">
-          {spec.prefixLatex ? (
-            <span className="shrink-0">
-              <InlineMathText
-                text={formatMathToken(spec.prefixLatex)}
-                inlineDisplayMath
-              />
-            </span>
-          ) : null}
+            })}
+          </div>
+        );
+      })() : (() => {
+        let blankOccurrence = 0;
+        return (
+          <div className="flex flex-wrap items-center gap-3 overflow-x-auto py-1.5 text-[16px] text-[var(--foreground)]">
+            {spec.prefixLatex ? (
+              <span className="shrink-0">
+                <InlineMathText
+                  text={formatMathToken(spec.prefixLatex)}
+                  inlineDisplayMath
+                />
+              </span>
+            ) : null}
 
-          <div
-            role="group"
-            aria-label={t("mathScaffold.matrixGroupAria")}
-            className="inline-flex items-stretch"
-          >
-            <span
-              aria-hidden="true"
-              className={`w-2.5 shrink-0 ${bracketLeftClass}`}
-            />
             <div
-              className="grid gap-2 px-2.5 py-1.5"
-              style={{
-                gridTemplateColumns: `repeat(${Math.max(
-                  1,
-                  ...spec.rows.map((r) => (Array.isArray(r) ? r.length : 0)),
-                )}, minmax(72px, auto))`,
-              }}
+              role="group"
+              aria-label={t("mathScaffold.matrixGroupAria")}
+              className="inline-flex items-stretch"
             >
-              {spec.rows.map((row, rIdx) =>
-                Array.isArray(row)
-                  ? row.map((cell, cIdx) => {
-                      if (!cell || typeof cell !== "object") {
-                        return <div key={`empty-${rIdx}-${cIdx}`} className="min-h-[36px]" />;
-                      }
-                      if (cell.type === "fixed") {
+              <span
+                aria-hidden="true"
+                className={`w-2.5 shrink-0 ${bracketLeftClass}`}
+              />
+              <div
+                className="grid gap-2 px-2.5 py-1.5"
+                style={{
+                  gridTemplateColumns: `repeat(${Math.max(
+                    1,
+                    ...spec.rows.map((r) => (Array.isArray(r) ? r.length : 0)),
+                  )}, minmax(72px, auto))`,
+                }}
+              >
+                {spec.rows.map((row, rIdx) =>
+                  Array.isArray(row)
+                    ? row.map((cell, cIdx) => {
+                        if (!cell || typeof cell !== "object") {
+                          return <div key={`empty-${rIdx}-${cIdx}`} className="min-h-[36px]" />;
+                        }
+                        if (cell.type === "fixed") {
+                          return (
+                            <div
+                              key={`fixed-${rIdx}-${cIdx}`}
+                              className="flex min-h-[36px] items-center justify-center rounded-[var(--dt-radius-md)] bg-[var(--card)] px-2.5 py-1 text-[15px]"
+                            >
+                              <InlineMathText
+                                text={formatMathToken(typeof cell.latex === "string" ? cell.latex : "")}
+                                inlineDisplayMath
+                              />
+                            </div>
+                          );
+                        }
+                        if (!cell.slot?.id) return null;
+                        const slotIdx = blankOccurrence;
+                        blankOccurrence += 1;
                         return (
                           <div
-                            key={`fixed-${rIdx}-${cIdx}`}
-                            className="flex min-h-[36px] items-center justify-center rounded-[var(--dt-radius-md)] bg-[var(--card)] px-2.5 py-1 text-[15px]"
+                            key={`${cell.slot.id}-${rIdx}-${cIdx}`}
+                            className="flex items-center justify-center"
                           >
-                            <InlineMathText
-                              text={formatMathToken(typeof cell.latex === "string" ? cell.latex : "")}
-                              inlineDisplayMath
+                            <EmbeddedBlankDropdown
+                              slot={cell.slot}
+                              slotIndex={slotIdx}
+                              value={safeValues[cell.slot.id] ?? ""}
+                              status={statuses?.[cell.slot.id] ?? "idle"}
+                              disabled={disabled}
+                              onSelect={(val, moveNext) =>
+                                handleSelectSlot(cell.slot.id, slotIdx, val, moveNext)
+                              }
+                              onAdvanceNext={(curVal) =>
+                                focusNextBlank(slotIdx, cell.slot.id, curVal)
+                              }
+                              registerTrigger={(node) => {
+                                triggerRefs.current[slotIdx] = node;
+                              }}
                             />
                           </div>
                         );
-                      }
-                      if (!cell.slot?.id) return null;
-                      const slotIdx = slotIndexById.get(cell.slot.id) ?? 0;
-                      return (
-                        <div
-                          key={cell.slot.id}
-                          className="flex items-center justify-center"
-                        >
-                          <EmbeddedBlankDropdown
-                            slot={cell.slot}
-                            slotIndex={slotIdx}
-                            value={safeValues[cell.slot.id] ?? ""}
-                            status={statuses?.[cell.slot.id] ?? "idle"}
-                            disabled={disabled}
-                            onSelect={(val) => handleSelectSlot(cell.slot.id, val)}
-                            onAdvanceNext={() => focusNextBlank(slotIdx)}
-                            registerTrigger={(node) => {
-                              triggerRefs.current[slotIdx] = node;
-                            }}
-                          />
-                        </div>
-                      );
-                    })
-                  : null,
-              )}
-            </div>
-            <span
-              aria-hidden="true"
-              className={`w-2.5 shrink-0 ${bracketRightClass}`}
-            />
-          </div>
-
-          {spec.suffixLatex ? (
-            <span className="shrink-0">
-              <InlineMathText
-                text={formatMathToken(spec.suffixLatex)}
-                inlineDisplayMath
+                      })
+                    : null,
+                )}
+              </div>
+              <span
+                aria-hidden="true"
+                className={`w-2.5 shrink-0 ${bracketRightClass}`}
               />
-            </span>
-          ) : null}
-        </div>
-      )}
+            </div>
+
+            {spec.suffixLatex ? (
+              <span className="shrink-0">
+                <InlineMathText
+                  text={formatMathToken(spec.suffixLatex)}
+                  inlineDisplayMath
+                />
+              </span>
+            ) : null}
+          </div>
+        );
+      })()}
 
       <p className="text-xs text-[var(--muted-foreground)]">
         {t("mathScaffold.keyboardHint")}

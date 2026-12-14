@@ -38,7 +38,8 @@ export function AnchoredMenu({
     left: number;
     top: number;
     side: TooltipSide;
-  }>({ left: -9999, top: -9999, side });
+    maxHeight: number | null;
+  }>({ left: -9999, top: -9999, side, maxHeight: null });
 
   useLayoutEffect(() => {
     const trigger = anchor.current;
@@ -61,12 +62,14 @@ export function AnchoredMenu({
         margin: 8,
         avoidRects: collectProtectedSubmitRects(panel),
       });
+      const nextMaxH = Math.min(384, placed.maxHeight);
       setLayout((prev) =>
         prev.left === placed.left &&
         prev.top === placed.top &&
-        prev.side === placed.side
+        prev.side === placed.side &&
+        prev.maxHeight === nextMaxH
           ? prev
-          : { left: placed.left, top: placed.top, side: placed.side },
+          : { left: placed.left, top: placed.top, side: placed.side, maxHeight: nextMaxH },
       );
     };
     position();
@@ -93,7 +96,11 @@ export function AnchoredMenu({
       data-study-actions=""
       data-snip-action-bar={snipBar ? "true" : undefined}
       data-testid={testId}
-      style={{ left: `${layout.left}px`, top: `${layout.top}px` }}
+      style={{
+        left: `${layout.left}px`,
+        top: `${layout.top}px`,
+        ...(layout.maxHeight !== null ? { maxHeight: `${layout.maxHeight}px` } : {}),
+      }}
       className={`fixed ${depth ? "z-modal-popover" : "z-popover"} grid max-h-[min(65vh,24rem)] max-w-[calc(100vw-1rem)] overflow-auto overscroll-contain rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-raised)] ${className}`}
     >
       {children}

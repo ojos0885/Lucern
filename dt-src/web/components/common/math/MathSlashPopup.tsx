@@ -35,7 +35,11 @@ export function MathSlashPopup({
   const localRef = useRef<HTMLDivElement | null>(null);
   const activeRef = popupRef ?? localRef;
   const preferredSide: TooltipSide = placement === "below" ? "bottom" : "top";
-  const [resolvedSide, setResolvedSide] = useState<TooltipSide>(preferredSide);
+  const [layout, setLayout] = useState<{
+    side: TooltipSide;
+    maxListHeight: number;
+    leftOffset: number;
+  }>({ side: preferredSide, maxListHeight: 240, leftOffset: 0 });
 
   useLayoutEffect(() => {
     const el = activeRef.current;
@@ -44,10 +48,11 @@ export function MathSlashPopup({
     const updateSide = () => {
       const anchorRect = toRectLike(parent.getBoundingClientRect());
       const box = el.getBoundingClientRect();
+      const panelW = box.width || 310;
       const placed = computeSafeFloatingPosition({
         anchor: anchorRect,
         panel: {
-          width: box.width || 310,
+          width: panelW,
           height: box.height || 220,
           minHeight: 120,
         },
@@ -62,7 +67,15 @@ export function MathSlashPopup({
         placed.side === "bottom" || placed.side === "top"
           ? placed.side
           : preferredSide;
-      setResolvedSide((prev) => (prev === nextSide ? prev : nextSide));
+      const nextMaxListHeight = Math.min(240, Math.max(88, placed.maxHeight - 36));
+      const nextLeftOffset = Math.round(placed.left - anchorRect.left);
+      setLayout((prev) =>
+        prev.side === nextSide &&
+        prev.maxListHeight === nextMaxListHeight &&
+        prev.leftOffset === nextLeftOffset
+          ? prev
+          : { side: nextSide, maxListHeight: nextMaxListHeight, leftOffset: nextLeftOffset },
+      );
     };
     updateSide();
     window.addEventListener("resize", updateSide);
@@ -80,10 +93,11 @@ export function MathSlashPopup({
       ref={activeRef}
       data-math-slash-popup="true"
       data-math-floating=""
-      data-side={resolvedSide}
+      data-side={layout.side}
       data-align="start"
+      style={layout.leftOffset !== 0 ? { left: `${layout.leftOffset}px` } : undefined}
       className={`absolute left-0 z-popover ${
-        resolvedSide === "bottom" ? "top-full mt-1.5" : "bottom-full mb-2"
+        layout.side === "bottom" ? "top-full mt-1.5" : "bottom-full mb-2"
       }`}
     >
       <div
@@ -98,7 +112,10 @@ export function MathSlashPopup({
           </span>
           <span className="font-mono text-[10px]">{"Tab / Enter"}</span>
         </div>
-        <div className="max-h-[240px] overflow-y-auto">
+        <div
+          className="overflow-y-auto"
+          style={{ maxHeight: `${layout.maxListHeight}px` }}
+        >
           {matches.map((item, index) => {
             const active = index === activeIndex;
             return (

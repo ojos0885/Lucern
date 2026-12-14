@@ -354,7 +354,11 @@ export function AdaptivePlacementDialog({
       busy={busy}
       size="lg"
     >
-      <div className="space-y-4" data-testid="stem-adaptive-placement-dialog">
+      <div
+        className="space-y-4"
+        data-testid="stem-adaptive-placement-dialog"
+        data-untimed="true"
+      >
         {error ? (
           <SemanticCallout tone="danger">{error}</SemanticCallout>
         ) : null}
@@ -416,6 +420,9 @@ export function AdaptivePlacementDialog({
                   })}
                 </span>
               </div>
+              <p className="text-xs leading-5 text-[var(--muted-foreground)]">
+                {t("placement.calmReassuranceLine")}
+              </p>
               <div
                 role="progressbar"
                 aria-valuemin={0}
@@ -485,7 +492,7 @@ export function AdaptivePlacementDialog({
                 aria-label={t("pedagogy.stem.placement.optionsLabel")}
                 className="space-y-2"
               >
-                {optionEntries.map(([letter, text]) => {
+                {optionEntries.map(([letter, text], optIdx) => {
                   const chosen = selectedChoice === letter;
                   return (
                     <button
@@ -494,6 +501,8 @@ export function AdaptivePlacementDialog({
                       role="radio"
                       aria-checked={chosen}
                       disabled={busy}
+                      data-liquid-control="button"
+                      data-placement-choice-idx={optIdx}
                       data-testid={`stem-placement-option-${letter}`}
                       onClick={() => setSelectedChoice(letter)}
                       className={`flex min-h-[44px] w-full items-start gap-3 rounded-[var(--dt-radius-lg)] border px-3.5 py-2.5 text-left text-[14px] leading-6 transition-[border-color,background-color] duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
@@ -508,6 +517,14 @@ export function AdaptivePlacementDialog({
                       <span className="min-w-0 flex-1">
                         <InlineMathText text={text} inlineDisplayMath />
                       </span>
+                      {optIdx < 4 ? (
+                        <kbd
+                          aria-hidden="true"
+                          className="mt-0.5 hidden shrink-0 rounded border border-[var(--border)] bg-[var(--background)] px-1.5 py-0.5 font-sans text-xs tabular-nums text-[var(--muted-foreground)] sm:inline-block"
+                        >
+                          {optIdx + 1}
+                        </kbd>
+                      ) : null}
                     </button>
                   );
                 })}

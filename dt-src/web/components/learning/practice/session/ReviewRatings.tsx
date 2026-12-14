@@ -184,7 +184,11 @@ export function ReviewRatings({
                 data-testid="objective-rate-hard"
                 disabled={busy || conflict}
                 onClick={() => void rate('hard', false, true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition hover:border-warning/50 hover:bg-warning-surface disabled:opacity-40"
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium hover:border-warning/50 hover:bg-warning-surface ${
+                  optimisticRating === 'hard'
+                    ? 'border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)] disabled:opacity-90'
+                    : 'border-border bg-background text-foreground disabled:opacity-40'
+                }`}
               >
                 <span>{t('Hard')}</span>
                 <kbd className="hidden rounded border border-border/80 bg-muted/60 px-1 py-0.5 font-mono text-xs text-muted-foreground sm:inline-block">
@@ -201,7 +205,9 @@ export function ReviewRatings({
                 data-optimistic-selected={optimisticRating === 'good' ? 'true' : undefined}
                 disabled={busy || conflict}
                 onClick={() => void rate('good')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-40"
+                className={`inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground ${
+                  optimisticRating === 'good' ? 'disabled:opacity-90' : 'disabled:opacity-40'
+                }`}
               >
                 <span>{t('Mastered · Next question')}</span>
               </button>
@@ -215,7 +221,11 @@ export function ReviewRatings({
                 data-testid="objective-rate-easy"
                 disabled={busy || conflict}
                 onClick={() => void rate('easy', false, true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition hover:border-success/50 hover:bg-success-surface disabled:opacity-40"
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium hover:border-success/50 hover:bg-success-surface ${
+                  optimisticRating === 'easy'
+                    ? 'border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)] disabled:opacity-90'
+                    : 'border-border bg-background text-foreground disabled:opacity-40'
+                }`}
               >
                 <span>{t('Easy')}</span>
                 <kbd className="hidden rounded border border-border/80 bg-muted/60 px-1 py-0.5 font-mono text-xs text-muted-foreground sm:inline-block">
@@ -233,7 +243,9 @@ export function ReviewRatings({
               data-optimistic-selected={optimisticRating === 'again' ? 'true' : undefined}
               disabled={busy || conflict}
               onClick={() => void rate('again')}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-40"
+              className={`rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground ${
+                optimisticRating === 'again' ? 'disabled:opacity-90' : 'disabled:opacity-40'
+              }`}
             >
               {transferVerdict === 'illusion_caught'
                 ? t('closedLoop.illusionForcedRetry')
@@ -266,10 +278,10 @@ export function ReviewRatings({
                   (!!submission.current && submission.current.rating !== rating.value)
                 }
                 onClick={() => void rate(rating.value, false, true)}
-                className={`rounded-xl border p-3 text-left transition hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-35 ${
+                className={`rounded-xl border p-3 text-left hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed ${
                   optimisticRating === rating.value
-                    ? 'border-[var(--primary)] bg-[var(--accent)]'
-                    : 'border-border'
+                    ? 'border-[var(--primary)] bg-[var(--accent)] disabled:opacity-90'
+                    : 'border-border disabled:opacity-35'
                 }`}
               >
                 <span className="flex items-center justify-between gap-1.5">

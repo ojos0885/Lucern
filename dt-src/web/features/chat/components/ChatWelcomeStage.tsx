@@ -138,6 +138,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
       ) : null}
       {needsModelSetup && !dismissed ? (
         <FirstRunModelWizard
+          initialTab={wizardReopenSignal > 0 ? "apikey" : undefined}
           onReady={() => {
             handleDismiss();
             onModelReady?.();

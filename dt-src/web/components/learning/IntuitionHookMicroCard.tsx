@@ -174,12 +174,14 @@ export function IntuitionHookMicroCard({
                 }`}
               >
                 <span className="min-w-0 flex-1">{t(opt.labelKey)}</span>
-                <kbd
-                  aria-hidden="true"
-                  className="hidden shrink-0 rounded border border-[var(--border)] bg-[var(--background)] px-1.5 py-0.5 font-sans text-xs tabular-nums text-[var(--muted-foreground)] sm:inline-block"
-                >
-                  {idx + 1}
-                </kbd>
+                {enableHotkeys ? (
+                  <kbd
+                    aria-hidden="true"
+                    className="hidden shrink-0 rounded border border-[var(--border)] bg-[var(--background)] px-1.5 py-0.5 font-sans text-xs tabular-nums text-[var(--muted-foreground)] sm:inline-block"
+                  >
+                    {idx + 1}
+                  </kbd>
+                ) : null}
               </button>
             );
           })}

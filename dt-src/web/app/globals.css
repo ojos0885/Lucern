@@ -920,10 +920,14 @@
     transform-origin: bottom center;
   }
   [data-anchored-menu][data-side="top"][data-align="start"],
+  [data-snip-action-bar][data-side="top"][data-align="start"],
+  [data-annotation-popover][data-side="top"][data-align="start"],
   [data-math-floating][data-side="top"][data-align="start"] {
     transform-origin: bottom left;
   }
   [data-anchored-menu][data-side="top"][data-align="end"],
+  [data-snip-action-bar][data-side="top"][data-align="end"],
+  [data-annotation-popover][data-side="top"][data-align="end"],
   [data-math-floating][data-side="top"][data-align="end"] {
     transform-origin: bottom right;
   }
@@ -934,18 +938,26 @@
     transform-origin: top center;
   }
   [data-anchored-menu][data-side="bottom"][data-align="start"],
+  [data-snip-action-bar][data-side="bottom"][data-align="start"],
+  [data-annotation-popover][data-side="bottom"][data-align="start"],
   [data-math-floating][data-side="bottom"][data-align="start"] {
     transform-origin: top left;
   }
   [data-anchored-menu][data-side="bottom"][data-align="end"],
+  [data-snip-action-bar][data-side="bottom"][data-align="end"],
+  [data-annotation-popover][data-side="bottom"][data-align="end"],
   [data-math-floating][data-side="bottom"][data-align="end"] {
     transform-origin: top right;
   }
   [data-anchored-menu][data-side="left"],
+  [data-snip-action-bar][data-side="left"],
+  [data-annotation-popover][data-side="left"],
   [data-math-floating][data-side="left"] {
     transform-origin: right center;
   }
   [data-anchored-menu][data-side="right"],
+  [data-snip-action-bar][data-side="right"],
+  [data-annotation-popover][data-side="right"],
   [data-math-floating][data-side="right"] {
     transform-origin: left center;
   }

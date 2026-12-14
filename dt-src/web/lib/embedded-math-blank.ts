@@ -265,12 +265,18 @@ export function evaluateBlankScaffoldLocally(
  * Tolerates partial weak-model outputs where some slots lack choices (those
  * slots smoothly degrade to inline text inputs while valid slots stay dropdowns).
  */
-export function detectEmbeddedScaffoldFromStep(step: {
-  prompt_zh: string;
-  prompt_en?: string;
-  options?: string[] | Record<string, string>;
-}): EmbeddedMathBlankSpec | null {
-  const prompt = step.prompt_zh || step.prompt_en || "";
+export function detectEmbeddedScaffoldFromStep(
+  step: {
+    prompt_zh: string;
+    prompt_en?: string;
+    options?: string[] | Record<string, string>;
+  },
+  language: "zh" | "en" = "zh",
+): EmbeddedMathBlankSpec | null {
+  const prompt =
+    language === "en"
+      ? step.prompt_en || step.prompt_zh || ""
+      : step.prompt_zh || step.prompt_en || "";
   if (!/\{\{\s*[\w-]+\s*\}\}/.test(prompt)) return null;
   if (!step.options || Array.isArray(step.options)) return null;
   const entries = Object.entries(step.options);

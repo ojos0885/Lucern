@@ -624,6 +624,7 @@ export function PdfSnipActions({
           data-testid="pdf-area-snip-bar"
           data-snip-action-bar="true"
           data-side={resolvedBar.side}
+          data-align="start"
           style={{ left: resolvedBar.left, top: resolvedBar.top }}
           className="fixed z-popover flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-1 rounded-[10px] border border-border bg-popover/95 px-1.5 py-1 shadow-[var(--shadow-raised)] backdrop-blur-sm sm:justify-start max-sm:!inset-x-3 max-sm:!bottom-3 max-sm:!top-auto max-sm:!left-3 max-sm:justify-center"
         >

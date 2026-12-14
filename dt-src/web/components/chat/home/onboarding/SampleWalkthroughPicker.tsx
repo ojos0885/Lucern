@@ -70,6 +70,7 @@ type Selection = {
 interface Props {
   language: string
   onOpen: (readHref: string) => void
+  onPreviewChange?: (active: boolean) => void
   testIdPrefix?: 'wizard-sample' | 'sample-pack'
   cognitiveBand?: CognitiveBand | null
   samplePacksOrder?: readonly string[] | null
@@ -79,6 +80,7 @@ interface Props {
 export function SampleWalkthroughPicker({
   language,
   onOpen,
+  onPreviewChange,
   testIdPrefix = 'wizard-sample',
   cognitiveBand,
   samplePacksOrder,
@@ -95,6 +97,11 @@ export function SampleWalkthroughPicker({
     selection?.language === lang && selection.workspace === activeWorkspaceId() ? selection : null
   const id = chosen?.id
   const page = id ? workbooks[id][lang] : undefined
+
+  const isPreviewOpen = Boolean(chosen && page)
+  useEffect(() => {
+    onPreviewChange?.(isPreviewOpen)
+  }, [isPreviewOpen, onPreviewChange])
 
   useEffect(() => {
     if (id) heading.current?.focus({ preventScroll: true })
@@ -140,7 +147,7 @@ export function SampleWalkthroughPicker({
     return (
       <div
         data-testid={`${testIdPrefix}-panel`}
-        className={layout === 'stack' ? 'grid gap-2' : 'grid gap-2.5 sm:grid-cols-3'}
+        className={layout === 'stack' ? 'grid gap-1.5' : 'grid gap-2.5 sm:grid-cols-3'}
       >
         {orderedIds.map(pack => (
           <button
@@ -149,11 +156,13 @@ export function SampleWalkthroughPicker({
             data-liquid-control="button"
             data-testid={`${testIdPrefix}-install-${testIds[pack]}`}
             onClick={() => select(pack)}
-            className="group flex min-h-[60px] w-full min-w-0 items-center gap-3 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] p-2.5 text-left transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--secondary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            className={`group flex w-full min-w-0 items-center gap-2.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] text-left transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--secondary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+              layout === 'stack' ? 'min-h-[48px] px-2.5 py-1.5' : 'min-h-[60px] p-2.5'
+            }`}
           >
             <SamplePackThumbnail packId={pack} />
             <span className="min-w-0 flex-1 space-y-0.5">
-              <span className="block text-[13.5px] font-semibold leading-5 text-[var(--foreground)]">
+              <span className="block text-[13px] font-semibold leading-4 text-[var(--foreground)]">
                 {workbooks[pack][lang].title}
               </span>
               <span
@@ -200,7 +209,7 @@ export function SampleWalkthroughPicker({
       <article
         lang={lang}
         aria-labelledby={headingId}
-        className="prose max-h-[52vh] max-w-none overflow-y-auto rounded-lg border border-border bg-card px-5 py-5 text-foreground sm:px-8"
+        className="prose max-h-[30vh] max-w-none overflow-y-auto rounded-lg border border-border bg-card px-4 py-3.5 text-foreground sm:px-6"
       >
         <p className="mb-2 text-xs text-muted-foreground">
           {page.title} · {t('samplePreview.firstPage')}
@@ -237,6 +246,7 @@ export function SampleWalkthroughPicker({
       <IntuitionHookMicroCard
         preset={hookPreset}
         compact
+        enableHotkeys
         testId={`${testIdPrefix}-intuition-hook`}
       />
       <div

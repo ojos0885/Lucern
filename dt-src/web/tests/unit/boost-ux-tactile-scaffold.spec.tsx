@@ -261,7 +261,7 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     expect(screen.getByTestId("wizard-sample-teaser-stem")).toBeVisible();
     expect(screen.getByTestId("onboarding-connect-model-strip")).toBeVisible();
 
-    // Clicking a sample opens first-page preview with 5s intuition hook immediately
+    // Clicking a sample opens full-width interactive first-page preview with 5s intuition hook immediately
     mocks.installSamplePack.mockResolvedValueOnce({
       pack_id: "stem_math",
       title: "概率直觉与贝叶斯推断",
@@ -272,6 +272,12 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       practice_href: "/learning/practice",
     });
     fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
+    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
+      "data-sample-preview-open",
+      "true",
+    );
+    expect(screen.queryByTestId("onboarding-intent-pdf")).toBeNull();
+    expect(screen.getByTestId("onboarding-intent-sample").className).toContain("md:col-span-2");
     expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
     const continueLink = await screen.findByTestId("wizard-sample-open-reader");
     expect(continueLink).toHaveAttribute("data-tactile", "commit");
@@ -387,14 +393,16 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     expect(snipPlaced.side).toBe("top");
     expect(rectsOverlap(snipRect, bottomSelectedLine)).toBe(false);
 
-    // CSS contract: origin-aware AnchoredMenu animation & tactile commit rules + reduced motion
+    // CSS contract: origin-aware AnchoredMenu animation & higher-specificity tactile commit rules + reduced motion
     const globalsCss = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
     const liquidCss = fs.readFileSync(path.join(process.cwd(), "app/liquid-controls.css"), "utf8");
     expect(globalsCss).toContain("[data-anchored-menu][data-side]");
     expect(globalsCss).toContain("transform-origin: bottom center");
-    expect(liquidCss).toContain('[data-tactile="commit"]');
+    expect(globalsCss).toContain('[data-snip-action-bar][data-side="left"]');
+    expect(liquidCss).toContain('[data-tactile="commit"][data-tactile]');
     expect(liquidCss).toContain("translateY(-2px)");
     expect(liquidCss).toContain("prefers-reduced-motion: reduce");
+    expect(menu.style.maxHeight).toMatch(/^\d+px$/);
   });
 
   it("3) enforces unified 1-4/A-D/Enter/H/Esc keyboard flow, <16ms optimistic feedback, and non-spoiler amber retry", async () => {
@@ -1034,5 +1042,136 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     fireEvent.change(fullFallbackInput, { target: { value: "diag(5, 2)" } });
     fireEvent.keyDown(fullFallbackInput, { key: "Enter" });
     expect(onBrokenSubmit).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    // 3) StepScaffoldCard with corrupted weak-model embeddedScaffoldSpec unlocks Submit once fallback input is typed
+    render(
+      <StepScaffoldCard
+        pathId="path_u_linalg"
+        session={makeStepSession()}
+        embeddedScaffoldSpec={brokenSpec}
+      />,
+    );
+    expect(screen.getByTestId("step-embedded-math-scaffold")).toHaveAttribute(
+      "data-scaffold-fallback",
+      "input",
+    );
+    expect(screen.getByTestId("step-submit-btn")).toBeDisabled();
+    fireEvent.change(screen.getByTestId("step-embedded-math-scaffold-fallback-input"), {
+      target: { value: "diag(5, 2)" },
+    });
+    expect(screen.getByTestId("step-submit-btn")).toBeEnabled();
+    cleanup();
+
+    // 4) English locale preference in detectEmbeddedScaffoldFromStep
+    const enSpec = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "中文 {{a}} + {{b}}",
+        prompt_en: "English {{a}} + {{b}}",
+        options: { a: "1|2", b: "3|4" },
+      },
+      "en",
+    );
+    expect(enSpec?.kind).toBe("formula");
+    expect(
+      enSpec && enSpec.kind === "formula"
+        ? enSpec.segments.some((s) => s.type === "math" && s.latex.includes("English"))
+        : false,
+    ).toBe(true);
+  });
+
+  it("9) fires onCompleteSubmit on keyboard-filling the last blank, closes dropdown on Tab, protects multi-select Space toggling, and gates hook kbd badges", async () => {
+    const rafSpy = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb: FrameRequestCallback) => {
+        cb(0);
+        return 1;
+      });
+    try {
+      const twoBlankSpec = parseFormulaBlankTemplate("{{a}} + {{b}} = 7", {
+        a: { options: [{ value: "3" }, { value: "4" }] },
+        b: { options: [{ value: "4" }, { value: "5" }] },
+      });
+      const onCompleteSubmit = vi.fn();
+      function TwoBlankHarness() {
+        const [vals, setVals] = useState<Record<string, string>>({});
+        return (
+          <EmbeddedMathBlankScaffold
+            spec={twoBlankSpec}
+            values={vals}
+            onChange={setVals}
+            onCompleteSubmit={onCompleteSubmit}
+          />
+        );
+      }
+
+      render(<TwoBlankHarness />);
+      const trigA = screen.getByTestId("math-blank-trigger-a");
+      const trigB = screen.getByTestId("math-blank-trigger-b");
+
+      // Open blank A, then press Tab -> dropdown must close cleanly instead of staying orphaned
+      fireEvent.keyDown(trigA, { key: "Enter" });
+      expect(screen.getByTestId("math-blank-listbox-a")).toBeVisible();
+      fireEvent.keyDown(trigA, { key: "Tab" });
+      expect(screen.queryByTestId("math-blank-listbox-a")).toBeNull();
+
+      // Fill blank A via keyboard ("1") -> focuses blank B, does not submit yet
+      fireEvent.keyDown(trigA, { key: "Enter" });
+      fireEvent.keyDown(trigA, { key: "1" });
+      expect(onCompleteSubmit).not.toHaveBeenCalled();
+
+      // Fill final blank B via keyboard ("1") -> MUST invoke onCompleteSubmit with fresh closure
+      fireEvent.keyDown(trigB, { key: "Enter" });
+      fireEvent.keyDown(trigB, { key: "1" });
+      expect(onCompleteSubmit).toHaveBeenCalledTimes(1);
+      cleanup();
+
+      // IntuitionHookMicroCard must NOT show misleading kbd hints when enableHotkeys is false
+      const linalgHook = resolveIntuitionHookPreset({ subjectId: "u_linalg" });
+      const { container: noHotkeyContainer } = render(
+        <IntuitionHookMicroCard preset={linalgHook} enableHotkeys={false} />,
+      );
+      expect(noHotkeyContainer.querySelectorAll("kbd")).toHaveLength(0);
+      cleanup();
+
+      const { container: hotkeyContainer } = render(
+        <IntuitionHookMicroCard preset={linalgHook} enableHotkeys />,
+      );
+      expect(hotkeyContainer.querySelectorAll("kbd").length).toBeGreaterThanOrEqual(3);
+      cleanup();
+
+      // Multi-choice PracticeTurn: Space on focused checkbox must NOT hijack toggling and submit prematurely
+      mocks.getPracticeQuestion.mockResolvedValueOnce(
+        makePracticeQuestion({
+          id: 303,
+          question: "Select all orthogonal transformations.",
+          question_type: "multi_choice",
+          options: { A: "Rotation", B: "Reflection", C: "Shear" },
+        }),
+      );
+      render(
+        <PracticeTurn
+          id={303}
+          links={undefined}
+          pocket={{
+            open: false,
+            setOpen: vi.fn(),
+            setListening: vi.fn(),
+            register: () => () => undefined,
+          }}
+          onSaved={vi.fn()}
+          onSkip={vi.fn()}
+          onBusy={vi.fn()}
+        />,
+      );
+      await screen.findByText("Select all orthogonal transformations.");
+      fireEvent.keyDown(window, { key: "1" }); // select A
+      const checkboxes = screen.getAllByRole("checkbox");
+      checkboxes[1].focus();
+      fireEvent.keyDown(checkboxes[1], { key: " ", code: "Space" });
+      expect(mocks.checkPracticeAnswer).not.toHaveBeenCalled();
+    } finally {
+      rafSpy.mockRestore();
+    }
   });
 });

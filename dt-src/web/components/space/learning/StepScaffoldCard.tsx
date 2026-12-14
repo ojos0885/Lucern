@@ -704,16 +704,19 @@ export function StepScaffoldCard({
   const activeEmbeddedSpec = useMemo<EmbeddedMathBlankSpec | null>(() => {
     if (embeddedScaffoldSpec) return embeddedScaffoldSpec;
     if (!activeStep) return null;
-    return detectEmbeddedScaffoldFromStep(activeStep);
-  }, [activeStep, embeddedScaffoldSpec]);
+    return detectEmbeddedScaffoldFromStep(activeStep, language);
+  }, [activeStep, embeddedScaffoldSpec, language]);
 
   const activeEmbeddedSlots = useMemo(
     () => (activeEmbeddedSpec ? collectBlankSlots(activeEmbeddedSpec) : []),
     [activeEmbeddedSpec],
   );
+  // If a weak-model embedded spec degrades to a plain fallback input (0 slots),
+  // rely on non-empty `answer` so the user is never stuck with a disabled Submit button.
   const allEmbeddedFilled =
-    activeEmbeddedSlots.length > 0 &&
-    activeEmbeddedSlots.every((slot) => Boolean((blankValues[slot.id] ?? "").trim()));
+    activeEmbeddedSlots.length === 0
+      ? Boolean(answer.trim())
+      : activeEmbeddedSlots.every((slot) => Boolean((blankValues[slot.id] ?? "").trim()));
 
   const resolvedP1HookPreset = useMemo<IntuitionHookPreset | null>(() => {
     if (p1HookPreset) return p1HookPreset;
@@ -2222,7 +2225,7 @@ export function StepScaffoldCard({
                       }}
                       onCompleteSubmit={() => {
                         if (!isIndependentCheck || Boolean(confidence)) {
-                          void handleSubmitStep();
+                          void handleSubmitStepRef.current();
                         }
                       }}
                       testId="step-embedded-math-scaffold"

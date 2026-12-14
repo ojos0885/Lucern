@@ -67,6 +67,7 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
     setHydrated(true);
   }, []);
   const [choice, setChoice] = useState<Tab | null>(null);
+  const [samplePreviewOpen, setSamplePreviewOpen] = useState(false);
   const [hasOwnPdf, setHasOwnPdf] = useState(false);
   const [readiness, setReadiness] = useState<ZeroKeyReadinessResponse | null>(null);
   const [probe, setProbe] = useState<LocalRuntimeProbeResponse | null>(null);
@@ -188,6 +189,7 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
     cancelSuggestion();
     setCanSuggest(true);
     setChoice(next);
+    if (next !== "sample") setSamplePreviewOpen(false);
     setError("");
   }
   async function ready() { await Promise.allSettled([refresh()]); onReady(); }
@@ -215,15 +217,15 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
     <div
       data-testid={embedded ? undefined : "first-run-onboarding-screen"}
       data-onboarding-step={isStepTwo ? "2" : "1"}
-      className={embedded ? "w-full min-w-0" : "mx-auto w-full max-w-4xl px-3 py-4 sm:px-5 sm:py-5"}
+      className={embedded ? "w-full min-w-0" : "mx-auto w-full max-w-4xl px-3 py-2.5 sm:px-5 sm:py-3.5"}
     >
       <section
         data-testid="first-run-model-wizard"
         aria-label={t("onboarding.launchpadTitle")}
-        className="grid min-w-0 gap-3.5 sm:gap-4"
+        className="grid min-w-0 gap-2.5 sm:gap-3"
       >
         <header className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-0.5">
             {!embedded && isStepTwo ? (
               <div className="mb-1">
                 <Button
@@ -239,18 +241,18 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
                 </Button>
               </div>
             ) : null}
-            <h1 className="font-serif text-2xl leading-tight text-foreground">
+            <h1 className="font-serif text-xl leading-tight text-foreground sm:text-2xl">
               {!isStepTwo ? t("onboarding.launchpadTitle") : t("wizard.title")}
             </h1>
             {!embedded ? (
-              <p className="text-sm leading-6 text-[var(--muted-foreground)]">
+              <p className="text-[13px] leading-5 text-[var(--muted-foreground)]">
                 {!isStepTwo
                   ? t("onboarding.step1Subtitle")
                   : t("onboarding.step2Subtitle")}
               </p>
             ) : null}
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             {!embedded && !isStepTwo ? (
               <button
                 type="button"
@@ -258,7 +260,7 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
                 aria-pressed={true}
                 disabled={!hydrated}
                 onClick={() => navigate("sample")}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground-secondary)]"
+                className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-[var(--secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--foreground-secondary)]"
               >
                 <Sparkles size={12} aria-hidden="true" className="text-[var(--primary)]" />
                 <span>{t("onboarding.step1Pill")}</span>
@@ -335,50 +337,56 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
 
             <div
               data-testid="onboarding-intent-grid"
-              className="grid grid-cols-1 gap-3.5 md:grid-cols-2"
+              data-sample-preview-open={samplePreviewOpen ? "true" : undefined}
+              className="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-start"
             >
-              <article
-                data-testid="onboarding-intent-pdf"
-                className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--dt-radius-2xl)] border border-[var(--border)] bg-[var(--card)] p-4"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-1">
-                      <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
-                        <FileUp size={17} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+              {!samplePreviewOpen ? (
+                <article
+                  data-testid="onboarding-intent-pdf"
+                  className="flex min-w-0 flex-col gap-2.5 rounded-[var(--dt-radius-2xl)] border border-[var(--border)] bg-[var(--card)] p-3.5"
+                >
+                  <div className="space-y-2">
+                    <div className="min-w-0 space-y-0.5">
+                      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--foreground)]">
+                        <FileUp size={16} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
                         <span className="min-w-0 break-words">{t("onboarding.intentPdfTitle")}</span>
                       </h2>
-                      <p className="text-[13px] leading-5 text-[var(--muted-foreground)]">
+                      <p className="text-xs leading-5 text-[var(--muted-foreground)]">
                         {t("onboarding.intentPdfDesc")}
                       </p>
                     </div>
+                    <PdfDropMiniPreview />
                   </div>
-                  <PdfDropMiniPreview />
-                </div>
-                <QuickPdfDropEntry surface="chat" variant="card" />
-              </article>
+                  <QuickPdfDropEntry surface="chat" variant="card" />
+                </article>
+              ) : null}
 
               <article
                 data-testid="onboarding-intent-sample"
-                className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--dt-radius-2xl)] border border-[var(--border)] bg-[var(--card)] p-4"
+                className={`flex min-w-0 flex-col gap-2.5 rounded-[var(--dt-radius-2xl)] border border-[var(--border)] bg-[var(--card)] p-3.5 ${
+                  samplePreviewOpen ? "md:col-span-2" : ""
+                }`}
               >
-                <div className="space-y-2.5">
-                  <div className="min-w-0 space-y-1">
-                    <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
-                      <Sparkles size={17} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
-                      <span className="min-w-0 break-words">{t("onboarding.intentSampleTitle")}</span>
-                    </h2>
-                    <p className="text-[13px] leading-5 text-[var(--muted-foreground)]">
-                      {t("onboarding.intentSampleDesc")}
-                    </p>
+                {!samplePreviewOpen ? (
+                  <div className="space-y-2">
+                    <div className="min-w-0 space-y-0.5">
+                      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--foreground)]">
+                        <Sparkles size={16} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+                        <span className="min-w-0 break-words">{t("onboarding.intentSampleTitle")}</span>
+                      </h2>
+                      <p className="text-xs leading-5 text-[var(--muted-foreground)]">
+                        {t("onboarding.intentSampleDesc")}
+                      </p>
+                    </div>
+                    <SampleLessonMiniPreview />
                   </div>
-                  <SampleLessonMiniPreview />
-                </div>
+                ) : null}
                 <SampleWalkthroughPicker
                   language={language}
                   cognitiveBand={effectiveBand}
                   samplePacksOrder={readiness?.sample_packs}
                   layout="stack"
+                  onPreviewChange={setSamplePreviewOpen}
                   onOpen={(href) => router.push(scopedUrl(href))}
                 />
               </article>
@@ -387,7 +395,7 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
             {admin ? (
               <footer
                 data-testid="onboarding-connect-model-strip"
-                className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5 text-[13px]"
+                className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] pt-2.5 text-[13px]"
               >
                 <span className="text-[var(--muted-foreground)]">
                   {t("onboarding.step1ModelFooterPrompt")}

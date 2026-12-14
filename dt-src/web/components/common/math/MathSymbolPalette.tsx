@@ -149,9 +149,9 @@ export default function MathSymbolPalette({
       const cappedMaxH = Math.min(PALETTE_MAX_HEIGHT, placed.maxHeight);
       if (placed.side === "top") {
         setPortalStyle({
-          bottom: Math.max(bottomMargin, vh - rect.top + 8),
+          bottom: Math.max(bottomMargin, Math.min(vh - topMargin - 72, vh - rect.top + 8)),
           left: placed.left,
-          maxHeight: Math.min(cappedMaxH, Math.max(220, rect.top - topMargin - 8)),
+          maxHeight: cappedMaxH,
           side: placed.side,
         });
       } else {
@@ -163,11 +163,10 @@ export default function MathSymbolPalette({
         });
       }
     };
-    const raf = window.requestAnimationFrame(updatePosition);
+    updatePosition();
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     return () => {
-      window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
@@ -375,7 +374,7 @@ export default function MathSymbolPalette({
               }
           : undefined
       }
-      className={`dt-popup-up flex w-[448px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--popover)] shadow-[var(--dt-shadow-md)] ${
+      className={`flex w-[448px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--popover)] shadow-[var(--dt-shadow-md)] ${
         usePortal
           ? ""
           : `absolute z-[80] max-h-[min(620px,calc(100vh-96px))] ${

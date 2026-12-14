@@ -21,9 +21,11 @@
 }
 
 /* Tactile commit CTA reserved exclusively for learning-loop confirmation buttons
-   (Check answer / Continue / Reveal / SRS rating / Placement submit). Uses transform
-   and box-shadow only (zero border-width shifts, zero CLS). */
-[data-tactile="commit"] {
+   (Check answer / Continue / Reveal / SRS rating / Placement submit). Uses
+   specificity (0,2,0) so Tailwind utility classes like .shadow-sm / .transition
+   (loaded after this stylesheet) never wipe out the 2px lip or 100ms ease-out
+   transition. Transform + box-shadow only (zero border-width shifts, zero CLS). */
+[data-tactile="commit"][data-tactile] {
   --dt-commit-lip: color-mix(in srgb, var(--primary) 64%, var(--foreground));
   transform: translateY(-2px);
   box-shadow: 0 2px 0 0 var(--dt-commit-lip);
@@ -32,19 +34,19 @@
   transition-timing-function: ease-out;
 }
 
-[data-tactile="commit"][data-tactile-tone="surface"] {
+[data-tactile="commit"][data-tactile][data-tactile-tone="surface"] {
   --dt-commit-lip: color-mix(in srgb, var(--border) 72%, var(--foreground));
 }
 
-[data-tactile="commit"][data-tactile-tone="warning"] {
+[data-tactile="commit"][data-tactile][data-tactile-tone="warning"] {
   --dt-commit-lip: color-mix(in srgb, var(--warning) 68%, var(--foreground));
 }
 
-[data-tactile="commit"][data-tactile-tone="success"] {
+[data-tactile="commit"][data-tactile][data-tactile-tone="success"] {
   --dt-commit-lip: color-mix(in srgb, var(--success) 68%, var(--foreground));
 }
 
-[data-tactile="commit"]:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:active, [data-key-pressed="true"]) {
+[data-tactile="commit"][data-tactile]:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:active, [data-key-pressed="true"]) {
   scale: none;
   translate: none;
   transform: translateY(0);
@@ -53,7 +55,7 @@
     inset 0 1px 0 0 color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 
-[data-tactile="commit"]:is(:disabled, [aria-disabled="true"]) {
+[data-tactile="commit"][data-tactile]:is(:disabled, [aria-disabled="true"]) {
   transform: translateY(0);
   box-shadow: none;
 }
@@ -92,8 +94,8 @@ kbd[data-key-pressed="true"],
     translate: none !important;
   }
 
-  [data-tactile="commit"],
-  [data-tactile="commit"]:is(:hover, :active, [data-key-pressed="true"]) {
+  [data-tactile="commit"][data-tactile],
+  [data-tactile="commit"][data-tactile]:is(:hover, :active, [data-key-pressed="true"]) {
     transform: none !important;
     box-shadow: none !important;
   }

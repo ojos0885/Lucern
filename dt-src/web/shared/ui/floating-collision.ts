@@ -36,7 +36,9 @@ export const PROTECTED_SUBMIT_SELECTOR = [
   '[data-tactile="commit"]',
   '[data-testid="step-submit-btn"]',
   '[data-testid="mastery-placement-submit-btn"]',
+  '[data-testid="mastery-placement-skip-btn"]',
   '[data-testid="stem-placement-submit-item-btn"]',
+  '[data-testid="stem-placement-skip-item-btn"]',
   '[data-testid="wb-quick-check-submit-btn"]',
   '[data-testid="exam-mode-submit-btn"]',
   'button[type="submit"]',
@@ -377,10 +379,14 @@ export function computeSafeFloatingPosition({
       Math.max(margin, Math.floor(viewport.width - best.cand.rect.width - margin)),
     ),
   );
-  const safeTop =
+  const safeTopRaw =
     best.side === "top"
       ? Math.max(topMargin, Math.floor(best.cand.rect.top))
       : Math.max(topMargin, Math.ceil(best.cand.rect.top));
+  const safeTop = Math.min(
+    safeTopRaw,
+    Math.max(topMargin, Math.floor(viewport.height - best.cand.rect.height - bottomMargin)),
+  );
   return {
     left: safeLeft,
     top: safeTop,
@@ -396,11 +402,18 @@ export function computeSafeFloatingPosition({
 export function collectProtectedSubmitRects(excludeContainer?: Element | null): RectLike[] {
   if (typeof document === "undefined") return [];
   const nodes = document.querySelectorAll<HTMLElement>(PROTECTED_SUBMIT_SELECTOR);
+  const vw = typeof window !== "undefined" ? window.innerWidth : Infinity;
+  const vh = typeof window !== "undefined" ? window.innerHeight : Infinity;
   const rects: RectLike[] = [];
   for (const node of nodes) {
     if (excludeContainer && excludeContainer.contains(node)) continue;
+    if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+      const cs = window.getComputedStyle(node);
+      if (cs.visibility === "hidden" || cs.display === "none") continue;
+    }
     const rect = node.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) continue;
+    if (rect.bottom <= 0 || rect.top >= vh || rect.right <= 0 || rect.left >= vw) continue;
     rects.push(toRectLike(rect));
   }
   return rects;

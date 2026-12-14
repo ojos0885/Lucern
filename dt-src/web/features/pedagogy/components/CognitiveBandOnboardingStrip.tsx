@@ -260,7 +260,7 @@ export function CognitiveBandOnboardingStrip({
       <div
         data-testid="cognitive-band-onboarding-strip"
         data-density="lightweight"
-        className="flex flex-wrap items-center justify-between gap-2.5 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] px-3.5 py-2"
       >
         <h2
           id={headingId}

@@ -186,7 +186,7 @@ export function QuickPdfDropEntry({
       <div
         data-testid="quick-pdf-card-dropzone"
         data-dragging={dragging ? "true" : undefined}
-        className={`flex flex-col items-start gap-2.5 rounded-[var(--dt-radius-lg)] border border-dashed p-3.5 transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none ${
+        className={`flex flex-col items-start gap-2 rounded-[var(--dt-radius-lg)] border border-dashed p-3 transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none ${
           dragging
             ? "border-[var(--primary)] bg-[var(--accent)]"
             : "border-[var(--border)] bg-[var(--background)] hover:border-[var(--ring)]"
@@ -195,7 +195,11 @@ export function QuickPdfDropEntry({
           event.preventDefault();
           if (!dragging) setDragging(true);
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setDragging(false);
+          }
+        }}
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);

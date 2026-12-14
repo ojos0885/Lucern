@@ -65,6 +65,7 @@ export function FastTrackPlacementModal({
   const activeTokenRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
   const leapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const flashLeapNotice = useCallback(
     (kind: "preview" | "confirmed", count: number) => {
@@ -349,6 +350,15 @@ export function FastTrackPlacementModal({
         } else if (isResolved(activeQuestion.item_id)) {
           event.preventDefault();
           setActiveIndex(findNextUnresolvedIndex(clampedIdx, answers, skippedIds));
+        } else if (
+          event.target instanceof Element &&
+          event.target.closest("[data-placement-choice-idx]")
+        ) {
+          // Focus stayed on a previously clicked option while activeIndex already moved on;
+          // prevent native button click from re-selecting the previous question.
+          event.preventDefault();
+          const activeCard = cardRefs.current[activeQuestion.item_id];
+          activeCard?.scrollIntoView?.({ block: "nearest" });
         }
       }
     };
@@ -373,6 +383,26 @@ export function FastTrackPlacementModal({
     totalQuestions,
   ]);
 
+  const activeQuestion =
+    totalQuestions > 0
+      ? questions[Math.min(Math.max(0, activeIndex), totalQuestions - 1)]
+      : null;
+
+  const activeQuestionId = activeQuestion?.item_id ?? null;
+  useEffect(() => {
+    if (!open || !activeQuestionId || submitted) return;
+    const card = cardRefs.current[activeQuestionId];
+    if (!card || typeof card.scrollIntoView !== "function") return;
+    const reduce =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({
+      block: "nearest",
+      behavior: reduce ? "auto" : "smooth",
+    });
+  }, [activeQuestionId, open, submitted]);
+
   if (!open) return null;
 
   const placementFallbackCopy = t("closedLoop.placementError", {
@@ -382,11 +412,6 @@ export function FastTrackPlacementModal({
   const modalTitle = subjectName
     ? `${subjectName} · ${t("closedLoop.placementModalTitle")}`
     : t("closedLoop.placementModalTitle");
-
-  const activeQuestion =
-    totalQuestions > 0
-      ? questions[Math.min(Math.max(0, activeIndex), totalQuestions - 1)]
-      : null;
 
   return (
     <div
@@ -649,6 +674,9 @@ export function FastTrackPlacementModal({
                 return (
                   <div
                     key={q.item_id}
+                    ref={(node) => {
+                      cardRefs.current[q.item_id] = node;
+                    }}
                     data-testid={`placement-card-${q.item_id}`}
                     data-active-question={isActiveCard ? "true" : undefined}
                     data-skipped={isSkippedCard ? "true" : undefined}
@@ -758,7 +786,7 @@ export function FastTrackPlacementModal({
               data-testid="mastery-placement-done-btn"
               data-tactile="commit"
               onClick={onClose}
-              className="inline-flex min-h-9 items-center justify-center rounded-xl bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity duration-short ease-standard hover:opacity-90"
+              className="inline-flex min-h-9 items-center justify-center rounded-xl bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-[var(--primary-foreground)] hover:opacity-90"
             >
               {t("closedLoop.placementDoneBtn")}
             </button>
@@ -810,7 +838,7 @@ export function FastTrackPlacementModal({
                   data-testid="mastery-placement-submit-btn"
                   disabled={!hydrated || submitting || loading || totalQuestions === 0 || resolvedCount < totalQuestions}
                   onClick={() => void handleSubmit()}
-                  className="inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2 text-center text-xs font-semibold leading-tight tabular-nums text-[var(--primary-foreground)] transition-opacity duration-short ease-standard hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[128px]"
+                  className="inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2 text-center text-xs font-semibold leading-tight tabular-nums text-[var(--primary-foreground)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[128px]"
                 >
                   {(!hydrated || submitting) && <Loader2 size={14} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
                   <span className="break-words">

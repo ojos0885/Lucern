@@ -11,11 +11,11 @@ export function PdfDropMiniPreview() {
     <div
       aria-hidden="true"
       data-testid="onboarding-preview-pdf"
-      className="relative overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-2.5"
+      className="relative overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-2"
     >
       <div className="grid grid-cols-[1.15fr_0.85fr] gap-2">
         {/* Mini PDF page with semantic highlight bar */}
-        <div className="space-y-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] p-2">
+        <div className="space-y-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] p-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="h-1.5 w-14 rounded-full bg-[var(--foreground)] opacity-75" />
             <span className="h-1.5 w-5 rounded-full bg-[var(--muted-foreground)] opacity-40" />
@@ -34,7 +34,7 @@ export function PdfDropMiniPreview() {
         </div>
 
         {/* Mini synced study card */}
-        <div className="flex flex-col justify-between gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] p-2">
+        <div className="flex flex-col justify-between gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] p-1.5">
           <div className="space-y-1.5">
             <span className="inline-block h-2 w-10 rounded-full bg-[var(--accent)]" />
             <div className="h-1.5 w-full rounded-full bg-[var(--muted)]" />
@@ -55,9 +55,9 @@ export function SampleLessonMiniPreview() {
     <div
       aria-hidden="true"
       data-testid="onboarding-preview-sample"
-      className="relative overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-2.5"
+      className="relative overflow-hidden rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-2"
     >
-      <div className="space-y-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] p-2">
+      <div className="space-y-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] p-1.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <span className="h-1.5 w-5 rounded-full bg-[var(--primary)]" />

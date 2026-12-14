@@ -194,14 +194,18 @@ export function usePracticeHotkeys(
 
       if (onInteractiveControl) return
 
-      // 6) Enter / Space submits, flips open flashcards, or advances to the next card.
+      // 6) Enter submits or advances; Space flips open flashcards (never hijacks radio/checkbox toggle).
       const isSpace = event.key === ' ' || event.code === 'Space'
-      if (event.key === 'Enter' || isSpace) {
+      const onChoiceControl =
+        target instanceof Element &&
+        Boolean(target.closest('input[type="radio"], input[type="checkbox"]'))
+      if (event.key === 'Enter' || (isSpace && !onChoiceControl)) {
         if (!revealed) {
-          const canSubmit =
-            choices.length > 0 ? Boolean(answer) : Boolean(answer.trim() || handwrittenImg)
+          const canSubmitWithEnter =
+            event.key === 'Enter' &&
+            (choices.length > 0 ? Boolean(answer) : Boolean(answer.trim() || handwrittenImg))
           const canFlipOpenCard = isSpace && choices.length === 0
-          if (canSubmit || canFlipOpenCard) {
+          if (canSubmitWithEnter || canFlipOpenCard) {
             event.preventDefault()
             flashKeycapEcho('[data-practice-enter-target="true"]')
             void submitAnswer()
