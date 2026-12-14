@@ -4,6 +4,23 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.2.0] — 2026-12-14
+
+### Interactive Teaching Microcards & Visual Self-Heal Loop
+- **On-Demand Teaching Microcards (`lucern-card`)**: Added model-tier & intent-gated inline teaching microcards (`misconception`, `stop_think`, `quick_check`) delivered via Zone-B runtime snapshots (preserving Zone-A KV-cache stability), paired with LaTeX/JSON-safe dual Python/TypeScript parsers (`microcard_gating.py`, `teaching-microcards.ts`), interactive `TeachingMicrocard` UI, and `TurnPostActionBar` duplicate-bar suppression.
+- **Passive Slider State & Sandbox Blank-Canvas Self-Heal**: Added passive observed visual parameter state streaming (`ObservedVisualStateChip`, `visual-state-store.ts`), early sandbox runtime/blank-canvas health probing (`dt:visualize-health`), single-attempt silent self-heal via `/api/chat/btw` (`__lucern_visual_repair__`, `visual-self-heal.ts`), and unified deterministic HTML boilerplate & legacy CJK font sanitization (`normalize_html_boilerplate`).
+- **Whiteboard In-Place Interrupt Q&A & 2D Geometry Deconflict**: Added collapsible inline `/btw` Q&A cards anchored under active whiteboard frames (`WhiteboardInlineQaCard`, `WhiteboardLectureStage`) and a pure-Python deterministic 2D geometric conflict detector (`whiteboard_conflicts.py`) covering bounding-box overlap, Liang-Barsky segment-box crossing, and viewBox edge clipping.
+
+### 30 Textbook Edition Views & Mastery Path Switcher
+- **30 Clean-Room Textbook Edition Routes & Projection**: Exposed `/api/v1/stem-atlas/editions`, `/api/v1/stem-atlas/subjects/{subject_id}/editions`, and `/api/v1/stem-atlas/subjects/{subject_id}/editions/{edition_id}/outline` across all 10 STEM subjects (30 textbook editions), with `include_units=false` outline payload trimming (-56.5% on `h_math`) and strict alias/progress isolation.
+- **Mastery & Catalog Edition Switcher UI**: Added `TextbookEditionOutlinePanel`, per-subject persisted edition preferences (`edition-preference.ts`), and cross-workspace `?edition=` handoff between Catalog and Mastery topic pages.
+
+### Deterministic UX Polish & Multi-Model Cloud Hardening
+- **KaTeX `%` Escaping, Code Verification Badges & Review Polish**: Added idempotent literal `%` escaping in math spans (`katex-config.ts`), `CodeVerificationBadge` presentation for Python-verified derivations, adaptive turn micro-check capsules, and FSRS review workbench polish.
+- **2026 Reasoning-Model Headroom (`>= medium` Floor) & Negated Redraw Gating**: Recognized `gemini-4-*` (`TIER_FRONTIER`) and `deepseek-v4*` in `model_tier.py` and `reasoning_params.py` with a strict `>= medium` reasoning intensity floor (preventing HTTP 400 from `"minimal"` and avoiding silent `"low"` downgrades), expanded `/btw` and visual self-heal token/timeout headroom with budget-expansion rescue, and hardened `inline_gating.py` against multi-modifier Chinese visual negations (e.g. `不用重新画图`).
+
+---
+
 ## [v1.1.1] — 2026-12-13
 
 ### Desktop Hot-Switch & First-Paint Hotfix
