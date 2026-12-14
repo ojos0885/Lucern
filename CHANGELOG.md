@@ -4,6 +4,26 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.2.5] — 2026-12-14
+
+### On-Demand 10-Subject Curriculum Packs (`packs.lucern.cc`) & Slim Desktop Runtime
+- **On-Demand `.tar.zst` Curriculum Packs & Zero-Restart Hot-Mount**: Split all 10 STEM subject atlases (96.8 MB raw -> 22.7 MB `.tar.zst`) into on-demand curriculum packs served from Cloudflare R2 (`https://packs.lucern.cc`) with automatic GitHub Releases failover (`atlas-packs-v1.2.5`), HTTP `Range` resumable downloads, fail-closed archive/SHA256SUMS/XSS/anti-`.py` verification, atomic `.prev` rollback, zero-restart `AtlasRegistry` hot-mount/unmount, and non-destructive uninstall preserving SQLite FSRS/error history (`pack_manager.py`, `mastery_packs.py`, `AtlasPackManagerDrawer.tsx`).
+- **Slim Desktop Runtime & Cross-Subject Skeleton**: Added `--strip-atlas-packs` to `prune-runtime.mjs` saving 70+ MB in the Windows installer while keeping a compact `< 80 KB` `cross_subject_skeleton.json` so EduGraph prerequisite bridges degrade cleanly with download hints instead of 404s, plus backup/restore awareness for missing packs (`backup/engine.py`).
+
+### Course Study Workspace Closure & Knowledge Sheet Engine V1–V3
+- **Course Study Closed Loop**: Unified course reading, scoped textbook consultation, paper review, step-by-step practice, deterministic math/discrete/linear-system checking, and FSRS review scheduling (`course_study`, `/learning/study/[courseId]`), with 21 autograding hardening fixes, PDF neighbour `priority <= 1` recovery, and `/settings/general` bundle headroom.
+- **Knowledge Sheet Engine (V1–V3) & Vector PDF Export**: Added all 6 knowledge-sheet archetypes, multi-source fusion, SymPy verification, A4 print partitioning, and Electron vector PDF export IPC (`reading_knowledge_sheet.py`, `sheet-pdf-export.mjs`, `KnowledgeSheetWorkbench.tsx`).
+
+### Watercolor Bookplate Avatar Studio, Scholar Greeting & `/profile` Desk Redesign
+- **3-in-1 Avatar Studio**: Shipped 8 museum-grade warm-paper watercolor bookplate avatars (`public/avatars/watercolor/*.webp`, 120 KB total), 6 mineral-ink serif monogram seals, unlocked local photo upload with XSS sanitization, and live `<UserAvatar>` sync in the sidebar account rail.
+- **Personalized Home Greeting & Restrained Tutor Addressing**: Added persistent `preferred_name`, `use_name_in_tutor`, `study_goal`, and `local_avatar` fields with 6-period time-of-day home greetings, KV-cache-safe `<learner_identity>` prompt injection (natural opening/breakthrough/wrap-up only), and a balanced 2-column `/profile` desk redesign.
+
+### Custom `lucern.cc` Infrastructure & Live `v1.2.2` UX Fixes
+- **R2 Primary Release Mirror (`releases.lucern.cc`) & Feedback Relay (`feedback.lucern.cc`)**: Added `releases.lucern.cc` as a trusted R2-first update mirror with automatic GitHub Releases failover in `app_update.py`, added automated Windows CI artifact & `latest.json` sync (`sync_release_to_r2.py`, `desktop-release.yml`), and cut over feedback intake to `https://feedback.lucern.cc`.
+- **Live `v1.2.2` Fixes**: Restored Gemini 4+ cache hit-rate accounting & 1M context window (`usage_meter`, `context_window`), eliminated diagnosis/bento hover jitter, suppressed overlapping dark tooltips on the textbook picker (`TextbookEntry.tsx`, `Tooltip.tsx`), added luminous `--success-dot` (`#2ea866` / `#5ed08c`) for crisp version status dots, and added 7–30d FSRS retention guards.
+
+---
+
 ## [v1.2.2] — 2026-12-14
 
 ### Windows Desktop Release Packaging Fix
