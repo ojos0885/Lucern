@@ -782,6 +782,46 @@ describe("Route A · StepBranchDrawer, Turn/Whiteboard /branch Entry & ExamVaria
     expect(chemCard.querySelectorAll(".katex-error")).toHaveLength(0);
     expect(screen.getByTestId("exam-variant-opening-move").textContent!.trim().length).toBeGreaterThan(8);
     expect(screen.getByTestId("exam-variant-common-trap").textContent!.trim().length).toBeGreaterThan(8);
+
+    // 4. Trailing-comma JSON, alternate wrapper key (`exam_variants`), single-escaped LaTeX (`\frac`, `\to`, `\sin`),
+    //    single-quoted dict leak, raw Markdown (`**`, `` ` ``, `> `), and unclosed `\begin{aligned}` all recover cleanly
+    const weakModelQuirksPayload = [
+      "```json",
+      '{"exam_variants": [',
+      '  {"title": "**单斜杠公式** `code`", "change_point": "> 求 $\\frac{1}{x}$ 当 $x \\to 0$ 且 $\\sin x$ 时的极限行为。", "difficulty": "压轴拉分", "question_type": "含参临界",},',
+      '  {"title": "{\'title\': \'single_quote_leak\'}", "change_point": "{\'foo\': \'bar\'}"},',
+      '  {"title": "坏环境系数 coefficient_dropped", "change_point": "考虑 $\\\\begin{aligned} x = 1$ 与 \\\\(a + b 的边界。"}',
+      "]}",
+      "```",
+    ].join("\n");
+    rerender(
+      <ExamVariantPreviewCard
+        topic="## **极限** `tag`"
+        discipline="math"
+        variants={weakModelQuirksPayload}
+        language="zh"
+      />,
+    );
+    const quirkCard = screen.getByTestId("exam-variant-preview-card");
+    expect(quirkCard.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    const quirkText = quirkCard.textContent ?? "";
+    expect(quirkText).toContain("单斜杠公式");
+    expect(quirkText).toContain("\\frac{1}{x}");
+    expect(quirkText).toContain("x \\to 0");
+    expect(quirkText).toContain("\\sin x");
+    expect(quirkCard.querySelector(".katex")).toBeTruthy();
+    expect(quirkText).not.toContain("**");
+    expect(quirkText).not.toContain("`");
+    expect(quirkText).not.toContain("single_quote_leak");
+    expect(quirkText).not.toContain("coefficient_dropped");
+    expect(quirkCard.querySelectorAll(".katex-error")).toHaveLength(0);
+    expect(screen.getByTestId("exam-variant-difficulty-badge")).toHaveTextContent("压轴拉分");
+    expect(screen.getByTestId("exam-variant-type-badge")).toHaveTextContent("含参临界");
+
+    // Switching to Tab 2 (broken \begin{aligned} & unclosed \() also renders cleanly with zero KaTeX errors
+    fireEvent.click(screen.getByTestId("exam-variant-tab-2"));
+    expect(screen.getByTestId("exam-variant-change-point").textContent ?? "").not.toContain("\\begin{aligned}");
+    expect(quirkCard.querySelectorAll(".katex-error")).toHaveLength(0);
   });
 
   it("Windows high-DPI (1024x640 ~ 1280x800) layout preserves main area & submit button clearance and supports layered Esc exit", () => {
@@ -809,19 +849,19 @@ describe("Route A · StepBranchDrawer, Turn/Whiteboard /branch Entry & ExamVaria
       </div>,
     );
 
-    // 1. StepBranchDrawer high-DPI non-occluding geometry: top-anchored with bottom composer clearance & capped width
+    // 1. StepBranchDrawer high-DPI non-occluding geometry: top-anchored with >=168px bottom composer clearance & capped width
     const drawer = screen.getByTestId("step-branch-drawer");
     expect(drawer.className).not.toContain("inset-y-");
-    expect(drawer.className).toContain("calc(100dvh-7.5rem)");
-    expect(drawer.className).toContain("lg:w-[min(380px,35vw)]");
-    expect(drawer.className).toContain("xl:w-[min(410px,34vw)]");
+    expect(drawer.className).toContain("calc(100dvh-12rem)");
+    expect(drawer.className).toContain("lg:w-[min(360px,34vw)]");
+    expect(drawer.className).toContain("xl:w-[min(396px,32vw)]");
     expect(drawer.className).toContain("overflow-hidden");
     expect(screen.getByTestId("step-branch-footer").className).toContain("shrink-0");
     expect(screen.getByTestId("step-branch-submit-btn")).toBeInTheDocument();
 
     // 2. ExamVariantPreviewCard high-DPI scroll cap & pinned footer CTA
     const cardBody = screen.getByTestId("exam-variant-body");
-    expect(cardBody.className).toContain("calc(100dvh-14rem)");
+    expect(cardBody.className).toContain("calc(100dvh-21rem)");
     expect(cardBody.className).toContain("overflow-y-auto");
     expect(screen.getByTestId("exam-variant-footer").className).toContain("shrink-0");
     expect(screen.getByTestId("exam-variant-try-btn")).toBeInTheDocument();
@@ -885,6 +925,21 @@ describe("Route A · StepBranchDrawer, Turn/Whiteboard /branch Entry & ExamVaria
     );
     fireEvent.keyDown(window, { key: "Escape", isComposing: false });
     expect(onCloseTopDrawer).toHaveBeenCalledTimes(1);
+    expect(onDismissCard).not.toHaveBeenCalled();
+
+    // Sibling external dialog open (e.g., BtwOverlay) prevents ExamVariantPreviewCard from stealing Esc
+    rerender(
+      <div>
+        <div role="dialog" aria-label="External overlay">overlay</div>
+        <ExamVariantPreviewCard
+          topic="极限与洛必达法则"
+          variants={SAMPLE_VARIANTS_ZH}
+          language="zh"
+          onDismiss={onDismissCard}
+        />
+      </div>,
+    );
+    fireEvent.keyDown(document.body, { key: "Escape", isComposing: false });
     expect(onDismissCard).not.toHaveBeenCalled();
 
     rerender(

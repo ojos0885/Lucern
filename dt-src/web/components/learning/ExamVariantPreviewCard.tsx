@@ -452,8 +452,23 @@ const DANGEROUS_SCHEME_RE = /\b(?:javascript|vbscript|data)\s*:/gi;
 const FENCED_BLOCK_RE = /(```|~~~)\s*([A-Za-z0-9_+-]*)\s*\r?\n?([\s\S]*?)(?:\1|$)/gi;
 const RAW_FENCE_MARKER_RE = /```[A-Za-z0-9_+-]*|~~~[A-Za-z0-9_+-]*/g;
 const MD_HEADING_RE = /(?:^|\n)\s*#{1,6}\s+/g;
+const MD_BLOCKQUOTE_BULLET_RE = /(?:^|\n)\s*(?:>+\s+|[-*+]\s+)/g;
+const MD_BOLD_RE = /\*\*([^*\n]+?)\*\*|__([^_\n]+?)__/g;
+const MD_INLINE_CODE_RE = /`([^`\n]+)`/g;
 const RAW_JSON_KV_RE =
-  /"(?:variant_id|variant_index|title|change_point|opening_move|common_trap|difficulty|question_type|preview_prompt|variants)"\s*:/i;
+  /['"](?:variant_id|variant_index|title|change_point|opening_move|common_trap|difficulty|question_type|preview_prompt|variants|exam_variants|first_step|pitfall|sample_shell|prompt|cards|items)['"]\s*:/i;
+const LATEX_BEGIN_END_RE = /\\(begin|end)\s*\{([A-Za-z*]+)\}/g;
+const LATEX_CTRL_CMD_RE =
+  /^(?:frac|forall|flat|frown|to|theta|tan|text|times|tilde|triangle|tau|top|beta|begin|bar|binom|big|Big|bigg|Bigg|bot|bullet|nabla|neq|nu|not|notin|ni|natural|rho|right|rangle|rceil|rfloor|rightarrow|Rightarrow)\b/;
+const UNPACK_WRAPPER_KEYS = [
+  "variants",
+  "exam_variants",
+  "items",
+  "cards",
+  "data",
+  "results",
+  "result",
+] as const;
 const DROP_FENCE_LANGS = new Set([
   "json",
   "jsonc",
@@ -474,7 +489,7 @@ const DROP_FENCE_LANGS = new Set([
   "csv",
 ]);
 const INTERNAL_CODE_RE =
-  /(?<![A-Za-z0-9_])(?:(?:diag|ldr)\.)?(?:j_math|h_math|u_calc|u_linalg|u_prob|j_phys|h_phys|j_chem|h_chem|h_bio)(?:\.[a-z0-9_]+)*|(?<![A-Za-z0-9_])(?:p1_hook|p2_build|p3_l0_demo|p4_l1_scaffold|p5_l2_transfer|m0_patch|paused_qna|assisted_pass|independent_pass|change_point|opening_move|common_trap)(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?:L0|L1|L2|KST|BKT|FSRS|ZPD|OATutor)(?![A-Za-z0-9_])/gi;
+  /(?<![A-Za-z0-9_])(?:(?:diag|ldr)\.)?(?:j_math|h_math|u_calc|u_linalg|u_prob|j_phys|h_phys|j_chem|h_chem|h_bio)(?:\.[a-z0-9_]+)*|(?<![A-Za-z0-9_])(?:p1_hook|p2_build|p3_l0_demo|p4_l1_scaffold|p5_l2_transfer|m0_patch|paused_qna|assisted_pass|independent_pass|change_point|opening_move|common_trap)(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?:L0|L1|L2|KST|BKT|FSRS|ZPD|OATutor)(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*(?![A-Za-z0-9_])/gi;
 
 function looksLikeJsonPayload(text: string): boolean {
   const trimmed = text.trim();
@@ -483,7 +498,7 @@ function looksLikeJsonPayload(text: string): boolean {
   return (
     (trimmed.startsWith("{") || trimmed.startsWith("[")) &&
     trimmed.includes(":") &&
-    trimmed.includes('"')
+    (trimmed.includes('"') || trimmed.includes("'"))
   );
 }
 
@@ -495,21 +510,23 @@ function stripEmbeddedJsonBlobs(text: string): string {
     const ch = text[i];
     if (
       (ch === "{" || ch === "[") &&
-      /^[[{]\s*(?:\{\s*)?"[A-Za-z0-9_ -]{1,48}"\s*:/.test(text.slice(i, i + 80))
+      /^[[{]\s*(?:\{\s*)?['"][A-Za-z0-9_ -]{1,48}['"]\s*:/.test(
+        text.slice(i, i + 80),
+      )
     ) {
       let depth = 0;
-      let inStr = false;
+      let quoteChar = "";
       let j = i;
       while (j < n) {
         const c = text[j];
-        if (inStr) {
+        if (quoteChar) {
           if (c === "\\") {
             j += 2;
             continue;
           }
-          if (c === '"') inStr = false;
-        } else if (c === '"') {
-          inStr = true;
+          if (c === quoteChar) quoteChar = "";
+        } else if (c === '"' || c === "'") {
+          quoteChar = c;
         } else if (c === "{" || c === "[") {
           depth += 1;
         } else if (c === "}" || c === "]") {
@@ -529,6 +546,62 @@ function stripEmbeddedJsonBlobs(text: string): string {
     i += 1;
   }
   return out;
+}
+
+function hasBalancedBracketMathAndEnvs(text: string): boolean {
+  let inParen = false;
+  let inBracket = false;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === "\\" && i + 1 < text.length) {
+      const nxt = text[i + 1];
+      if (nxt === "\\") {
+        i += 1;
+        continue;
+      }
+      if (nxt === "(") {
+        if (inParen || inBracket) return false;
+        inParen = true;
+        i += 1;
+        continue;
+      }
+      if (nxt === ")") {
+        if (!inParen) return false;
+        inParen = false;
+        i += 1;
+        continue;
+      }
+      if (nxt === "[") {
+        if (inParen || inBracket) return false;
+        inBracket = true;
+        i += 1;
+        continue;
+      }
+      if (nxt === "]") {
+        if (!inBracket) return false;
+        inBracket = false;
+        i += 1;
+        continue;
+      }
+    }
+  }
+  if (inParen || inBracket) return false;
+
+  const envStack: string[] = [];
+  const envRe = new RegExp(LATEX_BEGIN_END_RE.source, "g");
+  let m: RegExpExecArray | null;
+  while ((m = envRe.exec(text)) !== null) {
+    const kind = m[1];
+    const envName = m[2] ?? "";
+    if (kind === "begin") {
+      envStack.push(envName);
+    } else {
+      if (envStack.length === 0 || envStack[envStack.length - 1] !== envName) {
+        return false;
+      }
+      envStack.pop();
+    }
+  }
+  return envStack.length === 0;
 }
 
 function hasBalancedMathDelimiters(text: string): boolean {
@@ -562,7 +635,22 @@ function hasBalancedMathDelimiters(text: string): boolean {
       }
     }
   }
-  return !inMath && braceDepth === 0;
+  return !inMath && braceDepth === 0 && hasBalancedBracketMathAndEnvs(text);
+}
+
+function stripMarkdownInlineOutsideMath(text: string): string {
+  const parts = text.split(/(\$\$[^$]+\$\$|\$[^$\n]+\$)/g);
+  return parts
+    .map((part) => {
+      if (part.startsWith("$") && part.endsWith("$") && part.length >= 2) {
+        return part;
+      }
+      return part
+        .replace(MD_INLINE_CODE_RE, "$1")
+        .replace(/`/g, "")
+        .replace(MD_BOLD_RE, (_m, g1: string | undefined, g2: string | undefined) => g1 ?? g2 ?? "");
+    })
+    .join("");
 }
 
 function stripInternalCodesOutsideMath(text: string): string {
@@ -596,9 +684,11 @@ export function sanitizeVariantText(raw: unknown, maxLen = 280): string {
     },
   );
   text = text.replace(RAW_FENCE_MARKER_RE, " ");
+  text = text.replace(MD_HEADING_RE, " ");
+  text = text.replace(MD_BLOCKQUOTE_BULLET_RE, " ");
+  text = stripMarkdownInlineOutsideMath(text);
   text = stripEmbeddedJsonBlobs(text);
   if (looksLikeJsonPayload(text)) return "";
-  text = text.replace(MD_HEADING_RE, " ");
   text = text.replace(SCRIPT_STYLE_RE, "");
   text = text.replace(HTML_TAG_RE, "");
   text = text.replace(DANGEROUS_SCHEME_RE, "");
@@ -609,18 +699,82 @@ export function sanitizeVariantText(raw: unknown, maxLen = 280): string {
     text = safeMathSlice(text, maxLen).trimEnd();
   }
   if (!hasBalancedMathDelimiters(text)) {
-    text = text.replace(/\$\$/g, "").replace(/\$/g, "").trim();
+    text = text
+      .replace(/\$\$/g, "")
+      .replace(/\$/g, "")
+      .replace(/\\\(|\\\)|\\\[|\\\]/g, "")
+      .replace(LATEX_BEGIN_END_RE, "")
+      .replace(/\s+/g, " ")
+      .trim();
   }
   return text;
+}
+
+function repairWeakModelJson(snippet: string): string {
+  let out = "";
+  const n = snippet.length;
+  let inStr = false;
+  for (let i = 0; i < n; i += 1) {
+    const ch = snippet[i]!;
+    if (inStr) {
+      if (ch === "\\") {
+        if (i + 1 >= n) {
+          out += "\\\\";
+          continue;
+        }
+        const nxt = snippet[i + 1]!;
+        if (nxt === '"' || nxt === "\\" || nxt === "/") {
+          out += ch + nxt;
+          i += 1;
+          continue;
+        }
+        if (nxt === "u" && /^[0-9a-fA-F]{4}$/.test(snippet.slice(i + 2, i + 6))) {
+          out += snippet.slice(i, i + 6);
+          i += 5;
+          continue;
+        }
+        if (nxt === "f" || nxt === "t" || nxt === "b" || nxt === "n" || nxt === "r") {
+          if (LATEX_CTRL_CMD_RE.test(snippet.slice(i + 1, i + 20))) {
+            out += "\\\\" + nxt;
+            i += 1;
+            continue;
+          }
+          out += ch + nxt;
+          i += 1;
+          continue;
+        }
+        out += "\\\\" + nxt;
+        i += 1;
+        continue;
+      }
+      if (ch === '"') inStr = false;
+      out += ch;
+      continue;
+    }
+    if (ch === '"') {
+      inStr = true;
+      out += ch;
+      continue;
+    }
+    if (ch === ",") {
+      let k = i + 1;
+      while (k < n && /\s/.test(snippet[k]!)) k += 1;
+      if (k < n && (snippet[k] === "]" || snippet[k] === "}")) {
+        continue;
+      }
+    }
+    out += ch;
+  }
+  return out;
 }
 
 function tryParseJsonString(rawText: string): unknown {
   const text = rawText.trim();
   if (!text) return null;
   const snippets: string[] = [];
-  FENCED_BLOCK_RE.lastIndex = 0;
+  const fenceRe = new RegExp(FENCED_BLOCK_RE.source, "gi");
   let m: RegExpExecArray | null;
-  while ((m = FENCED_BLOCK_RE.exec(text)) !== null) {
+  while ((m = fenceRe.exec(text)) !== null) {
     const body = (m[3] || "").trim();
     if (body) snippets.push(body);
   }
@@ -636,10 +790,13 @@ function tryParseJsonString(rawText: string): unknown {
     }
   }
   for (const candidate of snippets) {
-    try {
-      return JSON.parse(candidate);
-    } catch {
-      // Weak model output may be truncated/invalid JSON; fall back cleanly.
+    const repaired = repairWeakModelJson(candidate);
+    for (const attempt of [repaired, candidate]) {
+      try {
+        return JSON.parse(attempt);
+      } catch {
+        // Weak model output may be truncated/invalid JSON; fall back cleanly.
+      }
     }
   }
   return null;
@@ -669,11 +826,13 @@ function unpackRawVariants(
     }
     if (typeof value === "object") {
       const obj = value as Record<string, unknown>;
-      if ("variants" in obj) {
-        ingest(obj.variants);
-      } else {
-        out.push(obj);
+      for (const key of UNPACK_WRAPPER_KEYS) {
+        if (key in obj) {
+          ingest(obj[key]);
+          return;
+        }
       }
+      out.push(obj);
     }
   };
   ingest(variants);
@@ -728,13 +887,34 @@ function normalizeDifficulty(
   fallback: ExamVariantDifficulty,
 ): ExamVariantDifficulty {
   const s = typeof raw === "string" ? raw.trim().toLowerCase() : "";
-  if (s === "foundation" || s === "core" || s === "basic" || s === "easy") {
+  if (
+    s === "foundation" ||
+    s === "core" ||
+    s === "basic" ||
+    s === "easy" ||
+    s === "基础" ||
+    s === "基础变式"
+  ) {
     return "foundation";
   }
-  if (s === "standard" || s === "medium" || s === "normal") {
+  if (
+    s === "standard" ||
+    s === "medium" ||
+    s === "normal" ||
+    s === "high_yield" ||
+    s === "高频" ||
+    s === "高频考法"
+  ) {
     return "standard";
   }
-  if (s === "challenge" || s === "hard" || s === "stretch" || s === "advanced") {
+  if (
+    s === "challenge" ||
+    s === "hard" ||
+    s === "stretch" ||
+    s === "advanced" ||
+    s === "压轴" ||
+    s === "压轴拉分"
+  ) {
     return "challenge";
   }
   return fallback;
@@ -754,12 +934,32 @@ function normalizeQuestionType(
   ) {
     return s;
   }
-  if (s.includes("param") || s.includes("range") || s.includes("bound")) {
+  if (
+    s.includes("param") ||
+    s.includes("range") ||
+    s.includes("bound") ||
+    s.includes("参")
+  ) {
     return "parameter_range";
   }
-  if (s.includes("inv") || s.includes("reverse")) return "inverse_design";
-  if (s.includes("proof") || s.includes("boundary")) return "proof_boundary";
-  if (s.includes("graph") || s.includes("lab") || s.includes("exp")) {
+  if (s.includes("inv") || s.includes("reverse") || s.includes("逆")) {
+    return "inverse_design";
+  }
+  if (
+    s.includes("proof") ||
+    s.includes("boundary") ||
+    s.includes("证") ||
+    s.includes("辨析")
+  ) {
+    return "proof_boundary";
+  }
+  if (
+    s.includes("graph") ||
+    s.includes("lab") ||
+    s.includes("exp") ||
+    s.includes("图") ||
+    s.includes("实验")
+  ) {
     return "graph_experiment";
   }
   return fallback;
@@ -816,6 +1016,17 @@ function isEditableOutsideTarget(
     tag === "SELECT" ||
     target.isContentEditable
   );
+}
+
+function hasHigherExternalDialogOpen(container: HTMLElement | null): boolean {
+  if (typeof document === "undefined") return false;
+  const dialogs = document.querySelectorAll('[role="dialog"]');
+  for (const dialog of dialogs) {
+    if (!container || !container.contains(dialog)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function ExamVariantPreviewCard({
@@ -974,6 +1185,7 @@ export function ExamVariantPreviewCard({
     const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (event.defaultPrevented || isImeComposing(event)) return;
+      if (hasHigherExternalDialogOpen(sectionRef.current)) return;
       if (!onDismiss && isEditableOutsideTarget(event.target, sectionRef.current)) {
         return;
       }
@@ -1102,7 +1314,7 @@ export function ExamVariantPreviewCard({
         <>
           <div
             data-testid="exam-variant-body"
-            className="min-h-0 max-h-[min(420px,calc(100dvh-14rem))] space-y-2.5 overflow-y-auto overscroll-contain p-3 sm:p-3.5"
+            className="min-h-0 max-h-[clamp(160px,calc(100dvh-21rem),380px)] space-y-2.5 overflow-y-auto overscroll-contain p-3 sm:p-3.5"
           >
             <div
               role="tablist"

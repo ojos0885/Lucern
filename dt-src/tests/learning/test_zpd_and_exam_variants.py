@@ -660,6 +660,17 @@ def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> 
         ("已知函数 f(x)=x^2-2x+3，求 f(x) 在闭区间 [0, 3] 上的最小值", stem_zh),
         ("题目已知函数 f(x)=x^2-2x+3，求 f(x) 在闭区间 [0, 3] 上的最小值，懂了，套公式就行", stem_zh),
         ("The problem says given f(x) = x^2 - 4x + 1, find the minimum value on [0, 5], got it.", stem_en),
+        ("老师讲得很清楚，我完全掌握了", stem_zh),
+        ("老师说得有道理，我这就去算", stem_zh),
+        ("这道题其实就是考这个知识点，按照常规思路一步步化简就行", stem_zh),
+        ("这题就是求函数 f(x)=x^2-2x+3 在闭区间 [0, 3] 上的最小值嘛，懂了", stem_zh),
+        ("哦，我明白了，套一下刚才讲的方法就能算出来了", stem_zh),
+        ("嗯嗯，思路已经很明确了，直接按公式代入就行", stem_zh),
+        ("好的老师，我知道怎么做了", stem_zh),
+        ("题目要求我们在闭区间 [0, 3] 上找 f(x)=x^2-2x+3 的最小值", stem_zh),
+        ("题目已知函数 f(x)=x^2-2x+3，求 f(x) 在闭区间 [0, 3] 上的最小值，答案是什么？", stem_zh),
+        ("I see what you mean, I will just follow the steps to solve it.", stem_en),
+        ("Makes total sense now, I can solve it using the formula.", stem_en),
     ):
         assert is_stem_echo_or_boilerplate(bad_reply, stem) is True
         attempt = VerificationAttempt(
@@ -671,7 +682,7 @@ def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> 
         )
         assert classify_zpd_attempt(attempt) == "assisted_fail"
 
-    # Legitimate concise answers & genuine derivations that restate givens MUST NOT false-positive
+    # Legitimate concise answers & genuine derivations/conclusions that restate givens MUST NOT false-positive
     for valid_reply, stem in (
         ("A", stem_zh),
         ("2", stem_zh),
@@ -680,6 +691,13 @@ def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> 
         ("False", ""),
         ("收敛", ""),
         ("H2O", ""),
+        ("clear", "What is the appearance of the filtrate after filtering CaCO3?"),
+        ("简单扩散", "氧气通过细胞膜的方式是什么？"),
+        ("f(x)=x^2-2x+3 在 [0, 3] 上的最小值是 2", stem_zh),
+        ("f(x)=x^2-2x+3 在闭区间 [0, 3] 上的最小值 = 2", stem_zh),
+        ("已知函数 f(x)=x^2-2x+3，求 f(x) 在闭区间 [0, 3] 上的最小值，答案是 2", stem_zh),
+        ("The minimum value of f(x) = x^2 - 4x + 1 on [0, 5] is -3.", stem_en),
+        ("因此 lim_{x->0} sin(x)/x = 1", "计算 $\\lim_{x\\to 0} \\frac{\\sin x}{x}$ 的值"),
         ("已知函数 f(x)=x^2-2x+3，求导得 f'(x)=2x-2=0，驻点 x=1，最小值为 f(1)=2", stem_zh),
         ("f'(x) = 2x - 4 = 0 so x = 2 and the minimum is f(2) = -3", stem_en),
     ):
@@ -802,6 +820,45 @@ def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> 
     assert t_hint_repeat.requires_independent_verification is True
     assert t_hint_repeat.next_verification_signal == "p5_parallel_unseen_required"
 
+    # Omitting explicit problem_id falls back to state.active_problem_id against hinted_problem_ids
+    t_active_pid_repeat = LessonPhaseMachine.record_phase_outcome(
+        p5_state,
+        passed=True,
+        hinted_problem_ids=["prob_1"],
+    )
+    assert t_active_pid_repeat.outcome_kind == "assisted_pass"
+    assert t_active_pid_repeat.independent_mastery_claimed is False
+
+    # Anonymous post-hint retries without parallel_unseen=True or new problem identity stay assisted_pass
+    s_anon_retry = evaluate_zpd_dual_track(
+        [
+            VerificationAttempt(passed=False, independent=False, hint_level_used=1),
+            VerificationAttempt(passed=True, independent=True),
+            VerificationAttempt(passed=True, independent=True),
+        ]
+    )
+    assert s_anon_retry.independent_pass_count == 0
+    assert s_anon_retry.assisted_pass_count == 2
+    assert s_anon_retry.independent_mastery_unlocked is False
+
+    # Short math stems (<8 chars) also catch exact-stem post-hint retries
+    s_short_stem = evaluate_zpd_dual_track(
+        [
+            VerificationAttempt(passed=False, independent=False, hint_level_used=1, problem_stem="求 x^2=4"),
+            VerificationAttempt(passed=True, independent=True, problem_stem="求 x^2=4", response_text="x = ±2"),
+        ]
+    )
+    assert s_short_stem.independent_pass_count == 0
+    assert s_short_stem.assisted_pass_count == 1
+
+    # P4 stem-echo with hint_level_used preserves hint history on state
+    p4_clean = LessonPhaseState(phase="p4_l1_scaffold", discipline_family="math", step_cursor=0)
+    t_p4_echo = LessonPhaseMachine.record_phase_outcome(
+        p4_clean, passed=True, hint_level_used=2, response_text="懂了，套公式就行"
+    )
+    assert t_p4_echo.outcome_kind == "assisted_fail"
+    assert t_p4_echo.state.hint_level_per_step.get("1") == 2
+
 
 def test_zpd_frustration_threshold_triggers_clear_step_down_signal_and_breaks_loop() -> None:
     assert ZPD_FRUSTRATION_FAIL_STREAK == 3
@@ -900,6 +957,15 @@ def test_zpd_frustration_threshold_triggers_clear_step_down_signal_and_breaks_lo
     assert t4.state.phase == "p2_build"
     assert t4.next_verification_signal == "step_down_to_prereq_and_concept_build"
 
+    # Further failure inside P2 steps down to P1 intuition hook instead of deadlocking in P2
+    t5 = LessonPhaseMachine.record_phase_outcome(
+        t4.state, passed=False, prior_consecutive_failures=t4.consecutive_failures
+    )
+    assert t5.consecutive_failures == 5
+    assert t5.frustration_triggered is True
+    assert t5.step_down_ladder_level == "prerequisite_bridge"
+    assert t5.state.phase == "p1_hook"
+
 
 def test_exam_variants_weak_model_fallback_fences_missing_fields_and_corrupted_inputs() -> None:
     # 1. All-None / corrupted scalar inputs never raise and still produce 3 valid deterministic cards
@@ -975,3 +1041,40 @@ def test_exam_variants_weak_model_fallback_fences_missing_fields_and_corrupted_i
     assert "variants" not in nested_cleaned
     assert "]}" not in nested_cleaned
     assert "$0 < x < 1$" in nested_cleaned
+
+    # 5. Weak-model JSON quirks: trailing commas, alternate wrappers (exam_variants/data),
+    #    single-escaped LaTeX (\frac/\to/\sin), single-quoted dict leaks, raw Markdown, and broken \begin envs
+    repaired_deck = generate_exam_variants(
+        topic="## **极限**\n> 引用",
+        subject_id="u_calc",
+        language="zh",
+        custom_candidates=(
+            "```json\n"
+            '{"exam_variants": ['
+            r'{"title": "**单斜杠公式** `code`", "change_point": "> 求 $\frac{1}{x}$ 当 $x \to 0$ 且 $\sin x$ 时的极限行为。",},'
+            "]}\n"
+            "```"
+        ),
+    )
+    assert len(repaired_deck.variants) == 3
+    assert validate_exam_variant_deck(repaired_deck) == []
+    assert "**" not in repaired_deck.topic
+    assert ">" not in repaired_deck.topic
+    assert repaired_deck.variants[0].title == "单斜杠公式 code"
+    assert r"$\frac{1}{x}$" in repaired_deck.variants[0].change_point
+    assert r"$x \to 0$" in repaired_deck.variants[0].change_point
+    assert r"$\sin x$" in repaired_deck.variants[0].change_point
+
+    single_quote_and_env_deck = generate_exam_variants(
+        topic="极限",
+        subject_id="u_calc",
+        language="zh",
+        custom_candidates=[
+            {"title": "{'title': 'raw'}", "change_point": "{'change_point': 'leak'}"},
+            {"title": "坏环境变式", "change_point": r"考虑 $\begin{aligned} x = 1$ 与 \(a + b 的情况。"},
+        ],
+    )
+    assert len(single_quote_and_env_deck.variants) == 3
+    assert validate_exam_variant_deck(single_quote_and_env_deck) == []
+    assert all("{'title'" not in v.title for v in single_quote_and_env_deck.variants)
+    assert all(r"\begin{aligned}" not in v.change_point for v in single_quote_and_env_deck.variants)

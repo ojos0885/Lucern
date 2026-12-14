@@ -98,13 +98,29 @@ _DROP_FENCE_LANGS = frozenset(
 )
 _RAW_FENCE_MARKER_RE = re.compile(r"```[A-Za-z0-9_+-]*|~~~[A-Za-z0-9_+-]*")
 _MD_HEADING_PREFIX_RE = re.compile(r"(?m)^\s*#{1,6}\s+")
+_MD_BLOCKQUOTE_BULLET_RE = re.compile(r"(?m)^\s*(?:>+\s+|[-*+]\s+)")
+_MD_BOLD_RE = re.compile(r"\*\*([^*\n]+?)\*\*|__([^_\n]+?)__")
+_MD_INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
 _RAW_JSON_KV_RE = re.compile(
-    r'"(?:variant_id|variant_index|title|change_point|opening_move|common_trap|difficulty|question_type|preview_prompt|variants)"\s*:',
+    r"""['"](?:variant_id|variant_index|title|change_point|opening_move|common_trap|difficulty|question_type|preview_prompt|variants|exam_variants|first_step|pitfall|sample_shell|prompt|cards|items)['"]\s*:""",
     re.IGNORECASE,
 )
 _RAW_JSON_OBJECT_RE = re.compile(
-    r"\{\s*\"[A-Za-z0-9_ -]{1,40}\"\s*:\s*[\s\S]*?\}"
-    r"|\[\s*\{\s*\"[A-Za-z0-9_ -]{1,40}\"\s*:[\s\S]*?\]",
+    r"""\{\s*['"][A-Za-z0-9_ -]{1,40}['"]\s*:\s*[\s\S]*?\}"""
+    r"""|\[\s*\{\s*['"][A-Za-z0-9_ -]{1,40}['"]\s*:[\s\S]*?\]""",
+)
+_LATEX_BEGIN_END_RE = re.compile(r"\\(begin|end)\s*\{([A-Za-z*]+)\}")
+_LATEX_CTRL_CMD_RE = re.compile(
+    r"^(?:frac|forall|flat|frown|to|theta|tan|text|times|tilde|triangle|tau|top|beta|begin|bar|binom|big|Big|bigg|Bigg|bot|bullet|nabla|neq|nu|not|notin|ni|natural|rho|right|rangle|rceil|rfloor|rightarrow|Rightarrow)\b"
+)
+_UNPACK_WRAPPER_KEYS: tuple[str, ...] = (
+    "variants",
+    "exam_variants",
+    "items",
+    "cards",
+    "data",
+    "results",
+    "result",
 )
 _INTERNAL_CODE_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?:(?:diag|ldr)\.)?(?:j_math|h_math|u_calc|u_linalg|u_prob|j_phys|h_phys|j_chem|h_chem|h_bio)"
@@ -211,13 +227,65 @@ def _math_spans_have_balanced_braces(text: str) -> bool:
     return not in_math and brace_depth == 0
 
 
+def _has_balanced_bracket_math_and_envs(text: str) -> bool:
+    """Verify ``\\(...\\)``, ``\\[...\\]``, and ``\\begin{...}...\\end{...}`` pair cleanly."""
+    i = 0
+    n = len(text)
+    in_paren = False
+    in_bracket = False
+    while i < n:
+        if text[i] == "\\" and i + 1 < n:
+            nxt = text[i + 1]
+            if nxt == "\\":
+                i += 2
+                continue
+            if nxt == "(":
+                if in_paren or in_bracket:
+                    return False
+                in_paren = True
+                i += 2
+                continue
+            if nxt == ")":
+                if not in_paren:
+                    return False
+                in_paren = False
+                i += 2
+                continue
+            if nxt == "[":
+                if in_paren or in_bracket:
+                    return False
+                in_bracket = True
+                i += 2
+                continue
+            if nxt == "]":
+                if not in_bracket:
+                    return False
+                in_bracket = False
+                i += 2
+                continue
+        i += 1
+    if in_paren or in_bracket:
+        return False
+
+    env_stack: list[str] = []
+    for match in _LATEX_BEGIN_END_RE.finditer(text):
+        kind, env_name = match.group(1), match.group(2)
+        if kind == "begin":
+            env_stack.append(env_name)
+        else:
+            if not env_stack or env_stack[-1] != env_name:
+                return False
+            env_stack.pop()
+    return not env_stack
+
+
 def has_balanced_latex(text: str) -> bool:
-    """Return True when unescaped ``$``/``$$`` delimiters and math braces are balanced."""
+    """Return True when unescaped ``$``/``$$``, ``\\(\\)``/``\\[\\]``, math braces, and envs are balanced."""
     s = str(text or "")
     dbl, sgl = _count_math_delimiters(s)
     if dbl % 2 != 0 or sgl % 2 != 0:
         return False
-    return _math_spans_have_balanced_braces(s)
+    return _math_spans_have_balanced_braces(s) and _has_balanced_bracket_math_and_envs(s)
 
 
 def _find_unclosed_math_start(text: str) -> int | None:
@@ -256,36 +324,40 @@ def _looks_like_json_payload(text: str) -> bool:
         return False
     if _RAW_JSON_KV_RE.search(stripped):
         return True
-    if stripped.startswith(("{", "[")) and ":" in stripped and '"' in stripped:
+    if (
+        stripped.startswith(("{", "["))
+        and ":" in stripped
+        and ('"' in stripped or "'" in stripped)
+    ):
         return True
     return False
 
 
 def _strip_embedded_json_blobs(text: str) -> str:
-    """Strip balanced or truncated JSON objects/arrays (`{"key":...}` / `[{"key":...}]`)."""
+    """Strip balanced or truncated JSON / single-quoted dict objects or arrays."""
     n = len(text)
     out: list[str] = []
     i = 0
     while i < n:
         ch = text[i]
         if ch in "{[" and re.match(
-            r'[\[{]\s*(?:\{\s*)?"[A-Za-z0-9_ -]{1,48}"\s*:',
+            r"""[\[{]\s*(?:\{\s*)?['"][A-Za-z0-9_ -]{1,48}['"]\s*:""",
             text[i : i + 80],
         ):
             depth = 0
-            in_str = False
+            quote_char = ""
             j = i
             while j < n:
                 c = text[j]
-                if in_str:
+                if quote_char:
                     if c == "\\":
                         j += 2
                         continue
-                    if c == '"':
-                        in_str = False
+                    if c == quote_char:
+                        quote_char = ""
                 else:
-                    if c == '"':
-                        in_str = True
+                    if c in ('"', "'"):
+                        quote_char = c
                     elif c in "{[":
                         depth += 1
                     elif c in "}]":
@@ -302,8 +374,22 @@ def _strip_embedded_json_blobs(text: str) -> str:
     return "".join(out)
 
 
+def _strip_markdown_inline_outside_math(text: str) -> str:
+    parts = re.split(r"(\$\$[^$]+\$\$|\$[^$\n]+\$)", text)
+    cleaned_parts: list[str] = []
+    for part in parts:
+        if part.startswith("$") and part.endswith("$") and len(part) >= 2:
+            cleaned_parts.append(part)
+        else:
+            p = _MD_INLINE_CODE_RE.sub(r"\1", part)
+            p = p.replace("`", "")
+            p = _MD_BOLD_RE.sub(lambda m: m.group(1) or m.group(2) or "", p)
+            cleaned_parts.append(p)
+    return "".join(cleaned_parts)
+
+
 def _strip_markdown_and_json_artifacts(text: str) -> str:
-    """Remove raw Markdown/JSON code fences and JSON envelope leakage from untrusted text."""
+    """Remove raw Markdown/JSON code fences, Markdown wrappers, and JSON envelope leakage."""
     raw = str(text or "")
     if not raw:
         return ""
@@ -317,11 +403,13 @@ def _strip_markdown_and_json_artifacts(text: str) -> str:
 
     cleaned = _FENCED_BLOCK_RE.sub(_replace_fence, raw)
     cleaned = _RAW_FENCE_MARKER_RE.sub(" ", cleaned)
+    cleaned = _MD_HEADING_PREFIX_RE.sub("", cleaned)
+    cleaned = _MD_BLOCKQUOTE_BULLET_RE.sub("", cleaned)
+    cleaned = _strip_markdown_inline_outside_math(cleaned)
     cleaned = _strip_embedded_json_blobs(cleaned)
     cleaned = _RAW_JSON_OBJECT_RE.sub(" ", cleaned)
     if _looks_like_json_payload(cleaned):
         return ""
-    cleaned = _MD_HEADING_PREFIX_RE.sub("", cleaned)
     return cleaned
 
 
@@ -360,8 +448,11 @@ def ensure_safe_latex(text: Any, *, max_len: int = 280) -> str:
             tail = cleaned[unclosed:].replace("$$", "").replace("$", "")
             cleaned = (cleaned[:unclosed] + tail).strip()
         if not has_balanced_latex(cleaned):
-            # Neutralize stray math delimiters so KaTeX never crashes on broken user text.
+            # Neutralize stray math delimiters & broken LaTeX envs so KaTeX never errors.
             cleaned = cleaned.replace("$$", "").replace("$", "")
+            cleaned = cleaned.replace("\\(", "").replace("\\)", "").replace("\\[", "").replace("\\]", "")
+            cleaned = _LATEX_BEGIN_END_RE.sub("", cleaned)
+            cleaned = _WHITESPACE_RE.sub(" ", cleaned)
     return cleaned.strip()
 
 
@@ -1521,6 +1612,73 @@ def _normalize_question_type(
     return default
 
 
+def _repair_weak_model_json(snippet: str) -> str:
+    """Repair unescaped LaTeX backslashes inside JSON strings and trailing commas before ``]``/``}``."""
+    out: list[str] = []
+    n = len(snippet)
+    in_str = False
+    i = 0
+    while i < n:
+        ch = snippet[i]
+        if in_str:
+            if ch == "\\":
+                if i + 1 >= n:
+                    out.append("\\\\")
+                    i += 1
+                    continue
+                nxt = snippet[i + 1]
+                if nxt in ('"', "\\", "/"):
+                    out.append(ch)
+                    out.append(nxt)
+                    i += 2
+                    continue
+                if nxt == "u" and i + 5 < n and all(
+                    c in "0123456789abcdefABCDEF" for c in snippet[i + 2 : i + 6]
+                ):
+                    out.append(snippet[i : i + 6])
+                    i += 6
+                    continue
+                if nxt in ("f", "t", "b", "n", "r"):
+                    # Preserve real JSON \n/\r/\t unless the backslash starts a LaTeX command
+                    # like \frac, \to, \theta, \text, \beta, \begin, \nabla, \rho, \right.
+                    if _LATEX_CTRL_CMD_RE.match(snippet[i + 1 : i + 20]):
+                        out.append("\\\\")
+                        out.append(nxt)
+                        i += 2
+                        continue
+                    out.append(ch)
+                    out.append(nxt)
+                    i += 2
+                    continue
+                # Any other backslash escape (\sin, \lim, \alpha, \le, \mu, \{, \,) is invalid JSON -> escape it.
+                out.append("\\\\")
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            out.append(ch)
+            i += 1
+            continue
+
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == ",":
+            # Drop trailing commas right before closing ] or }
+            k = i + 1
+            while k < n and snippet[k] in " \t\r\n":
+                k += 1
+            if k < n and snippet[k] in "}]":
+                i += 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _try_parse_weak_model_json(raw_text: str) -> Any:
     """Best-effort JSON extraction from fenced or prose-wrapped weak-model output."""
     text = str(raw_text or "").strip()
@@ -1538,10 +1696,12 @@ def _try_parse_weak_model_json(raw_text: str) -> Any:
         if 0 <= start < end:
             candidates.append(text[start : end + 1])
     for snippet in candidates:
-        try:
-            return json.loads(snippet)
-        except (ValueError, TypeError):
-            continue
+        repaired = _repair_weak_model_json(snippet)
+        for attempt in (repaired, snippet):
+            try:
+                return json.loads(attempt)
+            except (ValueError, TypeError):
+                continue
     return None
 
 
@@ -1659,8 +1819,9 @@ def _unpack_raw_candidates(raw_candidates: Any) -> list[Any]:
         parsed = _try_parse_weak_model_json(raw_candidates)
         return _unpack_raw_candidates(parsed)
     if isinstance(raw_candidates, Mapping):
-        if "variants" in raw_candidates:
-            return _unpack_raw_candidates(raw_candidates.get("variants"))
+        for key in _UNPACK_WRAPPER_KEYS:
+            if key in raw_candidates:
+                return _unpack_raw_candidates(raw_candidates.get(key))
         return [raw_candidates]
     if isinstance(raw_candidates, Sequence) and not isinstance(raw_candidates, (bytes, bytearray)):
         out: list[Any] = []

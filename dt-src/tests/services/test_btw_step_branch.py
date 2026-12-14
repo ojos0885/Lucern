@@ -10,7 +10,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers.btw import BtwStepBranchRequest, router as btw_router
+from deeptutor.api.routers.btw import BtwStepBranchRequest
+from deeptutor.api.routers.btw import router as btw_router
 from deeptutor.learning.models import (
     LearningProgress,
     ProblemStepSpec,

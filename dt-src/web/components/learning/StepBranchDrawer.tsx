@@ -529,10 +529,13 @@ export function StepBranchDrawer({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isComposingRef.current || isImeComposing(event)) return;
+      if (event.defaultPrevented || isComposingRef.current || isImeComposing(event)) {
+        return;
+      }
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
+        event.stopImmediatePropagation();
         onClose();
       }
     };
@@ -724,7 +727,7 @@ export function StepBranchDrawer({
       aria-labelledby={titleId}
       data-testid="step-branch-drawer"
       data-wb-interactive="true"
-      className="fixed top-3 right-3 z-modal-popover flex max-h-[min(540px,calc(100dvh-7.5rem))] min-h-0 w-[min(360px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)] transition-[opacity,transform] duration-medium ease-standard motion-reduce:transition-none sm:top-4 sm:right-4 lg:w-[min(380px,35vw)] xl:max-h-[min(580px,calc(100dvh-7.5rem))] xl:w-[min(410px,34vw)]"
+      className="fixed top-3 right-3 z-modal-popover flex max-h-[clamp(280px,calc(100dvh-12rem),520px)] min-h-0 w-[min(348px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)] transition-[opacity,transform] duration-medium ease-standard motion-reduce:transition-none sm:top-3.5 sm:right-4 lg:w-[min(360px,34vw)] xl:max-h-[clamp(320px,calc(100dvh-12rem),560px)] xl:w-[min(396px,32vw)]"
     >
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -768,7 +771,7 @@ export function StepBranchDrawer({
             data-testid="step-branch-anchor-list"
             role="tablist"
             aria-label={copy.selectStepLabel}
-            className="flex max-h-[4.25rem] flex-wrap gap-1 overflow-y-auto overscroll-contain"
+            className="flex max-h-[3.5rem] flex-wrap gap-1 overflow-y-auto overscroll-contain"
           >
             {resolvedAnchors.map((anchor, index) => {
               const selected = index === safeAnchorPos;
@@ -807,7 +810,7 @@ export function StepBranchDrawer({
               role="tabpanel"
               aria-labelledby={`${anchorPanelId}-tab-${safeAnchorPos}`}
               data-testid="step-branch-active-anchor"
-              className="max-h-24 overflow-y-auto overscroll-contain rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs leading-relaxed text-[var(--foreground)]"
+              className="max-h-20 overflow-y-auto overscroll-contain rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs leading-relaxed text-[var(--foreground)]"
             >
               <span className="mb-0.5 block text-xs font-semibold text-[var(--primary)]">
                 {copy.currentExcerptLabel}
@@ -821,7 +824,7 @@ export function StepBranchDrawer({
       <div
         ref={threadRef}
         data-testid="step-branch-thread"
-        className="min-h-[96px] flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3.5 py-2.5"
+        className="min-h-[72px] flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3.5 py-2.5"
       >
         {exchanges.length === 0 ? (
           <div className="space-y-3">

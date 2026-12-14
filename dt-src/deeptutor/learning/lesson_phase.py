@@ -447,7 +447,7 @@ class LessonPhaseMachine:
         is_echo = bool(stem_echo_or_boilerplate) or is_stem_echo_or_boilerplate(
             response_text, problem_stem
         )
-        clean_pid = str(problem_id or "").strip()
+        clean_pid = str(problem_id or state.active_problem_id or "").strip()
         hinted_set = {
             str(pid).strip() for pid in (hinted_problem_ids or ()) if str(pid).strip()
         }
@@ -499,7 +499,7 @@ class LessonPhaseMachine:
             )
             if step_down_level == "prerequisite_bridge":
                 target_phase: LessonPhase = (
-                    "p1_hook" if state.phase == "p1_hook" else "p2_build"
+                    "p1_hook" if state.phase in {"p1_hook", "p2_build"} else "p2_build"
                 )
                 stepped_down = state.model_copy(
                     update={
@@ -550,8 +550,12 @@ class LessonPhaseMachine:
             )
 
         if is_echo:
+            echo_state = state.model_copy()
+            if in_guided_phase and eff_hint > 0:
+                recorded_hints[step_key] = eff_hint
+                echo_state = state.model_copy(update={"hint_level_per_step": recorded_hints})
             return LessonPhaseTransition(
-                state=state.model_copy(),
+                state=echo_state,
                 outcome_kind="assisted_fail",
                 advances_progress=False,
                 independent_mastery_claimed=False,

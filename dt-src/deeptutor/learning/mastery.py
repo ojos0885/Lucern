@@ -138,12 +138,20 @@ _EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
         "了解了",
         "清楚了",
         "会了",
+        "掌握了",
+        "学会了",
+        "搞懂了",
+        "搞明白了",
         "原来如此",
         "思路清晰",
         "思路清晰了",
+        "思路明确",
+        "思路明确了",
         "差不多懂了",
         "大概明白了",
         "好的",
+        "好的老师",
+        "谢谢老师",
         "收到",
         "同意",
         "嗯",
@@ -182,16 +190,18 @@ _EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
         "根据题意可得",
         "根据题意可知",
         "gotit",
+        "gotcha",
         "isee",
         "iunderstand",
         "understood",
         "makessense",
         "thatmakessense",
+        "makestotalsense",
         "ok",
         "okay",
         "soundsgood",
-        "clear",
         "allclear",
+        "crystalclear",
         "trivial",
         "obviously",
         "asstated",
@@ -216,22 +226,52 @@ _EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
 
 _BOILERPLATE_PHRASE_RE = re.compile(
     r"(?:"
-    r"我?(?:差不多|大概|完全|已经|现在)?(?:懂了|明白了|知道了|理解了|会了|清楚了|了解了)"
-    r"|(?:这(?:道|个)?题)?(?:很|挺|太|非常)?简单|原来如此|思路清晰了?|收到|同意|好的|嗯+|哦+|略"
-    r"|(?:直接|只要|只需要|只需|就是|就)?(?:套用?|代入?|按|按照|根据|使用|用|照着)"
-    r"(?:这个|一下|上面(?:的)?|刚才(?:的)?)?(?:公式|定理|定义|法则|步骤|提示|题意|条件|方法)"
-    r"(?:来)?(?:算|计算|求|推导|解|做|写)?(?:就(?:行|可以|好了|能算出来|能求出来)|即可|可得|可证|就行|就行了|即可得到(?:答案|结果)?)?"
+    r"老师(?:讲|说|分析|写|给)?(?:得|的)?(?:很|挺|非常|太)?(?:清楚|明白|透彻|有道理|好|对)了?"
+    r"|(?:好的|谢谢|多谢)老师"
+    r"|我?(?:差不多|大概|基本|完全|彻底|已经|现在)?(?:懂了|明白了|知道了|理解了|会了|清楚了|了解了|掌握了|学会了|搞懂了|搞明白了)"
+    r"|(?:那?我)?(?:这就|马上|现在|接下来)(?:去|来)?(?:算|做|写|解|推|试试|试一下)"
+    r"|(?:这(?:道|个)?题)?(?:其实|本来|原来|无非)?就是(?:考|考查|考察)(?:这|那)?个?(?:知识点|考点|公式|定理|概念|方法)(?:嘛|吧|呀|啊)?"
+    r"|(?:这(?:道|个)?题)(?:很|挺|太|非常|真|确实)?简单(?:了|嘛|啊)?"
+    r"|(?:很|挺|太|非常|真|确实)简单(?:了|嘛|啊)?(?=$|[\s，。；！？,.!?])"
+    r"|(?:思路|方向|步骤|方法)(?:已经)?(?:很|挺|非常)?(?:清晰|明确|清楚|明白了?)了?"
+    r"|原来如此|收到|同意|好的|嗯+|哦+|略"
+    r"|(?:直接|只要|只需要|只需|就是|就)?(?:套用?|代入?|按|按照|根据|使用|用|照着|顺着)"
+    r"(?:这个|一下|上面(?:的)?|刚才(?:讲|给|说)?(?:的)?|常规(?:的)?){0,2}(?:公式|定理|定义|法则|步骤|提示|题意|条件|方法|思路)"
+    r"(?:来|去)?(?:一步步|逐步|慢慢)?(?:算|计算|求|推导|化简|解|做|写|代入)?(?:就(?:行|可以|好了|能(?:算|求|做|推)?出来了?)|即可|可得|可证|就行|就行了|即可得到(?:答案|结果)?)?"
     r"|同理(?:可得|可证)?|显而易见|易(?:证|得)|综上所述|如题(?:所示)?|就是这样(?:算的?)?|我知道怎么做了"
-    r"|(?:这道|本|原)?(?:题目|题干|原题)?(?:说|说了|给了|给出|已知|让我|要求|问的是|问)"
-    r"|根据题意(?:可知|可得)?|(?:所以|因此|综上|答|答案|解)(?:案)?(?:是|为)?"
-    r"|\b(?:got\s+it|i\s+see|i\s+understand|understood|that\s+makes\s+sense|makes\s+sense"
-    r"|ok(?:ay)?|sounds\s+good|all\s+clear|clear|trivial|obviously|same\s+as\s+above"
+    r"|(?:这道|这|本|原)?(?:题目|题干|原题|题)(?:其实)?(?:说|说了|给了|给出|已知|让我|让我们|要求(?:我们)?|问的是|问|就是求)?"
+    r"|根据题意(?:可知|可得)?"
+    r"|\b(?:got\s+it|gotcha|i\s+see(?:\s+what\s+you\s+mean)?|i\s+understand|understood"
+    r"|(?:that\s+)?makes\s+(?:total\s+|complete\s+|perfect\s+)?sense(?:\s+now)?"
+    r"|now\s+i\s+(?:get|see|understand)\s+it|i\s+get\s+it(?:\s+now)?"
+    r"|ok(?:ay)?|sounds\s+good|all\s+clear|crystal\s+clear|trivial|obviously|same\s+as\s+above"
     r"|(?:so\s+|too\s+)?easy|as\s+stated(?:\s+in\s+the\s+problem)?|i\s+know\s+how\s+to\s+do\s+it"
-    r"|the\s+(?:problem|question)\s+(?:says|states|asks)|given\s+that|so|therefore|answer\s*:"
+    r"|the\s+(?:problem|question)\s+(?:says|states|asks)|given\s+that"
+    r"|(?:i\s+)?(?:will|can|could|'ll)\s+(?:just\s+)?(?:follow\s+the\s+(?:steps|hint)|solve\s+it(?:\s+(?:using|with|by)\s+the\s+(?:formula|steps|hint|theorem|method))?)"
     r"|(?:just\s+)?(?:apply|use|plug\s+into|follow)\s+the\s+(?:formula|theorem|hint|steps)"
-    r"|by\s+the\s+(?:formula|theorem))\b"
+    r"|to\s+(?:solve|compute|find|get)\s+it(?:\s+now)?|by\s+the\s+(?:formula|theorem))\b"
     r")",
     re.IGNORECASE,
+)
+
+_ECHO_CONNECTOR_RE = re.compile(
+    r"(?:我们|就是|其实|本来|寻找|找|求|求解|计算|所以|因此|综上|答|答案|解|是什么|是多少|怎么(?:求|做|算|解)|如何(?:求|做|算|解)|嘛|吧|呀|啊|呢|哈|\b(?:what\s+is|how\s+to\s+(?:find|solve|compute))\b)",
+    re.IGNORECASE,
+)
+
+_ZH_ANSWER_CLAIM_RE = re.compile(
+    r"(?:最小值|最大值|极小值|极大值|答案|结果|解集|实数解|解|值|极限|概率|导数|积分|斜率|范围|区间|速度|加速度|质量|浓度|压强|温度|面积|体积|长度|电流|电压|电阻|周期|频率|个数|条数|次数)\s*(?:是|为|等于|=|≈|∈)\s*([^\s，。；！？,;]+)",
+)
+_EN_ANSWER_CLAIM_RE = re.compile(
+    r"\b(?:answer|result|minimum(?:\s+value)?|maximum(?:\s+value)?|min|max|limit|value|probability|solution|root|slope|integral|derivative|range)\s*(?:is|equals?|=|:)\s*([^\s,;.!?]+)"
+    r"|(?<!\bwhat\s)(?<!\bwhere\s)\b(?:is|equals?)\s+([\-+]?\d+(?:\.\d+)?(?:/\d+)?)\b",
+    re.IGNORECASE,
+)
+_EQUATION_CLAIM_RE = re.compile(
+    r"([A-Za-z0-9_()^'/\[\]\\{}\s.+\-*]+?)\s*(?:=|≈)\s*([\-+]?[A-Za-z0-9_()^'/\[\]\\{}\.]+)",
+)
+_HOLLOW_CLAIM_VALUES: frozenset[str] = frozenset(
+    {"?", "？", "多少", "什么", "未知", "待求", "x", "unknown", "what"}
 )
 
 
@@ -244,6 +284,31 @@ def _extract_echo_units(text: str) -> list[str]:
     return _ECHO_TOKEN_RE.findall(clean)
 
 
+def _has_new_answer_claim(raw_resp: str, raw_stem: str) -> bool:
+    """Return True when *raw_resp* asserts a concrete answer/value/equation not stated in *raw_stem*."""
+    norm_stem = _norm_echo_text(raw_stem)
+    for pattern in (_ZH_ANSWER_CLAIM_RE, _EN_ANSWER_CLAIM_RE):
+        for match in pattern.finditer(raw_resp):
+            raw_group = next((g for g in match.groups() if g is not None), "")
+            val_raw = raw_group.strip().strip(".,;!?，。；！？")
+            val_norm = _norm_echo_text(val_raw)
+            if not val_norm or val_norm in _HOLLOW_CLAIM_VALUES:
+                continue
+            claim_norm = _norm_echo_text(match.group(0))
+            if claim_norm and claim_norm not in norm_stem:
+                return True
+
+    for match in _EQUATION_CLAIM_RE.finditer(raw_resp):
+        lhs = _norm_echo_text(match.group(1))
+        rhs = _norm_echo_text(match.group(2))
+        if not lhs or not rhs or rhs in _HOLLOW_CLAIM_VALUES:
+            continue
+        eq_fp = f"{lhs}={rhs}"
+        if eq_fp not in norm_stem and f"={rhs}" not in norm_stem:
+            return True
+    return False
+
+
 def is_stem_echo_or_boilerplate(
     response_text: str,
     problem_stem: str = "",
@@ -251,9 +316,9 @@ def is_stem_echo_or_boilerplate(
     """Return True when *response_text* is pure boilerplate/cliché or merely echoes *problem_stem*.
 
     Designed to block weak-grader false positives where a learner writes "懂了/套公式就行"
-    or copies the prompt text without supplying any genuine derivation or answer, while
-    never rejecting legitimate short answers ("A", "2", "x = 1", "True", "收敛") or
-    substantive solutions that restate the givens before solving.
+    or copies/paraphrases the prompt text without supplying any genuine derivation or answer,
+    while never rejecting legitimate short answers ("A", "2", "x = 1", "True", "收敛", "clear")
+    or substantive solutions that restate the givens before stating the answer.
     """
     raw_resp = str(response_text or "").strip()
     if not raw_resp:
@@ -265,9 +330,17 @@ def is_stem_echo_or_boilerplate(
     if norm_resp in _EXACT_BOILERPLATE_NORM:
         return True
 
+    if _has_new_answer_claim(raw_resp, str(problem_stem or "")):
+        return False
+
     stripped_resp = _BOILERPLATE_PHRASE_RE.sub(" ", raw_resp)
     residual_norm = _norm_echo_text(stripped_resp)
     if not residual_norm:
+        return True
+
+    # Strip trailing interjections/connectors when checking pure boilerplate remnants
+    remnant_after_particles = _norm_echo_text(_ECHO_CONNECTOR_RE.sub(" ", stripped_resp))
+    if not remnant_after_particles:
         return True
 
     raw_stem = str(problem_stem or "").strip()
@@ -287,7 +360,8 @@ def is_stem_echo_or_boilerplate(
     ):
         return True
 
-    resp_units = _extract_echo_units(stripped_resp)
+    echo_body = _ECHO_CONNECTOR_RE.sub(" ", stripped_resp)
+    resp_units = _extract_echo_units(echo_body)
     stem_units = _extract_echo_units(raw_stem)
     if not resp_units or not stem_units:
         return False
@@ -299,8 +373,8 @@ def is_stem_echo_or_boilerplate(
     coverage = len(set(resp_units) & stem_unit_set) / len(stem_unit_set)
     return (
         len(residual_norm) >= 8
-        and in_stem_ratio >= 0.82
-        and len(novel) <= 2
+        and in_stem_ratio >= 0.78
+        and len(novel) <= 3
         and coverage >= 0.45
     )
 
@@ -455,22 +529,32 @@ def _resolve_sequence_attempts(
     """Normalize attempts chronologically and taint any repeat of a previously hinted problem.
 
     If a learner consumes hints/scaffolding/worked-example aid on ``problem_id="P1"``
-    (or on an identical ``problem_stem``) and subsequently re-answers that same problem
-    claiming ``independent=True``, the repeat is downgraded to
+    (or on an identical ``problem_stem``, or on an anonymous hinted problem not followed
+    by an explicit ``parallel_unseen=True`` / new problem identity) and subsequently
+    re-answers claiming ``independent=True``, the repeat is downgraded to
     ``independent=False, retry_after_hint=True, parallel_unseen=False`` so it is never
     misclassified as an ``independent_pass``.
     """
     resolved: list[VerificationAttempt] = []
     hinted_problem_ids: set[str] = set()
     hinted_stem_fps: set[str] = set()
+    anonymous_hint_pending = False
     for raw in attempts:
         norm = _normalize_verification_attempt(raw)
         pid = str(norm.problem_id or "").strip()
         stem_fp = _norm_echo_text(norm.problem_stem)
         matches_hinted_problem = (bool(pid) and pid in hinted_problem_ids) or (
-            len(stem_fp) >= 8 and stem_fp in hinted_stem_fps
+            len(stem_fp) >= 4 and stem_fp in hinted_stem_fps
         )
-        if matches_hinted_problem:
+        unverified_post_hint_retry = (
+            anonymous_hint_pending
+            and not pid
+            and len(stem_fp) < 4
+            and norm.parallel_unseen is not True
+            and not norm.stem_echo_or_boilerplate
+            and _effective_independent(norm)
+        )
+        if matches_hinted_problem or unverified_post_hint_retry:
             norm = VerificationAttempt(
                 passed=norm.passed,
                 independent=False,
@@ -487,11 +571,23 @@ def _resolve_sequence_attempts(
                 stem_echo_or_boilerplate=norm.stem_echo_or_boilerplate,
                 retry_after_hint=True,
             )
+        elif norm.parallel_unseen is True or pid or len(stem_fp) >= 4:
+            anonymous_hint_pending = False
+
         if _attempt_consumed_assistance(norm):
             if pid:
                 hinted_problem_ids.add(pid)
-            if len(stem_fp) >= 8:
+            if len(stem_fp) >= 4:
                 hinted_stem_fps.add(stem_fp)
+            if (
+                not pid
+                and len(stem_fp) < 4
+                and (
+                    _coerce_nonneg_int(norm.hint_level_used) > 0
+                    or bool(norm.worked_example_referenced)
+                )
+            ):
+                anonymous_hint_pending = True
         resolved.append(norm)
     return resolved
 
