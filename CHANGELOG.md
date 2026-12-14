@@ -4,6 +4,23 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.2.6] — 2026-12-15
+
+### Interactive Visual Self-Heal & Tutor Pedagogy Anchoring
+- **Canvas 2D Static Sanitizer & Error-Focused Self-Heal (`P0-1`)**: Added a JS-lexer-aware static sanitizer and inline-script safety precheck (`agents/visualize/utils.py`) that auto-repairs single-argument `ctx.moveTo`/`lineTo` point calls, semicolon typos, method case typos, missing `beginPath()`, and lowercase SVG `viewbox` before render, paired with line/column/stack capture, error-focused script slicing, bounded validation-feedback retry, and offline deterministic rescue in `/api/chat/btw` (`iframe-html.ts`, `visual-self-heal.ts`, `VisualizationViewer.tsx`, `btw_service.py`) while preserving the `>= medium` reasoning floor.
+- **Compound Request Direct-Pass & 「直接讲」 Topic Anchoring (`P0-5`)**: Allowed explicit thorough/textbook-grounded/visual/quiz compound requests to bypass `feynman_invite` warm-up on Turn 1, anchored 「直接讲」 (`skip_direct`) to the prior question and last reading viewport across reading lookup, inline visual gating, and `quick_check` microcards, and stripped heavy tools / full-book one-hop injection on warm-up turns (`pedagogy.py`, `executor.py`, `request_preparer.py`, `TurnPostActionBar.tsx`).
+
+### 300-Page Knowledge Sheet Streaming & Reader Integration
+- **300-Page SSE Unblocking & Live Stage Progress (`P0-2`)**: Switched Stage 0 on large textbooks (`> 24` pages) to lazy page hydration (`<= 21` sampled pages for instant `< 50ms` skeleton), added per-stage hard timeouts with clean budget-halt partial saves, added `Cache-Control: no-cache, no-transform` and `accept-encoding: identity` SSE proxy bypass (`reading_knowledge_sheet.py`, `backend-forward.ts`), and surfaced live stage badges plus client header/first-event/idle timeout guards (`KnowledgeSheetWorkbench.tsx`, `knowledge-sheet-client.ts`).
+- **Reader Top-Bar Entry, Nested Modal Height & Wiki Route (`P0-2`, `P0-6`)**: Added a direct Panorama Knowledge Sheet trigger in the Reader top bar and menu (`ReadingWorkspaceActions.tsx`, `ReadingWorkspaceDialogs.tsx`), fixed nested Knowledge Sheet modal 40px flex collapse (`Dialog.tsx`, `ExamCheatsheetModal.tsx`, `ReadingConceptMapModal.tsx`), and repointed `/learning/wiki` to `/notebooks?tab=wiki`.
+
+### Dual-Pane Reading, Cross-Subject M0 Isolation & Desktop Polish
+- **In-Place Dual-Pane Citation Jumps & Inline `[p.N]` Pills (`P0-3`, `P1-3`)**: Clicking citation cards in dual-pane reading now jumps the left PDF in-place without leaving `/sessions/<id>` or wiping the right-hand chat (`useCitationNavigation.ts`, `CitationSources.tsx`); inline `[p.N]` / `[第N页]` mentions link directly to `#dt-material-...` with cross-book tab-switch guards and consistent citation/trust-posture footers (`reading-citations.ts`, `AssistantResponse.tsx`, `TrustPostureRibbon.tsx`).
+- **Cross-Subject M0 Isolation (`P0-4`)**: Prevented `h_math` M0 prerequisites from leaking into `u_calc` / `h_chem` mastery next-objective recommendations, Act 1 session warmups, untouched fast-start frontier gaps, and exam cheatsheet formulas (`policy.py`, `stem_placement.py`, `pacing.py`, `session_director.py`, `rubric_and_staging.py`).
+- **Layout, Search & UX Polish (`P1-1`, `P1-2`, `P1-4`, `P1-5`, `P1-6`, `P1-7`)**: Fixed 1440px heatmap matrix right-edge clipping (`ChapterYearHeatmapMatrix.tsx`), eliminated `/learning/practice` top-tab double brown active pill compositor residue (`ReviewWorkbenchShell.tsx`), fixed right-pane book attachment pill squishing (`ChatComposer.module.css`), added desktop pixel-owl bottom scroll clearance (`globals.css`), added warm-paper PDF initial-load skeletons (`PdfDocumentView.tsx`, `PdfPage.tsx`), fixed desktop `<Tooltip>` dismissal on click/blur (`Tooltip.tsx`), improved Atlas pack connecting/streaming progress & unified university subject Chinese titles (`pack_manager.py`, `stem-atlas-catalog.ts`), floated left TOC as an overlay drawer at `<= 1440px` without ejecting from `阅读与讨论` (`useReadingPanelLayout.ts`, `SourceNavigator.tsx`), and added 48 bilingual Chinese↔English STEM theorem/scientist aliases to full-book FTS & in-reader `Ctrl+F` search (`fts_index.py`, `reading.py`).
+
+---
+
 ## [v1.2.5] — 2026-12-14
 
 ### On-Demand 10-Subject Curriculum Packs (`packs.lucern.cc`) & Slim Desktop Runtime
