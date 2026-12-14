@@ -44,7 +44,7 @@ from .pack_manifest import (
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_R2_BASE_URL = "https://pub-e9be92a2b368492294c5e91a21aba728.r2.dev"
+DEFAULT_R2_BASE_URL = "https://packs.lucern.cc"
 DEFAULT_GITHUB_BASE_URL = "https://github.com/ojos0885/Lucern/releases/download/atlas-packs-v1.2.5"
 CATALOG_TTL_SECONDS = 300.0
 MAX_ARCHIVE_UNCOMPRESSED_BYTES = 256 * 1024 * 1024

@@ -15,6 +15,9 @@ name: Desktop Release
 #                                Pull requests always seal with a throwaway key.
 #   SIGNPATH_API_TOKEN           (optional) SignPath Foundation API token for
 #   SIGNPATH_ORGANIZATION_ID     free open-source Windows Authenticode signing.
+#   R2_ACCOUNT_ID                (optional) Cloudflare R2 S3 API credentials to
+#   R2_ACCESS_KEY_ID             mirror Windows release assets and latest.json
+#   R2_SECRET_ACCESS_KEY         to the lucern-releases bucket (releases.lucern.cc).
 #   APPLE_CERTIFICATE_P12, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
 #   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
 #                                Required for signed and notarized Mac tag builds.
@@ -78,6 +81,7 @@ jobs:
       HAS_NOTARY: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.APPLE_ID != '' }}
       HAS_RUNTIME_KEY: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.DESKTOP_RUNTIME_SIGNING_KEY != '' }}
       HAS_SIGNPATH: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.SIGNPATH_API_TOKEN != '' && secrets.SIGNPATH_ORGANIZATION_ID != '' }}
+      HAS_R2_RELEASES: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.R2_ACCOUNT_ID != '' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' }}
     defaults:
       run:
         shell: bash
@@ -387,6 +391,30 @@ jobs:
           done
           [ -f out/SHA256SUMS.txt ] && extra+=(out/SHA256SUMS.txt)
           gh release upload "$RELEASE_TAG" "${files[@]}" "out/$SBOM_NAME" "${extra[@]}" out/latest/* --clobber
+
+      - name: Sync Windows release artifacts and latest.json to Cloudflare R2
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_R2_RELEASES == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_RELEASES_BUCKET: lucern-releases
+          R2_RELEASES_PUBLIC_URL: https://releases.lucern.cc
+        run: |
+          set -euo pipefail
+          meta_file="$RUNNER_TEMP/release-meta.json"
+          gh release view "$RELEASE_TAG" --json name,body,publishedAt > "$meta_file" || echo '{}' > "$meta_file"
+          uv run --no-project --with boto3 --with httpx python ../../scripts/sync_release_to_r2.py \
+            --tag "$RELEASE_TAG" \
+            --out-dir out \
+            --commit-sha "$GITHUB_SHA" \
+            --release-meta-json "$meta_file"
+
+      - name: Notice when R2 release mirror is not configured
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_R2_RELEASES != 'true'
+        run: |
+          echo "::notice::Skipping Cloudflare R2 release sync (configure R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY in desktop-release environment secrets to mirror artifacts and latest.json to https://releases.lucern.cc)."
 
       - name: Remove the temporary signing keychain
         if: always() && runner.os == 'macOS' && env.HAS_DEVELOPER_ID == 'true' && github.event_name != 'pull_request'

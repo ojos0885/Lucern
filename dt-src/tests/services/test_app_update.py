@@ -63,6 +63,8 @@ async def test_version_check_falls_back_to_latest_redirect_when_api_is_rate_limi
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append((request.method, str(request.url)))
+        if request.url.host == app_update.R2_RELEASES_HOST:
+            return httpx.Response(404, text="not found")
         if request.url.host == "api.github.com":
             return httpx.Response(403, json={"message": "API rate limit exceeded"})
         return httpx.Response(
@@ -77,6 +79,7 @@ async def test_version_check_falls_back_to_latest_redirect_when_api_is_rate_limi
     result = await service.check()
 
     assert requests == [
+        ("GET", app_update.R2_LATEST_RELEASE_URL),
         ("GET", app_update.GITHUB_LATEST_RELEASE_URL),
         ("HEAD", app_update.GITHUB_LATEST_RELEASE_WEB_URL),
     ]
@@ -88,6 +91,8 @@ async def test_version_check_falls_back_to_latest_redirect_when_api_is_rate_limi
 @pytest.mark.asyncio
 async def test_version_check_rejects_untrusted_latest_redirect() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == app_update.R2_RELEASES_HOST:
+            return httpx.Response(404, text="not found")
         if request.url.host == "api.github.com":
             return httpx.Response(403, json={"message": "API rate limit exceeded"})
         return httpx.Response(302, headers={"location": "https://example.com/tag/v9.9.9"})
@@ -348,3 +353,83 @@ async def test_runtime_staging_checks_identity_and_replays_completion_idempotent
     ready = await updater.complete_runtime_staging(ok=True, runtime_id="expected")
     assert ready.status == "ready_to_restart"
     assert await updater.complete_runtime_staging(ok=True, runtime_id="expected") == ready
+
+
+@pytest.mark.asyncio
+async def test_version_check_prefers_r2_latest_json_and_falls_back_to_github(monkeypatch) -> None:
+    monkeypatch.setattr(app_update, "__version__", "1.2.2")
+    seen_hosts: list[str] = []
+
+    def r2_ok_handler(request: httpx.Request) -> httpx.Response:
+        seen_hosts.append(request.url.host)
+        if request.url.host == app_update.R2_RELEASES_HOST:
+            return httpx.Response(
+                200,
+                json=_release(
+                    tag_name="v1.2.5",
+                    name="Lucern v1.2.5",
+                    html_url="https://github.com/ojos0885/Lucern/releases/tag/v1.2.5",
+                    assets=[
+                        {
+                            "name": "SHA256SUMS.txt",
+                            "browser_download_url": "https://releases.lucern.cc/releases/v1.2.5/SHA256SUMS.txt",
+                            "size": 128,
+                        },
+                        {
+                            "name": "Lucern-Windows-v1.2.5-Setup.exe",
+                            "browser_download_url": "https://releases.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe",
+                            "size": 1024,
+                        },
+                    ],
+                ),
+            )
+        raise AssertionError(f"Unexpected fallback call to {request.url}")
+
+    svc = VersionCheckService(
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(r2_ok_handler)),
+    )
+    res = await svc.check()
+    assert seen_hosts == ["releases.lucern.cc"]
+    assert res.release is not None
+    assert res.release.version == "1.2.5"
+    assert res.release.installer_url == "https://releases.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe"
+    assert res.release.checksums_url == "https://releases.lucern.cc/releases/v1.2.5/SHA256SUMS.txt"
+
+    # When R2 errors out, fall back seamlessly to GitHub API.
+    fallback_hosts: list[str] = []
+
+    def r2_down_handler(request: httpx.Request) -> httpx.Response:
+        fallback_hosts.append(request.url.host)
+        if request.url.host == app_update.R2_RELEASES_HOST:
+            raise httpx.ConnectError("r2 unreachable", request=request)
+        return httpx.Response(200, json=_release(tag_name="v1.2.5"))
+
+    fb_svc = VersionCheckService(
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(r2_down_handler)),
+    )
+    fb_res = await fb_svc.check()
+    assert fallback_hosts == ["releases.lucern.cc", "api.github.com"]
+    assert fb_res.release is not None and fb_res.release.version == "1.2.5"
+
+
+def test_trusted_release_asset_urls_and_r2_mirror_ordering() -> None:
+    r2_url = "https://releases.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe"
+    gh_url = "https://github.com/ojos0885/Lucern/releases/download/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe"
+
+    assert app_update._trusted_release_asset_url(r2_url) == r2_url
+    assert app_update._trusted_release_asset_url(gh_url) == gh_url
+    assert app_update._release_asset_mirror_candidates(r2_url) == (r2_url, gh_url)
+    assert app_update._release_asset_mirror_candidates(gh_url) == (r2_url, gh_url)
+
+    for bad_url in (
+        "http://releases.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe",
+        "https://releases.lucern.cc:8443/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe",
+        "https://user@releases.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe",
+        "https://releases.lucern.cc/other/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe",
+        "https://releases.lucern.cc/releases/v1.2.5/../secret.exe",
+        "https://releases.lucern.cc/releases/v1.2.5/sub/Lucern-Windows-v1.2.5-Setup.exe",
+        "https://releases.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe?x=1",
+        "https://evil.lucern.cc/releases/v1.2.5/Lucern-Windows-v1.2.5-Setup.exe",
+    ):
+        assert app_update._trusted_release_asset_url(bad_url) == ""
+        assert app_update._release_asset_mirror_candidates(bad_url) == ()

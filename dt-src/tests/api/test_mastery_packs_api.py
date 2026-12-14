@@ -60,6 +60,9 @@ def test_atlas_packs_api_catalog_errors_and_uninstall_lifecycle(
     assert ucalc["size_bytes"] > 0
     assert ucalc["kc_count"] >= 400
     assert ucalc["edition_count"] >= 3
+    assert ucalc["r2_url"].startswith("https://packs.lucern.cc/packs/")
+    assert all(p["r2_url"].startswith("https://packs.lucern.cc/packs/") for p in body["packs"])
+    assert all(".r2.dev" not in p["r2_url"] for p in body["packs"])
 
     # 2. Invalid subject_id -> 404 on install & uninstall
     assert client.post("/api/mastery-paths/atlas-packs/not-a-subject!/install").status_code == 404
@@ -120,3 +123,24 @@ def test_bridge_enrichment_endpoint_degrades_to_skeleton_without_404(
     assert payload["target_pack_installed"] is False
     assert payload["target_pack_size_bytes"] > 0
     assert payload["download_hint_zh"]
+
+
+def test_atlas_packs_default_urls_point_to_packs_lucern_cc() -> None:
+    import importlib.util
+
+    from deeptutor.learning.atlas import pack_manager
+
+    assert pack_manager.DEFAULT_R2_BASE_URL == "https://packs.lucern.cc"
+
+    bundled = json.loads((_ATLAS_SRC / "atlas_catalog.json").read_text(encoding="utf-8"))
+    assert bundled["r2_base_url"] == "https://packs.lucern.cc"
+    assert len(bundled["packs"]) == 10
+    assert all(p["r2_url"].startswith("https://packs.lucern.cc/packs/") for p in bundled["packs"])
+    assert all(".r2.dev" not in p["r2_url"] for p in bundled["packs"])
+
+    script_path = _ATLAS_SRC.parents[2] / "scripts" / "build_atlas_packs.py"
+    spec = importlib.util.spec_from_file_location("build_atlas_packs_check", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.DEFAULT_R2_BASE_URL == "https://packs.lucern.cc"

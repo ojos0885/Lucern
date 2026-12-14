@@ -26,6 +26,7 @@ def service(*, revision=OLD, dirty=False, compare="ahead", release_status=200, b
             return httpx.Response(200, json={"status": compare})
         return httpx.Response(release_status, json=release())
     instance = updates.RepositoryVersionCheckService(
+        r2_latest_url="",
         client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)),
         revision_reader=lambda: (revision, dirty),
     )
@@ -186,6 +187,7 @@ async def test_public_two_part_release_tag_and_asset_extraction():
         )
 
     instance = updates.RepositoryVersionCheckService(
+        r2_latest_url="",
         client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)),
         revision_reader=lambda: (OLD, False),
     )
@@ -278,9 +280,11 @@ async def test_desktop_installer_updater_verifies_sha256_and_fails_closed_on_mis
 
 
 @pytest.mark.asyncio
-async def test_desktop_updater_plan2_runtime_hot_switch_and_min_shell_fallback(tmp_path):
+async def test_desktop_updater_plan2_runtime_hot_switch_and_min_shell_fallback(tmp_path, monkeypatch):
     import hashlib
     import json
+
+    monkeypatch.setattr(updates, "__version__", "1.0.1")
 
     target_id, node_platform, node_arch = updates._current_desktop_target()
     archive_name = f"open-deeptutor-core-1.2.0-abcdef123-{node_arch}.tar.gz"
@@ -394,3 +398,164 @@ async def test_desktop_updater_plan2_runtime_hot_switch_and_min_shell_fallback(t
         assert download is not None
         finished = await download
         assert finished.status == "ready_to_restart" and finished.installer_path.endswith(installer_name)
+
+
+@pytest.mark.asyncio
+async def test_repository_version_check_prefers_r2_latest_json_and_falls_back_to_github(monkeypatch):
+    monkeypatch.setattr(updates, "__version__", "1.2.2")
+    monkeypatch.setattr(updates, "_current_desktop_target", lambda: ("windows-x64", "win32", "x64"))
+    r2_base = f"{updates.R2_RELEASES_BASE_URL}/releases/v1.2.5"
+    r2_manifest = {
+        "schema_version": "lucern.release_manifest.v1",
+        "repository": repo.REPOSITORY,
+        "branch": "main",
+        "commit_sha": NEW,
+        "tag_name": "v1.2.5",
+        "name": "Lucern v1.2.5",
+        "published_at": "2026-12-14T14:00:00Z",
+        "html_url": f"{repo.REPOSITORY_URL}/releases/tag/v1.2.5",
+        "body": "R2 mirrored release",
+        "draft": False,
+        "prerelease": False,
+        "r2_base_url": updates.R2_RELEASES_BASE_URL,
+        "assets": [
+            {"name": "SHA256SUMS.txt", "browser_download_url": f"{r2_base}/SHA256SUMS.txt", "size": 256, "state": "uploaded"},
+            {"name": "Lucern-Windows-v1.2.5-Setup.exe", "browser_download_url": f"{r2_base}/Lucern-Windows-v1.2.5-Setup.exe", "size": 4096, "state": "uploaded"},
+        ],
+    }
+
+    # 1. Behind older release: R2 succeeds with ZERO GitHub API calls.
+    seen_behind: list[str] = []
+
+    def handler_r2_only(request: httpx.Request) -> httpx.Response:
+        seen_behind.append(str(request.url))
+        assert request.url.host == updates.R2_RELEASES_HOST
+        return httpx.Response(200, json=r2_manifest)
+
+    svc_behind = updates.RepositoryVersionCheckService(
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler_r2_only)),
+        revision_reader=lambda: (OLD, False),
+    )
+    res_behind = await svc_behind.check()
+    assert seen_behind == [updates.R2_LATEST_RELEASE_URL]
+    assert res_behind.repository["comparison"] == "behind"
+    assert res_behind.update_available is True
+    assert res_behind.release is not None
+    assert res_behind.release.installer_url == f"{r2_base}/Lucern-Windows-v1.2.5-Setup.exe"
+    assert res_behind.desktop_status(shell="1.2.2", core="1.2.2") == "installable"
+
+    # 2. Already on latest release commit: identical with ZERO GitHub API calls.
+    monkeypatch.setattr(updates, "__version__", "1.2.5")
+    svc_current = updates.RepositoryVersionCheckService(
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler_r2_only)),
+        revision_reader=lambda: (NEW, False),
+    )
+    res_current = await svc_current.check()
+    assert res_current.repository["comparison"] == "identical"
+    assert res_current.update_available is False
+
+    # 3. R2 unreachable (503) -> automatically falls back to GitHub API.
+    fallback_hosts: list[str] = []
+
+    def handler_r2_fail(request: httpx.Request) -> httpx.Response:
+        fallback_hosts.append(request.url.host)
+        if request.url.host == updates.R2_RELEASES_HOST:
+            return httpx.Response(503, text="r2 down")
+        if request.url.path.endswith("/branches/main"):
+            return httpx.Response(200, json={"commit": {"sha": NEW}})
+        if "/compare/" in request.url.path:
+            return httpx.Response(200, json={"status": "ahead"})
+        return httpx.Response(200, json=release())
+
+    svc_fb = updates.RepositoryVersionCheckService(
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler_r2_fail)),
+        revision_reader=lambda: (OLD, False),
+    )
+    res_fb = await svc_fb.check()
+    assert fallback_hosts[0] == updates.R2_RELEASES_HOST
+    assert "api.github.com" in fallback_hosts
+    assert res_fb.repository["comparison"] == "behind"
+
+
+@pytest.mark.asyncio
+async def test_desktop_updater_prefers_r2_mirror_and_fails_over_to_github_on_r2_failure(tmp_path):
+    import hashlib
+
+    payload = b"MZ-r2-and-gh-mirror-installer-payload"
+    good_sha = hashlib.sha256(payload).hexdigest()
+    sums_text = f"{good_sha}  Lucern-Windows-v9.9.1-Setup.exe\n"
+    r2_base = f"{updates.R2_RELEASES_BASE_URL}/releases/v9.9.1"
+    gh_base = f"{repo.REPOSITORY_URL}/releases/download/v9.9.1"
+
+    # Even when ReleaseInfo comes from GitHub URLs, R2 is tried first!
+    rel = updates.ReleaseInfo(
+        version="9.9.1",
+        name="Lucern v9.9.1",
+        published_at="",
+        url=f"{repo.REPOSITORY_URL}/releases/tag/v9.9.1",
+        excerpt="",
+        migration_warning=False,
+        installer_url=f"{gh_base}/Lucern-Windows-v9.9.1-Setup.exe",
+        installer_name="Lucern-Windows-v9.9.1-Setup.exe",
+        installer_size=len(payload),
+        checksums_url=f"{gh_base}/SHA256SUMS.txt",
+    )
+
+    # 1. R2 healthy -> downloads directly from releases.lucern.cc without touching github.com
+    r2_requests: list[str] = []
+
+    def r2_handler(request: httpx.Request) -> httpx.Response:
+        r2_requests.append(request.url.host)
+        if request.url.host != updates.R2_RELEASES_HOST:
+            raise AssertionError(f"Should not hit fallback host: {request.url}")
+        if request.url.path.endswith("/SHA256SUMS.txt"):
+            return httpx.Response(200, text=sums_text)
+        return httpx.Response(200, content=payload, headers={"content-length": str(len(payload))})
+
+    u1 = updates.DesktopInstallerUpdater(
+        download_dir=tmp_path / "r2-ok",
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(r2_handler)),
+    )
+    st1 = await u1.run(rel, prefer_runtime=False)
+    assert st1.status == "ready_to_restart"
+    assert r2_requests == [updates.R2_RELEASES_HOST, updates.R2_RELEASES_HOST]
+
+    # 2. R2 returns 500 on checksums & corrupted bytes on installer -> seamlessly fails over to GitHub
+    failover_log: list[tuple[str, str]] = []
+
+    def failover_handler(request: httpx.Request) -> httpx.Response:
+        failover_log.append((request.url.host, request.url.path.split("/")[-1]))
+        if request.url.host == updates.R2_RELEASES_HOST:
+            if request.url.path.endswith("/SHA256SUMS.txt"):
+                return httpx.Response(500, text="r2 error")
+            return httpx.Response(200, content=b"corrupted-r2-bytes")
+        if request.url.path.endswith("/SHA256SUMS.txt"):
+            return httpx.Response(200, text=sums_text)
+        return httpx.Response(200, content=payload, headers={"content-length": str(len(payload))})
+
+    u2 = updates.DesktopInstallerUpdater(
+        download_dir=tmp_path / "r2-fallback",
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(failover_handler)),
+    )
+    st2 = await u2.run(rel, prefer_runtime=False)
+    assert st2.status == "ready_to_restart"
+    assert failover_log == [
+        (updates.R2_RELEASES_HOST, "SHA256SUMS.txt"),
+        ("github.com", "SHA256SUMS.txt"),
+        (updates.R2_RELEASES_HOST, "Lucern-Windows-v9.9.1-Setup.exe"),
+        ("github.com", "Lucern-Windows-v9.9.1-Setup.exe"),
+    ]
+
+    # 3. Redirect from releases.lucern.cc to an untrusted host MUST fail closed immediately
+    def evil_redirect_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/SHA256SUMS.txt"):
+            return httpx.Response(200, text=sums_text)
+        return httpx.Response(302, headers={"Location": "https://evil.example/malware.exe"})
+
+    u3 = updates.DesktopInstallerUpdater(
+        download_dir=tmp_path / "r2-evil-redir",
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(evil_redirect_handler)),
+    )
+    st3 = await u3.run(rel, prefer_runtime=False)
+    assert st3.status == "failed"
+    assert st3.error == "privateUpdates.untrustedDownload"

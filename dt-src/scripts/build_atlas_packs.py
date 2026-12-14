@@ -39,7 +39,7 @@ from deeptutor.learning.atlas.pack_manifest import (  # noqa: E402
     _looks_like_python_file,
 )
 
-DEFAULT_R2_BASE_URL = "https://pub-e9be92a2b368492294c5e91a21aba728.r2.dev"
+DEFAULT_R2_BASE_URL = "https://packs.lucern.cc"
 DEFAULT_GITHUB_REPO = "ojos0885/Lucern"
 DEFAULT_VERSION = "1.2.5"
 DEFAULT_MIN_APP_VERSION = "1.2.1"

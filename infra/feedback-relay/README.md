@@ -14,4 +14,4 @@
    npx wrangler deploy
    npx wrangler secret put GITHUB_FEEDBACK_TOKEN
    ```
-3. 将得到的 `https://lucern-feedback-relay.<你的子域>.workers.dev` 写入 `DEFAULT_FEEDBACK_RELAY_URL`（或设置环境变量 `LUCERN_FEEDBACK_RELAY_URL`）。该公开中转地址不含任何密钥，可安全内置进客户端。
+3. 将得到的自定义域名（如 `https://feedback.lucern.cc`，或 `https://lucern-feedback-relay.<你的子域>.workers.dev`）写入 `DEFAULT_FEEDBACK_RELAY_URL`（或设置环境变量 `LUCERN_FEEDBACK_RELAY_URL`）。该公开中转地址不含任何密钥，可安全内置进客户端。
