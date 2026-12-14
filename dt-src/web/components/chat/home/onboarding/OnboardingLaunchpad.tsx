@@ -47,6 +47,8 @@ export interface LaunchpadProps {
   onDismiss?: () => void;
   embedded?: boolean;
   initialTab?: Tab;
+  /** Monotonic signal incremented whenever a model-requiring action requests Step 2. */
+  reopenSignal?: number;
 }
 
 export function OnboardingLaunchpad(props: LaunchpadProps) {
@@ -54,7 +56,14 @@ export function OnboardingLaunchpad(props: LaunchpadProps) {
   return <LaunchpadContent key={access?.owner ?? "pending"} {...props} admin={Boolean(access?.admin)} />;
 }
 
-function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, admin }: LaunchpadProps & { admin: boolean }) {
+function LaunchpadContent({
+  onReady,
+  onDismiss,
+  embedded = false,
+  initialTab,
+  reopenSignal = 0,
+  admin,
+}: LaunchpadProps & { admin: boolean }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { refresh } = useCapabilityAccess();
@@ -66,7 +75,11 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
   useEffect(() => {
     setHydrated(true);
   }, []);
-  const [choice, setChoice] = useState<Tab | null>(null);
+  const [choice, setChoice] = useState<Tab | null>(() =>
+    reopenSignal > 0
+      ? (initialTab && initialTab !== "sample" ? initialTab : "apikey")
+      : null,
+  );
   const [samplePreviewOpen, setSamplePreviewOpen] = useState(false);
   const [hasOwnPdf, setHasOwnPdf] = useState(false);
   const [readiness, setReadiness] = useState<ZeroKeyReadinessResponse | null>(null);
@@ -79,6 +92,30 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
   const [confirmed, setConfirmed] = useState("");
   const [canSuggest, setCanSuggest] = useState(true);
   const consent = useRef(0);
+
+  // Reliably switch to Step 2 and close any open sample preview whenever
+  // a model-requiring action increments reopenSignal (even after returning to Step 1).
+  const [prevReopenSignal, setPrevReopenSignal] = useState(reopenSignal);
+  const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
+  if (reopenSignal !== prevReopenSignal) {
+    setPrevReopenSignal(reopenSignal);
+    setPrevInitialTab(initialTab);
+    if (reopenSignal > 0) {
+      setChoice(initialTab && initialTab !== "sample" ? initialTab : "apikey");
+      setSamplePreviewOpen(false);
+      setCanSuggest(true);
+      setError("");
+    }
+  } else if (initialTab !== prevInitialTab) {
+    setPrevInitialTab(initialTab);
+    if (initialTab !== undefined) {
+      setChoice(initialTab);
+      if (initialTab !== "sample") {
+        setSamplePreviewOpen(false);
+      }
+      setError("");
+    }
+  }
   const fallback: Tab = embedded || hasOwnPdf ? "apikey" : "sample";
   const requested = choice ?? initialTab ?? fallback;
   const tab: Tab = embedded

@@ -48,12 +48,13 @@ export function MathSlashPopup({
     const updateSide = () => {
       const anchorRect = toRectLike(parent.getBoundingClientRect());
       const box = el.getBoundingClientRect();
-      const panelW = box.width || 310;
+      const panelW = el.offsetWidth || box.width || 310;
+      const panelH = el.offsetHeight || box.height || 220;
       const placed = computeSafeFloatingPosition({
         anchor: anchorRect,
         panel: {
           width: panelW,
-          height: box.height || 220,
+          height: panelH,
           minHeight: 120,
         },
         preferredSide,

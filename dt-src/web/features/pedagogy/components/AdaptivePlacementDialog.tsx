@@ -324,7 +324,13 @@ export function AdaptivePlacementDialog({
         if (idx >= 0 && idx < optionKeys.length) {
           event.preventDefault();
           const letter = optionKeys[idx];
-          flashKeycapEcho(`[data-testid="stem-placement-option-${letter}"]`);
+          const optionSelector = `[data-testid="stem-placement-option-${letter}"]`;
+          flashKeycapEcho(optionSelector);
+          if (isNonChoiceInteractiveTarget(event.target)) {
+            const optionNode = document.querySelector<HTMLElement>(optionSelector);
+            if (optionNode) optionNode.focus({ preventScroll: true });
+            else if (event.target instanceof HTMLElement) event.target.blur();
+          }
           setSelectedChoice(letter);
           return;
         }
@@ -344,18 +350,72 @@ export function AdaptivePlacementDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [busy, currentItem, open, optionEntries, phase, selectedChoice, shortAnswer, submitAnswerOrSkip]);
 
+  const dialogFooter =
+    phase === "quiz" && currentItem ? (
+      <div
+        data-testid="stem-placement-action-pair"
+        className="grid w-full min-w-0 grid-cols-2 items-stretch gap-2"
+      >
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={busy}
+          data-optimistic-pending={optimisticAction === "skip" ? "true" : undefined}
+          data-testid="stem-placement-skip-item-btn"
+          onClick={() => void submitAnswerOrSkip(true)}
+          className="min-h-[42px] w-full min-w-0 px-3 text-center whitespace-normal leading-tight"
+        >
+          <SkipForward size={15} className="shrink-0" aria-hidden="true" />
+          <span className="break-words">{t("pedagogy.stem.placement.skipItemBtn")}</span>
+        </Button>
+
+        <Button
+          type="button"
+          variant="primary"
+          data-tactile="commit"
+          data-optimistic-pending={optimisticAction === "submit" ? "true" : undefined}
+          disabled={
+            busy ||
+            (currentItem.question_type === "choice"
+              ? !selectedChoice
+              : !shortAnswer.trim())
+          }
+          data-testid="stem-placement-submit-item-btn"
+          onClick={() => void submitAnswerOrSkip(false)}
+          className="min-h-[42px] w-full min-w-0 px-3 text-center whitespace-normal leading-tight"
+        >
+          {busy ? (
+            <Loader2 size={15} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          ) : null}
+          <span className="break-words">{t("pedagogy.stem.placement.submitItemBtn")}</span>
+        </Button>
+      </div>
+    ) : phase === "summary" && summary ? (
+      <Button
+        type="button"
+        variant="primary"
+        data-tactile="commit"
+        data-testid="stem-placement-done-btn"
+        onClick={onClose}
+        className="min-h-[42px]"
+      >
+        {t("pedagogy.stem.placement.doneBtn")}
+      </Button>
+    ) : undefined;
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title={t("pedagogy.stem.placement.title")}
       description={t("pedagogy.stem.placement.subtitle")}
+      footer={dialogFooter}
       closeLabel={t("Close")}
       busy={busy}
       size="lg"
     >
       <div
-        className="space-y-4"
+        className="space-y-3"
         data-testid="stem-adaptive-placement-dialog"
         data-untimed="true"
       >
@@ -398,7 +458,7 @@ export function AdaptivePlacementDialog({
         ) : null}
 
         {phase === "quiz" && currentItem ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div className="space-y-2 border-b border-[var(--border)] pb-2.5 text-[13px]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-[var(--muted-foreground)]">
@@ -564,42 +624,6 @@ export function AdaptivePlacementDialog({
               enableHotkeys={phase === "quiz"}
               testIdPrefix="placement-cbm-confidence"
             />
-
-            <div className="grid min-w-0 grid-cols-2 items-center gap-2 border-t border-[var(--border)] pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={busy}
-                data-optimistic-pending={optimisticAction === "skip" ? "true" : undefined}
-                data-testid="stem-placement-skip-item-btn"
-                onClick={() => void submitAnswerOrSkip(true)}
-                className="min-h-[42px] min-w-0 w-full px-3 text-center whitespace-normal leading-tight"
-              >
-                <SkipForward size={15} className="shrink-0" aria-hidden="true" />
-                <span className="break-words">{t("pedagogy.stem.placement.skipItemBtn")}</span>
-              </Button>
-
-              <Button
-                type="button"
-                variant="primary"
-                data-tactile="commit"
-                data-optimistic-pending={optimisticAction === "submit" ? "true" : undefined}
-                disabled={
-                  busy ||
-                  (currentItem.question_type === "choice"
-                    ? !selectedChoice
-                    : !shortAnswer.trim())
-                }
-                data-testid="stem-placement-submit-item-btn"
-                onClick={() => void submitAnswerOrSkip(false)}
-                className="min-h-[42px] min-w-0 w-full px-3 text-center whitespace-normal leading-tight"
-              >
-                {busy ? (
-                  <Loader2 size={15} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : null}
-                <span className="break-words">{t("pedagogy.stem.placement.submitItemBtn")}</span>
-              </Button>
-            </div>
           </div>
         ) : null}
 
@@ -672,18 +696,6 @@ export function AdaptivePlacementDialog({
                 </ul>
               </div>
             ) : null}
-
-            <div className="flex justify-end pt-1">
-              <Button
-                type="button"
-                variant="primary"
-                data-testid="stem-placement-done-btn"
-                onClick={onClose}
-                className="min-h-[44px]"
-              >
-                {t("pedagogy.stem.placement.doneBtn")}
-              </Button>
-            </div>
           </div>
         ) : null}
       </div>

@@ -26,9 +26,12 @@ import { resolveIntuitionHookPreset } from "@/lib/p1-hook-presets";
 import { resolveChoiceKeyIndex } from "@/lib/practice-keyboard";
 import { setKeycapEchoEnabled } from "@/lib/feedback-experience";
 import { OnboardingLaunchpad } from "@/components/chat/home/onboarding/OnboardingLaunchpad";
+import { ChatWelcomeStage } from "@/features/chat/components/ChatWelcomeStage";
 import { FastTrackPlacementModal } from "@/components/space/learning/FastTrackPlacementModal";
+import { AdaptivePlacementDialog } from "@/features/pedagogy/components/AdaptivePlacementDialog";
 import { StepScaffoldCard } from "@/components/space/learning/StepScaffoldCard";
 import { PracticeTurn } from "@/components/learning/practice/session/PracticeTurn";
+import * as stemAtlasApi from "@/features/pedagogy/transport/stem-atlas-api";
 import type { StepScaffoldSessionResponse } from "@/lib/learning-api";
 import type { PracticeQuestion } from "@/lib/practice-api";
 
@@ -603,7 +606,9 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     expect(submitBtn).toHaveAttribute("data-tactile", "commit");
 
     // Clicking Don't know / Skip marks Q1 skipped immediately (no confirm dialog)
+    // and leaves browser focus on Skip button — pressing "1" then "Enter" must still submit Q2!
     // Q1 weight=1 out of totalWeight=5 -> 20%
+    skipBtn.focus();
     fireEvent.click(skipBtn);
     expect(screen.getByTestId("placement-skipped-pill-q_basic")).toBeVisible();
     expect(screen.getByTestId("placement-nonlinear-progress")).toHaveAttribute(
@@ -611,20 +616,22 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       "20",
     );
 
-    // Press "1" on active Q2 (cascaded_count=3, weight=4) -> nonlinear jump from 20% -> 100% + leap preview
-    fireEvent.keyDown(window, { key: "1" });
-    expect(screen.getByTestId("placement-q_adv-A")).toHaveAttribute(
+    // Press "1" on active Q2 while focus sits on Skip button -> transfers focus to Q2 choice & leaps 20% -> 100%
+    fireEvent.keyDown(skipBtn, { key: "1" });
+    const qAdvChoiceA = screen.getByTestId("placement-q_adv-A");
+    expect(qAdvChoiceA).toHaveAttribute(
       "data-key-pressed",
       "true",
     );
+    expect(document.activeElement).toBe(qAdvChoiceA);
     expect(screen.getByTestId("placement-nonlinear-progress")).toHaveAttribute(
       "data-progress-pct",
       "100",
     );
     expect(screen.getByTestId("placement-leap-notice")).toBeVisible();
 
-    // Press Enter to submit -> skipped Q1 sent as "", confirmed leap notice displays
-    fireEvent.keyDown(window, { key: "Enter" });
+    // Press Enter on the focused choice -> skipped Q1 sent as "", confirmed leap notice displays
+    fireEvent.keyDown(document.activeElement ?? window, { key: "Enter" });
     await waitFor(() => expect(onApplied).toHaveBeenCalledTimes(1));
     expect(mocks.submitMasteryPlacement).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -957,12 +964,18 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     await screen.findByTestId("placement-q_dpi-A");
     const footer = screen.getByTestId("mastery-placement-footer");
     expect(footer.className).toContain("shrink-0");
+    expect(footer.className).toContain("sm:flex-nowrap");
+    const actionPair = screen.getByTestId("mastery-placement-action-pair");
+    expect(actionPair.className).toContain("grid-cols-2");
+    expect(actionPair.className).toContain("items-stretch");
     const skipBtn = screen.getByTestId("mastery-placement-skip-btn");
     const submitBtn = screen.getByTestId("mastery-placement-submit-btn");
     expect(skipBtn.className).toContain("min-w-0");
     expect(submitBtn.className).toContain("min-w-0");
     expect(skipBtn.className).not.toContain("truncate");
     expect(submitBtn.className).not.toContain("truncate");
+    expect(submitBtn).toHaveTextContent("提交摸底（0/1）");
+    expect(submitBtn).toHaveAttribute("aria-label");
   });
 
   it("8) gracefully degrades incomplete or malformed weak-model blank scaffolds into plain inputs without crashing", () => {
@@ -1172,6 +1185,163 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       expect(mocks.checkPracticeAnswer).not.toHaveBeenCalled();
     } finally {
       rafSpy.mockRestore();
+    }
+  });
+
+  it("10) switches OnboardingLaunchpad reliably to Step 2 on every wizardReopenSignal increment after returning to Step 1 and closes open sample previews", async () => {
+    mocks.installSamplePack.mockResolvedValue({
+      pack_id: "stem_math",
+      title: "概率直觉与贝叶斯推断",
+      material_id: "mat_reopen",
+      workspace_id: "ws_reopen",
+      question_count: 3,
+      read_href: "/learning/reading/ws_reopen?material=mat_reopen",
+      practice_href: "/learning/practice",
+    });
+
+    // End-to-end through ChatWelcomeStage -> dynamic FirstRunModelWizard (OnboardingLaunchpad)
+    const { rerender } = render(
+      <ChatWelcomeStage needsModelSetup wizardReopenSignal={0} />,
+    );
+
+    const screenRoot = await screen.findByTestId("first-run-onboarding-screen");
+    expect(screenRoot).toHaveAttribute("data-onboarding-step", "1");
+
+    // Step 1 -> Step 2 -> Back to Step 1 (sets choice = "sample")
+    fireEvent.click(screen.getByTestId("wizard-tab-apikey"));
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "2",
+    );
+    fireEvent.click(screen.getByTestId("wizard-tab-sample"));
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "1",
+    );
+
+    // Open sample preview on Step 1
+    fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
+    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
+      "data-sample-preview-open",
+      "true",
+    );
+    expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
+
+    // First model-requiring action increments wizardReopenSignal (0 -> 1) -> MUST jump to Step 2 and close sample preview
+    rerender(<ChatWelcomeStage needsModelSetup wizardReopenSignal={1} />);
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "2",
+    );
+    expect(screen.getByTestId("onboarding-model-choice-grid")).toBeVisible();
+    expect(screen.queryByTestId("wizard-sample-intuition-hook")).toBeNull();
+
+    // Return to Step 1 again and verify sample preview stayed closed
+    fireEvent.click(screen.getByTestId("wizard-tab-sample"));
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "1",
+    );
+    expect(screen.getByTestId("onboarding-intent-pdf")).toBeVisible();
+    expect(screen.getByTestId("onboarding-intent-grid")).not.toHaveAttribute(
+      "data-sample-preview-open",
+      "true",
+    );
+
+    // Open sample preview again, then trigger a SECOND wizardReopenSignal increment (1 -> 2)
+    fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
+    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
+      "data-sample-preview-open",
+      "true",
+    );
+    rerender(<ChatWelcomeStage needsModelSetup wizardReopenSignal={2} />);
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "2",
+    );
+    expect(screen.getByTestId("onboarding-model-choice-grid")).toBeVisible();
+
+    // Verify ChatWorkspace forwards wizardReopenSignal to ChatWelcomeStage
+    const workspaceSrc = fs.readFileSync(
+      path.join(process.cwd(), "features", "chat", "components", "ChatWorkspace.tsx"),
+      "utf8",
+    );
+    expect(workspaceSrc).toContain("wizardReopenSignal={wizardReopenSignal}");
+  });
+
+  it("11) keeps AdaptivePlacementDialog Skip/Submit pinned with equal stretch height and marks stem-placement-done-btn tactile", async () => {
+    const startSpy = vi
+      .spyOn(stemAtlasApi, "startStemPlacement")
+      .mockResolvedValueOnce({
+        session_token: "tok_adapt_1",
+        path_id: "path_linalg",
+        subject_id: "u_linalg",
+        completed: false,
+        question_index: 1,
+        min_questions: 10,
+        max_questions: 15,
+        current_item: {
+          item_id: "item_a1",
+          template_id: "tpl_a1",
+          atlas_kc_id: "u_linalg.u01.t01",
+          module_name: "线性变换",
+          kc_name: "特征值与特征向量",
+          question_type: "choice",
+          prompt: "若 $A v = \\lambda v$ 且 $v \\neq 0$，则 $\\lambda$ 是？",
+          options: { A: "特征值", B: "行列式", C: "矩阵的迹", D: "秩" },
+        },
+      });
+    const answerSpy = vi
+      .spyOn(stemAtlasApi, "answerStemPlacement")
+      .mockResolvedValueOnce({
+        session_token: "tok_adapt_1",
+        completed: true,
+        question_index: 2,
+        min_questions: 10,
+        max_questions: 15,
+        consecutive_skips: 0,
+        next_item: null,
+      });
+    const commitSpy = vi
+      .spyOn(stemAtlasApi, "commitStemPlacement")
+      .mockResolvedValueOnce({
+        path_id: "path_linalg",
+        subject_id: "u_linalg",
+        placement_completed: true,
+        exempted_count: 3,
+        m0_prereqs: [],
+      });
+
+    try {
+      render(
+        <AdaptivePlacementDialog
+          open
+          pathId="path_linalg"
+          subjectId="u_linalg"
+          onClose={vi.fn()}
+          onApplied={vi.fn()}
+        />,
+      );
+
+      fireEvent.click(screen.getByTestId("stem-placement-start-btn"));
+      const actionPair = await screen.findByTestId("stem-placement-action-pair");
+      expect(actionPair.closest("footer")).not.toBeNull();
+      expect(actionPair.className).toContain("grid-cols-2");
+      expect(actionPair.className).toContain("items-stretch");
+
+      const submitBtn = screen.getByTestId("stem-placement-submit-item-btn");
+      expect(submitBtn).toHaveAttribute("data-tactile", "commit");
+
+      fireEvent.click(screen.getByTestId("stem-placement-option-A"));
+      fireEvent.click(submitBtn);
+
+      const doneBtn = await screen.findByTestId("stem-placement-done-btn");
+      expect(doneBtn.closest("footer")).not.toBeNull();
+      expect(doneBtn).toHaveAttribute("data-tactile", "commit");
+    } finally {
+      startSpy.mockRestore();
+      answerSpy.mockRestore();
+      commitSpy.mockRestore();
     }
   });
 });

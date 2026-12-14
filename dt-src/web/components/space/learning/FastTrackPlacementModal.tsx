@@ -339,7 +339,13 @@ export function FastTrackPlacementModal({
       if (choiceIdx >= 0 && choiceIdx < optionKeys.length) {
         event.preventDefault();
         const letter = optionKeys[choiceIdx];
-        flashKeycapEcho(`[data-testid="placement-${activeQuestion.item_id}-${letter}"]`);
+        const optionSelector = `[data-testid="placement-${activeQuestion.item_id}-${letter}"]`;
+        flashKeycapEcho(optionSelector);
+        if (isNonChoiceInteractiveTarget(event.target)) {
+          const optionNode = document.querySelector<HTMLElement>(optionSelector);
+          if (optionNode) optionNode.focus({ preventScroll: true });
+          else if (event.target instanceof HTMLElement) event.target.blur();
+        }
         selectOption(clampedIdx, activeQuestion.item_id, letter);
         return;
       }
@@ -776,8 +782,8 @@ export function FastTrackPlacementModal({
         {/* Footer — equal-width Don't Know / Skip fixed right beside Submit */}
         <div
           data-testid="mastery-placement-footer"
-          className={`flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--surface-raised)] px-4 py-3 sm:px-5 sm:py-3.5 ${
-            quiz && !submitted && !quiz.all_mastered ? "justify-between" : "justify-end"
+          className={`flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2.5 sm:flex-nowrap sm:px-5 sm:py-3 ${
+            !submitted && !quiz?.all_mastered ? "justify-between" : "justify-end"
           }`}
         >
           {submitted || quiz?.all_mastered ? (
@@ -792,14 +798,14 @@ export function FastTrackPlacementModal({
             </button>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5">
                 {quiz && (
                   <button
                     type="button"
                     data-testid="placement-regenerate-btn"
                     disabled={!hydrated || loading || submitting}
                     onClick={() => void loadQuiz()}
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-short ease-standard hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-50"
+                    className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-short ease-standard hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-50"
                   >
                     {!hydrated || loading ? (
                       <Loader2 size={12.5} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -814,19 +820,22 @@ export function FastTrackPlacementModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-9 items-center justify-center rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-short ease-standard hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-short ease-standard hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                 >
                   {t("Cancel")}
                 </button>
               </div>
-              <div className="grid min-w-0 flex-1 grid-cols-2 items-center gap-2 sm:flex-initial">
+              <div
+                data-testid="mastery-placement-action-pair"
+                className="grid min-w-0 flex-1 grid-cols-2 items-stretch gap-2 sm:w-[336px] sm:flex-none"
+              >
                 <button
                   type="button"
                   data-liquid-control="button"
                   data-testid="mastery-placement-skip-btn"
                   disabled={!hydrated || submitting || loading || totalQuestions === 0}
                   onClick={() => handleSkipQuestion()}
-                  className="inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-center text-xs font-medium leading-tight text-[var(--foreground)] transition-colors duration-short ease-standard hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[128px]"
+                  className="inline-flex min-h-9 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-center text-xs font-medium leading-tight text-[var(--foreground)] transition-colors duration-short ease-standard hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <SkipForward size={13} className="shrink-0" aria-hidden="true" />
                   <span className="break-words">{t("placement.dontKnowSkipBtn")}</span>
@@ -836,15 +845,19 @@ export function FastTrackPlacementModal({
                   data-liquid-control="primary"
                   data-tactile="commit"
                   data-testid="mastery-placement-submit-btn"
+                  aria-label={t("closedLoop.placementSubmitBtn", {
+                    answered: resolvedCount,
+                    total: totalQuestions,
+                  })}
                   disabled={!hydrated || submitting || loading || totalQuestions === 0 || resolvedCount < totalQuestions}
                   onClick={() => void handleSubmit()}
-                  className="inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2 text-center text-xs font-semibold leading-tight tabular-nums text-[var(--primary-foreground)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[128px]"
+                  className="inline-flex min-h-9 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2 text-center text-xs font-semibold leading-tight tabular-nums text-[var(--primary-foreground)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {(!hydrated || submitting) && <Loader2 size={14} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
                   <span className="break-words">
                     {submitting
-                      ? t("closedLoop.placementSubmitting")
-                      : t("closedLoop.placementSubmitBtn", {
+                      ? t("placement.submittingBtn")
+                      : t("placement.submitBtn", {
                           answered: resolvedCount,
                           total: totalQuestions,
                         })}

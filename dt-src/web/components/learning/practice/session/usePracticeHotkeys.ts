@@ -101,7 +101,13 @@ export function usePracticeHotkeys(
           const idx = resolveChoiceKeyIndex(event.key, choiceKeys)
           if (idx >= 0 && idx < choices.length) {
             event.preventDefault()
-            flashKeycapEcho(`[data-practice-choice-idx="${idx}"]`)
+            const choiceSelector = `[data-practice-choice-idx="${idx}"]`
+            flashKeycapEcho(choiceSelector)
+            if (isNonChoiceInteractiveTarget(target)) {
+              const choiceInput = document.querySelector<HTMLElement>(`${choiceSelector} input`)
+              if (choiceInput) choiceInput.focus({ preventScroll: true })
+              else if (target instanceof HTMLElement) target.blur()
+            }
             const [key] = choices[idx]
             const current = answer
             const selected = multi ? current.split(',').includes(key) : current === key

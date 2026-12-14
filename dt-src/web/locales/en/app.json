@@ -12227,6 +12227,8 @@
   "placement.progressBarAria": "Adaptive placement progress",
   "placement.progressStatus": "{{done}} / {{total}} answered · {{pct}}% mapped",
   "placement.skippedTag": "Skipped",
+  "placement.submitBtn": "Submit ({{answered}}/{{total}})",
+  "placement.submittingBtn": "Grading…",
   "practice.optimisticChecking": "Checking your answer…",
   "practice.progressAdvanceBadge": "Progress advanced",
   "practice.tryAgainBtn": "Try again"

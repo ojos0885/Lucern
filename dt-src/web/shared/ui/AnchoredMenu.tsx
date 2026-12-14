@@ -47,12 +47,16 @@ export function AnchoredMenu({
     if (!panel || !trigger) return;
     const position = () => {
       const triggerRect = toRectLike(trigger.getBoundingClientRect());
+      // Use transform-invariant offsetWidth/offsetHeight first so the 120ms
+      // scale(0.96 -> 1) entrance animation never under-measures the settled menu box.
       const panelRect = panel.getBoundingClientRect();
+      const panelWidth = panel.offsetWidth || panelRect.width || 220;
+      const panelHeight = Math.min(384, panel.offsetHeight || panelRect.height || 120);
       const placed = computeSafeFloatingPosition({
         anchor: triggerRect,
         panel: {
-          width: panelRect.width || 220,
-          height: panelRect.height || 120,
+          width: panelWidth,
+          height: panelHeight,
           minHeight: 72,
         },
         preferredSide: side,

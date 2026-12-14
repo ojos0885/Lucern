@@ -53,6 +53,16 @@ function formatMathToken(raw: string): string {
   ) {
     return trimmed;
   }
+  // Keep natural-language prose prefixes (e.g. "Fill eigenvalues: " or "选择特征值：")
+  // in crisp sans-serif outside KaTeX math mode instead of squishing them into math italics.
+  const proseLead = trimmed.match(/^([^\\$^_=]+[:：]\s*)(.+)$/);
+  if (proseLead) {
+    const [, prefix, rest] = proseLead;
+    return `${prefix}$${rest.trim()}$`;
+  }
+  if (/[\u4e00-\u9fff]/.test(trimmed) && !/[\\^_=+-]/.test(trimmed)) {
+    return trimmed;
+  }
   return `$${trimmed}$`;
 }
 
@@ -139,11 +149,13 @@ function EmbeddedBlankDropdown({
     const updatePosition = () => {
       const anchorRect = toRectLike(trigger.getBoundingClientRect());
       const menuRect = menu.getBoundingClientRect();
+      const menuWidth = menu.offsetWidth || menuRect.width || 148;
+      const menuHeight = menu.offsetHeight || menuRect.height || Math.min(240, safeOptions.length * 36 + 12);
       const placed = computeSafeFloatingPosition({
         anchor: anchorRect,
         panel: {
-          width: Math.max(menuRect.width || 148, anchorRect.width, 132),
-          height: menuRect.height || Math.min(240, safeOptions.length * 36 + 12),
+          width: Math.max(menuWidth, anchorRect.width, 132),
+          height: Math.min(260, menuHeight),
           minHeight: 84,
         },
         preferredSide: "bottom",

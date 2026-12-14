@@ -2205,9 +2205,14 @@ export function StepScaffoldCard({
                     ) : null}
                   </div>
 
-                  <div className="text-[17px] leading-[1.75] text-[var(--foreground)]">
-                    <InlineMathText text={prompt} />
-                  </div>
+                  {!(
+                    activeEmbeddedSpec?.kind === "formula" &&
+                    /\{\{[A-Za-z0-9_-]+\}\}/.test(prompt)
+                  ) ? (
+                    <div className="text-[17px] leading-[1.75] text-[var(--foreground)]">
+                      <InlineMathText text={prompt} />
+                    </div>
+                  ) : null}
 
                   {activeEmbeddedSpec ? (
                     <EmbeddedMathBlankScaffold

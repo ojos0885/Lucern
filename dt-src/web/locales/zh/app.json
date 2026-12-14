@@ -12227,6 +12227,8 @@
   "placement.progressBarAria": "自适应定级进度",
   "placement.progressStatus": "已完成 {{done}} / {{total}} 题 · 进度 {{pct}}%",
   "placement.skippedTag": "已跳过",
+  "placement.submitBtn": "提交摸底（{{answered}}/{{total}}）",
+  "placement.submittingBtn": "正在判分…",
   "practice.optimisticChecking": "正在核对答案…",
   "practice.progressAdvanceBadge": "进度已推进",
   "practice.tryAgainBtn": "再试一次"
