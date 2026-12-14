@@ -581,6 +581,7 @@ class AtlasRegistry:
         self._subject_bank_dirs: dict[str, Path] = {}
         self._mounted_banks_roots: list[Path] = []
         self._mounted_packs: dict[str, tuple[Path, CurriculumPackManifest]] = {}
+        self._subject_mount_hooks: dict[str, dict[str, Any]] = {}
         self._intl_subject_packs: dict[str, Path] = {}
         self._loaded_subjects: set[str] = set()
         self._all_subjects_loaded: bool = False
@@ -912,6 +913,8 @@ class AtlasRegistry:
                     "stem_atlas_index.json",
                     "legacy_v1_alias_map.json",
                     "default_symbol_bridges.json",
+                    "atlas_catalog.json",
+                    "cross_subject_skeleton.json",
                 }:
                     continue
                 payload = json.loads(jp.read_text(encoding="utf-8"))
@@ -924,6 +927,15 @@ class AtlasRegistry:
                     loaded_any = True
 
         if not loaded_any:
+            is_stripped_atlas_core = (
+                (v2_dir / "stem_atlas_index.json").is_file()
+                or (v2_dir / "atlas_catalog.json").is_file()
+                or (v2_dir / "cross_subject_skeleton.json").is_file()
+            )
+            if is_stripped_atlas_core:
+                self._load_legacy_alias_map(v2_dir)
+                self._all_subjects_loaded = True
+                return
             raise FileNotFoundError(
                 f"No v2 curriculum_plan.json or subject bundle files found under {v2_dir}"
             )
@@ -1162,8 +1174,73 @@ class AtlasRegistry:
         self._kcs_version += 1
         return True
 
+    def _purge_subject_runtime_state_locked(self, sid: str) -> None:
+        old_kcs = self._subject_kcs.pop(sid, ())
+        for kc in old_kcs:
+            self._kcs.pop(kc.atlas_kc_id, None)
+        # Also sweep any residual KC keyed under this subject
+        stale_kids = [kid for kid, kc in self._kcs.items() if kc.subject_id == sid]
+        for kid in stale_kids:
+            self._kcs.pop(kid, None)
+        self._v2_plans.pop(sid, None)
+        self._loaded_subjects.discard(sid)
+        self._module_summaries_cache.pop(sid, None)
+        for cache_key in [k for k in self._unit_bank_cache if k[0] == sid]:
+            self._unit_bank_cache.pop(cache_key, None)
+
+    def _unregister_subject_hooks_locked(self, sid: str) -> None:
+        hooks = self._subject_mount_hooks.pop(sid, None)
+        if not hooks:
+            return
+        other_hooks = list(self._subject_mount_hooks.values())
+
+        def _shared(key: str, val: Path) -> bool:
+            return any(h.get(key) == val for h in other_hooks)
+
+        ev_dir = hooks.get("edition_views_dir")
+        if isinstance(ev_dir, Path):
+            from . import edition_views
+
+            edition_views.unregister_edition_views_root(sid)
+            if not _shared("edition_views_dir", ev_dir):
+                edition_views.unregister_edition_views_root(ev_dir)
+
+        offline_root = hooks.get("offline_root")
+        if isinstance(offline_root, Path) and not _shared("offline_root", offline_root):
+            from . import offline_tutor_store
+
+            offline_tutor_store.unregister_pack_root(offline_root)
+
+        scenes_dir = hooks.get("scenes_dir")
+        if isinstance(scenes_dir, Path) and not _shared("scenes_dir", scenes_dir):
+            from .kit_v2 import scene_store
+
+            scene_store.unregister_scenes_root(scenes_dir)
+
+        m0_dir = hooks.get("m0_dir")
+        if isinstance(m0_dir, Path) and not _shared("m0_dir", m0_dir):
+            from deeptutor.learning import stem_placement
+
+            stem_placement.unregister_m0_pack_root(m0_dir)
+
+        exam_dir = hooks.get("exam_dir")
+        if isinstance(exam_dir, Path) and not _shared("exam_dir", exam_dir):
+            from deeptutor.services.exam_heatmap import kaoyan_pack_loader
+
+            kaoyan_pack_loader.unregister_exam_pack_root(exam_dir)
+
+        banks_root = hooks.get("banks_root")
+        if (
+            isinstance(banks_root, Path)
+            and not _shared("banks_root", banks_root)
+            and banks_root in self._mounted_banks_roots
+        ):
+            self._mounted_banks_roots.remove(banks_root)
+
     def mount_pack(self, pack_dir: Path | str, *, eager: bool = False) -> CurriculumPackManifest:
-        """Mount a declarative ``lucern.curriculum_pack.v1`` pack into this registry."""
+        """Mount a declarative ``lucern.curriculum_pack.v1`` pack into this registry (hot-mount)."""
+        from . import edition_views, offline_tutor_store
+        from .kit_v2 import scene_store
         from .pack_manifest import load_pack_manifest, validate_safe_relative_path
 
         pdir = Path(pack_dir)
@@ -1187,21 +1264,104 @@ class AtlasRegistry:
                     except (OSError, json.JSONDecodeError):
                         pass
 
+            mounted_banks_root: Path | None = None
             if manifest.banks_root:
                 b_root = validate_safe_relative_path(
                     manifest.banks_root, pack_dir=pdir, allow_atlas_escape=allow_atlas
                 )
-                if b_root.is_dir() and b_root not in self._mounted_banks_roots:
-                    self._mounted_banks_roots.insert(0, b_root)
+                if b_root.is_dir():
+                    mounted_banks_root = b_root.resolve()
+                    if mounted_banks_root not in self._mounted_banks_roots:
+                        self._mounted_banks_roots.insert(0, mounted_banks_root)
+
+            # Resolve pack-level offline assets, scenes, m0 micro packs, exam packs
+            offline_root: Path | None = None
+            if manifest.offline_assets.root:
+                cand_off = validate_safe_relative_path(
+                    manifest.offline_assets.root, pack_dir=pdir, allow_atlas_escape=allow_atlas
+                )
+                if cand_off.is_dir():
+                    offline_root = cand_off.resolve()
+            elif (pdir / "offline_packs").is_dir():
+                offline_root = (pdir / "offline_packs").resolve()
+
+            scenes_dir: Path | None = None
+            if offline_root is not None:
+                offline_tutor_store.register_pack_root(offline_root, prepend=True)
+                cand_scenes = offline_root / "scenes_v1"
+                if cand_scenes.is_dir():
+                    scenes_dir = cand_scenes.resolve()
+                    scene_store.register_scenes_root(scenes_dir, prepend=True)
+
+            m0_dir: Path | None = None
+            if (pdir / "m0_micro_packs").is_dir():
+                from deeptutor.learning import stem_placement
+
+                m0_dir = (pdir / "m0_micro_packs").resolve()
+                stem_placement.register_m0_pack_root(m0_dir, prepend=True)
+
+            exam_dir: Path | None = None
+            if (pdir / "exam_packs").is_dir():
+                from deeptutor.services.exam_heatmap import kaoyan_pack_loader
+
+                exam_dir = (pdir / "exam_packs").resolve()
+                kaoyan_pack_loader.register_exam_pack_root(exam_dir, prepend=True)
 
             for subj in manifest.subjects:
                 sid = subj.subject_id
+                self._unregister_subject_hooks_locked(sid)
+                self._purge_subject_runtime_state_locked(sid)
+
                 if subj.bank_dir:
                     b_dir = validate_safe_relative_path(
                         subj.bank_dir, pack_dir=pdir, allow_atlas_escape=allow_atlas
                     )
                     if b_dir.is_dir():
-                        self._subject_bank_dirs[sid] = b_dir
+                        self._subject_bank_dirs[sid] = b_dir.resolve()
+
+                ev_dir: Path | None = None
+                if getattr(subj, "edition_views_dir", None):
+                    cand_ev = validate_safe_relative_path(
+                        str(subj.edition_views_dir),
+                        pack_dir=pdir,
+                        allow_atlas_escape=allow_atlas,
+                    )
+                    if cand_ev.is_dir():
+                        ev_dir = cand_ev.resolve()
+                        edition_views.register_edition_views_root(
+                            ev_dir, subject_id=sid, prepend=True
+                        )
+                elif (pdir / "edition_views" / sid).is_dir():
+                    ev_dir = (pdir / "edition_views" / sid).resolve()
+                    edition_views.register_edition_views_root(
+                        ev_dir, subject_id=sid, prepend=True
+                    )
+
+                subj_m0_dir = m0_dir
+                if getattr(subj, "m0_micro_pack_path", None) and subj_m0_dir is None:
+                    cand_m0 = validate_safe_relative_path(
+                        str(subj.m0_micro_pack_path),
+                        pack_dir=pdir,
+                        allow_atlas_escape=allow_atlas,
+                    )
+                    if cand_m0.is_file():
+                        from deeptutor.learning import stem_placement
+
+                        subj_m0_dir = cand_m0.parent.resolve()
+                        stem_placement.register_m0_pack_root(subj_m0_dir, prepend=True)
+
+                subj_exam_dir = exam_dir
+                if getattr(subj, "exam_pack_path", None) and subj_exam_dir is None:
+                    cand_ex = validate_safe_relative_path(
+                        str(subj.exam_pack_path),
+                        pack_dir=pdir,
+                        allow_atlas_escape=allow_atlas,
+                    )
+                    if cand_ex.is_file():
+                        from deeptutor.services.exam_heatmap import kaoyan_pack_loader
+
+                        subj_exam_dir = cand_ex.parent.resolve()
+                        kaoyan_pack_loader.register_exam_pack_root(subj_exam_dir, prepend=True)
 
                 defaults = _SUBJECT_META_DEFAULTS.get(sid, {})
                 if subj.curriculum_plan_path:
@@ -1222,7 +1382,7 @@ class AtlasRegistry:
                         default_verifier_plugin=str(defaults.get("default_verifier_plugin") or "math_school"),
                         modules=[],
                     )
-                    self._subject_kcs.setdefault(sid, [])
+                    self._subject_kcs[sid] = []
                     self._all_subjects_loaded = False
                     if eager:
                         self._ensure_subject_loaded(sid)
@@ -1243,14 +1403,83 @@ class AtlasRegistry:
                         default_verifier_plugin="univ_stem",
                         modules=[],
                     )
-                    self._subject_kcs.setdefault(sid, [])
+                    self._subject_kcs[sid] = []
                     self._all_subjects_loaded = False
                     if eager:
                         self._ensure_subject_loaded(sid)
 
+                self._subject_mount_hooks[sid] = {
+                    "pack_id": manifest.pack_id,
+                    "pack_dir": pdir.resolve(),
+                    "banks_root": mounted_banks_root,
+                    "edition_views_dir": ev_dir,
+                    "offline_root": offline_root,
+                    "scenes_dir": scenes_dir,
+                    "m0_dir": subj_m0_dir,
+                    "exam_dir": subj_exam_dir,
+                }
+
             self._mounted_packs[manifest.pack_id] = (pdir.resolve(), manifest)
             self._module_summaries_cache.clear()
+            self._kcs_version += 1
+            get_atlas_kc_by_id_cf.cache_clear()
             return manifest
+
+    def unmount_pack(self, subject_id: str) -> bool:
+        """Hot-unmount a subject pack from this registry and clear all subsystem caches.
+
+        Never touches ``chat_history.db`` or user learning records; reinstalling the pack
+        restores full curriculum access over existing progress and FSRS state.
+        """
+        sid = str(subject_id or "").strip()
+        if not sid:
+            return False
+        with self._load_lock:
+            existed = (
+                sid in self._subjects
+                or sid in self._subject_dirs
+                or sid in self._subject_bank_dirs
+                or sid in self._subject_mount_hooks
+                or sid in self._intl_subject_packs
+            )
+            if not existed:
+                return False
+
+            hooks = self._subject_mount_hooks.get(sid)
+            pack_id = hooks.get("pack_id") if isinstance(hooks, dict) else None
+            self._unregister_subject_hooks_locked(sid)
+            self._purge_subject_runtime_state_locked(sid)
+            self._subjects.pop(sid, None)
+            self._subject_dirs.pop(sid, None)
+            self._subject_bank_dirs.pop(sid, None)
+            self._intl_subject_packs.pop(sid, None)
+            if pack_id and not any(
+                h.get("pack_id") == pack_id for h in self._subject_mount_hooks.values()
+            ):
+                self._mounted_packs.pop(pack_id, None)
+
+            self._rebuild_edges_and_aliases()
+            self._module_summaries_cache.clear()
+            self._kc_by_id_cf_cache.clear()
+            self._kc_by_id_cf_version = -1
+            self._module_map_cache.clear()
+            self._module_map_version = -1
+            self._kcs_version += 1
+            get_atlas_kc_by_id_cf.cache_clear()
+            return True
+
+    def is_subject_installed(self, subject_id: str) -> bool:
+        """Return True if ``subject_id`` is currently registered/mounted in this registry."""
+        sid = str(subject_id or "").strip()
+        if not sid:
+            return False
+        with self._load_lock:
+            return sid in self._subjects or sid in self._subject_dirs or sid in self._intl_subject_packs
+
+    def installed_subject_ids(self) -> list[str]:
+        """Return sorted subject IDs currently available in this registry without loading units."""
+        with self._load_lock:
+            return sorted(set(self._subjects) | set(self._subject_dirs) | set(self._intl_subject_packs))
 
     @classmethod
     def from_pack(
@@ -2409,7 +2638,14 @@ def get_atlas_registry() -> AtlasRegistry:
         return _SINGLETON_REGISTRY
     with _REGISTRY_LOCK:
         if _SINGLETON_REGISTRY is None:
-            _SINGLETON_REGISTRY = AtlasRegistry(v2_root=_DEFAULT_ATLAS_DIR)
+            reg = AtlasRegistry(v2_root=_DEFAULT_ATLAS_DIR)
+            try:
+                from .pack_manager import mount_installed_packs
+
+                mount_installed_packs(registry=reg)
+            except Exception:
+                pass
+            _SINGLETON_REGISTRY = reg
         return _SINGLETON_REGISTRY
 
 

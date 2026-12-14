@@ -1,0 +1,6 @@
+short_description: "Search STEM curriculum concepts by Chinese/English keyword or KC ID across mounted packs and built-in cross-subject skeleton."
+when_to_use: "When the learner mentions a math/physics/chemistry/biology topic in chat or reading and you want its canonical KC ID or subject pack status."
+input_format: "{\"query\": \"二重积分\", \"subject_id\": \"u_calc\", \"limit\": 10}"
+guideline: "Read-only lookup. If a matching concept belongs to an uninstalled subject pack, mention the concept and note that the learner can download that subject pack in Mastery Path."
+note: "Never fails with 404 when packs are not installed; degrades to the built-in cross-subject skeleton."
+phase: "exploration"

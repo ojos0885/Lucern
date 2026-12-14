@@ -3232,6 +3232,322 @@
         "title": "AtlasOutlineUnitNode",
         "type": "object"
       },
+      "AtlasPackCatalogItem": {
+        "additionalProperties": false,
+        "properties": {
+          "active_task": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtlasPackTaskModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compatible": {
+            "default": true,
+            "title": "Compatible",
+            "type": "boolean"
+          },
+          "discipline_family": {
+            "title": "Discipline Family",
+            "type": "string"
+          },
+          "edition_count": {
+            "default": 0,
+            "title": "Edition Count",
+            "type": "integer"
+          },
+          "github_url": {
+            "default": "",
+            "title": "Github Url",
+            "type": "string"
+          },
+          "grade_band": {
+            "title": "Grade Band",
+            "type": "string"
+          },
+          "installed": {
+            "default": false,
+            "title": "Installed",
+            "type": "boolean"
+          },
+          "installed_source": {
+            "default": "none",
+            "enum": [
+              "pack",
+              "builtin",
+              "none"
+            ],
+            "title": "Installed Source",
+            "type": "string"
+          },
+          "installed_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installed Version"
+          },
+          "kc_count": {
+            "default": 0,
+            "title": "Kc Count",
+            "type": "integer"
+          },
+          "local_size_bytes": {
+            "default": 0,
+            "title": "Local Size Bytes",
+            "type": "integer"
+          },
+          "min_app_version": {
+            "title": "Min App Version",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_zh": {
+            "title": "Name Zh",
+            "type": "string"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "r2_url": {
+            "default": "",
+            "title": "R2 Url",
+            "type": "string"
+          },
+          "sha256": {
+            "default": "",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size_bytes": {
+            "default": 0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "uncompressed_bytes": {
+            "default": 0,
+            "title": "Uncompressed Bytes",
+            "type": "integer"
+          },
+          "unit_count": {
+            "default": 0,
+            "title": "Unit Count",
+            "type": "integer"
+          },
+          "update_available": {
+            "default": false,
+            "title": "Update Available",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_id",
+          "pack_id",
+          "name_zh",
+          "name_en",
+          "grade_band",
+          "discipline_family",
+          "version",
+          "min_app_version"
+        ],
+        "title": "AtlasPackCatalogItem",
+        "type": "object"
+      },
+      "AtlasPackCatalogResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "title": "App Version",
+            "type": "string"
+          },
+          "catalog_source": {
+            "title": "Catalog Source",
+            "type": "string"
+          },
+          "installed_count": {
+            "title": "Installed Count",
+            "type": "integer"
+          },
+          "packs": {
+            "items": {
+              "$ref": "#/components/schemas/AtlasPackCatalogItem"
+            },
+            "title": "Packs",
+            "type": "array"
+          },
+          "schema_version": {
+            "default": "lucern.atlas_catalog.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "total_count": {
+            "title": "Total Count",
+            "type": "integer"
+          },
+          "total_installed_bytes": {
+            "default": 0,
+            "title": "Total Installed Bytes",
+            "type": "integer"
+          },
+          "update_available_count": {
+            "default": 0,
+            "title": "Update Available Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "catalog_source",
+          "app_version",
+          "installed_count",
+          "total_count"
+        ],
+        "title": "AtlasPackCatalogResponse",
+        "type": "object"
+      },
+      "AtlasPackTaskModel": {
+        "additionalProperties": false,
+        "properties": {
+          "downloaded_bytes": {
+            "default": 0,
+            "title": "Downloaded Bytes",
+            "type": "integer"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "progress_pct": {
+            "default": 0.0,
+            "title": "Progress Pct",
+            "type": "number"
+          },
+          "source_used": {
+            "default": "",
+            "title": "Source Used",
+            "type": "string"
+          },
+          "stage_message": {
+            "default": "",
+            "title": "Stage Message",
+            "type": "string"
+          },
+          "started_at": {
+            "default": 0.0,
+            "title": "Started At",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "downloading",
+              "verifying",
+              "extracting",
+              "mounting",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "target_version": {
+            "title": "Target Version",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "total_bytes": {
+            "default": 0,
+            "title": "Total Bytes",
+            "type": "integer"
+          },
+          "updated_at": {
+            "default": 0.0,
+            "title": "Updated At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "task_id",
+          "subject_id",
+          "target_version",
+          "status"
+        ],
+        "title": "AtlasPackTaskModel",
+        "type": "object"
+      },
+      "AtlasPackUninstallResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "freed_bytes": {
+            "default": 0,
+            "title": "Freed Bytes",
+            "type": "integer"
+          },
+          "learning_progress_preserved": {
+            "default": true,
+            "title": "Learning Progress Preserved",
+            "type": "boolean"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "uninstalled": {
+            "title": "Uninstalled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subject_id",
+          "uninstalled"
+        ],
+        "title": "AtlasPackUninstallResponse",
+        "type": "object"
+      },
       "AtlasSubjectEditionsResponse": {
         "additionalProperties": false,
         "properties": {
@@ -41033,6 +41349,16 @@
             "title": "Target Kc Name Zh",
             "type": "string"
           },
+          "target_pack_installed": {
+            "default": true,
+            "title": "Target Pack Installed",
+            "type": "boolean"
+          },
+          "target_pack_size_bytes": {
+            "default": 0,
+            "title": "Target Pack Size Bytes",
+            "type": "integer"
+          },
           "target_subject_id": {
             "title": "Target Subject Id",
             "type": "string"
@@ -50357,6 +50683,11 @@
             "title": "Common Transfer Trap Zh",
             "type": "string"
           },
+          "download_hint_zh": {
+            "default": "",
+            "title": "Download Hint Zh",
+            "type": "string"
+          },
           "edge_id": {
             "title": "Edge Id",
             "type": "string"
@@ -50385,6 +50716,16 @@
             },
             "title": "Target Names Zh",
             "type": "array"
+          },
+          "target_pack_installed": {
+            "default": true,
+            "title": "Target Pack Installed",
+            "type": "boolean"
+          },
+          "target_pack_size_bytes": {
+            "default": 0,
+            "title": "Target Pack Size Bytes",
+            "type": "integer"
           },
           "target_sub_kc_ids": {
             "items": {
@@ -104637,6 +104978,401 @@
         "summary": "Install Local Pack V2 Endpoint",
         "tags": [
           "local-packs"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/mastery-paths/atlas-packs/catalog": {
+      "get": {
+        "description": "Return the 10-subject curriculum pack catalog with live install/update state.",
+        "operationId": "list_atlas_packs_catalog",
+        "parameters": [
+          {
+            "description": "Force refresh catalog from R2/GitHub",
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Force refresh catalog from R2/GitHub",
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasPackCatalogResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Atlas Packs Catalog Endpoint",
+        "tags": [
+          "mastery-path"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/mastery-paths/atlas-packs/tasks/{task_id}": {
+      "get": {
+        "description": "Poll live download, SHA-256 verification, extraction, and hot-mount progress.",
+        "operationId": "get_atlas_pack_task",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasPackTaskModel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Atlas Pack Task Endpoint",
+        "tags": [
+          "mastery-path"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/mastery-paths/atlas-packs/tasks/{task_id}/cancel": {
+      "post": {
+        "description": "Cancel an in-progress curriculum pack download/installation task.",
+        "operationId": "cancel_atlas_pack_task",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasPackTaskModel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Atlas Pack Task Endpoint",
+        "tags": [
+          "mastery-path"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/mastery-paths/atlas-packs/{subject_id}": {
+      "delete": {
+        "description": "Hot-unmount and remove a downloaded static pack while keeping all learning progress.",
+        "operationId": "uninstall_atlas_pack",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject_id",
+            "required": true,
+            "schema": {
+              "title": "Subject Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasPackUninstallResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Uninstall Atlas Pack Endpoint",
+        "tags": [
+          "mastery-path"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/mastery-paths/atlas-packs/{subject_id}/install": {
+      "post": {
+        "description": "Start (or attach to) an async download, verification, and hot-mount task for a subject.",
+        "operationId": "install_atlas_pack",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject_id",
+            "required": true,
+            "schema": {
+              "title": "Subject Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Refresh catalog metadata before downloading",
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Refresh catalog metadata before downloading",
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasPackTaskModel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Install Atlas Pack Endpoint",
+        "tags": [
+          "mastery-path"
         ],
         "x-contract-surface": "browser"
       }

@@ -14,8 +14,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   BookOpen,
   Compass,
+  Download,
   FileUp,
   Loader2,
+  Package,
   Pencil,
   Play,
   Sparkles,
@@ -43,6 +45,15 @@ import {
   findStemAtlasSubject,
 } from "@/features/pedagogy/data/stem-atlas-catalog";
 import { QuickIntakeCard } from "@/features/pedagogy/components/QuickIntakeCard";
+import { useAtlasPackInstaller } from "@/features/pedagogy/hooks/useAtlasPackInstaller";
+import {
+  fetchAtlasPackCatalog,
+  formatPackSizeMb,
+  isAtlasPackTaskTerminal,
+  type AtlasPackCatalogItem,
+  type AtlasPackCatalogResponse,
+} from "@/features/pedagogy/transport/atlas-packs-api";
+import { notify } from "@/lib/notifications";
 import { type MasteryTopic } from "@/lib/learning-api";
 import {
   learningLibrary,
@@ -71,6 +82,14 @@ const CreateTopicWizard = dynamic(
   () =>
     import("@/components/space/learning/CreateTopicWizard").then(
       (mod) => mod.CreateTopicWizard,
+    ),
+  { ssr: false },
+);
+
+const AtlasPackManagerDrawer = dynamic(
+  () =>
+    import("@/features/pedagogy/components/AtlasPackManagerDrawer").then(
+      (mod) => mod.AtlasPackManagerDrawer,
     ),
   { ssr: false },
 );
@@ -140,6 +159,11 @@ function MasteryPathRoute() {
   );
   const [bootstrapOpen, setBootstrapOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(requestedLearningCreation);
+  const [packDrawerOpen, setPackDrawerOpen] = useState(false);
+  const [packCatalog, setPackCatalog] = useState<AtlasPackCatalogResponse | null>(
+    null,
+  );
+  const [packCatalogRefreshing, setPackCatalogRefreshing] = useState(false);
   const [dismissedIntakePathIds, setDismissedIntakePathIds] = useState<
     Record<string, boolean>
   >({});
@@ -165,9 +189,72 @@ function MasteryPathRoute() {
     }
   }, [t]);
 
+  const loadPackCatalog = useCallback(async (forceRefresh = false) => {
+    setPackCatalogRefreshing(true);
+    try {
+      const data = await fetchAtlasPackCatalog(forceRefresh);
+      setPackCatalog(data);
+    } catch {
+      // Fail-soft: catalog card fallback still renders static subject metadata.
+    } finally {
+      setPackCatalogRefreshing(false);
+    }
+  }, []);
+
+  const { tasksBySubject, startInstall, cancelInstall, trackActiveTask } =
+    useAtlasPackInstaller({
+      onTaskTerminal: (task) => {
+        if (task.status === "completed") {
+          const subjectMeta = findStemAtlasSubject(task.subject_id);
+          const label = subjectMeta
+            ? isZh
+              ? subjectMeta.nameZh
+              : subjectMeta.nameEn
+            : task.subject_id;
+          notify(t("atlasPacks.installSuccess", { subject: label }), {
+            tone: "success",
+          });
+          void loadPackCatalog(false);
+          void loadTopics();
+        } else if (task.status === "failed") {
+          const subjectMeta = findStemAtlasSubject(task.subject_id);
+          const label = subjectMeta
+            ? isZh
+              ? subjectMeta.nameZh
+              : subjectMeta.nameEn
+            : task.subject_id;
+          notify(
+            t("atlasPacks.installFailed", {
+              subject: label,
+              reason: task.error_message || t("atlasPacks.stage.failed"),
+            }),
+            { tone: "error" },
+          );
+        }
+      },
+    });
+
   useEffect(() => {
     void loadTopics();
-  }, [loadTopics]);
+    void loadPackCatalog(false);
+  }, [loadPackCatalog, loadTopics]);
+
+  useEffect(() => {
+    if (!packCatalog?.packs) return;
+    for (const pack of packCatalog.packs) {
+      if (pack.active_task) {
+        trackActiveTask(pack.subject_id, pack.active_task);
+      }
+    }
+  }, [packCatalog, trackActiveTask]);
+
+  const packBySubjectId = useMemo(() => {
+    const map = new Map<string, AtlasPackCatalogItem>();
+    for (const pack of packCatalog?.packs ?? []) {
+      map.set(pack.subject_id, pack);
+    }
+    return map;
+  }, [packCatalog]);
 
   const scopedTopics = useMemo(() => {
     const active = topics.filter(
@@ -402,20 +489,39 @@ function MasteryPathRoute() {
           "Work through each topic's knowledge points, then pick up any session where you left off.",
         )}
         action={
-          <button
-            type="button"
-            data-testid="course-hub-import-pdf-btn"
-            data-liquid-control="primary"
-            onClick={() => setBootstrapOpen(true)}
-            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-[13px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-          >
-            <FileUp size={15} aria-hidden="true" />
-            <span>
-              {t("b2b.courseHub.importPdf", {
-                defaultValue: "+ 导入 PDF 定制课",
-              })}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="course-hub-manage-packs-btn"
+              onClick={() => setPackDrawerOpen(true)}
+              className="relative inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-2 text-[13px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <Package size={15} aria-hidden="true" />
+              <span>{t("atlasPacks.manageBtn")}</span>
+              {(packCatalog?.update_available_count ?? 0) > 0 ? (
+                <span
+                  data-testid="course-hub-packs-update-badge"
+                  className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--primary)] px-1.5 text-xs font-semibold tabular-nums text-[var(--primary-foreground)]"
+                >
+                  {packCatalog?.update_available_count}
+                </span>
+              ) : null}
+            </button>
+            <button
+              type="button"
+              data-testid="course-hub-import-pdf-btn"
+              data-liquid-control="primary"
+              onClick={() => setBootstrapOpen(true)}
+              className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-[13px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <FileUp size={15} aria-hidden="true" />
+              <span>
+                {t("b2b.courseHub.importPdf", {
+                  defaultValue: "+ 导入 PDF 定制课",
+                })}
+              </span>
+            </button>
+          </div>
         }
       >
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -528,12 +634,43 @@ function MasteryPathRoute() {
             {(optional.length > 0 || catalogSubjects.length > 0) && (
               <h2 className="col-span-full mt-2 font-serif text-lg font-semibold">{t("learning.optional")}</h2>
             )}
+            {packCatalog && packCatalog.installed_count === 0 && catalogSubjects.length > 0 ? (
+              <div
+                data-testid="course-hub-zero-pack-banner"
+                className="col-span-full flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-secondary/60 px-4 py-3"
+              >
+                <div className="space-y-0.5">
+                  <p className="text-[14px] font-semibold text-[var(--foreground)]">
+                    {t("atlasPacks.coldStartBannerTitle")}
+                  </p>
+                  <p className="text-[12.5px] text-[var(--muted-foreground)]">
+                    {t("atlasPacks.coldStartBannerDesc")}
+                  </p>
+                </div>
+              </div>
+            ) : null}
             {optional.map(renderTopic)}
             {catalogSubjects.map((subject) => {
               const title = isZh ? subject.nameZh : subject.nameEn;
               const preview = isZh ? subject.previewZh : subject.previewEn;
               const palette = SUBJECT_COVER_TOKEN_MAP[subject.subjectId];
               const isHighlighted = requestedSubject === subject.subjectId;
+              const packInfo = packBySubjectId.get(subject.subjectId);
+              const task =
+                tasksBySubject[subject.subjectId] ??
+                packInfo?.active_task ??
+                null;
+              const inFlight = Boolean(
+                task && !isAtlasPackTaskTerminal(task.status),
+              );
+              const needsDownload = Boolean(packInfo && !packInfo.installed);
+              const kcCount = packInfo?.kc_count ?? subject.kcCount;
+              const editionCount = packInfo?.edition_count ?? 0;
+              const sizeBytes = packInfo?.size_bytes ?? 0;
+              const pct = Math.min(
+                100,
+                Math.max(0, Math.round(task?.progress_pct ?? 0)),
+              );
               return (
                 <article
                   key={`catalog:${subject.subjectId}`}
@@ -561,25 +698,111 @@ function MasteryPathRoute() {
                     <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-[var(--muted-foreground)]">
                       {preview}
                     </p>
-                    <div className="mt-3 flex items-center gap-3 text-[12px] tabular-nums text-[var(--muted-foreground)]">
-                      <span>{t("{{count}} modules", { count: subject.moduleCount })}</span>
-                      <span>
-                        {subject.kcCount} {t("knowledge points")}
-                      </span>
-                    </div>
-                    <div className="mt-auto flex items-center gap-2 pt-4">
-                      <Link
-                        href={scopedUrl(
-                          `${LEARNING_HUB}/new?stemSubject=${encodeURIComponent(subject.subjectId)}#stem-atlas`,
-                        )}
-                        data-testid={`course-hub-start-stem-${subject.subjectId}`}
-                        className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                      >
-                        <BookOpen size={13} aria-hidden="true" />
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] tabular-nums text-[var(--muted-foreground)]">
+                      {sizeBytes > 0 ? (
                         <span>
-                          {t("learning.chooseCourse")}
+                          {editionCount > 0
+                            ? t("atlasPacks.metaSummary", {
+                                kcs: kcCount,
+                                editions: editionCount,
+                                size: formatPackSizeMb(sizeBytes),
+                              })
+                            : t("atlasPacks.metaSummaryNoEditions", {
+                                kcs: kcCount,
+                                size: formatPackSizeMb(sizeBytes),
+                              })}
                         </span>
-                      </Link>
+                      ) : (
+                        <>
+                          <span>
+                            {t("{{count}} modules", {
+                              count: subject.moduleCount,
+                            })}
+                          </span>
+                          <span>
+                            {kcCount} {t("knowledge points")}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <div className="mt-auto flex flex-col gap-2 pt-4">
+                      {inFlight && task ? (
+                        <div
+                          data-testid={`course-hub-pack-progress-${subject.subjectId}`}
+                          className="space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between text-[12px] tabular-nums text-[var(--muted-foreground)]">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Loader2
+                                size={12}
+                                aria-hidden="true"
+                                className="animate-spin motion-reduce:animate-none text-[var(--primary)]"
+                              />
+                              <span>
+                                {task.status === "downloading"
+                                  ? t("atlasPacks.stage.downloading", { pct })
+                                  : t(`atlasPacks.stage.${task.status}`)}
+                              </span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void cancelInstall(subject.subjectId)}
+                              className="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                            >
+                              {t("atlasPacks.cancelBtn")}
+                            </button>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : needsDownload ? (
+                        <button
+                          type="button"
+                          data-testid={`course-hub-download-pack-${subject.subjectId}`}
+                          disabled={packInfo?.compatible === false}
+                          onClick={() => {
+                            void startInstall(subject.subjectId).catch((err) => {
+                              notify(
+                                t("atlasPacks.installFailed", {
+                                  subject: title,
+                                  reason:
+                                    err instanceof Error
+                                      ? err.message
+                                      : t("atlasPacks.stage.failed"),
+                                }),
+                                { tone: "error" },
+                              );
+                            });
+                          }}
+                          className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                        >
+                          <Download size={13} aria-hidden="true" />
+                          <span>
+                            {packInfo?.compatible === false
+                              ? t("atlasPacks.statusIncompatible", {
+                                  version: packInfo.min_app_version,
+                                })
+                              : t("atlasPacks.downloadBtn", {
+                                  size: formatPackSizeMb(sizeBytes),
+                                })}
+                          </span>
+                        </button>
+                      ) : (
+                        <Link
+                          href={scopedUrl(
+                            `${LEARNING_HUB}/new?stemSubject=${encodeURIComponent(subject.subjectId)}#stem-atlas`,
+                          )}
+                          data-testid={`course-hub-start-stem-${subject.subjectId}`}
+                          className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                        >
+                          <BookOpen size={13} aria-hidden="true" />
+                          <span>{t("learning.chooseCourse")}</span>
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -614,6 +837,22 @@ function MasteryPathRoute() {
           </div>
         ) : null}
       </LearningShell>
+
+      {packDrawerOpen ? (
+        <AtlasPackManagerDrawer
+          open={packDrawerOpen}
+          catalog={packCatalog}
+          tasksBySubject={tasksBySubject}
+          refreshing={packCatalogRefreshing}
+          onClose={() => setPackDrawerOpen(false)}
+          onRefresh={loadPackCatalog}
+          onInstall={(subjectId) => startInstall(subjectId, false)}
+          onCancel={cancelInstall}
+          onUninstalled={() => {
+            void loadTopics();
+          }}
+        />
+      ) : null}
 
       {bootstrapOpen ? (
         <OneStopCourseBootstrapModal

@@ -156,6 +156,16 @@ def register_pack_root(pack_root: str | Path, *, prepend: bool = False) -> Path:
     return resolved
 
 
+def unregister_pack_root(pack_root: str | Path) -> bool:
+    """Remove a registered custom offline pack root and clear lookup caches."""
+    resolved = Path(pack_root).resolve()
+    if resolved in _REGISTERED_PACK_ROOTS:
+        _REGISTERED_PACK_ROOTS.remove(resolved)
+        clear_caches()
+        return True
+    return False
+
+
 def list_registered_pack_roots() -> list[Path]:
     """Return currently registered custom offline pack roots (in search order)."""
     return list(_REGISTERED_PACK_ROOTS)
@@ -1315,5 +1325,6 @@ __all__ = [
     "list_registered_pack_roots",
     "match_prebaked_reply",
     "register_pack_root",
+    "unregister_pack_root",
     "validate_diagram_v2_visual_quality",
 ]

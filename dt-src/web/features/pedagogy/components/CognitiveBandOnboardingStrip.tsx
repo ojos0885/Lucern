@@ -1,10 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Check, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, InlineAlert } from "@/shared/ui";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
+import { useAtlasPackInstaller } from "@/features/pedagogy/hooks/useAtlasPackInstaller";
+import {
+  fetchAtlasPackCatalog,
+  isAtlasPackTaskTerminal,
+  recommendedPacksForBand,
+} from "@/features/pedagogy/transport/atlas-packs-api";
 import type {
   CognitiveBand,
   CognitiveSubBand,
@@ -92,6 +98,62 @@ export function CognitiveBandOnboardingStrip({
   const [completedOutcome, setCompletedOutcome] = useState<
     "selected" | "skipped" | null
   >(null);
+  const [prefetchSubjects, setPrefetchSubjects] = useState<string[]>([]);
+  const { tasksBySubject, startInstall } = useAtlasPackInstaller();
+
+  const prefetchBandPacks = useCallback(
+    async (band: CognitiveBand, subBand: CognitiveSubBand) => {
+      const targets = recommendedPacksForBand(band, subBand);
+      if (targets.length === 0) return;
+      try {
+        const catalog = await fetchAtlasPackCatalog(false);
+        const packs = catalog?.packs ?? [];
+        if (packs.length === 0) return;
+        const missing = targets.filter((sid) => {
+          const item = packs.find((p) => p.subject_id === sid);
+          return Boolean(item && !item.installed && item.compatible);
+        });
+        if (missing.length === 0) {
+          setPrefetchSubjects([]);
+          return;
+        }
+        setPrefetchSubjects(missing);
+        await Promise.allSettled(
+          missing.map((sid) => startInstall(sid, false)),
+        );
+      } catch {
+        // Fail-soft when backend/offline pack catalog is unavailable.
+      }
+    },
+    [startInstall],
+  );
+
+  const prefetchSummary = useMemo(() => {
+    if (prefetchSubjects.length === 0) return null;
+    let done = 0;
+    let failed = 0;
+    let pctSum = 0;
+    let active = 0;
+    for (const sid of prefetchSubjects) {
+      const task = tasksBySubject[sid];
+      if (!task) {
+        active += 1;
+        continue;
+      }
+      if (task.status === "completed") {
+        done += 1;
+        pctSum += 100;
+      } else if (task.status === "failed" || task.status === "cancelled") {
+        failed += 1;
+      } else if (!isAtlasPackTaskTerminal(task.status)) {
+        active += 1;
+        pctSum += Math.min(99, Math.max(0, task.progress_pct ?? 0));
+      }
+    }
+    const total = prefetchSubjects.length;
+    const avgPct = Math.round(pctSum / total);
+    return { done, failed, active, total, avgPct };
+  }, [prefetchSubjects, tasksBySubject]);
 
   useEffect(() => {
     if (initialSummary) {
@@ -151,6 +213,7 @@ export function CognitiveBandOnboardingStrip({
             cognitive_band: "foundational",
             sub_band: nextSub,
           });
+          void prefetchBandPacks("foundational", nextSub);
         } catch {
           // Error is surfaced through store error state.
         }
@@ -165,13 +228,14 @@ export function CognitiveBandOnboardingStrip({
         sub_band: "default",
       });
       if (!res) return;
+      void prefetchBandPacks(band, "default");
       if (collapseOnComplete || compact) {
         scheduleCollapse("selected", band);
       } else {
         setCompletedOutcome("selected");
       }
     },
-    [activeSubBand, collapseOnComplete, compact, scheduleCollapse, updateAccount],
+    [activeSubBand, collapseOnComplete, compact, prefetchBandPacks, scheduleCollapse, updateAccount],
   );
 
   const handleSelectSubBand = useCallback(
@@ -184,13 +248,14 @@ export function CognitiveBandOnboardingStrip({
         sub_band: subBand,
       });
       if (!res) return;
+      void prefetchBandPacks("foundational", subBand);
       if (collapseOnComplete || compact) {
         scheduleCollapse("selected", "foundational");
       } else {
         setCompletedOutcome("selected");
       }
     },
-    [collapseOnComplete, compact, scheduleCollapse, updateAccount],
+    [collapseOnComplete, compact, prefetchBandPacks, scheduleCollapse, updateAccount],
   );
 
   const handleSkip = useCallback(async () => {
@@ -337,6 +402,58 @@ export function CognitiveBandOnboardingStrip({
             </div>
           ) : null}
         </div>
+        {prefetchSummary ? (
+          <div
+            role="status"
+            data-testid="onboarding-pack-prefetch-bar"
+            className="flex w-full flex-col gap-1 border-t border-[var(--border)] pt-2 text-[12px] text-[var(--muted-foreground)]"
+          >
+            <div className="flex items-center justify-between gap-2 tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                {prefetchSummary.active > 0 ? (
+                  <Loader2
+                    size={12}
+                    aria-hidden="true"
+                    className="animate-spin motion-reduce:animate-none text-[var(--primary)]"
+                  />
+                ) : (
+                  <Check
+                    size={12}
+                    aria-hidden="true"
+                    className="text-[var(--primary)]"
+                  />
+                )}
+                <span>
+                  {prefetchSummary.active > 0
+                    ? t("atlasPacks.onboarding.fetching", {
+                        done: prefetchSummary.done,
+                        total: prefetchSummary.total,
+                        pct: prefetchSummary.avgPct,
+                      })
+                    : prefetchSummary.failed > 0
+                      ? t("atlasPacks.onboarding.partialFailed", {
+                          done: prefetchSummary.done,
+                          total: prefetchSummary.total,
+                        })
+                      : t("atlasPacks.onboarding.ready", {
+                          count: prefetchSummary.done,
+                        })}
+                </span>
+              </span>
+              {prefetchSummary.active > 0 ? (
+                <span>{prefetchSummary.avgPct}%</span>
+              ) : null}
+            </div>
+            {prefetchSummary.active > 0 ? (
+              <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--muted)]">
+                <div
+                  className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
+                  style={{ width: `${prefetchSummary.avgPct}%` }}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {error ? (
           <InlineAlert tone="danger" className="w-full">
             {error}
@@ -465,6 +582,59 @@ export function CognitiveBandOnboardingStrip({
               );
             })}
           </div>
+
+          {prefetchSummary ? (
+            <div
+              role="status"
+              data-testid="onboarding-pack-prefetch-bar"
+              className="mt-2.5 flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-secondary/50 px-3 py-2 text-[12px] text-[var(--muted-foreground)]"
+            >
+              <div className="flex items-center justify-between gap-2 tabular-nums">
+                <span className="inline-flex items-center gap-1.5">
+                  {prefetchSummary.active > 0 ? (
+                    <Loader2
+                      size={12}
+                      aria-hidden="true"
+                      className="animate-spin motion-reduce:animate-none text-[var(--primary)]"
+                    />
+                  ) : (
+                    <Check
+                      size={12}
+                      aria-hidden="true"
+                      className="text-[var(--primary)]"
+                    />
+                  )}
+                  <span>
+                    {prefetchSummary.active > 0
+                      ? t("atlasPacks.onboarding.fetching", {
+                          done: prefetchSummary.done,
+                          total: prefetchSummary.total,
+                          pct: prefetchSummary.avgPct,
+                        })
+                      : prefetchSummary.failed > 0
+                        ? t("atlasPacks.onboarding.partialFailed", {
+                            done: prefetchSummary.done,
+                            total: prefetchSummary.total,
+                          })
+                        : t("atlasPacks.onboarding.ready", {
+                            count: prefetchSummary.done,
+                          })}
+                  </span>
+                </span>
+                {prefetchSummary.active > 0 ? (
+                  <span>{prefetchSummary.avgPct}%</span>
+                ) : null}
+              </div>
+              {prefetchSummary.active > 0 ? (
+                <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--muted)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
+                    style={{ width: `${prefetchSummary.avgPct}%` }}
+                  />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {!compact && completedOutcome === "selected" ? (
             <p

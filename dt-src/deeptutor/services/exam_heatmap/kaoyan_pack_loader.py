@@ -38,6 +38,7 @@ _BLACKLIST_TERMS = (
 
 _CACHE_LOCK = threading.RLock()
 _CACHED_PACK: dict[str, Any] | None = None
+_REGISTERED_EXAM_PACK_ROOTS: list[Path] = []
 
 
 class CleanroomYearViolationError(ValueError):
@@ -52,6 +53,40 @@ def clear_kaoyan_pack_cache() -> None:
     global _CACHED_PACK
     with _CACHE_LOCK:
         _CACHED_PACK = None
+
+
+def register_exam_pack_root(pack_root: str | Path, *, prepend: bool = True) -> Path:
+    """Register an additional ``exam_packs`` directory and clear the exam pack cache."""
+    resolved = Path(pack_root).resolve()
+    with _CACHE_LOCK:
+        if resolved in _REGISTERED_EXAM_PACK_ROOTS:
+            _REGISTERED_EXAM_PACK_ROOTS.remove(resolved)
+        if prepend:
+            _REGISTERED_EXAM_PACK_ROOTS.insert(0, resolved)
+        else:
+            _REGISTERED_EXAM_PACK_ROOTS.append(resolved)
+        _CACHED_PACK = None
+    return resolved
+
+
+def unregister_exam_pack_root(pack_root: str | Path) -> bool:
+    """Unregister a mounted ``exam_packs`` directory and clear the exam pack cache."""
+    resolved = Path(pack_root).resolve()
+    with _CACHE_LOCK:
+        if resolved in _REGISTERED_EXAM_PACK_ROOTS:
+            _REGISTERED_EXAM_PACK_ROOTS.remove(resolved)
+            _CACHED_PACK = None
+            return True
+    return False
+
+
+def _resolve_default_exam_pack_path() -> Path:
+    with _CACHE_LOCK:
+        for root in _REGISTERED_EXAM_PACK_ROOTS:
+            cand = root / _PACK_PATH.name
+            if cand.is_file():
+                return cand
+    return _PACK_PATH
 
 
 def _scan_cleanroom_node(node: Any, path: str = "$") -> None:
@@ -161,7 +196,7 @@ def load_kaoyan_exam_pack(
 ) -> dict[str, Any]:
     """Lazy-load and validate the 2021-2025 15/15 Kaoyan exam pack (0 IO at import time)."""
     global _CACHED_PACK
-    target = Path(path) if path is not None else _PACK_PATH
+    target = Path(path) if path is not None else _resolve_default_exam_pack_path()
     if path is None:
         with _CACHE_LOCK:
             if _CACHED_PACK is not None:

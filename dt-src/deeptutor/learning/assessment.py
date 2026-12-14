@@ -112,6 +112,12 @@ class AssessmentRecord(BaseModel):
     resolved: bool | None = None
     attempt_id: str = ""
     grading_method: str = ""
+    # EduGraph Stage 2 dual-role grounding + explicit abstention
+    question_target_kc: str = ""
+    learner_issue_kc: str | None = None
+    learner_issue_status: str = "abstained"
+    misconception_code: str = ""
+    evidence_confidence: float | None = None
 
     @field_validator("source", mode="before")
     @classmethod
@@ -320,6 +326,9 @@ def _apply_linked_retention(
     from deeptutor.learning.review_strategy import scheduler_for_progress
 
     event_result = result if result in {"correct", "incorrect", "partial"} else "incorrect"
+    raw_issue_status = str(record.learner_issue_status or "abstained").strip().lower()
+    clean_issue_kc = str(record.learner_issue_kc or "").strip() or None
+    grounded_status = "grounded" if (raw_issue_status == "grounded" and clean_issue_kc) else "abstained"
     evidence = LearningEvidence(
         evidence_id=attempt_id,
         question_id=record.question_id,
@@ -335,6 +344,15 @@ def _apply_linked_retention(
         response_time=record.response_time,
         session_id=record.session_id,
         turn_id=record.turn_id,
+        question_target_kc=record.question_target_kc or record.knowledge_point_id,
+        learner_issue_kc=clean_issue_kc if grounded_status == "grounded" else None,
+        learner_issue_status=grounded_status,
+        misconception_code=record.misconception_code,
+        evidence_confidence=(
+            record.evidence_confidence
+            if record.evidence_confidence is not None
+            else record.confidence
+        ),
     )
 
     def apply(tx) -> bool:

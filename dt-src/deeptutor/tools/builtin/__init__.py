@@ -3678,6 +3678,9 @@ CONFIGURABLE_BUILTIN_TOOL_NAMES: tuple[str, ...] = (
     "mastery_sessions",
     "mastery_open_session",
     "mastery_new_session",
+    "search_concept",
+    "get_prereq_neighborhood",
+    "plan_remediation_path",
     "visualize_guide",
     "show_inline_visual",
 )
@@ -3685,10 +3688,13 @@ CONFIGURABLE_BUILTIN_TOOL_NAMES: tuple[str, ...] = (
 _LAZY_CLASS_EXPORTS = {
     "ExamWeightAnalyzerTool": "deeptutor.tools.exam_weight_tool:ExamWeightAnalyzerTool",
     "ExecTool": "deeptutor.tools.exec_tool:ExecTool",
+    "GetPrereqNeighborhoodTool": "deeptutor.tools.edugraph_tools:GetPrereqNeighborhoodTool",
     "PartnerReadTool": "deeptutor.tools.partner_memory:PartnerReadTool",
     "PartnerMemorizeTool": "deeptutor.tools.partner_memory:PartnerMemorizeTool",
     "PartnerSearchTool": "deeptutor.tools.partner_memory:PartnerSearchTool",
+    "PlanRemediationPathTool": "deeptutor.tools.edugraph_tools:PlanRemediationPathTool",
     "ReadingFtsSearchTool": "deeptutor.tools.reading_fts_tool:ReadingFtsSearchTool",
+    "SearchConceptTool": "deeptutor.tools.edugraph_tools:SearchConceptTool",
     "ShowInlineVisualTool": "deeptutor.visualizers.tool:ShowInlineVisualTool",
     "SubmitVisualizationTool": "deeptutor.visualizers.tool:SubmitVisualizationTool",
     "VisualizeGuideTool": "deeptutor.visualizers.tool:VisualizeGuideTool",

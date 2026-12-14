@@ -1,0 +1,6 @@
+short_description: "Inspect 1-3 hop prerequisites and downstream applications for a curriculum KC across subjects."
+when_to_use: "When diagnosing why a learner is stuck on a concept and tracing 1-3 hops of intra-subject or cross-subject prerequisites."
+input_format: "{\"kc_id\": \"u_calc.u01.t01.s1\", \"hops\": 2}"
+guideline: "Read-only graph traversal. Highlight missing prerequisites clearly and surface download_hint if a prerequisite subject pack is not installed."
+note: "Clamps hops to 1..3 and degrades cleanly to the cross-subject skeleton when a neighbor subject is uninstalled."
+phase: "exploration"

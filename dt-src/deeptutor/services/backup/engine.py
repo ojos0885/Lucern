@@ -126,6 +126,7 @@ INCLUDE_DBS = [
 FAMILY_REGISTRY = "system/family_profiles.json"
 INCLUDE_FILES = [
     FAMILY_REGISTRY,
+    "user/atlas_packs/installed.json",
     "user/auth_users.json",
     "user/auth_secret",
     "user/routing_policy.json",
@@ -157,6 +158,8 @@ EXCLUDE = [
     {"path": "system/auth/session_handoff.sqlite3 (+ WAL/SHM/journal)", "reason": "短期登录交接票据不能恢复"},
     {"path": "**/user/settings/network-gateway/runtime/", "reason": "网关运行时配置可含凭据，由服务重新生成"},
     {"path": "user/workspaces_archive", "reason": "单工作区合并回滚归档目录"},
+    {"path": "user/atlas_packs/packs", "reason": "官方静态课程包体积大且可按需补下，仅备份 installed.json 清单"},
+    {"path": "user/atlas_packs/.staging", "reason": "课程包下载临时区，可重建"},
 ]
 # 含密钥或个人凭据的文件：--no-secrets 时替换为脱敏副本
 SECRET_FILES = [
@@ -180,6 +183,8 @@ PRESERVE = {
     "user/logs",
     "electron-profile",
     "user/workspaces_archive",
+    "user/atlas_packs/packs",
+    "user/atlas_packs/.staging",
 }
 MAX_MEMBERS = 100_000
 MAX_TOTAL_BYTES = 64 * 1024**3
@@ -313,10 +318,51 @@ def _coverage(image: Path, source_root: Path, *, exporting: bool) -> dict:
     return result
 
 
-def _restore_coverage(image: Path, manifest: dict) -> dict:
+def _missing_atlas_packs(
+    image: Path, *, live_root: Path | None = None
+) -> list[dict[str, str]]:
+    """Return installed-manifest curriculum packs missing from disk after restore."""
+    index_path = image / "user" / "atlas_packs" / "installed.json"
+    if not _optional_stat(index_path):
+        return []
+    try:
+        raw = json.loads(index_path.read_bytes())
+    except (OSError, ValueError, UnicodeError):
+        return []
+    if not isinstance(raw, dict):
+        return []
+    packs_map = raw.get("packs") if isinstance(raw.get("packs"), dict) else raw
+    if not isinstance(packs_map, dict):
+        return []
+    check_root = live_root if live_root is not None else image
+    packs_dir = check_root / "user" / "atlas_packs" / "packs"
+    missing: list[dict[str, str]] = []
+    for sid, rec in sorted(packs_map.items()):
+        if not isinstance(rec, dict) or not re.fullmatch(r"[a-z0-9_]{2,32}", str(sid)):
+            continue
+        ver = str(rec.get("version") or "").strip()
+        sha = str(rec.get("sha256") or "").strip()
+        expected_dir = packs_dir / str(sid) / ver if ver else packs_dir / str(sid)
+        if not _optional_stat(expected_dir) or not expected_dir.is_dir():
+            missing.append(
+                {
+                    "subject_id": str(sid),
+                    "version": ver,
+                    "sha256": sha,
+                }
+            )
+    return missing
+
+
+def _restore_coverage(
+    image: Path, manifest: dict, *, live_root: Path | None = None
+) -> dict:
     result = _coverage(image, Path(manifest["app"]["data_root"]), exporting=False)
     if manifest.get("external_attachments"):
         result["external_attachments"] = {"included": False, "reason": "outside_data_root"}
+    missing_packs = _missing_atlas_packs(image, live_root=live_root)
+    if missing_packs:
+        result["missing_atlas_packs"] = missing_packs
     return result
 
 
@@ -325,6 +371,12 @@ def _report_coverage(summary: dict) -> None:
         print("external_attachments: not included. Back up the external attachment root separately.")
     if summary.get("unclaimed_family_profiles"):
         print("unclaimed_family_profiles: " + ", ".join(summary["unclaimed_family_profiles"]))
+    if summary.get("missing_atlas_packs"):
+        ids = ", ".join(
+            f"{item['subject_id']}@{item['version']}" if item.get("version") else item["subject_id"]
+            for item in summary["missing_atlas_packs"]
+        )
+        print(f"missing_atlas_packs: {ids}")
 
 
 def _safe_tree(root: Path) -> None:
@@ -731,6 +783,13 @@ def _persistent_file(relative: str) -> bool:
         }
         for part in parts
     ):
+        return False
+    if any(
+        parts[i : i + 3] in (["user", "atlas_packs", "packs"], ["user", "atlas_packs", ".staging"])
+        for i in range(len(parts) - 2)
+    ):
+        return False
+    if parts[-3:] == ["user", "atlas_packs", "catalog_cache.json"]:
         return False
     if any(
         parts[i : i + 2]
@@ -1907,7 +1966,11 @@ def cmd_restore(args) -> int:
                     "Use an isolated restore directory for legacy per-user archives."
                 )
             _check_restore_compatibility(staged_data, manifest, home, isolated=not args.apply)
-            coverage = _restore_coverage(staged_data, manifest)
+            coverage = _restore_coverage(
+                staged_data,
+                manifest,
+                live_root=data_root(home) if args.apply else None,
+            )
             _report_coverage(coverage)
             links = document_views(staged_data, manifest["files"])
             if args.apply:
@@ -2024,7 +2087,7 @@ def cmd_prepare_restore(args) -> int:
                 if errors:
                     raise BackupValidationError("; ".join(errors[:20]))
                 _check_restore_compatibility(image, manifest, home)
-                coverage = _restore_coverage(image, manifest)
+                coverage = _restore_coverage(image, manifest, live_root=live)
                 links = document_views(image, manifest["files"])
                 rewrite_paths(image, manifest["app"]["data_root"], live, immutable=links)
                 relink_views(image, links)

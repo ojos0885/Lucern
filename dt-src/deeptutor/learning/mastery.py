@@ -1743,6 +1743,96 @@ def _check_detour_eligibility(
     return True, ""
 
 
+def project_learner_mastery_from_evidence(
+    evidence_events: Sequence[Any],
+    *,
+    prerequisite_penalty_weight: float = 0.25,
+) -> dict[str, dict[str, Any]]:
+    """Deterministically project per-KC mastery state from append-only learning evidence.
+
+    EduGraph Stage 2 Dual-Role Grounding & Explicit Abstention invariant:
+    - Each event updates ``question_target_kc`` (or ``knowledge_point_id``) with the
+      observed item outcome (``correct=1.0``, ``partial=0.5``, ``incorrect=0.0``).
+    - ONLY when ``learner_issue_status == "grounded"`` and ``learner_issue_kc`` is
+      explicitly populated (and differs from ``question_target_kc``) on a non-correct
+      outcome is a bounded remediation signal recorded against ``learner_issue_kc``.
+    - When ``learner_issue_status == "abstained"`` (e.g., option-only wrong answer with
+      no step/misconception grounding), prerequisite KCs are STRICTLY untouched (0 penalty).
+    """
+    ordered = sorted(
+        evidence_events,
+        key=lambda ev: (
+            float(getattr(ev, "timestamp", 0.0) if not isinstance(ev, Mapping) else ev.get("timestamp", 0.0)),
+            str(getattr(ev, "evidence_id", "") if not isinstance(ev, Mapping) else ev.get("evidence_id", "")),
+        ),
+    )
+
+    outcomes_by_kc: dict[str, list[float]] = {}
+    grounded_issue_hits: dict[str, int] = {}
+    abstained_events_by_kc: dict[str, int] = {}
+    misconceptions_by_kc: dict[str, list[str]] = {}
+
+    penalty = max(0.0, min(1.0, float(prerequisite_penalty_weight)))
+    credit_map = {"correct": 1.0, "partial": 0.5, "incorrect": 0.0}
+
+    for ev in ordered:
+        is_map = isinstance(ev, Mapping)
+        target_kc = str(
+            (ev.get("question_target_kc") or ev.get("knowledge_point_id") or "")
+            if is_map
+            else (getattr(ev, "question_target_kc", "") or getattr(ev, "knowledge_point_id", ""))
+        ).strip()
+        if not target_kc:
+            continue
+        raw_res = str((ev.get("result") if is_map else getattr(ev, "result", "incorrect")) or "incorrect").strip()
+        credit = credit_map.get(raw_res, 0.0)
+        outcomes_by_kc.setdefault(target_kc, []).append(credit)
+
+        misc = str((ev.get("misconception_code") if is_map else getattr(ev, "misconception_code", "")) or "").strip()
+        if misc:
+            bucket = misconceptions_by_kc.setdefault(target_kc, [])
+            if misc not in bucket:
+                bucket.append(misc)
+
+        issue_status = str(
+            (ev.get("learner_issue_status") if is_map else getattr(ev, "learner_issue_status", "abstained"))
+            or "abstained"
+        ).strip().lower()
+        issue_kc = str(
+            (ev.get("learner_issue_kc") if is_map else getattr(ev, "learner_issue_kc", None)) or ""
+        ).strip()
+
+        if issue_status == "grounded" and issue_kc:
+            if raw_res != "correct":
+                grounded_issue_hits[issue_kc] = grounded_issue_hits.get(issue_kc, 0) + 1
+                # Ensure unseen prereq appears in projection without fabricating positive credit
+                outcomes_by_kc.setdefault(issue_kc, [])
+                if misc:
+                    ibucket = misconceptions_by_kc.setdefault(issue_kc, [])
+                    if misc not in ibucket:
+                        ibucket.append(misc)
+        else:
+            # Explicit abstention: record target outcome only, NEVER deduct prerequisite KCs
+            abstained_events_by_kc[target_kc] = abstained_events_by_kc.get(target_kc, 0) + 1
+
+    projected: dict[str, dict[str, Any]] = {}
+    for kc_id, series in sorted(outcomes_by_kc.items()):
+        base_score = compute_mastery(series) if series else 0.0
+        hits = grounded_issue_hits.get(kc_id, 0)
+        # Apply bounded multiplicative deduction ONLY for explicitly grounded root-cause hits
+        # (never inflates event_count or lifts _CONFIDENCE_CAP).
+        adjusted_score = base_score * ((1.0 - penalty) ** hits) if hits > 0 and penalty > 0.0 else base_score
+        projected[kc_id] = {
+            "kc_id": kc_id,
+            "mastery_score": round(max(0.0, min(1.0, adjusted_score)), 4),
+            "event_count": len(series),
+            "grounded_issue_hits": hits,
+            "abstained_event_count": abstained_events_by_kc.get(kc_id, 0),
+            "misconception_codes": misconceptions_by_kc.get(kc_id, []),
+        }
+    return projected
+
+
 __all__ = [
     "DUAL_VERIFICATION_PASS_THRESHOLD",
     "DualVerificationDecision",
@@ -1764,5 +1854,6 @@ __all__ = [
     "evaluate_zpd_dual_track",
     "is_stem_echo_or_boilerplate",
     "needs_different_angle_retest",
+    "project_learner_mastery_from_evidence",
     "verification_attempt_from_event",
 ]

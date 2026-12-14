@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  Check,
   ChevronDown,
   ChevronRight,
   Compass,
+  Download,
   GitBranch,
+  Loader2,
   Pencil,
   Play,
   Sparkles,
@@ -32,6 +35,11 @@ import {
   type MasteryBridgeEnrichmentResponse,
   type MasteryUnitEnrichmentResponse,
 } from "@/features/whiteboard/transport/enrichment-api";
+import { useAtlasPackInstaller } from "@/features/pedagogy/hooks/useAtlasPackInstaller";
+import {
+  formatPackSizeMb,
+  isAtlasPackTaskTerminal,
+} from "@/features/pedagogy/transport/atlas-packs-api";
 import { scopedUrl } from "@/lib/workspace-scope";
 import { notify } from "@/lib/notifications";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
@@ -304,6 +312,22 @@ export function ThreeColPrerequisiteTree({
     loading: boolean;
     detail: MasteryBridgeEnrichmentResponse | null;
   } | null>(null);
+  const [newlyMountedSubjects, setNewlyMountedSubjects] = useState<
+    Record<string, boolean>
+  >({});
+  const {
+    tasksBySubject: bridgePackTasks,
+    startInstall: startBridgePackInstall,
+  } = useAtlasPackInstaller({
+    onTaskTerminal: (task) => {
+      if (task.status === "completed") {
+        setNewlyMountedSubjects((prev) => ({
+          ...prev,
+          [task.subject_id]: true,
+        }));
+      }
+    },
+  });
   const [heatmapEnabled, setHeatmapEnabled] = useState(false);
   const [heatmapMode, setHeatmapMode] = useState<ExamOverlayMode>("blended");
   const [heatmapTrack, setHeatmapTrack] = useState<KaoyanTrack>("M1");
@@ -979,6 +1003,117 @@ export function ThreeColPrerequisiteTree({
               <InlineMathText text={activeBridgeState.bridge.relation_zh} />
             </p>
           )}
+
+          {(() => {
+            const targetSid =
+              activeBridgeState.detail?.target_subject_id ||
+              activeBridgeState.bridge.target_subject_id;
+            const packInstalled =
+              newlyMountedSubjects[targetSid] === true ||
+              (activeBridgeState.detail?.target_pack_installed ??
+                activeBridgeState.bridge.target_pack_installed ??
+                true);
+            const sizeBytes =
+              activeBridgeState.detail?.target_pack_size_bytes ??
+              activeBridgeState.bridge.target_pack_size_bytes ??
+              0;
+            const task = bridgePackTasks[targetSid];
+            const inFlight = Boolean(
+              task && !isAtlasPackTaskTerminal(task.status),
+            );
+            const pct = Math.min(
+              100,
+              Math.max(0, Math.round(task?.progress_pct ?? 0)),
+            );
+            const subjectName =
+              activeBridgeState.bridge.target_subject_name_zh || targetSid;
+
+            if (newlyMountedSubjects[targetSid]) {
+              return (
+                <div
+                  role="status"
+                  data-testid={`tree-bridge-pack-ready-${targetSid}`}
+                  className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-[12px] text-[var(--foreground)]"
+                >
+                  <Check
+                    size={13}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--primary)]"
+                  />
+                  <span>
+                    {t("atlasPacks.bridge.prereqReady", {
+                      subject: subjectName,
+                    })}
+                  </span>
+                </div>
+              );
+            }
+            if (packInstalled) return null;
+
+            return (
+              <div
+                data-testid={`tree-bridge-pack-missing-${targetSid}`}
+                className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[12px]"
+              >
+                <span className="text-[var(--foreground-secondary)]">
+                  {sizeBytes > 0
+                    ? t("atlasPacks.bridge.missingHint", {
+                        subject: subjectName,
+                        size: formatPackSizeMb(sizeBytes),
+                      })
+                    : t("atlasPacks.bridge.missingHintNoSize", {
+                        subject: subjectName,
+                      })}
+                </span>
+                {inFlight && task ? (
+                  <span
+                    data-testid={`tree-bridge-pack-progress-${targetSid}`}
+                    className="inline-flex items-center gap-1.5 tabular-nums font-medium text-[var(--primary)]"
+                  >
+                    <Loader2
+                      size={12}
+                      aria-hidden="true"
+                      className="animate-spin motion-reduce:animate-none"
+                    />
+                    <span>
+                      {task.status === "downloading"
+                        ? t("atlasPacks.stage.downloading", { pct })
+                        : t(`atlasPacks.stage.${task.status}`)}
+                    </span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid={`tree-bridge-download-pack-${targetSid}`}
+                    onClick={() => {
+                      void startBridgePackInstall(targetSid, false).catch(
+                        (err) => {
+                          notify(
+                            t("atlasPacks.installFailed", {
+                              subject: subjectName,
+                              reason:
+                                err instanceof Error
+                                  ? err.message
+                                  : t("atlasPacks.stage.failed"),
+                            }),
+                            { tone: "error" },
+                          );
+                        },
+                      );
+                    }}
+                    className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[12px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+                  >
+                    <Download size={12} aria-hidden="true" />
+                    <span>
+                      {t("atlasPacks.bridge.downloadPrereqBtn", {
+                        subject: subjectName,
+                      })}
+                    </span>
+                  </button>
+                )}
+              </div>
+            );
+          })()}
         </div>
       ) : null}
 
