@@ -1610,6 +1610,8 @@ export const AssistantMessage = memo(function AssistantMessage({
           severity?: string;
           summary?: string;
           can_strict_retry?: boolean;
+          invalid_pages?: unknown;
+          allowed_pages?: unknown;
         } | null = null;
         for (let idx = events.length - 1; idx >= 0; idx -= 1) {
           const ev = events[idx];
@@ -1622,11 +1624,96 @@ export const AssistantMessage = memo(function AssistantMessage({
               severity?: string;
               summary?: string;
               can_strict_retry?: boolean;
+              invalid_pages?: unknown;
+              allowed_pages?: unknown;
             };
             break;
           }
         }
         if (!correction) return null;
+        const isZh =
+          typeof language === "string" && language.trim()
+            ? language.toLowerCase().startsWith("zh")
+            : /[\u4e00-\u9fff]/.test(t("groundingReview.calloutTitle"));
+        const pageSep = isZh ? "、" : ", ";
+        const parsePositivePages = (raw: unknown): number[] =>
+          Array.isArray(raw)
+            ? Array.from(
+                new Set(
+                  raw
+                    .map((item) => Number(item))
+                    .filter((num) => Number.isSafeInteger(num) && num > 0),
+                ),
+              )
+            : [];
+        const formatPageList = (pages: number[]): string =>
+          pages
+            .slice(0, 6)
+            .map((page) => t("groundingReview.pageLabel", { page }))
+            .join(pageSep);
+        const rawSummary = String(correction.summary || "").trim();
+        const invalidPages = parsePositivePages(correction.invalid_pages);
+        if (invalidPages.length === 0 && rawSummary) {
+          const bracketRe = /`?\[pp?\.?\s*(\d+(?:\s*[-–—]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–—]\s*\d+)?)*)\]`?/gi;
+          for (const m of rawSummary.matchAll(bracketRe)) {
+            const spec = m[1] || "";
+            for (const part of spec.split(",")) {
+              const trimmed = part.trim();
+              const rangeMatch = /^(\d+)\s*[-–—]\s*(\d+)$/.exec(trimmed);
+              if (rangeMatch) {
+                const lo = Math.min(Number(rangeMatch[1]), Number(rangeMatch[2]));
+                const hi = Math.min(Math.max(Number(rangeMatch[1]), Number(rangeMatch[2])), lo + 10);
+                for (let p = lo; p <= hi; p += 1) {
+                  if (p > 0 && !invalidPages.includes(p)) invalidPages.push(p);
+                }
+              } else {
+                const n = Number(trimmed);
+                if (Number.isSafeInteger(n) && n > 0 && !invalidPages.includes(n)) {
+                  invalidPages.push(n);
+                }
+              }
+            }
+          }
+        }
+        const allowedPages = parsePositivePages(correction.allowed_pages);
+        const hasInternalAuditorJargon =
+          /应判为不通过|判为不通过|未获允许|审核未通过|核验不通过|判为失败|非法页码|hard\s+violation|should\s+fail|must\s+fail|unpermitted|disallowed|unallowed|failed\s+audit|fail\s+verification/i.test(
+            rawSummary,
+          );
+        const sanitizeSummary = (text: string): string =>
+          text
+            .replace(
+              /`?\[pp?\.?\s*(\d+(?:\s*[-–—]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–—]\s*\d+)?)*)\]`?/gi,
+              (_m, spec: string) =>
+                spec
+                  .replace(/\s+/g, "")
+                  .split(",")
+                  .filter(Boolean)
+                  .map((part) => t("groundingReview.pageLabel", { page: part }))
+                  .join(pageSep),
+            )
+            .replace(/`?\[S(\d+)\]`?/gi, (_m, id: string) =>
+              t("groundingReview.sourceOrdinalLabel", { id }),
+            )
+            .replace(/\s{2,}/g, " ")
+            .trim();
+        let displaySummary = "";
+        if (hasInternalAuditorJargon || !rawSummary) {
+          if (invalidPages.length > 0 && allowedPages.length > 0) {
+            displaySummary = t("groundingReview.unverifiedPagesWithAllowedSummary", {
+              pages: formatPageList(invalidPages),
+              allowed: formatPageList(allowedPages),
+            });
+          } else if (invalidPages.length > 0) {
+            displaySummary = t("groundingReview.unverifiedPagesSummary", {
+              pages: formatPageList(invalidPages),
+            });
+          } else {
+            displaySummary = t("groundingReview.defaultSummary");
+          }
+        } else {
+          displaySummary = sanitizeSummary(rawSummary) || t("groundingReview.defaultSummary");
+        }
         return (
           <SemanticCallout
             className="mt-3"
@@ -1644,7 +1731,7 @@ export const AssistantMessage = memo(function AssistantMessage({
               ) : undefined
             }
           >
-            <p>{String(correction.summary || t("groundingReview.defaultSummary"))}</p>
+            <p>{displaySummary}</p>
           </SemanticCallout>
         );
       })()}

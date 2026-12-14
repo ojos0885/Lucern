@@ -630,12 +630,19 @@ def _record_seed_evidence(
 ) -> None:
     if context is None:
         return
+    from deeptutor.agents.loop.answer_review import extract_physical_page_from_source
+
     ledger = get_evidence_ledger(context)
     metadata = result.get("metadata") or {}
     sources = list(result.get("sources") or [])
     src_ids: list[str] = []
     pages_by_mat: dict[str, set[int]] = {}
     texts_by_mat: dict[str, list[str]] = {}
+    max_units = _parse_int_page(
+        metadata.get("max_unit_count")
+        or metadata.get("total_pages")
+        or metadata.get("page_count")
+    )
     for src in sources:
         if not isinstance(src, dict):
             continue
@@ -645,14 +652,15 @@ def _record_seed_evidence(
         mat_id = str(
             src.get("material_id") or src.get("document_id") or src.get("kb_name") or kb_name
         ).strip() or kb_name
-        page = (
-            _parse_int_page(src.get("physical_page"))
-            or _parse_int_page(src.get("page"))
-            or _parse_int_page(src.get("page_number"))
-        )
+        page = extract_physical_page_from_source(src)
         if page is not None:
             pages_by_mat.setdefault(mat_id, set()).add(page)
-        snippet = str(src.get("content") or src.get("text") or src.get("snippet") or "").strip()
+        src_max = _parse_int_page(
+            src.get("max_unit_count") or src.get("total_pages") or src.get("page_count")
+        )
+        if src_max is not None and (max_units is None or src_max > max_units):
+            max_units = src_max
+        snippet = str(src.get("content") or src.get("evidence_text") or src.get("text") or src.get("snippet") or "").strip()
         if snippet:
             texts_by_mat.setdefault(mat_id, []).append(snippet)
         score = src.get("score")
@@ -660,7 +668,6 @@ def _record_seed_evidence(
             ledger.update_confidence(float(score))
     if src_ids:
         ledger.record_source_ids(src_ids)
-    max_units = _parse_int_page(metadata.get("max_unit_count") or metadata.get("total_pages"))
     for mat_id, pages in pages_by_mat.items():
         ledger.record_pages(
             mat_id,

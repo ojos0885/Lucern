@@ -81,11 +81,19 @@ _MISCONCEPTION_CUE_RE = re.compile(
 )
 
 _EXPLICIT_QUICK_CHECK_RE = re.compile(
-    r"(?:随堂(?:验真|小测|测验|练习|选择题)|"
-    r"(?:出|附|配|给)(?:一道|几道|个|道).{0,10}(?:题|小题|选择题|测验|小测|验真)|"
-    r"\b(?:quick\s+check|quiz\s+me|multiple[- ]choice\s+question|self[- ]check\s+question)\b)",
+    r"(?:随堂(?:验真|小测|测验|测试|练习|选择题|小题|检验|抽查|考|题)|"
+    r"自测(?:小题|选择题|题)|考考我|测测我|"
+    r"(?:出|附|附带|配|给|来|留)(?:一|两|几|\d+)?(?:道|个|题).{0,12}(?:题|小题|选择题|判断题|验真题|测试题|练习题|自测题|测验|小测|验真)|"
+    r"\b(?:quick[- ]?check|quiz\s+me|test\s+me|multiple[- ]choice\s+question|"
+    r"self[- ]check(?:\s+question)?|practice\s+question|check\s+my\s+understanding)\b)",
     re.IGNORECASE,
 )
+
+
+def has_explicit_quick_check_request(text: str) -> bool:
+    """Return True when the learner explicitly asks for a quick-check / quiz question."""
+    cleaned = str(text or "").strip()
+    return bool(cleaned and _EXPLICIT_QUICK_CHECK_RE.search(cleaned))
 
 _PLAIN_SHORT_FACT_RE = re.compile(
     r"^(?:.{0,12}(?:哪一年|几几年|首都是|作者是谁|是什么朝代|哪个朝代|哪位(?:诗人|作家|作者)|全称是什么|英文怎么说|中文怎么说|怎么读|怎么拼)|"
@@ -309,7 +317,12 @@ def resolve_microcards_gate(
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_visualize_mode")
     if meta.get("partner_id"):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_partner")
-    if meta.get("strict_textbook") or meta.get("is_page_lookup_stage1"):
+    user_text = str(context.user_message or "").strip()
+    origin_text = str(meta.get("feynman_origin_question") or "").strip()
+    effective_text = f"{origin_text}\n{user_text}".strip() if origin_text else user_text
+    explicit_quiz = bool(effective_text and _EXPLICIT_QUICK_CHECK_RE.search(effective_text))
+
+    if meta.get("strict_textbook") or (meta.get("is_page_lookup_stage1") and not explicit_quiz):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_strict_lookup")
     if meta.get("pedagogy_stage") == "feynman_invite":
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_feynman_invite")
@@ -321,14 +334,10 @@ def resolve_microcards_gate(
     if tier == TIER_LOCAL:
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_local_tier")
 
-    user_text = str(context.user_message or "").strip()
-    origin_text = str(meta.get("feynman_origin_question") or "").strip()
-    effective_text = f"{origin_text}\n{user_text}".strip() if origin_text else user_text
     if not effective_text:
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_empty")
     if _CARD_OPT_OUT_RE.search(user_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_user_opt_out")
-    explicit_quiz = bool(_EXPLICIT_QUICK_CHECK_RE.search(effective_text))
     if not explicit_quiz and is_direct_escape_request(user_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_direct_escape")
     if not explicit_quiz and is_pure_text_lookup_query(effective_text):
@@ -360,7 +369,10 @@ def build_microcards_runtime_hint(
     zh = str(language or "en").lower().startswith("zh")
     if zh:
         if decision.suggested_kind == "quick_check":
-            cue = "学习者明确要求随堂验真/小测题，请在讲解收尾附 1 张 `quick_check` 卡（2–4 选，含针对性选项反馈）。"
+            cue = (
+                "学习者明确要求随堂验真/小题，请在讲解结尾**必须**使用 ` ```lucern-card ` 严格 JSON 输出 1 张 `quick_check` 交互题卡（2–4 选，含针对性选项反馈）；"
+                "严禁改用纯文本出题或在正文中直接剧透「答案：/解析：」，正确项与解析仅写入各选项的 `correct` 与 `feedback` 字段。"
+            )
         elif decision.suggested_kind == "misconception":
             cue = "本轮疑似存在高发概念误区，若对照呈现更清晰，可酌情附 1 张 `misconception` 卡。"
         else:
@@ -375,7 +387,11 @@ def build_microcards_runtime_hint(
         )
 
     if decision.suggested_kind == "quick_check":
-        cue = "The learner explicitly requested a quick-check/quiz question—append 1 `quick_check` card (2–4 options with tailored option feedback) at the end of your explanation."
+        cue = (
+            "The learner explicitly requested a quick-check/quiz question—you MUST append 1 interactive `quick_check` card "
+            "(2–4 options with tailored option feedback) inside a ` ```lucern-card ` JSON block at the end of your explanation. "
+            "Do NOT output a plain-text quiz or spoil 'Answer:'/'Explanation:' in prose; put correctness and explanations strictly inside each option's `correct` and `feedback` fields."
+        )
     elif decision.suggested_kind == "misconception":
         cue = "This turn looks like a classic conceptual misconception; if a crisp side-by-side contrast helps, one optional `misconception` card fits well."
     else:
@@ -632,6 +648,7 @@ __all__ = [
     "MicrocardKind",
     "build_microcards_runtime_hint",
     "extract_teaching_microcards",
+    "has_explicit_quick_check_request",
     "is_direct_escape_request",
     "is_smalltalk_or_plain_fact",
     "resolve_microcards_gate",

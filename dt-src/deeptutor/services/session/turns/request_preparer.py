@@ -558,6 +558,25 @@ class TurnRequestPreparer:
                 tab.material.material_id for tab in reading_workspace.tabs
             }:
                 raise RuntimeError("The active material is not part of this reading workspace.")
+        elif (
+            workspace_mode == WORKSPACE_MODE_READING
+            and not reading_material_id
+            and not payload.get("reading_workspace_id")
+        ):
+            # Recover open reading material from session preference or reading catalog
+            # if a reading turn payload omitted reading_material_id during an upload/open race.
+            fallback_mid = _reading_material_id(preferences.get("reading_material_id"))
+            if not fallback_mid:
+                from deeptutor.reading import kb_link as reading_kb_link
+
+                fallback_mid = _reading_material_id(
+                    await asyncio.to_thread(
+                        reading_kb_link.reading_material_for_session, str(session["id"])
+                    )
+                )
+            if fallback_mid:
+                reading_material_id = fallback_mid
+                payload = {**payload, "reading_material_id": reading_material_id}
         # The workspace and saved session can still contain a material whose
         # learner assignment has since been revoked. Authorize the resolved
         # material, including a default chosen from the workspace, before
@@ -978,11 +997,11 @@ class TurnRequestPreparer:
             # opened and must survive every later turn that does not restate it.
             if mastery_session_mode:
                 preference_update["mastery_session_mode"] = mastery_session_mode
-        if workspace_mode == WORKSPACE_MODE_READING and reading_workspace_id:
+        if workspace_mode == WORKSPACE_MODE_READING and (reading_workspace_id or reading_material_id):
             preference_update.update(
                 {
                     "session_kind": "immersive_reading",
-                    "reading_workspace_id": reading_workspace_id,
+                    **({"reading_workspace_id": reading_workspace_id} if reading_workspace_id else {}),
                     "reading_material_id": reading_material_id,
                 }
             )

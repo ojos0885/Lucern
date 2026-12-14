@@ -1899,6 +1899,9 @@ class TurnExecutor:
                         PAGE_QUESTION,
                         is_page_lookup,
                     )
+                    from deeptutor.services.cognition.microcard_gating import (
+                        has_explicit_quick_check_request,
+                    )
 
                     is_page_lookup_stage1 = bool(
                         (
@@ -1906,6 +1909,7 @@ class TurnExecutor:
                             or re.search(r"第\s*\d+\s*页|\bpage\s+\d+\b", raw_user_content, re.I)
                         )
                         and is_page_lookup(raw_user_content)
+                        and not has_explicit_quick_check_request(raw_user_content)
                     )
 
             _tail_anchor_min_msgs = 4
@@ -2562,33 +2566,56 @@ class TurnExecutor:
                     **parent_kwargs,
                 )
 
+            from deeptutor.services.cognition.microcard_gating import (
+                has_explicit_quick_check_request,
+            )
             from .fast_path import is_fast_path_eligible, try_run_teaching_fast_path
 
             _prep_ms = max(0, int(round((time.perf_counter() - _turn_started_at) * 1000.0)))
-            _fp_eligible = is_fast_path_eligible(
-                capability_name=capability_name,
-                workspace_mode=workspace_mode,
-                strict_answer_review=strict_answer_review,
-                visualize=bool(request_config.get("visualize") or payload.get("visualize")),
-                is_regenerate=is_regenerate,
-                is_vague_study_goal=_is_vague_study_goal,
-                attachments=attachments,
-                attachment_records=attachment_records,
-                document_texts=document_texts,
-                prior_images=prior_images,
-                notebook_references=notebook_references,
-                history_references=history_references,
-                book_references=book_references,
-                partner_group_references=partner_group_references,
-                question_notebook_references=question_notebook_references,
-                explicit_kbs=explicit_kbs,
-                cognitive_lens=cognitive_lens,
-                followup_question_context=followup_question_context,
-                side_chat_context=side_chat_context,
-                reading_material_id=_reading_material_id(payload.get("reading_material_id")),
-                reading_viewport=_reading_viewport(payload.get("reading_viewport")),
-                viewport_has_render=bool(_viewport_has_render),
-                user_query=raw_user_content,
+            _active_reading_mid = _reading_material_id(payload.get("reading_material_id"))
+            # Dual-pane reading turns with a mounted material and explicit quick-check
+            # requests MUST run through AgentLoop + ReadingCapability + microcard_gating
+            # so current/mentioned pages produce real citation pills, grounded trust
+            # posture, and structured interactive quick_check cards instead of fast-path
+            # single-excerpt plain prose.
+            _bypass_fast_path = bool(
+                (
+                    workspace_mode == WORKSPACE_MODE_READING
+                    and _active_reading_mid
+                    and not followup_question_context
+                    and not side_chat_context
+                )
+                or has_explicit_quick_check_request(raw_user_content)
+                or has_explicit_quick_check_request(anchored_user_query)
+            )
+            _fp_eligible = (
+                False
+                if _bypass_fast_path
+                else is_fast_path_eligible(
+                    capability_name=capability_name,
+                    workspace_mode=workspace_mode,
+                    strict_answer_review=strict_answer_review,
+                    visualize=bool(request_config.get("visualize") or payload.get("visualize")),
+                    is_regenerate=is_regenerate,
+                    is_vague_study_goal=_is_vague_study_goal,
+                    attachments=attachments,
+                    attachment_records=attachment_records,
+                    document_texts=document_texts,
+                    prior_images=prior_images,
+                    notebook_references=notebook_references,
+                    history_references=history_references,
+                    book_references=book_references,
+                    partner_group_references=partner_group_references,
+                    question_notebook_references=question_notebook_references,
+                    explicit_kbs=explicit_kbs,
+                    cognitive_lens=cognitive_lens,
+                    followup_question_context=followup_question_context,
+                    side_chat_context=side_chat_context,
+                    reading_material_id=_active_reading_mid,
+                    reading_viewport=_reading_viewport(payload.get("reading_viewport")),
+                    viewport_has_render=bool(_viewport_has_render),
+                    user_query=raw_user_content,
+                )
             )
             if _fp_eligible:
                 _fp_handled = await try_run_teaching_fast_path(
@@ -2895,6 +2922,7 @@ class TurnExecutor:
             _turn_source_locators = sum(
                 len(r.get("locators") or []) for r in reading_references if isinstance(r, dict)
             )
+            _seen_tool_locators: set[tuple[str, int]] = set()
             from deeptutor.core.stream_cleanup import owned_stream
 
             async with local_foreground_scope(
@@ -2953,7 +2981,38 @@ class TurnExecutor:
                         _turn_had_sources = True
                         _ev_sources = (event.metadata or {}).get("sources") or []
                         if isinstance(_ev_sources, list):
-                            _turn_source_locators += len(_ev_sources)
+                            for _src in _ev_sources:
+                                if isinstance(_src, dict):
+                                    _src_mat = str(
+                                        _src.get("material_id")
+                                        or _src.get("source_document_id")
+                                        or _src.get("doc_id")
+                                        or _src.get("kb_name")
+                                        or ""
+                                    )
+                                    _src_page = (
+                                        _src.get("physical_page")
+                                        or _src.get("locator")
+                                        or _src.get("page")
+                                    )
+                                    if isinstance(_src_page, int) and _src_page >= 1:
+                                        _key = (_src_mat, _src_page)
+                                        if _key not in _seen_tool_locators:
+                                            _seen_tool_locators.add(_key)
+                                            _turn_source_locators += 1
+                                        continue
+                                _turn_source_locators += 1
+                    elif event.type == StreamEventType.TOOL_RESULT:
+                        _tm = (event.metadata or {}).get("tool_metadata")
+                        if isinstance(_tm, dict) and isinstance(_tm.get("locators"), list):
+                            _tm_mat = str(_tm.get("material_id") or active_mat_id or "")
+                            for _loc in _tm["locators"]:
+                                if isinstance(_loc, int) and not isinstance(_loc, bool) and _loc >= 1:
+                                    _turn_had_sources = True
+                                    _key = (_tm_mat, _loc)
+                                    if _key not in _seen_tool_locators:
+                                        _seen_tool_locators.add(_key)
+                                        _turn_source_locators += 1
                     if event.type == StreamEventType.DONE:
                         pending_done_event = event
                         if event.metadata.get("usage_summary"):
