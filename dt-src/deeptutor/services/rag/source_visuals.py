@@ -105,6 +105,7 @@ def page_image(
     expected_hash: str = "",
     region: list[float] | None = None,
     allow_hash_cache: bool = False,
+    prefer_compact_jpeg: bool = False,
 ) -> tuple[dict[str, Any], bytes]:
     """Render actual vector/text/table layout, optionally a normalized crop."""
     from deeptutor.utils.document_extractor import safe_pdf_text
@@ -155,13 +156,26 @@ def page_image(
                 raise ValueError("PDF page has invalid dimensions.")
             # Higher-detail crops spend the same bounded pixel budget on less
             # area; no claim that resampling recovers absent source labels.
-            scale = min(4 if region else 2, math.sqrt(8_000_000 / (clip.width * clip.height)))
             crop = PdfRect(*region) if region is not None else None
-            image = sheet.render_png(dpi=72 * scale, clip_norm=crop, max_pixels=8_000_000)
-            mime = "image/png"
-            if len(image) > MAX_IMAGE_BYTES:
-                image = sheet.render_jpeg(dpi=72 * scale, clip_norm=crop, max_pixels=8_000_000, quality=90)
+            if prefer_compact_jpeg and region is None:
+                scale = min(120.0 / 72.0, math.sqrt(1_600_000 / (clip.width * clip.height)))
+                image = sheet.render_jpeg(
+                    dpi=72 * scale, clip_norm=None, max_pixels=1_600_000, quality=82
+                )
                 mime = "image/jpeg"
+                if len(image) > MAX_IMAGE_BYTES:
+                    image = sheet.render_jpeg(
+                        dpi=72 * scale, clip_norm=None, max_pixels=1_600_000, quality=70
+                    )
+            else:
+                scale = min(4 if region else 2, math.sqrt(8_000_000 / (clip.width * clip.height)))
+                image = sheet.render_png(dpi=72 * scale, clip_norm=crop, max_pixels=8_000_000)
+                mime = "image/png"
+                if len(image) > MAX_IMAGE_BYTES:
+                    image = sheet.render_jpeg(
+                        dpi=72 * scale, clip_norm=crop, max_pixels=8_000_000, quality=90
+                    )
+                    mime = "image/jpeg"
             if len(image) > MAX_IMAGE_BYTES:
                 raise ValueError(
                     "Page image exceeds the model byte budget. Select a smaller region."

@@ -259,7 +259,7 @@ EMPIRICAL_STRESS_CAPABILITY_PROFILES: dict[str, dict[str, Any]] = {
         "recommended_tool_surface": "full",
         "tail_anchor_required": True,
         "tail_anchor_interval": 4,
-        "orphan_close_think_guard": True,
+        "orphan_close_think_guard": False,
         "disable_thinking_for_json": True,
         "min_json_max_tokens": 2048,
         "step_verifier_timeout_s": 35.0,

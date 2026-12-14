@@ -968,6 +968,16 @@ async def desktop_home_ready(request: Request):
             except Exception:
                 logger.debug("Desktop background router warmup skipped", exc_info=True)
             try:
+                from openai import AsyncOpenAI  # noqa: F401
+            except Exception:
+                logger.debug("Desktop background openai warmup skipped", exc_info=True)
+            try:
+                from deeptutor.agents.loop.agent_loop import AgentLoop  # noqa: F401
+                from deeptutor.agents.loop.pipeline import AgenticLoopPipeline  # noqa: F401
+                from deeptutor.runtime.orchestrator import ChatOrchestrator  # noqa: F401
+            except Exception:
+                logger.debug("Desktop background agent loop warmup skipped", exc_info=True)
+            try:
                 from deeptutor.learning.atlas.loader import get_atlas_registry
 
                 get_atlas_registry().get_subject_module_summaries()

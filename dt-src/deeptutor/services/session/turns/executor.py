@@ -861,6 +861,7 @@ class TurnExecutor:
             from deeptutor.services.cognition.pedagogy_policy import (
                 ContextOverrideSignal,
                 compile_interaction_policy,
+                compile_tail_anchor_compact,
             )
             from deeptutor.services.cognition.topic_mastery import estimate_topic_mastery
             from deeptutor.services.memory import get_memory_store
@@ -2254,13 +2255,16 @@ class TurnExecutor:
                                     guidance_policy=effective_guidance_policy,
                                 )
                 # Zone C: per-turn delta + Feynman/One-Bite directive + compact tail anchor
-                if interaction_policy.prompt_block.turn_delta:
+                if (
+                    interaction_policy.prompt_block.turn_delta
+                    and fsm_decision.stage != "feynman_invite"
+                ):
                     turn_pedagogy_parts.append(interaction_policy.prompt_block.turn_delta)
                 if fsm_decision.stage == "feynman_invite":
                     turn_pedagogy_parts.append(
-                        "先像真人老师聊天一样，用一句轻松自然的话请学习者说说自己对这个概念的第一直觉（不用展开长文，也不必端着考官架子）；顺带轻说一句「想让我直接讲也随时说」。"
+                        "本轮是费曼热身开场，只做一次简短自然的对话（全文约 120–260 字，1–2 个短段）：给 1 句轻量的直觉线索或画面感引子，提出 1 个轻松具体的问题请学习者先说说自己的第一直觉，并顺带轻说一句「想让我直接讲也随时说」。问完即止、把说话空间留给学习者；本轮严禁在提问后继续展开完整推导、分节讲解、例题或坑点清单（此热身边界优先于默认详讲节奏）。"
                         if turn_lang.startswith("zh")
-                        else "Like a real teacher starting a conversation, ask in one warm, brief sentence what their first intuition about this idea is before diving in; add casually that you're happy to explain directly anytime."
+                        else "This turn is a brief conversational warm-up (~60–130 words, 1–2 short paragraphs): offer one light intuition clue or mental picture, ask one relaxed question inviting the learner's first guess, and mention casually they can say 'explain directly' anytime. Stop right after the question and leave room for their reply—do NOT follow up in the same turn with a full derivation, multi-section lecture, worked examples, or pitfall list (this warm-up boundary overrides default full-explanation pacing)."
                     )
                 elif fsm_decision.stage == "feynman_diagnose":
                     turn_pedagogy_parts.append(
@@ -2356,9 +2360,10 @@ class TurnExecutor:
                     )
                 if _should_inject_explanation_route and explanation_route.prompt_block:
                     turn_pedagogy_parts.append(explanation_route.prompt_block)
-                stem_guardrail = build_stem_accuracy_guardrail(raw_user_content, turn_lang)
-                if stem_guardrail:
-                    turn_pedagogy_parts.append(stem_guardrail)
+                if fsm_decision.stage != "feynman_invite":
+                    stem_guardrail = build_stem_accuracy_guardrail(raw_user_content, turn_lang)
+                    if stem_guardrail:
+                        turn_pedagogy_parts.append(stem_guardrail)
                 if _needs_tail_anchor and interaction_policy.prompt_block.tail_anchor_compact:
                     # S2 guardrail B: one_bite_step / feynman_diagnose use single-step anchor
                     if fsm_decision.stage in ("one_bite_step", "feynman_diagnose"):
@@ -2366,6 +2371,17 @@ class TurnExecutor:
                             f"[Anchor] band={interaction_policy.effective_band}; stage={fsm_decision.stage}; 保原语种，本轮仅推进当前微步（<=220字），仅据实证。"
                             if turn_lang.startswith("zh")
                             else f"[Anchor] band={interaction_policy.effective_band}; stage={fsm_decision.stage}; keep lang; single micro-step only (<=160w); verified evidence only."
+                        )
+                    elif fsm_decision.stage == "feynman_invite":
+                        turn_pedagogy_parts.append(
+                            compile_tail_anchor_compact(
+                                band=interaction_policy.effective_band,
+                                sub_band=interaction_policy.effective_sub_band,
+                                pace_delta=interaction_policy.pace_delta,
+                                effective_pedagogy=interaction_policy.effective_pedagogy,
+                                language=turn_lang,
+                                pedagogy_stage="feynman_invite",
+                            )
                         )
                     else:
                         turn_pedagogy_parts.append(interaction_policy.prompt_block.tail_anchor_compact)

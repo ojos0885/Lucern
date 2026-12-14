@@ -599,7 +599,11 @@ def resolve_model_tier(
     )
     supports_hybrid = is_hybrid_qwen3
     disable_thinking_for_json = (is_reasoning or is_hybrid_qwen3) and not enforces_medium_floor
-    orphan_close_think_guard = is_reasoning
+    # Orphan </think> prefill recovery applies to local serving templates
+    # (Ollama/vLLM/llama.cpp) or models explicitly flagged by L2 hub_guards.
+    # Cloud APIs stream reasoning on dedicated native channels and must not
+    # hold back visible streaming content until stream EOF.
+    orphan_close_think_guard = bool(is_reasoning and is_local_runtime)
     is_low_bit_quant = bool(_LOW_BIT_QUANT_RE.search(model_lower))
 
     # --- L4: Deterministic static heuristics ---

@@ -289,6 +289,211 @@ def _parse_int_page(value: Any) -> int | None:
     return None
 
 
+_SCANNED_VISUAL_QUERY_RE = re.compile(
+    r"(?:图|圖|表|曲线|波形|示意|插图|框图|电路图|相图|坐标图|"
+    r"\b(?:fig(?:ure)?|diagram|chart|plot|graph|table|curve|illustration)\b)",
+    re.IGNORECASE,
+)
+
+
+def _pipeline_supports_vision(pipeline: Any) -> bool:
+    """Return True when the active pipeline model (or default chat LLM) supports vision."""
+    llm_cfg = getattr(pipeline, "llm_config", None)
+    meta = getattr(llm_cfg, "metadata", None)
+    caps = meta.get("capabilities") if isinstance(meta, dict) else None
+    declared = caps.get("vision") if isinstance(caps, dict) else None
+    binding = str(getattr(pipeline, "binding", "") or "")
+    model = getattr(pipeline, "model", None)
+    if binding or model:
+        from deeptutor.services.llm.capabilities import supports_vision_declared
+
+        return supports_vision_declared(declared, binding, model)
+    from deeptutor.services.llm.vision_bridge import primary_llm_supports_vision
+
+    return primary_llm_supports_vision()
+
+
+async def _prefetch_scanned_redirect_pages(
+    pipeline: Any,
+    *,
+    kb_name: str,
+    query: str,
+    redirect: dict[str, Any],
+    scope_args: dict[str, Any],
+    context: UnifiedContext | None,
+) -> tuple[str, list[dict[str, Any]]] | None:
+    """Prefetch the first 2 TOC-matched scanned PDF pages directly during pre-seed.
+
+    Eliminates an extra Round-1 tool-echo LLM call when a single scanned KB has
+    a deterministic TOC match and an executable ``kb_files(read_pages)`` redirect.
+    Prefers cached Vision OCR text (zero image tokens) when all prefetched pages
+    are already OCR'd and no diagram/figure pixels are requested; otherwise
+    attaches compact JPEG page images via transient request-local messages so
+    base64 pixels are never persisted into durable turn history.
+    """
+    if context is None or redirect.get("toc_status") != "matched":
+        return None
+    call = redirect.get("next_tool_call")
+    if not isinstance(call, dict):
+        return None
+    if (
+        call.get("tool") != "kb_files"
+        or call.get("action") != "read_pages"
+        or call.get("kb_name") != kb_name
+        or not call.get("include_page_images")
+    ):
+        return None
+    source_path = str(call.get("source_path") or "").strip()
+    start_page = call.get("start_page")
+    end_page = call.get("end_page")
+    if (
+        not source_path
+        or not source_path.lower().endswith(".pdf")
+        or type(start_page) is not int
+        or type(end_page) is not int
+        or start_page < 1
+        or end_page < start_page
+    ):
+        return None
+    if not _pipeline_supports_vision(pipeline):
+        return None
+
+    prefetch_end = min(end_page, start_page + 1)
+    try:
+        from deeptutor.multi_user.knowledge_access import resolve_for_rag
+        from deeptutor.services.rag.kb_paths import resolve_kb_dir
+        from deeptutor.tools.builtin import _kb_read_pages
+
+        resource = await asyncio.to_thread(resolve_for_rag, kb_name)
+        kb_dir = resolve_kb_dir(resource.base_dir, resource.name)
+        wants_pixels = bool(_SCANNED_VISUAL_QUERY_RE.search(query or ""))
+        info, model_message = await asyncio.to_thread(
+            _kb_read_pages,
+            kb_dir,
+            source_path,
+            start_page=start_page,
+            end_page=prefetch_end,
+            include_page_images=True,
+            vision_supported=True,
+            prefer_compact_jpeg=True,
+            skip_images_if_ocr_cached=not wants_pixels,
+        )
+    except Exception:
+        logger.debug("Scanned-PDF pre-seed prefetch degraded to redirect hint", exc_info=True)
+        return None
+
+    pages = list(info.get("pages") or [])
+    attached_pages = [int(p) for p in info.get("attached_page_images") or ()]
+    has_usable_text = any(str(row.get("text") or "").strip() for row in pages)
+    if not attached_pages and not has_usable_text:
+        return None
+
+    total_pages = int(info.get("total_pages") or 0)
+    actual_start = int(info.get("start_page") or start_page)
+    actual_end = int(info.get("end_page") or prefetch_end)
+    source_digest = str(info.get("source_digest") or "")
+    doc_title = Path(source_path).stem or source_path
+    attached_set = set(attached_pages)
+
+    kb_sources: list[dict[str, Any]] = []
+    text_blocks: list[str] = []
+    for row in pages:
+        pno = int(row["page"])
+        page_text = str(row.get("text") or "").strip()
+        text_source = str(row.get("text_source") or "pdf_text")
+        has_img = pno in attached_set
+        kb_sources.append(
+            {
+                "doc_id": source_digest[:16] if source_digest else "",
+                "document_key": source_path,
+                "source": source_path,
+                "source_path": source_path,
+                "source_document_id": source_digest,
+                "source_digest": source_digest,
+                "kb_name": kb_name,
+                "title": doc_title,
+                "locator": pno,
+                "physical_page": pno,
+                "page": pno,
+                "page_number": pno,
+                "content": (
+                    page_text[:800]
+                    if page_text
+                    else f"[Prefetched scanned page image: {source_path}, p.{pno}]"
+                ),
+                "view": "vision_ocr_cache" if text_source == "vision_ocr_cache" else "visual_page",
+                "has_image": has_img,
+            }
+        )
+        if page_text:
+            tag = " (OCR cache)" if text_source == "vision_ocr_cache" else ""
+            text_blocks.append(f"--- Page {pno}{tag} ---\n{page_text}")
+
+    zh = str(getattr(pipeline, "language", "en") or "en").lower().startswith("zh")
+    span_label = f"{actual_start}" if actual_start == actual_end else f"{actual_start}–{actual_end}"
+    remaining_hint = ""
+    if actual_end < end_page:
+        rem_call = {
+            "tool": "kb_files",
+            "action": "read_pages",
+            "kb_name": kb_name,
+            "source_path": source_path,
+            "start_page": actual_end + 1,
+            "end_page": end_page,
+            "include_page_images": True,
+        }
+        import json
+
+        rem_json = json.dumps(rem_call, ensure_ascii=False)
+        remaining_hint = (
+            f" 仅当内容延续至后续页码需要补充时，再调用 {rem_json}。"
+            if zh
+            else f" Only call {rem_json} if the content continues onto later pages."
+        )
+
+    if model_message is not None and attached_pages:
+        context.extension("kb_lookup").setdefault("transient_model_messages", []).append(
+            {
+                "role": "user",
+                "content": model_message["content"],
+                "_after_turn_seed": True,
+            }
+        )
+        header = (
+            f"扫描教材目录已命中，已自动预取并附上「{source_path}」第 {span_label} 页（共 {total_pages} 页）的页面图像供直接阅读。"
+            f"请直接基于已附上的页面内容作答，无需重复调用 kb_files 读取第 {span_label} 页，也不要重试文本检索。{remaining_hint}"
+            if zh
+            else (
+                f"Scanned book TOC matched. Pages {span_label} of '{source_path}' ({total_pages} pages total) "
+                f"are ALREADY prefetched and attached as page images for direct reading. "
+                f"Answer directly from these attached pages without re-calling kb_files for pages {span_label} "
+                f"and do NOT retry text search.{remaining_hint}"
+            )
+        )
+    else:
+        header = (
+            f"扫描教材目录已命中，已直接载入「{source_path}」第 {span_label} 页（共 {total_pages} 页）的缓存 OCR 正文。"
+            f"请直接基于以下正文作答，无需重复调用 kb_files 读取第 {span_label} 页，也不要重试文本检索。{remaining_hint}"
+            if zh
+            else (
+                f"Scanned book TOC matched. Cached Vision OCR text for pages {span_label} of '{source_path}' "
+                f"({total_pages} pages total) is ALREADY provided below. "
+                f"Answer directly without re-calling kb_files for pages {span_label} "
+                f"and do NOT retry text search.{remaining_hint}"
+            )
+        )
+
+    seed_text = "\n\n".join([header, *text_blocks]) if text_blocks else header
+    _record_seed_evidence(
+        context,
+        kb_name,
+        {"metadata": {"total_pages": total_pages}, "sources": kb_sources},
+        scope_args,
+        seed_text,
+    )
+    return seed_text, kb_sources
+
+
 def _record_seed_evidence(
     context: UnifiedContext | None,
     kb_name: str,
@@ -705,10 +910,11 @@ class AgenticLoopPipeline:
                 session_id=context.session_id or "direct",
                 turn_id=context.runtime.turn_id or self._workspace_key(context),
             )
-        _, _, self._exec_enabled = await asyncio.gather(
+        _, _, self._exec_enabled, client = await asyncio.gather(
             self._prepare_deferred_tools(context),
             self._prepare_kb_manifests(context),
             self._exec_allowed(context),
+            asyncio.to_thread(self._build_openai_client),
         )
         enabled_tools = self._compose_enabled_tools(context)
         use_native_tools = bool(enabled_tools) and self._can_use_native_tool_calling()
@@ -743,7 +949,7 @@ class AgenticLoopPipeline:
             pipeline=self,
             context=context,
             stream=stream,
-            client=self._build_openai_client(),
+            client=client,
             enabled_tools=enabled_tools if use_native_tools else [],
             tool_schemas=tool_schemas,
         )
@@ -2111,6 +2317,7 @@ class AgenticLoopPipeline:
         lookup.pop("term", None)
         lookup.pop("page_references", None)
         lookup.pop("brief_lookup", None)
+        lookup.pop("transient_model_messages", None)
         if not query:
             return ""
         if _is_generic_reading_snip_turn(context):
@@ -2306,6 +2513,17 @@ class AgenticLoopPipeline:
             import json
 
             redirect = redirect if isinstance(redirect, dict) else {}
+            if single_kb:
+                prefetched = await _prefetch_scanned_redirect_pages(
+                    self,
+                    kb_name=kb_name,
+                    query=query,
+                    redirect=redirect,
+                    scope_args=scope_args,
+                    context=context,
+                )
+                if prefetched is not None:
+                    return prefetched
             zh = self.language.lower().startswith("zh")
             state = {
                 "matched": ("目录已命中", "A TOC section matched"),

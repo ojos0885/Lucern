@@ -70,6 +70,7 @@ from deeptutor.agents.loop.loop_state import (
 from deeptutor.core.context import UnifiedContext
 from deeptutor.core.trace import build_trace_metadata, merge_trace_metadata, new_call_id
 from deeptutor.runtime.agentic.messages import (
+    extend_transient_model_messages,
     image_content_hashes,
     with_transient_model_messages,
 )
@@ -325,6 +326,12 @@ class AgentLoop:
             seed_block = await self._timed_pre_loop(
                 "retrieval",
                 self.pipeline._retrieve_kb_seed_block(self.context, self.stream),
+            )
+        seed_transient = self.context.extension("kb_lookup").pop("transient_model_messages", None)
+        if isinstance(seed_transient, list) and seed_transient:
+            extend_transient_model_messages(
+                self._transient_model_messages,
+                [msg for msg in seed_transient if isinstance(msg, dict) and msg.get("content")],
             )
         async with self.stream.stage(self.stage, source=self.source):
             capability_seed = self.pipeline._capability_pre_loop_seed(self.context)
@@ -1370,6 +1377,12 @@ class AgentLoop:
                             segment, source=self.source, stage=stage, metadata=chunk_meta
                         )
 
+            async def _disable_orphan_holdback_on_native_reasoning() -> None:
+                if think_filter._orphan_close_holdback > 0:
+                    released = think_filter.disable_orphan_holdback()
+                    if released:
+                        await _emit_segments(released)
+
             async def _consume_text(chunk: str, *, final: bool = False) -> None:
                 for piece, literal_tag in dsml_filter.scan(chunk, final=final):
                     if not piece:
@@ -1534,6 +1547,7 @@ class AgentLoop:
                             thinking_blocks = [
                                 dict(block) for block in signed_blocks if isinstance(block, dict)
                             ]
+                            await _disable_orphan_holdback_on_native_reasoning()
                         native_items = provider_fields.get("native_output_items")
                         if isinstance(native_items, list) and any(
                             isinstance(item, dict) and item.get("type") == "reasoning"
@@ -1542,12 +1556,14 @@ class AgentLoop:
                             response_output_items = [
                                 dict(item) for item in native_items if isinstance(item, dict)
                             ]
+                            await _disable_orphan_holdback_on_native_reasoning()
                         provider_reasoning = provider_fields.get("reasoning_content")
                         if (
                             not reasoning_parts
                             and isinstance(provider_reasoning, str)
                             and provider_reasoning
                         ):
+                            await _disable_orphan_holdback_on_native_reasoning()
                             reasoning_parts.append(provider_reasoning)
                             reasoning_chars += len(provider_reasoning)
                             output_chars += len(provider_reasoning)
@@ -1589,6 +1605,7 @@ class AgentLoop:
                         None,
                     )
                     if reasoning_text:
+                        await _disable_orphan_holdback_on_native_reasoning()
                         reasoning_parts.append(reasoning_text)
                         reasoning_chars += len(reasoning_text)
                         _add_think_chars(reasoning_text)
