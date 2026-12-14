@@ -12551,5 +12551,9 @@
   "atlasPacks.bridge.downloadPrereqBtn": "Download {{subject}}",
   "atlasPacks.bridge.prereqReady": "{{subject}} pack mounted — full prerequisite lessons unlocked.",
   "atlasPacks.progressPreservedNote": "Progress, FSRS reviews, and error notebook are never deleted when uninstalling packs.",
-  "atlasPacks.closeDrawer": "Close curriculum pack manager"
+  "atlasPacks.closeDrawer": "Close curriculum pack manager",
+  "atlasPacks.redownloadToResumeBtn": "Redownload pack to resume ({{size}})",
+  "atlasPacks.restoredMissingBannerTitle": "{{count}} restored curriculum pack(s) ready to download",
+  "atlasPacks.restoredMissingBannerDesc": "Your backup restored your learning progress and pack list. Download the static subject packs to resume immediately.",
+  "atlasPacks.restoredDownloadAllBtn": "Download restored packs"
 }

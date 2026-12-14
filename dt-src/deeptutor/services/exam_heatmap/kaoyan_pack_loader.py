@@ -172,6 +172,13 @@ def validate_cleanroom_pack(
                 if sec_id:
                     kc_ids.append(sec_id)
             for kid in kc_ids:
+                sid = kid.split(".", 1)[0] if "." in kid else ""
+                if (
+                    sid in {"u_calc", "u_linalg", "u_prob"}
+                    and hasattr(registry, "is_subject_installed")
+                    and not registry.is_subject_installed(sid)
+                ):
+                    continue
                 try:
                     registry.get_kc(kid)
                 except KeyError as exc:
@@ -180,6 +187,13 @@ def validate_cleanroom_pack(
                     ) from exc
 
         for kid in (tdata.get("kc_rollups") or {}).keys():
+            sid = str(kid).split(".", 1)[0] if "." in str(kid) else ""
+            if (
+                sid in {"u_calc", "u_linalg", "u_prob"}
+                and hasattr(registry, "is_subject_installed")
+                and not registry.is_subject_installed(sid)
+            ):
+                continue
             try:
                 registry.get_kc(str(kid))
             except KeyError as exc:

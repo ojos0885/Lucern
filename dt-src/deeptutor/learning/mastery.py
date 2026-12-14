@@ -1802,7 +1802,7 @@ def project_learner_mastery_from_evidence(
             (ev.get("learner_issue_kc") if is_map else getattr(ev, "learner_issue_kc", None)) or ""
         ).strip()
 
-        if issue_status == "grounded" and issue_kc:
+        if issue_status == "grounded" and issue_kc and issue_kc != target_kc:
             if raw_res != "correct":
                 grounded_issue_hits[issue_kc] = grounded_issue_hits.get(issue_kc, 0) + 1
                 # Ensure unseen prereq appears in projection without fabricating positive credit
@@ -1811,7 +1811,7 @@ def project_learner_mastery_from_evidence(
                     ibucket = misconceptions_by_kc.setdefault(issue_kc, [])
                     if misc not in ibucket:
                         ibucket.append(misc)
-        else:
+        elif issue_status != "grounded" or not issue_kc:
             # Explicit abstention: record target outcome only, NEVER deduct prerequisite KCs
             abstained_events_by_kc[target_kc] = abstained_events_by_kc.get(target_kc, 0) + 1
 

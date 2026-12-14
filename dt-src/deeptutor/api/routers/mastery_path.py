@@ -4459,36 +4459,65 @@ def build_knowledge_map_for_path(
                         unit_seg[ui_s] += 1
 
                         kc_bridges: list[dict[str, object]] = []
-                        for bi, br in enumerate(kc.cross_subject_bridges or ()):
-                            b_id = f"{kid}->{br.target_kc_id or br.target_subject}:{bi}"
-                            tgt_subj = reg.get_subject_or_none(br.target_subject)
-                            tgt_kc = reg.get_kc_or_none(br.target_kc_id) if br.target_kc_id else None
-                            tgt_installed = reg.is_subject_installed(br.target_subject)
-                            sk_subj_name = br.target_subject
-                            sk_kc_name = br.concept_zh or br.target_kc_id or br.target_subject
+                        seen_kc_targets: set[tuple[str, str]] = set()
+                        from deeptutor.learning.atlas.bridge_resolver import (
+                            STAGE2_CROSS_SUBJECT_BRIDGE_SPECS,
+                            get_cross_subject_skeleton,
+                        )
+                        from deeptutor.learning.atlas.pack_manager import _load_bundled_catalog
+
+                        raw_bridges: list[tuple[str, str, str, str]] = [
+                            (
+                                br.target_subject,
+                                br.target_kc_id or "",
+                                br.relation,
+                                br.concept_zh or "",
+                            )
+                            for br in (kc.cross_subject_bridges or ())
+                        ]
+                        for s2_br in STAGE2_CROSS_SUBJECT_BRIDGE_SPECS:
+                            if s2_br.source_kc_id == kid:
+                                for s2_tgt in s2_br.target_v2_ids:
+                                    raw_bridges.append(
+                                        (
+                                            s2_br.target_subject,
+                                            s2_tgt,
+                                            s2_br.relation,
+                                            s2_br.concept_zh,
+                                        )
+                                    )
+
+                        for bi, (tgt_subj_id, tgt_kc_id, br_rel, br_concept_zh) in enumerate(raw_bridges):
+                            dedup_key = (tgt_subj_id, tgt_kc_id or tgt_subj_id)
+                            if dedup_key in seen_kc_targets:
+                                continue
+                            seen_kc_targets.add(dedup_key)
+                            b_id = f"{kid}->{tgt_kc_id or tgt_subj_id}:{bi}"
+                            tgt_subj = reg.get_subject_or_none(tgt_subj_id)
+                            tgt_kc = reg.get_kc_or_none(tgt_kc_id) if tgt_kc_id else None
+                            tgt_installed = reg.is_subject_installed(tgt_subj_id)
+                            sk_subj_name = tgt_subj_id
+                            sk_kc_name = br_concept_zh or tgt_kc_id or tgt_subj_id
                             tgt_pack_size = 0
                             if tgt_subj is None or tgt_kc is None:
-                                from deeptutor.learning.atlas.bridge_resolver import get_cross_subject_skeleton
-                                from deeptutor.learning.atlas.pack_manager import _load_bundled_catalog
-
                                 skel = get_cross_subject_skeleton()
-                                sk_s = (skel.get("subjects") or {}).get(br.target_subject) or {}
-                                sk_c = (skel.get("concepts") or {}).get(br.target_kc_id or "") or {}
-                                sk_subj_name = str(sk_s.get("name_zh") or br.target_subject)
-                                sk_kc_name = str(sk_c.get("name_zh") or br.concept_zh or br.target_kc_id or br.target_subject)
+                                sk_s = (skel.get("subjects") or {}).get(tgt_subj_id) or {}
+                                sk_c = (skel.get("concepts") or {}).get(tgt_kc_id or "") or {}
+                                sk_subj_name = str(sk_s.get("name_zh") or tgt_subj_id)
+                                sk_kc_name = str(sk_c.get("name_zh") or br_concept_zh or tgt_kc_id or tgt_subj_id)
                                 if not tgt_installed:
                                     for p in _load_bundled_catalog().get("packs") or ():
-                                        if isinstance(p, dict) and p.get("subject_id") == br.target_subject:
+                                        if isinstance(p, dict) and p.get("subject_id") == tgt_subj_id:
                                             tgt_pack_size = int(p.get("size_bytes") or 0)
                                             break
                             b_dict: dict[str, object] = {
                                 "bridge_id": b_id,
                                 "source_kc_id": kid,
-                                "target_subject_id": br.target_subject,
+                                "target_subject_id": tgt_subj_id,
                                 "target_subject_name_zh": tgt_subj.name_zh if tgt_subj else sk_subj_name,
-                                "target_kc_id": br.target_kc_id or br.target_subject,
+                                "target_kc_id": tgt_kc_id or tgt_subj_id,
                                 "target_kc_name_zh": tgt_kc.name_zh if tgt_kc else sk_kc_name,
-                                "relation_zh": br.concept_zh or ("前置跨科桥" if br.relation == "hard_prereq" else "跨科拓展"),
+                                "relation_zh": br_concept_zh or ("前置跨科桥" if br_rel == "hard_prereq" else "跨科拓展"),
                                 "target_pack_installed": tgt_installed,
                                 "target_pack_size_bytes": tgt_pack_size,
                             }

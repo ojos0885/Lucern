@@ -3387,6 +3387,13 @@
             "title": "Installed Count",
             "type": "integer"
           },
+          "missing_restored_subjects": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Restored Subjects",
+            "type": "array"
+          },
           "packs": {
             "items": {
               "$ref": "#/components/schemas/AtlasPackCatalogItem"

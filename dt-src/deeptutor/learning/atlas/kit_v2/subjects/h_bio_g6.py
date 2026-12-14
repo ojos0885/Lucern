@@ -125,16 +125,24 @@ def _panel(
 @lru_cache(maxsize=1)
 def _topic_cards() -> dict[tuple[str, str], tuple[dict[str, Any], list[dict[str, Any]], int]]:
     """Index the two curated display names only. Parameters never form paths."""
-    root = Path(__file__).resolve().parents[2] / "offline_packs"
-    with gzip.open(root / "feynman" / "h_bio.jsonl.gz", "rt", encoding="utf-8") as f:
-        lessons = {r["sub_kc_id"]: r for r in map(json.loads, f)}
-    catalog = {}
-    with gzip.open(root / "whiteboard_frames" / "h_bio.jsonl.gz", "rt", encoding="utf-8") as f:
-        for chapter in map(json.loads, f):
-            records = [lessons[k] for k in chapter["sub_kc_ids"]]
-            for i, lesson in enumerate(records):
-                catalog[lesson["name_zh"], chapter["topic_name_zh"]] = (chapter, records, i)
-    return catalog
+    from deeptutor.learning.atlas.offline_tutor_store import resolve_pack_file
+
+    feynman_path = resolve_pack_file("feynman", "h_bio.jsonl.gz")
+    wb_path = resolve_pack_file("whiteboard_frames", "h_bio.jsonl.gz")
+    if feynman_path is None or wb_path is None:
+        return {}
+    try:
+        with gzip.open(feynman_path, "rt", encoding="utf-8") as f:
+            lessons = {r["sub_kc_id"]: r for r in map(json.loads, f)}
+        catalog: dict[tuple[str, str], tuple[dict[str, Any], list[dict[str, Any]], int]] = {}
+        with gzip.open(wb_path, "rt", encoding="utf-8") as f:
+            for chapter in map(json.loads, f):
+                records = [lessons[k] for k in chapter["sub_kc_ids"] if k in lessons]
+                for i, lesson in enumerate(records):
+                    catalog[lesson["name_zh"], chapter["topic_name_zh"]] = (chapter, records, i)
+        return catalog
+    except (OSError, EOFError, json.JSONDecodeError, KeyError):
+        return {}
 
 
 def _topic_view(params: dict[str, Any], register: str) -> str | None:

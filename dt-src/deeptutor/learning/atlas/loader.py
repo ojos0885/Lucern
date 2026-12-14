@@ -1239,6 +1239,7 @@ class AtlasRegistry:
 
     def mount_pack(self, pack_dir: Path | str, *, eager: bool = False) -> CurriculumPackManifest:
         """Mount a declarative ``lucern.curriculum_pack.v1`` pack into this registry (hot-mount)."""
+        import sys
         from . import edition_views, offline_tutor_store
         from .kit_v2 import scene_store
         from .pack_manifest import load_pack_manifest, validate_safe_relative_path
@@ -1248,181 +1249,235 @@ class AtlasRegistry:
         allow_atlas = manifest.pack_id in {"cn-stem-10-v2", "intl-open-core-v1"}
 
         with self._load_lock:
-            if manifest.bridges.symbol_bridges_path:
-                sb_path = validate_safe_relative_path(
-                    manifest.bridges.symbol_bridges_path,
-                    pack_dir=pdir,
-                    allow_atlas_escape=allow_atlas,
-                )
-                if sb_path.is_file():
-                    try:
-                        sb_raw = json.loads(sb_path.read_text(encoding="utf-8"))
-                        if isinstance(sb_raw, dict):
-                            for k, v in sb_raw.items():
-                                if isinstance(v, list):
-                                    self._default_bridges[str(k)] = list(v)
-                    except (OSError, json.JSONDecodeError):
-                        pass
-
-            mounted_banks_root: Path | None = None
-            if manifest.banks_root:
-                b_root = validate_safe_relative_path(
-                    manifest.banks_root, pack_dir=pdir, allow_atlas_escape=allow_atlas
-                )
-                if b_root.is_dir():
-                    mounted_banks_root = b_root.resolve()
-                    if mounted_banks_root not in self._mounted_banks_roots:
-                        self._mounted_banks_roots.insert(0, mounted_banks_root)
-
-            # Resolve pack-level offline assets, scenes, m0 micro packs, exam packs
-            offline_root: Path | None = None
-            if manifest.offline_assets.root:
-                cand_off = validate_safe_relative_path(
-                    manifest.offline_assets.root, pack_dir=pdir, allow_atlas_escape=allow_atlas
-                )
-                if cand_off.is_dir():
-                    offline_root = cand_off.resolve()
-            elif (pdir / "offline_packs").is_dir():
-                offline_root = (pdir / "offline_packs").resolve()
-
-            scenes_dir: Path | None = None
-            if offline_root is not None:
-                offline_tutor_store.register_pack_root(offline_root, prepend=True)
-                cand_scenes = offline_root / "scenes_v1"
-                if cand_scenes.is_dir():
-                    scenes_dir = cand_scenes.resolve()
-                    scene_store.register_scenes_root(scenes_dir, prepend=True)
-
-            m0_dir: Path | None = None
-            if (pdir / "m0_micro_packs").is_dir():
-                from deeptutor.learning import stem_placement
-
-                m0_dir = (pdir / "m0_micro_packs").resolve()
-                stem_placement.register_m0_pack_root(m0_dir, prepend=True)
-
-            exam_dir: Path | None = None
-            if (pdir / "exam_packs").is_dir():
-                from deeptutor.services.exam_heatmap import kaoyan_pack_loader
-
-                exam_dir = (pdir / "exam_packs").resolve()
-                kaoyan_pack_loader.register_exam_pack_root(exam_dir, prepend=True)
-
+            # Unregister previous hooks for all subjects declared by this pack FIRST,
+            # before registering the new pack's roots (prevents same-path re-mount from
+            # immediately unregistering the exact roots we just registered).
             for subj in manifest.subjects:
-                sid = subj.subject_id
-                self._unregister_subject_hooks_locked(sid)
-                self._purge_subject_runtime_state_locked(sid)
+                self._unregister_subject_hooks_locked(subj.subject_id)
+                self._purge_subject_runtime_state_locked(subj.subject_id)
 
-                if subj.bank_dir:
-                    b_dir = validate_safe_relative_path(
-                        subj.bank_dir, pack_dir=pdir, allow_atlas_escape=allow_atlas
-                    )
-                    if b_dir.is_dir():
-                        self._subject_bank_dirs[sid] = b_dir.resolve()
+            newly_added_banks_root: Path | None = None
+            newly_added_offline_root: Path | None = None
+            newly_added_scenes_dir: Path | None = None
+            newly_added_m0_dirs: list[Path] = []
+            newly_added_exam_dirs: list[Path] = []
+            newly_added_ev_sids: list[str] = []
 
-                ev_dir: Path | None = None
-                if getattr(subj, "edition_views_dir", None):
-                    cand_ev = validate_safe_relative_path(
-                        str(subj.edition_views_dir),
+            try:
+                if manifest.bridges.symbol_bridges_path:
+                    sb_path = validate_safe_relative_path(
+                        manifest.bridges.symbol_bridges_path,
                         pack_dir=pdir,
                         allow_atlas_escape=allow_atlas,
                     )
-                    if cand_ev.is_dir():
-                        ev_dir = cand_ev.resolve()
+                    if sb_path.is_file():
+                        try:
+                            sb_raw = json.loads(sb_path.read_text(encoding="utf-8"))
+                            if isinstance(sb_raw, dict):
+                                for k, v in sb_raw.items():
+                                    if isinstance(v, list):
+                                        self._default_bridges[str(k)] = list(v)
+                        except (OSError, json.JSONDecodeError):
+                            pass
+
+                mounted_banks_root: Path | None = None
+                if manifest.banks_root:
+                    b_root = validate_safe_relative_path(
+                        manifest.banks_root, pack_dir=pdir, allow_atlas_escape=allow_atlas
+                    )
+                    if b_root.is_dir():
+                        mounted_banks_root = b_root.resolve()
+                        if mounted_banks_root not in self._mounted_banks_roots:
+                            self._mounted_banks_roots.insert(0, mounted_banks_root)
+                            newly_added_banks_root = mounted_banks_root
+
+                # Resolve pack-level offline assets, scenes, m0 micro packs, exam packs
+                offline_root: Path | None = None
+                if manifest.offline_assets.root:
+                    cand_off = validate_safe_relative_path(
+                        manifest.offline_assets.root, pack_dir=pdir, allow_atlas_escape=allow_atlas
+                    )
+                    if cand_off.is_dir():
+                        offline_root = cand_off.resolve()
+                elif (pdir / "offline_packs").is_dir():
+                    offline_root = (pdir / "offline_packs").resolve()
+
+                scenes_dir: Path | None = None
+                if offline_root is not None:
+                    offline_tutor_store.register_pack_root(offline_root, prepend=True)
+                    newly_added_offline_root = offline_root
+                    cand_scenes = offline_root / "scenes_v1"
+                    if cand_scenes.is_dir():
+                        scenes_dir = cand_scenes.resolve()
+                        scene_store.register_scenes_root(scenes_dir, prepend=True)
+                        newly_added_scenes_dir = scenes_dir
+
+                m0_dir: Path | None = None
+                if (pdir / "m0_micro_packs").is_dir():
+                    from deeptutor.learning import stem_placement
+
+                    m0_dir = (pdir / "m0_micro_packs").resolve()
+                    stem_placement.register_m0_pack_root(m0_dir, prepend=True)
+                    newly_added_m0_dirs.append(m0_dir)
+
+                exam_dir: Path | None = None
+                if (pdir / "exam_packs").is_dir():
+                    from deeptutor.services.exam_heatmap import kaoyan_pack_loader
+
+                    exam_dir = (pdir / "exam_packs").resolve()
+                    kaoyan_pack_loader.register_exam_pack_root(exam_dir, prepend=True)
+                    newly_added_exam_dirs.append(exam_dir)
+
+                for subj in manifest.subjects:
+                    sid = subj.subject_id
+
+                    if subj.bank_dir:
+                        b_dir = validate_safe_relative_path(
+                            subj.bank_dir, pack_dir=pdir, allow_atlas_escape=allow_atlas
+                        )
+                        if b_dir.is_dir():
+                            self._subject_bank_dirs[sid] = b_dir.resolve()
+
+                    ev_dir: Path | None = None
+                    if getattr(subj, "edition_views_dir", None):
+                        cand_ev = validate_safe_relative_path(
+                            str(subj.edition_views_dir),
+                            pack_dir=pdir,
+                            allow_atlas_escape=allow_atlas,
+                        )
+                        if cand_ev.is_dir():
+                            ev_dir = cand_ev.resolve()
+                            edition_views.register_edition_views_root(
+                                ev_dir, subject_id=sid, prepend=True
+                            )
+                            newly_added_ev_sids.append(sid)
+                    elif (pdir / "edition_views" / sid).is_dir():
+                        ev_dir = (pdir / "edition_views" / sid).resolve()
                         edition_views.register_edition_views_root(
                             ev_dir, subject_id=sid, prepend=True
                         )
-                elif (pdir / "edition_views" / sid).is_dir():
-                    ev_dir = (pdir / "edition_views" / sid).resolve()
-                    edition_views.register_edition_views_root(
-                        ev_dir, subject_id=sid, prepend=True
-                    )
+                        newly_added_ev_sids.append(sid)
 
-                subj_m0_dir = m0_dir
-                if getattr(subj, "m0_micro_pack_path", None) and subj_m0_dir is None:
-                    cand_m0 = validate_safe_relative_path(
-                        str(subj.m0_micro_pack_path),
-                        pack_dir=pdir,
-                        allow_atlas_escape=allow_atlas,
-                    )
-                    if cand_m0.is_file():
-                        from deeptutor.learning import stem_placement
+                    subj_m0_dir = m0_dir
+                    if getattr(subj, "m0_micro_pack_path", None) and subj_m0_dir is None:
+                        cand_m0 = validate_safe_relative_path(
+                            str(subj.m0_micro_pack_path),
+                            pack_dir=pdir,
+                            allow_atlas_escape=allow_atlas,
+                        )
+                        if cand_m0.is_file():
+                            from deeptutor.learning import stem_placement
 
-                        subj_m0_dir = cand_m0.parent.resolve()
-                        stem_placement.register_m0_pack_root(subj_m0_dir, prepend=True)
+                            subj_m0_dir = cand_m0.parent.resolve()
+                            stem_placement.register_m0_pack_root(subj_m0_dir, prepend=True)
+                            newly_added_m0_dirs.append(subj_m0_dir)
 
-                subj_exam_dir = exam_dir
-                if getattr(subj, "exam_pack_path", None) and subj_exam_dir is None:
-                    cand_ex = validate_safe_relative_path(
-                        str(subj.exam_pack_path),
-                        pack_dir=pdir,
-                        allow_atlas_escape=allow_atlas,
-                    )
-                    if cand_ex.is_file():
-                        from deeptutor.services.exam_heatmap import kaoyan_pack_loader
+                    subj_exam_dir = exam_dir
+                    if getattr(subj, "exam_pack_path", None) and subj_exam_dir is None:
+                        cand_ex = validate_safe_relative_path(
+                            str(subj.exam_pack_path),
+                            pack_dir=pdir,
+                            allow_atlas_escape=allow_atlas,
+                        )
+                        if cand_ex.is_file():
+                            from deeptutor.services.exam_heatmap import kaoyan_pack_loader
 
-                        subj_exam_dir = cand_ex.parent.resolve()
-                        kaoyan_pack_loader.register_exam_pack_root(subj_exam_dir, prepend=True)
+                            subj_exam_dir = cand_ex.parent.resolve()
+                            kaoyan_pack_loader.register_exam_pack_root(subj_exam_dir, prepend=True)
+                            newly_added_exam_dirs.append(subj_exam_dir)
 
-                defaults = _SUBJECT_META_DEFAULTS.get(sid, {})
-                if subj.curriculum_plan_path:
-                    plan_path = validate_safe_relative_path(
-                        subj.curriculum_plan_path,
-                        pack_dir=pdir,
-                        allow_atlas_escape=allow_atlas,
-                    )
-                    subj_dir = plan_path.parent
-                    self._subject_dirs[sid] = subj_dir
-                    self._loaded_subjects.discard(sid)
-                    self._subjects[sid] = SubjectSpec(
-                        subject_id=sid,
-                        grade_band=str(subj.grade_band or defaults.get("grade_band") or "high_school"),
-                        name_zh=str(subj.title_zh or defaults.get("name_zh") or sid),
-                        name_en=str(subj.title_en or defaults.get("name_en") or sid),
-                        symbol_preset=str(defaults.get("symbol_preset") or "math_basic"),
-                        default_verifier_plugin=str(defaults.get("default_verifier_plugin") or "math_school"),
-                        modules=[],
-                    )
-                    self._subject_kcs[sid] = []
-                    self._all_subjects_loaded = False
-                    if eager:
-                        self._ensure_subject_loaded(sid)
-                elif subj.offline_pack_path:
-                    pack_file = validate_safe_relative_path(
-                        subj.offline_pack_path,
-                        pack_dir=pdir,
-                        allow_atlas_escape=allow_atlas,
-                    )
-                    self._intl_subject_packs[sid] = pack_file
-                    self._loaded_subjects.discard(sid)
-                    self._subjects[sid] = SubjectSpec(
-                        subject_id=sid,
-                        grade_band=str(subj.grade_band or "intl"),
-                        name_zh=str(subj.title_zh or sid),
-                        name_en=str(subj.title_en or sid),
-                        symbol_preset="univ_calc",
-                        default_verifier_plugin="univ_stem",
-                        modules=[],
-                    )
-                    self._subject_kcs[sid] = []
-                    self._all_subjects_loaded = False
-                    if eager:
-                        self._ensure_subject_loaded(sid)
+                    defaults = _SUBJECT_META_DEFAULTS.get(sid, {})
+                    if subj.curriculum_plan_path:
+                        plan_path = validate_safe_relative_path(
+                            subj.curriculum_plan_path,
+                            pack_dir=pdir,
+                            allow_atlas_escape=allow_atlas,
+                        )
+                        subj_dir = plan_path.parent
+                        self._subject_dirs[sid] = subj_dir
+                        self._loaded_subjects.discard(sid)
+                        self._subjects[sid] = SubjectSpec(
+                            subject_id=sid,
+                            grade_band=str(subj.grade_band or defaults.get("grade_band") or "high_school"),
+                            name_zh=str(subj.title_zh or defaults.get("name_zh") or sid),
+                            name_en=str(subj.title_en or defaults.get("name_en") or sid),
+                            symbol_preset=str(defaults.get("symbol_preset") or "math_basic"),
+                            default_verifier_plugin=str(defaults.get("default_verifier_plugin") or "math_school"),
+                            modules=[],
+                        )
+                        self._subject_kcs[sid] = []
+                        self._all_subjects_loaded = False
+                        if eager:
+                            self._ensure_subject_loaded(sid)
+                    elif subj.offline_pack_path:
+                        pack_file = validate_safe_relative_path(
+                            subj.offline_pack_path,
+                            pack_dir=pdir,
+                            allow_atlas_escape=allow_atlas,
+                        )
+                        self._intl_subject_packs[sid] = pack_file
+                        self._loaded_subjects.discard(sid)
+                        self._subjects[sid] = SubjectSpec(
+                            subject_id=sid,
+                            grade_band=str(subj.grade_band or "intl"),
+                            name_zh=str(subj.title_zh or sid),
+                            name_en=str(subj.title_en or sid),
+                            symbol_preset="univ_calc",
+                            default_verifier_plugin="univ_stem",
+                            modules=[],
+                        )
+                        self._subject_kcs[sid] = []
+                        self._all_subjects_loaded = False
+                        if eager:
+                            self._ensure_subject_loaded(sid)
 
-                self._subject_mount_hooks[sid] = {
-                    "pack_id": manifest.pack_id,
-                    "pack_dir": pdir.resolve(),
-                    "banks_root": mounted_banks_root,
-                    "edition_views_dir": ev_dir,
-                    "offline_root": offline_root,
-                    "scenes_dir": scenes_dir,
-                    "m0_dir": subj_m0_dir,
-                    "exam_dir": subj_exam_dir,
-                }
+                    self._subject_mount_hooks[sid] = {
+                        "pack_id": manifest.pack_id,
+                        "pack_dir": pdir.resolve(),
+                        "banks_root": mounted_banks_root,
+                        "edition_views_dir": ev_dir,
+                        "offline_root": offline_root,
+                        "scenes_dir": scenes_dir,
+                        "m0_dir": subj_m0_dir,
+                        "exam_dir": subj_exam_dir,
+                    }
+            except Exception:
+                # Roll back any subsystem roots registered during this failed mount attempt
+                for sid in newly_added_ev_sids:
+                    edition_views.unregister_edition_views_root(sid)
+                if newly_added_offline_root is not None:
+                    offline_tutor_store.unregister_pack_root(newly_added_offline_root)
+                if newly_added_scenes_dir is not None:
+                    scene_store.unregister_scenes_root(newly_added_scenes_dir)
+                if newly_added_m0_dirs:
+                    from deeptutor.learning import stem_placement
+
+                    for d in newly_added_m0_dirs:
+                        stem_placement.unregister_m0_pack_root(d)
+                if newly_added_exam_dirs:
+                    from deeptutor.services.exam_heatmap import kaoyan_pack_loader
+
+                    for d in newly_added_exam_dirs:
+                        kaoyan_pack_loader.unregister_exam_pack_root(d)
+                if newly_added_banks_root is not None and newly_added_banks_root in self._mounted_banks_roots:
+                    self._mounted_banks_roots.remove(newly_added_banks_root)
+                for subj in manifest.subjects:
+                    self._purge_subject_runtime_state_locked(subj.subject_id)
+                    self._subjects.pop(subj.subject_id, None)
+                    self._subject_dirs.pop(subj.subject_id, None)
+                    self._subject_bank_dirs.pop(subj.subject_id, None)
+                    self._intl_subject_packs.pop(subj.subject_id, None)
+                    self._subject_mount_hooks.pop(subj.subject_id, None)
+                raise
 
             self._mounted_packs[manifest.pack_id] = (pdir.resolve(), manifest)
             self._module_summaries_cache.clear()
             self._kcs_version += 1
             get_atlas_kc_by_id_cf.cache_clear()
+            rw_mod = sys.modules.get("deeptutor.services.practice.review_workbench")
+            clear_rw = getattr(rw_mod, "clear_static_atlas_caches", None) if rw_mod is not None else None
+            if callable(clear_rw):
+                clear_rw()
             return manifest
 
     def unmount_pack(self, subject_id: str) -> bool:
@@ -1466,6 +1521,12 @@ class AtlasRegistry:
             self._module_map_version = -1
             self._kcs_version += 1
             get_atlas_kc_by_id_cf.cache_clear()
+            import sys
+
+            rw_mod = sys.modules.get("deeptutor.services.practice.review_workbench")
+            clear_rw = getattr(rw_mod, "clear_static_atlas_caches", None) if rw_mod is not None else None
+            if callable(clear_rw):
+                clear_rw()
             return True
 
     def is_subject_installed(self, subject_id: str) -> bool:
@@ -2621,7 +2682,7 @@ class AtlasRegistry:
             return None
 
 
-_REGISTRY_LOCK = threading.Lock()
+_REGISTRY_LOCK = threading.RLock()
 _SINGLETON_REGISTRY: AtlasRegistry | None = None
 
 

@@ -819,6 +819,33 @@ def test_red_team_security_attacks_all_rejected_leaving_v1_intact(
         assert t.status == "failed" and t.error_code == "security_rejected"
         _assert_v1_intact()
 
+        # Attack 7b: JSON-escaped XSS (\u003cscript\u003e) inside curriculum_plan.json (valid SHA256SUMS!)
+        d7b = tmp_path / "atk_json_escaped_xss"
+        shutil.copytree(base_extracted, d7b)
+        plan_p = d7b / "subjects" / "u_calc" / "curriculum_plan.json"
+        raw_plan = plan_p.read_text(encoding="utf-8")
+        injected = raw_plan.replace('"u_calc"', '"u_calc\\u003cscript\\u003ealert(1)\\u003c/script\\u003e"', 1)
+        plan_p.write_text(injected, encoding="utf-8")
+        _rewrite_sha256sums(d7b)
+        _serve_attack("json_escaped_xss", _create_tar_zst_from_dir(d7b))
+        t = mgr.install_blocking("u_calc", force_refresh_catalog=True)
+        assert t.status == "failed" and t.error_code == "security_rejected"
+        _assert_v1_intact()
+
+        # Attack 7c: Windows trailing-dot `.py.` bypass inside tar
+        dot_info = tarfile.TarInfo(name="subjects/u_calc/evil.py.")
+        _serve_attack("trailing_dot_py", _create_tar_zst_from_dir(base_extracted, [(dot_info, b"print(1)\n")]))
+        t = mgr.install_blocking("u_calc", force_refresh_catalog=True)
+        assert t.status == "failed" and t.error_code == "security_rejected"
+        _assert_v1_intact()
+
+        # Attack 7d: Duplicate archive member inside tar
+        dup_info = tarfile.TarInfo(name="pack_manifest.json")
+        _serve_attack("dup_entry", _create_tar_zst_from_dir(base_extracted, [(dup_info, b"{}")]))
+        t = mgr.install_blocking("u_calc", force_refresh_catalog=True)
+        assert t.status == "failed" and t.error_code == "security_rejected"
+        _assert_v1_intact()
+
         # Attack 8: `min_app_version` newer than current app version -> PackVersionError
         _serve_attack("future_ver", v1_bytes, min_app="9.9.9")
         with pytest.raises(PackVersionError):
@@ -911,3 +938,268 @@ def test_backup_engine_exports_installed_manifest_only_and_reports_missing_packs
     assert len(missing) == 1
     assert missing[0]["subject_id"] == "u_calc"
     assert missing[0]["version"] == "1.2.5"
+
+    # Catalog view on restored data dir (without static packs on disk) MUST expose missing_restored_subjects
+    empty_atlas = tmp_path / "empty_atlas_restore"
+    empty_atlas.mkdir(parents=True)
+    for fname in ("atlas_catalog.json", "cross_subject_skeleton.json"):
+        (empty_atlas / fname).write_bytes((_ATLAS_SRC / fname).read_bytes())
+    zero_reg = AtlasRegistry(v2_root=empty_atlas)
+    restored_mgr = AtlasPackManager(
+        packs_root=dest / "user" / "atlas_packs",
+        app_version="1.2.5",
+        registry_getter=lambda: zero_reg,
+        offline_only=True,
+        builtin_atlas_dir=empty_atlas,
+    )
+    view = restored_mgr.get_catalog_view()
+    assert view["missing_restored_subjects"] == ["u_calc"]
+
+
+def test_same_path_remount_concurrent_install_r2_corrupt_failover_and_no_islands(
+    tmp_path: Path,
+    built_ucalc_pack: dict[str, Any],
+    stripped_runtime_atlas: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression suite for red-team review findings:
+    1. Same-version reinstall (same path re-mount) preserves offline_tutor_store, banks, edition_views, M0 & exam hooks.
+    2. Concurrent multi-subject install (u_calc + u_linalg) never drops either entry from installed.json.
+    3. R2 serving 1-byte corrupt payload fails over cleanly to valid GitHub Releases archive.
+    4. review_workbench static helpers & h_bio_g6._topic_cards work cleanly on stripped runtime (zero islands).
+    """
+    from deeptutor.learning.atlas.kit_v2.subjects import h_bio_g6
+    from deeptutor.services.practice import review_workbench
+
+    atlas_root: Path = stripped_runtime_atlas["atlas_root"]
+    reg = AtlasRegistry(v2_root=atlas_root)
+
+    # Build a second real subject pack (u_linalg) so we can run true concurrent multi-subject installs
+    dist_linalg = tmp_path / "dist_linalg"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(_BUILD_PACKS_SCRIPT),
+            "--subjects",
+            "u_linalg",
+            "--version",
+            "1.2.5",
+            "--min-app-version",
+            "1.2.1",
+            "--output-dir",
+            str(dist_linalg),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    linalg_cat = json.loads((dist_linalg / "atlas_catalog.json").read_text(encoding="utf-8"))
+    linalg_entry = dict(linalg_cat["packs"][0])
+    linalg_bytes = next(dist_linalg.rglob(linalg_entry["filename"])).read_bytes()
+
+    ucalc_entry = dict(built_ucalc_pack["entry"])
+    ucalc_bytes: bytes = built_ucalc_pack["archive_bytes"]
+
+    r2_state = _RangeServerState()
+    gh_state = _RangeServerState()
+    r2_server = _LocalRangeHTTPServer(r2_state)
+    gh_server = _LocalRangeHTTPServer(gh_state)
+
+    try:
+        u_rel = f"/packs/1.2.5/{ucalc_entry['filename']}"
+        l_rel = f"/packs/1.2.5/{linalg_entry['filename']}"
+        ucalc_entry["r2_url"] = f"{r2_server.base_url}{u_rel}"
+        ucalc_entry["github_url"] = f"{gh_server.base_url}{u_rel}"
+        linalg_entry["r2_url"] = f"{r2_server.base_url}{l_rel}"
+        linalg_entry["github_url"] = f"{gh_server.base_url}{l_rel}"
+
+        cat_bytes = json.dumps(
+            {
+                "schema_version": "lucern.atlas_catalog.v1",
+                "version": "1.2.5",
+                "min_app_version": "1.2.1",
+                "packs": [ucalc_entry, linalg_entry],
+            }
+        ).encode("utf-8")
+
+        # Corrupt 1 byte of u_calc on R2 while keeping GitHub genuine!
+        corrupt_ucalc = bytearray(ucalc_bytes)
+        corrupt_ucalc[-7] ^= 0xAA
+        r2_state.files["/atlas_catalog.json"] = cat_bytes
+        r2_state.files[u_rel] = bytes(corrupt_ucalc)
+        r2_state.files[l_rel] = linalg_bytes
+        gh_state.files["/atlas_catalog.json"] = cat_bytes
+        gh_state.files[u_rel] = ucalc_bytes
+        gh_state.files[l_rel] = linalg_bytes
+
+        packs_root = tmp_path / "data" / "user" / "atlas_packs"
+        monkeypatch.setenv("DEEPTUTOR_DATA_DIR", str(tmp_path / "data"))
+        monkeypatch.setattr("deeptutor.learning.atlas.loader.get_atlas_registry", lambda: reg)
+        review_workbench.clear_static_atlas_caches()
+
+        # On stripped runtime before install, h_bio_g6._topic_cards() must NOT crash with FileNotFoundError
+        h_bio_g6._topic_cards.cache_clear()
+        assert h_bio_g6._topic_cards() == {}
+
+        mgr = AtlasPackManager(
+            packs_root=packs_root,
+            r2_base_url=r2_server.base_url,
+            github_base_url=gh_server.base_url,
+            app_version="1.2.5",
+            registry_getter=lambda: reg,
+            builtin_atlas_dir=atlas_root,
+        )
+
+        # 1. Start BOTH installs concurrently (u_calc hits corrupt R2 -> fails over to GH; u_linalg uses R2)
+        t_u = mgr.start_install("u_calc", force_refresh_catalog=True)
+        t_l = mgr.start_install("u_linalg", force_refresh_catalog=False)
+
+        deadline = 60.0
+        import time as _time
+
+        end = _time.time() + deadline
+        while _time.time() < end:
+            cu = mgr.get_task(t_u.task_id)
+            cl = mgr.get_task(t_l.task_id)
+            if (
+                cu is not None
+                and cl is not None
+                and cu.status in {"completed", "failed", "cancelled"}
+                and cl.status in {"completed", "failed", "cancelled"}
+            ):
+                break
+            _time.sleep(0.02)
+
+        final_u = mgr.get_task(t_u.task_id)
+        final_l = mgr.get_task(t_l.task_id)
+        assert final_u is not None and final_u.status == "completed", final_u
+        assert final_u.source_used == "github"
+        assert final_l is not None and final_l.status == "completed", final_l
+        assert final_l.source_used == "r2"
+
+        # BOTH subjects MUST survive in installed.json (no lost-update race!)
+        idx = mgr.read_installed_index()
+        assert set(idx.keys()) == {"u_calc", "u_linalg"}
+
+        # 2. Same-path re-mount (same-version reinstall) MUST NOT wipe offline/banks/edition/M0 hooks!
+        active_ucalc_dir = Path(idx["u_calc"]["active_dir"])
+        reg.mount_pack(active_ucalc_dir, eager=False)
+        sample_kc = reg.iter_subject_kcs("u_calc")[0]
+        assert (active_ucalc_dir / "offline_packs").resolve() in offline_tutor_store.list_registered_pack_roots()
+        assert (active_ucalc_dir / "banks").resolve() in reg._mounted_banks_roots
+        assert reg.get_sub_kc_bank_spec(sample_kc.atlas_kc_id) is not None
+        assert len(edition_views.list_editions("u_calc")) >= 3
+        assert stem_placement.load_m0_micro_pack("u_calc") is not None
+        assert kaoyan_pack_loader.load_kaoyan_exam_pack() is not None
+
+        # 3. review_workbench static fast path resolves mounted u_calc even when built-in subjects/ is stripped!
+        review_workbench.clear_static_atlas_caches()
+        resolved_plan = review_workbench._resolve_mounted_subject_plan_path("u_calc")
+        assert resolved_plan is not None and resolved_plan.is_file()
+        kc_cf_map = review_workbench._get_static_subject_kc_cf_map("u_calc")
+        assert sample_kc.atlas_kc_id.casefold() in kc_cf_map
+
+        # Unmounting clears review_workbench caches cleanly
+        mgr.uninstall("u_calc")
+        assert review_workbench._resolve_mounted_subject_plan_path("u_calc") is None
+        assert review_workbench._STATIC_ATLAS_SUMMARIES_CACHE is None
+    finally:
+        r2_server.close()
+        gh_server.close()
+
+
+def test_mid_download_cancel_releases_lock_and_allows_clean_reinstall(
+    tmp_path: Path,
+    built_ucalc_pack: dict[str, Any],
+    stripped_runtime_atlas: dict[str, Any],
+) -> None:
+    """Cancelling an in-flight download releases the subject lock cleanly, refuses racing uninstalls
+    while busy, and allows a clean subsequent install."""
+    import time as _time
+
+    atlas_root: Path = stripped_runtime_atlas["atlas_root"]
+    reg = AtlasRegistry(v2_root=atlas_root)
+    archive_bytes: bytes = built_ucalc_pack["archive_bytes"]
+    entry = dict(built_ucalc_pack["entry"])
+    rel_path = f"/packs/cancel/{entry['filename']}"
+
+    download_started = threading.Event()
+    release_stream = threading.Event()
+
+    class SlowHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def do_GET(self) -> None:
+            clean = self.path.split("?", 1)[0]
+            if clean == rel_path:
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(archive_bytes)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                try:
+                    # Send first 64KB, signal test, then drip slowly so cancel triggers mid-download
+                    self.wfile.write(archive_bytes[:65536])
+                    self.wfile.flush()
+                    download_started.set()
+                    pos = 65536
+                    while pos < len(archive_bytes):
+                        if not release_stream.is_set():
+                            release_stream.wait(timeout=0.05)
+                        end_pos = min(len(archive_bytes), pos + 65536)
+                        self.wfile.write(archive_bytes[pos:end_pos])
+                        self.wfile.flush()
+                        pos = end_pos
+                except OSError:
+                    return
+            else:
+                self.send_response(404)
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", "close")
+                self.end_headers()
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), SlowHandler)
+    port = srv.server_address[1]
+    t_srv = threading.Thread(target=srv.serve_forever, daemon=True)
+    t_srv.start()
+
+    try:
+        entry["r2_url"] = f"http://127.0.0.1:{port}{rel_path}"
+        entry["github_url"] = ""
+        mgr = AtlasPackManager(
+            packs_root=tmp_path / "user" / "atlas_packs",
+            app_version="1.2.5",
+            registry_getter=lambda: reg,
+            offline_only=True,
+            builtin_atlas_dir=atlas_root,
+        )
+
+        task = mgr.start_install("u_calc", catalog_entry_override=entry)
+        assert download_started.wait(timeout=10.0), "Download did not start in time"
+        cancelled = mgr.cancel_task(task.task_id)
+        assert cancelled.status == "cancelled"
+        release_stream.set()
+
+        # Wait for background worker to fully unwind and release subject lock
+        deadline = _time.time() + 10.0
+        while _time.time() < deadline:
+            if "u_calc" not in mgr._active_task_by_subject:
+                break
+            _time.sleep(0.02)
+        assert "u_calc" not in mgr._active_task_by_subject
+        assert not reg.is_subject_installed("u_calc")
+        # Cancelled task MUST NOT leak into _cancel_events
+        assert task.task_id not in mgr._cancel_events
+
+        # Subsequent clean install succeeds immediately
+        t2 = mgr.install_blocking("u_calc", catalog_entry_override=entry)
+        assert t2.status == "completed", t2
+        assert reg.is_subject_installed("u_calc")
+    finally:
+        release_stream.set()
+        srv.shutdown()
+        srv.server_close()
+        t_srv.join(timeout=3.0)

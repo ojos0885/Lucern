@@ -341,6 +341,8 @@ def _missing_atlas_packs(
         if not isinstance(rec, dict) or not re.fullmatch(r"[a-z0-9_]{2,32}", str(sid)):
             continue
         ver = str(rec.get("version") or "").strip()
+        if ver and not re.fullmatch(r"[0-9A-Za-z._+-]{1,40}", ver):
+            ver = ""
         sha = str(rec.get("sha256") or "").strip()
         expected_dir = packs_dir / str(sid) / ver if ver else packs_dir / str(sid)
         if not _optional_stat(expected_dir) or not expected_dir.is_dir():

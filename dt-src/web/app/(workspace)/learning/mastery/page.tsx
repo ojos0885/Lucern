@@ -430,47 +430,133 @@ function MasteryPathRoute() {
           </div>}
 
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-            <Link
-              href={masteryTopicRoute(
-                topic.path_id,
-                topic.content_workspace_id,
-              )}
-              data-testid={`course-hub-lesson-${topic.path_id}`}
-              data-primary-course={isPrimaryCourse ? "true" : undefined}
-              className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-medium ${
-                isPrimaryCourse
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
-                  : "border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-              }`}
-            >
-              <Play size={13} aria-hidden="true" />
-              <span>
-                {isZeroProgress
-                  ? t("v1_1_polish_a.trackC.startWhiteboardLesson", {
-                      defaultValue: "开始白板课",
-                    })
-                  : t("b2b.courseHub.continueLesson", {
-                      defaultValue: "继续白板课",
-                    })}
-              </span>
-            </Link>
-            <Link
-              href={masterySessionRoute(
-                topic.path_id,
-                "review",
-                "",
-                topic.content_workspace_id,
-              )}
-              data-testid={`course-hub-practice-${topic.path_id}`}
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
-            >
-              <Pencil size={13} aria-hidden="true" />
-              <span>
-                {t("b2b.courseHub.startPractice", {
-                  defaultValue: "闯关练习",
-                })}
-              </span>
-            </Link>
+            {(() => {
+              const sid = topic.atlas_subject_id || "";
+              const packInfo = sid ? packBySubjectId.get(sid) : undefined;
+              const topicTask = sid
+                ? (tasksBySubject[sid] ?? packInfo?.active_task ?? null)
+                : null;
+              const topicInFlight = Boolean(
+                topicTask && !isAtlasPackTaskTerminal(topicTask.status),
+              );
+              const needsRedownload = Boolean(packInfo && !packInfo.installed);
+              const topicPct = Math.min(
+                100,
+                Math.max(0, Math.round(topicTask?.progress_pct ?? 0)),
+              );
+              if (topicInFlight && topicTask && sid) {
+                return (
+                  <div
+                    data-testid={`course-hub-topic-pack-progress-${topic.path_id}`}
+                    className="w-full space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between text-[12px] tabular-nums text-[var(--muted-foreground)]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Loader2
+                          size={12}
+                          aria-hidden="true"
+                          className="animate-spin motion-reduce:animate-none text-[var(--primary)]"
+                        />
+                        <span>
+                          {topicTask.status === "downloading"
+                            ? t("atlasPacks.stage.downloading", { pct: topicPct })
+                            : t(`atlasPacks.stage.${topicTask.status}`)}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void cancelInstall(sid, topicTask.task_id)}
+                        className="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      >
+                        {t("atlasPacks.cancelBtn")}
+                      </button>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
+                        style={{ width: `${topicPct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              }
+              if (needsRedownload && packInfo && sid) {
+                return (
+                  <button
+                    type="button"
+                    data-testid={`course-hub-redownload-pack-${topic.path_id}`}
+                    disabled={packInfo.compatible === false}
+                    onClick={() => {
+                      void startInstall(sid).catch((err) => {
+                        notify(
+                          t("atlasPacks.installFailed", {
+                            subject: displayName,
+                            reason:
+                              err instanceof Error
+                                ? err.message
+                                : t("atlasPacks.stage.failed"),
+                          }),
+                          { tone: "error" },
+                        );
+                      });
+                    }}
+                    className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  >
+                    <Download size={13} aria-hidden="true" />
+                    <span>
+                      {t("atlasPacks.redownloadToResumeBtn", {
+                        size: formatPackSizeMb(packInfo.size_bytes),
+                      })}
+                    </span>
+                  </button>
+                );
+              }
+              return (
+                <>
+                  <Link
+                    href={masteryTopicRoute(
+                      topic.path_id,
+                      topic.content_workspace_id,
+                    )}
+                    data-testid={`course-hub-lesson-${topic.path_id}`}
+                    data-primary-course={isPrimaryCourse ? "true" : undefined}
+                    className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-medium ${
+                      isPrimaryCourse
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+                        : "border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    }`}
+                  >
+                    <Play size={13} aria-hidden="true" />
+                    <span>
+                      {isZeroProgress
+                        ? t("v1_1_polish_a.trackC.startWhiteboardLesson", {
+                            defaultValue: "开始白板课",
+                          })
+                        : t("b2b.courseHub.continueLesson", {
+                            defaultValue: "继续白板课",
+                          })}
+                    </span>
+                  </Link>
+                  <Link
+                    href={masterySessionRoute(
+                      topic.path_id,
+                      "review",
+                      "",
+                      topic.content_workspace_id,
+                    )}
+                    data-testid={`course-hub-practice-${topic.path_id}`}
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  >
+                    <Pencil size={13} aria-hidden="true" />
+                    <span>
+                      {t("b2b.courseHub.startPractice", {
+                        defaultValue: "闯关练习",
+                      })}
+                    </span>
+                  </Link>
+                </>
+              );
+            })()}
           </div>
         </div>
       </article>
@@ -601,6 +687,39 @@ function MasteryPathRoute() {
               }));
             }}
           />
+        ) : null}
+
+        {(packCatalog?.missing_restored_subjects?.length ?? 0) > 0 ? (
+          <div
+            role="status"
+            data-testid="course-hub-restored-missing-banner"
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-secondary/60 px-4 py-3"
+          >
+            <div className="space-y-0.5">
+              <p className="text-[14px] font-semibold text-[var(--foreground)]">
+                {t("atlasPacks.restoredMissingBannerTitle", {
+                  count: packCatalog?.missing_restored_subjects?.length ?? 0,
+                })}
+              </p>
+              <p className="text-[12.5px] text-[var(--muted-foreground)]">
+                {t("atlasPacks.restoredMissingBannerDesc")}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-testid="course-hub-restored-download-all-btn"
+              onClick={() => {
+                const missing = packCatalog?.missing_restored_subjects ?? [];
+                void Promise.allSettled(
+                  missing.map((sid) => startInstall(sid, false)),
+                );
+              }}
+              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+            >
+              <Download size={13} aria-hidden="true" />
+              <span>{t("atlasPacks.restoredDownloadAllBtn")}</span>
+            </button>
+          </div>
         ) : null}
 
         {error ? (

@@ -99,6 +99,7 @@ export function CognitiveBandOnboardingStrip({
     "selected" | "skipped" | null
   >(null);
   const [prefetchSubjects, setPrefetchSubjects] = useState<string[]>([]);
+  const [prefetchFailedIds, setPrefetchFailedIds] = useState<Record<string, boolean>>({});
   const { tasksBySubject, startInstall } = useAtlasPackInstaller();
 
   const prefetchBandPacks = useCallback(
@@ -115,12 +116,23 @@ export function CognitiveBandOnboardingStrip({
         });
         if (missing.length === 0) {
           setPrefetchSubjects([]);
+          setPrefetchFailedIds({});
           return;
         }
+        setPrefetchFailedIds({});
         setPrefetchSubjects(missing);
-        await Promise.allSettled(
+        const results = await Promise.allSettled(
           missing.map((sid) => startInstall(sid, false)),
         );
+        const rejected: Record<string, boolean> = {};
+        results.forEach((res, idx) => {
+          if (res.status === "rejected") {
+            rejected[missing[idx]] = true;
+          }
+        });
+        if (Object.keys(rejected).length > 0) {
+          setPrefetchFailedIds((prev) => ({ ...prev, ...rejected }));
+        }
       } catch {
         // Fail-soft when backend/offline pack catalog is unavailable.
       }
@@ -137,7 +149,11 @@ export function CognitiveBandOnboardingStrip({
     for (const sid of prefetchSubjects) {
       const task = tasksBySubject[sid];
       if (!task) {
-        active += 1;
+        if (prefetchFailedIds[sid]) {
+          failed += 1;
+        } else {
+          active += 1;
+        }
         continue;
       }
       if (task.status === "completed") {
@@ -153,7 +169,7 @@ export function CognitiveBandOnboardingStrip({
     const total = prefetchSubjects.length;
     const avgPct = Math.round(pctSum / total);
     return { done, failed, active, total, avgPct };
-  }, [prefetchSubjects, tasksBySubject]);
+  }, [prefetchFailedIds, prefetchSubjects, tasksBySubject]);
 
   useEffect(() => {
     if (initialSummary) {

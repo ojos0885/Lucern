@@ -88,6 +88,7 @@ class AtlasPackCatalogResponse(BaseModel):
     total_count: int
     update_available_count: int = 0
     total_installed_bytes: int = 0
+    missing_restored_subjects: list[str] = Field(default_factory=list)
     packs: list[AtlasPackCatalogItem] = Field(default_factory=list)
 
 

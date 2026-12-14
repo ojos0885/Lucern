@@ -1599,6 +1599,8 @@ export interface components {
       readonly catalog_source: string;
       /** Installed Count */
       readonly installed_count: number;
+      /** Missing Restored Subjects */
+      readonly missing_restored_subjects?: readonly string[];
       /** Packs */
       readonly packs?: readonly components["schemas"]["AtlasPackCatalogItem"][];
       /**

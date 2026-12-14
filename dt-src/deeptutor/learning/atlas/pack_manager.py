@@ -216,7 +216,52 @@ def _load_bundled_catalog() -> dict[str, Any]:
     }
 
 
-def _safe_extract_tar_zst(archive_path: Path, dest_dir: Path) -> None:
+def _is_valid_http_url(url: str) -> bool:
+    clean = str(url or "").strip().lower()
+    return clean.startswith("https://") or clean.startswith("http://")
+
+
+def _safe_replace_dir(src: Path, dst: Path) -> None:
+    """Replace ``dst`` with ``src`` safely on Windows (cleaning stale destination dir & retrying transient locks)."""
+    if dst.exists():
+        shutil.rmtree(dst, ignore_errors=False)
+    last_exc: OSError | None = None
+    for attempt in range(5):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError as exc:
+            last_exc = exc
+            time.sleep(0.05 * (attempt + 1))
+    if last_exc is not None:
+        raise last_exc
+
+
+class _BoundedStreamReader:
+    """Wrap a decompressed stream to enforce an upper byte cap (blocks zstd header/padding bombs)."""
+
+    def __init__(self, inner: Any, max_bytes: int) -> None:
+        self._inner = inner
+        self._max_bytes = max_bytes
+        self._total = 0
+
+    def read(self, size: int = -1) -> bytes:
+        data = self._inner.read(size)
+        if data:
+            self._total += len(data)
+            if self._total > self._max_bytes:
+                raise PackSecurityError(
+                    f"Archive decompressed stream exceeded safety budget ({self._max_bytes} bytes)"
+                )
+        return data
+
+
+def _safe_extract_tar_zst(
+    archive_path: Path,
+    dest_dir: Path,
+    *,
+    cancel_event: threading.Event | None = None,
+) -> None:
     """Safely extract a ``.tar.zst`` archive with zero-trust path, link, bomb, and .py guards."""
     try:
         import zstandard  # type: ignore[import-not-found]
@@ -230,13 +275,19 @@ def _safe_extract_tar_zst(archive_path: Path, dest_dir: Path) -> None:
     dest_resolved = dest_dir.resolve()
     total_written = 0
     member_count = 0
+    seen_files: set[Path] = set()
+    # Allow ~16 MB overhead for tar headers/alignment on top of file payload budget
+    stream_budget = MAX_ARCHIVE_UNCOMPRESSED_BYTES + 16 * 1024 * 1024
 
     dctx = zstandard.ZstdDecompressor()
     try:
         with archive_path.open("rb") as raw_fh:
             with dctx.stream_reader(raw_fh) as zstd_reader:
-                with tarfile.open(fileobj=zstd_reader, mode="r|") as tar:
+                bounded_reader = _BoundedStreamReader(zstd_reader, stream_budget)
+                with tarfile.open(fileobj=bounded_reader, mode="r|") as tar:
                     for member in tar:
+                        if cancel_event is not None and cancel_event.is_set():
+                            raise _TaskCancelledError("Extraction cancelled by user")
                         member_count += 1
                         if member_count > MAX_ARCHIVE_MEMBERS:
                             raise PackSecurityError(
@@ -251,7 +302,7 @@ def _safe_extract_tar_zst(archive_path: Path, dest_dir: Path) -> None:
                                 f"Unsupported special tar member type: {member.name!r}"
                             )
 
-                        raw_name = str(member.name or "").strip()
+                        raw_name = str(member.name or "")
                         if raw_name in {".", "./"}:
                             continue
                         if raw_name.startswith("./"):
@@ -280,6 +331,12 @@ def _safe_extract_tar_zst(archive_path: Path, dest_dir: Path) -> None:
                             target.mkdir(parents=True, exist_ok=True)
                             continue
 
+                        if target in seen_files:
+                            raise PackSecurityError(
+                                f"Duplicate archive entry is forbidden: {member.name!r}"
+                            )
+                        seen_files.add(target)
+
                         if member.size < 0 or total_written + member.size > MAX_ARCHIVE_UNCOMPRESSED_BYTES:
                             raise PackSecurityError(
                                 f"Archive exceeds max uncompressed size limit ({MAX_ARCHIVE_UNCOMPRESSED_BYTES} bytes)"
@@ -293,6 +350,8 @@ def _safe_extract_tar_zst(archive_path: Path, dest_dir: Path) -> None:
                         first_chunk = True
                         with target.open("wb") as out_fh:
                             while True:
+                                if cancel_event is not None and cancel_event.is_set():
+                                    raise _TaskCancelledError("Extraction cancelled by user")
                                 chunk = extracted.read(DOWNLOAD_CHUNK_BYTES)
                                 if not chunk:
                                     break
@@ -314,6 +373,8 @@ def _safe_extract_tar_zst(archive_path: Path, dest_dir: Path) -> None:
                             raise PackSecurityError(
                                 f"Executable Python file forbidden in curriculum pack: {member.name!r}"
                             )
+    except _TaskCancelledError:
+        raise
     except (tarfile.TarError, OSError, ValueError) as exc:
         if isinstance(exc, PackSecurityError):
             raise
@@ -380,6 +441,7 @@ class AtlasPackManager:
         )
 
         self._state_lock = threading.RLock()
+        self._index_lock = threading.Lock()
         self._subject_locks: dict[str, threading.Lock] = {}
         self._tasks: dict[str, AtlasPackTask] = {}
         self._active_task_by_subject: dict[str, str] = {}
@@ -575,6 +637,7 @@ class AtlasPackManager:
         registry = self._get_registry()
 
         items: list[dict[str, Any]] = []
+        missing_restored_subjects: list[str] = []
         total_installed_bytes = 0
         installed_count = 0
         update_available_count = 0
@@ -613,6 +676,8 @@ class AtlasPackManager:
                 installed_version = None
                 local_size = 0
                 update_avail = False
+                if inst_rec is not None and not has_pack_on_disk:
+                    missing_restored_subjects.append(sid)
 
             if installed_flag:
                 installed_count += 1
@@ -656,6 +721,7 @@ class AtlasPackManager:
             "total_count": len(items),
             "update_available_count": update_available_count,
             "total_installed_bytes": total_installed_bytes,
+            "missing_restored_subjects": missing_restored_subjects,
             "packs": items,
         }
 
@@ -700,15 +766,20 @@ class AtlasPackManager:
         sources: list[tuple[str, str]],
         part_path: Path,
         expected_size: int,
+        expected_sha: str,
         task_id: str,
         cancel_event: threading.Event,
     ) -> str:
-        """Download archive into ``part_path`` with HTTP ``Range`` resume and R2 -> GitHub failover."""
+        """Download archive into ``part_path`` with HTTP ``Range`` resume, SHA-256 verification, and R2 -> GitHub failover."""
         part_path.parent.mkdir(parents=True, exist_ok=True)
         last_error: Exception | None = None
+        last_integrity_error: PackIntegrityError | None = None
+        max_download_bytes = (
+            expected_size if expected_size > 0 else MAX_ARCHIVE_UNCOMPRESSED_BYTES
+        )
 
         for source_name, url in sources:
-            if not url:
+            if not url or not _is_valid_http_url(url):
                 continue
             for attempt in range(2):
                 if cancel_event.is_set():
@@ -716,14 +787,19 @@ class AtlasPackManager:
 
                 offset = part_path.stat().st_size if part_path.is_file() else 0
                 if expected_size > 0 and offset == expected_size:
-                    self._update_task(
-                        task_id,
-                        downloaded_bytes=offset,
-                        total_bytes=expected_size,
-                        progress_pct=100.0,
-                        source_used=source_name,
-                    )
-                    return source_name
+                    actual_sha = _sha256_file(part_path).lower()
+                    if actual_sha == expected_sha:
+                        self._update_task(
+                            task_id,
+                            downloaded_bytes=offset,
+                            total_bytes=expected_size,
+                            progress_pct=100.0,
+                            source_used=source_name,
+                        )
+                        return source_name
+                    # Stale/corrupted .part of matching size -> discard and re-download cleanly
+                    part_path.unlink(missing_ok=True)
+                    offset = 0
                 if expected_size > 0 and offset > expected_size:
                     part_path.unlink(missing_ok=True)
                     offset = 0
@@ -746,8 +822,6 @@ class AtlasPackManager:
                     with httpx.Client(timeout=self._http_timeout, follow_redirects=True) as client:
                         with client.stream("GET", url, headers=headers) as resp:
                             if resp.status_code == 416:
-                                if expected_size > 0 and offset == expected_size:
-                                    return source_name
                                 part_path.unlink(missing_ok=True)
                                 offset = 0
                                 continue
@@ -781,8 +855,12 @@ class AtlasPackManager:
                                         raise _TaskCancelledError("Download cancelled by user")
                                     if not chunk:
                                         continue
-                                    out_fh.write(chunk)
                                     downloaded += len(chunk)
+                                    if downloaded > max_download_bytes:
+                                        raise PackSecurityError(
+                                            f"Download from {source_name} exceeded allowed archive size ({max_download_bytes} bytes)"
+                                        )
+                                    out_fh.write(chunk)
                                     pct = (
                                         min(99.5, round((downloaded / total_size) * 100.0, 1))
                                         if total_size > 0
@@ -803,13 +881,28 @@ class AtlasPackManager:
 
                             self._update_task(
                                 task_id,
+                                status="verifying",
                                 downloaded_bytes=part_path.stat().st_size,
                                 total_bytes=total_size or part_path.stat().st_size,
                                 progress_pct=100.0,
                                 source_used=source_name,
+                                stage_message="Verifying archive SHA-256",
                             )
+                            actual_sha = _sha256_file(part_path).lower()
+                            if actual_sha != expected_sha:
+                                part_path.unlink(missing_ok=True)
+                                last_integrity_error = PackIntegrityError(
+                                    f"Archive SHA-256 mismatch from {source_name}: expected {expected_sha}, got {actual_sha}"
+                                )
+                                logger.warning("%s", last_integrity_error)
+                                # If resumed from an earlier partial file, retry once clean on this source;
+                                # otherwise fail over to the next source (e.g. R2 -> GitHub Releases).
+                                if offset > 0 and attempt == 0:
+                                    continue
+                                break
                             return source_name
-                except _TaskCancelledError:
+                except (_TaskCancelledError, PackSecurityError):
+                    part_path.unlink(missing_ok=True)
                     raise
                 except (httpx.HTTPError, OSError) as exc:
                     last_error = exc
@@ -825,6 +918,8 @@ class AtlasPackManager:
                         continue
                     break
 
+        if last_integrity_error is not None:
+            raise last_integrity_error
         raise RuntimeError(f"All download sources failed: {last_error}")
 
     def _install_sync_core(
@@ -868,24 +963,10 @@ class AtlasPackManager:
                     sources=sources,
                     part_path=part_path,
                     expected_size=expected_size,
+                    expected_sha=expected_sha,
                     task_id=task_id,
                     cancel_event=cancel_event,
                 )
-
-                if cancel_event.is_set():
-                    raise _TaskCancelledError("Install cancelled before verification")
-
-                self._update_task(
-                    task_id,
-                    status="verifying",
-                    stage_message="Verifying archive SHA-256",
-                )
-                actual_sha = _sha256_file(part_path).lower()
-                if actual_sha != expected_sha:
-                    part_path.unlink(missing_ok=True)
-                    raise PackIntegrityError(
-                        f"Archive SHA-256 mismatch for {subject_id}: expected {expected_sha}, got {actual_sha}"
-                    )
 
                 if cancel_event.is_set():
                     raise _TaskCancelledError("Install cancelled before extraction")
@@ -896,47 +977,48 @@ class AtlasPackManager:
                     stage_message="Extracting and scanning curriculum pack",
                 )
                 try:
-                    _safe_extract_tar_zst(part_path, extract_dir)
+                    _safe_extract_tar_zst(part_path, extract_dir, cancel_event=cancel_event)
+                    if cancel_event.is_set():
+                        raise _TaskCancelledError("Install cancelled during extraction")
                     validate_extracted_pack(extract_dir, expected_subject_id=subject_id)
                 except (PackSecurityError, PackIntegrityError):
                     part_path.unlink(missing_ok=True)
                     raise
 
-                if cancel_event.is_set():
-                    raise _TaskCancelledError("Install cancelled before atomic mount")
+                # Atomically cross the point-of-no-return into "mounting" under _state_lock
+                # so cancel_task() can never disagree with an in-progress atomic commit.
+                with self._state_lock:
+                    task_obj = self._tasks.get(task_id)
+                    if cancel_event.is_set() or (task_obj is not None and task_obj.status == "cancelled"):
+                        raise _TaskCancelledError("Install cancelled before atomic mount")
+                    if task_obj is not None:
+                        task_obj.status = "mounting"
+                        task_obj.stage_message = "Activating and hot-mounting pack"
+                        task_obj.updated_at = time.time()
 
-                self._update_task(
-                    task_id,
-                    status="mounting",
-                    stage_message="Activating and hot-mounting pack",
-                )
                 subj_root = self.installed_packs_dir / subject_id
                 subj_root.mkdir(parents=True, exist_ok=True)
                 target_dir = subj_root / version
                 prev_dir = subj_root / ".prev"
 
-                installed_map = self.read_installed_index()
-                prev_record = installed_map.get(subject_id)
-                prev_active_path: Path | None = None
-                if prev_record and prev_record.get("active_dir"):
-                    cand_prev = Path(str(prev_record["active_dir"]))
-                    if cand_prev.is_dir():
-                        prev_active_path = cand_prev
+                with self._index_lock:
+                    prev_record = self.read_installed_index().get(subject_id)
+                prev_active_path = self._resolve_active_dir(subject_id, prev_record)
 
                 if prev_dir.exists():
-                    shutil.rmtree(prev_dir, ignore_errors=True)
+                    shutil.rmtree(prev_dir, ignore_errors=False)
 
                 moved_prev_from: Path | None = None
                 if prev_active_path is not None and prev_active_path.exists():
-                    os.replace(prev_active_path, prev_dir)
+                    _safe_replace_dir(prev_active_path, prev_dir)
                     moved_prev_from = prev_active_path
                 elif target_dir.exists():
-                    os.replace(target_dir, prev_dir)
+                    _safe_replace_dir(target_dir, prev_dir)
                     moved_prev_from = target_dir
 
                 registry = self._get_registry()
                 try:
-                    os.replace(extract_dir, target_dir)
+                    _safe_replace_dir(extract_dir, target_dir)
                     registry.mount_pack(target_dir, eager=False)
                     # Verify the subject curriculum plan loads cleanly before committing
                     subj_spec = registry.get_subject_or_none(subject_id)
@@ -952,7 +1034,7 @@ class AtlasPackManager:
                         shutil.rmtree(target_dir, ignore_errors=True)
                     if moved_prev_from is not None and prev_dir.exists():
                         moved_prev_from.parent.mkdir(parents=True, exist_ok=True)
-                        os.replace(prev_dir, moved_prev_from)
+                        _safe_replace_dir(prev_dir, moved_prev_from)
                         try:
                             registry.mount_pack(moved_prev_from, eager=False)
                         except Exception:
@@ -965,7 +1047,7 @@ class AtlasPackManager:
                     raise RuntimeError(f"mount_failed: {mount_exc}") from mount_exc
 
                 local_bytes = _dir_size_bytes(target_dir)
-                installed_map[subject_id] = {
+                new_record = {
                     "subject_id": subject_id,
                     "version": version,
                     "sha256": expected_sha,
@@ -975,7 +1057,11 @@ class AtlasPackManager:
                     "local_size_bytes": local_bytes,
                     "source_used": source_used,
                 }
-                self._write_installed_index(installed_map)
+                # Serialize read-modify-write of installed.json across concurrent multi-subject installs
+                with self._index_lock:
+                    installed_map = self.read_installed_index()
+                    installed_map[subject_id] = new_record
+                    self._write_installed_index(installed_map)
 
                 if prev_dir.exists():
                     shutil.rmtree(prev_dir, ignore_errors=True)
@@ -987,7 +1073,7 @@ class AtlasPackManager:
                     progress_pct=100.0,
                     stage_message="Installed and hot-mounted",
                 )
-                return installed_map[subject_id]
+                return new_record
             finally:
                 if extract_dir.exists():
                     shutil.rmtree(extract_dir, ignore_errors=True)
@@ -1017,6 +1103,11 @@ class AtlasPackManager:
             existing = self.get_active_task_for_subject(sid)
             if existing is not None:
                 return existing
+            # If a previously cancelled worker thread is still winding down, refuse concurrent spawn
+            prev_tid = self._active_task_by_subject.get(sid)
+            prev_thread = self._worker_threads.get(prev_tid) if prev_tid else None
+            if prev_thread is not None and prev_thread.is_alive():
+                raise PackBusyError(f"Previous installation task for {sid!r} is still shutting down")
 
             now = time.time()
             task_id = f"ap_{sid}_{uuid.uuid4().hex[:12]}"
@@ -1090,6 +1181,19 @@ class AtlasPackManager:
                         if self._active_task_by_subject.get(sid) == task_id:
                             self._active_task_by_subject.pop(sid, None)
                         self._worker_threads.pop(task_id, None)
+                        self._cancel_events.pop(task_id, None)
+                        # Bound historical task memory while keeping active tasks intact
+                        if len(self._tasks) > 256:
+                            terminal_ids = [
+                                tid
+                                for tid, t_item in sorted(
+                                    self._tasks.items(), key=lambda kv: kv[1].updated_at
+                                )
+                                if t_item.status in {"completed", "failed", "cancelled"}
+                                and tid != task_id
+                            ]
+                            for old_tid in terminal_ids[: len(self._tasks) - 256]:
+                                self._tasks.pop(old_tid, None)
 
             t = threading.Thread(target=_worker, name=f"atlas-pack-{sid}", daemon=True)
             self._worker_threads[task_id] = t
@@ -1137,12 +1241,18 @@ class AtlasPackManager:
     def uninstall(self, subject_id: str) -> dict[str, Any]:
         """Hot-unmount and delete static pack files while strictly preserving user DB/learning progress."""
         sid = self._validate_subject_id(subject_id)
-        if self.get_active_task_for_subject(sid) is not None:
-            raise PackBusyError(f"Cannot uninstall {sid!r} while an installation is in progress")
+        with self._state_lock:
+            active_tid = self._active_task_by_subject.get(sid)
+            active_worker = self._worker_threads.get(active_tid) if active_tid else None
+            if self.get_active_task_for_subject(sid) is not None or (
+                active_worker is not None and active_worker.is_alive()
+            ):
+                raise PackBusyError(f"Cannot uninstall {sid!r} while an installation is in progress")
 
         lock = self._subject_lock(sid)
-        with lock:
-            installed_map = self.read_installed_index()
+        if not lock.acquire(blocking=False):
+            raise PackBusyError(f"Cannot uninstall {sid!r} while another operation holds its lock")
+        try:
             subj_root = self.installed_packs_dir / sid
             freed_bytes = _dir_size_bytes(subj_root) if subj_root.is_dir() else 0
 
@@ -1154,9 +1264,11 @@ class AtlasPackManager:
                 shutil.rmtree(subj_root)
                 removed_disk = True
 
-            removed_index = installed_map.pop(sid, None) is not None
-            if removed_index:
-                self._write_installed_index(installed_map)
+            with self._index_lock:
+                installed_map = self.read_installed_index()
+                removed_index = installed_map.pop(sid, None) is not None
+                if removed_index:
+                    self._write_installed_index(installed_map)
 
             return {
                 "subject_id": sid,
@@ -1164,6 +1276,8 @@ class AtlasPackManager:
                 "freed_bytes": freed_bytes,
                 "learning_progress_preserved": True,
             }
+        finally:
+            lock.release()
 
     def mount_all_installed(self, registry: Any | None = None) -> list[str]:
         """Scan ``installed.json`` and hot-mount all valid packs on startup (fail-safe)."""

@@ -310,3 +310,101 @@ def test_dual_role_grounding_and_explicit_abstention_never_deducts_prereqs() -> 
     assert with_grounded[prereq_kc]["grounded_issue_hits"] == 1
     assert with_grounded[prereq_kc]["mastery_score"] < baseline_prereq_score
     assert "chain_rule_inner_deriv" in with_grounded[prereq_kc]["misconception_codes"]
+
+    # Same-KC grounded issue (learner_issue_kc == question_target_kc) MUST NOT double-deduct target_kc!
+    same_kc_events = [
+        LearningEvidence(
+            knowledge_point_id=target_kc,
+            result="correct",
+            timestamp=100.0,
+            question_target_kc=target_kc,
+        ),
+        LearningEvidence(
+            knowledge_point_id=target_kc,
+            result="incorrect",
+            timestamp=200.0,
+            question_target_kc=target_kc,
+            learner_issue_kc=target_kc,
+            learner_issue_status="grounded",
+        ),
+    ]
+    abstained_same_events = [
+        LearningEvidence(
+            knowledge_point_id=target_kc,
+            result="correct",
+            timestamp=100.0,
+            question_target_kc=target_kc,
+        ),
+        LearningEvidence(
+            knowledge_point_id=target_kc,
+            result="incorrect",
+            timestamp=200.0,
+            question_target_kc=target_kc,
+            learner_issue_status="abstained",
+        ),
+    ]
+    same_proj = project_learner_mastery_from_evidence(same_kc_events)
+    abst_proj = project_learner_mastery_from_evidence(abstained_same_events)
+    assert same_proj[target_kc]["grounded_issue_hits"] == 0
+    assert same_proj[target_kc]["mastery_score"] == abst_proj[target_kc]["mastery_score"]
+
+
+def test_stage2_bridges_surface_in_knowledge_map_with_uninstalled_download_hint(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Stage 2 bridges (e.g. j_phys -> j_math) appear in `build_knowledge_map_for_path`
+    even when `j_math` is uninstalled, providing pack install metadata for the tree popover."""
+    from deeptutor.api.routers import mastery_path
+    from deeptutor.learning.models import KnowledgePoint, KnowledgeType, LearningModule, LearningProgress
+    from deeptutor.learning.storage import LearningStore
+
+    # Mount only j_phys in an isolated registry (j_math is NOT installed!)
+    partial_atlas = tmp_path / "partial_atlas"
+    partial_atlas.mkdir(parents=True)
+    for fname in ("atlas_catalog.json", "cross_subject_skeleton.json"):
+        (partial_atlas / fname).write_bytes((_ATLAS_DIR / fname).read_bytes())
+    import shutil
+
+    shutil.copytree(_ATLAS_DIR / "subjects" / "j_phys", partial_atlas / "subjects" / "j_phys")
+    partial_reg = AtlasRegistry(v2_root=partial_atlas)
+    assert partial_reg.is_subject_installed("j_phys")
+    assert not partial_reg.is_subject_installed("j_math")
+
+    monkeypatch.setattr("deeptutor.learning.atlas.loader.get_atlas_registry", lambda: partial_reg)
+
+    store = LearningStore(root=tmp_path / "learning_store")
+    progress = LearningProgress(
+        book_id="j_phys_stage2_test",
+        name="初中物理",
+        atlas_subject_id="j_phys",
+        modules=[
+            LearningModule(
+                id="j_phys.u05",
+                name="质量与密度",
+                order=1,
+                knowledge_points=[
+                    KnowledgePoint(
+                        id="j_phys.u05.t04.s1",
+                        atlas_kc_id="j_phys.u05.t04.s1",
+                        name="密度图像",
+                        type=KnowledgeType.CONCEPT,
+                        module_id="j_phys.u05",
+                    )
+                ],
+            )
+        ],
+    )
+    store.save(progress)
+    kmap = mastery_path.build_knowledge_map_for_path(
+        "j_phys_stage2_test",
+        learning_store=store,
+    )
+    jmath_bridges = [
+        b
+        for b in kmap.get("cross_subject_bridges") or []
+        if b.get("source_kc_id") == "j_phys.u05.t04.s1" and b.get("target_subject_id") == "j_math"
+    ]
+    assert len(jmath_bridges) >= 1
+    assert jmath_bridges[0]["target_pack_installed"] is False
+    assert int(jmath_bridges[0]["target_pack_size_bytes"] or 0) > 0

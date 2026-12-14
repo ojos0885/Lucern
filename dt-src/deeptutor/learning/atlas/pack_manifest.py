@@ -28,6 +28,17 @@ _XSS_PATTERN_RE = re.compile(
     re.IGNORECASE,
 )
 _EXECUTABLE_PY_EXTS: frozenset[str] = frozenset({".py", ".pyc", ".pyo", ".pyd", ".pyw"})
+_WINDOWS_RESERVED_STEMS: frozenset[str] = frozenset(
+    {
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        *(f"com{i}" for i in range(1, 10)),
+        *(f"lpt{i}" for i in range(1, 10)),
+    }
+)
+_MAX_SCAN_DECOMPRESSED_BYTES = 64 * 1024 * 1024
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 _APPROVED_OPEN_CORE_LICENSES: frozenset[str] = frozenset(
     {
@@ -230,8 +241,8 @@ def validate_safe_relative_path(
     raw = str(raw_path or "").strip()
     if not raw:
         raise PackPathError("Empty path is not allowed")
-    if "\x00" in raw:
-        raise PackPathError(f"NUL byte in path: {raw!r}")
+    if "\x00" in raw or any(ord(ch) < 32 for ch in raw):
+        raise PackPathError(f"Control character in path: {raw!r}")
     if raw.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", raw):
         raise PackPathError(f"Absolute path is forbidden: {raw!r}")
     if (
@@ -246,8 +257,19 @@ def validate_safe_relative_path(
     if not parts:
         raise PackPathError(f"Invalid empty relative path: {raw!r}")
 
-    if any(p.lower().endswith(tuple(_EXECUTABLE_PY_EXTS)) for p in parts):
-        raise PackPathError(f"Executable Python path is forbidden in curriculum packs: {raw!r}")
+    for part in parts:
+        if part in {".", ".."}:
+            continue
+        if part.endswith(".") or part.endswith(" "):
+            raise PackPathError(
+                f"Trailing dot or space in path component is forbidden (Windows normalization hazard): {raw!r}"
+            )
+        stripped = part.rstrip(". ").lower()
+        if stripped.endswith(tuple(_EXECUTABLE_PY_EXTS)):
+            raise PackPathError(f"Executable Python path is forbidden in curriculum packs: {raw!r}")
+        stem = stripped.split(".", 1)[0]
+        if stem in _WINDOWS_RESERVED_STEMS:
+            raise PackPathError(f"Reserved filesystem device name in path: {raw!r}")
 
     has_dotdot = any(p == ".." for p in parts)
     pack_resolved = pack_dir.resolve(strict=False)
@@ -880,9 +902,20 @@ def validate_pack_xss_and_sanitization(
                 elif lname.endswith((".json", ".jsonl", ".json.gz", ".jsonl.gz")):
                     try:
                         if lname.endswith(".gz"):
-                            with gzip.open(fpath, "rt", encoding="utf-8") as fh:
-                                raw_text = fh.read()
+                            with gzip.open(fpath, "rb") as fh:
+                                raw_bytes = fh.read(_MAX_SCAN_DECOMPRESSED_BYTES + 1)
+                            if len(raw_bytes) > _MAX_SCAN_DECOMPRESSED_BYTES:
+                                errors.append(
+                                    f"Decompressed data file exceeds safety limit ({_MAX_SCAN_DECOMPRESSED_BYTES} bytes): {rel}"
+                                )
+                                continue
+                            raw_text = raw_bytes.decode("utf-8")
                         else:
+                            if fpath.stat().st_size > _MAX_SCAN_DECOMPRESSED_BYTES:
+                                errors.append(
+                                    f"Data file exceeds safety limit ({_MAX_SCAN_DECOMPRESSED_BYTES} bytes): {rel}"
+                                )
+                                continue
                             raw_text = fpath.read_text(encoding="utf-8")
                     except (OSError, EOFError, UnicodeDecodeError) as exc:
                         errors.append(f"Unreadable data file {rel}: {exc}")
@@ -890,23 +923,36 @@ def validate_pack_xss_and_sanitization(
                     if _XSS_PATTERN_RE.search(raw_text):
                         errors.append(f"XSS payload detected in {rel}")
                         continue
-                    if "<svg" in raw_text.lower() and lname.endswith((".jsonl", ".jsonl.gz")):
-                        for line_idx, line in enumerate(raw_text.splitlines()):
-                            if "<svg" not in line.lower():
-                                continue
+                    needs_decoded_scan = ("\\u" in raw_text) or ("<svg" in raw_text.lower())
+                    if needs_decoded_scan:
+                        if lname.endswith((".json", ".json.gz")):
                             try:
-                                row = json.loads(line)
+                                parsed_obj = json.loads(raw_text)
                             except json.JSONDecodeError:
-                                continue
-                            if not isinstance(row, dict):
-                                continue
-                            for svg_key in ("diagram_svg", "svg_template", "svg"):
-                                svg_val = row.get(svg_key)
-                                if isinstance(svg_val, str) and svg_val.strip():
-                                    if _XSS_PATTERN_RE.search(svg_val):
+                                parsed_obj = None
+                            if parsed_obj is not None:
+                                for decoded_str in _iter_strings(parsed_obj):
+                                    if _XSS_PATTERN_RE.search(decoded_str):
+                                        errors.append(f"Decoded XSS payload detected in {rel}")
+                                        break
+                        else:
+                            for line_idx, line in enumerate(raw_text.splitlines()):
+                                if "\\u" not in line and "<svg" not in line.lower():
+                                    continue
+                                try:
+                                    row = json.loads(line)
+                                except json.JSONDecodeError:
+                                    continue
+                                found_xss = False
+                                for decoded_str in _iter_strings(row):
+                                    if _XSS_PATTERN_RE.search(decoded_str):
                                         errors.append(
-                                            f"Unsafe {svg_key} XSS payload in {rel} row {line_idx}"
+                                            f"Decoded XSS payload detected in {rel} row {line_idx}"
                                         )
+                                        found_xss = True
+                                        break
+                                if found_xss:
+                                    break
     return errors
 
 

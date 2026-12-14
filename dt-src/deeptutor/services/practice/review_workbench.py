@@ -572,6 +572,52 @@ def _resolve_multi_fsrs_weights(
     return result
 
 
+def clear_static_atlas_caches() -> None:
+    """Invalidate cached static atlas summaries & per-subject KC maps on pack mount/unmount."""
+    global _STATIC_ATLAS_SUMMARIES_CACHE
+    with _STATIC_ATLAS_SUMMARIES_LOCK:
+        _STATIC_ATLAS_SUMMARIES_CACHE = None
+        _STATIC_SUBJECT_KC_CF_CACHE.clear()
+
+
+def _resolve_mounted_subject_plan_path(subject_id: str) -> Path | None:
+    """Locate ``subjects/<sid>/curriculum_plan.json`` in mounted on-demand atlas packs without importing ``atlas/__init__.py``."""
+    sid = str(subject_id or "").strip()
+    if not sid or "/" in sid or "\\" in sid or ".." in sid:
+        return None
+    try:
+        from deeptutor.learning.atlas.pack_manager import get_default_packs_root
+
+        packs_root = get_default_packs_root()
+    except Exception:
+        return None
+    index_path = packs_root / "installed.json"
+    if not index_path.is_file():
+        return None
+    try:
+        raw = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    packs_map = raw.get("packs") if isinstance(raw.get("packs"), dict) else raw
+    rec = packs_map.get(sid) if isinstance(packs_map, dict) else None
+    if not isinstance(rec, dict):
+        return None
+    candidates: list[Path] = []
+    active_raw = str(rec.get("active_dir") or "").strip()
+    if active_raw:
+        candidates.append(Path(active_raw))
+    ver = str(rec.get("version") or "").strip()
+    if ver and "/" not in ver and "\\" not in ver and ".." not in ver:
+        candidates.append(packs_root / "packs" / sid / ver)
+    for base in candidates:
+        cand = base / "subjects" / sid / "curriculum_plan.json"
+        if cand.is_file():
+            return cand
+    return None
+
+
 def _get_static_subject_kc_cf_map(subject_id: str) -> dict[str, tuple[str, str, str]]:
     """Load `(subject_id, module_id, atlas_kc_id)` for ONE subject directly from JSON without importing `atlas/__init__.py`."""
     sid = str(subject_id or "").strip()
@@ -584,8 +630,9 @@ def _get_static_subject_kc_cf_map(subject_id: str) -> dict[str, tuple[str, str, 
 
     atlas_dir = Path(__file__).resolve().parents[2] / "learning" / "atlas"
     idx_path = atlas_dir / "stem_atlas_index.json"
-    plan_path = atlas_dir / "subjects" / sid / "curriculum_plan.json"
-    if idx_path.is_file():
+    mounted_plan = _resolve_mounted_subject_plan_path(sid)
+    plan_path = mounted_plan if mounted_plan is not None else (atlas_dir / "subjects" / sid / "curriculum_plan.json")
+    if mounted_plan is None and idx_path.is_file():
         try:
             idx = json.loads(idx_path.read_text(encoding="utf-8"))
             meta = (idx.get("subjects") or {}).get(sid)
@@ -669,8 +716,9 @@ def _get_static_atlas_summaries_fast() -> dict[str, dict[str, Any]]:
         for sid, meta in (idx.get("subjects") or {}).items():
             if not isinstance(meta, dict):
                 continue
+            mounted_plan = _resolve_mounted_subject_plan_path(str(sid))
             plan_rel = str(meta.get("curriculum_plan") or f"subjects/{sid}/curriculum_plan.json")
-            plan_path = atlas_dir / plan_rel
+            plan_path = mounted_plan if mounted_plan is not None else (atlas_dir / plan_rel)
             mods: list[dict[str, Any]] = []
             name_zh = str(meta.get("name_zh") or sid)
             name_en = str(meta.get("name_en") or sid)

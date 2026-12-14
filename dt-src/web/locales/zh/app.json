@@ -12551,5 +12551,9 @@
   "atlasPacks.bridge.downloadPrereqBtn": "一键下载《{{subject}}》",
   "atlasPacks.bridge.prereqReady": "《{{subject}}》课程包已就绪，跨科前置精讲已解锁。",
   "atlasPacks.progressPreservedNote": "卸载课程包绝不删除学习进度、FSRS 复习状态与错题本，重装可无损恢复。",
-  "atlasPacks.closeDrawer": "关闭课程包管理"
+  "atlasPacks.closeDrawer": "关闭课程包管理",
+  "atlasPacks.redownloadToResumeBtn": "重新下载课程包恢复学习 ({{size}})",
+  "atlasPacks.restoredMissingBannerTitle": "检测到 {{count}} 个备份恢复的课程包待补下",
+  "atlasPacks.restoredMissingBannerDesc": "备份已还原您的学习进度与课程清单，一键补下静态课程包即可无缝续学。",
+  "atlasPacks.restoredDownloadAllBtn": "一键补下全部课程包"
 }

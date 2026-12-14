@@ -378,4 +378,90 @@ describe("v1.2.5 On-Demand Atlas Packs UI", () => {
       ).toBeInTheDocument(),
     );
   });
+
+  it("CognitiveBandOnboardingStrip settles cleanly (not stuck spinning) when one concurrent install fails", async () => {
+    const base = makeCatalog();
+    const templatePack = base.packs![0];
+    mocks.fetchAtlasPackCatalog.mockResolvedValue({
+      ...base,
+      installed_count: 0,
+      packs: [
+        { ...templatePack, subject_id: "u_calc", installed: false },
+        { ...templatePack, subject_id: "u_linalg", installed: false },
+      ],
+    });
+    mocks.installAtlasPack.mockImplementation(async (sid: string) => {
+      if (sid === "u_linalg") {
+        throw new Error("Simulated 500");
+      }
+      return {
+        task_id: `task-${sid}`,
+        subject_id: sid,
+        target_version: "1.2.5",
+        status: "completed",
+        stage_message: "Ready",
+        downloaded_bytes: 1000,
+        total_bytes: 1000,
+        progress_pct: 100,
+        source_used: "r2",
+        error_code: null,
+        error_message: null,
+        started_at: 1,
+        updated_at: 2,
+      };
+    });
+
+    render(<CognitiveBandOnboardingStrip hideSkip lightweight />);
+    fireEvent.click(screen.getByTestId("cognitive-band-card-undergrad_exam"));
+
+    await waitFor(() => {
+      const bar = screen.getByTestId("onboarding-pack-prefetch-bar");
+      expect(bar.textContent).toContain("1/2");
+    });
+  });
+
+  it("useAtlasPackInstaller bounds consecutive poll errors instead of polling forever", async () => {
+    const { renderHook, act } = await import("@testing-library/react");
+    const { useAtlasPackInstaller } = await import(
+      "@/features/pedagogy/hooks/useAtlasPackInstaller"
+    );
+    const onTerminal = vi.fn();
+
+    mocks.installAtlasPack.mockResolvedValue({
+      task_id: "task-stuck",
+      subject_id: "u_calc",
+      target_version: "1.2.5",
+      status: "downloading",
+      stage_message: "Downloading",
+      downloaded_bytes: 100,
+      total_bytes: 1000,
+      progress_pct: 10,
+      source_used: "r2",
+      error_code: null,
+      error_message: null,
+      started_at: 1,
+      updated_at: 2,
+    });
+    mocks.fetchAtlasPackTask.mockRejectedValue(new Error("404 Task Lost"));
+
+    const { result } = renderHook(() =>
+      useAtlasPackInstaller({ pollIntervalMs: 10, onTaskTerminal: onTerminal }),
+    );
+
+    await act(async () => {
+      await result.current.startInstall("u_calc");
+    });
+
+    await waitFor(
+      () => {
+        expect(onTerminal).toHaveBeenCalledTimes(1);
+        expect(result.current.tasksBySubject.u_calc?.status).toBe("failed");
+        expect(result.current.tasksBySubject.u_calc?.error_code).toBe(
+          "poll_failed",
+        );
+      },
+      { timeout: 3000 },
+    );
+    expect(mocks.fetchAtlasPackTask).toHaveBeenCalledTimes(5);
+  });
 });
