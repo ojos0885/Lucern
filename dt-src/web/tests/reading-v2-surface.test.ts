@@ -170,7 +170,13 @@ test("Markdown heading markers stay anchorable but are visually hidden", () => {
   assert.match(textReader, /markerPrefix/);
   assert.match(textReader, /markerSuffix/);
   assert.match(textReader, /aria-hidden="true"/);
-  assert.match(textReader, /text-\[0px\]/);
+  // Both ends must retain the source text for offsets, stay silent for
+  // assistive tech, and occupy no space even if text size is overridden.
+  const hidden = [...textReader.matchAll(
+    /<span\s+aria-hidden="true"\s+className="inline-block size-0 overflow-hidden align-top"\s*>\s*\{(markerPrefix|markerSuffix)\}\s*<\/span>/g,
+  )];
+  assert.deepEqual(hidden.map(match => match[1]), ["markerPrefix", "markerSuffix"]);
+  assert.doesNotMatch(textReader, /text-\[(?:0|[1-9]|1[01])px\]/);
 });
 
 test("Immersive Reading speaks in collections and materials only", () => {

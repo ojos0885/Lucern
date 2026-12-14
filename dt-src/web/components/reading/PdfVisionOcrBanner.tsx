@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Tooltip from "@/shared/ui/Tooltip";
 import { Button } from "@/shared/ui/Button";
-import { CheckCircle2, Layers, Loader2, Scissors, Settings, Sparkles, Square, X } from "lucide-react";
+import { CheckCircle2, ScanText, Layers, Loader2, Scissors, Settings, Sparkles, Square, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   MAX_BATCH_VISION_OCR_PAGES,
@@ -35,6 +37,7 @@ export interface PdfVisionOcrBannerProps {
   onApplied?: (revision: number) => void;
   onEnableSnip?: () => void;
   onConnectModel?: () => void;
+  triggerSlot?: HTMLElement | null;
 }
 
 type BannerStatus =
@@ -59,9 +62,12 @@ export function PdfVisionOcrBanner({
   onApplied,
   onEnableSnip,
   onConnectModel,
+  triggerSlot,
 }: PdfVisionOcrBannerProps) {
   const { t, i18n } = useTranslation();
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(triggerSlot !== undefined);
+  const pageEpoch = useRef(0);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [runningSmart, setRunningSmart] = useState(false);
   const [runningBatch, setRunningBatch] = useState(false);
   const [confirmingBatch, setConfirmingBatch] = useState(false);
@@ -72,12 +78,19 @@ export function PdfVisionOcrBanner({
   const [previewOpen, setPreviewOpen] = useState(false);
   const pollTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  const resolvedWorkspace = workspaceId ?? activeWorkspaceId();
+  const hosted = triggerSlot !== undefined;
+  useLayoutEffect(() => {
     setStatus({ kind: "idle" });
     setConfirmingBatch(false);
     setPreviewMarkdown("");
     setPreviewOpen(false);
-  }, [materialId, locator]);
+    setRunningSmart(false);
+    if (hosted) setDismissed(true);
+    // The same page after A → B → A is still a different visit. Do not
+    // launch the vision fallback or apply stale output to the new page.
+    return () => { pageEpoch.current += 1; };
+  }, [materialId, locator, hosted, resolvedWorkspace]);
 
   useEffect(() => {
     return () => {
@@ -87,11 +100,10 @@ export function PdfVisionOcrBanner({
     };
   }, []);
 
-  const resolvedWorkspace = workspaceId ?? activeWorkspaceId();
-
   useEffect(() => {
     let live = true;
     setBgJob(null);
+    setOcrCaps(null);
     void getLocalOcrJob(materialId, resolvedWorkspace).then(job => {
       if (live) setBgJob(job);
     }).catch(() => { /* Show the local option only after an affirmative probe. */ });
@@ -114,9 +126,11 @@ export function PdfVisionOcrBanner({
       }
       return;
     }
+    let live = true;
     pollTimerRef.current = window.setInterval(() => {
       void getLocalOcrJob(materialId, resolvedWorkspace)
         .then((next) => {
+          if (!live) return;
           setBgJob(next);
           if (next.status === "completed") {
             setStatus({
@@ -142,6 +156,7 @@ export function PdfVisionOcrBanner({
         });
     }, 1200);
     return () => {
+      live = false;
       if (pollTimerRef.current !== null) {
         window.clearInterval(pollTimerRef.current);
         pollTimerRef.current = null;
@@ -151,7 +166,7 @@ export function PdfVisionOcrBanner({
 
   const pageFlagged = flaggedPages.includes(locator);
   const bgRunning = bgJob?.status === "running";
-  if (dismissed || (!pageFlagged && status.kind === "idle" && !bgRunning)) {
+  if ((!hosted && dismissed) || (!pageFlagged && status.kind === "idle" && !bgRunning)) {
     return null;
   }
 
@@ -192,6 +207,7 @@ export function PdfVisionOcrBanner({
    *    seamlessly falls through to Tier-2 Vision OCR in the same single click.
    */
   const handleSmartRepairPage = async () => {
+    const epoch = pageEpoch.current;
     setRunningSmart(true);
     setConfirmingBatch(false);
     setStatus({ kind: "idle" });
@@ -208,7 +224,9 @@ export function PdfVisionOcrBanner({
         healRes = null;
       }
 
-      if (healRes && healRes.ok && healRes.healed) {
+      if (pageEpoch.current !== epoch) return;
+      if (healRes?.ok && healRes.healed) {
+        if (healRes.locator !== locator) throw new Error(t("reader.tools.scanMismatch"));
         if (healRes.markdown?.trim()) {
           setPreviewMarkdown(healRes.markdown.trim());
         }
@@ -242,6 +260,8 @@ export function PdfVisionOcrBanner({
         { apply_to_store: true, language },
         resolvedWorkspace,
       );
+      if (pageEpoch.current !== epoch) return;
+      if (res.locator !== locator) throw new Error(t("reader.tools.scanMismatch"));
       if (res.vision_required) {
         setStatus({
           kind: "vision_required",
@@ -272,12 +292,13 @@ export function PdfVisionOcrBanner({
       });
       onApplied?.(res.revision);
     } catch (err) {
+      if (pageEpoch.current !== epoch) return;
       setStatus({
         kind: "error",
         message: err instanceof Error ? err.message : t("Visual OCR failed."),
       });
     } finally {
-      setRunningSmart(false);
+      if (pageEpoch.current === epoch) setRunningSmart(false);
     }
   };
 
@@ -374,24 +395,35 @@ export function PdfVisionOcrBanner({
     }
   };
 
+  const label = t("reader.tools.scanHint", { page: locator });
+  const trigger = triggerSlot && createPortal(
+    <Tooltip label={label} suppressed={!dismissed}>
+      <button type="button" ref={triggerRef} aria-label={label}
+        aria-expanded={!dismissed} data-testid="reader-recognition"
+        onClick={() => setDismissed(value => !value)}
+        className="inline-flex min-h-11 min-w-9 items-center justify-center gap-1 rounded-lg px-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground aria-expanded:text-primary pointer-coarse:min-w-11">
+        {busy || bgRunning ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden /> : <ScanText size={15} aria-hidden />}
+        <span className="hidden 2xl:inline">{t("reader.tools.scan")}</span>
+      </button>
+    </Tooltip>, triggerSlot,
+  );
+  if (dismissed) return trigger ?? null;
   return (
     <div
       data-testid="pdf-vision-ocr-banner"
       className="border-b border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)]"
     >
+      {trigger}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           <Sparkles size={13} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
           <span className="font-medium">
-            {t(
-              "Page {{page}} looks like a scan or complex formula — use Vision OCR on demand (zero background cost).",
-              { page: locator },
-            )}
+            {t("reader.tools.scanNotice")}
           </span>
           {offlineOcrUnlocked && (
             <span
               data-testid="pdf-vision-ocr-offline-ready"
-              className="inline-flex items-center gap-1 rounded-full border border-[#1e6f43]/30 bg-[#FAF8F5] px-2 py-0.5 text-xs font-medium text-[#1e6f43]"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-medium text-success"
             >
               <CheckCircle2 size={12} aria-hidden="true" />
               <span>
@@ -576,9 +608,9 @@ export function PdfVisionOcrBanner({
           <button
             type="button"
             data-testid="pdf-vision-ocr-dismiss-btn"
-            onClick={() => setDismissed(true)}
+            onClick={() => { setDismissed(true); triggerRef.current?.focus(); }}
             aria-label={t("Dismiss")}
-            className="rounded p-0.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+            className="inline-flex size-9 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground pointer-coarse:size-11"
           >
             <X size={12} />
           </button>

@@ -427,7 +427,7 @@ export default function OrganizedSessionList({
 
   if (entries.length === 0) {
     return (
-      <div className="px-3 py-2 text-[11px] text-muted-foreground/65">
+      <div className="px-3 py-2 text-sm text-muted-foreground">
         {emptyLabel ?? t("No conversations yet")}
       </div>
     );
@@ -875,7 +875,7 @@ export default function OrganizedSessionList({
           {/* Only while folded. An open group has its conversations on screen;
               counting them for the reader is a number that says nothing. */}
           {collapsed ? (
-            <span className="shrink-0 text-[10.5px] tabular-nums opacity-50">
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {entry.rows.length}
             </span>
           ) : null}

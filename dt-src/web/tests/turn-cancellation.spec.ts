@@ -1,8 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { TurnCancellation, pendingCancellation, type CancellationState } from "@/lib/turn-cancellation";
+import { localProfile } from "./fixtures/resolved-local-profile";
 import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
 
-beforeEach(() => { localStorage.clear(); updateRecoveryPrincipal({ enabled: false, authenticated: true }); });
+beforeEach(() => { localStorage.clear(); updateRecoveryPrincipal(localProfile); });
 
 it("waits for admission, deduplicates stop clicks, and retains intent after acceptance until DONE", async () => {
   const states: CancellationState[] = [];

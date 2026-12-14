@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { WarmSelect } from "@/shared/ui/WarmSelect";
 import { nativeJson } from "@/lib/native-json";
@@ -63,10 +64,13 @@ export function GoalGradedRoadmapPanel({ materialId, currentLocator, onJumpToLoc
     L4_mastery95: t("goalPlan.tier.L4.label"),
   };
   const choices = tiers.map(value => ({ value, label: labels[value] }));
-  return <section data-testid="goal-graded-roadmap-panel" className="space-y-3">
-    <button type="button" className="min-h-11 text-sm font-medium text-foreground"
+  return <section data-testid="goal-graded-roadmap-panel" className="space-y-3 border-t border-border pt-2">
+    <button type="button" className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-medium text-foreground hover:text-primary"
       data-testid="goal-plan-toggle-btn" aria-expanded={open} disabled={saving}
-      onClick={() => setOpen(!open)}>{t("Chapters and study target")}</button>
+      onClick={() => setOpen(!open)}>
+      {t("Chapters and study target")}
+      <ChevronDown size={15} className={open ? "rotate-180" : ""} aria-hidden />
+    </button>
     {open && <div className="space-y-3">
       {busy && <p role="status">{t("Loading...")}</p>}
       {error && <p role="alert">{error} <button type="button" onClick={() => setRetry(retry + 1)}>{t("Retry")}</button></p>}
@@ -84,14 +88,14 @@ export function GoalGradedRoadmapPanel({ materialId, currentLocator, onJumpToLoc
       <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
         {t("Exam date")}
         <input type="date" value={date} disabled={saving}
-          className="min-h-9 rounded-lg border border-border bg-card px-2 tabular-nums pointer-coarse:min-h-11"
+          className="min-h-11 rounded-lg border border-border bg-card px-2 tabular-nums"
           onChange={e => { setDate(e.target.value); setSaved(false); setSaveError(""); }} />
       </label>
       {saveError && <p role="alert" className="text-sm text-[var(--danger-text)]">{saveError}</p>}
       <button type="button" className="min-h-11 rounded-lg bg-primary px-3 text-sm text-primary-foreground"
         disabled={saving} onClick={() => void save()}>{saveError ? t("Retry") : t("Save")}</button>
       {saved && <span role="status">{t("Saved")}</span>}
-        <ol>{chapters.map(chapter => <li key={chapter.node_id}><button type="button" aria-current={currentLocator && currentLocator >= chapter.start_locator && currentLocator <= chapter.end_locator ? "location" : undefined} onClick={() => onJumpToLocator?.(chapter.start_locator)}>{chapter.title} · {chapter.start_locator}–{chapter.end_locator}</button></li>)}</ol>
+        <ol>{chapters.map(chapter => <li key={chapter.node_id}><button type="button" className="min-h-11 text-left text-sm hover:text-primary" aria-current={currentLocator && currentLocator >= chapter.start_locator && currentLocator <= chapter.end_locator ? "location" : undefined} onClick={() => onJumpToLocator?.(chapter.start_locator)}>{chapter.title} · {chapter.start_locator}–{chapter.end_locator}</button></li>)}</ol>
       </>}
     </div>}
   </section>;

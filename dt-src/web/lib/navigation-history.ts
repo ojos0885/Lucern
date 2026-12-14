@@ -594,6 +594,9 @@ export function resolveFallbackBackHref(pathname: string): string | null {
   if (masterySession) return `/learning/mastery/${masterySession[1]}`;
   if (/^\/learning\/mastery\/[^/]+/.test(clean)) return "/learning/mastery";
 
+  const courseStudy = /^\/learning\/study\/([A-Za-z0-9_-]+)$/.exec(clean);
+  if (courseStudy) return `/courses/${courseStudy[1]}`;
+
   const readingSession = /^\/learning\/reading\/([^/]+)\/sessions\/.+/.exec(clean);
   if (
     readingSession &&
@@ -621,6 +624,7 @@ export function resolveFallbackBackHref(pathname: string): string | null {
 export function resolveRouteLabelKey(pathname: string): string {
   const clean = normalizePathname(pathname);
   if (clean === "/chat" || clean.startsWith("/chat/")) return "Chat";
+  if (clean.startsWith("/learning/study/")) return "study.enter";
   if (clean.startsWith("/learning/reading")) return "Immersive Reading";
   if (clean.startsWith("/learning/practice")) return "Practice";
   if (clean.startsWith("/learning/mastery")) return "Mastery Path";

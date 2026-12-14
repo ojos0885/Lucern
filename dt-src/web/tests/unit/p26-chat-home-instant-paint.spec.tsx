@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initI18n } from "@/i18n/init";
 import type { ChatState } from "@/features/chat/ChatStateAdapter";
 import { invalidateLLMOptionsCache, listLLMOptions } from "@/lib/llm-options";
+import { localProfile } from "../fixtures/resolved-local-profile";
+import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
 import { writePrincipalLocal } from "@/lib/principal-storage";
 import { useLLMOptions } from "@/hooks/useLLMOptions";
 
@@ -254,6 +256,7 @@ function makeResponse(payload: unknown): Response {
 describe("P2.6 /chat instant home paint & beige/capsule removal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    updateRecoveryPrincipal(localProfile);
     invalidateLLMOptionsCache();
     fixture.deferLlmOptions = true;
     fixture.isServerRender = false;

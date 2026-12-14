@@ -240,6 +240,10 @@
     --dt-color-success: var(--success);
     --dt-color-citation-mark: #FFDD00;
     --dt-color-citation-mark-wash: rgba(255, 221, 0, 0.5);
+    --dt-color-reader-sepia-paper: #f4ecd8;
+    --dt-color-reader-sepia-ink: #473c2c;
+    --dt-color-reader-night-paper: #16181d;
+    --dt-color-reader-night-ink: #e8e5df;
     --dt-text-display: 24px;
     --dt-leading-display: 32px;
     --dt-weight-display: 600;
@@ -270,6 +274,12 @@
     --dt-text-reading: 17px;
     --dt-leading-reading: 1.75;
     --dt-weight-reading: 400;
+    --dt-text-reading-serif: 18px;
+    --dt-leading-reading-serif: 1.75;
+    --dt-weight-reading-serif: 400;
+    --dt-text-lesson-section: 20px;
+    --dt-leading-lesson-section: 28px;
+    --dt-weight-lesson-section: 600;
     --dt-text-reading-h1: 1.28em;
     --dt-leading-reading-h1: 1.32;
     --dt-weight-reading-h1: 600;

@@ -73,6 +73,10 @@ class CourseResourceNotFoundError(Exception):
     pass
 
 
+class SyllabusConflictError(Exception):
+    """A syllabus was edited while a proposal was being reviewed."""
+
+
 class SyllabusUnitNotFoundError(Exception):
     pass
 
@@ -516,6 +520,8 @@ class CourseService:
         self,
         course_id: str,
         units: list[dict[str, object]],
+        *,
+        expected_units: list[SyllabusUnit] | None = None,
     ) -> StudyCourse:
         """Replace the syllabus wholesale.
 
@@ -530,6 +536,8 @@ class CourseService:
             course = next((item for item in courses if item.id == target), None)
             if course is None:
                 raise CourseNotFoundError(target)
+            if expected_units is not None and course.syllabus != expected_units:
+                raise SyllabusConflictError(target)
             course.syllabus = _parse_syllabus(units)
             course.updated_at = time.time()
             self._save(courses)

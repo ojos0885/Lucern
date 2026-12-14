@@ -95,15 +95,16 @@ it('applies and persists learning text size, spacing, and reset immediately as m
   try {
     await mount()
     applied.mockClear()
+    expect(screen.getByRole('button', { name: /System/ }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('slider', { name: 'Learning text size' }).getAttribute('aria-valuetext')).toBe('110%')
+    expect(screen.getByRole('radio', { name: 'Compact' }).getAttribute('aria-checked')).toBe('true')
     await act(async () => {
-      fireEvent.change(screen.getByLabelText('Learning text size'), {
-        target: { value: '150' },
+      fireEvent.change(screen.getByRole('slider', { name: 'Learning text size' }), {
+        target: { value: '4' },
       })
     })
     await act(async () => {
-      fireEvent.change(screen.getByLabelText('Learning line spacing'), {
-        target: { value: 'relaxed' },
-      })
+      fireEvent.click(screen.getByRole('radio', { name: 'Relaxed' }))
     })
     expect(
       screen.getByTestId('learning-text-preview').style.getPropertyValue('--learning-font-scale')
@@ -131,13 +132,29 @@ it('does not dirty the catalog draft when an immediate UI write fails', async ()
   await mount()
   failApply = true
   await act(async () => {
-    fireEvent.change(screen.getByLabelText('Learning text size'), {
-      target: { value: '150' },
+    fireEvent.change(screen.getByRole('slider', { name: 'Learning text size' }), {
+      target: { value: '4' },
     })
   })
   await waitFor(() => expect(uiWrites()).toHaveLength(1))
   expect(live.content_font_scale).toBe(110)
   expect(settings.hasUnsavedChanges).toBe(false)
+  expect(screen.getByRole('alert').textContent).toContain('settings.studyPreview.unsaved')
+  failApply = false
+  await act(async () => { await settings.updateContentLineSpacing('normal') })
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Retry' })) })
+  await waitFor(() => expect(live.content_font_scale).toBe(150))
+  expect(JSON.parse(uiWrites()[2][1].body)).toEqual({ content_font_scale: 150 })
+  expect(screen.queryByText('settings.studyPreview.unsaved')).toBeNull()
+})
+it('never retries an unsaved preference under a new owner', async () => {
+  await mount()
+  failApply = true
+  await act(async () => { await settings.updateContentFontScale(150) })
+  expect(settings.retryLearningText).toBeDefined()
+  await act(async () => { switchAccount('next') })
+  await waitFor(() => expect(settings.retryLearningText).toBeUndefined())
+  expect(uiWrites()).toHaveLength(1)
 })
 it('omits unknown display values after a failed load', async () => {
   failLoad = true
@@ -257,7 +274,7 @@ it.each([false, true])(
   }
 )
 
-it.each(['single-user', 'user:alice'])(
+it.each(['local:personal', 'user:alice'])(
   'restarts a cold full settings load when %s resolves',
   async owner => {
     let finishInitial!: (value: unknown) => void
@@ -289,7 +306,7 @@ it.each(['single-user', 'user:alice'])(
     await waitFor(() => expect(fullReads).toBe(1))
     expect(settings.settingsLoading).toBe(true)
     act(() => {
-      if (owner === 'single-user') updateRecoveryPrincipal({ enabled: false, authenticated: true })
+      if (owner === 'local:personal') updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: 'personal' })
       else switchAccount('alice')
     })
     await waitFor(() => expect(fullReads).toBe(2))

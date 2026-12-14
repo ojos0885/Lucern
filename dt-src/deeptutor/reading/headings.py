@@ -32,9 +32,12 @@ from collections import Counter
 import logging
 import math
 import re
-from typing import Any, Iterable
+from typing import TYPE_CHECKING, Any, Iterable
 
 from deeptutor.reading.models import OutlineEntry
+
+if TYPE_CHECKING:
+    from deeptutor.services.pdf_backend.types import TextLine
 
 logger = logging.getLogger(__name__)
 
@@ -131,22 +134,22 @@ def _join_cjk(text: str) -> str:
     return _CJK_GAP.sub("", text)
 
 
+def outline_lines(visible_lines: Iterable[TextLine]) -> list[tuple[str, float]]:
+    """Keep only the text and type sizes required by the chapter detector."""
+    return [(text, line.max_font_size) for line in visible_lines if (text := _clean(line.text))]
+
+
 def _page_lines(doc: object) -> list[list[tuple[str, float]]]:
     """Return each visible line and its largest span size in physical points."""
     pages: list[list[tuple[str, float]]] = []
     for page in doc:  # type: ignore[union-attr]
-        lines: list[tuple[str, float]] = []
         try:
             visible_lines = page.text_lines()
         except Exception:  # a malformed page must not lose the whole book
             logger.debug("PDF page text extraction failed; skipping page", exc_info=True)
             pages.append([])
             continue
-        for line in visible_lines:
-            text = _clean(line.text)
-            if text:
-                lines.append((text, line.max_font_size))
-        pages.append(lines)
+        pages.append(outline_lines(visible_lines))
     return pages
 
 
@@ -183,7 +186,11 @@ def derive_pdf_outline(doc: object) -> tuple[OutlineEntry, ...]:
     Returns an empty tuple when the document does not look like it prints
     numbered chapters (fewer than three chapter headings, or no text layer).
     """
-    pages = _page_lines(doc)
+    return derive_outline_from_lines(_page_lines(doc))
+
+
+def derive_outline_from_lines(pages: list[list[tuple[str, float]]]) -> tuple[OutlineEntry, ...]:
+    """Recover a printed outline without reopening pages already read during import."""
     body = _body_size(pages)
     if body <= 0:
         return ()
@@ -293,7 +300,7 @@ def _outline_rows(raw: list[tuple[int, str, int]]) -> tuple[OutlineEntry, ...]:
     )
 
 
-__all__ = ["derive_pdf_outline", "derive_indexed_outline"]
+__all__ = ["derive_pdf_outline", "derive_indexed_outline", "derive_outline_from_lines", "outline_lines"]
 
 
 MAX_CHAPTER_NODES = 36

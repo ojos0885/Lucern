@@ -23,7 +23,7 @@ const OWN_CHROME_PATTERNS = [
   /^\/learning\/video-browser(\/|$)/,
 ];
 
-export default function ContextFeatureGuide({ path }: { path: string }) {
+export default function ContextFeatureGuide({ path, inline = false }: { path: string; inline?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const dialogId = useId();
@@ -61,7 +61,7 @@ export default function ContextFeatureGuide({ path }: { path: string }) {
     <div
       data-context-guide
       className={
-        offersGuideSlot
+        offersGuideSlot || inline
           ? 'inline-flex items-center'
           : `flex min-h-11 items-center justify-end border-b border-border/50 px-3 sm:px-6${
               hasPageChrome ? ' md:hidden' : ''
@@ -84,7 +84,9 @@ export default function ContextFeatureGuide({ path }: { path: string }) {
             aria-controls={dialogId}
             onClick={() => setOpen((value) => !value)}
             className={
-              offersGuideSlot
+              inline
+                ? 'inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted'
+                : offersGuideSlot
                 ? `dt-studio-header-btn ${open ? 'bg-[var(--accent)] text-[var(--primary)]' : ''}`
                 : `inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
                     open

@@ -17,6 +17,10 @@ colors:
   success: '#1e6f43'
   citation-mark: '#FFDD00'
   citation-mark-wash: rgba(255, 221, 0, 0.5)
+  reader-sepia-paper: '#f4ecd8'
+  reader-sepia-ink: '#473c2c'
+  reader-night-paper: '#16181d'
+  reader-night-ink: '#e8e5df'
 typography:
   display:
     fontFamily: Geist
@@ -68,6 +72,16 @@ typography:
     fontSize: 17px
     fontWeight: 400
     lineHeight: '1.75'
+  reading-serif:
+    fontFamily: Lora
+    fontSize: 18px
+    fontWeight: 400
+    lineHeight: '1.75'
+  lesson-section:
+    fontFamily: Geist
+    fontSize: 20px
+    fontWeight: 600
+    lineHeight: 28px
   reading-h1:
     fontFamily: Geist
     fontSize: 1.28em
@@ -346,7 +360,7 @@ front matter 的 themes/colorAliases/motion 是 DeepTutor 扩展字段，不直�
 ## Typography
 
 沿用 Geist/Lora 与现有中文回退字体。界面正文14px/22px；辅助说明12px/18px；
-学习内容17px/1.75。阅读器已有字号、行宽和字体偏好，优先保留用户选择。
+学习内容17px/1.75，题型课选用衬线时以18px/1.75起排。阅读器已有字号、行宽和字体偏好，优先保留用户选择。
 紧凑工具与长文使用不同语义字号；重要错误和阶段不能使用 micro 档。
 
 长文统一使用 readingLayout 的行宽与纵向节奏；普通 Markdown 与数学富文本使用相同规则。

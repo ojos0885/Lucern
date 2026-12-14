@@ -73,3 +73,19 @@ it.each([false, true])('hydrates a direct settings entry without the workspace s
     resetStudioChromeForTest()
   }
 })
+
+it.each([true, false])('detects the native titlebar on a direct settings load (overlay %s)', overlay => {
+  resetStudioChromeForTest()
+  const setTitleBarTheme = vi.fn()
+  vi.stubGlobal('deeptutorDesktop', { hasTitleBarOverlay: overlay, setTitleBarTheme })
+  try {
+    const { container } = render(<SettingsMain>Appearance</SettingsMain>)
+    expect(container.querySelector('[data-desktop-titlebar="true"]')).toBeInTheDocument()
+    expect(document.documentElement.dataset.desktopShell).toBe('true')
+    expect(document.documentElement.dataset.desktopOverlay).toBe(overlay ? 'true' : undefined)
+    expect(setTitleBarTheme).toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+    resetStudioChromeForTest()
+  }
+})

@@ -662,6 +662,19 @@ describe("P2.5 Track T1 — PdfDocumentView resize jitter & fallbackNotice", () 
     expect(pageOne().style.width).toBe("612px");
   });
 
+  it("opens and resumes a page without implying a citation has failed", async () => {
+    const view = await openDocumentView();
+    for (const locator of [1, 2]) {
+      view.rerender(
+        <PdfDocumentView {...view.props} jump={{ locator, nonce: locator }} />,
+      );
+      await act(async () => {
+        await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
+      });
+      expect(screen.queryByTestId("pdf-anchor-fallback-notice")).toBeNull();
+    }
+  });
+
   it("renders fallbackNotice outside scroll flow and auto-clears on page change or 4500ms timeout", async () => {
     const view = await openDocumentView();
 

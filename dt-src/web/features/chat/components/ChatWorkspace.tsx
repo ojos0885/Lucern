@@ -20,6 +20,7 @@ import {
 
 import { useChatWorkspaces } from "@/hooks/useChatWorkspaces";
 import { useComposerResources } from "@/hooks/useComposerResources";
+import { useHasStudyHistory } from "@/features/course-study/pointer";
 import { useActiveWorkspaceId } from "@/hooks/useActiveWorkspaceId";
 import dynamic from "next/dynamic";
 const TaskWaitStatus = dynamic(() => import("@/components/activity/TaskWaitStatus").then(module => module.TaskWaitStatus));
@@ -1019,8 +1020,12 @@ export default function ChatWorkspace() {
   useSetupSync(state.messages);
   const hasMessages = state.messages.length > 0;
   const composerPetEnabled = useComposerPetEnabled();
-  const wizardActive =
-    !hasMessages && needsModelSetup && wizardDismissedSignal !== wizardReopenSignal;
+  // Opening an offline course is enough to leave first-run mode. Explicit
+  // setup and attempts to ask the model still open the full wizard.
+  const returningStudent = useHasStudyHistory(requestedWorkspaceId ?? "");
+  const wizardDismissed = wizardDismissedSignal === wizardReopenSignal ||
+    (returningStudent && wizardReopenSignal === 0);
+  const wizardActive = !hasMessages && needsModelSetup && !wizardDismissed;
 
   useIsomorphicLayoutEffect(() => {
     setFullscreenOnboarding(wizardActive);
@@ -3198,9 +3203,10 @@ export default function ChatWorkspace() {
                     showReadingHistory
                     llmOptionsReady={!llmOptionsLoading}
                     wizardReopenSignal={wizardReopenSignal}
-                    wizardDismissed={wizardDismissedSignal === wizardReopenSignal}
+                    returningStudent={returningStudent}
+                    wizardDismissed={wizardDismissed}
                     onDismissWizard={() => setWizardDismissedSignal(wizardReopenSignal)}
-                    onReopenWizard={() => setWizardDismissedSignal(null)}
+                    onReopenWizard={() => setWizardReopenSignal(n => n + 1)}
                     onModelReady={() => {
                       setWizardDismissedSignal(wizardReopenSignal);
                       void refreshLLMOptions({ force: true });
@@ -3545,7 +3551,7 @@ export default function ChatWorkspace() {
               {!hasMessages && !sessionLoading && !sessionLoadFailed ? (
                 <>
                   {!wizardActive && needsModelSetup ? (
-                    <HomeWarmHero
+                    !returningStudent && <HomeWarmHero
                       mode={
                         heroGuidanceMode ??
                         (guidancePolicy?.chat_default_mode === "guided_flexible"

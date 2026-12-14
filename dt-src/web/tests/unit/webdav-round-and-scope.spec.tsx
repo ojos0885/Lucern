@@ -144,7 +144,11 @@ describe("WebDAV scope, round receipt and visible outcome", () => {
     const view = render(<TopbarSyncStatusPill />);
     const button = await screen.findByTestId(pill);
     expect(button).toHaveTextContent("syncStatus.incomplete");
-    expect(button.title).toContain("pull");
+    expect(button).not.toHaveAttribute("title");
+    expect(button).toHaveAccessibleName(/pull/);
+    fireEvent.focus(button);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("pull");
+    fireEvent.blur(button);
     fireEvent.click(button);
     await waitFor(() => expect(button).toHaveTextContent("syncStatus.syncFailed"));
     expect(events).not.toHaveBeenCalled();

@@ -99,7 +99,7 @@ export function FigurePickerPopover({
 }: FigurePickerPopoverProps) {
   const { t } = useTranslation();
   const [stripOpen, setStripOpen] = useState(false);
-  const strip = useOverlayFocus<HTMLDivElement>(stripOpen, () => setStripOpen(false));
+  const { root: stripRef } = useOverlayFocus<HTMLDivElement>(stripOpen, () => setStripOpen(false));
 
   const tier = getFigureConfidenceTier(figureCrop);
   const candidates = useMemo(
@@ -192,7 +192,7 @@ export function FigurePickerPopover({
 
         {stripOpen && candidates.length > 0 ? (
           <div
-            ref={strip.root}
+            ref={stripRef}
             className="ks-fig-strip-popover"
             role="region"
             aria-label={t("knowledgeSheet.figureCandidatesRegionAria", {
@@ -270,7 +270,7 @@ export function FigurePickerPopover({
 
         {stripOpen ? (
           <div
-            ref={strip.root}
+            ref={stripRef}
             className="ks-fig-strip-popover"
             role="region"
             aria-label={t("knowledgeSheet.figureCandidatesRegionAria", {
@@ -329,21 +329,22 @@ export function FigurePickerPopover({
         data-testid={`ks-fig-picker-${nodeId}`}
         data-fig-tier="none"
       >
-        <button
-          type="button"
-          className="ks-fig-manual-btn"
-          data-testid={`ks-fig-manual-btn-${nodeId}`}
-          title={t("knowledgeSheet.manualReason")}
-          onClick={() => onOpenManualCrop(resolvedLocator)}
-        >
-          <Scissors size={12} aria-hidden="true" />
-          <span>
-            {t("knowledgeSheet.cropFromPage", {
-              page: resolvedLocator,
-              defaultValue: `从第 ${resolvedLocator} 页框选插图`,
-            })}
-          </span>
-        </button>
+        <Tooltip label={t("knowledgeSheet.manualReason")}>
+          <button
+            type="button"
+            className="ks-fig-manual-btn"
+            data-testid={`ks-fig-manual-btn-${nodeId}`}
+            onClick={() => onOpenManualCrop(resolvedLocator)}
+          >
+            <Scissors size={12} aria-hidden="true" />
+            <span>
+              {t("knowledgeSheet.cropFromPage", {
+                page: resolvedLocator,
+                defaultValue: `从第 ${resolvedLocator} 页框选插图`,
+              })}
+            </span>
+          </button>
+        </Tooltip>
       </div>
     );
   }

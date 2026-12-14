@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from deeptutor.api.contracts.responses import courses as courses_responses
+from deeptutor.api.routers.course_study import router as study_router
 from deeptutor.services.courses import (
     COURSE_COLORS,
     CourseNameConflictError,
@@ -22,6 +23,7 @@ from deeptutor.services.session import get_session_store
 from deeptutor.services.session.organization import list_all_sessions_snapshot
 
 router = APIRouter()
+router.include_router(study_router)
 
 
 class CreateCourseRequest(BaseModel):

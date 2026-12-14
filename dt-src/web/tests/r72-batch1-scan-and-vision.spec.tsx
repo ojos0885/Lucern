@@ -225,7 +225,7 @@ describe("R72 Batch 1 — Scanned PDF Banner & Vision Bridge Fallback", () => {
       visionMocks.getLocalOcrJob.mockResolvedValue({ local_ocr_available: false });
       visionMocks.runPageFormulaHeal.mockResolvedValue({ ok: true, healed: false });
       visionMocks.runPageVisionOcr.mockResolvedValue({
-        ok: true, applied: true, revision: 2, markdown: "Recovered OCR text",
+        ok: true, locator: 1, applied: true, revision: 2, markdown: "Recovered OCR text",
       });
 
       render(<ReaderPane onClose={() => {}} />);

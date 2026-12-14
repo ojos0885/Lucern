@@ -667,7 +667,6 @@ function ScopedRoiMatrix({
                           <button
                             type="button"
                             data-testid={`roi-provenance-btn-${kc.kc_id}`}
-                            title={t("examHeatmap.evidence.records")}
                             onClick={() => setProvenanceId(kc.kc_id)}
                             className={`inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-[12px] font-medium transition-[border-color,color,transform] hover:border-[var(--primary)] hover:text-[var(--primary)] active:scale-[0.97] ${
                               stats.totalEvCount > 0

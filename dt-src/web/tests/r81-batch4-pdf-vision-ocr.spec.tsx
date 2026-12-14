@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const visionOcrMocks = vi.hoisted(() => ({
@@ -151,6 +151,44 @@ describe("R81 Batch 4 — Lazy PDF Vision OCR Banner & Simplified Parsing Settin
     });
     expect(await screen.findByTestId("pdf-vision-ocr-cached-badge")).toBeTruthy();
     expect(onApplied).toHaveBeenCalledWith(3);
+  });
+
+  it.each(["repair", "vision"])("ignores delayed %s after navigating 33 → 34 → 33", async (stage) => {
+    let finish!: (result: unknown) => void;
+    const delay = new Promise(resolve => { finish = resolve; });
+    const request = stage === "repair" ? visionOcrMocks.runPageFormulaHeal : visionOcrMocks.runPageVisionOcr;
+    request.mockReturnValueOnce(delay);
+    const onApplied = vi.fn();
+    const view = (locator: number) => (
+      <PdfVisionOcrBanner materialId="slides" locator={locator} unitCount={61}
+        flaggedPages={[33, 34]} onApplied={onApplied} />
+    );
+    const { rerender } = render(view(33));
+    fireEvent.click(screen.getByTestId("pdf-vision-ocr-page-btn"));
+    await waitFor(() => expect(request).toHaveBeenCalledOnce());
+    rerender(view(34));
+    rerender(view(33));
+    await act(async () => {
+      finish({ locator: 33, ok: true, healed: false, applied: true, revision: 11, markdown: "late result" });
+      await delay;
+    });
+    expect(onApplied).not.toHaveBeenCalled();
+    if (stage === "repair") expect(visionOcrMocks.runPageVisionOcr).not.toHaveBeenCalled();
+    expect(screen.queryByText("late result")).toBeNull();
+    expect(screen.getByTestId("pdf-vision-ocr-page-btn")).not.toHaveProperty("disabled", true);
+  });
+
+  it("refuses to preview a successful repair for a different page", async () => {
+    const onApplied = vi.fn();
+    visionOcrMocks.runPageFormulaHeal.mockResolvedValueOnce({
+      ok: true, healed: true, applied: true, locator: 34, revision: 9, markdown: "page 34",
+    });
+    render(<PdfVisionOcrBanner materialId="slides" locator={33} unitCount={61}
+      flaggedPages={[33]} onApplied={onApplied} />);
+    fireEvent.click(screen.getByTestId("pdf-vision-ocr-page-btn"));
+    expect(await screen.findByText(/reader\.tools\.scanMismatch/)).toBeTruthy();
+    expect(onApplied).not.toHaveBeenCalled();
+    expect(visionOcrMocks.runPageVisionOcr).not.toHaveBeenCalled();
   });
 
   it("offers inline model connection when no vision model is configured", async () => {

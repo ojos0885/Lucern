@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ReviewHome } from "@/components/learning/practice/ReviewHome";
+import { createBriefSession } from "@/components/reading/workspace/brief-session";
 import { ReadingActiveBriefCard } from "@/components/reading/workspace/ReadingActiveBriefCard";
 import { initI18n } from "@/i18n/init";
 import * as practiceApi from "@/lib/practice-api";
@@ -211,6 +212,50 @@ it("keeps a pending reading checkpoint attached to the page that was answered", 
   await act(async () => finishSync());
   expect(closedLoopApi.completeReadingUnitCheckpoint).toHaveBeenCalledTimes(1);
   expect(screen.queryByTestId("reading-unit-checkpoint-synced")).toBeNull();
+});
+
+it("keeps a single margin and guide during PDF restoration and backtracking", () => {
+  const session = createBriefSession();
+  const view = (locator: number) => (
+    <ReadingActiveBriefCard materialId="slides" locator={locator} revision={1} session={session} />
+  );
+  const { rerender } = render(view(1));
+  for (const page of [33, 34, 33]) {
+    rerender(view(page));
+    expect(screen.getAllByTestId("reading-active-brief-trigger")).toHaveLength(1);
+  }
+});
+
+it("retains a late brief and its answer only in the source revision and page that requested them", async () => {
+  const api = vi.mocked(closedLoopApi.generateReadingActiveBrief);
+  const fixture = await api({ material_id: "b2c3d4e5f6a12345" });
+  api.mockClear();
+  let finish!: (result: typeof fixture) => void;
+  api.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const card = (page: number, revision = 1) => (
+    <ReadingActiveBriefCard materialId={fixture.material_id} locator={page} revision={revision} />
+  );
+  const { rerender } = render(card(33));
+  fireEvent.click(screen.getByTestId("reading-active-brief-trigger"));
+  rerender(card(34));
+  await act(async () => finish({ ...fixture, locator: 33 }));
+  expect(screen.queryByText(/det\(A\) != 0/)).toBeNull();
+  rerender(card(33));
+  fireEvent.click(await screen.findByTestId("reading-brief-option-A"));
+  await screen.findByTestId("reading-unit-checkpoint-synced");
+  rerender(card(33, 2));
+  expect(screen.queryByTestId("reading-brief-gate-verdict")).toBeNull();
+  rerender(card(33));
+  expect(screen.getByTestId("reading-brief-gate-verdict")).toBeVisible();
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(closedLoopApi.commitMicroCheck).toHaveBeenCalledTimes(1);
+});
+
+it("rejects a successfully returned brief with a different page identity", async () => {
+  render(<ReadingActiveBriefCard materialId="b2c3d4e5f6a12345" locator={34} />);
+  fireEvent.click(screen.getByTestId("reading-active-brief-trigger"));
+  await screen.findByRole("alert");
+  expect(screen.queryByTestId("reading-brief-gate")).toBeNull();
 });
 
 it("does not sync local feedback when a reading gate answer could not be saved", async () => {

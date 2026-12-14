@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { recoveryPrincipal, RECOVERY_PRINCIPAL_CHANGED } from "@/lib/recovery-principal";
 import {
   DEFAULT_LEARNING_DISPLAY,
@@ -43,6 +43,9 @@ import {
   defaultCatalog,
 } from "./settings-model";
 import type { useSettingsState } from "./settings-state";
+
+const studyFields = ["content_font_scale", "content_line_spacing", "prose_font"] as const;
+type StudyField = (typeof studyFields)[number];
 
 export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>) {
   const {
@@ -401,6 +404,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
     pendingThemeOriginRef, serverThemeLoadedRef, setLanguage, setProseFont, setResponseLanguage,
     setSystemDarkTheme, setSystemLightTheme, setTheme, systemPairRef,
   ]);
+  const [unsavedText, setUnsavedText] = useState<StudyField[]>([]);
   const persistUiImmediatePatch = useCallback(
     async (patch: Partial<UiSettings>) => {
       const sanitized: Partial<UiSettings> = { ...patch };
@@ -494,7 +498,19 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
         syncPendingKeys();
       }
 
+      const generation = settingsGenerationRef.current;
       const result = await persistUiImmediate(sanitized as Record<string, unknown>);
+      if (result.aborted || generation !== settingsGenerationRef.current) return;
+      // The write queue serializes deltas. A successful change to line spacing
+      // cannot acknowledge a separate failed size or font-family change.
+      const touched = studyFields.filter(key => sanitized[key] !== undefined);
+      if (touched.length) {
+        setUnsavedText(previous => {
+          const remaining = previous.filter(key => !touched.includes(key));
+          if (!result.ok) return [...remaining, ...touched];
+          return remaining.length === previous.length ? previous : remaining;
+        });
+      }
       if (result.ok && result.data) {
         if (
           !serverDisplayLoadedRef.current &&
@@ -516,7 +532,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
         }
       }
     },
-    [displayOwnerRef, effectiveCodeBlockShowLineNumbers, effectiveCodeBlockTheme, effectiveCodeBlockWrapLongLines, extensionsRef, learningDisplay.content_font_scale, learningDisplay.content_line_spacing, pendingRef, pendingThemeOriginRef, serverDisplayLoadedRef, serverThemeLoadedRef, setCodeBlockShowLineNumbers, setCodeBlockTheme, setCodeBlockWrapLongLines, setLanguage, setLearningDisplay, setLocalCodeBlock, setProseFont, setResponseLanguage, setSystemDarkTheme, setSystemLightTheme, setTheme, syncPendingKeys, systemPairRef],
+    [settingsGenerationRef, displayOwnerRef, effectiveCodeBlockShowLineNumbers, effectiveCodeBlockTheme, effectiveCodeBlockWrapLongLines, extensionsRef, learningDisplay.content_font_scale, learningDisplay.content_line_spacing, pendingRef, pendingThemeOriginRef, serverDisplayLoadedRef, serverThemeLoadedRef, setCodeBlockShowLineNumbers, setCodeBlockTheme, setCodeBlockWrapLongLines, setLanguage, setLearningDisplay, setLocalCodeBlock, setProseFont, setResponseLanguage, setSystemDarkTheme, setSystemLightTheme, setTheme, syncPendingKeys, systemPairRef],
   );
   stageUiRef.current = persistUiImmediatePatch;
   const updateTheme = useCallback(
@@ -570,6 +586,12 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
       persistUiImmediatePatch({ content_line_spacing }),
     [persistUiImmediatePatch],
   );
+  const retryLearningText = useMemo(() => {
+    if (!unsavedText.length) return undefined;
+    return () => persistUiImmediatePatch(Object.fromEntries(
+      unsavedText.map(key => [key, liveUi[key]]),
+    ));
+  }, [liveUi, persistUiImmediatePatch, unsavedText]);
   const resetLearningText = useCallback(
     async () => persistUiImmediatePatch(DEFAULT_LEARNING_DISPLAY),
     [persistUiImmediatePatch],
@@ -577,6 +599,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
   useEffect(() => {
     const onBoundary = () => {
       settingsGenerationRef.current += 1;
+      setUnsavedText([]);
       setApplying(false);
       setSaving(false);
       const owner = recoveryPrincipal();
@@ -649,6 +672,7 @@ export function useAppearanceSettings(state: ReturnType<typeof useSettingsState>
     updateContentFontScale,
     updateContentLineSpacing,
     resetLearningText,
+    retryLearningText,
     editedUi,
   };
 }

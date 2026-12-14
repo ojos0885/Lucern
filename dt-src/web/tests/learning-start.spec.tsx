@@ -9,8 +9,14 @@ import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
 import { act } from "@testing-library/react";
 vi.mock("@/lib/api", () => ({ apiFetch: vi.fn(), apiUrl: (path: string) => path }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string, values?: Record<string, unknown>) => key.replace(/{{(\w+)}}/g, (_, name) => String(values?.[name] ?? name)) }) }));
-beforeEach(() => { localStorage.clear(); invalidateClientCache('navigation:'); updateRecoveryPrincipal({enabled: false, authenticated: false}); vi.mocked(apiFetch).mockReset(); });
-afterEach(cleanup);
+beforeEach(() => { localStorage.clear(); invalidateClientCache('navigation:'); updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: "local-reader" }); vi.mocked(apiFetch).mockReset(); });
+afterEach(() => { cleanup(); updateRecoveryPrincipal(null); });
+it("does not fetch or reveal saved work before the local identity is known", async () => {
+  updateRecoveryPrincipal({ enabled: false, authenticated: false });
+  await act(async () => { render(<ContinueLearning resumeOnly />); });
+  expect(apiFetch).not.toHaveBeenCalled();
+  expect(screen.queryByRole("link")).toBeNull();
+});
 const response = (resume: unknown, session: unknown = null) => ({ ok: true, json: async () => ({ resume, session }) }) as Response;
 const book = { material: { material_id: "prob", title: "概率统计", page: 58, total_pages: 424 }, workspace_id: "workspace", saved_at: 123 };
 it("starts an empty account with a textbook link and no invented resume", async () => {

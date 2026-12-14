@@ -42,7 +42,6 @@ import {
   STEM_ATLAS_SUBJECTS,
   findStemAtlasSubject,
 } from "@/features/pedagogy/data/stem-atlas-catalog";
-import { QuickIntakeCard } from "@/features/pedagogy/components/QuickIntakeCard";
 import { type MasteryTopic } from "@/lib/learning-api";
 import {
   learningLibrary,
@@ -74,6 +73,16 @@ const CreateTopicWizard = dynamic(
     ),
   { ssr: false },
 );
+
+const QuickIntakeCard = dynamic(
+  () =>
+    import("@/features/pedagogy/components/QuickIntakeCard").then(
+      (mod) => mod.QuickIntakeCard,
+    ),
+  { ssr: false },
+);
+
+const StudyResume = dynamic(() => import("@/features/course-study/StudyResume"), { ssr: false });
 
 type CourseHubFilter = "all" | "active" | "standard" | "custom";
 
@@ -418,6 +427,7 @@ function MasteryPathRoute() {
           </button>
         }
       >
+        <StudyResume exam />
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <div
             ref={filterGroupRef}

@@ -18,7 +18,7 @@ from .coords import unrotated_norm_to_visual_rect, visual_rect
 from .pypdf_ops import StructureReader
 from .safe_text import extract_page, inspect_objects, inspect_ocr_signals, inspect_visual_primitives
 from .structure_types import PdfImageRef
-from .types import PdfEncryptedError, PdfReadError, PdfRect
+from .types import PdfEncryptedError, PdfReadError, PdfRect, TextBlock, TextLine
 
 _PDFIUM_LOCK = RLock()
 _MAX_PIXELS = 32_000_000
@@ -181,6 +181,10 @@ class PdfPage:
     def extract_text(self, *, clip_norm=None, sort=False, safe=True) -> str:
         # The visibility policy applies even when an older caller omits or clears safe.
         return self._layout(clip_norm, sort, plain=True)[0]
+
+    def text_layout(self) -> tuple[str, list[TextLine], list[TextBlock]]:
+        """Read all three visible text views once, without caching native handles."""
+        return self._layout(None, False, plain=True)
 
     def text_lines(self, *, clip_norm=None):
         return self._layout(clip_norm, False, plain=False)[1]
@@ -1209,6 +1213,9 @@ def extract_pdfium_layout_blocks(
         kept_lines.append(ln)
 
     # 5. Merge adjacent prose/equation lines within the same column into paragraph blocks
+    def reading_order(line):
+        return line["bbox"][1], line["bbox"][0]
+
     two_col_lines = _has_two_column_line_gutter(kept_lines)
     if two_col_lines:
         cross_lines = [ln for ln in kept_lines if ln["bbox"][0] < 0.50 and ln["bbox"][2] > 0.50]
@@ -1216,13 +1223,13 @@ def extract_pdfium_layout_blocks(
         right_lines = [ln for ln in kept_lines if ln["bbox"][0] >= 0.50]
         min_col_y = min(ln["bbox"][1] for ln in (left_lines + right_lines))
         ordered_lines = (
-            sorted([ln for ln in cross_lines if ln["bbox"][3] <= min_col_y + 0.03], key=lambda l: (l["bbox"][1], l["bbox"][0]))
-            + sorted(left_lines, key=lambda l: (l["bbox"][1], l["bbox"][0]))
-            + sorted(right_lines, key=lambda l: (l["bbox"][1], l["bbox"][0]))
-            + sorted([ln for ln in cross_lines if ln["bbox"][3] > min_col_y + 0.03], key=lambda l: (l["bbox"][1], l["bbox"][0]))
+            sorted([ln for ln in cross_lines if ln["bbox"][3] <= min_col_y + 0.03], key=reading_order)
+            + sorted(left_lines, key=reading_order)
+            + sorted(right_lines, key=reading_order)
+            + sorted([ln for ln in cross_lines if ln["bbox"][3] > min_col_y + 0.03], key=reading_order)
         )
     else:
-        ordered_lines = sorted(kept_lines, key=lambda l: (l["bbox"][1], l["bbox"][0]))
+        ordered_lines = sorted(kept_lines, key=reading_order)
 
     def _has_intervening_protected(b1: list[float], b2: list[float]) -> bool:
         if not protected_media_boxes:

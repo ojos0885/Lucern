@@ -56,7 +56,7 @@ export interface ReadingWorkspaceActionsProps {
 }
 
 const ICON_BUTTON =
-  "flex size-7 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--muted)]";
+  "flex size-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-muted pointer-coarse:size-11";
 
 export function ReadingWorkspaceActions({
   notice,
@@ -128,7 +128,7 @@ export function ReadingWorkspaceActions({
     <div className="ml-auto flex shrink-0 items-center gap-0.5">
       {onApplyLayoutPreset && showLayoutStrip && (
         <div className="mr-1.5" data-reading-presets="true">
-          <SegmentedChoice label={t("Reading layout")} value={activePreset}
+          <SegmentedChoice iconsOnly label={t("Reading layout")} value={activePreset}
             options={layouts} onChange={onApplyLayoutPreset} />
         </div>
       )}

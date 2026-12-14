@@ -6,6 +6,7 @@ export type EpubSpreadMode = "none" | "auto";
 export interface ReaderDisplayPreferences {
   fontSize: number;
   lineWidth: number;
+  lineHeight?: 1.55 | 1.75 | 2;
   serif: boolean;
   readerTheme: ReaderTheme;
   spreadMode: EpubSpreadMode;
@@ -63,6 +64,9 @@ export function normaliseReaderDisplayPreferences(
       MIN_FONT_SIZE,
       MAX_FONT_SIZE,
     ),
+    ...(row.lineHeight === 1.55 || row.lineHeight === 2 || row.lineHeight === 1.75
+      ? { lineHeight: row.lineHeight }
+      : {}),
     lineWidth: bounded(
       row.lineWidth,
       DEFAULT_LINE_WIDTH,
