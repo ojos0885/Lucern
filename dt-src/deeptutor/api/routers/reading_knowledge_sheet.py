@@ -40,6 +40,7 @@ from deeptutor.reading.knowledge_sheet import (
     list_snapshots,
     load_hydrated_deck,
     load_partial_resume_state,
+    load_raw_ai_base_deck,
     resolve_workspace_id,
     rollback_overrides_snapshot,
     save_deck,
@@ -533,12 +534,95 @@ async def stream_knowledge_sheet_endpoint(
         language=payload.language,
         extra_sources=[s.model_dump() for s in payload.extra_sources],
     )
+    current_material_rev = max(1, int(manifest.revision or 1))
+
+    # Resolve target deck_id when force_rebuild=True or resume_partial=True so user_overrides.json
+    # is preserved and flight_key deduplicates cleanly against the canonical deck_id & scope_hash.
+    rebuild_target_id: str | None = None
+    resume_state: dict[str, Any] | None = None
+    legacy_resume_deck: dict[str, Any] | None = None
+    if payload.rebuild_deck_id:
+        try:
+            rebuild_did = validate_deck_id(payload.rebuild_deck_id)
+            existing_meta = await asyncio.to_thread(
+                get_deck_index, store, rebuild_did, workspace_id=workspace_id
+            )
+            if existing_meta is None or existing_meta.get("primary_material_id") != mid:
+                raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
+            assert_sheet_access(existing_meta)
+            rebuild_target_id = rebuild_did
+            if payload.resume_partial:
+                if existing_meta.get("scope_hash"):
+                    scope_hash = str(existing_meta["scope_hash"])
+                if int(existing_meta.get("material_revision") or current_material_rev) == current_material_rev:
+                    loaded_state = await asyncio.to_thread(
+                        load_partial_resume_state, store, mid, rebuild_did, workspace_id=workspace_id
+                    )
+                    if loaded_state is not None:
+                        saved_rev = loaded_state.get("material_revision")
+                        if saved_rev is None or int(saved_rev) == current_material_rev:
+                            resume_state = loaded_state
+                    if resume_state is None:
+                        raw_loaded = await asyncio.to_thread(
+                            load_raw_ai_base_deck, store, mid, rebuild_did, workspace_id=workspace_id
+                        )
+                        if raw_loaded is not None:
+                            legacy_resume_deck = raw_loaded[0]
+        except Exception as exc:
+            raise _map_error(exc) from exc
+    elif payload.resume_partial:
+        try:
+            prior_decks = await asyncio.to_thread(
+                list_material_decks, store, mid, workspace_id=workspace_id, limit=20
+            )
+            for pm in prior_decks:
+                if pm.get("status") == "partial" and pm.get("deck_id"):
+                    rebuild_target_id = str(pm["deck_id"])
+                    if pm.get("scope_hash"):
+                        scope_hash = str(pm["scope_hash"])
+                    if int(pm.get("material_revision") or current_material_rev) == current_material_rev:
+                        loaded_state = await asyncio.to_thread(
+                            load_partial_resume_state, store, mid, rebuild_target_id, workspace_id=workspace_id
+                        )
+                        if loaded_state is not None:
+                            saved_rev = loaded_state.get("material_revision")
+                            if saved_rev is None or int(saved_rev) == current_material_rev:
+                                resume_state = loaded_state
+                        if resume_state is None:
+                            raw_loaded = await asyncio.to_thread(
+                                load_raw_ai_base_deck, store, mid, rebuild_target_id, workspace_id=workspace_id
+                            )
+                            if raw_loaded is not None:
+                                legacy_resume_deck = raw_loaded[0]
+                    break
+        except Exception:
+            rebuild_target_id = None
+    elif payload.force_rebuild:
+        try:
+            prior_decks = await asyncio.to_thread(
+                list_material_decks, store, mid, workspace_id=workspace_id, limit=20
+            )
+            for pm in prior_decks:
+                if str(pm.get("scope_hash") or "") == scope_hash and pm.get("deck_id"):
+                    rebuild_target_id = str(pm["deck_id"])
+                    break
+        except Exception:
+            rebuild_target_id = None
+
+    if resume_state is not None and isinstance(resume_state.get("extra_sources"), list):
+        try:
+            for ex_src in resume_state["extra_sources"]:
+                if isinstance(ex_src, dict) and ex_src.get("material_id"):
+                    assert_learning_material(str(ex_src["material_id"]))
+        except Exception as exc:
+            raise _map_error(exc) from exc
+
     flight_key = (
         current_account_id(),
         workspace_id,
         mid,
         scope_hash,
-        payload.rebuild_deck_id or "",
+        rebuild_target_id or payload.rebuild_deck_id or "",
         "resume" if payload.resume_partial else "",
     )
 
@@ -553,7 +637,7 @@ async def stream_knowledge_sheet_endpoint(
                 mid,
                 workspace_id=workspace_id,
                 scope_hash=scope_hash,
-                material_revision=int(manifest.revision or 1),
+                material_revision=current_material_rev,
             )
             if reusable is not None:
                 try:
@@ -627,76 +711,6 @@ async def stream_knowledge_sheet_endpoint(
                     )
                 except Exception:
                     pass
-
-    # Resolve target deck_id when force_rebuild=True or resume_partial=True so user_overrides.json is preserved
-    rebuild_target_id: str | None = None
-    resume_state: dict[str, Any] | None = None
-    legacy_resume_deck: dict[str, Any] | None = None
-    if payload.rebuild_deck_id:
-        try:
-            rebuild_did = validate_deck_id(payload.rebuild_deck_id)
-            existing_meta = await asyncio.to_thread(
-                get_deck_index, store, rebuild_did, workspace_id=workspace_id
-            )
-            if existing_meta is None or existing_meta.get("primary_material_id") != mid:
-                raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
-            assert_sheet_access(existing_meta)
-            rebuild_target_id = rebuild_did
-            if payload.resume_partial:
-                if existing_meta.get("scope_hash"):
-                    scope_hash = str(existing_meta["scope_hash"])
-                resume_state = await asyncio.to_thread(
-                    load_partial_resume_state, store, mid, rebuild_did, workspace_id=workspace_id
-                )
-                if resume_state is None:
-                    loaded_deck, _, _, _, _ = await asyncio.to_thread(
-                        load_hydrated_deck,
-                        store,
-                        db_path,
-                        mid,
-                        rebuild_did,
-                        workspace_id=workspace_id,
-                    )
-                    legacy_resume_deck = loaded_deck
-        except Exception as exc:
-            raise _map_error(exc) from exc
-    elif payload.resume_partial:
-        try:
-            prior_decks = await asyncio.to_thread(
-                list_material_decks, store, mid, workspace_id=workspace_id, limit=20
-            )
-            for pm in prior_decks:
-                if pm.get("status") == "partial" and pm.get("deck_id"):
-                    rebuild_target_id = str(pm["deck_id"])
-                    if pm.get("scope_hash"):
-                        scope_hash = str(pm["scope_hash"])
-                    resume_state = await asyncio.to_thread(
-                        load_partial_resume_state, store, mid, rebuild_target_id, workspace_id=workspace_id
-                    )
-                    if resume_state is None:
-                        loaded_deck, _, _, _, _ = await asyncio.to_thread(
-                            load_hydrated_deck,
-                            store,
-                            db_path,
-                            mid,
-                            rebuild_target_id,
-                            workspace_id=workspace_id,
-                        )
-                        legacy_resume_deck = loaded_deck
-                    break
-        except Exception:
-            rebuild_target_id = None
-    elif payload.force_rebuild:
-        try:
-            prior_decks = await asyncio.to_thread(
-                list_material_decks, store, mid, workspace_id=workspace_id, limit=20
-            )
-            for pm in prior_decks:
-                if str(pm.get("scope_hash") or "") == scope_hash and pm.get("deck_id"):
-                    rebuild_target_id = str(pm["deck_id"])
-                    break
-        except Exception:
-            rebuild_target_id = None
 
     # Join existing Single-Flight or start a new one
     sub_queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { BookOpen, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ClassifiedOutlineChapter } from "./scopeUtils";
@@ -56,6 +57,14 @@ export function ScopeSelectorPanel({
   const hasLocator =
     typeof currentLocator === "number" && Number.isFinite(currentLocator) && currentLocator >= 1;
   const maxPage = Math.max(1, unitCount);
+  const [startDraft, setStartDraft] = useState<string>(() => String(pageStart));
+  const [endDraft, setEndDraft] = useState<string>(() => String(pageEnd));
+  useEffect(() => {
+    setStartDraft(String(pageStart));
+  }, [pageStart]);
+  useEffect(() => {
+    setEndDraft(String(pageEnd));
+  }, [pageEnd]);
   const canSubmit =
     !streaming && (mode !== "chapters" || selectedChapterIds.length > 0 || selectableChapters.length === 0);
 
@@ -239,10 +248,18 @@ export function ScopeSelectorPanel({
               aria-label={t("knowledgeSheet.scopePageStartLabel", {
                 defaultValue: "起始页",
               })}
-              value={pageStart}
+              value={startDraft}
               onChange={(e) => {
-                const n = Number.parseInt(e.target.value, 10);
+                const raw = e.target.value;
+                setStartDraft(raw);
+                const n = Number.parseInt(raw, 10);
                 if (Number.isFinite(n)) onPageStartChange(Math.max(1, Math.min(maxPage, n)));
+              }}
+              onBlur={() => {
+                const n = Number.parseInt(startDraft, 10);
+                const clamped = Number.isFinite(n) ? Math.max(1, Math.min(maxPage, n)) : pageStart;
+                setStartDraft(String(clamped));
+                if (clamped !== pageStart) onPageStartChange(clamped);
               }}
             />
           </label>
@@ -260,10 +277,18 @@ export function ScopeSelectorPanel({
               aria-label={t("knowledgeSheet.scopePageEndLabel", {
                 defaultValue: "结束页",
               })}
-              value={pageEnd}
+              value={endDraft}
               onChange={(e) => {
-                const n = Number.parseInt(e.target.value, 10);
+                const raw = e.target.value;
+                setEndDraft(raw);
+                const n = Number.parseInt(raw, 10);
                 if (Number.isFinite(n)) onPageEndChange(Math.max(1, Math.min(maxPage, n)));
+              }}
+              onBlur={() => {
+                const n = Number.parseInt(endDraft, 10);
+                const clamped = Number.isFinite(n) ? Math.max(1, Math.min(maxPage, n)) : pageEnd;
+                setEndDraft(String(clamped));
+                if (clamped !== pageEnd) onPageEndChange(clamped);
               }}
             />
           </label>

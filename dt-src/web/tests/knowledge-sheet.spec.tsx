@@ -2385,10 +2385,15 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
 
   it("classifies front-matter accurately and defaults reader entry to current body chapter (never Preface)", () => {
     expect(isFrontMatterTitle("前言")).toBe(true);
+    expect(isFrontMatterTitle("推荐序")).toBe(true);
+    expect(isFrontMatterTitle("第0章 前言")).toBe(true);
+    expect(isFrontMatterTitle("Author's Preface")).toBe(true);
     expect(isFrontMatterTitle("考研三卷种阅读路线")).toBe(true);
     expect(isFrontMatterTitle("符号表")).toBe(true);
+    expect(isFrontMatterTitle("符号约定")).toBe(true);
     expect(isFrontMatterTitle("Table of Contents")).toBe(true);
     expect(isFrontMatterTitle("第一章 行列式")).toBe(false);
+    expect(isFrontMatterTitle("第0章 预备知识")).toBe(false);
     expect(isFrontMatterTitle("时间序列分析")).toBe(false);
     expect(isFrontMatterTitle("符号积分")).toBe(false);
 
@@ -2404,6 +2409,21 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect(chAt3?.title).toBe("第一章 行列式");
     expect(chAt3?.locator).toBe(11);
     expect(chAt3?.endLocator).toBe(26);
+
+    // Document-root L1 book-title wrapper unwraps cleanly to L2 body chapters
+    const wrappedOutline: OutlineRow[] = [
+      { locator: 1, title: "线性代数考研与竞赛复习册", level: 1, synthesised: false },
+      { locator: 3, title: "前言", level: 2, synthesised: false },
+      { locator: 8, title: "符号表", level: 2, synthesised: false },
+      { locator: 11, title: "第一章 行列式", level: 2, synthesised: false },
+      { locator: 59, title: "第四章 向量组的线性相关性", level: 2, synthesised: false },
+      { locator: 75, title: "第五章 特征值与相似", level: 2, synthesised: false },
+    ];
+    const wrappedClassified = classifyOutlineForScope(wrappedOutline, 140);
+    const wrappedChAt64 = findCurrentBodyChapter(wrappedClassified, 64);
+    expect(wrappedChAt64?.title).toBe("第四章 向量组的线性相关性");
+    expect(wrappedChAt64?.locator).toBe(59);
+    expect(wrappedChAt64?.endLocator).toBe(74);
   });
 
   it("renders restrained scope selector with 4 modes and sends exact scope payloads to /stream", async () => {
@@ -2588,11 +2608,13 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     // Once resumed deck returns status="ready", resume button disappears
     await waitFor(() => expect(screen.queryByTestId("ks-resume-partial-btn")).toBeNull());
 
-    // Simulate a fresh partial_generation error -> error banner shows count-aware resume button
+    // Simulate a fresh partial_generation error -> error banner wraps icon+text in .ks-error-banner-main and shows count-aware resume button
     deckNowReady = false;
     fireEvent.click(screen.getByTestId("ks-generate-btn"));
     const resumeBtnInBanner = await screen.findByTestId("ks-resume-partial-btn");
     expect(resumeBtnInBanner).toHaveTextContent("剩 3 支");
+    const banner = screen.getByTestId("ks-error-banner");
+    expect(banner.querySelector(".ks-error-banner-main")).not.toBeNull();
   });
 
   it("P1-E: ExamCheatsheetModal smartly defaults selectedMaterialId to matching subject textbook instead of most recently opened", async () => {
@@ -2600,15 +2622,34 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
       makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin_book_math.pdf", 220),
       makeMaterial("rm_linalg", "线性代数复习讲义", "linalg_notes.pdf", 140),
       makeMaterial("rm_calc", "高等数学复习讲义", "calculus_review.pdf", 303),
+      makeMaterial("rm_prob", "概率与统计复习笔记", "prob_stats.pdf", 180),
     ];
 
-    // Pure matcher checks
+    // Pure matcher checks — including real mastery/[pathId]/page.tsx courseFilter="u_calc" subject IDs
     expect(
       pickBestMaterialForCheatsheet(materials, {
         subjectId: "u_calc",
         title: "高等数学考前急救单",
       }),
     ).toBe("rm_calc");
+    expect(
+      pickBestMaterialForCheatsheet(materials, {
+        courseFilter: "u_calc",
+        title: "考前 1 页急救单",
+      }),
+    ).toBe("rm_calc");
+    expect(
+      pickBestMaterialForCheatsheet(materials, {
+        courseFilter: "u_linalg",
+        title: "考前急救单",
+      }),
+    ).toBe("rm_linalg");
+    expect(
+      pickBestMaterialForCheatsheet(materials, {
+        priorityKpIds: ["u_prob.u02.t01.s1"],
+        title: "考前急救单",
+      }),
+    ).toBe("rm_prob");
     expect(
       pickBestMaterialForCheatsheet(materials, {
         courseFilter: "线性代数",
@@ -2628,30 +2669,42 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
       }),
     ).toBe("rm_pumpkin");
 
-    // Full ExamCheatsheetModal integration check
+    // Full ExamCheatsheetModal integration check + refresh on reopen after new textbook upload
     vi.spyOn(closedLoopApi, "generateExamCheatsheet").mockResolvedValue({
-      title: "高等数学考前急救单",
+      title: "考前 1 页急救单",
       markdown: "# 高数急救单",
-      subject_id: "u_calc",
       habits_count: 1,
       stubborn_count: 1,
       illusions_count: 0,
       weak_kps_count: 1,
-      priority_kps: [{ kp_id: "kp_limit", title: "泰勒展开", tier: "A" }],
+      priority_kps: [{ kp_id: "u_calc.u03.t03.s1", title: "泰勒展开", tier: "A" }],
       redlines: [{ title: "等价无穷小替换前提", prescription: "仅限乘除因子使用", source: "subject_rule" }],
     });
-    vi.spyOn(readingApi, "listMaterials").mockResolvedValue(materials);
+    const listSpy = vi
+      .spyOn(readingApi, "listMaterials")
+      .mockResolvedValueOnce([materials[0], materials[1]])
+      .mockResolvedValueOnce(materials);
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 })),
     );
 
-    render(<ExamCheatsheetModal open onClose={vi.fn()} pathId="path_calc" courseFilter="高等数学" />);
+    const view = render(<ExamCheatsheetModal open onClose={vi.fn()} pathId="path_calc" courseFilter="u_calc" />);
     expect(await screen.findByTestId("exam-cheatsheet-content")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("cheatsheet-upgrade-knowledge-sheet-btn"));
-    const select = (await screen.findByTestId("ks-upgrade-material-select")) as HTMLSelectElement;
-    await waitFor(() => expect(select.value).toBe("rm_calc"));
+    const select1 = (await screen.findByTestId("ks-upgrade-material-select")) as HTMLSelectElement;
+    // Before 高数 is uploaded, falls back to same math family (线代) over ML 南瓜书
+    await waitFor(() => expect(select1.value).toBe("rm_linalg"));
+
+    // Close and reopen after user uploads 高等数学复习讲义 -> refreshes materials and selects 高数
+    view.rerender(<ExamCheatsheetModal open={false} onClose={vi.fn()} pathId="path_calc" courseFilter="u_calc" />);
+    view.rerender(<ExamCheatsheetModal open onClose={vi.fn()} pathId="path_calc" courseFilter="u_calc" />);
+    expect(await screen.findByTestId("exam-cheatsheet-content")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("cheatsheet-upgrade-knowledge-sheet-btn"));
+    const select2 = (await screen.findByTestId("ks-upgrade-material-select")) as HTMLSelectElement;
+    await waitFor(() => expect(select2.value).toBe("rm_calc"));
+    expect(listSpy).toHaveBeenCalledTimes(2);
   });
 
   it("renders narrow depth-2 source anchor as compact single-line badge without text wrapping or mid-sentence truncation", () => {

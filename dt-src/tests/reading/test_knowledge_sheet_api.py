@@ -1293,6 +1293,7 @@ def test_resume_partial_legacy_fallback_without_partial_state_file(
     monkeypatch.setattr(extractor, "CONSECUTIVE_BRANCH_TIMEOUT_LIMIT", 2)
 
     phase = {"run": 1}
+    resumed_calls: list[str] = []
 
     async def three_branch_arch(prompt: str, **kwargs) -> str:
         return json.dumps(
@@ -1315,6 +1316,8 @@ def test_resume_partial_legacy_fallback_without_partial_state_file(
         )
 
     async def stream_fn(prompt: str, **kwargs):
+        if phase["run"] == 2:
+            resumed_calls.append(prompt)
         if phase["run"] == 1 and "旧支一" not in prompt:
             await asyncio.sleep(2.0)
             yield "{}"
@@ -1346,6 +1349,20 @@ def test_resume_partial_legacy_fallback_without_partial_state_file(
     )
     err1 = [e[1] for e in _parse_sse_lines(r1.text) if e[0] == "error"][-1]
     deck_id = err1["deck_id"]
+    # Add a user titleOverride on b1's node before deleting partial_state.json to verify
+    # legacy resume reads raw ai_base (never baking user overrides into ai_base).
+    loaded_p1 = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}").json()
+    leg1_node = next(
+        n for pg in loaded_p1["deck"]["pages"] for n in pg["nodes"] if n["title"] == "n_leg_1"
+    )
+    assert (
+        client.patch(
+            f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}/overrides",
+            json={"nodes": {leg1_node["id"]: {"titleOverride": "用户自定义标题"}}},
+        ).status_code
+        == 200
+    )
+
     # Simulate legacy deck by deleting partial_state.json
     ks_store.clear_partial_resume_state(store, mid, deck_id, workspace_id="default")
     assert ks_store.load_partial_resume_state(store, mid, deck_id, workspace_id="default") is None
@@ -1358,7 +1375,150 @@ def test_resume_partial_legacy_fallback_without_partial_state_file(
     assert r2.status_code == 200
     ev2_names = [e[0] for e in _parse_sse_lines(r2.text)]
     assert "done" in ev2_names
+    # Completed branch 旧支一 must NOT be re-run on legacy resume!
+    assert all("旧支一" not in p for p in resumed_calls)
+    assert len(resumed_calls) == 2
+
     final_resp = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}").json()
     assert final_resp["status"] == "ready"
+    # Raw ai_base keeps original AI title while userOverrides retains the user's titleOverride
+    raw_loaded = ks_store.load_raw_ai_base_deck(store, mid, deck_id, workspace_id="default")
+    assert raw_loaded is not None
+    raw_titles = {n["title"] for pg in raw_loaded[0]["pages"] for n in pg["nodes"]}
+    assert "n_leg_1" in raw_titles
+    assert "用户自定义标题" not in raw_titles
+    assert final_resp["deck"]["userOverrides"]["nodes"][leg1_node["id"]]["titleOverride"] == "用户自定义标题"
+
+
+def test_resume_partial_preserves_saved_scope_and_invalidates_stale_material_revision(
+    reading_env, monkeypatch
+) -> None:
+    """Resume keeps saved scope even if caller passes a different scope, and rejects stale material revisions."""
+    from deeptutor.reading import knowledge_sheet as ks_store
+    from deeptutor.reading import knowledge_sheet_extractor as extractor
+
+    store: ReadingStore = reading_env["store"]
+    client: TestClient = reading_env["client"]
+    mid = _seed_140p_linalg_book_in_env(reading_env)
+
+    monkeypatch.setattr(extractor, "BRANCH_STAGE_TIMEOUT_SECONDS", 0.08)
+    monkeypatch.setattr(extractor, "CONSECUTIVE_BRANCH_TIMEOUT_LIMIT", 2)
+
+    arch_calls = 0
+    phase = {"run": 1}
+
+    async def two_branch_arch(prompt: str, **kwargs) -> str:
+        nonlocal arch_calls
+        if "Page Summaries:" in prompt:
+            arch_calls += 1
+        return json.dumps(
+            {
+                "atlasSplit": False,
+                "pages": [
+                    {
+                        "pageId": "pg_ch1",
+                        "title": "第一章 行列式",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [11, 26],
+                        "branches": [
+                            {"branchId": "b1", "title": "行列式定义", "pageSpan": [11, 18], "subConcepts": ["逆序数"]},
+                            {"branchId": "b2", "title": "展开定理", "pageSpan": [19, 26], "subConcepts": ["拉普拉斯展开"]},
+                        ],
+                    }
+                ],
+            }
+        )
+
+    async def phased_stream(prompt: str, **kwargs):
+        if phase["run"] == 1 and "展开定理" in prompt:
+            await asyncio.sleep(2.0)
+            yield "{}"
+            return
+        nid, title = ("n_def", "逆序数") if "行列式定义" in prompt else ("n_exp", "拉普拉斯展开")
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": nid,
+                        "tier": "concept",
+                        "title": title,
+                        "sourceAnchors": [
+                            {"materialId": mid, "locator": 12, "quote": "线性代数核心定理", "groundingType": "verbatim_source"}
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", two_branch_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", phased_stream)
+
+    # Run 1: scope Chapter 1 (p.11..26), b2 times out -> partial_state.json records material_revision & scope
+    r1 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"current_locator": 15, "force_rebuild": True, "enable_figures": False},
+    )
+    err1 = [e[1] for e in _parse_sse_lines(r1.text) if e[0] == "error"][-1]
+    deck_id = err1["deck_id"]
+    saved = ks_store.load_partial_resume_state(store, mid, deck_id, workspace_id="default")
+    assert saved is not None
+    assert saved["material_revision"] == 1
+    assert saved["scope"]["page_range"] == [11, 26]
+
+    # Run 2: caller resumes while reader moved to p.64 (Chapter 4) and passes explicit different scope
+    # -> MUST still complete Chapter 1's saved plan (0 Architect calls, pageSpan [11, 26])
+    phase["run"] = 2
+    r2 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={
+            "resume_partial": True,
+            "rebuild_deck_id": deck_id,
+            "current_locator": 64,
+            "scope": {"mode": "current_chapter", "current_locator": 64},
+            "enable_figures": False,
+        },
+    )
+    assert r2.status_code == 200
+    assert "done" in [e[0] for e in _parse_sse_lines(r2.text)]
+    assert arch_calls == 1
+    resumed_deck = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}").json()["deck"]
+    topic_pages = [
+        p for p in resumed_deck["pages"]
+        if p.get("pageId") != resumed_deck.get("atlasOverviewPageId")
+    ]
+    assert topic_pages
+    assert all(11 <= p["pageSpan"][0] <= p["pageSpan"][1] <= 26 for p in topic_pages)
+    resumed_titles = {n["title"] for p in topic_pages for n in p["nodes"]}
+    assert {"逆序数", "拉普拉斯展开"}.issubset(resumed_titles)
+
+    # Verify stale material_revision invalidates cached partial_state.json
+    phase["run"] = 1
+    r3 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"current_locator": 15, "force_rebuild": True, "enable_figures": False},
+    )
+    err3 = [e[1] for e in _parse_sse_lines(r3.text) if e[0] == "error"][-1]
+    stale_deck_id = err3["deck_id"]
+    stale_state = ks_store.load_partial_resume_state(store, mid, stale_deck_id, workspace_id="default")
+    assert stale_state is not None
+    stale_state["material_revision"] = 999  # Simulate revision mismatch
+    ks_store.save_partial_resume_state(store, mid, stale_deck_id, stale_state, workspace_id="default")
+    ks_store.save_deck(
+        store,
+        mid,
+        {**resumed_deck, "deckId": stale_deck_id, "materialRevision": 999},
+        workspace_id="default",
+        status="partial",
+    )
+    phase["run"] = 2
+    arch_before = arch_calls
+    r4 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"resume_partial": True, "rebuild_deck_id": stale_deck_id, "enable_figures": False},
+    )
+    assert r4.status_code == 200
+    assert arch_calls == arch_before + 1  # Stale partial state was ignored; Architect re-planned cleanly
 
 

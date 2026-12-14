@@ -47,6 +47,7 @@ export interface CheatsheetMaterialMatchContext {
   pathId?: string | null;
   title?: string | null;
   sourceLabels?: readonly string[];
+  priorityKpIds?: readonly string[];
 }
 
 type DomainTag = MaterialSubjectId | "cs_ml" | "cs_core" | "econ" | "law" | "med" | "history";
@@ -80,10 +81,31 @@ const BROAD_SUBJECTS = new Set<DomainTag>([
   "biology_general",
 ]);
 
-function inferExtendedDomain(text: string, explicitSubject?: string | null): DomainTag | null {
-  const normalized = normalizeSubjectId(explicitSubject);
-  if (normalized && normalized !== "general") {
-    return normalized;
+const EMBEDDED_SUBJECT_ID_RE =
+  /(?:^|[^a-z0-9])(u_calc|u_linalg|u_prob|h_math|h_phys|h_chem|h_bio|j_math|j_phys|j_chem|math_general|physics_general|chemistry_general|biology_general)(?:$|[^a-z0-9])/i;
+
+function extractSubjectIdFromTokens(candidates: readonly (string | null | undefined)[]): DomainTag | null {
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const direct = normalizeSubjectId(raw);
+    if (direct && direct !== "general") return direct;
+    const m = EMBEDDED_SUBJECT_ID_RE.exec(raw);
+    if (m?.[1]) {
+      const normalized = normalizeSubjectId(m[1].toLowerCase());
+      if (normalized && normalized !== "general") return normalized;
+    }
+  }
+  return null;
+}
+
+function inferExtendedDomain(
+  text: string,
+  explicitSubject?: string | null,
+  extraSubjectHints: readonly (string | null | undefined)[] = [],
+): DomainTag | null {
+  const fromIds = extractSubjectIdFromTokens([explicitSubject, ...extraSubjectHints]);
+  if (fromIds) {
+    return fromIds;
   }
   const explicitLower = String(explicitSubject || "").trim().toLowerCase();
   if (explicitLower === "cs") return "cs_core";
@@ -101,7 +123,7 @@ function inferExtendedDomain(text: string, explicitSubject?: string | null): Dom
   if (/线性代数|线代|矩阵论|高等代数|linear\s*algebra|\blinalg\b/i.test(combined)) {
     return "u_linalg";
   }
-  if (/概率论|数理统计|概率统计|随机过程|probability|statistics|\bprob\b/i.test(combined)) {
+  if (/概率论|数理统计|概率统计|概率与统计|概率论与统计|随机过程|probability|statistics|\bprob\b/i.test(combined)) {
     return "u_prob";
   }
   if (
@@ -176,7 +198,11 @@ export function pickBestMaterialForCheatsheet(
   const queryText = [context.courseFilter, context.title, context.pathId]
     .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
     .join(" ");
-  const targetDomain = inferExtendedDomain(queryText, context.subjectId);
+  const targetDomain = inferExtendedDomain(queryText, context.subjectId, [
+    context.courseFilter,
+    context.pathId,
+    ...(context.priorityKpIds ?? []),
+  ]);
   const targetFamily = targetDomain ? DOMAIN_FAMILY[targetDomain] : undefined;
 
   const cleanCourse = (context.courseFilter || "")
@@ -331,8 +357,18 @@ export function ExamCheatsheetModal({
       sourceLabels: (sheet?.formulas_and_mistakes ?? [])
         .map((item) => item.source_label || "")
         .filter(Boolean),
+      priorityKpIds: (sheet?.priority_kps ?? [])
+        .map((kp) => kp.kp_id || "")
+        .filter(Boolean),
     }),
-    [sheet?.subject_id, sheet?.title, sheet?.formulas_and_mistakes, courseFilter, pathId],
+    [
+      sheet?.subject_id,
+      sheet?.title,
+      sheet?.formulas_and_mistakes,
+      sheet?.priority_kps,
+      courseFilter,
+      pathId,
+    ],
   );
 
   const recommendedMaterialId = useMemo(
@@ -342,6 +378,12 @@ export function ExamCheatsheetModal({
 
   useEffect(() => {
     setUserPickedMaterial(false);
+    if (!open) {
+      setSheetUpgradeOpen(false);
+      setSheetFullscreen(false);
+      setMaterials([]);
+      setSelectedMaterialId("");
+    }
   }, [open, pathId, courseFilter, sheet?.subject_id, sheet?.title]);
 
   useEffect(() => {

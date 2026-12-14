@@ -228,9 +228,14 @@ class Stage0Context:
 # ---------------------------------------------------------------------------
 
 _EXPLICIT_BODY_CHAPTER_RE = re.compile(
-    r"^(?:第\s*[0-9一二三四五六七八九十百千]+\s*[章篇讲单元课回节]"
-    r"|(?:chapter|unit|part|lecture|lesson|module)\s+[0-9ivx]+(?:\b|[.:：])"
+    r"^(?:第\s*(?:[1-9]\d*|[一二三四五六七八九十百千]+)\s*[章篇讲单元课回节]"
+    r"|(?:chapter|unit|part|lecture|lesson|module)\s+(?:[1-9]\d*|[ivx]+)(?:\b|[.:：])"
     r"|[1-9]\d*(?:\.\d+)*\s+)",
+    re.IGNORECASE,
+)
+
+_ZERO_CHAPTER_PREFIX_RE = re.compile(
+    r"^(?:第\s*0\s*[章篇讲单元课回节]|(?:chapter|unit|part|lecture|lesson|module)\s+0(?:\b|[.:：]))[\s:：·\-—]*",
     re.IGNORECASE,
 )
 
@@ -238,23 +243,26 @@ _TRAILING_PAREN_NOTE_RE = re.compile(r"(?:\s*[（(][^()（）]{1,24}[）)])+$")
 _LEADING_DECOR_RE = re.compile(r"^[\s·•\-—_*#0-9.、]+")
 
 _ZH_FRONT_MATTER_EXACT_RE = re.compile(
-    r"^(?:第[一二三四五六七八九十\d]+版|再版|新版|中文版|原版|译者|作者|编者|总|自|代)?"
+    r"^(?:第[一二三四五六七八九十\d]+版|再版|新版|中文版|原版|译者|作者|编者|出版|本书|名家推荐|专家推荐|推荐|编辑|总|自|代)?"
     r"(?:前言|序言|序|自序|译者序|再版序|编者按|致谢|鸣谢|谢辞|献辞|凡例)"
     r"(?:[一二三四五六七八九十\d]+|[：:·\-—\s].*)?$"
 )
 _ZH_TOC_EXACT_RE = re.compile(r"^(?:总|简明|详细|全书)?目录$")
 _ZH_FRONT_MATTER_PHRASE_RE = re.compile(
-    r"(?:使用说明|使用指南|阅读指南|阅读说明|阅读路线|阅读建议|复习路线|备考指南|"
+    r"(?:使用说明|使用指南|阅读指南|阅读说明|阅读路线|阅读建议|复习路线|备考指南|卷种说明|"
+    r"致读者|写给读者|给读者的话|出版者的话|编辑推荐|"
     r"体例说明|编写说明|出版说明|版权页|版权声明|图书在版编目|作者简介|内容简介|内容提要|"
-    r"符号表|符号说明|常用符号|记号表|记号说明|缩略语|缩写表|封面|扉页|勘误表)"
+    r"符号表|符号说明|常用符号|符号约定|符号与记号|记号表|记号说明|记号约定|记号与符号|"
+    r"缩略语|缩写表|封面|扉页|勘误表)"
 )
 
 _EN_FRONT_MATTER_EXACT_RE = re.compile(
     r"^(?:(?:[ivxlcdm]+|0)\.?\s+)?"
-    r"(?:preface(?:\b.*)?|foreword(?:\b.*)?|prologue(?:\b.*)?|"
+    r"(?:(?:(?:author'?s|translator'?s|editor'?s|publisher'?s|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|new|revised)\s+(?:edition\s+)?)?"
+    r"(?:preface(?:\b.*)?|foreword(?:\b.*)?|prologue(?:\b.*)?)|"
     r"acknowledg?ments?(?:\b.*)?|"
-    r"table\s+of\s+contents|(?:brief\s+|detailed\s+)?contents|"
-    r"(?:list\s+of\s+|common\s+|mathematical\s+)?(?:notations?|symbols|abbreviations|nomenclature)"
+    r"(?:brief\s+|detailed\s+|short\s+)?table\s+of\s+contents|(?:brief\s+|detailed\s+)?contents|"
+    r"(?:list\s+of\s+|common\s+|mathematical\s+|summary\s+of\s+|glossary\s+of\s+|table\s+of\s+)?(?:notations?|symbols|abbreviations|nomenclature)"
     r"(?:\s+(?:and|&)\s+(?:notations?|symbols|abbreviations|conventions))?|"
     r"list\s+of\s+(?:figures|tables)|"
     r"copyright(?:\s+page|\s+notice)?|title\s+page|cover(?:\s+page)?|dedication|"
@@ -278,8 +286,10 @@ def is_front_matter_title(title: str) -> bool:
     # Explicit numbered body chapters (第1章 / Chapter 1 / 1.1 ...) are body content.
     if _EXPLICIT_BODY_CHAPTER_RE.match(cleaned):
         return False
+    # Unwrap "第0章 ..." / "Chapter 0: ..." so "第0章 前言" is caught while "第0章 预备知识" stays body.
+    candidate_en = _ZERO_CHAPTER_PREFIX_RE.sub("", cleaned).strip() or cleaned
     # Collapse spaces between CJK characters (e.g. "目 录" -> "目录", "前 言" -> "前言")
-    compact = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", cleaned)
+    compact = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", candidate_en)
     compact_no_num = _LEADING_DECOR_RE.sub("", compact) if re.match(r"^0(?:\.\d+)*\b", compact) else compact
     if (
         _ZH_FRONT_MATTER_EXACT_RE.match(compact)
@@ -289,7 +299,7 @@ def is_front_matter_title(title: str) -> bool:
         or _ZH_FRONT_MATTER_PHRASE_RE.search(compact)
     ):
         return True
-    if _EN_FRONT_MATTER_EXACT_RE.match(cleaned):
+    if _EN_FRONT_MATTER_EXACT_RE.match(candidate_en):
         return True
     return False
 
@@ -355,8 +365,51 @@ def classify_outline_entries(
     return entries
 
 
+def _find_math_spans(text: str) -> tuple[list[tuple[int, int]], int | None]:
+    """Return closed ``$...$`` / ``$$...$$`` intervals ``[start, end)`` and any unclosed opening offset."""
+    spans: list[tuple[int, int]] = []
+    n = len(text)
+    i = 0
+    open_start: int | None = None
+    open_delim = ""
+    while i < n:
+        if text[i] == "$":
+            bs = 0
+            k = i - 1
+            while k >= 0 and text[k] == "\\":
+                bs += 1
+                k -= 1
+            if bs % 2 == 1:
+                i += 1
+                continue
+            is_double = i + 1 < n and text[i + 1] == "$"
+            delim = "$$" if is_double else "$"
+            if open_start is None:
+                open_start = i
+                open_delim = delim
+                i += len(delim)
+                continue
+            if open_delim == "$$":
+                if is_double:
+                    spans.append((open_start, i + 2))
+                    open_start = None
+                    open_delim = ""
+                    i += 2
+                    continue
+                i += 1
+                continue
+            # Single-dollar inline math closed by single '$'
+            spans.append((open_start, i + 1))
+            open_start = None
+            open_delim = ""
+            i += 1
+            continue
+        i += 1
+    return spans, open_start
+
+
 def safe_truncate_text(text: str, max_len: int) -> str:
-    """Truncate text cleanly at sentence/clause boundaries without breaking Chinese phrases or $...$ math."""
+    """Truncate text cleanly at sentence/clause boundaries without breaking Chinese phrases or $...$/$$...$$ math."""
     s = re.sub(r"[ \t]+", " ", str(text or "").strip())
     if not s or max_len <= 0:
         return ""
@@ -364,20 +417,32 @@ def safe_truncate_text(text: str, max_len: int) -> str:
         return s
 
     cand = s[:max_len]
-    # 1. Never cut inside an unclosed inline LaTeX $...$ span
-    dollar_positions = [
-        i for i, ch in enumerate(cand) if ch == "$" and (i == 0 or cand[i - 1] != "\\")
-    ]
-    if len(dollar_positions) % 2 == 1:
-        cut_at = dollar_positions[-1]
-        if cut_at >= 8:
-            cand = cand[:cut_at].rstrip()
+    # 1. Never cut inside an unclosed inline $...$ or display $$...$$ LaTeX span
+    math_spans, unclosed_at = _find_math_spans(cand)
+    if unclosed_at is not None:
+        if unclosed_at > 0:
+            cand = cand[:unclosed_at].rstrip("，、：,:;；—– \t([（【《“\"\\")
+            math_spans, _ = _find_math_spans(cand)
+        else:
+            # The text starts with a math span longer than max_len; strip raw delimiters so no stray '$' leaks
+            plain = cand.replace("$$", "").replace("$", "").strip()
+            return plain or cand.strip()
+
+    if not cand:
+        plain = s[:max_len].replace("$$", "").replace("$", "").strip()
+        return plain
+
+    def _splits_math(cut_end: int) -> bool:
+        return any(a < cut_end < b for a, b in math_spans)
 
     # 2. Prefer cutting at a complete sentence boundary within [42%, 100%] of max_len
     min_sent = max(16, int(max_len * 0.42))
     best_sent = -1
     for i in range(len(cand) - 1, min_sent - 1, -1):
         ch = cand[i]
+        keep_end = i + 1 if ch in "。！？.!?" else i
+        if _splits_math(keep_end):
+            continue
         if ch in "。！？；\n":
             best_sent = i
             break
@@ -395,12 +460,14 @@ def safe_truncate_text(text: str, max_len: int) -> str:
         if out:
             return out
 
-    # 3. Fallback to clause boundary (comma/colon/semicolon/space) within [35%, 100%]
+    # 3. Fallback to clause boundary (comma/colon/semicolon/space) outside math spans within [35%, 100%]
     min_clause = max(12, int(max_len * 0.35))
     best_clause = -1
     for i in range(len(cand) - 1, min_clause - 1, -1):
         ch = cand[i]
         if ch in "，、：,:;；—– \t":
+            if _splits_math(i):
+                continue
             # Keep balanced parentheses / brackets before cutting
             prefix = cand[:i]
             if prefix.count("(") > prefix.count(")") or prefix.count("（") > prefix.count("）"):
@@ -409,15 +476,25 @@ def safe_truncate_text(text: str, max_len: int) -> str:
             break
     if best_clause >= min_clause:
         out = cand[:best_clause].rstrip("，、：,:;；—– \t([（【《“\"\\")
-        if out:
+        if out and _find_math_spans(out)[1] is None:
             return out
 
-    # 4. Avoid cutting mid-ASCII word/identifier or dangling single trailing symbol
-    if len(cand) < len(s) and cand[-1].isascii() and cand[-1].isalnum() and s[len(cand)].isascii() and s[len(cand)].isalnum():
+    # 4. Avoid cutting mid-ASCII word/identifier (outside math spans) or dangling trailing punctuation
+    if (
+        len(cand) < len(s)
+        and cand[-1].isascii()
+        and cand[-1].isalnum()
+        and s[len(cand)].isascii()
+        and s[len(cand)].isalnum()
+        and not _splits_math(len(cand))
+    ):
         trimmed = re.sub(r"[A-Za-z0-9_]+$", "", cand).rstrip(" \t([（【《“\"\\")
-        if len(trimmed) >= max(8, int(max_len * 0.4)):
+        if len(trimmed) >= max(8, int(max_len * 0.4)) and _find_math_spans(trimmed)[1] is None:
             return trimmed
-    return cand.rstrip("，、：,:;；—– \t([（【《“\"\\") or s[:max_len].strip()
+    cleaned_out = cand.rstrip("，、：,:;；—– \t([（【《“\"\\")
+    if cleaned_out and _find_math_spans(cleaned_out)[1] is None:
+        return cleaned_out
+    return cand.strip()
 
 
 def _select_fast_preload_locators(
@@ -475,6 +552,23 @@ def ensure_stage0_page(
     return repaired_txt, compressed
 
 
+def _unwrap_document_root_outline(entries: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Unwrap a single non-numbered document-root book-title bookmark wrapping >=2 child sections."""
+    if len(entries) < 3:
+        return list(entries)
+    min_level = min(int(e["level"]) for e in entries)
+    top_all = [e for e in entries if int(e["level"]) == min_level]
+    if (
+        len(top_all) == 1
+        and not top_all[0]["is_front_matter"]
+        and not _EXPLICIT_BODY_CHAPTER_RE.match(str(top_all[0].get("title") or "").strip())
+    ):
+        deeper = [e for e in entries if int(e["level"]) > min_level]
+        if len(deeper) >= 2:
+            return deeper
+    return list(entries)
+
+
 def resolve_effective_scope(
     unit_count: int,
     outline: Sequence[Any],
@@ -486,16 +580,16 @@ def resolve_effective_scope(
     """Resolve target page locators, canonical scope metadata, classified outline, and skipped front-matter count."""
     u_max = max(1, int(unit_count or 1))
     entries = classify_outline_entries(outline, u_max)
-    body_entries = [e for e in entries if not e["is_front_matter"]]
-    front_matter_entries = [e for e in entries if e["is_front_matter"]]
+    effective_entries = _unwrap_document_root_outline(entries)
+    body_entries = [e for e in effective_entries if not e["is_front_matter"]]
+    front_matter_entries = [e for e in effective_entries if e["is_front_matter"]]
 
     min_body_level = min((e["level"] for e in body_entries), default=1)
     top_body_entries = [e for e in body_entries if e["level"] == min_body_level]
-    first_body_locator = (
-        body_entries[0]["locator"]
-        if body_entries and front_matter_entries
-        else 1
+    has_leading_fm = bool(body_entries) and any(
+        e["locator"] < body_entries[0]["locator"] for e in front_matter_entries
     )
+    first_body_locator = body_entries[0]["locator"] if has_leading_fm else 1
 
     sc = dict(scope or {})
     mode = str(sc.get("mode") or "full").strip()
@@ -1850,7 +1944,7 @@ def _normalize_sheet_node(
     archetype: str,
     source_sizes: Mapping[str, int] | None = None,
 ) -> dict[str, Any]:
-    title = str(raw.get("title") or f"Concept {order_index + 1}").strip()[:140]
+    title = safe_truncate_text(str(raw.get("title") or f"Concept {order_index + 1}"), 140) or f"Concept {order_index + 1}"
     tier = str(raw.get("tier") or "concept").strip().lower()
     if tier not in VALID_TIERS or tier == "root":
         tier = "concept"
@@ -1938,7 +2032,8 @@ def _normalize_sheet_node(
 
     cb = raw.get("conditionBadge")
     if isinstance(cb, Mapping):
-        lines = [str(x).strip()[:80] for x in (cb.get("lines") or []) if str(x or "").strip()][:4]
+        lines = [safe_truncate_text(str(x), 80) for x in (cb.get("lines") or []) if str(x or "").strip()][:4]
+        lines = [ln for ln in lines if ln]
         latex = str(cb.get("latex") or "").strip()[:240]
         if lines or latex:
             cb_obj: dict[str, Any] = {"clozeable": bool(cb.get("clozeable", True))}
@@ -1985,7 +2080,7 @@ def _normalize_sheet_node(
             if rf.get("clozeMaskLatex"):
                 f_obj["clozeMaskLatex"] = str(rf["clozeMaskLatex"]).strip()[:480]
             if rf.get("note"):
-                f_obj["note"] = str(rf["note"]).strip()[:180]
+                f_obj["note"] = safe_truncate_text(str(rf["note"]), 180)
             forms_out.append(f_obj)
         if forms_out:
             node["formulas"] = forms_out
@@ -2013,7 +2108,7 @@ def _normalize_sheet_node(
             "sympyVerified": "not_applicable",
         }
         if ex.get("title"):
-            ex_obj["title"] = str(ex["title"]).strip()[:96]
+            ex_obj["title"] = safe_truncate_text(str(ex["title"]), 96)
         if ex.get("keyResultLatex"):
             ex_obj["keyResultLatex"] = str(ex["keyResultLatex"]).strip()[:240]
         node["microExample"] = ex_obj
@@ -3213,6 +3308,45 @@ def validate_deck_schema(deck: Mapping[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _is_fallback_stub_node(node: Mapping[str, Any], stage0: Stage0Context) -> bool:
+    """Detect deterministic timeout/error fallback stub nodes vs real model-curated nodes."""
+    if (
+        node.get("formulas")
+        or node.get("redline")
+        or node.get("microExample")
+        or node.get("conditionBadge")
+        or node.get("subtitle")
+    ):
+        return False
+    slots = node.get("slots")
+    if not isinstance(slots, Mapping) or not slots:
+        return False
+    non_empty_keys = [k for k, v in slots.items() if isinstance(v, list) and v]
+    if non_empty_keys != ["features"]:
+        return False
+    feats = slots.get("features") or []
+    if len(feats) != 1:
+        return False
+    feat = str(feats[0] or "").strip()
+    if not feat or re.fullmatch(r"详见\s*p\.\d+", feat):
+        return True
+    loc = next(
+        (
+            int(a["locator"])
+            for a in (node.get("sourceAnchors") or [])
+            if isinstance(a, Mapping) and isinstance(a.get("locator"), int)
+        ),
+        None,
+    )
+    if loc is not None:
+        raw_excerpt = stage0.compressed_pages.get(loc) or stage0.unit_texts.get(loc, "")
+        if raw_excerpt:
+            expected_stub = safe_truncate_text(raw_excerpt, 220)
+            if feat == expected_stub or (len(feat) >= 24 and feat in raw_excerpt):
+                return True
+    return False
+
+
 def build_legacy_resume_state(
     existing_deck: Mapping[str, Any],
     stage0: Stage0Context,
@@ -3244,6 +3378,9 @@ def build_legacy_resume_state(
             if isinstance(span, list) and len(span) == 2
             else [stage0.target_locators[0], stage0.target_locators[-1]]
         )
+        p_span = [max(1, min(stage0.unit_count, p_span[0])), max(1, min(stage0.unit_count, p_span[1]))]
+        if p_span[1] < p_span[0]:
+            p_span[1] = p_span[0]
         nodes = [copy.deepcopy(n) for n in (page.get("nodes") or []) if isinstance(n, Mapping)]
         edges = [copy.deepcopy(e) for e in (page.get("edges") or []) if isinstance(e, Mapping)]
         root = next((n for n in nodes if n.get("tier") == "root"), None)
@@ -3258,6 +3395,18 @@ def build_legacy_resume_state(
             if n.get("tier") == "root":
                 continue
             by_parent.setdefault(str(n.get("parentId") or ""), []).append(n)
+
+        pillar_locs = [
+            next(
+                (
+                    int(a["locator"])
+                    for a in (pl.get("sourceAnchors") or [])
+                    if isinstance(a, Mapping) and isinstance(a.get("locator"), int)
+                ),
+                p_span[0],
+            )
+            for pl in pillars[:5]
+        ]
 
         p_branches: list[dict[str, Any]] = []
         for b_idx, pillar in enumerate(pillars[:5]):
@@ -3282,27 +3431,14 @@ def build_legacy_resume_state(
             ]
             # Detect whether this branch has real content vs empty fallback stub
             has_real_content = bool(descendants) and any(
-                bool(n.get("formulas"))
-                or bool(n.get("redline"))
-                or bool(n.get("microExample"))
-                or bool(n.get("conditionBadge"))
-                or any(
-                    bool(vals)
-                    for k, vals in (n.get("slots") or {}).items()
-                    if k != "features"
-                )
-                for n in descendants
+                not _is_fallback_stub_node(n, stage0) for n in descendants
             )
             b_title = str(pillar.get("title") or f"分支 {b_idx + 1}")[:80]
-            b_loc = next(
-                (
-                    int(a["locator"])
-                    for a in (pillar.get("sourceAnchors") or [])
-                    if isinstance(a, Mapping) and isinstance(a.get("locator"), int)
-                ),
-                p_span[0],
-            )
-            b_span = [max(p_span[0], b_loc), p_span[1]]
+            b_start = max(p_span[0], min(p_span[1], pillar_locs[b_idx]))
+            b_end = p_span[1]
+            if b_idx + 1 < len(pillar_locs) and pillar_locs[b_idx + 1] > b_start:
+                b_end = max(b_start, min(p_span[1], pillar_locs[b_idx + 1] - 1))
+            b_span = [b_start, b_end]
             sub_concepts = [str(n.get("title") or "")[:80] for n in descendants[:4] if n.get("title")] or [b_title]
             p_branches.append(
                 {
@@ -3320,9 +3456,9 @@ def build_legacy_resume_state(
                     "children": descendants,
                     "edges": b_edges,
                 }
-                covered_pages.update(range(p_span[0], p_span[1] + 1))
 
         if p_branches:
+            covered_pages.update(range(p_span[0], p_span[1] + 1))
             plan_pages.append(
                 {
                     "pageId": p_id,
@@ -3412,10 +3548,28 @@ async def extract_knowledge_sheet_deck(
     )
     effective_scope_input = (
         resume_state.get("scope")
-        if has_resume_plan and isinstance(resume_state.get("scope"), Mapping) and not explicit_scope
+        if has_resume_plan and isinstance(resume_state.get("scope"), Mapping)
         else scope
     )
     effective_explicit = explicit_scope or has_resume_plan
+    effective_extra_sources = (
+        resume_state.get("extra_sources")
+        if has_resume_plan and not extra_sources and isinstance(resume_state.get("extra_sources"), list)
+        else extra_sources
+    )
+    effective_archetype = (
+        str(resume_state.get("preferred_archetype"))
+        if has_resume_plan
+        and preferred_archetype == "auto"
+        and str(resume_state.get("preferred_archetype") or "") in VALID_ARCHETYPES
+        else preferred_archetype
+    )
+    effective_aspect_target = (
+        str(resume_state.get("aspect_target"))
+        if has_resume_plan
+        and str(resume_state.get("aspect_target") or "") in {"a4_landscape", "a3_poster", "infinite_canvas"}
+        else aspect_target
+    )
 
     async with asyncio.timeout(STAGE0_PRECHECK_TIMEOUT_SECONDS):
         stage0 = await asyncio.to_thread(
@@ -3424,7 +3578,7 @@ async def extract_knowledge_sheet_deck(
             mid,
             scope=effective_scope_input,
             language=language,
-            extra_sources=extra_sources,
+            extra_sources=effective_extra_sources,
             eager_all_pages=False,
             current_locator=current_locator,
             explicit_scope=effective_explicit,
@@ -3441,8 +3595,8 @@ async def extract_knowledge_sheet_deck(
             stage0,
             deck_id=deck_id,
             db_path=db_path,
-            preferred_archetype=preferred_archetype,
-            aspect_target=aspect_target,
+            preferred_archetype=effective_archetype,
+            aspect_target=effective_aspect_target,
             exam_date=exam_date,
         )
     await _emit("skeleton", skeleton_payload)
@@ -3751,7 +3905,7 @@ async def extract_knowledge_sheet_deck(
                 "pageOrder": p_idx,
                 "title": p_title,
                 "primaryArchetype": p_arch,
-                "aspectTarget": aspect_target if aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"} else DEFAULT_ASPECT_TARGET,
+                "aspectTarget": effective_aspect_target if effective_aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"} else DEFAULT_ASPECT_TARGET,
                 "pageSpan": p_span,
                 "nodes": page_nodes,
                 "edges": page_edges,
@@ -3966,6 +4120,7 @@ async def extract_knowledge_sheet_deck(
         partial_state_out.update(
             {
                 "version": 1,
+                "material_revision": stage0.material_revision,
                 "plan": plan,
                 "completed_keys": sorted(completed_keys),
                 "completed_branches": {
@@ -3975,8 +4130,8 @@ async def extract_knowledge_sheet_deck(
                 },
                 "pending_branches": pending_branch_list,
                 "scope": stage0.resolved_scope,
-                "preferred_archetype": preferred_archetype,
-                "aspect_target": aspect_target,
+                "preferred_archetype": effective_archetype,
+                "aspect_target": effective_aspect_target,
                 "language": language,
                 "extra_sources": list(stage0.extra_sources),
             }

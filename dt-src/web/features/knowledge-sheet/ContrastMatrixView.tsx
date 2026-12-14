@@ -151,6 +151,7 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                               </InlineEditableText>{" "}
                               {linkedNode?.sourceAnchors?.length ? (
                                 <SourceAnchorChips
+                                  compact
                                   anchors={linkedNode.sourceAnchors}
                                   onJumpToLocator={ctx.onJumpToLocator}
                                 />

@@ -527,6 +527,35 @@ def load_partial_resume_state(
         return None
 
 
+def load_raw_ai_base_deck(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    *,
+    workspace_id: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Load immutable ai_base snapshot (without user_overrides or FSRS hydration) under ACL isolation."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            return None
+        assert_sheet_access(meta)
+        active_rev = max(1, int(meta.get("active_ai_rev") or 1))
+        ai_base_path = _deck_dir(store, mid, did) / f"ai_base.v{active_rev}.json"
+        if not ai_base_path.is_file():
+            return None
+        try:
+            raw_deck = json.loads(ai_base_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(raw_deck, dict):
+            return None
+        return raw_deck, meta
+
+
 def clear_partial_resume_state(
     store: ReadingStore,
     primary_material_id: str,

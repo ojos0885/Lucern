@@ -546,22 +546,34 @@ def test_front_matter_classifier_skips_preface_and_preserves_body_headings() -> 
     should_skip = [
         "前言",
         "再版前言",
+        "出版前言",
+        "本书前言",
         "序",
         "自序",
         "译者序",
+        "推荐序",
         "致谢",
+        "致读者",
+        "写给读者",
         "目录",
         "使用说明",
         "考研三卷种阅读路线",
         "符号表",
         "常用符号说明",
+        "符号约定",
+        "符号与记号",
         "缩略语",
         "版权页",
+        "第0章 前言",
         "Preface",
+        "Author's Preface",
+        "Second Edition Preface",
         "Foreword",
         "Acknowledgments",
         "Table of Contents",
+        "Brief Table of Contents",
         "List of Notation",
+        "Summary of Notation",
         "How to Use This Book",
     ]
     for title in should_skip:
@@ -570,6 +582,8 @@ def test_front_matter_classifier_skips_preface_and_preserves_body_headings() -> 
     should_keep = [
         "第一章 行列式",
         "第二章 矩阵及其运算",
+        "第0章 预备知识",
+        "Chapter 0: Preliminaries",
         "时间序列分析",
         "目录树与B+树索引",
         "符号积分与有理函数积分",
@@ -701,9 +715,54 @@ def test_safe_truncate_text_never_cuts_mid_sentence_or_splits_latex() -> None:
     assert "数学一还要求 n" not in truncated
     assert truncated.count("$") % 2 == 0
 
-    # LaTeX formula boundary must never leave an unclosed single '$'
+    # LaTeX formula boundary must never leave an unclosed single '$' or '$$' or slice inside $...$
     math_sample = "关键性质：实对称矩阵必可正交对角化且满足 $Q^T A Q = \\Lambda$，不同特征值的特征向量正交。"
     math_cut = safe_truncate_text(math_sample, 34)
     assert math_cut.count("$") % 2 == 0
     assert not math_cut.endswith("$")
+
+    # Tight CJK text around inline math containing spaces/commas must not be sliced mid-formula
+    tight_math = "设$f(x, y) = x^2 + y^2$在闭区间连续且可导并满足条件"
+    tight_cut = safe_truncate_text(tight_math, 28)
+    assert tight_cut == "设$f(x, y) = x^2 + y^2$在闭区间连续"
+    assert tight_cut.count("$") == 2
+
+    # Early inline math (<8 chars offset) and display $$...$$ must never leak unclosed delimiters
+    early_math = safe_truncate_text("满足条件 $A^T A = I$，其中 $A$ 为正交矩阵", 10)
+    assert early_math == "满足条件"
+    assert "$" not in early_math
+
+    display_math = safe_truncate_text("若 $A = B$ 且 $$x + y = z$$ 成立则证明如下内容", 21)
+    assert display_math == "若 $A = B$ 且"
+    assert display_math.count("$$") == 0 and display_math.count("$") == 2
+
+
+def test_resolve_effective_scope_unwraps_single_document_root_title_wrapper() -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import resolve_effective_scope
+
+    wrapped_outline = [
+        {"locator": 1, "title": "线性代数考研与竞赛复习册", "level": 1},
+        {"locator": 3, "title": "前言", "level": 2},
+        {"locator": 4, "title": "致谢", "level": 2},
+        {"locator": 5, "title": "使用说明", "level": 2},
+        {"locator": 8, "title": "符号表", "level": 2},
+        {"locator": 11, "title": "第一章 行列式", "level": 2},
+        {"locator": 27, "title": "第二章 矩阵", "level": 2},
+        {"locator": 59, "title": "第四章 向量组", "level": 2},
+        {"locator": 75, "title": "第五章 特征值与相似", "level": 2},
+    ]
+
+    locs_full, _, _, skipped_full = resolve_effective_scope(140, wrapped_outline, {"mode": "full"})
+    assert (locs_full[0], locs_full[-1]) == (11, 140)
+    assert skipped_full == 4
+
+    locs_cur, res_cur, _, _ = resolve_effective_scope(
+        140,
+        wrapped_outline,
+        {"mode": "full"},
+        current_locator=64,
+        explicit_scope=False,
+    )
+    assert (locs_cur[0], locs_cur[-1]) == (59, 74)
+    assert res_cur.get("resolved_title") == "第四章 向量组"
 

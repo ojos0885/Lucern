@@ -326,7 +326,7 @@
 
 .ks-empty-state {
   margin: 32px auto;
-  max-width: 460px;
+  max-width: 580px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -478,19 +478,21 @@
 }
 
 .ks-depth-0 > .ks-brace-label-col {
-  width: auto;
+  width: fit-content;
   min-width: 56px;
-  max-width: 132px;
+  max-width: 176px;
   padding-block: 6px;
   padding-right: 6px;
   gap: 8px;
 }
 
 .ks-root-spine {
-  display: flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: 6px;
   padding-block: 4px;
+  width: fit-content;
   max-width: 100%;
 }
 
@@ -501,8 +503,9 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--ks-ink);
-  line-height: 1.25;
-  max-height: 240px;
+  line-height: 1.28;
+  max-height: 280px;
+  text-align: start;
   white-space: normal;
   overflow-wrap: break-word;
   padding-block: 2px;
@@ -511,14 +514,15 @@
 .ks-root-thesis-v {
   writing-mode: vertical-rl;
   font-size: 12px;
-  line-height: 1.32;
+  line-height: 1.35;
   letter-spacing: 0.04em;
   color: var(--ks-cond-ink);
   border: 1px solid var(--ks-cond-border);
   background: var(--ks-cond-bg);
-  padding: 8px 5px;
+  padding: 8px 6px;
   border-radius: 4px;
-  max-height: 240px;
+  max-height: 280px;
+  text-align: start;
   white-space: normal;
   overflow-wrap: break-word;
   box-sizing: border-box;
@@ -2858,13 +2862,6 @@
 .ks-pathway-svg marker path { fill: var(--ks-ink); }
 
 /* Scope Selector Panel & Empty-State Scope Summary */
-.ks-scope-pill-text {
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .ks-scope-panel {
   display: flex;
   flex-direction: column;
@@ -2991,20 +2988,15 @@
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--secondary);
   text-align: left;
 }
 
-.ks-empty-scope-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--foreground);
-  font-weight: 600;
+.ks-empty-scope-box > .ks-scope-panel {
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
 }

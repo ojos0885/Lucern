@@ -142,6 +142,18 @@ function mergeBranchNodes(
   return Array.from(byId.values());
 }
 
+function mergeBranchEdges(
+  existing: KnowledgeSheetPage["edges"],
+  incoming: KnowledgeSheetPage["edges"] | undefined,
+): KnowledgeSheetPage["edges"] {
+  if (!incoming?.length) return existing;
+  const byId = new Map(existing.map((e) => [e.id, e]));
+  for (const edge of incoming) {
+    byId.set(edge.id, edge);
+  }
+  return Array.from(byId.values());
+}
+
 function countDeckHeatmap(deck: KnowledgeSheetDeck | null): KnowledgeSheetHeatmapSummary | null {
   if (!deck) return null;
   let critical = 0;
@@ -1078,9 +1090,7 @@ export default function KnowledgeSheetWorkbench({
                 const pages = prev.pages.map((page) => {
                   if (page.pageId !== delta.page_id) return page;
                   const mergedNodes = mergeBranchNodes(page.nodes, delta.nodes);
-                  const mergedEdges = delta.edges?.length
-                    ? [...page.edges, ...delta.edges]
-                    : page.edges;
+                  const mergedEdges = mergeBranchEdges(page.edges, delta.edges);
                   return {
                     ...page,
                     nodes: mergedNodes,
@@ -1723,8 +1733,19 @@ export default function KnowledgeSheetWorkbench({
               type="button"
               data-testid="ks-generate-btn"
               className="ks-pill-btn"
-              disabled={streaming}
-              onClick={() => void handleGenerateStream(Boolean(deck))}
+              disabled={
+                streaming ||
+                (scopeMode === "chapters" &&
+                  selectedChapterIds.length === 0 &&
+                  selectableChapters.length > 0)
+              }
+              onClick={() =>
+                void handleGenerateStream({
+                  forceRebuild: Boolean(deck),
+                  rebuildDeckId:
+                    deck && !scopeTouchedRef.current ? deck.deckId : null,
+                })
+              }
             >
               {streaming ? (
                 <Loader2
@@ -2230,8 +2251,10 @@ export default function KnowledgeSheetWorkbench({
 
       {error ? (
         <div role="alert" className="ks-error-banner" data-testid="ks-error-banner">
-          <AlertTriangle size={15} aria-hidden="true" />
-          <span>{error}</span>
+          <div className="ks-error-banner-main">
+            <AlertTriangle size={15} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
           {canResumePartial || retryDeckId ? (
             <div className="ks-error-banner-actions">
               {canResumePartial ? (
