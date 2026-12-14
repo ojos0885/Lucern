@@ -2000,3 +2000,340 @@ it("aligns equal years across unequal lanes, keeping irregular ticks explicit", 
   expect(axis.uneven).toBe(true);
   expect([...axis.positions.values()]).toEqual([1, 2, 3, 2, 3]);
 });
+
+describe("Lucern v1.2.6 P0-2A / P0-2B / P0-2C / P0-6 Regression Guards", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearClientCache();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("P0-2A: streamKnowledgeSheet triggers recoverable timeout error on hung HTTP 200 stream (first-event & idle)", async () => {
+    // 1) Hung stream returning HTTP 200 with zero SSE bytes ever emitted
+    const neverEnding = new ReadableStream<Uint8Array>({
+      start() {
+        // intentionally never enqueues or closes
+      },
+    });
+    const fetchHung = vi.fn().mockResolvedValue(
+      new Response(neverEnding, {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchHung);
+
+    const onError = vi.fn();
+    await expect(
+      streamKnowledgeSheet(
+        "rm_ca1c30300001",
+        { force_rebuild: true, language: "zh" },
+        { onError },
+        { firstEventTimeoutMs: 50, idleTimeoutMs: 50, workspaceId: "ws_test" },
+      ),
+    ).rejects.toMatchObject({
+      name: "TimeoutError",
+      message: expect.stringMatching(/stalled before skeleton/i),
+    });
+
+    // 2) Stream emits skeleton quickly, then stalls mid-stream -> idle timeout fires
+    const encoder = new TextEncoder();
+    const stalledAfterSkeleton = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          encoder.encode(
+            `event: skeleton\ndata: ${JSON.stringify({
+              deck_id: "ksd_303_stall",
+              revision: 1,
+              pages: [
+                {
+                  pageId: "pg_skel",
+                  pageOrder: 0,
+                  title: "高等数学复习讲义",
+                  primaryArchetype: "brace_taxonomy",
+                  aspectTarget: "a4_landscape",
+                  pageSpan: [1, 303],
+                  nodes: [{ id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "高等数学复习讲义" }],
+                  edges: [],
+                },
+              ],
+            })}\n\n`,
+          ),
+        );
+      },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(stalledAfterSkeleton, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        }),
+      ),
+    );
+
+    const onSkeleton = vi.fn();
+    await expect(
+      streamKnowledgeSheet(
+        "rm_ca1c30300001",
+        { force_rebuild: true, language: "zh" },
+        { onSkeleton },
+        { firstEventTimeoutMs: 200, idleTimeoutMs: 60, workspaceId: "ws_test" },
+      ),
+    ).rejects.toMatchObject({
+      name: "TimeoutError",
+      message: expect.stringMatching(/timed out waiting/i),
+    });
+    expect(onSkeleton).toHaveBeenCalledTimes(1);
+
+    // 3) Stream closes early without terminal done/error -> explicit unexpected-close error
+    const prematureClose = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode(": ping\n\n"));
+        controller.close();
+      },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(prematureClose, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        }),
+      ),
+    );
+    await expect(
+      streamKnowledgeSheet(
+        "rm_ca1c30300001",
+        { force_rebuild: true, language: "zh" },
+        {},
+        { firstEventTimeoutMs: 200, idleTimeoutMs: 200, workspaceId: "ws_test" },
+      ),
+    ).rejects.toThrow(/closed unexpectedly/i);
+  });
+
+  it("P0-2A: KnowledgeSheetWorkbench advances visible stage progress for 303-page textbook and recovers partial deck on timeout error", async () => {
+    const encoder = new TextEncoder();
+    let streamController!: ReadableStreamDefaultController<Uint8Array>;
+    const progressiveStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        streamController = controller;
+      },
+    });
+
+    const partialDeck: KnowledgeSheetDeck = {
+      ...GOLDEN_DECK,
+      deckId: "ksd_303_partial",
+      title: "高等数学复习讲义",
+    };
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/knowledge-sheets/stream")) {
+        return new Response(progressiveStream, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        });
+      }
+      if (url.includes("/knowledge-sheets/ksd_303_partial")) {
+        return new Response(
+          JSON.stringify({
+            deck: partialDeck,
+            status: "partial",
+            snapshots: [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_ca1c30300001"
+        materialTitle="高等数学复习讲义"
+      />,
+    );
+
+    const generateBtn = await screen.findByTestId("ks-generate-btn");
+    fireEvent.click(generateBtn);
+
+    // 1) Skeleton arrives -> stage advances beyond "正在构建骨架…"
+    streamController.enqueue(
+      encoder.encode(
+        `event: skeleton\ndata: ${JSON.stringify({
+          deck_id: "ksd_303_partial",
+          revision: 1,
+          pages: [
+            {
+              pageId: "pg_skel_303",
+              pageOrder: 0,
+              title: "高等数学复习讲义",
+              primaryArchetype: "brace_taxonomy",
+              aspectTarget: "a4_landscape",
+              pageSpan: [1, 303],
+              nodes: [
+                { id: "r_303", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "高等数学复习讲义" },
+                { id: "p_1", parentId: "r_303", orderIndex: 1, tier: "pillar", zoomLevel: "L1", title: "第一章 函数与极限" },
+              ],
+              edges: [{ id: "e1", source: "r_303", target: "p_1", kind: "brace_child" }],
+            },
+          ],
+        })}\n\n`,
+      ),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-stream-stage-badge")).toHaveTextContent("骨架已就绪，正在规划分页…");
+    });
+
+    // 2) Backend stage event advances label explicitly for 303 pages
+    streamController.enqueue(
+      encoder.encode(
+        `event: stage\ndata: ${JSON.stringify({
+          stage: "planning",
+          label: "已提取目录结构（共 303 页），正在规划分页…",
+          unit_count: 303,
+        })}\n\n`,
+      ),
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-stream-stage-badge")).toHaveTextContent(
+        "已提取目录结构（共 303 页），正在规划分页…",
+      );
+    });
+
+    // 2b) Branch delta advances the visible status strip badge past (0/N)
+    streamController.enqueue(
+      encoder.encode(
+        `event: branch_delta\ndata: ${JSON.stringify({
+          page_id: "pg_skel_303",
+          branch_id: "b1",
+          nodes: [],
+          edges: [],
+          status: "complete",
+          progress: { done: 2, total: 12 },
+        })}\n\n`,
+      ),
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-stream-stage-badge")).toHaveTextContent("生成中 (2/12)…");
+    });
+
+    // 3) Partial timeout error with partial_deck_saved -> shows recoverable error AND loads partial deck
+    streamController.enqueue(
+      encoder.encode(
+        `event: error\ndata: ${JSON.stringify({
+          code: "partial_saved",
+          message: "部分章节超时，已保存阶段性知识挂图，可继续重试。",
+          recoverable: true,
+          partial_deck_saved: true,
+          deck_id: "ksd_303_partial",
+        })}\n\n`,
+      ),
+    );
+    streamController.close();
+
+    expect(await screen.findByText(/部分章节超时，已保存阶段性知识挂图/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([url]) => String(url).includes("/knowledge-sheets/ksd_303_partial")),
+      ).toBe(true);
+    });
+  });
+
+  it("P0-2C + P0-6: ExamCheatsheetModal links Wiki to /notebooks?tab=wiki and gives nested Knowledge Sheet Dialog full viewport height", async () => {
+    vi.spyOn(closedLoopApi, "generateExamCheatsheet").mockResolvedValue({
+      title: "高等数学考前急救单",
+      markdown: "# 急救单",
+      habits_count: 1,
+      stubborn_count: 1,
+      illusions_count: 0,
+      weak_kps_count: 1,
+      priority_kps: [{ kp_id: "kp_limit", title: "洛必达法则", tier: "A" }],
+      redlines: [{ title: "未定式前提", prescription: "必须先验 0/0 或 ∞/∞", source: "subject_rule" }],
+    });
+    vi.spyOn(readingApi, "listMaterials").mockResolvedValue([
+      {
+        material_id: "rm_ca1c30300001",
+        filename: "高等数学复习讲义.pdf",
+        unit: "page",
+        unit_count: 303,
+        mime: "application/pdf",
+        title: "高等数学复习讲义",
+        byte_size: 4096,
+        char_count: 120000,
+        created_at: 1000,
+        has_raw_view: true,
+        render_mode: "pdf",
+        extractor: "pdfium",
+        annotation_count: 0,
+      },
+    ]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 })),
+    );
+
+    render(<ExamCheatsheetModal open onClose={vi.fn()} pathId="path_calc" />);
+
+    // P0-6: Wiki link points to real /notebooks?tab=wiki route, NEVER dead /learning/wiki
+    const wikiLink = await screen.findByTestId("cheatsheet-open-wiki-link");
+    const href = wikiLink.getAttribute("href") ?? "";
+    expect(href).toContain("/notebooks?tab=wiki");
+    expect(href).not.toContain("/learning/wiki");
+
+    // P0-2C: Upgrade nested modal has explicit full-height flex-column chain so workbench cannot collapse to 40px
+    fireEvent.click(screen.getByTestId("cheatsheet-upgrade-knowledge-sheet-btn"));
+    const upgradeContainer = await screen.findByTestId("cheatsheet-ks-upgrade-container");
+    const workbenchHost = await screen.findByTestId("cheatsheet-ks-workbench-host");
+    const dialogPanel = upgradeContainer.closest('[role="dialog"]') as HTMLElement;
+
+    expect(dialogPanel).toBeTruthy();
+    expect(dialogPanel.className).toContain("h-[88vh]");
+    expect(dialogPanel.className).toContain("flex-col");
+    expect(upgradeContainer.className).toContain("flex-1");
+    expect(upgradeContainer.className).toContain("min-h-0");
+    expect(workbenchHost.className).toContain("flex-1");
+    expect(workbenchHost.className).toContain("min-h-0");
+    expect(await screen.findByTestId("knowledge-sheet-workbench")).toBeInTheDocument();
+
+    // Fullscreen toggle expands dialog to h-[95vh]
+    fireEvent.click(screen.getByTestId("ks-fullscreen-btn"));
+    expect(dialogPanel.className).toContain("h-[95vh]");
+  });
+
+  it("P0-2B: ReadingConceptMapModal opens directly in sheet mode when initialViewMode='sheet' without redundant concept-map fetch", async () => {
+    const bilinksSpy = vi.spyOn(readingWorkspaceApi, "fetchUnifiedBilinks");
+    const conceptMapSpy = vi.spyOn(readingApi, "getMaterialConceptMap");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 })),
+    );
+
+    render(
+      <ReadingConceptMapModal
+        open
+        initialViewMode="sheet"
+        materialId="rm_ca1c30300001"
+        materialTitle="高等数学复习讲义"
+        currentLocator={12}
+        onJumpToLocator={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByTestId("knowledge-sheet-workbench")).toBeInTheDocument();
+    expect(bilinksSpy).not.toHaveBeenCalled();
+    expect(conceptMapSpy).not.toHaveBeenCalled();
+  });
+});

@@ -35,6 +35,19 @@ from deeptutor.utils.latex.json_escape import sanitize_latex_json_escapes
 
 logger = logging.getLogger(__name__)
 
+# Hard per-stage timeouts (never downgrade LLM reasoning effort; instead bound
+# each stage cleanly with deterministic fallback or recoverable partial save).
+STAGE0_PRECHECK_TIMEOUT_SECONDS = 15.0
+ARCHITECT_STAGE_TIMEOUT_SECONDS = 45.0
+BRANCH_STAGE_TIMEOUT_SECONDS = 50.0
+MICRO_RETRY_TIMEOUT_SECONDS = 25.0
+FIGURES_STAGE_TIMEOUT_SECONDS = 25.0
+BBOX_GROUNDING_BUDGET_SECONDS = 8.0
+CONSECUTIVE_BRANCH_TIMEOUT_LIMIT = 3
+LARGE_MATERIAL_EAGER_PAGE_LIMIT = 24
+FALLBACK_MAX_BRANCHES = 25
+FALLBACK_NO_OUTLINE_MAX_BRANCHES = 20
+
 _SCHEMA_PATH = Path(__file__).resolve().parent / "schemas" / "knowledge_sheet.schema.json"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _KATEX_DIR = _REPO_ROOT / "web" / "node_modules" / "katex"
@@ -202,6 +215,62 @@ class Stage0Context:
     raw_path: Path | None
     extra_sources: list[dict[str, Any]] = field(default_factory=list)
     source_sizes: dict[str, int] = field(default_factory=dict)
+    pages_loaded: set[int] = field(default_factory=set)
+
+
+def _select_fast_preload_locators(
+    target_locs: Sequence[int],
+    outline_dicts: Sequence[Mapping[str, Any]],
+) -> list[int]:
+    """Select <= ~21 representative pages for fast <50ms skeleton + architect summaries."""
+    if not target_locs:
+        return []
+    if len(target_locs) <= LARGE_MATERIAL_EAGER_PAGE_LIMIT:
+        return list(target_locs)
+    chosen: set[int] = {target_locs[0], target_locs[-1]}
+    # Sample up to 16 evenly spaced pages matching run_stage1_architect's summary sampling
+    step = len(target_locs) / 16.0
+    for i in range(16):
+        chosen.add(target_locs[int(i * step)])
+    # Also include first 5 top-level outline start pages for skeleton pillars
+    top_outline = [e for e in outline_dicts if int(e.get("level") or 1) == 1] or list(outline_dicts)
+    for entry in top_outline[:5]:
+        loc = int(entry.get("locator") or target_locs[0])
+        if target_locs[0] <= loc <= target_locs[-1]:
+            chosen.add(loc)
+    return sorted(chosen)
+
+
+def _read_store_unit_text(store: ReadingStore, material_id: str, revision: int, loc: int) -> str:
+    try:
+        return store.revision_unit_text(material_id, revision, loc)
+    except Exception:
+        try:
+            return store.unit_text(material_id, loc)
+        except Exception:
+            return ""
+
+
+def ensure_stage0_page(
+    stage0: Stage0Context,
+    store: ReadingStore | None,
+    loc: int,
+) -> tuple[str, str]:
+    """Lazily read, Type1-repair, and compress one page into Stage0Context on demand."""
+    if loc in stage0.compressed_pages or loc in stage0.unit_texts:
+        return stage0.unit_texts.get(loc, ""), stage0.compressed_pages.get(loc, "")
+    if store is None or loc < 1 or loc > stage0.unit_count:
+        return "", ""
+    raw_txt = _read_store_unit_text(store, stage0.material_id, stage0.material_revision, loc)
+    repaired_txt, _ = repair_type1_math_text(raw_txt or "")
+    stage0.unit_texts[loc] = repaired_txt
+    rep = sniff_formula_anomalies(repaired_txt)
+    if rep.corrupted:
+        stage0.anomalies[loc] = rep.to_dict()
+    compressed = _compress_page_context(repaired_txt)
+    stage0.compressed_pages[loc] = compressed
+    stage0.pages_loaded.add(loc)
+    return repaired_txt, compressed
 
 
 def _resolve_scope_locators(
@@ -344,8 +413,15 @@ def run_stage0_precheck(
     language: str = "zh",
     extra_sources: Sequence[Mapping[str, Any]] = (),
     enable_pdfium_layout: bool = True,
+    eager_all_pages: bool = True,
 ) -> Stage0Context:
-    """Zero-token local pre-check (< 50ms)."""
+    """Zero-token local pre-check (< 50ms).
+
+    When ``eager_all_pages=False`` on large materials (>24 pages), only the
+    outline and <=21 representative sample pages are read upfront so the
+    Skeleton-First frame can stream immediately; remaining pages hydrate lazily
+    per branch without blocking the event loop.
+    """
     mid = store._validate_id(material_id)
     from deeptutor.multi_user.learning_access import assert_learning_material
 
@@ -396,6 +472,13 @@ def run_stage0_precheck(
     unit_texts: dict[int, str] = {}
     compressed_pages: dict[int, str] = {}
     anomalies: dict[int, dict[str, Any]] = {}
+    pages_loaded: set[int] = set()
+
+    preload_locs = (
+        target_locs
+        if eager_all_pages or len(target_locs) <= LARGE_MATERIAL_EAGER_PAGE_LIMIT
+        else _select_fast_preload_locators(target_locs, outline_dicts)
+    )
 
     # Keep Stage 0 strictly fast (< 50ms): only invoke PDFium layout blocks on modest ranges
     use_pdfium = enable_pdfium_layout and is_pdf and len(target_locs) <= 16
@@ -409,16 +492,11 @@ def run_stage0_precheck(
             pdfium_fn = None
 
     started = time.perf_counter()
-    for loc in target_locs:
-        try:
-            raw_txt = store.revision_unit_text(mid, manifest.revision, loc)
-        except Exception:
-            try:
-                raw_txt = store.unit_text(mid, loc)
-            except Exception:
-                raw_txt = ""
+    for loc in preload_locs:
+        raw_txt = _read_store_unit_text(store, mid, manifest.revision, loc)
         repaired_txt, _ = repair_type1_math_text(raw_txt or "")
         unit_texts[loc] = repaired_txt
+        pages_loaded.add(loc)
         rep = sniff_formula_anomalies(repaired_txt)
         if rep.corrupted:
             anomalies[loc] = rep.to_dict()
@@ -434,7 +512,7 @@ def run_stage0_precheck(
         compressed_pages[loc] = _compress_page_context(repaired_txt, layout_blocks=blocks)
 
     title = (manifest.title or manifest.filename or mid).strip()[:160]
-    sample_body = " ".join(compressed_pages.get(loc, "") for loc in target_locs[:3])
+    sample_body = " ".join(compressed_pages.get(loc, "") for loc in preload_locs[:3])
     subject_id = _infer_subject_id(
         title, sample_body, outline=" ".join(item["title"] for item in outline_dicts),
         selected=str((scope or {}).get("subject_id") or getattr(manifest, "subject_id", "") or ""),
@@ -467,6 +545,7 @@ def run_stage0_precheck(
         raw_path=raw_pdf,
         extra_sources=[dict(s) for s in extra_sources],
         source_sizes=source_sizes,
+        pages_loaded=pages_loaded,
     )
 
 
@@ -732,30 +811,57 @@ def _fallback_architect_plan(
     entries = [e for e in stage0.outline if int(e.get("level") or 1) == 1] or stage0.outline
     branches: list[dict[str, Any]] = []
     if entries:
-        for idx, entry in enumerate(entries):
-            b_start = max(start_loc, min(end_loc, int(entry["locator"])))
-            b_end = end_loc
-            if idx + 1 < len(entries):
-                nxt = int(entries[idx + 1]["locator"])
-                b_end = max(b_start, min(end_loc, nxt - 1))
-            sub_concepts = [
-                str(sub["title"])[:80]
-                for sub in stage0.outline
-                if int(sub.get("level") or 1) >= 2 and b_start <= int(sub["locator"]) <= b_end
-            ][:4]
-            if not sub_concepts:
-                sub_concepts = [str(entry["title"])[:80]]
-            branches.append(
-                {
-                    "branchId": f"b_{idx + 1}",
-                    "title": str(entry["title"])[:80],
-                    "pageSpan": [b_start, b_end],
-                    "subConcepts": sub_concepts,
-                }
-            )
+        if len(entries) > FALLBACK_MAX_BRANCHES:
+            # Group dense flat outlines (e.g. 60+ L1 sections in a 300-page textbook)
+            # into <= FALLBACK_MAX_BRANCHES thematic chapter groups so Stage 2 completes
+            # reliably within budget instead of firing 60+ serial/queued LLM calls.
+            group_size = (len(entries) + FALLBACK_MAX_BRANCHES - 1) // FALLBACK_MAX_BRANCHES
+            for g_idx, start_i in enumerate(range(0, len(entries), group_size)):
+                grp = entries[start_i : start_i + group_size]
+                b_start = max(start_loc, min(end_loc, int(grp[0]["locator"])))
+                b_end = end_loc
+                nxt_i = start_i + group_size
+                if nxt_i < len(entries):
+                    nxt = int(entries[nxt_i]["locator"])
+                    b_end = max(b_start, min(end_loc, nxt - 1))
+                sub_concepts = [str(item["title"])[:80] for item in grp[:4]]
+                branches.append(
+                    {
+                        "branchId": f"b_{g_idx + 1}",
+                        "title": str(grp[0]["title"])[:80],
+                        "pageSpan": [b_start, b_end],
+                        "subConcepts": sub_concepts or [str(grp[0]["title"])[:80]],
+                    }
+                )
+        else:
+            for idx, entry in enumerate(entries):
+                b_start = max(start_loc, min(end_loc, int(entry["locator"])))
+                b_end = end_loc
+                if idx + 1 < len(entries):
+                    nxt = int(entries[idx + 1]["locator"])
+                    b_end = max(b_start, min(end_loc, nxt - 1))
+                sub_concepts = [
+                    str(sub["title"])[:80]
+                    for sub in stage0.outline
+                    if int(sub.get("level") or 1) >= 2 and b_start <= int(sub["locator"]) <= b_end
+                ][:4]
+                if not sub_concepts:
+                    sub_concepts = [str(entry["title"])[:80]]
+                branches.append(
+                    {
+                        "branchId": f"b_{idx + 1}",
+                        "title": str(entry["title"])[:80],
+                        "pageSpan": [b_start, b_end],
+                        "subConcepts": sub_concepts,
+                    }
+                )
     else:
-        # Partition target_locators into contiguous branches (~5..10 units per branch)
-        chunk = max(1, min(10, len(locs) // 4)) if len(locs) <= 40 else max(5, len(locs) // min(40, max(4, len(locs) // 6)))
+        # Partition target_locators into contiguous branches capped at <=20 for 200-500p books
+        chunk = (
+            max(1, min(10, len(locs) // 4))
+            if len(locs) <= 40
+            else max(5, (len(locs) + FALLBACK_NO_OUTLINE_MAX_BRANCHES - 1) // FALLBACK_NO_OUTLINE_MAX_BRANCHES)
+        )
         for idx in range(0, len(locs), chunk):
             sub_locs = locs[idx : idx + chunk]
             if not sub_locs:
@@ -920,16 +1026,51 @@ class GenerationBudget:
     failures: int = 0
     exhausted: int = 0
     halted: bool = False
+    consecutive_timeouts: int = 0
+    stage_timeouts: int = 0
     deadline: float = field(init=False)
 
     def __post_init__(self) -> None:
         self.deadline = asyncio.get_running_loop().time() + self.seconds
+
+    def remaining_seconds(self) -> float:
+        return max(0.0, self.deadline - asyncio.get_running_loop().time())
+
+    def is_overall_expired(self) -> bool:
+        return asyncio.get_running_loop().time() >= self.deadline
 
     def reserve(self) -> float:
         if self.halted or self.calls >= self.max_calls or asyncio.get_running_loop().time() >= self.deadline:
             raise TimeoutError("Knowledge sheet generation budget exhausted")
         self.calls += 1
         return self.deadline
+
+    def stage_deadline(self, stage_seconds: float) -> tuple[float, bool]:
+        overall = self.reserve()
+        stage_dl = asyncio.get_running_loop().time() + max(0.01, float(stage_seconds))
+        if stage_dl >= overall - 0.005:
+            return overall, True
+        return stage_dl, False
+
+    def record_success(self) -> None:
+        self.consecutive_timeouts = 0
+
+    def record_stage_timeout(
+        self,
+        *,
+        max_consecutive: int | None = None,
+        halt_on_limit: bool = True,
+    ) -> None:
+        if self.halted or self.is_overall_expired() or self.calls >= self.max_calls:
+            self.failed(TimeoutError("Knowledge sheet generation budget exhausted"))
+            return
+        limit = CONSECUTIVE_BRANCH_TIMEOUT_LIMIT if max_consecutive is None else max_consecutive
+        self.failures += 1
+        self.stage_timeouts += 1
+        self.consecutive_timeouts += 1
+        if halt_on_limit and self.consecutive_timeouts >= limit:
+            self.halted = True
+            self.exhausted += 1
 
     def failed(self, exc: Exception) -> None:
         if isinstance(exc, TimeoutError):
@@ -944,14 +1085,64 @@ class GenerationBudget:
                 self.exhausted += 1
 
 
+async def _await_with_cancel(
+    coro: Awaitable[Any],
+    *,
+    deadline: float,
+    cancel_event: asyncio.Event | None = None,
+) -> Any:
+    """Await *coro* up to *deadline*, cancelling immediately if *cancel_event* fires."""
+    if cancel_event is not None and cancel_event.is_set():
+        close = getattr(coro, "close", None)
+        if callable(close):
+            close()
+        raise asyncio.CancelledError()
+
+    task: asyncio.Task[Any] = asyncio.ensure_future(coro)
+    cancel_task = asyncio.create_task(cancel_event.wait()) if cancel_event is not None else None
+    try:
+        async with asyncio.timeout_at(deadline):
+            if cancel_task is None:
+                return await task
+            done, _ = await asyncio.wait(
+                {task, cancel_task},
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if task in done:
+                return task.result()
+            task.cancel()
+            try:
+                await task
+            except BaseException:
+                pass
+            raise asyncio.CancelledError()
+    except BaseException:
+        if not task.done():
+            task.cancel()
+            try:
+                await task
+            except BaseException:
+                pass
+        raise
+    finally:
+        if cancel_task is not None and not cancel_task.done():
+            cancel_task.cancel()
+            try:
+                await cancel_task
+            except BaseException:
+                pass
+
+
 async def run_stage1_architect(
     stage0: Stage0Context,
     *,
     preferred_archetype: str = "auto",
     budget: GenerationBudget | None = None,
     llm_complete: Callable[..., Awaitable[str]] | None = None,
+    cancel_event: asyncio.Event | None = None,
+    stage_timeout_seconds: float | None = None,
 ) -> tuple[dict[str, Any], dict[str, int]]:
-    """Run Stage 1 Architect (<= 1,200 output tokens) with deterministic outline fallback."""
+    """Run Stage 1 Architect with hard per-stage timeout, cancel propagation, and outline fallback."""
     from deeptutor.services.llm import complete as default_complete
 
     caller = llm_complete or default_complete
@@ -992,11 +1183,28 @@ async def run_stage1_architect(
         '"branches": [{"branchId": "b_1", "title": "...", "pageSpan": [1, N], "subConcepts": ["..."]}]}]}'
     )
     tokens_used = {"prompt_chars": len(prompt), "completion_chars": 0}
+    # Keep headroom for reasoning models (>= medium effort) without weakening thinking policy.
+    architect_max_tokens = 4096 if stage0.unit_count > 80 else 3072
+    stage_timeout = (
+        ARCHITECT_STAGE_TIMEOUT_SECONDS
+        if stage_timeout_seconds is None
+        else float(stage_timeout_seconds)
+    )
+    capped_by_overall = False
     try:
         budget = budget or GenerationBudget()
-        async with asyncio.timeout_at(budget.reserve()):
-            raw = await caller(prompt, system_prompt=_architect_system_prompt(stage0.unit_count),
-                               max_tokens=1200, temperature=0.2, max_retries=0)
+        deadline, capped_by_overall = budget.stage_deadline(stage_timeout)
+        raw = await _await_with_cancel(
+            caller(
+                prompt,
+                system_prompt=_architect_system_prompt(stage0.unit_count),
+                max_tokens=architect_max_tokens,
+                temperature=0.2,
+                max_retries=0,
+            ),
+            deadline=deadline,
+            cancel_event=cancel_event,
+        )
         tokens_used["completion_chars"] = len(str(raw or ""))
         cleaned, _ = strip_thinking_blocks(str(raw or ""))
         cleaned = recover_ascii_control_chars(cleaned)
@@ -1004,7 +1212,21 @@ async def run_stage1_architect(
         if not isinstance(parsed, dict) or not parsed.get("pages"):
             tokens_used["plan_fallback"] = 1
         plan = _normalize_architect_plan(parsed, stage0, preferred_archetype=preferred_archetype)
+        budget.record_success()
         return plan, tokens_used
+    except asyncio.CancelledError:
+        raise
+    except TimeoutError as exc:
+        if budget:
+            if capped_by_overall or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+                budget.failed(exc)
+            else:
+                # Per-stage architect timeout: degrade cleanly to outline plan without halting Stage 2
+                budget.record_stage_timeout(halt_on_limit=False)
+        tokens_used["plan_fallback"] = 1
+        tokens_used["architect_timeout"] = 1
+        logger.warning("Architect stage timed out; falling back to outline plan")
+        return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype), tokens_used
     except Exception as exc:  # noqa: BLE001
         if budget:
             budget.failed(exc)
@@ -1407,12 +1629,28 @@ def _normalize_sheet_node(
     return node
 
 
-def _build_branch_context(stage0: Stage0Context, page_span: Sequence[int], max_chars: int = 4800) -> str:
+def _build_branch_context(
+    stage0: Stage0Context,
+    page_span: Sequence[int],
+    max_chars: int = 4800,
+    *,
+    store: ReadingStore | None = None,
+) -> str:
     s = max(1, int(page_span[0]))
     e = max(s, min(stage0.unit_count, int(page_span[1])))
+    span_len = e - s + 1
+    if span_len > 12:
+        # Sample across wide chapters (opening pages + evenly spaced interior + closing page)
+        sampled = sorted({s, s + 1, s + 2, e} | {s + int(i * (span_len - 1) / 9.0) for i in range(10)})
+        candidate_locs = [loc for loc in sampled if s <= loc <= e]
+    else:
+        candidate_locs = list(range(s, e + 1))
+
     chunks: list[str] = []
     acc = 0
-    for loc in range(s, e + 1):
+    for loc in candidate_locs:
+        if loc not in stage0.compressed_pages and loc not in stage0.unit_texts and store is not None:
+            ensure_stage0_page(stage0, store, loc)
         txt = stage0.compressed_pages.get(loc) or stage0.unit_texts.get(loc, "")[:680]
         piece = f"[p.{loc}] {txt}"
         if acc + len(piece) + 2 > max_chars:
@@ -1476,6 +1714,9 @@ async def curate_single_branch(
     llm_stream: Callable[..., Any] | None = None,
     llm_complete: Callable[..., Awaitable[str]] | None = None,
     on_streaming_node: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
+    store: ReadingStore | None = None,
+    cancel_event: asyncio.Event | None = None,
+    branch_timeout_seconds: float | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
     """Curate one L1 branch with Semaphore(3), <=4800 input chars, <=1800 output tokens, and 4-level parser."""
     b_title = str(branch_plan.get("title") or f"分支 {branch_index + 1}")
@@ -1501,7 +1742,64 @@ async def curate_single_branch(
         ],
     }
 
-    context_text = _build_branch_context(stage0, b_span, max_chars=4800)
+    budget = budget or GenerationBudget()
+    if budget.halted or budget.calls >= budget.max_calls or budget.is_overall_expired():
+        budget.halted = True
+        if not budget.exhausted:
+            budget.exhausted += 1
+        fallback_nodes: list[dict[str, Any]] = []
+        for s_idx, sc_title in enumerate(sub_concepts or [b_title]):
+            excerpt = (stage0.compressed_pages.get(default_loc) or stage0.unit_texts.get(default_loc, ""))[:140]
+            fallback_nodes.append(
+                {
+                    "title": sc_title,
+                    "tier": "concept",
+                    "zoomLevel": "L1",
+                    "slots": {"features": [excerpt or f"详见 p.{default_loc}"]},
+                    "sourceAnchors": [
+                        {
+                            "materialId": stage0.material_id,
+                            "locator": default_loc,
+                            "quote": excerpt[:80] or sc_title,
+                            "groundingType": "verbatim_source",
+                        }
+                    ],
+                }
+            )
+        normalized_children: list[dict[str, Any]] = []
+        edges_out: list[dict[str, Any]] = []
+        for idx, raw_n in enumerate(fallback_nodes[:6]):
+            norm = _normalize_sheet_node(
+                raw_n,
+                page_slug=page_id,
+                default_parent_id=pillar_id,
+                material_id=stage0.material_id,
+                default_locator=default_loc,
+                order_index=idx,
+                unit_count=stage0.unit_count,
+                archetype=archetype,
+                source_sizes=stage0.source_sizes,
+            )
+            normalized_children.append(norm)
+            edges_out.append(
+                {
+                    "id": f"e_{pillar_id}_{norm['id']}"[:64],
+                    "source": norm["parentId"] or pillar_id,
+                    "target": norm["id"],
+                    "kind": "brace_child",
+                }
+            )
+        return (
+            pillar_node,
+            normalized_children,
+            edges_out,
+            {"prompt_chars": 0, "completion_chars": 0, "empty": 1, "model_nodes": 0, "failed": 1},
+        )
+
+    if store is not None:
+        context_text = await asyncio.to_thread(_build_branch_context, stage0, b_span, 4800, store=store)
+    else:
+        context_text = _build_branch_context(stage0, b_span, max_chars=4800)
     prompt = (
         f"Page Archetype: {archetype}\n"
         f"Branch: {b_title} (p.{b_span[0]}..p.{b_span[1]})\n"
@@ -1516,18 +1814,28 @@ async def curate_single_branch(
     full_buffer: list[str] = []
     token_stats = {"prompt_chars": len(prompt), "completion_chars": 0}
 
-    budget = budget or GenerationBudget()
     failed = False
+    branch_timeout = (
+        BRANCH_STAGE_TIMEOUT_SECONDS
+        if branch_timeout_seconds is None
+        else float(branch_timeout_seconds)
+    )
     async with semaphore:
+        if cancel_event is not None and cancel_event.is_set():
+            raise asyncio.CancelledError()
+        capped_by_overall = False
         try:
-            async with asyncio.timeout_at(budget.reserve()):
+            branch_deadline, capped_by_overall = budget.stage_deadline(branch_timeout)
+            async with asyncio.timeout_at(branch_deadline):
                 async for chunk in _stream_branch_llm(
                     prompt,
                     _branch_curator_system_prompt(b_title, archetype=archetype),
                     llm_stream=llm_stream,
                     llm_complete=llm_complete,
-                    max_tokens=1800,
+                    max_tokens=4096,
                 ):
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise asyncio.CancelledError()
                     full_buffer.append(chunk)
                     token_stats["completion_chars"] += len(chunk)
                     newly = harvester.feed(chunk)
@@ -1548,6 +1856,13 @@ async def curate_single_branch(
                             await on_streaming_node(norm)
         except asyncio.CancelledError:
             raise
+        except TimeoutError as exc:
+            failed = True
+            if capped_by_overall or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+                budget.failed(exc)
+            else:
+                budget.record_stage_timeout(halt_on_limit=True)
+            logger.warning("Branch '%s' timed out (%s)", b_title, type(exc).__name__)
         except Exception as exc:  # noqa: BLE001
             failed = True
             budget.failed(exc)
@@ -1555,9 +1870,20 @@ async def curate_single_branch(
 
         raw_joined = "".join(full_buffer)
         l3_nodes, l3_edges = parse_branch_response_level3(raw_joined, already_harvested=harvested_raw)
+        if l3_nodes:
+            budget.record_success()
 
-        # Level 4: Missing subConcept single micro-retry (max_tokens=700)
-        if sub_concepts and l3_nodes and not failed:
+        # Level 4: Missing subConcept single micro-retry (max_tokens=700).
+        # Skip optional micro-retries on huge multi-chapter books (>80 pages) or after
+        # any stage timeout so call/time budget goes toward finishing all chapters.
+        if (
+            sub_concepts
+            and l3_nodes
+            and not failed
+            and budget.stage_timeouts == 0
+            and len(stage0.target_locators) <= 80
+            and budget.remaining_seconds() > 4.0
+        ):
             present_titles = " ".join(str(n.get("title") or "").lower() for n in l3_nodes)
             missing = [
                 sc
@@ -1578,12 +1904,20 @@ async def curate_single_branch(
                         f"仅返回 1 个完整 SheetNode JSON 对象（含 title, slots, formulas, redline, sourceAnchors）。\n"
                         f"参考原文：\n{context_text[:2000]}"
                     )
+                    micro_capped = False
                     try:
-                        async with asyncio.timeout_at(budget.reserve()):
-                            micro_raw = await completer(
-                                micro_prompt, system_prompt=_branch_curator_system_prompt(b_title, archetype=archetype),
-                                max_tokens=700, temperature=0.2, max_retries=0,
-                            )
+                        micro_deadline, micro_capped = budget.stage_deadline(MICRO_RETRY_TIMEOUT_SECONDS)
+                        micro_raw = await _await_with_cancel(
+                            completer(
+                                micro_prompt,
+                                system_prompt=_branch_curator_system_prompt(b_title, archetype=archetype),
+                                max_tokens=700,
+                                temperature=0.2,
+                                max_retries=0,
+                            ),
+                            deadline=micro_deadline,
+                            cancel_event=cancel_event,
+                        )
                         token_stats["completion_chars"] += len(str(micro_raw or ""))
                         micro_clean = level1_clean_json_text(str(micro_raw or ""))
                         micro_parsed = _closed_json(micro_clean)
@@ -1600,6 +1934,11 @@ async def curate_single_branch(
                                     break
                     except asyncio.CancelledError:
                         raise
+                    except TimeoutError as exc:
+                        if micro_capped or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+                            budget.failed(exc)
+                        else:
+                            budget.record_stage_timeout(halt_on_limit=False)
                     except Exception as exc:  # noqa: BLE001
                         budget.failed(exc)
 
@@ -2052,12 +2391,17 @@ def apply_gate2_provenance(
         return any(type(eid) is int and (eid, mid, loc, quote) in mistakes for eid in ids)
 
     def _unit_text(mid: str, loc: int) -> str:
-        if mid == stage0.material_id and loc in stage0.unit_texts:
-            return stage0.unit_texts[loc]
+        if mid == stage0.material_id:
+            if loc in stage0.unit_texts:
+                return stage0.unit_texts[loc]
+            txt, _ = ensure_stage0_page(stage0, store, loc)
+            return txt
         try:
             return store.unit_text(mid, loc)
         except Exception:
             return ""
+
+    bbox_started = time.perf_counter()
 
     for page in deck.get("pages") or []:
         for node in page.get("nodes") or []:
@@ -2113,7 +2457,7 @@ def apply_gate2_provenance(
                     anchor["matchScore"] = round(score, 3)
                     verbatim_count += 1
                     anchor.pop("bboxNorm", None)
-                    if quote:
+                    if quote and (time.perf_counter() - bbox_started) < BBOX_GROUNDING_BUDGET_SECONDS:
                         try:
                             if anchor_mid not in pdf_paths:
                                 raw = store.raw_path(anchor_mid)
@@ -2495,43 +2839,66 @@ async def extract_knowledge_sheet_deck(
     Returns ``(deck_or_none_if_aborted_under_50pct, verification_report, token_usage, status)``.
     """
     mid = store._validate_id(material_id)
-    stage0 = await asyncio.to_thread(
-        run_stage0_precheck,
-        store,
-        mid,
-        scope=scope,
-        language=language,
-        extra_sources=extra_sources,
-    )
+    zh = str(language or "zh").lower().startswith("zh")
+
+    async with asyncio.timeout(STAGE0_PRECHECK_TIMEOUT_SECONDS):
+        stage0 = await asyncio.to_thread(
+            run_stage0_precheck,
+            store,
+            mid,
+            scope=scope,
+            language=language,
+            extra_sources=extra_sources,
+            eager_all_pages=False,
+        )
 
     async def _emit(event_name: str, payload: dict[str, Any]) -> None:
         if on_event is not None:
             await on_event(event_name, payload)
 
-    # 1. Skeleton-First (< 300ms, 0 LLM tokens)
-    skeleton_payload = await asyncio.to_thread(
-        build_skeleton_payload,
-        stage0,
-        deck_id=deck_id,
-        db_path=db_path,
-        preferred_archetype=preferred_archetype,
-        aspect_target=aspect_target,
-        exam_date=exam_date,
-    )
+    # 1. Skeleton-First (< 300ms, 0 LLM tokens — outline + sampled pages only)
+    async with asyncio.timeout(STAGE0_PRECHECK_TIMEOUT_SECONDS):
+        skeleton_payload = await asyncio.to_thread(
+            build_skeleton_payload,
+            stage0,
+            deck_id=deck_id,
+            db_path=db_path,
+            preferred_archetype=preferred_archetype,
+            aspect_target=aspect_target,
+            exam_date=exam_date,
+        )
     await _emit("skeleton", skeleton_payload)
 
     if cancel_event is not None and cancel_event.is_set():
         return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
 
+    await _emit(
+        "stage",
+        {
+            "stage": "planning",
+            "label": (
+                f"已提取目录结构（共 {stage0.unit_count} 页），正在规划分页…"
+                if zh
+                else f"Outline extracted ({stage0.unit_count} pages), planning layout…"
+            ),
+            "unit_count": stage0.unit_count,
+        },
+    )
+
     # 2. Stage 1 Architect
     budget = generation_budget or GenerationBudget()
     empty_branches = model_nodes = 0
-    plan, arch_tokens = await run_stage1_architect(
-        stage0,
-        preferred_archetype=preferred_archetype,
-        budget=budget,
-        llm_complete=llm_complete,
-    )
+    try:
+        plan, arch_tokens = await run_stage1_architect(
+            stage0,
+            preferred_archetype=preferred_archetype,
+            budget=budget,
+            llm_complete=llm_complete,
+            cancel_event=cancel_event,
+        )
+    except asyncio.CancelledError:
+        return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
+
     budget_plan_pages = []
     total_branches = 0
     for p in plan["pages"]:
@@ -2552,6 +2919,20 @@ async def extract_knowledge_sheet_deck(
             "split_reason": "atlas_multi_page" if len(plan["pages"]) > 1 else "single_page",
         },
     )
+    await _emit(
+        "stage",
+        {
+            "stage": "generating",
+            "label": (
+                f"已规划 {len(plan['pages'])} 页 · 正在生成各页内容 (0/{max(1, total_branches)})…"
+                if zh
+                else f"Planned {len(plan['pages'])} page(s) · Generating branches (0/{max(1, total_branches)})…"
+            ),
+            "page_count": len(plan["pages"]),
+            "done_branches": 0,
+            "total_branches": max(1, total_branches),
+        },
+    )
 
     if cancel_event is not None and cancel_event.is_set():
         return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
@@ -2568,6 +2949,14 @@ async def extract_knowledge_sheet_deck(
     for p_idx, p_plan in enumerate(plan["pages"]):
         if cancel_event is not None and cancel_event.is_set():
             partial_aborted = True
+            break
+        if budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+            if (budget.is_overall_expired() or budget.calls >= budget.max_calls) and not budget.exhausted:
+                budget.failed(TimeoutError("Knowledge sheet generation budget exhausted"))
+            # Stop spawning remaining pages once budget is halted so large 300p books
+            # return a clean partial draft (or timeout error) promptly instead of empty stub pages.
+            remaining_branches = sum(len(rem["branches"]) for rem in plan["pages"][p_idx:])
+            empty_branches += remaining_branches
             break
 
         p_id = p_plan["pageId"]
@@ -2616,6 +3005,8 @@ async def extract_knowledge_sheet_deck(
                 llm_stream=llm_stream,
                 llm_complete=llm_complete,
                 on_streaming_node=_on_stream_node,
+                store=store,
+                cancel_event=cancel_event,
             )
             empty_branches += t_stats["empty"]
             model_nodes += t_stats["model_nodes"]
@@ -2718,13 +3109,29 @@ async def extract_knowledge_sheet_deck(
 
     generation = {
         "provider_calls": budget.calls, "provider_failures": budget.failures,
-        "budget_exhausted": budget.exhausted, "empty_branches": empty_branches,
-        "fallback_branches": empty_branches, "model_nodes": model_nodes,
-        "plan_fallback": arch_tokens.get("plan_fallback", 0),
+        "budget_exhausted": budget.exhausted, "stage_timeouts": budget.stage_timeouts,
+        "empty_branches": empty_branches, "fallback_branches": empty_branches,
+        "model_nodes": model_nodes, "plan_fallback": arch_tokens.get("plan_fallback", 0),
     }
     if not model_nodes:
         await _emit("verification_report", generation)
         return None, generation, branch_token_stats, "error"
+
+    if not partial_aborted:
+        await _emit(
+            "stage",
+            {
+                "stage": "verifying",
+                "label": (
+                    "正在校验公式、溯源与排版预算…"
+                    if zh
+                    else "Verifying formulas, citations & print layout…"
+                ),
+                "done_branches": done_branches,
+                "total_branches": total_branches,
+            },
+        )
+
     # 4. Stage 3 Four Hard Gates
     sources_desc: list[dict[str, Any]] = [
         {
@@ -2787,13 +3194,29 @@ async def extract_knowledge_sheet_deck(
     apply_gate3_visual_weight(deck)
 
     # Gate 4: Page Budgeter & Cowan 4+-1 DP + Schema validation
-    final_pages, overview_id, _split_triggered = budget_and_split_pages(
-        deck["pages"], synthesize_overview=True
-    )
+    budget_trimmed = False
+    candidate_pages = list(deck["pages"])
+    while True:
+        try:
+            final_pages, overview_id, _split_triggered = budget_and_split_pages(
+                candidate_pages, synthesize_overview=True
+            )
+            break
+        except ValueError:
+            if len(candidate_pages) <= 1:
+                raise
+            candidate_pages.pop()
+            budget_trimmed = True
     deck["pages"] = final_pages
     deck["atlasOverviewPageId"] = overview_id
 
-    if enable_figures and stage0.is_pdf and not partial_aborted:
+    if (
+        enable_figures
+        and stage0.is_pdf
+        and not partial_aborted
+        and not (cancel_event is not None and cancel_event.is_set())
+        and budget.remaining_seconds() > 4.0
+    ):
         try:
             from deeptutor.reading.figure_locator import attach_figures_to_deck
             from deeptutor.reading.knowledge_sheet import _deck_dir
@@ -2801,16 +3224,26 @@ async def extract_knowledge_sheet_deck(
             async def _emit_fig_page(pid: str, attachments: list[dict[str, Any]]) -> None:
                 await _emit("figure_candidates", {"page_id": pid, "attachments": attachments})
 
-            await attach_figures_to_deck(
-                store,
-                mid,
-                deck,
-                deck_dir=_deck_dir(store, mid, deck_id),
-                enable_vlm=True,
-                on_page_candidates=_emit_fig_page,
+            fig_deadline = asyncio.get_running_loop().time() + min(
+                FIGURES_STAGE_TIMEOUT_SECONDS,
+                max(4.0, budget.remaining_seconds()),
             )
+            await _await_with_cancel(
+                attach_figures_to_deck(
+                    store,
+                    mid,
+                    deck,
+                    deck_dir=_deck_dir(store, mid, deck_id),
+                    enable_vlm=True,
+                    on_page_candidates=_emit_fig_page,
+                ),
+                deadline=fig_deadline,
+                cancel_event=cancel_event,
+            )
+        except asyncio.CancelledError:
+            partial_aborted = True
         except Exception as exc:  # noqa: BLE001
-            logger.warning("Figure locator failed for %s (%s): %s", mid, deck_id, exc)
+            logger.warning("Figure locator failed or timed out for %s (%s): %s", mid, deck_id, exc)
 
     deck["verificationSummary"] = {
         **katex_summary,
@@ -2844,6 +3277,6 @@ async def extract_knowledge_sheet_deck(
         "estimated_prompt_tokens": max(1, branch_token_stats["prompt_chars"] // 4),
         "estimated_completion_tokens": max(1, branch_token_stats["completion_chars"] // 4),
     }
-    incomplete = partial_aborted or empty_branches or budget.failures or budget.exhausted
+    incomplete = partial_aborted or budget_trimmed or empty_branches or budget.failures or budget.exhausted
     status = "partial" if incomplete else "ready"
     return deck, verification_report, token_usage, status

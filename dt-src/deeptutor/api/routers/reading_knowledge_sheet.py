@@ -57,6 +57,12 @@ router = APIRouter()
 
 HEARTBEAT_INTERVAL_SECONDS = 12.0
 DISCONNECT_POLL_SECONDS = 0.5
+# ``no-transform`` prevents Next.js / proxy gzip middleware from buffering small
+# SSE frames (skeleton / stage / heartbeat) in a 16 KB compression window.
+_SSE_HEADERS: dict[str, str] = {
+    "Cache-Control": "no-cache, no-transform",
+    "X-Accel-Buffering": "no",
+}
 
 
 class SheetWriteModel(BaseModel):
@@ -269,12 +275,12 @@ class _InflightFlight:
         item = (event_name, payload)
         self.events.append(item)
         for q in list(self.subscribers):
-            await q.put(item)
+            q.put_nowait(item)
 
     async def finish(self) -> None:
         self.finished = True
         for q in list(self.subscribers):
-            await q.put(None)
+            q.put_nowait(None)
 
 
 _INFLIGHT: dict[tuple[str, ...], _InflightFlight] = {}
@@ -314,7 +320,33 @@ async def _run_flight(
         )
 
         if status == "error":
-            raise ReadingError("No usable model output. Check provider settings and retry.")
+            zh = str(payload.language or "zh").lower().startswith("zh")
+            report_dict = _report if isinstance(_report, dict) else {}
+            timed_out = bool(report_dict.get("budget_exhausted") or report_dict.get("stage_timeouts"))
+            if timed_out:
+                err_code = "generation_timeout"
+                err_msg = (
+                    "生成超时：模型响应过慢或达到时间预算上限，请稍后重试或按章节/页码范围分批生成。"
+                    if zh
+                    else "Generation timed out before branches completed. Retry or generate a smaller chapter/page range."
+                )
+            else:
+                err_code = "no_usable_output"
+                err_msg = (
+                    "未能从模型获取可用知识节点，请检查模型配置或额度后重试。"
+                    if zh
+                    else "No usable model output. Check provider settings and retry."
+                )
+            await flight.publish(
+                "error",
+                {
+                    "code": err_code,
+                    "message": err_msg,
+                    "recoverable": True,
+                    "partial_deck_saved": False,
+                },
+            )
+            return
         if deck is not None:
             meta = await asyncio.to_thread(
                 save_deck,
@@ -328,10 +360,17 @@ async def _run_flight(
             if status == "partial":
                 partial_saved = True
                 if not flight.cancel_event.is_set():
+                    zh = str(payload.language or "zh").lower().startswith("zh")
                     await flight.publish("error", {
-                        "code": "partial_generation", "recoverable": True,
-                        "message": "Some branches could not be generated. Review the partial draft.",
+                        "code": "partial_generation",
+                        "recoverable": True,
+                        "message": (
+                            "部分分支生成超时或失败，已自动保存可用的阶段草稿，可先查看或重新生成。"
+                            if zh
+                            else "Some branches timed out or failed. A usable partial draft has been saved for review."
+                        ),
                         "partial_deck_saved": True,
+                        "deck_id": meta["deck_id"],
                     })
             else:
                 etag_raw = f"{meta['deck_id']}:{meta['active_ai_rev']}:{meta['material_revision']}"
@@ -349,11 +388,26 @@ async def _run_flight(
                 )
     except Exception as exc:  # noqa: BLE001
         logger.warning("Knowledge sheet extraction failed for %s: %s", material_id, exc, exc_info=True)
+        zh = str(payload.language or "zh").lower().startswith("zh")
+        if isinstance(exc, TimeoutError):
+            err_code = "generation_timeout"
+            err_msg = str(exc).strip() or (
+                "提取教材目录或构建骨架超时，请稍后重试或按章节/页码范围分批生成。"
+                if zh
+                else "Knowledge sheet extraction timed out. Retry or narrow the chapter/page range."
+            )
+        else:
+            err_code = type(exc).__name__
+            err_msg = str(exc).strip() or (
+                "知识挂图生成失败，请稍后重试。"
+                if zh
+                else "Knowledge sheet generation failed. Please retry."
+            )
         await flight.publish(
             "error",
             {
-                "code": type(exc).__name__,
-                "message": str(exc),
+                "code": err_code,
+                "message": err_msg,
                 "recoverable": True,
                 "partial_deck_saved": partial_saved,
             },
@@ -485,7 +539,7 @@ async def stream_knowledge_sheet_endpoint(
                     return StreamingResponse(
                         _cached_stream(),
                         media_type="text/event-stream",
-                        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+                        headers=_SSE_HEADERS,
                     )
                 except Exception:
                     pass
@@ -520,7 +574,7 @@ async def stream_knowledge_sheet_endpoint(
     sub_queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()
     async with _INFLIGHT_LOCK:
         flight = _INFLIGHT.get(flight_key)
-        if flight is None or flight.cancel_event.is_set():
+        if flight is None or flight.cancel_event.is_set() or flight.finished:
             deck_id = rebuild_target_id or make_deck_id(mid, scope_hash)
             flight = _InflightFlight(key=flight_key, deck_id=deck_id)
             _INFLIGHT[flight_key] = flight
@@ -588,7 +642,7 @@ async def stream_knowledge_sheet_endpoint(
     return StreamingResponse(
         _event_stream(),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        headers=_SSE_HEADERS,
     )
 
 

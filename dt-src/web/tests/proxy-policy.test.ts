@@ -205,3 +205,23 @@ test("classifyToken honors expiry and accepts unexpired / expiry-less tokens", (
   assert.equal(classifyToken(makeToken({ exp: nowSec - 1 }), now), "expired");
   assert.equal(classifyToken(makeToken({}), now), "valid"); // no exp claim
 });
+
+test("backend forwarding forces identity encoding for text/event-stream SSE requests", () => {
+  const sseHeaders = prepareBackendForwardHeaders(
+    new Headers({
+      accept: "text/event-stream",
+      "accept-encoding": "gzip, deflate, br",
+      host: "app.example",
+    }),
+  );
+  assert.equal(sseHeaders.get("accept-encoding"), "identity");
+
+  const jsonHeaders = prepareBackendForwardHeaders(
+    new Headers({
+      accept: "application/json",
+      "accept-encoding": "gzip, br",
+      host: "app.example",
+    }),
+  );
+  assert.equal(jsonHeaders.get("accept-encoding"), "gzip, br");
+});

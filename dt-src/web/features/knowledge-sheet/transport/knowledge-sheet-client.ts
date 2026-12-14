@@ -25,6 +25,7 @@ import type {
   SseErrorEvent,
   SseFigureCandidatesEvent,
   SseSkeletonEvent,
+  SseStageEvent,
   SseVerificationReportEvent,
   StageSheetCardsRequest,
   StageSheetCardsResponse,
@@ -343,24 +344,41 @@ export async function saveKnowledgeSheetOutcome(
 
 export interface StreamKnowledgeSheetCallbacks {
   onSkeleton?: (payload: SseSkeletonEvent) => void;
+  onStage?: (payload: SseStageEvent) => void;
   onBudgetPlan?: (payload: SseBudgetPlanEvent) => void;
   onBranchDelta?: (payload: SseBranchDeltaEvent) => void;
   onFigureCandidates?: (payload: SseFigureCandidatesEvent) => void;
   onVerificationReport?: (payload: SseVerificationReportEvent) => void;
   onDone?: (payload: SseDoneEvent) => void | Promise<void>;
   onError?: (payload: SseErrorEvent) => void;
+  onHeartbeat?: () => void;
 }
+
+export interface StreamKnowledgeSheetOptions extends KnowledgeSheetRequestOptions {
+  idempotencyKey?: string;
+  /** Max time to wait for the first SSE event after HTTP 200 (default 25s). */
+  firstEventTimeoutMs?: number;
+  /** Max silent gap without any chunk or heartbeat during stream (default 45s). */
+  idleTimeoutMs?: number;
+}
+
+type DispatchedFrameKind = "none" | "heartbeat" | "event" | "terminal";
 
 async function dispatchSseFrame(
   rawFrame: string,
   callbacks: StreamKnowledgeSheetCallbacks,
-): Promise<void> {
+): Promise<DispatchedFrameKind> {
   const lines = rawFrame.split(/\r?\n/);
   let eventName = "message";
   const dataLines: string[] = [];
+  let sawComment = false;
 
   for (const line of lines) {
-    if (!line || line.startsWith(":")) continue;
+    if (!line) continue;
+    if (line.startsWith(":")) {
+      sawComment = true;
+      continue;
+    }
     if (line.startsWith("event:")) {
       eventName = line.slice(6).trim();
     } else if (line.startsWith("data:")) {
@@ -368,39 +386,48 @@ async function dispatchSseFrame(
     }
   }
 
-  if (dataLines.length === 0) return;
+  if (dataLines.length === 0) {
+    if (sawComment) {
+      callbacks.onHeartbeat?.();
+      return "heartbeat";
+    }
+    return "none";
+  }
   const rawJson = dataLines.join("\n");
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawJson);
   } catch {
-    return;
+    return "none";
   }
 
   switch (eventName) {
     case "skeleton":
       callbacks.onSkeleton?.(parsed as SseSkeletonEvent);
-      break;
+      return "event";
+    case "stage":
+      callbacks.onStage?.(parsed as SseStageEvent);
+      return "event";
     case "budget_plan":
       callbacks.onBudgetPlan?.(parsed as SseBudgetPlanEvent);
-      break;
+      return "event";
     case "branch_delta":
       callbacks.onBranchDelta?.(parsed as SseBranchDeltaEvent);
-      break;
+      return "event";
     case "figure_candidates":
       callbacks.onFigureCandidates?.(parsed as SseFigureCandidatesEvent);
-      break;
+      return "event";
     case "verification_report":
       callbacks.onVerificationReport?.(parsed as SseVerificationReportEvent);
-      break;
+      return "event";
     case "done":
       await callbacks.onDone?.(parsed as SseDoneEvent);
-      break;
+      return "terminal";
     case "error":
       callbacks.onError?.(parsed as SseErrorEvent);
-      break;
+      return "terminal";
     default:
-      break;
+      return "event";
   }
 }
 
@@ -408,7 +435,7 @@ export async function streamKnowledgeSheet(
   materialId: string,
   payload: StreamKnowledgeSheetRequest,
   callbacks: StreamKnowledgeSheetCallbacks,
-  options?: KnowledgeSheetRequestOptions & { idempotencyKey?: string },
+  options?: StreamKnowledgeSheetOptions,
 ): Promise<void> {
   const workspaceId = options?.workspaceId ?? activeWorkspaceId();
   const url = scopedUrl(
@@ -423,15 +450,86 @@ export async function streamKnowledgeSheet(
     headers["X-Idempotency-Key"] = options.idempotencyKey;
   }
 
-  const response = await apiFetch(url, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-    signal: options?.signal,
-    timeoutMs: options?.timeoutMs ?? 60_000,
-  });
+  const headerTimeoutMs = options?.timeoutMs ?? 30_000;
+  const firstEventTimeoutMs = options?.firstEventTimeoutMs ?? 25_000;
+  const idleTimeoutMs = options?.idleTimeoutMs ?? 45_000;
+
+  const mergedController = new AbortController();
+  let timeoutReason: "header" | "first_event" | "idle" | null = null;
+  const callerSignal = options?.signal;
+  const onCallerAbort = () => {
+    mergedController.abort(callerSignal?.reason);
+  };
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      mergedController.abort(callerSignal.reason);
+    } else {
+      callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+    }
+  }
+
+  let headerTimer: ReturnType<typeof setTimeout> | null = null;
+  let firstEventTimer: ReturnType<typeof setTimeout> | null = null;
+  let idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearTimers = () => {
+    if (headerTimer !== null) {
+      clearTimeout(headerTimer);
+      headerTimer = null;
+    }
+    if (firstEventTimer !== null) {
+      clearTimeout(firstEventTimer);
+      firstEventTimer = null;
+    }
+    if (idleTimer !== null) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  };
+
+  const makeTimeoutError = (kind: "header" | "first_event" | "idle"): Error => {
+    const err = new Error(
+      kind === "first_event"
+        ? "Knowledge sheet stream stalled before skeleton arrived. Please retry."
+        : kind === "idle"
+          ? "Knowledge sheet stream timed out waiting for server progress. Please retry."
+          : "Knowledge sheet request timed out before response headers arrived. Please retry.",
+    );
+    err.name = "TimeoutError";
+    return err;
+  };
+
+  if (headerTimeoutMs > 0) {
+    headerTimer = setTimeout(() => {
+      timeoutReason = "header";
+      mergedController.abort(makeTimeoutError("header"));
+    }, headerTimeoutMs);
+  }
+
+  let response: Response;
+  try {
+    response = await apiFetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+      signal: mergedController.signal,
+      timeoutMs: 0,
+    });
+  } catch (err) {
+    clearTimers();
+    callerSignal?.removeEventListener("abort", onCallerAbort);
+    if (timeoutReason) throw makeTimeoutError(timeoutReason);
+    throw err;
+  }
+
+  if (headerTimer !== null) {
+    clearTimeout(headerTimer);
+    headerTimer = null;
+  }
 
   if (!response.ok) {
+    clearTimers();
+    callerSignal?.removeEventListener("abort", onCallerAbort);
     let message = `Knowledge sheet stream failed (${response.status})`;
     try {
       const errBody = (await response.json()) as { detail?: unknown; message?: unknown };
@@ -446,10 +544,35 @@ export async function streamKnowledgeSheet(
     throw new Error(message);
   }
 
+  let receivedEvent = false;
+  let receivedTerminal = false;
+
+  const handleFrame = async (frame: string) => {
+    const kind = await dispatchSseFrame(frame, callbacks);
+    if (kind === "event" || kind === "terminal") {
+      receivedEvent = true;
+      if (firstEventTimer !== null) {
+        clearTimeout(firstEventTimer);
+        firstEventTimer = null;
+      }
+    }
+    if (kind === "terminal") {
+      receivedTerminal = true;
+    }
+  };
+
   if (!response.body) {
-    const text = await response.text();
-    for (const frame of text.split(/\r?\n\r?\n/)) {
-      if (frame.trim()) await dispatchSseFrame(frame, callbacks);
+    try {
+      const text = await response.text();
+      for (const frame of text.split(/\r?\n\r?\n/)) {
+        if (frame.trim()) await handleFrame(frame);
+      }
+    } finally {
+      clearTimers();
+      callerSignal?.removeEventListener("abort", onCallerAbort);
+    }
+    if (!receivedTerminal && !mergedController.signal.aborted) {
+      throw new Error("Knowledge sheet stream closed unexpectedly before completion. Please retry.");
     }
     return;
   }
@@ -458,27 +581,63 @@ export async function streamKnowledgeSheet(
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
 
+  const resetIdleTimer = () => {
+    if (idleTimer !== null) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+    if (idleTimeoutMs > 0) {
+      idleTimer = setTimeout(() => {
+        timeoutReason = "idle";
+        mergedController.abort(makeTimeoutError("idle"));
+        void reader.cancel(makeTimeoutError("idle")).catch(() => {});
+      }, idleTimeoutMs);
+    }
+  };
+
+  if (firstEventTimeoutMs > 0) {
+    firstEventTimer = setTimeout(() => {
+      if (!receivedEvent) {
+        timeoutReason = "first_event";
+        mergedController.abort(makeTimeoutError("first_event"));
+        void reader.cancel(makeTimeoutError("first_event")).catch(() => {});
+      }
+    }, firstEventTimeoutMs);
+  }
+  resetIdleTimer();
+
   try {
     while (true) {
       const { value, done } = await reader.read();
+      if (timeoutReason) throw makeTimeoutError(timeoutReason);
       if (done) break;
+      resetIdleTimer();
       buffer += decoder.decode(value, { stream: true });
 
       const frames = buffer.split(/\r?\n\r?\n/);
       buffer = frames.pop() ?? "";
       for (const frame of frames) {
         if (frame.trim()) {
-          await dispatchSseFrame(frame, callbacks);
+          await handleFrame(frame);
         }
       }
     }
     const trailing = buffer + decoder.decode();
     if (trailing.trim()) {
       for (const frame of trailing.split(/\r?\n\r?\n/)) {
-        if (frame.trim()) await dispatchSseFrame(frame, callbacks);
+        if (frame.trim()) await handleFrame(frame);
       }
     }
+    if (timeoutReason) throw makeTimeoutError(timeoutReason);
+    if (!receivedTerminal && !mergedController.signal.aborted) {
+      throw new Error("Knowledge sheet stream closed unexpectedly before completion. Please retry.");
+    }
+  } catch (err) {
+    if (timeoutReason) throw makeTimeoutError(timeoutReason);
+    throw err;
   } finally {
+    clearTimers();
+    callerSignal?.removeEventListener("abort", onCallerAbort);
     reader.releaseLock();
   }
 }
