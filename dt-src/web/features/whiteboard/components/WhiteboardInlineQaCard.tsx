@@ -17,7 +17,7 @@ import {
 import { useTranslation } from "react-i18next";
 import Markdown from "@/components/common/MarkdownRenderer";
 import type { StepBranchDrawerProps } from "@/components/learning/StepBranchDrawer";
-import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { InlineMathText, safeMathSlice } from "@/shared/ui/InlineMathText";
 
 const StepBranchDrawer = dynamic(
   () =>
@@ -91,7 +91,10 @@ export function WhiteboardInlineQaSection({
 }: WhiteboardInlineQaSectionProps) {
   const { t, i18n } = useTranslation();
   const [draft, setDraft] = useState("");
-  const [branchItem, setBranchItem] = useState<InlineInterruptQaItem | null>(null);
+  const [branchItemId, setBranchItemId] = useState<string | null>(null);
+  const activeBranchItem = branchItemId
+    ? (items.find((entry) => entry.id === branchItemId) ?? null)
+    : null;
   const resolvedLang: "zh" | "en" = (language || i18n.language || "zh")
     .toLowerCase()
     .startsWith("en")
@@ -281,7 +284,7 @@ export function WhiteboardInlineQaSection({
                   type="button"
                   data-testid="wb-step-branch-trigger"
                   aria-label={branchCopy.triggerAria}
-                  onClick={() => setBranchItem(item)}
+                  onClick={() => setBranchItemId(item.id)}
                   className="inline-flex min-h-[28px] items-center gap-1 rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12px] font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
                 >
                   <GitBranch size={12} aria-hidden="true" />
@@ -308,18 +311,25 @@ export function WhiteboardInlineQaSection({
         </article>
       ))}
 
-      {branchItem ? (
+      {activeBranchItem ? (
         <StepBranchDrawer
-          open={Boolean(branchItem)}
-          onClose={() => setBranchItem(null)}
-          sourceText={branchItem.answer}
+          open
+          onClose={() => setBranchItemId(null)}
+          sourceText={activeBranchItem.answer}
           initialAnchor={{
-            stepIndex: Math.max(1, branchItem.anchorNumber ?? frameIndex + 1),
-            label: branchItem.question,
-            excerpt: branchItem.answer,
-            anchorId: branchItem.anchorId ?? branchItem.frameId,
+            stepIndex: Math.min(
+              200,
+              Math.max(1, activeBranchItem.anchorNumber ?? frameIndex + 1),
+            ),
+            label:
+              safeMathSlice(activeBranchItem.question.trim(), 72).trim() ||
+              activeBranchItem.question.trim().slice(0, 72),
+            excerpt:
+              safeMathSlice(activeBranchItem.answer.trim(), 320).trim() ||
+              activeBranchItem.answer.trim().slice(0, 320),
+            anchorId: activeBranchItem.anchorId ?? activeBranchItem.frameId,
           }}
-          frameId={branchItem.frameId}
+          frameId={activeBranchItem.frameId}
           parentSessionId={parentSessionId}
           materialId={materialId}
           stepScaffoldSessionId={stepScaffoldSessionId}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -118,6 +118,8 @@ export function ExamVariantPreviewCard({
   className = "",
 }: ExamVariantPreviewCardProps) {
   const { i18n } = useTranslation();
+  const baseId = useId();
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const resolvedLang: "zh" | "en" = (language || i18n.language || "zh")
     .toLowerCase()
     .startsWith("en")
@@ -127,28 +129,51 @@ export function ExamVariantPreviewCard({
 
   const cleanVariants = useMemo(() => {
     const out: ExamVariantPreviewItem[] = [];
-    const seen = new Set<string>();
+    const seenIds = new Set<string>();
+    const seenTitles = new Set<string>();
+    const seenChanges = new Set<string>();
+    const fp = (s: string) =>
+      String(s || "")
+        .toLowerCase()
+        .replace(/[\s,.;:!?，。；：！？、·\-—_()（）[\]【】"'`]+/g, "");
     for (const item of variants) {
       if (out.length >= 3) break;
-      const key = item.variant_id || `${item.variant_index}:${item.title}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
+      const idKey = item.variant_id || `${item.variant_index}:${item.title}`;
+      const titleKey = fp(item.title);
+      const changeKey = fp(item.change_point);
+      if (
+        seenIds.has(idKey) ||
+        (titleKey && seenTitles.has(titleKey)) ||
+        (changeKey && seenChanges.has(changeKey))
+      ) {
+        continue;
+      }
+      seenIds.add(idKey);
+      if (titleKey) seenTitles.add(titleKey);
+      if (changeKey) seenChanges.add(changeKey);
       out.push(item);
     }
     return out;
   }, [variants]);
 
+  const initialSafePos = Number.isFinite(defaultActiveIndex)
+    ? Math.max(0, Math.floor(defaultActiveIndex))
+    : 0;
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const [activePos, setActivePos] = useState(defaultActiveIndex);
+  const [activePos, setActivePos] = useState(initialSafePos);
 
   if (cleanVariants.length === 0) return null;
 
-  const safePos = Math.min(Math.max(0, activePos), cleanVariants.length - 1);
+  const numericPos = Number.isFinite(activePos) ? Math.floor(activePos) : 0;
+  const safePos = Math.min(Math.max(0, numericPos), cleanVariants.length - 1);
   const active = cleanVariants[safePos];
 
-  const selectPos = (nextPos: number) => {
+  const selectPos = (nextPos: number, moveFocus = false) => {
     const bounded = Math.min(Math.max(0, nextPos), cleanVariants.length - 1);
     setActivePos(bounded);
+    if (moveFocus) {
+      tabRefs.current[bounded]?.focus();
+    }
     const chosen = cleanVariants[bounded];
     if (chosen) {
       onSelectVariant?.(chosen);
@@ -158,17 +183,31 @@ export function ExamVariantPreviewCard({
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      selectPos((idx + 1) % cleanVariants.length);
+      selectPos((idx + 1) % cleanVariants.length, true);
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      selectPos((idx - 1 + cleanVariants.length) % cleanVariants.length);
+      selectPos((idx - 1 + cleanVariants.length) % cleanVariants.length, true);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      selectPos(0, true);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      selectPos(cleanVariants.length - 1, true);
     }
   };
 
+  const diffBadgeClass =
+    DIFFICULTY_BADGE_CLASSES[active.difficulty] ?? DIFFICULTY_BADGE_CLASSES.standard;
   const diffLabel =
-    active.difficulty_label?.trim() || copy.difficulty[active.difficulty];
+    active.difficulty_label?.trim() ||
+    copy.difficulty[active.difficulty] ||
+    copy.difficulty.standard;
   const typeLabel =
-    active.question_type_label?.trim() || copy.questionType[active.question_type];
+    active.question_type_label?.trim() ||
+    copy.questionType[active.question_type] ||
+    copy.questionType.calculation;
+  const panelId = `${baseId}-panel`;
+  const activeTabId = `${baseId}-tab-${safePos}`;
 
   return (
     <section
@@ -223,14 +262,21 @@ export function ExamVariantPreviewCard({
           >
             {cleanVariants.map((item, idx) => {
               const selected = idx === safePos;
-              const badge = `${copy.variantBadgePrefix}${item.variant_index}`;
+              const displayIndex = idx + 1;
+              const badge = `${copy.variantBadgePrefix}${item.variant_index || displayIndex}`;
               return (
                 <button
                   key={item.variant_id || idx}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`${baseId}-tab-${idx}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  data-testid={`exam-variant-tab-${item.variant_index}`}
+                  aria-controls={panelId}
+                  tabIndex={selected ? 0 : -1}
+                  data-testid={`exam-variant-tab-${displayIndex}`}
                   onClick={() => selectPos(idx)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   className={`inline-flex min-h-[34px] min-w-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
@@ -249,7 +295,9 @@ export function ExamVariantPreviewCard({
           </div>
 
           <div
+            id={panelId}
             role="tabpanel"
+            aria-labelledby={activeTabId}
             data-testid="exam-variant-panel"
             className="space-y-3 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--background)] p-3.5"
           >
@@ -260,7 +308,7 @@ export function ExamVariantPreviewCard({
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
                   data-testid="exam-variant-difficulty-badge"
-                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${DIFFICULTY_BADGE_CLASSES[active.difficulty]}`}
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${diffBadgeClass}`}
                 >
                   {diffLabel}
                 </span>

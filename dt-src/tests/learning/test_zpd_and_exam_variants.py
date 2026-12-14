@@ -471,3 +471,166 @@ def test_exam_variants_fallback_sanitization_deduplication_and_latex_safety() ->
     cleaned = ensure_safe_latex(r"<b>危险</b> 文本 $x + {1")
     assert "<b>" not in cleaned
     assert has_balanced_latex(cleaned) is True
+
+
+def test_zpd_event_coercion_prompted_honesty_non_parallel_and_threshold_edges() -> None:
+    # Null/None optional fields degrade smoothly; string booleans & NaN never crash or spoof
+    a_null = verification_attempt_from_event({"passed": True, "independent": None})
+    assert a_null.independent is True
+    assert a_null.unprompted_recall is True
+
+    a_null_fallback = verification_attempt_from_event(
+        {"passed": True, "independent": None, "outcome": {"independent": False}}
+    )
+    assert a_null_fallback.independent is False
+    assert a_null_fallback.unprompted_recall is False
+
+    a_str_false = verification_attempt_from_event({"passed": True, "independent": "false"})
+    assert a_str_false.independent is False
+    assert a_str_false.unprompted_recall is False
+
+    a_assist_false = verification_attempt_from_event({"passed": True, "assisted": "false"})
+    assert a_assist_false.independent is True
+    assert a_assist_false.scaffold_assisted is False
+
+    a_str_passed = verification_attempt_from_event({"passed": "true"})
+    assert a_str_passed.passed is True
+
+    a_nan = verification_attempt_from_event({"passed": float("nan")})
+    assert a_nan.passed is False
+    assert compute_mastery([float("nan")]) == 0.0
+
+    # Prompted-only recall must NEVER inflate independent_mastery_score or count toward unlock
+    s_prompted = evaluate_zpd_dual_track(
+        [
+            VerificationAttempt(passed=True, independent=True, unprompted_recall=False),
+            VerificationAttempt(passed=True, independent=True, unprompted_recall=False),
+            VerificationAttempt(passed=True, independent=True, unprompted_recall=False),
+        ]
+    )
+    assert s_prompted.track == "assisted_progress"
+    assert s_prompted.independent_pass_count == 0
+    assert s_prompted.independent_mastery_score == 0.0
+    assert s_prompted.independent_mastery_unlocked is False
+
+    s_one_prompted_one_ind = evaluate_zpd_dual_track(
+        [
+            VerificationAttempt(passed=True, independent=True, unprompted_recall=False),
+            VerificationAttempt(passed=True, independent=True, unprompted_recall=True, parallel_unseen=True),
+        ]
+    )
+    assert s_one_prompted_one_ind.independent_pass_count == 1
+    assert s_one_prompted_one_ind.independent_mastery_unlocked is False
+
+    # Explicit non-parallel repeats cannot unlock mastery even after assisted_fail (0 assisted passes)
+    s_non_parallel_after_fail = evaluate_zpd_dual_track(
+        [
+            VerificationAttempt(passed=False, independent=False, hint_level_used=2),
+            VerificationAttempt(passed=True, independent=True, parallel_unseen=False),
+            VerificationAttempt(passed=True, independent=True, parallel_unseen=False),
+        ]
+    )
+    assert s_non_parallel_after_fail.independent_mastery_unlocked is False
+    assert s_non_parallel_after_fail.next_verification_action == "verify_independent_parallel"
+
+    # Custom threshold < ZPD_ASSISTED_SCORE_CAP still caps assisted score below threshold
+    s_low_thresh = evaluate_zpd_dual_track(
+        [
+            VerificationAttempt(passed=True, independent=False, hint_level_used=1),
+            VerificationAttempt(passed=True, independent=False, hint_level_used=1),
+            VerificationAttempt(passed=True, independent=False, hint_level_used=1),
+        ],
+        threshold=0.6,
+    )
+    assert s_low_thresh.assisted_mastery_score < 0.6
+    assert s_low_thresh.effective_mastery_score < 0.6
+
+    # LessonPhaseMachine: assisted_only honors teach_first=True and P4 zero-hint stays assisted_pass
+    assisted_teach_first = LessonPhaseMachine.enter_objective(
+        prior_p=0.72,
+        teach_first=True,
+        direct_challenge=False,
+        discipline_family="math",
+        assisted_only=True,
+    )
+    assert assisted_teach_first.phase == "p1_hook"
+    assert assisted_teach_first.fast_tracked is False
+
+    p4_zero_hint = LessonPhaseState(phase="p4_l1_scaffold", discipline_family="math", step_cursor=0)
+    t_p4 = LessonPhaseMachine.record_phase_outcome(p4_zero_hint, passed=True, total_steps=1)
+    assert t_p4.outcome_kind == "assisted_pass"
+    assert t_p4.independent_mastery_claimed is False
+    assert t_p4.reason == "p4_completed_requires_p5"
+    assert t_p4.state.phase == "p5_l2_transfer"
+
+    with pytest.raises(ValueError):
+        LessonPhaseMachine.record_hint_usage(p4_zero_hint, step_key=1, hint_level=True)  # type: ignore[arg-type]
+
+
+def test_exam_variants_preserves_math_inequalities_pins_discipline_and_sanitizes_custom() -> None:
+    # Math inequalities with `<` and `>` must NOT be stripped as HTML tags
+    ineq = "已知 $0 < x < 1$ 且 $y > 0$ 时求最值"
+    assert ensure_safe_latex(ineq) == ineq
+    en_ineq = "If a < b and c > d then prove the bound"
+    assert ensure_safe_latex(en_ineq) == en_ineq
+
+    # Script body is removed completely; truncating inside $$ preserves earlier valid $a=1$
+    script_cleaned = ensure_safe_latex("<script>alert(1)</script> 正常内容")
+    assert "alert(1)" not in script_cleaned
+    assert "正常内容" in script_cleaned
+
+    long_dbl = "先看 $a=1$ 再 " + ("A" * 255) + "$$x^2 + y^2 = R^2$$"
+    trimmed_dbl = ensure_safe_latex(long_dbl, max_len=275)
+    assert "$a=1$" in trimmed_dbl
+    assert has_balanced_latex(trimmed_dbl) is True
+
+    # Case-insensitive pH matches chemistry equilibrium pack; homework does NOT match physics work
+    ph_deck = generate_exam_variants(topic="pH calculation", subject_id="h_chem", language="en")
+    assert ph_deck.variants[0].variant_id.startswith("var_chem_")
+    assert "chem_fb_" not in ph_deck.variants[0].variant_id
+    assert validate_exam_variant_deck(ph_deck) == []
+
+    # Explicit biology subject must never fall into math quadratic pack even if topic mentions 函数方程
+    bio_deck = generate_exam_variants(
+        topic="酶促反应动力学函数方程 homework",
+        subject_id="h_bio",
+        language="zh",
+    )
+    assert bio_deck.discipline_family == "biology"
+    assert all(v.variant_id.startswith("var_bio_") for v in bio_deck.variants)
+    assert validate_exam_variant_deck(bio_deck) == []
+
+    # Uppercase/digit internal phase & KC codes are stripped cleanly
+    code_deck = generate_exam_variants(
+        topic="极限 P4_L1_SCAFFOLD p5_l2_transfer diag.j_chem.u05.t01",
+        subject_id="u_calc",
+        language="zh",
+    )
+    assert "P4_L1_SCAFFOLD" not in code_deck.topic
+    assert "p5_l2_transfer" not in code_deck.topic
+    assert "diag" not in code_deck.topic
+    assert validate_exam_variant_deck(code_deck) == []
+
+    # Dirty custom candidates are sanitized before returning a deck
+    dirty_cand = ExamVariantItem(
+        variant_id="custom_dirty",
+        variant_index=1,
+        title="<script>x()</script><b>含参</b> u_calc.u01 讨论",
+        change_point="保留 $0 < x < 1$ 并修复未闭合 $y + {1",
+        opening_move="先写定义域再分类讨论。",
+        common_trap="注意端点边界是否可取。",
+        difficulty="standard",
+        question_type="parameter_range",
+        difficulty_label="高频考法",
+        question_type_label="含参临界",
+    )
+    sanitized_deck = generate_exam_variants(
+        topic="函数单调性",
+        subject_id="h_math",
+        language="zh",
+        custom_candidates=[dirty_cand],
+    )
+    assert validate_exam_variant_deck(sanitized_deck) == []
+    assert "alert" not in sanitized_deck.variants[0].title
+    assert "u_calc" not in sanitized_deck.variants[0].title
+    assert "$0 < x < 1$" in sanitized_deck.variants[0].change_point

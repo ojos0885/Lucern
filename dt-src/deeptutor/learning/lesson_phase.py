@@ -230,12 +230,14 @@ class LessonPhaseMachine:
             phase: LessonPhase = "p5_l2_transfer"
             fast_tracked = True
         elif assisted_only:
-            # Assisted-only progress never claims fast-tracked mastery bypass:
-            # learners with strong assisted momentum enter clean P5 transfer
-            # (fast_tracked=False), while mid-range assisted learners stay in P4.
-            if p >= 0.70:
+            # Assisted-only progress never claims fast-tracked mastery bypass and
+            # always honors teach_first: learners with strong assisted momentum
+            # enter clean P5 transfer (fast_tracked=False) only when not teach_first.
+            if teach_first:
+                phase = "p1_hook"
+            elif p >= 0.70:
                 phase = "p5_l2_transfer"
-            elif 0.45 <= p < 0.70 and not teach_first:
+            elif 0.45 <= p < 0.70:
                 phase = "p4_l1_scaffold"
             else:
                 phase = "p1_hook"
@@ -348,6 +350,8 @@ class LessonPhaseMachine:
         hint_level: int,
     ) -> LessonPhaseState:
         """Record progressive hint level for a step in P1-P4; forbidden in P5."""
+        if isinstance(hint_level, bool):
+            raise ValueError("hint_level must be a non-negative integer, not a boolean.")
         level = max(0, int(hint_level or 0))
         if level > 0 and state.phase == "p5_l2_transfer":
             raise ValueError("Hint escalation is forbidden during independent transfer (P5).")
@@ -401,16 +405,24 @@ class LessonPhaseMachine:
         step_key = str(state.step_cursor + 1)
         recorded_hints = dict(state.hint_level_per_step or {})
         recorded_step_hint = max(0, int(recorded_hints.get(step_key, 0) or 0))
-        eff_hint = max(recorded_step_hint, max(0, int(hint_level_used or 0)))
+        safe_hint_used = (
+            0
+            if isinstance(hint_level_used, bool)
+            else max(0, int(hint_level_used or 0))
+        )
+        eff_hint = max(recorded_step_hint, safe_hint_used)
         any_problem_hint = eff_hint > 0 or any(int(v or 0) > 0 for v in recorded_hints.values())
         is_assisted = (
             any_problem_hint
             or bool(scaffold_assisted)
             or bool(worked_example_referenced)
         )
+        # Only P5 independent transfer without assistance can qualify as independent_pass/fail;
+        # P1-P4 are guided teaching/step-scaffold phases so outcomes stay in the assisted track.
+        in_guided_phase = state.phase != "p5_l2_transfer"
 
         outcome_kind: ZpdAttemptKind
-        if is_assisted:
+        if is_assisted or in_guided_phase:
             outcome_kind = "assisted_pass" if passed else "assisted_fail"
         else:
             outcome_kind = "independent_pass" if passed else "independent_fail"

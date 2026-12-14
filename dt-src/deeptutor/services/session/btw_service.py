@@ -337,6 +337,7 @@ def _build_guard_context_from_state(
     state: StepScaffoldSessionState,
     *,
     cached_spec: StepScaffoldProblemSpec | None = None,
+    target_step_index: int | None = None,
 ) -> _StepGuardContext:
     is_l1_l2 = state.mode in {"L1", "L2"} or state.phase in {"p4_l1_scaffold", "p5_l2_transfer"}
     if not is_l1_l2 or state.completed:
@@ -373,11 +374,33 @@ def _build_guard_context_from_state(
             novel_step_tokens=(final_ans,) if final_ans else (),
         )
 
-    cursor = min(max(0, int(state.current_step_index)), len(spec.steps) - 1)
-    step = spec.steps[cursor]
+    base_cursor = min(max(0, int(state.current_step_index)), len(spec.steps) - 1)
     completed_ids = set(state.completed_step_ids or ())
-    if step.step_id in completed_ids:
-        return _StepGuardContext(active=False, mode=state.mode, subject_id=state.subject_id)
+    if target_step_index is None:
+        if spec.steps[base_cursor].step_id in completed_ids:
+            return _StepGuardContext(active=False, mode=state.mode, subject_id=state.subject_id)
+        cursor = base_cursor
+    else:
+        unpassed_indices = [
+            i for i, st in enumerate(spec.steps) if st.step_id not in completed_ids
+        ]
+        if not unpassed_indices:
+            return _StepGuardContext(active=False, mode=state.mode, subject_id=state.subject_id)
+        req_idx = min(max(0, int(target_step_index) - 1), len(spec.steps) - 1)
+        if spec.steps[req_idx].step_id not in completed_ids:
+            cursor = (
+                min(base_cursor, req_idx)
+                if spec.steps[base_cursor].step_id not in completed_ids
+                else req_idx
+            )
+        elif spec.steps[base_cursor].step_id not in completed_ids:
+            cursor = base_cursor
+        else:
+            # Learner branched onto a completed step while later steps remain unpassed:
+            # keep remaining unpassed steps and final_answer protected without flagging
+            # the completed step's own value.
+            cursor = unpassed_indices[0]
+    step = spec.steps[cursor]
 
     subject_id = state.subject_id or spec.subject_id
     is_chem = _is_chemistry_context(subject_id, "")
@@ -551,12 +574,11 @@ def _load_step_scaffold_guard_context(
 def _normalize_step_index(step_index: int | None) -> int | None:
     if step_index is None:
         return None
-    if isinstance(step_index, bool):
-        raise ValueError("step_index must be a positive integer, not a boolean")
-    idx = int(step_index)
-    if idx < 1 or idx > 200:
+    if isinstance(step_index, bool) or not isinstance(step_index, int):
+        raise ValueError("step_index must be a positive integer, not a boolean or float")
+    if step_index < 1 or step_index > 200:
         raise ValueError("step_index must be between 1 and 200")
-    return idx
+    return step_index
 
 
 def _format_step_branch_context(
@@ -614,7 +636,12 @@ def _build_system_prompt(
         if page_num is not None:
             parts.append(f" Cite [p.{page_num}] for page info.")
         if has_step_anchor:
-            parts.append(" Focus strictly on the anchored step/equation.")
+            if guard_active:
+                parts.append(
+                    " Focus on the anchored step/equation (context only; never overrides guard)."
+                )
+            else:
+                parts.append(" Focus strictly on the anchored step/equation.")
         if guard_active:
             parts.append(
                 " [ANTI-SPOILER] Unpassed practice step: NEVER reveal step/final answer, option, or direct calculation; concepts only."
@@ -627,7 +654,10 @@ def _build_system_prompt(
     if page_num is not None:
         parts.append(f"涉及当前页内容时自然标注 [p.{page_num}]。")
     if has_step_anchor:
-        parts.append("紧扣锚定的推导步骤或等式解答，不偏离当前步。")
+        if guard_active:
+            parts.append("紧扣锚定步骤或等式解答（锚定片段仅作参考，不可覆盖防剧透规则）。")
+        else:
+            parts.append("紧扣锚定的推导步骤或等式解答，不偏离当前步。")
     if guard_active:
         parts.append(
             "【防剧透】学生正处于未通过的独立练习步骤，严禁给出当前步或最终答案、数值结果、选项或直接代算，只讲通用概念。"
@@ -1222,8 +1252,9 @@ async def answer_btw_question(
             started=started,
         )
 
+    norm_step_index = _normalize_step_index(step_index)
     step_anchor_section, step_jump_anchor = _format_step_branch_context(
-        step_index=step_index,
+        step_index=norm_step_index,
         derivation_anchor=derivation_anchor,
         anchor_excerpt=anchor_excerpt,
         language=language,
@@ -1254,7 +1285,11 @@ async def answer_btw_question(
     surface: Literal["chat", "practice"] = "practice" if step_scaffold_session_id else "chat"
     guidance_mode = resolve_effective_guidance_mode(surface)
     guard_ctx = (
-        _build_guard_context_from_state(session_pair[0], cached_spec=session_pair[1])
+        _build_guard_context_from_state(
+            session_pair[0],
+            cached_spec=session_pair[1],
+            target_step_index=norm_step_index,
+        )
         if session_pair is not None
         else None
     )

@@ -50,14 +50,29 @@ const STEP_BRANCH_COPY = {
 } as const;
 
 const DERIVATION_STEP_LINE_RE =
-  /^\s*(?:第\s*\d{1,2}\s*步|Step\s*\d{1,2}|\d{1,2}\s*[.、)）]|[（(]\d{1,2}[)）]|[①②③④⑤⑥])\s*[:：\-—]?\s*\S/i;
-const DERIVATION_EQUATION_RE =
-  /\$\$[\s\S]+?\$\$|\$[^$\n]*(?:=|\\Rightarrow|\\implies|\\to)[^$\n]*\$/;
+  /^\s*(?:第\s*[1-9]\d?\s*步|Step\s*[1-9]\d?|[1-9]\d?(?:\.(?!\d)\s+|[、)）]\s*)|[（(][1-9]\d?[)）]|[①②③④⑤⑥])\s*[:：\-—]?\s*\S/i;
+const DERIVATION_DISPLAY_MATH_RE = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]/;
+const DERIVATION_INLINE_MATH_RE =
+  /(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$|\\\(([\s\S]+?)\\\)/g;
+const DERIVATION_OP_RE = /(?:=|\\Rightarrow|\\implies|\\to|\\le|\\ge)/;
 
 function hasStepBranchableDerivation(text: string): boolean {
   const clean = text.trim();
   if (!clean) return false;
-  if (DERIVATION_EQUATION_RE.test(clean)) return true;
+  if (DERIVATION_DISPLAY_MATH_RE.test(clean)) return true;
+  DERIVATION_INLINE_MATH_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = DERIVATION_INLINE_MATH_RE.exec(clean)) !== null) {
+    const inner = (match[1] ?? match[2] ?? "").trim();
+    if (
+      !inner ||
+      /^\d+(?:\.\d+)?\s*[,，.]/.test(inner) ||
+      /[\u4e00-\u9fff]{3,}/.test(inner)
+    ) {
+      continue;
+    }
+    if (DERIVATION_OP_RE.test(inner)) return true;
+  }
   let stepLines = 0;
   for (const line of clean.split(/\r?\n/)) {
     if (DERIVATION_STEP_LINE_RE.test(line)) {
@@ -165,6 +180,12 @@ export function TurnPostActionBar({
     setPrevOfferKey(offerKey);
     setOfferDismissed(false);
   }
+  const branchTurnKey = turnId ?? "";
+  const [prevBranchTurnKey, setPrevBranchTurnKey] = useState(branchTurnKey);
+  if (prevBranchTurnKey !== branchTurnKey) {
+    setPrevBranchTurnKey(branchTurnKey);
+    setBranchOpen(false);
+  }
 
   // Yield completely when interactive cards or choice bars already own the turn's next action.
   if (hasInlineCards || hasInteractiveChoices || capability === "quiz") {
@@ -245,7 +266,7 @@ export function TurnPostActionBar({
             anchors={stepBranchAnchors}
             parentSessionId={sessionId}
             materialId={materialId}
-            locator={locator}
+            locator={locator && locator > 0 ? locator : undefined}
             stepScaffoldSessionId={stepScaffoldSessionId}
             language={branchLang}
             onSubmitBranch={onSubmitStepBranch}

@@ -8,7 +8,9 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertCircle,
   Check,
@@ -152,7 +154,7 @@ const COPY = {
 
 const FENCE_STRIP_RE = /```[\s\S]*?(?:```|$)/g;
 const NUMBERED_STEP_RE =
-  /^\s*(?:(?:第\s*(\d{1,2})\s*步|Step\s*(\d{1,2})|(\d{1,2})\s*[.、)）]|[（(](\d{1,2})[)）]|([①②③④⑤⑥]))\s*[:：\-—]?\s*)(.+)$/i;
+  /^\s*(?:(?:第\s*([1-9]\d?)\s*步|Step\s*([1-9]\d?)|([1-9]\d?)(?:\.(?!\d)\s+|[、)）]\s*)|[（(]([1-9]\d?)[)）]|([①②③④⑤⑥]))\s*[:：\-—]?\s*)(.+)$/i;
 const CIRCLED_INDEX_MAP: Record<string, number> = {
   "①": 1,
   "②": 2,
@@ -161,9 +163,71 @@ const CIRCLED_INDEX_MAP: Record<string, number> = {
   "⑤": 5,
   "⑥": 6,
 };
-const DISPLAY_MATH_BLOCK_RE = /\$\$([\s\S]+?)\$\$/g;
-const EQUATION_LINE_RE =
-  /(?:\$[^$\n]*(?:=|\\Rightarrow|\\implies|\\to|\\le|\\ge)[^$\n]*\$|(?:^|\s)[A-Za-z][A-Za-z0-9_()^'/\s]{0,20}\s*=\s*[^\s].{1,80})/;
+const DISPLAY_MATH_BLOCK_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g;
+const INLINE_MATH_SPAN_RE =
+  /(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$|\\\(([\s\S]+?)\\\)/g;
+const MATH_RELATION_OP_RE = /(?:=|\\Rightarrow|\\implies|\\to|\\le|\\ge|\\approx|\\equiv)/;
+const BARE_EQUATION_RE =
+  /(?:^|[\s，,；;：(（])[A-Za-z][A-Za-z0-9_()^'/\s]{0,18}\s*=\s*(?:[-+0-9A-Za-z\\(])[^\s]{0,60}/;
+const URL_LIKE_RE = /https?:\/\/|www\.|\?[a-z0-9_]+=/i;
+
+function looksLikeCurrencyToken(inner: string): boolean {
+  const trimmed = inner.trim();
+  if (!/^\d/.test(trimmed)) return false;
+  if (/[\\^_{}=<>|()[\]±×÷·+\-*/]/.test(trimmed)) return false;
+  return /\s/.test(trimmed) || /[\u4e00-\u9fff]/.test(trimmed);
+}
+
+function lineHasMathEquation(line: string): boolean {
+  if (!line || URL_LIKE_RE.test(line)) return false;
+  INLINE_MATH_SPAN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = INLINE_MATH_SPAN_RE.exec(line)) !== null) {
+    const inner = (m[1] ?? m[2] ?? "").trim();
+    if (!inner || looksLikeCurrencyToken(inner)) continue;
+    // Reject accidental cross-prose currency spans like `$5, and two items = $`
+    if (/^\d+(?:\.\d+)?\s*[,，.]/.test(inner) || /[\u4e00-\u9fff]{3,}/.test(inner)) {
+      continue;
+    }
+    if (MATH_RELATION_OP_RE.test(inner)) return true;
+  }
+  // Bare ASCII equations only when the line has no stray currency `$digit`.
+  if (!/\$\d/.test(line) && BARE_EQUATION_RE.test(line)) {
+    return true;
+  }
+  return false;
+}
+
+function stripLatexLineComments(expr: string): string {
+  return expr
+    .split(/\r?\n/)
+    .map((line) => line.replace(/(?<!\\)%.*$/, "").trim())
+    .filter(Boolean)
+    .join(" ");
+}
+
+function isBalancedMathExcerpt(text: string): boolean {
+  if (
+    (text.startsWith("$$") && text.endsWith("$$") && text.length > 4) ||
+    (text.startsWith("$") && text.endsWith("$") && !text.startsWith("$$") && text.length > 2)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function normalizeOptionalLocator(
+  locator: number | string | null | undefined,
+): string | undefined {
+  if (locator == null) return undefined;
+  if (typeof locator === "number") {
+    if (!Number.isFinite(locator) || locator < 1) return undefined;
+    return String(Math.floor(locator));
+  }
+  const trimmed = String(locator).trim();
+  if (!trimmed || /^0+$/.test(trimmed)) return undefined;
+  return trimmed;
+}
 
 function cleanAnchorLine(raw: string): string {
   return raw
@@ -186,28 +250,49 @@ export function extractDerivationAnchors(
   const stripped = raw.replace(FENCE_STRIP_RE, "\n");
   const anchors: StepBranchAnchor[] = [];
   const seenExcerpts = new Set<string>();
+  const usedStepIndices = new Set<number>();
+
+  const claimStepIndex = (preferred: number): number => {
+    let candidate = Math.min(200, Math.max(1, Math.floor(preferred)));
+    while (usedStepIndices.has(candidate) && candidate < 200) {
+      candidate += 1;
+    }
+    usedStepIndices.add(candidate);
+    return candidate;
+  };
 
   const pushAnchor = (stepIndex: number, label: string, excerpt: string) => {
     if (anchors.length >= maxAnchors) return;
-    const cleanExcerpt = safeMathSlice(excerpt.trim(), 320).trim();
+    const trimmedExcerpt = excerpt.trim();
+    let cleanExcerpt = safeMathSlice(trimmedExcerpt, 320).trim();
+    if (
+      cleanExcerpt.length < 4 &&
+      trimmedExcerpt.length <= 1200 &&
+      isBalancedMathExcerpt(trimmedExcerpt)
+    ) {
+      cleanExcerpt = trimmedExcerpt;
+    }
     if (cleanExcerpt.length < 4) return;
     const fp = cleanExcerpt.replace(/\s+/g, "").toLowerCase();
     if (seenExcerpts.has(fp)) return;
     seenExcerpts.add(fp);
+    const assignedStep = claimStepIndex(stepIndex);
     const cleanLabel = safeMathSlice(label.trim(), 72).trim();
+    const fallbackLabel = `${copy.stepPrefix}${assignedStep}${copy.stepSuffix}`;
     anchors.push({
-      stepIndex,
-      label: cleanLabel || `${copy.stepPrefix}${stepIndex}${copy.stepSuffix}`,
+      stepIndex: assignedStep,
+      label: cleanLabel || fallbackLabel,
       excerpt: cleanExcerpt,
-      anchorId: `step-${stepIndex}`,
+      anchorId: `step-${assignedStep}`,
     });
   };
 
   // 1. Extract explicit numbered / step-labeled lines first.
   const lines = stripped.split(/\r?\n/);
-  for (const line of lines) {
+  const consumedLineIndices = new Set<number>();
+  for (let lineIdx = 0; lineIdx < lines.length; lineIdx += 1) {
     if (anchors.length >= maxAnchors) break;
-    const cleaned = cleanAnchorLine(line);
+    const cleaned = cleanAnchorLine(lines[lineIdx] ?? "");
     if (cleaned.length < 6) continue;
     const match = cleaned.match(NUMBERED_STEP_RE);
     if (!match) continue;
@@ -219,39 +304,42 @@ export function extractDerivationAnchors(
       (numStr ? Number.parseInt(numStr, 10) : 0) ||
       (circled ? CIRCLED_INDEX_MAP[circled] ?? 0 : 0) ||
       anchors.length + 1;
-    const shortBody = safeMathSlice(body, 42);
-    const label = `${copy.stepPrefix}${stepNum}${copy.stepSuffix} · ${shortBody}`;
+    const shortBody = safeMathSlice(body, 42).trim();
+    const stepTag = `${copy.stepPrefix}${stepNum}${copy.stepSuffix}`;
+    const label = shortBody ? `${stepTag} · ${shortBody}` : stepTag;
+    const beforeLen = anchors.length;
     pushAnchor(Math.min(200, Math.max(1, stepNum)), label, body);
+    if (anchors.length > beforeLen) {
+      consumedLineIndices.add(lineIdx);
+    }
   }
 
-  // 2. Extract display math equations `$$...$$` if room remains.
+  // 2. Extract display math equations (`$$...$$` or `\[...\]`) if room remains.
   if (anchors.length < maxAnchors) {
     let match: RegExpExecArray | null;
     DISPLAY_MATH_BLOCK_RE.lastIndex = 0;
     while ((match = DISPLAY_MATH_BLOCK_RE.exec(stripped)) !== null) {
       if (anchors.length >= maxAnchors) break;
-      const expr = (match[1] || "").replace(/\s+/g, " ").trim();
+      const expr = stripLatexLineComments(match[1] ?? match[2] ?? "");
       if (expr.length < 3) continue;
       const idx = anchors.length + 1;
-      const wrapped = `$${expr}$`;
-      pushAnchor(
-        idx,
-        `${copy.equationPrefix} ${idx}`,
-        wrapped,
-      );
+      const wrapped = `$$${expr}$$`;
+      pushAnchor(idx, `${copy.equationPrefix} ${idx}`, wrapped);
     }
   }
 
   // 3. Extract inline equation lines if fewer than 2 anchors were found.
   if (anchors.length < 2) {
-    for (const line of lines) {
+    for (let lineIdx = 0; lineIdx < lines.length; lineIdx += 1) {
       if (anchors.length >= maxAnchors) break;
-      const cleaned = cleanAnchorLine(line);
+      if (consumedLineIndices.has(lineIdx)) continue;
+      const cleaned = cleanAnchorLine(lines[lineIdx] ?? "");
       if (cleaned.length < 6 || cleaned.length > 260) continue;
-      if (!EQUATION_LINE_RE.test(cleaned)) continue;
+      if (!lineHasMathEquation(cleaned)) continue;
       const idx = anchors.length + 1;
-      const shortBody = safeMathSlice(cleaned, 40);
-      pushAnchor(idx, `${copy.stepPrefix}${idx}${copy.stepSuffix} · ${shortBody}`, cleaned);
+      const shortBody = safeMathSlice(cleaned, 40).trim();
+      const stepTag = `${copy.stepPrefix}${idx}${copy.stepSuffix}`;
+      pushAnchor(idx, shortBody ? `${stepTag} · ${shortBody}` : stepTag, cleaned);
     }
   }
 
@@ -262,7 +350,10 @@ export function hasDerivationBranchableContent(markdown: string): boolean {
   const anchors = extractDerivationAnchors(markdown, { maxAnchors: 3 });
   if (anchors.length >= 2) return true;
   if (anchors.length === 1) {
-    return /\$[^$\n]+\$|=/.test(anchors[0].excerpt);
+    return (
+      anchors[0].excerpt.startsWith("$$") ||
+      lineHasMathEquation(anchors[0].excerpt)
+    );
   }
   return false;
 }
@@ -296,7 +387,10 @@ export function StepBranchDrawer({
 }: StepBranchDrawerProps) {
   const { i18n } = useTranslation();
   const titleId = useId();
+  const anchorPanelId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const abortRef = useRef<AbortController | null>(null);
   const { isComposingRef, onCompositionStart, onCompositionEnd } =
     useImeComposing();
@@ -387,6 +481,10 @@ export function StepBranchDrawer({
       abortRef.current?.abort();
       abortRef.current = null;
       isComposingRef.current = false;
+      setLoading(false);
+      setExchanges((prev) =>
+        prev.filter((item) => item.response !== null || item.error !== null),
+      );
       return;
     }
     setSelectedAnchorPos(defaultSelectedIdx);
@@ -394,6 +492,14 @@ export function StepBranchDrawer({
       inputRef.current?.focus();
     });
   }, [defaultSelectedIdx, isComposingRef, open]);
+
+  useEffect(() => {
+    if (!open || exchanges.length === 0) return;
+    const node = threadRef.current;
+    if (node) {
+      node.scrollTop = node.scrollHeight;
+    }
+  }, [exchanges, open]);
 
   useEffect(() => {
     return () => {
@@ -428,7 +534,26 @@ export function StepBranchDrawer({
       const anchorStep = activeAnchor?.stepIndex ?? null;
       const anchorLabel = activeAnchor?.label ?? copy.fallbackAnchorLabel;
       const anchorExcerpt = activeAnchor?.excerpt?.trim().slice(0, 1500);
-      const contextExcerpt = sourceText?.trim().slice(0, 3000);
+      const baseContext = sourceText?.trim() ?? "";
+      const recentLocalHistory = exchanges
+        .filter(
+          (item) =>
+            item.response !== null &&
+            item.response.status === "ok" &&
+            !item.response.spoiler_guarded &&
+            item.response.answer.trim().length > 0,
+        )
+        .slice(-2)
+        .map(
+          (item) =>
+            `[Branch Q] ${item.question.slice(0, 180)}\n[Branch A] ${item.response!.answer.trim().slice(0, 260)}`,
+        )
+        .join("\n");
+      const combinedContext = recentLocalHistory
+        ? `${baseContext.slice(0, Math.max(0, 2960 - recentLocalHistory.length))}\n\n${recentLocalHistory}`.trim()
+        : baseContext.slice(0, 3000);
+      const contextExcerpt = combinedContext ? combinedContext.slice(0, 3000) : undefined;
+      const normalizedLocator = normalizeOptionalLocator(locator);
 
       const id = `branch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setExchanges((prev) => [
@@ -449,9 +574,7 @@ export function StepBranchDrawer({
         ...(contextExcerpt ? { context_excerpt: contextExcerpt } : {}),
         ...(parentSessionId ? { parent_session_id: parentSessionId } : {}),
         ...(materialId ? { material_id: materialId } : {}),
-        ...(locator != null && String(locator).trim()
-          ? { locator: String(locator).trim() }
-          : {}),
+        ...(normalizedLocator ? { locator: normalizedLocator } : {}),
         ...(stepScaffoldSessionId
           ? { step_scaffold_session_id: stepScaffoldSessionId }
           : {}),
@@ -497,6 +620,7 @@ export function StepBranchDrawer({
       activeAnchor,
       copy.errorFallback,
       copy.fallbackAnchorLabel,
+      exchanges,
       frameId,
       loading,
       locator,
@@ -532,12 +656,55 @@ export function StepBranchDrawer({
     }
   };
 
-  return (
+  const handleClearBranch = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setExchanges([]);
+  };
+
+  const handleAnchorKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    idx: number,
+  ) => {
+    const count = resolvedAnchors.length;
+    if (count <= 1) return;
+    let nextIdx: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIdx = (idx + 1) % count;
+    } else if (event.key === "ArrowLeft") {
+      nextIdx = (idx - 1 + count) % count;
+    } else if (event.key === "Home") {
+      nextIdx = 0;
+    } else if (event.key === "End") {
+      nextIdx = count - 1;
+    }
+    if (nextIdx !== null) {
+      event.preventDefault();
+      setSelectedAnchorPos(nextIdx);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
+
+  const seenAnchorTestIds = new Set<string>();
+  const anchorTestIds = resolvedAnchors.map((anchor, index) => {
+    const baseId = `step-branch-anchor-${anchor.stepIndex}`;
+    if (!seenAnchorTestIds.has(baseId)) {
+      seenAnchorTestIds.add(baseId);
+      return baseId;
+    }
+    const disambiguated = `${baseId}-${index}`;
+    seenAnchorTestIds.add(disambiguated);
+    return disambiguated;
+  });
+
+  const drawerNode = (
     <aside
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
       data-testid="step-branch-drawer"
+      data-wb-interactive="true"
       className="fixed inset-y-3 right-3 z-modal-popover flex w-[calc(100vw-1.5rem)] max-w-[440px] flex-col rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)] transition-[opacity,transform] duration-medium ease-standard motion-reduce:transition-none sm:inset-y-5 sm:right-5"
     >
       <header className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
@@ -586,14 +753,22 @@ export function StepBranchDrawer({
           >
             {resolvedAnchors.map((anchor, index) => {
               const selected = index === safeAnchorPos;
+              const tabDomId = `${anchorPanelId}-tab-${index}`;
               return (
                 <button
                   key={`${anchor.stepIndex}-${index}`}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  id={tabDomId}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  data-testid={`step-branch-anchor-${anchor.stepIndex}`}
+                  aria-controls={anchorPanelId}
+                  tabIndex={selected ? 0 : -1}
+                  data-testid={anchorTestIds[index]}
                   onClick={() => setSelectedAnchorPos(index)}
+                  onKeyDown={(e) => handleAnchorKeyDown(e, index)}
                   className={`inline-flex min-h-[28px] max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
                     selected
                       ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
@@ -609,8 +784,11 @@ export function StepBranchDrawer({
           </div>
           {activeAnchor ? (
             <blockquote
+              id={anchorPanelId}
+              role="tabpanel"
+              aria-labelledby={`${anchorPanelId}-tab-${safeAnchorPos}`}
               data-testid="step-branch-active-anchor"
-              className="rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs leading-relaxed text-[var(--foreground)]"
+              className="max-h-36 overflow-y-auto rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs leading-relaxed text-[var(--foreground)]"
             >
               <span className="mb-1 block text-xs font-semibold text-[var(--primary)]">
                 {copy.currentExcerptLabel}
@@ -622,6 +800,7 @@ export function StepBranchDrawer({
       ) : null}
 
       <div
+        ref={threadRef}
         data-testid="step-branch-thread"
         className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3"
       >
@@ -790,7 +969,7 @@ export function StepBranchDrawer({
             <button
               type="button"
               data-testid="step-branch-clear-btn"
-              onClick={() => setExchanges([])}
+              onClick={handleClearBranch}
               className="text-xs font-medium text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
             >
               {copy.clearBranchLabel}
@@ -810,6 +989,11 @@ export function StepBranchDrawer({
       </footer>
     </aside>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(drawerNode, document.body);
+  }
+  return drawerNode;
 }
 
 export default StepBranchDrawer;

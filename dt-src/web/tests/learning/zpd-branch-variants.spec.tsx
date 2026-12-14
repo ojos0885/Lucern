@@ -406,4 +406,288 @@ describe("Route A · StepBranchDrawer, Turn/Whiteboard /branch Entry & ExamVaria
     rerender(<ExamVariantPreviewCard topic="Empty" variants={[]} language="en" />);
     expect(container.firstChild).toBeNull();
   });
+
+  it("extractDerivationAnchors rejects decimals/currency, keeps long display math, and prevents dangling step labels", () => {
+    // Decimal lines and currency prose must NOT be treated as derivation steps or equations
+    const decimalAndCurrency = [
+      "3.14 is approximately pi.",
+      "0.5 mol of salt costs $5, and two packs = $10 total.",
+    ].join("\n");
+    expect(extractDerivationAnchors(decimalAndCurrency, { language: "en" })).toHaveLength(0);
+    expect(hasDerivationBranchableContent(decimalAndCurrency)).toBe(false);
+
+    // Long multiline display math (> 320 chars) & \[...\] are preserved, not dropped by safeMathSlice
+    const longAligned = [
+      "$$",
+      "\\begin{aligned}",
+      "I &= \\int_0^{\\pi} \\sin^2(x)\\cos^2(x)\\,dx % keep comment stripped",
+      "\\\\ &= \\frac{1}{4}\\int_0^{\\pi} \\sin^2(2x)\\,dx",
+      "\\\\ &= \\frac{1}{8}\\int_0^{\\pi} (1 - \\cos 4x)\\,dx",
+      "\\\\ &= \\frac{1}{8}\\left[x - \\frac{\\sin 4x}{4}\\right]_0^{\\pi} + \\frac{0}{1} + \\frac{0}{2} + \\frac{0}{3} + \\frac{0}{4} + \\frac{0}{5}",
+      "\\\\ &= \\frac{\\pi}{8}",
+      "\\end{aligned}",
+      "$$",
+    ].join("\n");
+    expect(longAligned.length).toBeGreaterThan(340);
+    const mathAnchors = extractDerivationAnchors(longAligned, { language: "en" });
+    expect(mathAnchors).toHaveLength(1);
+    expect(mathAnchors[0]?.excerpt).toContain("\\begin{aligned}");
+    expect(mathAnchors[0]?.excerpt).not.toContain("keep comment stripped");
+
+    // Step starting with a >70-char math span must not render a dangling " · "
+    const longStepStart =
+      "1. $\\int_0^\\pi \\sin^2(x)\\cos^2(x) + \\cos^4(x) + \\sin^4(x)\\,dx = \\frac{5\\pi}{8}$ 由恒等变形得到";
+    const stepAnchors = extractDerivationAnchors(longStepStart, { language: "zh" });
+    expect(stepAnchors).toHaveLength(1);
+    expect(stepAnchors[0]?.label).not.toMatch(/·\s*$/);
+
+    // Two separate numbered lists get unique stepIndex values
+    const twoLists = "1. 第一法先求导\n2. 第一法找驻点\n1. 第二法配方法\n2. 第二法看顶点";
+    const listAnchors = extractDerivationAnchors(twoLists, { language: "zh" });
+    expect(listAnchors).toHaveLength(4);
+    expect(new Set(listAnchors.map((a) => a.stepIndex)).size).toBe(4);
+  });
+
+  it("StepBranchDrawer portals to document.body, survives open/clear aborts without loading deadlock, omits locator=0, and carries local follow-up context", async () => {
+    let rejectPending: ((err: unknown) => void) | null = null;
+    const onSubmitBranch = vi
+      .fn<
+        (
+          payload: StepBranchRequestPayload,
+          options?: { signal?: AbortSignal },
+        ) => Promise<StepBranchBtwResponse>
+      >()
+      .mockImplementationOnce(
+        (_payload, options) =>
+          new Promise<StepBranchBtwResponse>((_resolve, reject) => {
+            rejectPending = reject;
+            options?.signal?.addEventListener("abort", () => {
+              reject(new DOMException("Aborted", "AbortError"));
+            });
+          }),
+      )
+      .mockResolvedValueOnce({
+        answer: "因为 $d(\\cos x) = -\\sin x\\,dx$。",
+        spoiler_guarded: false,
+        spoiler_notice: "",
+        status: "ok",
+        copyable_prompt: "",
+        latency_ms: 10,
+      })
+      .mockResolvedValueOnce({
+        answer: "换元时同步把上下限代入 $u=\\cos x$ 即可。",
+        spoiler_guarded: false,
+        spoiler_notice: "",
+        status: "ok",
+        copyable_prompt: "",
+        latency_ms: 11,
+      });
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const { rerender, unmount } = render(
+      <StepBranchDrawer
+        open
+        onClose={vi.fn()}
+        sourceText={SAMPLE_DERIVATION_MD}
+        locator={0}
+        language="zh"
+        onSubmitBranch={onSubmitBranch}
+      />,
+      { container: host },
+    );
+
+    // Portal renders directly under document.body (outside transformed host container)
+    const drawer = screen.getByTestId("step-branch-drawer");
+    expect(host.contains(drawer)).toBe(false);
+    expect(drawer.parentElement).toBe(document.body);
+
+    // Start an in-flight request, then close and reopen drawer: must NOT deadlock loading=true
+    fireEvent.click(screen.getByTestId("step-branch-quick-0"));
+    await waitFor(() => expect(onSubmitBranch).toHaveBeenCalledTimes(1));
+    expect(onSubmitBranch.mock.calls[0]?.[0].locator).toBeUndefined();
+
+    rerender(
+      <StepBranchDrawer
+        open={false}
+        onClose={vi.fn()}
+        sourceText={SAMPLE_DERIVATION_MD}
+        locator={0}
+        language="zh"
+        onSubmitBranch={onSubmitBranch}
+      />,
+    );
+    expect(rejectPending).toBeTruthy();
+
+    rerender(
+      <StepBranchDrawer
+        open
+        onClose={vi.fn()}
+        sourceText={SAMPLE_DERIVATION_MD}
+        locator={0}
+        language="zh"
+        onSubmitBranch={onSubmitBranch}
+      />,
+    );
+
+    // Quick starter is enabled again (no deadlock!) and pending spinner was pruned
+    const quickBtn = screen.getByTestId("step-branch-quick-0");
+    expect(quickBtn).not.toBeDisabled();
+    fireEvent.click(quickBtn);
+    expect(await screen.findByTestId("step-branch-answer")).toHaveTextContent("cos x");
+
+    // Second turn inside the same branch carries prior local Q&A read-only in context_excerpt
+    const input = screen.getByTestId("step-branch-input");
+    fireEvent.change(input, { target: { value: "那上下限怎么变？" } });
+    fireEvent.click(screen.getByTestId("step-branch-submit-btn"));
+    await waitFor(() => expect(onSubmitBranch).toHaveBeenCalledTimes(3));
+    expect(onSubmitBranch.mock.calls[2]?.[0].context_excerpt).toContain("[Branch Q]");
+    expect(onSubmitBranch.mock.calls[2]?.[0].context_excerpt).toContain("cos x");
+
+    // Clicking "Clear branch" during a 4th in-flight request aborts it and immediately re-enables quick starters
+    onSubmitBranch.mockImplementationOnce(
+      (_payload, options) =>
+        new Promise<StepBranchBtwResponse>((_resolve, reject) => {
+          options?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("Aborted", "AbortError"));
+          });
+        }),
+    );
+    fireEvent.change(input, { target: { value: "第四轮挂起测试" } });
+    fireEvent.click(screen.getByTestId("step-branch-submit-btn"));
+    await waitFor(() => expect(onSubmitBranch).toHaveBeenCalledTimes(4));
+    fireEvent.click(screen.getByTestId("step-branch-clear-btn"));
+    expect(screen.queryAllByTestId("step-branch-exchange")).toHaveLength(0);
+    expect(screen.getByTestId("step-branch-quick-0")).not.toBeDisabled();
+
+    unmount();
+    host.remove();
+  });
+
+  it("TurnPostActionBar hides /branch on decimal/currency prose and resets open drawer when turnId changes", async () => {
+    const { rerender } = render(
+      <TurnPostActionBar
+        turnId="turn-currency"
+        userPrompt="How much does salt cost?"
+        assistantAnswer={"3.14 is roughly pi.\n0.5 mol costs $5, and two packs = $10 total in everyday shopping."}
+        isLastAssistant
+        onSendFollowup={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("step-branch-trigger")).toBeNull();
+
+    rerender(
+      <TurnPostActionBar
+        turnId="turn-deriv-1"
+        userPrompt="Derive"
+        assistantAnswer={SAMPLE_DERIVATION_MD}
+        isLastAssistant
+        locator={0}
+        onSendFollowup={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("step-branch-trigger"));
+    expect(await screen.findByTestId("step-branch-drawer")).toBeInTheDocument();
+
+    // Switching turnId closes the previous turn's drawer cleanly
+    rerender(
+      <TurnPostActionBar
+        turnId="turn-deriv-2"
+        userPrompt="Derive next"
+        assistantAnswer={SAMPLE_DERIVATION_MD}
+        isLastAssistant
+        locator={0}
+        onSendFollowup={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("step-branch-drawer")).toBeNull();
+  });
+
+  it("WhiteboardInlineQaSection closes drawer when card is removed and avoids duplicate anchor testids; ExamVariantPreviewCard moves keyboard focus across all 3 tabs and handles NaN defaultActiveIndex", async () => {
+    const qaItems: InlineInterruptQaItem[] = [
+      {
+        id: "qa-1",
+        frameId: "frame_2",
+        question: "为什么这里令 $N=0$？",
+        answer: `1. 临界分离瞬间接触面不再挤压。\n2. 此时支持力 $N=0$。\n${"补充说明".repeat(120)}`,
+        collapsed: false,
+        anchorId: "wb-block-2",
+        anchorNumber: 2,
+      },
+    ];
+    const { rerender } = render(
+      <WhiteboardInlineQaSection
+        frameIndex={1}
+        composerOpen={false}
+        asking={false}
+        items={qaItems}
+        narrationPlaying={false}
+        wasPausedByInterrupt={false}
+        onSubmitQuestion={vi.fn()}
+        onToggleCollapse={vi.fn()}
+        onRemoveCard={vi.fn()}
+        onCloseComposer={vi.fn()}
+        onPauseNarration={vi.fn()}
+        onResumeNarration={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("wb-step-branch-trigger"));
+    expect(await screen.findByTestId("step-branch-drawer")).toBeInTheDocument();
+    // Single unique step-branch-anchor-2 testid even when initialAnchor and step 2 share index 2
+    expect(screen.getAllByTestId("step-branch-anchor-2")).toHaveLength(1);
+    // Long answer excerpt is clipped cleanly
+    expect(screen.getByTestId("step-branch-active-anchor").textContent!.length).toBeLessThan(360);
+
+    // Removing the card closes the drawer automatically
+    rerender(
+      <WhiteboardInlineQaSection
+        frameIndex={1}
+        composerOpen={false}
+        asking={false}
+        items={[]}
+        narrationPlaying={false}
+        wasPausedByInterrupt={false}
+        onSubmitQuestion={vi.fn()}
+        onToggleCollapse={vi.fn()}
+        onRemoveCard={vi.fn()}
+        onCloseComposer={vi.fn()}
+        onPauseNarration={vi.fn()}
+        onResumeNarration={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("step-branch-drawer")).toBeNull();
+
+    // ExamVariantPreviewCard: survives NaN defaultActiveIndex & moves DOM focus across Tab 1 -> 2 -> 3
+    const onSelect = vi.fn();
+    render(
+      <ExamVariantPreviewCard
+        topic="极限"
+        defaultActiveIndex={Number.NaN}
+        variants={[
+          ...SAMPLE_VARIANTS_ZH,
+          { ...SAMPLE_VARIANTS_ZH[0], variant_id: "different_id_same_title" },
+        ]}
+        language="zh"
+        onSelectVariant={onSelect}
+      />,
+    );
+    const tab1 = screen.getByTestId("exam-variant-tab-1");
+    const tab2 = screen.getByTestId("exam-variant-tab-2");
+    const tab3 = screen.getByTestId("exam-variant-tab-3");
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
+
+    tab1.focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(tab2);
+    expect(tab2).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(tab3);
+    expect(tab3).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(document.activeElement!, { key: "Home" });
+    expect(document.activeElement).toBe(tab1);
+    expect(tab1).toHaveAttribute("aria-selected", "true");
+  });
 });

@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import json
+import math
 from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
@@ -75,8 +76,17 @@ def compute_mastery(correctness: list[bool | float]) -> float:
         return 0.0
     recent = correctness[-len(_RECENCY_WEIGHTS) :]
     weights = _RECENCY_WEIGHTS[-len(recent) :]
+
+    def _clamp_credit(raw: bool | float) -> float:
+        if isinstance(raw, bool):
+            return 1.0 if raw else 0.0
+        val = float(raw)
+        if not math.isfinite(val):
+            return 0.0
+        return max(0.0, min(1.0, val))
+
     score = sum(
-        w * max(0.0, min(1.0, float(c))) for c, w in zip(recent, weights, strict=True)
+        w * _clamp_credit(c) for c, w in zip(recent, weights, strict=True)
     ) / sum(weights)
     return min(score, _CONFIDENCE_CAP.get(len(recent), 1.0))
 
@@ -116,9 +126,57 @@ def _coerce_nonneg_int(value: Any) -> int:
     if value is None or isinstance(value, bool):
         return 0
     try:
-        return max(0, int(value))
+        parsed = float(value)
+        if not math.isfinite(parsed):
+            return 0
+        return max(0, int(parsed))
     except (TypeError, ValueError):
         return 0
+
+
+def _coerce_passed_value(value: Any) -> bool | float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        val = float(value)
+        if not math.isfinite(val):
+            return False
+        return max(0.0, min(1.0, val))
+    if isinstance(value, str):
+        low = value.strip().lower()
+        if not low:
+            return None
+        if low in {"true", "yes", "correct", "pass", "passed"}:
+            return True
+        if low in {"false", "no", "incorrect", "wrong", "fail", "failed"}:
+            return False
+        if low == "partial":
+            return 0.5
+        try:
+            val = float(low)
+            if not math.isfinite(val):
+                return False
+            return max(0.0, min(1.0, val))
+        except ValueError:
+            return None
+    return None
+
+
+def _first_present_bool(
+    *values: Any,
+    default: bool = False,
+) -> bool:
+    for val in values:
+        coerced = _coerce_optional_bool(val)
+        if coerced is not None:
+            return coerced
+    return default
+
+
+def _any_truthy_flag(*values: Any) -> bool:
+    return any(_coerce_optional_bool(val) is True for val in values)
 
 
 def _effective_independent(attempt: VerificationAttempt) -> bool:
@@ -187,44 +245,38 @@ def verification_attempt_from_event(
         outcome = {}
 
     is_l1_self_report = (
-        bool(event.get("self_report"))
-        or bool(outcome.get("self_report"))
+        _any_truthy_flag(event.get("self_report"), outcome.get("self_report"))
         or event.get("trust_tier") == "L1_flashcard"
         or outcome.get("trust_tier") == "L1_flashcard"
         or event.get("grading_tier") == "self_report"
         or outcome.get("grading_tier") == "self_report"
     )
 
+    resolved_passed: bool | float = False
     if passed is not None:
-        resolved_passed: bool | float = passed
-    elif isinstance(outcome.get("correct"), bool):
-        resolved_passed = bool(outcome["correct"])
-    elif isinstance(outcome.get("correct"), (int, float)) and not isinstance(outcome.get("correct"), bool):
-        resolved_passed = float(outcome["correct"])
-    elif event.get("passed") is not None:
-        raw_p = event["passed"]
-        resolved_passed = bool(raw_p) if isinstance(raw_p, bool) else float(raw_p)
-    elif event.get("is_correct") is not None:
-        raw_ic = event["is_correct"]
-        resolved_passed = bool(raw_ic) if isinstance(raw_ic, bool) else float(raw_ic)
-    elif isinstance(event.get("correct"), bool):
-        resolved_passed = bool(event["correct"])
-    elif isinstance(event.get("result") or outcome.get("result"), str):
-        res_str = str(event.get("result") or outcome.get("result") or "").strip().lower()
-        if res_str == "correct":
-            resolved_passed = True
-        elif res_str == "partial":
-            resolved_passed = 0.5
-        else:
-            resolved_passed = False
+        coerced_explicit = _coerce_passed_value(passed)
+        resolved_passed = coerced_explicit if coerced_explicit is not None else False
     else:
-        resolved_passed = False
+        for candidate in (
+            outcome.get("correct"),
+            event.get("passed"),
+            event.get("is_correct"),
+            event.get("correct"),
+            event.get("result"),
+            outcome.get("result"),
+        ):
+            coerced = _coerce_passed_value(candidate)
+            if coerced is not None:
+                resolved_passed = coerced
+                break
 
     resolved_angle = str(
         event.get("angle") or outcome.get("angle") or angle or "canonical"
     )
-    after_direct = bool(
-        event.get("after_direct_explanation", outcome.get("after_direct_explanation", False))
+    after_direct = _first_present_bool(
+        event.get("after_direct_explanation"),
+        outcome.get("after_direct_explanation"),
+        default=False,
     )
     hint_level = max(
         _coerce_nonneg_int(event.get("hint_level_used")),
@@ -232,30 +284,37 @@ def verification_attempt_from_event(
         _coerce_nonneg_int(event.get("hints_used")),
         _coerce_nonneg_int(outcome.get("hints_used")),
     )
-    revealed = bool(event.get("answer_revealed") or outcome.get("answer_revealed"))
-    scaffold_assisted = bool(
-        event.get("assisted")
-        or outcome.get("assisted")
-        or event.get("scaffold_assisted")
-        or outcome.get("scaffold_assisted")
-        or event.get("sub_scaffold_answered")
-        or outcome.get("sub_scaffold_answered")
+    revealed = _any_truthy_flag(
+        event.get("answer_revealed"),
+        outcome.get("answer_revealed"),
     )
-    worked_example_ref = bool(
-        event.get("worked_example_referenced")
-        or outcome.get("worked_example_referenced")
-        or event.get("after_worked_example")
-        or outcome.get("after_worked_example")
-        or event.get("worked_example_revealed")
-        or outcome.get("worked_example_revealed")
+    scaffold_assisted = _any_truthy_flag(
+        event.get("assisted"),
+        outcome.get("assisted"),
+        event.get("scaffold_assisted"),
+        outcome.get("scaffold_assisted"),
+        event.get("sub_scaffold_answered"),
+        outcome.get("sub_scaffold_answered"),
+    )
+    worked_example_ref = _any_truthy_flag(
+        event.get("worked_example_referenced"),
+        outcome.get("worked_example_referenced"),
+        event.get("after_worked_example"),
+        outcome.get("after_worked_example"),
+        event.get("worked_example_revealed"),
+        outcome.get("worked_example_revealed"),
     )
     parallel_unseen = _coerce_optional_bool(
-        event.get(
-            "parallel_unseen",
-            outcome.get(
-                "parallel_unseen",
-                event.get("unseen", outcome.get("unseen")),
-            ),
+        event.get("parallel_unseen")
+        if event.get("parallel_unseen") is not None
+        else (
+            outcome.get("parallel_unseen")
+            if outcome.get("parallel_unseen") is not None
+            else (
+                event.get("unseen")
+                if event.get("unseen") is not None
+                else outcome.get("unseen")
+            )
         )
     )
 
@@ -273,11 +332,15 @@ def verification_attempt_from_event(
         )
 
     explicitly_assisted = hint_level > 0 or revealed or scaffold_assisted or worked_example_ref
-    raw_independent = bool(
-        event.get("independent", outcome.get("independent", not explicitly_assisted))
+    raw_independent = _first_present_bool(
+        event.get("independent"),
+        outcome.get("independent"),
+        default=not explicitly_assisted,
     )
-    raw_unprompted = bool(
-        event.get("unprompted_recall", outcome.get("unprompted_recall", not explicitly_assisted))
+    raw_unprompted = _first_present_bool(
+        event.get("unprompted_recall"),
+        outcome.get("unprompted_recall"),
+        default=not explicitly_assisted,
     )
     independent = False if explicitly_assisted else raw_independent
     unprompted = False if explicitly_assisted else (raw_unprompted and independent)
@@ -310,7 +373,8 @@ class DualVerificationDecision:
 def _is_passing_outcome(passed: bool | float) -> bool:
     if isinstance(passed, bool):
         return passed
-    return float(passed) >= 0.9
+    val = float(passed)
+    return math.isfinite(val) and val >= 0.9
 
 
 def _normalize_angle(angle: str) -> str:
@@ -542,15 +606,20 @@ def evaluate_zpd_dual_track(
         1 for a in independent_passing_attempts if a.parallel_unseen is True
     )
 
+    non_mastered_cap = min(ZPD_ASSISTED_SCORE_CAP, max(0.0, threshold - 0.05))
+
     # Assisted track score reflects real progress inside the learner's ZPD,
     # strictly capped below independent mastery threshold.
     assisted_raw = compute_mastery([a.passed for a in normalized])
-    assisted_score = round(min(assisted_raw, ZPD_ASSISTED_SCORE_CAP), 4)
+    assisted_score = round(min(assisted_raw, non_mastered_cap), 4)
 
-    # Independent track score uses ONLY unassisted independent attempts.
-    independent_attempts = [a for a in normalized if a.independent]
+    # Independent track score uses ONLY clean unassisted, unprompted attempts
+    # (consistent with classify_zpd_attempt so prompted-only attempts never inflate it).
+    clean_independent_attempts = [
+        a for a in normalized if a.independent and a.unprompted_recall
+    ]
     independent_score = round(
-        compute_mastery([a.passed for a in independent_attempts]), 4
+        compute_mastery([a.passed for a in clean_independent_attempts]), 4
     )
 
     # Trailing streaks
@@ -579,11 +648,10 @@ def evaluate_zpd_dual_track(
     # Parallel unseen honesty check:
     # - If require_explicit_parallel_unseen=True, require >=1 parallel_unseen=True pass.
     # - Otherwise, legacy records (parallel_unseen=None) degrade smoothly, while
-    #   explicit parallel_unseen=False after assisted practice still requires a
-    #   genuinely parallel unseen independent check.
+    #   histories whose ONLY independent passes are explicitly non-parallel repeats
+    #   (parallel_unseen=False) still require a genuinely parallel unseen check.
     explicit_same_problem_only = (
-        assisted_pass_count > 0
-        and parallel_unseen_pass_count == 0
+        parallel_unseen_pass_count == 0
         and bool(independent_passing_attempts)
         and all(a.parallel_unseen is False for a in independent_passing_attempts)
     )
@@ -593,11 +661,11 @@ def evaluate_zpd_dual_track(
 
     independent_unlocked = (
         dual_decision.eligible_for_promotion
+        and independent_pass_count >= min_independent
+        and independent_score + 1e-9 >= threshold
         and not recent_independent_lapse
         and not missing_required_parallel
     )
-
-    non_mastered_cap = min(ZPD_ASSISTED_SCORE_CAP, max(0.0, threshold - 0.05))
 
     if independent_unlocked:
         track: ZpdMasteryTrack = "independent_mastered"
@@ -640,7 +708,7 @@ def evaluate_zpd_dual_track(
         track = "independent_emerging"
         effective_score = round(min(max(independent_score, assisted_score), non_mastered_cap), 4)
         next_action = "verify_different_angle"
-        fb_zh = "你已经能按原角度独立做对，下一步只需换一个设问角度确认真正迁徙。"
+        fb_zh = "你已经能按原角度独立做对，下一步只需换一个设问角度确认真正迁移。"
         fb_en = "You solved the standard angle independently; verify transfer from a fresh angle next."
         sig_zh = "再完成 1 道不同角度的无提示新题即可正式解锁独立掌握。"
         sig_en = "Complete 1 unassisted problem from a different angle to unlock independent mastery."

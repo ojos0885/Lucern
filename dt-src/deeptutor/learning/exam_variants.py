@@ -58,14 +58,26 @@ _QUESTION_TYPE_LABELS: dict[Literal["zh", "en"], dict[VariantQuestionType, str]]
     },
 }
 
-_HTML_TAG_RE = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>")
+_SCRIPT_STYLE_BLOCK_RE = re.compile(
+    r"<\s*(script|style)\b[^>]*>[\s\S]*?<\s*/\s*\1\s*>",
+    re.IGNORECASE,
+)
+_HTML_TAG_RE = re.compile(
+    r"</?(?:script|style|iframe|object|embed|svg|math|img|video|audio|br|hr|div|span|strong|em|code|pre|table|tr|td|th|ul|ol|li|h[1-6]|form|input|button|textarea|select|link|meta|body|html|head)\b(?:\s+[^<>$]*)?/?>"
+    r"|</?(?:a|b|i|u|s|p)\b(?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s<>\"'$]+))*\s*/?>"
+    r"|</?[a-zA-Z][a-zA-Z0-9-]{1,15}(?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s<>\"'$]+))+\s*/?>",
+    re.IGNORECASE,
+)
 _DANGEROUS_SCHEME_RE = re.compile(r"(?i)\b(?:javascript|vbscript|data)\s*:")
 _INTERNAL_CODE_RE = re.compile(
-    r"(?<![A-Za-z0-9_])(?:j_math|h_math|u_calc|u_linalg|u_prob|j_phys|h_phys|j_chem|h_chem|h_bio)"
+    r"(?<![A-Za-z0-9_])(?:(?:diag|ldr)\.)?(?:j_math|h_math|u_calc|u_linalg|u_prob|j_phys|h_phys|j_chem|h_chem|h_bio)"
     r"(?:\.[a-z0-9_]+)*"
+    r"|(?<![A-Za-z0-9_])(?:p1_hook|p2_build|p3_l0_demo|p4_l1_scaffold|p5_l2_transfer|m0_patch|paused_qna)(?![A-Za-z0-9_])"
     r"|(?<![A-Za-z0-9_])(?:L0|L1|L2|KST|BKT|FSRS|ZPD|OATutor)(?![A-Za-z0-9_])"
-    r"|(?<![A-Za-z0-9_])[a-z]+_[a-z]+(?:_[a-z0-9]+)*(?![A-Za-z0-9_])"
+    r"|(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*(?![A-Za-z0-9_])",
+    re.IGNORECASE,
 )
+_STEM_KEYWORDS = frozenset({"monoton", "eigen", "u_calc.u01", "u_calc.u02", "u_linalg", "u_prob", "j_math", "h_math"})
 _WHITESPACE_RE = re.compile(r"\s+")
 _PUNCT_NORM_RE = re.compile(r"[\s,.;:!?，。；：！？、·\-—_()（）\[\]【】\"'`]+")
 
@@ -171,9 +183,40 @@ def has_balanced_latex(text: str) -> bool:
     return _math_spans_have_balanced_braces(s)
 
 
+def _find_unclosed_math_start(text: str) -> int | None:
+    """Return index of an unclosed ``$``/``$$`` opener, or None when delimiters pair cleanly."""
+    i = 0
+    n = len(text)
+    in_math = False
+    delim_len = 0
+    open_pos: int | None = None
+    while i < n:
+        if text[i] == "\\":
+            i += 2 if i + 1 < n else 1
+            continue
+        if text[i] == "$":
+            is_double = i + 1 < n and text[i + 1] == "$"
+            token_len = 2 if is_double else 1
+            if not in_math:
+                in_math = True
+                delim_len = token_len
+                open_pos = i
+                i += token_len
+                continue
+            if token_len == delim_len:
+                in_math = False
+                delim_len = 0
+                open_pos = None
+                i += token_len
+                continue
+        i += 1
+    return open_pos if in_math else None
+
+
 def ensure_safe_latex(text: str, *, max_len: int = 280) -> str:
     """Sanitize untrusted text into clean, KaTeX-safe prose without raw HTML or broken ``$``."""
     raw = str(text or "").replace("\x00", "")
+    raw = _SCRIPT_STYLE_BLOCK_RE.sub("", raw)
     raw = _HTML_TAG_RE.sub("", raw)
     raw = _DANGEROUS_SCHEME_RE.sub("", raw)
     cleaned = _WHITESPACE_RE.sub(" ", raw).strip()
@@ -181,31 +224,46 @@ def ensure_safe_latex(text: str, *, max_len: int = 280) -> str:
         return ""
 
     if len(cleaned) > max_len:
-        # Trim cleanly without cutting inside an open math delimiter.
-        cut = cleaned[:max_len].rstrip()
-        if not has_balanced_latex(cut):
-            last_dollar = cut.rfind("$")
-            if last_dollar > 0:
-                cut = cut[:last_dollar].rstrip()
-        cleaned = cut
+        # Trim cleanly without bisecting `$...$` or `$$...$$`.
+        end = max_len
+        if (
+            end > 0
+            and cleaned[end - 1] == "$"
+            and end < len(cleaned)
+            and cleaned[end] == "$"
+        ):
+            end -= 1
+        cut = cleaned[:end]
+        unclosed = _find_unclosed_math_start(cut)
+        if unclosed is not None:
+            cut = cut[:unclosed]
+        cleaned = cut.rstrip()
 
     if not has_balanced_latex(cleaned):
-        # Neutralize stray math delimiters so KaTeX never crashes on broken user text.
-        cleaned = cleaned.replace("$$", "").replace("$", "")
+        unclosed = _find_unclosed_math_start(cleaned)
+        if unclosed is not None and has_balanced_latex(cleaned[:unclosed]):
+            tail = cleaned[unclosed:].replace("$$", "").replace("$", "")
+            cleaned = (cleaned[:unclosed] + tail).strip()
+        if not has_balanced_latex(cleaned):
+            # Neutralize stray math delimiters so KaTeX never crashes on broken user text.
+            cleaned = cleaned.replace("$$", "").replace("$", "")
     return cleaned.strip()
 
 
-def _sanitize_topic_label(topic: str, language: Literal["zh", "en"]) -> str:
-    raw = ensure_safe_latex(topic, max_len=96)
-    # Strip internal codes only outside math spans.
-    parts = re.split(r"(\$\$[^$]+\$\$|\$[^$\n]+\$)", raw)
+def _strip_internal_codes_outside_math(text: str) -> str:
+    parts = re.split(r"(\$\$[^$]+\$\$|\$[^$\n]+\$)", text)
     sanitized_parts: list[str] = []
     for part in parts:
         if part.startswith("$") and part.endswith("$"):
             sanitized_parts.append(part)
         else:
             sanitized_parts.append(_INTERNAL_CODE_RE.sub("", part))
-    cleaned = _WHITESPACE_RE.sub(" ", "".join(sanitized_parts)).strip(" -·:：，,.;；")
+    return _WHITESPACE_RE.sub(" ", "".join(sanitized_parts)).strip()
+
+
+def _sanitize_topic_label(topic: str, language: Literal["zh", "en"]) -> str:
+    raw = ensure_safe_latex(topic, max_len=96)
+    cleaned = _strip_internal_codes_outside_math(raw).strip(" -·:：，,.;；")
     if cleaned:
         return cleaned
     return "核心考点" if language == "zh" else "Core Concept"
@@ -1209,6 +1267,17 @@ _DISCIPLINE_FALLBACK_PACKS: dict[DisciplineFamily, tuple[_VariantTemplate, ...]]
 }
 
 
+def _keyword_matches(keyword: str, haystack: str) -> bool:
+    kw = keyword.casefold()
+    if not kw:
+        return False
+    if kw.isascii():
+        if kw in _STEM_KEYWORDS:
+            return re.search(rf"(?<![a-z0-9]){re.escape(kw)}", haystack) is not None
+        return re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?:s|es)?(?![a-z0-9])", haystack) is not None
+    return kw in haystack
+
+
 def _match_topic_pack(
     *,
     topic: str,
@@ -1217,6 +1286,7 @@ def _match_topic_pack(
     problem_stem: str,
     misconception_note: str,
     discipline: DisciplineFamily,
+    pin_discipline: bool = False,
 ) -> _TopicVariantPack | None:
     haystack = " ".join(
         [topic, subject_id, kc_id, problem_stem, misconception_note]
@@ -1224,7 +1294,9 @@ def _match_topic_pack(
     best_pack: _TopicVariantPack | None = None
     best_score = 0
     for pack in _TOPIC_PACKS:
-        score = sum(2 if kw in haystack else 0 for kw in pack.keywords)
+        if pin_discipline and pack.discipline != discipline:
+            continue
+        score = sum(2 if _keyword_matches(kw, haystack) else 0 for kw in pack.keywords)
         if score > 0 and pack.discipline == discipline:
             score += 1
         if score > best_score:
@@ -1261,7 +1333,11 @@ def _render_template(
     if misconception_suffix and variant_index == 1:
         joiner = "（结合你刚踩过的坑：" if is_zh else " (Watch your recent slip: "
         closer = "）" if is_zh else ")"
-        base_trap = f"{base_trap}{joiner}{misconception_suffix}{closer}"
+        budget = 280 - len(base_trap) - len(joiner) - len(closer)
+        if budget >= 4:
+            bounded_misc = ensure_safe_latex(misconception_suffix, max_len=budget)
+            if bounded_misc:
+                base_trap = f"{base_trap}{joiner}{bounded_misc}{closer}"
     common_trap = ensure_safe_latex(base_trap, max_len=280)
     preview_prompt = ensure_safe_latex(
         (tpl.preview_prompt_zh if is_zh else tpl.preview_prompt_en).replace(
@@ -1287,32 +1363,87 @@ def _render_template(
     )
 
 
+def _sanitize_custom_candidate(
+    item: ExamVariantItem,
+    *,
+    language: Literal["zh", "en"],
+) -> ExamVariantItem | None:
+    """Sanitize externally supplied custom variant candidates for HTML, LaTeX, and code safety."""
+    title = _strip_internal_codes_outside_math(ensure_safe_latex(item.title, max_len=120))
+    change_point = _strip_internal_codes_outside_math(
+        ensure_safe_latex(item.change_point, max_len=280)
+    )
+    opening_move = _strip_internal_codes_outside_math(
+        ensure_safe_latex(item.opening_move, max_len=280)
+    )
+    common_trap = _strip_internal_codes_outside_math(
+        ensure_safe_latex(item.common_trap, max_len=280)
+    )
+    preview_prompt = (
+        _strip_internal_codes_outside_math(
+            ensure_safe_latex(item.preview_prompt, max_len=320)
+        )
+        if item.preview_prompt
+        else ""
+    )
+    if (
+        len(title) < 2
+        or len(change_point) < 4
+        or len(opening_move) < 4
+        or len(common_trap) < 4
+    ):
+        return None
+    diff_label = (
+        ensure_safe_latex(item.difficulty_label, max_len=40)
+        or _DIFFICULTY_LABELS[language][item.difficulty]
+    )
+    type_label = (
+        ensure_safe_latex(item.question_type_label, max_len=48)
+        or _QUESTION_TYPE_LABELS[language][item.question_type]
+    )
+    return item.model_copy(
+        update={
+            "title": title,
+            "change_point": change_point,
+            "opening_move": opening_move,
+            "common_trap": common_trap,
+            "preview_prompt": preview_prompt,
+            "difficulty_label": diff_label,
+            "question_type_label": type_label,
+        }
+    )
+
+
 def deduplicate_exam_variants(
     candidates: Sequence[ExamVariantItem],
     *,
     fallback_pool: Sequence[ExamVariantItem] = (),
 ) -> list[ExamVariantItem]:
-    """Deduplicate variants by normalized title/change_point/trap and backfill to 3 unique cards."""
+    """Deduplicate variants by normalized title/change_point/move+trap and backfill to 3 unique cards."""
     selected: list[ExamVariantItem] = []
     seen_ids: set[str] = set()
     seen_titles: set[str] = set()
     seen_changes: set[str] = set()
+    seen_move_traps: set[tuple[str, str]] = set()
 
     def _try_add(item: ExamVariantItem) -> None:
         if len(selected) >= 3:
             return
         fp_title = _fingerprint(item.title)
         fp_change = _fingerprint(item.change_point)
+        fp_move_trap = (_fingerprint(item.opening_move), _fingerprint(item.common_trap))
         if (
             item.variant_id in seen_ids
             or fp_title in seen_titles
             or fp_change in seen_changes
+            or fp_move_trap in seen_move_traps
         ):
             return
         idx: Literal[1, 2, 3] = len(selected) + 1  # type: ignore[assignment]
         seen_ids.add(item.variant_id)
         seen_titles.add(fp_title)
         seen_changes.add(fp_change)
+        seen_move_traps.add(fp_move_trap)
         selected.append(item.model_copy(update={"variant_index": idx}))
 
     for item in candidates:
@@ -1388,6 +1519,7 @@ def generate_exam_variants(
         problem_stem=problem_stem,
         misconception_note=misconception_note,
         discipline=discipline,
+        pin_discipline=bool(resolved_subject),
     )
     if pack is not None and not resolved_subject:
         discipline = pack.discipline
@@ -1408,7 +1540,11 @@ def generate_exam_variants(
     )
     fallback_templates = _DISCIPLINE_FALLBACK_PACKS[discipline]
 
-    primary_items: list[ExamVariantItem] = list(custom_candidates)
+    primary_items: list[ExamVariantItem] = []
+    for raw_cand in custom_candidates:
+        sanitized = _sanitize_custom_candidate(raw_cand, language=lang)
+        if sanitized is not None:
+            primary_items.append(sanitized)
     for idx, tpl in enumerate(primary_templates, start=1):
         slot: Literal[1, 2, 3] = min(3, idx)  # type: ignore[assignment]
         primary_items.append(
