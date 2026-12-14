@@ -1503,6 +1503,202 @@ export interface components {
       /** Unit Id */
       readonly unit_id: string;
     };
+    /** AtlasPackCatalogItem */
+    readonly AtlasPackCatalogItem: {
+      readonly active_task?: components["schemas"]["AtlasPackTaskModel"] | null;
+      /**
+       * Compatible
+       * @default true
+       */
+      readonly compatible?: boolean;
+      /** Discipline Family */
+      readonly discipline_family: string;
+      /**
+       * Edition Count
+       * @default 0
+       */
+      readonly edition_count?: number;
+      /**
+       * Github Url
+       * @default
+       */
+      readonly github_url?: string;
+      /** Grade Band */
+      readonly grade_band: string;
+      /**
+       * Installed
+       * @default false
+       */
+      readonly installed?: boolean;
+      /**
+       * Installed Source
+       * @default none
+       * @enum {string}
+       */
+      readonly installed_source?: "pack" | "builtin" | "none";
+      /** Installed Version */
+      readonly installed_version?: string | null;
+      /**
+       * Kc Count
+       * @default 0
+       */
+      readonly kc_count?: number;
+      /**
+       * Local Size Bytes
+       * @default 0
+       */
+      readonly local_size_bytes?: number;
+      /** Min App Version */
+      readonly min_app_version: string;
+      /** Name En */
+      readonly name_en: string;
+      /** Name Zh */
+      readonly name_zh: string;
+      /** Pack Id */
+      readonly pack_id: string;
+      /**
+       * R2 Url
+       * @default
+       */
+      readonly r2_url?: string;
+      /**
+       * Sha256
+       * @default
+       */
+      readonly sha256?: string;
+      /**
+       * Size Bytes
+       * @default 0
+       */
+      readonly size_bytes?: number;
+      /** Subject Id */
+      readonly subject_id: string;
+      /**
+       * Uncompressed Bytes
+       * @default 0
+       */
+      readonly uncompressed_bytes?: number;
+      /**
+       * Unit Count
+       * @default 0
+       */
+      readonly unit_count?: number;
+      /**
+       * Update Available
+       * @default false
+       */
+      readonly update_available?: boolean;
+      /** Version */
+      readonly version: string;
+    };
+    /** AtlasPackCatalogResponse */
+    readonly AtlasPackCatalogResponse: {
+      /** App Version */
+      readonly app_version: string;
+      /** Catalog Source */
+      readonly catalog_source: string;
+      /** Installed Count */
+      readonly installed_count: number;
+      /** Missing Restored Subjects */
+      readonly missing_restored_subjects?: readonly string[];
+      /** Packs */
+      readonly packs?: readonly components["schemas"]["AtlasPackCatalogItem"][];
+      /**
+       * Schema Version
+       * @default lucern.atlas_catalog.v1
+       */
+      readonly schema_version?: string;
+      /** Total Count */
+      readonly total_count: number;
+      /**
+       * Total Installed Bytes
+       * @default 0
+       */
+      readonly total_installed_bytes?: number;
+      /**
+       * Update Available Count
+       * @default 0
+       */
+      readonly update_available_count?: number;
+    };
+    /** AtlasPackTaskModel */
+    readonly AtlasPackTaskModel: {
+      /**
+       * Downloaded Bytes
+       * @default 0
+       */
+      readonly downloaded_bytes?: number;
+      /** Error Code */
+      readonly error_code?: string | null;
+      /** Error Message */
+      readonly error_message?: string | null;
+      /**
+       * Progress Pct
+       * @default 0
+       */
+      readonly progress_pct?: number;
+      /**
+       * Source Used
+       * @default
+       */
+      readonly source_used?: string;
+      /**
+       * Stage Message
+       * @default
+       */
+      readonly stage_message?: string;
+      /**
+       * Started At
+       * @default 0
+       */
+      readonly started_at?: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status:
+        | "queued"
+        | "downloading"
+        | "verifying"
+        | "extracting"
+        | "mounting"
+        | "completed"
+        | "failed"
+        | "cancelled";
+      /** Subject Id */
+      readonly subject_id: string;
+      /** Target Version */
+      readonly target_version: string;
+      /** Task Id */
+      readonly task_id: string;
+      /**
+       * Total Bytes
+       * @default 0
+       */
+      readonly total_bytes?: number;
+      /**
+       * Updated At
+       * @default 0
+       */
+      readonly updated_at?: number;
+    };
+    /** AtlasPackUninstallResponse */
+    readonly AtlasPackUninstallResponse: {
+      /**
+       * Freed Bytes
+       * @default 0
+       */
+      readonly freed_bytes?: number;
+      /**
+       * Learning Progress Preserved
+       * @default true
+       */
+      readonly learning_progress_preserved?: boolean;
+      /** Subject Id */
+      readonly subject_id: string;
+      /** Uninstalled */
+      readonly uninstalled: boolean;
+    };
     /** AtlasSubjectEditionsResponse */
     readonly AtlasSubjectEditionsResponse: {
       /**
@@ -17677,6 +17873,16 @@ export interface components {
       readonly target_kc_id: string;
       /** Target Kc Name Zh */
       readonly target_kc_name_zh: string;
+      /**
+       * Target Pack Installed
+       * @default true
+       */
+      readonly target_pack_installed?: boolean;
+      /**
+       * Target Pack Size Bytes
+       * @default 0
+       */
+      readonly target_pack_size_bytes?: number;
       /** Target Subject Id */
       readonly target_subject_id: string;
       /** Target Subject Name Zh */
@@ -21564,6 +21770,11 @@ export interface components {
        * @default
        */
       readonly common_transfer_trap_zh?: string;
+      /**
+       * Download Hint Zh
+       * @default
+       */
+      readonly download_hint_zh?: string;
       /** Edge Id */
       readonly edge_id: string;
       /**
@@ -21582,6 +21793,16 @@ export interface components {
       readonly relation?: string;
       /** Target Names Zh */
       readonly target_names_zh?: readonly string[];
+      /**
+       * Target Pack Installed
+       * @default true
+       */
+      readonly target_pack_installed?: boolean;
+      /**
+       * Target Pack Size Bytes
+       * @default 0
+       */
+      readonly target_pack_size_bytes?: number;
       /** Target Sub Kc Ids */
       readonly target_sub_kc_ids?: readonly string[];
       /** Target Subject Id */
@@ -40817,6 +41038,18 @@ export type SchemaAtlasOutlineTopicNode =
 
 export type SchemaAtlasOutlineUnitNode =
   components["schemas"]["AtlasOutlineUnitNode"];
+
+export type SchemaAtlasPackCatalogItem =
+  components["schemas"]["AtlasPackCatalogItem"];
+
+export type SchemaAtlasPackCatalogResponse =
+  components["schemas"]["AtlasPackCatalogResponse"];
+
+export type SchemaAtlasPackTaskModel =
+  components["schemas"]["AtlasPackTaskModel"];
+
+export type SchemaAtlasPackUninstallResponse =
+  components["schemas"]["AtlasPackUninstallResponse"];
 
 export type SchemaAtlasSubjectEditionsResponse =
   components["schemas"]["AtlasSubjectEditionsResponse"];

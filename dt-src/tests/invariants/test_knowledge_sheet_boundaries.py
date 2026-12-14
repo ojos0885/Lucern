@@ -38,7 +38,7 @@ def test_published_cap_and_all_nested_sheet_write_schemas_are_closed():
                 published += 1
             if "knowledge-sheets" in path and method in {"post", "put", "patch"}:
                 walk(op["requestBody"]["content"]["application/json"]["schema"])
-    assert 0 < published <= 665
+    assert 0 < published <= 692
     assert {"PatchOverridesRequest", "FigureOverrideInput", "RollbackSnapshotRequest"} <= visited
 
 

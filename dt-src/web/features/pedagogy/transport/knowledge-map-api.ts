@@ -27,6 +27,8 @@ export interface KnowledgeMapCrossBridge {
   target_kc_id: string;
   target_kc_name_zh: string;
   relation_zh: string;
+  target_pack_installed?: boolean;
+  target_pack_size_bytes?: number;
 }
 
 export interface KnowledgeMapSubKcNode {

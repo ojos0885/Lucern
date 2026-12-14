@@ -14,12 +14,17 @@ from functools import lru_cache
 import json
 from pathlib import Path
 import re
+import threading
 from typing import Any
 
 EDITION_VIEW_SCHEMA_VERSION = "lucern.edition_view.v1"
 EDITION_VIEW_PROVENANCE = "lucern_original_apache2"
 EDITION_VIEWS_ROOT = Path(__file__).resolve().parent
 ATLAS_SUBJECTS_ROOT = EDITION_VIEWS_ROOT.parent / "subjects"
+
+_ROOTS_LOCK = threading.RLock()
+_REGISTERED_EDITION_VIEWS_ROOTS: list[Path] = []
+_REGISTERED_SUBJECT_EDITION_DIRS: dict[str, Path] = {}
 
 _SAFE_SLUG_RE = re.compile(r"^[a-z0-9_]+$")
 _ALIAS_STRIP_RE = re.compile(r"[\s\-_()（）《》·/.,，。:：]+")
@@ -81,37 +86,142 @@ def _normalize_alias(text: str) -> str:
     return _ALIAS_STRIP_RE.sub("", (text or "").strip().lower())
 
 
+def clear_edition_views_caches() -> None:
+    """Clear all LRU caches for edition view discovery and projections."""
+    _load_edition_view_cached.cache_clear()
+    _subject_edition_ids_cached.cache_clear()
+    _edition_summary_list_cached.cache_clear()
+    _sub_kc_index_cached.cache_clear()
+
+
+def register_edition_views_root(
+    root_or_subject_dir: str | Path,
+    *,
+    subject_id: str | None = None,
+    prepend: bool = True,
+) -> Path:
+    """Register an additional ``edition_views`` root (or single-subject dir) and clear caches."""
+    resolved = Path(root_or_subject_dir).resolve()
+    with _ROOTS_LOCK:
+        if subject_id is not None:
+            sid = _validate_slug(subject_id, field_name="subject_id")
+            _REGISTERED_SUBJECT_EDITION_DIRS[sid] = resolved
+        else:
+            if resolved in _REGISTERED_EDITION_VIEWS_ROOTS:
+                _REGISTERED_EDITION_VIEWS_ROOTS.remove(resolved)
+            if prepend:
+                _REGISTERED_EDITION_VIEWS_ROOTS.insert(0, resolved)
+            else:
+                _REGISTERED_EDITION_VIEWS_ROOTS.append(resolved)
+        clear_edition_views_caches()
+    return resolved
+
+
+def unregister_edition_views_root(root_or_subject_id: str | Path) -> bool:
+    """Unregister a mounted edition views root (by path or ``subject_id``) and clear caches."""
+    removed = False
+    with _ROOTS_LOCK:
+        if isinstance(root_or_subject_id, str) and _SAFE_SLUG_RE.match(root_or_subject_id.strip()):
+            sid = root_or_subject_id.strip()
+            if sid in _REGISTERED_SUBJECT_EDITION_DIRS:
+                del _REGISTERED_SUBJECT_EDITION_DIRS[sid]
+                removed = True
+        try:
+            resolved = Path(root_or_subject_id).resolve()
+        except OSError:
+            resolved = None
+        if resolved is not None:
+            if resolved in _REGISTERED_EDITION_VIEWS_ROOTS:
+                _REGISTERED_EDITION_VIEWS_ROOTS.remove(resolved)
+                removed = True
+            for sid in [k for k, v in _REGISTERED_SUBJECT_EDITION_DIRS.items() if v == resolved]:
+                del _REGISTERED_SUBJECT_EDITION_DIRS[sid]
+                removed = True
+        if removed:
+            clear_edition_views_caches()
+    return removed
+
+
+def list_registered_edition_views_roots() -> list[Path]:
+    """Return currently registered custom edition_views root paths."""
+    with _ROOTS_LOCK:
+        return list(_REGISTERED_EDITION_VIEWS_ROOTS)
+
+
+def _candidate_subject_edition_dirs(subject_id: str) -> list[Path]:
+    dirs: list[Path] = []
+    with _ROOTS_LOCK:
+        direct = _REGISTERED_SUBJECT_EDITION_DIRS.get(subject_id)
+        if direct is not None:
+            dirs.append(direct)
+        for root in _REGISTERED_EDITION_VIEWS_ROOTS:
+            cand = root / subject_id
+            if cand not in dirs:
+                dirs.append(cand)
+        builtin = EDITION_VIEWS_ROOT / subject_id
+        if builtin not in dirs:
+            dirs.append(builtin)
+    return dirs
+
+
 def _canonical_sub_kc_ids(subject_id: str) -> tuple[str, ...]:
     sid = _validate_slug(subject_id, field_name="subject_id")
     cp_path = ATLAS_SUBJECTS_ROOT / sid / "curriculum_plan.json"
-    if not cp_path.exists():
-        raise KeyError(f"Unknown atlas subject: {sid!r}")
-    data = json.loads(cp_path.read_text(encoding="utf-8"))
-    ordered: list[str] = []
-    for unit in data.get("units") or []:
-        for topic in unit.get("topics") or []:
-            for sk in topic.get("sub_kc_ids") or []:
-                ordered.append(str(sk))
-    return tuple(ordered)
+    if cp_path.exists():
+        data = json.loads(cp_path.read_text(encoding="utf-8"))
+        ordered: list[str] = []
+        for unit in data.get("units") or []:
+            for topic in unit.get("topics") or []:
+                for sk in topic.get("sub_kc_ids") or []:
+                    ordered.append(str(sk))
+        return tuple(ordered)
+    try:
+        from ..loader import get_atlas_registry
+
+        reg = get_atlas_registry()
+        plan = reg.get_v2_plan(sid)
+        if plan is not None:
+            ordered = [
+                str(sk)
+                for unit in plan.units
+                for topic in unit.topics
+                for sk in topic.sub_kc_ids
+            ]
+            if ordered:
+                return tuple(ordered)
+        kcs = reg.iter_subject_kcs(sid)
+        if kcs:
+            return tuple(kc.atlas_kc_id for kc in kcs)
+    except KeyError:
+        pass
+    raise KeyError(f"Unknown atlas subject: {sid!r}")
 
 
 @lru_cache(maxsize=128)
 def _load_edition_view_cached(subject_id: str, edition_id: str) -> dict[str, Any]:
     sid = _validate_slug(subject_id, field_name="subject_id")
     eid = _validate_slug(edition_id, field_name="edition_id")
-    path = EDITION_VIEWS_ROOT / sid / f"{eid}.json"
-    if not path.is_file():
-        raise KeyError(f"Edition view not found: {sid}/{eid}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    for subj_dir in _candidate_subject_edition_dirs(sid):
+        path = subj_dir / f"{eid}.json"
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8"))
+    raise KeyError(f"Edition view not found: {sid}/{eid}")
 
 
 @lru_cache(maxsize=32)
 def _subject_edition_ids_cached(subject_id: str) -> tuple[str, ...]:
     sid = _validate_slug(subject_id, field_name="subject_id")
-    subj_dir = EDITION_VIEWS_ROOT / sid
-    if not subj_dir.is_dir():
+    seen: set[str] = set()
+    ids: list[str] = []
+    for subj_dir in _candidate_subject_edition_dirs(sid):
+        if not subj_dir.is_dir():
+            continue
+        for p in sorted(subj_dir.glob("*.json")):
+            if _SAFE_SLUG_RE.match(p.stem) and p.stem not in seen:
+                seen.add(p.stem)
+                ids.append(p.stem)
+    if not ids:
         return ()
-    ids = [p.stem for p in sorted(subj_dir.glob("*.json")) if _SAFE_SLUG_RE.match(p.stem)]
     # Sort default edition first, then alphabetically by edition_id.
     ids.sort(key=lambda eid: (0 if _load_edition_view_cached(sid, eid).get("is_default") else 1, eid))
     return tuple(ids)
@@ -202,13 +312,20 @@ def list_editions(subject_id: str) -> list[dict[str, Any]]:
 def list_all_editions() -> dict[str, list[dict[str, Any]]]:
     """Return edition catalog summaries keyed by subject_id for all subjects with views."""
     result: dict[str, list[dict[str, Any]]] = {}
-    if not EDITION_VIEWS_ROOT.is_dir():
-        return result
-    for entry in sorted(EDITION_VIEWS_ROOT.iterdir()):
-        if entry.is_dir() and _SAFE_SLUG_RE.match(entry.name):
-            editions = list_editions(entry.name)
-            if editions:
-                result[entry.name] = editions
+    subject_names: set[str] = set()
+    with _ROOTS_LOCK:
+        subject_names.update(_REGISTERED_SUBJECT_EDITION_DIRS.keys())
+        roots = [*_REGISTERED_EDITION_VIEWS_ROOTS, EDITION_VIEWS_ROOT]
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for entry in sorted(root.iterdir()):
+            if entry.is_dir() and _SAFE_SLUG_RE.match(entry.name):
+                subject_names.add(entry.name)
+    for sid in sorted(subject_names):
+        editions = list_editions(sid)
+        if editions:
+            result[sid] = editions
     return result
 
 
@@ -544,13 +661,17 @@ __all__ = [
     "EDITION_VIEWS_ROOT",
     "EDITION_VIEW_PROVENANCE",
     "EDITION_VIEW_SCHEMA_VERSION",
+    "clear_edition_views_caches",
     "list_all_editions",
     "list_editions",
+    "list_registered_edition_views_roots",
     "load_edition_view",
     "locate_sub_kc_in_edition",
     "project_curriculum_outline",
     "project_sub_kc_order",
+    "register_edition_views_root",
     "resolve_edition_id",
+    "unregister_edition_views_root",
     "validate_all_edition_views",
     "validate_edition_view",
 ]

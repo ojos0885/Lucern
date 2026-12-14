@@ -28,6 +28,17 @@ _XSS_PATTERN_RE = re.compile(
     re.IGNORECASE,
 )
 _EXECUTABLE_PY_EXTS: frozenset[str] = frozenset({".py", ".pyc", ".pyo", ".pyd", ".pyw"})
+_WINDOWS_RESERVED_STEMS: frozenset[str] = frozenset(
+    {
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        *(f"com{i}" for i in range(1, 10)),
+        *(f"lpt{i}" for i in range(1, 10)),
+    }
+)
+_MAX_SCAN_DECOMPRESSED_BYTES = 64 * 1024 * 1024
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 _APPROVED_OPEN_CORE_LICENSES: frozenset[str] = frozenset(
     {
@@ -78,10 +89,14 @@ class PackSubjectEntry(BaseModel):
     curriculum_plan_path: str | None = None
     units_dir: str | None = None
     bank_dir: str | None = None
+    edition_views_dir: str | None = None
     offline_pack_path: str | None = None
+    m0_micro_pack_path: str | None = None
+    exam_pack_path: str | None = None
     license: str | None = None
     module_count: int | None = None
     kc_count: int | None = None
+    edition_count: int | None = None
 
 
 class PackBridgesEntry(BaseModel):
@@ -226,8 +241,8 @@ def validate_safe_relative_path(
     raw = str(raw_path or "").strip()
     if not raw:
         raise PackPathError("Empty path is not allowed")
-    if "\x00" in raw:
-        raise PackPathError(f"NUL byte in path: {raw!r}")
+    if "\x00" in raw or any(ord(ch) < 32 for ch in raw):
+        raise PackPathError(f"Control character in path: {raw!r}")
     if raw.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", raw):
         raise PackPathError(f"Absolute path is forbidden: {raw!r}")
     if (
@@ -242,8 +257,19 @@ def validate_safe_relative_path(
     if not parts:
         raise PackPathError(f"Invalid empty relative path: {raw!r}")
 
-    if any(p.lower().endswith(tuple(_EXECUTABLE_PY_EXTS)) for p in parts):
-        raise PackPathError(f"Executable Python path is forbidden in curriculum packs: {raw!r}")
+    for part in parts:
+        if part in {".", ".."}:
+            continue
+        if part.endswith(".") or part.endswith(" "):
+            raise PackPathError(
+                f"Trailing dot or space in path component is forbidden (Windows normalization hazard): {raw!r}"
+            )
+        stripped = part.rstrip(". ").lower()
+        if stripped.endswith(tuple(_EXECUTABLE_PY_EXTS)):
+            raise PackPathError(f"Executable Python path is forbidden in curriculum packs: {raw!r}")
+        stem = stripped.split(".", 1)[0]
+        if stem in _WINDOWS_RESERVED_STEMS:
+            raise PackPathError(f"Reserved filesystem device name in path: {raw!r}")
 
     has_dotdot = any(p == ".." for p in parts)
     pack_resolved = pack_dir.resolve(strict=False)
@@ -339,7 +365,15 @@ def _validate_manifest_paths(pack_dir: Path, manifest: CurriculumPackManifest) -
             validate_safe_relative_path(root_raw, pack_dir=pack_dir, allow_atlas_escape=allow_atlas)
 
     for subj in manifest.subjects:
-        for attr in ("curriculum_plan_path", "units_dir", "bank_dir", "offline_pack_path"):
+        for attr in (
+            "curriculum_plan_path",
+            "units_dir",
+            "bank_dir",
+            "edition_views_dir",
+            "offline_pack_path",
+            "m0_micro_pack_path",
+            "exam_pack_path",
+        ):
             val = getattr(subj, attr)
             if val:
                 rp = validate_safe_relative_path(val, pack_dir=pack_dir, allow_atlas_escape=allow_atlas)
@@ -370,14 +404,22 @@ def _validate_manifest_paths(pack_dir: Path, manifest: CurriculumPackManifest) -
     return resolved_files
 
 
+def _find_manifest_path(pack_dir: Path) -> Path | None:
+    for name in ("pack.manifest.json", "pack_manifest.json"):
+        candidate = pack_dir / name
+        if candidate.is_symlink() or os.path.islink(candidate):
+            raise PackPathError(f"{name} cannot be a symlink: {candidate}")
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def load_pack_manifest(pack_dir: Path | str) -> CurriculumPackManifest:
-    """Load and schema-validate ``<pack_dir>/pack.manifest.json``."""
+    """Load and schema-validate ``<pack_dir>/pack.manifest.json`` or ``pack_manifest.json``."""
     pdir = Path(pack_dir)
-    manifest_path = pdir / "pack.manifest.json"
-    if manifest_path.is_symlink() or os.path.islink(manifest_path):
-        raise PackPathError(f"pack.manifest.json cannot be a symlink: {manifest_path}")
-    if not manifest_path.is_file():
-        raise FileNotFoundError(f"Missing pack.manifest.json in {pdir}")
+    manifest_path = _find_manifest_path(pdir)
+    if manifest_path is None:
+        raise FileNotFoundError(f"Missing pack.manifest.json / pack_manifest.json in {pdir}")
     raw = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest = CurriculumPackManifest.model_validate(raw)
     _validate_manifest_paths(pdir, manifest)
@@ -574,18 +616,62 @@ def _collect_expected_checksum_targets(
     return targets
 
 
+def _parse_sha256sums_file(sums_path: Path) -> tuple[dict[str, str] | None, str | None]:
+    """Parse either JSON (``SHA256SUMS.json``) or GNU text (``SHA256SUMS``) checksum manifests."""
+    try:
+        raw_text = sums_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        return None, f"Unable to read {sums_path.name}: {exc}"
+
+    stripped = raw_text.lstrip()
+    if stripped.startswith("{") or sums_path.suffix.lower() == ".json":
+        try:
+            raw_sums = json.loads(raw_text)
+        except json.JSONDecodeError as exc:
+            return None, f"Malformed SHA256SUMS.json: {exc}"
+        if not isinstance(raw_sums, dict):
+            return None, "SHA256SUMS.json root must be an object"
+        if isinstance(raw_sums.get("files"), dict):
+            file_map = raw_sums["files"]
+        elif isinstance(raw_sums.get("checksums"), dict):
+            file_map = raw_sums["checksums"]
+        else:
+            file_map = {
+                k: v
+                for k, v in raw_sums.items()
+                if k not in {"schema_version", "pack_id", "algorithm", "generated_at"}
+            }
+        return {str(k): str(v) for k, v in file_map.items()}, None
+
+    file_map: dict[str, str] = {}
+    for line_no, raw_line in enumerate(raw_text.splitlines(), start=1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.match(r"^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$", line)
+        if not match:
+            return None, f"Malformed SHA256SUMS line {line_no}: {line[:80]!r}"
+        digest, rel_path = match.group(1).lower(), match.group(2).strip()
+        if rel_path in file_map:
+            return None, f"Duplicate SHA256SUMS entry: {rel_path!r}"
+        file_map[rel_path] = digest
+    return file_map, None
+
+
 def verify_pack_sha256sums(
     pack_dir: Path | str,
     manifest: CurriculumPackManifest,
+    *,
+    strict_all_files: bool = False,
 ) -> dict[str, Any]:
-    """Verify real SHA-256 digests in ``SHA256SUMS.json`` (fail-closed on mismatch/missing)."""
+    """Verify real SHA-256 digests in ``SHA256SUMS.json`` or ``SHA256SUMS`` (fail-closed)."""
     pdir = Path(pack_dir)
     if not manifest.sha256sums_path:
-        if manifest.distribution_tier == "open_core":
+        if manifest.distribution_tier == "open_core" or strict_all_files:
             return {
                 "ok": False,
                 "checked": 0,
-                "errors": ["open_core pack requires sha256sums_path"],
+                "errors": ["pack requires sha256sums_path"],
             }
         return {"ok": True, "checked": 0, "errors": [], "skipped": True}
 
@@ -606,27 +692,12 @@ def verify_pack_sha256sums(
             "errors": [f"Missing SHA256SUMS file: {manifest.sha256sums_path}"],
         }
 
-    try:
-        raw_sums = json.loads(sums_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return {"ok": False, "checked": 0, "errors": [f"Malformed SHA256SUMS.json: {exc}"]}
-
-    if not isinstance(raw_sums, dict):
-        return {"ok": False, "checked": 0, "errors": ["SHA256SUMS.json root must be an object"]}
-
-    if isinstance(raw_sums.get("files"), dict):
-        file_map = raw_sums["files"]
-    elif isinstance(raw_sums.get("checksums"), dict):
-        file_map = raw_sums["checksums"]
-    else:
-        file_map = {
-            k: v
-            for k, v in raw_sums.items()
-            if k not in {"schema_version", "pack_id", "algorithm", "generated_at"}
-        }
+    file_map, parse_error = _parse_sha256sums_file(sums_path)
+    if parse_error is not None or file_map is None:
+        return {"ok": False, "checked": 0, "errors": [parse_error or "Invalid SHA256SUMS"]}
 
     if not file_map:
-        return {"ok": False, "checked": 0, "errors": ["SHA256SUMS.json contains 0 file entries"]}
+        return {"ok": False, "checked": 0, "errors": ["SHA256SUMS contains 0 file entries"]}
 
     checked = 0
     verified_paths: set[Path] = set()
@@ -648,7 +719,7 @@ def verify_pack_sha256sums(
 
         actual_hex = hashlib.sha256(target.read_bytes()).hexdigest()
         checked += 1
-        verified_paths.add(target)
+        verified_paths.add(target.resolve())
         if actual_hex.lower() != expected_hex.strip().lower():
             errors.append(
                 f"SHA-256 mismatch for {raw_rel}: expected {expected_hex.strip().lower()}, got {actual_hex}"
@@ -657,10 +728,33 @@ def verify_pack_sha256sums(
     try:
         required_targets = _collect_expected_checksum_targets(pdir, manifest)
         for req_path, label in required_targets.items():
-            if req_path not in verified_paths:
-                errors.append(f"Referenced pack file missing from SHA256SUMS.json: {label}")
+            if req_path.resolve() not in verified_paths:
+                errors.append(f"Referenced pack file missing from SHA256SUMS: {label}")
     except PackPathError as exc:
         errors.append(str(exc))
+
+    if strict_all_files:
+        sums_resolved = sums_path.resolve()
+        for dirpath, dirnames, filenames in os.walk(pdir, followlinks=False):
+            dp = Path(dirpath)
+            for dname in dirnames:
+                dpath = dp / dname
+                if dpath.is_symlink() or os.path.islink(dpath):
+                    errors.append(f"Symlink directory forbidden in pack: {dpath}")
+            for fname in filenames:
+                fpath = dp / fname
+                if fpath.is_symlink() or os.path.islink(fpath):
+                    errors.append(f"Symlink file forbidden in pack: {fpath}")
+                    continue
+                if _looks_like_python_file(fpath):
+                    errors.append(f"Executable Python file forbidden in pack: {fpath.name}")
+                    continue
+                fresolved = fpath.resolve()
+                if fresolved == sums_resolved:
+                    continue
+                if fresolved not in verified_paths:
+                    rel_label = fpath.relative_to(pdir).as_posix()
+                    errors.append(f"Unverified extra file in pack (not in SHA256SUMS): {rel_label}")
 
     return {"ok": len(errors) == 0, "checked": checked, "errors": errors}
 
@@ -746,8 +840,10 @@ def validate_master_craft_pattern_file(json_path: Path | str) -> MasterCraftPatt
 def validate_pack_xss_and_sanitization(
     pack_dir: Path | str,
     manifest: CurriculumPackManifest,
+    *,
+    scan_all_files: bool = False,
 ) -> list[str]:
-    """Scan declared craft patterns, SVG/HTML strings, and intl shards for XSS/sanitization errors."""
+    """Scan declared craft patterns, SVG/HTML strings, shards, and optionally all pack files for XSS."""
     pdir = Path(pack_dir)
     errors: list[str] = []
     allow_atlas = _can_use_atlas_escape(pdir, manifest)
@@ -789,6 +885,74 @@ def validate_pack_xss_and_sanitization(
         except Exception as exc:
             errors.append(f"Failed sanitizing {subj.offline_pack_path}: {exc}")
 
+    if scan_all_files:
+        for dirpath, _dirnames, filenames in os.walk(pdir, followlinks=False):
+            dp = Path(dirpath)
+            for fname in sorted(filenames):
+                fpath = dp / fname
+                rel = fpath.relative_to(pdir).as_posix()
+                lname = fname.lower()
+                if lname.endswith((".svg", ".html", ".htm")):
+                    try:
+                        text = fpath.read_text(encoding="utf-8")
+                    except (OSError, UnicodeDecodeError) as exc:
+                        errors.append(f"Unreadable markup file {rel}: {exc}")
+                        continue
+                    errors.extend(_check_text_safety(text, context=rel))
+                elif lname.endswith((".json", ".jsonl", ".json.gz", ".jsonl.gz")):
+                    try:
+                        if lname.endswith(".gz"):
+                            with gzip.open(fpath, "rb") as fh:
+                                raw_bytes = fh.read(_MAX_SCAN_DECOMPRESSED_BYTES + 1)
+                            if len(raw_bytes) > _MAX_SCAN_DECOMPRESSED_BYTES:
+                                errors.append(
+                                    f"Decompressed data file exceeds safety limit ({_MAX_SCAN_DECOMPRESSED_BYTES} bytes): {rel}"
+                                )
+                                continue
+                            raw_text = raw_bytes.decode("utf-8")
+                        else:
+                            if fpath.stat().st_size > _MAX_SCAN_DECOMPRESSED_BYTES:
+                                errors.append(
+                                    f"Data file exceeds safety limit ({_MAX_SCAN_DECOMPRESSED_BYTES} bytes): {rel}"
+                                )
+                                continue
+                            raw_text = fpath.read_text(encoding="utf-8")
+                    except (OSError, EOFError, UnicodeDecodeError) as exc:
+                        errors.append(f"Unreadable data file {rel}: {exc}")
+                        continue
+                    if _XSS_PATTERN_RE.search(raw_text):
+                        errors.append(f"XSS payload detected in {rel}")
+                        continue
+                    needs_decoded_scan = ("\\u" in raw_text) or ("<svg" in raw_text.lower())
+                    if needs_decoded_scan:
+                        if lname.endswith((".json", ".json.gz")):
+                            try:
+                                parsed_obj = json.loads(raw_text)
+                            except json.JSONDecodeError:
+                                parsed_obj = None
+                            if parsed_obj is not None:
+                                for decoded_str in _iter_strings(parsed_obj):
+                                    if _XSS_PATTERN_RE.search(decoded_str):
+                                        errors.append(f"Decoded XSS payload detected in {rel}")
+                                        break
+                        else:
+                            for line_idx, line in enumerate(raw_text.splitlines()):
+                                if "\\u" not in line and "<svg" not in line.lower():
+                                    continue
+                                try:
+                                    row = json.loads(line)
+                                except json.JSONDecodeError:
+                                    continue
+                                found_xss = False
+                                for decoded_str in _iter_strings(row):
+                                    if _XSS_PATTERN_RE.search(decoded_str):
+                                        errors.append(
+                                            f"Decoded XSS payload detected in {rel} row {line_idx}"
+                                        )
+                                        found_xss = True
+                                        break
+                                if found_xss:
+                                    break
     return errors
 
 
@@ -801,8 +965,19 @@ def discover_packs(packs_root: Path | str | None = None) -> list[dict[str, Any]]
     for entry in sorted(root.iterdir()):
         if not entry.is_dir() or entry.is_symlink():
             continue
-        manifest_file = entry / "pack.manifest.json"
-        if not manifest_file.is_file():
+        try:
+            manifest_file = _find_manifest_path(entry)
+        except PackPathError as exc:
+            discovered.append(
+                {
+                    "pack_id": entry.name,
+                    "pack_dir": str(entry),
+                    "valid": False,
+                    "error": str(exc),
+                }
+            )
+            continue
+        if manifest_file is None:
             continue
         try:
             manifest = load_pack_manifest(entry)

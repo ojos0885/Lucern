@@ -1659,6 +1659,195 @@ export interface Paths {
       };
     };
   };
+  readonly "/api/mastery-paths/atlas-packs/{subject_id}": {
+    readonly delete: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly subject_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody?: never;
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["AtlasPackUninstallResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/mastery-paths/atlas-packs/{subject_id}/install": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: {
+          /** @description Refresh catalog metadata before downloading */
+          readonly refresh?: boolean;
+        };
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly subject_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody?: never;
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 202: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["AtlasPackTaskModel"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/mastery-paths/atlas-packs/catalog": {
+    readonly get: {
+      readonly parameters: {
+        readonly query?: {
+          /** @description Force refresh catalog from R2/GitHub */
+          readonly refresh?: boolean;
+        };
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path?: never;
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody?: never;
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["AtlasPackCatalogResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/mastery-paths/atlas-packs/tasks/{task_id}": {
+    readonly get: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly task_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody?: never;
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["AtlasPackTaskModel"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/mastery-paths/atlas-packs/tasks/{task_id}/cancel": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly task_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody?: never;
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["AtlasPackTaskModel"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
   readonly "/api/mastery-paths/director/sessions/{director_session_id}/advance": {
     readonly post: {
       readonly parameters: {

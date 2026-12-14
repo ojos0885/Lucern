@@ -1,0 +1,6 @@
+short_description: "结合学习者掌握状态，只读规划通往目标知识点的最短前置补缺路径。"
+when_to_use: "当学习者希望补齐某难点的前置基础、或询问“学这个之前该先补哪几节”时调用。"
+input_format: "{\"target_kc\": \"u_calc.u02.t01.s1\", \"learner_state\": {\"mastered_kc_ids\": [], \"weak_kc_ids\": []}, \"max_hops\": 3}"
+guideline: "纯只读规划。按由浅入深的先修顺序展示补缺步骤，自动跳过已掌握节点；若涉及未装学科，附带一键下载提示。"
+note: "绝不篡改掌握度状态，未装学科不会 404。"
+phase: "exploration"

@@ -285,7 +285,14 @@ if (WINDOWS) {
   await copyAppLocalVsRedistCrt(runtime);
 }
 // Prune bloated non-runtime assets before compiling startup bytecode.
-await pruneRuntime({ runtimeDir: runtime, compressBanks: process.argv.includes('--compress-banks') });
+// v1.2.5: strip static 10-subject atlas packs by default for desktop releases (on-demand download).
+const stripAtlasPacks =
+  process.argv.includes('--strip-atlas-packs') || !process.argv.includes('--keep-atlas-packs');
+await pruneRuntime({
+  runtimeDir: runtime,
+  compressBanks: process.argv.includes('--compress-banks'),
+  stripAtlasPacks,
+});
 // Compile the packaged interpreter's hot modules once before signing the relocatable payload.
 run(python, [path.join(appRoot, 'scripts/compile-desktop-bytecode.py'), '--runtime', runtime]);
 // Wheel-generated console scripts otherwise retain the builder's absolute path.

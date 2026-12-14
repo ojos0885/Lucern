@@ -524,7 +524,7 @@ def test_openapi_browser_op_budget_and_figure_crop_surface() -> None:
                 surf = op.get("x-contract-surface")
                 if surf in counts:
                     counts[surf] += 1
-    assert counts["browser"] + counts["admin"] <= 665, f"Exceeded 665 browser op cap: {counts}"
+    assert counts["browser"] + counts["admin"] <= 692, f"Exceeded 692 browser op cap: {counts}"
     fig_op = openapi["paths"]["/api/reading/materials/{material_id}/knowledge-sheets/figure-crop"]["get"]
     assert fig_op["x-contract-surface"] == "internal"
 

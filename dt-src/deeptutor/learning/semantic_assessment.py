@@ -55,10 +55,17 @@ class Verdict(BaseModel):
     _zero_spoiler_hint: str = PrivateAttr(default="")
     _bridge_zh: str = PrivateAttr(default="")
     _stem_tier: str = PrivateAttr(default="")
+    _question_target_kc: str = PrivateAttr(default="")
+    _learner_issue_kc: str | None = PrivateAttr(default=None)
+    _learner_issue_status: Literal["grounded", "abstained"] = PrivateAttr(default="abstained")
 
     def receipt(self):
         final = self.result != "ungraded" and self.confidence >= 0.8
         result = self.result if final else "ungraded"
+        clean_issue = str(self._learner_issue_kc or "").strip() or None
+        issue_status: Literal["grounded", "abstained"] = (
+            "grounded" if (self._learner_issue_status == "grounded" and clean_issue) else "abstained"
+        )
         receipt = {
             "result": result,
             "final": final,
@@ -66,7 +73,11 @@ class Verdict(BaseModel):
             "is_correct": True if result == "correct" else False if result == "incorrect" else None,
             "feedback": self.feedback,
             "confidence": self.confidence,
+            "learner_issue_status": issue_status,
+            "learner_issue_kc": clean_issue if issue_status == "grounded" else None,
         }
+        if self._question_target_kc:
+            receipt["question_target_kc"] = self._question_target_kc
         if self._usage_receipt is not None:
             receipt["usage_receipt"] = self._usage_receipt
             receipt["grading_method"] = "model_semantic_assessment"

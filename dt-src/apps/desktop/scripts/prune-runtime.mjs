@@ -171,12 +171,116 @@ async function compressAtlasBanks(runtimeDir) {
   return { compressed };
 }
 
-export async function pruneRuntime({ runtimeDir, electronDir, compressBanks = false } = {}) {
+const ATLAS_OFFLINE_SUBJECT_SUBDIRS = [
+  'boss',
+  'diagrams_v2',
+  'feynman',
+  'kaoyan_packs',
+  'scenes_v1',
+  'source_slices',
+  'trees',
+  'variants',
+  'whiteboard_frames',
+];
+
+async function dirSizeBytes(target) {
+  if (!(await exists(target))) return 0;
+  const info = await stat(target);
+  if (!info.isDirectory()) return info.size;
+  let total = 0;
+  const pending = [target];
+  while (pending.length > 0) {
+    const dir = pending.pop();
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        pending.push(full);
+      } else if (entry.isFile()) {
+        total += (await stat(full)).size;
+      }
+    }
+  }
+  return total;
+}
+
+/**
+ * Strip heavy static per-subject curriculum assets from a desktop runtime image
+ * so the installer ships with 0 built-in subject packs while keeping the shared
+ * engine core, cross_subject_skeleton.json, atlas_catalog.json, and edition_views/__init__.py.
+ */
+export async function stripAtlasPacksFromRuntime(runtimeDir) {
+  let atlasDir = path.join(runtimeDir, 'core', 'deeptutor', 'learning', 'atlas');
+  if (!(await exists(atlasDir))) {
+    atlasDir = path.join(runtimeDir, 'deeptutor', 'learning', 'atlas');
+  }
+  if (!(await exists(atlasDir))) return { removed: 0, bytesFreed: 0 };
+
+  let removed = 0;
+  let bytesFreed = 0;
+
+  async function removeAndCount(target) {
+    if (!(await exists(target))) return;
+    bytesFreed += await dirSizeBytes(target);
+    await removePath(target);
+    removed += 1;
+  }
+
+  // 1. Strip banks/<sid> and subjects/<sid> directories (preserve any non-subject files)
+  for (const bucket of ['banks', 'subjects']) {
+    const bucketDir = path.join(atlasDir, bucket);
+    if (!(await exists(bucketDir))) continue;
+    for (const entry of await readdir(bucketDir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        await removeAndCount(path.join(bucketDir, entry.name));
+      }
+    }
+  }
+
+  // 2. Strip edition_views/<sid> directories while STRICTLY keeping edition_views/__init__.py
+  const editionViewsDir = path.join(atlasDir, 'edition_views');
+  if (await exists(editionViewsDir)) {
+    for (const entry of await readdir(editionViewsDir, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name !== '__pycache__') {
+        await removeAndCount(path.join(editionViewsDir, entry.name));
+      }
+    }
+  }
+
+  // 3. Strip per-subject offline_packs subdirectories while keeping bridges_177.jsonl.gz
+  const offlineDir = path.join(atlasDir, 'offline_packs');
+  if (await exists(offlineDir)) {
+    for (const sub of ATLAS_OFFLINE_SUBJECT_SUBDIRS) {
+      await removeAndCount(path.join(offlineDir, sub));
+    }
+  }
+
+  // 4. Strip subject-specific m0_micro_packs and exam_packs data files
+  for (const dataBucket of ['m0_micro_packs', 'exam_packs']) {
+    const dir = path.join(atlasDir, dataBucket);
+    if (!(await exists(dir))) continue;
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith('.json')) {
+        await removeAndCount(path.join(dir, entry.name));
+      }
+    }
+  }
+
+  return { removed, bytesFreed };
+}
+
+export async function pruneRuntime({
+  runtimeDir,
+  electronDir,
+  compressBanks = false,
+  stripAtlasPacks = false,
+} = {}) {
   const summary = {
     nodeRemoved: 0,
     pythonRemoved: 0,
     localesRemoved: 0,
     banksCompressed: 0,
+    atlasPacksRemoved: 0,
+    atlasBytesFreed: 0,
   };
   if (runtimeDir) {
     const resolvedRuntime = path.resolve(runtimeDir);
@@ -184,7 +288,11 @@ export async function pruneRuntime({ runtimeDir, electronDir, compressBanks = fa
     summary.nodeRemoved = nodeResult.removed;
     const pythonResult = await prunePython(path.join(resolvedRuntime, 'python'));
     summary.pythonRemoved = pythonResult.removed;
-    if (compressBanks) {
+    if (stripAtlasPacks) {
+      const stripResult = await stripAtlasPacksFromRuntime(resolvedRuntime);
+      summary.atlasPacksRemoved = stripResult.removed;
+      summary.atlasBytesFreed = stripResult.bytesFreed;
+    } else if (compressBanks) {
       const bankResult = await compressAtlasBanks(resolvedRuntime);
       summary.banksCompressed = bankResult.compressed;
     }
@@ -197,7 +305,7 @@ export async function pruneRuntime({ runtimeDir, electronDir, compressBanks = fa
 }
 
 function parseArgs(argv) {
-  const opts = { runtimeDir: '', electronDir: '', compressBanks: false };
+  const opts = { runtimeDir: '', electronDir: '', compressBanks: false, stripAtlasPacks: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--runtime' && argv[i + 1]) {
@@ -206,6 +314,8 @@ function parseArgs(argv) {
       opts.electronDir = argv[++i];
     } else if (arg === '--compress-banks') {
       opts.compressBanks = true;
+    } else if (arg === '--strip-atlas-packs') {
+      opts.stripAtlasPacks = true;
     }
   }
   return opts;
@@ -214,7 +324,9 @@ function parseArgs(argv) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.runtimeDir && !opts.electronDir) {
-    console.error('Usage: node prune-runtime.mjs [--runtime <dir>] [--electron-dir <dir>] [--compress-banks]');
+    console.error(
+      'Usage: node prune-runtime.mjs [--runtime <dir>] [--electron-dir <dir>] [--compress-banks] [--strip-atlas-packs]',
+    );
     process.exit(2);
   }
   const summary = await pruneRuntime(opts);

@@ -1104,6 +1104,8 @@ class KnowledgeMapCrossBridge(StrictMasteryPayload):
     target_kc_id: str
     target_kc_name_zh: str
     relation_zh: str
+    target_pack_installed: bool = True
+    target_pack_size_bytes: int = 0
 
 
 class KnowledgeMapSubKcNode(StrictMasteryPayload):
@@ -1414,6 +1416,9 @@ class MasteryBridgeEnrichmentResponse(StrictMasteryPayload):
     relation: str = ""
     bridge_hook_zh: str = ""
     common_transfer_trap_zh: str = ""
+    target_pack_installed: bool = True
+    target_pack_size_bytes: int = 0
+    download_hint_zh: str = ""
 
 
 class InternationalKcMetadataItem(StrictMasteryPayload):

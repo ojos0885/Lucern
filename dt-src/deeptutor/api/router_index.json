@@ -1,5 +1,5 @@
 {
-  "fingerprint": "55b27a171c9a93009c27603252321212ca9f9e4f81561c9c54edb2ce7da6b4c0",
+  "fingerprint": "e1d121cc56fba682e0f60b1adaa1ee3643ebe35c6fd9e26119410547a988d3ba",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -1807,6 +1807,48 @@
         "kind": "http",
         "methods": [
           "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.mastery_packs:router": [
+      {
+        "path": "/catalog",
+        "name": "list_atlas_packs_catalog_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{subject_id}/install",
+        "name": "install_atlas_pack_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tasks/{task_id}",
+        "name": "get_atlas_pack_task_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/tasks/{task_id}/cancel",
+        "name": "cancel_atlas_pack_task_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{subject_id}",
+        "name": "uninstall_atlas_pack_endpoint",
+        "kind": "http",
+        "methods": [
+          "DELETE"
         ]
       }
     ],
