@@ -248,6 +248,116 @@ class DueReviewCard(BaseModel):
     interval_days: float | None = None
     elapsed_days: float | None = None
     est_minutes: float | None = None
+    difficulty: float | None = None
+    due_at: float | None = None
+    lapse_count: int = 0
+    is_near_due: bool = False
+
+
+# Active Domino Compression constants (aligned with Math Academy FIRe circuit breaker)
+DOMINO_MIN_COVERED_PREREQS = 2
+DOMINO_BONUS_PER_WEIGHTED_PREREQ = 0.14
+DOMINO_MAX_BONUS = 0.45
+DOMINO_HIGH_DIFFICULTY_NORM_THRESHOLD = 0.65
+DOMINO_HIGH_RISK_THRESHOLD = 0.55
+DOMINO_NEAR_DUE_WINDOW_DAYS = 2.0
+DOMINO_MAX_NEAR_DUE_WINDOW_DAYS = 7.0
+
+
+def _domino_near_due_window_days(stability_days: float | None) -> float:
+    """Proportional near-due lookahead window (2..7d, up to 35% of stability)."""
+    stab = max(0.0, float(stability_days or 0.0))
+    return max(
+        DOMINO_NEAR_DUE_WINDOW_DAYS,
+        min(DOMINO_MAX_NEAR_DUE_WINDOW_DAYS, 0.35 * stab),
+    )
+
+
+def build_prerequisite_map(
+    curriculum_plan: CurriculumPlanV2 | None = None,
+    *,
+    registry: AtlasRegistry | None = None,
+    progress: LearningProgress | None = None,
+    prerequisite_map: Mapping[str, Sequence[str]] | None = None,
+    extra_kc_ids: Sequence[str] = (),
+) -> dict[str, list[str]]:
+    """Collect a deduplicated, cycle-safe ``kc_id -> [prereq_kc_id, ...]`` map."""
+    merged: dict[str, list[str]] = {}
+
+    def _add(kc_id: str, prereqs: Sequence[str]) -> None:
+        clean_kc = str(kc_id or "").strip()
+        if not clean_kc:
+            return
+        bucket = merged.setdefault(clean_kc, [])
+        for raw_p in prereqs:
+            clean_p = str(raw_p or "").strip()
+            if clean_p and clean_p != clean_kc and clean_p not in bucket:
+                bucket.append(clean_p)
+
+    if prerequisite_map is not None:
+        for k, vals in prerequisite_map.items():
+            _add(str(k), vals)
+
+    if progress is not None:
+        id_to_canonical: dict[str, str] = {}
+        for mod in progress.modules:
+            for kp in mod.knowledge_points:
+                canonical = kp.atlas_kc_id or kp.id
+                id_to_canonical[kp.id] = canonical
+                if kp.atlas_kc_id:
+                    id_to_canonical[kp.atlas_kc_id] = canonical
+        for mod in progress.modules:
+            for kp in mod.knowledge_points:
+                canonical = kp.atlas_kc_id or kp.id
+                resolved_prereqs = [
+                    id_to_canonical.get(pid, pid)
+                    for pid in (*(kp.prerequisite_ids or ()), *(kp.atlas_prerequisite_ids or ()))
+                ]
+                _add(canonical, resolved_prereqs)
+
+    if registry is not None:
+        probe_ids: set[str] = set(str(k).strip() for k in extra_kc_ids if str(k).strip())
+        if curriculum_plan is not None:
+            for u in curriculum_plan.units:
+                for tier_k in ("A", "B", "C"):
+                    probe_ids.update(u.kc_tiers.get(tier_k, ()))  # type: ignore[arg-type]
+                for t in u.topics:
+                    probe_ids.update(t.sub_kc_ids)
+        for kid in sorted(probe_ids):
+            try:
+                spec = registry.get_kc_or_none(kid)
+            except Exception:  # noqa: BLE001
+                spec = None
+            if spec is not None and getattr(spec, "prerequisite_ids", None):
+                _add(kid, spec.prerequisite_ids)
+
+    return {k: v for k, v in merged.items() if v}
+
+
+def _two_hop_prereqs_with_hops(
+    kc_id: str,
+    prerequisite_map: Mapping[str, Sequence[str]],
+) -> dict[str, int]:
+    """Return ``{prereq_kc_id: min_hop}`` within 2 prerequisite hops, strictly cycle-safe."""
+    out: dict[str, int] = {}
+    for p1 in prerequisite_map.get(kc_id, ()):
+        if not p1 or p1 == kc_id:
+            continue
+        out[p1] = min(out.get(p1, 99), 1)
+        for p2 in prerequisite_map.get(p1, ()):
+            if not p2 or p2 == kc_id or p2 == p1:
+                continue
+            out[p2] = min(out.get(p2, 99), 2)
+    return out
+
+
+def _normalize_card_difficulty(raw_d: float | None) -> float:
+    if raw_d is None:
+        return 0.3
+    val = float(raw_d)
+    if val > 1.0:
+        return max(0.0, min(1.0, (min(10.0, val) - 1.0) / 9.0))
+    return max(0.0, min(1.0, val))
 
 
 def _discipline_for_subject(subject_id: str) -> DisciplineFamily:
@@ -631,6 +741,215 @@ class DailyBudgetAllocator:
         return interleaved
 
     @classmethod
+    def compute_domino_compression(
+        cls,
+        due_cards: Sequence[DueReviewCard],
+        *,
+        prerequisite_map: Mapping[str, Sequence[str]] | None,
+        now: float,
+        max_items: int,
+        near_due_cards: Sequence[DueReviewCard] = (),
+        weights: Sequence[float] | None = None,
+    ) -> dict[str, Any]:
+        """Select higher-order composite review nodes that knock out >=2 due/near-due prerequisites.
+
+        Uses marginal-gain greedy set-cover scoring so shared prerequisites are never double-counted,
+        excludes high-difficulty / high-forgetting-risk / 7d delayed-unlock prerequisites (forcing
+        explicit review consistent with Math Academy FIRe ``speed < 1``), and only suppresses
+        prerequisites whose covering composite node is actually chosen for today's queue.
+        """
+        if not prerequisite_map or max_items <= 0 or not due_cards:
+            return {
+                "selected_domino_cards": [],
+                "suppressed_kc_ids": set(),
+                "covered_kc_ids": set(),
+                "protected_high_risk_prereqs": [],
+                "boosted_nodes": {},
+                "redundant_reviews_saved": 0,
+                "reason_zh": "",
+                "reason_en": "",
+            }
+
+        risk_by_card_id: dict[int, float] = {}
+        eligible_coverable_kcs: set[str] = set()
+        protected_high_risk_kcs: set[str] = set()
+        due_kc_set: set[str] = set()
+
+        def _classify_coverability(card: DueReviewCard, *, is_due: bool) -> None:
+            risk = cls.compute_forgetting_risk(card, now=now, weights=weights)
+            risk_by_card_id[id(card)] = risk
+            _, elapsed_days, tier = _card_to_scheduler_state(card, now=now)
+            d_norm = _normalize_card_difficulty(card.difficulty)
+            is_delayed_unlock = tier == "provisional_mastered" and elapsed_days >= 7.0
+            is_high_risk_or_hard = (
+                d_norm >= DOMINO_HIGH_DIFFICULTY_NORM_THRESHOLD
+                or risk >= DOMINO_HIGH_RISK_THRESHOLD
+                or (int(card.lapse_count or 0) >= 3 and d_norm >= 0.55)
+                or is_delayed_unlock
+            )
+            if is_due:
+                due_kc_set.add(card.kc_id)
+            if is_high_risk_or_hard:
+                protected_high_risk_kcs.add(card.kc_id)
+                eligible_coverable_kcs.discard(card.kc_id)
+            elif card.kc_id not in protected_high_risk_kcs:
+                eligible_coverable_kcs.add(card.kc_id)
+
+        for c in due_cards:
+            _classify_coverability(c, is_due=True)
+        for c in near_due_cards:
+            _classify_coverability(c, is_due=False)
+
+        if len(eligible_coverable_kcs) < DOMINO_MIN_COVERED_PREREQS:
+            return {
+                "selected_domino_cards": [],
+                "suppressed_kc_ids": set(),
+                "covered_kc_ids": set(),
+                "protected_high_risk_prereqs": sorted(protected_high_risk_kcs),
+                "boosted_nodes": {},
+                "redundant_reviews_saved": 0,
+                "reason_zh": "",
+                "reason_en": "",
+            }
+
+        # Precompute 2-hop prerequisite coverage map for all candidate cards (due + near-due).
+        candidates: list[tuple[DueReviewCard, bool, dict[str, int]]] = []
+        seen_cand_kcs: set[str] = set()
+        for c in due_cards:
+            if c.kc_id in seen_cand_kcs:
+                continue
+            prereqs = _two_hop_prereqs_with_hops(c.kc_id, prerequisite_map)
+            if len(prereqs) >= DOMINO_MIN_COVERED_PREREQS:
+                candidates.append((c, True, prereqs))
+                seen_cand_kcs.add(c.kc_id)
+        for c in near_due_cards:
+            if c.kc_id in seen_cand_kcs:
+                continue
+            # Anti-grinding guard: never pull forward a composite node reviewed < 24h ago.
+            _, elapsed_c, _ = _card_to_scheduler_state(c, now=now)
+            if c.last_review_at is not None and elapsed_c < 1.0:
+                continue
+            # Only promote near-due cards within their proportional lookahead window (or explicitly flagged).
+            if c.due_at is not None and not c.is_near_due:
+                win_days = _domino_near_due_window_days(c.stability or c.interval_days)
+                if float(c.due_at) > float(now) + win_days * _DAY_SECONDS:
+                    continue
+            prereqs = _two_hop_prereqs_with_hops(c.kc_id, prerequisite_map)
+            if len(prereqs) >= DOMINO_MIN_COVERED_PREREQS:
+                candidates.append((c, False, prereqs))
+                seen_cand_kcs.add(c.kc_id)
+
+        if not candidates:
+            return {
+                "selected_domino_cards": [],
+                "suppressed_kc_ids": set(),
+                "covered_kc_ids": set(),
+                "protected_high_risk_prereqs": sorted(protected_high_risk_kcs),
+                "boosted_nodes": {},
+                "redundant_reviews_saved": 0,
+                "reason_zh": "",
+                "reason_en": "",
+            }
+
+        selected_domino_cards: list[DueReviewCard] = []
+        selected_ids: set[int] = set()
+        selected_kcs: set[str] = set()
+        covered_kcs: set[str] = set()
+        boosted_nodes: dict[str, dict[str, Any]] = {}
+
+        while len(selected_domino_cards) < max_items:
+            best_choice: tuple[float, int, float, DueReviewCard, list[tuple[str, int]], float, float] | None = None
+            for card, is_due_card, prereq_hops in candidates:
+                if id(card) in selected_ids or card.kc_id in covered_kcs:
+                    continue
+                uncovered_hits = [
+                    (p_kc, hop)
+                    for p_kc, hop in prereq_hops.items()
+                    if p_kc in eligible_coverable_kcs and p_kc not in covered_kcs and p_kc not in selected_kcs
+                ]
+                # Near-due composite nodes earn early promotion when they cover at least 1
+                # already-due prerequisite AND >=2 total due/near-due prerequisites (eliminating
+                # staggered day-by-day prerequisite drilling).
+                if not is_due_card:
+                    due_hits = [p_kc for p_kc, _ in uncovered_hits if p_kc in due_kc_set]
+                    if len(due_hits) < 1:
+                        continue
+                if len(uncovered_hits) < DOMINO_MIN_COVERED_PREREQS:
+                    continue
+                eff_cov = sum(1.0 if hop == 1 else 0.5 for _, hop in uncovered_hits)
+                bonus = round(min(DOMINO_MAX_BONUS, DOMINO_BONUS_PER_WEIGHTED_PREREQ * eff_cov), 4)
+                base_r = risk_by_card_id.get(id(card), 0.0)
+                total_score = round(base_r + bonus, 6)
+                key = (total_score, len(uncovered_hits), base_r)
+                if best_choice is None or key > (best_choice[0], best_choice[1], best_choice[2]):
+                    best_choice = (total_score, len(uncovered_hits), base_r, card, uncovered_hits, bonus, eff_cov)
+
+            if best_choice is None:
+                break
+
+            total_score, _, base_r, best_card, uncovered_hits, bonus, eff_cov = best_choice
+            # Never displace emergency non-domino cards whose risk strictly exceeds this composite score,
+            # excluding prerequisites that selecting best_card itself immediately covers.
+            candidate_covered = {p_kc for p_kc, _ in uncovered_hits}
+            uncovered_due_emergencies = sum(
+                1
+                for c in due_cards
+                if id(c) not in selected_ids
+                and c.kc_id != best_card.kc_id
+                and c.kc_id not in covered_kcs
+                and c.kc_id not in candidate_covered
+                and risk_by_card_id.get(id(c), 0.0) > total_score + 1e-9
+            )
+            if len(selected_domino_cards) + uncovered_due_emergencies >= max_items:
+                break
+
+            selected_domino_cards.append(best_card)
+            selected_ids.add(id(best_card))
+            selected_kcs.add(best_card.kc_id)
+            hop1 = sorted(p for p, h in uncovered_hits if h == 1)
+            hop2 = sorted(p for p, h in uncovered_hits if h == 2)
+            all_cov = sorted(p for p, _ in uncovered_hits)
+            covered_kcs.update(all_cov)
+            boosted_nodes[best_card.kc_id] = {
+                "base_risk": round(base_r, 4),
+                "domino_bonus": bonus,
+                "total_score": round(total_score, 4),
+                "effective_coverage": round(eff_cov, 2),
+                "covered_prereqs": all_cov,
+                "hop1_prereqs": hop1,
+                "hop2_prereqs": hop2,
+                "promoted_from_near_due": best_card.kc_id not in due_kc_set,
+                "reason_zh": f"复习该综合节点可顺带巩固 {len(all_cov)} 项关联前置基础",
+                "reason_en": f"Reviewing this composite skill reinforces {len(all_cov)} due prerequisites.",
+            }
+
+        suppressed_due_kcs = {kc for kc in covered_kcs if kc in due_kc_set}
+        saved_count = len(suppressed_due_kcs)
+        if selected_domino_cards and saved_count > 0:
+            reason_zh = (
+                f"优先安排 {len(selected_domino_cards)} 项高阶综合复习，"
+                f"顺带巩固 {saved_count} 项到期前置基础并减少重复刷题"
+            )
+            reason_en = (
+                f"Prioritizing {len(selected_domino_cards)} composite review(s) that reinforce "
+                f"{saved_count} due prerequisites to reduce redundant practice."
+            )
+        else:
+            reason_zh = ""
+            reason_en = ""
+
+        return {
+            "selected_domino_cards": selected_domino_cards,
+            "suppressed_kc_ids": suppressed_due_kcs,
+            "covered_kc_ids": set(covered_kcs),
+            "protected_high_risk_prereqs": sorted(protected_high_risk_kcs),
+            "boosted_nodes": boosted_nodes,
+            "redundant_reviews_saved": saved_count,
+            "reason_zh": reason_zh,
+            "reason_en": reason_en,
+        }
+
+    @classmethod
     def allocate_day(
         cls,
         *,
@@ -646,6 +965,9 @@ class DailyBudgetAllocator:
         unit_exit_lookup: Mapping[str, str] | None = None,
         now: float,
         weights: Sequence[float] | None = None,
+        prerequisite_map: Mapping[str, Sequence[str]] | None = None,
+        near_due_pool: list[DueReviewCard] | None = None,
+        domino_report: dict[str, Any] | None = None,
     ) -> DailyPlanSlot:
         spec = cls.grade_band_spec(grade_band)
         b_new, b_inter, b_delay = cls.split_daily_buckets(daily_budget, w_new, w_inter)
@@ -684,15 +1006,77 @@ class DailyBudgetAllocator:
             due_budget_remaining,
             max(0, math.floor(effective_inter_min / spec.t_bar)),
         )
-        inter_cards = cls.interleave_due_cards(
+
+        domino_info = cls.compute_domino_compression(
             remaining_after_delay,
+            prerequisite_map=prerequisite_map,
+            now=now,
             max_items=inter_max,
-            min_kcs=3,
-            min_modules=2,
+            near_due_cards=near_due_pool or (),
+            weights=weights,
         )
+        chosen_domino: list[DueReviewCard] = domino_info["selected_domino_cards"]
+        suppressed_kcs: set[str] = domino_info["suppressed_kc_ids"]
+
+        if chosen_domino:
+            chosen_domino_ids = {id(c) for c in chosen_domino}
+            unsuppressed_rest = [
+                c
+                for c in remaining_after_delay
+                if id(c) not in chosen_domino_ids and c.kc_id not in suppressed_kcs
+            ]
+            fill_max = max(0, inter_max - len(chosen_domino))
+            fill_cards = (
+                cls.interleave_due_cards(
+                    unsuppressed_rest,
+                    max_items=fill_max,
+                    min_kcs=3,
+                    min_modules=2,
+                )
+                if fill_max > 0
+                else []
+            )
+            inter_cards = cls.interleave_due_cards(
+                [*chosen_domino, *fill_cards],
+                max_items=inter_max,
+                min_kcs=3,
+                min_modules=2,
+            )
+        else:
+            inter_cards = cls.interleave_due_cards(
+                remaining_after_delay,
+                max_items=inter_max,
+                min_kcs=3,
+                min_modules=2,
+            )
+
+        if domino_report is not None:
+            domino_report.clear()
+            domino_report.update(
+                {
+                    "boosted_nodes": domino_info["boosted_nodes"],
+                    "suppressed_kc_ids": sorted(suppressed_kcs),
+                    "protected_high_risk_prereqs": domino_info["protected_high_risk_prereqs"],
+                    "redundant_reviews_saved": domino_info["redundant_reviews_saved"],
+                    "reason_zh": domino_info["reason_zh"],
+                    "reason_en": domino_info["reason_en"],
+                }
+            )
 
         consumed_ids = {id(c) for c in delayed_cards} | {id(c) for c in inter_cards}
+        if suppressed_kcs:
+            consumed_ids |= {
+                id(c) for c in remaining_after_delay if c.kc_id in suppressed_kcs
+            }
         due_pool[:] = [c for c in ranked_due if id(c) not in consumed_ids]
+        if near_due_pool is not None and chosen_domino:
+            chosen_near_ids = {id(c) for c in chosen_domino}
+            covered_all_kcs: set[str] = set(domino_info.get("covered_kc_ids") or ())
+            near_due_pool[:] = [
+                c
+                for c in near_due_pool
+                if id(c) not in chosen_near_ids and c.kc_id not in covered_all_kcs
+            ]
 
         # New / M0 patch buckets
         m0_min = min(b_new, int(daily_budget * float(m0_cap))) if m0_queue else 0
@@ -994,6 +1378,8 @@ class WeeklyPacingPlanner:
         active_unfolded_tiers: Sequence[KnowledgeTier] | None = None,
         folded_kc_ids: Sequence[str] | None = None,
         practice_db_path: Path | None = None,
+        prerequisite_map: Mapping[str, Sequence[str]] | None = None,
+        near_due_pool: Sequence[DueReviewCard | Mapping[str, Any]] | None = None,
     ) -> WeeklyPacingPlan:
         ref_today = today or date.today()
         ref_now = float(now) if now is not None else (
@@ -1139,6 +1525,21 @@ class WeeklyPacingPlanner:
 
         overdue_backlog = list(due_cards)
         initial_due_count = len(overdue_backlog)
+        near_due_backlog: list[DueReviewCard] = []
+        for raw_nd in near_due_pool or ():
+            nd_card = (
+                raw_nd
+                if isinstance(raw_nd, DueReviewCard)
+                else DueReviewCard.model_validate(raw_nd)
+            )
+            if nd_card.kc_id not in all_folded_exclusion:
+                near_due_backlog.append(nd_card)
+        resolved_prereq_map = build_prerequisite_map(
+            curriculum_plan,
+            registry=registry,
+            prerequisite_map=prerequisite_map,
+            extra_kc_ids=[c.kc_id for c in overdue_backlog] + [c.kc_id for c in near_due_backlog],
+        )
         days: list[DailyPlanSlot] = []
         day1_due_scheduled = 0
 
@@ -1185,12 +1586,13 @@ class WeeklyPacingPlanner:
                             )
 
         due_module_by_kc: dict[str, str] = {}
-        for dc in due_cards:
+        for dc in (*due_cards, *near_due_backlog):
             if dc.module_id:
                 due_module_by_kc.setdefault(dc.kc_id, dc.module_id)
 
         all_candidate_kids = (
             {dc.kc_id for dc in due_cards}
+            | {dc.kc_id for dc in near_due_backlog}
             | set(m0_queue)
             | {kid for kid, _ in new_queue}
         )
@@ -1241,12 +1643,17 @@ class WeeklyPacingPlanner:
                 kc_name_lookup[kid] = (disp_name, prev_est, prev_tier)
 
         risk_by_kc: dict[str, int] = {}
+        for dc in near_due_backlog:
+            risk = DailyBudgetAllocator.compute_forgetting_risk(dc, now=ref_now, weights=weights)
+            ret = max(10, min(99, int(round((1.0 - min(0.95, risk)) * 100))))
+            risk_by_kc[dc.kc_id] = ret
         for dc in due_cards:
             risk = DailyBudgetAllocator.compute_forgetting_risk(dc, now=ref_now, weights=weights)
             ret = max(10, min(99, int(round((1.0 - min(0.95, risk)) * 100))))
             risk_by_kc[dc.kc_id] = ret
 
         for day_idx in range(1, int(learner_profile.study_days_per_week) + 1):
+            day_domino_report: dict[str, Any] = {}
             slot = DailyBudgetAllocator.allocate_day(
                 day_index=day_idx,
                 daily_budget=daily_budget,
@@ -1260,6 +1667,9 @@ class WeeklyPacingPlanner:
                 unit_exit_lookup=unit_exit_lookup,
                 now=ref_now,
                 weights=weights,
+                prerequisite_map=resolved_prereq_map,
+                near_due_pool=near_due_backlog,
+                domino_report=day_domino_report,
             )
             slot_date = ref_today + timedelta(days=day_idx - 1)
             iso_d = slot_date.isoformat()
@@ -1270,9 +1680,13 @@ class WeeklyPacingPlanner:
             n_m0 = len(slot.m0_patch_kcs)
             n_rev = len(slot.delayed_recall_kcs) + len(slot.interleave_review_kcs)
             n_new = len(slot.new_lesson_kcs)
+            domino_saved = int(day_domino_report.get("redundant_reviews_saved") or 0)
             if burnout_triggered and day_idx == 1:
                 slot.why_scheduled_zh = f"检测到近期负载偏高，已缩减新课、优先安排 {n_rev} 项抗遗忘巩固与 {n_m0 + n_new} 项核心任务"
                 slot.why_scheduled_en = f"Load eased automatically: prioritizing {n_rev} retention checks and {n_m0 + n_new} core tasks."
+            elif domino_saved > 0 and day_domino_report.get("reason_zh"):
+                slot.why_scheduled_zh = str(day_domino_report["reason_zh"])
+                slot.why_scheduled_en = str(day_domino_report["reason_en"])
             elif n_m0 > 0:
                 slot.why_scheduled_zh = f"先修补 {n_m0} 处前置基础卡点，再推进 {n_new} 项主线新课与 {n_rev} 项巩固"
                 slot.why_scheduled_en = f"Patching {n_m0} prerequisite gaps first, then {n_new} new lessons and {n_rev} reviews."
@@ -1337,7 +1751,7 @@ class WeeklyPacingPlanner:
                     )
             slot.tasks = slot_tasks
             if day_idx == 1:
-                day1_due_scheduled = len(slot.delayed_recall_kcs) + len(slot.interleave_review_kcs)
+                day1_due_scheduled = initial_due_count - len(overdue_backlog)
             days.append(slot)
 
         deferred_from_today = max(0, initial_due_count - day1_due_scheduled)
@@ -1639,6 +2053,9 @@ def collect_due_cards_from_progress(
                 last_review_at=rep.last_review_at,
                 effective_anchor_at=rep.effective_anchor_at,
                 stability=max(0.5, float(rep.stability or 1.0)),
+                difficulty=float(rep.difficulty),
+                due_at=float(rep.next_review_at),
+                lapse_count=int(rep.lapse_count or 0),
             )
         )
         seen_kcs.add(atlas_kid)
@@ -1733,6 +2150,9 @@ def collect_due_cards_from_progress(
                                 effective_anchor_at=row["effective_anchor_at"] if "effective_anchor_at" in r_cols else None,
                                 stability=row["stability"] if "stability" in r_cols else None,
                                 interval_days=row["interval_days"] if "interval_days" in r_cols else None,
+                                difficulty=row["difficulty"] if "difficulty" in r_cols else None,
+                                due_at=row["due_at"] if "due_at" in r_cols else None,
+                                lapse_count=int(row["lapses"] or 0) if "lapses" in r_cols else 0,
                             )
                         )
                         seen_kcs.add(atlas_kid)
@@ -1780,6 +2200,9 @@ def collect_due_cards_from_progress(
                                 effective_anchor_at=row["effective_anchor_at"] if "effective_anchor_at" in r_cols else None,
                                 stability=row["stability"] if "stability" in r_cols else None,
                                 interval_days=row["interval_days"] if "interval_days" in r_cols else None,
+                                difficulty=row["difficulty"] if "difficulty" in r_cols else None,
+                                due_at=row["due_at"] if "due_at" in r_cols else None,
+                                lapse_count=int(row["lapses"] or 0) if "lapses" in r_cols else 0,
                             )
                         )
                         seen_kcs.add(atlas_kid)
@@ -2063,6 +2486,43 @@ def get_weekly_pacing_plan_for_path(
         learning_db_path=store.db_path,
     )
     planner = WeeklyPacingPlanner()
+    prereq_map = build_prerequisite_map(plan_v2, registry=reg, progress=progress)
+    ref_now_eff = float(now) if now is not None else time.time()
+    near_due_cards: list[DueReviewCard] = []
+    due_kc_ids = {c.kc_id for c in due_cards}
+    kp_meta_nd: dict[str, tuple[str, str]] = {}
+    for mod in progress.modules:
+        for kp in mod.knowledge_points:
+            kid = kp.atlas_kc_id or kp.id
+            kp_meta_nd[kp.id] = (kid, mod.id)
+            kp_meta_nd[kid] = (kid, mod.id)
+    for kp_id, rep in progress.repetition_states.items():
+        if is_kp_folded(progress, kp_id) or int(rep.review_count or 0) < 1:
+            continue
+        near_due_cutoff = ref_now_eff + _domino_near_due_window_days(rep.stability) * _DAY_SECONDS
+        if not (ref_now_eff < rep.next_review_at <= near_due_cutoff):
+            continue
+        atlas_kid, mod_id = kp_meta_nd.get(kp_id, (kp_id, ""))
+        if atlas_kid in due_kc_ids:
+            continue
+        near_due_cards.append(
+            DueReviewCard(
+                card_id=f"near:{kp_id}",
+                kc_id=atlas_kid,
+                module_id=mod_id,
+                mastery_tier="verified_mastered"
+                if (kp_id in progress.delayed_recall_verified_kps or atlas_kid in progress.delayed_recall_verified_kps)
+                else ("provisional_mastered" if rep.review_count >= 1 else "practiced_assisted"),
+                review_count=max(1, rep.review_count),
+                last_review_at=rep.last_review_at,
+                effective_anchor_at=rep.effective_anchor_at,
+                stability=max(0.5, float(rep.stability or 1.0)),
+                difficulty=float(rep.difficulty),
+                due_at=float(rep.next_review_at),
+                lapse_count=int(rep.lapse_count or 0),
+                is_near_due=True,
+            )
+        )
     weekly_plan = planner.build_weekly_plan(
         plan_v2,
         profile,
@@ -2075,6 +2535,8 @@ def get_weekly_pacing_plan_for_path(
         active_unfolded_tiers=progress.active_unfolded_tiers,
         folded_kc_ids=progress.folded_kc_ids,
         practice_db_path=practice_db_path,
+        prerequisite_map=prereq_map,
+        near_due_pool=near_due_cards,
     )
     fire_saved_7d = _count_fire_saved_reviews_7d(practice_db_path, now=now)
     _enrich_plan_with_progress(
@@ -2489,6 +2951,12 @@ def inject_exam_roi_into_pacing(
 
 __all__ = [
     "AntiBurnoutRescheduler",
+    "DOMINO_BONUS_PER_WEIGHTED_PREREQ",
+    "DOMINO_HIGH_DIFFICULTY_NORM_THRESHOLD",
+    "DOMINO_HIGH_RISK_THRESHOLD",
+    "DOMINO_MAX_BONUS",
+    "DOMINO_MIN_COVERED_PREREQS",
+    "DOMINO_NEAR_DUE_WINDOW_DAYS",
     "DailyBudgetAllocator",
     "DueReviewCard",
     "GRADE_BAND_CONFIG",
@@ -2500,6 +2968,7 @@ __all__ = [
     "STUDY_GOAL_WEIGHTS",
     "StudyGoal",
     "WeeklyPacingPlanner",
+    "build_prerequisite_map",
     "collect_due_cards_from_progress",
     "collect_weekly_telemetry",
     "compute_kaoyan_7_stage_hours",
