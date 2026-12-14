@@ -131,6 +131,9 @@ CHART = "已知 g(t)=f(1-2t)，折点为 (0,0)、(1,2)、(3,0)，相邻点用直
         ("求 f(9)。", "-4", "0"),
         ("Find f(-4).", "5/2", "1/2"),
         ("Evaluate $f(1)$.", "0", "0"),
+        (r"求 $f(\frac{1}{2})$。", "1/4", "1/2"),
+        ("Evaluate 𝑓(0).", "1/2", "1"),
+        ("求 ｆ（０）。", "1/2", "1"),
     ],
 )
 def test_point_value_is_not_a_request_for_all_vertices(ask, time, y):
@@ -170,6 +173,29 @@ def test_point_value_is_not_a_request_for_all_vertices(ask, time, y):
         CHART + "Find 2f(0).",
         CHART + "Evaluate f(0) - f(1).",
         CHART + "画出 f(t) 的导数图像。",
+        # Space-separated LHS modifiers, trailing RHS factors/superscripts, and compound clauses:
+        CHART.replace("g(t)", "2 g(t)") + "求 f(0)。",
+        CHART.replace("g(t)", "1 + g(t)") + "求 f(0)。",
+        CHART.replace("g(t)", "- g(t)") + "求 f(0)。",
+        CHART.replace("g(t)", "2 * g(t)") + "求 f(0)。",
+        CHART.replace("=f(1-2t)", "=f(1-2t) e^{-t}") + "求 f(0)。",
+        CHART.replace("=f(1-2t)", "=f(1-2t)²") + "求 f(0)。",
+        CHART.replace("=f(1-2t)", "=f(1-2t) y") + "求 f(0)。",
+        CHART + "画出 f(t) 的图像，并写出底宽和面积。",
+        CHART + "反推 f 的图像，并写出 f(t) 的积分。",
+        CHART + "反推 f 的图像，并写出 g(0)。",
+        # Discrete scaled targets, wrong target variable, LHS coefficients, and compound requests:
+        "设 x[0]=1, x[1]=2，其余为零。求 2x[n] 的能量。",
+        "设 x[0]=1, x[1]=2，其余为零，y[n]=x[n]+δ[n]。求 x[n] 的能量。",
+        "设 x[0]=1, x[1]=2，其余为零，y[n]=x[n]+δ[n]。求 y[n] 的能量并画出 y[n]。",
+        "设 x[0]=1, x[1]=2，其余为零，2y[n]=x[n]+δ[n]。求 y[n] 的能量。",
+        "设 x[0]=1, x[1]=2，其余为零。求 x[n] 在 n>=1 上的能量。",
+        "设 x[0]=1, x[1]=2，其余为零。求 x[n] 能量的一半。",
+        "已知 x[0]=2，x[1]=3，其余为零，2y[n]=x[n]x[1-n]。画出 y[n]。",
+        "已知 x[0]=2，x[1]=3，其余为零，-y[n]=x[1-n]。画出 y[n]。",
+        "已知 x[0]=2，x[1]=3，其余为零，y[n]=x[n]x[1-n]。画出 y[n] 并标出位置和总和。",
+        "已知 x[n]=sin(πn/4)，求 x[n] 的最小周期与频率。",
+        "已知 x[n]=sin(πn/4)，求 x[n] 的最小周期，并画出波形。",
     ],
 )
 def test_point_or_topic_alone_cannot_authorise_a_different_automatic_check(prompt):
@@ -198,3 +224,43 @@ def test_change_of_axis_and_of_requested_work():
     assert graph_lesson(variant_lesson) is None
     graph = lesson_for(CHART + "画出 f(t) 的图像并标记峰点。")
     assert graph.final_step == "vertices"
+
+
+def test_graph_value_accepts_equivalent_argument_forms_and_chained_time_reasoning():
+    from deeptutor.services.course_study.attempt_models import StudyWork
+    from deeptutor.services.course_study.checks import check_line, mark_work
+
+    ex = lesson_for(CHART + "Find f(0.5).")
+    assert [s.expected_answer for s in ex.spec.steps] == ["1/4", "1/2"]
+    assert check_line(ex.spec.steps[-1], "f(0.5)=1/2", "zh").outcome == "match"
+    assert check_line(ex.spec.steps[-1], r"f(\frac{1}{2}) = 0.5", "zh").outcome == "match"
+    assert check_line(ex.spec.steps[-1], "f(1)=1/2", "zh").outcome == "unknown"
+    chained = mark_work(
+        ex,
+        StudyWork(final="f(0.5)=0.5", reasoning="t=(0.5-1)/(-2)=1/4"),
+        "zh",
+        independent=True,
+        first=True,
+        help_count=0,
+    )
+    assert chained.status == "verified"
+    inconsistent = mark_work(
+        ex,
+        StudyWork(final="1/2", reasoning="t=2=1/4"),
+        "zh",
+        independent=True,
+        first=True,
+        help_count=0,
+    )
+    assert inconsistent.status == "result_only"
+    wrong_time = mark_work(
+        ex,
+        StudyWork(final="1/2", reasoning="t=2"),
+        "zh",
+        independent=True,
+        first=True,
+        help_count=0,
+    )
+    assert wrong_time.status == "revise"
+    assert wrong_time.first_difference and wrong_time.first_difference.step_id == "time"
+    assert "时刻" in wrong_time.summary

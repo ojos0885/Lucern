@@ -385,7 +385,7 @@ export const PdfPage = memo(function PdfPage({
     const tryRecover = (requireZeroBackingStore: boolean) => {
       if (
         !active ||
-        priorityRef.current > 0 ||
+        priorityRef.current > 1 ||
         evictedRef.current ||
         retryCountRef.current >= 2 ||
         canvas.dataset.readerPdfPainted !== "true"

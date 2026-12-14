@@ -8,6 +8,7 @@ from __future__ import annotations
 from fractions import Fraction
 import re
 from typing import TypeAlias
+import unicodedata
 
 Q = Fraction
 Point: TypeAlias = tuple[Q, Q]
@@ -15,11 +16,35 @@ Linear: TypeAlias = dict[str, Q]
 _NUMBER = r"(?:\d{1,9}(?:\.\d{1,7})?|\.\d{1,7})"
 _TOKEN = re.compile(rf"{_NUMBER}|[a-zπ()+*/-]")
 _FRAC = re.compile(r"\\(?:d|t)?frac\{([^{}]{1,55})\}\{([^{}]{1,55})\}")
+_SCRIPTS = str.maketrans(
+    {
+        "⁰": "^0",
+        "¹": "^1",
+        "²": "^2",
+        "³": "^3",
+        "⁴": "^4",
+        "⁵": "^5",
+        "⁶": "^6",
+        "⁷": "^7",
+        "⁸": "^8",
+        "⁹": "^9",
+        "₀": "_0",
+        "₁": "_1",
+        "₂": "_2",
+        "₃": "_3",
+        "₄": "_4",
+        "₅": "_5",
+        "₆": "_6",
+        "₇": "_7",
+        "₈": "_8",
+        "₉": "_9",
+    }
+)
 _SYMBOLS = str.maketrans("−–－×·÷（）［］，；＝：＋", "---**/()[],;=:+")
 
 
 def notation(s: str) -> str:
-    raw = s.translate(_SYMBOLS).lower()
+    raw = unicodedata.normalize("NFKC", s.translate(_SCRIPTS)).translate(_SYMBOLS).lower()
     for before, after in (
         (r"\left", ""),
         (r"\right", ""),

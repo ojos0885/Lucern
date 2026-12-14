@@ -22,7 +22,18 @@ def _scalar(s: str, label: str) -> Q | None:
         "u": "u|峰点|峰|peak",
         "e": "e|能量|energy",
     }
-    v = re.sub("^(?:" + aliases.get(label, re.escape(label)) + r")\s*(?:=|:)\s*", "", v)
+    fn_label = re.fullmatch(r"([a-z])\(([^()]+)\)", label)
+    if fn_label:
+        fn_name, expected_arg = fn_label.groups()
+        expected_x = number(expected_arg)
+        lead = re.match(
+            rf"^{re.escape(fn_name)}\s*\(\s*((?:[^()]|\((?:[^()]|\([^()]*\))*\)){{1,48}})\s*\)\s*(?:=|:)\s*",
+            v,
+        )
+        if lead and expected_x is not None and number(lead.group(1)) == expected_x:
+            v = v[lead.end() :]
+    else:
+        v = re.sub("^(?:" + aliases.get(label, re.escape(label)) + r")\s*(?:=|:)\s*", "", v)
     # Only accept a chain of equal numeric terms when all entries agree.
     values = [number(part) for part in v.split("=")]
     return values[0] if values and all(x == values[0] for x in values) else None
@@ -153,6 +164,10 @@ def _difference(key: str, checker: str) -> tuple[str, str]:
             "这个选项在指定时刻没有达到峰值。",
             "This expression misses the peak at the specified time.",
         ),
+        "time": (
+            "这个时刻对不上。请代入函数括号里的对应式，保留斜率的符号重新解出 t。",
+            "This time differs. Solve the equation inside the parentheses again, keeping the sign of the slope.",
+        ),
         "height": (
             "这个高度与题图对应的线段取值不符。请先核对落在原图上的时刻。",
             "This height differs from the segment value on the given graph. Check the mapped time first.",
@@ -179,7 +194,7 @@ def _reason(line: str, exercise: Exercise) -> tuple[str, str] | None:
     if len(s) > 180 or not s:
         return None
     if family == "graph_value":
-        if re.fullmatch(r"t=[^=]+", s) and _scalar(raw, "t") is not None:
+        if re.fullmatch(r"t=[^=]+(?:=[^=]+)*", s) and _scalar(raw, "t") is not None:
             return "time", raw
     if family == "map_input":
         if "=" in s and (

@@ -382,6 +382,25 @@ def _energy(lesson: Lesson, src: str, out: str, values: dict[int, Q], impulse: b
     )
 
 
+_PERIOD_REQ = re.compile(
+    r"(?:请|试)?(?:求(?:出)?|计算|确定|判断|写出|给出|find|compute|calculate|determine|give|state|whatis)"
+    r"(?:the)?(?:(?:[a-z]\[n\](?:=[^，,。.?？!！]{1,85})?)(?:的|of)?)?"
+    r"(?:最小正?周期|基(?:本)?周期|fundamentalperiod|smallestpositiveperiod)"
+    r"(?:of[a-z]\[n\](?:=[^，,。.?？!！]{1,85})?)?[。.?？!！]*"
+)
+_ENERGY_REQ = re.compile(
+    r"(?:请|试)?(?:求(?:出)?|计算|算出|给出|写出|find|compute|calculate|determine|give|whatis)"
+    r"(?:the)?(?:total)?(?:(?:([a-z])\[n\]|信号([a-z])(?:\[n\])?)的?)?"
+    r"(?:总?能量|energy)(?:of(?:the)?(?:signal)?([a-z])\[n\])?"
+    r"(?:[,，]?并?(?:写出|列出|show)(?:the)?(?:求和式|sum))?[。.?？!！]*"
+)
+_SAMPLE_LABEL = (
+    r"(?:所有|各|全部|相应|对应|其|the|all)?的?"
+    r"(?:非零(?:位置|点|样本|项)|位置|下标|幅值|幅度|数值|坐标|竖线|样本"
+    r"|nonzerosamples?|positions?|indices|values?|stems?)"
+)
+
+
 def _allows_extra_period_justification(requests: tuple[str, ...]) -> bool:
     if len(requests) == 1:
         return True
@@ -397,11 +416,7 @@ def discrete_lesson(lesson: Lesson, given: str, conditions: str) -> Exercise | N
         return None
     req = _compact(task.requests[0])
     prompt = _compact(lesson.prompt)
-    if (
-        _allows_extra_period_justification(task.requests)
-        and re.search(r"最小.{0,2}周期|基(?:本)?周期|fundamentalperiod|smallestpositiveperiod", req)
-        and not re.search(r"功率|能量|总和|\[[+-]?\d+\]", req)
-    ):
+    if _allows_extra_period_justification(task.requests) and _PERIOD_REQ.fullmatch(req):
         ratio = _period(prompt + _compact(conditions))
         if ratio:
             return _period_guide(lesson, ratio)
@@ -414,24 +429,31 @@ def discrete_lesson(lesson: Lesson, given: str, conditions: str) -> Exercise | N
     src, values = original
     if not any(values.values()):
         return None
-    if re.search("能量|energy", req):
-        if task.action == "diagram" or re.search(
-            r"功率|power|周期|period|平均|average|总和|sum|判断|是否|证明|只列|不(?:必|用)计算|\[[+-]?\d+\]",
-            req,
-        ):
+    energy_match = _ENERGY_REQ.fullmatch(req)
+    if energy_match:
+        if task.action == "diagram":
             return None
-        combine = re.search(rf"([a-z])\[n\]={src}\[n\]\+δ\[n\](?![a-zδ(\[+*/^-])", prompt)
+        asked = energy_match.group(1) or energy_match.group(2) or energy_match.group(3)
+        combine = re.search(
+            rf"(?<![a-z0-9_.\])+\-*/^=])([a-z])\[n\]={src}\[n\]\+δ\[n\](?![a-z0-9_δ(\[+*/^-])",
+            prompt,
+        )
         if combine and len(re.findall(r"\[n\]=", prompt)) == 1 and combine[1] != src:
-            return _energy(lesson, src, combine[1], values, True)
+            if asked in (None, combine[1]):
+                return _energy(lesson, src, combine[1], values, True)
+            return None
         if (
             current
-            and not re.search(r"\[n\]=|δ|[+*^/]\w+\[|\[n\][a-z+*^/-]|\[[^\]]*n[^\]]+\]", prompt)
+            and asked in (None, src)
+            and not re.search(
+                r"\[n\]=|δ|[+*^/-]\w+\[|\d+[a-z]\[n\]|\[n\][a-z+*^/-]|\[[^\]]*n[^\]]+\]", prompt
+            )
             and not re.search(rf"[a-z](?<!{src})\[n\]", prompt)
         ):
             return _energy(lesson, src, src, values, False)
         return None
     match = re.search(
-        rf"([a-z])\[n\]=({src}\[n\]\*?)?{src}\[(-?\d{{1,4}})-n\](\*?{src}\[n\])?(?![a-z\[\]+*/^-])",
+        rf"(?<![a-z0-9_.\])+\-*/^=])([a-z])\[n\]=({src}\[n\]\*?)?{src}\[(-?\d{{1,4}})-n\](\*?{src}\[n\])?(?![a-z0-9_\[\](+*/^-])",
         prompt,
     )
     if (
@@ -447,7 +469,8 @@ def discrete_lesson(lesson: Lesson, given: str, conditions: str) -> Exercise | N
         rf"(?:the)?(?:graphof|nonzerosamplesof|samplesof|sequence)?"
         rf"{out}\[n\](?:=[a-z0-9\[\]*+-]+)?"
         rf"(?:的(?:图像|图形|非零点|样本))?"
-        rf"(?:[,，]?(?:并)?(?:标出|标明|标记|写出|列出|label|mark|with).{{0,30}}(?:非零|位置|幅值|坐标|nonzero|sample|value|stem|index).{{0,24}})?"
+        rf"(?:[,，、]?(?:并|且)?(?:标出|标明|标记|写出|列出|label|mark|with){_SAMPLE_LABEL}"
+        rf"(?:(?:[、,，]|和|与|及|以及|and){_SAMPLE_LABEL})*)?"
         rf"[。.?？!！]*",
         req,
     ):

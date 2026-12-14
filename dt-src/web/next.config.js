@@ -249,7 +249,7 @@ const nextConfig = {
         appCore: {
           name: "app-core",
           chunks: "all",
-          test: /[\\/](?:shared[\\/](?:api[\\/]client|storage[\\/]|ui[\\/]Tooltip)|lib[\\/](?:workspace-scope|theme-preference|learning-routes|studio-chrome|code-block-theme-id))(?:\.[jt]sx?)?$/,
+          test: /[\\/](?:shared[\\/](?:api[\\/](?:client|errors)|auth[\\/](?:auth-expired|return-url)|storage[\\/]|ui[\\/]Tooltip)|lib[\\/](?:api|notifications|workspace-scope|theme-preference|learning-routes|studio-chrome|code-block-theme-id))(?:\.[jt]sx?)?$/,
           minChunks: 2,
           minSize: 0,
           priority: 25,

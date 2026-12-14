@@ -10,24 +10,27 @@ from .expression import Point, Q, affine, format_points, notation, number
 from .graph_value import point_value
 from .question_task import read_task
 
-_RELATION = re.compile(
-    r"(?<![a-z0-9.)\]+\-*/^])g\s*\(\s*t\s*\)\s*=\s*f\s*\(([^()]{1,36})\)"
-    r"(?!\s*(?:[+\-*/^(\[]|\d|[a-z]+\s*\())"
-)
+_RELATION_START = re.compile(r"g\s*\(\s*t\s*\)\s*=\s*f\s*\(")
+_BALANCED_ARG = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\)){1,48})"
 _POINT_REQUEST = re.compile(
     r"^(?:"
-    r"(?:请|试)?(?:反求|求解|求出|求|计算|算出|写出|给出)\s*f\s*\(\s*([^()]{1,32})\s*\)\s*(?:的值|的函数值)?"
-    r"|f\s*\(\s*([^()]{1,32})\s*\)\s*(?:的值)?(?:是多少|为多少|等于多少|等于几)"
+    rf"(?:请|试)?(?:反求|求解|求出|求|计算|算出|写出|给出)\s*f\s*\(\s*{_BALANCED_ARG}\s*\)\s*(?:的值|的函数值)?"
+    rf"|f\s*\(\s*{_BALANCED_ARG}\s*\)\s*(?:的值)?(?:是多少|为多少|等于多少|等于几)"
     r"|(?:please\s+)?(?:find|evaluate|compute|calculate|determine|give|state|what\s+is)"
-    r"(?:\s+the\s+value\s+of)?\s+f\s*\(\s*([^()]{1,32})\s*\)"
+    rf"(?:\s+the\s+value\s+of)?\s+f\s*\(\s*{_BALANCED_ARG}\s*\)"
     r")\s*[。.?？!！]*$"
+)
+_ZH_LABEL_NOUN = (
+    r"(?:其|各|所有|重要|关键|主要|相应|对应)?(?:的)?"
+    r"(?:折点|顶点|峰点|峰值|峰|端点|两端|坐标轴?|横纵?坐标|纵横?坐标|横轴|纵轴|高度|幅值|刻度|交点|零点|点)"
 )
 _GRAPH_REQUEST = re.compile(
     r"^(?:"
     r"(?:请|试)?(?:(?:画|绘|作|描|反推|反求|还原|恢复)(?:出|制|图)?\s*"
     r"(?:原)?f(?:\s*\(\s*[tu]\s*\))?(?:\s*的?\s*(?:图像|图形|波形|草图|折线|原图|图))?"
     r"|(?:求|写出|给出)(?:出)?\s*(?:原)?f(?:\s*\(\s*[tu]\s*\))?\s*的?\s*(?:图像|图形|波形|草图|折线|原图|图))"
-    r"(?:\s*[,，、]?\s*(?:并|且)?\s*(?:标明|标记|标出|标注|写出|注明)[^。.?？!！]{1,30})?"
+    rf"(?:\s*[,，、]?\s*(?:并|且|同时)?\s*(?:标明|标记|标出|标注|注明|写出)\s*{_ZH_LABEL_NOUN}"
+    rf"(?:\s*(?:[、,，]|和|与|及|以及)\s*{_ZH_LABEL_NOUN})*)?"
     r"|(?:please\s+)?(?:(?:sketch|draw|plot|graph|recover|reconstruct)"
     r"(?:\s+the(?:\s+original)?\s+(?:graph|plot|waveform)\s+of)?"
     r"|(?:find|determine)\s+the(?:\s+original)?\s+(?:graph|plot|waveform)\s+of)"
@@ -38,6 +41,50 @@ _GRAPH_REQUEST = re.compile(
     r"(?:peak|peaks|endpoints?|vertices|corners?|axes|axis|height|coordinates?))*))?"
     r")\s*[。.?？!！]*$"
 )
+
+
+def _extract_relation(norm: str) -> str | None:
+    """Extract the unique unmodified g(t)=f(arg) argument with strict boundary guards."""
+    if len(re.findall(r"g\s*\(\s*t\s*\)\s*=", norm)) != 1:
+        return None
+    matches = list(_RELATION_START.finditer(norm))
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    raw_prefix = norm[: match.start()]
+    prefix = raw_prefix.rstrip()
+    if raw_prefix and raw_prefix[-1].isascii() and raw_prefix[-1].isalpha():
+        return None
+    if prefix:
+        if re.search(r"[0-9.)\]}+\-*/^=|]$", prefix):
+            return None
+        if re.search(r"(?<![a-z])(?:[a-z]|sin|cos|tan|exp|log|ln|abs)$", prefix):
+            return None
+    depth = 1
+    pos = match.end()
+    while pos < len(norm) and depth > 0:
+        if norm[pos] == "(":
+            depth += 1
+        elif norm[pos] == ")":
+            depth -= 1
+        pos += 1
+    if depth != 0:
+        return None
+    arg = norm[match.end() : pos - 1]
+    if not arg or len(arg) > 48:
+        return None
+    suffix = norm[pos:]
+    if suffix and suffix[0].isascii() and suffix[0].isalpha():
+        return None
+    rest = suffix.lstrip()
+    if rest and (
+        re.match(r"[+\-*/^=()\[\]{}\d|]", rest)
+        or re.match(r"[a-z]+\s*\(", rest)
+        or re.match(r"[a-z]\s*[\^_]", rest)
+        or re.match(r"[a-z](?![a-z])", rest)
+    ):
+        return None
+    return arg
 
 
 def _requested_work(prompt: str) -> tuple[str, Q | None] | None:
@@ -56,9 +103,6 @@ def _requested_work(prompt: str) -> tuple[str, Q | None] | None:
             return None
         return "point", x
     if _GRAPH_REQUEST.fullmatch(req):
-        # Reject compound clauses tucked inside a label phrase (e.g. "并求 f(0)").
-        if re.search(r"f\s*\(\s*[+-]?\d|导数|能量|功率|周期|最大值|最小值|表达式", req):
-            return None
         return "graph", None
     return None
 
@@ -68,10 +112,8 @@ def _source(prompt: str) -> tuple[int, int, list[Point], str, Q | None] | None:
     if not work:
         return None
     norm = notation(prompt)
-    if len(re.findall(r"g\s*\(\s*t\s*\)\s*=", norm)) != 1:
-        return None
-    match = _RELATION.findall(norm)
-    if len(match) != 1:
+    relation_arg = _extract_relation(norm)
+    if not relation_arg:
         return None
     text = re.sub(r"\s+", "", norm)
     if not re.search("直线|线段|折线|linear|straight", text) or re.search(
@@ -83,7 +125,7 @@ def _source(prompt: str) -> tuple[int, int, list[Point], str, Q | None] | None:
         text,
     ):
         return None
-    formula = affine(match[0], "t")
+    formula = affine(relation_arg, "t")
     if not formula or "t" not in formula:
         return None
     a, b = formula.get("", Q()), formula["t"]
