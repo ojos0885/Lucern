@@ -10,6 +10,7 @@ type UiSettingsSlice = Pick<
   | "updateContentFontScale"
   | "updateContentLineSpacing"
   | "resetLearningText"
+  | "retryLearningText"
   | "theme"
   | "systemLightTheme"
   | "systemDarkTheme"
@@ -41,6 +42,7 @@ export function UiSettingsProvider({ children }: { children: ReactNode }) {
       updateContentFontScale: source.updateContentFontScale,
       updateContentLineSpacing: source.updateContentLineSpacing,
       resetLearningText: source.resetLearningText,
+      retryLearningText: source.retryLearningText,
       theme: source.theme,
       systemLightTheme: source.systemLightTheme,
       systemDarkTheme: source.systemDarkTheme,
@@ -66,6 +68,7 @@ export function UiSettingsProvider({ children }: { children: ReactNode }) {
       source.updateContentFontScale,
       source.updateContentLineSpacing,
       source.resetLearningText,
+      source.retryLearningText,
       source.theme,
       source.systemLightTheme,
       source.systemDarkTheme,

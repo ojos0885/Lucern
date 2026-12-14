@@ -119,18 +119,30 @@ export function DiagnosisRadarChart({
       data-testid="diagnosis-radar-card"
       className="flex min-w-0 flex-col justify-between rounded-[var(--dt-radius-xl)] border border-border/70 bg-[var(--card)] p-4"
     >
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-[14px] font-semibold text-[var(--foreground)]">
-          {isBarFallback
-            ? t("reviewWorkbench.diagnosis.radarFallbackTitle", {
-                defaultValue: "Module Mastery Overview",
-              })
-            : t("reviewWorkbench.diagnosis.radarTitle", {
-                defaultValue: "Module Mastery Radar",
-              })}
-        </h3>
+      <div className="mb-3 space-y-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="shrink-0 text-[14px] font-semibold text-[var(--foreground)]">
+            {isBarFallback
+              ? t("reviewWorkbench.diagnosis.radarFallbackTitle", {
+                  defaultValue: "Module Mastery Overview",
+                })
+              : t("reviewWorkbench.diagnosis.radarTitle", {
+                  defaultValue: "Module Mastery Radar",
+                })}
+          </h3>
 
-        <div className="min-w-0 truncate text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+          <span className="shrink-0 text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+            {t("reviewWorkbench.diagnosis.radarHintCount", {
+              defaultValue: "{{count}} modules",
+              count: modules.length,
+            })}
+          </span>
+        </div>
+
+        <div
+          data-testid="radar-hover-readout"
+          className="h-[19px] min-w-0 truncate text-[12.5px] leading-[19px] tabular-nums text-[var(--muted-foreground)]"
+        >
           {activeModule ? (
             <span className="font-medium text-[var(--primary)]">
               <InlineMathText text={activeModule.name} inlineDisplayMath />
@@ -143,12 +155,7 @@ export function DiagnosisRadarChart({
               })}
             </span>
           ) : (
-            <span>
-              {t("reviewWorkbench.diagnosis.radarHintCount", {
-                defaultValue: "{{count}} modules",
-                count: modules.length,
-              })}
-            </span>
+            <span aria-hidden="true">{"\u00A0"}</span>
           )}
         </div>
       </div>

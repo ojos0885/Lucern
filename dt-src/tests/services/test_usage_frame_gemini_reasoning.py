@@ -92,15 +92,20 @@ def test_supports_implicit_prompt_cache_matrix() -> None:
     assert supports_implicit_prompt_cache(channel="gemini", model="gemini-2.5-flash") is True
     assert supports_implicit_prompt_cache(provider="gemini", model="gemini-2.5-pro") is True
     assert supports_implicit_prompt_cache(model="gemini-3-flash-preview") is True
+    assert supports_implicit_prompt_cache(provider="gemini", model="models/gemini-4-hydrogen") is True
+    assert supports_implicit_prompt_cache(model="gemini-4-pro") is True
+    assert supports_implicit_prompt_cache(model="gemini-5-flash") is True
     assert supports_implicit_prompt_cache(model="google/gemini-2.5-pro") is True
     assert supports_implicit_prompt_cache(channel="gemini", model="") is True
 
+    assert supports_implicit_prompt_cache(channel="gemini", model="gemini-1.5-pro") is False
     assert supports_implicit_prompt_cache(channel="gemini", model="gemini-2.0-flash") is False
     assert supports_implicit_prompt_cache(channel="gemini", model="gemini-embedding-001") is False
     assert (
         supports_implicit_prompt_cache(channel="gemini", model="gemini-2.5-flash-preview-tts")
         is False
     )
+    assert supports_implicit_prompt_cache(channel="gemini", model="models/gemini-4-tts") is False
     assert supports_implicit_prompt_cache(provider="openai", model="gpt-4o") is False
     assert supports_implicit_prompt_cache(provider="deepseek", model="deepseek-chat") is False
     assert supports_implicit_prompt_cache() is False
@@ -213,3 +218,42 @@ def test_multiturn_chat_prompt_prefix_places_static_head_before_runtime_and_rag(
     report = compare_requests(fp1, fp2)
     assert report["first_change"] == "append"
     assert report["shared_prefix_messages"] == 3
+
+
+def test_gemini4_cold_start_and_nested_cache_and_context_window() -> None:
+    from deeptutor.services.llm.context_window import known_context_window
+
+    # 1. Context window for Gemini 4.x must not fall back to 64k.
+    assert known_context_window("models/gemini-4-hydrogen") == 1_048_576
+    assert known_context_window("gemini-2.5-computer-use-preview-10-2025") == 131_072
+    assert known_context_window("gemini-4-embedding-001") is None
+
+    # 2. Nested camelCase & extra_content.google.usageMetadata cache fields parse cleanly.
+    nested_extra = usage_breakdown(
+        {
+            "prompt_tokens": 14123,
+            "completion_tokens": 1096,
+            "total_tokens": 16662,
+            "extra_content": {"google": {"usageMetadata": {"cachedContentTokenCount": 11000}}},
+        },
+        implicit_cache_supported=True,
+    )
+    assert nested_extra["cache_read_input_tokens"] == 11000
+    assert nested_extra["reasoning_tokens"] == 1443
+
+    # 3. Turn 1 cold start on models/gemini-4-hydrogen reports 0% cold start instead of None/unsupported.
+    collector = metrics.TurnUsage()
+    token = metrics.current_usage.set(collector)
+    try:
+        metrics.CallMeasurement(model="models/gemini-4-hydrogen", provider="gemini").finish(
+            NS(usage={"prompt_tokens": 14123, "completion_tokens": 1096, "total_tokens": 16662})
+        )
+    finally:
+        metrics.current_usage.reset(token)
+
+    summary = collector.summary()
+    assert summary is not None
+    assert summary["cache_reported_calls"] == 1
+    assert summary["cache_read_input_tokens"] == 0
+    assert summary["cache_hit_rate"] == 0.0
+    assert summary["reasoning_tokens"] == 1443

@@ -63,6 +63,9 @@ _CONDITIONAL_MOUNT_FLAGS: dict[str, str] = {
     "mastery_sessions": "has_mastery_nav",
     "mastery_open_session": "has_mastery_nav",
     "mastery_new_session": "has_mastery_nav",
+    "search_concept": "has_edugraph",
+    "get_prereq_neighborhood": "has_edugraph",
+    "plan_remediation_path": "has_edugraph",
     "visualize_guide": "has_inline_visuals",
     "show_inline_visual": "has_inline_visuals",
 }
@@ -178,6 +181,9 @@ class ToolMountFlags:
     #: another topic's own screen is safer mid-course than re-pointing the
     #: conversation under them.
     has_mastery_topics: bool = False
+    #: Read-only EduGraph Stage 2 curriculum graph tools (available whenever the
+    #: mastery module is enabled; gracefully degrades to built-in skeleton).
+    has_edugraph: bool = False
     #: Inline interactive visuals (``visualize_guide`` + ``show_inline_visual``)
     #: gated by model tier and intent so local 7B-14B models and plain lookups
     #: stay protected.
@@ -350,6 +356,14 @@ def user_has_notebooks() -> bool:
         return False
 
 
+def edugraph_tools_available() -> bool:
+    """Whether the read-only EduGraph Stage 2 tools should auto-mount in chat/reading."""
+    try:
+        return bool(module_enabled("mastery"))
+    except Exception:
+        return False
+
+
 def user_has_mastery_topics() -> bool:
     """Whether the learner has any mastery topic worth navigating to.
 
@@ -403,6 +417,7 @@ __all__ = [
     "admin_enabled_optional_tools",
     "compose_enabled_tools",
     "default_optional_tools",
+    "edugraph_tools_available",
     "partner_can_record_questions",
     "user_has_mastery_topics",
     "user_has_memory",

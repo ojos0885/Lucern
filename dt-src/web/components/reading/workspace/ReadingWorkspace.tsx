@@ -33,7 +33,9 @@ import {
   PanelLeftClose,
   StickyNote,
 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { recoveryPrincipalVersion, subscribeRecoveryPrincipal } from "@/lib/recovery-principal";
+import { createBriefSession } from "./brief-session";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 import { NavigationHistoryButtons } from "@/components/layout/NavigationHistoryButtons";
@@ -79,6 +81,11 @@ import { useReadingLearningMode } from "./useLearningMode";
 export function ReadingWorkspacePage() {
   const params = useParams<{ workspaceId: string }>();
   const workspaceId = params.workspaceId;
+  const ownerVersion = useSyncExternalStore(subscribeRecoveryPrincipal, recoveryPrincipalVersion, () => 0);
+  const briefSession = useMemo(
+    () => createBriefSession(JSON.stringify([workspaceId, ownerVersion])),
+    [workspaceId, ownerVersion],
+  );
   // From the path, not from route params: the first turn binds its session id
   // with the native history API so the workspace is not torn down mid-answer,
   // and `useParams` does not follow that — `usePathname` does.
@@ -255,6 +262,7 @@ export function ReadingWorkspacePage() {
   const prefillInputRef = useRef<((text: string) => void) | null>(null);
   const [isDesktopWide, setIsDesktopWide] = useState<boolean | null>(null);
   const [isDocked, setIsDocked] = useState(false);
+  const [roomForLayoutStrip, setRoomForLayoutStrip] = useState(false);
 
   // A Course Study hand-off may have written the opening line before sending
   // the learner here. Consumed once, so a refresh does not retype it.
@@ -266,17 +274,22 @@ export function ReadingWorkspacePage() {
   useLayoutEffect(() => {
     const docked = window.matchMedia("(min-width: 1024px)");
     const wide = window.matchMedia(COMPANION_DOCK_QUERY);
-    const large = window.matchMedia("(min-width: 1441px)");
+    // Between 1200 and 1279 the companion fits, but keep its presets in
+    // the menu so the title, page indicator and zoom remain reachable.
+    const strip = window.matchMedia("(min-width: 1280px)");
     const update = () => {
-      setIsDocked(docked.matches || wide.matches || large.matches);
-      setIsDesktopWide(wide.matches || large.matches);
+      setIsDocked(docked.matches || wide.matches || strip.matches);
+      setIsDesktopWide(wide.matches || strip.matches);
+      setRoomForLayoutStrip(strip.matches);
     };
     update();
     docked.addEventListener("change", update);
     wide.addEventListener("change", update);
+    strip.addEventListener("change", update);
     return () => {
       docked.removeEventListener("change", update);
       wide.removeEventListener("change", update);
+      strip.removeEventListener("change", update);
     };
   }, []);
   const [showSessions, setShowSessions] = useState(false);
@@ -560,7 +573,7 @@ export function ReadingWorkspacePage() {
       ref={mainRef}
       data-learning={learning ? "true" : undefined}
       data-reading-workspace=""
-      className="reading-v2 flex h-full min-h-0 flex-col overflow-hidden bg-[var(--background)] text-[var(--foreground)] dark:bg-[var(--background)] dark:text-[var(--foreground)]"
+      className="reading-v2 flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground"
     >
       <header data-selection-toolbar className="group/readerbar relative z-30 flex h-11 shrink-0 items-center gap-1.5 border-b border-[var(--border)] bg-[var(--background)] px-2.5 transition-colors hover:bg-[var(--card)]">
         <NavigationHistoryButtons
@@ -635,7 +648,7 @@ export function ReadingWorkspacePage() {
           canStartConversation={Boolean(activeConversation)}
           companionOpen={companionOpen}
           onToggleCompanion={handleToggleCompanion}
-          showLayoutStrip={companionDocked}
+          showLayoutStrip={companionDocked && roomForLayoutStrip}
           activePreset={exclusivePanelActive ? null : activePreset}
           onApplyLayoutPreset={applyPreset}
         />
@@ -660,7 +673,10 @@ export function ReadingWorkspacePage() {
 
       <div
         ref={gridRef}
-        className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden"
+        className={`relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${
+          !panels.gridStyle && companionDocked && companionOpen && !navigatorOpen
+            ? "xl:grid-cols-[minmax(0,1fr)_5px_minmax(300px,28%)]" : ""
+        }`}
         style={panels.gridStyle}
       >
         {showScrim && (
@@ -807,8 +823,10 @@ export function ReadingWorkspacePage() {
         {isDesktopWide !== null && companionOpen && (
           <ReadingRangeRegion store={locator} material={material}>{(activeLocator, scopePageRange) => (
           <ReadingCompanion
-              docked={companionDocked}
-              onCloseSheet={handleToggleCompanion}
+            docked={companionDocked}
+            onCloseSheet={handleToggleCompanion}
+            briefSession={briefSession}
+            revision={material?.revision}
             workspaceId={workspaceId}
             routeSessionId={sessionIdParam}
             material={activeTab?.material ?? null}

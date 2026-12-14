@@ -102,7 +102,7 @@ async def test_partial_publication_backoff_coalesces_forced_checks_and_resets(mo
         return {"comparison": "behind"}, data
 
     monkeypatch.setattr(updates, "check_repository", fetch)
-    service = updates.RepositoryVersionCheckService(clock=lambda: clock[0])
+    service = updates.RepositoryVersionCheckService(clock=lambda: clock[0], r2_latest_url="")
     results = await asyncio.gather(*(service.check(force=True) for _ in range(10)))
     assert len(calls) == 1 and all(r.desktop_status() == "preparing" for r in results)
     clock[0] = 29

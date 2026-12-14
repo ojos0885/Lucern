@@ -2,6 +2,7 @@
 export function helpTopicFor(path: string) {
   if (path.startsWith('/knowledge-bases')) return 'knowledge';
   if (path.startsWith('/learning/practice')) return 'practice';
+  if (path.startsWith('/learning/study/')) return 'materials';
   if (path.startsWith('/reading') || path.startsWith('/learning/reading') || path.startsWith('/learning/watching')) return 'materials';
   if (path.startsWith('/space/personas')) return 'personas';
   if (path.startsWith('/space/questions')) return 'review';

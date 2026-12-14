@@ -104,7 +104,8 @@ def test_submit_user_feedback_uses_default_relay_url(
             screenshots_raw=[{"filename": "shot.png", "data_url": data_url}],
         )
     )
-    assert captured["relay_url"] == feedback_intake.DEFAULT_FEEDBACK_RELAY_URL
+    assert feedback_intake.DEFAULT_FEEDBACK_RELAY_URL == "https://feedback.lucern.cc"
+    assert captured["relay_url"] == "https://feedback.lucern.cc"
     assert captured["shots"] == 1
     assert res["delivered"] == "remote_branch"
     assert res["branch_url"].endswith("FB-test.md")

@@ -359,20 +359,78 @@ async def get_mastery_bridge_enrichment_endpoint(src_kc: str, dst_kc: str):
         offline_tutor_store.get_bridge_micro_lesson,
         f"{clean_src}->{clean_dst}",
     )
+
+    def _pack_status_for(target_sid: str) -> tuple[bool, int, str]:
+        if not target_sid:
+            return True, 0, ""
+        reg = get_atlas_registry()
+        if reg.is_subject_installed(target_sid):
+            return True, 0, ""
+        from deeptutor.learning.atlas.bridge_resolver import get_cross_subject_skeleton
+        from deeptutor.learning.atlas.pack_manager import _load_bundled_catalog
+
+        skel = get_cross_subject_skeleton()
+        subj_zh = str(((skel.get("subjects") or {}).get(target_sid) or {}).get("name_zh") or target_sid)
+        size_bytes = 0
+        for p in _load_bundled_catalog().get("packs") or ():
+            if isinstance(p, dict) and p.get("subject_id") == target_sid:
+                size_bytes = int(p.get("size_bytes") or 0)
+                break
+        mb_str = f"（约 {size_bytes / (1024 * 1024):.1f} MB）" if size_bytes > 0 else ""
+        return False, size_bytes, f"前置学科《{subj_zh}》尚未下载{mb_str}，一键下载后可展开完整先修链与练习。"
+
     if rec is None:
+        # Degrade cleanly to built-in cross_subject_skeleton.json so 0-pack or partial-pack
+        # setups never 404 on valid cross-subject prerequisite edges.
+        def _skeleton_fallback() -> mastery_responses.MasteryBridgeEnrichmentResponse | None:
+            from deeptutor.learning.atlas.bridge_resolver import get_cross_subject_skeleton
+
+            skel = get_cross_subject_skeleton()
+            concepts = skel.get("concepts") or {}
+            for edge in skel.get("edges") or ():
+                src = str(edge.get("source_kc_id") or "")
+                tgts = [str(t) for t in (edge.get("target_kc_ids") or ()) if str(t)]
+                if (src == clean_src and clean_dst in tgts) or (src == clean_dst and clean_src in tgts):
+                    tgt_sid = str(edge.get("target_subject") or (clean_dst.split(".", 1)[0] if "." in clean_dst else ""))
+                    installed, size_bytes, hint_zh = _pack_status_for(tgt_sid)
+                    return mastery_responses.MasteryBridgeEnrichmentResponse(
+                        edge_id=str(edge.get("bridge_id") or f"{src}->{clean_dst}"),
+                        local_subject_id=str(edge.get("source_subject") or (src.split(".", 1)[0] if "." in src else "")),
+                        local_sub_kc_id=src,
+                        local_name_zh=str((concepts.get(src) or {}).get("name_zh") or src),
+                        target_subject_id=tgt_sid,
+                        target_sub_kc_ids=tgts,
+                        target_names_zh=[str((concepts.get(t) or {}).get("name_zh") or t) for t in tgts],
+                        relation=str(edge.get("relation") or "hard_prereq"),
+                        bridge_hook_zh=str(edge.get("concept_zh") or ""),
+                        common_transfer_trap_zh="",
+                        target_pack_installed=installed,
+                        target_pack_size_bytes=size_bytes,
+                        download_hint_zh=hint_zh,
+                    )
+            return None
+
+        fallback_resp = await asyncio.to_thread(_skeleton_fallback)
+        if fallback_resp is not None:
+            return fallback_resp
         raise HTTPException(status_code=404, detail="Cross-subject bridge micro-lesson not found")
 
+    tgt_sid = str(rec.get("target_subject_id") or "")
+    installed, size_bytes, hint_zh = await asyncio.to_thread(_pack_status_for, tgt_sid)
     return mastery_responses.MasteryBridgeEnrichmentResponse(
         edge_id=str(rec.get("edge_id") or ""),
         local_subject_id=str(rec.get("local_subject_id") or ""),
         local_sub_kc_id=str(rec.get("local_sub_kc_id") or ""),
         local_name_zh=str(rec.get("local_name_zh") or ""),
-        target_subject_id=str(rec.get("target_subject_id") or ""),
+        target_subject_id=tgt_sid,
         target_sub_kc_ids=[str(x) for x in (rec.get("target_sub_kc_ids") or ())],
         target_names_zh=[str(x) for x in (rec.get("target_names_zh") or ())],
         relation=str(rec.get("relation") or ""),
         bridge_hook_zh=str(rec.get("bridge_hook_zh") or ""),
         common_transfer_trap_zh=str(rec.get("common_transfer_trap_zh") or ""),
+        target_pack_installed=installed,
+        target_pack_size_bytes=size_bytes,
+        download_hint_zh=hint_zh,
     )
 
 

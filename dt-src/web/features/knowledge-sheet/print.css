@@ -1,0 +1,544 @@
+/* Pure-White High-Sharpness Print Theme & Multi-Page Atlas Print Rules */
+
+.ks-print-route {
+  min-height: 100vh;
+  background: rgb(59 55 51);
+  color: rgb(17 17 17);
+  font-family: var(--dt-font-ui);
+}
+
+.ks-print-preview-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 18px;
+  background: rgb(30 27 24);
+  color: rgb(247 245 240);
+  border-bottom: 1px solid rgb(68 62 55);
+  font-size: 12.5px;
+}
+
+.ks-print-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ks-print-zoom-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(253 245 225);
+  color: rgb(107 59 0);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ks-print-action-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgb(168 75 24);
+  background: rgb(168 75 24);
+  color: white;
+  font-family: var(--dt-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ks-print-action-btn:hover {
+  opacity: 0.92;
+}
+
+.ks-print-pages-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 18px 44px;
+}
+
+.ks-print-theme {
+  --secondary: rgb(242 242 242);
+  --info: rgb(30 58 95);
+  --info-surface: rgb(242 246 250);
+  --dt-state-verified: rgb(27 94 56);
+  --dt-state-verified-wash: rgb(244 248 245);
+  --dt-state-practicing: rgb(107 68 0);
+  --dt-state-practicing-wash: rgb(250 247 240);
+  --dt-state-decaying: rgb(136 19 19);
+  --dt-state-decaying-wash: rgb(255 246 246);
+
+  --ks-sheet-bg: white;
+  --ks-sheet-border: rgb(212 212 212);
+  --ks-ink: rgb(17 17 17);
+  --ks-ink-2: rgb(38 38 38);
+  --ks-ink-muted: rgb(82 82 82);
+  --ks-hairline: rgb(17 17 17 / 0.12);
+  --ks-hairline-strong: rgb(17 17 17 / 0.42);
+
+  --ks-brace-l1: rgb(31 31 31);
+  --ks-brace-l2: rgb(59 59 59);
+  --ks-brace-l3: rgb(92 92 92);
+
+  --ks-cond-bg: white;
+  --ks-cond-border: rgb(43 43 43);
+  --ks-cond-ink: rgb(17 17 17);
+
+  --ks-core-wash: rgb(244 244 244);
+  --ks-core-border: rgb(58 58 58);
+  --ks-core-ink: rgb(15 15 15);
+
+  --ks-redline-wash: rgb(255 245 245);
+  --ks-redline-border: rgb(153 27 27);
+  --ks-redline-ink: rgb(136 19 19);
+
+  --ks-example-bg: rgb(250 250 250);
+  --ks-example-border: rgb(207 207 207);
+
+  --ks-footer-bg: rgb(250 250 250);
+  --ks-footer-border: rgb(85 85 85);
+
+  --ks-cloze-bg: white;
+  --ks-cloze-border: rgb(90 90 90);
+  --ks-cloze-ink: rgb(102 102 102);
+
+  --ks-svg-stroke: rgb(24 24 24);
+  --ks-svg-muted: rgb(82 82 82);
+  --ks-svg-accent: rgb(154 52 18);
+  --ks-svg-info: rgb(30 58 95);
+}
+
+.ks-page-frame {
+  background: white;
+  border: 1px solid rgb(34 34 34);
+  box-shadow: var(--shadow-raised);
+  padding: 18px 24px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: fit-content;
+  max-width: calc(100vw - 36px);
+}
+
+.ks-print-scale-viewport {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ks-page-frame .ks-sheet-inner {
+  width: var(--ks-design-width, 1330px);
+}
+
+.ks-print-theme .ks-subject-tag {
+  background: rgb(243 243 243);
+  color: rgb(34 34 34);
+  border: 1px solid rgb(153 153 153);
+}
+
+.ks-print-theme .ks-footer-num {
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-axiom-tier.is-center {
+  background: rgb(245 245 245);
+  border-top-color: rgb(17 17 17);
+  border-bottom-color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-axiom-tier.is-center .ks-tier-pill {
+  border-color: rgb(17 17 17);
+  background: rgb(244 244 244);
+}
+
+.ks-print-theme .ks-arrow-cond strong {
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-micro-example {
+  border-left-color: rgb(51 51 51);
+}
+
+.ks-print-theme .ks-micro-example-title {
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-matrix-table th {
+  background: rgb(242 242 242);
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-matrix-table tbody tr:nth-child(even) td {
+  background: rgb(250 250 250);
+}
+
+.ks-print-theme .ks-bias-high {
+  border: 1px solid rgb(201 138 138);
+}
+
+.ks-print-theme .ks-bias-low {
+  border: 1px solid rgb(154 180 204);
+}
+
+.ks-print-theme .ks-bias-neutral {
+  background: rgb(242 242 242);
+  color: rgb(34 34 34);
+  border: 1px solid rgb(187 187 187);
+}
+
+.ks-print-theme .ks-cloze-target.is-masked::after {
+  content: attr(data-cloze-print-hint);
+  font-weight: 500;
+}
+
+.ks-print-theme .ks-src-chip,
+.ks-print-theme .ks-node-actions,
+.ks-print-theme .ks-add-note-btn,
+.ks-print-theme .ks-fig-hover-actions,
+.ks-print-theme .ks-fig-picker-empty,
+.ks-print-theme .ks-ai-suggestion-pill,
+.ks-print-theme .ks-atlas-jump-btn {
+  display: none;
+}
+
+.ks-print-theme .ks-pathway-scroll,
+.ks-print-theme .ks-lanes-container {
+  overflow: visible;
+}
+
+.ks-print-theme .ks-decision-card,
+.ks-print-theme .ks-decision-outcome-card,
+.ks-print-theme .ks-pathway-node,
+.ks-print-theme .ks-lane-column,
+.ks-print-theme .ks-milestone-card {
+  background: white;
+  border-color: rgb(64 64 64);
+  color: rgb(17 17 17);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ks-print-theme .ks-decision-card {
+  border-color: rgb(17 17 17);
+  background: rgb(246 246 246);
+}
+
+.ks-print-theme .ks-edge-capsule {
+  background: white;
+  border-color: rgb(82 82 82);
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-lane-header {
+  background: rgb(242 242 242);
+  border-bottom-color: rgb(82 82 82);
+}
+
+.ks-print-theme .ks-cram-collapsed-pill {
+  background: var(--dt-state-verified-wash);
+  border-color: var(--dt-state-verified);
+  color: var(--dt-state-verified);
+}
+
+.ks-print-theme .is-cram-critical,
+.ks-print-theme .ks-matrix-table tbody tr.is-cram-critical td {
+  background: var(--dt-state-decaying-wash);
+  border-color: var(--dt-state-decaying);
+}
+
+.ks-print-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  margin-top: 10px;
+  border-top: 1px solid rgb(212 212 212);
+  font-size: 12px;
+  color: rgb(85 85 85);
+  font-variant-numeric: tabular-nums;
+  width: var(--ks-design-width, 1330px);
+}
+
+/* Isolate root layout sibling overlays on print route */
+body.ks-print-body [data-ks-print-root] ~ * {
+  display: none !important;
+}
+
+@media print {
+  html,
+  body,
+  body.ks-print-body {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Hide root layout overlays (ToastViewport, BillingBudgetNotifier, DesktopUpdateNotifier) */
+  body:has([data-ks-print-root]) > *:not([data-ks-print-root]):not(:has([data-ks-print-root])),
+  [data-ks-print-root] ~ * {
+    display: none !important;
+  }
+
+  .ks-print-preview-bar,
+  .ks-toolbar,
+  .ks-atlas-bar,
+  .ks-source-roles-strip,
+  .ks-multisource-panel,
+  .ks-cram-bar,
+  .ks-detached-banner,
+  .ks-status-strip,
+  .ks-src-chip,
+  .ks-node-actions,
+  .ks-add-note-btn,
+  .ks-fig-hover-actions,
+  .ks-fig-picker-empty,
+  .ks-ai-suggestion-pill,
+  .ks-atlas-jump-btn,
+  .ks-screen-only-hint {
+    display: none !important;
+  }
+
+  .ks-pathway-scroll,
+  .ks-lanes-container {
+    overflow: visible !important;
+  }
+
+  .ks-print-route {
+    background: white !important;
+    min-height: 0 !important;
+  }
+
+  .ks-print-pages-stack {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+
+  .ks-page-frame {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  .ks-page-frame:not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .ks-print-scale-viewport {
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  .ks-page-frame .ks-sheet-inner {
+    width: var(--ks-design-width, 1330px) !important;
+    margin-inline: auto !important;
+    transform: none !important;
+    zoom: var(--ks-print-zoom, 0.74);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ks-page-frame .ks-print-footer {
+    display: flex !important;
+    width: var(--ks-design-width, 1330px) !important;
+    margin-inline: auto !important;
+    margin-top: 6px !important;
+    zoom: var(--ks-print-zoom, 0.74);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ks-l2-branch,
+  .ks-axiom-tier,
+  .ks-matrix-group,
+  .ks-footer-module,
+  .ks-micro-example,
+  .ks-decision-card,
+  .ks-decision-outcome-card,
+  .ks-pathway-node,
+  .ks-lane-column,
+  .ks-milestone-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  @supports not (zoom: 1) {
+    .ks-page-frame .ks-sheet-inner,
+    .ks-page-frame .ks-print-footer {
+      zoom: 1 !important;
+      margin-inline: 0 !important;
+      transform: scale(var(--ks-print-zoom, 0.74)) !important;
+      transform-origin: top left !important;
+    }
+  }
+}
+
+.ks-print-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media print {
+  .ks-print-route[data-ready="false"] .ks-page-frame {
+    display: none !important;
+  }
+}
+
+.ks-print-theme .ks-pathway-edge-path {
+  stroke: var(--ks-ink);
+  stroke-width: 2;
+}
+.ks-print-theme .ks-pathway-edge-path.is-back-edge {
+  stroke-width: 2.6;
+  stroke-dasharray: 9 5;
+}
+
+/* A4 landscape at 79%. Leave room for KaTeX ascent and grayscale outlines. */
+.ks-print-theme .ks-sheet {
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgb(24 26 29);
+}
+.ks-print-theme .ks-sheet-title { font-size: 24px; }
+.ks-print-theme .ks-sheet :is(
+  .ks-sheet-subtitle, .ks-sheet-meta, .ks-subject-tag, .ks-root-title-v, .ks-root-thesis-v,
+  .ks-slot-head, .ks-slot-tag, .ks-slot-content, .ks-condition-badge, .ks-concept-sub,
+  .ks-formula-label, .ks-formula-fallback, .ks-redline-pill, .ks-redline-tag, .ks-fig-caption,
+  .ks-footer-header-title, .ks-footer-grid, .ks-rail-label, .ks-tier-pill, .ks-tier-center-row,
+  .ks-arrow-cond, .ks-micro-example, .ks-micro-example-title, .ks-matrix-section-head span,
+  .ks-matrix-table, .ks-matrix-table th, .ks-matrix-table td, .ks-cell-note, .ks-bias-high,
+  .ks-bias-low, .ks-bias-neutral, .ks-cram-collapsed-pill, .ks-cram-pill-hint,
+  .ks-edge-capsule, .ks-decision-root-thesis, .ks-pathway-root-thesis, .ks-chrono-root-thesis,
+  .ks-pathway-key, .ks-lane-time-marker, .ks-cross-lane-badge, .ks-time-scale,
+  .ks-sympy-badge, .ks-decision-root-tag, .ks-chrono-root-badge, .ks-pathway-root-tag
+) { font-size: 15px; }
+.ks-print-theme .ks-sheet :is(
+  .ks-decision-title, .ks-milestone-title, .ks-lane-label, .ks-pathway-node-title,
+  .ks-pillar-title, .ks-concept-title, .ks-formula-flow, .ks-matrix-section-head h3
+) { font-size: 16px; }
+.ks-print-theme .ks-sheet .katex { font-size: 1.08em; }
+.ks-print-theme .ks-slot-row { line-height: 1.35; padding-block: 1px; }
+.ks-print-theme .ks-slot-row:has(.mfrac, .sqrt, .mop) { line-height: 1.55; padding-block: 2px; }
+.ks-print-theme .ks-print-footer { font-size: 12px; color: rgb(49 50 52); }
+.ks-print-theme .ks-sympy-badge.is-verified {
+  border: 2px solid rgb(28 51 42);
+  background: white;
+  color: rgb(20 44 34);
+  font-weight: 700;
+}
+.ks-print-theme .ks-redline-pill, .ks-print-theme .ks-sympy-badge.is-flagged {
+  border: 1.5px solid rgb(79 37 28);
+  border-inline-start-width: 4px;
+  color: rgb(66 26 20);
+  background: white;
+  font-weight: 600;
+}
+.ks-print-theme :is(.ks-redline-pill, .ks-sympy-badge) svg {
+  stroke-width: 2.5;
+  color: currentColor;
+  width: 16px;
+  height: 16px;
+}
+.ks-print-theme .ks-decision-children { color: rgb(27 29 31); }
+.ks-print-theme .ks-cram-collapsed-pill { border: 1.5px dashed; color: rgb(35 49 41); background: white; }
+.ks-print-theme .ks-mini-action { display: none; }
+
+.ks-print-index > header { display: flex; align-items: baseline; gap: 22px; font-size: 17px; padding: 12px 0 26px; }
+.ks-print-index > header strong { font-size: 22px; }
+.ks-index-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 42px; }
+.ks-index-groups h3 { padding-block: 10px; border-block: 2px solid; font-size: 20px; margin: 0; }
+.ks-index-entry { padding: 20px 0; border-bottom: 1px solid var(--ks-hairline-strong); }
+.ks-index-entry header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.ks-index-entry header strong { font-size: 19px; }
+.ks-index-entry header span { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ks-index-entry p { margin: 8px 0; font-size: 16px; }
+.ks-print-index.is-compact .ks-index-entry { padding: 5px 0; }
+.ks-print-index.is-compact .ks-index-entry header strong { font-size: 15px; }
+
+/* The footer has a common baseline. Only the measured spare space expands. */
+@media print {
+  .ks-print-pages-stack .ks-page-frame {
+    display: flex !important;
+    min-height: var(--ks-paper-height);
+    flex-direction: column;
+  }
+  .ks-page-frame.ks-print-theme .ks-print-footer { margin-top: auto !important; }
+}
+.ks-print-theme .ks-decision-forest { overflow: visible; }
+.ks-print-theme .ks-sheet .ks-fsrs-chip,
+.ks-print-theme .ks-cloze-target.is-masked::after { font-size: 14px; }
+.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col { width: 152px; }
+.ks-print-theme .ks-decision-root-title,
+.ks-print-theme .ks-chrono-root-title,
+.ks-print-theme .ks-pathway-root-title { font-size: 17px; }
+.ks-print-theme .ks-decision-card, .ks-print-theme .ks-decision-outcome-card { padding: 15px 18px; }
+.ks-print-theme .ks-pathway-node { box-shadow: none; gap: 8px; padding-block: 14px; }
+.ks-print-theme .ks-pathway-node .ks-formula-item { white-space: nowrap; }
+.ks-print-theme .ks-lane-track { padding: 20px; }
+.ks-print-theme .ks-milestone-card { padding: 16px; gap: 8px; }
+.ks-print-theme .ks-milestone-step { gap: 12px; }
+.ks-print-theme .ks-sheet[data-spacious] .ks-sheet-header { margin-bottom: 28px; }
+.ks-sheet[data-spacious] .ks-axiom-tier { padding-block: 22px; }
+.ks-sheet[data-spacious] .ks-tier-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+.ks-sheet[data-spacious] .ks-deriv-arrow { padding-block: 9px; }
+.ks-sheet[data-spacious] .ks-children-l1 { gap: 28px; }
+.ks-sheet[data-spacious] .ks-l2-branch { padding-block: 20px; }
+.ks-sheet[data-spacious] .ks-branch-text-col { gap: 12px; }
+.ks-sheet[data-spacious] .ks-depth-2 > .ks-brace-label-col { width: 180px; }
+.ks-sheet[data-spacious] .ks-slot-row { padding-block: 8px; }
+.ks-sheet[data-spacious] .ks-matrix-table :is(td, th) { padding: 19px 12px; font-size: 17px; }
+.ks-sheet[data-spacious] .ks-matrix-table td:has(.mfrac, .sqrt) { padding-block: 20px; }
+.ks-sheet[data-spacious] .ks-circuit-thumb > svg { width: 75px; height: auto; }
+.ks-sheet[data-spacious] .ks-index-entry { padding-block: 32px; min-height: 145px; }
+.ks-sheet[data-spacious] .ks-index-entry p { margin: 14px 0; }
+.ks-sheet[data-spacious] .ks-index-entry header strong { font-size: 21px; }
+.ks-sheet[data-spacious] .ks-print-index > header { padding: 18px 0 36px; }
+.ks-sheet[data-spacious] .ks-index-groups h3 { padding-block: 14px; }
+
+/* Give the printed prompt intrinsic space, even when the concealed formula is short. */
+.ks-print-theme .ks-cloze-target.is-masked {
+  display: inline-grid;
+  grid-template-areas: "answer";
+  max-width: 100%;
+}
+.ks-print-theme .ks-cloze-target.is-masked > .ks-cloze-inner,
+.ks-print-theme .ks-cloze-target.is-masked::after {
+  grid-area: answer;
+}
+.ks-print-theme .ks-cloze-target.is-masked::after {
+  position: static;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col .ks-fsrs-chip {
+  max-width: 100%;
+  font-size: 14px;
+  text-align: center;
+  justify-content: center;
+  line-height: 1.35;
+}

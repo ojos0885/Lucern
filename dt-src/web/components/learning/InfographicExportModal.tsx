@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Download, Image as ImageIcon, Loader2, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Dialog } from "@/shared/ui/Dialog";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
 import {
   SUBJECT_COVER_IDS,
   SUBJECT_COVER_TOKEN_MAP,
@@ -31,6 +32,7 @@ export interface InfographicExportModalProps {
   defaultTraps?: string[];
   defaultMasteryPct?: number | null;
   pathId?: string;
+  disableAutoHydrate?: boolean;
 }
 
 export interface ReviewInfographicSpec {
@@ -150,14 +152,15 @@ export function buildReviewInfographicSvg(spec: ReviewInfographicSpec): {
   const formulaRowsSvg = formulaItems
     .map((formula, idx) => {
       const y = 224 + idx * 66;
-      const lines = wrapPosterText(formula, 46, 2);
+      // Standalone SVG/PNG cannot rely on KaTeX web fonts. Keep searchable TeX.
+      const lines = [formula];
       return `
         <rect x="52" y="${y}" width="616" height="54" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1"/>
         <circle cx="72" cy="${y + 27}" r="4.5" fill="${palette.ink}"/>
         ${lines
           .map(
-            (ln, li) =>
-              `<text x="88" y="${y + (lines.length === 1 ? 32 : 23 + li * 18)}" font-family="${fontSerif}" font-size="14" font-weight="600" fill="var(--foreground)">${escapeXml(ln)}</text>`,
+            (ln) =>
+              `<text data-poster-tex="" x="88" y="${y + 32}" ${ln.length > 56 ? 'textLength="556" lengthAdjust="spacingAndGlyphs"' : ""} font-family="${fontSerif}" font-size="14" fill="var(--foreground)">${escapeXml(ln)}</text>`,
           )
           .join("")}
       `;
@@ -235,6 +238,7 @@ export function InfographicExportModal({
   defaultTraps,
   defaultMasteryPct = null,
   pathId,
+  disableAutoHydrate = false,
 }: InfographicExportModalProps) {
   const { t, i18n } = useTranslation();
   const [subjectId, setSubjectId] = useState<SubjectCoverId>(() =>
@@ -257,26 +261,30 @@ export function InfographicExportModal({
     setCourseTitle(fallbackTitle);
 
     const initFormulas =
-      defaultFormulas && defaultFormulas.length > 0
+      disableAutoHydrate && defaultFormulas !== undefined
         ? defaultFormulas
-        : [
-            t("F_net = m · a (verify sign & orthogonal axes)"),
-            t("∫_a^b f'(x) dx = f(b) - f(a)"),
-            t("P(A|B) = P(A∩B) / P(B)"),
-          ];
+        : defaultFormulas && defaultFormulas.length > 0
+          ? defaultFormulas
+          : [
+              t("F_net = m · a (verify sign & orthogonal axes)"),
+              t("∫_a^b f'(x) dx = f(b) - f(a)"),
+              t("P(A|B) = P(A∩B) / P(B)"),
+            ];
     const initTraps =
-      defaultTraps && defaultTraps.length > 0
+      disableAutoHydrate && defaultTraps !== undefined
         ? defaultTraps
-        : [
-            t("Check boundary conditions & domain restrictions first"),
-            t("Do not drop constant C or reverse inequality sign"),
-          ];
+        : defaultTraps && defaultTraps.length > 0
+          ? defaultTraps
+          : [
+              t("Check boundary conditions & domain restrictions first"),
+              t("Do not drop constant C or reverse inequality sign"),
+            ];
 
     setFormulasText(initFormulas.join("\n"));
     setTrapsText(initTraps.join("\n"));
     setMasteryPct(defaultMasteryPct);
 
-    if (defaultFormulas?.length && defaultTraps?.length) return;
+    if (disableAutoHydrate || (defaultFormulas?.length && defaultTraps?.length)) return;
 
     let alive = true;
     setHydrating(true);
@@ -330,8 +338,8 @@ export function InfographicExportModal({
     defaultTraps,
     defaultMasteryPct,
     pathId,
+    disableAutoHydrate,
     i18n.language,
-    t,
   ]);
 
   const spec = useMemo<ReviewInfographicSpec>(() => {
@@ -360,14 +368,22 @@ export function InfographicExportModal({
       subjectLabel,
       courseTitle: courseTitle.trim() || t("Single-Page Unit Review"),
       formulasHeading: t("Core Formulas & Keypoints"),
-      formulas: formulas.length ? formulas : [t("F_net = m · a (verify sign & orthogonal axes)")],
+      formulas: formulas.length
+        ? formulas
+        : disableAutoHydrate
+          ? []
+          : [t("F_net = m · a (verify sign & orthogonal axes)")],
       trapsHeading: t("High-Frequency Traps"),
-      traps: traps.length ? traps : [t("Check boundary conditions & domain restrictions first")],
+      traps: traps.length
+        ? traps
+        : disableAutoHydrate
+          ? [t("knowledgeSheet.infographicNoTraps", { defaultValue: "暂无前提红线" })]
+          : [t("Check boundary conditions & domain restrictions first")],
       masteryLabel,
       masteryTone,
       footerNote: `${t("Warm-Paper Review Sheet")} · ${today}`,
     };
-  }, [subjectId, courseTitle, formulasText, trapsText, masteryPct, t]);
+  }, [subjectId, courseTitle, formulasText, trapsText, masteryPct, disableAutoHydrate, t]);
 
   const svgAsset = useMemo(() => buildReviewInfographicSvg(spec), [spec]);
   const previewMarkup = useMemo(
@@ -416,7 +432,7 @@ export function InfographicExportModal({
               <span>{t("Review Card Content")}</span>
             </span>
             {hydrating && (
-              <Loader2 size={13} className="animate-spin text-[var(--muted-foreground)]" aria-hidden="true" />
+              <Loader2 size={13} className="animate-spin motion-reduce:animate-none text-[var(--muted-foreground)]" aria-hidden="true" />
             )}
           </div>
 
@@ -498,7 +514,7 @@ export function InfographicExportModal({
               className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {exportingPng ? (
-                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
               ) : exportedDone ? (
                 <Check size={14} aria-hidden="true" />
               ) : (
@@ -521,10 +537,23 @@ export function InfographicExportModal({
         </div>
 
         <div className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--muted)] p-3 lg:col-span-7">
-          <div
-            className="mx-auto max-w-[420px] overflow-hidden rounded-xl shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: previewMarkup }}
-          />
+          <div className="relative mx-auto max-w-[420px] overflow-hidden rounded-xl shadow-sm">
+            <div className="[&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_[data-poster-tex]]:hidden"
+              dangerouslySetInnerHTML={{ __html: previewMarkup }}
+            />
+            {spec.formulas.slice(0, 4).map((line, index) => (
+              <div key={index} data-testid="poster-math-preview"
+                className="absolute left-[12%] flex h-[5.6%] w-[79%] items-center overflow-auto text-xs"
+                style={{ top: `${100 * (224 + index * 66) / svgAsset.height}%` }}>
+                <InlineMathText text={line} inlineDisplayMath />
+              </div>
+            ))}
+          </div>
+          {spec.formulas.length > 0 && (
+            <p className="mt-2 text-xs text-[var(--muted-foreground)]">
+              {t("knowledgeSheet.posterTex", { defaultValue: "海报最多展示四条公式，导出文件保留 TeX 原式供核对。" })}
+            </p>
+          )}
         </div>
       </div>
     </Dialog>

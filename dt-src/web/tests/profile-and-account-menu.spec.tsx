@@ -109,10 +109,11 @@ describe("Item 5: StudioAccountMenu portal & /profile Scholar Profile", () => {
     );
     expect(mocks.setAvatarMarker).not.toHaveBeenCalled();
 
-    // Mastery overview + Data Sovereignty + Local Multi-Learner slot visible; auth controls hidden
+    // Mastery overview + Data Sovereignty + Learning Preferences + Upload visible; auth controls hidden
     expect(screen.getByTestId("profile-mastery-overview")).toBeInTheDocument();
     expect(screen.getByTestId("profile-manage-backups-link")).toHaveAttribute("href", "/settings/data");
-    expect(screen.getByTestId("profile-local-switcher-slot")).toBeInTheDocument();
+    expect(screen.getByTestId("profile-learning-prefs")).toBeInTheDocument();
+    expect(screen.getByTestId("profile-upload-avatar-btn")).toBeInTheDocument();
     expect(screen.queryByTestId("profile-auth-session-card")).toBeNull();
   });
 
@@ -132,6 +133,6 @@ describe("Item 5: StudioAccountMenu portal & /profile Scholar Profile", () => {
 
     expect(await screen.findByTestId("profile-auth-session-card")).toBeInTheDocument();
     expect(screen.getByTestId("profile-display-name")).toHaveTextContent("euler");
-    expect(screen.queryByTestId("profile-local-switcher-slot")).toBeNull();
+    expect(screen.getByTestId("profile-learning-prefs")).toBeInTheDocument();
   });
 });

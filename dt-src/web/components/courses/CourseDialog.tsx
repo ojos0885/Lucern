@@ -96,7 +96,7 @@ export default function CourseDialog({
     >
       <form onSubmit={submit} className="space-y-5 p-5">
         <label className="block">
-          <span className="mb-1.5 block text-[12px] font-medium text-[var(--foreground)]">
+          <span className="mb-1.5 block text-sm font-medium text-[var(--foreground)]">
             {t("Course name")}
           </span>
           <input
@@ -105,12 +105,12 @@ export default function CourseDialog({
             maxLength={60}
             onChange={(event) => setName(event.target.value)}
             placeholder={t("e.g. Operating Systems")}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-[13px] outline-none transition-colors focus:border-[var(--ring)]"
+            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm outline-none transition-colors focus:border-[var(--ring)]"
           />
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-[12px] font-medium text-[var(--foreground)]">
+          <span className="mb-1.5 block text-sm font-medium text-[var(--foreground)]">
             {t("Description")}
           </span>
           <textarea
@@ -119,12 +119,12 @@ export default function CourseDialog({
             rows={3}
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t("What are you learning in this course?")}
-            className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-[13px] leading-relaxed outline-none transition-colors focus:border-[var(--ring)]"
+            className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm leading-relaxed outline-none transition-colors focus:border-[var(--ring)]"
           />
         </label>
 
         <fieldset>
-          <legend className="mb-2 text-[12px] font-medium text-[var(--foreground)]">
+          <legend className="mb-2 text-sm font-medium text-[var(--foreground)]">
             {t("Book-spine color")}
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -135,7 +135,7 @@ export default function CourseDialog({
                 onClick={() => setColor(candidate)}
                 aria-label={`${t("Choose color")} ${candidate}`}
                 aria-pressed={color === candidate}
-                className="h-8 w-8 rounded-full border-2 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                className="size-11 rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:ring-offset-2"
                 style={{
                   backgroundColor: candidate,
                   borderColor:
@@ -151,18 +151,18 @@ export default function CourseDialog({
             that is always studied one way does not have to be set up by hand
             every time. */}
         <fieldset className="border-t border-border/70 pt-4">
-          <legend className="pr-2 text-[12px] font-medium text-[var(--foreground)]">
+          <legend className="pr-2 text-sm font-medium text-[var(--foreground)]">
             {t("How conversations here start")}
           </legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1.5 block text-[11.5px] text-[var(--muted-foreground)]">
+              <span className="mb-1.5 block text-sm text-[var(--muted-foreground)]">
                 {t("Mode")}
               </span>
               <select
                 value={defaultCapability}
                 onChange={(event) => setDefaultCapability(event.target.value)}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px] outline-none transition-colors focus:border-[var(--ring)]"
+                className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none transition-colors focus:border-[var(--ring)]"
               >
                 {DEFAULT_CAPABILITIES.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -172,7 +172,7 @@ export default function CourseDialog({
               </select>
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[11.5px] text-[var(--muted-foreground)]">
+              <span className="mb-1.5 block text-sm text-[var(--muted-foreground)]">
                 {t("Persona")}
               </span>
               <input
@@ -180,11 +180,11 @@ export default function CourseDialog({
                 maxLength={80}
                 onChange={(event) => setDefaultPersona(event.target.value)}
                 placeholder={t("Default")}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[13px] outline-none transition-colors focus:border-[var(--ring)]"
+                className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none transition-colors focus:border-[var(--ring)]"
               />
             </label>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+          <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
             {t(
               "Applied when a conversation opens from this course, along with its knowledge bases. You can change any of it once inside.",
             )}
@@ -192,7 +192,7 @@ export default function CourseDialog({
         </fieldset>
 
         {error ? (
-          <p role="alert" className="text-[12px] text-[var(--destructive)]">
+          <p role="alert" className="text-sm text-[var(--destructive)]">
             {error}
           </p>
         ) : null}
@@ -202,14 +202,14 @@ export default function CourseDialog({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="rounded-lg px-3 py-2 text-[13px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:opacity-50"
+            className="min-h-11 rounded-lg px-3 py-2 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:opacity-50"
           >
             {t("Cancel")}
           </button>
           <button
             type="submit"
             disabled={!name.trim() || busy}
-            className="rounded-lg bg-[var(--foreground)] px-4 py-2 text-[13px] font-medium text-[var(--background)] transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             {busy
               ? t("Saving...")

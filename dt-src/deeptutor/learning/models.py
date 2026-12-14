@@ -302,6 +302,27 @@ class LearningEvidence(BaseModel):
     fire_source_kp_id: str = ""
     fire_gamma: float = 0.0
     fire_hop: int = 0
+    # EduGraph Stage 2 dual-role grounding & explicit abstention metadata:
+    # - question_target_kc: concept targeted by the question itself
+    # - learner_issue_kc: prerequisite/root misconception concept ONLY when grounded
+    # - learner_issue_status: "grounded" | "abstained" (abstained NEVER deducts prereqs)
+    question_target_kc: str = ""
+    learner_issue_kc: str | None = None
+    learner_issue_status: Literal["grounded", "abstained"] = "abstained"
+    misconception_code: str = ""
+    evidence_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def _enforce_dual_role_abstention_invariant(self) -> LearningEvidence:
+        if not self.question_target_kc and self.knowledge_point_id:
+            self.question_target_kc = self.knowledge_point_id
+        clean_issue = str(self.learner_issue_kc or "").strip() or None
+        if self.learner_issue_status == "abstained" or clean_issue is None:
+            self.learner_issue_status = "abstained"
+            self.learner_issue_kc = None
+        else:
+            self.learner_issue_kc = clean_issue
+        return self
 
 
 class RepetitionState(BaseModel):

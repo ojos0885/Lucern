@@ -1,6 +1,11 @@
 "use client";
 
+import type { SheetSourceJump } from "@/features/knowledge-sheet/types";
+
+import { OverlayDepth } from "@/shared/ui/overlay-stack";
+import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   AlertCircle,
   BookOpen,
@@ -14,7 +19,10 @@ import {
   Link2,
   ListTree,
   Loader2,
+  Maximize2,
   MessageSquare,
+  Minimize2,
+  Network,
   PlusCircle,
   Search,
   Sparkles,
@@ -40,12 +48,17 @@ import {
 import { scopedUrl } from "@/lib/workspace-scope";
 import { READER_ASK_EVENT } from "./reading-actions-context";
 
+const LazyKnowledgeSheetWorkbench = dynamic(
+  () => import("@/features/knowledge-sheet/KnowledgeSheetWorkbench"),
+  { ssr: false },
+);
+
 export interface ReadingConceptMapModalProps {
   open: boolean;
   materialId: string;
   materialTitle: string;
   currentLocator: number;
-  onJumpToLocator: (locator: number) => void;
+  onJumpToLocator: SheetSourceJump;
   onClose: () => void;
 }
 
@@ -71,7 +84,8 @@ export function ReadingConceptMapModal({
   const [synthesizing, setSynthesizing] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"outline" | "tree">("tree");
+  const [viewMode, setViewMode] = useState<"outline" | "tree" | "sheet">("tree");
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [onlyAtRisk, setOnlyAtRisk] = useState(false);
   const [exportNote, setExportNote] = useState("");
   const [examDate, setExamDate] = useState("");
@@ -144,14 +158,8 @@ export function ReadingConceptMapModal({
     };
   }, [open, materialId, lang, examDate]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const { root, depth } = useOverlayFocus<HTMLDivElement>(open, onClose, true);
+  const sheetMode = viewMode === "sheet";
 
   const filteredNodes = useMemo(() => {
     let nodes = data?.nodes ?? [];
@@ -261,15 +269,23 @@ export function ReadingConceptMapModal({
   };
 
   return (
+    <OverlayDepth.Provider value={depth}>
     <div
+      ref={root}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={t("concept_map_title", { defaultValue: "可溯源互动概念图谱" })}
       data-testid="reading-concept-map-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
     >
-      <div className="flex max-h-[86vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-2xl">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
+      <div
+        className={`flex w-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-2xl ${
+          isFullscreen ? "h-[92vh] max-h-[92vh] max-w-[96vw]" :
+            sheetMode ? "h-[90vh] max-w-4xl" : "max-h-[86vh] max-w-4xl"
+        }`}
+      >
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
               <GitBranch size={18} aria-hidden="true" />
@@ -298,6 +314,7 @@ export function ReadingConceptMapModal({
           </div>
 
           <div className="flex items-center gap-2">
+            {!sheetMode && (<>
             <button
               type="button"
               data-testid="concept-map-ai-btn"
@@ -318,6 +335,20 @@ export function ReadingConceptMapModal({
             </button>
             <button
               type="button"
+              data-testid="concept-map-fullscreen-toggle"
+              aria-label={
+                isFullscreen
+                  ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
+                  : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })
+              }
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            </button>
+            </>)}
+            <button
+              type="button"
               aria-label={t("Close")}
               onClick={onClose}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
@@ -327,7 +358,8 @@ export function ReadingConceptMapModal({
           </div>
         </header>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] bg-[var(--background)] px-5 py-2.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--border)] bg-[var(--background)] px-5 py-2.5">
+          {!sheetMode && (<>
           <Search size={14} className="shrink-0 text-[var(--muted-foreground)]" aria-hidden="true" />
           <input
             type="text"
@@ -339,7 +371,9 @@ export function ReadingConceptMapModal({
             })}
             className="h-7 min-w-[160px] flex-1 bg-transparent text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none"
           />
+          </>)}
           <div className="flex flex-wrap items-center gap-1.5">
+            {!sheetMode && (<>
             <button
               type="button"
               data-testid="concept-map-at-risk-filter"
@@ -388,7 +422,8 @@ export function ReadingConceptMapModal({
                 <span>{t("concept_map_cram_audio_cta", { defaultValue: "3 分钟冲刺音频" })}</span>
               </button>
             )}
-            <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-[11px]">
+            </>)}
+            <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
               <button
                 type="button"
                 data-testid="concept-map-view-tree"
@@ -415,8 +450,21 @@ export function ReadingConceptMapModal({
                 <ListTree size={11} aria-hidden="true" />
                 {t("concept_map_view_outline", { defaultValue: "大纲" })}
               </button>
+              <button
+                type="button"
+                data-testid="concept-map-view-sheet"
+                onClick={() => setViewMode("sheet")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium transition ${
+                  viewMode === "sheet"
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                    : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                <Network size={11} aria-hidden="true" />
+                {t("knowledgeSheet.conceptMapTab", { defaultValue: "全景挂图" })}
+              </button>
             </div>
-            {(["mermaid", "markdown", "obsidian_canvas"] as const).map((fmt) => (
+            {!sheetMode && (["mermaid", "markdown", "obsidian_canvas"] as const).map((fmt) => (
               <button
                 key={fmt}
                 type="button"
@@ -429,7 +477,7 @@ export function ReadingConceptMapModal({
               </button>
             ))}
           </div>
-          {data && (
+          {!sheetMode && data && (
             <span className="shrink-0 text-[11px] text-[var(--muted-foreground)] tabular-nums">
               {t("concept_map_node_count", {
                 count: filteredNodes.length,
@@ -438,7 +486,7 @@ export function ReadingConceptMapModal({
             </span>
           )}
         </div>
-        {(data?.heatmap_summary || exportNote) && (
+        {!sheetMode && (data?.heatmap_summary || exportNote) && (
           <div
             data-testid="concept-map-heatmap-bar"
             className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-muted/20 px-5 py-1.5 text-[11px]"
@@ -500,7 +548,21 @@ export function ReadingConceptMapModal({
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className={sheetMode ? "min-h-0 flex-1 overflow-hidden p-1.5" : "flex-1 overflow-y-auto p-5"}>
+          {viewMode === "sheet" ? (
+            <LazyKnowledgeSheetWorkbench
+              materialId={materialId}
+              materialTitle={materialTitle}
+              examDate={examDate || undefined}
+              onJumpToLocator={(locator, sourceId, bboxNorm) => {
+                onJumpToLocator(locator, sourceId ?? materialId, bboxNorm);
+                onClose();
+              }}
+              isFullscreen={isFullscreen}
+              onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
+            />
+          ) : (
+            <>
           {bilinks && bilinks.incoming_notes.length > 0 && (
             <div
               data-testid="concept-map-note-backlinks"
@@ -627,6 +689,8 @@ export function ReadingConceptMapModal({
               ))}
             </div>
           )}
+            </>
+          )}
         </div>
       </div>
       {cramAudioOpen && (
@@ -641,6 +705,7 @@ export function ReadingConceptMapModal({
         />
       )}
     </div>
+    </OverlayDepth.Provider>
   );
 }
 

@@ -1,4 +1,15 @@
 // Generated from ../DESIGN.md by npm run design:generate. Do not edit.
+export const READER_PAPERS = {
+  "sepia": {
+    "background": "#f4ecd8",
+    "color": "#473c2c"
+  },
+  "night": {
+    "background": "#16181d",
+    "color": "#e8e5df"
+  }
+} as const;
+
 export type ThemePreviewPalette = {
   bg: string;
   fg: string;

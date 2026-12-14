@@ -216,7 +216,7 @@ const nextConfig = {
   },
 
   // Webpack configuration (used for production builds - next build)
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
     // Optional build-only override for hosts with limited cache disk space.
     if (process.env.DEEPTUTOR_DISABLE_WEBPACK_CACHE === "1") {
       config.cache = false;
@@ -234,6 +234,29 @@ const nextConfig = {
         "node_modules/cytoscape/dist/cytoscape.cjs.js",
       ),
     };
+    // Deduplicate tiny app-wide runtime primitives (apiFetch, browserStorage,
+    // workspace-scope, theme-preference, learning-routes, studio-chrome, Tooltip)
+    // that Webpack otherwise duplicates across 20+ route chunks when individual
+    // subsets fall under splitChunks' 20 KB minSize threshold.
+    if (
+      !isServer &&
+      config.optimization &&
+      config.optimization.splitChunks &&
+      typeof config.optimization.splitChunks === "object"
+    ) {
+      config.optimization.splitChunks.cacheGroups = {
+        ...config.optimization.splitChunks.cacheGroups,
+        appCore: {
+          name: "app-core",
+          chunks: "all",
+          test: /[\\/](?:shared[\\/](?:api[\\/](?:client|errors)|auth[\\/](?:auth-expired|return-url)|storage[\\/]|ui[\\/]Tooltip)|lib[\\/](?:api|notifications|workspace-scope|theme-preference|learning-routes|studio-chrome|code-block-theme-id))(?:\.[jt]sx?)?$/,
+          minChunks: 2,
+          minSize: 0,
+          priority: 25,
+          reuseExistingChunk: true,
+        },
+      };
+    }
     return config;
   },
 };

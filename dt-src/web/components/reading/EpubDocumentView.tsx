@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { READER_PAPERS } from "@/lib/design-palettes";
 import { apiFetch } from "@/lib/api";
 import {
   getReadingPosition,
@@ -118,15 +119,12 @@ function applyEpubDisplayPreferences(
   rendition: EpubRendition,
   preferences: ReaderDisplayPreferences,
 ) {
+  // Use the local CJK families when possible. A Latin-only family followed
+  // by a Chinese sans fallback produces mixed strokes inside serif prose.
   const fontFamily = preferences.serif
-    ? "ui-serif, Georgia, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', serif"
-    : "ui-sans-serif, system-ui, -apple-system, 'PingFang SC', sans-serif";
-  const paper =
-    preferences.readerTheme === "sepia"
-      ? { background: "#f4ecd8", color: "#473c2c" }
-      : preferences.readerTheme === "night"
-        ? { background: "#16181d", color: "#e8e5df" }
-        : null;
+    ? "'Lora', 'Noto Serif SC', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', ui-serif, serif"
+    : "'Geist', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei UI', ui-sans-serif, system-ui, sans-serif";
+  const paper = preferences.readerTheme === "auto" ? null : READER_PAPERS[preferences.readerTheme];
 
   // The theme stylesheet is replaced on each preference change. EPUB
   // publishers often set font and ink directly on paragraphs or spans; a
@@ -136,7 +134,9 @@ function applyEpubDisplayPreferences(
     `body { font-family: ${fontFamily} !important; font-size: ${preferences.fontSize}px !important; ${paper ? `background-color: ${paper.background} !important; color: ${paper.color} !important;` : ""} }
      body :is(p, span, div, li, blockquote) { font-family: ${fontFamily} !important; font-size: inherit !important; ${paper ? `color: ${paper.color} !important;` : ""} }
      body :is(h1, h2, h3, h4, h5, h6) { font-family: ${fontFamily} !important; ${paper ? `color: ${paper.color} !important;` : ""} }
-     body * { vertical-align: baseline; }
+     body { line-height: ${preferences.lineHeight ?? 1.75} !important; text-autospace: normal; line-break: strict; }
+     body :is(p, li, blockquote) { line-height: inherit !important; }
+     body :is(code, pre, math, .katex) { text-autospace: no-autospace; }
      img { max-width: 100% !important; max-height: 85vh !important; height: auto !important; object-fit: contain !important; }`,
   );
   rendition.themes.select("deeptutor");
@@ -663,19 +663,16 @@ export function EpubDocumentView({
     });
   }, [jump, unitRefs]);
 
-  const surface =
-    preferences.readerTheme === "sepia"
-      ? { background: "#f4ecd8", color: "#473c2c" }
-      : preferences.readerTheme === "night"
-        ? { background: "#16181d", color: "#e8e5df" }
-        : { background: "var(--background)" };
+  const surface = preferences.readerTheme === "auto"
+    ? { background: "var(--background)" }
+    : READER_PAPERS[preferences.readerTheme];
 
   return (
     <div
       className="flex h-full min-h-0 flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]"
       style={surface}
     >
-      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[var(--border)] px-2 py-2 sm:px-3">
+      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-2 py-1 sm:px-3">
         <ReaderDisplayControls
           preferences={preferences}
           onChange={updatePreferences}

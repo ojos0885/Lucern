@@ -114,6 +114,9 @@ export interface MasteryBridgeEnrichmentResponse {
   relation: string;
   bridge_hook_zh: string;
   common_transfer_trap_zh: string;
+  target_pack_installed?: boolean;
+  target_pack_size_bytes?: number;
+  download_hint_zh?: string;
 }
 
 export interface InternationalKcCatalogItem {

@@ -281,6 +281,279 @@ CROSS_SUBJECT_BRIDGE_SPECS: tuple[CrossSubjectBridgeSpec, ...] = (
     _spec("HM-26", "h_math.u13.t06.s2", "j_math", "hard_prereq", "j_math.m4.k5", ("j_math.u11.t11.s2",), "二次函数配方顶点与闭区间最值"),
 )
 
+# ---------------------------------------------------------------------------
+# Stage 2 Clean-Room Cross-Subject Bridges (Apache-2.0, Lucern Original)
+# Reinforces j_math <-> j_phys / j_chem (proportion, functions, geometry,
+# mass conservation equations) and u_calc <-> h_phys / h_chem modeling links.
+# Keeps CROSS_SUBJECT_BRIDGE_SPECS immutable at the canonical 177 edges.
+# ---------------------------------------------------------------------------
+STAGE2_CROSS_SUBJECT_BRIDGE_SPECS: tuple[CrossSubjectBridgeSpec, ...] = (
+    # j_phys <- j_math (proportion, linear/inverse functions, geometry)
+    _spec(
+        "S2-JM-01",
+        "j_phys.u05.t04.s1",
+        "j_math",
+        "hard_prereq",
+        "j_math.m3.k4",
+        ("j_math.u10.t02.s1",),
+        "正比例函数过原点直线斜率与密度 m-V 图像",
+    ),
+    _spec(
+        "S2-JM-02",
+        "j_phys.u05.t04.s2",
+        "j_math",
+        "hard_prereq",
+        "j_math.m3.k4",
+        ("j_math.u10.t03.s1",),
+        "一次函数斜率与纵截距对应容器自重与液体密度",
+    ),
+    _spec(
+        "S2-JM-03",
+        "j_phys.u10.t10.s1",
+        "j_math",
+        "soft_reference",
+        "j_math.m4.k6",
+        ("j_math.u13.t01.s1",),
+        "反比例函数 y=k/x 刻画定压电路电流与电阻反比规律",
+    ),
+    _spec(
+        "S2-JM-04",
+        "j_phys.u08.t05.s2",
+        "j_math",
+        "soft_reference",
+        "j_math.m5.k4",
+        ("j_math.u08.t05.s1",),
+        "直角三角形垂线与勾股几何确定杠杆力臂",
+    ),
+    _spec(
+        "S2-JM-05",
+        "j_phys.u04.t02.s2",
+        "j_math",
+        "soft_reference",
+        "j_math.m5.k5",
+        ("j_math.u13.t09.s3",),
+        "平面镜反射对称与相似三角形光路测高测距",
+    ),
+    # j_chem <- j_math (mass conservation equations & stoichiometric ratio)
+    _spec(
+        "S2-JM-06",
+        "j_chem.u05.t01.s1",
+        "j_math",
+        "hard_prereq",
+        "j_math.m1.k3",
+        ("j_math.u01.t03.s1",),
+        "有理数加减等量守恒与反应前后总质量守恒",
+    ),
+    _spec(
+        "S2-JM-07",
+        "j_chem.u05.t04.s1",
+        "j_math",
+        "hard_prereq",
+        "j_math.m1.k4",
+        ("j_math.u01.t04.s2",),
+        "整数倍公倍数配比与化学方程式系数最小公倍数配平",
+    ),
+    _spec(
+        "S2-JM-08",
+        "j_chem.u05.t07.s1",
+        "j_math",
+        "hard_prereq",
+        "j_math.m3.k4",
+        ("j_math.u10.t02.s2",),
+        "正比例系数与化学方程式质量守恒六步比例方程计算",
+    ),
+    # u_calc <- h_phys / h_chem (rate of change, work integral, logarithmic scale)
+    _spec(
+        "S2-UC-01",
+        "u_calc.u02.t11.s1",
+        "h_phys",
+        "soft_reference",
+        "h_phys.m1.k2",
+        ("h_phys.u01.t02.s1",),
+        "瞬时速度极限观与相关变化率物理几何建模",
+    ),
+    _spec(
+        "S2-UC-02",
+        "u_calc.u05.t01.s2",
+        "h_phys",
+        "soft_reference",
+        "h_phys.m5.k1",
+        ("h_phys.u05.t01.s4",),
+        "变力做功 F-x 图像面积微元法与定积分和式极限",
+    ),
+    _spec(
+        "S2-UC-03",
+        "u_calc.u02.t11.s2",
+        "h_chem",
+        "soft_reference",
+        "h_chem.m5.k1",
+        ("h_chem.u05.t03.s1",),
+        "化学反应平均速率 Δc/Δt 与瞬时变化率求导建模",
+    ),
+    _spec(
+        "S2-UC-04",
+        "u_calc.u02.t08.s2",
+        "h_chem",
+        "soft_reference",
+        "h_chem.m6.k2",
+        ("h_chem.u07.t03.s1",),
+        "常用对数 pH 标尺与指数/幂指函数取对数求导",
+    ),
+)
+
+ALL_CROSS_SUBJECT_BRIDGE_SPECS: tuple[CrossSubjectBridgeSpec, ...] = (
+    *CROSS_SUBJECT_BRIDGE_SPECS,
+    *STAGE2_CROSS_SUBJECT_BRIDGE_SPECS,
+)
+
+_SKELETON_PATH = Path(__file__).resolve().parent / "cross_subject_skeleton.json"
+_SKELETON_CACHE: dict[str, Any] | None = None
+
+
+def clear_cross_subject_skeleton_cache() -> None:
+    global _SKELETON_CACHE
+    _SKELETON_CACHE = None
+
+
+def _normalize_skeleton(raw: dict[str, Any]) -> dict[str, Any]:
+    subjects: dict[str, dict[str, Any]] = {}
+    for sid, meta in (raw.get("subjects") or {}).items():
+        if not isinstance(meta, dict):
+            continue
+        subjects[str(sid)] = {
+            "subject_id": str(sid),
+            "name_zh": str(meta.get("name_zh") or meta.get("zh") or sid),
+            "name_en": str(meta.get("name_en") or meta.get("en") or sid),
+            "grade_band": str(meta.get("grade_band") or meta.get("band") or "high_school"),
+            "discipline_family": str(meta.get("discipline_family") or meta.get("fam") or "math"),
+            "unit_count": int(meta.get("unit_count") or meta.get("units") or 0),
+            "kc_count": int(meta.get("kc_count") or meta.get("kcs") or 0),
+            "edition_count": int(meta.get("edition_count") or meta.get("editions") or 0),
+        }
+
+    concepts: dict[str, dict[str, Any]] = {}
+    for kid, meta in (raw.get("concepts") or {}).items():
+        if not isinstance(meta, dict):
+            continue
+        kstr = str(kid)
+        sid = str(meta.get("subject_id") or (kstr.split(".", 1)[0] if "." in kstr else ""))
+        unit_id = str(meta.get("unit_id") or (".".join(kstr.split(".")[:2]) if "." in kstr else ""))
+        concepts[kstr] = {
+            "kc_id": kstr,
+            "subject_id": sid,
+            "unit_id": unit_id,
+            "name_zh": str(meta.get("name_zh") or meta.get("zh") or kstr),
+            "name_en": str(meta.get("name_en") or meta.get("en") or kstr),
+            "tier": str(meta.get("tier") or meta.get("t") or "A"),
+        }
+
+    edges: list[dict[str, Any]] = []
+    for item in raw.get("edges") or ():
+        if not isinstance(item, dict):
+            continue
+        src = str(item.get("source_kc_id") or item.get("src") or "").strip()
+        tgts = [str(t).strip() for t in (item.get("target_kc_ids") or item.get("tgt") or ()) if str(t).strip()]
+        raw_rel = str(item.get("relation") or item.get("rel") or "hard_prereq").strip()
+        relation = "hard_prereq" if raw_rel in {"h", "hard_prereq"} else "soft_reference"
+        src_subj = str(item.get("source_subject") or (src.split(".", 1)[0] if "." in src else ""))
+        tgt_subj = str(
+            item.get("target_subject")
+            or (tgts[0].split(".", 1)[0] if tgts and "." in tgts[0] else "")
+        )
+        edges.append(
+            {
+                "bridge_id": str(item.get("bridge_id") or item.get("id") or ""),
+                "source_kc_id": src,
+                "source_subject": src_subj,
+                "target_subject": tgt_subj,
+                "target_kc_ids": tgts,
+                "relation": relation,
+                "concept_zh": str(item.get("concept_zh") or item.get("zh") or ""),
+                "legacy_v1_hint": str(item.get("legacy_v1_hint") or ""),
+            }
+        )
+
+    return {
+        "schema_version": str(raw.get("schema_version") or "lucern.cross_subject_skeleton.v1"),
+        "license_spdx": str(raw.get("license_spdx") or "Apache-2.0"),
+        "subjects": subjects,
+        "concepts": concepts,
+        "edges": edges,
+    }
+
+
+def get_cross_subject_skeleton(skeleton_path: Path | None = None) -> dict[str, Any]:
+    """Load the built-in lightweight (< 80 KB) cross-subject skeleton JSON.
+
+    Always returns a normalized dict even when 0 subject packs are installed on disk.
+    """
+    global _SKELETON_CACHE
+    if skeleton_path is None and _SKELETON_CACHE is not None:
+        return _SKELETON_CACHE
+    target = Path(skeleton_path) if skeleton_path is not None else _SKELETON_PATH
+    if target.is_file():
+        try:
+            data = json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("edges"), list):
+                normalized = _normalize_skeleton(data)
+                if skeleton_path is None:
+                    _SKELETON_CACHE = normalized
+                return normalized
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    # Fallback synthesis from in-code bridge specs when skeleton JSON is absent
+    edges = [
+        {
+            "bridge_id": spec.bridge_id,
+            "source_kc_id": spec.source_kc_id,
+            "source_subject": spec.source_subject,
+            "target_subject": spec.target_subject,
+            "target_kc_ids": list(spec.target_v2_ids),
+            "relation": spec.relation,
+            "legacy_v1_hint": spec.legacy_v1_hint,
+            "concept_zh": spec.concept_zh,
+        }
+        for spec in ALL_CROSS_SUBJECT_BRIDGE_SPECS
+    ]
+    synthesized = _normalize_skeleton(
+        {
+            "schema_version": "lucern.cross_subject_skeleton.v1",
+            "subjects": {},
+            "concepts": {},
+            "edges": edges,
+        }
+    )
+    if skeleton_path is None:
+        _SKELETON_CACHE = synthesized
+    return synthesized
+
+
+def list_bridges_for_subject(
+    subject_id: str,
+    *,
+    include_stage2: bool = True,
+) -> dict[str, list[CrossSubjectBridgeSpec]]:
+    """Return both ``prerequisites`` (outgoing prereqs) and ``applications`` (downstream uses)."""
+    sid = str(subject_id or "").strip()
+    pool = ALL_CROSS_SUBJECT_BRIDGE_SPECS if include_stage2 else CROSS_SUBJECT_BRIDGE_SPECS
+    prereqs = [s for s in pool if s.source_subject == sid]
+    apps = [s for s in pool if s.target_subject == sid]
+    return {"prerequisites": prereqs, "applications": apps}
+
+
+def list_bridges_for_kc(
+    kc_id: str,
+    *,
+    include_stage2: bool = True,
+) -> dict[str, list[CrossSubjectBridgeSpec]]:
+    """Return cross-subject bridge specs where ``kc_id`` is either dependent or prerequisite."""
+    kid = str(kc_id or "").strip()
+    pool = ALL_CROSS_SUBJECT_BRIDGE_SPECS if include_stage2 else CROSS_SUBJECT_BRIDGE_SPECS
+    prereqs = [s for s in pool if s.source_kc_id == kid]
+    apps = [s for s in pool if kid in s.target_v2_ids]
+    return {"prerequisites": prereqs, "applications": apps}
+
 
 @dataclass(frozen=True, slots=True)
 class BridgeResolutionReport:
@@ -646,13 +919,19 @@ def load_pack_bridges(pack_dir: Path | str) -> tuple[CrossSubjectBridgeRef, ...]
 
 
 __all__ = [
+    "ALL_CROSS_SUBJECT_BRIDGE_SPECS",
     "BridgeResolutionReport",
     "CANONICAL_TEN_SUBJECTS",
     "CROSS_SUBJECT_BRIDGE_SPECS",
     "CrossSubjectBridgeSpec",
     "HIGH_SCHOOL_SUBJECTS",
+    "STAGE2_CROSS_SUBJECT_BRIDGE_SPECS",
     "UNIVERSITY_SUBJECTS",
     "check_bridge_topology",
+    "clear_cross_subject_skeleton_cache",
+    "get_cross_subject_skeleton",
+    "list_bridges_for_kc",
+    "list_bridges_for_subject",
     "load_pack_bridges",
     "resolve_all_bridges",
     "resolve_bridge_edge",

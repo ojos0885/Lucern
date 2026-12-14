@@ -288,4 +288,49 @@ describe("PDF blank-page prevention & recovery", () => {
       expect(activeCanvases.length).toBe(3);
     });
   });
+
+  it("recovers an exposed neighbour (priority 1) after desktop hide/restore drops its canvas backing store", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      clearRect: vi.fn(),
+      fillRect: vi.fn(),
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    let renders = 0;
+    const { doc } = makePageDoc(() => {
+      renders += 1;
+      return { promise: Promise.resolve(), cancel: () => undefined };
+    });
+
+    const view = render(
+      <PdfPage
+        doc={doc}
+        locator={98}
+        width={600}
+        fallbackRatio={1.4}
+        active
+        retain
+        priority={1}
+        annotations={[]}
+      />,
+    );
+
+    const canvas = () => view.container.querySelector("canvas")!;
+    await waitFor(() => expect(canvas().dataset.readerPdfPainted).toBe("true"));
+    expect(renders).toBe(1);
+
+    // Simulate Electron hiding/restoring the window and dropping GPU backing store.
+    canvas().width = 0;
+    canvas().height = 0;
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent("lucern:desktop-visibility", {
+          detail: { state: "visible", visible: true },
+        }),
+      );
+    });
+
+    await waitFor(() => expect(renders).toBe(2));
+    await waitFor(() => expect(canvas().dataset.readerPdfPainted).toBe("true"));
+    expect(canvas().width).toBeGreaterThan(0);
+  });
 });

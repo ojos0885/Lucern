@@ -335,6 +335,31 @@ def _format_worldview_xml(
     return f'<learning_worldview untrusted_data="true">{safe_json}</learning_worldview>'
 
 
+def _format_learner_identity_xml(
+    preferred_name: str,
+    *,
+    use_name_in_tutor: bool = True,
+    study_goal: str = "",
+    max_name_chars: int = 32,
+    max_goal_chars: int = 64,
+) -> str:
+    payload_obj: dict[str, str] = {}
+    name_clean = _sanitize_untrusted_text(preferred_name, max_len=max_name_chars) if use_name_in_tutor else ""
+    goal_clean = _sanitize_untrusted_text(study_goal, max_len=max_goal_chars)
+    if name_clean:
+        payload_obj["preferred_name"] = name_clean
+        payload_obj["addressing_rule"] = (
+            "use_naturally_at_opening_breakthrough_or_wrapup_only_never_repeat_every_turn"
+        )
+    if goal_clean:
+        payload_obj["study_goal"] = goal_clean
+    if not payload_obj:
+        return ""
+    raw_json = json.dumps(payload_obj, ensure_ascii=False, separators=(",", ":"))
+    safe_json = raw_json.replace("<", "\\u003c").replace(">", "\\u003e")
+    return f'<learner_identity untrusted_data="true">{safe_json}</learner_identity>'
+
+
 def compile_snapshot_base(
     effective_band: CognitiveBand,
     effective_sub_band: CognitiveSubBand = "default",
@@ -342,26 +367,42 @@ def compile_snapshot_base(
     language: str = "en",
     worldview_preset: WorldviewPreset | str = "none",
     custom_domain: str = "",
-    max_tokens: int = 340,
+    preferred_name: str = "",
+    use_name_in_tutor: bool = True,
+    study_goal: str = "",
+    max_tokens: int = 360,
 ) -> str:
-    """Compile Zone B ``pedagogy_policy_base`` DSL + bounded untrusted worldview JSON (<=340 tokens)."""
+    """Compile Zone B ``pedagogy_policy_base`` DSL + bounded untrusted worldview & identity JSON (<=360 tokens)."""
     zh = str(language or "en").lower().startswith("zh")
     key = _band_template_key(effective_band, effective_sub_band)
     base_map = _SNAPSHOT_BASE_ZH if zh else _SNAPSHOT_BASE_EN
     base_text = base_map[key]
 
     wv_block = _format_worldview_xml(worldview_preset, custom_domain)
-    if not wv_block:
+    id_block = _format_learner_identity_xml(
+        preferred_name,
+        use_name_in_tutor=use_name_in_tutor,
+        study_goal=study_goal,
+    )
+    extras = [blk for blk in (wv_block, id_block) if blk]
+    if not extras:
         return fit(base_text, max_tokens) if tokens(base_text) > max_tokens else base_text
 
-    combined = f"{base_text}\n{wv_block}"
+    combined = "\n".join([base_text, *extras])
     if tokens(combined) <= max_tokens:
         return combined
 
-    # Shrink custom_domain before JSON serialization so XML tags stay intact
+    # Shrink custom_domain & study_goal before JSON serialization so XML tags stay intact
     for cap in (40, 24, 12, 0):
         wv_block = _format_worldview_xml(worldview_preset, custom_domain, max_custom_chars=cap)
-        combined = f"{base_text}\n{wv_block}" if wv_block else base_text
+        id_block = _format_learner_identity_xml(
+            preferred_name,
+            use_name_in_tutor=use_name_in_tutor,
+            study_goal=study_goal,
+            max_goal_chars=cap,
+        )
+        extras = [blk for blk in (wv_block, id_block) if blk]
+        combined = "\n".join([base_text, *extras]) if extras else base_text
         if tokens(combined) <= max_tokens:
             return combined
 
@@ -678,6 +719,9 @@ def compile_interaction_policy(
         language=language,
         worldview_preset=eff.learning_worldview.preset,
         custom_domain=eff.learning_worldview.custom_domain,
+        preferred_name=eff.preferred_name,
+        use_name_in_tutor=eff.use_name_in_tutor,
+        study_goal=eff.study_goal,
     )
     turn_delta = compile_turn_delta(
         language=language,

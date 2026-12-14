@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_FEEDBACK_REPO = "ojos0885/Lucern"
 DEFAULT_FEEDBACK_BRANCH = "feedback"
-DEFAULT_FEEDBACK_RELAY_URL = "https://lucern-feedback-relay.lucern-relay.workers.dev"
+DEFAULT_FEEDBACK_RELAY_URL = "https://feedback.lucern.cc"
 MAX_SCREENSHOTS = 3
 MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024  # 5 MiB per image
 MAX_REMOTE_SCREENSHOT_BYTES = 4 * 1024 * 1024  # 4 MiB per image for Cloudflare Worker / Contents API

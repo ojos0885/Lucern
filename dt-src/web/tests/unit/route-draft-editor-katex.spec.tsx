@@ -66,6 +66,12 @@ describe("RouteDraftEditor inline KaTeX rendering and click-to-edit", () => {
     fireEvent.change(input, {
       target: { value: "函数极限 $\\varepsilon$-$\\delta$ 去心邻域" },
     });
+    for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
+      for (const key of ["Enter", "Escape"]) {
+        expect(fireEvent.keyDown(input, { key, ...composition })).toBe(true);
+        expect(input).toBeInTheDocument();
+      }
+    }
     fireEvent.keyDown(input, { key: "Enter" });
 
     expect(container.querySelectorAll("input").length).toBe(0);

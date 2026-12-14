@@ -3,11 +3,14 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { memo, useEffect, useState } from "react";
+import { Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   consumeColdStartupDestination,
   getStartupViewMode,
 } from "@/lib/startup-view";
+import { useScholarIdentity } from "@/hooks/useScholarIdentity";
+import { resolveScholarGreeting } from "@/lib/scholar-greeting";
 
 const ContinueLearning = dynamic(
   () => import("@/components/chat/home/ContinueLearning"),
@@ -96,6 +99,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
   needsModelSetup = false,
   minimalHome = false,
   showReadingHistory = false,
+  returningStudent = false,
   llmOptionsReady = true,
   wizardReopenSignal = 0,
   wizardDismissed,
@@ -106,6 +110,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
   needsModelSetup?: boolean;
   minimalHome?: boolean;
   showReadingHistory?: boolean;
+  returningStudent?: boolean;
   llmOptionsReady?: boolean;
   wizardReopenSignal?: number;
   wizardDismissed?: boolean;
@@ -114,6 +119,10 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
   onModelReady?: () => void;
 } = {}) {
   const { t } = useTranslation();
+  const { mounted: identityMounted, preferredName, savePreferredName } = useScholarIdentity();
+  const [namingOpen, setNamingOpen] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const personalGreeting = resolveScholarGreeting(preferredName, t);
   const [localDismissedSignal, setLocalDismissedSignal] = useState<number | null>(null);
   const [localReopenSignal, setLocalReopenSignal] = useState(0);
   const [nonChatBoot] = useState(() => getStartupViewMode() !== "chat");
@@ -149,7 +158,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
           }}
           onDismiss={handleDismiss}
         />
-      ) : needsModelSetup && dismissed ? (
+      ) : needsModelSetup && dismissed && !returningStudent ? (
         <>
           <div
             data-testid="dismissed-model-setup-strip"
@@ -178,14 +187,87 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
           />
           <QuickstartSamplePackCard variant="chat" />
         </>
-      ) : minimalHome ? (
+      ) : minimalHome || returningStudent ? (
         <div className="mx-auto w-full max-w-[960px] px-6 pt-[var(--dt-space-xl)] pb-[var(--dt-space-sm)] lg:pr-56">
-          <h1
-            id="learning-start-title"
-            className="font-serif text-[clamp(26px,3vw,32px)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--foreground)]"
-          >
-            {t("Start with a book")}
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <h1
+              id="learning-start-title"
+              className="font-serif text-[clamp(26px,3vw,32px)] font-semibold leading-snug text-foreground"
+            >
+              {personalGreeting ?? t(returningStudent ? "study.homeTitle" : "Start with a book")}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              {identityMounted && !preferredName && !namingOpen && (
+                <button
+                  type="button"
+                  data-testid="home-set-name-trigger"
+                  onClick={() => {
+                    setNameDraft("");
+                    setNamingOpen(true);
+                  }}
+                  className="inline-flex min-h-8 items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs text-[var(--muted-foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+                >
+                  {t("greeting.askHowToCallYou", {
+                    defaultValue: "What should Lucern call you?",
+                  })}
+                </button>
+              )}
+              {namingOpen && (
+                <form
+                  className="inline-flex items-center gap-1.5"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    savePreferredName(nameDraft);
+                    setNamingOpen(false);
+                  }}
+                >
+                  <input
+                    type="text"
+                    autoFocus
+                    maxLength={48}
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setNamingOpen(false);
+                    }}
+                    data-testid="home-set-name-input"
+                    aria-label={t("greeting.askHowToCallYou", {
+                      defaultValue: "What should Lucern call you?",
+                    })}
+                    placeholder={t("profile.nicknamePlaceholder", {
+                      defaultValue: "e.g. Alex, Ada",
+                    })}
+                    className="h-8 w-36 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs text-[var(--foreground)] outline-none focus:border-[var(--ring)]"
+                  />
+                  <button
+                    type="submit"
+                    data-testid="home-set-name-save"
+                    aria-label={t("Save")}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors hover:opacity-90"
+                  >
+                    <Check size={14} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNamingOpen(false)}
+                    aria-label={t("Cancel")}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                </form>
+              )}
+              {needsModelSetup && returningStudent && (
+                <button
+                  type="button"
+                  onClick={handleReopen}
+                  className="inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {t("study.connectModel")}
+                </button>
+              )}
+            </div>
+          </div>
           {showReadingHistory && <ContinueLearning resumeOnly />}
         </div>
       ) : (

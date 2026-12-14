@@ -5,10 +5,12 @@ import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   disperseFsrsSiblings,
+  getPracticeStudyTarget,
   remedyFsrsHardMisuse,
   scheduleFsrsBreak,
   undoFsrsHardMisuse,
   updateFsrsEasyDays,
+  updatePracticeStudyTarget,
   type FsrsOperationResponse,
   type PersonalizedFsrsProfile,
 } from "@/lib/practice-api";
@@ -91,6 +93,12 @@ export function FsrsAdvancedSchedulingPanel({
   const [undoneBatchId, setUndoneBatchId] = useState<string | null>(null);
   const [remedyStatus, setRemedyStatus] = useState("");
   const [remedyError, setRemedyError] = useState("");
+  const [targetRetentionState, setTargetRetentionState] = useState<{
+    workspace: string;
+    value: number;
+  } | null>(null);
+  const [maintenanceStatus, setMaintenanceStatus] = useState("");
+  const [maintenanceError, setMaintenanceError] = useState("");
 
   useEffect(() => {
     setWeights(parseWeekdayWeights(profile));
@@ -274,12 +282,66 @@ export function FsrsAdvancedSchedulingPanel({
     }
   }
 
+  const scopeKey = workspaceId ?? "";
+  const targetRetention =
+    targetRetentionState?.workspace === scopeKey ? targetRetentionState.value : null;
+
+  async function syncStudyTargetRetention() {
+    try {
+      const target = await getPracticeStudyTarget(workspaceId);
+      const raw = (target as { desired_retention?: unknown } | null | undefined)?.desired_retention;
+      if (typeof raw === "number" && Number.isFinite(raw)) {
+        setTargetRetentionState({ workspace: scopeKey, value: raw });
+      }
+    } catch {
+      // Non-blocking: default assumes standard 90% retention
+    }
+  }
+
+  async function toggleLowMaintenanceMode(enable: boolean) {
+    if (busyAction) return;
+    setBusyAction("low-maintenance");
+    setMaintenanceError("");
+    try {
+      if (enable) {
+        await updatePracticeStudyTarget(
+          { desired_retention: 0.75, new_cards_per_day: 0, exam_date: "" },
+          workspaceId,
+        );
+        setTargetRetentionState({ workspace: scopeKey, value: 0.75 });
+        setMaintenanceStatus(t("closedLoop.lowMaintenanceEnabledNotice"));
+      } else {
+        await updatePracticeStudyTarget(
+          { desired_retention: 0.9, new_cards_per_day: 15 },
+          workspaceId,
+        );
+        setTargetRetentionState({ workspace: scopeKey, value: 0.9 });
+        setMaintenanceStatus(t("closedLoop.lowMaintenanceRestoredNotice"));
+      }
+      onProfileChanged?.();
+    } catch (err) {
+      setMaintenanceError(
+        err instanceof Error ? err.message : t("closedLoop.lowMaintenanceActionFailed"),
+      );
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  const isLowMaintenanceActive = typeof targetRetention === "number" && targetRetention <= 0.78;
+
   return (
     <div className="border-t border-border px-5 py-3">
       <details
         data-testid="fsrs-advanced-scheduling-drawer"
         open={open}
-        onToggle={e => setOpen(e.currentTarget.open)}
+        onToggle={e => {
+          const nextOpen = e.currentTarget.open;
+          setOpen(nextOpen);
+          if (nextOpen && targetRetention === null) {
+            void syncStudyTargetRetention();
+          }
+        }}
         className="group/fsrs rounded-xl border border-border bg-card"
       >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
@@ -541,6 +603,35 @@ export function FsrsAdvancedSchedulingPanel({
               </div>
             </div>
           )}
+
+          {/* 5. Post-Exam Low-Maintenance Mode (90% <-> 75%) */}
+          <div
+            data-testid="fsrs-low-maintenance-section"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background p-3"
+          >
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="font-semibold text-foreground">{t("fsrsAdvanced.lowMaintenanceTitle")}</div>
+              <div className="text-muted-foreground">
+                {maintenanceStatus || t("fsrsAdvanced.lowMaintenanceHint")}
+              </div>
+              {maintenanceError && (
+                <div role="alert" className="text-destructive">
+                  {maintenanceError}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              data-testid="fsrs-low-maintenance-toggle-btn"
+              disabled={busyAction !== null}
+              onClick={() => void toggleLowMaintenanceMode(!isLowMaintenanceActive)}
+              className="shrink-0 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+            >
+              {isLowMaintenanceActive
+                ? t("closedLoop.lowMaintenanceRestoreBtn")
+                : t("closedLoop.lowMaintenanceEnterBtn")}
+            </button>
+          </div>
         </div>
         )}
       </details>

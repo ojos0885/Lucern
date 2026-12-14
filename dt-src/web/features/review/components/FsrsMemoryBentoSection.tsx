@@ -406,14 +406,14 @@ export function FsrsMemoryBentoSection({
           data-testid="bento-forecast-30d"
           className="flex min-w-0 flex-col justify-between rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-[var(--foreground)]">
                 {t("reviewBento.forecast.title", {
                   defaultValue: "30-Day Review Load",
                 })}
               </h3>
-              <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
+              <p className="mt-0.5 truncate text-[12px] text-[var(--muted-foreground)]">
                 {forecastModel.active
                   ? t("reviewBento.forecast.hoverReadout", {
                       defaultValue: "{{date}}: {{mature}} steady · {{consolidating}} consolidating",
@@ -427,7 +427,7 @@ export function FsrsMemoryBentoSection({
               </p>
             </div>
 
-            <div className="flex items-center gap-3 text-[12px] text-[var(--muted-foreground)]">
+            <div className="flex shrink-0 items-center gap-3 text-[12px] text-[var(--muted-foreground)]">
               <span className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
@@ -642,14 +642,14 @@ export function FsrsMemoryBentoSection({
           data-testid="bento-retention-12w"
           className="flex min-w-0 flex-col justify-between rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-[var(--foreground)]">
                 {t("reviewBento.retention.title", {
                   defaultValue: "12-Week Real Recall",
                 })}
               </h3>
-              <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
+              <p className="mt-0.5 truncate text-[12px] text-[var(--muted-foreground)]">
                 {retentionModel.active
                   ? t("reviewBento.retention.hoverReadout", {
                       defaultValue: "Week of {{week}}: {{pct}} ({{hits}}/{{samples}})",
@@ -669,7 +669,7 @@ export function FsrsMemoryBentoSection({
 
             <span
               data-testid="retention-target-badge"
-              className="inline-flex items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#9a5700]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#9a5700]"
             >
               {t("reviewBento.retention.targetLabel", {
                 defaultValue: "Target {{pct}}%",
@@ -802,14 +802,14 @@ export function FsrsMemoryBentoSection({
           data-testid="bento-hourly-accuracy"
           className="flex min-w-0 flex-col justify-between rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-[var(--foreground)]">
                 {t("reviewBento.hourly.title", {
                   defaultValue: "24-Hour Recall Accuracy",
                 })}
               </h3>
-              <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
+              <p className="mt-0.5 truncate text-[12px] text-[var(--muted-foreground)]">
                 {hourlyModel.active
                   ? t("reviewBento.hourly.hoverReadout", {
                       defaultValue: "{{hour}}: {{pct}} ({{hits}}/{{samples}})",
@@ -830,7 +830,7 @@ export function FsrsMemoryBentoSection({
             {data.peak_hour !== null ? (
               <span
                 data-testid="hourly-peak-badge"
-                className="inline-flex items-center rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#1e6f43]"
+                className="inline-flex shrink-0 items-center rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[#1e6f43]"
               >
                 {t("reviewBento.hourly.peakBadge", {
                   defaultValue: "Best hour {{hour}}",

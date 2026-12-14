@@ -61,6 +61,36 @@ SKIP_POSTERIOR = 0.12
 
 
 _M0_MICRO_PACK_CACHE: dict[str, dict[str, Any] | None] = {}
+_REGISTERED_M0_PACK_ROOTS: list[Path] = []
+_BUILTIN_M0_PACK_DIR = Path(__file__).resolve().parent / "atlas" / "m0_micro_packs"
+
+
+def clear_m0_micro_pack_cache() -> None:
+    """Clear the cached M0 micro-pack payloads."""
+    _M0_MICRO_PACK_CACHE.clear()
+
+
+def register_m0_pack_root(pack_root: str | Path, *, prepend: bool = True) -> Path:
+    """Register an additional ``m0_micro_packs`` directory and clear the M0 cache."""
+    resolved = Path(pack_root).resolve()
+    if resolved in _REGISTERED_M0_PACK_ROOTS:
+        _REGISTERED_M0_PACK_ROOTS.remove(resolved)
+    if prepend:
+        _REGISTERED_M0_PACK_ROOTS.insert(0, resolved)
+    else:
+        _REGISTERED_M0_PACK_ROOTS.append(resolved)
+    clear_m0_micro_pack_cache()
+    return resolved
+
+
+def unregister_m0_pack_root(pack_root: str | Path) -> bool:
+    """Unregister a mounted ``m0_micro_packs`` directory and clear the M0 cache."""
+    resolved = Path(pack_root).resolve()
+    if resolved in _REGISTERED_M0_PACK_ROOTS:
+        _REGISTERED_M0_PACK_ROOTS.remove(resolved)
+        clear_m0_micro_pack_cache()
+        return True
+    return False
 
 
 def load_m0_micro_pack(subject_id: str) -> dict[str, Any] | None:
@@ -70,13 +100,13 @@ def load_m0_micro_pack(subject_id: str) -> dict[str, Any] | None:
         return None
     if clean_sid in _M0_MICRO_PACK_CACHE:
         return _M0_MICRO_PACK_CACHE[clean_sid]
-    pack_path = (
-        Path(__file__).resolve().parent
-        / "atlas"
-        / "m0_micro_packs"
-        / f"{clean_sid}_m0_6pack.json"
-    )
-    if not pack_path.is_file():
+    pack_path: Path | None = None
+    for root in (*_REGISTERED_M0_PACK_ROOTS, _BUILTIN_M0_PACK_DIR):
+        cand = root / f"{clean_sid}_m0_6pack.json"
+        if cand.is_file():
+            pack_path = cand
+            break
+    if pack_path is None:
         _M0_MICRO_PACK_CACHE[clean_sid] = None
         return None
     try:

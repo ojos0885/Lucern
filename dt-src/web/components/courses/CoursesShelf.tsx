@@ -1,280 +1,367 @@
-"use client";
+'use client'
 
-import { PageHeader, pageGridClass } from '@/components/layout/FeaturePage'
-import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import {
   Archive,
+  ArchiveRestore,
   ArrowRight,
-  BookOpen,
+  ChevronDown,
   CircleAlert,
-  Layers,
-  MessagesSquare,
   Plus,
-} from "lucide-react";
-import { useTranslation } from "react-i18next";
-import CourseDialog from "@/components/courses/CourseDialog";
-import { createCourse, listCourses, type StudyCourse } from "@/lib/courses-api";
-import { formatRelativeTime } from "@/lib/relative-time";
-import { listAllSessions, type SessionSummary } from "@/lib/session-api";
+  Undo2,
+} from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { PageHeader, pageActionClass } from '@/components/layout/FeaturePage'
+import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspaceId'
+import { useRecoveryPrincipal } from '@/hooks/useRecoveryPrincipal'
+import { createCourse, listCourses, updateCourse, type StudyCourse } from '@/lib/courses-api'
+import { studyRoute } from '@/lib/learning-routes'
+import { scopedUrl } from '@/lib/workspace-scope'
+import { formatRelativeTime } from '@/lib/relative-time'
+import { listAllSessions, type SessionSummary } from '@/lib/session-api'
+import { recentCourse } from '@/features/course-study/pointer'
 
-/**
- * The course library — every subject the learner is carrying.
- *
- * Each card reports what the course actually holds rather than only its name.
- * A course with nothing attached is the one thing worth noticing from here, and
- * a shelf of identical name-only tiles hides exactly that. The counts come from
- * data this page already has (the course's own reference set, plus the session
- * list), so the shelf costs two requests no matter how many courses there are —
- * the deeper per-course state lives one click in, where it is one aggregate
- * instead of N.
- *
- * The last cell is always "new course". Keeping the only entry point inside the
- * grid lets it grow with the shelf instead of stranding an empty right-hand
- * third beside a lone toolbar button.
- */
+const CourseDialog = dynamic(() => import('./CourseDialog'), { ssr: false })
+const ShelfProgress = dynamic(() => import('@/features/course-study/ShelfProgress'), { ssr: false })
+
+type Change = { course: StudyCourse; undone: boolean; focus: boolean }
+const action =
+  'inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait'
+
 export default function CoursesShelf() {
-  const { t, i18n } = useTranslation();
-  const [courses, setCourses] = useState<StudyCourse[]>([]);
-  const [sessions, setSessions] = useState<SessionSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const workspaceId = useActiveWorkspaceId()
+  const owner = useRecoveryPrincipal()
+  return (
+    <Shelf
+      key={JSON.stringify([workspaceId, owner])}
+      workspaceId={workspaceId}
+      recent={owner ? recentCourse(owner, workspaceId, 'all') : null}
+    />
+  )
+}
+
+// The ordinary reference list includes notebooks, workspaces and paths.
+// It cannot answer how many originals are available to read or practice.
+// Fetch one answer-free overview only for the course in focus.
+function Shelf({ workspaceId, recent }: { workspaceId: string; recent: string | null }) {
+  const { t, i18n } = useTranslation()
+  const [courses, setCourses] = useState<StudyCourse[]>()
+  const [sessions, setSessions] = useState<SessionSummary[] | null>([])
+  const [loadError, setError] = useState<string | null>(null)
+  const [version, reload] = useState(0)
+  const [creating, setCreating] = useState(false)
+  const [open, expand] = useState<string | null>(recent)
+  const [moving, setMoving] = useState('')
+  const [failed, fail] = useState(false)
+  const [change, confirm] = useState<Change>()
+  const buttons = useRef(new Map<string, HTMLButtonElement>())
+  const undo = useRef<HTMLButtonElement>(null)
+  const saved = useRef<HTMLDetailsElement>(null)
+  const saving = useRef(false)
 
   useEffect(() => {
-    let cancelled = false;
-    void Promise.all([
-      listCourses({ force: true }),
-      listAllSessions({ force: true }),
-    ])
-      .then(([nextCourses, nextSessions]) => {
-        if (cancelled) return;
-        setCourses(nextCourses);
-        setSessions(nextSessions);
+    let current = true
+    void listCourses({ force: true })
+      .then(data => {
+        if (current) setCourses(data)
       })
       .catch((error: unknown) => {
-        if (cancelled) return;
-        setLoadError(error instanceof Error ? error.message : "");
+        if (current) setError(error instanceof Error ? error.message : '')
       })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    // Missing conversation metadata must never masquerade as a lost library.
+    void listAllSessions({ force: true })
+      .then(rows => {
+        if (current) setSessions(rows)
+      })
+      .catch(() => {
+        if (current) setSessions(null)
+      })
     return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // A finished term should stop competing for attention without disappearing —
-  // its material, questions and paths are all still there.
-  const [active, archived] = useMemo(() => {
-    const live: StudyCourse[] = [];
-    const putAway: StudyCourse[] = [];
-    for (const course of courses) {
-      (course.status === "archived" ? putAway : live).push(course);
+      current = false
     }
-    return [live, putAway] as const;
-  }, [courses]);
+  }, [version])
 
-  const counts = useMemo(() => {
-    const result = new Map<string, number>();
-    for (const session of sessions) {
-      if (
-        session.preferences?.archived ||
-        session.preferences?.parent_session_id
-      )
-        continue;
-      const courseId = session.preferences?.course_id;
-      if (courseId) result.set(courseId, (result.get(courseId) ?? 0) + 1);
+  const conversations = useMemo(() => {
+    const result = new Map<string, { count: number; at: number }>()
+    for (const row of sessions ?? []) {
+      const pref = row.preferences
+      const id = pref?.course_id
+      if (!pref || !id || pref.archived || pref.parent_session_id) continue
+      const { count, at } = result.get(id) ?? { count: 0, at: 0 }
+      result.set(id, { count: count + 1, at: Math.max(at, Number(row.updated_at ?? 0)) })
     }
-    return result;
-  }, [sessions]);
+    return result
+  }, [sessions])
 
-  // When each course was last touched. A shelf is read to decide what to pick
-  // up, and "three days ago" answers that faster than any count.
-  const lastActive = useMemo(() => {
-    const result = new Map<string, number>();
-    for (const session of sessions) {
-      const courseId = session.preferences?.course_id;
-      if (!courseId) continue;
-      const at = Number(session.updated_at ?? 0);
-      if (at > (result.get(courseId) ?? 0)) result.set(courseId, at);
+  useEffect(() => {
+    if (!change?.focus) return
+    if (!change.undone) {
+      undo.current?.focus()
+      return
     }
-    return result;
-  }, [sessions]);
+    if (change.course.status === 'archived' && saved.current) saved.current.open = true
+    buttons.current.get(change.course.id)?.focus()
+  }, [change])
 
-  const saveCourse = useCallback(
-    async (input: {
-      name: string;
-      description: string;
-      color: string;
-      default_capability: string;
-      default_persona: string;
-    }) => {
-      const course = await createCourse(input);
-      setCourses((previous) => [...previous, course]);
-    },
-    [],
-  );
+  async function move(course: StudyCourse, undone = false) {
+    if (saving.current) return
+    const trigger = document.activeElement
+    saving.current = true
+    setMoving(course.id)
+    fail(false)
+    const status = course.status === 'archived' ? 'active' : 'archived'
+    try {
+      const result = await updateCourse(course.id, { status })
+      if (result.id !== course.id || result.status !== status)
+        throw new Error('Course status not confirmed')
+      setCourses(rows => rows?.map(row => (row.id === course.id ? result : row)))
+      if (status === 'active') expand(course.id)
+      confirm({ course: result, undone, focus: document.activeElement === trigger })
+    } catch {
+      fail(true)
+    } finally {
+      saving.current = false
+      setMoving('')
+    }
+  }
+
+  const active = (courses ?? []).filter(course => course.status !== 'archived')
+  const archived = (courses ?? []).filter(course => course.status === 'archived')
+  function entry(course: StudyCourse) {
+    const isArchived = course.status === 'archived'
+    const peek = !isArchived && open === course.id
+    const title = course.name
+    const session = conversations.get(course.id)
+    const units = course.syllabus ?? []
+    const details = scopedUrl('/courses/' + encodeURIComponent(course.id), workspaceId)
+    const panel = 'progress-' + course.id
+    const StatusIcon = isArchived ? ArchiveRestore : Archive
+    return (
+      <li key={course.id} data-course-row={course.id} className="min-w-0 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <div className="min-w-0 flex-1 basis-60">
+            <h3 className="text-base font-semibold leading-relaxed">
+              <Link
+                prefetch={false}
+                href={details}
+                className="inline-flex min-h-11 max-w-full items-center gap-3 rounded-md hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span
+                  aria-hidden
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: course.color }}
+                />
+                <span className="min-w-0 break-words">{title}</span>
+              </Link>
+            </h3>
+            <div className="mb-1 ml-5 flex flex-wrap gap-x-4 gap-y-1 text-sm leading-relaxed text-muted-foreground">
+              {course.description && (
+                <span className="line-clamp-2 max-w-prose break-words">{course.description}</span>
+              )}
+              {units.length > 0 && (
+                <span className="tabular-nums">
+                  {t('study.shelfCovered', {
+                    n: units.filter(u => u.covered).length,
+                    total: units.length,
+                  })}
+                </span>
+              )}
+              {!!course.resources.length && (
+                <span>{t('study.shelfRefs', { n: course.resources.length })}</span>
+              )}
+              {session && (
+                <span>
+                  {t('study.shelfChats', { n: session.count })}
+                  {session.at > 0 && ' · ' + formatRelativeTime(session.at, i18n.language)}
+                </span>
+              )}
+              {isArchived && course.archived_at > 0 && (
+                <span>
+                  {t('Archived')} · {formatRelativeTime(course.archived_at, i18n.language)}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex max-w-full flex-wrap items-center gap-1">
+            {!isArchived && (
+              <>
+                <Link
+                  href={studyRoute(course.id, workspaceId)}
+                  prefetch={false}
+                  className={action + ' text-primary'}
+                  aria-label={t('study.shelfOpen', { title })}
+                >
+                  {t('study.enter')}
+                  <ArrowRight size={15} aria-hidden />
+                </Link>
+                <button
+                  type="button"
+                  className={action}
+                  aria-expanded={peek}
+                  aria-controls={panel}
+                  aria-label={t('study.shelfShow', { title })}
+                  onClick={() => expand(peek ? null : course.id)}
+                >
+                  {t('study.shelfProgress')}
+                  <ChevronDown aria-hidden className={peek ? 'rotate-180' : ''} size={15} />
+                </button>
+              </>
+            )}
+            <button
+              className={action}
+              type="button"
+              ref={node => {
+                if (node) buttons.current.set(course.id, node)
+                else buttons.current.delete(course.id)
+              }}
+              aria-disabled={!!moving}
+              aria-label={t(isArchived ? 'study.shelfRestore' : 'study.shelfArchive', { title })}
+              onClick={() => void move(course)}
+            >
+              <StatusIcon aria-hidden size={15} />
+              {moving === course.id
+                ? t('study.saving')
+                : t(isArchived ? 'study.shelfBringBack' : 'Archive')}
+            </button>
+          </div>
+        </div>
+        {!isArchived && (
+          <div id={panel} hidden={!peek} className="mb-1 mt-1 rounded-lg bg-muted/50 px-4 py-2">
+            {peek && <ShelfProgress courseId={course.id} />}
+          </div>
+        )}
+      </li>
+    )
+  }
 
   return (
     <section aria-labelledby="courses-shelf-title">
       <PageHeader
         titleId="courses-shelf-title"
-        title={t("My courses")}
-        description={t("One subject's material, paths, notes and conversations, all in one place.")}
-      />
-
-      {loading ? (
-        <div className={pageGridClass(3)}>
-          {[0, 1, 2].map((item) => (
-            <div
-              key={item}
-              className="h-32 animate-pulse rounded-xl border border-[var(--border)] bg-[var(--card)]"
-            />
-          ))}
-        </div>
-      ) : loadError !== null ? (
-        <div
-          role="alert"
-          className="flex min-h-32 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-[12.5px] text-[var(--muted-foreground)]"
-        >
-          <CircleAlert size={16} strokeWidth={1.8} aria-hidden />
-          <span>
-            <span className="block font-medium text-[var(--foreground)]">
-              {t("Courses could not load")}
-            </span>
-            <span className="mt-1 block leading-relaxed">
-              {loadError || t("Courses could not load")}
-            </span>
-          </span>
-        </div>
-      ) : (
-        <div className={pageGridClass(3)}>
-          {active.map((course) => (
-            <Link
-              key={course.id}
-              href={`/courses/${course.id}`}
-              className="group flex min-h-32 flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_6px_20px_-12px_rgba(0,0,0,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+        title={t('My courses')}
+        description={t('study.shelfHint')}
+        action={
+          courses && (
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              className={pageActionClass(courses.length ? 'secondary' : 'primary') + ' min-h-11'}
             >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="flex min-w-0 items-center gap-2 font-serif text-[16px] font-semibold text-[var(--foreground)]">
-                  <span
-                    aria-hidden
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: course.color }}
-                  />
-                  <span className="truncate">{course.name}</span>
-                </h3>
-                <ArrowRight
-                  size={15}
-                  className="mt-0.5 shrink-0 text-muted-foreground/45 transition-transform group-hover:translate-x-0.5"
-                />
-              </div>
-              <p className="mt-1 line-clamp-2 flex-1 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
-                {course.description || t("A focused home for this subject.")}
-              </p>
-              {course.resources.length === 0 ? (
-                <p className="mt-3 text-[10.5px] text-muted-foreground/75">
-                  {t("Nothing attached yet")}
-                </p>
-              ) : (
-                <div className="mt-3 flex items-center gap-3 text-[10.5px] text-muted-foreground/75">
-                  <span
-                    className="inline-flex items-center gap-1"
-                  >
-                    <Layers size={11} strokeWidth={1.8} />
-                    {t("Materials")}
-                    {course.resources.length}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1"
-                  >
-                    <MessagesSquare size={11} strokeWidth={1.8} />
-                    {t("Conversations")}
-                    {counts.get(course.id) ?? 0}
-                  </span>
-                  {lastActive.has(course.id) ? (
-                    <span className="ml-auto">
-                      {formatRelativeTime(
-                        lastActive.get(course.id) ?? 0,
-                        i18n.language,
-                      )}
-                    </span>
-                  ) : null}
-                </div>
-              )}
-            </Link>
-          ))}
-
+              <Plus aria-hidden size={16} />
+              {t(courses.length ? 'New course' : 'Create your first course')}
+            </button>
+          )
+        }
+      />
+      {loadError !== null ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+          <CircleAlert size={18} aria-hidden />
+          {loadError || t('Courses could not load')}
           <button
             type="button"
-            onClick={() => setDialogOpen(true)}
-            className="group flex min-h-32 flex-col items-start justify-center gap-2 rounded-xl border border-dashed border-[var(--border)] bg-card/40 p-4 text-left transition-colors hover:border-foreground/25 hover:bg-[var(--card)]"
+            className={action}
+            onClick={() => {
+              setError(null)
+              reload(n => n + 1)
+            }}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
-              {courses.length === 0 ? (
-                <BookOpen size={14} strokeWidth={1.7} />
-              ) : (
-                <Plus size={14} strokeWidth={1.8} />
-              )}
-            </span>
-            <span className="text-[13px] font-medium text-[var(--foreground)]">
-              {courses.length === 0
-                ? t("Create your first course")
-                : t("New course")}
-            </span>
-            <span className="text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-              {courses.length === 0
-                ? t(
-                    "Start with a subject such as Operating Systems or Network Security.",
-                  )
-                : t("Attach its textbook, then let DeepTutor plan from there.")}
-            </span>
+            {t('Retry')}
           </button>
         </div>
-      )}
-
-      {archived.length > 0 ? (
-        <details className="mt-4">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[12px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
-            <Archive size={13} strokeWidth={1.7} />
-            {t("Archived courses")}
-            <span className="text-[11px] text-muted-foreground/70">
-              {archived.length}
-            </span>
-          </summary>
-          <ul className="mt-2 space-y-0.5">
-            {archived.map((course) => (
-              <li key={course.id}>
-                <Link
-                  href={`/courses/${course.id}`}
-                  className="flex items-baseline gap-2 rounded-lg px-2.5 py-1.5 transition-colors hover:bg-muted/40"
+      ) : !courses ? (
+        <p role="status" className="py-5 text-sm">
+          {t('Loading...')}
+        </p>
+      ) : (
+        <>
+          {!sessions && (
+            <p role="status" className="my-2 text-sm text-muted-foreground">
+              {t('study.shelfChatsUnavailable')}
+            </p>
+          )}
+          {failed && (
+            <p role="alert" className="mb-2 text-sm">
+              {t('study.shelfFailed')}
+              <button
+                type="button"
+                className={action}
+                onClick={() => {
+                  fail(false)
+                  confirm(undefined)
+                  setCourses(undefined)
+                  reload(n => n + 1)
+                }}
+              >
+                {t('study.shelfReload')}
+              </button>
+            </p>
+          )}
+          {change && (
+            <div
+              className="mb-4 flex flex-wrap items-center justify-between gap-x-3 rounded-lg bg-muted px-4 text-sm"
+              data-course-move=""
+            >
+              <p role="status" className="min-w-0 flex-1 basis-48 break-words py-3">
+                {t(
+                  change.course.status === 'archived'
+                    ? 'study.shelfArchived'
+                    : 'study.shelfRestored',
+                  { title: change.course.name }
+                )}
+              </p>
+              {!change.undone && (
+                <button
+                  type="button"
+                  ref={undo}
+                  className={action}
+                  aria-disabled={!!moving}
+                  onClick={() => void move(change.course, true)}
                 >
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 self-center rounded-full opacity-60"
-                    style={{ backgroundColor: course.color }}
-                    aria-hidden
-                  />
-                  <span className="min-w-0 flex-1 truncate text-[12.5px] text-[var(--muted-foreground)]">
-                    {course.name}
-                  </span>
-                  {course.archived_at > 0 ? (
-                    <span className="shrink-0 text-[10.5px] text-muted-foreground/70">
-                      {formatRelativeTime(course.archived_at, i18n.language)}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-
-      <CourseDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onSave={saveCourse}
-      />
+                  <Undo2 size={15} aria-hidden />
+                  {t('Undo')}
+                </button>
+              )}
+            </div>
+          )}
+          {active.length ? (
+            <>
+              <h2 className="mb-2 text-sm font-medium text-muted-foreground">
+                {t('study.shelfActive', { n: active.length })}
+              </h2>
+              <ul className="divide-y divide-border border-y border-border">{active.map(entry)}</ul>
+            </>
+          ) : (
+            <p className="py-5 text-sm text-muted-foreground">
+              {t(archived.length ? 'study.shelfAllArchived' : 'study.shelfStart')}
+            </p>
+          )}
+          {!!archived.length && (
+            <details ref={saved} className="group mt-4">
+              <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md pr-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                <Archive size={16} aria-hidden />
+                {t('Archived courses')} {archived.length}
+                <ChevronDown aria-hidden size={15} className="group-open:rotate-180" />
+              </summary>
+              <ul className="divide-y divide-border border-y border-border">
+                {archived.map(entry)}
+              </ul>
+            </details>
+          )}
+          {creating && (
+            <CourseDialog
+              open
+              onClose={() => setCreating(false)}
+              onSave={async input => {
+                const row = await createCourse(input)
+                setCourses(items => [row, ...(items ?? [])])
+                expand(row.id)
+              }}
+            />
+          )}
+        </>
+      )}
     </section>
-  );
+  )
 }

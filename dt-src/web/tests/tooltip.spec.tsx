@@ -144,3 +144,37 @@ it("flips and clamps near viewport edges", () => {
   expect(placed.top).toBeGreaterThanOrEqual(8);
   expect(placed.left + 180).toBeLessThanOrEqual(232);
 });
+
+it("clears hover warmth when suppressed so opening a popover does not flash interior tooltips", async () => {
+  const view = render(
+    <div>
+      <Tooltip label="Trigger hint" delay={0} suppressed={false}>
+        <button type="button">Trigger</button>
+      </Tooltip>
+      <Tooltip label="Interior hint" delay={10000}>
+        <button type="button">Interior</button>
+      </Tooltip>
+    </div>,
+  );
+  const trigger = screen.getByRole("button", { name: "Trigger" }).parentElement!;
+  const interior = screen.getByRole("button", { name: "Interior" }).parentElement!;
+
+  fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+  await waitFor(() => expect(visualTooltip()).toHaveTextContent("Trigger hint"));
+
+  view.rerender(
+    <div>
+      <Tooltip label="Trigger hint" delay={0} suppressed={true}>
+        <button type="button">Trigger</button>
+      </Tooltip>
+      <Tooltip label="Interior hint" delay={10000}>
+        <button type="button">Interior</button>
+      </Tooltip>
+    </div>,
+  );
+  expect(visualTooltip()).toBeNull();
+
+  fireEvent.pointerLeave(trigger, { pointerType: "mouse" });
+  fireEvent.pointerEnter(interior, { pointerType: "mouse" });
+  expect(visualTooltip()).toBeNull();
+});

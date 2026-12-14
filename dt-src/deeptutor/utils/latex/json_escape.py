@@ -44,6 +44,9 @@ def sanitize_latex_json_escapes(text: str) -> str:
                     "transcription_latex",
                     "tex",
                     "latex",
+                    "conditionLatex",
+                    "clozeMaskLatex",
+                    "keyResultLatex",
                 }
                 start = pos + 1
                 in_inline_math = False

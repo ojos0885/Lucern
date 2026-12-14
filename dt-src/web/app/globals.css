@@ -62,11 +62,6 @@
     align-items: flex-end;
     justify-content: space-between;
   }
-  .dt-page-action,
-  [data-page-actions] > button,
-  [data-page-actions] > a,
-  [data-page-actions] > div > button,
-  [data-page-actions] > div > a { min-height: 36px; }
 }
 
 @container feature-page (min-width: 800px) {
@@ -1451,6 +1446,10 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
   border-radius: var(--dt-radius-xs);
 }
 .dt-citation-paper > mark { color: var(--dt-citation-ink); }
+::highlight(dt-reader-flash) {
+  background-color: var(--dt-color-citation-mark);
+  color: var(--dt-citation-ink);
+}
 .dt-reader-flash {
   border-radius: var(--dt-radius-xs);
   background-color: var(--dt-color-citation-mark-wash);
@@ -1972,6 +1971,35 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
   }
 }
 
+/* Three reader layouts share a single keyboard stop. Only the selected
+   diagram carries ink. The reading tabs below it are document sections. */
+.lk-seg.dt-layout-options {
+  gap: var(--dt-space-xs);
+  padding: 0 var(--dt-space-sm) 0 0;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.lk-seg.dt-layout-options [role="radio"] {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--dt-radius-md);
+  color: var(--muted-foreground);
+}
+.lk-seg.dt-layout-options [role="radio"]:hover {
+  color: var(--foreground);
+  background: var(--secondary);
+}
+.lk-seg.dt-layout-options [role="radio"][aria-checked="true"] {
+  color: var(--primary);
+  background: var(--secondary);
+  box-shadow: none;
+}
+
 .lk-slider {
   appearance: none;
   -webkit-appearance: none;
@@ -2062,12 +2090,17 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
 @media (prefers-reduced-motion: reduce) {
   .lk-seg > button,
   .lk-seg > [role="radio"],
-  .lk-seg > [role="tab"],
-  .lk-slider::-webkit-slider-thumb,
-  .lk-slider::-moz-range-thumb {
+  .lk-seg > [role="tab"] {
     transition: none;
+  }
+  .lk-seg > :is(button, [role="radio"], [role="tab"]):not(:disabled):active {
     transform: none;
   }
+  /* Vendor pseudo-elements invalidate a mixed selector list in the other engine. */
+  .lk-slider:not(:disabled)::-webkit-slider-thumb,
+  .lk-slider:not(:disabled):active::-webkit-slider-thumb { transition: none; transform: none; }
+  .lk-slider:not(:disabled)::-moz-range-thumb,
+  .lk-slider:not(:disabled):active::-moz-range-thumb { transition: none; transform: none; }
 }
 
 /* Keep the fine seam visible and reserve the wider hit target between controls. */

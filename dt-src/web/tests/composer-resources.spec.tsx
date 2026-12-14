@@ -9,6 +9,11 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import { Wand2 } from "lucide-react";
 import ComposerResources from "@/components/chat/home/ComposerResources";
+import {
+  ResourceReuseContext,
+  useResourceReusePolicy,
+} from "@/components/chat/home/ResourceReuse";
+import TextbookEntry from "@/components/chat/home/TextbookEntry";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -243,4 +248,79 @@ it("P1-02 closes direct textbook selection in one Escape and restores the actual
   fireEvent.keyDown(dialog, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(trigger).toHaveFocus();
+});
+
+it("suppresses TextbookEntry tooltip and focuses textbook search instead of ResourceReuseControl checkbox", async () => {
+  function DirectTextbookHarness() {
+    const [open, setOpen] = useState(false);
+    const textbook = useRef<HTMLButtonElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const reuse = useResourceReusePolicy("draft");
+    return (
+      <ResourceReuseContext.Provider value={reuse}>
+        <TextbookEntry
+          name=""
+          compact
+          triggerRef={textbook}
+          open={open}
+          onChoose={() => setOpen(true)}
+        />
+        <ComposerResources
+          requestedKey="knowledge"
+          directTriggerRef={textbook}
+          open={open}
+          onOpenChange={setOpen}
+          onBack={() => {}}
+          triggerRef={triggerRef}
+          panelRef={panelRef}
+          materials={() => null}
+          items={[
+            {
+              key: "knowledge",
+              label: "Knowledge",
+              group: "Reference materials",
+              icon: Wand2,
+              count: 1,
+              summary: "1 selected",
+              onClear: () => {},
+              node: (
+                <div>
+                  <input aria-label="Search" placeholder="Search" />
+                  <button type="button">Probability</button>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </ResourceReuseContext.Provider>
+    );
+  }
+
+  render(<DirectTextbookHarness />);
+  const trigger = screen.getByRole("button", { name: "Choose textbook" });
+  vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(92, 330, 120, 44),
+  );
+
+  // Trigger the Choose textbook tooltip before opening the popover.
+  fireEvent.focus(trigger);
+  await waitFor(() =>
+    expect(document.body.querySelector('[role="tooltip"].fixed')).toHaveTextContent(
+      "Choose textbook",
+    ),
+  );
+
+  fireEvent.click(trigger);
+  await screen.findByRole("dialog", { name: "Choose textbook" });
+
+  // Search box should receive initial focus, never the hidden ResourceReuseControl checkbox.
+  expect(screen.getByRole("textbox", { name: "Search" })).toHaveFocus();
+  expect(
+    screen.getByRole("checkbox", { name: "Include these resources every turn" }),
+  ).not.toHaveFocus();
+  // Neither the trigger tooltip nor the reuse toggle tooltip may appear over the opened popover.
+  expect(
+    document.body.querySelectorAll('[role="tooltip"].fixed'),
+  ).toHaveLength(0);
 });

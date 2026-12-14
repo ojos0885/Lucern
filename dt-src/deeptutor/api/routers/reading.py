@@ -3779,6 +3779,7 @@ async def upload_reading_audio_chunk_endpoint(
 
 from deeptutor.api.routers.reading_browser_sidecar_routes import router as browser_sidecar_router
 from deeptutor.api.routers.reading_general_ext_routes import router as general_ext_router
+from deeptutor.api.routers.reading_knowledge_sheet import router as knowledge_sheet_router
 from deeptutor.api.routers.reading_outcomes import router as outcomes_router
 from deeptutor.api.routers.reading_socratic_drill import router as socratic_drill_router
 
@@ -3787,5 +3788,6 @@ router.include_router(symbol_glossary_router)
 router.include_router(browser_sidecar_router)
 router.include_router(outcomes_router)
 router.include_router(socratic_drill_router)
+router.include_router(knowledge_sheet_router)
 
 __all__ = ["MAX_MATERIAL_BYTES", "router"]

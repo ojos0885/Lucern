@@ -2,7 +2,6 @@
 
 import { PageContainer } from '@/components/layout/FeaturePage'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { hydrateDesktopShellBridge } from '@/lib/studio-chrome'
 import { browserStorage } from '@/shared/storage'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -19,6 +18,7 @@ import {
   NavigationHistoryButtons,
 } from '@/components/layout/NavigationHistoryButtons'
 import { registerNavigationGuard } from '@/lib/navigation-history'
+import { hydrateDesktopShellBridge } from '@/lib/studio-chrome'
 import Modal from '@/components/common/Modal'
 import { useSettings } from '@/features/settings/store/SettingsStore'
 import { useSettingsAccess } from '@/features/settings/navigation/SettingsAccessProvider'
@@ -56,6 +56,7 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
   const content = useRef<HTMLDivElement>(null)
   const priorPath = useRef(pathname)
   const pendingLeaveRef = useRef<(() => void) | null>(null)
+
   const section = pathname.split('/')[2] || 'general'
   const canonicalKey = resolveSettingsKey(section)
   const activeLeaf = visibleSettingsPages(access).find(item => item.key === canonicalKey)

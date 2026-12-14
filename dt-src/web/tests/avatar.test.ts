@@ -5,8 +5,12 @@ import {
   AVATAR_COLOR_NAMES,
   AVATAR_COLORS,
   AVATAR_ICON_NAMES,
+  extractSealMonogram,
   fallbackAvatarFor,
   parseAvatarMarker,
+  SEAL_COLOR_NAMES,
+  WATERCOLOR_AVATAR_IDS,
+  watercolorAvatarSrc,
 } from "../lib/avatar";
 
 test("icon and color tables are well-formed", () => {
@@ -107,4 +111,31 @@ test("parseAvatarMarker degrades everything else to the fallback", () => {
       `input: ${String(input)}`,
     );
   }
+});
+
+test("parseAvatarMarker classifies watercolor, seal, and local-img markers", () => {
+  assert.equal(WATERCOLOR_AVATAR_IDS.length, 8);
+  assert.equal(SEAL_COLOR_NAMES.length, 6);
+  assert.deepEqual(parseAvatarMarker("watercolor:owl"), {
+    kind: "watercolor",
+    preset: "owl",
+  });
+  assert.equal(watercolorAvatarSrc("lantern"), "/avatars/watercolor/lantern.webp");
+  assert.deepEqual(parseAvatarMarker("watercolor:not-real"), { kind: "fallback" });
+
+  assert.deepEqual(parseAvatarMarker("seal:cinnabar"), {
+    kind: "seal",
+    color: "cinnabar",
+  });
+  assert.deepEqual(parseAvatarMarker("seal:neon"), { kind: "fallback" });
+
+  assert.deepEqual(parseAvatarMarker("local-img:abc123"), {
+    kind: "local-image",
+    version: "abc123",
+  });
+  assert.deepEqual(parseAvatarMarker("local-img:../bad"), { kind: "fallback" });
+
+  assert.equal(extractSealMonogram("阿明"), "阿");
+  assert.equal(extractSealMonogram("ada"), "A");
+  assert.equal(extractSealMonogram(""), "澄");
 });

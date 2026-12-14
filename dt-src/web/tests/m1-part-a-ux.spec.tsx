@@ -139,7 +139,9 @@ describe("M1 Part A — /profile Scholar Profile, StudioAccountMenu, LocalVoiceP
     expect(screen.getByTestId("profile-avatar-studio")).toBeInTheDocument();
     expect(screen.getByTestId("profile-mastery-overview")).toBeInTheDocument();
     expect(screen.getByTestId("profile-data-sovereignty")).toBeInTheDocument();
-    expect(screen.getByTestId("profile-local-switcher-slot")).toBeInTheDocument();
+    expect(screen.getByTestId("profile-learning-prefs")).toBeInTheDocument();
+    expect(screen.getByTestId("profile-watercolor-owl")).toBeInTheDocument();
+    expect(screen.getByTestId("profile-seal-cinnabar")).toBeInTheDocument();
     expect(screen.getByTestId("profile-manage-backups-link")).toHaveAttribute(
       "href",
       "/settings/data",
@@ -195,7 +197,7 @@ describe("M1 Part A — /profile Scholar Profile, StudioAccountMenu, LocalVoiceP
     await screen.findByTestId("profile-auth-session-card");
     expect(screen.getByTestId("profile-display-name")).toHaveTextContent("alice");
     expect(screen.getByTestId("profile-mastery-overview")).toHaveTextContent("1 active learning paths");
-    expect(screen.queryByTestId("profile-local-switcher-slot")).toBeNull();
+    expect(screen.getByTestId("profile-learning-prefs")).toBeInTheDocument();
   });
 
   it("portals StudioAccountMenu to document.body outside clipped .dt-studio-rail with /profile first and zero /settings link", async () => {

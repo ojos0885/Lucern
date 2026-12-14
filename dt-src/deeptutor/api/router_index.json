@@ -1,5 +1,5 @@
 {
-  "fingerprint": "cf7d7928a9629dfdf01b5d51453873b21bf0748321b58723e4f854246453a92f",
+  "fingerprint": "e1d121cc56fba682e0f60b1adaa1ee3643ebe35c6fd9e26119410547a988d3ba",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -1810,6 +1810,48 @@
         ]
       }
     ],
+    "deeptutor.api.routers.mastery_packs:router": [
+      {
+        "path": "/catalog",
+        "name": "list_atlas_packs_catalog_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{subject_id}/install",
+        "name": "install_atlas_pack_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/tasks/{task_id}",
+        "name": "get_atlas_pack_task_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/tasks/{task_id}/cancel",
+        "name": "cancel_atlas_pack_task_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{subject_id}",
+        "name": "uninstall_atlas_pack_endpoint",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      }
+    ],
     "deeptutor.api.routers.file_library:router": [
       {
         "path": "/",
@@ -3256,6 +3298,94 @@
       {
         "path": "/socratic-drills/{drill_id}/opt-in-memory",
         "name": "opt_in_socratic_drill_memory_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/stream",
+        "name": "stream_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets",
+        "name": "list_material_knowledge_sheets_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/figure-crop",
+        "name": "get_knowledge_sheet_figure_crop_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}",
+        "name": "get_material_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/knowledge-sheets/{deck_id}",
+        "name": "get_knowledge_sheet_by_id_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}",
+        "name": "delete_material_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/overrides",
+        "name": "patch_material_knowledge_sheet_overrides_endpoint",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback",
+        "name": "rollback_material_knowledge_sheet_snapshot_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch",
+        "name": "expand_material_knowledge_sheet_branch_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards",
+        "name": "stage_material_knowledge_sheet_cards_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome",
+        "name": "save_material_knowledge_sheet_outcome_endpoint",
         "kind": "http",
         "methods": [
           "POST"
@@ -7023,6 +7153,182 @@
       }
     ],
     "deeptutor.api.routers.courses:router": [
+      {
+        "path": "/{course_id}/study",
+        "name": "get_course_study",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{course_id}/study",
+        "name": "put_course_study",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/consult",
+        "name": "consult_course_materials",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/notes",
+        "name": "save_course_study_note",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/outline/preview",
+        "name": "preview_course_study_outline",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/outline/confirm",
+        "name": "confirm_course_study_outline",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/papers",
+        "name": "list_study_papers",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/papers/preview",
+        "name": "analyze_study_paper",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/papers/{material_id}",
+        "name": "read_study_paper",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/papers/{material_id}",
+        "name": "review_study_paper",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts",
+        "name": "start_study_attempt",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts/{attempt_id}",
+        "name": "get_study_attempt",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts/{attempt_id}/areas/{area_id}",
+        "name": "get_study_attempt_area",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts/{attempt_id}/draft",
+        "name": "draft_study_attempt",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts/{attempt_id}/hint",
+        "name": "hint_study_attempt",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts/{attempt_id}/submit",
+        "name": "submit_study_attempt",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts/{attempt_id}/review",
+        "name": "review_study_attempt",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/attempts/{attempt_id}/leave",
+        "name": "leave_study_attempt",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/progress",
+        "name": "get_course_study_progress",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/progress",
+        "name": "put_course_study_progress",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/plan/confirm",
+        "name": "confirm_course_review_plan",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/{course_id}/study/plan/withdraw",
+        "name": "withdraw_course_review_plan",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
       {
         "path": "",
         "name": "list_courses",

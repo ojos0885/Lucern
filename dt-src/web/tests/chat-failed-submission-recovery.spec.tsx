@@ -7,6 +7,7 @@ import {
 } from "@/features/chat/ChatStateAdapter";
 import { buildVisiblePath } from "@/lib/message-branches";
 import { initI18n } from "@/i18n/init";
+import { localProfile } from "./fixtures/resolved-local-profile";
 import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
 import * as notifications from "@/lib/notifications";
 import {
@@ -291,7 +292,7 @@ function readStoredKeys() {
 }
 
 beforeEach(() => {
-  updateRecoveryPrincipal({ enabled: false, authenticated: true });
+  updateRecoveryPrincipal(localProfile);
   localStorage.clear();
   sessionStorage.clear();
   resetReadingTurnState();
@@ -308,6 +309,24 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.restoreAllMocks());
+
+it("does not claim unowned chat records or write a draft without a resolved profile", () => {
+  const record = { submissionId: "pending", content: "private", requestSnapshot: { content: "private" } };
+  const legacy = "deeptutor.failedSubmissions.owner.single-user.record.s1:pending";
+  localStorage.setItem(legacy, JSON.stringify({ ...record, savedAt: Date.now() }));
+  expect(readFailedSubmissions("s1")).toEqual([]);
+  expect(storeFailedSubmission("s1", record)).toBe("pending");
+  expect(localStorage.getItem("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s1:pending")).toBeTruthy();
+  for (const status of [null, { enabled: false, authenticated: true },
+    { ...localProfile, active_family_profile_id: "different" }]) {
+    updateRecoveryPrincipal(status);
+    expect(readFailedSubmissions("s1")).toEqual([]);
+    expect(storeFailedSubmission("s1", { ...record, submissionId: "unknown" })).toBeNull();
+  }
+  updateRecoveryPrincipal(localProfile);
+  expect(readFailedSubmissions("s1").map(row => row.submissionId)).toEqual(["pending"]);
+  expect(localStorage.getItem(legacy)).toBeTruthy();
+});
 
 it("drops account A's visible drafts and stale runner events while preserving A's recovery data", async () => {
   updateRecoveryPrincipal({ enabled: true, authenticated: true, user_id: "a" });
@@ -487,7 +506,7 @@ it("retires a moved draft's bound source as well as its visible target copy", ()
   const id = storeFailedSubmission("draft:general", { content: "Bound draft", requestSnapshot: { content: "Bound draft" } })!;
   const setItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s1:")) throw new Error("target quota");
+    if (key.startsWith("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s1:")) throw new Error("target quota");
     setItem(key, value);
   });
   expect(moveFailedSubmissions("draft:general", "s1", [id])).toEqual([id]);
@@ -505,7 +524,7 @@ it("does not erase a detectable same-ID retry advanced during retirement", () =>
   let advanced = false;
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
     setItem(key, value);
-    if (!advanced && key === "deeptutor.failedSubmissions.owner.single-user.cleared.s1:retry-id") {
+    if (!advanced && key === "deeptutor.failedSubmissions.owner.local%3Alocal-admin.cleared.s1:retry-id") {
       advanced = true;
       storeFailedSubmission("s1", { submissionId: id, content: "Pending copy",
         requestSnapshot: { content: "Pending copy" } });
@@ -1247,7 +1266,7 @@ it("falls back to localStorage text when sessionStorage is unavailable", () => {
   expect(record?.content).toBe("Keep this text");
   expect(record?.retryRequiresReview).toBe(true);
   expect(localStorage.getItem(
-    "deeptutor.failedSubmissions.owner.single-user.record.s1:" + record?.submissionId,
+    "deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s1:" + record?.submissionId,
   )).toContain("Keep this text");
 });
 
@@ -1278,7 +1297,7 @@ it("saves to localStorage when the sessionStorage getter itself throws", () => {
 });
 
 it("prunes expired records across sessions before falling back on quota", () => {
-  const staleKey = "deeptutor.failedSubmissions.owner.single-user.record.old:stale";
+  const staleKey = "deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.old:stale";
   localStorage.setItem(staleKey, JSON.stringify({
     submissionId: "stale", content: "Old attachment", capability: "chat",
     requestSnapshot: { content: "Old attachment", attachment: "A".repeat(10_000) },
@@ -1286,7 +1305,7 @@ it("prunes expired records across sessions before falling back on quota", () => 
   }));
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.") &&
+    if (key.startsWith("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.") &&
         localStorage.getItem(staleKey)) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
@@ -1337,17 +1356,17 @@ it("binds a failed draft to its server session when no destination copy fits", (
     submissionId: "draft-a", content: "Full draft", capability: "chat",
     requestSnapshot: { content: "Full draft", attachment: "A".repeat(10_000) },
   });
-  const sourceKey = "deeptutor.failedSubmissions.owner.single-user.record.draft%3Ageneral:draft-a";
+  const sourceKey = "deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.draft%3Ageneral:draft-a";
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     localSetItem(key, value);
   });
   const sessionSetItem = sessionStorage.setItem.bind(sessionStorage);
   vi.spyOn(sessionStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     sessionSetItem(key, value);
@@ -1369,7 +1388,7 @@ it("keeps the durable draft source when its destination only fits in sessionStor
   });
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     localSetItem(key, value);
@@ -1389,7 +1408,7 @@ it("clears the bound draft source once the server accepts its submission", () =>
   });
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     localSetItem(key, value);
@@ -1399,7 +1418,7 @@ it("clears the bound draft source once the server accepts its submission", () =>
   expect(readFailedSubmissions("s2")).toEqual([]);
   expect(readFailedSubmissions("draft:general")).toEqual([]);
   expect(localStorage.getItem(
-    "deeptutor.failedSubmissions.owner.single-user.record.draft%3Ageneral:draft-a",
+    "deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.draft%3Ageneral:draft-a",
   )).toBeNull();
 });
 
@@ -1438,7 +1457,7 @@ it("unions one tab's session fallback with another tab's local record", () => {
     },
   });
   expect(sessionStorage.getItem(
-    "deeptutor.failedSubmissions.owner.single-user.record.s1:large-tab-a",
+    "deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s1:large-tab-a",
   )).toContain("Tab A attachment");
   storeFailedSubmission("s1", {
     submissionId: "small-tab-b", content: "Tab B text", capability: "chat",
@@ -1457,10 +1476,10 @@ it("preserves an interleaved write from another tab while storing and clearing",
   const localSetItem = localStorage.setItem.bind(localStorage);
   let interleaved = false;
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (!interleaved && key === "deeptutor.failedSubmissions.owner.single-user.record.s1:tab-a") {
+    if (!interleaved && key === "deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s1:tab-a") {
       interleaved = true;
       // Tab B writes after A has prepared its value but before A commits.
-      localSetItem("deeptutor.failedSubmissions.owner.single-user.record.s2:tab-b", JSON.stringify({
+      localSetItem("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s2:tab-b", JSON.stringify({
         submissionId: "tab-b", content: "Tab B pending", capability: "chat",
         requestSnapshot: { content: "Tab B pending", language: "en" },
         savedAt: Date.now(),
@@ -1478,9 +1497,9 @@ it("preserves an interleaved write from another tab while storing and clearing",
   const localRemoveItem = localStorage.removeItem.bind(localStorage);
   let interleavedClear = false;
   vi.spyOn(localStorage, "removeItem").mockImplementation((key) => {
-    if (!interleavedClear && key === "deeptutor.failedSubmissions.owner.single-user.record.s1:tab-a") {
+    if (!interleavedClear && key === "deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s1:tab-a") {
       interleavedClear = true;
-      localSetItem("deeptutor.failedSubmissions.owner.single-user.record.s2:tab-c", JSON.stringify({
+      localSetItem("deeptutor.failedSubmissions.owner.local%3Alocal-admin.record.s2:tab-c", JSON.stringify({
         submissionId: "tab-c", content: "Tab C pending", capability: "chat",
         requestSnapshot: { content: "Tab C pending", language: "en" },
         savedAt: Date.now(),

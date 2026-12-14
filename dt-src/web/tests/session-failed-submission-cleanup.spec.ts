@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { deleteSession } from "@/lib/session-api";
+import { localProfile } from "./fixtures/resolved-local-profile";
 import { updateRecoveryPrincipal } from "@/lib/recovery-principal";
 import { moveFailedSubmissions, readFailedSubmissions, storeFailedSubmission } from "@/lib/failed-submissions";
 
@@ -10,7 +11,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 beforeEach(() => {
-  updateRecoveryPrincipal({ enabled: false, authenticated: true });
+  updateRecoveryPrincipal(localProfile);
   localStorage.clear();
   sessionStorage.clear();
   fixture.fetch.mockReset();

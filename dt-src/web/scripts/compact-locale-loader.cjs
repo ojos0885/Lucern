@@ -38,10 +38,20 @@ module.exports = function compactLocaleLoader(source) {
       grouped.push(group);
     }
   }
+  // Store the translated pairs just like identity keys. Pick a delimiter
+  // absent from every suffix *and value*. Keep nested / non-string entries
+  // as JSON to preserve their exact types, including nulls.
+  if (flat.length) grouped.push(['', ...flat]);
+  const pairSep = ['¦', '¬', '⁂', '¶'].find((delimiter) =>
+    grouped.every(group => group.every(value =>
+      typeof value === 'string' && !value.includes(delimiter))),
+  );
+  const groups = pairSep
+    ? `${JSON.stringify(grouped.map(group => group.join(pairSep)))}.map(row => row.split(${JSON.stringify(pairSep)}))`
+    : JSON.stringify(grouped);
   return `module.exports = Object.fromEntries([
     ...${identityExpr}.map(key => [key, key]),
-    ...((a)=>{const p=[];for(let i=0;i<a.length;i+=2)p.push([a[i],a[i+1]]);return p;})(${JSON.stringify(flat)}),
-    ...${JSON.stringify(grouped)}.flatMap(([prefix, ...entries]) => {
+    ...${groups}.flatMap(([prefix, ...entries]) => {
       const pairs = [];
       for (let i = 0; i < entries.length; i += 2) pairs.push([prefix + entries[i], entries[i + 1]]);
       return pairs;

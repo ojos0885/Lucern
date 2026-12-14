@@ -1,0 +1,2002 @@
+import fs from "node:fs";
+import path from "node:path";
+import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+
+import {
+  BRACE_SPECS,
+  buildElasticBracePath,
+  buildSingleConnectorPath,
+} from "@/features/knowledge-sheet/bracePath";
+import KnowledgeSheetWorkbench from "@/features/knowledge-sheet/KnowledgeSheetWorkbench";
+import { FigurePickerPopover } from "@/features/knowledge-sheet/FigurePickerPopover";
+import { ManualCropModal } from "@/features/knowledge-sheet/ManualCropModal";
+import { BranchExpandPopover } from "@/features/knowledge-sheet/BranchExpandPopover";
+import { timelineColumns } from "@/features/knowledge-sheet/ChronoCausalLaneView";
+import { figureCaption, FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
+import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
+import { computePathwaySugiyamaLayout } from "@/features/knowledge-sheet/pathwayLayout";
+import { SourceAnchorChips, SympyVerifiedBadge } from "@/features/knowledge-sheet/sheet-shared";
+import { AtlasOverviewBar } from "@/features/knowledge-sheet/AtlasOverviewBar";
+import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
+import {
+  applyOverridesToDeck,
+  extractProtectedSuggestions,
+  useSheetOverrides,
+} from "@/features/knowledge-sheet/useSheetOverrides";
+import {
+  buildFigureCropUrl,
+  buildSheetSourceUrl,
+  buildUnitPageRenderUrl,
+  expandKnowledgeSheetBranch,
+  listMaterialKnowledgeSheets,
+  patchKnowledgeSheetOverrides,
+  resolveDetachedOverrides,
+  rollbackKnowledgeSheetSnapshot,
+  saveKnowledgeSheetOutcome,
+  stageKnowledgeSheetCards,
+  streamKnowledgeSheet,
+} from "@/features/knowledge-sheet/transport/knowledge-sheet-client";
+import type { KnowledgeSheetDeck } from "@/features/knowledge-sheet/types";
+import { ExamCheatsheetModal } from "@/components/learning/ExamCheatsheetModal";
+import { ReadingConceptMapModal } from "@/components/reading/ReadingConceptMapModal";
+import * as closedLoopApi from "@/lib/closed-loop-api";
+import * as readingApi from "@/lib/reading-api";
+import * as readingWorkspaceApi from "@/lib/reading-workspace-api";
+import { clearClientCache } from "@/lib/client-cache";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/learning/reading/ws_test/sessions/sess_1",
+  useSearchParams: () => new URLSearchParams("dt_workspace=ws_test"),
+}));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: Record<string, unknown>) => {
+      let text =
+        opts && typeof opts.defaultValue === "string" ? opts.defaultValue : key;
+      if (opts) {
+        for (const [k, v] of Object.entries(opts)) {
+          if (k === "defaultValue") continue;
+          text = text.replaceAll(`{{${k}}}`, String(v));
+        }
+      }
+      return text;
+    },
+    i18n: { language: "zh" },
+  }),
+}));
+
+vi.mock("@/components/common/MarkdownRenderer", () => ({
+  default: ({ content }: { content: string }) => <div>{content}</div>,
+}));
+
+const GOLDEN_DECK: KnowledgeSheetDeck = JSON.parse(
+  fs.readFileSync(
+    path.resolve(
+      process.cwd(),
+      "../tests/fixtures/knowledge_sheet/golden_deck_v1.json",
+    ),
+    "utf8",
+  ),
+) as KnowledgeSheetDeck;
+
+describe("Knowledge Sheet Engine V1", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearClientCache();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("generates C1 cubic Bezier brace paths and single-child horizontal connectors", () => {
+    const l1Left = buildElasticBracePath(240, 1, "left");
+    expect(l1Left).toContain(`M ${Number((BRACE_SPECS[1].width - 1.2).toFixed(2))} 2`);
+    expect(l1Left).toContain(" C ");
+    expect(l1Left).toContain(" L ");
+
+    const l1Right = buildElasticBracePath(180, 1, "right");
+    expect(l1Right).toContain("M 1.2 2");
+
+    // Extreme short height clamps safely without NaN
+    const shortPath = buildElasticBracePath(12, 3, "left", 999);
+    expect(shortPath).not.toContain("NaN");
+
+    const singlePath = buildSingleConnectorPath(40, 2);
+    expect(singlePath).toBe("M 2.0 20.5 L 11.0 20.5");
+  });
+
+  it("labels unresolved symbols without a verified or error badge", () => {
+    const { container } = render(<SympyVerifiedBadge status="skipped" />);
+    expect(container).toHaveTextContent("待核验");
+    expect(container.querySelector(".is-verified,.is-flagged")).toBeNull();
+  });
+
+  it("keeps each original book and region on a shared page number and navigates with unit", () => {
+    const onJump = vi.fn();
+    const item = { locator: 8, materialId: "rm_main", groundingType: "verbatim_source" as const, matchScore: 1 };
+    const box: [number, number, number, number] = [0.1, 0.2, 0.5, 0.6];
+    const second = { ...item, materialId: "rm_extra", bboxNorm: box };
+    const { container } = render(
+      <SourceAnchorChips
+        anchors={[item, second, second, { ...second, bboxNorm: null }, { ...item, locator: 9 }]}
+        onJumpToLocator={onJump}
+      />,
+    );
+    const chips = container.querySelectorAll("button[data-jump-page]");
+    expect(chips).toHaveLength(4);
+    expect(chips[0]).toHaveTextContent("原文位置已匹配");
+    expect(chips[1].getAttribute("aria-label")).toContain("原文位置已匹配");
+    fireEvent.click(chips[1]);
+    expect(onJump).toHaveBeenCalledWith(8, "rm_extra", box);
+    const url = new URL(buildSheetSourceUrl("rm_extra", 8, box, "ws_scope"), "http://localhost");
+    expect(url.searchParams.get("material")).toBe("rm_extra");
+    expect(url.searchParams.get("unit")).toBe("8");
+    expect(url.searchParams.get("bbox")).toBe("100,200,500,600");
+    expect(url.searchParams.get("bboxSpace")).toBe("normalised");
+    expect(url.searchParams.get("dt_workspace")).toBe("ws_scope");
+  });
+  it("renders all 3 golden archetypes from golden_deck_v1.json with KaTeX and zero raw $ leaks", () => {
+    const onJump = vi.fn();
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={GOLDEN_DECK}
+        onJumpToLocator={onJump}
+      />,
+    );
+
+    // 1. BraceTaxonomy page (default page 1)
+    expect(screen.getByTestId("ks-archetype-brace-taxonomy")).toBeInTheDocument();
+    expect(container.querySelectorAll(".ks-depth-3").length).toBeGreaterThanOrEqual(1);
+    expect(container.querySelectorAll(".katex").length).toBeGreaterThan(0);
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // FSRS heat chip rendered from hydrated metrics
+    expect(container.textContent).toContain("高危 R=44% · 错3");
+
+    // Source anchor chip jump
+    const p12Chip = container.querySelector('[data-jump-page="12"]') as HTMLButtonElement;
+    expect(p12Chip).not.toBeNull();
+    fireEvent.click(p12Chip);
+    expect(onJump.mock.calls[0].slice(0, 2)).toEqual([12, p12Chip.dataset.sourceMaterial]);
+
+    // 2. Switch to AxiomDerivation page (page 2)
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_newton"));
+    expect(screen.getByTestId("ks-archetype-axiom-derivation")).toBeInTheDocument();
+    expect(container.textContent).toContain("中心公理 · 牛顿第二定律");
+    expect(container.textContent).toContain("动量联系");
+    expect(container.textContent).toContain("动能联系");
+    expect(container.textContent).toContain("水枪连续冲力");
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // 3. Switch to ContrastMatrix page (page 3)
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_matrix"));
+    expect(screen.getByTestId("ks-archetype-contrast-matrix")).toBeInTheDocument();
+    expect(container.querySelectorAll(".ks-bias-high").length).toBeGreaterThanOrEqual(1);
+    expect(container.querySelectorAll(".ks-bias-low").length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll(".ks-bias-neutral").length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).toContain("并联电阻箱示数");
+    expect(container.querySelectorAll("svg").length).toBeGreaterThanOrEqual(3);
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+  });
+
+  it("supports L1/L2/L3 semantic zoom and Cloze self-test reveal/reset/revealAll", () => {
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={GOLDEN_DECK}
+      />,
+    );
+
+    const stage = container.querySelector(".ks-sheet-stage");
+    expect(stage).toHaveAttribute("data-zoom", "L3");
+
+    fireEvent.click(screen.getByTestId("ks-zoom-L1"));
+    expect(stage).toHaveAttribute("data-zoom", "L1");
+
+    fireEvent.click(screen.getByTestId("ks-zoom-L2"));
+    expect(stage).toHaveAttribute("data-zoom", "L2");
+
+    fireEvent.click(screen.getByTestId("ks-zoom-L3"));
+    expect(stage).toHaveAttribute("data-zoom", "L3");
+
+    // Enable Cloze formulas mode
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), {
+      target: { value: "formulas" },
+    });
+
+    const clozeStatus = screen.getByTestId("ks-cloze-status");
+    expect(clozeStatus.textContent).toContain("已揭晓 0 /");
+
+    const firstMasked = container.querySelector(".ks-cloze-target.is-masked") as HTMLElement;
+    expect(firstMasked).not.toBeNull();
+    fireEvent.click(firstMasked);
+    expect(firstMasked.classList.contains("is-revealed")).toBe(true);
+    expect(clozeStatus.textContent).toContain("已揭晓 1 /");
+
+    fireEvent.click(screen.getByTestId("ks-cloze-reveal-all-btn"));
+    expect(container.querySelectorAll(".ks-cloze-target.is-masked")).toHaveLength(0);
+
+    fireEvent.click(screen.getByTestId("ks-cloze-reset-btn"));
+    expect(container.querySelectorAll(".ks-cloze-target.is-revealed")).toHaveLength(0);
+  });
+
+  it("excludes zoom-hidden L2/L3 cloze targets from clozeCounts and Reveal All at L1", () => {
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={GOLDEN_DECK}
+      />,
+    );
+
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), {
+      target: { value: "all" },
+    });
+
+    const parseCounts = () => {
+      const text = screen.getByTestId("ks-cloze-status").textContent || "";
+      const match = /已揭晓\s+(\d+)\s*\/\s*(\d+)/.exec(text);
+      return match ? { revealed: Number(match[1]), total: Number(match[2]) } : { revealed: -1, total: -1 };
+    };
+
+    const l3Counts = parseCounts();
+    expect(l3Counts.total).toBeGreaterThan(0);
+
+    // Switch to L1: L2 redline cloze targets are hidden by ancestor [data-min-zoom="L2"]
+    fireEvent.click(screen.getByTestId("ks-zoom-L1"));
+    const l1Counts = parseCounts();
+    expect(l1Counts.total).toBeGreaterThan(0);
+    expect(l1Counts.total).toBeLessThan(l3Counts.total);
+
+    // Reveal All at L1 only reveals L1-visible targets, leaving L2 targets unrevealed when returning to L3
+    fireEvent.click(screen.getByTestId("ks-cloze-reveal-all-btn"));
+    const l1AfterReveal = parseCounts();
+    expect(l1AfterReveal.revealed).toBe(l1Counts.total);
+
+    fireEvent.click(screen.getByTestId("ks-zoom-L3"));
+    const l3AfterReturn = parseCounts();
+    expect(l3AfterReturn.revealed).toBe(l1Counts.total);
+    expect(l3AfterReturn.revealed).toBeLessThan(l3AfterReturn.total);
+    expect(container.querySelectorAll('[data-min-zoom="L2"] .ks-cloze-target.is-masked').length).toBeGreaterThan(0);
+  });
+
+  it("preserves scrollTop safely on down-zoom without jumping to 0 when a centered child hides", () => {
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={GOLDEN_DECK}
+      />,
+    );
+
+    const scroller = container.querySelector(".ks-stage-wrap") as HTMLDivElement;
+    expect(scroller).not.toBeNull();
+    Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 400 });
+    scroller.scrollTop = 260;
+    scroller.getBoundingClientRect = () =>
+      ({ top: 0, bottom: 400, left: 0, right: 1200, width: 1200, height: 400, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
+
+    const l1Ancestor = container.querySelector('[data-node-id="ks_mot_c_accel"]') as HTMLElement;
+    const l2Child = container.querySelector('[data-node-id="ks_mot_l_accel_cor"]') as HTMLElement;
+    expect(l1Ancestor).not.toBeNull();
+    expect(l2Child).not.toBeNull();
+
+    // Before zoom change: l2Child sits right at viewport center (top=180, height=40 -> center=200),
+    // while l1Ancestor wraps it (top=140, height=180).
+    l1Ancestor.getBoundingClientRect = () =>
+      ({ top: 140, bottom: 320, left: 0, right: 800, width: 800, height: 180, x: 0, y: 140, toJSON: () => {} }) as DOMRect;
+    l2Child.getBoundingClientRect = () =>
+      ({ top: 180, bottom: 220, left: 0, right: 800, width: 800, height: 40, x: 0, y: 180, toJSON: () => {} }) as DOMRect;
+
+    // Simulate l2Child collapsing to height 0 at L1 while l1Ancestor stays visible (shifts +20px)
+    const stage = container.querySelector(".ks-sheet-stage") as HTMLElement;
+    l1Ancestor.getBoundingClientRect = () =>
+      ({
+        top: stage.dataset.zoom === "L1" ? 160 : 140,
+        bottom: 320,
+        left: 0,
+        right: 800,
+        width: 800,
+        height: 180,
+        x: 0,
+        y: stage.dataset.zoom === "L1" ? 160 : 140,
+        toJSON: () => {},
+      }) as DOMRect;
+    l2Child.getBoundingClientRect = () =>
+      ({
+        top: stage.dataset.zoom === "L1" ? 0 : 180,
+        bottom: stage.dataset.zoom === "L1" ? 0 : 220,
+        left: 0,
+        right: 800,
+        width: 800,
+        height: stage.dataset.zoom === "L1" ? 0 : 40,
+        x: 0,
+        y: stage.dataset.zoom === "L1" ? 0 : 180,
+        toJSON: () => {},
+      }) as DOMRect;
+
+    fireEvent.click(screen.getByTestId("ks-zoom-L1"));
+
+    // Anchored to visible l1Ancestor (+20px shift), NOT jumped backwards via hidden l2Child
+    expect(scroller.scrollTop).toBe(280);
+  });
+
+  it("preserves dt_workspace via scopedUrl in REST and SSE transport calls", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/knowledge-sheets/stream")) {
+        const sseBody = [
+          ": ping\n\n",
+          `event: skeleton\ndata: ${JSON.stringify({
+            deck_id: "deck_sse_1",
+            revision: 1,
+            pages: [GOLDEN_DECK.pages[0]],
+          })}\n\n`,
+          `event: done\ndata: ${JSON.stringify({
+            deck_id: "deck_sse_1",
+            ai_base_rev: 1,
+            elapsed_ms: 120,
+          })}\n\n`,
+        ].join("");
+        return new Response(sseBody, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        });
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await listMaterialKnowledgeSheets("rm_a1b2c3d4e5f6", { workspaceId: "ws_42" });
+    expect(String(fetchMock.mock.calls[0][0])).toContain(
+      "/api/reading/materials/rm_a1b2c3d4e5f6/knowledge-sheets?dt_workspace=ws_42",
+    );
+
+    const onSkeleton = vi.fn();
+    const onDone = vi.fn();
+    await streamKnowledgeSheet(
+      "rm_a1b2c3d4e5f6",
+      { language: "zh" },
+      { onSkeleton, onDone },
+      { workspaceId: "ws_42" },
+    );
+
+    expect(String(fetchMock.mock.calls[1][0])).toContain(
+      "/api/reading/materials/rm_a1b2c3d4e5f6/knowledge-sheets/stream?dt_workspace=ws_42",
+    );
+    expect(onSkeleton).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ deck_id: "deck_sse_1", ai_base_rev: 1 }),
+    );
+  });
+
+  it("ExamCheatsheetModal fetches materials ONLY on upgrade button click, never on open", async () => {
+    vi.spyOn(closedLoopApi, "generateExamCheatsheet").mockResolvedValue({
+      title: "考前急救单",
+      markdown: "# 急救单\n换元必换限",
+      habits_count: 0,
+      stubborn_count: 0,
+      illusions_count: 0,
+      weak_kps_count: 1,
+    });
+    const listMatSpy = vi.spyOn(readingApi, "listMaterials").mockResolvedValue([
+      {
+        material_id: "rm_a1b2c3d4e5f6",
+        filename: "physics.pdf",
+        unit: "page",
+        unit_count: 120,
+        mime: "application/pdf",
+        title: "高中物理必修",
+        byte_size: 1024,
+        char_count: 5000,
+        created_at: 1000,
+        has_raw_view: true,
+        render_mode: "pdf",
+        extractor: "pdfium",
+        annotation_count: 0,
+      },
+    ]);
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ items: [] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<ExamCheatsheetModal open onClose={vi.fn()} pathId="path_phys" />);
+
+    expect(await screen.findByTestId("exam-cheatsheet-content")).toBeInTheDocument();
+    // Zero material or knowledge-sheet requests on open!
+    expect(listMatSpy).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Now click upgrade button -> lazily loads Dialog & materials
+    fireEvent.click(screen.getByTestId("cheatsheet-upgrade-knowledge-sheet-btn"));
+    await waitFor(() => expect(listMatSpy).toHaveBeenCalledTimes(1));
+  });
+
+  it("ReadingConceptMapModal keeps tree default and opens lazy sheet tab + fullscreen toggle", async () => {
+    vi.spyOn(readingWorkspaceApi, "fetchUnifiedBilinks").mockResolvedValue({
+      incoming_notes: [],
+      outgoing_notes: [],
+      linked_mistakes: [],
+    } as unknown as Awaited<ReturnType<typeof readingWorkspaceApi.fetchUnifiedBilinks>>);
+    vi.spyOn(readingApi, "getMaterialConceptMap").mockResolvedValue({
+      material_id: "rm_a1b2c3d4e5f6",
+      title: "Physics",
+      unit: "page",
+      unit_count: 50,
+      mode: "outline",
+      has_ai_cache: false,
+      generated_at: 1000,
+      nodes: [
+        {
+          id: "n1",
+          label: "Chapter 1",
+          locator: 1,
+          level: 1,
+          parent_id: "root",
+          annotation_count: 0,
+          mistake_count: 0,
+          summary: "Kinematics",
+          kc_tags: [],
+        },
+      ],
+      edges: [],
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ items: [] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <ReadingConceptMapModal
+        open
+        materialId="rm_a1b2c3d4e5f6"
+        materialTitle="Physics"
+        currentLocator={1}
+        onJumpToLocator={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByTestId("concept-map-auto-tree")).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url).includes("knowledge-sheets")),
+    ).toBe(false);
+
+    fireEvent.click(screen.getByTestId("concept-map-view-sheet"));
+    expect(await screen.findByTestId("knowledge-sheet-workbench")).toBeInTheDocument();
+
+    expect(screen.queryByTestId("concept-map-fullscreen-toggle")).toBeNull();
+    expect(screen.queryByTestId("concept-map-search-input")).toBeNull();
+    const fsBtn = screen.getByTestId("ks-fullscreen-btn");
+    fireEvent.click(fsBtn);
+    expect(screen.getByTestId("reading-concept-map-modal").innerHTML).toContain(
+      "max-w-[96vw]",
+    );
+  });
+});
+
+describe("Knowledge Sheet Engine V2", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearClientCache();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("applyOverridesToDeck synthesizes edits without mutating aiBase and handles empty redline deletion", () => {
+    const baseCopy = JSON.parse(JSON.stringify(GOLDEN_DECK)) as KnowledgeSheetDeck;
+    const firstNodeId = baseCopy.pages[0].nodes.find((n) => n.tier === "concept")!.id;
+    const origTitle = baseCopy.pages[0].nodes.find((n) => n.id === firstNodeId)!.title;
+
+    const synthesized = applyOverridesToDeck(baseCopy, {
+      version: 2,
+      pageOrder: ["pg_matrix", "pg_motion"],
+      nodes: {
+        [firstNodeId]: {
+          titleOverride: "自定义核心概念",
+          redlineOverride: "",
+          pinnedMistakeIds: [42],
+          figureOverride: {
+            track: "user_manual",
+            materialId: "rm_golden_phys_01",
+            locator: 12,
+            bboxNorm: [0.1, 0.2, 0.5, 0.6],
+            placement: "right_rail",
+            confidence: 1,
+          },
+        },
+      },
+    });
+
+    // aiBase remains unmutated
+    expect(baseCopy.pages[0].pageId).toBe("pg_motion");
+    expect(baseCopy.pages[0].nodes.find((n) => n.id === firstNodeId)!.title).toBe(origTitle);
+
+    // Synthesized reflects pageOrder, titleOverride, redline deletion, pinnedMistakeIds, figureOverride
+    expect(synthesized.pages[0].pageId).toBe("pg_matrix");
+    expect(synthesized.pages[1].pageId).toBe("pg_motion");
+    const updatedNode = synthesized.pages[1].nodes.find((n) => n.id === firstNodeId)!;
+    expect(updatedNode.title).toBe("自定义核心概念");
+    expect(updatedNode.redline).toBeUndefined();
+    expect(updatedNode.pinnedMistakeIds).toEqual([42]);
+    expect(updatedNode.figureCrop?.track).toBe("user_manual");
+  });
+
+  it("supports inline double-click edit, Undo/Redo, and detachedOverrides recovery", async () => {
+    const firstConcept = GOLDEN_DECK.pages[0].nodes.find((n) => n.tier === "concept")!;
+    const deckWithDetached: KnowledgeSheetDeck = {
+      ...JSON.parse(JSON.stringify(GOLDEN_DECK)),
+      userOverrides: {
+        version: 1,
+        nodes: {},
+        detachedOverrides: [
+          {
+            originalNodeId: "ks_old_deleted_1",
+            originalTitle: "旧版手写批注",
+            patch: { customNote: "注意边界条件" },
+            detachedAt: "2026-12-10T00:00:00Z",
+          },
+        ],
+      },
+    };
+
+    let persisted = deckWithDetached.userOverrides;
+    const fetchMock = vi.fn().mockImplementation(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      const nextOv = JSON.parse(JSON.stringify(persisted));
+      nextOv.version++;
+      if (body.detached_overrides) nextOv.detachedOverrides = body.detached_overrides;
+      if (body.page_order) nextOv.pageOrder = body.page_order;
+      if (body.detached_action?.action === "restore") {
+        nextOv.detachedOverrides = [];
+        nextOv.nodes[body.detached_action.target_node_id] = { customNote: "注意边界条件" };
+      } else if (body.nodes) {
+        for (const [nid, patch] of Object.entries(body.nodes)) {
+          if (patch === null) delete nextOv.nodes[nid];
+          else nextOv.nodes[nid] = patch;
+        }
+      }
+      persisted = nextOv;
+      const nextDeck = applyOverridesToDeck(GOLDEN_DECK, nextOv);
+      return new Response(
+        JSON.stringify({
+          deck: nextDeck,
+          user_overrides: nextOv,
+          snapshots: [
+            { snapshot_id: "snap_001", seq: 1, created_at: 1000, label: "inline_edit", override_count: 1 },
+          ],
+          heatmap_summary: {
+            critical_nodes: 1,
+            warning_nodes: 1,
+            mastered_nodes: 1,
+            unreviewed_nodes: 0,
+            occlusion_alert_nodes: 0,
+          },
+          updated_at: 2000,
+        }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={deckWithDetached}
+      />,
+    );
+
+    // Detached recovery banner visible
+    expect(screen.getByTestId("ks-detached-banner")).toBeInTheDocument();
+
+    // Double-click title -> edit -> Enter commits
+    const titleSpan = screen.getByTestId(`ks-edit-title-${firstConcept.id}`);
+    fireEvent.doubleClick(titleSpan);
+    const input = screen.getByTestId(`ks-edit-title-${firstConcept.id}-input`) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "新概念标题" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByTestId(`ks-edit-title-${firstConcept.id}`).textContent).toBe("新概念标题");
+    });
+
+    // Undo and Redo buttons enabled and functional
+    const undoBtn = screen.getByTestId("ks-undo-btn") as HTMLButtonElement;
+    expect(undoBtn.disabled).toBe(false);
+    fireEvent.click(undoBtn);
+    await waitFor(() => {
+      expect((screen.getByTestId("ks-redo-btn") as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    fireEvent.click(screen.getByTestId("ks-redo-btn"));
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/overrides"))).toBe(true);
+    });
+
+    // Restore detached override
+    fireEvent.click(screen.getByTestId("ks-detached-restore-ks_old_deleted_1"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("ks-detached-banner")).toBeNull();
+    });
+    fireEvent.click(screen.getByTestId("ks-undo-btn"));
+    await waitFor(() => expect(screen.getByTestId("ks-detached-banner")).toBeInTheDocument());
+    await waitFor(() => expect(persisted.detachedOverrides?.length).toBe(1));
+  });
+
+  it("supports Exam Cram Lens collapse/expand + Cloze combined state + stage cards + save outcome", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/stage-cards")) {
+        return new Response(
+          JSON.stringify({
+            created_count: 2,
+            deduplicated_count: 0,
+            total_cards: 2,
+            cards: [],
+            over_daily_soft_cap: false,
+            advisory: "",
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes("/save-outcome")) {
+        return new Response(
+          JSON.stringify({
+            outcome_id: "out_ks_1",
+            revision: 1,
+            title: GOLDEN_DECK.title,
+            links_indexed: 5,
+            metadata: { artifact_kind: "knowledge_sheet" },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={GOLDEN_DECK}
+      />,
+    );
+
+    const masteredNode = GOLDEN_DECK.pages[0].nodes.find(
+      (n) => n.tier === "concept" && n.fsrsMetrics?.heatTier === "mastered",
+    );
+    const criticalNode = GOLDEN_DECK.pages[0].nodes.find(
+      (n) => n.tier === "concept" && n.fsrsMetrics?.heatTier === "critical",
+    );
+    expect(masteredNode).toBeDefined();
+    expect(criticalNode).toBeDefined();
+
+    // Toggle Cram Lens + Cloze combined state
+    fireEvent.click(screen.getByTestId("ks-cram-toggle-btn"));
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "all" } });
+
+    expect(container.querySelector(`[data-cram-collapsed="true"][data-node-id="${masteredNode!.id}"]`)).not.toBeNull();
+    expect(container.querySelector(`[data-cram-critical="true"][data-node-id="${criticalNode!.id}"]`)).not.toBeNull();
+    expect(screen.getByTestId("ks-cloze-status")).toBeInTheDocument();
+
+    // Click collapsed mastered pill to expand
+    fireEvent.click(screen.getByTestId(`ks-cram-pill-${masteredNode!.id}`));
+    expect(container.querySelector(`[data-cram-collapsed="true"][data-node-id="${masteredNode!.id}"]`)).toBeNull();
+
+    // Stage critical cards + Save to Learning Outcomes
+    fireEvent.click(screen.getByTestId("ks-stage-critical-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-staged-feedback")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId("ks-save-outcome-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-outcome-feedback")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("ks-outcome-feedback").textContent).toContain("5");
+  });
+
+  it("FigurePickerPopover renders high, medium (0.60 scan candidate), and manual-crop tiers correctly", () => {
+    const onSelect = vi.fn();
+    const onOpenCrop = vi.fn();
+
+    // 1. High confidence real crop
+    const { rerender } = render(
+      <FigurePickerPopover
+        materialId="rm_test_1"
+        nodeId="n_high"
+        figureCrop={{
+          track: "zero_vlm",
+          materialId: "rm_test_1",
+          locator: 4,
+          bboxNorm: [0.1, 0.2, 0.6, 0.7],
+          confidence: 0.91,
+          caption: "Fig 1.2 Velocity",
+          candidateAlternatives: [
+            { locator: 4, bboxNorm: [0.2, 0.3, 0.7, 0.8], caption: "Alt fig" },
+          ],
+        }}
+        onSelectFigure={onSelect}
+        onOpenManualCrop={onOpenCrop}
+      />,
+    );
+
+    const img = screen.getByTestId("ks-figure-crop-img") as HTMLImageElement;
+    expect(img.getAttribute("src")).toContain("/api/reading/materials/rm_test_1/knowledge-sheets/figure-crop");
+    expect(img.getAttribute("src")).toContain("dt_workspace=");
+    fireEvent.click(screen.getByTestId("ks-fig-recrop-btn-n_high"));
+    expect(onOpenCrop).toHaveBeenCalledWith(4);
+
+    // 2. Medium confidence (0.60 Track A.5 scan candidate) -> 1-click candidate strip
+    rerender(
+      <FigurePickerPopover
+        materialId="rm_test_1"
+        nodeId="n_med"
+        figureCrop={{
+          track: "zero_vlm",
+          materialId: "rm_test_1",
+          locator: 7,
+          bboxNorm: [0.15, 0.2, 0.8, 0.55],
+          confidence: 0.6,
+          candidateAlternatives: [
+            { locator: 7, bboxNorm: [0.15, 0.2, 0.8, 0.55], caption: "Scan fig" },
+          ],
+        }}
+        onSelectFigure={onSelect}
+        onOpenManualCrop={onOpenCrop}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("ks-fig-candidates-btn-n_med"));
+    const candBtn = screen.getByTestId("ks-fig-cand-n_med");
+    fireEvent.click(candBtn);
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        track: "zero_vlm",
+        locator: 7,
+        placement: "right_rail",
+      }),
+    );
+
+    // 3. Unmatched / no figureCrop with locator -> manual crop trigger
+    rerender(
+      <FigurePickerPopover
+        materialId="rm_test_1"
+        nodeId="n_none"
+        defaultLocator={9}
+        onSelectFigure={onSelect}
+        onOpenManualCrop={onOpenCrop}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("ks-fig-manual-btn-n_none"));
+    expect(onOpenCrop).toHaveBeenCalledWith(9);
+  });
+
+  it("ManualCropModal clamps drag box to [0..1], supports page stepper, and emits user_manual FigureCropRef", () => {
+    const onConfirm = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <ManualCropModal
+        open
+        materialId="rm_test_1"
+        initialLocator={3}
+        onConfirm={onConfirm}
+        onClose={onClose}
+      />,
+    );
+
+    expect(screen.getByTestId("ks-crop-page-label").textContent).toContain("3");
+    fireEvent.click(screen.getByTestId("ks-crop-next-page"));
+    expect(screen.getByTestId("ks-crop-page-label").textContent).toContain("4");
+
+    const stage = screen.getByTestId("ks-crop-stage");
+    stage.getBoundingClientRect = () =>
+      ({ left: 100, top: 100, width: 200, height: 200, right: 300, bottom: 300, x: 100, y: 100, toJSON: () => {} }) as DOMRect;
+
+    fireEvent.pointerDown(stage, { button: 0, clientX: 120, clientY: 140 });
+    fireEvent.pointerMove(stage, { clientX: 260, clientY: 280 });
+    fireEvent.pointerUp(stage, { clientX: 260, clientY: 280 });
+
+    const confirmBtn = screen.getByTestId("ks-crop-confirm-btn") as HTMLButtonElement;
+    expect(confirmBtn.disabled).toBe(false);
+    fireEvent.click(confirmBtn);
+
+    expect(onConfirm).toHaveBeenCalledWith({
+      track: "user_manual",
+      materialId: "rm_test_1",
+      locator: 4,
+      bboxNorm: [0.1, 0.2, 0.8, 0.9],
+      placement: "right_rail",
+      confidence: 1.0,
+    });
+  });
+
+  it("BranchExpandPopover renders 409 OCC conflict banner with 1-click reload and budget split advisory", () => {
+    const targetNode = GOLDEN_DECK.pages[0].nodes.find((n) => n.tier === "concept")!;
+    const onExpand = vi.fn();
+    const onReloadLatest = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <BranchExpandPopover
+        open
+        deck={GOLDEN_DECK}
+        pageId={GOLDEN_DECK.pages[0].pageId}
+        node={targetNode}
+        clientAiRev={1}
+        conflictRev={3}
+        budgetWarning={{ overflow_ratio: 1.24, suggestion: "split_subpage" }}
+        onExpand={onExpand}
+        onReloadLatest={onReloadLatest}
+        onClose={onClose}
+      />,
+    );
+
+    const occBanner = screen.getByTestId("ks-occ-conflict-banner");
+    expect(occBanner.textContent).toContain("3");
+    expect(screen.getByTestId("ks-budget-split-advisory")).toBeInTheDocument();
+    expect((screen.getByTestId("ks-expand-submit-btn") as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByTestId("ks-occ-reload-btn"));
+    expect(onReloadLatest).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes dt_workspace via scopedUrl on all Wave 2 transport endpoints", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () =>
+      new Response(JSON.stringify({ ok: true }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await patchKnowledgeSheetOverrides(
+      "rm_1",
+      "deck_1",
+      { nodes: { n1: { titleOverride: "T" } } },
+      { workspaceId: "ws_v2" },
+    );
+    await resolveDetachedOverrides(
+      "rm_1",
+      "deck_1",
+      { action: "clear_all" },
+      { workspaceId: "ws_v2" },
+    );
+    await rollbackKnowledgeSheetSnapshot("rm_1", "deck_1",
+      { snapshot_id: "snap_001", expected_seq: 1, expected_version: 2 }, { workspaceId: "ws_v2" });
+    await expandKnowledgeSheetBranch(
+      "rm_1",
+      "deck_1",
+      {
+        page_id: "pg_1",
+        target_node_id: "n1",
+        instruction: "more examples",
+        client_ai_rev: 1,
+      },
+      { workspaceId: "ws_v2" },
+    );
+    await stageKnowledgeSheetCards(
+      "rm_1",
+      "deck_1",
+      {
+        items: [
+          {
+            node_id: "n1",
+            item_kind: "node",
+            question: "Q",
+            correct_answer: "A",
+          },
+        ],
+      },
+      { workspaceId: "ws_v2" },
+    );
+    await saveKnowledgeSheetOutcome(
+      "rm_1",
+      "deck_1",
+      { title: "Outcome", include_clozes: true },
+      { workspaceId: "ws_v2" },
+    );
+
+    const calledUrls = fetchMock.mock.calls.map(([u]) => String(u));
+    expect(calledUrls).toHaveLength(6);
+    for (const url of calledUrls) {
+      expect(url).toContain("dt_workspace=ws_v2");
+    }
+    expect(calledUrls[0]).toContain("/knowledge-sheets/deck_1/overrides");
+    expect(calledUrls[2]).toContain("/knowledge-sheets/deck_1/snapshots/rollback");
+    expect(calledUrls[3]).toContain("/knowledge-sheets/deck_1/expand-branch");
+    expect(calledUrls[4]).toContain("/knowledge-sheets/deck_1/stage-cards");
+    expect(calledUrls[5]).toContain("/knowledge-sheets/deck_1/save-outcome");
+
+    const cropUrl = buildFigureCropUrl(
+      "rm_1",
+      { track: "zero_vlm", locator: 5, bboxNorm: [0.1, 0.2, 0.3, 0.4] },
+      "ws_v2",
+    );
+    expect(cropUrl).toContain("/api/reading/materials/rm_1/knowledge-sheets/figure-crop");
+    expect(cropUrl).toContain("dt_workspace=ws_v2");
+
+    const unitUrl = buildUnitPageRenderUrl("rm_1", 5, "ws_v2");
+    expect(unitUrl).toContain("/api/reading/materials/rm_1/units/5/render");
+    expect(unitUrl).toContain("dt_workspace=ws_v2");
+  });
+
+  it("FigureCropRenderer uses loading=eager in print mode (eager/isPrintMode) and loading=lazy by default", () => {
+    const fig = {
+      track: "zero_vlm" as const,
+      materialId: "rm_test_1",
+      locator: 6,
+      bboxNorm: [0.1, 0.2, 0.5, 0.6] as [number, number, number, number],
+      confidence: 0.9,
+      caption: "Fig 6",
+    };
+
+    const { rerender } = render(
+      <FigureCropRenderer figureCrop={fig} materialId="rm_test_1" />,
+    );
+    expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "lazy");
+
+    rerender(<FigureCropRenderer figureCrop={fig} materialId="rm_test_1" eager />);
+    expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "eager");
+
+    rerender(<FigureCropRenderer figureCrop={{ ...fig, confidence: 0.6 }} materialId="rm_test_1" isPrintMode />);
+    expect(screen.queryByRole("img")).toBeNull();
+    rerender(<FigureCropRenderer figureCrop={fig} materialId="rm_test_1" isPrintMode />);
+    expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "eager");
+
+    const printDeck: KnowledgeSheetDeck = {
+      ...JSON.parse(JSON.stringify(GOLDEN_DECK)),
+      pages: [
+        {
+          ...GOLDEN_DECK.pages[0],
+          nodes: GOLDEN_DECK.pages[0].nodes.map((n, idx) =>
+            idx === 2 ? { ...n, figureCrop: fig } : n,
+          ),
+        },
+      ],
+    };
+    render(
+      <KnowledgeSheetPageRenderer
+        deck={printDeck}
+        page={printDeck.pages[0]}
+        pageIndex={0}
+        totalPages={1}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={vi.fn()}
+        materialId="rm_test_1"
+        isPrintMode
+      />,
+    );
+    const imgs = screen.getAllByTestId("ks-figure-crop-img");
+    expect(imgs.some((el) => el.getAttribute("loading") === "eager")).toBe(true);
+  });
+
+  it("adoptProtectedSuggestion merges editedSlots without clobbering existing slots and skips empty suggestions", async () => {
+    const targetNode = GOLDEN_DECK.pages[0].nodes.find(
+      (n) => n.tier === "concept" && n.slots?.features?.length,
+    )!;
+    const existingFeatures = [...(targetNode.slots?.features ?? [])];
+    expect(existingFeatures.length).toBeGreaterThan(0);
+
+    // Empty slot_patch / empty title should be ignored by extractProtectedSuggestions
+    const emptyExtracted = extractProtectedSuggestions({
+      patch_id: "pat_empty",
+      deck_id: GOLDEN_DECK.deckId,
+      base_ai_rev: 1,
+      new_ai_rev: 2,
+      target_node_id: targetNode.id,
+      ops: [
+        {
+          op: "update_node_slots",
+          page_id: GOLDEN_DECK.pages[0].pageId,
+          node_id: targetNode.id,
+          slot_patch: { slots: { specialCases: [] } },
+        },
+      ],
+      inverse_ops: [],
+      protected_override_ids: [targetNode.id],
+      budget_warning: { overflow_ratio: 0.9, suggestion: "none" },
+      verification: { katex_errors: 0, unverified_anchors: 0, sympy_checked: 0 },
+      deck: GOLDEN_DECK,
+      heatmap_summary: { critical_nodes: 0, warning_nodes: 0, mastered_nodes: 0, unreviewed_nodes: 0 },
+    });
+    expect(emptyExtracted[targetNode.id]).toBeUndefined();
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      if (url.includes("/expand-branch")) {
+        return new Response(
+          JSON.stringify({
+            patch_id: "pat_1",
+            deck_id: GOLDEN_DECK.deckId,
+            base_ai_rev: 1,
+            new_ai_rev: 2,
+            target_node_id: targetNode.id,
+            ops: [
+              {
+                op: "update_node_slots",
+                page_id: GOLDEN_DECK.pages[0].pageId,
+                node_id: targetNode.id,
+                slot_patch: {
+                  slots: { specialCases: ["临界特例：v=0"] },
+                },
+              },
+            ],
+            inverse_ops: [],
+            protected_override_ids: [targetNode.id],
+            budget_warning: { overflow_ratio: 0.95, suggestion: "none" },
+            verification: { katex_errors: 0, unverified_anchors: 0, sympy_checked: 0 },
+            deck: { ...GOLDEN_DECK, aiBaseRev: 2 },
+            heatmap_summary: { critical_nodes: 0, warning_nodes: 0, mastered_nodes: 0, unreviewed_nodes: 0 },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes("/overrides")) {
+        const nextOv = {
+          version: 2,
+          nodes: { [targetNode.id]: body.nodes[targetNode.id] },
+        };
+        return new Response(
+          JSON.stringify({
+            deck: applyOverridesToDeck(GOLDEN_DECK, nextOv),
+            user_overrides: nextOv,
+            snapshots: [],
+            heatmap_summary: { critical_nodes: 0, warning_nodes: 0, mastered_nodes: 0, unreviewed_nodes: 0 },
+            updated_at: 3000,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    function Harness() {
+      const ov = useSheetOverrides({
+        materialId: "rm_golden_phys_01",
+        initialDeck: GOLDEN_DECK,
+      });
+      if (!ov.deck) return null;
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="harness-expand"
+            onClick={() =>
+              void ov.expandBranch({
+                page_id: GOLDEN_DECK.pages[0].pageId,
+                target_node_id: targetNode.id,
+                instruction: "add special case",
+                client_ai_rev: 1,
+              })
+            }
+          >
+            expand
+          </button>
+          <KnowledgeSheetPageRenderer
+            deck={ov.deck}
+            page={ov.deck.pages[0]}
+            pageIndex={0}
+            totalPages={1}
+            zoomLevel="L3"
+            clozeMode="none"
+            revealedClozeIds={new Set()}
+            onToggleCloze={vi.fn()}
+            protectedSuggestions={ov.protectedSuggestions}
+            onAdoptAiSuggestion={(id) => void ov.adoptProtectedSuggestion(id)}
+          />
+        </div>
+      );
+    }
+
+    render(<Harness />);
+    fireEvent.click(screen.getByTestId("harness-expand"));
+    await waitFor(() => {
+      expect(screen.getByTestId(`ks-ai-suggestion-preview-${targetNode.id}`)).toBeInTheDocument();
+    });
+    expect(screen.getByTestId(`ks-ai-suggestion-preview-${targetNode.id}`).textContent).toContain(
+      "临界特例：v=0",
+    );
+
+    fireEvent.click(screen.getByTestId(`ks-adopt-ai-${targetNode.id}`));
+    await waitFor(() => {
+      expect(screen.queryByTestId(`ks-ai-suggestion-${targetNode.id}`)).toBeNull();
+    });
+
+    const patchCall = fetchMock.mock.calls.find(([u]) => String(u).includes("/overrides"));
+    expect(patchCall).toBeDefined();
+    const patchBody = JSON.parse(String(patchCall![1]?.body));
+    const adoptedSlots = patchBody.nodes[targetNode.id].editedSlots;
+    expect(adoptedSlots.features).toEqual(existingFeatures);
+    expect(adoptedSlots.specialCases).toContain("临界特例：v=0");
+  });
+});
+
+describe("Knowledge Sheet Engine V3", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearClientCache();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("computePathwaySugiyamaLayout handles cycles, LR/TB directions, and produces finite SVG paths", () => {
+    const empty = computePathwaySugiyamaLayout([], []);
+    expect(empty.nodes.size).toBe(0);
+    expect(empty.edges).toEqual([]);
+    expect(Number.isFinite(empty.width)).toBe(true);
+
+    const nodes = [
+      { id: "r", parentId: null, orderIndex: 0, tier: "root" as const, zoomLevel: "L1" as const, title: "Root" },
+      { id: "fe", parentId: "r", orderIndex: 1, tier: "species" as const, zoomLevel: "L1" as const, title: "$Fe$" },
+      { id: "fe2", parentId: "fe", orderIndex: 2, tier: "species" as const, zoomLevel: "L1" as const, title: "$Fe^{2+}$" },
+      { id: "fe3", parentId: "fe2", orderIndex: 3, tier: "species" as const, zoomLevel: "L1" as const, title: "$Fe^{3+}$" },
+    ];
+    const edges = [
+      { id: "e1", source: "fe", target: "fe2", kind: "transforms" as const, conditionLabel: "H+" },
+      { id: "e2", source: "fe2", target: "fe3", kind: "transforms" as const, conditionLabel: "Cl2" },
+      { id: "e_back", source: "fe3", target: "fe2", kind: "cross_link" as const, conditionLabel: "Fe 还原" },
+    ];
+
+    const lr = computePathwaySugiyamaLayout(nodes, edges, { direction: "LR" });
+    expect(lr.nodes.has("r")).toBe(false);
+    expect(lr.nodes.get("fe")?.layer).toBe(0);
+    expect(lr.nodes.get("fe2")?.layer).toBe(1);
+    expect(lr.nodes.get("fe3")?.layer).toBe(2);
+    expect(lr.edges.find((e) => e.id === "e_back")?.isBackEdge).toBe(true);
+    for (const e of lr.edges) {
+      expect(e.pathD).not.toContain("NaN");
+      expect(e.pathD).toContain(" C ");
+      expect(Number.isFinite(e.labelPos.x)).toBe(true);
+      expect(Number.isFinite(e.labelPos.y)).toBe(true);
+    }
+
+    const tb = computePathwaySugiyamaLayout(nodes, edges, { direction: "TB" });
+    expect(tb.nodes.get("fe3")!.y).toBeGreaterThan(tb.nodes.get("fe")!.y);
+    for (const e of tb.edges) {
+      expect(e.pathD).not.toContain("NaN");
+    }
+  });
+
+  it("renders DecisionRouterView, PathwayWebView, and ChronoCausalLaneView with Cloze, FSRS, SymPy badges, and zero raw $ leaks", () => {
+    const v3Deck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_v3_test",
+      title: "全学科 6 原型测试图集",
+      subjectId: "h_chem",
+      language: "zh",
+      sources: [
+        { materialId: "rm_main", title: "主教材", role: "textbook", authorityWeight: 1.0, unitCount: 10 },
+        { materialId: "rm_ppt", title: "名师课件", role: "slides", authorityWeight: 0.8, unitCount: 5 },
+      ],
+      atlasOverviewPageId: "pg_atlas_overview",
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_atlas_overview",
+          pageOrder: 0,
+          title: "总纲鸟瞰",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "ov_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "总纲" },
+            {
+              id: "ks_ov_jump_pg_dec",
+              parentId: "ov_r",
+              orderIndex: 0,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "审题决策路由",
+              subtitle: "Page 1 -> pg_dec",
+              formulas: [{ id: "f_ov1", latex: "F_{net} = ma", isCoreLaw: true }],
+            },
+            {
+              id: "ks_ov_jump_pg_pw",
+              parentId: "ov_r",
+              orderIndex: 1,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "铁三角转化网",
+              subtitle: "Page 2 -> pg_pw",
+            },
+            {
+              id: "ks_ov_jump_pg_ch",
+              parentId: "ov_r",
+              orderIndex: 2,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "时空因果泳道",
+              subtitle: "Page 3 -> pg_ch",
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_dec",
+          pageOrder: 1,
+          title: "力学决策路由",
+          primaryArchetype: "decision_router",
+          aspectTarget: "a4_landscape",
+          pageSpan: [1, 4],
+          layoutConfig: { direction: "TB", maxDepth: 4 },
+          nodes: [
+            { id: "d_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "力学解题" },
+            {
+              id: "d_cond",
+              parentId: "d_r",
+              orderIndex: 1,
+              tier: "decision",
+              zoomLevel: "L1",
+              title: "系统合外力是否为零",
+              conditionBadge: { lines: ["$\\Sigma F = 0$ ?"], clozeable: true },
+              examTags: ["classroom_emphasis", "high_freq"],
+              fsrsMetrics: { heatTier: "critical", examRetrievability: 0.42, mistakeCount: 2 },
+            },
+            {
+              id: "d_yes",
+              parentId: "d_cond",
+              orderIndex: 2,
+              tier: "law",
+              zoomLevel: "L1",
+              title: "动量守恒",
+              formulas: [{ id: "f_dec1", latex: "p_1 + p_2 = p_1' + p_2'", isCoreLaw: true, clozeable: true }],
+              redline: { text: "仅合外力为零或内力远大于外力时成立", clozeable: true },
+              microExample: {
+                title: "碰撞微例题",
+                stem: "计算 $2 \\times 3 = 6$",
+                solutionSteps: ["$p = 6$"],
+                sympyVerified: "verified",
+              },
+            },
+            {
+              id: "d_no",
+              parentId: "d_cond",
+              orderIndex: 3,
+              tier: "corollary",
+              zoomLevel: "L1",
+              title: "动能定理",
+              fsrsMetrics: { heatTier: "mastered", examRetrievability: 0.95 },
+            },
+          ],
+          edges: [
+            { id: "ed_y", source: "d_cond", target: "d_yes", kind: "decision_yes", conditionLabel: "是 ($\\Sigma F=0$)", clozeable: true },
+            { id: "ed_n", source: "d_cond", target: "d_no", kind: "decision_no", conditionLabel: "否 ($\\Sigma F \\neq 0$)", clozeable: true },
+          ],
+        },
+        {
+          pageId: "pg_pw",
+          pageOrder: 2,
+          title: "铁三角转化网",
+          primaryArchetype: "pathway_web",
+          aspectTarget: "a4_landscape",
+          pageSpan: [5, 8],
+          layoutConfig: { direction: "LR", elkAlgorithm: "layered" },
+          nodes: [
+            { id: "p_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "铁元素价态" },
+            {
+              id: "sp_fe",
+              parentId: "p_r",
+              orderIndex: 1,
+              tier: "species",
+              zoomLevel: "L1",
+              title: "$Fe$",
+              sourceAnchors: [{ materialId: "rm_note", locator: 5, quote: "单质铁", groundingType: "user_note" }],
+            },
+            {
+              id: "sp_fe2",
+              parentId: "sp_fe",
+              orderIndex: 2,
+              tier: "species",
+              zoomLevel: "L1",
+              title: "$Fe^{2+}$",
+              microExample: {
+                title: "误算示例",
+                stem: "2 * 20 = 16",
+                solutionSteps: ["检查系数"],
+                sympyVerified: "flagged",
+              },
+            },
+            { id: "sp_fe3", parentId: "sp_fe2", orderIndex: 3, tier: "species", zoomLevel: "L1", title: "$Fe^{3+}$" },
+          ],
+          edges: [
+            { id: "ep1", source: "sp_fe", target: "sp_fe2", kind: "transforms", conditionLabel: "$H^+$", clozeable: true },
+            { id: "ep2", source: "sp_fe2", target: "sp_fe3", kind: "transforms", conditionLabel: "$Cl_2$", bidirectional: true },
+            { id: "ep3", source: "sp_fe3", target: "sp_fe2", kind: "cross_link", conditionLabel: "$Fe$ 还原" },
+          ],
+        },
+        {
+          pageId: "pg_ch",
+          pageOrder: 3,
+          title: "时空观演进泳道",
+          primaryArchetype: "chrono_causal_lane",
+          aspectTarget: "a4_landscape",
+          pageSpan: [9, 12],
+          layoutConfig: {
+            direction: "LR",
+            lanes: [
+              { laneId: "lane_c", label: "经典力学", timeMarker: "1687" },
+              { laneId: "lane_r", label: "相对论", timeMarker: "1905" },
+            ],
+          },
+          nodes: [
+            { id: "c_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "时空演进" },
+            { id: "m1", parentId: "c_r", orderIndex: 1, tier: "milestone", laneId: "lane_c", zoomLevel: "L1", title: "牛顿三定律" },
+            { id: "m2", parentId: "c_r", orderIndex: 2, tier: "milestone", laneId: "lane_c", zoomLevel: "L1", title: "万有引力" },
+            { id: "m3", parentId: "c_r", orderIndex: 3, tier: "milestone", laneId: "lane_r", zoomLevel: "L1", title: "狭义相对论" },
+          ],
+          edges: [
+            { id: "ec1", source: "m1", target: "m2", kind: "causal_next", conditionLabel: "向心力推导", clozeable: true },
+            { id: "ec2", source: "m2", target: "m3", kind: "cross_link", conditionLabel: "光速不变修正" },
+          ],
+        },
+      ],
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_main" initialDeck={v3Deck} />,
+    );
+
+    // AtlasOverviewBar & Source Role Badges rendered
+    expect(screen.getByTestId("ks-atlas-overview-bar")).toBeInTheDocument();
+    expect(screen.getByTestId("ks-atlas-overview-tab")).toBeInTheDocument();
+    expect(screen.getByTestId("ks-source-role-badges")).toBeInTheDocument();
+
+    // Case A Page 0 jump capsule (childless L1 pillar) -> jump to pg_dec
+    fireEvent.click(screen.getByTestId("ks-atlas-jump-pg_dec"));
+    expect(screen.getByTestId("ks-archetype-decision-router")).toBeInTheDocument();
+    expect(container.querySelector('[data-atlas-highlighted="true"][data-active-page="pg_dec"]')).not.toBeNull();
+    expect(container.textContent).toContain("课堂强调");
+    expect(container.textContent).toContain("SymPy 验算通过");
+    expect(screen.getByTestId("ks-sympy-badge-d_yes")).toHaveAttribute("data-sympy-status", "verified");
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // Enable Cloze on DecisionRouter edge & verify cloze masking works
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "redlines" } });
+    expect(container.querySelectorAll(".ks-edge-capsule .ks-cloze-target.is-masked").length).toBeGreaterThanOrEqual(2);
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "none" } });
+
+    // Switch to PathwayWebView
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_pw"));
+    expect(screen.getByTestId("ks-archetype-pathway-web")).toBeInTheDocument();
+    expect(container.querySelectorAll(".ks-pathway-edge-path").length).toBe(3);
+    expect(container.querySelectorAll(".ks-pathway-edge-path.is-dashed").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByTestId("ks-sympy-badge-sp_fe2")).toHaveAttribute("data-sympy-status", "flagged");
+    expect(container.textContent).toContain("笔记锚点");
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // Switch to ChronoCausalLaneView
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_ch"));
+    expect(screen.getByTestId("ks-archetype-chrono-causal-lane")).toBeInTheDocument();
+    expect(container.querySelector('[data-lane-id="lane_c"]')).not.toBeNull();
+    expect(container.querySelector('[data-lane-id="lane_r"]')).not.toBeNull();
+    expect(container.textContent).toContain("1687");
+    expect(container.textContent).toContain("向心力推导");
+    expect(container.textContent).toContain("光速不变修正");
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+  });
+
+  it("supports Page 0 Case B grouped L2 jump capsules (>5 topic pages)", () => {
+    const topicPages = Array.from({ length: 6 }, (_, i) => ({
+      pageId: `pg_t_${i + 1}`,
+      pageOrder: i + 1,
+      title: `专题 ${i + 1}`,
+      primaryArchetype: "brace_taxonomy" as const,
+      aspectTarget: "a4_landscape" as const,
+      nodes: [
+        { id: `r_${i}`, parentId: null, orderIndex: 0, tier: "root" as const, zoomLevel: "L1" as const, title: `专题 ${i + 1}` },
+      ],
+      edges: [],
+    }));
+
+    const caseBDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_case_b",
+      title: "长书图集",
+      subjectId: "h_phys",
+      language: "zh",
+      sources: [{ materialId: "rm_long", role: "textbook", unitCount: 210 }],
+      atlasOverviewPageId: "pg_atlas_overview",
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_atlas_overview",
+          pageOrder: 0,
+          title: "长书总纲",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "b_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "长书总纲" },
+            { id: "ks_ov_grp_1", parentId: "b_r", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "篇1·基础" },
+            {
+              id: "ks_ov_jump_pg_t_6",
+              parentId: "ks_ov_grp_1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "专题 6",
+              subtitle: "p.180-210 -> pg_t_6",
+            },
+          ],
+          edges: [],
+        },
+        ...topicPages,
+      ],
+    };
+
+    const onSelect = vi.fn();
+    render(<AtlasOverviewBar deck={caseBDeck} activePageIndex={0} onSelectPage={onSelect} />);
+    expect(screen.getByTestId("ks-page-tab-pg_t_6")).toBeInTheDocument();
+
+    cleanup();
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_long" initialDeck={caseBDeck} />,
+    );
+    expect(container.textContent).not.toContain("-> pg_t_6");
+    expect(container.textContent).toContain("p.180-210");
+    fireEvent.click(screen.getByTestId("ks-atlas-jump-pg_t_6"));
+    expect(container.querySelector('[data-active-page="pg_t_6"]')).not.toBeNull();
+  });
+
+  it("lazily fetches materials only when multi-source drawer opens and passes extra_sources & preferred_archetype", async () => {
+    const listMatSpy = vi.spyOn(readingApi, "listMaterials").mockResolvedValue([
+      {
+        material_id: "rm_primary",
+        filename: "main.pdf",
+        unit: "page",
+        unit_count: 20,
+        mime: "application/pdf",
+        title: "主教材",
+        byte_size: 100,
+        char_count: 500,
+        created_at: 1000,
+        has_raw_view: true,
+        render_mode: "pdf",
+        extractor: "pdfium",
+        annotation_count: 0,
+      },
+      {
+        material_id: "rm_slides_extra",
+        filename: "slides.pdf",
+        unit: "slide",
+        unit_count: 15,
+        mime: "application/pdf",
+        title: "课堂 PPT",
+        byte_size: 100,
+        char_count: 400,
+        created_at: 1001,
+        has_raw_view: true,
+        render_mode: "pdf",
+        extractor: "pdfium",
+        annotation_count: 0,
+      },
+    ]);
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/knowledge-sheets/stream")) {
+        return new Response(
+          `event: done\ndata: ${JSON.stringify({ deck_id: "d1", ai_base_rev: 1, elapsed_ms: 10 })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<KnowledgeSheetWorkbench materialId="rm_primary" initialDeck={GOLDEN_DECK} />);
+
+    // Must NOT fetch materials on initial mount
+    expect(listMatSpy).not.toHaveBeenCalled();
+
+    // Open multi-source panel -> lazily calls listMaterials
+    fireEvent.click(screen.getByTestId("ks-multisource-toggle-btn"));
+    expect(screen.getByTestId("ks-multisource-panel")).toBeInTheDocument();
+    await waitFor(() => expect(listMatSpy).toHaveBeenCalledTimes(1));
+
+    const extraRow = await screen.findByTestId("ks-extra-source-rm_slides_extra");
+    const checkbox = extraRow.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    fireEvent.click(checkbox);
+
+    fireEvent.change(screen.getByTestId("ks-archetype-select"), {
+      target: { value: "pathway_web" },
+    });
+
+    fireEvent.click(screen.getByTestId("ks-generate-btn"));
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/stream"))).toBe(true);
+    });
+
+    const streamCall = fetchMock.mock.calls.find(([u]) => String(u).includes("/stream"))!;
+    const reqBody = JSON.parse(String(streamCall[1]?.body));
+    expect(reqBody.preferred_archetype).toBe("pathway_web");
+    expect(reqBody.extra_sources).toEqual([
+      { material_id: "rm_slides_extra", role: "slides" },
+    ]);
+  });
+
+  it("opens InfographicExportModal prefilled from KnowledgeSheetWorkbench without calling generateExamCheatsheet", async () => {
+    const genCheatSpy = vi.spyOn(closedLoopApi, "generateExamCheatsheet");
+    const statsSpy = vi.spyOn(closedLoopApi, "fetchClosedLoopStats");
+
+    render(
+      <KnowledgeSheetWorkbench materialId="rm_golden_phys_01" initialDeck={GOLDEN_DECK} />,
+    );
+
+    fireEvent.click(screen.getByTestId("ks-export-infographic-btn"));
+    expect(await screen.findByTestId("infographic-export-modal")).toBeInTheDocument();
+    expect(screen.getByTestId("infographic-preview-svg")).toBeInTheDocument();
+
+    const titleInput = screen.getByTestId("infographic-title-input") as HTMLInputElement;
+    const formulasInput = screen.getByTestId("infographic-formulas-input") as HTMLTextAreaElement;
+    const trapsInput = screen.getByTestId("infographic-traps-input") as HTMLTextAreaElement;
+
+    expect(titleInput.value).toBe(GOLDEN_DECK.pages[0].title);
+    expect(formulasInput.value.length).toBeGreaterThan(0);
+    expect(trapsInput.value.length).toBeGreaterThan(0);
+    expect(genCheatSpy).not.toHaveBeenCalled();
+    expect(statsSpy).not.toHaveBeenCalled();
+
+    // Empty defaultTraps with disableAutoHydrate keeps trapsText empty without injecting calculus placeholders
+    cleanup();
+    render(
+      <InfographicExportModal
+        open
+        onClose={vi.fn()}
+        disableAutoHydrate
+        defaultTitle="无红线专题"
+        defaultFormulas={["$a = b$"]}
+        defaultTraps={[]}
+        defaultMasteryPct={80}
+      />,
+    );
+    expect((screen.getByTestId("infographic-traps-input") as HTMLTextAreaElement).value).toBe("");
+    expect(screen.getByTestId("infographic-preview-svg").innerHTML).not.toContain("Do not drop constant C");
+  });
+
+  it("computePathwaySugiyamaLayout handles adversarial cyclic, disconnected, and dense graphs with finite coordinates", () => {
+    const mkNode = (id: string, orderIndex = 0, tier: "root" | "species" = "species") => ({
+      id,
+      parentId: "r0",
+      orderIndex,
+      tier,
+      zoomLevel: "L1" as const,
+      title: id,
+    });
+    const mkEdge = (id: string, source: string, target: string, kind: "transforms" | "cross_link" = "transforms") => ({
+      id,
+      source,
+      target,
+      kind,
+    });
+
+    const cases = [
+      { nodes: [], edges: [], expectedNodes: 0 },
+      { nodes: [mkNode("r0", 0, "root")], edges: [], expectedNodes: 1 },
+      { nodes: [mkNode("A", 0)], edges: [mkEdge("e_self", "A", "A")], expectedNodes: 1 },
+      { nodes: [mkNode("A", 0), mkNode("B", 1)], edges: [mkEdge("e1", "A", "B"), mkEdge("e2", "B", "A")], expectedNodes: 2 },
+      {
+        nodes: ["A", "B", "C", "D", "E"].map((id, i) => mkNode(id, i)),
+        edges: [
+          mkEdge("e1", "A", "B"),
+          mkEdge("e2", "B", "C"),
+          mkEdge("e3", "C", "D"),
+          mkEdge("e4", "D", "E"),
+          mkEdge("e5", "E", "A"),
+        ],
+        expectedNodes: 5,
+      },
+      {
+        nodes: ["I1", "I2", "C1", "C2", "C3", "D1", "D2"].map((id, i) => mkNode(id, i)),
+        edges: [mkEdge("e1", "C1", "C2"), mkEdge("e2", "C2", "C3"), mkEdge("e3", "C3", "C1"), mkEdge("e4", "D1", "D2")],
+        expectedNodes: 7,
+      },
+      {
+        nodes: Array.from({ length: 30 }, (_, i) => mkNode(`S_${i}`, i)),
+        edges: Array.from({ length: 120 }, (_, i) => {
+          const s = i % 30;
+          const t = (s + 1 + (i % 7)) % 30;
+          return mkEdge(`ed_${i}`, `S_${s}`, `S_${t}`, i % 3 === 0 ? "cross_link" : "transforms");
+        }),
+        expectedNodes: 30,
+      },
+    ];
+
+    for (const c of cases) {
+      for (const direction of ["LR", "TB"] as const) {
+        const res = computePathwaySugiyamaLayout(c.nodes, c.edges, { direction });
+        expect(Number.isFinite(res.width) && res.width > 0).toBe(true);
+        expect(Number.isFinite(res.height) && res.height > 0).toBe(true);
+        expect(res.nodes.size).toBe(c.expectedNodes);
+        for (const n of res.nodes.values()) {
+          expect(Number.isFinite(n.x) && n.x >= 0).toBe(true);
+          expect(Number.isFinite(n.y) && n.y >= 0).toBe(true);
+        }
+        for (const e of res.edges) {
+          expect(e.pathD).not.toMatch(/NaN|Infinity|undefined/);
+          expect(Number.isFinite(e.labelPos.x)).toBe(true);
+          expect(Number.isFinite(e.labelPos.y)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("renders KaTeX without raw $ leaks in CramCollapsedPill, Chrono cross-lane badges, and root banners", () => {
+    const mathDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_math_leak_guard",
+      title: "KaTeX 渲染防泄漏",
+      subjectId: "h_chem",
+      language: "zh",
+      sources: [{ materialId: "rm_m", role: "textbook", unitCount: 3 }],
+      atlasOverviewPageId: null,
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_pw_cram",
+          pageOrder: 0,
+          title: "离子转化",
+          primaryArchetype: "pathway_web",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r_pw", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "$Fe^{2+}$ / $Fe^{3+}$ 转化" },
+            {
+              id: "sp_mastered",
+              parentId: "r_pw",
+              orderIndex: 1,
+              tier: "species",
+              zoomLevel: "L1",
+              title: "$Fe^{2+}$ 稳固节点",
+              fsrsMetrics: { heatTier: "mastered", examRetrievability: 0.96 },
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_dec_root",
+          pageOrder: 1,
+          title: "决策树",
+          primaryArchetype: "decision_router",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r_dec", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "判别 $\\Delta > 0$" },
+            { id: "d_1", parentId: "r_dec", orderIndex: 1, tier: "decision", zoomLevel: "L1", title: "是否满足 $a > 0$" },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_ch_root",
+          pageOrder: 2,
+          title: "泳道",
+          primaryArchetype: "chrono_causal_lane",
+          aspectTarget: "a4_landscape",
+          layoutConfig: {
+            direction: "LR",
+            lanes: [
+              { laneId: "l1", label: "分支 $A$" },
+              { laneId: "l2", label: "分支 $B$" },
+            ],
+          },
+          nodes: [
+            { id: "r_ch", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "演进 $E = mc^2$" },
+            { id: "m_1", parentId: "r_ch", orderIndex: 1, tier: "milestone", laneId: "l1", zoomLevel: "L1", title: "阶段 $t_1$" },
+            { id: "m_2", parentId: "r_ch", orderIndex: 2, tier: "milestone", laneId: "l2", zoomLevel: "L1", title: "阶段 $t_2$" },
+          ],
+          edges: [
+            { id: "e_x", source: "m_1", target: "m_2", kind: "cross_link", conditionLabel: "满足 $v < c$" },
+          ],
+        },
+      ],
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_m" initialDeck={mathDeck} />,
+    );
+
+    // Enable Cram Lens so CramCollapsedPill renders for $Fe^{2+}$ node
+    fireEvent.click(screen.getByTestId("ks-cram-toggle-btn"));
+    const pill = screen.getByTestId("ks-cram-pill-sp_mastered");
+    expect(pill.querySelector(".katex")).not.toBeNull();
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // DecisionRouter root banner renders KaTeX
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_dec_root"));
+    expect(container.querySelector(".ks-decision-root-title .katex")).not.toBeNull();
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // ChronoCausalLane root banner & cross-lane badge render KaTeX without raw $
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_ch_root"));
+    expect(container.querySelector(".ks-chrono-root-title .katex")).not.toBeNull();
+    expect(container.querySelector(".ks-cross-lane-badge .katex")).not.toBeNull();
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+  });
+
+  it("does not misclassify pageOrder=0 as overview when atlasOverviewPageId is null and scopes InfographicExportModal prefill to activePage", async () => {
+    const nonOverviewDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_non_ov",
+      title: "非总纲多页图集",
+      subjectId: "h_phys",
+      language: "zh",
+      sources: [{ materialId: "rm_phys", role: "textbook", unitCount: 10 }],
+      atlasOverviewPageId: null,
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_first_topic",
+          pageOrder: 0,
+          title: "第一专题 · 运动学",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "运动学" },
+            {
+              id: "c1",
+              parentId: "r1",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "匀变速直线运动",
+              formulas: [{ id: "f1", latex: "v = v_0 + at", isCoreLaw: true }],
+              redline: { text: "仅适用匀变速直线运动" },
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_second_topic",
+          pageOrder: 1,
+          title: "第二专题 · 动力学",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r2", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "动力学" },
+            {
+              id: "c2",
+              parentId: "r2",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "牛顿第二定律",
+              formulas: [{ id: "f2", latex: "F_{net} = ma", isCoreLaw: true }],
+              redline: { text: "仅适用惯性参考系" },
+            },
+          ],
+          edges: [],
+        },
+      ],
+    };
+
+    render(
+      <KnowledgeSheetWorkbench materialId="rm_phys" initialDeck={nonOverviewDeck} />,
+    );
+
+    // Must NOT mark pg_first_topic as Page 0 Overview
+    expect(screen.queryByTestId("ks-atlas-overview-tab")).toBeNull();
+    expect(screen.getByTestId("ks-page-tab-pg_first_topic")).toBeInTheDocument();
+
+    // InfographicExportModal prefill must scope ONLY to activePage (pg_first_topic), not pg_second_topic
+    fireEvent.click(screen.getByTestId("ks-export-infographic-btn"));
+    expect(await screen.findByTestId("infographic-export-modal")).toBeInTheDocument();
+    const formulasInput = screen.getByTestId("infographic-formulas-input") as HTMLTextAreaElement;
+    const trapsInput = screen.getByTestId("infographic-traps-input") as HTMLTextAreaElement;
+    expect(formulasInput.value).toContain("v = v_0 + at");
+    fireEvent.change(formulasInput, { target: { value: String.raw`$\vec{v}_0 = \vec{a}t$` } });
+    expect(screen.getByTestId("poster-math-preview").querySelector(".katex")).toBeTruthy();
+    expect(screen.getByTestId("infographic-preview-svg").textContent).toContain(String.raw`\vec{v}_0`);
+    expect(formulasInput.value).not.toContain("F_{net} = ma");
+    expect(trapsInput.value).toContain("仅适用匀变速直线运动");
+    expect(trapsInput.value).not.toContain("仅适用惯性参考系");
+  });
+});
+
+describe("L3 content coverage", () => {
+  it("renders repeated slots in order on a complete two-way axis", () => {
+    const deck = structuredClone(GOLDEN_DECK);
+    const page = deck.pages.find((p) => p.primaryArchetype === "axiom_derivation")!;
+    const upper = page.nodes.find((node) => node.axisPosition === "up_1")!;
+    expect(upper).toBeTruthy();
+    page.nodes.unshift({
+      ...upper, id: "ks_second_upper", title: "补充前提", orderIndex: 999,
+      formulas: [{ id: "f_upper_2", latex: "b=3" }],
+    });
+    deck.pages = [page];
+    const { container } = render(<KnowledgeSheetWorkbench materialId="rm_axis" initialDeck={deck} />);
+    const ids = [...container.querySelectorAll(".ks-axiom-main [data-node-id]")].map(el => el.getAttribute("data-node-id"));
+    expect(ids).toContain(upper.id);
+    expect(ids.indexOf("ks_second_upper")).toBeGreaterThan(ids.indexOf(upper.id));
+    expect(container.querySelector('[data-formula-id="f_upper_2"] .katex')).toBeTruthy();
+  });
+  for (const fixture of ["axis-original", "axis-reordered"]) {
+    it(`preserves all four formulas for ${fixture}`, () => {
+      const deck: KnowledgeSheetDeck = JSON.parse(fs.readFileSync(
+        path.resolve(process.cwd(), "../tests/fixtures/knowledge_sheet/regression", fixture + ".json"), "utf8"));
+      const { container } = render(<KnowledgeSheetWorkbench materialId="rm_axis" initialDeck={deck} />);
+      const nodes = deck.pages[0].nodes;
+      expect(container.querySelector("[data-testid='ks-axis-fallback']")).toBeTruthy();
+      expect(new Set(Array.from(container.querySelectorAll("[data-node-id]"), el => el.getAttribute("data-node-id"))))
+        .toEqual(new Set(nodes.map(n => n.id)));
+      const formulas = Array.from(container.querySelectorAll("[data-formula-id]"));
+      expect(formulas).toHaveLength(4);
+      expect(formulas.map(f => f.getAttribute("data-formula-id")).sort())
+        .toEqual(nodes.flatMap(n => n.formulas?.map(f => f.id) ?? []).sort());
+      expect(formulas.every(f => f.querySelector(".katex"))).toBe(true);
+    });
+  }
+});
+
+it("waits for persisted draft after verification and retries only the GET", async () => {
+  let rejectDraft!: (error: Error) => void;
+  let gets = 0;
+  const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === "POST" || String(input).includes("stream")) {
+      return new Response('event: verification_report\ndata: {"sympy_verified_count":5,"downgraded_anchors":2}\n\nevent: done\ndata: ' +
+        JSON.stringify({ deck_id: GOLDEN_DECK.deckId, ai_base_rev: 1 }) + '\n\n', { headers: { "Content-Type": "text/event-stream" } });
+    }
+    if (++gets === 1) return new Promise((_, reject) => { rejectDraft = reject; });
+    return new Response(JSON.stringify({ deck: GOLDEN_DECK, snapshots: [] }), { headers: { "Content-Type": "application/json" } });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  render(<KnowledgeSheetWorkbench materialId="rm_test" initialDeck={GOLDEN_DECK} />);
+  fireEvent.click(screen.getByTestId("ks-generate-btn"));
+  await waitFor(() => expect(gets).toBe(1));
+  expect(screen.getByTestId("ks-generate-btn")).toBeDisabled();
+  rejectDraft(new Error("offline"));
+  const retry = await screen.findByTestId("ks-retry-draft");
+  fireEvent.click(retry);
+  await waitFor(() => expect(screen.queryByTestId("ks-retry-draft")).toBeNull());
+  await waitFor(() => expect(gets).toBe(2));
+  expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("stream"))).toHaveLength(1);
+  vi.unstubAllGlobals();
+});
+
+describe("Pathway collision and coverage regression", () => {
+  type Rect = { x: number; y: number; width: number; height: number };
+  type Point = { x: number; y: number };
+  const intersects = (a: Rect, b: Rect) =>
+    a.x < b.x + b.width && b.x < a.x + a.width &&
+    a.y < b.y + b.height && b.y < a.y + a.height;
+  const onBorder = (p: Point, r: Rect) => {
+    const dx = Math.abs(p.x - r.x - r.width / 2) - r.width / 2;
+    const dy = Math.abs(p.y - r.y - r.height / 2) - r.height / 2;
+    return Math.abs(Math.max(dx, dy)) < 0.51;
+  };
+
+  // Reproduces the baseline's exact intersections, label pairs and canvas sizes.
+  const pairs = [
+    [0, 1], [1, 2], [1, 4], [0, 4], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7],
+    [6, 1], [5, 2], [4, 2], [5, 7], [3, 2], [7, 0], [8, 1], [7, 99],
+  ] as const;
+  const nodes = Array.from({ length: 10 }, (_, i) => ({
+    id: "n" + i, orderIndex: i, tier: "species" as const, zoomLevel: "L1" as const, title: "n" + i,
+  }));
+  const edges = pairs.map(([s, t], i) => ({
+    id: "e" + i, source: "n" + s, target: "n" + t, kind: "transforms" as const,
+    conditionLabel: "条件" + i,
+  }));
+  const fraction = "\\frac{(a_1+b_1)^2+(a_2+b_2)^2+(a_3+b_3)^2}{\\sqrt{x_1^2+x_2^2+x_3^2}}";
+  const sentence = "先检查适用条件与取值范围，再比较两端的变化方向和极限情况下的结果。";
+  const longEdges = edges.map((edge, i) => i % 2 === 0
+    ? { ...edge, conditionLabel: sentence.repeat(3) }
+    : { ...edge, conditionLatex: fraction });
+  const richNodes = nodes.map((node, i) => i !== 2 ? node : {
+    ...node, title: sentence, subtitle: sentence, slots: { laws: [sentence, sentence] },
+    formulas: [0, 1].map((j) => ({ id: "f" + j, latex: fraction, hasTallFraction: true })),
+    redline: { text: sentence },
+    microExample: { stem: sentence, solutionSteps: [sentence] },
+  });
+
+  for (const direction of ["LR", "TB"] as const) {
+    it(direction + " keeps isolated, cyclic and long-label routes clear at 200 samples per segment", () => {
+      const opts = { direction, nodeWidth: 228, nodeHeight: 162, layerGap: 112, nodeGap: 38 };
+      const layout = computePathwaySugiyamaLayout;
+      const basic = layout(nodes, edges, opts);
+      const expanded = layout(nodes, longEdges, opts);
+      const rich = layout(richNodes, longEdges, opts);
+      const geometry = (r: typeof basic) => [
+        r.width, r.height, ...r.nodes.values(),
+        ...r.edges.map((e) => [e.points, e.labelX, e.labelY]),
+      ];
+      expect(geometry(expanded)).not.toEqual(geometry(basic));
+      expect(rich.nodes.get("n2")!.height).toBeGreaterThan(expanded.nodes.get("n2")!.height);
+      expect(rich).toEqual(layout(richNodes, longEdges, opts));
+
+      for (const result of [basic, expanded, rich]) {
+        const cards = [...result.nodes.values()];
+        expect(result.nodes.size).toBe(10);
+        expect(result.nodes.has("n9")).toBe(true);
+        expect(result.brokenEdges).toEqual(["e16"]);
+        expect(result.edges.map((e) => e.id).sort()).toEqual(edges.slice(0, 16).map((e) => e.id).sort());
+        expect(result.edges.filter((e) => e.isBackEdge).map((e) => e.id).sort())
+          .toEqual(["e9", "e10", "e11", "e13", "e14"].sort());
+        expect([result.width, result.height].every(Number.isFinite)).toBe(true);
+        const inCanvas = (p: Point) =>
+          p.x >= 0 && p.x <= result.width && p.y >= 0 && p.y <= result.height;
+        const labels: Rect[] = [];
+        const crossings = new Set<string>();
+        for (const edge of result.edges) {
+          const original = edges.find((e) => e.id === edge.id)!;
+          expect([edge.source, edge.target]).toEqual([original.source, original.target]);
+          expect(edge.pathD).not.toMatch(/NaN|Infinity|undefined/);
+          const points = edge.points;
+          expect(points.length).toBeGreaterThanOrEqual(2);
+          expect(points.every(inCanvas)).toBe(true);
+          expect(onBorder(points[0], result.nodes.get(edge.source)!)).toBe(true);
+          expect(onBorder(points[points.length - 1], result.nodes.get(edge.target)!)).toBe(true);
+          labels.push({
+            x: edge.labelX - edge.labelWidth / 2, y: edge.labelY - edge.labelHeight / 2,
+            width: edge.labelWidth, height: edge.labelHeight,
+          });
+          const obstacles = cards.filter((n) => n.id !== edge.source && n.id !== edge.target);
+          for (let j = 1; j < points.length; j++) {
+            const a = points[j - 1], b = points[j];
+            expect([a.x, a.y, b.x, b.y].every(Number.isFinite)).toBe(true);
+            for (let k = 0; k <= 200; k++) {
+              const x = a.x + (b.x - a.x) * k / 200;
+              const y = a.y + (b.y - a.y) * k / 200;
+              for (const n of obstacles) {
+                if (x > n.x - 9 && x < n.x + n.width + 9 && y > n.y - 9 && y < n.y + n.height + 9) {
+                  crossings.add(edge.id + "/" + n.id);
+                }
+              }
+            }
+          }
+        }
+        expect([...crossings]).toEqual([]);
+        // Check card/card, label/card, and label/label pairs independently of the router.
+        const boxes = [...cards, ...labels];
+        const overlaps: number[][] = [];
+        for (const [i, r] of boxes.entries()) {
+          expect(r.width > 0 && r.height > 0 && inCanvas(r)).toBe(true);
+          expect(inCanvas({ x: r.x + r.width, y: r.y + r.height })).toBe(true);
+          for (let j = 0; j < i; j++) {
+            if (intersects(r, boxes[j])) overlaps.push([j, i]);
+          }
+        }
+        expect(overlaps).toEqual([]);
+      }
+    });
+  }
+});
+
+it("prints the caption number once across spacing and punctuation variants", () => {
+  const fig = { track: "zero_vlm" as const, confidence: 0.9, locator: 1 };
+  for (const [figureLabel, caption, expected] of [
+    ["图 4.1", "图４．１　速度图", "图４．１　速度图"],
+    ["Fig. 1.1", "Fig 1.1: Force", "Fig 1.1: Force"],
+    ["图 4.1", "图 4.10 速度图", "图 4.1 图 4.10 速度图"],
+    ["图 4.1", "速度图", "图 4.1 速度图"],
+  ]) {
+    expect(figureCaption({ ...fig, figureLabel, caption })).toBe(expected);
+  }
+});
+
+it("aligns equal years across unequal lanes, keeping irregular ticks explicit", () => {
+  const entry = (id: string, subtitle?: string) => ({
+    id, title: id, subtitle, tier: "milestone" as const, zoomLevel: "L1" as const,
+  });
+  const axis = timelineColumns(
+    [{ laneId: "a", label: "a", timeMarker: "1687–1905" }, { laneId: "b", label: "b", timeMarker: "1865–1905" }],
+    new Map([["a", [entry("a1"), entry("a2", "１８６５年"), entry("a3")]], ["b", [entry("b1"), entry("b2")]]]),
+  );
+  expect(axis.count).toBe(3);
+  expect(axis.uneven).toBe(true);
+  expect([...axis.positions.values()]).toEqual([1, 2, 3, 2, 3]);
+});

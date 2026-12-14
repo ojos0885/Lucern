@@ -34,9 +34,14 @@ from deeptutor.services.repository_updates import (
     check_repository,
     desktop_upgrade,
     desktop_version,
+    installed_revision,
+    source_status,
 )
 from deeptutor.utils.subprocess_env import sanitized_process_options
 
+R2_RELEASES_HOST = "releases.lucern.cc"
+R2_RELEASES_BASE_URL = f"https://{R2_RELEASES_HOST}"
+R2_LATEST_RELEASE_URL = f"{R2_RELEASES_BASE_URL}/latest.json"
 GITHUB_LATEST_RELEASE_URL = f"{API_ROOT}/releases/latest"
 GITHUB_LATEST_RELEASE_WEB_URL = f"{REPOSITORY_URL}/releases/latest"
 VERSION_CHECK_TTL_SECONDS = 24 * 60 * 60
@@ -358,6 +363,7 @@ class VersionCheckService:
     def __init__(
         self,
         *,
+        r2_latest_url: str = R2_LATEST_RELEASE_URL,
         api_url: str = GITHUB_LATEST_RELEASE_URL,
         latest_url: str = GITHUB_LATEST_RELEASE_WEB_URL,
         timeout: float = 8.0,
@@ -365,6 +371,7 @@ class VersionCheckService:
         clock: Callable[[], float] = time.time,
         client_factory: Callable[[], httpx.AsyncClient] | None = None,
     ) -> None:
+        self._r2_latest_url = r2_latest_url
         self._api_url = api_url
         self._latest_url = latest_url
         self._timeout = timeout
@@ -417,6 +424,17 @@ class VersionCheckService:
         return self._remember(VersionCheckResult(__version__, release, _now(), False))
 
     async def _fetch(self) -> ReleaseInfo:
+        if self._r2_latest_url:
+            r2_payload = await fetch_r2_latest_release(
+                url=self._r2_latest_url,
+                timeout=self._timeout,
+                client_factory=self._client_factory,
+            )
+            if r2_payload is not None:
+                try:
+                    return _release_from_payload(r2_payload)
+                except VersionCheckError:
+                    pass
         factory = self._client_factory or (
             lambda: httpx.AsyncClient(
                 timeout=httpx.Timeout(self._timeout, connect=5.0),
@@ -467,6 +485,7 @@ class VersionCheckService:
 
 _TRUSTED_RELEASE_DOWNLOAD_HOSTS = frozenset(
     {
+        R2_RELEASES_HOST,
         "github.com",
         "objects.githubusercontent.com",
         "release-assets.githubusercontent.com",
@@ -477,6 +496,7 @@ _SAFE_INSTALLER_NAME = re.compile(r"^[A-Za-z0-9._-]+\.exe$")
 _SAFE_RUNTIME_MANIFEST_NAME = re.compile(r"^[A-Za-z0-9._-]+\.manifest\.json$")
 _SAFE_RUNTIME_ARCHIVE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]*\.tar\.gz$")
 _SHA256_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
+_COMMIT_SHA_HEX = re.compile(r"^[0-9a-f]{40}$")
 _MAX_INSTALLER_BYTES = 1_500_000_000
 
 
@@ -491,26 +511,57 @@ def _current_desktop_target() -> tuple[str, str, str]:
     return "", sys.platform, ""
 
 
-def _trusted_release_asset_url(value: str) -> str:
+def _parse_release_asset_parts(value: str) -> tuple[str, str, str] | None:
+    """Validate a trusted release asset URL and return ``(host, tag, filename)``."""
     text = str(value or "").strip()
     if not text:
-        return ""
+        return None
     try:
         parsed = urlsplit(text)
         port = parsed.port
     except ValueError:
-        return ""
-    expected_prefix = f"/{REPOSITORY_URL.removeprefix('https://github.com/')}/releases/download/"
+        return None
     if (
         parsed.scheme != "https"
-        or parsed.hostname != "github.com"
         or parsed.username is not None
         or parsed.password is not None
         or port not in {None, 443}
-        or not parsed.path.startswith(expected_prefix)
+        or parsed.query
+        or parsed.fragment
     ):
-        return ""
-    return text
+        return None
+    host = (parsed.hostname or "").lower()
+    if host == "github.com":
+        prefix = f"/{REPOSITORY_URL.removeprefix('https://github.com/')}/releases/download/"
+    elif host == R2_RELEASES_HOST:
+        prefix = "/releases/"
+    else:
+        return None
+    if not parsed.path.startswith(prefix):
+        return None
+    rest = unquote(parsed.path.removeprefix(prefix))
+    parts = rest.split("/")
+    if len(parts) != 2:
+        return None
+    tag, name = parts
+    if not tag or not name or tag in {".", ".."} or name in {".", ".."} or "\\" in rest:
+        return None
+    return host, tag, name
+
+
+def _trusted_release_asset_url(value: str) -> str:
+    return str(value or "").strip() if _parse_release_asset_parts(value) is not None else ""
+
+
+def _release_asset_mirror_candidates(value: str) -> tuple[str, ...]:
+    """Return trusted download URLs ordered R2 primary -> GitHub Releases fallback."""
+    parsed = _parse_release_asset_parts(value)
+    if parsed is None:
+        return ()
+    _, tag, name = parsed
+    r2_url = f"{R2_RELEASES_BASE_URL}/releases/{tag}/{name}"
+    github_url = f"{REPOSITORY_URL}/releases/download/{tag}/{name}"
+    return (r2_url, github_url)
 
 
 def _trusted_redirect_target(url: str) -> bool:
@@ -526,6 +577,51 @@ def _trusted_redirect_target(url: str) -> bool:
         and parsed.password is None
         and port in {None, 443}
     )
+
+
+async def fetch_r2_latest_release(
+    *,
+    url: str = R2_LATEST_RELEASE_URL,
+    timeout: float = 8.0,
+    client_factory: Callable[[], httpx.AsyncClient] | None = None,
+) -> dict[str, Any] | None:
+    """Fetch ``latest.json`` from the trusted Cloudflare R2 mirror; return None when unavailable."""
+    clean = str(url or "").strip()
+    if not clean or not _trusted_redirect_target(clean):
+        return None
+    factory = client_factory or (
+        lambda: httpx.AsyncClient(
+            timeout=httpx.Timeout(timeout, connect=5.0),
+            follow_redirects=False,
+        )
+    )
+    try:
+        async with factory() as client:
+            current = clean
+            for _ in range(4):
+                if not _trusted_redirect_target(current):
+                    return None
+                response = await client.get(
+                    current,
+                    headers={
+                        "Accept": "application/json",
+                        "User-Agent": "Lucern-Update-Check",
+                    },
+                    follow_redirects=False,
+                )
+                if response.is_redirect:
+                    loc = response.headers.get("location", "").strip()
+                    if not loc:
+                        return None
+                    current = urljoin(current, loc)
+                    continue
+                if response.status_code != 200 or len(response.content) > 2_000_000:
+                    return None
+                payload = response.json()
+                return payload if isinstance(payload, dict) else None
+    except (httpx.HTTPError, ValueError):
+        return None
+    return None
 
 
 def _extract_release_assets(
@@ -546,8 +642,8 @@ def _extract_release_assets(
         url = _trusted_release_asset_url(str(item.get("browser_download_url") or ""))
         if not name or not url:
             continue
-        path = unquote(urlsplit(url).path)
-        if not path.endswith(f"/releases/download/{tag}/{name}"):
+        parsed_parts = _parse_release_asset_parts(url)
+        if parsed_parts is None or parsed_parts[1] != tag or parsed_parts[2] != name:
             continue
         low = name.lower()
         if name == "SHA256SUMS.txt":
@@ -697,31 +793,71 @@ def _plain_release_excerpt(body: str) -> str:
     return summary if len(summary) <= 640 else f"{summary[:637].rstrip()}..."
 
 
+def _parse_repository_release_payload(payload: dict[str, Any]) -> ReleaseInfo:
+    # Release tags support two-part (v1.0) and three-part / suffixed tags (v1.0.1, v1.7.2-r68.2).
+    tag = str(payload.get("tag_name") or "")
+    match = re.fullmatch(r"v?(\d+\.\d+(?:\.\d+)?)([-+.][A-Za-z0-9._-]+)?", tag)
+    if match is None:
+        raise RepositoryCheckError("privateUpdates.invalidRelease")
+    base = _release_from_payload({**payload, "tag_name": tag[:match.end(1)]})
+    return replace(base, version=tag.removeprefix("v"))
+
+
 class RepositoryVersionCheckService(VersionCheckService):
-    """Compare this installed build with private main, including untagged fixes."""
+    """Compare this installed build with R2 latest mirror first, falling back to GitHub main."""
 
     def __init__(self, *, revision_reader=None, **kwargs):
         super().__init__(**kwargs)
         self._revision_reader = revision_reader
         self._last_failure: tuple[float, str] | None = None
 
+    async def _try_refresh_from_r2(self) -> VersionCheckResult | None:
+        if not self._r2_latest_url:
+            return None
+        payload = await fetch_r2_latest_release(
+            url=self._r2_latest_url,
+            timeout=self._timeout,
+            client_factory=self._client_factory,
+        )
+        if payload is None:
+            return None
+        try:
+            release = _parse_repository_release_payload(payload)
+        except (RepositoryCheckError, VersionCheckError):
+            return None
+        commit_sha = str(payload.get("commit_sha") or "").strip().lower()
+        if not _COMMIT_SHA_HEX.fullmatch(commit_sha):
+            return None
+        reader = self._revision_reader or installed_revision
+        revision, dirty = await asyncio.to_thread(reader)
+        info = source_status(revision, dirty)
+        info.update(latest_revision=commit_sha, checked=True)
+        if dirty:
+            info["comparison"] = "modified"
+        elif revision == commit_sha:
+            info["comparison"] = "identical"
+        elif revision and desktop_upgrade(release.version, __version__):
+            info["comparison"] = "behind"
+            info["compare_url"] = f"{REPOSITORY_URL}/compare/{revision}...{commit_sha}"
+        elif revision:
+            # Local commit differs without being an older release (untagged main or ahead/diverged):
+            # fall back to GitHub commit comparison so exact branch relationship is preserved.
+            return None
+        return VersionCheckResult(__version__, release, _now(), False, info)
+
     async def _refresh(self, force: bool) -> VersionCheckResult:
         if not force and self._last_failure and self._clock() - self._last_failure[0] < 60:
             raise VersionCheckError(self._last_failure[1])
         try:
+            r2_result = await self._try_refresh_from_r2()
+            if r2_result is not None:
+                self._last_failure = None
+                return self._remember(r2_result)
             options = {"client_factory": self._client_factory, "timeout": self._timeout}
             if self._revision_reader is not None:
                 options["revision_reader"] = self._revision_reader
             repository, payload = await check_repository(**options)
-            release = None
-            if payload is not None:
-                # Release tags support two-part (v1.0) and three-part / suffixed tags (v1.0.1, v1.7.2-r68.2).
-                tag = str(payload.get("tag_name") or "")
-                match = re.fullmatch(r"v?(\d+\.\d+(?:\.\d+)?)([-+.][A-Za-z0-9._-]+)?", tag)
-                if match is None:
-                    raise RepositoryCheckError("privateUpdates.invalidRelease")
-                base = _release_from_payload({**payload, "tag_name": tag[:match.end(1)]})
-                release = replace(base, version=tag.removeprefix("v"))
+            release = _parse_repository_release_payload(payload) if payload is not None else None
             result = VersionCheckResult(__version__, release, _now(), False, repository)
         except (RepositoryCheckError, VersionCheckError) as exc:
             self._cache = None
@@ -1118,6 +1254,110 @@ class DesktopInstallerUpdater:
                 return hasher.hexdigest().lower()
         raise UpdateRequestError("privateUpdates.downloadFailed")
 
+    async def _fetch_checksums_with_fallback(
+        self,
+        client: httpx.AsyncClient,
+        checksums_url: str,
+        required_assets: Sequence[str],
+    ) -> str:
+        candidates = _release_asset_mirror_candidates(checksums_url)
+        if not candidates:
+            raise UpdateRequestError("privateUpdates.untrustedDownload")
+        last_error: Exception | None = None
+        last_text: str | None = None
+        for candidate in candidates:
+            try:
+                text = await self._fetch_text_checked(client, candidate)
+            except UpdateRequestError as exc:
+                if str(exc) == "privateUpdates.untrustedDownload":
+                    raise
+                last_error = exc
+                continue
+            except (httpx.HTTPError, UnicodeDecodeError) as exc:
+                last_error = exc
+                continue
+            last_text = text
+            if all(parse_sha256_for_asset(text, name) for name in required_assets):
+                return text
+        if last_text is not None:
+            return last_text
+        assert last_error is not None
+        raise last_error
+
+    async def _fetch_verified_bytes_with_fallback(
+        self,
+        client: httpx.AsyncClient,
+        asset_url: str,
+        *,
+        expected_sha: str,
+        max_bytes: int = 65_536,
+    ) -> tuple[bytes, str]:
+        candidates = _release_asset_mirror_candidates(asset_url)
+        if not candidates:
+            raise UpdateRequestError("privateUpdates.untrustedDownload")
+        last_error: Exception | None = None
+        checksum_failed = False
+        for candidate in candidates:
+            try:
+                raw = await self._fetch_bytes_checked(client, candidate, max_bytes=max_bytes)
+            except UpdateRequestError as exc:
+                if str(exc) == "privateUpdates.untrustedDownload":
+                    raise
+                last_error = exc
+                continue
+            except httpx.HTTPError as exc:
+                last_error = exc
+                continue
+            actual_sha = hashlib.sha256(raw).hexdigest().lower()
+            if hmac.compare_digest(actual_sha, expected_sha):
+                return raw, actual_sha
+            checksum_failed = True
+        if checksum_failed:
+            raise UpdateRequestError("privateUpdates.checksumMismatch")
+        assert last_error is not None
+        raise last_error
+
+    async def _stream_verified_file_with_fallback(
+        self,
+        client: httpx.AsyncClient,
+        asset_url: str,
+        part_path: Path,
+        expected_total: int,
+        *,
+        expected_sha: str,
+    ) -> str:
+        candidates = _release_asset_mirror_candidates(asset_url)
+        if not candidates:
+            raise UpdateRequestError("privateUpdates.untrustedDownload")
+        last_error: Exception | None = None
+        checksum_failed = False
+        for idx, candidate in enumerate(candidates):
+            if idx > 0:
+                self._set_state(status="downloading", downloaded_bytes=0, percent=0)
+            try:
+                actual_sha = await self._stream_to_file_checked(
+                    client,
+                    candidate,
+                    part_path,
+                    expected_total,
+                )
+            except UpdateRequestError as exc:
+                if str(exc) == "privateUpdates.untrustedDownload":
+                    raise
+                last_error = exc
+                continue
+            except httpx.HTTPError as exc:
+                last_error = exc
+                continue
+            self._set_state(status="verifying", percent=100)
+            if hmac.compare_digest(actual_sha, expected_sha):
+                return actual_sha
+            checksum_failed = True
+        if checksum_failed:
+            raise UpdateRequestError("privateUpdates.checksumMismatch")
+        assert last_error is not None
+        raise last_error
+
     @staticmethod
     def _has_runtime_assets(release: ReleaseInfo) -> bool:
         manifest_url = _trusted_release_asset_url(release.runtime_manifest_url)
@@ -1172,16 +1412,22 @@ class DesktopInstallerUpdater:
             error="",
         )
         async with self._new_client() as client:
-            checksums_text = await self._fetch_text_checked(client, checksums_url)
+            checksums_text = await self._fetch_checksums_with_fallback(
+                client,
+                checksums_url,
+                (archive_name, manifest_name),
+            )
             expected_archive_sha = parse_sha256_for_asset(checksums_text, archive_name)
             expected_manifest_sha = parse_sha256_for_asset(checksums_text, manifest_name)
             if not expected_archive_sha or not expected_manifest_sha:
                 raise UpdateRequestError("privateUpdates.checksumMismatch")
 
-            manifest_bytes = await self._fetch_bytes_checked(client, manifest_url, max_bytes=65_536)
-            actual_manifest_sha = hashlib.sha256(manifest_bytes).hexdigest().lower()
-            if not hmac.compare_digest(actual_manifest_sha, expected_manifest_sha):
-                raise UpdateRequestError("privateUpdates.checksumMismatch")
+            manifest_bytes, actual_manifest_sha = await self._fetch_verified_bytes_with_fallback(
+                client,
+                manifest_url,
+                expected_sha=expected_manifest_sha,
+                max_bytes=65_536,
+            )
 
             manifest = json.loads(manifest_bytes.decode("utf-8"))
             if not isinstance(manifest, dict):
@@ -1217,15 +1463,13 @@ class DesktopInstallerUpdater:
                     archive_path.unlink(missing_ok=True)
 
             if not reused:
-                actual_sha = await self._stream_to_file_checked(
+                await self._stream_verified_file_with_fallback(
                     client,
                     archive_url,
                     archive_part,
                     int(release.runtime_archive_size or 0),
+                    expected_sha=expected_archive_sha,
                 )
-                self._set_state(status="verifying", percent=100)
-                if not hmac.compare_digest(actual_sha, expected_archive_sha):
-                    raise UpdateRequestError("privateUpdates.checksumMismatch")
                 os.replace(archive_part, archive_path)
 
             target_dir.mkdir(parents=True, exist_ok=True)
@@ -1281,7 +1525,11 @@ class DesktopInstallerUpdater:
             error="",
         )
         async with self._new_client() as client:
-            checksums_text = await self._fetch_text_checked(client, checksums_url)
+            checksums_text = await self._fetch_checksums_with_fallback(
+                client,
+                checksums_url,
+                (safe_name,),
+            )
             expected_sha = parse_sha256_for_asset(checksums_text, safe_name)
             if not expected_sha or (self._installer_digest and not hmac.compare_digest(self._installer_digest, expected_sha)):
                 raise UpdateRequestError("privateUpdates.checksumMismatch")
@@ -1297,15 +1545,13 @@ class DesktopInstallerUpdater:
                     final_path.unlink(missing_ok=True)
 
             if not reused:
-                actual_sha = await self._stream_to_file_checked(
+                await self._stream_verified_file_with_fallback(
                     client,
                     installer_url,
                     part_path,
                     int(release.installer_size or 0),
+                    expected_sha=expected_sha,
                 )
-                self._set_state(status="verifying", percent=100)
-                if not hmac.compare_digest(actual_sha, expected_sha):
-                    raise UpdateRequestError("privateUpdates.checksumMismatch")
                 os.replace(part_path, final_path)
 
         size = final_path.stat().st_size
@@ -1568,6 +1814,9 @@ __all__ = [
     "DesktopUpdateStatus",
     "Installation",
     "LAUNCHER_PID_ENV",
+    "R2_LATEST_RELEASE_URL",
+    "R2_RELEASES_BASE_URL",
+    "R2_RELEASES_HOST",
     "ReleaseInfo",
     "SYSTEMD_UPDATE_REASON",
     "UpdateInProgressError",
@@ -1578,6 +1827,7 @@ __all__ = [
     "VersionCheckResult",
     "VersionCheckService",
     "detect_installation",
+    "fetch_r2_latest_release",
     "get_desktop_installer_updater",
     "get_version_check_service",
     "launch_update_worker",

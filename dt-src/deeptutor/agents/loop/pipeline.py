@@ -34,6 +34,7 @@ from deeptutor.agents._shared.tool_composition import (
     ToolMountFlags,
     compose_enabled_tools,
     default_optional_tools,
+    edugraph_tools_available,
     partner_can_record_questions,
     user_has_mastery_topics,
     user_has_memory,
@@ -1550,6 +1551,7 @@ class AgenticLoopPipeline:
                     self._mastery_nav_available(context)
                     and not context.metadata.get("mastery_mode")
                 ),
+                has_edugraph=(not withhold_local_tools and edugraph_tools_available()),
                 has_inline_visuals=(
                     not withhold_local_tools and self._inline_visuals_available(context)
                 ),

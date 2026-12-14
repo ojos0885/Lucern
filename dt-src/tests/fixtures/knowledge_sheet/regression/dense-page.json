@@ -1,0 +1,1351 @@
+{
+  "schemaVersion": "1.0.0",
+  "deckId": "deck_replay_2",
+  "title": "高密度分页实验",
+  "subjectId": "h_phys",
+  "language": "zh",
+  "aiBaseRev": 1,
+  "materialRevision": 1,
+  "sources": [
+    {
+      "materialId": "synthetic_test",
+      "title": "合成预算测试",
+      "role": "textbook",
+      "authorityWeight": 1.0,
+      "sourceSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "unitCount": 300
+    }
+  ],
+  "atlasOverviewPageId": null,
+  "pages": [
+    {
+      "pageId": "pg_d_1_p1",
+      "pageOrder": 0,
+      "title": "力学专题1 · 支柱章节 1 · 力学专题1 · 支柱章节 2 · 力学专题1 · 支柱章节 3 · 力学专题1 · 支柱章节 4 · 力学专题2 · 支柱章节 6 · 力学专题2 · 支柱章节 7 · 力学专题2 · 支柱章节 8 · 力",
+      "primaryArchetype": "brace_taxonomy",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [
+        1,
+        20
+      ],
+      "nodes": [
+        {
+          "id": "ks_d_r_0",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "力学专题1 · 支柱章节 1 · 力学专题1 · 支柱章节 2 · 力学专题1 · 支柱章节 3 · 力学专题1 · 支柱章节 4 · 力学专题2 · 支柱章节 6 · 力学专题2 · 支柱章节 7 · 力学专题2 · 支柱章节 8 · 力",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_0",
+          "parentId": "ks_d_r_0",
+          "orderIndex": 0,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "支柱章节 1",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_0_0",
+          "parentId": "ks_test_p_0",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 1.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 0-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 0-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_0_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_0_1",
+          "parentId": "ks_test_p_0",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 1.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 0-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 0-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_0_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_0_2",
+          "parentId": "ks_test_p_0",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 1.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 0-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 0-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_0_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_1",
+          "parentId": "ks_d_r_0",
+          "orderIndex": 1,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "支柱章节 2",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_1_0",
+          "parentId": "ks_test_p_1",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 2.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 1-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 1-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_1_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_1_1",
+          "parentId": "ks_test_p_1",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 2.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 1-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 1-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_1_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_1_2",
+          "parentId": "ks_test_p_1",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 2.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 1-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 1-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_1_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_2",
+          "parentId": "ks_d_r_0",
+          "orderIndex": 2,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "支柱章节 3",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_2_0",
+          "parentId": "ks_test_p_2",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 3.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 2-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 2-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_2_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_2_1",
+          "parentId": "ks_test_p_2",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 3.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 2-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 2-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_2_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_2_2",
+          "parentId": "ks_test_p_2",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 3.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 2-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 2-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_2_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_3",
+          "parentId": "ks_d_r_0",
+          "orderIndex": 3,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "支柱章节 4",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_3_0",
+          "parentId": "ks_test_p_3",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 4.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 3-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 3-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_3_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_3_1",
+          "parentId": "ks_test_p_3",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 4.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 3-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 3-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_3_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_3_2",
+          "parentId": "ks_test_p_3",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 4.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 3-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 3-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_3_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_5",
+          "parentId": "ks_d_r_0",
+          "orderIndex": 5,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "支柱章节 6",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_5_0",
+          "parentId": "ks_test_p_5",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 6.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 5-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 5-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_5_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_5_1",
+          "parentId": "ks_test_p_5",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 6.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 5-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 5-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_5_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_5_2",
+          "parentId": "ks_test_p_5",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 6.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 5-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 5-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_5_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_6",
+          "parentId": "ks_test_p_5",
+          "orderIndex": 6,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "支柱章节 7",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_6_0",
+          "parentId": "ks_test_p_6",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 7.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 6-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 6-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_6_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_6_1",
+          "parentId": "ks_test_p_6",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 7.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 6-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 6-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_6_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_6_2",
+          "parentId": "ks_test_p_6",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 7.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 6-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 6-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_6_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_7",
+          "parentId": "ks_test_p_5",
+          "orderIndex": 7,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "支柱章节 8",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_7_0",
+          "parentId": "ks_test_p_7",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 8.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 7-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 7-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_7_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_7_1",
+          "parentId": "ks_test_p_7",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 8.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 7-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 7-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_7_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_7_2",
+          "parentId": "ks_test_p_7",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 8.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 7-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 7-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_7_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_p_8",
+          "parentId": "ks_test_p_5",
+          "orderIndex": 8,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "支柱章节 9",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_8_0",
+          "parentId": "ks_test_p_8",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 9.1",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 8-0：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 8-0"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_8_0_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "微例题",
+            "stem": "初速 2 m/s 匀加速 3 s",
+            "solutionSteps": [
+              "代入位移公式计算"
+            ]
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_8_1",
+          "parentId": "ks_test_p_8",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 9.2",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 8-1：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 8-1"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_8_1_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_test_c_8_2",
+          "parentId": "ks_test_p_8",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "核心概念 9.3",
+          "conditionBadge": {
+            "lines": [
+              "ΣF ≠ 0",
+              "恒力"
+            ],
+            "latex": "\\Sigma F \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": [
+              "特征描述 8-2：相等时间内变化率恒定"
+            ],
+            "applications": [
+              "典型应用 8-2"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "f_8_2_1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "适用条件为加速度恒定",
+            "clozeable": true
+          },
+          "sourceAnchors": []
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_rp_0",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_0_0",
+          "source": "ks_test_p_0",
+          "target": "ks_test_c_0_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_0_1",
+          "source": "ks_test_p_0",
+          "target": "ks_test_c_0_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_0_2",
+          "source": "ks_test_p_0",
+          "target": "ks_test_c_0_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_rp_1_m100",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_1_0_m100",
+          "source": "ks_test_p_1",
+          "target": "ks_test_c_1_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_1_1_m100",
+          "source": "ks_test_p_1",
+          "target": "ks_test_c_1_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_1_2_m100",
+          "source": "ks_test_p_1",
+          "target": "ks_test_c_1_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_rp_2_m6100",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_2_0_m6100",
+          "source": "ks_test_p_2",
+          "target": "ks_test_c_2_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_2_1_m6100",
+          "source": "ks_test_p_2",
+          "target": "ks_test_c_2_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_2_2_m6100",
+          "source": "ks_test_p_2",
+          "target": "ks_test_c_2_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_rp_3_m201_m6100",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_3",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_3_0_m201_m6100",
+          "source": "ks_test_p_3",
+          "target": "ks_test_c_3_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_3_1_m201_m6100",
+          "source": "ks_test_p_3",
+          "target": "ks_test_c_3_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_3_2_m201_m6100",
+          "source": "ks_test_p_3",
+          "target": "ks_test_c_3_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_rp_5_m9100",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_5",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_5_0_m9100",
+          "source": "ks_test_p_5",
+          "target": "ks_test_c_5_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_5_1_m9100",
+          "source": "ks_test_p_5",
+          "target": "ks_test_c_5_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_5_2_m9100",
+          "source": "ks_test_p_5",
+          "target": "ks_test_c_5_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_rp_6_m302_m9100",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_6",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_6_0_m302_m9100",
+          "source": "ks_test_p_6",
+          "target": "ks_test_c_6_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_6_1_m302_m9100",
+          "source": "ks_test_p_6",
+          "target": "ks_test_c_6_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_6_2_m302_m9100",
+          "source": "ks_test_p_6",
+          "target": "ks_test_c_6_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_rp_7_m6201_m9100",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_7",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_7_0_m6201_m9100",
+          "source": "ks_test_p_7",
+          "target": "ks_test_c_7_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_7_1_m6201_m9100",
+          "source": "ks_test_p_7",
+          "target": "ks_test_c_7_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_7_2_m6201_m9100",
+          "source": "ks_test_p_7",
+          "target": "ks_test_c_7_2",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_rp_8_m403_m6201_m9100",
+          "source": "ks_d_r_0",
+          "target": "ks_test_p_8",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_8_0_m403_m6201_m9100",
+          "source": "ks_test_p_8",
+          "target": "ks_test_c_8_0",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_8_1_m403_m6201_m9100",
+          "source": "ks_test_p_8",
+          "target": "ks_test_c_8_1",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_pc_8_2_m403_m6201_m9100",
+          "source": "ks_test_p_8",
+          "target": "ks_test_c_8_2",
+          "kind": "brace_child"
+        }
+      ],
+      "budgetMetrics": {
+        "estimatedWidthPx": 870.2,
+        "estimatedHeightPx": 4538.0,
+        "aspectRatio": 0.192,
+        "whitespaceRatio": 0.0,
+        "maxBranchFanOut": 6,
+        "leafSlotCount": 104,
+        "overflowRatio": 5.277,
+        "splitTriggered": true
+      }
+    }
+  ],
+  "userOverrides": {
+    "version": 1,
+    "nodes": {},
+    "detachedOverrides": []
+  },
+  "verificationSummary": {
+    "totalFormulas": 24,
+    "katexPassed": 0,
+    "katexAutoFixed": 0,
+    "katexFailedIds": [],
+    "verbatimAnchorCount": 0,
+    "downgradedToSynthesisCount": 0,
+    "sympyCheckedCount": 0,
+    "sympyFlaggedIds": []
+  }
+}

@@ -11,6 +11,7 @@ import { LearningShell } from '@/components/learning/LearningShell';
 import { ExamCheatsheetModal } from '@/components/learning/ExamCheatsheetModal';
 import type { MaterialInfo } from '@/lib/reading-api';
 import { requestJson } from '@/shared/api/client';
+import { buildSheetSourceUrl } from '@/features/knowledge-sheet/transport/knowledge-sheet-client';
 import { activeWorkspaceId, scopedUrl } from '@/lib/workspace-scope';
 import { recoveryPrincipal } from '@/lib/recovery-principal';
 import { notifyClosedLoopUpdated } from '@/lib/closed-loop-events';
@@ -415,11 +416,9 @@ export default function LearningOutcomes() {
           materialId={targetId}
           materialTitle={targetMat?.title || targetId}
           currentLocator={1}
-          onJumpToLocator={(locator) => {
+          onJumpToLocator={(locator, sourceId, bboxNorm) => {
             setConceptMapOpen(false);
-            router.push(
-              scopedUrl(`/learning/reading/materials?material=${encodeURIComponent(targetId)}&locator=${locator}`, workspace),
-            );
+            router.push(buildSheetSourceUrl(sourceId || targetId, locator, bboxNorm, workspace));
           }}
           onClose={() => setConceptMapOpen(false)}
         />

@@ -131,11 +131,24 @@ function HeaderSectionLabel({ pathname }: { pathname: string }) {
       </span>
     );
   }
+  if (pathname === "/courses" || pathname.startsWith("/courses/")) {
+    return <span className="truncate px-1.5 text-sm font-medium">{t("Courses")}</span>;
+  }
+  if (pathname.startsWith("/learning/study/")) {
+    return <span className="truncate px-1.5 text-sm font-medium">{t("study.enter")}</span>;
+  }
   if (pathname.startsWith("/settings")) {
     return <span className="truncate px-1.5 text-[12.5px] font-medium text-[var(--foreground)]">{t("Settings")}</span>;
   }
   if (pathname.startsWith("/help")) {
     return <span className="truncate px-1.5 text-[12.5px] font-medium text-[var(--foreground)]">{t("How to use")}</span>;
+  }
+  if (pathname === "/profile" || pathname.startsWith("/profile/")) {
+    return (
+      <span className="truncate px-1.5 text-[12.5px] font-medium text-[var(--foreground)]">
+        {t("profile.pageTitle", { defaultValue: "Scholar Profile" })}
+      </span>
+    );
   }
   if (pathname === "/learning/lab" || pathname.startsWith("/learning/lab/")) {
     return (

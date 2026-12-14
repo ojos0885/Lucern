@@ -156,6 +156,16 @@ def register_pack_root(pack_root: str | Path, *, prepend: bool = False) -> Path:
     return resolved
 
 
+def unregister_pack_root(pack_root: str | Path) -> bool:
+    """Remove a registered custom offline pack root and clear lookup caches."""
+    resolved = Path(pack_root).resolve()
+    if resolved in _REGISTERED_PACK_ROOTS:
+        _REGISTERED_PACK_ROOTS.remove(resolved)
+        clear_caches()
+        return True
+    return False
+
+
 def list_registered_pack_roots() -> list[Path]:
     """Return currently registered custom offline pack roots (in search order)."""
     return list(_REGISTERED_PACK_ROOTS)
@@ -173,6 +183,19 @@ def _candidate_pack_roots() -> list[Path]:
         if root not in roots:
             roots.append(root)
     return roots
+
+
+def resolve_pack_file(subdir: str, filename: str) -> Path | None:
+    """Locate a pack asset ``<root>/<subdir>/<filename>`` across mounted and built-in roots."""
+    clean_sub = str(subdir or "").strip().strip("/\\")
+    clean_name = str(filename or "").strip().strip("/\\")
+    if not clean_sub or not clean_name or ".." in clean_sub or ".." in clean_name:
+        return None
+    for root in _candidate_pack_roots():
+        cand = root / clean_sub / clean_name
+        if cand.is_file():
+            return cand
+    return None
 
 
 def _read_pack_rows(path: Path) -> list[dict[str, Any]]:
@@ -453,6 +476,12 @@ def clear_caches() -> None:
     _load_kaoyan_bilingual_subject.cache_clear()
     _load_international_course_data.cache_clear()
     _load_intl_bindings.cache_clear()
+    import sys
+
+    hbio_mod = sys.modules.get("deeptutor.learning.atlas.kit_v2.subjects.h_bio_g6")
+    topic_cards_fn = getattr(hbio_mod, "_topic_cards", None) if hbio_mod is not None else None
+    if hasattr(topic_cards_fn, "cache_clear"):
+        topic_cards_fn.cache_clear()
 
 
 def get_source_slice_refs(kc_id: str) -> list[dict[str, Any]]:
@@ -1315,5 +1344,7 @@ __all__ = [
     "list_registered_pack_roots",
     "match_prebaked_reply",
     "register_pack_root",
+    "resolve_pack_file",
+    "unregister_pack_root",
     "validate_diagram_v2_visual_quality",
 ]

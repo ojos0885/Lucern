@@ -59,7 +59,11 @@ def _mixed(page):
 def test_visible_text_and_layout_share_the_same_policy():
     with open_pdf_bytes(_pdf(_mixed)) as document:
         page = document[0]
+        visible, lines, blocks = page.text_layout()
+        assert lines == page.text_lines()
+        assert blocks == page.text_blocks()
         outputs = [
+            visible,
             page.extract_text(),
             page.extract_text(safe=False),
             page.extract_text(sort=True),

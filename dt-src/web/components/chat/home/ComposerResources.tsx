@@ -77,6 +77,7 @@ export default function ComposerResources({
   const searchRef = useRef<HTMLInputElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const currentNodeRef = useRef<HTMLDivElement>(null);
   const originRef = useRef<DOMRect | null>(null);
   const navigationRef = useRef(0);
   const returningRef = useRef(false);
@@ -216,8 +217,12 @@ export default function ComposerResources({
     if (!open || !positioned) return;
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
     if (direct) {
-      const input = bodyRef.current?.querySelector<HTMLElement>("input:not([disabled]), button:not([disabled])");
-      (input ?? panelRef.current)?.focus({ preventScroll: true });
+      const scope = currentNodeRef.current ?? bodyRef.current;
+      const target =
+        scope?.querySelector<HTMLElement>(
+          'input:not([disabled]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"])',
+        ) ?? scope?.querySelector<HTMLElement>("button:not([disabled])");
+      (target ?? panelRef.current)?.focus({ preventScroll: true });
     } else if (currentKey) backRef.current?.focus({ preventScroll: true });
     else searchRef.current?.focus({ preventScroll: true });
   }, [open, currentKey, positioned, direct, panelRef]);
@@ -419,7 +424,7 @@ export default function ComposerResources({
                           />
                         </div>
                       )}
-                      {current.node}
+                      <div ref={currentNodeRef}>{current.node}</div>
                     </div>
                   ) : (
                     <>

@@ -941,6 +941,10 @@ class LearningProfileUpdate(BaseModel):
     show_all_pro_tools: bool = False
     focus_spoiler_lock: bool = False
     auto_adapt_mastery: bool = True
+    preferred_name: str = Field(default="", max_length=48)
+    use_name_in_tutor: bool = True
+    study_goal: str = Field(default="", max_length=80)
+    local_avatar: str = Field(default="", max_length=200)
     learning_worldview: LearningWorldviewPrefs = Field(default_factory=LearningWorldviewPrefs)
     pedagogy_rhythm: PedagogyRhythmPrefs | None = None
 

@@ -14,6 +14,13 @@ import {
   fetchLearningProfile,
   saveLearningProfile,
 } from "../transport/learning-profile-api";
+import {
+  DEFAULT_LOCAL_SCHOLAR_AVATAR,
+  getLocalScholarAvatarMarker,
+  getLocalScholarName,
+  setLocalScholarAvatarMarker,
+  setLocalScholarName,
+} from "@/lib/scholar-avatar-marker";
 
 interface StoreSnapshot {
   data: LearningProfileResponse | null;
@@ -80,6 +87,27 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+function syncLocalMirrorFromProfile(
+  preferredName?: string | null,
+  localAvatar?: string | null,
+): void {
+  if (typeof window === "undefined") return;
+  const remoteName = (preferredName ?? "").trim();
+  if (remoteName && !getLocalScholarName()) {
+    setLocalScholarName(remoteName);
+  }
+  const remoteAvatar = (localAvatar ?? "").trim();
+  const currentLocal = getLocalScholarAvatarMarker();
+  if (
+    remoteAvatar &&
+    remoteAvatar !== "icon:sparkles:storybook" &&
+    !currentLocal.startsWith("local-img:") &&
+    currentLocal === DEFAULT_LOCAL_SCHOLAR_AVATAR
+  ) {
+    setLocalScholarAvatarMarker(remoteAvatar);
+  }
+}
+
 function summaryFromResponse(
   response: LearningProfileResponse,
 ): LearningProfileSummary {
@@ -92,6 +120,10 @@ function summaryFromResponse(
     show_all_pro_tools: false,
     focus_spoiler_lock: eff.focus_spoiler_lock ?? false,
     auto_adapt_mastery: eff.auto_adapt_mastery ?? true,
+    preferred_name: eff.preferred_name ?? "",
+    use_name_in_tutor: eff.use_name_in_tutor ?? true,
+    study_goal: eff.study_goal ?? "",
+    local_avatar: eff.local_avatar ?? "",
     has_workspace_override: eff.has_workspace_override ?? false,
     source_scope: eff.source_scope ?? "default",
   };
@@ -118,6 +150,7 @@ export function hydrateLearningProfileFromSummary(
     summary,
     ...(nextData ? { data: nextData } : {}),
   });
+  syncLocalMirrorFromProfile(summary.preferred_name, summary.local_avatar);
 }
 
 export async function refreshLearningProfile(
@@ -132,13 +165,15 @@ export async function refreshLearningProfile(
   patchEntry(key, { loading: true, error: null });
   const request = fetchLearningProfile("effective", workspaceId)
     .then((response) => {
+      const nextSummary = summaryFromResponse(response);
       patchEntry(key, {
         data: response,
-        summary: summaryFromResponse(response),
+        summary: nextSummary,
         loading: false,
         error: null,
         attempted: true,
       });
+      syncLocalMirrorFromProfile(nextSummary.preferred_name, nextSummary.local_avatar);
     })
     .catch((err) => {
       patchEntry(key, {
@@ -251,6 +286,10 @@ export interface UseCognitiveProfileResult {
   effectiveUiPreset: UiSurfacePreset;
   focusSpoilerLock: boolean;
   autoAdaptMastery: boolean;
+  preferredName: string;
+  useNameInTutor: boolean;
+  studyGoal: string;
+  localAvatar: string;
   refresh: () => Promise<void>;
   hydrateFromSummary: (
     summary?: LearningProfileSummary | null,
@@ -341,6 +380,10 @@ export function useCognitiveProfile(
       effectiveUiPreset,
       focusSpoilerLock: Boolean(effective?.focus_spoiler_lock),
       autoAdaptMastery: effective?.auto_adapt_mastery ?? true,
+      preferredName: (effective?.preferred_name ?? "").trim(),
+      useNameInTutor: effective?.use_name_in_tutor ?? true,
+      studyGoal: (effective?.study_goal ?? "").trim(),
+      localAvatar: (effective?.local_avatar ?? "").trim(),
       refresh,
       hydrateFromSummary,
       updateAccount,

@@ -43,6 +43,34 @@ export class PageLayoutIndex {
     }
     return first;
   }
+  /** Prefer a neighbour actually visible at an edge over offscreen prefetch. */
+  exposedNeighbour(locator: number, scrollTop: number, viewportHeight: number) {
+    if (!this.count || !this.width || !viewportHeight) return null;
+    const top = this.tops[locator] + this.gap - scrollTop;
+    const before = locator > 1 ? top - this.gap : 0;
+    const after = locator < this.count ? viewportHeight - top - this.height(locator) - this.gap : 0;
+    if (before <= 0 && after <= 0) return null;
+    return before > after ? locator - 1 : locator + 1;
+  }
+  /** Capture against the committed geometry. A CSS zoom preview already
+   * changes DOM rects, and a new layout can clamp scrollTop before paint. */
+  anchorAt(scrollTop: number, viewportHeight: number) {
+    if (!this.count || !this.width) return null;
+    const y = scrollTop - this.gap;
+    // The reader reports the page under the viewport centre. If only the
+    // tail of its predecessor remains above it, pin the current page's top
+    // at the same screen offset instead of enlarging that tail.
+    let locator = this.locatorAt(y <= 0 ? y : y + viewportHeight / 2);
+    if (locator < this.count && y >= this.tops[locator] + this.height(locator)) {
+      locator += 1;
+    }
+    const inside = y - this.tops[locator];
+    return {
+      locator,
+      fraction: Math.max(0, Math.min(1, inside / Math.max(1, this.height(locator)))),
+      viewportOffset: Math.max(0, -inside),
+    };
+  }
   window(locator: number, jump?: number) {
     const result = new Set<number>();
     for (

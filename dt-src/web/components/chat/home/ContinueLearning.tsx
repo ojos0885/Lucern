@@ -18,6 +18,9 @@ import {
 import { readClientCache } from "@/lib/client-cache";
 import { recoveryPrincipal, RECOVERY_PRINCIPAL_CHANGED } from "@/lib/recovery-principal";
 import { subscribeSessionChanges } from "@/lib/session-events";
+import { useScholarIdentity } from "@/hooks/useScholarIdentity";
+import { resolveScholarGreeting } from "@/lib/scholar-greeting";
+const StudyResume = dynamic(() => import("@/features/course-study/StudyResume"), { ssr: false });
 const CognitiveBandOnboardingStrip = dynamic(
   () =>
     import("@/features/pedagogy/components/CognitiveBandOnboardingStrip").then(
@@ -72,6 +75,8 @@ function ContinueLearningForOwner({
   actionSlot?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { preferredName } = useScholarIdentity();
+  const startHeadline = resolveScholarGreeting(preferredName, t) ?? t("Start with a book");
   const [payload, setPayload] = useState<ContinueLearningResponse | null>(() =>
     owner ? readClientCache<ContinueLearningResponse>(continueCacheKey(owner)) ?? null : null,
   );
@@ -117,22 +122,22 @@ function ContinueLearningForOwner({
       : resume?.progress === undefined && resume?.saved_at != null &&
           (!resume.material.render_mode || resume.material.render_mode === "pdf")
         ? resume.material.page : 0;
-    if (!resume?.workspace_id || !resume.material.material_id || hidden ||
-        status !== "ready" || !Number.isSafeInteger(page) || page <= 0) return null;
-    return (
-      <Link className="inline-flex min-h-9 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
+    const fallback = !resume?.workspace_id || !resume.material.material_id || hidden ||
+        status !== "ready" || !Number.isSafeInteger(page) || page <= 0 ? null : (
+      <Link className="inline-flex min-h-11 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
         href={bookHref} data-resume-reading="">
         <BookOpen size={15} aria-hidden="true" className="shrink-0" />
         <span className="min-w-0 truncate">{t("home.continueBook", { title: resume.material.title })}</span>
         <span className="shrink-0 tabular-nums">{t("Page {{page}}", { page })}</span>
       </Link>
     );
+    return owner ? <StudyResume fallback={fallback} newerThan={resume?.saved_at ?? 0} /> : fallback;
   }
   if (compact) {
     return (
       <section aria-labelledby="learning-start-title" className="dt-learning-start mx-auto w-full max-w-[960px] px-6 pb-1 pt-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 id="learning-start-title" className="font-serif text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--foreground)]">{t("Start with a book")}</h1>
+          <h1 id="learning-start-title" className="font-serif text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--foreground)]">{startHeadline}</h1>
           <div className="flex flex-wrap items-center gap-1 text-[var(--muted-foreground)]">
             {actionSlot}
             <Link
@@ -148,6 +153,7 @@ function ContinueLearningForOwner({
             </Link>
           </div>
         </div>
+        {owner && <StudyResume />}
         {showCompactStatusBox && status !== "loading" ? (
           <div className="mt-1.5 flex flex-col justify-center rounded-xl bg-[var(--secondary)] px-3.5 py-2">
             {status === "error" ? (
@@ -187,7 +193,7 @@ function ContinueLearningForOwner({
   return (
     <section aria-labelledby="learning-start-title" className="dt-learning-start mx-auto w-full max-w-[960px] px-6 pb-3 pt-6">
       <div className="flex flex-col items-center text-center">
-        <h1 id="learning-start-title" className="font-serif text-[clamp(28px,3.2vw,36px)] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--foreground)]">{t("Start with a book")}</h1>
+        <h1 id="learning-start-title" className="font-serif text-[clamp(28px,3.2vw,36px)] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--foreground)]">{startHeadline}</h1>
         <p className="mt-2 max-w-[46ch] text-sm leading-6 text-[var(--muted-foreground)]">{t("Continue a saved lesson, open a textbook, or ask below.")}</p>
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1 text-[var(--muted-foreground)]">
           {actionSlot}

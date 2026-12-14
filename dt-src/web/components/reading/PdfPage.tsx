@@ -44,8 +44,9 @@ export interface PdfPageProps {
   committedZoom?: number;
   /** True while the user is actively wheel/trackpad scrolling. */
   isScrolling?: boolean;
-  /** True during fast scrolling — cancels low-priority textLayer work until scroll settles. */
+  /** Wait to start low-priority work until scrolling has settled. */
   movingFast?: boolean;
+  /** 0 current, 1 exposed neighbour, 2 citation, 3 prefetch, 4 retained. */
   priority?: number;
   /** Keep parsed data, completed text and a bounded CPU preview, never a canvas. */
   retain?: boolean;
@@ -96,7 +97,7 @@ export const PdfPage = memo(function PdfPage({
   committedZoom = 1,
   isScrolling = false,
   movingFast = false,
-  retain = false,
+  retain,
   priority = 0,
   annotations,
   highlightedAnnotationId,
@@ -112,7 +113,8 @@ export const PdfPage = memo(function PdfPage({
   inkKey = `${doc ? "doc" : "none"}:${locator}`,
   renderInkOverlay,
 }: PdfPageProps) {
-  const retained = active || retain;
+  const virtualized = retain !== undefined;
+  const retained = active || Boolean(retain);
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scratchRef = useRef<HTMLCanvasElement | null>(null);
@@ -164,13 +166,14 @@ export const PdfPage = memo(function PdfPage({
   }, [active, committedZoom, zoomCommitted, layout.fullWidth, rasterSize.width]);
 
   useLayoutEffect(() => {
-    const promoted = priorityRef.current > 0 && priority === 0;
+    const prev = priorityRef.current;
+    const promoted = priority < prev && priority <= 2;
     priorityRef.current = priority;
     pdfVram.setPriority(canvasRef.current, priority);
     pdfVram.setPriority(scratchRef.current, priority);
-    // A queued neighbour is suspended while scrolling. Promote that job
-    // immediately without restarting an already running or finished paint.
-    if (active && priority === 0 && (evictedRef.current || (promoted && paintQueuedRef.current))) {
+    // A queued or deferred neighbour can now run or evict lower priorities
+    // without restarting an already running or finished paint.
+    if (active && priority <= 2 && (evictedRef.current || (promoted && paintQueuedRef.current))) {
       evictedRef.current = false;
       retryCountRef.current = 0;
       setRenderNonce(n => n + 1);
@@ -269,7 +272,7 @@ export const PdfPage = memo(function PdfPage({
     };
     const onEvict = () => {
       evictedRef.current = true;
-      if (priorityRef.current === 0 && canvasRef.current === canvas) {
+      if (priorityRef.current <= 1 && canvasRef.current === canvas) {
         setRenderNonce(n => n + 1);
       }
     };
@@ -283,7 +286,17 @@ export const PdfPage = memo(function PdfPage({
       const base = page.getViewport({ scale: 1 });
       if (base.width > 0) setRatio(base.height / base.width);
       const viewport = page.getViewport({ scale: settledFullWidth / base.width });
-      const desired = canvasPixelRatio(viewport.width, viewport.height, outputScale());
+      // Two pages can be in view. At high zoom a single bitmap must not consume
+      // the other page's share of the device budget (2x committed + 3x painting).
+      const unitBytes = viewport.width * viewport.height * 4;
+      const maxDpr = virtualized
+        ? Math.sqrt((pdfVram.limit * 0.99) / (5 * unitBytes))
+        : Infinity;
+      const desired = canvasPixelRatio(
+        viewport.width,
+        viewport.height,
+        Math.min(outputScale(), maxDpr),
+      );
 
       const surface = document.createElement("canvas");
       scratch = scratchRef.current = surface;
@@ -358,7 +371,7 @@ export const PdfPage = memo(function PdfPage({
       cancelPaint();
     };
   }, [
-    doc, materialId, locator, active, readyToPaint, settledFullWidth,
+    doc, materialId, locator, active, virtualized, readyToPaint, settledFullWidth,
     hideEmbeddedAnnotations, renderNonce,
   ]);
 
@@ -372,7 +385,7 @@ export const PdfPage = memo(function PdfPage({
     const tryRecover = (requireZeroBackingStore: boolean) => {
       if (
         !active ||
-        priorityRef.current > 0 ||
+        priorityRef.current > 1 ||
         evictedRef.current ||
         retryCountRef.current >= 2 ||
         canvas.dataset.readerPdfPainted !== "true"
@@ -421,7 +434,11 @@ export const PdfPage = memo(function PdfPage({
   }, [active, doc, locator]);
 
   const textTargetKey = `${materialId ?? ""}:${locator}:${settledFullWidth}`;
-  const isPrimaryTextTarget = active && (priority === 0 || priority === 2);
+  // A standalone active page owns its selection layer. Only a virtualized
+  // document also mounts neighbours. Only the active page and pending citation own text.
+  // Never discard a selection or restart an in-flight layer for a scheduler
+  // priority change when there is no retained window.
+  const isPrimaryTextTarget = active && (!virtualized || priority === 0 || priority === 2);
 
   // Completed text survives demotion. An unfinished layer (including OCR)
   // belongs only to this page, scale and document.

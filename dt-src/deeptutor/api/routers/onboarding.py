@@ -71,6 +71,10 @@ def _cognitive_profile_hydration() -> tuple[dict[str, Any], str]:
         "show_all_pro_tools": effective.show_all_pro_tools,
         "focus_spoiler_lock": effective.focus_spoiler_lock,
         "auto_adapt_mastery": effective.auto_adapt_mastery,
+        "preferred_name": effective.preferred_name,
+        "use_name_in_tutor": effective.use_name_in_tutor,
+        "study_goal": effective.study_goal,
+        "local_avatar": effective.local_avatar,
         "source_scope": effective.source_scope,
         "has_workspace_override": effective.has_workspace_override,
     }

@@ -104,6 +104,8 @@ export function Tooltip({
 
   useEffect(() => {
     if (!suppressed) return;
+    hoverShown.current = false;
+    keyboardFocusRef.current = false;
     const timeout = window.setTimeout(hide, 0);
     return () => window.clearTimeout(timeout);
   }, [hide, suppressed]);
@@ -198,7 +200,7 @@ export function Tooltip({
           hide();
           return;
         }
-        if (pointerFocusRef.current) return;
+        if (pointerFocusRef.current || suppressed) return;
         keyboardFocusRef.current = true;
         show(true);
       }}

@@ -1,0 +1,6 @@
+short_description: "Plan an ordered prerequisite remediation path toward target_kc given the learner's mastery state."
+when_to_use: "When a learner asks how to catch up on prerequisites for a difficult topic or needs a step-by-step study sequence."
+input_format: "{\"target_kc\": \"u_calc.u02.t01.s1\", \"learner_state\": {\"mastered_kc_ids\": [], \"weak_kc_ids\": []}, \"max_hops\": 3}"
+guideline: "Read-only planner. Present steps from foundational prerequisite to target_kc, skipping already mastered concepts."
+note: "Annotates uninstalled prerequisite subjects with download guidance instead of failing."
+phase: "exploration"

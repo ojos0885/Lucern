@@ -13,7 +13,9 @@
     "deeptutor/capabilities/mastery",
     "deeptutor/learning",
     "deeptutor/api/routers/mastery_path.py",
+    "deeptutor/api/routers/mastery_packs.py",
     "deeptutor/api/routers/learning",
+    "deeptutor/tools/edugraph_tools.py",
     "deeptutor/tools/mastery_nav.py",
     "deeptutor/tools/mastery_tool.py",
     "deeptutor/services/mastery_hints.py"
@@ -141,6 +143,18 @@
     "mastery_leave": {
       "class_path": "deeptutor.capabilities.mastery.tools:MasteryLeaveTool",
       "order": 59
+    },
+    "search_concept": {
+      "class_path": "deeptutor.tools.edugraph_tools:SearchConceptTool",
+      "order": 60
+    },
+    "get_prereq_neighborhood": {
+      "class_path": "deeptutor.tools.edugraph_tools:GetPrereqNeighborhoodTool",
+      "order": 61
+    },
+    "plan_remediation_path": {
+      "class_path": "deeptutor.tools.edugraph_tools:PlanRemediationPathTool",
+      "order": 62
     }
   },
   "routes": [
@@ -187,6 +201,17 @@
       },
       "auth": "learning",
       "order": 605
+    },
+    {
+      "reference": "deeptutor.api.routers.mastery_packs:router",
+      "options": {
+        "prefix": "/api/mastery-paths/atlas-packs",
+        "tags": [
+          "mastery-path"
+        ]
+      },
+      "auth": "learning",
+      "order": 606
     },
     {
       "reference": "deeptutor.api.routers.mastery_path:ws_router",

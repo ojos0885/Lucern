@@ -89,6 +89,7 @@ contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
   stageRuntimeUpdate:input=>ipcRenderer.invoke('desktop:stage-runtime-update',input),
   restartForUpdate:input=>ipcRenderer.invoke('desktop:restart-for-update',input),
   onWindowFocus:callback=>{if(typeof callback!=='function')return()=>{};const handler=()=>callback();ipcRenderer.on('desktop:window-focus',handler);return()=>ipcRenderer.removeListener('desktop:window-focus',handler);},
+  exportKnowledgeSheetPdf:options=>ipcRenderer.invoke('desktop:export-knowledge-sheet-pdf',options),
 }));
 contextBridge.exposeInMainWorld('desktop',Object.freeze({
   platform,

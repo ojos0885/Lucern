@@ -22,6 +22,7 @@
     --ring: #a84b18;
     --overlay: rgba(30, 27, 24, 0.40);
     --success: #1e6f43;
+    --success-dot: #2ea866;
     --success-foreground: #14532d;
     --success-surface: #eaf6ef;
     --warning: #9a5700;
@@ -97,6 +98,7 @@
     --ring: #a84b18;
     --overlay: rgba(30, 27, 24, 0.40);
     --success: #1e6f43;
+    --success-dot: #2ea866;
     --success-foreground: #14532d;
     --success-surface: #eaf6ef;
     --warning: #9a5700;
@@ -172,6 +174,7 @@
     --ring: #e0834f;
     --overlay: rgba(12, 10, 8, 0.62);
     --success: #5ed08c;
+    --success-dot: #5ed08c;
     --success-foreground: #bbf7d0;
     --success-surface: #163223;
     --warning: #f0b74a;
@@ -237,6 +240,10 @@
     --dt-color-success: var(--success);
     --dt-color-citation-mark: #FFDD00;
     --dt-color-citation-mark-wash: rgba(255, 221, 0, 0.5);
+    --dt-color-reader-sepia-paper: #f4ecd8;
+    --dt-color-reader-sepia-ink: #473c2c;
+    --dt-color-reader-night-paper: #16181d;
+    --dt-color-reader-night-ink: #e8e5df;
     --dt-text-display: 24px;
     --dt-leading-display: 32px;
     --dt-weight-display: 600;
@@ -267,6 +274,12 @@
     --dt-text-reading: 17px;
     --dt-leading-reading: 1.75;
     --dt-weight-reading: 400;
+    --dt-text-reading-serif: 18px;
+    --dt-leading-reading-serif: 1.75;
+    --dt-weight-reading-serif: 400;
+    --dt-text-lesson-section: 20px;
+    --dt-leading-lesson-section: 28px;
+    --dt-weight-lesson-section: 600;
     --dt-text-reading-h1: 1.28em;
     --dt-leading-reading-h1: 1.32;
     --dt-weight-reading-h1: 600;

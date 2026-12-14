@@ -371,6 +371,12 @@ def query_unified_bilinks(
 
     def _row_to_note(r: sqlite3.Row) -> dict[str, Any]:
         sid = str(r["source_id"])
+        skind = str(r["source_kind"] or "note") if "source_kind" in r.keys() else "note"
+        href = (
+            f"/sheet-print/{sid}?materialId={material_id}"
+            if skind == "knowledge_sheet"
+            else f"/co-writer/{sid}"
+        )
         return {
             "doc_id": sid,
             "title": str(r["source_title"] or sid),
@@ -378,7 +384,7 @@ def query_unified_bilinks(
             "matched_link": str(r["target_raw"] or ""),
             "locator": int(r["target_locator"] or 0),
             "snippet": str(r["snippet"] or ""),
-            "href": f"/co-writer/{sid}",
+            "href": href,
         }
 
     synced_rows_exist = False
@@ -399,23 +405,23 @@ def query_unified_bilinks(
                 placeholders = ",".join("?" for _ in material_keys)
                 # Strict current-page matches for THIS material only
                 exact_rows = conn.execute(
-                    f"""SELECT DISTINCT source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
+                    f"""SELECT DISTINCT source_kind, source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
                         FROM synergy_outline_bilinks
-                        WHERE source_kind = 'note' AND target_locator = ? AND target_norm IN ({placeholders})
+                        WHERE source_kind IN ('note', 'knowledge_sheet') AND target_locator = ? AND target_norm IN ({placeholders})
                         ORDER BY updated_at DESC LIMIT 20""",  # nosec B608 - fixed placeholder list, values bound
                     (int(locator), *tuple(material_keys)),
                 ).fetchall()
                 # Other-page / book-wide references to THIS material -> separate `book_wide_notes` bucket
                 other_page_rows = conn.execute(
-                    f"""SELECT DISTINCT source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
+                    f"""SELECT DISTINCT source_kind, source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
                         FROM synergy_outline_bilinks
-                        WHERE source_kind = 'note' AND target_locator != ? AND target_norm IN ({placeholders})
+                        WHERE source_kind IN ('note', 'knowledge_sheet') AND target_locator != ? AND target_norm IN ({placeholders})
                         ORDER BY updated_at DESC LIMIT 20""",  # nosec B608 - fixed placeholder list, values bound
                     (int(locator), *tuple(material_keys)),
                 ).fetchall()
                 # Unbound bare `[p.X]` notes -> separate `unbound_page_notes` bucket
                 bare_rows = conn.execute(
-                    """SELECT DISTINCT source_id, source_title, heading_context, target_raw, target_locator, snippet
+                    """SELECT DISTINCT source_kind, source_id, source_title, heading_context, target_raw, target_locator, snippet
                        FROM synergy_outline_bilinks
                        WHERE source_kind = 'note' AND target_kind = 'page_ref' AND target_locator = ?
                        ORDER BY updated_at DESC LIMIT 10""",
@@ -428,15 +434,15 @@ def query_unified_bilinks(
             elif material_keys:
                 placeholders = ",".join("?" for _ in material_keys)
                 exact_rows = conn.execute(
-                    f"""SELECT DISTINCT source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
+                    f"""SELECT DISTINCT source_kind, source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
                         FROM synergy_outline_bilinks
-                        WHERE source_kind = 'note' AND target_norm IN ({placeholders})
+                        WHERE source_kind IN ('note', 'knowledge_sheet') AND target_norm IN ({placeholders})
                         ORDER BY updated_at DESC LIMIT 30""",  # nosec B608 - fixed placeholder list, values bound
                     tuple(material_keys),
                 ).fetchall()
             elif locator > 0:
                 exact_rows = conn.execute(
-                    """SELECT DISTINCT source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
+                    """SELECT DISTINCT source_kind, source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
                        FROM synergy_outline_bilinks
                        WHERE source_kind = 'note' AND target_kind = 'page_ref' AND target_locator = ?
                        ORDER BY updated_at DESC LIMIT 20""",
@@ -446,9 +452,9 @@ def query_unified_bilinks(
             if concept_keys:
                 c_placeholders = ",".join("?" for _ in concept_keys)
                 concept_rows = conn.execute(
-                    f"""SELECT DISTINCT source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
+                    f"""SELECT DISTINCT source_kind, source_id, source_title, heading_context, target_raw, target_norm, target_kind, target_locator, snippet
                         FROM synergy_outline_bilinks
-                        WHERE source_kind = 'note' AND target_norm IN ({c_placeholders})
+                        WHERE source_kind IN ('note', 'knowledge_sheet') AND target_norm IN ({c_placeholders})
                         ORDER BY updated_at DESC LIMIT 20""",  # nosec B608 - fixed placeholder list, values bound
                     tuple(concept_keys),
                 ).fetchall()
@@ -737,4 +743,128 @@ def stage_note_inline_outline_cards(
         "deduplicated_count": deduplicated,
         "draft_ids": draft_ids,
         "zero_llm_tokens": True,
+    }
+
+
+def sync_knowledge_sheet_bilinks(
+    db_path: Path,
+    *,
+    deck_id: str,
+    title: str,
+    material_id: str,
+    material_title: str,
+    pages: list[dict[str, Any]] | tuple[dict[str, Any], ...] | Any,
+    outcome_id: str = "",
+) -> dict[str, Any]:
+    """Index Knowledge Sheet node/matrix page anchors into synergy_outline_bilinks."""
+    now = time.time()
+    seen_anchors: set[tuple[int, str]] = set()
+    rows_to_insert: list[tuple[str, str, str, str, str, str, int, str]] = []
+
+    norm_keys: list[str] = []
+    for cand in (material_id, material_title):
+        nk = _norm_key(cand)
+        if nk and nk not in norm_keys:
+            norm_keys.append(nk)
+
+    label_title = (material_title or material_id or "").strip()
+
+    for page in pages or ():
+        if not isinstance(page, dict):
+            continue
+        page_title = str(page.get("title") or "").strip()
+        for node in page.get("nodes") or ():
+            if not isinstance(node, dict):
+                continue
+            nid = str(node.get("id") or "").strip()
+            ntitle = str(node.get("title") or "").strip()
+            if not nid:
+                continue
+            heading_ctx = f"{page_title} · {ntitle}".strip(" ·")[:120]
+            for anchor in node.get("sourceAnchors") or ():
+                if not isinstance(anchor, dict):
+                    continue
+                loc = anchor.get("locator")
+                if not isinstance(loc, int) or isinstance(loc, bool) or loc < 1:
+                    continue
+                if anchor.get("groundingType") not in {"verbatim_source", "user_note", "mistake_record"} and loc < 1:
+                    continue
+                sig = (loc, nid)
+                if sig in seen_anchors:
+                    continue
+                seen_anchors.add(sig)
+                target_raw = f"[[{label_title}#p.{loc}]]"
+                snippet = _clean_sentence(str(anchor.get("quote") or ntitle or page_title), 140)
+                for tnorm in norm_keys:
+                    rows_to_insert.append(
+                        (
+                            deck_id,
+                            title or deck_id,
+                            heading_ctx,
+                            target_raw,
+                            tnorm,
+                            "knowledge_sheet_anchor",
+                            loc,
+                            snippet,
+                        )
+                    )
+
+        cm = page.get("contrastMatrix")
+        if isinstance(cm, dict):
+            for grp in cm.get("groups") or ():
+                if not isinstance(grp, dict):
+                    continue
+                for row in grp.get("rows") or ():
+                    if not isinstance(row, dict):
+                        continue
+                    loc = row.get("sourceLocator")
+                    if not isinstance(loc, int) or isinstance(loc, bool) or loc < 1:
+                        continue
+                    rnid = str(row.get("nodeId") or row.get("rowId") or "").strip()
+                    if not rnid:
+                        continue
+                    sig = (loc, rnid)
+                    if sig in seen_anchors:
+                        continue
+                    seen_anchors.add(sig)
+                    item_lbl = str(row.get("itemLabel") or "").strip()
+                    heading_ctx = f"{page_title} · {item_lbl}".strip(" ·")[:120]
+                    target_raw = f"[[{label_title}#p.{loc}]]"
+                    snippet = _clean_sentence(item_lbl or page_title, 140)
+                    for tnorm in norm_keys:
+                        rows_to_insert.append(
+                            (
+                                deck_id,
+                                title or deck_id,
+                                heading_ctx,
+                                target_raw,
+                                tnorm,
+                                "knowledge_sheet_anchor",
+                                loc,
+                                snippet,
+                            )
+                        )
+
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with closing(connect_sqlite(db_path, timeout=6)) as conn, conn:
+        ensure_outline_bilink_tables(conn)
+        conn.execute(
+            "DELETE FROM synergy_outline_bilinks WHERE source_kind = 'knowledge_sheet' AND source_id = ?",
+            (deck_id,),
+        )
+        for src_id, src_title, hctx, traw, tnorm, tkind, tloc, snip in rows_to_insert:
+            conn.execute(
+                """
+                INSERT INTO synergy_outline_bilinks(
+                    source_kind, source_id, source_title, heading_context,
+                    target_raw, target_norm, target_kind, target_locator, snippet, updated_at
+                ) VALUES ('knowledge_sheet', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (src_id, src_title, hctx, traw, tnorm, tkind, tloc, snip, now),
+            )
+
+    return {
+        "deck_id": deck_id,
+        "outcome_id": outcome_id,
+        "links_indexed": len(seen_anchors),
     }
