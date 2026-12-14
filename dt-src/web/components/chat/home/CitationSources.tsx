@@ -564,7 +564,7 @@ export default function CitationSources({
         )
       ) : null}
       {pageCitations.length > 0 && (<div ref={compareRef} className="relative w-fit max-w-full text-xs text-muted-foreground">
-        <Tooltip label={t("Compare")} description={t("Formula areas may be garbled — trust the original page image.")} side="top">
+        <Tooltip label={t("Compare")} description={t("Formula areas may be garbled — trust the original page image.")} suppressed={compareOpen} side="top">
           <button
             type="button"
             data-citation-compare="true"
