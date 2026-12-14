@@ -50,6 +50,12 @@ _PROVIDER_DEFAULT_OFF_PATTERNS: dict[str, tuple[str, ...]] = {
 _MINIMAL_NOT_OFF_PATTERNS: dict[str, tuple[str, ...]] = {
     "gemini": ("gemini-3", "gemini-2.5-pro"),
 }
+# Modern Gemini-4 reasoning models reject ``"minimal"`` with HTTP 400 and
+# silently consume short budgets on ``"none"``; keep their floor at ``"medium"``
+# (never downgrade to ``"low"`` / ``"minimal"`` / ``"none"``).
+_GEMINI4_MEDIUM_FLOOR_MODELS: tuple[str, ...] = ("gemini-4",)
+_NO_LOW_DOWNGRADE_MODELS: tuple[str, ...] = ("gemini-4", "deepseek-v4")
+_BELOW_MEDIUM_EFFORTS = frozenset({"none", "minimal", "minimum", "low"})
 _CUSTOM_MODEL_THINKING_STYLES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("qwen3", "qwen-3", "qwq", "qwen-plus"), "enable_thinking"),
     (("deepseek-v4-pro", "deepseek-reasoner", "deepseek-r1"), "thinking_type"),
@@ -147,9 +153,14 @@ def default_reasoning_effort_for(provider: str | None, model: str | None) -> str
     execution path agrees on which models need thinking disabled by default.
     """
     provider_name = (provider or "").strip().lower()
+    model_name = model or ""
+    if provider_name in {"gemini", "openai", "custom"} and _matches(model_name, ("gemini-4",)):
+        # Gemini-4 rejects "minimal" (HTTP 400) and keeps mandatory thinking;
+        # anchor default at "medium" (never downgrade to "low").
+        return "medium"
     off_patterns = _PROVIDER_DEFAULT_OFF_PATTERNS.get(provider_name)
-    if off_patterns and _matches(model or "", off_patterns):
-        if _matches(model or "", _MINIMAL_NOT_OFF_PATTERNS.get(provider_name, ())):
+    if off_patterns and _matches(model_name, off_patterns):
+        if _matches(model_name, _MINIMAL_NOT_OFF_PATTERNS.get(provider_name, ())):
             return "minimal"
         return "none"
     return None
@@ -168,9 +179,12 @@ def thinking_off_effort_for(provider: str | None, model: str | None) -> str:
     still an obvious prompt to check this one.
     """
     provider_name = (provider or "").strip().lower()
+    model_name = model or ""
+    if _matches(model_name, _GEMINI4_MEDIUM_FLOOR_MODELS):
+        return "medium"
     if provider_name in {"openai", "custom", "azure_openai", "github_copilot"} and gpt6_family(model):
         return openai_reasoning_effort(model, "none") or "none"
-    if _matches(model or "", _MINIMAL_NOT_OFF_PATTERNS.get(provider_name, ())):
+    if _matches(model_name, _MINIMAL_NOT_OFF_PATTERNS.get(provider_name, ())):
         return "minimal"
     return "none"
 
@@ -262,6 +276,13 @@ def build_openai_compatible_reasoning_kwargs(
         # An explicit "off" is subject to the same vendor limit as an inferred
         # one — see ``thinking_off_effort_for``.
         resolved_effort = thinking_off_effort_for(provider_name, model_name)
+
+    if isinstance(resolved_effort, str):
+        eff_lower = resolved_effort.strip().lower()
+        if _matches(model_name, _GEMINI4_MEDIUM_FLOOR_MODELS) and eff_lower in _BELOW_MEDIUM_EFFORTS:
+            resolved_effort = "medium"
+        elif _matches(model_name, _NO_LOW_DOWNGRADE_MODELS) and eff_lower == "low":
+            resolved_effort = "medium"
 
     semantic_effort: str | None = None
     if isinstance(resolved_effort, str):

@@ -37,46 +37,11 @@ _INLINE_VISUAL_BRIDGE_GUIDE_ZH = (
     "- 精确几何图：平面/立体/解析几何直接用 `visualizer=\"html\"` 提交 `motherboard_id` 或 `lucern.geom.v1` JSON，由几何主板拦截器确定性求解编译。"
 )
 
-_LEGACY_CJK_FONT_TOKEN_RE = re.compile(
-    r"""(?:\s*,\s*)?["']?(?:Microsoft YaHei|SimSun|STSong)["']?(?:\s*,\s*)?""",
-    re.IGNORECASE,
-)
-_FONT_FAMILY_DECL_RE = re.compile(r"(font-family\s*:\s*)([^;{}]+)", re.IGNORECASE)
-_HEAD_OPEN_RE = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
-_HTML_OPEN_RE = re.compile(r"<html(?:\s[^>]*)?>", re.IGNORECASE)
-
-
 def _normalize_inline_html_payload(raw_payload: str) -> str:
-    """Deterministically repair trivial HTML boilerplate omissions for inline visuals.
+    """Deterministically repair trivial HTML boilerplate omissions for inline visuals."""
+    from deeptutor.agents.visualize.utils import normalize_html_boilerplate
 
-    Leaves JSON geometry/motherboard payloads untouched, injects missing
-    ``<meta name="viewport">``, and strips legacy CJK font names inside
-    ``font-family`` declarations so otherwise valid interactive widgets pass on
-    attempt 1 without wasting an extra full-HTML regeneration round.
-    """
-    text = str(raw_payload or "").strip()
-    if not text or text.startswith("{"):
-        return text
-    lowered = text.lower()
-    if 'name="viewport"' not in lowered and "name='viewport'" not in lowered:
-        viewport_tag = '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        if _HEAD_OPEN_RE.search(text):
-            text = _HEAD_OPEN_RE.sub(lambda m: f"{m.group(0)}\n{viewport_tag}", text, count=1)
-        elif _HTML_OPEN_RE.search(text):
-            text = _HTML_OPEN_RE.sub(
-                lambda m: f"{m.group(0)}\n<head>{viewport_tag}</head>", text, count=1
-            )
-
-    def _clean_font_decl(match: re.Match[str]) -> str:
-        prefix, value = match.group(1), match.group(2)
-        cleaned = _LEGACY_CJK_FONT_TOKEN_RE.sub(", ", value)
-        cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned).strip(" ,")
-        if not cleaned:
-            cleaned = 'system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif'
-        return f"{prefix}{cleaned}"
-
-    text = _FONT_FAMILY_DECL_RE.sub(_clean_font_decl, text)
-    return text
+    return normalize_html_boilerplate(raw_payload, inject_viewport=True)
 
 
 def _is_offline_mode() -> bool:

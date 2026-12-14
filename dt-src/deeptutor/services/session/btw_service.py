@@ -53,6 +53,16 @@ logger = logging.getLogger(__name__)
 
 _LLM_TIMEOUT_SEC = 20.0
 _MAX_TOKENS = 450
+_REASONING_BTW_MAX_TOKENS = 2048
+_REASONING_BTW_RETRY_MAX_TOKENS = 4096
+_REASONING_BTW_TIMEOUT_SEC = 45.0
+_MIN_REASONING_EFFORT = "medium"
+_HIGH_OR_MED_EFFORTS = frozenset({"medium", "high", "xhigh", "max", "adaptive"})
+_REASONING_MODEL_HINT_RE = re.compile(
+    r"(?:gemini-4|gemini-3|gemini-2\.5|deepseek-v4|deepseek[-_]?r1|deepseek[-_]?reasoner|"
+    r"qwen3|qwq|(?:^|[-_/:.])o[134](?:[-_]|$)|reasoner|thinking)",
+    re.IGNORECASE,
+)
 _TEMPERATURE = 0.35
 _HISTORY_TURN_LIMIT = 4
 _HISTORY_MESSAGE_LIMIT = _HISTORY_TURN_LIMIT * 2
@@ -891,8 +901,60 @@ def _apply_spoiler_firewall_impl(
 
 
 _VISUAL_REPAIR_FRAME_ID = "__lucern_visual_repair__"
-_VISUAL_REPAIR_MAX_TOKENS = 2600
-_VISUAL_REPAIR_TIMEOUT_SEC = 25.0
+_VISUAL_REPAIR_MAX_TOKENS = 8192
+_VISUAL_REPAIR_RETRY_MAX_TOKENS = 12288
+_VISUAL_REPAIR_TIMEOUT_SEC = 75.0
+_VISUAL_REPAIR_MAX_RETRIES = 1
+
+
+def _resolve_btw_generation_budget(
+    *,
+    base_max_tokens: int,
+    reasoning_max_tokens: int,
+    base_timeout: float,
+    reasoning_timeout: float,
+) -> tuple[int, float, str | None, bool]:
+    """Resolve token/timeout headroom and reasoning floor (>= medium, never low).
+
+    Returns ``(max_tokens, timeout_sec, reasoning_effort_override, is_reasoning_model)``.
+    When no active LLM config is set (or for non-reasoning models), preserves the
+    lightweight defaults untouched.
+    """
+    try:
+        from deeptutor.services.llm.config import get_llm_config
+        from deeptutor.services.llm.model_tier import resolve_model_tier
+
+        cfg = get_llm_config()
+    except Exception:
+        return (base_max_tokens, base_timeout, None, False)
+
+    model_name = str(getattr(cfg, "model", "") or "").strip()
+    binding = str(getattr(cfg, "provider_name", "") or getattr(cfg, "binding", "") or "").strip()
+    base_url = getattr(cfg, "effective_url", None) or getattr(cfg, "base_url", None)
+    cfg_effort = str(getattr(cfg, "reasoning_effort", "") or "").strip().lower()
+
+    is_reasoning = bool(_REASONING_MODEL_HINT_RE.search(model_name))
+    if not is_reasoning and model_name:
+        try:
+            is_reasoning = bool(
+                resolve_model_tier(binding or "openai", model_name, base_url=base_url).is_reasoning
+            )
+        except Exception:
+            is_reasoning = False
+    if not is_reasoning and cfg_effort in _HIGH_OR_MED_EFFORTS:
+        is_reasoning = True
+
+    if not is_reasoning:
+        return (base_max_tokens, base_timeout, None, False)
+
+    # Keep reasoning intensity at least "medium" (never downgrade to "low"/"minimal"/"none").
+    effort_override = None if cfg_effort in _HIGH_OR_MED_EFFORTS else _MIN_REASONING_EFFORT
+    return (
+        max(base_max_tokens, reasoning_max_tokens),
+        max(base_timeout, reasoning_timeout),
+        effort_override,
+        True,
+    )
 
 
 async def _handle_visual_runtime_repair(
@@ -917,18 +979,46 @@ async def _handle_visual_runtime_repair(
         f"Broken widget snippet / context:\n{str(context_excerpt or '').strip()[:3000]}\n\n"
         "Return ONLY the complete repaired HTML document."
     )
+    eff_max_tokens, eff_timeout, effort_override, is_reasoning = _resolve_btw_generation_budget(
+        base_max_tokens=_VISUAL_REPAIR_MAX_TOKENS,
+        reasoning_max_tokens=_VISUAL_REPAIR_MAX_TOKENS,
+        base_timeout=_VISUAL_REPAIR_TIMEOUT_SEC,
+        reasoning_timeout=_VISUAL_REPAIR_TIMEOUT_SEC,
+    )
+    extra_kwargs: dict[str, Any] = {}
+    if effort_override is not None:
+        extra_kwargs["reasoning_effort"] = effort_override
     try:
         raw = await asyncio.wait_for(
             complete(
                 prompt=user_prompt,
                 system_prompt=system_prompt,
                 tools=None,
-                max_tokens=_VISUAL_REPAIR_MAX_TOKENS,
-                max_retries=0,
+                max_tokens=eff_max_tokens,
+                max_retries=_VISUAL_REPAIR_MAX_RETRIES,
                 temperature=0.15,
+                **extra_kwargs,
             ),
-            timeout=_VISUAL_REPAIR_TIMEOUT_SEC,
+            timeout=eff_timeout,
         )
+        if not str(raw or "").strip() and (is_reasoning or complete is _ORIGINAL_COMPLETE):
+            # Budget-expansion rescue when reasoning tokens consumed the first budget
+            # (keeps reasoning intensity >= medium; never downgrades to low).
+            retry_kwargs = dict(extra_kwargs)
+            if "reasoning_effort" not in retry_kwargs and is_reasoning:
+                retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
+            raw = await asyncio.wait_for(
+                complete(
+                    prompt=user_prompt,
+                    system_prompt=system_prompt,
+                    tools=None,
+                    max_tokens=max(eff_max_tokens, _VISUAL_REPAIR_RETRY_MAX_TOKENS),
+                    max_retries=_VISUAL_REPAIR_MAX_RETRIES,
+                    temperature=0.15,
+                    **retry_kwargs,
+                ),
+                timeout=eff_timeout,
+            )
         from deeptutor.agents.visualize.utils import (
             extract_code_block,
             validate_and_audit_visualization,
@@ -987,17 +1077,46 @@ async def _handle_visual_runtime_repair(
 
 
 async def _call_btw_llm(system_prompt: str, user_prompt: str) -> str:
-    return await asyncio.wait_for(
+    eff_max_tokens, eff_timeout, effort_override, is_reasoning = _resolve_btw_generation_budget(
+        base_max_tokens=_MAX_TOKENS,
+        reasoning_max_tokens=_REASONING_BTW_MAX_TOKENS,
+        base_timeout=_LLM_TIMEOUT_SEC,
+        reasoning_timeout=_REASONING_BTW_TIMEOUT_SEC,
+    )
+    extra_kwargs: dict[str, Any] = {}
+    if effort_override is not None:
+        extra_kwargs["reasoning_effort"] = effort_override
+    raw = await asyncio.wait_for(
         complete(
             prompt=user_prompt,
             system_prompt=system_prompt,
             tools=None,
-            max_tokens=_MAX_TOKENS,
+            max_tokens=eff_max_tokens,
             max_retries=0,
             temperature=_TEMPERATURE,
+            **extra_kwargs,
         ),
-        timeout=_LLM_TIMEOUT_SEC,
+        timeout=eff_timeout,
     )
+    if not str(raw or "").strip() and (is_reasoning or complete is _ORIGINAL_COMPLETE):
+        # Thinking-token budget-expansion rescue: raise max_tokens instead of
+        # lowering reasoning intensity below medium.
+        retry_kwargs = dict(extra_kwargs)
+        if "reasoning_effort" not in retry_kwargs and is_reasoning:
+            retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
+        raw = await asyncio.wait_for(
+            complete(
+                prompt=user_prompt,
+                system_prompt=system_prompt,
+                tools=None,
+                max_tokens=max(eff_max_tokens * 2, _REASONING_BTW_RETRY_MAX_TOKENS),
+                max_retries=0,
+                temperature=_TEMPERATURE,
+                **retry_kwargs,
+            ),
+            timeout=eff_timeout,
+        )
+    return raw
 
 
 async def answer_btw_question(

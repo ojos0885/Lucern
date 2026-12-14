@@ -82,8 +82,15 @@ _PARAM_SIZE_RE = re.compile(
 _LOW_BIT_QUANT_RE = re.compile(r"(?:^|[-_/:.])q[23](?:$|[-_/:.kmxs0-9])", re.IGNORECASE)
 
 _REASONING_MODEL_RE = re.compile(
-    r"(?:deepseek[-_]?r1|deepseek[-_]?reasoner|qwq|qwen3[-_.:/].*think|"
+    r"(?:deepseek[-_]?r1|deepseek[-_]?reasoner|deepseek-v4(?:\.\d+)?(?:[-_/:.]|$)|"
+    r"gemini-4(?:[-_/:.]|$)|qwq|qwen3[-_.:/].*think|"
     r"[-_/:.]r1(?:$|[-_/:.0-9])|(?:^|[-_/:.])o[134](?:[-_]|$)|reasoner|thinking)",
+    re.IGNORECASE,
+)
+# Models whose reasoning intensity must stay at least ``medium`` (never downgraded
+# to ``low`` / ``minimal`` / ``none``); budget starvation is solved via headroom.
+_MEDIUM_MIN_REASONING_RE = re.compile(
+    r"(?:^|[-_/:.])(?:gemini-4|deepseek-v4(?:\.\d+)?)(?:$|[-_/:.])",
     re.IGNORECASE,
 )
 _QWEN3_HYBRID_RE = re.compile(
@@ -95,13 +102,13 @@ _INSTRUCT_TOKEN_RE = re.compile(r"(?:^|[-_/:.])instruct(?:$|[-_/:.])", re.IGNORE
 # Tier L4 cloud/model family matchers (MID checked before FRONTIER so -mini/-flash/-haiku win)
 _MID_MODEL_RE = re.compile(
     r"(?:-(?:mini|nano|haiku|flash)\b|"
-    r"(?:^|[-_/:.])(?:qwen-?plus|qwen-?turbo|deepseek-chat|deepseek-v4-flash|"
+    r"(?:^|[-_/:.])(?:qwen-?plus|qwen-?turbo|deepseek-chat|deepseek-v4(?:\.\d+)?-flash|"
     r"glm-4|minimax-m2\.?[57])(?:$|[-_/:.]))",
     re.IGNORECASE,
 )
 _FRONTIER_MODEL_RE = re.compile(
     r"(?:^|[-_/:.])(?:gpt-5|gpt-4\.1|gpt-4o|o1|o3|o4|claude-opus|claude-sonnet-[45]|"
-    r"gemini-2\.5-pro|gemini-3|deepseek-reasoner|deepseek-v3\.2|deepseek-v4-pro|"
+    r"gemini-2\.5-pro|gemini-3|gemini-4|deepseek-reasoner|deepseek-v3\.2|deepseek-v4(?:\.\d+)?-pro|"
     r"qwen-max|qwen3\.8-max|glm-5|minimax-m3)(?:$|[-_/:.])",
     re.IGNORECASE,
 )
@@ -586,11 +593,12 @@ def resolve_model_tier(
     billions, is_moe = _parse_effective_billions(model_str, param_size)
 
     is_reasoning = bool(_REASONING_MODEL_RE.search(model_str))
+    enforces_medium_floor = bool(_MEDIUM_MIN_REASONING_RE.search(model_str))
     is_hybrid_qwen3 = bool(_QWEN3_HYBRID_RE.search(model_str)) and not bool(
         _INSTRUCT_TOKEN_RE.search(model_str)
     )
     supports_hybrid = is_hybrid_qwen3
-    disable_thinking_for_json = is_reasoning or is_hybrid_qwen3
+    disable_thinking_for_json = (is_reasoning or is_hybrid_qwen3) and not enforces_medium_floor
     orphan_close_think_guard = is_reasoning
     is_low_bit_quant = bool(_LOW_BIT_QUANT_RE.search(model_lower))
 
@@ -796,6 +804,8 @@ class ThinkBudgetPolicy:
         *,
         metadata: dict[str, Any] | None = None,
     ) -> str | None:
+        if _MEDIUM_MIN_REASONING_RE.search(str(model or "")):
+            return "medium"
         from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
 
         options = supported_reasoning_efforts(
@@ -819,9 +829,12 @@ class ThinkBudgetPolicy:
         model_metadata: dict[str, Any] | None = None,
         has_sources: bool = False,
     ) -> str | None:
+        enforces_medium_floor = bool(_MEDIUM_MIN_REASONING_RE.search(str(model or "")))
         if explicit_effort is not None:
             normalized = str(explicit_effort).strip()
             if normalized and normalized.lower() != "auto":
+                if enforces_medium_floor and normalized.lower() in {"none", "minimal", "minimum", "low"}:
+                    return "medium"
                 return normalized
 
         from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
@@ -832,26 +845,33 @@ class ThinkBudgetPolicy:
             metadata=model_metadata,
         )
         if not options:
-            return None
+            return "medium" if enforces_medium_floor else None
 
         think_class = cls.classify_query_think_class(
             query, metadata=metadata, has_sources=has_sources
         )
         if think_class == "fact_lookup":
-            return cls.lowest_non_thinking_effort(binding, model, metadata=model_metadata)
-        explicit_deep = bool(
-            (metadata and (metadata.get("deep_reasoning") or metadata.get("enable_thinking")))
-            or "[深度推演]" in str(query or "")
-        )
-        if think_class == "cross_chapter_macro" or explicit_deep:
-            return next(
-                (level for level in _REASONING_PREFERENCE if level in options),
-                options[-1],
+            chosen = cls.lowest_non_thinking_effort(binding, model, metadata=model_metadata)
+        else:
+            explicit_deep = bool(
+                (metadata and (metadata.get("deep_reasoning") or metadata.get("enable_thinking")))
+                or "[深度推演]" in str(query or "")
             )
-        return next(
-            (level for level in _EXPLAIN_PREFERENCE if level in options),
-            options[0],
-        )
+            if think_class == "cross_chapter_macro" or explicit_deep:
+                chosen = next(
+                    (level for level in _REASONING_PREFERENCE if level in options),
+                    options[-1],
+                )
+            else:
+                chosen = next(
+                    (level for level in _EXPLAIN_PREFERENCE if level in options),
+                    options[0],
+                )
+        if enforces_medium_floor and (
+            not chosen or chosen.lower() in {"none", "minimal", "minimum", "low"}
+        ):
+            return "medium"
+        return chosen
 
     @classmethod
     def resolve_turn_budget(

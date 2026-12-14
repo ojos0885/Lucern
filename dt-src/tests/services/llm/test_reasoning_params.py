@@ -142,3 +142,28 @@ def test_qwen_thinking_models_keep_native_controls(binding, effort, enabled) -> 
     assert build_openai_compatible_reasoning_kwargs(
         spec=None, binding=binding, model="qwen3-235b-a22b", reasoning_effort=effort
     ) == {"extra_body": {"enable_thinking": enabled}}
+
+
+@pytest.mark.parametrize("binding", ["gemini", "openai", "custom"])
+@pytest.mark.parametrize("model", ["gemini-4-neon", "gemini-4-hydrogen"])
+@pytest.mark.parametrize("requested", [None, "none", "minimal", "minimum", "low"])
+def test_gemini4_keeps_at_least_medium_and_never_downgrades_to_low_or_minimal(
+    binding: str, model: str, requested: str | None
+) -> None:
+    assert default_reasoning_effort_for(binding, model) == "medium"
+    kwargs = build_openai_compatible_reasoning_kwargs(
+        spec=None, binding=binding, model=model, reasoning_effort=requested
+    )
+    assert kwargs == {"reasoning_effort": "medium"}
+
+
+def test_gemini4_and_deepseek_v4_preserve_high_and_reject_low_downgrade() -> None:
+    assert build_openai_compatible_reasoning_kwargs(
+        spec=None, binding="gemini", model="gemini-4-hydrogen", reasoning_effort="high"
+    ) == {"reasoning_effort": "high"}
+    assert build_openai_compatible_reasoning_kwargs(
+        spec=None,
+        binding="openai",
+        model="deepseek-ai/DeepSeek-V4.1-flash",
+        reasoning_effort="low",
+    ) == {"reasoning_effort": "medium"}

@@ -49,12 +49,12 @@ _EXPLICIT_VISUAL_RE = re.compile(
 )
 
 _USER_TEXT_ONLY_RE = re.compile(
-    r"(?:(?:不要|不用|无需|不必|不需要|千万别)(?:给我|帮我|再|去|用)?(?:画图|画|配图|图解|可视化|交互图|插图|示意图)|"
-    r"(?:^|[\s，,。；;！!？?（(：:、])别(?:给我|帮我|再|去)?(?:画图|画|配图|图解|可视化|交互图|插图|示意图)|"
+    r"(?:(?:不要|不用|无需|不必|不需要|千万别)(?:给我|帮我|再|重新|新|另|去|用|生成|做个|做|画个|画一张|画张){0,4}(?:画图|画|配图|图解|可视化|交互图|插图|示意图)|"
+    r"(?:^|[\s，,。；;！!？?（(：:、])别(?:给我|帮我|再|重新|新|另|去|用|生成|做个|做|画个|画一张|画张){0,4}(?:画图|画|配图|图解|可视化|交互图|插图|示意图)|"
     r"纯文字|只(?:需要|用|给|要).{0,6}(?:文字|一句话|纯文本)|"
     r"\b(?:no|without(?:\s+any)?)\s+(?:diagram|visual|chart|plot|figure|graph|sketch|drawing)s?\b|"
     r"\b(?:plain\s+)?text\s+only\b|"
-    r"\b(?:don['’]?t|do\s+not)\s+(?:draw|plot|visuali[sz]e|sketch|make|show|generate|create|add|include)\b)",
+    r"\b(?:don['’]?t|do\s+not)\s+(?:re)?(?:draw|plot|visuali[sz]e|sketch|make|show|generate|create|add|include)\b)",
     re.IGNORECASE,
 )
 
@@ -66,7 +66,7 @@ _STATEFUL_FOLLOWUP_RE = re.compile(
 _PURE_TEXT_LOOKUP_RE = re.compile(
     r"(?:第几页|在哪一?页|页码是多少|哪个章节|哪一节|公式号是多少|式\s*[（(]\s*\d+|"
     r"校对.{0,12}(?:错字|语病|格式)|润色这段|翻译(?:一下|成|为)|只(?:需要|用|给).{0,6}(?:文字|一句话)|"
-    r"不要画图|不用画图|别画图|"
+    r"(?:不要|不用|别)(?:再|重新)?画图|"
     r"\b(?:which\s+page|what\s+page|page\s+number|where\s+is\s+(?:the\s+)?(?:proof|formula|equation|definition)|"
     r"proofread\b|fix\s+typos\b|translate\s+(?:this|the|into|to)\b|"
     r"text\s+only\b|no\s+(?:diagram|visual|chart|plot|figure)s?\b)\b)",

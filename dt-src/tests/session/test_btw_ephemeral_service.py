@@ -1138,3 +1138,80 @@ async def test_btw_corrupt_step_scaffold_json_calibrator_precision_and_en_prompt
             language="zh",
         )
         assert res_split["spoiler_guarded"] is True, f"Failed to block poly leak: {poly_leak}"
+
+
+@pytest.mark.asyncio
+async def test_btw_and_visual_repair_expand_budget_and_preserve_medium_reasoning_floor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Live-cloud regression: reasoning models get expanded token headroom & >= medium effort (never low)."""
+    from deeptutor.services.llm.config import (
+        LLMConfig,
+        reset_scoped_llm_config,
+        set_scoped_llm_config,
+    )
+
+    cfg = LLMConfig(
+        model="gemini-4-neon",
+        api_key="ephemeral-test-key",
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        binding="openai",
+        provider_name="openai",
+        reasoning_effort="low",  # Must be raised to medium, never kept at low
+    )
+    tok = set_scoped_llm_config(cfg)
+    try:
+        btw_calls: list[dict[str, Any]] = []
+
+        async def _fake_btw_complete(prompt: str, system_prompt: str = "", **kwargs: Any) -> str:
+            btw_calls.append(dict(kwargs))
+            # Simulate thinking exhaustion on attempt 1, then visible reply on budget-expanded rescue
+            if len(btw_calls) == 1:
+                return ""
+            return "动能定理直接把重力做功纳入总功，不必再拆分重力势能。"
+
+        monkeypatch.setattr(btw_service, "complete", _fake_btw_complete)
+        res = await btw_service.answer_btw_question(
+            question="为什么不用单独拆重力势能？",
+            context_excerpt="滑块沿斜面下滑的动能定理推导。",
+            language="zh",
+        )
+        assert res["status"] == "ok"
+        assert len(btw_calls) == 2
+        assert btw_calls[0]["max_tokens"] >= 2048
+        assert btw_calls[0]["reasoning_effort"] == "medium"
+        assert btw_calls[1]["max_tokens"] >= 4096
+        assert btw_calls[1]["reasoning_effort"] == "medium"
+
+        repair_calls: list[dict[str, Any]] = []
+        valid_html = (
+            "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
+            "<style>body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;}</style>"
+            "</head><body><label for='v'>v0</label><input id='v' type='range' min='1' max='10' value='5'>"
+            "<button id='r'>重置</button><script>document.getElementById('r').onclick=()=>{};</script></body></html>"
+        )
+
+        async def _fake_repair_complete(prompt: str, system_prompt: str = "", **kwargs: Any) -> str:
+            repair_calls.append(dict(kwargs))
+            if len(repair_calls) == 1:
+                return ""
+            return valid_html
+
+        monkeypatch.setattr(btw_service, "complete", _fake_repair_complete)
+        repaired = await btw_service.answer_btw_question(
+            question="Fix ReferenceError in projectile widget",
+            context_excerpt="<html><body><script>boom()</script></body></html>",
+            frame_id=btw_service._VISUAL_REPAIR_FRAME_ID,
+            language="zh",
+        )
+        assert repaired["status"] == "ok"
+        assert "Microsoft YaHei" not in repaired["answer"]
+        assert 'name="viewport"' in repaired["answer"]
+        assert len(repair_calls) == 2
+        assert repair_calls[0]["max_tokens"] >= 8192
+        assert repair_calls[0]["max_retries"] == 1
+        assert repair_calls[0]["reasoning_effort"] == "medium"
+        assert repair_calls[1]["max_tokens"] >= 12288
+        assert repair_calls[1]["reasoning_effort"] == "medium"
+    finally:
+        reset_scoped_llm_config(tok)

@@ -1759,6 +1759,50 @@ def audit_anti_slop(
     return hard_errors, soft_warnings
 
 
+_LEGACY_CJK_FONT_TOKEN_RE = re.compile(
+    r"""(?:\s*,\s*)?["']?(?:Microsoft YaHei|SimSun|STSong)["']?(?:\s*,\s*)?""",
+    re.IGNORECASE,
+)
+_FONT_FAMILY_PROP_RE = re.compile(r"(font-family\s*:\s*)([^;{}]+)", re.IGNORECASE)
+_HEAD_OPEN_TAG_RE = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
+_HTML_OPEN_TAG_RE = re.compile(r"<html(?:\s[^>]*)?>", re.IGNORECASE)
+
+
+def normalize_html_boilerplate(raw_payload: str, *, inject_viewport: bool = True) -> str:
+    """Deterministically repair trivial HTML boilerplate omissions on visual payloads.
+
+    Leaves JSON geometry/motherboard payloads untouched, strips legacy CJK font names
+    (``Microsoft YaHei`` / ``SimSun`` / ``STSong``) inside ``font-family`` declarations,
+    and optionally injects a missing ``<meta name="viewport">`` tag so otherwise valid
+    interactive STEM widgets pass Attempt 1 across standalone, inline, and /btw self-heal
+    paths without wasting a regeneration round.
+    """
+    text = str(raw_payload or "").strip()
+    if not text or text.startswith("{"):
+        return text
+    if inject_viewport:
+        lowered = text.lower()
+        if 'name="viewport"' not in lowered and "name='viewport'" not in lowered:
+            viewport_tag = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            if _HEAD_OPEN_TAG_RE.search(text):
+                text = _HEAD_OPEN_TAG_RE.sub(lambda m: f"{m.group(0)}\n{viewport_tag}", text, count=1)
+            elif _HTML_OPEN_TAG_RE.search(text):
+                text = _HTML_OPEN_TAG_RE.sub(
+                    lambda m: f"{m.group(0)}\n<head>{viewport_tag}</head>", text, count=1
+                )
+
+    def _clean_font_decl(match: re.Match[str]) -> str:
+        prefix, value = match.group(1), match.group(2)
+        cleaned = _LEGACY_CJK_FONT_TOKEN_RE.sub(", ", value)
+        cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned).strip(" ,")
+        if not cleaned:
+            cleaned = 'system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif'
+        return f"{prefix}{cleaned}"
+
+    text = _FONT_FAMILY_PROP_RE.sub(_clean_font_decl, text)
+    return text
+
+
 def audit_visualization_payload(
     raw: str,
     render_type: str,
@@ -1790,8 +1834,15 @@ def audit_visualization_payload(
     working = text
 
     if rtype == "html":
-        hazards = find_katex_lt_hazards(text)
-        escaped_for_downstream = escape_katex_lt_in_html(text) if hazards else text
+        normalized_text = normalize_html_boilerplate(
+            text,
+            inject_viewport=not bool(_OPT_IN_KIT_RE.search(text)),
+        )
+        if normalized_text != text:
+            working = normalized_text
+            auto_repaired = True
+        hazards = find_katex_lt_hazards(working)
+        escaped_for_downstream = escape_katex_lt_in_html(working) if hazards else working
         if hazards:
             if attempt <= 1:
                 for _, ln, tok, snippet in hazards:
@@ -1943,6 +1994,7 @@ __all__ = [
     "extract_json_object",
     "find_katex_lt_hazards",
     "is_valid_html_document",
+    "normalize_html_boilerplate",
     "validate_and_audit_visualization",
     "validate_visualization",
 ]

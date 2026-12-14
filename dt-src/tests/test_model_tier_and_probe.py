@@ -408,3 +408,47 @@ def test_l5_model_tier_circuit_breaker_demotion_and_half_open_recovery() -> None
     breaker.record("dashscope", None, key_t, success=True, truncated=True)
     tier_t, dem_t, _ = breaker.resolve_effective_tier("dashscope", None, key_t, mt_mod.TIER_MID)
     assert tier_t == mt_mod.TIER_LOCAL and dem_t == mt_mod.TIER_MID
+
+
+def test_gemini4_and_deepseek_v4_tier_and_medium_reasoning_floor() -> None:
+    for model in ("gemini-4-neon", "gemini-4-hydrogen"):
+        prof = mt_mod.resolve_model_tier("gemini", model)
+        assert prof.tier == mt_mod.TIER_FRONTIER
+        assert prof.is_reasoning is True
+        assert prof.disable_thinking_for_json is False
+        assert mt_mod.ThinkBudgetPolicy.lowest_non_thinking_effort("gemini", model) == "medium"
+        assert (
+            mt_mod.ThinkBudgetPolicy.resolve_auto_reasoning_effort(
+                "What is p-value?", binding="gemini", model=model, explicit_effort="low"
+            )
+            == "medium"
+        )
+        decision = mt_mod.ThinkBudgetPolicy.resolve_turn_budget(
+            "画个交互图演示阻尼振动",
+            binding="gemini",
+            model=model,
+            task_mode="heavy_tool",
+            requested_max_tokens=3200,
+        )
+        assert decision.max_tokens >= 8192
+        assert decision.reasoning_effort in {"medium", "high"}
+
+    ds_prof = mt_mod.resolve_model_tier("siliconflow", "deepseek-ai/DeepSeek-V4.1-flash")
+    assert ds_prof.tier == mt_mod.TIER_MID
+    assert ds_prof.is_reasoning is True
+    assert ds_prof.disable_thinking_for_json is False
+    assert (
+        mt_mod.ThinkBudgetPolicy.lowest_non_thinking_effort(
+            "siliconflow", "deepseek-ai/DeepSeek-V4.1-flash"
+        )
+        == "medium"
+    )
+    ds_decision = mt_mod.ThinkBudgetPolicy.resolve_turn_budget(
+        "生成阻尼振动交互图解",
+        binding="siliconflow",
+        model="deepseek-ai/DeepSeek-V4.1-flash",
+        task_mode="heavy_tool",
+        requested_max_tokens=3200,
+    )
+    assert ds_decision.max_tokens >= 8192
+    assert ds_decision.reasoning_effort in {"medium", "high"}

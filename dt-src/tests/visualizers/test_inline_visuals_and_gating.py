@@ -883,3 +883,56 @@ async def test_siliconflow_reasoning_recovery_and_inline_visual_round_flag() -> 
     )
     assert res_s.success is True
     assert "_inline_visual_round_active" not in ctx.metadata
+
+
+def test_negated_redraw_phrases_never_bypass_text_only_or_stateful_followup_gate() -> None:
+    """Live-cloud regression: '不用重新画图' must disable visual tools instead of matching '画图'."""
+    negated_cases = (
+        "不用重新画图，直接结合当前参数给我讲一下。",
+        "[当前图解参数: 阻尼比 ζ=0.15, 固有频率 ω0=2.0 rad/s]\n为什么曲线还在震荡？不用重新画图，直接讲一下。",
+        "不要再给我重新画个交互图，只用文字说明结论。",
+        "别另画新图了，继续解释刚才的公式。",
+        "Please don't redraw the diagram; just explain the current state.",
+    )
+    for msg in negated_cases:
+        assert has_explicit_visual_request(msg) is False, msg
+        dec = resolve_inline_visuals_gate(
+            UnifiedContext(user_message=msg, metadata={"_model_tier": "frontier"})
+        )
+        assert dec.enabled is False, msg
+        assert dec.reason == "disabled_user_text_only", msg
+
+    # Positive controls must still trigger visual tools
+    for msg in ("帮我重新画个交互图演示阻尼振动", "别的问题先放一边，帮我画个图看看"):
+        assert has_explicit_visual_request(msg) is True, msg
+        dec = resolve_inline_visuals_gate(
+            UnifiedContext(user_message=msg, metadata={"_model_tier": "frontier"})
+        )
+        assert dec.enabled is True, msg
+
+
+def test_validate_and_audit_visualization_auto_strips_legacy_cjk_fonts_on_attempt_1() -> None:
+    """Live-cloud regression: valid HTML widgets with fallback 'Microsoft YaHei' pass Attempt 1 cleanly."""
+    from deeptutor.agents.visualize.utils import validate_and_audit_visualization
+
+    html_with_yahei = """<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--dt-bg, #f7f5f0); }
+  </style>
+</head>
+<body>
+  <label for="z">阻尼比 ζ</label>
+  <input id="z" type="range" min="0.1" max="2" step="0.05" value="0.5">
+  <button type="button" id="rst">重置</button>
+  <svg viewBox="0 0 400 200"><path d="M0,100 L400,100" stroke="#222" /></svg>
+  <script>document.getElementById('rst').onclick = () => {};</script>
+</body>
+</html>"""
+    report = validate_and_audit_visualization("html", html_with_yahei, attempt=1, lang="zh")
+    assert report.ok is True, report.error
+    assert report.auto_repaired is True
+    assert "Microsoft YaHei" not in report.normalized_payload
+    assert 'name="viewport"' in report.normalized_payload
