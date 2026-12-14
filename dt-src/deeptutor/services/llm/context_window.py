@@ -145,6 +145,10 @@ KNOWN_CONTEXT_WINDOWS: dict[str, int] = {
 }
 
 
+_GEMINI_1M_VERSION_RE = re.compile(r"^gemini-(\d+)(?:\.(\d+))?(?:[-_.]|$)")
+_GEMINI_NON_CHAT_MARKERS = ("embedding", "embed", "imagen", "veo", "-tts")
+
+
 def known_context_window(model: str) -> int | None:
     name = (model or "").strip().lower()
     # Provider namespaces are allowed; quantization tags are NOT model aliases.
@@ -155,6 +159,11 @@ def known_context_window(model: str) -> int | None:
         dated = re.sub(r"-\d{4}-?\d{2}-?\d{2}$", "", candidate)
         if dated in KNOWN_CONTEXT_WINDOWS:
             return KNOWN_CONTEXT_WINDOWS[dated]
+    base = names[-1]
+    if base.startswith("gemini-") and not any(m in base for m in _GEMINI_NON_CHAT_MARKERS):
+        match = _GEMINI_1M_VERSION_RE.match(base)
+        if match and (int(match.group(1)), int(match.group(2) or 0)) >= (2, 5):
+            return 1_048_576
     return None
 
 

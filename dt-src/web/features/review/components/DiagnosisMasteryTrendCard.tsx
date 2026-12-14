@@ -406,13 +406,13 @@ export function DiagnosisMasteryTrendCard({
 
       {/* Bottom half: 7d / 30d Accuracy & Practice Volume Trend */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-[14px] font-semibold text-[var(--foreground)]">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="shrink-0 text-[14px] font-semibold text-[var(--foreground)]">
             {t("reviewWorkbench.diagnosis.trendTitle", {
               defaultValue: "Accuracy & Practice Trend",
             })}
           </h3>
-          <span className="text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
+          <span className="min-w-0 flex-1 truncate text-right text-[12.5px] tabular-nums text-[var(--muted-foreground)]">
             {inspectedBucket
               ? t("reviewWorkbench.diagnosis.trendPointLabel", {
                   defaultValue: "{{date}}: {{accuracy}} accuracy ({{attempts}} attempts)",

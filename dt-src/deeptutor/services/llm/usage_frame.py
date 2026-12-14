@@ -19,6 +19,7 @@ source names and always returns DeepTutor's canonical triple.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+import re
 from typing import Any
 
 CANONICAL_KEYS: tuple[str, str, str] = ("prompt_tokens", "completion_tokens", "total_tokens")
@@ -26,11 +27,24 @@ CANONICAL_KEYS: tuple[str, str, str] = ("prompt_tokens", "completion_tokens", "t
 _IMPLICIT_CACHE_GEMINI_PREFIXES: tuple[str, ...] = (
     "gemini-2.5",
     "gemini-3",
+    "gemini-4",
     "gemini-flash-latest",
     "gemini-flash-lite-latest",
     "gemini-pro-latest",
 )
+_GEMINI_VERSION_RE = re.compile(r"^gemini-(\d+)(?:\.(\d+))?(?:[-_.]|$)")
 _NON_CHAT_GEMINI_MARKERS: tuple[str, ...] = ("embedding", "embed", "imagen", "veo", "-tts")
+
+
+def _is_gemini_25_plus(base_model: str) -> bool:
+    if base_model.startswith(_IMPLICIT_CACHE_GEMINI_PREFIXES):
+        return True
+    match = _GEMINI_VERSION_RE.match(base_model)
+    if not match:
+        return False
+    major = int(match.group(1))
+    minor = int(match.group(2) or 0)
+    return (major, minor) >= (2, 5)
 
 
 def supports_implicit_prompt_cache(
@@ -41,9 +55,9 @@ def supports_implicit_prompt_cache(
 ) -> bool:
     """Return True when the provider/model reports implicit prefix caching.
 
-    Gemini 2.5+ and 3.x chat models enable implicit context caching by default
-    and omit ``cached_tokens`` on cold-start cache misses, whereas non-Gemini
-    providers and legacy Gemini 1.x/2.0 models do not.
+    Gemini 2.5+ (including 3.x / 4.x+) chat models enable implicit context
+    caching by default and omit ``cached_tokens`` on cold-start cache misses,
+    whereas non-Gemini providers and legacy Gemini 1.x/2.0 models do not.
     """
     prov = (provider or "").strip().lower().replace("-", "_")
     chan = (channel or "").strip().lower().replace("-", "_")
@@ -51,7 +65,7 @@ def supports_implicit_prompt_cache(
     base_model = raw_model.split("/")[-1] if raw_model else ""
     if any(marker in base_model for marker in _NON_CHAT_GEMINI_MARKERS):
         return False
-    if base_model.startswith(_IMPLICIT_CACHE_GEMINI_PREFIXES):
+    if _is_gemini_25_plus(base_model):
         return True
     if base_model.startswith("gemini-"):
         return False
@@ -162,6 +176,10 @@ def usage_breakdown(
             "prompt_cache_miss_tokens",
             "cached_content_token_count",
             "cachedContentTokenCount",
+            "cachedTokens",
+            "usage_metadata",
+            "usageMetadata",
+            "extra_content",
         ),
     )
     if prompt not in frame:
@@ -190,6 +208,7 @@ def usage_breakdown(
     for key in (
         "cache_read_input_tokens",
         "cached_tokens",
+        "cachedTokens",
         "prompt_cache_hit_tokens",
         "cached_content_token_count",
         "cachedContentTokenCount",
@@ -198,10 +217,33 @@ def usage_breakdown(
             cached = frame[key]
             break
     if cached is None:
-        for key in ("prompt_tokens_details", "input_tokens_details"):
-            details = usage_mapping(frame.get(key), keys=("cached_tokens",))
-            if details.get("cached_tokens") is not None:
-                cached = details["cached_tokens"]
+        nested_cache_keys = (
+            "cached_tokens",
+            "cachedTokens",
+            "cached_content_token_count",
+            "cachedContentTokenCount",
+        )
+        for key in ("prompt_tokens_details", "input_tokens_details", "usage_metadata", "usageMetadata"):
+            details = usage_mapping(frame.get(key), keys=nested_cache_keys)
+            for detail_key in nested_cache_keys:
+                if details.get(detail_key) is not None:
+                    cached = details[detail_key]
+                    break
+            if cached is not None:
+                break
+    if cached is None and frame.get("extra_content") is not None:
+        extra = usage_mapping(frame.get("extra_content"), keys=("google",))
+        google_meta = usage_mapping(extra.get("google"), keys=("usageMetadata", "usage_metadata"))
+        for key in ("usageMetadata", "usage_metadata"):
+            details = usage_mapping(
+                google_meta.get(key),
+                keys=("cachedContentTokenCount", "cached_content_token_count", "cached_tokens"),
+            )
+            for detail_key in ("cachedContentTokenCount", "cached_content_token_count", "cached_tokens"):
+                if details.get(detail_key) is not None:
+                    cached = details[detail_key]
+                    break
+            if cached is not None:
                 break
     creation = frame.get("cache_creation_input_tokens")
     # Native Anthropic input_tokens excludes cache reads AND cache writes.
