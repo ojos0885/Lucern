@@ -44,5 +44,7 @@ try {
 } finally {
   await runtime.stop();
   log.end();
-  await rm(home, { recursive: true, force: true });
+  await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 250 }).catch(err => {
+    console.warn(`WARN: smoke temp cleanup left files behind (${err?.code || err?.message || err})`);
+  });
 }

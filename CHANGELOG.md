@@ -4,6 +4,13 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.2.2] — 2026-12-14
+
+### Windows Desktop Release Packaging Fix
+- **Fix `smoke.mjs` Post-PASS Windows `EPERM` Cleanup Race**: Added retry backoff (`maxRetries: 10, retryDelay: 250`) and non-fatal cleanup warning to `dt-src/apps/desktop/scripts/smoke.mjs` when removing temporary smoke-test directories immediately after `KILL_ON_JOB_CLOSE` tears down the bundled `node.exe` grandchild on Windows CI runners. Carries all `v1.2.1` runtime, FSRS, ZPD, `/branch`, BYOK data-saver, `.apkg`, and sandbox CSP upgrades with zero desktop shell changes (`minShellVersion` remains `1.1.1`).
+
+---
+
 ## [v1.2.1] — 2026-12-14
 
 ### Cloud Streaming Latency, BYOK Data-Saver Mode & Lossless `.apkg` Export
