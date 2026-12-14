@@ -4,6 +4,27 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.2.1] — 2026-12-14
+
+### Cloud Streaming Latency, BYOK Data-Saver Mode & Lossless `.apkg` Export
+- **Eliminate Cloud Streaming Blackout & Unblock Cold Startup**: Fixed streaming token flush stalling during reasoning-model replies (`agent_loop.py`, `think_stream.py`), moved cold-start LLM client initialization off the blocking path (`pipeline.py`, `local_runtime_probe.py`), tightened `feynman_invite` single-bite warmup gating (`pedagogy_policy.py`), and added TOC-matched scanned-PDF page prefetching with compact JPEG compression (`source_visuals.py`, `adaptive_vision.py`).
+- **BYOK Data-Saver Mode (`data_saver_mode`) & On-Demand Usage Metering**: Wired `data_saver_mode` end-to-end across chat turns, snapshots, `AnswerModeMenu`, and `UsageSettingsSection` (`shared/storage/data-saver.ts`), suppressing raw scanned PDF page images and VLM OCR during both `data_saver_mode` and `feynman_invite` (including Round-2 `kb_files` calls and explicit `False` regenerate overrides) while keeping today's token usage fetch strictly on-demand.
+- **Lossless `.apkg` Media/Occlusion Export & Host-Path Privacy Scrubbing**: Bundled inline media and image-occlusion cards cleanly into `.apkg` exports (`exporter.py`), scrubbed host absolute/UNC/`file://`/`\\?\C:\...` paths from `deck_name`, `tags`, `sfld`, `origin_ref`, `source`, and metadata across all export formats, filtered `__lucern_image_occlusion__` dict entries out of choice renderers (`PracticeImport`, `WorksheetPreview`, `QuestionCard`, `QuestionAttemptDrawer`), and eliminated stale mask-peek flashes across consecutive occlusion cards (`ImageOcclusionReviewCard`).
+
+### FSRS Advanced Scheduling Suite, Hard-Misuse Remedy & FIRe 2.0
+- **FSRS Scheduling Suite & Collapsed Advanced Drawer**: Added Easy Days weekday load weights (with strictly read-only `dry_run` preview via `preview_easy_days_config`), Schedule Break advance/postpone spreading, Sibling Dispersal, Hard-Misuse Drift detection with reversible Undo batches (persisting `latest_undoable_batch_id` across reloads), bounded overdue difficulty protection, and FIRe 2.0 prerequisite decay rules (`scheduler.py`, `fsrs_optimizer_local.py`, `closed_loop_routes.py`), exposed through a collapsed-by-default `FsrsAdvancedSchedulingPanel` inside `PracticeInsights` and `ReviewSubjectDiagnosisPanel`.
+
+### ZPD Mastery Honesty, `/branch` Step Drawer & 3-Variant Exam Previews
+- **Dual-Track ZPD Honesty & Independent-Pass Guards**: Enforced dual-track mastery honesty (`mastery.py`, `lesson_phase.py`, `pacing.py`) blocking cued/echoed answers from inflating independent mastery, paired with `IntuitionHookMicroCard` presets and `CognitiveBandOnboardingStrip`.
+- **In-Place `/branch` Step Drawer & 3-Variant Exam Previews**: Added isolated side-branch Q&A anchored to active scaffold steps (`StepBranchDrawer`, `btw.py`, `btw_service.py`) with anti-spoiler firewalls and top-layer overlay hotkey guards (`isTopLayerOverlayActive` across `CbmConfidenceBar`, `MasteryStudy`, and practice hotkeys), plus 3-variant exam transfer previews (`exam_variants.py`, `ExamVariantPreviewCard`) triggered upon independent L2 completion.
+
+### Tactile Onboarding, Embedded Math/Matrix Scaffolds & Sandbox CSP Hardening
+- **2-Step Onboarding, Tactile Controls & Keyboard Flow**: Streamlined `OnboardingLaunchpad` with mini previews and async PDF race guards, unified practice keyboard shortcuts (`practice-keyboard.ts`, `usePracticeHotkeys.ts`), added floating collision handling (`floating-collision.ts`, `AnchoredMenu`), and upgraded `MathSymbolPalette` / `FastTrackPlacementModal`.
+- **Embedded Formula & Matrix Blank Scaffolds**: Added `EmbeddedMathBlankScaffold` and `parseMatrixBlankTemplate` (`embedded-math-blank.ts`), preserving `{{slotId}}` blank keys through `_prepare_problem_spec`, safeguarding pipe-containing math (`P(B|A)`, `|x|`, `\{x|...\}`), and grading formula LHS unwraps and `\\[4pt]` matrix rows end-to-end (`step_scaffold_runtime.py`).
+- **Offline Sandbox CSP & Local Admin Auth Hardening**: Enforced strict `NON_KIT_SANDBOX_CSP` (`connect-src 'none'; form-action 'none'; base-uri 'none'`) ahead of `<head>` while stripping attacker `<meta http-equiv="content-security-policy">` tags in `iframe-html.ts`, and recognized `local:<id>` single-user principals strictly when `!auth.enabled` (`auth.ts`, `useModelSetupAccess.ts`).
+
+---
+
 ## [v1.2.0] — 2026-12-14
 
 ### Interactive Teaching Microcards & Visual Self-Heal Loop
