@@ -338,6 +338,7 @@ def _build_guard_context_from_state(
     *,
     cached_spec: StepScaffoldProblemSpec | None = None,
     target_step_index: int | None = None,
+    has_step_anchor: bool = False,
 ) -> _StepGuardContext:
     is_l1_l2 = state.mode in {"L1", "L2"} or state.phase in {"p4_l1_scaffold", "p5_l2_transfer"}
     if not is_l1_l2 or state.completed:
@@ -376,7 +377,7 @@ def _build_guard_context_from_state(
 
     base_cursor = min(max(0, int(state.current_step_index)), len(spec.steps) - 1)
     completed_ids = set(state.completed_step_ids or ())
-    if target_step_index is None:
+    if target_step_index is None and not has_step_anchor:
         if spec.steps[base_cursor].step_id in completed_ids:
             return _StepGuardContext(active=False, mode=state.mode, subject_id=state.subject_id)
         cursor = base_cursor
@@ -386,20 +387,27 @@ def _build_guard_context_from_state(
         ]
         if not unpassed_indices:
             return _StepGuardContext(active=False, mode=state.mode, subject_id=state.subject_id)
-        req_idx = min(max(0, int(target_step_index) - 1), len(spec.steps) - 1)
-        if spec.steps[req_idx].step_id not in completed_ids:
+        if target_step_index is None:
             cursor = (
-                min(base_cursor, req_idx)
+                base_cursor
                 if spec.steps[base_cursor].step_id not in completed_ids
-                else req_idx
+                else unpassed_indices[0]
             )
-        elif spec.steps[base_cursor].step_id not in completed_ids:
-            cursor = base_cursor
         else:
-            # Learner branched onto a completed step while later steps remain unpassed:
-            # keep remaining unpassed steps and final_answer protected without flagging
-            # the completed step's own value.
-            cursor = unpassed_indices[0]
+            req_idx = min(max(0, int(target_step_index) - 1), len(spec.steps) - 1)
+            if spec.steps[req_idx].step_id not in completed_ids:
+                cursor = (
+                    min(base_cursor, req_idx)
+                    if spec.steps[base_cursor].step_id not in completed_ids
+                    else req_idx
+                )
+            elif spec.steps[base_cursor].step_id not in completed_ids:
+                cursor = base_cursor
+            else:
+                # Learner branched onto a completed step while later steps remain unpassed:
+                # keep remaining unpassed steps and final_answer protected without flagging
+                # the completed step's own value.
+                cursor = unpassed_indices[0]
     step = spec.steps[cursor]
 
     subject_id = state.subject_id or spec.subject_id
@@ -1289,6 +1297,7 @@ async def answer_btw_question(
             session_pair[0],
             cached_spec=session_pair[1],
             target_step_index=norm_step_index,
+            has_step_anchor=has_step_anchor,
         )
         if session_pair is not None
         else None

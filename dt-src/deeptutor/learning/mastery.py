@@ -240,13 +240,13 @@ _EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
 )
 
 _EN_CLICHE_ATOM = (
-    r"(?:(?:just|so|too|very|quite|pretty|really|totally|completely|super|simply)\s+){0,2}"
+    r"(?:(?:just|so|too|very|quite|pretty|really|totally|completely|super|simply|merely)\s+){0,2}"
     r"(?:"
     r"(?<!non-)obvious(?:ly)?"
-    r"|(?<!non-)trivial(?:ly)?(?!\s+(?:solution|solutions|subgroup|topology|zero|zeros|case|root|roots|representation|equilibrium|ideal|bundle|ring|group)\b)"
-    r"|self[\s-]evident"
+    r"|(?<!non-)trivial(?:ly)?(?!\s+(?:solution|solutions|subgroup|subspace|topology|zero|zeros|case|root|roots|representation|equilibrium|ideal|bundle|ring|group|vector|homomorphism|isomorphism|extension|character|measure|metric|partition|divisor|factor|bound|knot|module|algebra|manifold|element|matrix|function|map|graph|tree|code)\b)"
+    r"|self[\s-](?:evident|explanatory)"
     r"|straightforward"
-    r"|easy"
+    r"|easy(?!\s+(?:axis|axes|plane|direction|magnetization)\b)"
     r")"
 )
 
@@ -259,32 +259,42 @@ _BOILERPLATE_PHRASE_RE = re.compile(
     r"|(?:这(?:道|个)?题)?(?:其实|本来|原来|无非)?就是(?:考|考查|考察)(?:这|那)?个?(?:知识点|考点|公式|定理|概念|方法)(?:嘛|吧|呀|啊)?"
     r"|(?:这(?:道|个)?题)(?:很|挺|太|非常|真|确实)?简单(?:的|了|嘛|啊)?"
     r"|(?:很|挺|太|非常|真|确实)简单(?:的|了|嘛|啊)?(?=$|[\s，。；！？,.!?])"
+    r"|(?:很|非常|挺|太|真|比较)?容易(?:的|了|嘛|吧|啊)?(?=$|[\s，。；！？,.!?])"
+    r"|(?:很|非常|挺|太)?容易(?:得出|看出|证明|求得|得到|知道|推导|算出来|理解)(?:的|了)?"
     r"|(?:思路|方向|步骤|方法)(?:已经)?(?:很|挺|非常)?(?:清晰|明确|清楚|明白了?)了?"
+    r"|(?:略去|省去|省略)(?:过程|步骤|推导|计算|证明)?|(?:过程|步骤|推导|计算|证明|解法)略"
+    r"|(?:见|看|参照|参考)(?:教材|课本|书上|讲义|上文|上面|题干|原题|例题)(?:即可|就行|就行了|吧)?"
+    r"|(?:上面|前面|刚才)(?:讲|说|写|给|提)过?的(?:那样|那个|方法|公式|步骤|结论)?"
     r"|原来如此|收到|同意|好的|嗯+|哦+|略"
     r"|(?:直接|只要|只需要|只需|就是|就)?(?:套用?|代入?|按|按照|根据|使用|用|照着|顺着)"
     r"(?:这个|一下|上面(?:的)?|刚才(?:讲|给|说)?(?:的)?|常规(?:的)?){0,2}(?:公式|定理|定义|法则|步骤|提示|题意|条件|方法|思路)"
     r"(?:来|去)?(?:一步步|逐步|慢慢)?(?:算|计算|求|推导|化简|解|做|写|代入)?(?:就(?:行|可以|好了|完了|能(?:算|求|做|推)?出来了?)|即可|可得|可证|就行|就行了|即可得到(?:答案|结果)?)?(?:了|的)?"
-    r"|同理(?:可得|可证)?|(?:很|非常|太|再)?显而易见(?:的|了|嘛|吧|啊)?|(?:很|非常|太)?显然(?:的|易见|如此|成立|可得|可证|了|嘛|吧|啊)?|不言而喻(?:的)?|一目了然(?:的)?|易(?:证|得)|综上所述|如(?:题|上)(?:所示)?(?:的)?|同上(?:所示)?|就是这样(?:算的?)?|我知道怎么做了"
+    r"|(?:直接|只要|只需要|只需|就是|就)?(?:套用?|代入?|计算|算|做|写|推|推导|照抄|照着写)(?:一下)?(?:就(?:行|可以|好了|完了|能(?:算|求|做|推)?出来了?)|即可|可得|可证|就行了)(?:了|的)?"
+    r"|同理(?:可得|可证)?|(?:很|非常|太|再)?显而易见(?:的|了|嘛|吧|啊)?|(?:很|非常|太)?显然(?:的|易[见得证]|如此|成立|可得|可证|了|嘛|吧|啊)?|不言而喻(?:的)?|一目了然(?:的)?|易(?:证|得)|综上所述|如(?:题|上)(?:所示)?(?:的)?|同上(?:题|所示)?|就是这样(?:算的?)?|我知道怎么做了"
     r"|(?:这道|这个|这|本|原)?(?:题目|题干|原题|题)(?:(?:其实)?(?:说|说了|给了|给出|已知|让我|让我们|要求(?:我们)?|问的是|问|就是求)|的)?"
     r"|根据题意(?:可知|可得)?"
-    r"|\b(?:(?:(?:it|that|this)\s+is|(?:it|that)'s)\s+"
+    r"|\b(?:(?:(?:it|that|this)\s+is|(?:it|that)'s)\s+(?:an?\s+)?"
     + _EN_CLICHE_ATOM
     + r"(?:\s*(?:,|and|or)\s*"
     + _EN_CLICHE_ATOM
-    + r"){0,2}(?=\s*(?:$|[.,;!?]))"
-    r"|"
+    + r"){0,2}(?:\s+one)?(?:\s+(?:to\s+(?:compute|calculate|get|find|solve|see|show|prove|verify|derive|do)|from\s+(?:the\s+)?(?:problem|question|stem|above|given|textbook|definition|theorem)|by\s+(?:inspection|observation|definition|symmetry)))?(?=\s*(?:$|[.,;!?]))"
+    r"|(?:an?\s+)?"
     + _EN_CLICHE_ATOM
     + r"(?:\s*(?:,|and|or)\s*"
     + _EN_CLICHE_ATOM
-    + r"){0,2}"
+    + r"){0,2}(?:\s+one)?(?:\s+(?:to\s+(?:compute|calculate|get|find|solve|see|show|prove|verify|derive|do)|from\s+(?:the\s+)?(?:problem|question|stem|above|given|textbook|definition|theorem)|by\s+(?:inspection|observation|definition|symmetry)))?"
     r"|got\s+it|gotcha|i\s+see(?:\s+what\s+you\s+mean)?|i\s+understand|understood"
     r"|(?:that\s+)?makes\s+(?:total\s+|complete\s+|perfect\s+)?sense(?:\s+now)?"
     r"|now\s+i\s+(?:get|see|understand)\s+it|i\s+get\s+it(?:\s+now)?"
     r"|ok(?:ay)?|sounds\s+good|all\s+clear|crystal\s+clear|same\s+as\s+above|as\s+above|see\s+above"
-    r"|as\s+stated(?:\s+in\s+the\s+problem)?|i\s+know\s+how\s+to\s+do\s+it"
+    r"|left\s+(?:as\s+an?\s+exercise|to\s+the\s+reader)"
+    r"|(?:as\s+)?(?:stated|shown|given|mentioned|derived|proved|proven|explained)(?:\s+(?:above|below|earlier|before|in\s+the\s+(?:problem|question|textbook|book|notes|example)))?"
+    r"|(?:see|check|refer\s+to|in)\s+(?:the\s+)?(?:textbook|book|notes|problem|question|above|below|example)"
+    r"|from\s+(?:the\s+)?(?:problem|question|stem|above|textbook)|by\s+inspection"
+    r"|i\s+know\s+how\s+to\s+do\s+it"
     r"|the\s+(?:problem|question)\s+(?:says|states|asks)|given\s+that"
-    r"|(?:i\s+)?(?:will|can|could|'ll)\s+(?:just\s+)?(?:follow\s+the\s+(?:steps|hint)|solve\s+it(?:\s+(?:using|with|by)\s+the\s+(?:formula|steps|hint|theorem|method))?)"
-    r"|(?:just\s+)?(?:apply|use|plug\s+into|follow)\s+the\s+(?:formula|theorem|hint|steps)"
+    r"|(?:i\s+)?(?:will|can|could|'ll)\s+(?:just\s+|simply\s+)?(?:follow\s+the\s+(?:steps|hint)|solve\s+it(?:\s+(?:using|with|by)\s+the\s+(?:formula|steps|hint|theorem|method))?)"
+    r"|(?:(?:to|just|simply|merely)\s+){0,2}(?:apply(?:ing)?|us(?:e|ing)|plug(?:ging)?\s+in(?:to)?|follow(?:ing)?|substitut(?:e|ing)\s+in(?:to)?)\s+(?:the\s+|this\s+|that\s+)?(?:formula|theorem|definition|hint|steps|method|rule|equation)s?"
     r"|to\s+(?:solve|compute|find|get)\s+it(?:\s+now)?|by\s+the\s+(?:formula|theorem))\b"
     r")",
     re.IGNORECASE,
@@ -329,6 +339,55 @@ _HOLLOW_CLAIM_VALUES: frozenset[str] = frozenset(
         "以及",
     }
 )
+_EN_STOPWORD_CLAIM_VALUES: frozenset[str] = frozenset(
+    {
+        "the",
+        "a",
+        "an",
+        "to",
+        "of",
+        "in",
+        "on",
+        "at",
+        "by",
+        "for",
+        "from",
+        "with",
+        "as",
+        "that",
+        "this",
+        "it",
+        "be",
+        "is",
+        "are",
+        "was",
+        "were",
+        "just",
+        "simply",
+        "very",
+        "so",
+        "really",
+        "quite",
+        "pretty",
+        "too",
+        "only",
+        "merely",
+        "already",
+    }
+)
+_CLAUSE_END_RE = re.compile(r"[，。；！？,;!\?\n]")
+_CHOICE_DISJUNCTION_ZH_RE = re.compile(
+    r"([\u4e00-\u9fffA-Za-z0-9]{1,8})\s*还是\s*([\u4e00-\u9fffA-Za-z0-9]{1,8})"
+)
+_CHOICE_WHICH_ZH_RE = re.compile(r"(?:与|和|跟).{1,12}?哪个(?:是|为)")
+_CHOICE_DISJUNCTION_EN_RE = re.compile(
+    r"\b([A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z][A-Za-z0-9-]*)?)\s+or\s+(?:the\s+|an?\s+)?([A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z][A-Za-z0-9-]*)?)\b",
+    re.IGNORECASE,
+)
+_INTERROGATIVE_OR_DISJUNCTION_RE = re.compile(
+    r"[?？]|还是|或者|哪个|是否|\b(?:or|which|whether)\b",
+    re.IGNORECASE,
+)
 
 
 def _norm_echo_text(text: str) -> str:
@@ -351,6 +410,69 @@ def _is_hollow_claim_value(val_raw: str) -> bool:
     return not _norm_echo_text(_ECHO_CONNECTOR_RE.sub(" ", stripped))
 
 
+def _is_stem_echoed_clause(clause_raw: str, val_raw: str, norm_stem: str) -> bool:
+    """Return True when the post-cue claim merely echoes an expression/clause from *norm_stem*."""
+    if not norm_stem:
+        return False
+    clause_norm = _norm_echo_text(clause_raw)
+    val_norm = _norm_echo_text(val_raw)
+    # Never treat short pure-numeric/single-letter answers ("2", "-3", "A") as stem echoes.
+    if re.fullmatch(r"[\-+]?\d+(?:\.\d+)?(?:/\d+)?|[A-Za-z]", val_raw.strip()):
+        if not re.match(r"^\s*(?:=|≈)", clause_raw[len(val_raw) :]):
+            return False
+    if len(clause_norm) >= 4 and clause_norm in norm_stem:
+        return True
+    if len(val_norm) >= 4 and val_norm in norm_stem:
+        return True
+    return False
+
+
+def _is_selective_choice_answer(raw_resp: str, raw_stem: str) -> bool:
+    """Return True when *raw_stem* is an explicit A-or-B/which choice and *raw_resp* selects one side."""
+    if not raw_stem or _INTERROGATIVE_OR_DISJUNCTION_RE.search(raw_resp):
+        return False
+
+    resp_low = raw_resp.casefold()
+    zh_choice = _CHOICE_DISJUNCTION_ZH_RE.search(raw_stem)
+    if zh_choice is not None:
+        left_raw, right_raw = zh_choice.group(1), zh_choice.group(2)
+        opt_len = min(len(left_raw), len(right_raw))
+        left_opt = left_raw[-opt_len:] if opt_len >= 1 else left_raw
+        right_opt = right_raw[:opt_len] if opt_len >= 1 else right_raw
+        has_left = bool(left_opt) and left_opt.casefold() in resp_low
+        has_right = bool(right_opt) and right_opt.casefold() in resp_low
+        if has_left ^ has_right:
+            return True
+
+    if _CHOICE_WHICH_ZH_RE.search(raw_stem) and ("是" in raw_resp or "为" in raw_resp):
+        if "与" not in raw_resp and "和" not in raw_resp:
+            return True
+
+    is_en_q = "?" in raw_stem or bool(
+        re.match(r"^\s*(?:is|are|does|do|can|will|would|which|whether)\b", raw_stem, re.IGNORECASE)
+    )
+    if is_en_q:
+        for match in _CHOICE_DISJUNCTION_EN_RE.finditer(raw_stem):
+            left_words = [w.casefold() for w in match.group(1).split()]
+            right_words = [w.casefold() for w in match.group(2).split()]
+            left_only = [w for w in left_words if w not in right_words and w not in _EN_STOPWORD_CLAIM_VALUES]
+            right_only = [w for w in right_words if w not in left_words and w not in _EN_STOPWORD_CLAIM_VALUES]
+            if not left_only or not right_only:
+                continue
+
+            def _word_matches(word: str) -> bool:
+                stem_prefix = word[:-1] if len(word) >= 5 and word.endswith("e") else word
+                return bool(
+                    re.search(rf"(?<![a-z-]){re.escape(stem_prefix)}[a-z]*(?![a-z-])", resp_low)
+                )
+
+            has_left = any(_word_matches(w) for w in left_only)
+            has_right = any(_word_matches(w) for w in right_only)
+            if has_left ^ has_right:
+                return True
+    return False
+
+
 def _has_new_answer_claim(raw_resp: str, raw_stem: str) -> bool:
     """Return True when *raw_resp* asserts a concrete answer/value/equation not stated in *raw_stem*."""
     norm_stem = _norm_echo_text(raw_stem)
@@ -358,7 +480,29 @@ def _has_new_answer_claim(raw_resp: str, raw_stem: str) -> bool:
         for match in pattern.finditer(raw_resp):
             raw_group = next((g for g in match.groups() if g is not None), "")
             val_raw = raw_group.strip().strip(".,;!?，。；！？")
-            if _is_hollow_claim_value(val_raw):
+            tail_raw = raw_resp[match.end() :]
+            end_m = _CLAUSE_END_RE.search(tail_raw)
+            clause_tail = tail_raw[: end_m.start()] if end_m else tail_raw
+            clause_raw = f"{val_raw}{clause_tail}".strip()
+
+            # Resolve English function-word prefixes ("the zero vector", "to the left")
+            # while never allowing bare stopwords ("the", "to", "a") to pose as answers.
+            if pattern is _EN_ANSWER_CLAIM_RE and val_raw.casefold() in _EN_STOPWORD_CLAIM_VALUES:
+                is_single_upper_choice = len(val_raw) == 1 and val_raw.isupper() and not clause_tail.strip()
+                if not is_single_upper_choice:
+                    tail_tokens = [
+                        tok.strip(".,;!?")
+                        for tok in clause_tail.split()
+                        if tok.strip(".,;!?")
+                        and tok.strip(".,;!?").casefold() not in _EN_STOPWORD_CLAIM_VALUES
+                    ]
+                    if not tail_tokens:
+                        continue
+                    val_raw = tail_tokens[0]
+
+            if _is_hollow_claim_value(val_raw) or _is_hollow_claim_value(clause_raw):
+                continue
+            if _is_stem_echoed_clause(clause_raw, val_raw, norm_stem):
                 continue
             claim_norm = _norm_echo_text(match.group(0))
             if claim_norm and claim_norm not in norm_stem:
@@ -403,15 +547,19 @@ def is_stem_echo_or_boilerplate(
         return True
 
     # Strip trailing interjections/connectors & empty answer cues when checking pure boilerplate remnants
-    remnant_after_particles = _norm_echo_text(_ECHO_CONNECTOR_RE.sub(" ", stripped_resp))
-    if not remnant_after_particles:
+    echo_body = _ECHO_CONNECTOR_RE.sub(" ", stripped_resp)
+    echo_norm = _norm_echo_text(echo_body)
+    if not echo_norm:
         return True
 
-    if _has_new_answer_claim(stripped_resp, str(problem_stem or "")):
+    raw_stem = str(problem_stem or "").strip()
+    if _has_new_answer_claim(stripped_resp, raw_stem):
         return False
 
-    raw_stem = str(problem_stem or "").strip()
     if not raw_stem:
+        return False
+
+    if _is_selective_choice_answer(stripped_resp, raw_stem):
         return False
 
     norm_stem = _norm_echo_text(raw_stem)
@@ -419,15 +567,18 @@ def is_stem_echo_or_boilerplate(
         return False
 
     # Never flag concise atomic answers (e.g. "x=1", "2", "A", "H2O") as stem echoes.
-    if len(residual_norm) < 6:
+    if len(echo_norm) < 6:
         return False
 
-    if residual_norm in norm_stem and (
-        len(residual_norm) >= 8 or len(residual_norm) / len(norm_stem) >= 0.45
+    if (
+        residual_norm in norm_stem
+        and (len(residual_norm) >= 8 or len(residual_norm) / len(norm_stem) >= 0.45)
+    ) or (
+        echo_norm in norm_stem
+        and (len(echo_norm) >= 8 or len(echo_norm) / len(norm_stem) >= 0.45)
     ):
         return True
 
-    echo_body = _ECHO_CONNECTOR_RE.sub(" ", stripped_resp)
     resp_units = _extract_echo_units(echo_body)
     stem_units = _extract_echo_units(raw_stem)
     if not resp_units or not stem_units:
@@ -439,7 +590,7 @@ def is_stem_echo_or_boilerplate(
     in_stem_ratio = matched / len(resp_units)
     coverage = len(set(resp_units) & stem_unit_set) / len(stem_unit_set)
     return (
-        len(residual_norm) >= 8
+        len(echo_norm) >= 8
         and in_stem_ratio >= 0.78
         and len(novel) <= 3
         and coverage >= 0.45
@@ -652,6 +803,7 @@ def _resolve_sequence_attempts(
                 and (
                     _coerce_nonneg_int(norm.hint_level_used) > 0
                     or bool(norm.worked_example_referenced)
+                    or (bool(norm.scaffold_assisted) and not _is_passing_outcome(norm.passed))
                 )
             ):
                 anonymous_hint_pending = True
@@ -726,11 +878,18 @@ def verification_attempt_from_event(
         outcome.get("after_direct_explanation"),
         default=False,
     )
+    hint_flag_used = _any_truthy_flag(
+        event.get("hints_used") if isinstance(event.get("hints_used"), bool) else None,
+        outcome.get("hints_used") if isinstance(outcome.get("hints_used"), bool) else None,
+        event.get("hint_used"),
+        outcome.get("hint_used"),
+    )
     hint_level = max(
         _coerce_nonneg_int(event.get("hint_level_used")),
         _coerce_nonneg_int(outcome.get("hint_level_used")),
         _coerce_nonneg_int(event.get("hints_used")),
         _coerce_nonneg_int(outcome.get("hints_used")),
+        1 if hint_flag_used else 0,
     )
     revealed = _any_truthy_flag(
         event.get("answer_revealed"),

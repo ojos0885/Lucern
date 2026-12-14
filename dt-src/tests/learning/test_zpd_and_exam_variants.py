@@ -692,6 +692,33 @@ def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> 
         ("Answer = obvious", stem_en),
         ("It is obvious.", stem_en),
         ("Given f(x) = x^2 - 4x + 1, find the minimum value on [0, 5]. The answer is obvious.", stem_en),
+        ("The answer is f(x) = x^2 - 4x + 1", stem_en),
+        ("答案是 f(x)=x^2-2x+3", stem_zh),
+        ("答案是已知函数 f(x)=x^2-2x+3", stem_zh),
+        ("答案是闭区间 [0, 3] 上的最小值", stem_zh),
+        ("The answer is the minimum value on [0, 5]", stem_en),
+        ("The answer is to apply the formula", stem_en),
+        ("The answer is just using the formula", stem_en),
+        ("The answer is obvious from the problem", stem_en),
+        ("The answer is trivial by inspection", stem_en),
+        ("The answer is left as an exercise", stem_en),
+        ("The answer is self-explanatory", stem_en),
+        ("The answer is in the textbook", stem_en),
+        ("The answer is really straightforward to compute", stem_en),
+        ("The answer is a trivial one", stem_en),
+        ("答案是见教材", stem_zh),
+        ("答案是略去过程", stem_zh),
+        ("答案是直接算就行", stem_zh),
+        ("答案是容易得出", stem_zh),
+        ("答案是上面讲的", stem_zh),
+        ("答案是看题干就行", stem_zh),
+        ("答案是照抄就行", stem_zh),
+        ("答案是：直接代入即可", stem_zh),
+        ("f(x)=x^3 在 R 上单调递增还是单调递减", "f(x)=x^3 在 R 上单调递增还是单调递减？"),
+        ("f(x)=x^3 在 R 上", "f(x)=x^3 在 R 上单调递增还是单调递减？"),
+        ("可导与连续哪个是充分条件", "可导与连续哪个是充分条件？"),
+        ("Is f(x) = x^2 even or odd on [-1, 1]", "Is f(x) = x^2 even or odd on [-1, 1]?"),
+        ("Does the series sum(1/n^2) converge or diverge", "Does the series sum(1/n^2) converge or diverge?"),
     ):
         assert is_stem_echo_or_boilerplate(bad_reply, stem) is True
         attempt = VerificationAttempt(
@@ -734,6 +761,18 @@ def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> 
         ("The answer is the trivial solution", "Find the solution set of Ax = 0 when det(A) != 0."),
         ("The answer is non-trivial", "Does Ax = 0 have a trivial or non-trivial solution?"),
         ("slope", "What does the derivative represent geometrically?"),
+        ("The answer is the easy axis", "In a ferromagnetic crystal, is the preferred magnetization axis called the easy axis or the hard axis?"),
+        ("The answer is a trivial ring", "What ring has 0 = 1?"),
+        ("The answer is trivial subspace", "What is the intersection of two linearly independent lines through the origin?"),
+        ("f(x)=x^3 在 R 上单调递增", "f(x)=x^3 在 R 上单调递增还是单调递减？"),
+        ("可导是连续的充分条件", "可导与连续哪个是充分条件？"),
+        ("f(x) = x^2 is even", "Is f(x) = x^2 even or odd on [-1, 1]?"),
+        ("the series sum(1/n^2) converges", "Does the series sum(1/n^2) converge or diverge?"),
+        ("The answer is to the left", "Which direction does the equilibrium shift when pressure increases?"),
+        ("The answer is by parts", "Which integration technique evaluates integral x*e^x dx?"),
+        ("答案是容易氧化", "为什么亚铁离子在空气中不稳定？"),
+        ("答案是略大于 0", "比较该值与 0 的大小。"),
+        ("策略 A", "哪个策略占优？"),
     ):
         assert is_stem_echo_or_boilerplate(valid_reply, stem) is False
         attempt = VerificationAttempt(
@@ -892,6 +931,40 @@ def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> 
     )
     assert t_p4_echo.outcome_kind == "assisted_fail"
     assert t_p4_echo.state.hint_level_per_step.get("1") == 2
+
+    # Boolean hints_used=True marks assistance (not silently coerced to 0), while hints_used=False stays independent
+    ev_hints_true = verification_attempt_from_event({"passed": True, "hints_used": True})
+    assert ev_hints_true.hint_level_used == 1
+    assert classify_zpd_attempt(ev_hints_true) == "assisted_pass"
+    ev_hints_false = verification_attempt_from_event({"passed": True, "hints_used": False})
+    assert ev_hints_false.hint_level_used == 0
+    assert classify_zpd_attempt(ev_hints_false) == "independent_pass"
+
+    # Anonymous failed scaffold_assisted retry without parallel_unseen stays assisted_pass
+    s_anon_scaf = evaluate_zpd_dual_track(
+        [
+            VerificationAttempt(passed=False, independent=False, scaffold_assisted=True),
+            VerificationAttempt(passed=True, independent=True),
+            VerificationAttempt(passed=True, independent=True),
+        ]
+    )
+    assert s_anon_scaf.independent_pass_count == 0
+    assert s_anon_scaf.independent_mastery_unlocked is False
+
+    # Non-finite NaN hint_level_used does not crash record_phase_outcome; record_hint_usage raises ValueError
+    t_nan_hint = LessonPhaseMachine.record_phase_outcome(
+        p5_state,
+        passed=True,
+        parallel_unseen=True,
+        hint_level_used=float("nan"),  # type: ignore[arg-type]
+    )
+    assert t_nan_hint.outcome_kind == "independent_pass"
+    with pytest.raises(ValueError):
+        LessonPhaseMachine.record_hint_usage(
+            p4_clean,
+            step_key=1,
+            hint_level=float("nan"),  # type: ignore[arg-type]
+        )
 
 
 def test_zpd_frustration_threshold_triggers_clear_step_down_signal_and_breaks_loop() -> None:
@@ -1112,3 +1185,38 @@ def test_exam_variants_weak_model_fallback_fences_missing_fields_and_corrupted_i
     assert validate_exam_variant_deck(single_quote_and_env_deck) == []
     assert all("{'title'" not in v.title for v in single_quote_and_env_deck.variants)
     assert all(r"\begin{aligned}" not in v.change_point for v in single_quote_and_env_deck.variants)
+
+    # 6. Weak-model single-escaped LaTeX control commands (\tfrac, \textbf, \tanh, \boxed, \therefore, \boldsymbol, \fbox)
+    #    and Markdown links with nested parens ([label](javascript:alert(1))) recover with zero control chars.
+    ctrl_cmd_json = (
+        "```json\n"
+        '{"variants": ['
+        r'{"title": "[向量](javascript:alert(1)) 控制转义测试", '
+        r'"change_point": "计算 $\tfrac{1}{2}$、$\textbf{F}$、$\tanh x$ 与 $\boxed{0}$ 的极限。", '
+        r'"opening_move": "利用 $\therefore$ 与 $\boldsymbol{v}$ 化简表达式。", '
+        r'"common_trap": "注意 $\fbox{a}$ 边界条件与符号。"}'
+        "]}\n"
+        "```"
+    )
+    ctrl_deck = generate_exam_variants(
+        topic="微积分",
+        subject_id="u_calc",
+        language="zh",
+        custom_candidates=ctrl_cmd_json,
+    )
+    assert len(ctrl_deck.variants) == 3
+    assert validate_exam_variant_deck(ctrl_deck) == []
+    v_ctrl = ctrl_deck.variants[0]
+    assert v_ctrl.title == "向量 控制转义测试"
+    assert r"\tfrac{1}{2}" in v_ctrl.change_point
+    assert r"\textbf{F}" in v_ctrl.change_point
+    assert r"\tanh x" in v_ctrl.change_point
+    assert r"\boxed{0}" in v_ctrl.change_point
+    assert r"\therefore" in v_ctrl.opening_move
+    assert r"\boldsymbol{v}" in v_ctrl.opening_move
+    assert r"\fbox{a}" in v_ctrl.common_trap
+    assert not any(
+        ord(ch) < 32
+        for field in (v_ctrl.title, v_ctrl.change_point, v_ctrl.opening_move, v_ctrl.common_trap)
+        for ch in field
+    )

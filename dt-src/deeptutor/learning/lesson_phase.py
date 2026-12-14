@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal
+import math
+from typing import Any, Literal
 
 from deeptutor.learning.mastery import (
     ZPD_FRUSTRATION_FAIL_STREAK,
@@ -221,6 +222,18 @@ class LessonPhaseTransition:
     step_down_ladder_level: ZpdStepDownLevel = "none"
 
 
+def _safe_nonneg_int(value: Any) -> int:
+    if value is None or isinstance(value, bool):
+        return 0
+    try:
+        parsed = float(value)
+        if not math.isfinite(parsed):
+            return 0
+        return max(0, int(parsed))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
 class LessonPhaseMachine:
     """Pure 5-phase micro-lesson state machine operating on :class:`LessonPhaseState`."""
 
@@ -234,7 +247,8 @@ class LessonPhaseMachine:
         active_problem_id: str = "",
         assisted_only: bool = False,
     ) -> LessonPhaseState:
-        p = float(prior_p or 0.0)
+        raw_p = float(prior_p or 0.0)
+        p = raw_p if math.isfinite(raw_p) else 0.0
         if direct_challenge:
             phase: LessonPhase = "p5_l2_transfer"
             fast_tracked = True
@@ -361,12 +375,14 @@ class LessonPhaseMachine:
         """Record progressive hint level for a step in P1-P4; forbidden in P5."""
         if isinstance(hint_level, bool):
             raise ValueError("hint_level must be a non-negative integer, not a boolean.")
+        if isinstance(hint_level, float) and not math.isfinite(hint_level):
+            raise ValueError("hint_level must be a finite non-negative integer.")
         level = max(0, int(hint_level or 0))
         if level > 0 and state.phase == "p5_l2_transfer":
             raise ValueError("Hint escalation is forbidden during independent transfer (P5).")
         key = str(step_key).strip() or str(state.step_cursor + 1)
         updated_hints = dict(state.hint_level_per_step or {})
-        updated_hints[key] = max(int(updated_hints.get(key, 0) or 0), level)
+        updated_hints[key] = max(_safe_nonneg_int(updated_hints.get(key, 0)), level)
         return state.model_copy(update={"hint_level_per_step": updated_hints})
 
     @staticmethod
@@ -378,8 +394,8 @@ class LessonPhaseMachine:
         """Return True if hint usage (> 0) was recorded on *step_key* (or any step if None)."""
         hints = state.hint_level_per_step or {}
         if step_key is not None:
-            return int(hints.get(str(step_key).strip(), 0) or 0) > 0
-        return any(int(level or 0) > 0 for level in hints.values())
+            return _safe_nonneg_int(hints.get(str(step_key).strip(), 0)) > 0
+        return any(_safe_nonneg_int(level) > 0 for level in hints.values())
 
     @staticmethod
     def record_phase_outcome(
@@ -423,22 +439,13 @@ class LessonPhaseMachine:
         """
         step_key = str(state.step_cursor + 1)
         recorded_hints = dict(state.hint_level_per_step or {})
-        recorded_step_hint = max(0, int(recorded_hints.get(step_key, 0) or 0))
-        safe_hint_used = (
-            0
-            if isinstance(hint_level_used, bool)
-            else max(0, int(hint_level_used or 0))
-        )
-        safe_prior_fails = 0
-        if not isinstance(prior_consecutive_failures, bool):
-            try:
-                parsed_fails = float(prior_consecutive_failures or 0)
-                if parsed_fails == parsed_fails and parsed_fails not in (float("inf"), float("-inf")):
-                    safe_prior_fails = max(0, int(parsed_fails))
-            except (TypeError, ValueError):
-                safe_prior_fails = 0
+        recorded_step_hint = _safe_nonneg_int(recorded_hints.get(step_key, 0))
+        safe_hint_used = _safe_nonneg_int(hint_level_used)
+        safe_prior_fails = _safe_nonneg_int(prior_consecutive_failures)
         eff_hint = max(recorded_step_hint, safe_hint_used)
-        any_problem_hint = eff_hint > 0 or any(int(v or 0) > 0 for v in recorded_hints.values())
+        any_problem_hint = eff_hint > 0 or any(
+            _safe_nonneg_int(v) > 0 for v in recorded_hints.values()
+        )
         is_assisted = (
             any_problem_hint
             or bool(scaffold_assisted)

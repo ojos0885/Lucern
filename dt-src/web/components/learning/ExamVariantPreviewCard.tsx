@@ -455,11 +455,13 @@ const MD_HEADING_RE = /(?:^|\n)\s*#{1,6}\s+/g;
 const MD_BLOCKQUOTE_BULLET_RE = /(?:^|\n)\s*(?:>+\s+|[-*+]\s+)/g;
 const MD_BOLD_RE = /\*\*([^*\n]+?)\*\*|__([^_\n]+?)__/g;
 const MD_INLINE_CODE_RE = /`([^`\n]+)`/g;
+const MD_LINK_RE = /\[([^\]\n]+)\]\((?:[^()\n]|\([^()\n]*\))+\)/g;
+const CTRL_CHAR_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g;
 const RAW_JSON_KV_RE =
   /['"](?:variant_id|variant_index|title|change_point|opening_move|common_trap|difficulty|question_type|preview_prompt|variants|exam_variants|first_step|pitfall|sample_shell|prompt|cards|items)['"]\s*:/i;
 const LATEX_BEGIN_END_RE = /\\(begin|end)\s*\{([A-Za-z*]+)\}/g;
 const LATEX_CTRL_CMD_RE =
-  /^(?:frac|forall|flat|frown|to|theta|tan|text|times|tilde|triangle|tau|top|beta|begin|bar|binom|big|Big|bigg|Bigg|bot|bullet|nabla|neq|nu|not|notin|ni|natural|rho|right|rangle|rceil|rfloor|rightarrow|Rightarrow)\b/;
+  /^(?:frac|fbox|forall|flat|frown|tfrac|to|theta|tanh|tan|textbf|textit|textrm|textsf|texttt|text|therefore|thickapprox|times|tilde|tiny|triangleleft|triangleright|triangle|tau|top|beta|begin|bar|binom|boldsymbol|bold|boxed|big|Big|bigg|Bigg|bot|bullet|nabla|neq|newline|nu|notin|not|ni|natural|rho|right|rangle|rceil|rfloor|rightarrow|Rightarrow|rightharpoonup|rm)\b/;
 const UNPACK_WRAPPER_KEYS = [
   "variants",
   "exam_variants",
@@ -646,6 +648,7 @@ function stripMarkdownInlineOutsideMath(text: string): string {
         return part;
       }
       return part
+        .replace(MD_LINK_RE, "$1")
         .replace(MD_INLINE_CODE_RE, "$1")
         .replace(/`/g, "")
         .replace(MD_BOLD_RE, (_m, g1: string | undefined, g2: string | undefined) => g1 ?? g2 ?? "");
@@ -671,7 +674,7 @@ export function sanitizeVariantText(raw: unknown, maxLen = 280): string {
   if (raw == null || typeof raw === "object" || typeof raw === "boolean") {
     return "";
   }
-  let text = String(raw).replace(/\0/g, "");
+  let text = String(raw).replace(CTRL_CHAR_RE, "");
   text = text.replace(
     FENCED_BLOCK_RE,
     (_m, _fence: string, langTag: string, body: string) => {
@@ -975,7 +978,7 @@ function buildFallbackDeck(
   const isZh = lang === "zh";
   return templates.map((tpl, idx) => {
     const slot = (idx + 1) as 1 | 2 | 3;
-    const fill = (s: string) => s.replace(/\{topic\}/g, topicLabel);
+    const fill = (s: string) => s.replace(/\{topic\}/g, () => topicLabel);
     return {
       variant_id: `var_fb_${tpl.slug}_${slot}`,
       variant_index: slot,

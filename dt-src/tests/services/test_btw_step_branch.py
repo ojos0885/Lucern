@@ -388,6 +388,19 @@ async def test_step_branch_blocks_future_step_leak_when_current_step_completed_a
     assert res_back_leak["spoiler_guarded"] is True
     assert "7" not in res_back_leak["answer"]
 
+    # Anchor-only /branch (derivation_anchor/anchor_excerpt WITHOUT step_index) on a stale cursor
+    # MUST also keep remaining unpassed steps and final_answer protected.
+    res_anchor_only_leak = await btw_service.answer_btw_question(
+        question="后面这一步怎么算？",
+        step_scaffold_session_id="scaf_stale_cursor",
+        derivation_anchor="第 2 步：代入求值",
+        anchor_excerpt="将化简结果代入极限点",
+        scaffold_runtime=runtime,
+        language="zh",
+    )
+    assert res_anchor_only_leak["spoiler_guarded"] is True
+    assert "7" not in res_anchor_only_leak["answer"]
+
     # Clean conceptual explanation of completed step 1 passes unblocked
     async def clean_step1(prompt: str, system_prompt: str = "", **kwargs: Any) -> str:
         return "第一步约去公因子是为了消除零比零不定型，就像先简化分数再计算。"

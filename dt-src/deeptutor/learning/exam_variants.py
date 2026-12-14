@@ -101,6 +101,8 @@ _MD_HEADING_PREFIX_RE = re.compile(r"(?m)^\s*#{1,6}\s+")
 _MD_BLOCKQUOTE_BULLET_RE = re.compile(r"(?m)^\s*(?:>+\s+|[-*+]\s+)")
 _MD_BOLD_RE = re.compile(r"\*\*([^*\n]+?)\*\*|__([^_\n]+?)__")
 _MD_INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
+_MD_LINK_RE = re.compile(r"\[([^\]\n]+)\]\((?:[^()\n]|\([^()\n]*\))+\)")
+_CTRL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _RAW_JSON_KV_RE = re.compile(
     r"""['"](?:variant_id|variant_index|title|change_point|opening_move|common_trap|difficulty|question_type|preview_prompt|variants|exam_variants|first_step|pitfall|sample_shell|prompt|cards|items)['"]\s*:""",
     re.IGNORECASE,
@@ -111,7 +113,11 @@ _RAW_JSON_OBJECT_RE = re.compile(
 )
 _LATEX_BEGIN_END_RE = re.compile(r"\\(begin|end)\s*\{([A-Za-z*]+)\}")
 _LATEX_CTRL_CMD_RE = re.compile(
-    r"^(?:frac|forall|flat|frown|to|theta|tan|text|times|tilde|triangle|tau|top|beta|begin|bar|binom|big|Big|bigg|Bigg|bot|bullet|nabla|neq|nu|not|notin|ni|natural|rho|right|rangle|rceil|rfloor|rightarrow|Rightarrow)\b"
+    r"^(?:frac|fbox|forall|flat|frown"
+    r"|tfrac|to|theta|tanh|tan|textbf|textit|textrm|textsf|texttt|text|therefore|thickapprox|times|tilde|tiny|triangleleft|triangleright|triangle|tau|top"
+    r"|beta|begin|bar|binom|boldsymbol|bold|boxed|big|Big|bigg|Bigg|bot|bullet"
+    r"|nabla|neq|newline|nu|notin|not|ni|natural"
+    r"|rho|right|rangle|rceil|rfloor|rightarrow|Rightarrow|rightharpoonup|rm)\b"
 )
 _UNPACK_WRAPPER_KEYS: tuple[str, ...] = (
     "variants",
@@ -381,7 +387,8 @@ def _strip_markdown_inline_outside_math(text: str) -> str:
         if part.startswith("$") and part.endswith("$") and len(part) >= 2:
             cleaned_parts.append(part)
         else:
-            p = _MD_INLINE_CODE_RE.sub(r"\1", part)
+            p = _MD_LINK_RE.sub(r"\1", part)
+            p = _MD_INLINE_CODE_RE.sub(r"\1", p)
             p = p.replace("`", "")
             p = _MD_BOLD_RE.sub(lambda m: m.group(1) or m.group(2) or "", p)
             cleaned_parts.append(p)
@@ -417,7 +424,7 @@ def ensure_safe_latex(text: Any, *, max_len: int = 280) -> str:
     """Sanitize untrusted text into clean, KaTeX-safe prose without raw HTML, fences, JSON, or broken ``$``."""
     if text is None or isinstance(text, (dict, list, tuple, set)):
         return ""
-    raw = str(text).replace("\x00", "")
+    raw = _CTRL_CHAR_RE.sub("", str(text))
     raw = _strip_markdown_and_json_artifacts(raw)
     raw = _SCRIPT_STYLE_BLOCK_RE.sub("", raw)
     raw = _HTML_TAG_RE.sub("", raw)

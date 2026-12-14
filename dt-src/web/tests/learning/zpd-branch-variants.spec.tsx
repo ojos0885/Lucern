@@ -822,6 +822,37 @@ describe("Route A · StepBranchDrawer, Turn/Whiteboard /branch Entry & ExamVaria
     fireEvent.click(screen.getByTestId("exam-variant-tab-2"));
     expect(screen.getByTestId("exam-variant-change-point").textContent ?? "").not.toContain("\\begin{aligned}");
     expect(quirkCard.querySelectorAll(".katex-error")).toHaveLength(0);
+
+    // 5. Single-escaped control-letter LaTeX (\tfrac, \textbf, \boxed, \therefore, \boldsymbol),
+    //    Markdown links with nested parens, and fallback topic containing $$ / $& patterns recover cleanly.
+    const ctrlCmdPayload = [
+      "```json",
+      '{"variants": [',
+      '  {"title": "[向量](javascript:alert(1)) 控件测试", "change_point": "计算 $\\tfrac{1}{2}$、$\\textbf{F}$ 与 $\\boxed{0}$。", "opening_move": "利用 $\\therefore$ 与 $\\boldsymbol{v}$ 化简。", "common_trap": "注意 $\\fbox{a}$ 边界。"}',
+      "]}",
+      "```",
+    ].join("\n");
+    rerender(
+      <ExamVariantPreviewCard
+        topic="函数 $$x^2$$ 与 $&"
+        discipline="math"
+        variants={ctrlCmdPayload}
+        language="zh"
+      />,
+    );
+    const ctrlCard = screen.getByTestId("exam-variant-preview-card");
+    expect(ctrlCard.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    fireEvent.click(screen.getByTestId("exam-variant-tab-1"));
+    const ctrlPanelText = screen.getByTestId("exam-variant-panel").textContent ?? "";
+    expect(ctrlPanelText).toContain("向量 控件测试");
+    expect(ctrlPanelText).not.toContain("alert(1)");
+    expect(ctrlPanelText).not.toContain("javascript:");
+    expect(ctrlCard.querySelectorAll(".katex-error")).toHaveLength(0);
+    // Fallback Tab 2 must NOT corrupt topic via JS String.replace `$&` / `$$` patterns
+    fireEvent.click(screen.getByTestId("exam-variant-tab-2"));
+    const fbPanelText = screen.getByTestId("exam-variant-panel").textContent ?? "";
+    expect(fbPanelText).not.toContain("{topic}");
+    expect(ctrlCard.querySelectorAll(".katex-error")).toHaveLength(0);
   });
 
   it("Windows high-DPI (1024x640 ~ 1280x800) layout preserves main area & submit button clearance and supports layered Esc exit", () => {
