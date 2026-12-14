@@ -165,12 +165,24 @@ def _transient_image_count(message: dict[str, Any]) -> int:
 
 
 def extend_transient_model_messages(
-    transient: list[dict[str, Any]], incoming: list[dict[str, Any]], *, max_images: int = 4
+    transient: list[dict[str, Any]], incoming: list[dict[str, Any]], *, max_images: int = 6
 ) -> None:
-    """Keep the latest bounded source evidence across tool rounds."""
+    """Keep the latest bounded source evidence across tool rounds.
+
+    Prefers evicting older non-seed tool-round images before dropping an
+    ``_after_turn_seed`` prefetch block so Round 2+ keeps a stable prompt prefix.
+    """
     transient.extend(incoming)
-    while sum(_transient_image_count(item) for item in transient) > max_images:
-        transient.pop(0)
+    while sum(_transient_image_count(item) for item in transient) > max_images and transient:
+        drop_idx = next(
+            (
+                idx
+                for idx in range(len(transient) - 1)
+                if not transient[idx].get("_after_turn_seed") and _transient_image_count(transient[idx]) > 0
+            ),
+            0,
+        )
+        transient.pop(drop_idx)
 
 
 __all__ = [

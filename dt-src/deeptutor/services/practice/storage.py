@@ -622,6 +622,9 @@ def initialize_practice(conn: sqlite3.Connection) -> None:
     from .feedback_engine import initialize_feedback_tables
 
     initialize_feedback_tables(conn)
+    from .fsrs_optimizer_local import ensure_hard_misuse_remedy_tables
+
+    ensure_hard_misuse_remedy_tables(conn)
 
 
 _CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
@@ -2885,6 +2888,21 @@ class PracticeStore:
             maybe_schedule_idle_fsrs_refit(self.db_path)
         except Exception:  # noqa: BLE001
             logger.debug("Idle FSRS refit scheduling skipped", exc_info=True)
+
+        if not cram_only and not pending_confirmation and not self_report:
+            try:
+                from deeptutor.multi_user.learning_access import assigned_reading_material_ids
+                from .scheduler import disperse_siblings_in_db
+
+                disperse_siblings_in_db(
+                    self.db_path,
+                    now=now,
+                    days_to_exam=eff_days_to_exam,
+                    weights=active_weights,
+                    allowed_material_ids=assigned_reading_material_ids(),
+                )
+            except Exception:  # noqa: BLE001
+                logger.debug("Silent sibling dispersion skipped", exc_info=True)
 
         try:
             from deeptutor.services.settings.beta_telemetry import record_beta_event

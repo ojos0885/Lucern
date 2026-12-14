@@ -3012,54 +3012,6 @@ export interface components {
       readonly url: string;
     };
     /**
-     * BtwRequest
-     * @description Input payload for a zero-pollution ephemeral /btw side-question.
-     */
-    readonly BtwRequest: {
-      /**
-       * Context Excerpt
-       * @description Optional read-only excerpt from the current learning view or selection.
-       */
-      readonly context_excerpt?: string | null;
-      /**
-       * Frame Id
-       * @description Optional active whiteboard frame ID for anchor jump-back.
-       */
-      readonly frame_id?: string | null;
-      /**
-       * Language
-       * @description Preferred reply language.
-       * @default zh
-       * @enum {string}
-       */
-      readonly language?: "zh" | "en";
-      /**
-       * Locator
-       * @description Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').
-       */
-      readonly locator?: string | null;
-      /**
-       * Material Id
-       * @description Optional reading material ID for read-only page context lookup.
-       */
-      readonly material_id?: string | null;
-      /**
-       * Parent Session Id
-       * @description Optional parent chat session ID for read-only last-4-turns context.
-       */
-      readonly parent_session_id?: string | null;
-      /**
-       * Question
-       * @description Side-question asked by the learner without mutating active session state.
-       */
-      readonly question: string;
-      /**
-       * Step Scaffold Session Id
-       * @description Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.
-       */
-      readonly step_scaffold_session_id?: string | null;
-    };
-    /**
      * BtwResponse
      * @description Strictly typed response payload for ephemeral /btw side-questions.
      */
@@ -3118,6 +3070,69 @@ export interface components {
        * @enum {string}
        */
       readonly status: "ok" | "no_llm_configured" | "error";
+    };
+    /**
+     * BtwStepBranchRequest
+     * @description Backward-compatible /btw request adding optional step/equation /branch anchors.
+     */
+    readonly BtwStepBranchRequest: {
+      /**
+       * Anchor Excerpt
+       * @description Optional focused excerpt of the anchored derivation step or equation.
+       */
+      readonly anchor_excerpt?: string | null;
+      /**
+       * Context Excerpt
+       * @description Optional read-only excerpt from the current learning view or selection.
+       */
+      readonly context_excerpt?: string | null;
+      /**
+       * Derivation Anchor
+       * @description Optional derivation step label or equation anchor.
+       */
+      readonly derivation_anchor?: string | null;
+      /**
+       * Frame Id
+       * @description Optional active whiteboard frame ID for anchor jump-back.
+       */
+      readonly frame_id?: string | null;
+      /**
+       * Language
+       * @description Preferred reply language.
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Locator
+       * @description Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').
+       */
+      readonly locator?: string | null;
+      /**
+       * Material Id
+       * @description Optional reading material ID for read-only page context lookup.
+       */
+      readonly material_id?: string | null;
+      /**
+       * Parent Session Id
+       * @description Optional parent chat session ID for read-only last-4-turns context.
+       */
+      readonly parent_session_id?: string | null;
+      /**
+       * Question
+       * @description Side-question asked by the learner without mutating active session state.
+       */
+      readonly question: string;
+      /**
+       * Step Index
+       * @description Optional 1-based derivation step index being branched.
+       */
+      readonly step_index?: number | null;
+      /**
+       * Step Scaffold Session Id
+       * @description Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.
+       */
+      readonly step_scaffold_session_id?: string | null;
     };
     /** BudgetRecord */
     readonly BudgetRecord: {
@@ -7763,6 +7778,25 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** DisperseSiblingsRequest */
+    readonly DisperseSiblingsRequest: {
+      /**
+       * Dry Run
+       * @default true
+       */
+      readonly dry_run?: boolean;
+      /**
+       * Group Strategy
+       * @default auto
+       * @enum {string}
+       */
+      readonly group_strategy?: "auto" | "knowledge_point";
+      /**
+       * Timezone
+       * @default UTC
+       */
+      readonly timezone?: string;
+    };
     /** DisplayMatrixItem */
     readonly DisplayMatrixItem: {
       /** Cells */
@@ -8068,6 +8102,38 @@ export interface components {
        * @default
        */
       readonly name?: string;
+    };
+    /** EasyDaysUpdateRequest */
+    readonly EasyDaysUpdateRequest: {
+      /**
+       * Apply Now
+       * @default false
+       */
+      readonly apply_now?: boolean;
+      /**
+       * Dry Run
+       * @default true
+       */
+      readonly dry_run?: boolean;
+      /**
+       * Horizon Days
+       * @default 35
+       */
+      readonly horizon_days?: number;
+      /** Specific Dates */
+      readonly specific_dates?: readonly string[] | null;
+      /**
+       * Timezone
+       * @default UTC
+       */
+      readonly timezone?: string;
+      /** Weekday Weights */
+      readonly weekday_weights?:
+        | readonly number[]
+        | {
+            readonly [key: string]: number;
+          }
+        | null;
     };
     /** EditRequest */
     readonly EditRequest: {
@@ -10117,6 +10183,21 @@ export interface components {
        * @constant
        */
       readonly window: "utc_day";
+    };
+    /** FsrsOperationResponse */
+    readonly FsrsOperationResponse: {
+      /**
+       * Dry Run
+       * @default false
+       */
+      readonly dry_run: boolean;
+      /**
+       * Ok
+       * @default true
+       */
+      readonly ok: boolean;
+    } & {
+      readonly [key: string]: unknown;
     };
     /** FunctionAnnotationItem */
     readonly FunctionAnnotationItem: {
@@ -15429,6 +15510,33 @@ export interface components {
       readonly updated_at: string;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** HardMisuseRemedyRequest */
+    readonly HardMisuseRemedyRequest: {
+      /**
+       * Dry Run
+       * @default true
+       */
+      readonly dry_run?: boolean;
+      /** End Ts */
+      readonly end_ts: number;
+      /**
+       * Note
+       * @default
+       */
+      readonly note?: string;
+      /** Start Ts */
+      readonly start_ts: number;
+    };
+    /** HardMisuseUndoRequest */
+    readonly HardMisuseUndoRequest: {
+      /** Batch Id */
+      readonly batch_id?: string | null;
+      /**
+       * Force
+       * @default false
+       */
+      readonly force?: boolean;
     };
     /** HealPageFormulasEndpointResponse */
     readonly HealPageFormulasEndpointResponse: {
@@ -24506,8 +24614,16 @@ export interface components {
       readonly active: boolean;
       /** Default Holdout Log Loss */
       readonly default_holdout_log_loss: number | null;
+      /** Easy Days */
+      readonly easy_days: {
+        readonly [key: string]: unknown;
+      } | null;
       /** Fitted At */
       readonly fitted_at: number | null;
+      /** Hard Misuse Drift */
+      readonly hard_misuse_drift: {
+        readonly [key: string]: unknown;
+      } | null;
       /**
        * Min Reviews Required
        * @default 400
@@ -29545,6 +29661,34 @@ export interface components {
       /** Title */
       readonly title: string;
     };
+    /** ScheduleBreakRequest */
+    readonly ScheduleBreakRequest: {
+      /** Break Days */
+      readonly break_days: number;
+      /** Break Start Date */
+      readonly break_start_date?: string | null;
+      /**
+       * Direction
+       * @default advance
+       * @enum {string}
+       */
+      readonly direction?: "advance" | "postpone";
+      /**
+       * Dry Run
+       * @default true
+       */
+      readonly dry_run?: boolean;
+      /**
+       * Spread Days
+       * @default 7
+       */
+      readonly spread_days?: number;
+      /**
+       * Timezone
+       * @default UTC
+       */
+      readonly timezone?: string;
+    };
     /** SchedulerCalibrationBin */
     readonly SchedulerCalibrationBin: {
       /** Actual Avg Pct */
@@ -31766,6 +31910,10 @@ export interface components {
       readonly cbm_quadrant?: string;
       /** Confidence */
       readonly confidence?: ("certain" | "unsure" | "guess") | null;
+      /** Exam Variants */
+      readonly exam_variants?: {
+        readonly [key: string]: unknown;
+      } | null;
       /**
        * Feedback En
        * @default
@@ -38931,9 +39079,10 @@ export type SchemaBrowserSidecarAskRequest =
 export type SchemaBrowserSidecarOpenRequest =
   components["schemas"]["BrowserSidecarOpenRequest"];
 
-export type SchemaBtwRequest = components["schemas"]["BtwRequest"];
-
 export type SchemaBtwResponse = components["schemas"]["BtwResponse"];
+
+export type SchemaBtwStepBranchRequest =
+  components["schemas"]["BtwStepBranchRequest"];
 
 export type SchemaBudgetRecord = components["schemas"]["BudgetRecord"];
 
@@ -39658,6 +39807,9 @@ export type SchemaDismissMemoryBlindspotResponse =
 export type SchemaDismissMemoryBlindspotResponseDismissed =
   components["schemas"]["DismissMemoryBlindspotResponseDismissed"];
 
+export type SchemaDisperseSiblingsRequest =
+  components["schemas"]["DisperseSiblingsRequest"];
+
 export type SchemaDisplayMatrixItem =
   components["schemas"]["DisplayMatrixItem"];
 
@@ -39718,6 +39870,9 @@ export type SchemaDuplicateFileQuery =
 
 export type SchemaDuplicateReviewStrategyRequest =
   components["schemas"]["DuplicateReviewStrategyRequest"];
+
+export type SchemaEasyDaysUpdateRequest =
+  components["schemas"]["EasyDaysUpdateRequest"];
 
 export type SchemaEditRequest = components["schemas"]["EditRequest"];
 
@@ -39998,6 +40153,9 @@ export type SchemaFormulaHealPageRequest =
 
 export type SchemaFreeDailyRequestObservation =
   components["schemas"]["FreeDailyRequestObservation"];
+
+export type SchemaFsrsOperationResponse =
+  components["schemas"]["FsrsOperationResponse"];
 
 export type SchemaFunctionAnnotationItem =
   components["schemas"]["FunctionAnnotationItem"];
@@ -40970,6 +41128,12 @@ export type SchemaGuidancePolicyUpdateRequest =
 
 export type SchemaGuidancePolicyUpdateResponse =
   components["schemas"]["GuidancePolicyUpdateResponse"];
+
+export type SchemaHardMisuseRemedyRequest =
+  components["schemas"]["HardMisuseRemedyRequest"];
+
+export type SchemaHardMisuseUndoRequest =
+  components["schemas"]["HardMisuseUndoRequest"];
 
 export type SchemaHealPageFormulasEndpointResponse =
   components["schemas"]["HealPageFormulasEndpointResponse"];
@@ -42779,6 +42943,9 @@ export type SchemaSaveOutputResponse =
 export type SchemaSavePlan = components["schemas"]["SavePlan"];
 
 export type SchemaSaveRequest = components["schemas"]["SaveRequest"];
+
+export type SchemaScheduleBreakRequest =
+  components["schemas"]["ScheduleBreakRequest"];
 
 export type SchemaSchedulerCalibrationBin =
   components["schemas"]["SchedulerCalibrationBin"];

@@ -303,6 +303,8 @@ it("renders Personalized FSRS-5 Log-Loss strip + 1-click reset & statistically h
     default_holdout_log_loss: 0.5812,
     personalized_holdout_log_loss: 0.4491,
     fitted_at: 1770000100,
+    easy_days: null,
+    hard_misuse_drift: null,
   });
   vi.mocked(api.resetPersonalizedFsrsProfile).mockResolvedValueOnce({
     active: false,
@@ -312,6 +314,8 @@ it("renders Personalized FSRS-5 Log-Loss strip + 1-click reset & statistically h
     default_holdout_log_loss: 0.5812,
     personalized_holdout_log_loss: 0.4491,
     fitted_at: 1770000100,
+    easy_days: null,
+    hard_misuse_drift: null,
   });
   vi.mocked(api.getPracticeAnalytics).mockResolvedValueOnce({
     ...report,

@@ -6112,112 +6112,6 @@
         "title": "BrowserSidecarOpenRequest",
         "type": "object"
       },
-      "BtwRequest": {
-        "additionalProperties": false,
-        "description": "Input payload for a zero-pollution ephemeral /btw side-question.",
-        "properties": {
-          "context_excerpt": {
-            "anyOf": [
-              {
-                "maxLength": 3000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional read-only excerpt from the current learning view or selection.",
-            "title": "Context Excerpt"
-          },
-          "frame_id": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional active whiteboard frame ID for anchor jump-back.",
-            "title": "Frame Id"
-          },
-          "language": {
-            "default": "zh",
-            "description": "Preferred reply language.",
-            "enum": [
-              "zh",
-              "en"
-            ],
-            "title": "Language",
-            "type": "string"
-          },
-          "locator": {
-            "anyOf": [
-              {
-                "maxLength": 64,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').",
-            "title": "Locator"
-          },
-          "material_id": {
-            "anyOf": [
-              {
-                "maxLength": 160,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional reading material ID for read-only page context lookup.",
-            "title": "Material Id"
-          },
-          "parent_session_id": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional parent chat session ID for read-only last-4-turns context.",
-            "title": "Parent Session Id"
-          },
-          "question": {
-            "description": "Side-question asked by the learner without mutating active session state.",
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Question",
-            "type": "string"
-          },
-          "step_scaffold_session_id": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.",
-            "title": "Step Scaffold Session Id"
-          }
-        },
-        "required": [
-          "question"
-        ],
-        "title": "BtwRequest",
-        "type": "object"
-      },
       "BtwResponse": {
         "additionalProperties": false,
         "description": "Strictly typed response payload for ephemeral /btw side-questions.",
@@ -6297,6 +6191,152 @@
           "status"
         ],
         "title": "BtwResponse",
+        "type": "object"
+      },
+      "BtwStepBranchRequest": {
+        "additionalProperties": false,
+        "description": "Backward-compatible /btw request adding optional step/equation /branch anchors.",
+        "properties": {
+          "anchor_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional focused excerpt of the anchored derivation step or equation.",
+            "title": "Anchor Excerpt"
+          },
+          "context_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 3000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional read-only excerpt from the current learning view or selection.",
+            "title": "Context Excerpt"
+          },
+          "derivation_anchor": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional derivation step label or equation anchor.",
+            "title": "Derivation Anchor"
+          },
+          "frame_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional active whiteboard frame ID for anchor jump-back.",
+            "title": "Frame Id"
+          },
+          "language": {
+            "default": "zh",
+            "description": "Preferred reply language.",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').",
+            "title": "Locator"
+          },
+          "material_id": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional reading material ID for read-only page context lookup.",
+            "title": "Material Id"
+          },
+          "parent_session_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional parent chat session ID for read-only last-4-turns context.",
+            "title": "Parent Session Id"
+          },
+          "question": {
+            "description": "Side-question asked by the learner without mutating active session state.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "step_index": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional 1-based derivation step index being branched.",
+            "title": "Step Index"
+          },
+          "step_scaffold_session_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.",
+            "title": "Step Scaffold Session Id"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "BtwStepBranchRequest",
         "type": "object"
       },
       "BudgetRecord": {
@@ -16719,6 +16759,32 @@
         "title": "DismissMemoryBlindspotResponseDismissed",
         "type": "object"
       },
+      "DisperseSiblingsRequest": {
+        "properties": {
+          "dry_run": {
+            "default": true,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "group_strategy": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "knowledge_point"
+            ],
+            "title": "Group Strategy",
+            "type": "string"
+          },
+          "timezone": {
+            "default": "UTC",
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "title": "DisperseSiblingsRequest",
+        "type": "object"
+      },
       "DisplayMatrixItem": {
         "additionalProperties": false,
         "properties": {
@@ -17372,6 +17438,69 @@
           }
         },
         "title": "DuplicateReviewStrategyRequest",
+        "type": "object"
+      },
+      "EasyDaysUpdateRequest": {
+        "properties": {
+          "apply_now": {
+            "default": false,
+            "title": "Apply Now",
+            "type": "boolean"
+          },
+          "dry_run": {
+            "default": true,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "horizon_days": {
+            "default": 35,
+            "maximum": 90.0,
+            "minimum": 7.0,
+            "title": "Horizon Days",
+            "type": "integer"
+          },
+          "specific_dates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specific Dates"
+          },
+          "timezone": {
+            "default": "UTC",
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          },
+          "weekday_weights": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekday Weights"
+          }
+        },
+        "title": "EasyDaysUpdateRequest",
         "type": "object"
       },
       "EditRequest": {
@@ -21979,6 +22108,27 @@
           "resets_at"
         ],
         "title": "FreeDailyRequestObservation",
+        "type": "object"
+      },
+      "FsrsOperationResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "dry_run"
+        ],
+        "title": "FsrsOperationResponse",
         "type": "object"
       },
       "FunctionAnnotationItem": {
@@ -36883,6 +37033,60 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HardMisuseRemedyRequest": {
+        "properties": {
+          "dry_run": {
+            "default": true,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "end_ts": {
+            "exclusiveMinimum": 0.0,
+            "title": "End Ts",
+            "type": "number"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Note",
+            "type": "string"
+          },
+          "start_ts": {
+            "exclusiveMinimum": 0.0,
+            "title": "Start Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "start_ts",
+          "end_ts"
+        ],
+        "title": "HardMisuseRemedyRequest",
+        "type": "object"
+      },
+      "HardMisuseUndoRequest": {
+        "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "force": {
+            "default": false,
+            "title": "Force",
+            "type": "boolean"
+          }
+        },
+        "title": "HardMisuseUndoRequest",
         "type": "object"
       },
       "HealPageFormulasEndpointResponse": {
@@ -56785,6 +56989,18 @@
             ],
             "title": "Default Holdout Log Loss"
           },
+          "easy_days": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Easy Days"
+          },
           "fitted_at": {
             "anyOf": [
               {
@@ -56795,6 +57011,18 @@
               }
             ],
             "title": "Fitted At"
+          },
+          "hard_misuse_drift": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hard Misuse Drift"
           },
           "min_reviews_required": {
             "default": 400,
@@ -56832,7 +57060,9 @@
           "default_holdout_log_loss",
           "personalized_holdout_log_loss",
           "fitted_at",
-          "weights"
+          "weights",
+          "easy_days",
+          "hard_misuse_drift"
         ],
         "title": "PersonalizedFsrsProfileResponse",
         "type": "object"
@@ -68422,6 +68652,60 @@
         "title": "SavedUnit",
         "type": "object"
       },
+      "ScheduleBreakRequest": {
+        "properties": {
+          "break_days": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Break Days",
+            "type": "integer"
+          },
+          "break_start_date": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Start Date"
+          },
+          "direction": {
+            "default": "advance",
+            "enum": [
+              "advance",
+              "postpone"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": true,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "spread_days": {
+            "default": 7,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Spread Days",
+            "type": "integer"
+          },
+          "timezone": {
+            "default": "UTC",
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "break_days"
+        ],
+        "title": "ScheduleBreakRequest",
+        "type": "object"
+      },
       "SchedulerCalibrationBin": {
         "properties": {
           "actual_avg_pct": {
@@ -73635,6 +73919,18 @@
               }
             ],
             "title": "Confidence"
+          },
+          "exam_variants": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Variants"
           },
           "feedback_en": {
             "default": "",
@@ -92160,7 +92456,7 @@
     },
     "/api/chat/btw": {
       "post": {
-        "description": "Answer an ephemeral /btw side-question without mutating sessions, FSRS, or hint state.",
+        "description": "Answer an ephemeral /btw or step-branched side-question without mutating sessions, FSRS, or hint state.",
         "operationId": "ask_chat_btw",
         "parameters": [
           {
@@ -92200,7 +92496,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BtwRequest"
+                "$ref": "#/components/schemas/BtwStepBranchRequest"
               }
             }
           },
@@ -122378,7 +122674,7 @@
     },
     "/api/question-notebook/practice/fsrs-profile": {
       "get": {
-        "description": "Round 66 P1.1: Inspect local personalized 19-weight FSRS-5 optimizer state & holdout Log-Loss.",
+        "description": "Round 66 P1.1: Inspect local personalized FSRS optimizer state, Easy Days & Hard-misuse drift.",
         "operationId": "get_fsrs_profile_endpoint_api_question_notebook_practice_fsrs_profile_get",
         "parameters": [
           {
@@ -122443,9 +122739,317 @@
         "x-contract-surface": "browser"
       }
     },
+    "/api/question-notebook/practice/fsrs-profile/disperse-siblings": {
+      "post": {
+        "description": "Preview or execute bounded sibling dispersion across review cards.",
+        "operationId": "disperse_fsrs_siblings_endpoint_api_question_notebook_practice_fsrs_profile_disperse_siblings_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisperseSiblingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FsrsOperationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disperse Fsrs Siblings Endpoint",
+        "tags": [
+          "practice"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/question-notebook/practice/fsrs-profile/easy-days": {
+      "post": {
+        "description": "Save Easy Days weekday load factors and optionally preview/apply schedule smoothing.",
+        "operationId": "update_fsrs_easy_days_endpoint_api_question_notebook_practice_fsrs_profile_easy_days_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EasyDaysUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FsrsOperationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Fsrs Easy Days Endpoint",
+        "tags": [
+          "practice"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/question-notebook/practice/fsrs-profile/hard-remedy": {
+      "post": {
+        "description": "Preview or reversibly relabel historical Hard -> Again misuse reviews inside a date range.",
+        "operationId": "remedy_fsrs_hard_misuse_endpoint_api_question_notebook_practice_fsrs_profile_hard_remedy_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardMisuseRemedyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FsrsOperationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remedy Fsrs Hard Misuse Endpoint",
+        "tags": [
+          "practice"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/question-notebook/practice/fsrs-profile/hard-remedy/undo": {
+      "post": {
+        "description": "Losslessly undo a previously applied Hard-misuse remedy snapshot.",
+        "operationId": "undo_fsrs_hard_misuse_endpoint_api_question_notebook_practice_fsrs_profile_hard_remedy_undo_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardMisuseUndoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FsrsOperationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Fsrs Hard Misuse Endpoint",
+        "tags": [
+          "practice"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/question-notebook/practice/fsrs-profile/refit": {
       "post": {
-        "description": "Round 66 P1.1: Run local FSRS-5 weight fit (switches only if chronological holdout Log-Loss improves).",
+        "description": "Round 66 P1.1: Run local FSRS weight fit (switches only if chronological holdout Log-Loss improves).",
         "operationId": "refit_fsrs_profile_endpoint_api_question_notebook_practice_fsrs_profile_refit_post",
         "parameters": [
           {
@@ -122512,7 +123116,7 @@
     },
     "/api/question-notebook/practice/fsrs-profile/reset": {
       "post": {
-        "description": "Round 66 P1.1 (Q12): 1-click restore to default FSRS-5 parameters.",
+        "description": "Round 66 P1.1 (Q12): 1-click restore to default FSRS parameters.",
         "operationId": "reset_fsrs_profile_endpoint_api_question_notebook_practice_fsrs_profile_reset_post",
         "parameters": [
           {
@@ -122575,6 +123179,83 @@
           "practice"
         ],
         "x-contract-surface": "browser"
+      }
+    },
+    "/api/question-notebook/practice/fsrs-profile/schedule-break": {
+      "post": {
+        "description": "Preview or apply Schedule Break front-loading / post-break smoothing without mutating stability.",
+        "operationId": "schedule_fsrs_break_endpoint_api_question_notebook_practice_fsrs_profile_schedule_break_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleBreakRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FsrsOperationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Schedule Fsrs Break Endpoint",
+        "tags": [
+          "practice"
+        ],
+        "x-contract-surface": "internal"
       }
     },
     "/api/question-notebook/practice/history": {

@@ -1278,6 +1278,7 @@ export interface StepSubmitResponse {
   cbm_quadrant: string;
   fire_credited_labels?: string[];
   fire_credited_kp_ids?: string[];
+  exam_variants?: Record<string, unknown> | null;
 }
 
 export interface StepHintRequest {

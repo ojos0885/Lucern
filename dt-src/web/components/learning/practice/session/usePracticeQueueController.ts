@@ -1,3 +1,5 @@
+import { isImeComposing } from '@/lib/ime'
+import { isTopLayerOverlayActive } from '@/lib/practice-keyboard'
 import { useFeedbackPrefs, type MomentumState, type RewardPulse, type RoundRecap } from '@/lib/feedback-experience'
 import { playFeedbackTone } from '@/lib/feedback-sound'
 import { setDesktopTaskbarProgress } from '@/lib/desktop-bridge'
@@ -216,7 +218,8 @@ export function usePracticeQueueController({
   useEffect(() => {
     if (!lastSavedToast || toastBusy) return
     const onUndoKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return
+      if (event.defaultPrevented || isImeComposing(event)) return
+      if (isTopLayerOverlayActive(event.target, sectionRef.current)) return
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return
       if (event.key.toLowerCase() !== 'z') return
       const target = event.target

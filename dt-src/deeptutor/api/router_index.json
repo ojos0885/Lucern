@@ -1,5 +1,5 @@
 {
-  "fingerprint": "25b456c32c912e230c812819b0961f9d7ed8f4d552b85885428e320da4e20f6a",
+  "fingerprint": "d037090fafff3c6706907ea0b07f10dd401c4e42cc4b360b3ae235490293beca",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -4680,6 +4680,46 @@
       {
         "path": "/fsrs-profile/reset",
         "name": "reset_fsrs_profile_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/fsrs-profile/easy-days",
+        "name": "update_fsrs_easy_days_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/fsrs-profile/schedule-break",
+        "name": "schedule_fsrs_break_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/fsrs-profile/disperse-siblings",
+        "name": "disperse_fsrs_siblings_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/fsrs-profile/hard-remedy",
+        "name": "remedy_fsrs_hard_misuse_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/fsrs-profile/hard-remedy/undo",
+        "name": "undo_fsrs_hard_misuse_endpoint",
         "kind": "http",
         "methods": [
           "POST"

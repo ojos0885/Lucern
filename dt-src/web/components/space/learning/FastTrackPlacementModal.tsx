@@ -15,10 +15,12 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Markdown from "@/components/common/MarkdownRenderer";
+import { isImeComposing } from "@/lib/ime";
 import { flashKeycapEcho } from "@/lib/keycap-echo";
 import {
   isEditableTextTarget,
   isNonChoiceInteractiveTarget,
+  isTopLayerOverlayActive,
   resolveChoiceKeyIndex,
 } from "@/lib/practice-keyboard";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
@@ -66,6 +68,7 @@ export function FastTrackPlacementModal({
   const mountedRef = useRef(true);
   const leapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const modalRef = useRef<HTMLDivElement | null>(null);
 
   const flashLeapNotice = useCallback(
     (kind: "preview" | "confirmed", count: number) => {
@@ -317,7 +320,8 @@ export function FastTrackPlacementModal({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || event.altKey) return;
+      if (event.defaultPrevented || isImeComposing(event) || event.altKey) return;
+      if (isTopLayerOverlayActive(event.target, modalRef.current)) return;
       if (event.key === "Escape") {
         if (!submitting) {
           event.preventDefault();
@@ -437,6 +441,7 @@ export function FastTrackPlacementModal({
 
   return (
     <div
+      ref={modalRef}
       role="dialog"
       aria-modal="true"
       aria-label={modalTitle}

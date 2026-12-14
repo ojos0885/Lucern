@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 
@@ -141,6 +141,7 @@ class InterventionDualChoicePrompt(StrictMasteryPayload):
 
 class StepSubmitWithInterventionResponse(StepSubmitResponse):
     intervention_prompt: InterventionDualChoicePrompt | None = None
+    exam_variants: dict[str, Any] | None = None
 
 
 __all__ = [

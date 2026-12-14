@@ -12,7 +12,7 @@ from collections.abc import Awaitable, Callable
 import logging
 from typing import Any, cast
 
-from .capabilities import supports_vision
+from .capabilities import supports_vision, supports_vision_declared
 from .config import LLMConfig, get_llm_config
 
 
@@ -197,7 +197,14 @@ class LLMClient:
 
     def supports_multimodal_images(self) -> bool:
         """Return whether the configured LLM can accept image input."""
-        return supports_vision(getattr(self.config, "binding", "openai"), self.config.model)
+        meta = getattr(self.config, "metadata", None)
+        caps = meta.get("capabilities") if isinstance(meta, dict) else None
+        declared = caps.get("vision") if isinstance(caps, dict) else None
+        return supports_vision_declared(
+            declared,
+            getattr(self.config, "binding", "openai"),
+            self.config.model,
+        )
 
 
 _client: LLMClient | None = None

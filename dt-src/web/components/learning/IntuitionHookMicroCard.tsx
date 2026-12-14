@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { CheckCircle2, Compass, RotateCcw, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { isImeComposing } from "@/lib/ime";
 import { flashKeycapEcho } from "@/lib/keycap-echo";
+import { isTopLayerOverlayActive } from "@/lib/practice-keyboard";
 import {
   evaluateIntuitionHook,
   type IntuitionHookPreset,
@@ -33,6 +35,7 @@ export function IntuitionHookMicroCard({
 }: IntuitionHookMicroCardProps) {
   const { t } = useTranslation();
   const sliderId = useId();
+  const cardRef = useRef<HTMLElement | null>(null);
   const [sliderValue, setSliderValue] = useState<number>(
     preset.defaultValue ?? Math.round(((preset.min ?? 0) + (preset.max ?? 100)) / 2),
   );
@@ -78,7 +81,14 @@ export function IntuitionHookMicroCard({
     const options = preset.options ?? [];
     if (options.length === 0) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) {
+      if (
+        event.defaultPrevented ||
+        isImeComposing(event) ||
+        isTopLayerOverlayActive(event.target, cardRef.current) ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
         return;
       }
       const target = event.target;
@@ -112,6 +122,7 @@ export function IntuitionHookMicroCard({
 
   return (
     <section
+      ref={cardRef}
       data-testid={testId}
       data-wb-interactive="true"
       data-hook-state={submitted ? (matched ? "matched" : "surprise") : "idle"}

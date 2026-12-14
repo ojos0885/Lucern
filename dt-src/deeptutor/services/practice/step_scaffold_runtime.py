@@ -639,6 +639,167 @@ def _resolve_choice_selection(
     return None, raw_s
 
 
+_LATEX_MATRIX_ENV_RE = re.compile(
+    r"\\begin\{(?P<env>(?:b|p|v|B|V|small)?matrix)\}(?P<body>[\s\S]*?)\\end\{(?P=env)\}",
+    re.IGNORECASE,
+)
+_FORMULA_LABEL_LHS_RE = re.compile(
+    r"^(?:[\u4e00-\u9fffA-Za-z0-9_'\s,.:：()\[\]|\\{}\^\-]+)$"
+)
+
+
+def _strip_outer_math_delims(raw: str) -> str:
+    text = str(raw or "").strip()
+    for prefix, suffix in (("$$", "$$"), ("$", "$"), ("\\(", "\\)"), ("\\[", "\\]")):
+        if text.startswith(prefix) and text.endswith(suffix) and len(text) >= len(prefix) + len(suffix):
+            return text[len(prefix) : len(text) - len(suffix)].strip()
+    return text
+
+
+def _split_safe_formula_prefix(raw: str) -> tuple[str, str]:
+    """Extract ``(lhs_label, rhs)`` when a formula blank serializes ``A = expr`` or ``P(B|A) = 1/3``."""
+    text = _strip_outer_math_delims(raw)
+    if text.count("=") != 1:
+        return "", text
+    if re.search(r"[<>!=]=|==", text):
+        return "", text
+    lhs_raw, rhs_raw = text.split("=", 1)
+    lhs = lhs_raw.strip()
+    rhs = rhs_raw.strip()
+    if not lhs or not rhs or len(lhs) > 48:
+        return "", text
+    # Strip balanced (...) / {...} / [...] before checking for binary arithmetic operators on LHS
+    # so `P(B|A)` or `f(x+1)` or `A^{-1}` stay valid labels, while `x + 1 = 3` is NOT stripped.
+    depth = 0
+    top_chars: list[str] = []
+    for ch in lhs:
+        if ch in "([{":
+            depth += 1
+            continue
+        if ch in ")]}":
+            depth = max(0, depth - 1)
+            continue
+        if depth == 0:
+            top_chars.append(ch)
+    top_lhs = "".join(top_chars).strip()
+    if not top_lhs or re.search(r"[+\-*/]", top_lhs):
+        return "", text
+    if not _FORMULA_LABEL_LHS_RE.match(lhs):
+        return "", text
+    return lhs, rhs
+
+
+def _parse_matrix_entries(raw: str) -> tuple[str, list[list[str]]] | None:
+    """Parse LaTeX ``\\begin{bmatrix}...\\end{bmatrix}``, JSON ``[[...]]``, or MATLAB ``[a,b;c,d]`` matrices."""
+    text = _strip_outer_math_delims(raw)
+    if not text:
+        return None
+    lhs_label = ""
+    m = _LATEX_MATRIX_ENV_RE.search(text)
+    if m is not None:
+        prefix = text[: m.start()].strip()
+        suffix = text[m.end() :].strip()
+        if suffix:
+            return None
+        if prefix:
+            if prefix.endswith("="):
+                lhs_label = prefix[:-1].strip()
+            else:
+                return None
+        body = m.group("body").strip()
+        if not body:
+            return None
+        row_chunks = [r.strip() for r in re.split(r"\\\\+", body) if r.strip()]
+        if not row_chunks:
+            return None
+        rows: list[list[str]] = []
+        col_count: int | None = None
+        for r_chunk in row_chunks:
+            cells = [c.strip() for c in r_chunk.split("&")]
+            if col_count is None:
+                col_count = len(cells)
+            elif len(cells) != col_count:
+                return None
+            rows.append(cells)
+        return (lhs_label, rows) if rows and col_count else None
+
+    if "=" in text and not re.search(r"[<>!=]=|==", text):
+        maybe_lhs, maybe_rhs = _split_safe_formula_prefix(text)
+        if maybe_lhs:
+            lhs_label = maybe_lhs
+            text = maybe_rhs
+
+    if text.startswith("[[") and text.endswith("]]"):
+        inner = text[1:-1].strip()
+        row_matches = re.findall(r"\[([^\[\]]+)\]", inner)
+        if row_matches:
+            rows = [[c.strip() for c in rm.split(",")] for rm in row_matches]
+            widths = {len(r) for r in rows}
+            if len(widths) == 1 and next(iter(widths)) > 0:
+                return lhs_label, rows
+    if text.startswith("[") and text.endswith("]") and ";" in text:
+        inner = text[1:-1].strip()
+        row_chunks = [r.strip() for r in inner.split(";") if r.strip()]
+        if row_chunks:
+            rows = [[c.strip() for c in re.split(r"[\s,]+", rc) if c.strip()] for rc in row_chunks]
+            widths = {len(r) for r in rows}
+            if len(widths) == 1 and next(iter(widths)) > 0:
+                return lhs_label, rows
+    return None
+
+
+def _grade_latex_matrix_answer(
+    expected_answer: str,
+    user_answer: str,
+    *,
+    subject_id: str,
+    language: str,
+) -> bool | None:
+    """Deterministic cell-by-cell symbolic equivalence check for matrix blank responses."""
+    exp_parsed = _parse_matrix_entries(expected_answer)
+    ans_parsed = _parse_matrix_entries(user_answer)
+    if exp_parsed is None or ans_parsed is None:
+        return None
+    exp_lhs, exp_rows = exp_parsed
+    ans_lhs, ans_rows = ans_parsed
+    from .grading import _fold
+
+    if exp_lhs and ans_lhs:
+        if _fold(exp_lhs, preserve_case=True) != _fold(ans_lhs, preserve_case=True):
+            return False
+    if len(exp_rows) != len(ans_rows) or len(exp_rows[0]) != len(ans_rows[0]):
+        return False
+
+    for exp_row, ans_row in zip(exp_rows, ans_rows, strict=True):
+        for exp_cell, ans_cell in zip(exp_row, ans_row, strict=True):
+            if not ans_cell or ans_cell == "?":
+                return False
+            if _fold(exp_cell, preserve_case=True) == _fold(ans_cell, preserve_case=True):
+                continue
+            cell_res = dispatch_stem_answer(
+                exp_cell,
+                ans_cell,
+                question="",
+                subject_id=subject_id,
+                language=language,
+                answer_type="symbolic",
+            )
+            if cell_res is not None and cell_res.passed is not None:
+                if not cell_res.passed:
+                    return False
+                continue
+            from .answers import _parse_numeric_equivalent
+
+            e_num = _parse_numeric_equivalent(exp_cell)
+            a_num = _parse_numeric_equivalent(ans_cell)
+            if e_num is not None and a_num is not None:
+                if e_num != a_num:
+                    return False
+                continue
+            return False
+    return True
+
+
 def _grade_step_answer(
     *,
     expected_answer: str,
@@ -726,6 +887,42 @@ def _grade_step_answer(
         if str(k).strip() and str(v).strip()
     }
     from .grading import GradeResult, _fold, _prepare_math_pair
+
+    # Priority 2.5: Embedded matrix blank serializer (`\begin{bmatrix}...\end{bmatrix}`) deterministic check
+    if not is_chem:
+        matrix_ok = _grade_latex_matrix_answer(
+            expected_answer,
+            user_answer,
+            subject_id=subject_id,
+            language=language,
+        )
+        if matrix_ok is not None:
+            if matrix_ok:
+                return _StepGradeResult(
+                    is_correct=True,
+                    misconception_code="",
+                    grading_tier="sympy_matrix",
+                )
+            ans_clean_m = str(user_answer or "").strip()
+            for dk, dv in clean_dmap.items():
+                if ans_clean_m == dk or ans_clean_m.strip("$ ") == dk.strip("$ "):
+                    return _StepGradeResult(
+                        is_correct=False,
+                        misconception_code=dv,
+                        grading_tier="stem_distractor",
+                    )
+            return _StepGradeResult(
+                is_correct=False,
+                misconception_code="",
+                grading_tier="sympy_matrix",
+            )
+
+        # Embedded formula-blank serializer may emit `A = 1/3` or `P(B|A) = 1/3`
+        # when the step's expected answer is bare RHS (`1/3`) and answer_type != "equation".
+        if answer_type != "equation" and "=" in str(user_answer or "") and "=" not in str(expected_answer or ""):
+            lhs_label, rhs_val = _split_safe_formula_prefix(user_answer)
+            if lhs_label and rhs_val:
+                user_answer = rhs_val
 
     if not is_chem and answer_type in {"numeric", "symbolic", "equation"}:
         pair = _prepare_math_pair(expected_answer, user_answer, answer_type)
@@ -2800,6 +2997,28 @@ class StepScaffoldRuntime:
         }
         if intervention_prompt is not None:
             result_payload["intervention_prompt"] = intervention_prompt
+        if state.completed:
+            try:
+                from deeptutor.learning.exam_variants import generate_exam_variants
+
+                is_en_lang = str(language or "zh").strip().lower().startswith("en")
+                variant_topic = (
+                    (str(getattr(kc, "name_en", "") or "").strip() if is_en_lang and kc is not None else "")
+                    or (str(getattr(kc, "name_zh", "") or "").strip() if kc is not None else "")
+                    or (str(spec.stem_en or "").strip() if is_en_lang else "")
+                    or str(spec.stem_zh or "").strip()
+                    or target_kc_id
+                )
+                variant_deck = generate_exam_variants(
+                    topic=variant_topic,
+                    subject_id=spec.subject_id,
+                    kc_id=target_kc_id,
+                    problem_stem=spec.stem_en if (is_en_lang and spec.stem_en) else spec.stem_zh,
+                    language=language,
+                )
+                result_payload["exam_variants"] = variant_deck.model_dump(mode="python")
+            except Exception:  # noqa: BLE001
+                pass
         if include_counterexample_preset and not grade.is_correct and grade.misconception_code:
             try:
                 from deeptutor.learning.atlas.kit_v2.counterexamples import (
@@ -2917,11 +3136,16 @@ class StepScaffoldRuntime:
         now: float,
     ) -> tuple[list[str], list[str]]:
         """Propagate 2-hop FIRe implicit credit on independent hint-free L2 completion."""
-        if progress.path_kind == "project_sprint":
+        if progress.path_kind == "project_sprint" or not state.independent_pass:
+            return [], []
+        if any(int(lvl or 0) > 0 for lvl in (state.hint_levels_used or {}).values()):
+            return [], []
+        if getattr(state, "worked_example_revealed", False):
             return [], []
         from deeptutor.learning.policy import is_mastered
         from deeptutor.learning.review_strategy import scheduler_for_progress
         from deeptutor.learning.scheduler import SpacedRepetitionScheduler
+        from deeptutor.learning.service import should_block_fire_implicit_credit
 
         kp_by_id: dict[str, KnowledgePoint] = {}
         kp_by_atlas: dict[str, KnowledgePoint] = {}
@@ -3005,6 +3229,11 @@ class StepScaffoldRuntime:
             if rep_state is None or rep_state.scheduled_after_failure:
                 continue
             if rep_state.review_count < 1 and rep_state.last_review_at is None:
+                continue
+            fire_blocked, _, _ = should_block_fire_implicit_credit(
+                rep_state, progress, kp_id, scheduler, now=now
+            )
+            if fire_blocked:
                 continue
 
             prev_ts = rep_state.last_fire_credit_at

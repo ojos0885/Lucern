@@ -140,6 +140,10 @@ def primary_llm_supports_vision_strict() -> bool:
         binding = getattr(cfg, "binding", None) or "openai"
 
         declared_vision: bool | None = None
+        cfg_meta = getattr(cfg, "metadata", None)
+        cfg_caps = cfg_meta.get("capabilities") if isinstance(cfg_meta, dict) else None
+        if isinstance(cfg_caps, dict) and isinstance(cfg_caps.get("vision"), bool):
+            declared_vision = cfg_caps["vision"]
         try:
             catalog = model_catalog_mod.get_model_catalog_service().load()
             listing = list_llm_options(catalog)
@@ -151,6 +155,8 @@ def primary_llm_supports_vision_strict() -> bool:
 
         if not model_accepts_vision(binding, model_name, declared_vision=declared_vision):
             return False
+        if declared_vision is True:
+            return True
         if client is not None:
             return bool(client.supports_multimodal_images())
         return True

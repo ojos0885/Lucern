@@ -45,6 +45,7 @@ import {
 import {
   isEditableTextTarget,
   isNonChoiceInteractiveTarget,
+  isTopLayerOverlayActive,
   resolveChoiceKeyIndex,
 } from "@/lib/practice-keyboard";
 import {
@@ -76,6 +77,14 @@ const InterventionDualChoiceModal = dynamic(
   () =>
     import("@/features/director/components/InterventionDualChoiceModal").then(
       (module) => module.InterventionDualChoiceModal,
+    ),
+  { ssr: false },
+);
+
+const ExamVariantPreviewCard = dynamic(
+  () =>
+    import("@/components/learning/ExamVariantPreviewCard").then(
+      (module) => module.ExamVariantPreviewCard,
     ),
   { ssr: false },
 );
@@ -603,9 +612,12 @@ export function StepScaffoldCard({
   const [remixLoading, setRemixLoading] = useState(false);
   const [strictLockNotice, setStrictLockNotice] = useState(false);
   const [fireCreditedLabels, setFireCreditedLabels] = useState<string[]>([]);
+  const [examVariantsDeck, setExamVariantsDeck] = useState<Record<string, unknown> | null>(null);
+  const [examVariantsDismissed, setExamVariantsDismissed] = useState(false);
   const [interventionPrompt, setInterventionPrompt] =
     useState<InterventionDualChoicePrompt | null>(null);
   const [interventionOpen, setInterventionOpen] = useState(false);
+  const cardRootRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const prevSessionKeyRef = useRef(`${session.session_id}:${session.mode}`);
   const prevDiagramKeyRef = useRef(
@@ -635,6 +647,8 @@ export function StepScaffoldCard({
       setDemoRevealedCount(1);
       setStrictLockNotice(false);
       setFireCreditedLabels([]);
+      setExamVariantsDeck(null);
+      setExamVariantsDismissed(false);
       setInterventionPrompt(null);
       setInterventionOpen(false);
     }
@@ -983,6 +997,10 @@ export function StepScaffoldCard({
           if (res.independent_pass && Array.isArray(res.fire_credited_labels) && res.fire_credited_labels.length > 0) {
             setFireCreditedLabels(res.fire_credited_labels);
           }
+          if (res.exam_variants && typeof res.exam_variants === "object") {
+            setExamVariantsDeck(res.exam_variants);
+            setExamVariantsDismissed(false);
+          }
           onCompleted?.(res);
         }
       } else {
@@ -1070,11 +1088,14 @@ export function StepScaffoldCard({
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
-        event.isComposing ||
+        isImeComposing(event) ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey
       ) {
+        return;
+      }
+      if (interventionOpen || isTopLayerOverlayActive(event.target, cardRootRef.current)) {
         return;
       }
       if (isEditableTextTarget(event.target)) return;
@@ -1127,6 +1148,7 @@ export function StepScaffoldCard({
     allEmbeddedFilled,
     answer,
     confidence,
+    interventionOpen,
     isIndependentCheck,
     isWorkedDemo,
     localSession.completed,
@@ -1237,6 +1259,7 @@ export function StepScaffoldCard({
 
   return (
     <section
+      ref={cardRootRef}
       data-testid="step-scaffold-card"
       className={`mx-auto w-full ${
         showStaticDiagram ? "max-w-5xl" : "max-w-[68ch]"
@@ -2169,6 +2192,26 @@ export function StepScaffoldCard({
                   </button>
                 ) : null}
               </div>
+            </div>
+          ) : null}
+          {!examVariantsDismissed && (examVariantsDeck || localSession.independent_pass) ? (
+            <div className="mt-3" data-testid="step-exam-variants-slot">
+              <ExamVariantPreviewCard
+                topic={localSession.kc_name_zh || localSession.stem_zh}
+                discipline={localSession.subject_id}
+                variants={examVariantsDeck}
+                language={language}
+                defaultExpanded={false}
+                onDismiss={() => setExamVariantsDismissed(true)}
+                onTryVariant={
+                  onAskTutorDeepDive
+                    ? (variant) =>
+                        onAskTutorDeepDive(
+                          `${variant.title}：${variant.preview_prompt || variant.change_point}`,
+                        )
+                    : undefined
+                }
+              />
             </div>
           ) : null}
         </div>

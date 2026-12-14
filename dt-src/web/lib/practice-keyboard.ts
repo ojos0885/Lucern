@@ -7,6 +7,43 @@
  * - `H` opens progressive hints; `Esc` exits active layers
  */
 
+const TOP_LAYER_OVERLAY_SELECTOR =
+  '[role="dialog"], [role="alertdialog"], [aria-modal="true"], [data-testid="step-branch-drawer"], [data-overlay-surface="true"]';
+
+/**
+ * Returns true when an independent top-layer modal/drawer (such as
+ * `StepBranchDrawer`, `WhiteboardInlineQaCard`, or a confirmation dialog) is
+ * active above the caller's `hostElement`, so background practice hotkeys
+ * (`1–4`, `A–D`, `Enter`, `Space`, `H`, `Esc`) do not leak through.
+ */
+export function isTopLayerOverlayActive(
+  target?: EventTarget | null,
+  hostElement?: Element | null,
+): boolean {
+  if (typeof document === "undefined") return false;
+  const isExternalOverlay = (node: Element | null): boolean => {
+    if (!node) return false;
+    if (hostElement && (node === hostElement || node.contains(hostElement))) {
+      return false;
+    }
+    if (node instanceof HTMLElement) {
+      if (node.hidden || node.getAttribute("aria-hidden") === "true") {
+        return false;
+      }
+    }
+    return true;
+  };
+  if (target instanceof Element) {
+    const hit = target.closest(TOP_LAYER_OVERLAY_SELECTOR);
+    if (isExternalOverlay(hit)) return true;
+  }
+  const overlays = document.querySelectorAll(TOP_LAYER_OVERLAY_SELECTOR);
+  for (const node of overlays) {
+    if (isExternalOverlay(node)) return true;
+  }
+  return false;
+}
+
 export function isEditableTextTarget(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   return Boolean(

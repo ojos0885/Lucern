@@ -14,7 +14,7 @@ export interface Paths {
       };
       readonly requestBody: {
         readonly content: {
-          readonly "application/json": components["schemas"]["BtwRequest"];
+          readonly "application/json": components["schemas"]["BtwStepBranchRequest"];
         };
       };
       readonly responses: {

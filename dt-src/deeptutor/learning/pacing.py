@@ -781,11 +781,13 @@ class DailyBudgetAllocator:
             _, elapsed_days, tier = _card_to_scheduler_state(card, now=now)
             d_norm = _normalize_card_difficulty(card.difficulty)
             is_delayed_unlock = tier == "provisional_mastered" and elapsed_days >= 7.0
+            is_assisted_only = tier == "practiced_assisted"
             is_high_risk_or_hard = (
                 d_norm >= DOMINO_HIGH_DIFFICULTY_NORM_THRESHOLD
                 or risk >= DOMINO_HIGH_RISK_THRESHOLD
                 or (int(card.lapse_count or 0) >= 3 and d_norm >= 0.55)
                 or is_delayed_unlock
+                or is_assisted_only
             )
             if is_due:
                 due_kc_set.add(card.kc_id)
@@ -818,12 +820,16 @@ class DailyBudgetAllocator:
         for c in due_cards:
             if c.kc_id in seen_cand_kcs:
                 continue
+            if c.mastery_tier == "practiced_assisted":
+                continue
             prereqs = _two_hop_prereqs_with_hops(c.kc_id, prerequisite_map)
             if len(prereqs) >= DOMINO_MIN_COVERED_PREREQS:
                 candidates.append((c, True, prereqs))
                 seen_cand_kcs.add(c.kc_id)
         for c in near_due_cards:
             if c.kc_id in seen_cand_kcs:
+                continue
+            if c.mastery_tier == "practiced_assisted":
                 continue
             # Anti-grinding guard: never pull forward a composite node reviewed < 24h ago.
             _, elapsed_c, _ = _card_to_scheduler_state(c, now=now)

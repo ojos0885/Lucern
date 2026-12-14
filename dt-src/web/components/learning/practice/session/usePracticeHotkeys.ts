@@ -1,7 +1,9 @@
+import { isImeComposing } from '@/lib/ime'
 import { flashKeycapEcho } from '@/lib/keycap-echo'
 import {
   isEditableTextTarget,
   isNonChoiceInteractiveTarget,
+  isTopLayerOverlayActive,
   resolveChoiceKeyIndex,
 } from '@/lib/practice-keyboard'
 import { useEffect, useLayoutEffect, useRef } from 'react'
@@ -78,7 +80,8 @@ export function usePracticeHotkeys(
       } = latestRef.current
 
       if (!question || busy) return
-      if (event.defaultPrevented || event.isComposing) return
+      if (event.defaultPrevented || isImeComposing(event)) return
+      if (isTopLayerOverlayActive(event.target)) return
 
       const target = event.target
       const inTextInput = isEditableTextTarget(target)

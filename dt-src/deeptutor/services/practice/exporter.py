@@ -356,6 +356,64 @@ def _extract_inline_images_to_bundle(
     return step2, packed, meta_text
 
 
+_HOST_PATH_SCRUB_RE = re.compile(
+    r"(?i)"
+    r"(?:file:///[A-Za-z]:[^\s\"'<>|)\]]+)"
+    r"|(?:(?<![A-Za-z0-9_:/\\])[A-Za-z]:[\\/](?:Users|Documents and Settings|AppData|ProgramData|Windows)[\\/][^\s\"'<>|)\]]+)"
+    r"|(?:(?<![A-Za-z0-9_:/\\])/(?:Users|home)/[^/\s\"'<>|)\]]+(?:/[^\s\"'<>|)\]]+)*)"
+)
+_INLINE_DATA_IMAGE_URI_RE = re.compile(
+    r"data:image/[A-Za-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]{16,}",
+    re.IGNORECASE,
+)
+
+
+def _scrub_export_privacy_paths(value: Any) -> str:
+    """Replace local Windows/POSIX home paths with basename-only text for safe export."""
+    text = str(value or "")
+    if not text:
+        return ""
+
+    def _replace(match: re.Match[str]) -> str:
+        raw = match.group(0)
+        trailing = ""
+        while raw and raw[-1] in ".,;:!?，。；：！？":
+            trailing = raw[-1] + trailing
+            raw = raw[:-1]
+        trimmed = raw.rstrip("/\\")
+        if not trimmed:
+            return trailing
+        parts = [p for p in re.split(r"[\\/]+", trimmed) if p]
+        base = parts[-1] if parts else "local-file"
+        return f"{base}{trailing}"
+
+    return _HOST_PATH_SCRUB_RE.sub(_replace, text)
+
+
+def _strip_inline_data_uris_for_text(value: Any, *, placeholder: str = "[Image]") -> str:
+    """Replace inline base64 ``data:image/*`` blobs with a compact placeholder for Markdown/CSV."""
+    text = str(value or "")
+    if not text:
+        return ""
+    if "data:image/" not in text.lower():
+        return text
+
+    def _md_sub(match: re.Match[str]) -> str:
+        alt = (match.group(1) or "").strip()
+        src = (match.group(2) or "").strip()
+        if src.lower().startswith("data:image/"):
+            return f"[{alt or 'Image'}]"
+        return match.group(0)
+
+    cleaned = _MD_IMAGE_RE.sub(_md_sub, text)
+    cleaned = _HTML_IMG_RE.sub(
+        lambda m: placeholder if "data:image/" in (m.group(0) or "").lower() else m.group(0),
+        cleaned,
+    )
+    cleaned = _INLINE_DATA_IMAGE_URI_RE.sub(placeholder, cleaned)
+    return cleaned
+
+
 def _render_card_html_with_media(
     value: Any, media_bundle: _ApkgMediaBundle | None = None
 ) -> tuple[str, str]:
@@ -364,8 +422,11 @@ def _render_card_html_with_media(
 
     raw_text = _normalize_legacy_anki_math(str(value or ""))
     if media_bundle is None:
-        return markdown_to_anki_html(raw_text), raw_text
+        safe_raw = _scrub_export_privacy_paths(raw_text)
+        return markdown_to_anki_html(safe_raw), safe_raw
     tokenized, packed, meta_text = _extract_inline_images_to_bundle(raw_text, media_bundle)
+    tokenized = _scrub_export_privacy_paths(tokenized)
+    meta_text = _scrub_export_privacy_paths(meta_text)
     rendered = markdown_to_anki_html(tokenized)
     if packed:
         for idx, (fname, alt) in enumerate(packed):
@@ -569,8 +630,8 @@ def _render_occlusion_pair(
 
 
 def _source_citation(row: dict[str, Any]) -> str:
-    mat_title = str(row.get("material_title") or "").strip()
-    sec_title = str(row.get("section_title") or "").strip()
+    mat_title = _scrub_export_privacy_paths(str(row.get("material_title") or "").strip())
+    sec_title = _scrub_export_privacy_paths(str(row.get("section_title") or "").strip())
     sec_id = str(row.get("section_id") or "").strip()
     clean_sec = re.sub(r"\s*\[bbox:[^\]]+\]", "", sec_title).strip()
     if not clean_sec and sec_id.isdigit():
@@ -1114,7 +1175,8 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                     }
                 )
             )
-            src_html = html.escape(item.get("citation") or "") if item.get("citation") else ""
+            clean_citation = _scrub_export_privacy_paths(item.get("citation") or "")
+            src_html = html.escape(clean_citation) if clean_citation else ""
             clean_tag = re.sub(r"\s+", "_", item.get("kc_tag") or "") if item.get("kc_tag") else "Lucern"
             lapses = int(item.get("lapses") or 0)
 
@@ -1173,6 +1235,7 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                     ans_html, meta_ans = _render_card_html_with_media(ans_label, media_bundle)
                     meta_item = {
                         **item,
+                        "citation": clean_citation,
                         "question_type": "image_occlusion",
                         "question": card_q[:20_000],
                         "options": {},
@@ -1260,7 +1323,8 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
 
             meta_item = {
                 **item,
-                "question": (meta_q or item["question"])[:20_000],
+                "citation": clean_citation,
+                "question": (meta_q or _scrub_export_privacy_paths(item["question"]))[:20_000],
                 "options": meta_opts,
                 "correct_answer": meta_ans[:20_000],
                 "explanation": meta_exp[:20_000],
@@ -1297,21 +1361,26 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
 
 
 def build_markdown_export(rows: list[dict[str, Any]], *, title: str = "Lucern 错题与间隔复习汇编") -> str:
-    lines = [f"# {title}", ""]
+    def _clean_text(val: Any) -> str:
+        return _scrub_export_privacy_paths(_strip_inline_data_uris_for_text(val))
+
+    lines = [f"# {_clean_text(title)}", ""]
     for idx, item in enumerate(rows, 1):
-        lines.append(f"## {idx}. {item['question']}")
+        lines.append(f"## {idx}. {_clean_text(item['question'])}")
         if item["options"]:
             lines.append("")
             for k, v in sorted(item["options"].items()):
-                lines.append(f"- **{k}.** {v}")
+                lines.append(f"- **{k}.** {_clean_text(v)}")
         lines.append("")
-        if item["citation"]:
-            lines.append(f"- **出处**：{item['citation']}")
+        clean_cite = _clean_text(item.get("citation"))
+        if clean_cite:
+            lines.append(f"- **出处**：{clean_cite}")
         if item["kc_tag"]:
-            lines.append(f"- **考点标签**：`{item['kc_tag']}`")
-        lines.append(f"- **标准答案**：{item['correct_answer'] or '—'}")
-        if item["explanation"]:
-            lines.append(f"- **解析**：{item['explanation']}")
+            lines.append(f"- **考点标签**：`{_clean_text(item['kc_tag'])}`")
+        lines.append(f"- **标准答案**：{_clean_text(item['correct_answer']) or '—'}")
+        clean_exp = _clean_text(item.get("explanation"))
+        if clean_exp:
+            lines.append(f"- **解析**：{clean_exp}")
         lines.append("")
     return "\n".join(lines)
 
@@ -1326,20 +1395,23 @@ def _neutralize_csv_cell(value: Any) -> Any:
 
 
 def build_csv_export(rows: list[dict[str, Any]]) -> str:
+    def _clean_text(val: Any) -> str:
+        return _scrub_export_privacy_paths(_strip_inline_data_uris_for_text(val))
+
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(["id", "question", "options", "correct_answer", "explanation", "kc_tag", "source"])
     for item in rows:
-        opts_str = " | ".join(f"{k}. {v}" for k, v in sorted(item["options"].items()))
+        opts_str = " | ".join(f"{k}. {_clean_text(v)}" for k, v in sorted(item["options"].items()))
         writer.writerow(
             [
                 _neutralize_csv_cell(item["id"]),
-                _neutralize_csv_cell(item["question"]),
+                _neutralize_csv_cell(_clean_text(item["question"])),
                 _neutralize_csv_cell(opts_str),
-                _neutralize_csv_cell(item["correct_answer"]),
-                _neutralize_csv_cell(item["explanation"]),
-                _neutralize_csv_cell(item["kc_tag"]),
-                _neutralize_csv_cell(item["citation"]),
+                _neutralize_csv_cell(_clean_text(item["correct_answer"])),
+                _neutralize_csv_cell(_clean_text(item["explanation"])),
+                _neutralize_csv_cell(_clean_text(item["kc_tag"])),
+                _neutralize_csv_cell(_clean_text(item["citation"])),
             ]
         )
     return buf.getvalue()

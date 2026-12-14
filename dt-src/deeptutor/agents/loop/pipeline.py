@@ -295,19 +295,122 @@ _SCANNED_VISUAL_QUERY_RE = re.compile(
     re.IGNORECASE,
 )
 
+_FOLLOWUP_DIRECT_EXPLAIN_RE = re.compile(
+    r"^(?:请)?(?:直接(?:讲解|讲|告诉我|说|回答|给出|展开)|"
+    r"不用问了|继续(?:讲|说|吧)?|往下讲|展开讲(?:讲)?|"
+    r"explain\s+directly|just\s+explain|tell\s+me\s+directly|go\s+ahead|continue|skip\s+warm-?up)"
+    r"[\s。！!？?.，,]*$",
+    re.IGNORECASE,
+)
+
+
+def _extract_plain_message_text(content: Any) -> str:
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts = [
+            str(part.get("text") or "").strip()
+            for part in content
+            if isinstance(part, dict) and part.get("type") == "text"
+        ]
+        return " ".join(p for p in parts if p).strip()
+    return ""
+
+
+def _resolve_followup_seed_query(query: str, context: UnifiedContext) -> str:
+    """When the learner replies '请直接讲解。' after feynman_invite, recover the prior topic question."""
+    clean = (query or "").strip()
+    if not clean or len(clean) > 32 or not _FOLLOWUP_DIRECT_EXPLAIN_RE.match(clean):
+        return clean
+    histories: list[list[dict[str, Any]]] = []
+    if context.conversation_history:
+        histories.append(list(context.conversation_history))
+    if context.runtime.model_history:
+        histories.append(list(context.runtime.model_history))
+    for hist in histories:
+        for item in reversed(hist):
+            if item.get("role") != "user":
+                continue
+            text = _extract_plain_message_text(item.get("content"))
+            if not text or text == clean or len(text) < 3:
+                continue
+            if text.startswith("[Runtime context:") or text.startswith("[Knowledge Base Context]"):
+                continue
+            if len(text) <= 32 and _FOLLOWUP_DIRECT_EXPLAIN_RE.match(text):
+                continue
+            return text
+    return clean
+
+
+def _resolve_scope_page_window(
+    scope_args: dict[str, Any],
+    context: UnifiedContext | None,
+) -> tuple[int | None, int | None]:
+    """Return inclusive ``(lo, hi)`` physical page window if the turn scoped retrieval."""
+    lo = _parse_int_page(scope_args.get("page_from"))
+    hi = _parse_int_page(scope_args.get("page_to"))
+    if lo is None:
+        lo = _parse_int_page(scope_args.get("start_page"))
+    if hi is None:
+        hi = _parse_int_page(scope_args.get("end_page"))
+    single = _parse_int_page(scope_args.get("page"))
+    if single is not None:
+        lo = single if lo is None else max(lo, single)
+        hi = single if hi is None else min(hi, single)
+    pw = scope_args.get("page_window")
+    if pw is None and context is not None:
+        meta = context.metadata or {}
+        pw = meta.get("page_window")
+        if pw is None and isinstance(meta.get("search_scope"), dict):
+            sc = meta["search_scope"]
+            pw = sc.get("page_window")
+            if lo is None:
+                lo = _parse_int_page(sc.get("page_from"))
+            if hi is None:
+                hi = _parse_int_page(sc.get("page_to"))
+    if isinstance(pw, dict):
+        p_lo = _parse_int_page(pw.get("start_page") or pw.get("page_from") or pw.get("start") or pw.get("from"))
+        p_hi = _parse_int_page(pw.get("end_page") or pw.get("page_to") or pw.get("end") or pw.get("to"))
+        if p_lo is not None:
+            lo = p_lo if lo is None else max(lo, p_lo)
+        if p_hi is not None:
+            hi = p_hi if hi is None else min(hi, p_hi)
+    elif isinstance(pw, (list, tuple)) and len(pw) == 2:
+        p_lo = _parse_int_page(pw[0])
+        p_hi = _parse_int_page(pw[1])
+        if p_lo is not None:
+            lo = p_lo if lo is None else max(lo, p_lo)
+        if p_hi is not None:
+            hi = p_hi if hi is None else min(hi, p_hi)
+    return lo, hi
+
 
 def _pipeline_supports_vision(pipeline: Any) -> bool:
     """Return True when the active pipeline model (or default chat LLM) supports vision."""
     llm_cfg = getattr(pipeline, "llm_config", None)
     meta = getattr(llm_cfg, "metadata", None)
     caps = meta.get("capabilities") if isinstance(meta, dict) else None
-    declared = caps.get("vision") if isinstance(caps, dict) else None
+    declared = caps.get("vision") if isinstance(caps, dict) and isinstance(caps.get("vision"), bool) else None
     binding = str(getattr(pipeline, "binding", "") or "")
     model = getattr(pipeline, "model", None)
-    if binding or model:
-        from deeptutor.services.llm.capabilities import supports_vision_declared
+    if declared is None and llm_cfg is not None:
+        try:
+            from deeptutor.services.config import model_catalog as model_catalog_mod
+            from deeptutor.services.llm.adaptive_vision import _option_meta_for_config
+            from deeptutor.services.model_selection.llm import list_llm_options
 
-        return supports_vision_declared(declared, binding, model)
+            if getattr(llm_cfg, "profile_id", None) and getattr(llm_cfg, "model_id", None):
+                catalog = model_catalog_mod.get_model_catalog_service().load()
+                listing = list_llm_options(catalog)
+                matched_opt = _option_meta_for_config(catalog, list(listing.get("options") or []), llm_cfg)
+                if matched_opt is not None and isinstance(matched_opt.get("declared_vision"), bool):
+                    declared = matched_opt["declared_vision"]
+        except Exception:  # noqa: BLE001
+            pass
+    if binding or model:
+        from deeptutor.services.llm.adaptive_vision import model_accepts_vision
+
+        return model_accepts_vision(binding, model, declared_vision=declared)
     from deeptutor.services.llm.vision_bridge import primary_llm_supports_vision
 
     return primary_llm_supports_vision()
@@ -358,6 +461,25 @@ async def _prefetch_scanned_redirect_pages(
     if not _pipeline_supports_vision(pipeline):
         return None
 
+    # Enforce explicit page_window / search_scope physical bounds before prefetching.
+    scope_lo, scope_hi = _resolve_scope_page_window(scope_args, context)
+    if scope_lo is not None:
+        start_page = max(start_page, scope_lo)
+    if scope_hi is not None:
+        end_page = min(end_page, scope_hi)
+    if end_page < start_page:
+        return None
+
+    meta = context.metadata or {}
+    overrides = getattr(context, "config_overrides", None) or {}
+    pedagogy_stage = str(meta.get("pedagogy_stage") or "").strip()
+    data_saver = bool(
+        meta.get("data_saver_mode")
+        or overrides.get("data_saver_mode")
+        or meta.get("skip_scanned_prefetch")
+    )
+    allow_raw_page_images = (pedagogy_stage != "feynman_invite") and (not data_saver)
+
     prefetch_end = min(end_page, start_page + 1)
     try:
         from deeptutor.multi_user.knowledge_access import resolve_for_rag
@@ -366,15 +488,15 @@ async def _prefetch_scanned_redirect_pages(
 
         resource = await asyncio.to_thread(resolve_for_rag, kb_name)
         kb_dir = resolve_kb_dir(resource.base_dir, resource.name)
-        wants_pixels = bool(_SCANNED_VISUAL_QUERY_RE.search(query or ""))
+        wants_pixels = allow_raw_page_images and bool(_SCANNED_VISUAL_QUERY_RE.search(query or ""))
         info, model_message = await asyncio.to_thread(
             _kb_read_pages,
             kb_dir,
             source_path,
             start_page=start_page,
             end_page=prefetch_end,
-            include_page_images=True,
-            vision_supported=True,
+            include_page_images=allow_raw_page_images,
+            vision_supported=allow_raw_page_images,
             prefer_compact_jpeg=True,
             skip_images_if_ocr_cached=not wants_pixels,
         )
@@ -2312,7 +2434,8 @@ class AgenticLoopPipeline:
         # Only traditional RAG KBs are pre-seeded. PageIndex and capability-owned
         # KBs are read with their tools inside the reasoning loop.
         kbs = self._coexisting_rag_kbs(context)
-        query = (context.user_message or "").strip()
+        raw_user_query = (context.user_message or "").strip()
+        query = _resolve_followup_seed_query(raw_user_query, context)
         lookup = context.extension("kb_lookup")
         lookup.pop("term", None)
         lookup.pop("page_references", None)

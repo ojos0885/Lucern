@@ -124,7 +124,26 @@ def _apply_source_assistance(progress: LearningProgress, question: PendingQuesti
 
 
 def _question_independent(question: PendingQuestion) -> bool:
-    return not (question.assistance_used or question.visual_context.get("hints_used"))
+    vc = question.visual_context if isinstance(question.visual_context, dict) else {}
+    if question.assistance_used or vc.get("hints_used"):
+        return False
+    if vc.get("independent") is False:
+        return False
+    if any(
+        bool(vc.get(flag))
+        for flag in (
+            "assisted",
+            "scaffold_assisted",
+            "sub_scaffold_answered",
+            "answer_revealed",
+            "worked_example_referenced",
+            "self_report",
+        )
+    ):
+        return False
+    if str(vc.get("zpd_attempt_kind") or "").strip().lower() == "assisted_pass":
+        return False
+    return True
 
 
 def _objective_fingerprint(kp: KnowledgePoint) -> tuple[str, str]:
@@ -1012,11 +1031,19 @@ class LearningService:
                 assessment_type="review" if already_scheduled else "quiz",
             )
             evidence.visual_context = visual_context or {}
+            if user_answer and not evidence.learner_answer:
+                evidence.learner_answer = user_answer
             evidence.hints_used = max(
                 int((visual_context or {}).get("hints_used") or 0), int(assistance_used)
             )
             if evidence.hints_used and is_correct:
                 evidence.quality = min(evidence.quality or 1.0, 0.6)
+                evidence.visual_context = {
+                    **evidence.visual_context,
+                    "independent": False,
+                    "assisted": True,
+                    "zpd_attempt_kind": "assisted_pass",
+                }
             if verdict:
                 evidence.result = verdict["result"]
                 evidence.quality = {"correct": 1.0, "partial": 0.5, "incorrect": 0.0}[
@@ -2934,13 +2961,76 @@ class LearningService:
         now: float,
         session_id: str = "",
         turn_id: str = "",
+        source_evidence: LearningEvidence | None = None,
     ) -> list[str]:
-        """Propagate 2-hop FIRe implicit credit to mastered prerequisites in Mastery Path."""
+        """Propagate 2-hop FIRe implicit credit to mastered prerequisites in Mastery Path.
+
+        ZPD Honesty Hard Invariant: any ``assisted_pass`` (hinted, scaffold-assisted,
+        stem-echo/boilerplate, self-report, or non-independent repeat) is strictly
+        blocked from emitting FIRe downward implicit credit.
+        """
         if scheduler is None or progress.path_kind == "project_sprint":
             return []
+        from deeptutor.learning.mastery import (
+            classify_zpd_attempt,
+            verification_attempt_from_event,
+        )
         from deeptutor.learning.policy import find_knowledge_point, is_mastered
         from deeptutor.reading.paper_guard import enforce_paper_fsrs_guard
         from deeptutor.services.practice.scheduler import load_study_target
+
+        resolved_source_ev = source_evidence
+        if resolved_source_ev is None:
+            for ev in reversed(progress.learning_evidence):
+                if ev.source == "fire_implicit":
+                    continue
+                if ev.knowledge_point_id == source_kp_id and (
+                    not source_question_id or ev.question_id == source_question_id
+                ):
+                    resolved_source_ev = ev
+                    break
+        if resolved_source_ev is not None:
+            ev_vc = (
+                dict(resolved_source_ev.visual_context)
+                if isinstance(resolved_source_ev.visual_context, dict)
+                else {}
+            )
+            if (
+                int(resolved_source_ev.hints_used or 0) > 0
+                or ev_vc.get("independent") is False
+                or bool(ev_vc.get("assisted"))
+                or bool(ev_vc.get("scaffold_assisted"))
+                or bool(ev_vc.get("answer_revealed"))
+                or str(ev_vc.get("zpd_attempt_kind") or "").strip().lower() == "assisted_pass"
+            ):
+                return []
+            prior_assisted_same_q = any(
+                ev is not resolved_source_ev
+                and ev.source != "fire_implicit"
+                and ev.knowledge_point_id == source_kp_id
+                and bool(source_question_id)
+                and ev.question_id == source_question_id
+                and (
+                    int(ev.hints_used or 0) > 0
+                    or bool((ev.visual_context or {}).get("assisted"))
+                    or (ev.visual_context or {}).get("independent") is False
+                )
+                for ev in progress.learning_evidence
+            )
+            zpd_event: dict[str, Any] = {
+                **ev_vc,
+                "passed": resolved_source_ev.result == "correct",
+                "is_correct": resolved_source_ev.result == "correct",
+                "hints_used": int(resolved_source_ev.hints_used or 0),
+                "learner_answer": str(resolved_source_ev.learner_answer or ""),
+                "question_id": str(resolved_source_ev.question_id or source_question_id or ""),
+                "repeated_same_item_after_assistance": (
+                    bool(ev_vc.get("repeated_same_item_after_assistance"))
+                    or prior_assisted_same_q
+                ),
+            }
+            if classify_zpd_attempt(verification_attempt_from_event(zpd_event)) != "independent_pass":
+                return []
 
         source_kp, _, _ = find_knowledge_point(progress, source_kp_id)
         if source_kp is None:
