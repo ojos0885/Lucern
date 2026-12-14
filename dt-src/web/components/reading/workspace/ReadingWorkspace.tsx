@@ -496,19 +496,10 @@ export function ReadingWorkspacePage() {
     (loc: number, label?: string) => void toggleBookmark(loc, label),
     [toggleBookmark],
   );
-  const handleCloseReader = useCallback(
-    () => router.push(scopedUrl(READING_HOME)),
-    [router],
-  );
+  const handleCloseReader = useCallback(() => router.push(scopedUrl(READING_HOME)), [router]);
   const handleOpenAddSource = useCallback(() => setShowAddSource(true), []);
-  const handleOpenOutline = useCallback(
-    () => toggleNavigator(true),
-    [toggleNavigator],
-  );
-  const handleOpenCompanion = useCallback(
-    () => toggleCompanion(true),
-    [toggleCompanion],
-  );
+  const handleOpenOutline = useCallback(() => toggleNavigator(true), [toggleNavigator]);
+  const handleOpenCompanion = useCallback(() => toggleCompanion(true), [toggleCompanion]);
   const handleClearSelection = useCallback(() => setSelection(null), []);
   const notifyLocatorOnly = useCallback(
     () => notify(t("This source has only a page number; there is no text to highlight."), { tone: "info", durationMs: 6000 }),
@@ -745,17 +736,11 @@ export function ReadingWorkspacePage() {
           unitCount={material?.unit_count ?? 0}
           open={navigatorOpen} overlay={panels.navigatorOverlay}
           onClose={() => setNavigatorOpen(false)}
-          onNavigate={(locator, quote) => {
-            setActiveLocator(locator);
-            reportViewport({ locator });
-            setDocumentJump((current) => ({
-              locator,
-              quote,
-              nonce: (current?.nonce ?? 0) + 1,
-            }));
+          onNavigate={(loc, quote) => {
+            handleJumpToLocator(loc, quote);
             if (quote) {
-              setSelection({ quote, locator });
-              setReadingViewport({ locator, selection: quote });
+              setSelection({ quote, locator: loc });
+              setReadingViewport({ locator: loc, selection: quote });
             }
           }}
         />
@@ -875,14 +860,10 @@ export function ReadingWorkspacePage() {
         activeConversation={activeConversation}
         onClose={(dialog) => {
           const close = {
-            remove: () => setRemoveTarget(null),
-            rename: () => setShowRename(false),
-            mastery: () => setShowMastery(false),
-            add: () => setShowAddSource(false),
-            linker: () => setShowLinker(false),
-            notebook: () => setShowNotebook(false),
-            notes: () => setOrganizedNotes(null),
-            knowledgeSheet: () => setShowKnowledgeSheet(false),
+            remove: () => setRemoveTarget(null), rename: () => setShowRename(false),
+            mastery: () => setShowMastery(false), add: () => setShowAddSource(false),
+            linker: () => setShowLinker(false), notebook: () => setShowNotebook(false),
+            notes: () => setOrganizedNotes(null), knowledgeSheet: () => setShowKnowledgeSheet(false),
           };
           close[dialog]();
         }}
