@@ -321,6 +321,8 @@ class TurnRequest(BaseModel):
     pedagogy_turn: PedagogyTurnClientConfig | None = None
     # 3-tier GuidancePolicy override ("direct_walkthrough" | "guided_flexible" | "strict_lock").
     guidance_policy: GuidancePolicyMode | None = None
+    # BYOK data-saver mode: skip automatic scanned-page raw image prefetch and prefer text/OCR cache.
+    data_saver_mode: bool | None = None
 
     @field_validator("reply_language_override")
     @classmethod

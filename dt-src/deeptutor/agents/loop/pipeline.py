@@ -554,7 +554,7 @@ async def _prefetch_scanned_redirect_pages(
     zh = str(getattr(pipeline, "language", "en") or "en").lower().startswith("zh")
     span_label = f"{actual_start}" if actual_start == actual_end else f"{actual_start}–{actual_end}"
     remaining_hint = ""
-    if actual_end < end_page:
+    if actual_end < end_page and allow_raw_page_images:
         rem_call = {
             "tool": "kb_files",
             "action": "read_pages",
@@ -2298,10 +2298,27 @@ class AgenticLoopPipeline:
             # exposes no ``language`` parameter for the model to get wrong.
             from deeptutor.services.llm.capabilities import supports_vision
 
-            kwargs["language"] = context.language or "en"
-            kwargs["_vision_supported"] = supports_vision(
-                getattr(self, "binding", ""), getattr(self, "model", None)
+            meta = context.metadata or {}
+            overrides = getattr(context, "config_overrides", None) or {}
+            suppress_page_images = (
+                str(meta.get("pedagogy_stage") or "").strip() == "feynman_invite"
+                or bool(
+                    meta.get("data_saver_mode")
+                    or overrides.get("data_saver_mode")
+                    or meta.get("skip_scanned_prefetch")
+                )
             )
+            kwargs["language"] = context.language or "en"
+            kwargs["_vision_supported"] = (
+                False
+                if suppress_page_images
+                else supports_vision(
+                    getattr(self, "binding", ""), getattr(self, "model", None)
+                )
+            )
+            if suppress_page_images:
+                kwargs["include_page_images"] = False
+                kwargs["_data_saver_mode"] = True
             if isinstance(context.metadata, dict):
                 turn_tool_state = context.metadata.setdefault("_turn_tool_state", {})
                 if isinstance(turn_tool_state, dict):
@@ -2648,11 +2665,43 @@ class AgenticLoopPipeline:
                 if prefetched is not None:
                     return prefetched
             zh = self.language.lower().startswith("zh")
+            ctx_meta = (context.metadata or {}) if context is not None else {}
+            ctx_overrides = (getattr(context, "config_overrides", None) or {}) if context is not None else {}
+            is_feynman_warmup = str(ctx_meta.get("pedagogy_stage") or "").strip() == "feynman_invite"
+            is_data_saver = bool(
+                ctx_meta.get("data_saver_mode")
+                or ctx_overrides.get("data_saver_mode")
+                or ctx_meta.get("skip_scanned_prefetch")
+            )
             state = {
                 "matched": ("目录已命中", "A TOC section matched"),
                 "unmatched": ("已有目录但未命中", "The TOC contains no matching section"),
                 "absent": ("暂无可用目录", "No indexed TOC is available"),
             }.get(redirect.get("toc_status"), ("目录状态未知", "TOC status is unknown"))
+            if is_feynman_warmup:
+                notice = (
+                    f"扫描教材文字稀少，{state[0]}。当前为费曼热身阶段，请勿附带或读取扫描页原图，也不要一次性倒出完整公式与正文；先抛出 1 个简短的直觉热身问题邀请学习者先说想法。"
+                    if zh
+                    else f"Scanned book. {state[1]}. This is a Feynman warm-up turn: do NOT inspect raw scanned page images or dump full formulas/textbook derivations yet; ask one brief intuition question first."
+                )
+                return notice, []
+            if is_data_saver:
+                call = redirect.get("next_tool_call")
+                page_hint = ""
+                if isinstance(call, dict) and call.get("kb_name") == kb_name and call.get("start_page"):
+                    sp = call.get("start_page")
+                    ep = call.get("end_page") or sp
+                    page_hint = (
+                        f"（命中「{call.get('source_path', '')}」第 {sp}–{ep} 页）"
+                        if zh
+                        else f" (matched '{call.get('source_path', '')}' pp. {sp}-{ep})"
+                    )
+                notice = (
+                    f"扫描教材文字稀少，{state[0]}{page_hint}。省流模式已开启：已停用扫描页原图自动预取，请勿附带扫描页原图，也不要重复文本检索；请结合已知概念清晰讲解，并说明如需核对扫描原页可关闭省流模式。"
+                    if zh
+                    else f"Scanned book. {state[1]}{page_hint}. Data saver mode is enabled: automatic scanned page image prefetch is disabled. Do NOT attach raw page images or retry text search; explain clearly from text/concepts and note the learner can disable data saver mode to inspect scanned pages."
+                )
+                return notice, []
             notice = (
                 f"扫描教材文字稀少，{state[0]}。未核实正文，请勿重复文本检索。"
                 if zh else f"Scanned book. {state[1]}. No passage verified. Do NOT retry text search."

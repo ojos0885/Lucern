@@ -2352,6 +2352,162 @@ export interface Paths {
       };
     };
   };
+  readonly "/api/question-notebook/practice/fsrs-profile/disperse-siblings": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path?: never;
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["DisperseSiblingsRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["FsrsOperationResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/question-notebook/practice/fsrs-profile/easy-days": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path?: never;
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["EasyDaysUpdateRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["FsrsOperationResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/question-notebook/practice/fsrs-profile/hard-remedy": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path?: never;
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["HardMisuseRemedyRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["FsrsOperationResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/question-notebook/practice/fsrs-profile/hard-remedy/undo": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path?: never;
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["HardMisuseUndoRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["FsrsOperationResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
   readonly "/api/question-notebook/practice/fsrs-profile/refit": {
     readonly post: {
       readonly parameters: {
@@ -2408,6 +2564,45 @@ export interface Paths {
           };
           content: {
             readonly "application/json": components["schemas"]["PersonalizedFsrsProfileResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/question-notebook/practice/fsrs-profile/schedule-break": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path?: never;
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["ScheduleBreakRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["FsrsOperationResponse"];
           };
         };
         /** @description Validation Error */

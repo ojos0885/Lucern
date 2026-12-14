@@ -36,6 +36,7 @@ export type ConsultPartnerId = string | null;
 export type Content = string;
 export type CourseId = string | null;
 export type CreateTarget = string | null;
+export type DataSaverMode = boolean | null;
 export type FollowupQuestionContext = {
   [k: string]: unknown;
 } | null;
@@ -364,6 +365,7 @@ export interface StartTurnCommand {
   content: Content;
   course_id?: CourseId;
   create_target?: CreateTarget;
+  data_saver_mode?: DataSaverMode;
   followup_question_context?: FollowupQuestionContext;
   guidance_policy?: GuidancePolicy;
   history_references?: HistoryReferences;

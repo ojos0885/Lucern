@@ -684,6 +684,7 @@ class TurnExecutor:
 
             request_config = dict(payload.get("config", {}) or {})
             strict_answer_review = bool(payload.get("strict_answer_review"))
+            data_saver_mode = bool(payload.get("data_saver_mode"))
             followup_question_context = _extract_followup_question_context(
                 {"followup_question_context": payload.get("followup_question_context")}
             )
@@ -2667,6 +2668,7 @@ class TurnExecutor:
                     "has_user_attachments": has_user_attachments,
                     "fresh_source_ids": _fresh_source_ids if is_chat_capability else [],
                     "strict_answer_review": strict_answer_review,
+                    "data_saver_mode": data_saver_mode,
                     "guidance_policy": effective_guidance_policy,
                     "auto_reading_action": bool(payload.get("_auto_reading_action")),
                     # The turn's retrieval window rides along so the agent

@@ -71,7 +71,7 @@ class LookupEntryResponse(ResponsePayload):
     mastery_path_id: str = None
     material_id: str = None
     material_title: str = None
-    options: dict[str, str] = None
+    options: dict[str, str | dict[str, Any]] = None
     origin_ref: str = None
     origin_type: str = None
     question: str = None
@@ -1843,7 +1843,7 @@ class ExportPracticeCardsEndpointResponseItemsItem(ResponsePayload):
     is_mistake: bool
     kc_tag: str
     lapses: int
-    options: dict[str, str]
+    options: dict[str, str | dict[str, Any]]
     question: str
     question_type: str
     user_answer: str

@@ -304,6 +304,9 @@ class TurnRequestPreparer:
         strict_answer_review = _coerce_bool(
             payload.get("strict_answer_review"), False
         ) or _coerce_bool(raw_config.pop("strict_answer_review", None), False)
+        data_saver_mode = _coerce_bool(
+            payload.get("data_saver_mode"), False
+        ) or _coerce_bool(raw_config.pop("data_saver_mode", None), False)
         per_turn_auto_route = payload.get("auto_route")
         if per_turn_auto_route is None:
             from deeptutor.services.config.runtime_settings import load_system_settings
@@ -529,6 +532,7 @@ class TurnRequestPreparer:
             "_default_kb_dismissed": default_kb_dismissed,
             "_auto_reading_action": auto_reading_action,
             "strict_answer_review": strict_answer_review,
+            "data_saver_mode": data_saver_mode,
         }
         reading_workspace_id = _reading_workspace_id(payload.get("reading_workspace_id"))
         reading_material_id = _reading_material_id(payload.get("reading_material_id"))
@@ -1502,6 +1506,12 @@ class TurnRequestPreparer:
                 config["strict_answer_review"] = True
         elif snapshot.get("strictAnswerReview") is True:
             config.setdefault("strict_answer_review", True)
+        data_saver_override = overrides.get("data_saver_mode")
+        if data_saver_override is not None:
+            if _coerce_bool(data_saver_override, False):
+                config["data_saver_mode"] = True
+        elif snapshot.get("dataSaverMode") is True:
+            config.setdefault("data_saver_mode", True)
         consultation_fields = {}
         snapshot_config = snapshot.get("config") or {}
         for field, snapshot_key in (

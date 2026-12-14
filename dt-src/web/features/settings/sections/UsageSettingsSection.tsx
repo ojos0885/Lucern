@@ -11,6 +11,7 @@ import { isApiError } from '@/shared/api/errors'
 import LearningBilling from '@/components/settings/LearningBilling'
 import StudyDuration from '@/components/settings/StudyDuration'
 import { resolveCacheDisplay } from '@/features/chat/messages/usage-summary'
+import { useDataSaverMode, writeDataSaverMode } from '@/shared/storage/data-saver'
 
 type UsageMetricsExt = {
   reasoning_tokens?: number | null
@@ -23,6 +24,7 @@ export default function UsageSettingsSection() {
   const router = useRouter()
   const search = useSearchParams()
   const currentYear = new Date().getFullYear()
+  const dataSaverMode = useDataSaverMode()
   const year = usageYear(search.get('year'), currentYear)
   const [snapshot, setSnapshot] = useState<{
     key: string
@@ -79,6 +81,20 @@ export default function UsageSettingsSection() {
   const statsCache = resolveCacheDisplay(statsExt)
   const models = visible?.models.filter(model => model.model) ?? []
   const historical = visible?.models.filter(model => !model.model) ?? []
+  const todayKey = (() => {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  })()
+  const todayUsage =
+    visible && year === currentYear
+      ? (visible.days.find(day => day.date === todayKey) ?? {
+          date: todayKey,
+          total_tokens: 0,
+          total_calls: 0,
+          turns: 0,
+          tracked_turns: 0,
+        })
+      : null
   return (
     <div>
       <SettingsPageHeader
@@ -115,6 +131,40 @@ export default function UsageSettingsSection() {
           className="rounded-lg p-2 text-[var(--muted-foreground)] hover:bg-[var(--muted)] disabled:opacity-40"
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+        </button>
+      </div>
+      <div
+        data-testid="usage-byok-data-saver-bar"
+        className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs"
+      >
+        <div className="space-y-0.5">
+          <div className="font-medium text-foreground">{t('dataSaver.toggleTitle')}</div>
+          <p className="text-muted-foreground">{t('dataSaver.toggleDescription')}</p>
+          {todayUsage && (
+            <p
+              data-testid="usage-today-summary"
+              className="tabular-nums text-muted-foreground"
+            >
+              {t('dataSaver.todayUsageCompact', {
+                tokens: n(todayUsage.total_tokens),
+                calls: n(todayUsage.total_calls),
+              })}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={dataSaverMode}
+          data-testid="usage-data-saver-toggle"
+          onClick={() => writeDataSaverMode(!dataSaverMode)}
+          className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            dataSaverMode
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-background text-foreground hover:bg-muted'
+          }`}
+        >
+          {dataSaverMode ? t('dataSaver.enabledState') : t('dataSaver.disabledState')}
         </button>
       </div>
       {error && (

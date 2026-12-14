@@ -6,6 +6,7 @@ import i18n from "i18next";
 import type { PedagogyTurnClientConfig } from "@/contracts/generated/turn-protocol";
 import { newCommandId } from "@/contracts/parse/turn-command";
 import { readStoredResponseLanguage } from "@/context/app-shell-storage";
+import { readDataSaverMode } from "@/shared/storage/data-saver";
 import { buildStartTurnInput } from "@/features/chat/controllers/buildStartTurnInput";
 import type { ChatMessage } from "@/features/chat/model/protocol";
 import { decideFailedTurnReplay, isFailedTurnVisible } from "@/lib/chat-resend";
@@ -405,6 +406,10 @@ export function useChatTurnActions({
         pedagogy_turn: configPedagogyTurn,
         ...finalTurnConfig
       } = effectiveConfig ?? {};
+      const resolvedTurnConfig: Record<string, unknown> =
+        !exactReplay && readDataSaverMode() && finalTurnConfig.data_saver_mode === undefined
+          ? { ...finalTurnConfig, data_saver_mode: true }
+          : finalTurnConfig;
       const resolvedPedagogyTurn =
         effectivePedagogyTurn !== undefined
           ? effectivePedagogyTurn
@@ -519,7 +524,7 @@ export function useChatTurnActions({
         persona: effectivePersona,
         memoryReferences: effectiveMemoryReferences,
         llmSelection: effectiveLLMSelection,
-        capabilityConfig: finalTurnConfig,
+        capabilityConfig: resolvedTurnConfig,
         // Send ``parent_message_id`` only when we have a real (positive)
         // server id to chain under, or when the caller explicitly pinned
         // a parent (incl. ``null`` for editing the session's first

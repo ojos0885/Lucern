@@ -1720,7 +1720,7 @@ class KbFilesTool(_PromptHintsMixin, BaseTool):
                     language=language,
                     state_key=state_key,
                     stop_loss_state=stop_state,
-                    allow_vlm=not attached_visual_set,
+                    allow_vlm=(not attached_visual_set) and not bool(kwargs.get("_data_saver_mode")),
                     event_sink=kwargs.get("event_sink"),
                 )
                 page_failures = bridge.page_failures

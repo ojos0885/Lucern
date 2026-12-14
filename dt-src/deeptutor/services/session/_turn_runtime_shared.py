@@ -1087,6 +1087,8 @@ def _request_snapshot_metadata(
         snapshot["pedagogyTurn"] = dict(pedagogy_turn)
     if payload.get("strict_answer_review"):
         snapshot["strictAnswerReview"] = True
+    if payload.get("data_saver_mode"):
+        snapshot["dataSaverMode"] = True
     if llm_selection:
         snapshot["llmSelection"] = llm_selection
     metadata: dict[str, Any] = {"request_snapshot": snapshot}

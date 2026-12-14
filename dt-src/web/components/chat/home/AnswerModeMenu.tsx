@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ArrowUpRight, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowUpRight, Gauge, ShieldCheck, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { listPersonas, type PersonaInfo } from "@/lib/personas-api";
+import { fetchUsageStatistics, type DailyUsage } from "@/lib/usage-statistics";
 import type { ResourceKind } from "@/lib/resource-reuse";
 import {
   TrayFoot,
@@ -19,7 +20,22 @@ import {
 import { personaDisplay } from '@/lib/persona-display';
 import { usePersonaLabel } from '@/hooks/usePersonaLabel';
 import { browserStorage } from "@/shared/storage";
+import {
+  readDataSaverMode,
+  useDataSaverMode,
+  writeDataSaverMode,
+} from "@/shared/storage/data-saver";
 import { PlainVoiceIcon } from "./ComposerIcons";
+
+export { readDataSaverMode, useDataSaverMode, writeDataSaverMode };
+
+function localTodayDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 const SEARCH_FROM = 9;
 const STRICT_REVIEW_STORAGE_KEY = "dt.strictAnswerReview";
@@ -78,13 +94,14 @@ export default function AnswerModeMenu({
 }: AnswerModeProps & { placement: TrayPlacement }) {
   const { t } = useTranslation();
   const strictReview = useStrictAnswerReview();
+  const dataSaverMode = useDataSaverMode();
   const value = usePersonaLabel(persona?.value ?? "");
   return (
     <TrayMenu
       icon={<UserRound size={14} strokeWidth={1.7} />}
       label={t("Preferences")}
       value={value}
-      active={Boolean(persona?.value) || strictReview}
+      active={Boolean(persona?.value) || strictReview || dataSaverMode}
       placement={placement}
       align="end"
       open={onOpenChange ? open : undefined}
@@ -94,6 +111,7 @@ export default function AnswerModeMenu({
         <AnswerList
           persona={persona}
           strictReview={strictReview}
+          dataSaverMode={dataSaverMode}
           close={close}
         />
       )}
@@ -104,10 +122,16 @@ export default function AnswerModeMenu({
 function AnswerList({
   persona,
   strictReview,
+  dataSaverMode,
   close,
-}: Pick<AnswerModeProps, "persona"> & { strictReview: boolean; close: () => void }) {
+}: Pick<AnswerModeProps, "persona"> & {
+  strictReview: boolean;
+  dataSaverMode: boolean;
+  close: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const [personas, setPersonas] = useState<PersonaInfo[]>([]);
+  const [todayUsage, setTodayUsage] = useState<DailyUsage | null>(null);
   const [query, setQuery] = useState("");
   const wantsPersonas = Boolean(persona);
   useEffect(() => {
@@ -122,6 +146,28 @@ function AnswerList({
       alive = false;
     };
   }, [wantsPersonas]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const year = new Date().getFullYear();
+    const todayKey = localTodayDateKey();
+    void fetchUsageStatistics(year, controller.signal)
+      .then((stats) => {
+        if (controller.signal.aborted) return;
+        const found = stats.days.find((day) => day.date === todayKey) ?? {
+          date: todayKey,
+          total_tokens: 0,
+          total_calls: 0,
+          turns: 0,
+          tracked_turns: 0,
+        };
+        setTodayUsage(found);
+      })
+      .catch(() => undefined);
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   const needle = query.trim().toLocaleLowerCase();
   const matches = (...text: (string | undefined)[]) =>
@@ -179,9 +225,45 @@ function AnswerList({
             />
           </TraySection>
         )}
+        {matches(t("dataSaver.toggleTitle"), t("dataSaver.toggleDescription")) && (
+          <TraySection title={t("dataSaver.sectionTitle")}>
+            <TrayOption
+              selected={dataSaverMode}
+              onSelect={() => {
+                writeDataSaverMode(!dataSaverMode);
+                close();
+              }}
+              leading={<Gauge size={14} strokeWidth={1.7} />}
+              title={t("dataSaver.toggleTitle")}
+              meta={t("dataSaver.toggleDescription")}
+            />
+            {todayUsage && (
+              <div
+                data-testid="data-saver-today-usage"
+                className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs tabular-nums text-muted-foreground"
+              >
+                <span>
+                  {t("dataSaver.todayUsageCompact", {
+                    tokens: todayUsage.total_tokens.toLocaleString(i18n.language),
+                    calls: todayUsage.total_calls.toLocaleString(i18n.language),
+                  })}
+                </span>
+                <Link
+                  href="/settings/usage"
+                  prefetch={false}
+                  onClick={close}
+                  className="shrink-0 font-medium text-foreground hover:underline"
+                >
+                  {t("dataSaver.viewUsageLink")}
+                </Link>
+              </div>
+            )}
+          </TraySection>
+        )}
         {needle &&
           !styleRows.length &&
-          !matches(t("groundingReview.strictToggleTitle"), t("groundingReview.strictToggleDescription")) && (
+          !matches(t("groundingReview.strictToggleTitle"), t("groundingReview.strictToggleDescription")) &&
+          !matches(t("dataSaver.toggleTitle"), t("dataSaver.toggleDescription")) && (
           <p className="dt-tray-empty">{t("navigation.noResults")}</p>
         )}
       </TrayList>

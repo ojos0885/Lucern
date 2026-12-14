@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DailyChart } from "./insights/DailyChart";
+import { FsrsAdvancedSchedulingPanel } from "./insights/FsrsAdvancedSchedulingPanel";
 import { number, dateLabel } from "./insights/format";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -891,6 +892,13 @@ export function PracticeInsights({ courseId = "", revision, workspaceId }: { cou
             </button>
           )}
         </div>
+      )}
+      {fsrsProfile && (
+        <FsrsAdvancedSchedulingPanel
+          profile={fsrsProfile}
+          workspaceId={workspaceId}
+          onProfileChanged={() => setRetry(value => value + 1)}
+        />
       )}
       <div className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted-foreground">
         {t(

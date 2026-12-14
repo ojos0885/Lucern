@@ -58,7 +58,7 @@ class NotebookEntryItem(BaseModel):
     question_id: str = ""
     question: str
     question_type: str = ""
-    options: dict[str, str] = {}
+    options: dict[str, str | dict[str, Any]] = {}
     correct_answer: str = ""
     explanation: str = ""
     difficulty: str = ""
@@ -225,7 +225,7 @@ class UpsertEntryRequest(BaseModel):
     question_id: str
     question: str
     question_type: str = ""
-    options: dict[str, str] | None = None
+    options: dict[str, str | dict[str, Any]] | None = None
     correct_answer: str = ""
     explanation: str = ""
     difficulty: str = ""

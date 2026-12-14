@@ -636,6 +636,7 @@ export interface Phase2LessonInfo {
 export type DailySessionPrepareResponse = ResponseData<"post","/api/question-notebook/practice/daily-session/prepare">;
 
 export type PersonalizedFsrsProfile = ResponseData<"get","/api/question-notebook/practice/fsrs-profile">;
+export type FsrsOperationResponse = ResponseData<"post","/api/question-notebook/practice/fsrs-profile/easy-days">;
 
 export const getPersonalizedFsrsProfile = (workspaceId?: string) =>
   apiRequest("get", "/api/question-notebook/practice/fsrs-profile", { workspaceId: workspaceId === '*' ? '' : workspaceId })
@@ -645,6 +646,83 @@ export const refitPersonalizedFsrsProfile = (workspaceId?: string) =>
 
 export const resetPersonalizedFsrsProfile = (workspaceId?: string) =>
   apiRequest("post", "/api/question-notebook/practice/fsrs-profile/reset", { workspaceId: workspaceId === '*' ? '' : workspaceId })
+
+export const updateFsrsEasyDays = (
+  body: {
+    weekday_weights?: number[] | Record<string, number> | null
+    specific_dates?: string[] | null
+    apply_now?: boolean
+    dry_run?: boolean
+    timezone?: string
+    horizon_days?: number
+  },
+  workspaceId?: string
+) => {
+  const tz = body.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  return apiRequest("post", "/api/question-notebook/practice/fsrs-profile/easy-days", {
+    workspaceId: workspaceId === '*' ? '' : workspaceId,
+    body: { ...body, timezone: tz },
+  })
+}
+
+export const scheduleFsrsBreak = (
+  body: {
+    break_days: number
+    spread_days?: number
+    break_start_date?: string | null
+    direction?: 'advance' | 'postpone'
+    timezone?: string
+    dry_run?: boolean
+  },
+  workspaceId?: string
+) => {
+  const tz = body.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  return apiRequest("post", "/api/question-notebook/practice/fsrs-profile/schedule-break", {
+    workspaceId: workspaceId === '*' ? '' : workspaceId,
+    body: { ...body, timezone: tz },
+  })
+}
+
+export const disperseFsrsSiblings = (
+  body: {
+    group_strategy?: 'auto' | 'knowledge_point'
+    timezone?: string
+    dry_run?: boolean
+  } = {},
+  workspaceId?: string
+) => {
+  const tz = body.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  return apiRequest("post", "/api/question-notebook/practice/fsrs-profile/disperse-siblings", {
+    workspaceId: workspaceId === '*' ? '' : workspaceId,
+    body: { ...body, timezone: tz },
+  })
+}
+
+export const remedyFsrsHardMisuse = (
+  body: {
+    start_ts: number
+    end_ts: number
+    note?: string
+    dry_run?: boolean
+  },
+  workspaceId?: string
+) =>
+  apiRequest("post", "/api/question-notebook/practice/fsrs-profile/hard-remedy", {
+    workspaceId: workspaceId === '*' ? '' : workspaceId,
+    body,
+  })
+
+export const undoFsrsHardMisuse = (
+  body: {
+    batch_id?: string | null
+    force?: boolean
+  } = {},
+  workspaceId?: string
+) =>
+  apiRequest("post", "/api/question-notebook/practice/fsrs-profile/hard-remedy/undo", {
+    workspaceId: workspaceId === '*' ? '' : workspaceId,
+    body,
+  })
 
 export const prepareDailySession = (
   workspaceId?: string,

@@ -231,7 +231,7 @@ const STEM_SYMBOLIC_RE =
 
 export function inferClientAssessmentModality(entry?: {
   question?: string;
-  options?: Record<string, string> | null;
+  options?: Record<string, unknown> | null;
   question_type?: string;
   material_title?: string;
   section_title?: string;
@@ -240,10 +240,18 @@ export function inferClientAssessmentModality(entry?: {
 } | null): AssessmentModality {
   if (!entry) return "exam_mcq";
   const cats = (entry.categories ?? []).map((c) => c.name).join(" ");
-  const optText = entry.options ? Object.values(entry.options).join(" ") : "";
+  const choiceEntries = entry.options
+    ? Object.entries(entry.options).filter(
+        ([k, v]) =>
+          k !== "__lucern_image_occlusion__" &&
+          k !== "__tarn_image_occlusion__" &&
+          typeof v === "string",
+      )
+    : [];
+  const optText = choiceEntries.map(([, v]) => v as string).join(" ");
   const probe = `${entry.material_title ?? ""} ${entry.section_title ?? ""} ${cats} ${entry.question ?? ""} ${optText} ${(entry.explanation ?? "").slice(0, 300)}`;
   const hasChoices =
-    Boolean(entry.options && Object.keys(entry.options).length >= 2) ||
+    choiceEntries.length >= 2 ||
     /choice|mcq/i.test(entry.question_type ?? "");
   if (VERBAL_RE.test(probe)) return "verbal_reasoning";
   if (hasChoices && EXAM_NON_STEM_RE.test(probe)) return "exam_mcq";

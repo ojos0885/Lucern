@@ -1157,6 +1157,23 @@ class FsrsOperationResponse(BaseModel):
 
     ok: bool = True
     dry_run: bool = False
+    easy_days: dict[str, Any] | None = None
+    apply_result: dict[str, Any] | None = None
+    migrated_count: int | None = None
+    rescheduled_count: int | None = None
+    groups_processed: int | None = None
+    cards_evaluated: int | None = None
+    moved_count: int | None = None
+    batch_id: str | None = None
+    affected_event_count: int | None = None
+    affected_cognition_count: int | None = None
+    affected_card_count: int | None = None
+    restored_event_count: int | None = None
+    restored_cognition_count: int | None = None
+    skipped_conflict_count: int | None = None
+    already_undone: bool | None = None
+    reversible: bool | None = None
+    reason: str | None = None
 
 
 def _enforce_remedy_batch_acl(
@@ -1274,7 +1291,11 @@ async def reset_fsrs_profile_endpoint():
     )
 
 
-@router.post("/fsrs-profile/easy-days", response_model=FsrsOperationResponse)
+@router.post(
+    "/fsrs-profile/easy-days",
+    response_model=FsrsOperationResponse,
+    openapi_extra={"x-contract-surface": "browser"},
+)
 async def update_fsrs_easy_days_endpoint(payload: EasyDaysUpdateRequest):
     """Save Easy Days weekday load factors and optionally preview/apply schedule smoothing."""
     from pathlib import Path
@@ -1318,7 +1339,11 @@ async def update_fsrs_easy_days_endpoint(payload: EasyDaysUpdateRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@router.post("/fsrs-profile/schedule-break", response_model=FsrsOperationResponse)
+@router.post(
+    "/fsrs-profile/schedule-break",
+    response_model=FsrsOperationResponse,
+    openapi_extra={"x-contract-surface": "browser"},
+)
 async def schedule_fsrs_break_endpoint(payload: ScheduleBreakRequest):
     """Preview or apply Schedule Break front-loading / post-break smoothing without mutating stability."""
     from pathlib import Path
@@ -1347,7 +1372,11 @@ async def schedule_fsrs_break_endpoint(payload: ScheduleBreakRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@router.post("/fsrs-profile/disperse-siblings", response_model=FsrsOperationResponse)
+@router.post(
+    "/fsrs-profile/disperse-siblings",
+    response_model=FsrsOperationResponse,
+    openapi_extra={"x-contract-surface": "browser"},
+)
 async def disperse_fsrs_siblings_endpoint(payload: DisperseSiblingsRequest):
     """Preview or execute bounded sibling dispersion across review cards."""
     from pathlib import Path
@@ -1373,7 +1402,11 @@ async def disperse_fsrs_siblings_endpoint(payload: DisperseSiblingsRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@router.post("/fsrs-profile/hard-remedy", response_model=FsrsOperationResponse)
+@router.post(
+    "/fsrs-profile/hard-remedy",
+    response_model=FsrsOperationResponse,
+    openapi_extra={"x-contract-surface": "browser"},
+)
 async def remedy_fsrs_hard_misuse_endpoint(payload: HardMisuseRemedyRequest):
     """Preview or reversibly relabel historical Hard -> Again misuse reviews inside a date range."""
     from pathlib import Path
@@ -1398,7 +1431,11 @@ async def remedy_fsrs_hard_misuse_endpoint(payload: HardMisuseRemedyRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@router.post("/fsrs-profile/hard-remedy/undo", response_model=FsrsOperationResponse)
+@router.post(
+    "/fsrs-profile/hard-remedy/undo",
+    response_model=FsrsOperationResponse,
+    openapi_extra={"x-contract-surface": "browser"},
+)
 async def undo_fsrs_hard_misuse_endpoint(payload: HardMisuseUndoRequest):
     """Losslessly undo a previously applied Hard-misuse remedy snapshot."""
     from pathlib import Path

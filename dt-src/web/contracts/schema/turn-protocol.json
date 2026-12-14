@@ -1109,6 +1109,18 @@
           "default": null,
           "title": "Create Target"
         },
+        "data_saver_mode": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Saver Mode"
+        },
         "followup_question_context": {
           "anyOf": [
             {

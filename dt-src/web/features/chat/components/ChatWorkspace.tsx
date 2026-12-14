@@ -49,7 +49,7 @@ import type { SelectedRecord } from "@/lib/notebook-selection-types";
 import type { SelectedHistorySession } from "@/components/chat/HistorySessionPicker";
 import type { SelectedQuestionEntry } from "@/components/chat/QuestionBankPicker";
 import ChatComposer from "@/components/chat/home/ChatComposer";
-import { useStrictAnswerReview } from "@/components/chat/home/AnswerModeMenu";
+import { useDataSaverMode, useStrictAnswerReview } from "@/components/chat/home/AnswerModeMenu";
 import { useComposerPetEnabled } from "@/components/chat/home/ComposerPet";
 import { ScopeSelector } from "@/components/chat/home/ScopeSelector";
 const ChatMessageList = dynamic(
@@ -477,6 +477,7 @@ export default function ChatWorkspace() {
 
   const resourceReuse = useResourceReusePolicy(state.sessionKey || "draft", state.messages[0]?.id);
   const strictAnswerReview = useStrictAnswerReview();
+  const dataSaverMode = useDataSaverMode();
   const [guidancePolicy, setGuidancePolicy] = useState<GuidancePolicySettings | null>(null);
   const [heroGuidanceMode, setHeroGuidanceMode] = useState<GuidancePolicyMode | null>(null);
   useEffect(() => {
@@ -2590,6 +2591,7 @@ export default function ChatWorkspace() {
         _resource_reuse: resourceReuse.policy,
         _persistent_knowledge_bases: retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy),
         ...(strictAnswerReview ? { strict_answer_review: true } : {}),
+        ...(dataSaverMode ? { data_saver_mode: true } : {}),
         ...(resolvedGuidancePolicy ? { guidance_policy: resolvedGuidancePolicy } : {}),
       };
 
@@ -2697,6 +2699,7 @@ export default function ChatWorkspace() {
       isVisualizeMode,
       needsModelSetup,
       strictAnswerReview,
+      dataSaverMode,
       guidancePolicy,
       heroGuidanceMode,
       memoryReferencesPayload,

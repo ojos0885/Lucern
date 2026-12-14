@@ -9549,7 +9549,11 @@ export interface components {
       readonly lapses: number;
       /** Options */
       readonly options: {
-        readonly [key: string]: string;
+        readonly [key: string]:
+          | string
+          | {
+              readonly [key: string]: unknown;
+            };
       };
       /** Question */
       readonly question: string;
@@ -10186,16 +10190,54 @@ export interface components {
     };
     /** FsrsOperationResponse */
     readonly FsrsOperationResponse: {
+      /** Affected Card Count */
+      readonly affected_card_count: number | null;
+      /** Affected Cognition Count */
+      readonly affected_cognition_count: number | null;
+      /** Affected Event Count */
+      readonly affected_event_count: number | null;
+      /** Already Undone */
+      readonly already_undone: boolean | null;
+      /** Apply Result */
+      readonly apply_result: {
+        readonly [key: string]: unknown;
+      } | null;
+      /** Batch Id */
+      readonly batch_id: string | null;
+      /** Cards Evaluated */
+      readonly cards_evaluated: number | null;
       /**
        * Dry Run
        * @default false
        */
       readonly dry_run: boolean;
+      /** Easy Days */
+      readonly easy_days: {
+        readonly [key: string]: unknown;
+      } | null;
+      /** Groups Processed */
+      readonly groups_processed: number | null;
+      /** Migrated Count */
+      readonly migrated_count: number | null;
+      /** Moved Count */
+      readonly moved_count: number | null;
       /**
        * Ok
        * @default true
        */
       readonly ok: boolean;
+      /** Reason */
+      readonly reason: string | null;
+      /** Rescheduled Count */
+      readonly rescheduled_count: number | null;
+      /** Restored Cognition Count */
+      readonly restored_cognition_count: number | null;
+      /** Restored Event Count */
+      readonly restored_event_count: number | null;
+      /** Reversible */
+      readonly reversible: boolean | null;
+      /** Skipped Conflict Count */
+      readonly skipped_conflict_count: number | null;
     } & {
       readonly [key: string]: unknown;
     };
@@ -20531,7 +20573,11 @@ export interface components {
       readonly material_title?: string;
       /** Options */
       readonly options?: {
-        readonly [key: string]: string;
+        readonly [key: string]:
+          | string
+          | {
+              readonly [key: string]: unknown;
+            };
       };
       /** Origin Ref */
       readonly origin_ref?: string;
@@ -22632,7 +22678,11 @@ export interface components {
        * @default {}
        */
       readonly options?: {
-        readonly [key: string]: string;
+        readonly [key: string]:
+          | string
+          | {
+              readonly [key: string]: unknown;
+            };
       };
       /**
        * Origin Ref
@@ -25308,7 +25358,11 @@ export interface components {
        * @default {}
        */
       readonly options?: {
-        readonly [key: string]: string;
+        readonly [key: string]:
+          | string
+          | {
+              readonly [key: string]: unknown;
+            };
       };
       /**
        * Origin Ref
@@ -34324,6 +34378,11 @@ export interface components {
        */
       readonly create_target?: string | null;
       /**
+       * Data Saver Mode
+       * @default null
+       */
+      readonly data_saver_mode?: boolean | null;
+      /**
        * Followup Question Context
        * @default null
        */
@@ -35888,7 +35947,11 @@ export interface components {
       readonly module_id?: string;
       /** Options */
       readonly options?: {
-        readonly [key: string]: string;
+        readonly [key: string]:
+          | string
+          | {
+              readonly [key: string]: unknown;
+            };
       } | null;
       /**
        * Origin Ref

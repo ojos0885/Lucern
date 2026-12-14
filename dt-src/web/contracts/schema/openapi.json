@@ -20664,7 +20664,15 @@
           },
           "options": {
             "additionalProperties": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
             },
             "title": "Options",
             "type": "object"
@@ -22113,20 +22121,226 @@
       "FsrsOperationResponse": {
         "additionalProperties": true,
         "properties": {
+          "affected_card_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected Card Count"
+          },
+          "affected_cognition_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected Cognition Count"
+          },
+          "affected_event_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected Event Count"
+          },
+          "already_undone": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Already Undone"
+          },
+          "apply_result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Result"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "cards_evaluated": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cards Evaluated"
+          },
           "dry_run": {
             "default": false,
             "title": "Dry Run",
             "type": "boolean"
           },
+          "easy_days": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Easy Days"
+          },
+          "groups_processed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groups Processed"
+          },
+          "migrated_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Migrated Count"
+          },
+          "moved_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moved Count"
+          },
           "ok": {
             "default": true,
             "title": "Ok",
             "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "rescheduled_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rescheduled Count"
+          },
+          "restored_cognition_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restored Cognition Count"
+          },
+          "restored_event_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restored Event Count"
+          },
+          "reversible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversible"
+          },
+          "skipped_conflict_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipped Conflict Count"
           }
         },
         "required": [
           "ok",
-          "dry_run"
+          "dry_run",
+          "easy_days",
+          "apply_result",
+          "migrated_count",
+          "rescheduled_count",
+          "groups_processed",
+          "cards_evaluated",
+          "moved_count",
+          "batch_id",
+          "affected_event_count",
+          "affected_cognition_count",
+          "affected_card_count",
+          "restored_event_count",
+          "restored_cognition_count",
+          "skipped_conflict_count",
+          "already_undone",
+          "reversible",
+          "reason"
         ],
         "title": "FsrsOperationResponse",
         "type": "object"
@@ -48627,7 +48841,15 @@
           },
           "options": {
             "additionalProperties": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
             },
             "title": "Options",
             "type": "object"
@@ -52748,7 +52970,15 @@
           },
           "options": {
             "additionalProperties": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
             },
             "default": {},
             "title": "Options",
@@ -58524,7 +58754,15 @@
           },
           "options": {
             "additionalProperties": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
             },
             "default": {},
             "title": "Options",
@@ -79100,6 +79338,18 @@
             "default": null,
             "title": "Create Target"
           },
+          "data_saver_mode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Data Saver Mode"
+          },
           "followup_question_context": {
             "anyOf": [
               {
@@ -82958,7 +83208,15 @@
             "anyOf": [
               {
                 "additionalProperties": {
-                  "type": "string"
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  ]
                 },
                 "type": "object"
               },
@@ -122813,7 +123071,7 @@
         "tags": [
           "practice"
         ],
-        "x-contract-surface": "internal"
+        "x-contract-surface": "browser"
       }
     },
     "/api/question-notebook/practice/fsrs-profile/easy-days": {
@@ -122890,7 +123148,7 @@
         "tags": [
           "practice"
         ],
-        "x-contract-surface": "internal"
+        "x-contract-surface": "browser"
       }
     },
     "/api/question-notebook/practice/fsrs-profile/hard-remedy": {
@@ -122967,7 +123225,7 @@
         "tags": [
           "practice"
         ],
-        "x-contract-surface": "internal"
+        "x-contract-surface": "browser"
       }
     },
     "/api/question-notebook/practice/fsrs-profile/hard-remedy/undo": {
@@ -123044,7 +123302,7 @@
         "tags": [
           "practice"
         ],
-        "x-contract-surface": "internal"
+        "x-contract-surface": "browser"
       }
     },
     "/api/question-notebook/practice/fsrs-profile/refit": {
@@ -123255,7 +123513,7 @@
         "tags": [
           "practice"
         ],
-        "x-contract-surface": "internal"
+        "x-contract-surface": "browser"
       }
     },
     "/api/question-notebook/practice/history": {
