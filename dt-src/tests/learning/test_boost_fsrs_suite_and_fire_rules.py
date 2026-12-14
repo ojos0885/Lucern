@@ -22,9 +22,6 @@ import pytest
 
 from deeptutor.api.contracts.responses.mastery import WeeklyPacingPlanResponse
 from deeptutor.learning.models import (
-    AtlasTopicV2,
-    AtlasUnitV2,
-    CurriculumPlanV2,
     KnowledgePoint,
     KnowledgeType,
     LearnerProfile,
@@ -33,15 +30,11 @@ from deeptutor.learning.models import (
     LearningProgress,
     PendingQuestion,
     RepetitionState,
-    WeeklyTelemetry,
 )
 from deeptutor.learning.pacing import (
     DailyBudgetAllocator,
     DueReviewCard,
-    KstFrontierState,
-    WeeklyPacingPlanner,
     get_weekly_pacing_plan_for_path,
-    weekly_plan_to_response_dict,
 )
 from deeptutor.learning.policy import is_assessed_mastered
 from deeptutor.learning.scheduler import (
@@ -52,9 +45,7 @@ from deeptutor.learning.scheduler import (
     FSRS_OVERDUE_DIFFICULTY_MIN_SCALE,
     FSRSScheduler,
     compute_fire_penalty_update,
-    fsrs_next_interval,
     fsrs_overdue_difficulty_scale,
-    fsrs_power_forgetting_curve,
     fsrs_step_dsr,
 )
 from deeptutor.learning.service import (
@@ -79,7 +70,6 @@ from deeptutor.services.practice.scheduler import (
     apply_easy_days_in_db,
     apply_fsrs_fuzz_load_balance,
     compute_fsrs_fuzz_range,
-    compute_sibling_due_range,
     disperse_sibling_group,
     disperse_siblings_in_db,
     find_max_min_gap_and_arrangement,
@@ -2346,5 +2336,347 @@ def test_fire_penalty_repair_question_correct_preserves_when_still_wrong_and_rev
     assert math.isclose(flipped_ok.repetition_states["kp_hi"].stability, s_before, rel_tol=1e-6)
     assert math.isclose(flipped_ok.repetition_states["kp_hi"].next_review_at, due_before, rel_tol=1e-6)
     assert flipped_ok.review_decay_warnings.get("kp_hi", 0) == 0
+
+
+def test_scheduler_acl_fail_closed_and_minimal_notebook_schema() -> None:
+    """Regression: _fetch_eligible_review_cards fails closed when notebook_entries is missing
+    or lacks material_id, and supports minimal (id, material_id) schemas without crashing."""
+    base_dt = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)  # Monday
+    now_ts = base_dt.timestamp()
+    sat_due = (base_dt + timedelta(days=5)).timestamp()  # Saturday
+    last_rev = (base_dt - timedelta(days=15)).timestamp()
+
+    # 1. Missing notebook_entries table -> fail-closed under any non-None allowed_material_ids
+    conn_no_nb = sqlite3.connect(":memory:")
+    conn_no_nb.execute(
+        "CREATE TABLE practice_review_state ("
+        "entry_id INTEGER PRIMARY KEY, due_at REAL, interval_days REAL, stability REAL, "
+        "difficulty REAL, card_state TEXT, review_count INTEGER, last_review_at REAL, version INTEGER)"
+    )
+    conn_no_nb.execute(
+        "INSERT INTO practice_review_state VALUES (1, ?, 20.0, 20.0, 5.0, 'review', 3, ?, 1)",
+        (sat_due, last_rev),
+    )
+    conn_no_nb.execute(
+        "INSERT INTO practice_review_state VALUES (2, ?, 20.0, 20.0, 5.0, 'review', 3, ?, 1)",
+        (sat_due, last_rev),
+    )
+    disp_closed = disperse_siblings_in_db(
+        conn_no_nb,
+        now=now_ts,
+        sibling_groups={"g1": [1, 2]},
+        allowed_material_ids={"mat_A"},
+    )
+    assert disp_closed["cards_evaluated"] == 0
+    assert disp_closed["groups_processed"] == 0
+    assert disp_closed["moved_count"] == 0
+
+    ed_closed = apply_easy_days_in_db(
+        conn_no_nb,
+        easy_days_weights=[1, 1, 1, 1, 1, 0.0, 0.0],
+        now=now_ts,
+        allowed_material_ids={"mat_A"},
+    )
+    assert ed_closed["evaluated_count"] == 0
+    assert ed_closed["rescheduled_count"] == 0
+
+    brk_closed = schedule_break_in_db(
+        conn_no_nb,
+        break_days=2,
+        spread_days=4,
+        break_start_date=date(2026, 6, 6),
+        now=now_ts,
+        allowed_material_ids=set(),
+    )
+    assert brk_closed["total_break_cards"] == 0
+    assert brk_closed["migrated_count"] == 0
+    # Unrestricted (allowed_material_ids=None) still sees the cards
+    disp_open = disperse_siblings_in_db(
+        conn_no_nb,
+        now=now_ts,
+        sibling_groups={"g1": [1, 2]},
+        dry_run=True,
+        allowed_material_ids=None,
+    )
+    assert disp_open["cards_evaluated"] == 2
+    conn_no_nb.close()
+
+    # 2. notebook_entries exists WITHOUT material_id column -> fail-closed
+    conn_no_mat = sqlite3.connect(":memory:")
+    conn_no_mat.execute("CREATE TABLE notebook_entries (id INTEGER PRIMARY KEY, question TEXT)")
+    conn_no_mat.execute(
+        "CREATE TABLE practice_review_state ("
+        "entry_id INTEGER PRIMARY KEY, due_at REAL, interval_days REAL, stability REAL, "
+        "difficulty REAL, card_state TEXT, review_count INTEGER, last_review_at REAL, version INTEGER)"
+    )
+    conn_no_mat.execute("INSERT INTO notebook_entries VALUES (1, 'Q1')")
+    conn_no_mat.execute("INSERT INTO notebook_entries VALUES (2, 'Q2')")
+    conn_no_mat.execute(
+        "INSERT INTO practice_review_state VALUES (1, ?, 20.0, 20.0, 5.0, 'review', 3, ?, 1)",
+        (sat_due, last_rev),
+    )
+    conn_no_mat.execute(
+        "INSERT INTO practice_review_state VALUES (2, ?, 20.0, 20.0, 5.0, 'review', 3, ?, 1)",
+        (sat_due, last_rev),
+    )
+    assert (
+        apply_easy_days_in_db(
+            conn_no_mat,
+            easy_days_weights=[1, 1, 1, 1, 1, 0.0, 0.0],
+            now=now_ts,
+            allowed_material_ids={"mat_A"},
+        )["evaluated_count"]
+        == 0
+    )
+    assert (
+        disperse_siblings_in_db(
+            conn_no_mat,
+            now=now_ts,
+            sibling_groups={"g1": [1, 2]},
+            allowed_material_ids=set(),
+        )["cards_evaluated"]
+        == 0
+    )
+    conn_no_mat.close()
+
+    # 3. Minimal notebook_entries (id, material_id) without origin_type/origin_ref
+    #    must filter accurately without sqlite3.OperationalError
+    for extra_col_ddl, extra_val_sql in (
+        ("", ""),
+        (", origin_type TEXT", ", 'reading'"),
+    ):
+        conn_min = sqlite3.connect(":memory:")
+        conn_min.execute(
+            f"CREATE TABLE notebook_entries (id INTEGER PRIMARY KEY, material_id TEXT{extra_col_ddl})"
+        )
+        conn_min.execute(
+            "CREATE TABLE practice_review_state ("
+            "entry_id INTEGER PRIMARY KEY, due_at REAL, interval_days REAL, stability REAL, "
+            "difficulty REAL, card_state TEXT, review_count INTEGER, last_review_at REAL, version INTEGER)"
+        )
+        # Entries: 1,2 -> mat_A; 3,4 -> mat_B; 5 -> unbound (''); 6 -> orphaned (not in notebook_entries)
+        for eid, mid in ((1, "mat_A"), (2, "mat_A"), (3, "mat_B"), (4, "mat_B"), (5, "")):
+            conn_min.execute(
+                f"INSERT INTO notebook_entries VALUES ({eid}, '{mid}'{extra_val_sql})"
+            )
+        for eid in range(1, 7):
+            conn_min.execute(
+                "INSERT INTO practice_review_state VALUES (?, ?, 20.0, 20.0, 5.0, 'review', 3, ?, 1)",
+                (eid, sat_due, last_rev),
+            )
+
+        ed_a = apply_easy_days_in_db(
+            conn_min,
+            easy_days_weights=[1, 1, 1, 1, 1, 0.0, 0.0],
+            now=now_ts,
+            dry_run=True,
+            allowed_material_ids={"mat_A"},
+        )
+        assert ed_a["evaluated_count"] == 3  # entries 1, 2 (mat_A) + 5 (unbound)
+        assert set(ed_a["assignments"].keys()) == {1, 2, 5}
+
+        ed_empty = apply_easy_days_in_db(
+            conn_min,
+            easy_days_weights=[1, 1, 1, 1, 1, 0.0, 0.0],
+            now=now_ts,
+            dry_run=True,
+            allowed_material_ids=set(),
+        )
+        assert ed_empty["evaluated_count"] == 1  # only unbound entry 5
+        assert set(ed_empty["assignments"].keys()) == {5}
+
+        disp_a = disperse_siblings_in_db(
+            conn_min,
+            now=now_ts,
+            sibling_groups={"g_a": [1, 2], "g_b": [3, 4], "g_orphan": [5, 6]},
+            allowed_material_ids={"mat_A"},
+        )
+        assert disp_a["groups_processed"] == 1
+        assert disp_a["cards_evaluated"] == 2
+        assert list(disp_a["groups"].keys()) == ["g_a"]
+        # mat_B & orphan rows untouched in DB
+        untouched = conn_min.execute(
+            "SELECT entry_id, due_at FROM practice_review_state WHERE entry_id IN (3, 4, 6)"
+        ).fetchall()
+        assert all(row[1] == sat_due for row in untouched)
+
+        brk_a = schedule_break_in_db(
+            conn_min,
+            break_days=2,
+            spread_days=4,
+            break_start_date=date(2026, 6, 6),
+            now=now_ts,
+            dry_run=True,
+            allowed_material_ids={"mat_A"},
+        )
+        assert set(brk_a["assignments"].keys()).issubset({1, 2, 5})
+        assert not (set(brk_a["assignments"].keys()) & {3, 4, 6})
+        conn_min.close()
+
+
+def test_hard_misuse_minimal_notebook_schema_acl_and_fail_closed() -> None:
+    """Regression: detect_hard_misuse_drift & remedy_hard_misuse_range work on minimal
+    notebook_entries (id, material_id) without origin_type/origin_ref and fail closed
+    when notebook_entries lacks material_id or is absent."""
+    now_ts = 1_760_000_000.0
+
+    # 1. Minimal notebook_entries (id, material_id) without origin_type/origin_ref
+    for extra_col_ddl, extra_val_sql in (
+        ("", ""),
+        (", origin_type TEXT", ", 'reading'"),
+    ):
+        conn = sqlite3.connect(":memory:")
+        conn.execute(
+            f"CREATE TABLE notebook_entries (id INTEGER PRIMARY KEY, material_id TEXT{extra_col_ddl})"
+        )
+        conn.execute(
+            "CREATE TABLE practice_review_events ("
+            "request_id TEXT PRIMARY KEY, entry_id INTEGER, rating TEXT, reviewed_at REAL, "
+            "outcome_json TEXT, hint_level_used INTEGER, answer_revealed INTEGER, undone_at REAL, is_cram INTEGER)"
+        )
+        conn.execute(f"INSERT INTO notebook_entries VALUES (1, 'mat_A'{extra_val_sql})")
+        conn.execute(f"INSERT INTO notebook_entries VALUES (2, 'mat_B'{extra_val_sql})")
+        conn.execute(f"INSERT INTO notebook_entries VALUES (3, ''{extra_val_sql})")
+        # 20 hard-misuse events on mat_A (entry 1), 20 on mat_B (entry 2), 2 unbound (entry 3), 5 orphaned (entry 99)
+        idx = 0
+        for eid, n_ev in ((1, 20), (2, 20), (3, 2), (99, 5)):
+            for j in range(n_ev):
+                idx += 1
+                is_hard = j < max(1, n_ev // 2)
+                rating = "hard" if is_hard else "good"
+                outcome = json.dumps({"rating": rating, "correct": not is_hard})
+                conn.execute(
+                    "INSERT INTO practice_review_events VALUES (?, ?, ?, ?, ?, 0, 0, NULL, 0)",
+                    (f"req_{idx}", eid, rating, now_ts - (100 - idx) * 3600.0, outcome),
+                )
+
+        drift_a = detect_hard_misuse_drift(conn, min_reviews=10, allowed_material_ids={"mat_A"})
+        assert drift_a["total_reviews"] == 22  # 20 mat_A + 2 unbound; excludes 20 mat_B & 5 orphans
+        assert drift_a["detected"] is True
+
+        drift_empty = detect_hard_misuse_drift(conn, min_reviews=10, allowed_material_ids=set())
+        assert drift_empty["total_reviews"] == 2  # only unbound entry 3
+
+        rem_a = remedy_hard_misuse_range(
+            conn,
+            start_ts=now_ts - 200 * 3600.0,
+            end_ts=now_ts,
+            allowed_material_ids={"mat_A"},
+        )
+        assert rem_a["affected_event_count"] == 11  # 10 mat_A + 1 unbound
+        assert set(rem_a["affected_entry_ids"]) == {1, 3}
+        # mat_B & orphan hard rows strictly untouched
+        mat_b_hard = conn.execute(
+            "SELECT COUNT(*) FROM practice_review_events WHERE entry_id = 2 AND rating = 'hard'"
+        ).fetchone()[0]
+        orphan_hard = conn.execute(
+            "SELECT COUNT(*) FROM practice_review_events WHERE entry_id = 99 AND rating = 'hard'"
+        ).fetchone()[0]
+        assert mat_b_hard == 10
+        assert orphan_hard == 2
+
+        undone = undo_hard_misuse_remedy(conn, rem_a["batch_id"])
+        assert undone["ok"] is True and undone["restored_event_count"] == 11
+        conn.close()
+
+    # 2. notebook_entries exists WITHOUT material_id -> fail closed (0 events, 0 mutations)
+    conn_nomat = sqlite3.connect(":memory:")
+    conn_nomat.execute("CREATE TABLE notebook_entries (id INTEGER PRIMARY KEY, question TEXT)")
+    conn_nomat.execute(
+        "CREATE TABLE practice_review_events ("
+        "request_id TEXT PRIMARY KEY, entry_id INTEGER, rating TEXT, reviewed_at REAL, "
+        "outcome_json TEXT, hint_level_used INTEGER, answer_revealed INTEGER, undone_at REAL, is_cram INTEGER)"
+    )
+    conn_nomat.execute("INSERT INTO notebook_entries VALUES (1, 'Q1')")
+    for i in range(15):
+        conn_nomat.execute(
+            "INSERT INTO practice_review_events VALUES (?, 1, 'hard', ?, '{\"correct\": false}', 0, 0, NULL, 0)",
+            (f"r_{i}", now_ts - (20 - i) * DAY),
+        )
+    drift_closed = detect_hard_misuse_drift(conn_nomat, min_reviews=5, allowed_material_ids={"mat_A"})
+    assert drift_closed["total_reviews"] == 0 and drift_closed["detected"] is False
+    rem_closed = remedy_hard_misuse_range(
+        conn_nomat, start_ts=now_ts - 30 * DAY, end_ts=now_ts, allowed_material_ids={"mat_A"}
+    )
+    assert rem_closed["affected_event_count"] == 0
+    assert (
+        conn_nomat.execute(
+            "SELECT COUNT(*) FROM practice_review_events WHERE rating = 'hard'"
+        ).fetchone()[0]
+        == 15
+    )
+    conn_nomat.close()
+
+    # 3. Missing notebook_entries table -> fail closed under non-None allowed_material_ids
+    conn_nonb = sqlite3.connect(":memory:")
+    conn_nonb.execute(
+        "CREATE TABLE practice_review_events ("
+        "request_id TEXT PRIMARY KEY, entry_id INTEGER, rating TEXT, reviewed_at REAL, "
+        "outcome_json TEXT, hint_level_used INTEGER, answer_revealed INTEGER, undone_at REAL, is_cram INTEGER)"
+    )
+    conn_nonb.execute(
+        "INSERT INTO practice_review_events VALUES ('r1', 1, 'hard', ?, '{\"correct\": false}', 0, 0, NULL, 0)",
+        (now_ts - DAY,),
+    )
+    assert detect_hard_misuse_drift(conn_nonb, min_reviews=1, allowed_material_ids={"mat_A"})["total_reviews"] == 0
+    assert (
+        remedy_hard_misuse_range(
+            conn_nonb, start_ts=now_ts - 2 * DAY, end_ts=now_ts, allowed_material_ids=set()
+        )["affected_event_count"]
+        == 0
+    )
+    conn_nonb.close()
+
+
+def test_plan_easy_days_schedule_deduplicates_card_ids() -> None:
+    """Regression: duplicate entry_id / card_id items must not be double-counted in
+    evaluated_count, daily histograms, or rescheduled_count."""
+    base_dt = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)  # Monday
+    now_ts = base_dt.timestamp()
+    sat_due = (base_dt + timedelta(days=5)).timestamp()  # Saturday
+    last_rev = (base_dt - timedelta(days=15)).timestamp()
+
+    # 1. Two identical movable entry_id cards
+    dup_card = {
+        "entry_id": 101,
+        "due_at": sat_due,
+        "last_review_at": last_rev,
+        "interval_days": 20.0,
+        "stability": 20.0,
+    }
+    plan = plan_easy_days_schedule(
+        [dup_card, dict(dup_card)],
+        easy_days_weights=[1, 1, 1, 1, 1, 0.0, 0.0],
+        now=now_ts,
+        timezone="UTC",
+    )
+    assert plan["evaluated_count"] == 1
+    assert len(plan["assignments"]) == 1
+    assert sum(plan["before_per_day"].values()) == 1
+    assert sum(plan["after_per_day"].values()) == 1
+    assert plan["before_easy_day_total"] == 1
+    assert plan["after_easy_day_total"] == 0
+    assert plan["rescheduled_count"] == 1
+
+    # 2. Duplicate card_id with entry_id=None + falsy entry_id=0 + distinct card_id
+    cards = [
+        {"entry_id": None, "card_id": "c_dup", "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0},
+        {"entry_id": None, "card_id": "c_dup", "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0},
+        {"entry_id": None, "card_id": "c_other", "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0},
+        {"entry_id": 0, "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0},
+        {"entry_id": 0, "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0},
+    ]
+    plan2 = plan_easy_days_schedule(
+        cards,
+        easy_days_weights=[1, 1, 1, 1, 1, 0.0, 0.0],
+        now=now_ts,
+        timezone="UTC",
+    )
+    assert plan2["evaluated_count"] == 3
+    assert set(plan2["assignments"].keys()) == {"c_dup", "c_other", 0}
+    assert sum(plan2["before_per_day"].values()) == 3
+    assert sum(plan2["after_per_day"].values()) == 3
+    assert plan2["rescheduled_count"] == 3
+
 
 

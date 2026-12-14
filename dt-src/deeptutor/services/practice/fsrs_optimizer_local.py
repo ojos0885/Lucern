@@ -57,6 +57,45 @@ _WEIGHT_CACHE: dict[str, tuple[float, tuple[int, int], tuple[float, ...] | None]
 _PROFILE_META_CACHE: dict[str, tuple[float, tuple[int, int], dict[str, Any]]] = {}
 
 
+def _notebook_entry_acl_clause(
+    nb_cols: set[str],
+    allowed_material_ids: set[str] | frozenset[str] | None,
+    *,
+    alias: str = "n",
+    leading_and: bool = True,
+) -> tuple[str, list[str]]:
+    """Build a fail-closed, schema-adaptive ACL SQL predicate for ``notebook_entries``.
+
+    Returns ``("", [])`` when unrestricted, fails closed (``1=0``) when ``notebook_entries``
+    lacks ``id`` or ``material_id``, delegates to :func:`notebook_entry_acl_sql` when
+    ``origin_type`` and ``origin_ref`` exist, and falls back to direct ``material_id``
+    filtering on minimal schemas without referencing missing columns.
+    """
+    if allowed_material_ids is None:
+        return "", []
+    if alias and (not alias.isascii() or not alias.isidentifier()):
+        raise ValueError("Expected a simple SQL table alias")
+    prefix = " AND " if leading_and else ""
+    if "id" not in nb_cols or "material_id" not in nb_cols:
+        return f"{prefix}1=0", []
+    if "origin_type" in nb_cols and "origin_ref" in nb_cols:
+        from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
+
+        return notebook_entry_acl_sql(
+            allowed_material_ids, alias=alias, leading_and=leading_and
+        )
+    p = f"{alias}." if alias else ""
+    eff = f"TRIM(COALESCE({p}material_id, ''))"
+    id_guard = f"{p}id IS NOT NULL AND "
+    if allowed_material_ids:
+        ph = ",".join("?" for _ in allowed_material_ids)
+        return (
+            f"{prefix}{id_guard}({eff} = '' OR {eff} IN ({ph}))",
+            sorted(allowed_material_ids),
+        )
+    return f"{prefix}{id_guard}{eff} = ''", []
+
+
 def ensure_personalized_fsrs_table(conn: sqlite3.Connection) -> None:
     conn.executescript(
         """
@@ -190,9 +229,14 @@ def _extract_clean_sequences_by_key(
         is not None
     )
     if allowed_material_ids is not None and has_nb:
-        from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
-
-        acl_sql, acl_params = notebook_entry_acl_sql(allowed_material_ids, alias="n")
+        nb_cols = {
+            str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+        }
+        if "id" not in nb_cols or "material_id" not in nb_cols:
+            return ({}, 0)
+        acl_sql, acl_params = _notebook_entry_acl_clause(
+            nb_cols, allowed_material_ids, alias="n", leading_and=True
+        )
         rows = conn.execute(
             f"""
             SELECT e.entry_id, e.rating, e.reviewed_at, e.outcome_json, e.hint_level_used, e.answer_revealed
@@ -1552,16 +1596,24 @@ def detect_hard_misuse_drift(
                 params.append(end_ts)
 
             join_sql = ""
-            if allowed_material_ids is not None and has_nb:
-                from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
-
-                acl_sql, acl_params = notebook_entry_acl_sql(allowed_material_ids, alias="n")
-                join_sql = " LEFT JOIN notebook_entries n ON n.id = e.entry_id"
-                if acl_sql:
-                    where_parts.append(f"1=1 {acl_sql}")
-                    params.extend(acl_params)
-            elif allowed_material_ids is not None:
-                where_parts.append("1=0")
+            if allowed_material_ids is not None:
+                if has_nb:
+                    nb_cols = {
+                        str(r[1])
+                        for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+                    }
+                    if "id" in nb_cols and "material_id" in nb_cols:
+                        acl_sql, acl_params = _notebook_entry_acl_clause(
+                            nb_cols, allowed_material_ids, alias="n", leading_and=False
+                        )
+                        join_sql = " LEFT JOIN notebook_entries n ON n.id = e.entry_id"
+                        if acl_sql:
+                            where_parts.append(acl_sql)
+                            params.extend(acl_params)
+                    else:
+                        where_parts.append("1=0")
+                else:
+                    where_parts.append("1=0")
 
             sel_outcome = "e.outcome_json" if "outcome_json" in ev_cols else "'{}' AS outcome_json"
             sel_hint = "e.hint_level_used" if "hint_level_used" in ev_cols else "0 AS hint_level_used"
@@ -1751,16 +1803,24 @@ def remedy_hard_misuse_range(
                 if "is_cram" in ev_cols:
                     where_parts.append("COALESCE(e.is_cram, 0) = 0")
                 join_sql = ""
-                if allowed_material_ids is not None and has_nb:
-                    from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
-
-                    acl_sql, acl_params = notebook_entry_acl_sql(allowed_material_ids, alias="n")
-                    join_sql = " LEFT JOIN notebook_entries n ON n.id = e.entry_id"
-                    if acl_sql:
-                        where_parts.append(f"1=1 {acl_sql}")
-                        params.extend(acl_params)
-                elif allowed_material_ids is not None:
-                    where_parts.append("1=0")
+                if allowed_material_ids is not None:
+                    if has_nb:
+                        nb_cols = {
+                            str(r[1])
+                            for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+                        }
+                        if "id" in nb_cols and "material_id" in nb_cols:
+                            acl_sql, acl_params = _notebook_entry_acl_clause(
+                                nb_cols, allowed_material_ids, alias="n", leading_and=False
+                            )
+                            join_sql = " LEFT JOIN notebook_entries n ON n.id = e.entry_id"
+                            if acl_sql:
+                                where_parts.append(acl_sql)
+                                params.extend(acl_params)
+                        else:
+                            where_parts.append("1=0")
+                    else:
+                        where_parts.append("1=0")
 
                 sel_outcome = "e.outcome_json" if "outcome_json" in ev_cols else "NULL AS outcome_json"
                 raw_ev = conn.execute(

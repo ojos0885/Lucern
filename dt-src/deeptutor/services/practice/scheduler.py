@@ -1708,7 +1708,7 @@ def disperse_sibling_group(
     cards_by_id: dict[Any, Mapping[str, Any]] = {}
 
     for idx, card in enumerate(cards):
-        cid = card.get("entry_id", card.get("card_id", idx))
+        cid = _card_identity(card, idx)
         if cid in cards_by_id:
             continue
         due_range, last_rev_ord, cur_due_ord = compute_sibling_due_range(
@@ -1852,6 +1852,56 @@ def _apply_review_state_due_updates(
     return applied
 
 
+def _card_identity(card: Mapping[str, Any], fallback_idx: int) -> Any:
+    """Resolve a stable card identity preferring non-None ``entry_id``, then ``card_id``, else index."""
+    cid = card.get("entry_id")
+    if cid is not None:
+        return cid
+    cid = card.get("card_id")
+    if cid is not None:
+        return cid
+    return fallback_idx
+
+
+def _notebook_entry_acl_clause(
+    n_cols: set[str],
+    allowed_material_ids: set[str] | frozenset[str] | None,
+    *,
+    alias: str = "n",
+    leading_and: bool = True,
+) -> tuple[str, list[str]]:
+    """Build a fail-closed, schema-adaptive ACL SQL predicate for ``notebook_entries``.
+
+    Returns ``("", [])`` when unrestricted, fails closed (``1=0``) when ``notebook_entries``
+    lacks ``id`` or ``material_id``, delegates to :func:`notebook_entry_acl_sql` when
+    ``origin_type`` and ``origin_ref`` exist, and falls back to direct ``material_id``
+    filtering on minimal schemas without referencing missing columns.
+    """
+    if allowed_material_ids is None:
+        return "", []
+    if alias and (not alias.isascii() or not alias.isidentifier()):
+        raise ValueError("Expected a simple SQL table alias")
+    prefix = " AND " if leading_and else ""
+    if "id" not in n_cols or "material_id" not in n_cols:
+        return f"{prefix}1=0", []
+    if "origin_type" in n_cols and "origin_ref" in n_cols:
+        from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
+
+        return notebook_entry_acl_sql(
+            allowed_material_ids, alias=alias, leading_and=leading_and
+        )
+    p = f"{alias}." if alias else ""
+    eff = f"TRIM(COALESCE({p}material_id, ''))"
+    id_guard = f"{p}id IS NOT NULL AND "
+    if allowed_material_ids:
+        ph = ",".join("?" for _ in allowed_material_ids)
+        return (
+            f"{prefix}{id_guard}({eff} = '' OR {eff} IN ({ph}))",
+            sorted(allowed_material_ids),
+        )
+    return f"{prefix}{id_guard}{eff} = ''", []
+
+
 def _fetch_eligible_review_cards(
     conn: sqlite3.Connection,
     *,
@@ -1870,6 +1920,8 @@ def _fetch_eligible_review_cards(
         ).fetchone()
         is not None
     )
+    if allowed_material_ids is not None and not has_ne:
+        return []
     has_sess = (
         conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'"
@@ -1908,6 +1960,10 @@ def _fetch_eligible_review_cards(
     params: list[Any] = []
     if has_ne:
         n_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()}
+        if allowed_material_ids is not None and (
+            "id" not in n_cols or "material_id" not in n_cols
+        ):
+            return []
         for col in (
             "origin_type",
             "origin_ref",
@@ -1929,12 +1985,12 @@ def _fetch_eligible_review_cards(
         if has_sess and "session_id" in n_cols:
             join_sql += " LEFT JOIN sessions s ON s.id = n.session_id"
             where_parts.append("(n.session_id IS NULL OR s.deleted_at IS NULL)")
-        if allowed_material_ids is not None and "material_id" in n_cols:
-            from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
-
-            acl_sql, acl_params = notebook_entry_acl_sql(allowed_material_ids, alias="n")
+        if allowed_material_ids is not None:
+            acl_sql, acl_params = _notebook_entry_acl_clause(
+                n_cols, allowed_material_ids, alias="n", leading_and=False
+            )
             if acl_sql:
-                where_parts.append(f"1=1 {acl_sql}")
+                where_parts.append(acl_sql)
                 params.extend(acl_params)
     else:
         for col in (
@@ -2132,11 +2188,15 @@ def plan_easy_days_schedule(
     horizon_before_by_ord: dict[int, int] = defaultdict(int)
     horizon_after_by_ord: dict[int, int] = defaultdict(int)
     candidate_records: list[tuple[int, int, Any, Mapping[str, Any], tuple[int, int], int, int]] = []
+    seen_cids: set[Any] = set()
 
     for idx, card in enumerate(cards):
         if card.get("suspended"):
             continue
-        cid = card.get("entry_id", card.get("card_id", idx))
+        cid = _card_identity(card, idx)
+        if cid in seen_cids:
+            continue
+        seen_cids.add(cid)
         due_range, last_rev_ord, cur_due_ord = compute_sibling_due_range(
             card,
             today_ord=today_ord,
@@ -2491,7 +2551,7 @@ def plan_schedule_break(
     for idx, card in enumerate(cards):
         if card.get("suspended"):
             continue
-        cid = card.get("entry_id", card.get("card_id", idx))
+        cid = _card_identity(card, idx)
         if cid in seen_cids:
             continue
         seen_cids.add(cid)
