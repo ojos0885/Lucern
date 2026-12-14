@@ -723,3 +723,134 @@ async def test_turn_runtime_stage2_page_lookup_bypasses_stage1_spoiler_gate(
     assert "第 12 页给出的定义是：该方程的最终答案是 $x = 2$ 与 $x = 3$。" in live_text
     assert done_ev is not None
     assert "turn_guard" not in done_ev["metadata"] or not done_ev["metadata"]["turn_guard"].get("leaked")
+
+
+@pytest.mark.asyncio
+async def test_feynman_invite_suppresses_conflicting_full_lecture_prompts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Task 4 regression: feynman_invite must not mix warm-up invite with full-lecture deltas/routes/cards."""
+    from deeptutor.services.cognition.memory_prompt import tokens
+    from deeptutor.services.cognition.microcard_gating import resolve_microcards_gate
+    from deeptutor.services.cognition.pedagogy_policy import compile_tail_anchor_compact
+
+    # 1. Policy helpers suppress turn_delta & emit bounded feynman_invite anchor
+    assert (
+        compile_turn_delta(
+            language="zh",
+            mastery_level="novice",
+            pace_delta=2,
+            pedagogy_stage="feynman_invite",
+        )
+        == ""
+    )
+    zh_anchor = compile_tail_anchor_compact(
+        band="undergrad_exam", language="zh", pedagogy_stage="feynman_invite"
+    )
+    en_anchor = compile_tail_anchor_compact(
+        band="undergrad_exam", language="en", pedagogy_stage="feynman_invite"
+    )
+    assert "stage=feynman_invite" in zh_anchor and "禁详讲" in zh_anchor
+    assert "stage=feynman_invite" in en_anchor and "stop after asking" in en_anchor
+    assert tokens(zh_anchor) <= 40
+    assert tokens(en_anchor) <= 40
+
+    # 2. Microcards gate disables optional lucern-card blocks during feynman_invite
+    mc_dec = resolve_microcards_gate(
+        UnifiedContext(
+            session_id="fi_mc",
+            user_message="请直观解释为什么傅里叶变换能把卷积变成乘积？",
+            metadata={"pedagogy_stage": "feynman_invite"},
+        ),
+        binding="gemini",
+        model="gemini-4-neon",
+    )
+    assert mc_dec.enabled is False
+    assert mc_dec.reason == "disabled_feynman_invite"
+
+    # 3. End-to-end executor snapshot check during a live feynman_invite turn
+    monkeypatch.setenv("DEEPTUTOR_DATA_DIR", str(tmp_path / "fi_data"))
+    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "fi_home"))
+    cle.set_pedagogy_mode("auto")
+    store = SQLiteSessionStore(tmp_path / "feynman_invite_prompt.db")
+    captured_meta: list[dict] = []
+
+    class _CaptureOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            captured_meta.append(dict(context.metadata or {}))
+            yield StreamEvent(
+                type=StreamEventType.CONTENT,
+                content="先不急着上公式，想象把一段信号拆成不同频率的波：你直觉里为什么时域叠在一起，到了频域就变成各自相乘了？想让我直接讲也随时说。",
+                source="chat",
+                stage="answering",
+                metadata={"call_kind": "llm_final_response"},
+            )
+            yield StreamEvent(
+                type=StreamEventType.DONE,
+                source=context.active_capability,
+                metadata={},
+            )
+
+    class _FakeContextBuilder:
+        def __init__(self, *_args, **_kwargs) -> None:
+            pass
+
+        async def build(self, **_kwargs):
+            return SimpleNamespace(
+                conversation_history=[],
+                conversation_summary="",
+                context_text="",
+                token_count=0,
+                budget=0,
+            )
+
+    async def _noop_async(*_a, **_kw) -> None:
+        return None
+
+    monkeypatch.setattr(
+        "deeptutor.services.config.runtime_settings.load_system_settings",
+        lambda: {"capability_routing_enabled": False},
+    )
+    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr(
+        "deeptutor.services.session.context_builder.ContextBuilder", _FakeContextBuilder
+    )
+    monkeypatch.setattr(
+        "deeptutor.runtime.orchestrator.ChatOrchestrator", _CaptureOrchestrator
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.memory.get_memory_store",
+        lambda: SimpleNamespace(read_l3_concat=lambda _refs, *, mission: "", emit=_noop_async),
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.persona.get_persona_service",
+        lambda: SimpleNamespace(load_for_context=lambda _name: ""),
+    )
+    monkeypatch.setattr(TurnRuntimeManager, "_maybe_generate_session_title", _noop_async)
+
+    runtime = TurnRuntimeManager(store)
+    _session, turn = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": "请直观解释一下为什么傅里叶变换可以把卷积变成乘积？",
+            "capability": "chat",
+            "tools": [],
+            "knowledge_bases": [],
+            "attachments": [],
+            "language": "zh",
+        }
+    )
+    async for _ev in runtime.subscribe_turn(turn["id"], after_seq=0):
+        pass
+
+    assert len(captured_meta) == 1
+    meta = captured_meta[0]
+    assert meta["pedagogy_stage"] == "feynman_invite"
+    snapshot = str(meta.get("turn_pedagogy_snapshot") or "")
+    assert "问完即止" in snapshot
+    assert "严禁在提问后继续展开完整推导" in snapshot
+    assert "直接讲" in snapshot
+    # Conflicting full-explanation / delta / STEM derivation prompts must be absent
+    assert "[DELTA:" not in snapshot
+    assert "首段直给结论" not in snapshot
+    assert "【费曼热身诱导" not in snapshot

@@ -570,6 +570,7 @@ async def native_kb_files(resource, action, arguments):
                     end_page=stop,
                     include_page_images=True,
                     vision_supported=True,
+                    prefer_compact_jpeg=True,
                 )
                 image_pages = info["attached_page_images"]
 

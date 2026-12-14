@@ -466,3 +466,132 @@ def test_watchdog_16k_ascii_orphan_holdback_and_loop_host_usage_none() -> None:
     with pytest.raises(LLMReasoningBudgetExhausted) as exc_info:
         asyncio.run(host.raise_reasoning_budget())
     assert exc_info.value.diagnostics["usage"] == {}
+
+
+def test_inline_think_filter_disable_orphan_holdback_and_agent_loop_streaming_ttft() -> None:
+    """Task 1 regression: native-channel cloud/local reasoning models stream visible tokens immediately."""
+    from deeptutor.runtime.agentic.think_stream import InlineThinkFilter
+
+    # 1. InlineThinkFilter.disable_orphan_holdback releases buffered content immediately,
+    # while respecting partial-tag holdback and preserving orphan </think> recovery when not disabled.
+    flt = InlineThinkFilter(orphan_close_holdback=24_000)
+    assert flt.feed("First chunk ") == []
+    assert flt.feed("with trailing <thi") == []
+    released = flt.disable_orphan_holdback()
+    assert released == [("content", "First chunk with trailing ")]
+    # Subsequent chunks stream immediately without waiting for EOF.
+    assert flt.feed("nk>secret</think>Visible") == [
+        ("thinking", "secret"),
+        ("content", "Visible"),
+    ]
+    assert flt.flush() == []
+
+    # When already inside an explicit <think> block with a buffered partial tag,
+    # disable_orphan_holdback must NOT leak thinking as content.
+    flt_in = InlineThinkFilter(orphan_close_holdback=24_000)
+    assert flt_in.feed("<think>private</thi") == [("thinking", "private")]
+    assert flt_in.disable_orphan_holdback() == []
+    assert flt_in.feed("nk>Answer") == [("content", "Answer")]
+
+    # When disable_orphan_holdback is NOT called (local Ollama prefill), orphan </think> still recovers.
+    flt_local = InlineThinkFilter(orphan_close_holdback=24_000)
+    assert flt_local.feed("hidden chain of thought") == []
+    assert flt_local.feed("</think>Real answer") == [
+        ("thinking", "hidden chain of thought"),
+        ("content", "Real answer"),
+    ]
+
+    # 2. AgentLoop streams visible chunks immediately (not dumped in 1 EOF chunk) for:
+    # (a) cloud deepseek-ai/DeepSeek-V4.1-Flash with tools
+    # (b) local ollama deepseek-r1:14b when native delta.reasoning_content arrives first
+    for binding, model, base_url in (
+        ("siliconflow", "deepseek-ai/DeepSeek-V4.1-Flash", "https://api.siliconflow.cn/v1"),
+        ("gemini", "gemini-4-neon", "https://generativelanguage.googleapis.com/v1beta"),
+        ("ollama", "deepseek-r1:14b", "http://127.0.0.1:11434/v1"),
+    ):
+        pipeline = _MinimalPipeline(binding=binding, model=model, max_tokens=8192)
+        pipeline.base_url = base_url
+        pipeline.llm_config = SimpleNamespace(
+            binding=binding, model=model, base_url=base_url, wire_api="chat", metadata={}
+        )
+        ctx = UnifiedContext(session_id=f"stream_{binding}", user_message="Explain Euler's formula")
+        bus = StreamBus()
+        content_chars_seen_at_chunk: list[int] = []
+
+        class _ProgressiveStream:
+            def __init__(self) -> None:
+                self._items = [
+                    _make_delta_chunk(reasoning="Plan: state Euler's identity cleanly."),
+                    _make_delta_chunk(content="Chunk one. "),
+                    _make_delta_chunk(content="Chunk two. "),
+                    _make_delta_chunk(content="Chunk three.", finish_reason="stop"),
+                ]
+                self._idx = 0
+
+            def __aiter__(self) -> "_ProgressiveStream":
+                return self
+
+            async def __anext__(self) -> Any:
+                # Observe how many visible content chars were ALREADY emitted before yielding next chunk.
+                bus.flush()
+                content_chars_seen_at_chunk.append(
+                    sum(
+                        len(getattr(ev, "content", "") or "")
+                        for ev in bus._history
+                        if getattr(ev, "type", "") == "content"
+                    )
+                )
+                if self._idx >= len(self._items):
+                    raise StopAsyncIteration
+                item = self._items[self._idx]
+                self._idx += 1
+                return item
+
+            async def close(self) -> None:
+                return None
+
+        class _Client:
+            def __init__(self) -> None:
+                self.chat = SimpleNamespace(
+                    completions=SimpleNamespace(create=self._create)
+                )
+
+            async def _create(self, **_kwargs: Any) -> _ProgressiveStream:
+                return _ProgressiveStream()
+
+        loop = AgentLoop(
+            pipeline=pipeline,  # type: ignore[arg-type]
+            context=ctx,
+            stream=bus,
+            client=_Client(),
+            enabled_tools=[],
+            tool_schemas=[
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "rag",
+                        "parameters": {"type": "object", "properties": {}},
+                    },
+                }
+            ],
+        )
+        res = asyncio.run(
+            loop._call_llm(
+                messages=[{"role": "user", "content": "Explain Euler's formula"}],
+                label="Answering",
+                call_kind="agent_loop_round",
+                trace_role="answer",
+                max_tokens=8192,
+                tool_schemas=loop.tool_schemas,
+                defer_visible_output=False,
+            )
+        )
+        assert res.visible_text == "Chunk one. Chunk two. Chunk three."
+        # Before chunk index 2 ("Chunk two. ") was even pulled from the stream,
+        # "Chunk one. " MUST already have been emitted to the live stream bus!
+        assert content_chars_seen_at_chunk[2] >= len("Chunk one. "), (
+            f"Streaming blackout detected for {binding}/{model}: {content_chars_seen_at_chunk}"
+        )
+        assert content_chars_seen_at_chunk[3] >= len("Chunk one. Chunk two. "), (
+            f"Streaming chunks stalled for {binding}/{model}: {content_chars_seen_at_chunk}"
+        )

@@ -1284,6 +1284,8 @@ def _kb_read_pages(
     end_page: int | None = None,
     include_page_images: bool = False,
     vision_supported: bool = False,
+    prefer_compact_jpeg: bool = False,
+    skip_images_if_ocr_cached: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """Read a bounded contiguous range of PDF pages (max 4 pages / 12,000 chars).
 
@@ -1380,14 +1382,31 @@ def _kb_read_pages(
 
     model_message: dict[str, Any] | None = None
     attached_images: list[int] = []
-    if include_page_images and vision_supported:
+    ocr_cache_covers_all = (
+        skip_images_if_ocr_cached
+        and bool(pages_payload)
+        and all(
+            entry.get("text_source") == "vision_ocr_cache"
+            and len(str(entry.get("text") or "").strip()) >= 80
+            and "[图片" not in str(entry.get("text") or "")
+            for entry in pages_payload
+        )
+    )
+    if include_page_images and vision_supported and not ocr_cache_covers_all:
         parts: list[dict[str, Any]] = []
         for entry in pages_payload:
             if len(attached_images) >= KB_READ_PAGES_MAX_IMAGES:
                 break
             pno = int(entry["page"])
             try:
-                rec, img_bytes = page_image(kb_dir, source_path, pno, expected_hash=digest)
+                rec, img_bytes = page_image(
+                    kb_dir,
+                    source_path,
+                    pno,
+                    expected_hash=digest,
+                    allow_hash_cache=True,
+                    prefer_compact_jpeg=prefer_compact_jpeg,
+                )
             except (OSError, ValueError):
                 continue
             parts.append(
@@ -1675,6 +1694,7 @@ class KbFilesTool(_PromptHintsMixin, BaseTool):
                 end_page=raw_end,
                 include_page_images=include_images,
                 vision_supported=vision_supported,
+                prefer_compact_jpeg=True,
             )
 
             attached_visual_set = (

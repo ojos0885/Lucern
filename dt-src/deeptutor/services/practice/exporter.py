@@ -11,6 +11,7 @@ Exports practice / mistake cards without extra third-party runtime dependencies:
 
 from __future__ import annotations
 
+import base64
 import csv
 import hashlib
 import html
@@ -21,9 +22,10 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import struct
 import time
 from typing import Any, Literal
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 import urllib.request
 import zipfile
 
@@ -44,20 +46,526 @@ ExportScope = Literal["mistakes", "due", "all"]
 
 _DISPLAY_MATH_RE = re.compile(r"\$\$([\s\S]+?)\$\$")
 _INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)")
+_LEGACY_ANKI_DISPLAY_TEX_RE = re.compile(r"\[\$\$\]([\s\S]+?)\[/?\$\$\]")
+_LEGACY_ANKI_INLINE_TEX_RE = re.compile(r"\[\$\]([^\n]+?)\[/?\$\]")
+
+_MAX_APKG_IMAGE_BYTES = 5 * 1024 * 1024
+_MAX_APKG_TOTAL_MEDIA_BYTES = 50 * 1024 * 1024
+_MAX_APKG_IMAGE_DIM = 4096
+_MAX_APKG_IMAGE_PIXELS = 16_000_000
+_MAX_APKG_OCCLUSION_BOXES = 24
+_OCCLUSION_OPTION_KEYS = ("__lucern_image_occlusion__", "__tarn_image_occlusion__")
+_ALLOWED_IMAGE_MIME_TO_EXT: dict[str, str] = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/webp": "webp",
+}
+_DATA_IMAGE_URL_RE = re.compile(
+    r"^data:(image/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=\s]+)$",
+    re.IGNORECASE,
+)
+_MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
+_HTML_IMG_RE = re.compile(r"<img\b([^>]*?)/?>", re.IGNORECASE)
+_HTML_ATTR_SRC_RE = re.compile(r"""\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
+_HTML_ATTR_ALT_RE = re.compile(r"""\balt\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
+_LOCAL_ATTACHMENT_URL_RE = re.compile(
+    r"^(?:/api/workspaces/[^/]+)?/files/attachments/([^/?#]+)/([^/?#]+)/([^/?#]+)$"
+)
+
+
+def _normalize_legacy_anki_math(text: str) -> str:
+    if not text:
+        return ""
+    step1 = _LEGACY_ANKI_DISPLAY_TEX_RE.sub(lambda m: f"$${m.group(1).strip()}$$", text)
+    return _LEGACY_ANKI_INLINE_TEX_RE.sub(lambda m: f"${m.group(1).strip()}$", step1)
 
 
 def latex_to_anki_mathjax(text: str) -> str:
-    """Convert Markdown ``$...$`` / ``$$...$$`` delimiters to Anki MathJax ``\\(...\\)`` / ``\\[...\\]``."""
+    """Convert Markdown ``$...$`` / ``$$...$$`` (and legacy ``[$]...[$]``) to Anki MathJax."""
     if not text:
         return ""
-    step1 = _DISPLAY_MATH_RE.sub(lambda m: f"\\[{m.group(1).strip()}\\]", text)
+    norm = _normalize_legacy_anki_math(text)
+    step1 = _DISPLAY_MATH_RE.sub(lambda m: f"\\[{m.group(1).strip()}\\]", norm)
     return _INLINE_MATH_RE.sub(lambda m: f"\\({m.group(1).strip()}\\)", step1)
+
+
+def _detect_image_mime_from_magic(raw: bytes) -> str | None:
+    if len(raw) < 12:
+        return None
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if raw.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _probe_image_dimensions(raw: bytes, mime: str) -> tuple[int, int] | None:
+    """Inspect image dimensions without trusting untrusted metadata; enforce safety bounds."""
+    try:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(raw)) as im:
+            w, h = im.size
+            if w < 1 or h < 1:
+                return None
+            return int(w), int(h)
+    except ImportError:
+        pass
+    except Exception:
+        return None
+
+    # Stdlib header parser fallback when Pillow is unavailable.
+    if mime == "image/png" and len(raw) >= 24 and raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        w, h = struct.unpack(">II", raw[16:24])
+        return (int(w), int(h)) if w > 0 and h > 0 else None
+    if mime == "image/jpeg" and raw.startswith(b"\xff\xd8"):
+        pos = 2
+        n = len(raw)
+        while pos + 4 <= n:
+            if raw[pos] != 0xFF:
+                pos += 1
+                continue
+            while pos < n and raw[pos] == 0xFF:
+                pos += 1
+            if pos >= n:
+                break
+            marker = raw[pos]
+            pos += 1
+            if marker in (0xD8, 0xD9, 0x01) or 0xD0 <= marker <= 0xD7:
+                continue
+            if pos + 2 > n:
+                break
+            seg_len = struct.unpack(">H", raw[pos : pos + 2])[0]
+            if seg_len < 2 or pos + seg_len > n:
+                break
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                if seg_len >= 7:
+                    h, w = struct.unpack(">HH", raw[pos + 3 : pos + 7])
+                    return (int(w), int(h)) if w > 0 and h > 0 else None
+            pos += seg_len
+    return None
+
+
+def _validate_image_bytes(raw: bytes, claimed_mime: str = "") -> tuple[bytes, str] | None:
+    if not raw or len(raw) > _MAX_APKG_IMAGE_BYTES:
+        return None
+    detected = _detect_image_mime_from_magic(raw)
+    if detected is None or detected not in _ALLOWED_IMAGE_MIME_TO_EXT:
+        return None
+    norm_claimed = (claimed_mime or "").strip().lower()
+    if norm_claimed == "image/jpg":
+        norm_claimed = "image/jpeg"
+    if norm_claimed and norm_claimed != detected:
+        return None
+    dims = _probe_image_dimensions(raw, detected)
+    if dims is not None:
+        w, h = dims
+        if w > _MAX_APKG_IMAGE_DIM or h > _MAX_APKG_IMAGE_DIM or (w * h) > _MAX_APKG_IMAGE_PIXELS:
+            return None
+    return raw, detected
+
+
+def _decode_safe_image_data_url(data_url: str) -> tuple[bytes, str] | None:
+    text = str(data_url or "").strip()
+    m = _DATA_IMAGE_URL_RE.match(text)
+    if m is None:
+        return None
+    claimed_mime = m.group(1).lower()
+    b64_payload = re.sub(r"\s+", "", m.group(2))
+    if not b64_payload or len(b64_payload) > ((_MAX_APKG_IMAGE_BYTES * 4) // 3 + 16):
+        return None
+    try:
+        raw = base64.b64decode(b64_payload, validate=True)
+    except Exception:
+        return None
+    return _validate_image_bytes(raw, claimed_mime)
+
+
+def _decode_safe_base64_image(b64_text: str, mime_type: str = "") -> tuple[bytes, str] | None:
+    cleaned = re.sub(r"\s+", "", str(b64_text or "").strip())
+    if not cleaned or len(cleaned) > ((_MAX_APKG_IMAGE_BYTES * 4) // 3 + 16):
+        return None
+    try:
+        raw = base64.b64decode(cleaned, validate=True)
+    except Exception:
+        return None
+    return _validate_image_bytes(raw, mime_type)
+
+
+class _ApkgMediaBundle:
+    """SHA-256 deduplicated offline media registry for Anki ``.apkg`` archives."""
+
+    def __init__(self) -> None:
+        self._by_sha256: dict[str, str] = {}
+        self._media_map: dict[str, str] = {}
+        self._entries: list[tuple[str, bytes]] = []
+        self._total_bytes: int = 0
+
+    def add(self, raw: bytes, ext: str, *, prefix: str = "lucern_media") -> str | None:
+        clean_ext = re.sub(r"[^a-z0-9]", "", (ext or "").lower())
+        if not raw or clean_ext not in {"png", "jpg", "webp", "svg"}:
+            return None
+        if len(raw) > _MAX_APKG_IMAGE_BYTES:
+            return None
+        digest = hashlib.sha256(raw).hexdigest()
+        existing = self._by_sha256.get(digest)
+        if existing is not None:
+            return existing
+        if self._total_bytes + len(raw) > _MAX_APKG_TOTAL_MEDIA_BYTES:
+            logger.warning("APKG media byte budget reached; skipping additional asset")
+            return None
+        slot = str(len(self._entries))
+        filename = f"{prefix}_{digest[:16]}.{clean_ext}"
+        self._by_sha256[digest] = filename
+        self._media_map[slot] = filename
+        self._entries.append((slot, raw))
+        self._total_bytes += len(raw)
+        return filename
+
+    @property
+    def media_json(self) -> str:
+        return json.dumps(self._media_map, ensure_ascii=False, separators=(",", ":"))
+
+    @property
+    def entries(self) -> list[tuple[str, bytes]]:
+        return self._entries
+
+
+def _is_unsafe_external_or_traversal_url(url: str) -> bool:
+    u = str(url or "").strip()
+    if not u:
+        return True
+    low = u.lower()
+    if low.startswith(("http://", "https://", "//", "file:", "ftp:", "javascript:", "vbscript:")):
+        return True
+    if ".." in u or "\\" in u or "\x00" in u:
+        return True
+    return False
+
+
+def _resolve_authorized_answer_image(record: dict[str, Any]) -> tuple[bytes, str] | None:
+    if not isinstance(record, dict):
+        return None
+    data_url = str(record.get("data_url") or "").strip()
+    if data_url:
+        return _decode_safe_image_data_url(data_url)
+    url = str(record.get("url") or "").strip()
+    if url.lower().startswith("data:"):
+        return _decode_safe_image_data_url(url)
+    b64 = str(record.get("base64") or "").strip()
+    if b64:
+        return _decode_safe_base64_image(b64, str(record.get("mime_type") or ""))
+    if not url or _is_unsafe_external_or_traversal_url(url):
+        return None
+    m = _LOCAL_ATTACHMENT_URL_RE.match(url)
+    if m is None:
+        return None
+    sid, aid, fname = (unquote(part) for part in m.groups())
+    if any(".." in part or "/" in part or "\\" in part or "\x00" in part for part in (sid, aid, fname)):
+        return None
+    try:
+        from deeptutor.services.storage.attachment_store import get_attachment_store
+
+        path = get_attachment_store().resolve_path(
+            session_id=sid, attachment_id=aid, filename=fname
+        )
+    except Exception:
+        return None
+    if path is None or not path.is_file() or path.is_symlink():
+        return None
+    try:
+        if path.stat().st_size > _MAX_APKG_IMAGE_BYTES:
+            return None
+        raw = path.read_bytes()
+    except OSError:
+        return None
+    return _validate_image_bytes(raw, str(record.get("mime_type") or ""))
+
+
+def _extract_inline_images_to_bundle(
+    text: str, media_bundle: _ApkgMediaBundle
+) -> tuple[str, list[tuple[str, str]], str]:
+    """Extract safe inline ``data:image/*`` images into *media_bundle*.
+
+    Returns ``(text_with_placeholders, [(filename, alt)], meta_safe_text)``.
+    Remote URLs (``http://``, ``https://``, ``file://``) and path-traversal image
+    targets are strictly rejected and never emitted as live ``<img>`` tags.
+    """
+    if not text:
+        return "", [], ""
+    packed: list[tuple[str, str]] = []
+
+    def _register_data_url(src: str, alt: str) -> str:
+        decoded = _decode_safe_image_data_url(src)
+        if decoded is None:
+            return ""
+        raw, mime = decoded
+        ext = _ALLOWED_IMAGE_MIME_TO_EXT[mime]
+        fname = media_bundle.add(raw, ext, prefix="lucern_img")
+        if fname is None:
+            return ""
+        idx = len(packed)
+        packed.append((fname, alt))
+        return f"\x01APKGIMG{idx}\x01"
+
+    # First replace Markdown inline images: ![alt](src)
+    meta_text = text
+
+    def _md_sub(match: re.Match[str]) -> str:
+        alt = match.group(1) or ""
+        src = (match.group(2) or "").strip()
+        if src.lower().startswith("data:"):
+            return _register_data_url(src, alt)
+        if _is_unsafe_external_or_traversal_url(src):
+            return ""
+        return match.group(0)
+
+    step1 = _MD_IMAGE_RE.sub(_md_sub, text)
+
+    # Next replace HTML <img ... src="data:image/..."> tags (and drop external/unsafe <img> tags)
+    def _html_sub(match: re.Match[str]) -> str:
+        attrs = match.group(1) or ""
+        src_m = _HTML_ATTR_SRC_RE.search(attrs)
+        if src_m is None:
+            return ""
+        src = (src_m.group(1) or src_m.group(2) or src_m.group(3) or "").strip()
+        alt_m = _HTML_ATTR_ALT_RE.search(attrs)
+        alt = (alt_m.group(1) or alt_m.group(2) or "") if alt_m else ""
+        if src.lower().startswith("data:"):
+            return _register_data_url(src, alt)
+        if _is_unsafe_external_or_traversal_url(src):
+            return ""
+        return ""
+
+    step2 = _HTML_IMG_RE.sub(_html_sub, step1)
+
+    # Keep LucernMeta compact and free of raw base64 blobs
+    if packed or "data:image/" in meta_text.lower():
+        meta_text = _MD_IMAGE_RE.sub(
+            lambda m: (
+                f"![{m.group(1)}](media)"
+                if (m.group(2) or "").strip().lower().startswith("data:")
+                else ("" if _is_unsafe_external_or_traversal_url(m.group(2)) else m.group(0))
+            ),
+            meta_text,
+        )
+        meta_text = _HTML_IMG_RE.sub("", meta_text)
+    return step2, packed, meta_text
+
+
+def _render_card_html_with_media(
+    value: Any, media_bundle: _ApkgMediaBundle | None = None
+) -> tuple[str, str]:
+    """Render card text to Anki HTML (MathJax ``\\(...\\)`` / ``\\[...\\]``) and pack inline media."""
+    from deeptutor.notes.anki_export import markdown_to_anki_html
+
+    raw_text = _normalize_legacy_anki_math(str(value or ""))
+    if media_bundle is None:
+        return markdown_to_anki_html(raw_text), raw_text
+    tokenized, packed, meta_text = _extract_inline_images_to_bundle(raw_text, media_bundle)
+    rendered = markdown_to_anki_html(tokenized)
+    if packed:
+        for idx, (fname, alt) in enumerate(packed):
+            safe_alt = html.escape(alt, quote=True) if alt else ""
+            alt_attr = f' alt="{safe_alt}"' if safe_alt else ""
+            tag = f'<img src="{html.escape(fname, quote=True)}"{alt_attr}>'
+            rendered = rendered.replace(f"\x01APKGIMG{idx}\x01", tag)
+    return rendered, meta_text
 
 
 def _html_card_text(value):
     from deeptutor.notes.anki_export import markdown_to_anki_html
 
-    return markdown_to_anki_html(str(value or ""))
+    return markdown_to_anki_html(_normalize_legacy_anki_math(str(value or "")))
+
+
+def _normalize_export_occlusion(raw_occ: Any) -> dict[str, Any] | None:
+    """Validate and normalize an image occlusion payload for safe offline export."""
+    if isinstance(raw_occ, str) and raw_occ.strip():
+        try:
+            raw_occ = json.loads(raw_occ)
+        except ValueError:
+            return None
+    if not isinstance(raw_occ, dict):
+        return None
+    image_data_url = str(raw_occ.get("image_data_url") or "").strip()
+    decoded = _decode_safe_image_data_url(image_data_url)
+    if decoded is None:
+        return None
+    raw_boxes = raw_occ.get("boxes")
+    if not isinstance(raw_boxes, list) or not raw_boxes:
+        return None
+    boxes: list[dict[str, Any]] = []
+    for idx, box in enumerate(raw_boxes[:_MAX_APKG_OCCLUSION_BOXES]):
+        if not isinstance(box, dict):
+            continue
+        try:
+            x0 = max(0.0, min(1.0, float(box.get("x0", 0.0))))
+            y0 = max(0.0, min(1.0, float(box.get("y0", 0.0))))
+            x1 = max(0.0, min(1.0, float(box.get("x1", 0.0))))
+            y1 = max(0.0, min(1.0, float(box.get("y1", 0.0))))
+        except (TypeError, ValueError):
+            continue
+        x0, x1 = sorted((x0, x1))
+        y0, y1 = sorted((y0, y1))
+        if (x1 - x0) < 0.01 or (y1 - y0) < 0.01:
+            continue
+        boxes.append(
+            {
+                "id": str(box.get("id") or f"mask_{idx + 1}")[:40],
+                "x0": round(x0, 4),
+                "y0": round(y0, 4),
+                "x1": round(x1, 4),
+                "y1": round(y1, 4),
+                "label": str(box.get("label") or "").strip()[:120],
+            }
+        )
+    if not boxes:
+        return None
+    mode = str(raw_occ.get("mode") or "hide_all_guess_one").strip()
+    if mode not in {"hide_all_guess_one", "hide_one_guess_one", "hide_all_guess_all"}:
+        mode = "hide_all_guess_one"
+    active_box_id = str(raw_occ.get("active_box_id") or "").strip()[:40]
+    raw_bytes, mime = decoded
+    return {
+        "raw_bytes": raw_bytes,
+        "mime": mime,
+        "boxes": boxes,
+        "active_box_id": active_box_id,
+        "mode": mode,
+    }
+
+
+def _render_occlusion_pair_pil(
+    raw_bytes: bytes,
+    boxes: list[dict[str, Any]],
+    target_ids: set[str],
+    mode: str,
+) -> tuple[bytes, bytes, str]:
+    """Render front (masked) and back (revealed) occlusion PNGs using Pillow."""
+    from PIL import Image, ImageDraw
+
+    with Image.open(io.BytesIO(raw_bytes)) as src:
+        base = src.convert("RGBA")
+    w, h = base.size
+    if w > _MAX_APKG_IMAGE_DIM or h > _MAX_APKG_IMAGE_DIM or (w * h) > _MAX_APKG_IMAGE_PIXELS:
+        raise ValueError("Image occlusion source exceeds safe dimension cap.")
+
+    border_w = max(2, min(6, min(w, h) // 160))
+
+    def _px_rect(box: dict[str, Any]) -> tuple[int, int, int, int]:
+        x0 = max(0, min(w - 2, int(round(box["x0"] * w))))
+        y0 = max(0, min(h - 2, int(round(box["y0"] * h))))
+        x1 = max(x0 + 2, min(w - 1, int(round(box["x1"] * w))))
+        y1 = max(y0 + 2, min(h - 1, int(round(box["y1"] * h))))
+        return x0, y0, x1, y1
+
+    # Front image: target box(es) in high-contrast amber-vermilion with '?', siblings masked in slate
+    front_overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    fdraw = ImageDraw.Draw(front_overlay)
+    for box in boxes:
+        rect = _px_rect(box)
+        is_target = box["id"] in target_ids
+        if is_target:
+            fdraw.rectangle(rect, fill=(234, 88, 12, 248), outline=(154, 52, 18, 255), width=border_w)
+            cx = (rect[0] + rect[2]) // 2
+            cy = (rect[1] + rect[3]) // 2
+            fdraw.text((cx, cy), "?", fill=(255, 255, 255, 255), anchor="mm")
+        elif mode != "hide_one_guess_one":
+            fdraw.rectangle(rect, fill=(51, 65, 85, 242), outline=(30, 41, 59, 255), width=border_w)
+    front_img = Image.alpha_composite(base, front_overlay).convert("RGB")
+    front_buf = io.BytesIO()
+    front_img.save(front_buf, format="PNG", optimize=True)
+
+    # Back image: target box(es) UNCOVERED with crisp emerald reveal border; siblings stay masked in hide_all_guess_one
+    back_overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    bdraw = ImageDraw.Draw(back_overlay)
+    for box in boxes:
+        rect = _px_rect(box)
+        is_target = box["id"] in target_ids
+        if is_target:
+            bdraw.rectangle(rect, fill=(22, 163, 74, 34), outline=(22, 163, 74, 255), width=border_w + 1)
+        elif mode == "hide_all_guess_one":
+            bdraw.rectangle(rect, fill=(51, 65, 85, 236), outline=(30, 41, 59, 255), width=border_w)
+    back_img = Image.alpha_composite(base, back_overlay).convert("RGB")
+    back_buf = io.BytesIO()
+    back_img.save(back_buf, format="PNG", optimize=True)
+
+    return front_buf.getvalue(), back_buf.getvalue(), "png"
+
+
+def _render_occlusion_pair_svg(
+    raw_bytes: bytes,
+    mime: str,
+    boxes: list[dict[str, Any]],
+    target_ids: set[str],
+    mode: str,
+) -> tuple[bytes, bytes, str]:
+    """Self-contained offline SVG fallback when Pillow is unavailable (zero external URLs)."""
+    dims = _probe_image_dimensions(raw_bytes, mime) or (800, 600)
+    w, h = dims
+    b64 = base64.b64encode(raw_bytes).decode("ascii")
+    href = f"data:{mime};base64,{b64}"
+
+    def _build(is_front: bool) -> bytes:
+        rects: list[str] = []
+        for box in boxes:
+            bx = round(box["x0"] * w, 2)
+            by = round(box["y0"] * h, 2)
+            bw = max(2.0, round((box["x1"] - box["x0"]) * w, 2))
+            bh = max(2.0, round((box["y1"] - box["y0"]) * h, 2))
+            is_target = box["id"] in target_ids
+            if is_front:
+                if is_target:
+                    cx = round(bx + bw / 2, 2)
+                    cy = round(by + bh / 2, 2)
+                    fs = max(12, min(32, int(bh * 0.55)))
+                    rects.append(
+                        f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" '
+                        f'fill="#ea580c" fill-opacity="0.97" stroke="#9a3412" stroke-width="2" rx="3"/>'
+                        f'<text x="{cx}" y="{cy}" fill="#ffffff" font-size="{fs}" font-family="sans-serif" '
+                        f'font-weight="bold" text-anchor="middle" dominant-baseline="central">?</text>'
+                    )
+                elif mode != "hide_one_guess_one":
+                    rects.append(
+                        f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" '
+                        f'fill="#334155" fill-opacity="0.95" stroke="#1e293b" stroke-width="2" rx="3"/>'
+                    )
+            else:
+                if is_target:
+                    rects.append(
+                        f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" '
+                        f'fill="#16a34a" fill-opacity="0.14" stroke="#16a34a" stroke-width="3" rx="3"/>'
+                    )
+                elif mode == "hide_all_guess_one":
+                    rects.append(
+                        f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" '
+                        f'fill="#334155" fill-opacity="0.93" stroke="#1e293b" stroke-width="2" rx="3"/>'
+                    )
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+            f'<image href="{href}" x="0" y="0" width="{w}" height="{h}"/>'
+            + "".join(rects)
+            + "</svg>"
+        )
+        return svg.encode("utf-8")
+
+    return _build(True), _build(False), "svg"
+
+
+def _render_occlusion_pair(
+    occ: dict[str, Any],
+    target_ids: set[str],
+) -> tuple[bytes, bytes, str]:
+    try:
+        return _render_occlusion_pair_pil(occ["raw_bytes"], occ["boxes"], target_ids, occ["mode"])
+    except ImportError:
+        return _render_occlusion_pair_svg(
+            occ["raw_bytes"], occ["mime"], occ["boxes"], target_ids, occ["mode"]
+        )
 
 
 def _source_citation(row: dict[str, Any]) -> str:
@@ -238,20 +746,76 @@ def load_export_rows(
 
         labels = _export_kc_labels(conn, {row["knowledge_point_id"] for row in raw_rows})
         anki_sources = _imported_anki_sources(conn, raw_rows)
+        staged_occlusions: dict[int, dict[str, Any]] = {}
+        row_ids = [int(r["id"]) for r in raw_rows if r.get("id") is not None]
+        if (
+            row_ids
+            and conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_staged_cards'"
+            ).fetchone()
+        ):
+            cols = {
+                str(c[1])
+                for c in conn.execute("PRAGMA table_info(practice_staged_cards)").fetchall()
+            }
+            if {"committed_entry_id", "occlusion_json"} <= cols:
+                for st_row in conn.execute(
+                    """SELECT committed_entry_id, occlusion_json
+                       FROM practice_staged_cards
+                       WHERE committed_entry_id IN (SELECT value FROM json_each(?))
+                         AND TRIM(COALESCE(occlusion_json, '')) != ''""",
+                    (json.dumps(row_ids),),
+                ):
+                    try:
+                        parsed_occ = json.loads(st_row["occlusion_json"])
+                        if isinstance(parsed_occ, dict):
+                            staged_occlusions[int(st_row["committed_entry_id"])] = parsed_occ
+                    except ValueError:
+                        continue
 
     normalized: list[dict[str, Any]] = []
     for row in raw_rows:
         raw_opts = row.get("options") or row.get("options_json")
         opts: dict[str, str] = {}
+        occlusion: dict[str, Any] | None = None
         if isinstance(raw_opts, str) and raw_opts.strip():
             try:
                 parsed = json.loads(raw_opts)
                 if isinstance(parsed, dict):
-                    opts = {str(k): str(v) for k, v in parsed.items()}
+                    for occ_key in _OCCLUSION_OPTION_KEYS:
+                        if occ_key in parsed and isinstance(parsed[occ_key], dict):
+                            occlusion = parsed[occ_key]
+                    opts = {
+                        str(k): str(v)
+                        for k, v in parsed.items()
+                        if str(k) not in _OCCLUSION_OPTION_KEYS
+                    }
             except ValueError:
                 opts = {}
         elif isinstance(raw_opts, dict):
-            opts = {str(k): str(v) for k, v in raw_opts.items()}
+            for occ_key in _OCCLUSION_OPTION_KEYS:
+                if occ_key in raw_opts and isinstance(raw_opts[occ_key], dict):
+                    occlusion = raw_opts[occ_key]
+            opts = {
+                str(k): str(v)
+                for k, v in raw_opts.items()
+                if str(k) not in _OCCLUSION_OPTION_KEYS
+            }
+
+        if occlusion is None:
+            occlusion = staged_occlusions.get(int(row["id"]))
+
+        raw_ans_imgs = row.get("user_answer_images") or row.get("user_answer_images_json")
+        user_answer_images: list[dict[str, Any]] = []
+        if isinstance(raw_ans_imgs, str) and raw_ans_imgs.strip():
+            try:
+                parsed_imgs = json.loads(raw_ans_imgs)
+                if isinstance(parsed_imgs, list):
+                    user_answer_images = [img for img in parsed_imgs if isinstance(img, dict)]
+            except ValueError:
+                user_answer_images = []
+        elif isinstance(raw_ans_imgs, list):
+            user_answer_images = [img for img in raw_ans_imgs if isinstance(img, dict)]
 
         normalized.append(
             {
@@ -260,7 +824,8 @@ def load_export_rows(
                 "source": str(row.get("source") or ""),
                 "question": str(row.get("question") or "").strip(),
                 "question_type": str(
-                    row.get("question_type") or ("choice" if opts else "short_answer")
+                    row.get("question_type")
+                    or ("image_occlusion" if occlusion is not None else ("choice" if opts else "short_answer"))
                 ),
                 "options": opts,
                 "correct_answer": str(row.get("correct_answer") or "").strip(),
@@ -272,6 +837,8 @@ def load_export_rows(
                 **anki_sources.get(row["id"], {}),
                 "lapses": int(row.get("lapses") or 0),
                 "is_mistake": bool(row.get("is_mistake")),
+                **({"occlusion": occlusion} if occlusion is not None else {}),
+                **({"user_answer_images": user_answer_images} if user_answer_images else {}),
             }
         )
     return [r for r in normalized if r["question"]]
@@ -356,14 +923,44 @@ def _stable_int_id(seed: str, bits: int = 46) -> int:
     return max(1_000_000, val)
 
 
+def _extract_row_occlusion(item: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, str]]:
+    """Return normalized occlusion payload (if any) and sanitized choice options."""
+    raw_opts = item.get("options") or {}
+    clean_opts: dict[str, str] = {}
+    occ_candidate: Any = item.get("occlusion") or item.get("occlusion_json")
+    if isinstance(raw_opts, dict):
+        for k, v in raw_opts.items():
+            if str(k) in _OCCLUSION_OPTION_KEYS:
+                if occ_candidate is None:
+                    occ_candidate = v
+            else:
+                clean_opts[str(k)] = str(v)
+    return _normalize_export_occlusion(occ_candidate), clean_opts
+
+
 def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · Spaced Review") -> bytes:
-    """Build a valid Anki 2.1+ ``.apkg`` zip bundle using stdlib ``sqlite3`` + ``zipfile``."""
+    """Build a valid Anki 2.1+ ``.apkg`` zip bundle with lossless offline media & image occlusion."""
     from deeptutor.notes.anki_export import encode_practice_metadata, practice_deck_path
 
     deck_name = "::".join(practice_deck_path(deck_name or "Lucern · Spaced Review"))
     now_sec = int(time.time())
     deck_id = _stable_int_id(f"tarn-deck:{deck_name}")
     model_id = _stable_int_id("tarn-note-model-v1")
+    io_model_id = _stable_int_id("tarn-image-occlusion-model-v1")
+    media_bundle = _ApkgMediaBundle()
+
+    shared_css = (
+        ".card { font-family: system-ui, serif; font-size: 17px; line-height: 1.6; color: #1f2328; background: #fcfbf8; padding: 16px; }\n"
+        ".tarn-opts { margin-top: 10px; font-size: 15px; }\n"
+        ".tarn-src { margin-top: 12px; font-size: 12px; color: #6b7280; }\n"
+        ".tarn-q img, .tarn-a img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 10px auto; }\n"
+        ".tarn-io-cap { margin-bottom: 8px; font-weight: 600; }\n"
+        ".tarn-ans-imgs { margin-top: 10px; }"
+    )
+    shared_flds = [
+        {"name": name, "ord": idx, "sticky": False, "rtl": False, "font": "Arial", "size": 18, "media": []}
+        for idx, name in enumerate(("Front", "Back", "Source", "LucernMeta"))
+    ]
 
     note_model = {
         str(model_id): {
@@ -387,22 +984,45 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                     "bsize": 0,
                 }
             ],
-            "flds": [
-                {"name": name, "ord": idx, "sticky": False, "rtl": False, "font": "Arial", "size": 18, "media": []}
-                for idx, name in enumerate(("Front", "Back", "Source", "LucernMeta"))
-            ],
-            "css": (
-                ".card { font-family: system-ui, serif; font-size: 17px; line-height: 1.6; color: #1f2328; background: #fcfbf8; padding: 16px; }\n"
-                ".tarn-opts { margin-top: 10px; font-size: 15px; }\n"
-                ".tarn-src { margin-top: 12px; font-size: 12px; color: #6b7280; }"
-            ),
+            "flds": shared_flds,
+            "css": shared_css,
             "latexPre": "",
             "latexPost": "",
             "latexsvg": False,
             "req": [[0, "all", [0]]],
             "tags": [],
             "vers": [],
-        }
+        },
+        str(io_model_id): {
+            "id": io_model_id,
+            "name": "Lucern Image Occlusion",
+            "type": 0,
+            "mod": now_sec,
+            "usn": -1,
+            "sortf": 0,
+            "did": deck_id,
+            "tmpls": [
+                {
+                    "name": "Image Occlusion",
+                    "ord": 0,
+                    "qfmt": "<div class='tarn-q tarn-io'>{{Front}}</div>",
+                    "afmt": "<div class='tarn-a tarn-io'>{{Back}}</div><div class='tarn-src'>{{Source}}</div>",
+                    "bqfmt": "",
+                    "bafmt": "",
+                    "did": None,
+                    "bfont": "",
+                    "bsize": 0,
+                }
+            ],
+            "flds": shared_flds,
+            "css": shared_css,
+            "latexPre": "",
+            "latexPost": "",
+            "latexsvg": False,
+            "req": [[0, "all", [0]]],
+            "tags": [],
+            "vers": [],
+        },
     }
 
     decks = {
@@ -450,52 +1070,217 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             ),
         )
 
+        seq = 0
+
+        def _insert_note_and_card(
+            *,
+            note_mid: int,
+            card_deck_id: int,
+            guid: str,
+            tag_str: str,
+            front_html: str,
+            back_html: str,
+            src_html: str,
+            lucern_meta: str,
+            sfld: str,
+            lapses: int,
+        ) -> None:
+            nonlocal seq
+            seq += 1
+            flds = "\x1f".join((front_html, back_html, src_html, lucern_meta))
+            note_id = now_sec * 1000 + seq * 2
+            card_id = note_id + 1
+            csum = int(hashlib.sha1(front_html.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16)
+            conn.execute(
+                "INSERT INTO notes VALUES (?, ?, ?, ?, -1, ?, ?, ?, ?, 0, '')",
+                (note_id, guid, note_mid, now_sec, tag_str, flds, sfld[:64], csum),
+            )
+            conn.execute(
+                "INSERT INTO cards VALUES (?, ?, ?, 0, ?, -1, 0, 0, ?, 0, 0, 0, ?, 0, 0, 0, 0, '')",
+                (card_id, note_id, card_deck_id, now_sec, seq, lapses),
+            )
+
         for idx, item in enumerate(rows, 1):
             card_deck_id, path = card_decks[idx - 1]
+            occ, clean_opts = _extract_row_occlusion(item)
             sync_key = (
                 item.get("lucern_sync_key")
                 or item.get("sync_key")
                 or entry_sync_key(
                     {
                         **item,
+                        "options": clean_opts,
                         "origin_ref": item.get("origin_ref") or "::".join(path),
                     }
                 )
             )
-            lucern_meta = encode_practice_metadata(item, path, sync_key)
-            front_parts = [_html_card_text(item["question"])]
-            if item["options"]:
-                opt_lines = [
-                    f"<div><strong>{html.escape(k)}.</strong> {_html_card_text(v)}</div>"
-                    for k, v in sorted(item["options"].items())
-                ]
+            src_html = html.escape(item.get("citation") or "") if item.get("citation") else ""
+            clean_tag = re.sub(r"\s+", "_", item.get("kc_tag") or "") if item.get("kc_tag") else "Lucern"
+            lapses = int(item.get("lapses") or 0)
+
+            if occ is not None:
+                boxes = occ["boxes"]
+                mode = occ["mode"]
+                active_id = occ["active_box_id"]
+                matched_active = [b for b in boxes if active_id and b["id"] == active_id]
+
+                # Fan out multi-box cards without a pinned active_box_id into Hide-All-Test-One cards.
+                if mode == "hide_all_guess_all":
+                    card_targets: list[tuple[set[str], str, int]] = [
+                        (
+                            {b["id"] for b in boxes},
+                            item.get("correct_answer")
+                            or " / ".join(b["label"] or f"#{i + 1}" for i, b in enumerate(boxes)),
+                            0,
+                        )
+                    ]
+                elif matched_active:
+                    target_box = matched_active[0]
+                    card_targets = [
+                        (
+                            {target_box["id"]},
+                            item.get("correct_answer") or target_box["label"] or "—",
+                            0,
+                        )
+                    ]
+                else:
+                    card_targets = [
+                        (
+                            {box["id"]},
+                            box["label"] or item.get("correct_answer") or f"#{b_idx}",
+                            b_idx,
+                        )
+                        for b_idx, box in enumerate(boxes, 1)
+                    ]
+
+                q_html, meta_q = _render_card_html_with_media(item.get("question") or "", media_bundle)
+                exp_html, meta_exp = _render_card_html_with_media(item.get("explanation") or "", media_bundle)
+                multi_fanout = len(card_targets) > 1
+
+                for target_ids, ans_label, box_ord in card_targets:
+                    front_bytes, back_bytes, ext = _render_occlusion_pair(occ, target_ids)
+                    front_fname = media_bundle.add(front_bytes, ext, prefix="lucern_io")
+                    back_fname = media_bundle.add(back_bytes, ext, prefix="lucern_io")
+                    if front_fname is None or back_fname is None:
+                        continue
+
+                    card_sync_key = f"{sync_key}_b{box_ord}" if multi_fanout else sync_key
+                    card_q = (
+                        f"{meta_q} (#{box_ord}/{len(card_targets)})"
+                        if multi_fanout
+                        else (meta_q or item.get("question") or "Image Occlusion")
+                    )
+                    ans_html, meta_ans = _render_card_html_with_media(ans_label, media_bundle)
+                    meta_item = {
+                        **item,
+                        "question_type": "image_occlusion",
+                        "question": card_q[:20_000],
+                        "options": {},
+                        "correct_answer": meta_ans[:20_000],
+                        "explanation": meta_exp[:20_000],
+                    }
+                    lucern_meta = encode_practice_metadata(meta_item, path, card_sync_key)
+
+                    cap_suffix = f" ({box_ord}/{len(card_targets)})" if multi_fanout else ""
+                    front_html = (
+                        f"<div class='tarn-io-cap'>{q_html}{html.escape(cap_suffix)}</div>"
+                        f'<img src="{html.escape(front_fname, quote=True)}" alt="Image Occlusion Question">'
+                    )
+                    back_parts = [
+                        f'<img src="{html.escape(back_fname, quote=True)}" alt="Image Occlusion Answer">',
+                    ]
+                    if ans_html:
+                        back_parts.append(f"<div><strong>Answer:</strong> {ans_html}</div>")
+                    if exp_html:
+                        back_parts.append(f"<div style='margin-top:8px'>{exp_html}</div>")
+                    back_html = "".join(back_parts)
+
+                    guid = (
+                        f"lc_{sync_key[:13]}_b{box_ord}"
+                        if multi_fanout
+                        else ("lc_" + sync_key[:16])
+                    )
+                    sk_tag = f"lucern::sk_{card_sync_key}"
+                    tag_str = f" {clean_tag} image_occlusion {sk_tag} "
+                    _insert_note_and_card(
+                        note_mid=io_model_id,
+                        card_deck_id=card_deck_id,
+                        guid=guid,
+                        tag_str=tag_str,
+                        front_html=front_html,
+                        back_html=back_html,
+                        src_html=src_html,
+                        lucern_meta=lucern_meta,
+                        sfld=card_q,
+                        lapses=lapses,
+                    )
+                continue
+
+            q_html, meta_q = _render_card_html_with_media(item["question"], media_bundle)
+            front_parts = [q_html]
+            meta_opts: dict[str, str] = {}
+            if clean_opts:
+                opt_lines = []
+                for k, v in sorted(clean_opts.items()):
+                    opt_html, meta_opt_v = _render_card_html_with_media(v, media_bundle)
+                    meta_opts[k] = (meta_opt_v or v)[:20_000]
+                    opt_lines.append(f"<div><strong>{html.escape(k)}.</strong> {opt_html}</div>")
                 front_parts.append(f"<div class='tarn-opts'>{''.join(opt_lines)}</div>")
             front_html = "".join(front_parts)
 
             back_parts = []
-            if item["correct_answer"]:
-                back_parts.append(f"<div><strong>Answer:</strong> {_html_card_text(item['correct_answer'])}</div>")
-            if item["explanation"]:
-                back_parts.append(f"<div style='margin-top:8px'>{_html_card_text(item['explanation'])}</div>")
-            back_html = "".join(back_parts) or "—"
-            src_html = html.escape(item["citation"]) if item["citation"] else ""
+            ans_html, meta_ans = _render_card_html_with_media(
+                item.get("correct_answer") or "", media_bundle
+            )
+            exp_html, meta_exp = _render_card_html_with_media(
+                item.get("explanation") or "", media_bundle
+            )
+            if ans_html:
+                back_parts.append(f"<div><strong>Answer:</strong> {ans_html}</div>")
+            if exp_html:
+                back_parts.append(f"<div style='margin-top:8px'>{exp_html}</div>")
 
-            flds = "\x1f".join((front_html, back_html, src_html, lucern_meta))
-            note_id = now_sec * 1000 + idx * 2
-            card_id = note_id + 1
+            # Pack authorized user_answer_images into local media bundle (rejecting remote/unsafe URLs)
+            packed_ans_imgs: list[str] = []
+            for img_rec in item.get("user_answer_images") or ():
+                resolved = _resolve_authorized_answer_image(img_rec)
+                if resolved is None:
+                    continue
+                raw_img, mime = resolved
+                ext = _ALLOWED_IMAGE_MIME_TO_EXT[mime]
+                fname = media_bundle.add(raw_img, ext, prefix="lucern_ans")
+                if fname is not None:
+                    alt = html.escape(str(img_rec.get("filename") or "Answer image"), quote=True)
+                    packed_ans_imgs.append(
+                        f'<img src="{html.escape(fname, quote=True)}" alt="{alt}">'
+                    )
+            if packed_ans_imgs:
+                back_parts.append(f"<div class='tarn-ans-imgs'>{''.join(packed_ans_imgs)}</div>")
+            back_html = "".join(back_parts) or "—"
+
+            meta_item = {
+                **item,
+                "question": (meta_q or item["question"])[:20_000],
+                "options": meta_opts,
+                "correct_answer": meta_ans[:20_000],
+                "explanation": meta_exp[:20_000],
+            }
+            lucern_meta = encode_practice_metadata(meta_item, path, sync_key)
+
             guid = "lc_" + sync_key[:16]
-            csum = int(hashlib.sha1(front_html.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16)
-            clean_tag = re.sub(r"\s+", "_", item["kc_tag"]) if item["kc_tag"] else "Lucern"
             sk_tag = f"lucern::sk_{sync_key}"
             tag_str = f" {clean_tag} {sk_tag} "
-
-            conn.execute(
-                "INSERT INTO notes VALUES (?, ?, ?, ?, -1, ?, ?, ?, ?, 0, '')",
-                (note_id, guid, model_id, now_sec, tag_str, flds, item["question"][:64], csum),
-            )
-            conn.execute(
-                "INSERT INTO cards VALUES (?, ?, ?, 0, ?, -1, 0, 0, ?, 0, 0, 0, ?, 0, 0, 0, 0, '')",
-                (card_id, note_id, card_deck_id, now_sec, idx, item["lapses"]),
+            _insert_note_and_card(
+                note_mid=model_id,
+                card_deck_id=card_deck_id,
+                guid=guid,
+                tag_str=tag_str,
+                front_html=front_html,
+                back_html=back_html,
+                src_html=src_html,
+                lucern_meta=lucern_meta,
+                sfld=meta_q or item["question"],
+                lapses=lapses,
             )
         conn.commit()
         anki_bytes = conn.serialize()
@@ -505,7 +1290,9 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("collection.anki2", anki_bytes)
-        zf.writestr("media", "{}")
+        zf.writestr("media", media_bundle.media_json)
+        for slot, blob in media_bundle.entries:
+            zf.writestr(slot, blob)
     return buf.getvalue()
 
 

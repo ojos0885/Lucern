@@ -304,6 +304,8 @@ def resolve_microcards_gate(
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_partner")
     if meta.get("strict_textbook") or meta.get("is_page_lookup_stage1"):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_strict_lookup")
+    if meta.get("pedagogy_stage") == "feynman_invite":
+        return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_feynman_invite")
 
     cap = str(context.active_capability or "").strip().lower()
     if cap not in MICROCARD_CAPABILITIES:

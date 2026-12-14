@@ -117,19 +117,34 @@ def assistant_message(
 def with_transient_model_messages(
     messages: list[dict[str, Any]], transient: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Place model-only images after their tool result without mutating history."""
+    """Place model-only images after their tool result or turn seed without mutating history."""
     if not transient:
         return messages
     anchored: dict[str, list[dict[str, Any]]] = {}
+    turn_seed: list[dict[str, Any]] = []
     for item in transient:
+        if item.get("_after_turn_seed"):
+            if item.get("content"):
+                turn_seed.append({"role": "user", "content": item["content"]})
+            continue
         tool_call_id = item.get("_after_tool_call_id")
         if not isinstance(tool_call_id, str) or not tool_call_id:
             continue
         anchored.setdefault(tool_call_id, []).append({"role": "user", "content": item["content"]})
+    if not anchored and not turn_seed:
+        return messages
+    seed_anchor_idx = -1
+    if turn_seed:
+        for idx in range(len(messages) - 1, -1, -1):
+            if messages[idx].get("role") == "user":
+                seed_anchor_idx = idx
+                break
     request_messages: list[dict[str, Any]] = []
     pending: list[dict[str, Any]] = []
     for index, message in enumerate(messages):
         request_messages.append(message)
+        if turn_seed and index == seed_anchor_idx:
+            request_messages.extend(turn_seed)
         if message.get("role") == "tool":
             pending.extend(anchored.pop(str(message.get("tool_call_id") or ""), []))
             # Providers require all replies to one assistant tool-call batch
@@ -137,6 +152,8 @@ def with_transient_model_messages(
             if index + 1 == len(messages) or messages[index + 1].get("role") != "tool":
                 request_messages.extend(pending)
                 pending.clear()
+    if turn_seed and seed_anchor_idx == -1:
+        request_messages.extend(turn_seed)
     return request_messages
 
 

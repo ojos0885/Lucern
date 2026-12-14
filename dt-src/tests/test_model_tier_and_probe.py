@@ -415,6 +415,8 @@ def test_gemini4_and_deepseek_v4_tier_and_medium_reasoning_floor() -> None:
         prof = mt_mod.resolve_model_tier("gemini", model)
         assert prof.tier == mt_mod.TIER_FRONTIER
         assert prof.is_reasoning is True
+        assert prof.is_local_runtime is False
+        assert prof.orphan_close_think_guard is False
         assert prof.disable_thinking_for_json is False
         assert mt_mod.ThinkBudgetPolicy.lowest_non_thinking_effort("gemini", model) == "medium"
         assert (
@@ -436,6 +438,8 @@ def test_gemini4_and_deepseek_v4_tier_and_medium_reasoning_floor() -> None:
     ds_prof = mt_mod.resolve_model_tier("siliconflow", "deepseek-ai/DeepSeek-V4.1-flash")
     assert ds_prof.tier == mt_mod.TIER_MID
     assert ds_prof.is_reasoning is True
+    assert ds_prof.is_local_runtime is False
+    assert ds_prof.orphan_close_think_guard is False
     assert ds_prof.disable_thinking_for_json is False
     assert (
         mt_mod.ThinkBudgetPolicy.lowest_non_thinking_effort(
@@ -452,3 +456,24 @@ def test_gemini4_and_deepseek_v4_tier_and_medium_reasoning_floor() -> None:
     )
     assert ds_decision.max_tokens >= 8192
     assert ds_decision.reasoning_effort in {"medium", "high"}
+
+    # Other cloud native-reasoning models must not hold back visible tokens either,
+    # whereas local Ollama/vLLM reasoning models keep orphan_close_think_guard=True.
+    for binding, model in (
+        ("openai", "o3-mini"),
+        ("openai", "o4-mini"),
+        ("deepseek", "deepseek-reasoner"),
+    ):
+        cloud_prof = mt_mod.resolve_model_tier(binding, model)
+        assert cloud_prof.is_reasoning is True
+        assert cloud_prof.orphan_close_think_guard is False
+
+    for binding, model in (
+        ("ollama", "deepseek-r1:14b"),
+        ("vllm", "deepseek-r1:7b"),
+        ("ollama", "qwq:32b"),
+    ):
+        local_prof = mt_mod.resolve_model_tier(binding, model)
+        assert local_prof.is_reasoning is True
+        assert local_prof.is_local_runtime is True
+        assert local_prof.orphan_close_think_guard is True

@@ -378,8 +378,13 @@ def compile_turn_delta(
     video_study_task: Literal["", "points", "article"] = "",
     pace_delta: int = 0,
     one_bite_overflow: bool = False,
+    pedagogy_stage: str = "",
 ) -> str:
     """Compile Zone C ``turn_delta`` Key-Value DSL string."""
+    if pedagogy_stage == "feynman_invite":
+        # Feynman warm-up is strictly a brief conversational invite; suppress
+        # novice expansion / high-density pace deltas that push full lectures.
+        return ""
     zh = str(language or "en").lower().startswith("zh")
     table = _TURN_DELTA_ZH if zh else _TURN_DELTA_EN
 
@@ -423,10 +428,21 @@ def compile_tail_anchor_compact(
     pace_delta: int = 0,
     effective_pedagogy: EffectivePedagogyStyle = "direct",
     language: str = "en",
+    pedagogy_stage: str = "",
 ) -> str:
     """Compile compact Zone C tail anchor (<=40 tokens)."""
     zh = str(language or "en").lower().startswith("zh")
     band_key = _band_template_key(band, sub_band)
+    if pedagogy_stage == "feynman_invite":
+        if zh:
+            return (
+                f"[Anchor] band={band_key}; stage=feynman_invite; "
+                "同语种;1问热身;问完即停,禁详讲"
+            )
+        return (
+            f"[Anchor] band={band_key}; stage=feynman_invite; "
+            "keep lang; 1 warm-up ask; stop after asking."
+        )
     pace_val = max(-2, min(2, int(pace_delta)))
     pace_str = f"{pace_val:+d}" if pace_val != 0 else "0"
     guided = effective_pedagogy != "direct"

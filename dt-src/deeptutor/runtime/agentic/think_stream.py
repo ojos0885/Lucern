@@ -108,6 +108,22 @@ class InlineThinkFilter:
         ):
             return segments
 
+        segments.extend(self._drain_buffer())
+        return segments
+
+    def disable_orphan_holdback(self) -> list[tuple[str, str]]:
+        """Disable orphan ``</think>`` holdback once native reasoning arrives.
+
+        Immediately releases any non-tag-partial buffered text as
+        ``("content", ...)`` segments while preserving partial-tag holdback.
+        """
+        self._orphan_close_holdback = 0
+        if self._in_think or not self._buffer:
+            return []
+        return self._drain_buffer()
+
+    def _drain_buffer(self) -> list[tuple[str, str]]:
+        segments: list[tuple[str, str]] = []
         emit_upto = len(self._buffer)
         tag_start = self._buffer.rfind("<")
         if (
