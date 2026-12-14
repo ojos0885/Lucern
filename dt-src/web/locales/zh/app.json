@@ -7005,6 +7005,7 @@
   "cognitive.feynmanBarAria": "费曼热身操作",
   "cognitive.feynmanSkipDirectBtn": "直接讲",
   "cognitive.feynmanSkipDirectPrompt": "请直接讲解。",
+  "cognitive.feynmanSkipDirectAnchoredPrompt": "请直接讲解：{{topic}}",
   "cognitive.focusLockHide": "收起完整推导",
   "cognitive.focusLockShow": "展开完整推导",
   "cognitive.focusLockTitle": "完整推导已暂时收起，先试一步",

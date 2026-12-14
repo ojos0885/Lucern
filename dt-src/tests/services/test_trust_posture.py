@@ -61,13 +61,23 @@ def test_compute_trust_posture_strict_5_level_priority() -> None:
     assert p2b.posture == "exploration"
     assert p2b.evidence_basis == "high_risk_domain"
 
-    # Priority 2c: feynman_invite warm-up
+    # Priority 2c: ungrounded feynman_invite warm-up stays exploration
     p2c = compute_trust_posture(
         had_sources=False,
         stage="feynman_invite",
     )
     assert p2c.posture == "exploration"
     assert p2c.evidence_basis == "stage:feynman_invite"
+
+    # P1-3: bound + cited feynman_invite turn must NOT contradict answer with "exploration / unbound source"
+    p2c_grounded = compute_trust_posture(
+        had_sources=True,
+        locator_count=1,
+        citation_coverage=0.5,
+        stage="feynman_invite",
+    )
+    assert p2c_grounded.posture == "grounded"
+    assert p2c_grounded.evidence_basis == "sources"
 
     # Priority 3: epistemic fallback overrides grounded
     p3 = compute_trust_posture(
@@ -154,6 +164,12 @@ def test_extract_citation_signals_and_epistemic_fallback_markers() -> None:
     assert has_epistemic_fallback_marker("当前文档摘录未包含该节，以下基于学科通识引导。") is True
     assert has_epistemic_fallback_marker("[Not in retrieved excerpt; standard subject guidance below]") is True
     assert has_epistemic_fallback_marker("Grounded directly in [p.1].") is False
+
+    # P1-3: recognizes p.55, [第55页], and 第55页 without double-counting [p.55]
+    cnt_p55, _ = extract_citation_signals("拉格朗日中值定理见 p.55 与 [第56页] 及第 57 页。")
+    assert cnt_p55 == 3
+    cnt_bracket, _ = extract_citation_signals("仅有一处标注 [p.55]。")
+    assert cnt_bracket == 1
 
 
 @pytest.mark.asyncio

@@ -1065,10 +1065,55 @@ def _resolve_btw_generation_budget(
     )
 
 
+def _try_static_visual_repair(
+    context_excerpt: str | None,
+    *,
+    language: Literal["zh", "en"],
+) -> str | None:
+    """Deterministically rescue a complete broken HTML widget when static Canvas/SVG
+    precheck can repair the exact syntax/API typo (e.g., single-arg ``ctx.moveTo(x)``).
+    Never operates on truncated snippets so partial fragments cannot overwrite a full widget.
+    """
+    raw = str(context_excerpt or "").strip()
+    if not raw or "<!-- author scripts -->" in raw or "/* ... */" in raw:
+        return None
+    lowered = raw.lower()
+    if not (
+        ("<!doctype" in lowered or "<html" in lowered)
+        and "</body>" in lowered
+        and "</html>" in lowered
+    ):
+        return None
+    try:
+        from deeptutor.agents.visualize.utils import (
+            normalize_html_boilerplate,
+            repair_canvas_and_svg_typos,
+            validate_and_audit_visualization,
+        )
+
+        fixed, fixes = repair_canvas_and_svg_typos(raw)
+        if not fixes:
+            return None
+        normalized = normalize_html_boilerplate(fixed, inject_viewport=True)
+        report = validate_and_audit_visualization(
+            "html",
+            normalized,
+            attempt=2,
+            lang=language,
+        )
+        if report.ok and report.normalized_payload:
+            return report.normalized_payload
+    except Exception:
+        logger.debug("Deterministic static visual repair fallback failed", exc_info=True)
+    return None
+
+
 async def _handle_visual_runtime_repair(
     *,
     question: str,
     context_excerpt: str | None,
+    derivation_anchor: str | None = None,
+    anchor_excerpt: str | None = None,
     language: Literal["zh", "en"],
     started: float,
 ) -> BtwServiceResult:
@@ -1080,13 +1125,25 @@ async def _handle_visual_runtime_repair(
         "zero eval/new Function, valid `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`, "
         "theme-safe CSS vars (`--dt-bg`, `--dt-surface`, `--dt-fg`, `--dt-border`, `--dt-accent`), "
         "a `<script>` block with zero syntax/runtime errors, `<label>`/`aria-label` on every interactive "
-        "control, a Reset button, and non-empty visible content immediately on load."
+        "control, a Reset button, and non-empty visible content immediately on load. "
+        "Canvas 2D rule: ALWAYS pass two finite numeric arguments to `ctx.moveTo(x, y)` and "
+        "`ctx.lineTo(x, y)` (never a single point array `[x, y]` or object `{x, y}`), call "
+        "`ctx.beginPath()` before every stroke()/fill() path, and ensure every referenced variable "
+        "and DOM ID is defined."
     )
-    user_prompt = (
-        f"Repair request:\n{question}\n\n"
-        f"Broken widget snippet / context:\n{str(context_excerpt or '').strip()[:3000]}\n\n"
-        "Return ONLY the complete repaired HTML document."
-    )
+    clean_anchor = str(derivation_anchor or "").strip()[:240]
+    clean_excerpt = str(context_excerpt or "").strip()[:3000]
+    clean_extra = str(anchor_excerpt or "").strip()[:1500]
+
+    prompt_parts = [f"Repair request:\n{question}"]
+    if clean_anchor:
+        prompt_parts.append(f"Error location / stack:\n{clean_anchor}")
+    prompt_parts.append(f"Broken widget snippet / context:\n{clean_excerpt}")
+    if clean_extra:
+        prompt_parts.append(f"Additional widget script/HTML context:\n{clean_extra}")
+    prompt_parts.append("Return ONLY the complete repaired HTML document.")
+    user_prompt = "\n\n".join(prompt_parts)
+
     eff_max_tokens, eff_timeout, effort_override, is_reasoning = _resolve_btw_generation_budget(
         base_max_tokens=_VISUAL_REPAIR_MAX_TOKENS,
         reasoning_max_tokens=_VISUAL_REPAIR_MAX_TOKENS,
@@ -1096,6 +1153,28 @@ async def _handle_visual_runtime_repair(
     extra_kwargs: dict[str, Any] = {}
     if effort_override is not None:
         extra_kwargs["reasoning_effort"] = effort_override
+
+    def _extract_and_validate(raw_output: str) -> tuple[str | None, str]:
+        from deeptutor.agents.visualize.utils import (
+            extract_html_document,
+            normalize_html_boilerplate,
+            validate_and_audit_visualization,
+        )
+
+        candidate = extract_html_document(str(raw_output or "")).strip()
+        if not candidate or "<" not in candidate:
+            return None, "Repair model returned empty or non-HTML output"
+        candidate = normalize_html_boilerplate(candidate, inject_viewport=True)
+        report = validate_and_audit_visualization(
+            "html",
+            candidate,
+            attempt=2,
+            lang=language,
+        )
+        if report.ok and report.normalized_payload:
+            return report.normalized_payload, ""
+        return None, f"Repaired HTML failed validation: {report.error}"
+
     try:
         raw = await asyncio.wait_for(
             complete(
@@ -1109,9 +1188,11 @@ async def _handle_visual_runtime_repair(
             ),
             timeout=eff_timeout,
         )
+        did_second_call = False
         if not str(raw or "").strip() and (is_reasoning or complete is _ORIGINAL_COMPLETE):
             # Budget-expansion rescue when reasoning tokens consumed the first budget
             # (keeps reasoning intensity >= medium; never downgrades to low).
+            did_second_call = True
             retry_kwargs = dict(extra_kwargs)
             if "reasoning_effort" not in retry_kwargs and is_reasoning:
                 retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
@@ -1127,25 +1208,39 @@ async def _handle_visual_runtime_repair(
                 ),
                 timeout=eff_timeout,
             )
-        from deeptutor.agents.visualize.utils import (
-            extract_code_block,
-            validate_and_audit_visualization,
-        )
 
-        candidate = extract_code_block(str(raw or ""), "html").strip()
-        if not candidate or "<" not in candidate:
-            raise RuntimeError("Repair model returned empty or non-HTML output")
-        report = validate_and_audit_visualization(
-            "html",
-            candidate,
-            attempt=2,
-            lang=language,
-        )
-        if not report.ok or not report.normalized_payload:
-            raise RuntimeError(f"Repaired HTML failed validation: {report.error}")
+        validated, validation_err = _extract_and_validate(str(raw or ""))
+        if validated is None and not did_second_call:
+            # One bounded validation-feedback retry so concrete HTML/JS/Canvas issues
+            # can be corrected without aborting into the degraded yellow card.
+            retry_kwargs = dict(extra_kwargs)
+            if "reasoning_effort" not in retry_kwargs and is_reasoning:
+                retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
+            feedback_prompt = (
+                f"{user_prompt}\n\n"
+                f"Your previous repair attempt failed validation with:\n{validation_err}\n"
+                "Fix this exact issue and return ONLY the complete valid `<!doctype html>` document."
+            )
+            raw_retry = await asyncio.wait_for(
+                complete(
+                    prompt=feedback_prompt,
+                    system_prompt=system_prompt,
+                    tools=None,
+                    max_tokens=max(eff_max_tokens, _VISUAL_REPAIR_RETRY_MAX_TOKENS),
+                    max_retries=_VISUAL_REPAIR_MAX_RETRIES,
+                    temperature=0.15,
+                    **retry_kwargs,
+                ),
+                timeout=eff_timeout,
+            )
+            validated, validation_err = _extract_and_validate(str(raw_retry or ""))
+
+        if validated is None:
+            raise RuntimeError(validation_err or "Repair model returned invalid HTML output")
+
         elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
         return {
-            "answer": report.normalized_payload,
+            "answer": validated,
             "spoiler_guarded": False,
             "spoiler_notice": "",
             "status": "ok",
@@ -1156,7 +1251,20 @@ async def _handle_visual_runtime_repair(
             "core_memory_card_text": "",
         }
     except (LLMConfigError, PermissionError):
+        static_rescued = _try_static_visual_repair(context_excerpt, language=language)
         elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        if static_rescued:
+            return {
+                "answer": static_rescued,
+                "spoiler_guarded": False,
+                "spoiler_notice": "",
+                "status": "ok",
+                "copyable_prompt": "",
+                "latency_ms": elapsed_ms,
+                "source": "fallback",
+                "jump_anchor_id": _VISUAL_REPAIR_FRAME_ID,
+                "core_memory_card_text": "",
+            }
         return {
             "answer": "",
             "spoiler_guarded": False,
@@ -1170,7 +1278,20 @@ async def _handle_visual_runtime_repair(
         }
     except Exception as exc:
         logger.warning("Visual runtime repair failed: %s", exc)
+        static_rescued = _try_static_visual_repair(context_excerpt, language=language)
         elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        if static_rescued:
+            return {
+                "answer": static_rescued,
+                "spoiler_guarded": False,
+                "spoiler_notice": "",
+                "status": "ok",
+                "copyable_prompt": "",
+                "latency_ms": elapsed_ms,
+                "source": "fallback",
+                "jump_anchor_id": _VISUAL_REPAIR_FRAME_ID,
+                "core_memory_card_text": "",
+            }
         return {
             "answer": "",
             "spoiler_guarded": False,
@@ -1256,6 +1377,8 @@ async def answer_btw_question(
         return await _handle_visual_runtime_repair(
             question=clean_question,
             context_excerpt=context_excerpt,
+            derivation_anchor=derivation_anchor,
+            anchor_excerpt=anchor_excerpt,
             language=language,
             started=started,
         )

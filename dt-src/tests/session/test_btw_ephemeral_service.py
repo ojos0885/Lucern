@@ -1215,3 +1215,97 @@ async def test_btw_and_visual_repair_expand_budget_and_preserve_medium_reasoning
         assert repair_calls[1]["reasoning_effort"] == "medium"
     finally:
         reset_scoped_llm_config(tok)
+
+
+@pytest.mark.asyncio
+async def test_p0_1_visual_repair_recovers_single_arg_move_to_via_llm_retry_and_static_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """P0-1 regression: __lucern_visual_repair__ must survive prose/fence/JSON output,
+    forward error stack + anchor_excerpt, retry validation errors once, and rescue
+    complete single-arg ctx.moveTo(x) widgets deterministically even if LLM fails."""
+    broken_mvt_html = (
+        "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'></head>"
+        "<body><canvas id='cv' width='400' height='240'></canvas>"
+        "<label for='c'>c</label><input id='c' type='range' min='0' max='1' value='0.5'>"
+        "<button id='rst'>重置</button>"
+        "<script>"
+        "const cv = document.getElementById('cv'); const ctx = cv.getContext('2d');"
+        "function draw(){ const x = 40; ctx.moveTo(x); ctx.lineTo(320, 80); ctx.stroke(); }"
+        "document.getElementById('rst').onclick = draw; draw();"
+        "</script></body></html>"
+    )
+    clean_repaired_html = (
+        "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1'></head>"
+        "<body><canvas id='cv' width='400' height='240'></canvas>"
+        "<label for='c'>c</label><input id='c' type='range' min='0' max='1' value='0.5'>"
+        "<button id='rst'>重置</button>"
+        "<script>"
+        "const cv = document.getElementById('cv'); const ctx = cv.getContext('2d');"
+        "function draw(){ ctx.beginPath(); ctx.moveTo(40, 180); ctx.lineTo(320, 80); ctx.stroke(); }"
+        "document.getElementById('rst').onclick = draw; draw();"
+        "</script></body></html>"
+    )
+
+    # Case 1: LLM returns invalid snippet on attempt 1, then prose-wrapped fenced HTML on validation-feedback retry
+    prompts_seen: list[str] = []
+
+    async def _retry_complete(prompt: str, system_prompt: str = "", **kwargs: Any) -> str:
+        prompts_seen.append(prompt)
+        assert "ctx.moveTo(x, y)" in system_prompt
+        if len(prompts_seen) == 1:
+            return "<div>incomplete fragment without script or reset</div>"
+        return f"已修复 Canvas moveTo 双参调用：\n```\n{clean_repaired_html}\n```"
+
+    monkeypatch.setattr(btw_service, "complete", _retry_complete)
+    res_llm = await btw_service.answer_btw_question(
+        question=(
+            "Fix sandboxed HTML widget '拉格朗日中值定理'. Observed error: "
+            "Uncaught TypeError: Failed to execute 'moveTo' on 'CanvasRenderingContext2D': "
+            "2 arguments required, but only 1 present."
+        ),
+        context_excerpt=broken_mvt_html,
+        derivation_anchor="Line 12:28 | TypeError at draw (about:srcdoc:12:28)",
+        anchor_excerpt="/* extra draw helper context */",
+        frame_id=btw_service._VISUAL_REPAIR_FRAME_ID,
+        language="zh",
+    )
+    assert res_llm["status"] == "ok"
+    assert res_llm["source"] == "llm"
+    assert "ctx.moveTo(40, 180)" in res_llm["answer"]
+    assert len(prompts_seen) == 2
+    assert "Line 12:28" in prompts_seen[0]
+    assert "extra draw helper context" in prompts_seen[0]
+    assert "failed validation" in prompts_seen[1].lower()
+
+    # Case 2: LLM raises TimeoutError/RuntimeError -> deterministic static fallback still rescues single-arg moveTo
+    async def _failing_complete(*args: Any, **kwargs: Any) -> str:
+        raise RuntimeError("upstream timeout")
+
+    monkeypatch.setattr(btw_service, "complete", _failing_complete)
+    res_static = await btw_service.answer_btw_question(
+        question="Fix moveTo TypeError in MVT widget",
+        context_excerpt=broken_mvt_html,
+        frame_id=btw_service._VISUAL_REPAIR_FRAME_ID,
+        language="zh",
+    )
+    assert res_static["status"] == "ok"
+    assert res_static["source"] == "fallback"
+    assert '__dtSafeCanvasPt(ctx,"moveTo",x)' in res_static["answer"]
+    assert "ctx.beginPath()" in res_static["answer"]
+    assert 'name="viewport"' in res_static["answer"]
+
+    # Case 3: Non-fixable broken snippet under LLMConfigError still reports no_llm_configured cleanly
+    async def _no_llm(*args: Any, **kwargs: Any) -> str:
+        raise LLMConfigError("no active model")
+
+    monkeypatch.setattr(btw_service, "complete", _no_llm)
+    res_unfixable = await btw_service.answer_btw_question(
+        question="Fix ReferenceError in widget",
+        context_excerpt="<html><body><script>boom()</script></body></html>",
+        frame_id=btw_service._VISUAL_REPAIR_FRAME_ID,
+        language="zh",
+    )
+    assert res_unfixable["status"] == "no_llm_configured"
+    assert res_unfixable["answer"] == ""

@@ -454,6 +454,17 @@ export function TurnPostActionBar({
       if (!isLastAssistant || !cleanAnswer || !hasActionHandler) {
         return null;
       }
+      const cleanOriginPrompt = String(userPrompt || "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const skipDirectPrompt = cleanOriginPrompt
+        ? t("cognitive.feynmanSkipDirectAnchoredPrompt", {
+            topic:
+              cleanOriginPrompt.length > 120
+                ? `${cleanOriginPrompt.slice(0, 120)}…`
+                : cleanOriginPrompt,
+          })
+        : t("cognitive.feynmanSkipDirectPrompt");
       return (
         <div
           data-study-actions=""
@@ -470,7 +481,7 @@ export function TurnPostActionBar({
               type="button"
               data-testid="feynman-skip-direct-btn"
               onClick={() =>
-                dispatchAction(t("cognitive.feynmanSkipDirectPrompt"), {
+                dispatchAction(skipDirectPrompt, {
                   feynman_action: "skip_direct",
                 })
               }

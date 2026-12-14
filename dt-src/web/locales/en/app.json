@@ -7005,6 +7005,7 @@
   "cognitive.feynmanBarAria": "Feynman warm-up actions",
   "cognitive.feynmanSkipDirectBtn": "Just explain",
   "cognitive.feynmanSkipDirectPrompt": "Please explain directly.",
+  "cognitive.feynmanSkipDirectAnchoredPrompt": "Please explain directly: {{topic}}",
   "cognitive.focusLockHide": "Fold derivation",
   "cognitive.focusLockShow": "Show full derivation",
   "cognitive.focusLockTitle": "Full derivation folded while you try Step 1",

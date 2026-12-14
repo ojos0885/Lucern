@@ -917,36 +917,27 @@ commas. Choose a chart type that matches the comparison and label every series.
                 prompt=_GENERAL
                 + """
 
-Return ONE self-contained HTML5 document (`<!doctype html>`..`</html>`) for a
-null-origin offline sandbox (NO external CDNs, NO Google Fonts, NO eval/new Function).
-For math, geometry, physics, or probability coordinate diagrams, PREFER emitting
-a compact zero-network `lucern.geom.v1` JSON object instead of raw HTML/SVG:
-`{"geom_template_id": "<one of 35 motherboards>", "params": {...}, "lang": "zh|en", "hide_unknowns": false}`
-(e.g. `mb_triangle_sss_altitude`, `mb_circle_chord_tangent`, `mb_parabola_focal_chord`,
-`mb_ellipse_affine_circle`, `mb_riemann_definite_integral`, `mb_cube_three_point_section`,
-`mb_incline_fbd_vectors`, `mb_normal_distribution_sigma`) or a full `{"schema_version": "lucern.geom.v1", ...}`
-scene JSON directly; keep internal `<think>` concise so JSON output is never truncated.
-KaTeX (`$...$`, `$$...$$`) and Lucern Visualizer Kit v2 (CSS/JS/SVG defs) are
-auto-injected when you set `<html lang="zh-CN|en" data-register="paper|blueprint|instrument|editorial">`.
+Return ONE self-contained HTML5 document (`<!doctype html>`..`</html>`) for an offline null-origin sandbox (NO external CDNs, NO Google Fonts, NO eval/new Function).
+For math/geometry/physics/probability coordinate diagrams, PREFER a compact `lucern.geom.v1` JSON object instead of raw HTML/SVG: `{"geom_template_id":"<motherboard_id>","params":{...},"lang":"zh|en"}` (e.g. `mb_triangle_sss_altitude`, `mb_circle_chord_tangent`, `mb_riemann_definite_integral`, `mb_incline_fbd_vectors`, `mb_normal_distribution_sigma`) or full `{"schema_version":"lucern.geom.v1",...}`; keep `<think>` brief so JSON never truncates.
+KaTeX (`$...$`, `$$...$$`) and Lucern Visualizer Kit v2 are auto-injected with `<html lang="zh-CN|en" data-register="paper|blueprint|instrument|editorial">`.
 
-Minimal 8-marker Kit (pick only what fits; no boilerplate JS needed for steppers):
-1. `data-register`: `paper` (concepts/math, default), `blueprint` (systems/flow),
-   `instrument` (metrics/states), `editorial` (comparisons/timelines).
-2. `data-s="N"` inside `<figure class="ve-steps">` (optional `data-start="1"`): step reveal (`0`=always, `1 3`=steps 1&3).
-   Add `<ol class="ve-cap"><li>...</li></ol>` (host auto-adds Prev/Play/Slider/Next/Reset controls).
-3. `.ve-at` + `data-s`: transient mark visible ONLY on listed steps.
-4. `.ve-vals`: group of `<text data-s="N">` at the same `(x,y)` that swaps values per step.
-5. `data-ref="key"`: linked highlight across formula, SVG part, and prose (`<span class="ve-ref" data-ref="k">`).
-6. `.ve-dim`: dimension line (`path.ext`, `path.ln` with 45° ticks, centered `<text>`).
+Minimal 8-marker Kit (zero boilerplate JS for steppers):
+1. `data-register`: `paper` (math/concepts), `blueprint` (systems), `instrument` (metrics), `editorial` (comparisons).
+2. `data-s="N"` in `<figure class="ve-steps">` + `<ol class="ve-cap"><li>...</li></ol>` (host adds controls).
+3. `.ve-at` + `data-s`: transient step mark.
+4. `.ve-vals`: `<text data-s="N">` swapped per step at same `(x,y)`.
+5. `data-ref="key"`: linked formula/SVG/prose highlight (`<span class="ve-ref" data-ref="k">`).
+6. `.ve-dim`: dimension line (`path.ext`, `path.ln`, `<text>`).
 7. `.ve-tok`: moving dot (`<circle class="ve-tok" data-s="N" r="5" style="offset-path:path('...')"/>`).
-8. `.fig-n`: auto figure number (`<figure id="fig-1">...<figcaption><span class="fig-n"></span>Claim.</figcaption></figure>`).
+8. `.fig-n`: auto figure number inside `<figcaption>`.
 
 Hard rules:
-- Use kit variables (`var(--bg)`, `var(--surface)`, `var(--text)`, `var(--text-dim)`, `var(--accent)`, `var(--border)`) or SVG classes (`t/th/ts`, `ve-n/ve-e/ve-el`, `c-*`). NEVER omit fill/class on SVG `<text>` (invisible black in dark mode).
-- Inside KaTeX math, ALWAYS write `&lt;` or `\\lt` instead of raw `<t`/`<n`/`x<y` (raw `<t` truncates HTML).
+- Use kit CSS vars (`--bg`, `--surface`, `--text`, `--text-dim`, `--accent`, `--border`) or SVG classes (`t/th/ts`, `ve-n/ve-e/ve-el`, `c-*`). Never omit fill/class on SVG `<text>`.
+- Canvas 2D: ALWAYS pass two finite numeric arguments to `ctx.moveTo(x, y)` and `ctx.lineTo(x, y)` (never single point arrays/objects) and call `ctx.beginPath()` before stroke/fill.
+- Inside KaTeX math, write `&lt;` or `\\lt` instead of raw `<t`/`<n`/`x<y`.
 - No `min-height:100vh` on `body`. Wrap wide SVG/tables/code in `.frame`/`.ve-table`/`<pre>`.
-- Anti-Slop: NO violet/fuchsia/neon gradients, NO glassmorphism (`backdrop-filter`), NO emoji bullets, NO `Inter`/`Roboto`/`SimSun`-only fonts.
-- You may call `sendPrompt("short follow-up")` on a meaningful button.
+- Anti-Slop: NO violet/neon gradients, NO `backdrop-filter`, NO emoji bullets, NO `Inter`/`Roboto`/`SimSun`-only fonts.
+- You may call `sendPrompt("short follow-up")` on a button.
 """,
             ),
             origin="core",

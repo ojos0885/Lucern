@@ -40,7 +40,13 @@ _RISKY_COMMAND_PATTERNS: tuple[re.Pattern[str], ...] = (
 _SQL_DELETE_RE = re.compile(r"\bDELETE\s+FROM\b", re.IGNORECASE)
 _SQL_WHERE_RE = re.compile(r"\bWHERE\b", re.IGNORECASE)
 
-_PAGE_LOCATOR_RE = re.compile(r"\[p\.?\s*\d+(?:\s*[-–,]\s*(?:p\.?\s*)?\d+)*\]", re.IGNORECASE)
+_PAGE_LOCATOR_RE = re.compile(
+    r"(?:\[pp?\.?\s*\d+(?:\s*[-–—,]\s*(?:pp?\.?\s*)?\d+)*\]"
+    r"|[\[【]\s*第\s*\d+(?:\s*[-–—,]\s*\d+)*\s*页\s*[\]】]"
+    r"|(?<![A-Za-z0-9_/])pp?\.\s*\d+(?:\s*[-–—]\s*\d+)?"
+    r"|第\s*\d+(?:\s*[-–—]\s*\d+)?\s*页)",
+    re.IGNORECASE,
+)
 _TIMESTAMP_LOCATOR_RE = re.compile(r"\[\d{1,2}:\d{2}(?::\d{2})?\]")
 _EPISTEMIC_FALLBACK_MARKERS: tuple[str, ...] = (
     "当前文档摘录未包含该节",
@@ -146,8 +152,13 @@ def compute_trust_posture(
             command_safety_applied=bool(command_safety_applied),
         )
 
-    # Priority 2: exploration lenses, high-risk domains, or feynman_invite warm-up
-    if active_lens in _EXPLORATION_LENSES or high_risk_domain or stage == "feynman_invite":
+    # Priority 2: exploration lenses, high-risk domains, or ungrounded feynman_invite warm-up.
+    # If a feynman_invite turn is already bound to a source AND cites >=1 page/locator,
+    # do NOT contradict the answer by labeling it "exploration / unbound single source".
+    is_ungrounded_feynman = (stage == "feynman_invite") and not (
+        had_sources and safe_locators > 0
+    )
+    if active_lens in _EXPLORATION_LENSES or high_risk_domain or is_ungrounded_feynman:
         if active_lens in _EXPLORATION_LENSES:
             basis = f"lens:{active_lens}"
         elif high_risk_domain:

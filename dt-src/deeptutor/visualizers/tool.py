@@ -22,19 +22,21 @@ from .protocol import (
 from .registry import VisualizerRegistry, get_visualizer_registry
 
 _INLINE_VISUAL_BRIDGE_GUIDE_EN = (
-    "Inline Interactive Visual Contract (keep HTML compact: ~80-160 lines total):\n"
-    "- Put `title`, `visualizer`, and 1-3 short `loading_messages` BEFORE `payload` so the learner sees a calm loading skeleton while code streams.\n"
-    "- For interactive `html`: self-contained `<!doctype html>` document with `<html>`, `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`, `<body>`, and `<script>` (zero external CDN URLs); use modern system fonts (never `Microsoft YaHei`/`SimSun`), `<label>`/`aria-label` on controls, a `Reset` button, and host CSS vars (`--dt-bg`, `--dt-surface`, `--dt-fg`, `--dt-border`, `--dt-accent` with light fallbacks); `window.LUCERN_VIZ_KIT` + offline KaTeX are pre-injected.\n"
-    "- Stateful follow-up bridge (REQUIRED when interactive controls exist): wire at least one button with the 2-argument form `window.sendPrompt(\"Concise question\", { paramName: currentNumericOrStringValue })` so the learner's live slider state travels back to the chat composer.\n"
-    "- Precision geometry: for Euclidean/solid/analytic geometry figures, pass `visualizer=\"html\"` with a `motherboard_id` or `lucern.geom.v1` JSON payload so the deterministic solver compiles an exact SVG."
+    "Inline Interactive Visual Contract (~80-160 lines total):\n"
+    "- Put `title`, `visualizer`, and 1-3 short `loading_messages` BEFORE `payload` for a calm streaming skeleton.\n"
+    "- Interactive `html`: self-contained `<!doctype html>` (`<html>`, viewport meta, `<body>`, `<script>`, zero CDN URLs), modern sans font (no `Microsoft YaHei`/`SimSun`), `<label>`/`aria-label`, a `Reset` button, and `--dt-bg`/`--dt-surface`/`--dt-fg`/`--dt-border`/`--dt-accent` vars (`LUCERN_VIZ_KIT` + KaTeX pre-injected).\n"
+    "- Canvas 2D: pass two finite numeric args to `ctx.moveTo(x, y)` / `ctx.lineTo(x, y)` (never single `[x,y]`/`{x,y}`) and call `ctx.beginPath()` before stroke/fill.\n"
+    "- Stateful bridge (when interactive): wire a button with 2-arg `window.sendPrompt(\"Concise question\", { param: value })`.\n"
+    "- Exact geometry: pass `visualizer=\"html\"` with `motherboard_id` or `lucern.geom.v1` JSON."
 )
 
 _INLINE_VISUAL_BRIDGE_GUIDE_ZH = (
-    "内嵌交互图解规范（保持紧凑精简：整段 HTML 约 80–160 行，勿过度堆砌）：\n"
-    "- 调用 `show_inline_visual` 时先填 `title`、`visualizer` 和 1–3 条简短 `loading_messages`，再输出 `payload`，前端会在生成期间显示轻骨架。\n"
-    "- 交互式 `html` 必须自包含完整 `<!doctype html>` 文档（含 `<html>`、`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`、`<body>`、`<script>`，禁外部 CDN URL），用现代无衬线字体（禁 `Microsoft YaHei`/`SimSun`）、控件 `<label>`/`aria-label` 与一个「重置 / Reset」按钮；配色用 `--dt-bg`/`--dt-surface`/`--dt-fg`/`--dt-border`/`--dt-accent`（带浅色回退值），沙箱已预置 `window.LUCERN_VIZ_KIT` 与离线 KaTeX。\n"
-    "- 状态回传追问（有滑块/控件时必配）：至少配 1 个追问按钮并务必传双参数 `window.sendPrompt(\"具体追问问题\", { 参数名: 当前实时数值 })`，把当前调参状态带回聊天框。\n"
-    "- 精确几何图：平面/立体/解析几何直接用 `visualizer=\"html\"` 提交 `motherboard_id` 或 `lucern.geom.v1` JSON，由几何主板拦截器确定性求解编译。"
+    "内嵌交互图解规范（整段约 80–160 行，精简不堆砌）：\n"
+    "- 先填 `title`、`visualizer`、1–3 条 `loading_messages`，再输出 `payload`。\n"
+    "- 交互 `html`：完整 `<!doctype html>`（含 viewport、`<body>`、`<script>`，禁外部 CDN），现代无衬线字体（禁 `Microsoft YaHei`/`SimSun`）、控件 `<label>`/`aria-label` 与「重置 / Reset」按钮；配色用 `--dt-bg`/`--dt-surface`/`--dt-fg`/`--dt-border`/`--dt-accent`（预置 `LUCERN_VIZ_KIT` 与离线 KaTeX）。\n"
+    "- Canvas 2D：`ctx.moveTo(x, y)` 与 `ctx.lineTo(x, y)` 必须传两个有限数值参数（禁单参数组/对象），路径前必调用 `ctx.beginPath()`。\n"
+    "- 状态追问（有交互控件时必配）：至少 1 按钮传双参数 `window.sendPrompt(\"追问问题\", { 参数名: 当前值 })`。\n"
+    "- 精确几何图：直接用 `visualizer=\"html\"` 提交 `motherboard_id` 或 `lucern.geom.v1` JSON。"
 )
 
 def _normalize_inline_html_payload(raw_payload: str) -> str:
@@ -386,14 +388,14 @@ class VisualizeGuideTool(BaseTool):
         ]
         inline_recipe = (
             "\n\n### 内嵌交互 HTML 精简配方 (`visualizer=\"html\"`)\n"
-            "- 用简洁的 `<canvas>` 或内联 `<svg>` + 1–3 个滑块/切换按钮 + 1 个「重置」按钮 + 1 个带状态的追问按钮；代码尽量控制在 80–160 行，直接开工不要过度设计。\n"
-            "- 按钮示例：`btn.onclick = () => window.sendPrompt('当前参数下为什么会这样？', { zeta: +slider.value });`\n"
-            "- 仅需画几何图时直接调 `visualize_guide(kind=\"geometry\")` 获取主板 ID，不必手写复杂几何坐标。"
+            "- `<canvas>` 或 `<svg>` + 1–3 个滑块/按钮 +「重置」+ 带状态追问按钮（80–160 行）；Canvas 路径：`ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();`。\n"
+            "- 示例：`btn.onclick = () => window.sendPrompt('当前参数下为什么会这样？', { zeta: +slider.value });`\n"
+            "- 几何图请调 `visualize_guide(kind=\"geometry\")` 选主板 ID。"
             if zh
             else "\n\n### Compact Inline HTML Recipe (`visualizer=\"html\"`)\n"
-            "- Build a crisp `<canvas>` or inline `<svg>` + 1–3 sliders/toggles + 1 `Reset` button + 1 stateful follow-up button; keep total HTML concise (~80–160 lines).\n"
-            "- Button snippet: `btn.onclick = () => window.sendPrompt('Why does this happen here?', { zeta: +slider.value });`\n"
-            "- For geometry figures, call `visualize_guide(kind=\"geometry\")` to pick a deterministic motherboard ID instead of hand-computing coordinates."
+            "- `<canvas>` or `<svg>` + 1–3 sliders/toggles + `Reset` + stateful follow-up button (~80–160 lines); Canvas paths: `ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();`.\n"
+            "- Snippet: `btn.onclick = () => window.sendPrompt('Why does this happen here?', { zeta: +slider.value });`\n"
+            "- Geometry figures: call `visualize_guide(kind=\"geometry\")` for motherboard IDs."
         )
         content = (
             f"{bridge_guide}\n\n"

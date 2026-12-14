@@ -19,6 +19,7 @@ import { AnchoredMenu } from "@/shared/ui/AnchoredMenu";
 import Tooltip from "@/shared/ui/Tooltip";
 import { CITATION_HOVER_EVENT, type CitationHoverDetail } from "@/lib/reading-reader-action";
 import {
+  citedPages,
   extractVisualInspectedPages,
   hasRagNoMatch,
   partitionCitations,
@@ -212,6 +213,10 @@ export default function CitationSources({
   const { primary, extra } = useMemo(
     () => partitionCitations(citations, answer || ""),
     [answer, citations],
+  );
+  const answerHasCitedPages = useMemo(
+    () => citedPages(answer || "").size > 0,
+    [answer],
   );
 
   const router = useRouter();
@@ -557,7 +562,7 @@ export default function CitationSources({
             onClick={() => setShowAll(true)}
             className="text-xs text-[var(--muted-foreground)] underline-offset-2 hover:text-[var(--foreground)] hover:underline"
           >
-            {primary.length > 0
+            {primary.length > 0 || answerHasCitedPages
               ? t("{{total}} additional retrieved sources", { total: extra.length })
               : t("No page cited in the answer · {{total}} retrieved sources", { total: extra.length })}
           </button>

@@ -258,6 +258,9 @@ function HtmlRenderer({
         status?: string;
         phase?: string;
         message?: string;
+        line?: unknown;
+        col?: unknown;
+        stack?: unknown;
       };
       if (!data || typeof data !== "object") return;
       const incomingNonce = typeof data.nonce === "string" ? data.nonce : "";
@@ -280,6 +283,15 @@ function HtmlRenderer({
           const failure: VisualRuntimeHealthFailure = {
             phase,
             message: String(data.message || phase).trim().slice(0, 320),
+            ...(typeof data.line === "number" && Number.isFinite(data.line) && data.line > 0
+              ? { line: Math.floor(data.line) }
+              : {}),
+            ...(typeof data.col === "number" && Number.isFinite(data.col) && data.col > 0
+              ? { col: Math.floor(data.col) }
+              : {}),
+            ...(typeof data.stack === "string" && data.stack.trim()
+              ? { stack: data.stack.trim().slice(0, 360) }
+              : {}),
           };
           setLastFailure(failure);
           if (hasAppliedRepairRef.current) {

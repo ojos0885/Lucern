@@ -897,6 +897,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   onSkipMasteryQuestion,
   onChallengeMasteryQuestion,
   researchRequestSnapshot,
+  fallbackReadingMaterialId,
   onTraceToggle,
   masteryGrades,
   masterySkips,
@@ -931,6 +932,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   language?: string;
   density?: "prose" | "compact";
   researchRequestSnapshot?: MessageRequestSnapshot | null;
+  fallbackReadingMaterialId?: string;
   /** Notified when a persisted trace is opened or collapsed. Takes the id so
    *  the list can hand one callback to every row — see ``handleTraceToggle``. */
   onTraceToggle?: (messageId: number, open: boolean) => void;
@@ -976,9 +978,12 @@ export const AssistantMessage = memo(function AssistantMessage({
 }) {
   const { t } = useTranslation();
   const events = useMemo(() => msg.events ?? [], [msg.events]);
-  const readingMaterialId = researchRequestSnapshot?.readingMaterialId;
+  const readingMaterialId =
+    researchRequestSnapshot?.readingMaterialId || fallbackReadingMaterialId;
   const readingMaterialRevision =
-    researchRequestSnapshot?.readingMaterialRevision;
+    researchRequestSnapshot?.readingMaterialId
+      ? researchRequestSnapshot?.readingMaterialRevision
+      : undefined;
   const resultEvent = useMemo(
     () => msg.events?.find((event) => event.type === "result") ?? null,
     [msg.events],
@@ -3141,8 +3146,8 @@ export const ChatMessageList = memo(function ChatMessageList({
               {answerOnly ? (isActiveAssistant ? <Loader2 role="status" aria-label={t("Working")} size={15} className="animate-spin motion-reduce:animate-none" /> : <AssistantResponse
                 density={density}
                 content={visibleAnswer}
-                readingMaterialId={pairedUserMessage?.requestSnapshot?.readingMaterialId}
-                readingMaterialRevision={pairedUserMessage?.requestSnapshot?.readingMaterialRevision}
+                readingMaterialId={pairedUserMessage?.requestSnapshot?.readingMaterialId || materialId}
+                readingMaterialRevision={pairedUserMessage?.requestSnapshot?.readingMaterialId ? pairedUserMessage?.requestSnapshot?.readingMaterialRevision : undefined}
                 events={events}
                 language={language}
               />) : <AssistantMessage
@@ -3159,6 +3164,7 @@ export const ChatMessageList = memo(function ChatMessageList({
                 researchRequestSnapshot={
                   pairedUserMessage?.requestSnapshot ?? null
                 }
+                fallbackReadingMaterialId={materialId}
                 onTraceToggle={handleTraceToggle}
                 masteryGrades={masteryGrades}
                 masterySkips={masterySkips}

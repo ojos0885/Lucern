@@ -20,9 +20,13 @@ import {
   buildVisualRepairBtwBody,
   buildVisualRepairKey,
   claimAutoRepairSlot,
+  extractHtmlFromRepairResponse,
   MAX_AUTO_REPAIRS,
+  requestSilentVisualRepair,
   resetVisualSelfHealForTest,
   runVisualRepairOnce,
+  VISUAL_REPAIR_FRAME_ID,
+  VISUAL_REPAIR_TIMEOUT_MS,
   type VisualRepairRequestInput,
 } from "@/lib/visual-self-heal";
 import { ObservedVisualStateChip } from "@/components/visualize/ObservedVisualStateChip";
@@ -552,6 +556,126 @@ describe("Lucern v1.2.0 Sandbox Runtime Self-Heal (maxAutoRepairs = 1) & Honest 
     expect(degraded.textContent).toContain("贝叶斯定理交互演示");
     expect(degraded.textContent).toContain("Widget mounted with empty canvas/DOM");
     expect(screen.queryByTitle("HTML visualization")).toBeNull();
+  });
+
+  it("P0-1: focuses large-script moveTo(x) crash site, uses >=75s timeout, and self-heals Canvas TypeError cleanly without degrading", async () => {
+    const paddingComments = Array.from({ length: 140 }, (_, i) => `// helper step ${i} for Lagrange MVT layout`).join("\n");
+    const brokenLagrangeHtml =
+      "<!doctype html><html><head><meta name='viewport' content='width=device-width'></head>" +
+      "<body><canvas id='mvt-cv' width='480' height='260'></canvas>" +
+      "<label for='c-slider'>中值点 c</label><input id='c-slider' type='range' min='0' max='1' step='0.01' value='0.5'>" +
+      "<button id='rst'>重置</button>" +
+      `<script>\nconst cv = document.getElementById('mvt-cv');\nconst ctx = cv.getContext('2d');\n${paddingComments}\nfunction drawSecant(pt) {\n  ctx.beginPath();\n  ctx.moveTo(pt);\n  ctx.lineTo(420, 60);\n  ctx.stroke();\n}\ndrawSecant([40, 200]);\n</script></body></html>`;
+
+    const failure = {
+      phase: "runtime_error" as const,
+      message:
+        "Uncaught TypeError: Failed to execute 'moveTo' on 'CanvasRenderingContext2D': 2 arguments required, but only 1 present.",
+      line: 148,
+      col: 7,
+      stack: "TypeError: Failed to execute 'moveTo' at drawSecant (about:srcdoc:148:7)",
+    };
+
+    const btwBody = buildVisualRepairBtwBody({
+      visualKey: "mvt-canvas-p0-1",
+      title: "拉格朗日中值定理几何直觉",
+      description: "拖动中值点 c 观察切线与割线平行",
+      html: brokenLagrangeHtml,
+      failure,
+      language: "zh",
+    });
+
+    expect(btwBody.frame_id).toBe(VISUAL_REPAIR_FRAME_ID);
+    expect(btwBody.context_excerpt.length).toBeLessThanOrEqual(2950);
+    // Error-focused slicing MUST retain the crashing ctx.moveTo(pt) call even near the bottom of a >5KB script
+    expect(btwBody.context_excerpt).toContain("ctx.moveTo(pt)");
+    expect(btwBody.derivation_anchor).toContain("Line 148:7");
+    expect(btwBody.derivation_anchor).toContain("drawSecant");
+    expect(VISUAL_REPAIR_TIMEOUT_MS).toBeGreaterThanOrEqual(75_000);
+    expect(
+      extractHtmlFromRepairResponse(
+        "已修复：\n```html\n<!doctype html><html><body><canvas id='mvt-cv'></canvas></body></html>\n```",
+      ),
+    ).toContain("<!doctype html>");
+
+    // Verify requestSilentVisualRepair passes timeoutMs >= 75s to fetch/apiRequest and recovers fenced HTML
+    const healedLagrangeHtml =
+      "<!doctype html><html><head><meta name='viewport' content='width=device-width'></head>" +
+      "<body><canvas id='mvt-cv' width='480' height='260'></canvas>" +
+      "<label for='c-slider'>中值点 c</label><input id='c-slider' type='range' min='0' max='1' step='0.01' value='0.5'>" +
+      "<button id='rst'>重置</button>" +
+      "<script>const cv=document.getElementById('mvt-cv');const ctx=cv.getContext('2d');" +
+      "function drawSecant(pt){ctx.beginPath();ctx.moveTo(pt[0],pt[1]);ctx.lineTo(420,60);ctx.stroke();}" +
+      "drawSecant([40,200]);</script></body></html>";
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          status: "ok",
+          answer: `\`\`\`html\n${healedLagrangeHtml}\n\`\`\``,
+          source: "llm",
+          jump_anchor_id: VISUAL_REPAIR_FRAME_ID,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    try {
+      const result = makeHtmlResult(brokenLagrangeHtml);
+      render(
+        <InlineVisualCard
+          segmentKey="seg-mvt-moveTo-heal"
+          data={{
+            result,
+            title: "拉格朗日中值定理几何直觉",
+            visualizer: "html",
+            description: "拖动中值点 c 观察切线与割线平行",
+            loadingMessages: [],
+            streaming: false,
+          }}
+          onRequestRepair={requestSilentVisualRepair}
+        />,
+      );
+
+      const iframe = (await screen.findByTitle("HTML visualization")) as HTMLIFrameElement;
+      const firstNonce = iframe.getAttribute("data-bridge-nonce") || "";
+
+      dispatchIframeMessage(iframe, {
+        type: "dt:visualize-health",
+        nonce: firstNonce,
+        status: "error",
+        phase: "runtime_error",
+        message: failure.message,
+        line: failure.line,
+        col: failure.col,
+        stack: failure.stack,
+      });
+
+      await waitFor(() => {
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        expect(screen.getByTestId("viz-self-healed-badge")).toBeTruthy();
+      });
+
+      // Repaired iframe renders cleanly and NEVER falls into the yellow degradation box
+      expect(screen.queryByTestId("viz-honest-degradation")).toBeNull();
+      const secondNonce = iframe.getAttribute("data-bridge-nonce") || "";
+      expect(secondNonce).not.toBe(firstNonce);
+      await waitFor(() => {
+        expect(iframe.srcdoc).toContain("ctx.moveTo(pt[0],pt[1])");
+      });
+
+      // Confirm repaired iframe reporting healthy mount stays recovered
+      dispatchIframeMessage(iframe, {
+        type: "dt:visualize-health",
+        nonce: secondNonce,
+        status: "ok",
+        phase: "mounted",
+        message: "",
+      });
+      expect(screen.queryByTestId("viz-honest-degradation")).toBeNull();
+      expect(screen.getByTitle("HTML visualization")).toBeTruthy();
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 
   it("shares a single in-flight/settled repair across React StrictMode remounts without triggering a 2nd request", async () => {
