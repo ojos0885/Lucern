@@ -42,6 +42,7 @@ import { useMasteryOpening } from "@/hooks/useMasteryOpening";
 import { useMasteryStudySession } from "@/hooks/useMasteryStudySession";
 import { useMeasuredHeight } from "@/hooks/useMeasuredHeight";
 import { useResearchOutlineContinuation } from "@/hooks/useResearchOutlineContinuation";
+import { setSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
 import {
   fetchMasteryAskHint,
   fetchWeeklyPacingPlan,
@@ -1296,6 +1297,15 @@ export function MasteryStudy({
   ]);
 
   const atlasSubjectId = (topic as StemAwareTopic | undefined)?.atlas_subject_id ?? "";
+  const normalizedAtlasSubjectId = atlasSubjectId.trim();
+  const subjectSyncWorkspaceId =
+    topic?.content_workspace_id || state.workspaceId || undefined;
+  useEffect(() => {
+    if (!normalizedAtlasSubjectId || normalizedAtlasSubjectId === "general") return;
+    setSubjectFocusScope(normalizedAtlasSubjectId, {
+      workspaceId: subjectSyncWorkspaceId,
+    });
+  }, [normalizedAtlasSubjectId, subjectSyncWorkspaceId]);
   const isUniversityMathSubject =
     atlasSubjectId === "u_calc" ||
     atlasSubjectId === "u_linalg" ||
@@ -1896,6 +1906,7 @@ export function MasteryStudy({
       if (summary.path_id) {
         const targetWsId =
           summary.content_workspace_id ?? effectiveWorkspaceId ?? activeWorkspaceId();
+        setSubjectFocusScope(nextSubjectId, { workspaceId: targetWsId });
         const dest = `${MASTERY_HOME}/${encodeURIComponent(summary.path_id.trim())}`;
         if (targetWsId !== activeWorkspaceId()) {
           await selectWorkspace(targetWsId, dest);

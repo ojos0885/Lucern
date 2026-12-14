@@ -60,6 +60,7 @@ import { MasteryPathCrumb } from "@/components/layout/instance-crumbs";
 import { ReviewTrail } from "@/components/space/learning/ReviewTrail";
 import { SessionCamp } from "@/components/space/learning/SessionCamp";
 import { useMasteryPathActivity } from "@/hooks/useMasteryPathActivity";
+import { setSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
 import {
   deleteProgress,
   fetchMasteryTopic,
@@ -444,6 +445,12 @@ export default function MasteryTopicPage() {
     const raw = (topic?.atlas_subject_id || "").trim();
     return raw && raw !== "general" ? raw : "";
   }, [topic?.atlas_subject_id]);
+
+  // Keep the global header subject selector aligned with the active mastery path.
+  useEffect(() => {
+    if (!atlasSubjectId) return;
+    setSubjectFocusScope(atlasSubjectId, { workspaceId: topicWorkspaceId });
+  }, [atlasSubjectId, topicWorkspaceId]);
   const editionBaseScope = atlasSubjectId
     ? `${pathId}:${atlasSubjectId}:${topicWorkspaceId ?? ""}`
     : "";

@@ -16,6 +16,11 @@ import {
 } from "lucide-react";
 import { useChatWorkspaces } from "@/hooks/useChatWorkspaces";
 import {
+  setSubjectFocusScope,
+  SUBJECT_FOCUS_ALL,
+} from "@/hooks/useSubjectFocusScope";
+import { findStemAtlasSubject } from "@/features/pedagogy/data/stem-atlas-catalog";
+import {
   invalidateDedupedFetch,
   subscribeFocusRevalidate,
 } from "@/lib/focus-revalidate";
@@ -943,7 +948,26 @@ export function ReviewWorkbenchShell() {
     updateUrlFromScope({ ...reviewScope, tab });
   };
 
+  const syncGlobalSubjectFocus = useCallback(
+    (nextSubjectId: string) => {
+      const wsOpt =
+        workspaceScope && workspaceScope !== "*"
+          ? { workspaceId: workspaceScope }
+          : undefined;
+      setSubjectFocusScope(nextSubjectId, wsOpt);
+    },
+    [workspaceScope],
+  );
+
+  useEffect(() => {
+    const sid = reviewScope.subjectId.trim();
+    if (sid && findStemAtlasSubject(sid)) {
+      syncGlobalSubjectFocus(sid);
+    }
+  }, [reviewScope.subjectId, syncGlobalSubjectFocus]);
+
   const handleSelectOverview = () => {
+    syncGlobalSubjectFocus(SUBJECT_FOCUS_ALL);
     updateUrlFromScope({
       ...reviewScope,
       gradeBand: "",
@@ -958,6 +982,9 @@ export function ReviewWorkbenchShell() {
   };
 
   const handleSelectSubject = (subject: SubjectOverviewNode) => {
+    syncGlobalSubjectFocus(
+      subject.track === "stem" ? subject.subject_id : SUBJECT_FOCUS_ALL,
+    );
     updateUrlFromScope({
       ...reviewScope,
       gradeBand: subject.grade_band,
@@ -970,6 +997,9 @@ export function ReviewWorkbenchShell() {
   };
 
   const handleSelectModule = (subject: SubjectOverviewNode, moduleId: string) => {
+    syncGlobalSubjectFocus(
+      subject.track === "stem" ? subject.subject_id : SUBJECT_FOCUS_ALL,
+    );
     updateUrlFromScope({
       ...reviewScope,
       gradeBand: subject.grade_band,
@@ -982,6 +1012,7 @@ export function ReviewWorkbenchShell() {
   };
 
   const handleSelectUncategorized = () => {
+    syncGlobalSubjectFocus(SUBJECT_FOCUS_ALL);
     updateUrlFromScope({
       ...reviewScope,
       gradeBand: "custom",

@@ -4655,8 +4655,21 @@ def build_knowledge_map_for_path(
         source_kind: Literal["stem_atlas_v2", "custom_pdf_path"] = "stem_atlas_v2"
         out_subject_id = subj_id
     else:
-        # Custom PDF path: synthesize isomorphic 3-layer units -> topics -> sub_kcs from LearningProgress.modules
-        mods = sorted(progress.modules, key=lambda m: int(m.order))
+        # Custom PDF path OR uninstalled atlas pack fallback: synthesize isomorphic 3-layer
+        # units -> topics -> sub_kcs from LearningProgress.modules. Exclude cross-subject M0
+        # bridge modules (order == 0 / *.m0) from the primary unit list so uninstalled subjects
+        # like h_chem start cleanly at their own Unit 1 instead of M0 math prerequisites.
+        all_mods = sorted(progress.modules, key=lambda m: int(m.order))
+        non_m0_mods = [
+            m
+            for m in all_mods
+            if not (
+                str(m.id).strip().lower() == "m0"
+                or str(m.id).strip().lower().endswith(".m0")
+                or str(m.name or "").strip().upper().startswith("M0")
+            )
+        ]
+        mods = non_m0_mods or all_mods
         for idx, mod in enumerate(mods, start=1):
             unit_seg = {"verified": 0, "learning": 0, "review_due": 0, "unseen": 0}
             sub_kcs_out = []

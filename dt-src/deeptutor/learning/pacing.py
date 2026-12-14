@@ -1899,30 +1899,44 @@ def derive_kst_frontier_from_progress(
 ) -> KstFrontierState:
     known: set[str] = set()
     m0_gaps: list[str] = []
-    # Distinguish a freshly seeded zero-base fast-start path (no attempts, no
-    # learning evidence, no detours, no placement test-outs, and all target
-    # advisory scores untouched at default 0.5) from a path with real learner
-    # diagnostic or practice evidence. Untouched cross-subject M0 bridge KPs
-    # must not hijack day-1 study plans for subjects like u_calc / h_chem.
-    has_learner_signal = bool(
-        progress.quiz_attempts
-        or progress.learning_evidence
-        or progress.detour_stack
-        or progress.placement_test_outs
-        or any(
-            float(progress.mastery_levels.get(kp.id, 0.0)) > 0.0
-            for m in progress.modules
-            for kp in m.knowledge_points
-        )
-        or any(
-            abs(float(progress.placement_advisory_scores.get(kp.atlas_kc_id or kp.id, 0.5)) - 0.5) > 1e-6
-            for m in progress.modules
-            if not (m.id == "M0" or m.id.endswith(".m0") or m.order == 0)
-            for kp in m.knowledge_points
-            if (kp.atlas_kc_id or kp.id) in progress.placement_advisory_scores
-        )
-    )
+    # Resolve target subject robustly even on legacy paths missing atlas_subject_id.
     target_subj = str(getattr(progress, "atlas_subject_id", "") or "").strip()
+    if not target_subj:
+        for mod in progress.modules:
+            if mod.id == "M0" or mod.id.endswith(".m0") or mod.order == 0:
+                continue
+            for kp in mod.knowledge_points:
+                ks = str(getattr(kp, "subject_id", "") or "").strip()
+                if ks and ks != "general":
+                    target_subj = ks
+                    break
+                kid_probe = str(kp.atlas_kc_id or kp.id or "").strip()
+                if "." in kid_probe:
+                    target_subj = kid_probe.split(".", 1)[0]
+                    break
+            if target_subj:
+                break
+
+    # Cross-subject M0 prerequisites (e.g. h_math KPs auto-seeded into u_calc.m0 or
+    # h_chem.m0) must ONLY surface as active foundation gaps when THIS specific KP has
+    # explicit detour or diagnostic attempt evidence — never merely because it sat
+    # untouched in M0, had synthetic zero-base placement advisory scores, or because
+    # the learner practiced an unrelated target-subject KP.
+    explicit_m0_evidence_ids: set[str] = set()
+    for frame in getattr(progress, "detour_stack", None) or ():
+        for attr in ("target_atlas_kc_id", "target_kc_id", "prereq_kc_id", "kc_id"):
+            val = str(getattr(frame, attr, "") or "").strip()
+            if val:
+                explicit_m0_evidence_ids.add(val)
+    for attempt in getattr(progress, "quiz_attempts", None) or ():
+        aid = str(getattr(attempt, "knowledge_point_id", "") or getattr(attempt, "kc_id", "") or "").strip()
+        if aid:
+            explicit_m0_evidence_ids.add(aid)
+    for ev in getattr(progress, "learning_evidence", None) or ():
+        eid = str(getattr(ev, "knowledge_point_id", "") or getattr(ev, "kc_id", "") or "").strip()
+        if eid:
+            explicit_m0_evidence_ids.add(eid)
+
     for mod in progress.modules:
         is_m0 = mod.id == "M0" or mod.id.endswith(".m0") or mod.order == 0
         for kp in mod.knowledge_points:
@@ -1934,12 +1948,17 @@ def derive_kst_frontier_from_progress(
                 kp_subj = str(getattr(kp, "subject_id", "") or "").strip()
                 is_cross_subject = bool(
                     target_subj
+                    and target_subj != "general"
                     and (
                         (kp_subj and kp_subj != target_subj)
                         or ("." in kid and not kid.startswith(f"{target_subj}."))
                     )
                 )
-                if is_cross_subject and not has_learner_signal:
+                if (
+                    is_cross_subject
+                    and kid not in explicit_m0_evidence_ids
+                    and kp.id not in explicit_m0_evidence_ids
+                ):
                     continue
                 m0_gaps.append(kid)
 

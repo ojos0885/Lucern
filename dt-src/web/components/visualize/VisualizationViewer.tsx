@@ -164,6 +164,8 @@ function HtmlRenderer({
   sessionKey,
   onRequestRepair,
   maxAutoRepairs = MAX_AUTO_REPAIRS,
+  hideOpenInNewTab = false,
+  openInNewTabRef,
 }: {
   html: string;
   title?: string;
@@ -173,6 +175,8 @@ function HtmlRenderer({
   sessionKey?: string | null;
   onRequestRepair?: (input: VisualRepairRequestInput) => Promise<VisualRepairResult>;
   maxAutoRepairs?: number;
+  hideOpenInNewTab?: boolean;
+  openInNewTabRef?: { current: (() => void) | null };
 }) {
   const { t, i18n } = useTranslation();
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -418,6 +422,14 @@ function HtmlRenderer({
     }
   };
 
+  useEffect(() => {
+    if (!openInNewTabRef) return;
+    openInNewTabRef.current = prepared ? handleOpenInNewTab : null;
+    return () => {
+      openInNewTabRef.current = null;
+    };
+  });
+
   if (healthState === "degraded") {
     return (
       <div
@@ -476,15 +488,22 @@ function HtmlRenderer({
           <span>{t("inlineVisual.selfHealRecovered")}</span>
         </div>
       ) : null}
-      <button
-        type="button"
-        disabled={!prepared}
-        onClick={handleOpenInNewTab}
-        className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-[12px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
-      >
-        <ExternalLink size={11} strokeWidth={1.8} />
-        {t("Open in new tab")}
-      </button>
+      {!hideOpenInNewTab ? (
+        <div
+          data-testid="viz-html-header-bar"
+          className="flex items-center justify-end gap-2 border-b border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5"
+        >
+          <button
+            type="button"
+            disabled={!prepared}
+            onClick={handleOpenInNewTab}
+            className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-[12px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] disabled:opacity-50"
+          >
+            <ExternalLink size={11} strokeWidth={1.8} />
+            {t("Open in new tab")}
+          </button>
+        </div>
+      ) : null}
       {localHead === "" && <p role="status">{t("Local math fonts and formulas are unavailable.")}</p>}
       <iframe
         ref={iframeRef}
@@ -492,7 +511,7 @@ function HtmlRenderer({
         sandbox="allow-scripts"
         data-bridge-nonce={bridgeNonce}
         onLoad={() => syncTheme()}
-        className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)]"
+        className={`w-full bg-[var(--card)] ${hideOpenInNewTab ? "rounded-lg border border-[var(--border)]" : "block"}`}
         style={{ minHeight: 320, height }}
       />
     </div>
@@ -662,12 +681,16 @@ function CanvasVisualization({
   sessionKey,
   onRequestRepair,
   maxAutoRepairs,
+  hideOpenInNewTab = false,
+  openInNewTabRef,
 }: {
   result: VisualizeCanvasResult;
   visualId?: string;
   sessionKey?: string | null;
   onRequestRepair?: (input: VisualRepairRequestInput) => Promise<VisualRepairResult>;
   maxAutoRepairs?: number;
+  hideOpenInNewTab?: boolean;
+  openInNewTabRef?: { current: (() => void) | null };
 }) {
   const { t } = useTranslation();
   if (result.renderer.target === "iframe") {
@@ -693,6 +716,8 @@ function CanvasVisualization({
         sessionKey={sessionKey}
         onRequestRepair={onRequestRepair}
         maxAutoRepairs={maxAutoRepairs}
+        hideOpenInNewTab={hideOpenInNewTab}
+        openInNewTabRef={openInNewTabRef}
       />
     );
   }
@@ -782,6 +807,8 @@ export default function VisualizationViewer({
   onPinToCanvas,
   inSidePanel = false,
   hidePinAction = false,
+  hideOpenInNewTab = false,
+  openInNewTabRef,
   visualId,
   sessionKey,
   onRequestRepair,
@@ -791,6 +818,8 @@ export default function VisualizationViewer({
   onPinToCanvas?: () => void;
   inSidePanel?: boolean;
   hidePinAction?: boolean;
+  hideOpenInNewTab?: boolean;
+  openInNewTabRef?: { current: (() => void) | null };
   visualId?: string;
   sessionKey?: string | null;
   onRequestRepair?: (input: VisualRepairRequestInput) => Promise<VisualRepairResult>;
@@ -872,6 +901,8 @@ export default function VisualizationViewer({
           sessionKey={sessionKey}
           onRequestRepair={onRequestRepair}
           maxAutoRepairs={maxAutoRepairs}
+          hideOpenInNewTab={hideOpenInNewTab}
+          openInNewTabRef={openInNewTabRef}
         />
       </div>
 

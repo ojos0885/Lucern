@@ -45,6 +45,7 @@ import {
   findStemAtlasSubject,
 } from "@/features/pedagogy/data/stem-atlas-catalog";
 import { useAtlasPackInstaller } from "@/features/pedagogy/hooks/useAtlasPackInstaller";
+import { setSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
 import {
   fetchAtlasPackCatalog,
   formatPackSizeMb,
@@ -222,6 +223,9 @@ function MasteryPathRoute() {
           notify(t("atlasPacks.installSuccess", { subject: label }), {
             tone: "success",
           });
+          if (subjectMeta) {
+            setSubjectFocusScope(subjectMeta.subjectId);
+          }
           void loadPackCatalog(false);
           void loadTopics();
         } else if (task.status === "failed") {
@@ -246,6 +250,13 @@ function MasteryPathRoute() {
     void loadTopics();
     void loadPackCatalog(false);
   }, [loadPackCatalog, loadTopics]);
+
+  useEffect(() => {
+    const normalized = (requestedSubject ?? "").trim();
+    if (normalized && findStemAtlasSubject(normalized)) {
+      setSubjectFocusScope(normalized);
+    }
+  }, [requestedSubject]);
 
   useEffect(() => {
     if (!packCatalog?.packs) return;

@@ -71,6 +71,8 @@ function desktopFailureMessage(state: DesktopUpdateState) {
   if (state.error === "runtime_quarantined") return "privateUpdates.quarantined";
   if (state.error === "signature_invalid") return "privateUpdates.signatureInvalid";
   if (state.error === "candidate_conflict") return "privateUpdates.downloadInProgress";
+  if (state.error === "disk_or_permission") return "privateUpdates.diskOrPermission";
+  if (state.error === "integrity_failed") return "privateUpdates.integrityFailed";
   if (state.strategy === "installer" && state.error === "privateUpdates.stageFailed") {
     return "privateUpdates.launchFailed";
   }

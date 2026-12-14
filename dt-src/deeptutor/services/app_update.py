@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
+import errno
 import hashlib
 import hmac
 import importlib.metadata
@@ -1117,6 +1118,53 @@ def _file_sha256(path: Path) -> str:
     return h.hexdigest().lower()
 
 
+def _is_managed_update_artifact(name: str) -> bool:
+    return bool(
+        _SAFE_INSTALLER_NAME.fullmatch(name)
+        or _SAFE_RUNTIME_MANIFEST_NAME.fullmatch(name)
+        or _SAFE_RUNTIME_ARCHIVE_NAME.fullmatch(name)
+    )
+
+
+def _prune_expired_update_downloads(
+    target_dir: Path,
+    *,
+    keep_names: set[str] | frozenset[str] = frozenset(),
+) -> list[str]:
+    """Best-effort cleanup of older version installers/archives/manifests in ``downloads/``.
+
+    Reclaims disk space before downloading or staging a newer release so expired
+    artifacts never accumulate across upgrades and trigger ENOSPC on staging.
+    Never removes active ``.part`` files, ``installer-handoff.json``, symlinks,
+    directories, non-update files, or filenames listed in ``keep_names``.
+    """
+    if not target_dir.is_dir():
+        return []
+    keep = {Path(name).name for name in keep_names if name}
+    removed: list[str] = []
+    try:
+        entries = list(target_dir.iterdir())
+    except OSError:
+        return []
+    for entry in entries:
+        name = entry.name
+        if (
+            name in keep
+            or name == "installer-handoff.json"
+            or name.endswith(".part")
+            or not _is_managed_update_artifact(name)
+        ):
+            continue
+        try:
+            if entry.is_symlink() or not entry.is_file():
+                continue
+            entry.unlink(missing_ok=True)
+            removed.append(name)
+        except OSError:
+            continue
+    return removed
+
+
 def _launch_windows_installer(installer_path: Path, *, silent_autostart: bool = True) -> None:
     resolved = installer_path.resolve()
     args = [str(resolved), "/S", "/AUTOSTART"] if silent_autostart else [str(resolved)]
@@ -1398,6 +1446,10 @@ class DesktopInstallerUpdater:
         manifest_path = target_dir / manifest_name
         manifest_part = target_dir / f"{manifest_name}.part"
         self._parts = [archive_part, manifest_part]
+        _prune_expired_update_downloads(
+            target_dir,
+            keep_names={archive_name, manifest_name},
+        )
 
         self._set_state(
             status="downloading",
@@ -1475,6 +1527,10 @@ class DesktopInstallerUpdater:
             target_dir.mkdir(parents=True, exist_ok=True)
             manifest_part.write_bytes(manifest_bytes)
             os.replace(manifest_part, manifest_path)
+            _prune_expired_update_downloads(
+                target_dir,
+                keep_names={archive_name, manifest_name},
+            )
 
         size = archive_path.stat().st_size
         return self._set_state(
@@ -1512,6 +1568,7 @@ class DesktopInstallerUpdater:
         final_path = target_dir / safe_name
         part_path = target_dir / f"{safe_name}.part"
         self._parts = [part_path]
+        _prune_expired_update_downloads(target_dir, keep_names={safe_name})
         self._set_state(
             status="downloading",
             strategy="installer",
@@ -1553,6 +1610,7 @@ class DesktopInstallerUpdater:
                     expected_sha=expected_sha,
                 )
                 os.replace(part_path, final_path)
+            _prune_expired_update_downloads(target_dir, keep_names={safe_name})
 
         size = final_path.stat().st_size
         atomic_write_json(target_dir / "installer-handoff.json", {
@@ -1598,7 +1656,15 @@ class DesktopInstallerUpdater:
 
     def _fail(self, exc: BaseException) -> DesktopUpdateState:
         # Never surface a URL, local path or raw provider message in a wire error.
-        error = str(exc) if isinstance(exc, UpdateRequestError) else "privateUpdates.downloadFailed"
+        if isinstance(exc, UpdateRequestError):
+            error = str(exc)
+        elif isinstance(exc, OSError) and (
+            exc.errno in {errno.ENOSPC, errno.EACCES, errno.EPERM}
+            or getattr(exc, "winerror", None) in {5, 112}
+        ):
+            error = "privateUpdates.diskOrPermission"
+        else:
+            error = "privateUpdates.downloadFailed"
         cause = type(exc).__name__
         if isinstance(exc, OSError) and exc.errno is not None:
             cause += f":{exc.errno}"

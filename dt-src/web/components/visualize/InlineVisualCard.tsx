@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import dynamic from "next/dynamic";
-import { Loader2, PanelRightOpen, Sparkles } from "lucide-react";
+import { ExternalLink, Loader2, PanelRightOpen, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import Tooltip from "@/shared/ui/Tooltip";
 import type { VisualizeResult } from "@/lib/visualize-types";
 import { isManimResult } from "@/lib/visualize-types";
 import { requestOpenVisualArtifactTab } from "@/lib/visual-artifact-bridge";
@@ -36,6 +38,7 @@ export function InlineVisualCard({
   maxAutoRepairs?: number;
 }) {
   const { t } = useTranslation();
+  const openInNewTabRef = useRef<(() => void) | null>(null);
 
   if (data.streaming || !data.result) {
     const activeStatus =
@@ -95,6 +98,10 @@ export function InlineVisualCard({
     });
   };
 
+  const isHtmlVisual =
+    !isManimResult(data.result) &&
+    (data.result.renderer.native_renderer || data.result.render_type) === "html";
+
   return (
     <div
       data-testid="inline-visual-card"
@@ -111,15 +118,30 @@ export function InlineVisualCard({
             {resolvedTitle}
           </span>
         </div>
-        <button
-          type="button"
-          data-testid="inline-visual-pin-btn"
-          onClick={handlePinToCanvas}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
-        >
-          <PanelRightOpen size={13} strokeWidth={1.8} />
-          {t("inlineVisual.pinToCanvas")}
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {isHtmlVisual ? (
+            <Tooltip label={t("Open in new tab")}>
+              <button
+                type="button"
+                data-testid="inline-visual-open-tab-btn"
+                aria-label={t("Open in new tab")}
+                onClick={() => openInNewTabRef.current?.()}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              >
+                <ExternalLink size={13} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </Tooltip>
+          ) : null}
+          <button
+            type="button"
+            data-testid="inline-visual-pin-btn"
+            onClick={handlePinToCanvas}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+          >
+            <PanelRightOpen size={13} strokeWidth={1.8} />
+            {t("inlineVisual.pinToCanvas")}
+          </button>
+        </div>
       </div>
       <VisualizationViewer
         result={data.result}
@@ -129,6 +151,8 @@ export function InlineVisualCard({
         maxAutoRepairs={maxAutoRepairs}
         onPinToCanvas={handlePinToCanvas}
         hidePinAction
+        hideOpenInNewTab={isHtmlVisual}
+        openInNewTabRef={openInNewTabRef}
       />
     </div>
   );

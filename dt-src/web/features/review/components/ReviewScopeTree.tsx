@@ -277,7 +277,7 @@ export function ReviewScopeTree({
     <nav
       data-testid="review-scope-tree"
       aria-label={t("reviewWorkbench.scopeTree.ariaLabel")}
-      className="flex h-full flex-col gap-3 p-3"
+      className="flex flex-col gap-3 p-3"
     >
       <div className="flex items-center justify-between md:hidden">
         <span className="text-[13px] font-semibold text-[var(--foreground)]">
@@ -437,7 +437,12 @@ export function ReviewScopeTree({
   return (
     <>
       <aside className="hidden w-64 shrink-0 rounded-l-[var(--dt-radius-xl)] border-r border-[var(--border)] bg-[var(--paper-sidebar)] md:block">
-        {treeContent}
+        <div
+          data-testid="review-scope-tree-sticky"
+          className="md:sticky md:top-3 md:max-h-[calc(100vh-5.5rem)] md:overflow-y-auto"
+        >
+          {treeContent}
+        </div>
       </aside>
 
       {mobileOpen && (

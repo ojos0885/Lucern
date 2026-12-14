@@ -15,7 +15,7 @@ interface AutoScrollOptions {
   focusCompletedAnswer?: boolean;
 }
 
-const SCROLLED_AWAY_THRESHOLD = 40;
+const SCROLLED_AWAY_THRESHOLD = 160;
 
 /** Follow layout changes until the reader intentionally leaves the live end.
  * Observe content size, not an arbitrary post-stream timeout: markdown, images

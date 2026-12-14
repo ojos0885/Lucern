@@ -650,6 +650,24 @@ def get_or_create_today_plan(
     resolved_subj = _resolve_subject_id(progress)
     ensure_session_director_schema(store.db_path)
 
+    def _is_cross_subject_kc(kid: str) -> bool:
+        clean = str(kid or "").strip()
+        if not clean or not resolved_subj or resolved_subj == "general":
+            return False
+        if "." in clean and not clean.startswith(f"{resolved_subj}."):
+            return True
+        kc_obj = reg.get_kc_or_none(clean)
+        if kc_obj is not None and kc_obj.subject_id and kc_obj.subject_id != resolved_subj:
+            return True
+        return False
+
+    active_detour_kcs: set[str] = set()
+    for frame in getattr(progress, "detour_stack", None) or ():
+        for attr in ("target_atlas_kc_id", "target_kc_id", "prereq_kc_id", "kc_id"):
+            val = str(getattr(frame, attr, "") or "").strip()
+            if val:
+                active_detour_kcs.add(val)
+
     # Check existing persisted plan for today
     if not force_refresh:
         with open_sqlite(store.db_path, timeout=10.0, row_factory=sqlite3.Row) as conn:
@@ -662,10 +680,23 @@ def get_or_create_today_plan(
             ).fetchone()
         if existing_row is not None:
             existing_plan = json.loads(existing_row["plan_json"])
+            has_stale_cross_subj_m0 = (
+                existing_plan.get("status") == "planned"
+                and any(
+                    isinstance(it, dict)
+                    and it.get("item_kind") == "m0_warmup"
+                    and _is_cross_subject_kc(str(it.get("kc_id") or ""))
+                    and str(it.get("kc_id") or "").strip() not in active_detour_kcs
+                    for it in (existing_plan.get("items") or ())
+                )
+            )
             if (
-                budget_minutes is None
-                or int(budget_minutes) == int(existing_plan.get("budget_minutes") or 0)
-                or existing_plan.get("status") != "planned"
+                not has_stale_cross_subj_m0
+                and (
+                    budget_minutes is None
+                    or int(budget_minutes) == int(existing_plan.get("budget_minutes") or 0)
+                    or existing_plan.get("status") != "planned"
+                )
             ):
                 return _strip_internal_plan_fields(existing_plan)
 
@@ -790,8 +821,15 @@ def get_or_create_today_plan(
         used_minutes += payload["est_minutes"]
         seen_kcs.add(kc_id)
 
-    # Act 1: M0 Warmup (if verified foundation gaps exist; prefer curated M0 anchors over raw external KPs)
-    ordered_m0_gaps = list(kst_state.m0_foundation_gaps)
+    # Act 1: M0 Warmup — keep strictly same-subject unless the learner has an
+    # explicit active cross-subject detour frame on `progress.detour_stack`.
+    # Cross-subject prerequisites live in the on-demand M0 Micro-Patch drawer
+    # instead of hijacking Act 1 (e.g., h_math leaking into u_calc today's plan).
+    ordered_m0_gaps = [
+        gap
+        for gap in kst_state.m0_foundation_gaps
+        if (not _is_cross_subject_kc(gap)) or (gap in active_detour_kcs)
+    ]
     if ordered_m0_gaps and resolved_subj != "general":
         try:
             from deeptutor.learning.stem_placement import get_m0_legal_anchor_kc_ids
