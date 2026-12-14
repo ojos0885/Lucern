@@ -3,7 +3,7 @@
 import Markdown from '@/components/common/MarkdownRenderer'
 import { sanitizePracticeExplanation } from '@/lib/practice-source-clean'
 import { SubjectiveRubricGradeCard } from '../SubjectiveRubricGradeCard'
-import { Loader2 } from 'lucide-react'
+import { CheckCircle2, Loader2, RotateCcw } from 'lucide-react'
 import { RATINGS } from './turnStateMachine'
 import { type PracticeTurnState } from './usePracticeTurn'
 
@@ -12,47 +12,138 @@ export function ReviewRatings({
   busy,
   conflict,
   correct,
+  optimisticRating = null,
   pending,
   question,
   rate,
   reference,
+  retryWrongAnswer,
   rubricGrade,
   showReference,
+  spoilerRevealed = true,
   submission,
   t,
   transferVerdict,
-}: Pick<PracticeTurnState, 'answer' | 'busy' | 'conflict' | 'correct' | 'pending' | 'question' | 'rate' | 'reference' | 'rubricGrade' | 'showReference' | 'submission' | 't' | 'transferVerdict'>) {
+}: Pick<
+  PracticeTurnState,
+  | 'answer'
+  | 'busy'
+  | 'conflict'
+  | 'correct'
+  | 'pending'
+  | 'question'
+  | 'rate'
+  | 'reference'
+  | 'rubricGrade'
+  | 'showReference'
+  | 'submission'
+  | 't'
+  | 'transferVerdict'
+> &
+  Partial<
+    Pick<
+      PracticeTurnState,
+      'optimisticRating' | 'retryWrongAnswer' | 'spoilerRevealed'
+    >
+  >) {
+  const isWrongNonSpoiler = correct === false && !spoilerRevealed && Boolean(retryWrongAnswer)
+  const showReferenceBody = Boolean(reference) && (correct !== false || spoilerRevealed)
+  const panelToneClass =
+    correct === true
+      ? 'border-[var(--success)] bg-[var(--success-surface)]'
+      : correct === false
+        ? 'border-[var(--warning)] bg-[var(--warning-surface)]'
+        : 'border-[var(--border)] bg-muted/50'
+
   return (
     <>
-      <div className="rounded-xl bg-muted/50 p-4">
-        <p className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold">
-          {correct === null ? (
-            <>
-              <span
-                data-practice-verdict="pending"
-                className="rounded-full border border-dashed border-border px-2 py-0.5 text-xs font-medium"
-              >
-                {t('Pending confirmation')}
+      <div
+        data-testid="practice-verdict-panel"
+        data-verdict={correct === true ? 'correct' : correct === false ? 'retry' : 'pending'}
+        className={`rounded-xl border p-4 transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none ${panelToneClass}`}
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            {correct === null ? (
+              <>
+                <span
+                  data-practice-verdict="pending"
+                  className="rounded-full border border-dashed border-border px-2 py-0.5 text-xs font-medium"
+                >
+                  {t('Pending confirmation')}
+                </span>
+                {t('Compare your answer with the reference')}
+              </>
+            ) : correct ? (
+              <span className="inline-flex items-center gap-1.5 text-[var(--success-foreground)]">
+                <CheckCircle2 size={16} aria-hidden="true" className="text-[var(--success)]" />
+                <span>{t('Correct')}</span>
               </span>
-              {t('Compare your answer with the reference')}
-            </>
-          ) : correct ? (
-            t('Correct')
-          ) : (
-            t('Needs another try')
-          )}
-        </p>
+            ) : (
+              <span className="text-[var(--warning-foreground)]">
+                {t('Needs another try')}
+              </span>
+            )}
+          </p>
+          {correct === true ? (
+            <span
+              data-testid="practice-correct-progress-pill"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--success)] bg-[var(--card)] px-2.5 py-0.5 text-xs font-medium text-[var(--success-foreground)]"
+            >
+              {t('practice.progressAdvanceBadge')}
+            </span>
+          ) : null}
+        </div>
+        {correct === true ? (
+          <div
+            aria-hidden="true"
+            className="mb-3 h-1 w-full overflow-hidden rounded-full bg-[var(--card)]"
+          >
+            <div className="h-full w-full rounded-full bg-[var(--success)] transition-[width] duration-medium ease-standard motion-reduce:transition-none" />
+          </div>
+        ) : null}
         <div className="text-sm">
-          {!reference ? <button type="button" disabled={busy} onClick={() => void showReference()} className="rounded-lg border border-border px-3 py-2 hover:bg-muted disabled:opacity-50">{t('View reference answer')}</button> : <Markdown
-            learningTextSize={16}
-            content={
-              reference?.correct_answer ||
-              t(
-                'No reference answer was saved. Use the original source to check your work.'
-              )
-            }
-          />}
-          {reference?.explanation ? (() => {
+          {!showReferenceBody ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {isWrongNonSpoiler ? (
+                <button
+                  type="button"
+                  data-testid="practice-try-again-btn"
+                  data-liquid-control="button"
+                  data-tactile="commit"
+                  data-tactile-tone="warning"
+                  disabled={busy}
+                  onClick={retryWrongAnswer}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--warning)] bg-[var(--card)] px-3.5 py-2 text-xs font-semibold text-[var(--warning-foreground)] hover:bg-[var(--background)] disabled:opacity-50"
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>{t('practice.tryAgainBtn')}</span>
+                </button>
+              ) : null}
+              <button
+                type="button"
+                data-liquid-control="button"
+                data-tactile="commit"
+                data-tactile-tone="surface"
+                disabled={busy}
+                onClick={() => void showReference()}
+                className="rounded-lg border border-border bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--foreground)] hover:bg-muted disabled:opacity-50"
+              >
+                {t('View reference answer')}
+              </button>
+            </div>
+          ) : (
+            <Markdown
+              learningTextSize={16}
+              content={
+                reference?.correct_answer ||
+                t(
+                  'No reference answer was saved. Use the original source to check your work.'
+                )
+              }
+            />
+          )}
+          {showReferenceBody && reference?.explanation ? (() => {
             const { body, sourceLabel } = sanitizePracticeExplanation(reference.explanation)
             return (
               <div className="mt-3 border-t border-border pt-3">
@@ -86,22 +177,28 @@ export function ReviewRatings({
               <button
                 type="button"
                 data-liquid-control="button"
+                data-tactile="commit"
+                data-tactile-tone="surface"
                 data-practice-rating-idx={1}
+                data-optimistic-selected={optimisticRating === 'hard' ? 'true' : undefined}
                 data-testid="objective-rate-hard"
                 disabled={busy || conflict}
                 onClick={() => void rate('hard', false, true)}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition hover:border-warning/50 hover:bg-warning-surface disabled:opacity-40"
               >
                 <span>{t('Hard')}</span>
-                <kbd className="hidden rounded border border-border/80 bg-muted/60 px-1 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
+                <kbd className="hidden rounded border border-border/80 bg-muted/60 px-1 py-0.5 font-mono text-xs text-muted-foreground sm:inline-block">
                   2
                 </kbd>
               </button>
               <button
                 type="button"
                 data-liquid-control="primary"
+                data-tactile="commit"
+                data-tactile-tone="success"
                 data-practice-enter-target="true"
                 data-practice-rating-idx={2}
+                data-optimistic-selected={optimisticRating === 'good' ? 'true' : undefined}
                 disabled={busy || conflict}
                 onClick={() => void rate('good')}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-40"
@@ -111,14 +208,17 @@ export function ReviewRatings({
               <button
                 type="button"
                 data-liquid-control="button"
+                data-tactile="commit"
+                data-tactile-tone="surface"
                 data-practice-rating-idx={3}
+                data-optimistic-selected={optimisticRating === 'easy' ? 'true' : undefined}
                 data-testid="objective-rate-easy"
                 disabled={busy || conflict}
                 onClick={() => void rate('easy', false, true)}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition hover:border-success/50 hover:bg-success-surface disabled:opacity-40"
               >
                 <span>{t('Easy')}</span>
-                <kbd className="hidden rounded border border-border/80 bg-muted/60 px-1 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
+                <kbd className="hidden rounded border border-border/80 bg-muted/60 px-1 py-0.5 font-mono text-xs text-muted-foreground sm:inline-block">
                   4
                 </kbd>
               </button>
@@ -127,8 +227,10 @@ export function ReviewRatings({
             <button
               type="button"
               data-liquid-control="primary"
+              data-tactile="commit"
               data-practice-enter-target="true"
               data-practice-rating-idx={0}
+              data-optimistic-selected={optimisticRating === 'again' ? 'true' : undefined}
               disabled={busy || conflict}
               onClick={() => void rate('again')}
               className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-40"
@@ -152,7 +254,10 @@ export function ReviewRatings({
               <button
                 key={rating.value}
                 data-liquid-control="button"
+                data-tactile="commit"
+                data-tactile-tone="surface"
                 data-practice-rating-idx={ratingIdx}
+                data-optimistic-selected={optimisticRating === rating.value ? 'true' : undefined}
                 aria-label={`${t(rating.label)} ${t(rating.description)}`}
                 type="button"
                 disabled={
@@ -161,13 +266,17 @@ export function ReviewRatings({
                   (!!submission.current && submission.current.rating !== rating.value)
                 }
                 onClick={() => void rate(rating.value, false, true)}
-                className="rounded-xl border border-border p-3 text-left transition hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-35"
+                className={`rounded-xl border p-3 text-left transition hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-35 ${
+                  optimisticRating === rating.value
+                    ? 'border-[var(--primary)] bg-[var(--accent)]'
+                    : 'border-border'
+                }`}
               >
                 <span className="flex items-center justify-between gap-1.5">
                   <span className="text-sm font-semibold">{t(rating.label)}</span>
                   <kbd
                     aria-hidden="true"
-                    className="hidden rounded border border-border/80 bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground sm:inline-block"
+                    className="hidden rounded border border-border/80 bg-muted/60 px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground sm:inline-block"
                   >
                     {ratingIdx + 1}
                   </kbd>
@@ -182,7 +291,7 @@ export function ReviewRatings({
       )}
       {busy && (
         <p role="status" className="flex items-center gap-2 text-sm">
-          <Loader2 size={15} className="animate-spin" />
+          <Loader2 size={15} className="animate-spin motion-reduce:animate-none" />
           {t('Saving review…')}
         </p>
       )}

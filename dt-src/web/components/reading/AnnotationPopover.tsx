@@ -13,6 +13,12 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Tooltip from '@/shared/ui/Tooltip'
+import {
+  collectProtectedSubmitRects,
+  computeSafeFloatingPosition,
+  toRectLike,
+} from '@/shared/ui/floating-collision'
+import type { TooltipSide } from '@/shared/ui/tooltip-position'
 import { useDevice } from '@/hooks/useDevice'
 import { ANNOTATION_COLORS, ANNOTATION_SWATCH, type AnnotationColor } from '@/lib/reading-api'
 import { PlayAudioButton } from '@/components/voice/SpeechButton'
@@ -99,7 +105,11 @@ export function AnnotationPopover({
   const inlineAi = aiActions?.slice(0, inlineActionCount) ?? []
   const overflowAi = aiActions?.slice(inlineActionCount) ?? []
   const orderedLenses = getOrderedCognitiveLenses(materialKind)
-  const [position, setPosition] = useState({ left: anchor.x, top: anchor.y })
+  const [position, setPosition] = useState<{ left: number; top: number; side: TooltipSide }>({
+    left: anchor.x,
+    top: anchor.y,
+    side: 'top',
+  })
 
   // -- pull-down-to-dismiss ------------------------------------------------
   //
@@ -135,17 +145,32 @@ export function AnnotationPopover({
     const element = ref.current
     if (!element) return
     const box = element.getBoundingClientRect()
-    const margin = 10
-    // Prefer above the selection; flip below when there is no room up there.
-    let top = anchor.y - box.height - margin
-    if (top < margin) top = anchor.y + 24
-    const left = Math.min(
-      Math.max(margin, anchor.x - box.width / 2),
-      window.innerWidth - box.width - margin
-    )
+    // Protect the active selected line (approx 22px tall) and any visible Submit CTA.
+    const selectedLineRect = toRectLike({
+      left: anchor.x - 40,
+      top: anchor.y - 2,
+      width: 80,
+      height: 24,
+    })
+    const placed = computeSafeFloatingPosition({
+      anchor: selectedLineRect,
+      panel: {
+        width: box.width || 320,
+        height: box.height || 44,
+        minHeight: box.height || 44,
+      },
+      preferredSide: 'top',
+      align: 'center',
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      gap: 10,
+      margin: 10,
+      avoidRects: collectProtectedSubmitRects(element),
+      protectedAnchorRect: selectedLineRect,
+    })
     setPosition({
-      left,
-      top: Math.min(top, window.innerHeight - box.height - margin),
+      left: placed.left,
+      top: placed.top,
+      side: placed.side,
     })
   }, [anchor.x, anchor.y, isMobile, lensOpen, noteOpen, overflowOpen])
 
@@ -428,6 +453,8 @@ export function AnnotationPopover({
       ref={ref}
       role="dialog"
       aria-label={t("Annotate selection")}
+      data-annotation-popover=""
+      data-side={position.side}
       style={{ left: position.left, top: position.top }}
       className="dt-reader-popover fixed z-[80] w-max max-w-[min(520px,94vw)] rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]"
     >

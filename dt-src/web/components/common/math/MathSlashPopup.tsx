@@ -1,8 +1,14 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { MathSymbolItem } from "@/lib/math-input";
+import {
+  collectProtectedSubmitRects,
+  computeSafeFloatingPosition,
+  toRectLike,
+} from "@/shared/ui/floating-collision";
+import type { TooltipSide } from "@/shared/ui/tooltip-position";
 
 export interface MathSlashPopupProps {
   listId: string;
@@ -26,14 +32,58 @@ export function MathSlashPopup({
   placement = "above",
 }: MathSlashPopupProps) {
   const { t } = useTranslation();
+  const localRef = useRef<HTMLDivElement | null>(null);
+  const activeRef = popupRef ?? localRef;
+  const preferredSide: TooltipSide = placement === "below" ? "bottom" : "top";
+  const [resolvedSide, setResolvedSide] = useState<TooltipSide>(preferredSide);
+
+  useLayoutEffect(() => {
+    const el = activeRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent || typeof window === "undefined") return;
+    const updateSide = () => {
+      const anchorRect = toRectLike(parent.getBoundingClientRect());
+      const box = el.getBoundingClientRect();
+      const placed = computeSafeFloatingPosition({
+        anchor: anchorRect,
+        panel: {
+          width: box.width || 310,
+          height: box.height || 220,
+          minHeight: 120,
+        },
+        preferredSide,
+        align: "start",
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        gap: 8,
+        margin: 8,
+        avoidRects: collectProtectedSubmitRects(el),
+      });
+      const nextSide: TooltipSide =
+        placed.side === "bottom" || placed.side === "top"
+          ? placed.side
+          : preferredSide;
+      setResolvedSide((prev) => (prev === nextSide ? prev : nextSide));
+    };
+    updateSide();
+    window.addEventListener("resize", updateSide);
+    window.addEventListener("scroll", updateSide, true);
+    return () => {
+      window.removeEventListener("resize", updateSide);
+      window.removeEventListener("scroll", updateSide, true);
+    };
+  }, [activeRef, matches.length, preferredSide]);
+
   if (matches.length === 0) return null;
 
   return (
     <div
-      ref={popupRef}
+      ref={activeRef}
       data-math-slash-popup="true"
-      className={`absolute left-0 z-[75] ${
-        placement === "below" ? "top-full mt-1.5" : "bottom-full mb-2"
+      data-math-floating=""
+      data-side={resolvedSide}
+      data-align="start"
+      className={`absolute left-0 z-popover ${
+        resolvedSide === "bottom" ? "top-full mt-1.5" : "bottom-full mb-2"
       }`}
     >
       <div

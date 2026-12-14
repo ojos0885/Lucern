@@ -17,9 +17,20 @@ import { CbmConfidenceBar } from './CbmConfidenceBar'
 export function PracticeTurn(props: PracticeTurnProps) {
   const model = usePracticeTurn(props)
   usePracticeHotkeys(model)
-  const { answer, busy, choices, confidence, conflict, draft, entry, error, examMode, gradeWithRubric, handwrittenImg, isLastExamQuestion, onSkip, practiceStage, question, rate, reset, reveal, revealed, rubricBusy, setConfidence, submitExamTurn, t, undoNote } = model
+  const { answer, busy, choices, confidence, conflict, correct, draft, entry, error, examMode, gradeWithRubric, handwrittenImg, isLastExamQuestion, onSkip, optimisticPhase, practiceStage, question, rate, reset, reveal, revealed, rubricBusy, setConfidence, submitExamTurn, t, undoNote } = model
+  const cardVerdictTone = revealed
+    ? correct === true
+      ? 'border-[var(--success)]'
+      : correct === false
+        ? 'border-[var(--warning)]'
+        : 'border-border'
+    : 'border-border'
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-8" data-practice-stage={practiceStage}>
+    <div
+      className={`rounded-2xl border bg-card p-5 transition-[border-color] duration-short ease-standard motion-reduce:transition-none sm:p-8 ${cardVerdictTone}`}
+      data-practice-stage={practiceStage}
+      data-practice-verdict-tone={revealed ? (correct === true ? 'correct' : correct === false ? 'retry' : 'pending') : 'draft'}
+    >
       {error && (
         <div role="alert" className="mb-4 rounded-lg bg-destructive/5 p-3 text-sm text-destructive">
           <p>{error}</p>
@@ -67,6 +78,8 @@ export function PracticeTurn(props: PracticeTurnProps) {
                 <button
                   type="button"
                   data-testid="exam-mode-submit-btn"
+                  data-tactile="commit"
+                  data-practice-enter-target="true"
                   disabled={busy || conflict}
                   onClick={() => void submitExamTurn()}
                   className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
@@ -83,10 +96,11 @@ export function PracticeTurn(props: PracticeTurnProps) {
               <button
                 type="button"
                 data-liquid-control="primary"
+                data-tactile="commit"
                 data-practice-enter-target="true"
                 disabled={busy}
                 onClick={() => void reveal()}
-                className="rounded-xl bg-primary px-4 py-2.5 text-sm text-primary-foreground disabled:opacity-50"
+                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
               >
                 {busy && !rubricBusy ? t('Checking…') : t('Check answer')}
               </button>
@@ -133,6 +147,17 @@ export function PracticeTurn(props: PracticeTurnProps) {
             <div className="mt-6 space-y-5">
               <ReviewRatings {...model} />
               <ReviewFeedback {...model} entry={entry} />
+            </div>
+          )}
+          {!revealed && optimisticPhase === 'checking' && (
+            <div
+              role="status"
+              data-testid="practice-optimistic-status"
+              data-optimistic-state="checking"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2 text-xs text-[var(--muted-foreground)]"
+            >
+              <Loader2 size={13} className="animate-spin motion-reduce:animate-none text-[var(--primary)]" aria-hidden="true" />
+              <span>{t('practice.optimisticChecking')}</span>
             </div>
           )}
           {/* Round 72 D2: Cross-card saved toast & Ctrl+Z undo bar live in PracticeSession */}

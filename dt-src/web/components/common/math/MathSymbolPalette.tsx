@@ -19,6 +19,12 @@ import {
   type MathSymbolItem,
 } from "@/lib/math-input";
 import {
+  collectProtectedSubmitRects,
+  computeSafeFloatingPosition,
+  toRectLike,
+} from "@/shared/ui/floating-collision";
+import type { TooltipSide } from "@/shared/ui/tooltip-position";
+import {
   MathVisualField,
   type MathVisualFieldHandle,
 } from "./MathVisualField";
@@ -104,6 +110,7 @@ export default function MathSymbolPalette({
     bottom?: number;
     left: number;
     maxHeight: number;
+    side: TooltipSide;
   } | null>(null);
 
   useLayoutEffect(() => {
@@ -112,46 +119,47 @@ export default function MathSymbolPalette({
       return;
     }
     const updatePosition = () => {
-      const rect = anchor.getBoundingClientRect();
+      const rect = toRectLike(anchor.getBoundingClientRect());
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const panelW = Math.min(PALETTE_MAX_WIDTH, vw - 24);
       const topMargin = 58;
       const bottomMargin = 12;
+      const preferredSide: TooltipSide = placement === "below" ? "bottom" : "top";
+      const mappedAlign = align === "right" ? "end" : "start";
+      const avoidRects = collectProtectedSubmitRects(dialogRef.current);
 
-      let left = align === "right" ? rect.right - panelW : rect.left;
-      left = Math.max(12, Math.min(left, vw - panelW - 12));
+      const placed = computeSafeFloatingPosition({
+        anchor: rect,
+        panel: {
+          width: panelW,
+          height: PALETTE_MAX_HEIGHT,
+          minHeight: 240,
+        },
+        preferredSide,
+        align: mappedAlign,
+        viewport: { width: vw, height: vh },
+        gap: 8,
+        margin: 12,
+        topMargin,
+        bottomMargin,
+        avoidRects,
+      });
 
-      const spaceAbove = rect.top - topMargin - 8;
-      const spaceBelow = vh - rect.bottom - bottomMargin - 8;
-      const preferAbove = placement === "above";
-
-      if (preferAbove && spaceAbove >= 440) {
+      const cappedMaxH = Math.min(PALETTE_MAX_HEIGHT, placed.maxHeight);
+      if (placed.side === "top") {
         setPortalStyle({
           bottom: Math.max(bottomMargin, vh - rect.top + 8),
-          left,
-          maxHeight: Math.min(PALETTE_MAX_HEIGHT, spaceAbove),
-        });
-      } else if (!preferAbove && spaceBelow >= 440) {
-        setPortalStyle({
-          top: Math.max(topMargin, rect.bottom + 8),
-          left,
-          maxHeight: Math.min(PALETTE_MAX_HEIGHT, spaceBelow),
+          left: placed.left,
+          maxHeight: Math.min(cappedMaxH, Math.max(220, rect.top - topMargin - 8)),
+          side: placed.side,
         });
       } else {
-        // Tight viewport or mid-page trigger: use full vertical band below header so ≥2 full rows fit.
-        const maxH = Math.min(
-          PALETTE_MAX_HEIGHT,
-          Math.max(390, vh - topMargin - bottomMargin),
-        );
-        const bottom = Math.max(
-          bottomMargin,
-          Math.min(vh - rect.top + 8, vh - topMargin - maxH),
-        );
         setPortalStyle({
-          bottom,
-          left,
-          maxHeight: maxH,
+          top: Math.max(topMargin, placed.top),
+          left: placed.left,
+          maxHeight: cappedMaxH,
+          side: placed.side,
         });
       }
     };
@@ -331,6 +339,9 @@ export default function MathSymbolPalette({
       role="dialog"
       aria-label={t("STEM formula and symbol palette")}
       data-math-symbol-palette="true"
+      data-math-floating=""
+      data-side={portalStyle?.side ?? (placement === "below" ? "bottom" : "top")}
+      data-align={align === "right" ? "end" : "start"}
       onMouseDown={(e) => {
         const tag = (e.target as HTMLElement).tagName;
         // Allow native focus inside inputs, selects, and MathLive's <math-field>.

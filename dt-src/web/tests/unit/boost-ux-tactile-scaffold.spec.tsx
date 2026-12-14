@@ -1,0 +1,1038 @@
+import fs from "node:fs";
+import path from "node:path";
+import React, { useRef, useState } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { initI18n } from "@/i18n/init";
+import appEn from "@/locales/en/app.json";
+import appZh from "@/locales/zh/app.json";
+import { AnchoredMenu } from "@/shared/ui/AnchoredMenu";
+import {
+  computeSafeFloatingPosition,
+  rectsOverlap,
+  toRectLike,
+} from "@/shared/ui/floating-collision";
+import { EmbeddedMathBlankScaffold } from "@/components/common/math/EmbeddedMathBlankScaffold";
+import {
+  detectEmbeddedScaffoldFromStep,
+  evaluateBlankScaffoldLocally,
+  parseFormulaBlankTemplate,
+  serializeBlankScaffoldAnswer,
+  type EmbeddedMathBlankSpec,
+  type MatrixBlankScaffoldSpec,
+} from "@/lib/embedded-math-blank";
+import { IntuitionHookMicroCard } from "@/components/learning/IntuitionHookMicroCard";
+import { resolveIntuitionHookPreset } from "@/lib/p1-hook-presets";
+import { resolveChoiceKeyIndex } from "@/lib/practice-keyboard";
+import { setKeycapEchoEnabled } from "@/lib/feedback-experience";
+import { OnboardingLaunchpad } from "@/components/chat/home/onboarding/OnboardingLaunchpad";
+import { FastTrackPlacementModal } from "@/components/space/learning/FastTrackPlacementModal";
+import { StepScaffoldCard } from "@/components/space/learning/StepScaffoldCard";
+import { PracticeTurn } from "@/components/learning/practice/session/PracticeTurn";
+import type { StepScaffoldSessionResponse } from "@/lib/learning-api";
+import type { PracticeQuestion } from "@/lib/practice-api";
+
+const mocks = vi.hoisted(() => ({
+  routerPush: vi.fn(),
+  apiFetch: vi.fn(),
+  apiRequest: vi.fn(),
+  getPracticeQuestion: vi.fn(),
+  checkPracticeAnswer: vi.fn(),
+  savePracticeReview: vi.fn(),
+  getPracticeReference: vi.fn(),
+  listPracticeAppeals: vi.fn(),
+  getPracticeHintState: vi.fn(),
+  generateMasteryPlacement: vi.fn(),
+  submitMasteryPlacement: vi.fn(),
+  installSamplePack: vi.fn(),
+  getSamplePacksStatus: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mocks.routerPush, replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => "/chat",
+  useSearchParams: () => new URLSearchParams(""),
+}));
+
+vi.mock("@/lib/api", () => ({
+  apiFetch: (...args: unknown[]) => mocks.apiFetch(...args),
+  apiUrl: (p: string) => p,
+}));
+
+vi.mock("@/shared/api/typed-client", () => ({
+  apiRequest: (...args: unknown[]) => mocks.apiRequest(...args),
+}));
+
+vi.mock("@/hooks/useModelSetupAccess", () => ({
+  useModelSetupAccess: () => ({ owner: "single-user", admin: true }),
+}));
+
+vi.mock("@/components/access/CapabilityAccessContext", () => ({
+  useCapabilityAccess: () => ({ refresh: vi.fn().mockResolvedValue(undefined) }),
+}));
+
+vi.mock("@/lib/beta-telemetry", () => ({
+  recordBetaEvent: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("@/lib/practice-export-api", () => ({
+  installSamplePack: (...args: unknown[]) => mocks.installSamplePack(...args),
+  getSamplePacksStatus: (...args: unknown[]) => mocks.getSamplePacksStatus(...args),
+}));
+
+vi.mock("@/lib/onboarding-api", () => ({
+  fetchZeroKeyReadiness: vi.fn(async () => ({
+    llm_configured: false,
+    zero_key_ready: true,
+    sample_packs: ["stem_math", "humanities_reading", "exam_cert"],
+    local_ai: { detected: false, ready_for_one_click: false },
+  })),
+  activateHostedTrial: vi.fn(async () => ({ ok: true })),
+}));
+
+vi.mock("@/lib/reading-workspace-api", () => ({
+  listReadingLibraryMaterials: vi.fn(async () => ({ materials: [] })),
+}));
+
+vi.mock("@/lib/practice-api", async (orig) => {
+  const actual = await orig<typeof import("@/lib/practice-api")>();
+  return {
+    ...actual,
+    getPracticeQuestion: (...args: unknown[]) => mocks.getPracticeQuestion(...args),
+    checkPracticeAnswer: (...args: unknown[]) => mocks.checkPracticeAnswer(...args),
+    savePracticeReview: (...args: unknown[]) => mocks.savePracticeReview(...args),
+    getPracticeReference: (...args: unknown[]) => mocks.getPracticeReference(...args),
+    listPracticeAppeals: (...args: unknown[]) => mocks.listPracticeAppeals(...args),
+    getPracticeHintState: (...args: unknown[]) => mocks.getPracticeHintState(...args),
+  };
+});
+
+vi.mock("@/lib/closed-loop-api", async (orig) => {
+  const actual = await orig<typeof import("@/lib/closed-loop-api")>();
+  return {
+    ...actual,
+    generateMasteryPlacement: (...args: unknown[]) =>
+      mocks.generateMasteryPlacement(...args),
+    submitMasteryPlacement: (...args: unknown[]) =>
+      mocks.submitMasteryPlacement(...args),
+  };
+});
+
+vi.mock("@/lib/learning-api", async (orig) => {
+  const actual = await orig<typeof import("@/lib/learning-api")>();
+  return {
+    ...actual,
+    fetchOfflineKcPack: vi.fn().mockResolvedValue(null),
+  };
+});
+
+vi.mock("@/features/pedagogy/transport/guidance-policy-api", async (orig) => {
+  const actual =
+    await orig<typeof import("@/features/pedagogy/transport/guidance-policy-api")>();
+  return {
+    ...actual,
+    getGuidancePolicy: vi.fn().mockResolvedValue(null),
+  };
+});
+
+vi.mock("@/components/common/MarkdownRenderer", () => ({
+  default: ({ content }: { content: string }) => <div>{content}</div>,
+}));
+
+vi.mock("@/shared/ui/InlineMathText", () => ({
+  InlineMathText: ({ text }: { text: string }) => <span>{text}</span>,
+}));
+
+function makePracticeQuestion(
+  overrides?: Partial<PracticeQuestion["entry"]>,
+): PracticeQuestion {
+  return {
+    entry: {
+      id: 101,
+      question: "Which matrix preserves Euclidean length?",
+      question_type: "single_choice",
+      options: {
+        A: "Diagonal matrix",
+        B: "Orthogonal matrix",
+        C: "Nilpotent matrix",
+        D: "Singular matrix",
+      },
+      ...overrides,
+    },
+    state: {
+      version: 3,
+      lapses: 0,
+    },
+  } as unknown as PracticeQuestion;
+}
+
+function makeStepSession(
+  overrides: Partial<StepScaffoldSessionResponse> = {},
+): StepScaffoldSessionResponse {
+  return {
+    session_id: "sess_boost_1",
+    path_id: "path_u_linalg",
+    problem_id: "prob_ortho",
+    atlas_kc_id: "u_linalg.u06.ortho",
+    subject_id: "u_linalg",
+    unit_id: "u06",
+    kc_name_zh: "正交对角化",
+    mode: "L1",
+    phase: "p1_hook",
+    discipline_family: "math",
+    mastery_tier: "unseen",
+    stem_zh: "构造实对称矩阵 $A$ 的正交对角化 $D = P^T A P$。",
+    stem_en: "Construct the orthogonal diagonalization $D = P^T A P$.",
+    angle: "standard",
+    unseen: false,
+    explicit_worked_example_mode: false,
+    can_use_hints: true,
+    cbm_required: false,
+    current_step_index: 0,
+    total_steps: 1,
+    completed_step_ids: [],
+    hint_levels_used: {},
+    steps: [
+      {
+        step_id: "s1",
+        step_index: 1,
+        kc_id: "u_linalg.u06.ortho",
+        prompt_zh: "选择矩阵特征值：\\det(A - \\lambda I) = ({{b1}} - \\lambda)({{b2}} - \\lambda)",
+        prompt_en: "Fill eigenvalues: \\det(A - \\lambda I) = ({{b1}} - \\lambda)({{b2}} - \\lambda)",
+        answer_type: "symbolic",
+        options: {
+          b1: "2|3|-1",
+          b2: "5|0|-2",
+        },
+        quantity_kind: "default",
+        enforce_target_unit: false,
+        unit_suffix: null,
+        completed: false,
+        hint_level_used: 0,
+        max_hints: 2,
+        action_zh: "",
+        why_zh: "",
+        worked_answer: null,
+      },
+    ],
+    concept_rubric: [],
+    completed: false,
+    independent_pass: false,
+    visualizer_engine: "",
+    visualizer_template_id: "",
+    ...overrides,
+  };
+}
+
+beforeAll(() => {
+  const i18n = initI18n("zh");
+  i18n.addResourceBundle("en", "app", appEn, true, true);
+  i18n.addResourceBundle("zh", "app", appZh, true, true);
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  sessionStorage.clear();
+  setKeycapEchoEnabled(true);
+  mocks.getSamplePacksStatus.mockResolvedValue({ installed: [], packs: [] });
+  mocks.listPracticeAppeals.mockResolvedValue([]);
+  mocks.getPracticeHintState.mockResolvedValue({ hint_level_used: 0, hints: {} });
+  mocks.apiFetch.mockResolvedValue(
+    new Response(JSON.stringify({ detected_any: false, runtimes: [] }), { status: 200 }),
+  );
+  mocks.apiRequest.mockResolvedValue({ detected_any: false, runtimes: [] });
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math Scaffold", () => {
+  it("1) renders 2-step breathing onboarding with mini previews, sample teasers, and clean Step 1 <-> Step 2 switch", async () => {
+    render(<OnboardingLaunchpad onReady={vi.fn()} />);
+
+    const screenRoot = screen.getByTestId("first-run-onboarding-screen");
+    expect(screenRoot).toHaveAttribute("data-onboarding-step", "1");
+    expect(screen.getByTestId("onboarding-intent-pdf")).toBeVisible();
+    expect(screen.getByTestId("onboarding-intent-sample")).toBeVisible();
+    expect(screen.getByTestId("onboarding-preview-pdf")).toBeInTheDocument();
+    expect(screen.getByTestId("onboarding-preview-sample")).toBeInTheDocument();
+    expect(screen.getByTestId("wizard-sample-teaser-stem")).toBeVisible();
+    expect(screen.getByTestId("onboarding-connect-model-strip")).toBeVisible();
+
+    // Clicking a sample opens first-page preview with 5s intuition hook immediately
+    mocks.installSamplePack.mockResolvedValueOnce({
+      pack_id: "stem_math",
+      title: "概率直觉与贝叶斯推断",
+      material_id: "mat_1",
+      workspace_id: "ws_1",
+      question_count: 3,
+      read_href: "/learning/reading/ws_1?material=mat_1",
+      practice_href: "/learning/practice",
+    });
+    fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
+    expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
+    const continueLink = await screen.findByTestId("wizard-sample-open-reader");
+    expect(continueLink).toHaveAttribute("data-tactile", "commit");
+
+    // Step 2: clicking Cloud Key transitions cleanly to 2-choice model cards
+    fireEvent.click(screen.getByTestId("wizard-tab-apikey"));
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "2",
+    );
+    expect(screen.getByTestId("onboarding-model-choice-grid")).toBeVisible();
+    expect(screen.getByTestId("wizard-tab-apikey")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("wizard-tab-local")).toHaveAttribute("aria-pressed", "false");
+
+    // Returning to Step 1 restores the 2 hero intent cards
+    fireEvent.click(screen.getByTestId("wizard-tab-sample"));
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "1",
+    );
+    expect(screen.getByTestId("onboarding-intent-grid")).toBeVisible();
+  });
+
+  it("2) passes resolved data-side on AnchoredMenu, flips away from viewport/Submit collisions, and ships tactile CSS rules", () => {
+    function MenuHarness({ anchorTop }: { anchorTop: number }) {
+      const btnRef = useRef<HTMLButtonElement | null>(null);
+      const [open, setOpen] = useState(true);
+      return (
+        <div>
+          <button
+            ref={(node) => {
+              btnRef.current = node;
+              if (node) {
+                node.getBoundingClientRect = () =>
+                  ({
+                    left: 120,
+                    top: anchorTop,
+                    right: 220,
+                    bottom: anchorTop + 32,
+                    width: 100,
+                    height: 32,
+                    x: 120,
+                    y: anchorTop,
+                    toJSON: () => ({}),
+                  }) as DOMRect;
+              }
+            }}
+            type="button"
+          >
+            Trigger
+          </button>
+          {open ? (
+            <AnchoredMenu
+              anchor={btnRef}
+              setOpen={setOpen}
+              label="Study actions"
+              testId="test-anchored-menu"
+              side="top"
+              align="start"
+            >
+              <button type="button">Action A</button>
+            </AnchoredMenu>
+          ) : null}
+        </div>
+      );
+    }
+
+    // Near top edge (anchorTop = 12) -> must flip from preferred "top" to "bottom"
+    render(<MenuHarness anchorTop={12} />);
+    const menu = screen.getByTestId("test-anchored-menu");
+    expect(menu).toHaveAttribute("data-anchored-menu", "");
+    expect(menu).toHaveAttribute("data-side", "bottom");
+    expect(menu).toHaveAttribute("data-align", "start");
+    cleanup();
+
+    // Pure anti-collision geometry: must flip away from Submit button below anchor
+    const anchor = toRectLike({ left: 100, top: 420, width: 180, height: 32 });
+    const submitBtn = toRectLike({ left: 100, top: 468, width: 160, height: 44 });
+    const placed = computeSafeFloatingPosition({
+      anchor,
+      panel: { width: 320, height: 220, minHeight: 140 },
+      preferredSide: "bottom",
+      align: "start",
+      viewport: { width: 1024, height: 768 },
+      avoidRects: [submitBtn],
+    });
+    const placedRect = toRectLike({
+      left: placed.left,
+      top: placed.top,
+      width: 320,
+      height: Math.min(220, placed.maxHeight),
+    });
+    expect(placed.side).toBe("top");
+    expect(rectsOverlap(placedRect, submitBtn)).toBe(false);
+    expect(rectsOverlap(placedRect, anchor)).toBe(false);
+
+    // Selected-line protection near bottom edge: must flip above and never cover the line
+    const bottomSelectedLine = toRectLike({ left: 200, top: 720, width: 120, height: 22 });
+    const snipPlaced = computeSafeFloatingPosition({
+      anchor: bottomSelectedLine,
+      panel: { width: 300, height: 40, minHeight: 40 },
+      preferredSide: "bottom",
+      align: "center",
+      viewport: { width: 1024, height: 768 },
+      protectedAnchorRect: bottomSelectedLine,
+    });
+    const snipRect = toRectLike({
+      left: snipPlaced.left,
+      top: snipPlaced.top,
+      width: 300,
+      height: 40,
+    });
+    expect(snipPlaced.side).toBe("top");
+    expect(rectsOverlap(snipRect, bottomSelectedLine)).toBe(false);
+
+    // CSS contract: origin-aware AnchoredMenu animation & tactile commit rules + reduced motion
+    const globalsCss = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
+    const liquidCss = fs.readFileSync(path.join(process.cwd(), "app/liquid-controls.css"), "utf8");
+    expect(globalsCss).toContain("[data-anchored-menu][data-side]");
+    expect(globalsCss).toContain("transform-origin: bottom center");
+    expect(liquidCss).toContain('[data-tactile="commit"]');
+    expect(liquidCss).toContain("translateY(-2px)");
+    expect(liquidCss).toContain("prefers-reduced-motion: reduce");
+  });
+
+  it("3) enforces unified 1-4/A-D/Enter/H/Esc keyboard flow, <16ms optimistic feedback, and non-spoiler amber retry", async () => {
+    expect(resolveChoiceKeyIndex("2", ["A", "B", "C", "D"])).toBe(1);
+    expect(resolveChoiceKeyIndex("c", ["True", "False", "Maybe"])).toBe(2);
+    expect(resolveChoiceKeyIndex("d", ["True", "False"])).toBe(-1);
+
+    let resolveCheck!: (val: {
+      correct: boolean;
+      correct_answer: string;
+      explanation: string;
+    }) => void;
+    mocks.getPracticeQuestion.mockResolvedValue(makePracticeQuestion());
+    mocks.checkPracticeAnswer.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveCheck = resolve;
+        }),
+    );
+    let resolveSave!: (val: { due_at: number; rating: "good"; correct: boolean }) => void;
+    mocks.savePracticeReview.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+
+    const onSaved = vi.fn();
+    render(
+      <PracticeTurn
+        id={101}
+        links={undefined}
+        pocket={{
+          open: false,
+          setOpen: vi.fn(),
+          setListening: vi.fn(),
+          register: () => () => undefined,
+        }}
+        onSaved={onSaved}
+        onSkip={vi.fn()}
+        onBusy={vi.fn()}
+      />,
+    );
+
+    await screen.findByText("Which matrix preserves Euclidean length?");
+
+    // Press "1" -> selects option A + flashes keycap echo [data-key-pressed="true"]
+    fireEvent.keyDown(window, { key: "1" });
+    const choice0 = document.querySelector('[data-practice-choice-idx="0"]');
+    expect(choice0).toHaveAttribute("data-key-pressed", "true");
+
+    // IME composing Enter MUST NOT submit
+    fireEvent.keyDown(window, { key: "Enter", isComposing: true });
+    expect(mocks.checkPracticeAnswer).not.toHaveBeenCalled();
+
+    // Pressing H dispatches progressive hint event
+    const hintSpy = vi.fn();
+    window.addEventListener("dt-practice-hint-hotkey", hintSpy);
+    fireEvent.keyDown(window, { key: "h" });
+    window.removeEventListener("dt-practice-hint-hotkey", hintSpy);
+    expect(hintSpy).toHaveBeenCalledTimes(1);
+
+    // Single-key Enter submits and synchronously shows <16ms optimistic checking status
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(mocks.checkPracticeAnswer).toHaveBeenCalledWith(101, "A", undefined);
+    expect(screen.getByTestId("practice-optimistic-status")).toHaveAttribute(
+      "data-optimistic-state",
+      "checking",
+    );
+
+    // Resolve as WRONG -> amber non-spoiler state hides answer & offers Try again
+    await act(async () => {
+      resolveCheck({
+        correct: false,
+        correct_answer: "B",
+        explanation: "Orthogonal matrices satisfy Q^T Q = I.",
+      });
+    });
+
+    const verdictPanel = await screen.findByTestId("practice-verdict-panel");
+    expect(verdictPanel).toHaveAttribute("data-verdict", "retry");
+    expect(screen.queryByText("Orthogonal matrices satisfy Q^T Q = I.")).toBeNull();
+    const tryAgainBtn = screen.getByTestId("practice-try-again-btn");
+    expect(tryAgainBtn).toHaveAttribute("data-tactile", "commit");
+
+    // Click Try again -> returns cleanly to draft mode, press "B" then Enter -> correct green state
+    fireEvent.click(tryAgainBtn);
+    mocks.checkPracticeAnswer.mockResolvedValueOnce({
+      correct: true,
+      correct_answer: "B",
+      explanation: "Orthogonal matrices satisfy Q^T Q = I.",
+    });
+    fireEvent.keyDown(window, { key: "B" });
+    fireEvent.keyDown(window, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("practice-verdict-panel")).toHaveAttribute(
+        "data-verdict",
+        "correct",
+      );
+    });
+    expect(screen.getByTestId("practice-correct-progress-pill")).toBeVisible();
+
+    // Press "4" (Easy) -> optimistic selection state renders immediately before save resolves
+    fireEvent.keyDown(window, { key: "4" });
+    expect(screen.getByTestId("objective-rate-easy")).toHaveAttribute(
+      "data-optimistic-selected",
+      "true",
+    );
+    await act(async () => {
+      resolveSave({ due_at: 999999, rating: "good", correct: true });
+    });
+    expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it("4) delivers untimed FastTrackPlacementModal with zero-confirm Skip, keyboard flow, and nonlinear progress leap", async () => {
+    mocks.generateMasteryPlacement.mockResolvedValueOnce({
+      token: "tok_leap_1",
+      path_id: "path_linalg",
+      topic_name: "线性代数",
+      all_mastered: false,
+      potential_exempted_total: 6,
+      questions: [
+        {
+          item_id: "q_basic",
+          kp_id: "kp_1",
+          kp_name: "向量内积",
+          module_name: "第一章",
+          cascaded_count: 0,
+          question: "正交向量的内积等于？",
+          options: { A: "0", B: "1", C: "-1", D: "2" },
+        },
+        {
+          item_id: "q_adv",
+          kp_id: "kp_4",
+          kp_name: "正交对角化",
+          module_name: "第四章",
+          cascaded_count: 3,
+          question: "实对称矩阵必可正交对角化吗？",
+          options: { A: "是", B: "否", C: "仅满秩时", D: "仅正定时" },
+        },
+      ],
+    });
+    mocks.submitMasteryPlacement.mockResolvedValueOnce({
+      path_id: "path_linalg",
+      total_tested: 2,
+      exempted_count: 4,
+      direct_passed_count: 1,
+      cascaded_exempted_count: 3,
+      exempted_objective_ids: ["kp_4", "kp_3", "kp_2", "kp_1"],
+      remaining_weak_objectives: [],
+      results: [
+        {
+          item_id: "q_basic",
+          kp_id: "kp_1",
+          kp_name: "向量内积",
+          module_name: "第一章",
+          passed: false,
+          user_answer: "",
+          correct_answer: "A",
+          explanation: "正交向量内积为 0。",
+        },
+        {
+          item_id: "q_adv",
+          kp_id: "kp_4",
+          kp_name: "正交对角化",
+          module_name: "第四章",
+          passed: true,
+          user_answer: "A",
+          correct_answer: "A",
+          explanation: "谱定理保证实对称矩阵可正交对角化。",
+          cascaded_names: ["特征值", "正交基", "对称矩阵"],
+        },
+      ],
+      map: { counts: { mastered: 4, total: 4 }, modules: [] },
+    });
+
+    const onApplied = vi.fn();
+    render(
+      <FastTrackPlacementModal
+        pathId="path_linalg"
+        subjectName="线性代数"
+        open
+        onClose={vi.fn()}
+        onApplied={onApplied}
+      />,
+    );
+
+    await screen.findByTestId("placement-q_basic-A");
+    const modal = screen.getByTestId("mastery-fast-track-modal");
+    expect(modal).toHaveAttribute("data-untimed", "true");
+    // No countdown timer anywhere
+    expect(modal.textContent).not.toMatch(/\b\d{2}:\d{2}\b/);
+
+    const skipBtn = screen.getByTestId("mastery-placement-skip-btn");
+    const submitBtn = screen.getByTestId("mastery-placement-submit-btn");
+    expect(skipBtn).toBeVisible();
+    expect(submitBtn).toHaveAttribute("data-tactile", "commit");
+
+    // Clicking Don't know / Skip marks Q1 skipped immediately (no confirm dialog)
+    // Q1 weight=1 out of totalWeight=5 -> 20%
+    fireEvent.click(skipBtn);
+    expect(screen.getByTestId("placement-skipped-pill-q_basic")).toBeVisible();
+    expect(screen.getByTestId("placement-nonlinear-progress")).toHaveAttribute(
+      "data-progress-pct",
+      "20",
+    );
+
+    // Press "1" on active Q2 (cascaded_count=3, weight=4) -> nonlinear jump from 20% -> 100% + leap preview
+    fireEvent.keyDown(window, { key: "1" });
+    expect(screen.getByTestId("placement-q_adv-A")).toHaveAttribute(
+      "data-key-pressed",
+      "true",
+    );
+    expect(screen.getByTestId("placement-nonlinear-progress")).toHaveAttribute(
+      "data-progress-pct",
+      "100",
+    );
+    expect(screen.getByTestId("placement-leap-notice")).toBeVisible();
+
+    // Press Enter to submit -> skipped Q1 sent as "", confirmed leap notice displays
+    fireEvent.keyDown(window, { key: "Enter" });
+    await waitFor(() => expect(onApplied).toHaveBeenCalledTimes(1));
+    expect(mocks.submitMasteryPlacement).toHaveBeenCalledWith(
+      expect.objectContaining({
+        answers: { q_basic: "", q_adv: "A" },
+      }),
+    );
+    expect(screen.getByTestId("placement-leap-notice")).toHaveTextContent(
+      "已跳过 3 个已掌握前置技能",
+    );
+  });
+
+  it("5) supports keyboard-accessible embedded matrix/formula blank scaffolds and p1_hook 5s intuition micro-cards", () => {
+    const matrixSpec: MatrixBlankScaffoldSpec = {
+      kind: "matrix",
+      bracket: "bmatrix",
+      prefixLatex: "D = P^T A P =",
+      rows: [
+        [
+          {
+            type: "blank",
+            slot: {
+              id: "d11",
+              expected: "5",
+              options: [
+                { value: "0", latex: "0" },
+                { value: "5", latex: "5" },
+                { value: "-1", latex: "-1" },
+              ],
+            },
+          },
+          { type: "fixed", latex: "0" },
+        ],
+        [
+          { type: "fixed", latex: "0" },
+          {
+            type: "blank",
+            slot: {
+              id: "d22",
+              expected: "2",
+              options: [
+                { value: "2", latex: "2" },
+                { value: "5", latex: "5" },
+              ],
+            },
+          },
+        ],
+      ],
+    };
+
+    function MatrixHarness() {
+      const [vals, setVals] = useState<Record<string, string>>({});
+      const evaluation = evaluateBlankScaffoldLocally(matrixSpec, vals);
+      return (
+        <div>
+          <EmbeddedMathBlankScaffold
+            spec={matrixSpec}
+            values={vals}
+            statuses={Object.keys(vals).length === 2 ? evaluation.statuses : undefined}
+            onChange={setVals}
+          />
+          <output data-testid="serialized-matrix">
+            {serializeBlankScaffoldAnswer(matrixSpec, vals)}
+          </output>
+        </div>
+      );
+    }
+
+    render(<MatrixHarness />);
+    expect(screen.getByTestId("embedded-math-blank-scaffold-progress")).toHaveTextContent(
+      "0 / 2",
+    );
+
+    // Open blank d11 via ArrowDown and pick option 2 ("5") with key "2"
+    const trigger1 = screen.getByTestId("math-blank-trigger-d11");
+    fireEvent.keyDown(trigger1, { key: "ArrowDown" });
+    expect(screen.getByTestId("math-blank-listbox-d11")).toBeVisible();
+    fireEvent.keyDown(trigger1, { key: "2" });
+    expect(screen.queryByTestId("math-blank-listbox-d11")).toBeNull();
+
+    // Open blank d22 via Enter and close via Esc, then pick option 1 ("2")
+    const trigger2 = screen.getByTestId("math-blank-trigger-d22");
+    fireEvent.keyDown(trigger2, { key: "Enter" });
+    expect(screen.getByTestId("math-blank-listbox-d22")).toBeVisible();
+    fireEvent.keyDown(trigger2, { key: "Escape" });
+    expect(screen.queryByTestId("math-blank-listbox-d22")).toBeNull();
+    fireEvent.click(trigger2);
+    fireEvent.click(screen.getByTestId("math-blank-option-d22-0"));
+
+    expect(screen.getByTestId("embedded-math-blank-scaffold-progress")).toHaveTextContent(
+      "2 / 2",
+    );
+    expect(screen.getByTestId("serialized-matrix")).toHaveTextContent(
+      "D = P^T A P = \\begin{bmatrix}5 & 0 \\\\ 0 & 2\\end{bmatrix}",
+    );
+    expect(trigger1).toHaveAttribute("data-blank-status", "correct");
+    expect(trigger2).toHaveAttribute("data-blank-status", "correct");
+    cleanup();
+
+    // Formula template parser + StepScaffoldCard auto-detection + p1_hook 5s micro-interaction
+    const formulaSpec = parseFormulaBlankTemplate("{{a}} + {{b}} = 7", {
+      a: { options: [{ value: "3" }, { value: "4" }], expected: "3" },
+      b: { options: [{ value: "4" }, { value: "5" }], expected: "4" },
+    });
+    expect(serializeBlankScaffoldAnswer(formulaSpec, { a: "3", b: "4" })).toBe("3 + 4 = 7");
+
+    render(<StepScaffoldCard pathId="path_u_linalg" session={makeStepSession()} />);
+    expect(screen.getByTestId("step-p1-hook-card")).toBeVisible();
+    expect(screen.getByTestId("step-embedded-math-scaffold")).toBeVisible();
+    expect(screen.getByTestId("step-submit-btn")).toBeDisabled();
+
+    // Fill both embedded formula blanks in StepScaffoldCard -> unlocks submit CTA
+    fireEvent.click(screen.getByTestId("math-blank-trigger-b1"));
+    fireEvent.click(screen.getByTestId("math-blank-option-b1-0"));
+    fireEvent.click(screen.getByTestId("math-blank-trigger-b2"));
+    fireEvent.click(screen.getByTestId("math-blank-option-b2-0"));
+    expect(screen.getByTestId("step-submit-btn")).toBeEnabled();
+    cleanup();
+
+    // Slider p1_hook (Harvard 0.1% Bayes) surprise vs match
+    const bayesPreset = resolveIntuitionHookPreset({ samplePackId: "stem_math" });
+    render(<IntuitionHookMicroCard preset={bayesPreset} />);
+    fireEvent.change(screen.getByTestId("p1-hook-micro-card-slider"), {
+      target: { value: "95" },
+    });
+    fireEvent.click(screen.getByTestId("p1-hook-micro-card-lock-btn"));
+    expect(screen.getByTestId("p1-hook-micro-card")).toHaveAttribute(
+      "data-hook-state",
+      "surprise",
+    );
+    expect(screen.getByTestId("p1-hook-micro-card-comparison-bar")).toBeVisible();
+
+    fireEvent.click(screen.getByTestId("p1-hook-micro-card-retry-btn"));
+    fireEvent.change(screen.getByTestId("p1-hook-micro-card-slider"), {
+      target: { value: "9" },
+    });
+    fireEvent.click(screen.getByTestId("p1-hook-micro-card-lock-btn"));
+    expect(screen.getByTestId("p1-hook-micro-card")).toHaveAttribute(
+      "data-hook-state",
+      "matched",
+    );
+  });
+
+  it("6) handles open-card Space flip, Esc sub-layer unwinding, and boundary edge cases", async () => {
+    // Boundary inputs for helpers
+    expect(resolveChoiceKeyIndex("", ["A", "B"])).toBe(-1);
+    expect(resolveChoiceKeyIndex("1", [])).toBe(-1);
+    expect(resolveChoiceKeyIndex("9", ["A", "B"])).toBe(-1);
+    expect(resolveChoiceKeyIndex("e", ["A", "B", "C", "D"])).toBe(-1);
+
+    const emptyFormula = parseFormulaBlankTemplate("x + y", {});
+    expect(emptyFormula.segments).toHaveLength(1);
+    expect(evaluateBlankScaffoldLocally(emptyFormula, {})).toEqual({
+      canEvaluate: false,
+      allCorrect: false,
+      correctCount: 0,
+      totalBlanks: 0,
+      statuses: {},
+    });
+
+    // Zero-size/clamped viewport edge case never produces NaN or off-screen coordinates
+    const clamped = computeSafeFloatingPosition({
+      anchor: toRectLike({ left: 10, top: 10, width: 40, height: 20 }),
+      panel: { width: 280, height: 120 },
+      viewport: { width: 320, height: 200 },
+      preferredSide: "top",
+    });
+    expect(Number.isFinite(clamped.left)).toBe(true);
+    expect(Number.isFinite(clamped.top)).toBe(true);
+    expect(clamped.left).toBeGreaterThanOrEqual(8);
+    expect(clamped.top).toBeGreaterThanOrEqual(8);
+
+    // Open-ended card: Space flips card, Esc closes open pocket layer without leaving page
+    const setPocketOpen = vi.fn();
+    mocks.getPracticeQuestion.mockResolvedValue(
+      makePracticeQuestion({
+        id: 202,
+        question: "State the Rank-Nullity Theorem.",
+        question_type: "short_answer",
+        options: undefined,
+      }),
+    );
+    mocks.checkPracticeAnswer.mockResolvedValueOnce({
+      correct: null,
+      correct_answer: "rank(A) + nullity(A) = n",
+      explanation: "Dimension of column space plus kernel equals number of columns.",
+    });
+
+    const { rerender } = render(
+      <PracticeTurn
+        id={202}
+        links={undefined}
+        pocket={{
+          open: true,
+          setOpen: setPocketOpen,
+          setListening: vi.fn(),
+          register: () => () => undefined,
+        }}
+        onSaved={vi.fn()}
+        onSkip={vi.fn()}
+        onBusy={vi.fn()}
+      />,
+    );
+
+    await screen.findByText("State the Rank-Nullity Theorem.");
+
+    // Esc unwinds open pocket sub-layer cleanly
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(setPocketOpen).toHaveBeenCalledWith(false);
+
+    // Re-render with pocket closed; Space flips open flashcard immediately
+    rerender(
+      <PracticeTurn
+        id={202}
+        links={undefined}
+        pocket={{
+          open: false,
+          setOpen: setPocketOpen,
+          setListening: vi.fn(),
+          register: () => () => undefined,
+        }}
+        onSaved={vi.fn()}
+        onSkip={vi.fn()}
+        onBusy={vi.fn()}
+      />,
+    );
+
+    // Inside textarea, Space must NOT flip card; Esc blurs textarea back to hotkey mode
+    const textarea = screen.getByRole("textbox");
+    textarea.focus();
+    fireEvent.keyDown(textarea, { key: " ", code: "Space" });
+    expect(mocks.checkPracticeAnswer).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(textarea, { key: "Escape" });
+    expect(document.activeElement).not.toBe(textarea);
+
+    // Outside textarea, Space flips open card
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    await waitFor(() => {
+      expect(mocks.checkPracticeAnswer).toHaveBeenCalledWith(202, "", undefined);
+    });
+    expect(await screen.findByTestId("practice-verdict-panel")).toHaveAttribute(
+      "data-verdict",
+      "pending",
+    );
+  });
+
+  it("7) stays overflow-free and Submit-collision-free under compact Windows 125%/150% DPI viewports (1024x640)", async () => {
+    // 1024x640 (Windows 150% DPI) with fractional rects & Submit sitting 150px below anchor
+    const anchor = toRectLike({ left: 320.33, top: 130.67, width: 220.67, height: 36.33 });
+    const submitBelow = toRectLike({ left: 340.5, top: 320.25, width: 180.5, height: 42.75 });
+    const placed = computeSafeFloatingPosition({
+      anchor,
+      panel: { width: 280, height: 240, minHeight: 96 },
+      preferredSide: "bottom",
+      align: "start",
+      viewport: { width: 1024, height: 640 },
+      gap: 6,
+      margin: 8,
+      avoidRects: [submitBelow],
+    });
+    const placedRect = toRectLike({
+      left: placed.left,
+      top: placed.top,
+      width: 280,
+      height: Math.min(240, placed.maxHeight),
+    });
+    expect(rectsOverlap(placedRect, submitBelow)).toBe(false);
+    expect(rectsOverlap(placedRect, anchor)).toBe(false);
+    expect(placed.left).toBeGreaterThanOrEqual(8);
+    expect(placed.top).toBeGreaterThanOrEqual(8);
+    expect(placedRect.bottom).toBeLessThanOrEqual(632);
+
+    // Tight vertical squeeze at 1024x640 where top has only 72px AND Submit sits right below anchor
+    const tightAnchor = toRectLike({ left: 260.25, top: 82.5, width: 240, height: 36 });
+    const submitImmediate = toRectLike({ left: 280, top: 132, width: 180, height: 44 });
+    const nudged = computeSafeFloatingPosition({
+      anchor: tightAnchor,
+      panel: { width: 240, height: 200, minHeight: 96 },
+      preferredSide: "bottom",
+      align: "start",
+      viewport: { width: 1024, height: 640 },
+      gap: 6,
+      margin: 8,
+      avoidRects: [submitImmediate],
+    });
+    const nudgedRect = toRectLike({
+      left: nudged.left,
+      top: nudged.top,
+      width: 240,
+      height: Math.min(200, nudged.maxHeight),
+    });
+    expect(rectsOverlap(nudgedRect, submitImmediate)).toBe(false);
+    expect(rectsOverlap(nudgedRect, tightAnchor)).toBe(false);
+
+    // Compact layout guard on OnboardingLaunchpad 2-card hero grid
+    render(<OnboardingLaunchpad onReady={vi.fn()} />);
+    expect(screen.getByTestId("onboarding-intent-grid").className).toContain("md:grid-cols-2");
+    expect(screen.getByTestId("onboarding-intent-pdf").className).toContain("min-w-0");
+    expect(screen.getByTestId("onboarding-intent-sample").className).toContain("min-w-0");
+    cleanup();
+
+    // Compact layout guard on FastTrackPlacementModal footer & equal-width Skip/Submit
+    mocks.generateMasteryPlacement.mockResolvedValueOnce({
+      token: "tok_dpi_1",
+      path_id: "path_calc",
+      topic_name: "微积分",
+      all_mastered: false,
+      potential_exempted_total: 2,
+      questions: [
+        {
+          item_id: "q_dpi",
+          kp_id: "kp_dpi",
+          kp_name: "导数定义",
+          module_name: "第一章",
+          cascaded_count: 0,
+          question: "$f(x)=x^2$ 的导数是？",
+          options: { A: "$2x$", B: "$x$" },
+        },
+      ],
+    });
+    render(
+      <FastTrackPlacementModal
+        open
+        pathId="path_calc"
+        subjectName="微积分"
+        onClose={vi.fn()}
+        onApplied={vi.fn()}
+      />,
+    );
+    await screen.findByTestId("placement-q_dpi-A");
+    const footer = screen.getByTestId("mastery-placement-footer");
+    expect(footer.className).toContain("shrink-0");
+    const skipBtn = screen.getByTestId("mastery-placement-skip-btn");
+    const submitBtn = screen.getByTestId("mastery-placement-submit-btn");
+    expect(skipBtn.className).toContain("min-w-0");
+    expect(submitBtn.className).toContain("min-w-0");
+    expect(skipBtn.className).not.toContain("truncate");
+    expect(submitBtn.className).not.toContain("truncate");
+  });
+
+  it("8) gracefully degrades incomplete or malformed weak-model blank scaffolds into plain inputs without crashing", () => {
+    // 1) Partial weak-model step: slot b1 has choices, slot b2 is missing options -> b2 degrades to inline <input>
+    const partialSpec = detectEmbeddedScaffoldFromStep({
+      prompt_zh: "解得特征值 ({{b1}} - \\lambda)({{b2}} - \\lambda) = 0",
+      options: {
+        b1: "2|3|-1",
+        b2: "",
+      },
+    });
+    expect(partialSpec).not.toBeNull();
+
+    const onPartialSubmit = vi.fn();
+    function PartialHarness() {
+      const [vals, setVals] = useState<Record<string, string>>({});
+      return (
+        <div>
+          <EmbeddedMathBlankScaffold
+            spec={partialSpec!}
+            values={vals}
+            onChange={setVals}
+            onCompleteSubmit={onPartialSubmit}
+          />
+          <output data-testid="partial-serialized">
+            {serializeBlankScaffoldAnswer(partialSpec!, vals)}
+          </output>
+        </div>
+      );
+    }
+
+    render(<PartialHarness />);
+    // b1 stays a combobox dropdown; b2 smoothly degrades to inline text input
+    expect(screen.getByTestId("math-blank-trigger-b1")).toHaveAttribute("role", "combobox");
+    const fallbackSlotInput = screen.getByTestId("math-blank-fallback-input-b2");
+    expect(fallbackSlotInput.tagName).toBe("INPUT");
+    expect(fallbackSlotInput).toHaveAttribute("data-blank-fallback", "input");
+
+    fireEvent.click(screen.getByTestId("math-blank-trigger-b1"));
+    fireEvent.click(screen.getByTestId("math-blank-option-b1-0"));
+    fireEvent.change(fallbackSlotInput, { target: { value: "5" } });
+    // IME composing Enter inside fallback input must NOT submit
+    fireEvent.keyDown(fallbackSlotInput, { key: "Enter", isComposing: true });
+    expect(onPartialSubmit).not.toHaveBeenCalled();
+
+    expect(screen.getByTestId("embedded-math-blank-scaffold-progress")).toHaveTextContent("2 / 2");
+    expect(screen.getByTestId("partial-serialized")).toHaveTextContent("2");
+    expect(screen.getByTestId("partial-serialized")).toHaveTextContent("5");
+    cleanup();
+
+    // 2) Completely malformed weak-model matrix payload (empty rows / corrupted cells) -> plain full-width fallback input
+    const brokenSpec = {
+      kind: "matrix",
+      prompt: "填写特征值矩阵",
+      rows: [],
+    } as unknown as EmbeddedMathBlankSpec;
+    const onBrokenSubmit = vi.fn();
+    function BrokenHarness() {
+      const [vals, setVals] = useState<Record<string, string>>({});
+      return (
+        <EmbeddedMathBlankScaffold
+          spec={brokenSpec}
+          values={vals}
+          onChange={setVals}
+          onCompleteSubmit={onBrokenSubmit}
+        />
+      );
+    }
+    render(<BrokenHarness />);
+    expect(screen.getByTestId("embedded-math-blank-scaffold")).toHaveAttribute(
+      "data-scaffold-fallback",
+      "input",
+    );
+    const fullFallbackInput = screen.getByTestId(
+      "embedded-math-blank-scaffold-fallback-input",
+    );
+    fireEvent.change(fullFallbackInput, { target: { value: "diag(5, 2)" } });
+    fireEvent.keyDown(fullFallbackInput, { key: "Enter" });
+    expect(onBrokenSubmit).toHaveBeenCalledTimes(1);
+  });
+});

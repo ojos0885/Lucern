@@ -36,6 +36,8 @@ import { preloadRichMarkdownRenderer } from "@/components/common/preload-rich-ma
 import { normalizeChemProseAndMath } from "@/lib/katex-config";
 import { DiagramSvgFrame } from "@/components/learning/practice/DiagramSvgFrame";
 import { ProgressRing } from "@/components/space/learning/ProgressRing";
+import { IntuitionHookMicroCard } from "@/components/learning/IntuitionHookMicroCard";
+import { resolveIntuitionHookPreset } from "@/lib/p1-hook-presets";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { notify } from "@/lib/notifications";
 import { OverlayDepth, registerOverlay } from "@/shared/ui/overlay-stack";
@@ -1875,6 +1877,8 @@ function WhiteboardLesson({
           />
           <button
             type="submit"
+            data-liquid-control="primary"
+            data-tactile="commit"
             data-testid="wb-quick-check-submit-btn"
             disabled={qcGrading || upgradingAi || !qcInput.trim()}
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3.5 text-[13px] font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
@@ -1930,6 +1934,17 @@ function WhiteboardLesson({
           </div>
         ) : null}
       </section>
+    ) : null;
+
+  const p1HookCardNode =
+    currentFrame.lesson_phase === "p1_hook" && !currentFrame.quick_check ? (
+      <IntuitionHookMicroCard
+        preset={resolveIntuitionHookPreset({
+          subjectId: deck.subject_id ?? subjectId,
+        })}
+        compact
+        testId="wb-p1-hook-card"
+      />
     ) : null;
 
   const currentFrameInlineQaItems = currentFrame
@@ -2183,6 +2198,7 @@ function WhiteboardLesson({
                       className="mx-auto w-full max-w-[760px] space-y-2"
                     >
                       {leftBlockNodes}
+                      {p1HookCardNode}
                     </div>
                   ) : null}
                   <div
@@ -2203,6 +2219,7 @@ function WhiteboardLesson({
                     className="space-y-3 lg:col-span-5"
                   >
                     {leftBlockNodes}
+                    {p1HookCardNode}
                     {quickCheckNode}
                   </div>
                   <div
@@ -2216,6 +2233,7 @@ function WhiteboardLesson({
               ) : (
                 <div data-testid="wb-single-col-layout" className="space-y-3">
                   {leftBlockNodes}
+                  {p1HookCardNode}
                   {lightPinnedRefData ? (
                     <aside
                       data-testid="wb-light-frame-ref-card"

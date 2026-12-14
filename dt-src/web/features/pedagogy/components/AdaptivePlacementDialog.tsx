@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
-import { ArrowRight, CheckCircle2, Compass, Loader2, SkipForward } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { ArrowRight, CheckCircle2, Compass, Loader2, SkipForward, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
@@ -10,6 +10,12 @@ import { SemanticCallout } from "@/shared/ui/SemanticCallout";
 import { CbmConfidenceBar } from "@/components/learning/practice/session/CbmConfidenceBar";
 import type { CbmConfidence } from "@/lib/learning-api";
 import { isImeComposing } from "@/lib/ime";
+import { flashKeycapEcho } from "@/lib/keycap-echo";
+import {
+  isEditableTextTarget,
+  isNonChoiceInteractiveTarget,
+  resolveChoiceKeyIndex,
+} from "@/lib/practice-keyboard";
 import { findStemAtlasSubject } from "../data/stem-atlas-catalog";
 import {
   answerStemPlacement,
@@ -60,6 +66,9 @@ export function AdaptivePlacementDialog({
   const [shortAnswer, setShortAnswer] = useState("");
   const [confidence, setConfidence] = useState<CbmConfidence | null>(null);
   const [consecutiveSkips, setConsecutiveSkips] = useState(0);
+  const [optimisticAction, setOptimisticAction] = useState<"idle" | "skip" | "submit">("idle");
+  const [leapPrereqCount, setLeapPrereqCount] = useState(0);
+  const [nonlinearProgressPct, setNonlinearProgressPct] = useState(0);
   const [lastFeedback, setLastFeedback] =
     useState<StemPlacementAnswerFeedback | null>(null);
   const [summary, setSummary] = useState<StemPlacementSummary | null>(null);
@@ -77,6 +86,9 @@ export function AdaptivePlacementDialog({
     setShortAnswer("");
     setConfidence(null);
     setConsecutiveSkips(0);
+    setOptimisticAction("idle");
+    setLeapPrereqCount(0);
+    setNonlinearProgressPct(0);
     setLastFeedback(null);
     setSummary(null);
   }, [open, pathId, subjectId]);
@@ -175,6 +187,13 @@ export function AdaptivePlacementDialog({
           : shortAnswer.trim();
       if (!skipped && !answerValue) return;
 
+      // <16ms local optimistic tactile feedback before server roundtrip.
+      flashKeycapEcho(
+        skipped
+          ? '[data-testid="stem-placement-skip-item-btn"]'
+          : '[data-testid="stem-placement-submit-item-btn"]',
+      );
+      setOptimisticAction(skipped ? "skip" : "submit");
       setBusy(true);
       setError(null);
       try {
@@ -201,6 +220,27 @@ export function AdaptivePlacementDialog({
               : 0;
         setConsecutiveSkips(nextSkipStreak);
         setLastFeedback(res.last_feedback ?? null);
+        const passed = Boolean(res.last_feedback?.passed && !res.last_feedback?.skipped);
+        const rawSkippedAncestors = Number(
+          (res as unknown as { inferred_ancestor_count?: number; skipped_prereqs_count?: number })
+            .skipped_prereqs_count ??
+            (res as unknown as { inferred_ancestor_count?: number }).inferred_ancestor_count ??
+            0,
+        );
+        const jumpedSteps = Math.max(0, (res.question_index || questionIndex) - questionIndex - 1);
+        const leapCount = passed ? Math.max(rawSkippedAncestors, jumpedSteps) : 0;
+        setLeapPrereqCount(leapCount);
+        const resolvedMax = Math.max(10, res.max_questions || maxQuestions);
+        const linearStep = Math.round((Math.max(1, res.question_index) / resolvedMax) * 100);
+        setNonlinearProgressPct((prev) =>
+          Math.min(
+            96,
+            Math.max(
+              prev + (skipped ? 4 : passed ? 10 + leapCount * 6 : 6),
+              linearStep,
+            ),
+          ),
+        );
 
         if (res.completed || !res.next_item) {
           const committed = await commitStemPlacement(
@@ -231,6 +271,7 @@ export function AdaptivePlacementDialog({
             : t("pedagogy.stem.placement.answerError"),
         );
       } finally {
+        setOptimisticAction("idle");
         setBusy(false);
       }
     },
@@ -243,6 +284,7 @@ export function AdaptivePlacementDialog({
       onApplied,
       pathId,
       confidence,
+      questionIndex,
       selectedChoice,
       sessionToken,
       shortAnswer,
@@ -252,11 +294,55 @@ export function AdaptivePlacementDialog({
     ],
   );
 
-  const optionEntries = currentItem
-    ? Object.entries(currentItem.options ?? {}).sort(([a], [b]) =>
-        a.localeCompare(b),
-      )
-    : [];
+  const optionEntries = useMemo(
+    () =>
+      currentItem
+        ? Object.entries(currentItem.options ?? {}).sort(([a], [b]) =>
+            a.localeCompare(b),
+          )
+        : [],
+    [currentItem],
+  );
+
+  // Unified 1-4 / A-D / Enter keyboard protocol for adaptive placement quiz.
+  useEffect(() => {
+    if (!open || phase !== "quiz" || !currentItem || busy) return;
+    const optionKeys = optionEntries.map(([letter]) => letter);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
+        return;
+      }
+      if (isEditableTextTarget(event.target)) return;
+      if (currentItem.question_type === "choice" && optionKeys.length > 0) {
+        const idx = resolveChoiceKeyIndex(event.key, optionKeys);
+        if (idx >= 0 && idx < optionKeys.length) {
+          event.preventDefault();
+          const letter = optionKeys[idx];
+          flashKeycapEcho(`[data-testid="stem-placement-option-${letter}"]`);
+          setSelectedChoice(letter);
+          return;
+        }
+      }
+      if (event.key === "Enter" && !isNonChoiceInteractiveTarget(event.target)) {
+        const hasAnswer =
+          currentItem.question_type === "choice"
+            ? Boolean(selectedChoice)
+            : Boolean(shortAnswer.trim());
+        if (hasAnswer) {
+          event.preventDefault();
+          void submitAnswerOrSkip(false);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [busy, currentItem, open, optionEntries, phase, selectedChoice, shortAnswer, submitAnswerOrSkip]);
 
   return (
     <Dialog
@@ -309,25 +395,51 @@ export function AdaptivePlacementDialog({
 
         {phase === "quiz" && currentItem ? (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5 text-[13px]">
-              <div className="flex items-center gap-2 text-[var(--muted-foreground)]">
-                <Compass size={15} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
-                <span className="font-medium text-[var(--foreground)]">
-                  {currentItem.module_name ? (
-                    <>
-                      <InlineMathText text={currentItem.module_name} inlineDisplayMath />
-                      {" · "}
-                    </>
-                  ) : null}
-                  <InlineMathText text={currentItem.kc_name} inlineDisplayMath />
+            <div className="space-y-2 border-b border-[var(--border)] pb-2.5 text-[13px]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[var(--muted-foreground)]">
+                  <Compass size={15} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+                  <span className="font-medium text-[var(--foreground)]">
+                    {currentItem.module_name ? (
+                      <>
+                        <InlineMathText text={currentItem.module_name} inlineDisplayMath />
+                        {" · "}
+                      </>
+                    ) : null}
+                    <InlineMathText text={currentItem.kc_name} inlineDisplayMath />
+                  </span>
+                </div>
+                <span className="tabular-nums text-[12.5px] text-[var(--muted-foreground)]">
+                  {t("pedagogy.stem.placement.progressLabel", {
+                    current: questionIndex,
+                    total: maxQuestions,
+                  })}
                 </span>
               </div>
-              <span className="tabular-nums text-[12.5px] text-[var(--muted-foreground)]">
-                {t("pedagogy.stem.placement.progressLabel", {
-                  current: questionIndex,
-                  total: maxQuestions,
-                })}
-              </span>
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={nonlinearProgressPct}
+                aria-label={t("placement.progressBarAria")}
+                data-testid="stem-placement-progress-bar"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-long ease-standard motion-reduce:transition-none"
+                  style={{ width: `${Math.max(6, nonlinearProgressPct)}%` }}
+                />
+              </div>
+              {leapPrereqCount > 0 ? (
+                <p
+                  role="status"
+                  data-testid="stem-placement-leap-notice"
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--success-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--success-foreground)]"
+                >
+                  <Sparkles size={11} aria-hidden="true" />
+                  <span>{t("placement.leapConfirmed", { count: leapPrereqCount })}</span>
+                </p>
+              ) : null}
             </div>
 
             {lastFeedback?.skipped ? (
@@ -436,22 +548,25 @@ export function AdaptivePlacementDialog({
               testIdPrefix="placement-cbm-confidence"
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+            <div className="grid min-w-0 grid-cols-2 items-center gap-2 border-t border-[var(--border)] pt-3">
               <Button
                 type="button"
-                variant="ghost"
+                variant="secondary"
                 disabled={busy}
+                data-optimistic-pending={optimisticAction === "skip" ? "true" : undefined}
                 data-testid="stem-placement-skip-item-btn"
                 onClick={() => void submitAnswerOrSkip(true)}
-                className="min-h-[44px]"
+                className="min-h-[42px] min-w-0 w-full px-3 text-center whitespace-normal leading-tight"
               >
-                <SkipForward size={15} aria-hidden="true" />
-                <span>{t("pedagogy.stem.placement.skipItemBtn")}</span>
+                <SkipForward size={15} className="shrink-0" aria-hidden="true" />
+                <span className="break-words">{t("pedagogy.stem.placement.skipItemBtn")}</span>
               </Button>
 
               <Button
                 type="button"
                 variant="primary"
+                data-tactile="commit"
+                data-optimistic-pending={optimisticAction === "submit" ? "true" : undefined}
                 disabled={
                   busy ||
                   (currentItem.question_type === "choice"
@@ -460,12 +575,12 @@ export function AdaptivePlacementDialog({
                 }
                 data-testid="stem-placement-submit-item-btn"
                 onClick={() => void submitAnswerOrSkip(false)}
-                className="min-h-[44px]"
+                className="min-h-[42px] min-w-0 w-full px-3 text-center whitespace-normal leading-tight"
               >
                 {busy ? (
-                  <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  <Loader2 size={15} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 ) : null}
-                <span>{t("pedagogy.stem.placement.submitItemBtn")}</span>
+                <span className="break-words">{t("pedagogy.stem.placement.submitItemBtn")}</span>
               </Button>
             </div>
           </div>
