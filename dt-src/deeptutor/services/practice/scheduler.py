@@ -11,11 +11,17 @@ in :mod:`deeptutor.learning.scheduler` (with full backward compatibility for leg
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from bisect import bisect_left, bisect_right
+from collections import defaultdict
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from datetime import date, datetime, time, timedelta
+from heapq import heappop, heappush
 import json
 import logging
+import math
 from pathlib import Path
+import sqlite3
 from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -52,6 +58,41 @@ _STUDY_TARGET_FILENAME = "practice_study_target.json"
 DEFAULT_DAILY_BUDGET = 20
 DEFAULT_NEW_CARDS_PER_DAY = 15
 DEFAULT_DESIRED_RETENTION = 0.90
+DEFAULT_EASY_DAYS_WEIGHTS: tuple[float, ...] = (1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)
+
+_WEEKDAY_NAME_TO_INDEX: dict[str, int] = {
+    "0": 0,
+    "mon": 0,
+    "monday": 0,
+    "1": 1,
+    "tue": 1,
+    "tues": 1,
+    "tuesday": 1,
+    "2": 2,
+    "wed": 2,
+    "wednesday": 2,
+    "3": 3,
+    "thu": 3,
+    "thur": 3,
+    "thurs": 3,
+    "thursday": 3,
+    "4": 4,
+    "fri": 4,
+    "friday": 4,
+    "5": 5,
+    "sat": 5,
+    "saturday": 5,
+    "6": 6,
+    "sun": 6,
+    "sunday": 6,
+}
+
+# Standard FSRS piecewise fuzz factors (MIT reference: open-spaced-repetition/fsrs4anki-helper)
+_FSRS_FUZZ_RANGES: tuple[tuple[float, float, float], ...] = (
+    (2.5, 7.0, 0.15),
+    (7.0, 20.0, 0.10),
+    (20.0, math.inf, 0.05),
+)
 
 
 def day_bounds(timezone: str, now: float) -> tuple[float, float]:
@@ -659,6 +700,7 @@ def load_study_target(
     else:
         effective_retention = compute_exam_aware_retention(days_to_exam, base_ret)
     vac_state = get_vacation_mode_state(timezone=timezone, now=moment, saved=saved)
+    easy_cfg = get_easy_days_config(saved=saved)
     return {
         "exam_date": exam_date_str,
         "exam_source": source,
@@ -690,6 +732,8 @@ def load_study_target(
         "vacation_note": vac_state["vacation_note"],
         "vacation_suppressed_due_count": 0,
         "needs_post_vacation_ramp": vac_state["needs_post_vacation_ramp"],
+        "easy_days_weights": list(easy_cfg["weekday_weights"]),
+        "easy_specific_dates": list(easy_cfg["specific_dates"]),
     }
 
 
@@ -753,6 +797,8 @@ def save_study_target(
     active_goal_tier: str | None = None,
     active_verification_gate: str | None = None,
     overview_only_no_debt: bool | None = None,
+    easy_days_weights: Sequence[float] | Mapping[int | str, float] | None = None,
+    easy_specific_dates: Sequence[str] | None = None,
     material_id: str | None = None,
     subject_id: str | None = None,
     timezone: str = "UTC",
@@ -845,6 +891,14 @@ def save_study_target(
             existing["active_verification_gate"] = str(active_verification_gate).strip() or None
         if overview_only_no_debt is not None and not scoped_write:
             existing["overview_only_no_debt"] = bool(overview_only_no_debt)
+        if easy_days_weights is not None or easy_specific_dates is not None:
+            cur_easy = dict(existing.get("easy_days") or {}) if isinstance(existing.get("easy_days"), dict) else {}
+            if easy_days_weights is not None:
+                cur_easy["weekday_weights"] = list(normalize_easy_days_weights(easy_days_weights))
+            if easy_specific_dates is not None:
+                cur_easy["specific_dates"] = _normalize_specific_dates(easy_specific_dates)
+            cur_easy["updated_at"] = moment
+            existing["easy_days"] = cur_easy
     if exam_date is not None and not _sync_from_pacing and not clean_mid:
         _write_through_exam_date_to_learning_paths(
             exam_date_value=clean_date if clean_date is not None else "",
@@ -858,6 +912,226 @@ def save_study_target(
     )
 
 
+def _resolve_zone(timezone: str) -> ZoneInfo:
+    try:
+        return ZoneInfo(timezone or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("UTC")
+
+
+def _timestamp_to_local_date(ts: float, zone: ZoneInfo) -> date:
+    return datetime.fromtimestamp(float(ts), zone).date()
+
+
+def _shift_timestamp_by_local_days(ts: float, delta_days: int, zone: ZoneInfo) -> float:
+    if delta_days == 0:
+        return float(ts)
+    dt = datetime.fromtimestamp(float(ts), zone)
+    shifted_date = dt.date() + timedelta(days=int(delta_days))
+    return datetime.combine(shifted_date, dt.timetz()).timestamp()
+
+
+def _normalize_specific_dates(raw_dates: Sequence[str] | None) -> list[str]:
+    if not raw_dates:
+        return []
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for raw in raw_dates:
+        trimmed = str(raw or "").strip()
+        if not trimmed:
+            continue
+        try:
+            iso = date.fromisoformat(trimmed[:10]).isoformat()
+        except ValueError as exc:
+            raise ValueError(f"easy_specific_dates must contain YYYY-MM-DD strings, got {raw!r}") from exc
+        if iso not in seen:
+            seen.add(iso)
+            cleaned.append(iso)
+    cleaned.sort()
+    return cleaned
+
+
+def normalize_easy_days_weights(
+    weights: Sequence[float] | Mapping[int | str, float] | None,
+) -> tuple[float, ...]:
+    """Normalize Mon..Sun (0..6) easy-day load factors in ``[0.0, 1.0]``.
+
+    At least one weekday must remain positive (``> 0.0``) so the weekly queue
+    always has legal capacity to land on.
+    """
+    if weights is None:
+        return DEFAULT_EASY_DAYS_WEIGHTS
+
+    resolved = [1.0] * 7
+    if isinstance(weights, Mapping):
+        for raw_key, raw_val in weights.items():
+            if isinstance(raw_key, bool):
+                raise ValueError(f"Invalid weekday key: {raw_key!r}")
+            if isinstance(raw_key, int):
+                idx = raw_key
+            else:
+                key_norm = str(raw_key or "").strip().lower()
+                if key_norm not in _WEEKDAY_NAME_TO_INDEX:
+                    raise ValueError(f"Unknown weekday key: {raw_key!r}")
+                idx = _WEEKDAY_NAME_TO_INDEX[key_norm]
+            if not 0 <= idx <= 6:
+                raise ValueError(f"Weekday index must be in 0..6, got {idx}")
+            val = float(raw_val)
+            if isinstance(raw_val, bool) or not math.isfinite(val) or not 0.0 <= val <= 1.0:
+                raise ValueError(f"Easy-day weight must be finite in [0.0, 1.0], got {raw_val!r}")
+            resolved[idx] = round(val, 4)
+    else:
+        seq = list(weights)
+        if len(seq) != 7:
+            raise ValueError(f"easy_days_weights sequence must have length 7 (Mon..Sun), got {len(seq)}")
+        for idx, raw_val in enumerate(seq):
+            val = float(raw_val)
+            if isinstance(raw_val, bool) or not math.isfinite(val) or not 0.0 <= val <= 1.0:
+                raise ValueError(f"Easy-day weight must be finite in [0.0, 1.0], got {raw_val!r}")
+            resolved[idx] = round(val, 4)
+
+    if max(resolved) <= 0.0:
+        raise ValueError("At least one weekday must have an easy-day load weight > 0.0")
+    return tuple(resolved)
+
+
+def get_easy_days_config(
+    *,
+    saved: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Read persisted Easy Days weekday weights and specific low-load dates."""
+    if saved is None:
+        try:
+            from deeptutor.services.cognition.preferences import read_preference
+
+            saved = read_preference("practice_study_target", _study_target_path())
+        except Exception:  # noqa: BLE001
+            saved = {}
+    raw_cfg = saved.get("easy_days") if isinstance(saved, Mapping) else None
+    if not isinstance(raw_cfg, Mapping):
+        return {
+            "weekday_weights": DEFAULT_EASY_DAYS_WEIGHTS,
+            "specific_dates": [],
+            "active": False,
+        }
+    try:
+        weights = normalize_easy_days_weights(raw_cfg.get("weekday_weights"))
+    except (TypeError, ValueError):
+        weights = DEFAULT_EASY_DAYS_WEIGHTS
+    try:
+        specific = _normalize_specific_dates(raw_cfg.get("specific_dates"))
+    except (TypeError, ValueError):
+        specific = []
+    active = any(w < 1.0 - 1e-6 for w in weights) or bool(specific)
+    return {
+        "weekday_weights": weights,
+        "specific_dates": specific,
+        "active": active,
+    }
+
+
+def save_easy_days_config(
+    weekday_weights: Sequence[float] | Mapping[int | str, float] | None = None,
+    *,
+    specific_dates: Sequence[str] | None = None,
+    now: float | None = None,
+) -> dict[str, Any]:
+    """Persist weekday load factors (0..6, Mon..Sun) and optional specific easy dates."""
+    moment = float(now) if now is not None else datetime.now().timestamp()
+    norm_weights = normalize_easy_days_weights(weekday_weights) if weekday_weights is not None else None
+    norm_dates = _normalize_specific_dates(specific_dates) if specific_dates is not None else None
+
+    from deeptutor.services.cognition.preferences import edit_preference
+
+    with edit_preference("practice_study_target", _study_target_path()) as existing:
+        cur = dict(existing.get("easy_days") or {}) if isinstance(existing.get("easy_days"), dict) else {}
+        if norm_weights is not None:
+            cur["weekday_weights"] = list(norm_weights)
+        elif "weekday_weights" not in cur:
+            cur["weekday_weights"] = list(DEFAULT_EASY_DAYS_WEIGHTS)
+        if norm_dates is not None:
+            cur["specific_dates"] = norm_dates
+        elif "specific_dates" not in cur:
+            cur["specific_dates"] = []
+        cur["updated_at"] = moment
+        existing["easy_days"] = cur
+    return get_easy_days_config()
+
+
+def compute_fsrs_fuzz_range(
+    interval_days: float,
+    *,
+    last_interval_days: float = 0.0,
+    maximum_interval: int = 365,
+    days_to_exam: int | None = None,
+) -> tuple[int, int]:
+    """Compute legal inclusive integer FSRS fuzz interval bounds ``(min_ivl, max_ivl)``.
+
+    Uses standard piecewise FSRS fuzz factors (15% for 2.5–7d, 10% for 7–20d,
+    5% for 20d+) and enforces both ``maximum_interval`` and exam-deadline caps.
+    """
+    max_ivl_cap = max(1, int(maximum_interval))
+    if days_to_exam is not None and 1 <= int(days_to_exam) <= 180:
+        exam_cap = max(1, int(days_to_exam) - 1)
+        max_ivl_cap = min(max_ivl_cap, exam_cap)
+    elif days_to_exam is not None and int(days_to_exam) == 0:
+        max_ivl_cap = 1
+
+    raw_ivl = max(1.0, float(interval_days))
+    if raw_ivl <= 2.5:
+        fixed = max(1, min(max_ivl_cap, int(round(raw_ivl))))
+        return (fixed, fixed)
+
+    delta = 1.0
+    for start, end, factor in _FSRS_FUZZ_RANGES:
+        delta += factor * max(min(raw_ivl, end) - start, 0.0)
+
+    clamped_ivl = min(raw_ivl, float(max_ivl_cap))
+    min_ivl = max(2, int(round(clamped_ivl - delta)))
+    max_ivl = min(max_ivl_cap, int(round(clamped_ivl + delta)))
+    last_ivl_int = max(0, int(round(float(last_interval_days or 0.0))))
+    if clamped_ivl > last_ivl_int and last_ivl_int > 0:
+        min_ivl = max(min_ivl, last_ivl_int + 1)
+    min_ivl = min(min_ivl, max_ivl)
+    return (max(1, min_ivl), max(1, max_ivl))
+
+
+def _day_load_weight(
+    day_date: date,
+    weekday_weights: Sequence[float],
+    specific_dates_set: set[str],
+) -> float:
+    if specific_dates_set and day_date.isoformat() in specific_dates_set:
+        return 0.0
+    return float(weekday_weights[day_date.weekday()])
+
+
+def _choose_load_balanced_day(
+    candidate_days: Sequence[int],
+    counts_by_day: Mapping[int, int],
+    *,
+    ideal_day: float,
+    today_date: date,
+    today_ord: int,
+    weekday_weights: Sequence[float],
+    specific_dates_set: set[str],
+) -> int:
+    """Pick a legal day minimizing D'Hondt proportional load without creating next-day cliffs."""
+    def _key(day_ord: int) -> tuple[int, float, float, float, int]:
+        d_date = today_date + timedelta(days=day_ord - today_ord)
+        w = _day_load_weight(d_date, weekday_weights, specific_dates_set)
+        cnt = int(counts_by_day.get(day_ord, 0))
+        dist = abs(float(day_ord) - float(ideal_day))
+        if w <= 1e-6:
+            # Hard off-day: strictly avoided whenever any positive-weight day exists in the window.
+            return (1, float(cnt), dist, 0.0, day_ord)
+        # D'Hondt highest-averages water-filling: (cnt + 1) / w converges to exact w_i : w_j load ratios
+        # and automatically diverts overflow across all neighboring normal days instead of piling onto day+1.
+        return (0, round((cnt + 1.0) / w, 9), dist, -w, day_ord)
+
+    return min(candidate_days, key=_key)
+
+
 def apply_fsrs_fuzz_load_balance(
     conn: Any,
     *,
@@ -865,22 +1139,43 @@ def apply_fsrs_fuzz_load_balance(
     base_interval_days: float,
     now: float,
     days_to_exam: int | None = None,
+    easy_days_weights: Sequence[float] | Mapping[int | str, float] | None = None,
+    easy_specific_dates: Sequence[str] | None = None,
+    timezone: str = "UTC",
 ) -> tuple[float, float]:
-    """Round 69 P0.1: Anki/FSRS-Helper load balancer across `[0.92*I, 1.08*I]` fuzz window.
+    """Anki/FSRS-Helper load balancer + Easy Days proportional smoothing within legal fuzz bounds.
 
-    Preserves exact deterministic intervals when the target day has zero competing due cards,
-    and smoothly shifts into lighter neighboring days within `[0.92*I, 1.08*I]` when batches cluster.
+    Preserves exact deterministic intervals when Easy Days are inactive and the target day has
+    zero competing due cards; when Easy Days or batch crowding apply, shifts smoothly inside the
+    legal FSRS fuzz window while strictly respecting ``days_to_exam`` and never mutating stability.
     """
     ivl = float(base_interval_days)
     if ivl < 4.0:
         return (ivl, now + ivl * DAY)
 
-    low_d = max(3, int(round(ivl * 0.92)))
-    high_d = max(low_d, int(round(ivl * 1.08)))
-    if days_to_exam is not None and 2 <= days_to_exam <= 180:
-        pre_cap = max(1, int(days_to_exam) - 1)
-        high_d = min(high_d, pre_cap)
-        low_d = min(low_d, high_d)
+    if easy_days_weights is not None or easy_specific_dates is not None:
+        w_vec = normalize_easy_days_weights(easy_days_weights)
+        spec_set = set(_normalize_specific_dates(easy_specific_dates))
+        easy_active = any(w < 1.0 - 1e-6 for w in w_vec) or bool(spec_set)
+    else:
+        cfg = get_easy_days_config()
+        w_vec = cfg["weekday_weights"]
+        spec_set = set(cfg["specific_dates"])
+        easy_active = bool(cfg["active"])
+
+    if easy_active:
+        low_d, high_d = compute_fsrs_fuzz_range(
+            ivl,
+            maximum_interval=365,
+            days_to_exam=days_to_exam,
+        )
+    else:
+        low_d = max(3, int(round(ivl * 0.92)))
+        high_d = max(low_d, int(round(ivl * 1.08)))
+        if days_to_exam is not None and 2 <= days_to_exam <= 180:
+            pre_cap = max(1, int(days_to_exam) - 1)
+            high_d = min(high_d, pre_cap)
+            low_d = min(low_d, high_d)
     if high_d <= low_d:
         return (ivl, now + ivl * DAY)
 
@@ -894,7 +1189,7 @@ def apply_fsrs_fuzz_load_balance(
         """,
         (int(entry_id), win_start, win_end),
     ).fetchall()
-    if not rows:
+    if not rows and not easy_active:
         return (ivl, now + ivl * DAY)
 
     counts = {d: 0 for d in range(low_d, high_d + 1)}
@@ -904,17 +1199,1407 @@ def apply_fsrs_fuzz_load_balance(
             counts[d_val] += 1
 
     target_d = min(max(low_d, int(round(ivl))), high_d)
-    if counts.get(target_d, 0) == 0:
-        return (ivl, now + ivl * DAY)
+    if not easy_active:
+        if counts.get(target_d, 0) == 0:
+            return (ivl, now + ivl * DAY)
+        best_d = min(
+            range(low_d, high_d + 1),
+            key=lambda d: (counts[d], abs(d - ivl), d),
+        )
+    else:
+        zone = _resolve_zone(timezone)
+        today_date = _timestamp_to_local_date(now, zone)
+        today_ord = today_date.toordinal()
+        counts_by_ord = {today_ord + d: cnt for d, cnt in counts.items()}
+        cand_ords = [today_ord + d for d in range(low_d, high_d + 1)]
+        best_ord = _choose_load_balanced_day(
+            cand_ords,
+            counts_by_ord,
+            ideal_day=float(today_ord) + ivl,
+            today_date=today_date,
+            today_ord=today_ord,
+            weekday_weights=w_vec,
+            specific_dates_set=spec_set,
+        )
+        best_d = best_ord - today_ord
 
-    best_d = min(
-        range(low_d, high_d + 1),
-        key=lambda d: (counts[d], abs(d - ivl), d),
-    )
     if best_d == target_d and abs(ivl - target_d) < 1e-6:
         return (ivl, now + ivl * DAY)
     balanced_ivl = round(float(best_d), 3)
     return (balanced_ivl, now + balanced_ivl * DAY)
+
+
+# ---------------------------------------------------------------------------
+# FSRS Scheduling Suite (MIT reference: open-spaced-repetition/fsrs4anki-helper)
+# 1) O(n log n) Exact Disperse Siblings (Garey-Johnson-Simons-Tarjan Alg B)
+# 2) Easy Days Proportional Load Leveling (cliff-safe within legal fuzz bounds)
+# 3) Schedule Break Pre-Trip / Pre-Exam Front-Loading (with retention telemetry)
+# ---------------------------------------------------------------------------
+
+
+class _GapFenwickTree:
+    """Counts with O(log n) point updates, prefix sums, and order-statistic selection."""
+
+    def __init__(self, size: int, *, full: bool = False) -> None:
+        self.size = size
+        self.tree = [0] + ([i & -i for i in range(1, size + 1)] if full else [0] * size)
+        self.top_bit = 1 << (size.bit_length() - 1) if size else 0
+
+    def add(self, index: int, delta: int) -> None:
+        index += 1
+        while index <= self.size:
+            self.tree[index] += delta
+            index += index & -index
+
+    def prefix_sum(self, end: int) -> int:
+        total = 0
+        while end:
+            total += self.tree[end]
+            end -= end & -end
+        return total
+
+    def select(self, rank: int) -> int:
+        index = 0
+        bit = self.top_bit
+        while bit:
+            candidate = index + bit
+            if candidate <= self.size and self.tree[candidate] < rank:
+                rank -= self.tree[candidate]
+                index = candidate
+            bit >>= 1
+        return index
+
+
+class _GapOffsets:
+    """Pseudo-offset groups indexed by ``(deadline - offset) % gap`` in O(log n)."""
+
+    def __init__(self, deadlines: Sequence[int], gap: int) -> None:
+        self.gap = gap
+        self.phases: list[int] = []
+        for phase in sorted(deadline % gap for deadline in deadlines):
+            if not self.phases or phase != self.phases[-1]:
+                self.phases.append(phase)
+        self.present = _GapFenwickTree(len(self.phases))
+        self.roots = [-1] * len(self.phases)
+        self.parents = [-1] * len(deadlines)
+        self.sizes = [1] * len(deadlines)
+        self.weights = [0] * len(deadlines)
+
+    def offset(self, index: int) -> int:
+        if self.parents[index] < 0:
+            return 0
+        value = self.weights[index]
+        while self.parents[index] != index:
+            index = self.parents[index]
+            value += self.weights[index]
+        return value
+
+    def _union(self, first: int, second: int) -> int:
+        if self.sizes[first] < self.sizes[second]:
+            first, second = second, first
+        self.parents[second] = first
+        self.weights[second] -= self.weights[first]
+        self.sizes[first] += self.sizes[second]
+        return first
+
+    def activate(self, index: int, deadline: int) -> None:
+        self.parents[index] = index
+        phase = bisect_left(self.phases, deadline % self.gap)
+        if self.roots[phase] < 0:
+            self.roots[phase] = index
+            self.present.add(phase, 1)
+        else:
+            self.roots[phase] = self._union(self.roots[phase], index)
+
+    def forbid(self, start: int, end: int) -> None:
+        left = start % self.gap
+        right = end % self.gap
+        target = bisect_left(self.phases, left)
+        if not (target < len(self.phases) and self.phases[target] == left and self.roots[target] >= 0):
+            raise RuntimeError("Critical deadline residue was not activated before forbid()")
+        if left < right:
+            self._merge_phases(
+                target, bisect_right(self.phases, left), bisect_left(self.phases, right)
+            )
+        else:
+            self._merge_phases(target, bisect_right(self.phases, left), len(self.phases))
+            self._merge_phases(target, 0, bisect_left(self.phases, right))
+
+    def _merge_phases(self, target: int, start: int, end: int) -> None:
+        rank = self.present.prefix_sum(start) + 1
+        phase = self.present.select(rank)
+        while phase < end:
+            root = self.roots[phase]
+            self.weights[root] += (self.phases[phase] - self.phases[target]) % self.gap
+            self.roots[target] = self._union(self.roots[target], root)
+            self.roots[phase] = -1
+            self.present.add(phase, -1)
+            phase = self.present.select(rank)
+
+
+def _dispatch_sibling_points(
+    points: Sequence[tuple[int, int]],
+    min_gap: int,
+    release_order: Sequence[int],
+    starts: Sequence[int],
+    ends: Sequence[int],
+) -> list[int] | None:
+    """Earliest-deadline dispatch respecting inclusive forbidden start regions."""
+    ready: list[tuple[int, int, int]] = []
+    pending = 0
+    cur_date = points[release_order[0]][0]
+    arrangement = [0] * len(points)
+    for _ in points:
+        if not ready:
+            cur_date = max(cur_date, points[release_order[pending]][0])
+        region = bisect_right(starts, cur_date) - 1
+        if region >= 0 and cur_date <= ends[region]:
+            cur_date = ends[region] + 1
+        while pending < len(points) and points[release_order[pending]][0] <= cur_date:
+            i = release_order[pending]
+            left, right = points[i]
+            heappush(ready, (right, left, i))
+            pending += 1
+        right, _, i = heappop(ready)
+        if cur_date > right:
+            return None
+        arrangement[i] = cur_date
+        cur_date += min_gap
+    return arrangement
+
+
+def _sibling_forbidden_regions(
+    points: Sequence[tuple[int, int]],
+    min_gap: int,
+    release_order: Sequence[int],
+) -> tuple[list[int], list[int]] | None:
+    """Exact O(n log n) forbidden-region construction (Garey et al., 1981 Algorithm B)."""
+    deadlines: list[int] = []
+    for right in sorted(right for _, right in points):
+        deadline = right + min_gap
+        if not deadlines or deadline != deadlines[-1]:
+            deadlines.append(deadline)
+    count = len(deadlines)
+    loads = _GapFenwickTree(count)
+    relevant = _GapFenwickTree(count, full=True)
+    predecessor = list(range(-1, count - 1))
+    offsets = _GapOffsets(deadlines, min_gap)
+
+    def _critical(index: int) -> int:
+        return (
+            deadlines[index]
+            - min_gap * loads.prefix_sum(index + 1)
+            - offsets.offset(index)
+        )
+
+    forbidden_starts: list[int] = []
+    forbidden_ends: list[int] = []
+    first_active = count
+    next_offset = count - 1
+    pending = len(points) - 1
+    while pending >= 0:
+        release = points[release_order[pending]][0]
+        while pending >= 0 and points[release_order[pending]][0] == release:
+            _, right = points[release_order[pending]]
+            index = bisect_left(deadlines, right + min_gap)
+            loads.add(index, 1)
+            successor = relevant.select(relevant.prefix_sum(index) + 1)
+            successor_time = _critical(successor)
+            while (
+                predecessor[successor] >= 0
+                and _critical(predecessor[successor]) > successor_time
+            ):
+                removed = predecessor[successor]
+                relevant.add(removed, -1)
+                predecessor[successor] = predecessor[removed]
+                if first_active == removed:
+                    first_active = successor
+            first_active = min(first_active, successor)
+            pending -= 1
+
+        latest_start = _critical(first_active)
+        if latest_start < release:
+            return None
+
+        lower = latest_start - min_gap + 1
+        upper = release - 1
+        if lower <= upper:
+            while next_offset >= 0 and deadlines[next_offset] > latest_start:
+                offsets.activate(next_offset, deadlines[next_offset])
+                next_offset -= 1
+            offsets.forbid(latest_start - min_gap, release)
+            if forbidden_starts and upper >= forbidden_starts[-1] - 1:
+                forbidden_starts[-1] = min(forbidden_starts[-1], lower)
+            else:
+                forbidden_starts.append(lower)
+                forbidden_ends.append(upper)
+
+    forbidden_starts.reverse()
+    forbidden_ends.reverse()
+    return forbidden_starts, forbidden_ends
+
+
+def _place_siblings_with_gap(
+    points: Sequence[tuple[int, int]],
+    min_gap: int,
+) -> list[int] | None:
+    """Return a feasible placement with pairwise spacing >= ``min_gap``, or ``None``."""
+    if not points or min_gap <= 0:
+        return [left for left, _ in points]
+
+    release_order = sorted(
+        range(len(points)), key=lambda i: (points[i][0], points[i][1], i)
+    )
+    arrangement = _dispatch_sibling_points(points, min_gap, release_order, [], [])
+    if arrangement is not None:
+        return arrangement
+    if all(
+        points[first][1] <= points[second][1]
+        for first, second in zip(release_order, release_order[1:])
+    ):
+        return None
+    regions = _sibling_forbidden_regions(points, min_gap, release_order)
+    if regions is None:
+        return None
+    return _dispatch_sibling_points(points, min_gap, release_order, *regions)
+
+
+def find_max_min_gap_and_arrangement(
+    points: Sequence[tuple[int, int]],
+) -> tuple[int, list[int]]:
+    """Binary-search the globally maximum integer min-gap across inclusive windows ``[L, R]``."""
+    norm_points = [(int(lo), max(int(lo), int(hi))) for lo, hi in points]
+    arrangement = [left for left, _ in norm_points]
+    if len(norm_points) < 2:
+        return 0, arrangement
+
+    lo_gap = 1
+    hi_gap = (max(right for _, right in norm_points) - min(arrangement)) // (
+        len(norm_points) - 1
+    )
+    best_gap = 0
+
+    while lo_gap <= hi_gap:
+        mid_gap = (lo_gap + hi_gap) // 2
+        candidate = _place_siblings_with_gap(norm_points, mid_gap)
+        if candidate is not None:
+            best_gap = mid_gap
+            arrangement = candidate
+            lo_gap = mid_gap + 1
+        else:
+            hi_gap = mid_gap - 1
+
+    return best_gap, arrangement
+
+
+def maximize_siblings_due_gap(
+    points_dict: Mapping[Any, tuple[int, int]],
+) -> tuple[int, dict[Any, int]]:
+    """Maximize the minimum pairwise day gap among sibling windows without mutating inputs."""
+    if not points_dict:
+        return 0, {}
+    points_list = sorted(
+        ((k, (int(lo), max(int(lo), int(hi)))) for k, (lo, hi) in points_dict.items()),
+        key=lambda item: (str(type(item[0]).__name__), item[0]),
+    )
+    intervals = [interval for _, interval in points_list]
+    max_min_gap, arrangement = find_max_min_gap_and_arrangement(intervals)
+
+    if max_min_gap > 0:
+        # Right-shift pass: preserve later dates within [L, R] while preserving max_min_gap.
+        order = sorted(range(len(points_list)), key=arrangement.__getitem__)
+        for position in range(len(order) - 1, -1, -1):
+            i = order[position]
+            right_limit = points_list[i][1][1]
+            if position + 1 < len(order):
+                right_limit = min(
+                    right_limit, arrangement[order[position + 1]] - max_min_gap
+                )
+            arrangement[i] = max(points_list[i][1][0], right_limit)
+    elif len(points_list) >= 2:
+        # When two pinned windows force global min_gap == 0, still spread movable windows
+        # away from crowded points rather than collapsing everything onto left endpoints.
+        placed: list[int] = []
+        fixed_indices = [i for i, (_, (lo, hi)) in enumerate(points_list) if lo == hi]
+        movable_indices = [i for i, (_, (lo, hi)) in enumerate(points_list) if lo < hi]
+        for i in fixed_indices:
+            arrangement[i] = points_list[i][1][0]
+            placed.append(arrangement[i])
+        movable_indices.sort(key=lambda i: (points_list[i][1][1] - points_list[i][1][0], points_list[i][1][0]))
+        for i in movable_indices:
+            lo, hi = points_list[i][1]
+            if not placed:
+                arrangement[i] = hi
+            else:
+                sorted_placed = sorted(placed)
+                candidates_set = {lo, hi}
+                for a, b in zip(sorted_placed, sorted_placed[1:]):
+                    for mid in ((a + b) // 2, (a + b + 1) // 2):
+                        if lo <= mid <= hi:
+                            candidates_set.add(mid)
+                best_day = max(
+                    candidates_set,
+                    key=lambda d: (min(abs(d - p) for p in sorted_placed), d),
+                )
+                arrangement[i] = best_day
+            placed.append(arrangement[i])
+
+    return max_min_gap, {cid: arrangement[i] for i, (cid, _) in enumerate(points_list)}
+
+
+def compute_sibling_due_range(
+    card: Mapping[str, Any],
+    *,
+    today_ord: int,
+    zone: ZoneInfo,
+    desired_retention: float = DEFAULT_DESIRED_RETENTION,
+    maximum_interval: int = 365,
+    days_to_exam: int | None = None,
+    weights: Sequence[float] | None = None,
+) -> tuple[tuple[int, int], int, int]:
+    """Compute legal inclusive local-day ordinal window ``((min_day, max_day), last_review_day, cur_due_day)``."""
+    decay = fsrs_decay_for_weights(weights) if weights is not None else None
+    card_ret = validate_desired_retention(
+        float(card.get("desired_retention") or desired_retention)
+    )
+    stability = _resolve_stability(dict(card), base_retention=card_ret, decay=decay)
+    due_at = float(card.get("due_at") or (today_ord * DAY))
+    cur_due_ord = _timestamp_to_local_date(due_at, zone).toordinal()
+
+    raw_last_rev = card.get("last_review_at")
+    if raw_last_rev is not None:
+        last_review_ord = _timestamp_to_local_date(float(raw_last_rev), zone).toordinal()
+    else:
+        ivl_fallback = max(1, int(round(float(card.get("interval_days") or 1.0))))
+        last_review_ord = cur_due_ord - ivl_fallback
+
+    last_interval = float(card.get("last_interval_days") or 0.0)
+    card_exam = card.get("days_to_exam") if card.get("days_to_exam") is not None else days_to_exam
+    card_exam_int = int(card_exam) if card_exam is not None else None
+
+    exam_cap_ord: int | None = None
+    if card_exam_int is not None and 0 <= card_exam_int <= 180:
+        exam_cap_ord = today_ord + max(0, card_exam_int - 1) if card_exam_int >= 1 else today_ord
+
+    opt_ivl = fsrs_next_interval(stability, card_ret, decay=decay)
+    if opt_ivl <= 2.5 or (card_exam_int is not None and card_exam_int <= 1):
+        return (cur_due_ord, cur_due_ord), last_review_ord, cur_due_ord
+
+    min_ivl, max_ivl = compute_fsrs_fuzz_range(
+        opt_ivl,
+        last_interval_days=last_interval,
+        maximum_interval=maximum_interval,
+        days_to_exam=None,
+    )
+
+    # Preserve cards already scheduled outside their optimal fuzz range by fuzzing locally
+    # without extending an already-over-long interval or shortening an already-tight interval.
+    if cur_due_ord > last_review_ord + max_ivl + 2:
+        current_ivl = max(1, cur_due_ord - last_review_ord)
+        min_ivl, max_ivl = compute_fsrs_fuzz_range(
+            current_ivl,
+            last_interval_days=last_interval,
+            maximum_interval=current_ivl,
+        )
+    elif cur_due_ord < last_review_ord + min_ivl - 2:
+        current_ivl = max(1, cur_due_ord - last_review_ord)
+        min_ivl, max_ivl = compute_fsrs_fuzz_range(
+            current_ivl,
+            last_interval_days=last_interval,
+            maximum_interval=maximum_interval,
+        )
+        min_ivl = max(current_ivl, min_ivl)
+
+    if cur_due_ord >= today_ord:
+        lo_ord = max(last_review_ord + min_ivl, today_ord)
+        hi_ord = max(last_review_ord + max_ivl, today_ord)
+    elif last_review_ord + max_ivl > today_ord:
+        lo_ord = today_ord
+        hi_ord = last_review_ord + max_ivl
+    else:
+        return (cur_due_ord, cur_due_ord), last_review_ord, cur_due_ord
+
+    # Hard exam-deadline invariant: never push any card past exam_cap_ord.
+    if exam_cap_ord is not None:
+        if cur_due_ord <= exam_cap_ord:
+            hi_ord = min(hi_ord, exam_cap_ord)
+            lo_ord = min(lo_ord, hi_ord)
+        else:
+            hi_ord = min(hi_ord, cur_due_ord)
+            lo_ord = min(lo_ord, hi_ord)
+
+    lo_ord = max(last_review_ord + 1, lo_ord)
+    hi_ord = max(lo_ord, hi_ord)
+    return (lo_ord, hi_ord), last_review_ord, cur_due_ord
+
+
+def disperse_sibling_group(
+    cards: Sequence[Mapping[str, Any]],
+    *,
+    now: float,
+    timezone: str = "UTC",
+    desired_retention: float = DEFAULT_DESIRED_RETENTION,
+    maximum_interval: int = 365,
+    days_to_exam: int | None = None,
+    weights: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """Disperse one sibling group within each card's legal FSRS fuzz window in O(n log n).
+
+    Strictly preserves ``stability`` and ``days_to_exam`` deadlines.
+    """
+    moment = validate_review_time(now)
+    zone = _resolve_zone(timezone)
+    today_ord = _timestamp_to_local_date(moment, zone).toordinal()
+
+    if len(cards) < 2:
+        return {
+            "card_count": len(cards),
+            "moved_count": 0,
+            "before_min_gap_days": 0,
+            "min_gap_days": 0,
+            "assignments": {},
+        }
+
+    due_ranges: dict[Any, tuple[int, int]] = {}
+    last_reviews: dict[Any, int] = {}
+    cur_dues: dict[Any, int] = {}
+    cards_by_id: dict[Any, Mapping[str, Any]] = {}
+
+    for idx, card in enumerate(cards):
+        cid = card.get("entry_id", card.get("card_id", idx))
+        due_range, last_rev_ord, cur_due_ord = compute_sibling_due_range(
+            card,
+            today_ord=today_ord,
+            zone=zone,
+            desired_retention=desired_retention,
+            maximum_interval=maximum_interval,
+            days_to_exam=days_to_exam,
+            weights=weights,
+        )
+        due_ranges[cid] = due_range
+        last_reviews[cid] = last_rev_ord
+        cur_dues[cid] = cur_due_ord
+        cards_by_id[cid] = card
+
+    sorted_cur = sorted(cur_dues.values())
+    before_min_gap = min(b - a for a, b in zip(sorted_cur, sorted_cur[1:]))
+
+    # Include latest sibling review date as a pinned sentinel ONLY when it overlaps the
+    # upcoming due windows (preventing an imminent sibling collision right after reviewing
+    # another sibling), without artificially shrinking the optimal pairwise gap of future siblings.
+    latest_review = max(last_reviews.values())
+    sentinel_key = "__latest_sibling_review__"
+    min_window_lo = min(lo for lo, _ in due_ranges.values())
+    has_pinned_collision = any(lo == latest_review == hi for lo, hi in due_ranges.values())
+
+    if latest_review >= min_window_lo and not has_pinned_collision:
+        with_sentinel = dict(due_ranges)
+        with_sentinel[sentinel_key] = (latest_review, latest_review)
+        sentinel_gap, sentinel_dates = maximize_siblings_due_gap(with_sentinel)
+        sentinel_dates.pop(sentinel_key, None)
+        if sentinel_gap > 0:
+            best_dates = sentinel_dates
+        else:
+            _, best_dates = maximize_siblings_due_gap(due_ranges)
+    else:
+        _, best_dates = maximize_siblings_due_gap(due_ranges)
+
+    sorted_new = sorted(best_dates.values())
+    after_min_gap = min(b - a for a, b in zip(sorted_new, sorted_new[1:]))
+
+    assignments: dict[Any, dict[str, Any]] = {}
+    moved_count = 0
+    for cid, new_due_ord in best_dates.items():
+        card = cards_by_id[cid]
+        old_due_ord = cur_dues[cid]
+        old_due_at = float(card.get("due_at") or moment)
+        delta_days = int(new_due_ord - old_due_ord)
+        new_due_at = _shift_timestamp_by_local_days(old_due_at, delta_days, zone)
+        new_ivl = max(1.0, float(new_due_ord - last_reviews[cid]))
+        if delta_days != 0:
+            moved_count += 1
+        assignments[cid] = {
+            "old_due_at": old_due_at,
+            "new_due_at": new_due_at,
+            "old_due_day": old_due_ord,
+            "new_due_day": new_due_ord,
+            "old_due_date": date.fromordinal(old_due_ord).isoformat(),
+            "new_due_date": date.fromordinal(new_due_ord).isoformat(),
+            "due_range": due_ranges[cid],
+            "interval_days": round(new_ivl, 3),
+            "stability": card.get("stability"),
+            "moved": delta_days != 0,
+        }
+
+    return {
+        "card_count": len(cards),
+        "moved_count": moved_count,
+        "before_min_gap_days": int(before_min_gap),
+        "min_gap_days": int(after_min_gap),
+        "assignments": assignments,
+    }
+
+
+@contextmanager
+def _use_practice_conn(
+    db_path_or_conn: Path | str | sqlite3.Connection,
+) -> Iterator[sqlite3.Connection]:
+    if isinstance(db_path_or_conn, sqlite3.Connection):
+        yield db_path_or_conn
+        return
+    from deeptutor.services.storage.sqlite_conn import open_sqlite
+
+    with open_sqlite(Path(db_path_or_conn), timeout=10.0, row_factory=sqlite3.Row) as conn:
+        yield conn
+
+
+def _fetch_eligible_review_cards(
+    conn: sqlite3.Connection,
+    *,
+    allowed_material_ids: set[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Load active review-stage cards from ``practice_review_state`` (schema-adaptive)."""
+    has_prs = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_state'"
+    ).fetchone()
+    if not has_prs:
+        return []
+    r_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_state)").fetchall()}
+    has_ne = (
+        conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
+        ).fetchone()
+        is not None
+    )
+    has_sess = (
+        conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'"
+        ).fetchone()
+        is not None
+    )
+    has_anki = (
+        conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_anki_sources'"
+        ).fetchone()
+        is not None
+    )
+
+    select_parts = [
+        "r.entry_id",
+        "r.due_at",
+        "r.interval_days",
+        "r.stability" if "stability" in r_cols else "NULL AS stability",
+        "r.difficulty" if "difficulty" in r_cols else "NULL AS difficulty",
+        "r.ease" if "ease" in r_cols else "2.5 AS ease",
+        "r.card_state" if "card_state" in r_cols else "'review' AS card_state",
+        "r.review_count" if "review_count" in r_cols else "1 AS review_count",
+        "r.last_review_at" if "last_review_at" in r_cols else "NULL AS last_review_at",
+        "r.version" if "version" in r_cols else "0 AS version",
+        "r.is_mistake" if "is_mistake" in r_cols else "0 AS is_mistake",
+    ]
+    where_parts = ["r.due_at IS NOT NULL"]
+    if "suspended" in r_cols:
+        where_parts.append("COALESCE(r.suspended, 0) = 0")
+    if "card_state" in r_cols:
+        where_parts.append("LOWER(COALESCE(r.card_state, 'review')) = 'review'")
+    if "review_count" in r_cols:
+        where_parts.append("COALESCE(r.review_count, 0) >= 1")
+
+    join_sql = ""
+    params: list[Any] = []
+    if has_ne:
+        n_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()}
+        for col in (
+            "origin_type",
+            "origin_ref",
+            "turn_id",
+            "question_id",
+            "question_type",
+            "material_id",
+            "section_id",
+            "knowledge_point_id",
+            "sibling_group_id",
+        ):
+            if col in n_cols:
+                select_parts.append(f"n.{col} AS {col}")
+            else:
+                select_parts.append(f"'' AS {col}")
+        join_sql += " JOIN notebook_entries n ON n.id = r.entry_id"
+        if "suppress_fsrs" in n_cols:
+            where_parts.append("COALESCE(n.suppress_fsrs, 0) = 0")
+        if has_sess and "session_id" in n_cols:
+            join_sql += " LEFT JOIN sessions s ON s.id = n.session_id"
+            where_parts.append("(n.session_id IS NULL OR s.deleted_at IS NULL)")
+        if allowed_material_ids is not None and "material_id" in n_cols:
+            from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
+
+            acl_sql, acl_params = notebook_entry_acl_sql(allowed_material_ids, alias="n")
+            if acl_sql:
+                where_parts.append(f"1=1 {acl_sql}")
+                params.extend(acl_params)
+    else:
+        for col in (
+            "origin_type",
+            "origin_ref",
+            "turn_id",
+            "question_id",
+            "question_type",
+            "material_id",
+            "section_id",
+            "knowledge_point_id",
+            "sibling_group_id",
+        ):
+            select_parts.append(f"'' AS {col}")
+
+    if has_anki:
+        select_parts.append("COALESCE(a.sync_key, '') AS anki_sync_key")
+        join_sql += " LEFT JOIN practice_anki_sources a ON a.entry_id = r.entry_id"
+    else:
+        select_parts.append("'' AS anki_sync_key")
+
+    rows = conn.execute(
+        f"SELECT {', '.join(select_parts)} FROM practice_review_state r {join_sql} "
+        f"WHERE {' AND '.join(where_parts)} ORDER BY r.entry_id ASC",  # nosec B608 - fixed schema checks
+        tuple(params),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _resolve_sibling_group_key(card: Mapping[str, Any], *, group_strategy: str = "auto") -> str:
+    explicit_gid = str(card.get("sibling_group_id") or "").strip()
+    if explicit_gid:
+        return f"explicit:{explicit_gid}"
+
+    anki_key = str(card.get("anki_sync_key") or "").strip()
+    if anki_key:
+        base_anki = anki_key.split("::c", 1)[0].split("#", 1)[0].strip()
+        if base_anki:
+            return f"anki:{base_anki}"
+
+    origin_type = str(card.get("origin_type") or "").strip().lower()
+    origin_ref = str(card.get("origin_ref") or "").strip()
+    turn_id = str(card.get("turn_id") or "").strip()
+    qtype = str(card.get("question_type") or "").strip().lower()
+    mat_id = str(card.get("material_id") or "").strip()
+    kp_id = str(card.get("knowledge_point_id") or "").strip()
+
+    if group_strategy == "knowledge_point":
+        return f"kp:{mat_id}:{kp_id}" if kp_id else ""
+
+    if (
+        origin_ref
+        and (
+            origin_type in {"image_occlusion", "cloze", "leech_split", "external_import", "anki", "document_analysis"}
+            or qtype == "image_occlusion"
+        )
+    ):
+        return f"{origin_type or qtype}:{origin_ref}"
+    if origin_ref and turn_id:
+        return f"{origin_type}:{origin_ref}:{turn_id}"
+    if kp_id:
+        return f"kp:{mat_id}:{kp_id}"
+    return ""
+
+
+def disperse_siblings_in_db(
+    db_path_or_conn: Path | str | sqlite3.Connection,
+    *,
+    now: float | None = None,
+    timezone: str = "UTC",
+    sibling_groups: Mapping[str, Sequence[int]] | None = None,
+    group_strategy: Literal["auto", "knowledge_point"] = "auto",
+    desired_retention: float | None = None,
+    maximum_interval: int = 365,
+    days_to_exam: int | None = None,
+    weights: Sequence[float] | None = None,
+    dry_run: bool = False,
+    allowed_material_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Disperse sibling cards stored in SQLite without mutating ``stability`` or violating exam caps."""
+    moment = validate_review_time(now) if now is not None else datetime.now().timestamp()
+    target = load_study_target(timezone=timezone, now=moment)
+    eff_ret = validate_desired_retention(
+        float(desired_retention if desired_retention is not None else target.get("desired_retention", DEFAULT_DESIRED_RETENTION))
+    )
+    eff_exam = days_to_exam if days_to_exam is not None else target.get("days_to_exam")
+
+    with _use_practice_conn(db_path_or_conn) as conn:
+        cards = _fetch_eligible_review_cards(conn, allowed_material_ids=allowed_material_ids)
+        by_id = {int(c["entry_id"]): c for c in cards}
+
+        groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        if sibling_groups is not None:
+            for gkey, ids in sibling_groups.items():
+                for raw_id in ids:
+                    eid = int(raw_id)
+                    if eid in by_id:
+                        groups[str(gkey)].append(by_id[eid])
+        else:
+            for card in cards:
+                gkey = _resolve_sibling_group_key(card, group_strategy=group_strategy)
+                if gkey:
+                    groups[gkey].append(card)
+
+        active_groups = {k: v for k, v in groups.items() if len(v) >= 2}
+        group_summaries: dict[str, dict[str, Any]] = {}
+        updates: list[tuple[float, float, int, int]] = []
+        total_moved = 0
+        total_cards = 0
+
+        for gkey in sorted(active_groups):
+            g_cards = active_groups[gkey]
+            total_cards += len(g_cards)
+            res = disperse_sibling_group(
+                g_cards,
+                now=moment,
+                timezone=timezone,
+                desired_retention=eff_ret,
+                maximum_interval=maximum_interval,
+                days_to_exam=eff_exam,
+                weights=weights,
+            )
+            group_summaries[gkey] = {
+                "card_count": res["card_count"],
+                "moved_count": res["moved_count"],
+                "before_min_gap_days": res["before_min_gap_days"],
+                "min_gap_days": res["min_gap_days"],
+            }
+            for eid, info in res["assignments"].items():
+                if info["moved"]:
+                    card = by_id[int(eid)]
+                    updates.append(
+                        (
+                            float(info["new_due_at"]),
+                            float(info["interval_days"]),
+                            int(eid),
+                            int(card.get("version") or 0),
+                        )
+                    )
+
+        if not dry_run and updates:
+            own_tx = not conn.in_transaction
+            if own_tx:
+                conn.execute("BEGIN IMMEDIATE")
+            try:
+                for new_due_at, new_ivl, eid, prev_ver in updates:
+                    cur = conn.execute(
+                        """
+                        UPDATE practice_review_state
+                        SET due_at = ?, interval_days = ?, version = version + 1
+                        WHERE entry_id = ? AND version = ? AND COALESCE(suspended, 0) = 0
+                        """,
+                        (new_due_at, new_ivl, eid, prev_ver),
+                    )
+                    if cur.rowcount == 1:
+                        total_moved += 1
+                if own_tx:
+                    conn.commit()
+            except BaseException:
+                if own_tx:
+                    conn.rollback()
+                raise
+        else:
+            total_moved = len(updates)
+
+        return {
+            "ok": True,
+            "dry_run": bool(dry_run),
+            "groups_processed": len(active_groups),
+            "cards_evaluated": total_cards,
+            "moved_count": total_moved,
+            "groups": group_summaries,
+        }
+
+
+def plan_easy_days_schedule(
+    cards: Sequence[Mapping[str, Any]],
+    *,
+    easy_days_weights: Sequence[float] | Mapping[int | str, float],
+    now: float,
+    timezone: str = "UTC",
+    easy_specific_dates: Sequence[str] | None = None,
+    horizon_days: int = 35,
+    desired_retention: float = DEFAULT_DESIRED_RETENTION,
+    maximum_interval: int = 365,
+    days_to_exam: int | None = None,
+    weights: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """Smooth upcoming due dates within legal FSRS fuzz windows to honor Easy Days without next-day cliffs."""
+    moment = validate_review_time(now)
+    zone = _resolve_zone(timezone)
+    today_date = _timestamp_to_local_date(moment, zone)
+    today_ord = today_date.toordinal()
+    horizon = max(1, min(180, int(horizon_days or 35)))
+    end_ord = today_ord + horizon - 1
+
+    w_vec = normalize_easy_days_weights(easy_days_weights)
+    spec_set = set(_normalize_specific_dates(easy_specific_dates))
+
+    counts_by_ord: dict[int, int] = defaultdict(int)
+    horizon_before_by_ord: dict[int, int] = defaultdict(int)
+    horizon_after_by_ord: dict[int, int] = defaultdict(int)
+    candidate_records: list[tuple[int, int, Any, Mapping[str, Any], tuple[int, int], int, int]] = []
+
+    for idx, card in enumerate(cards):
+        if card.get("suspended"):
+            continue
+        cid = card.get("entry_id", card.get("card_id", idx))
+        due_range, last_rev_ord, cur_due_ord = compute_sibling_due_range(
+            card,
+            today_ord=today_ord,
+            zone=zone,
+            desired_retention=desired_retention,
+            maximum_interval=maximum_interval,
+            days_to_exam=days_to_exam,
+            weights=weights,
+        )
+        counts_by_ord[cur_due_ord] += 1
+        if today_ord <= cur_due_ord <= end_ord:
+            horizon_before_by_ord[cur_due_ord] += 1
+            horizon_after_by_ord[cur_due_ord] += 1
+            width = due_range[1] - due_range[0]
+            candidate_records.append(
+                (width, cur_due_ord, cid, card, due_range, last_rev_ord, cur_due_ord)
+            )
+
+    # Sort narrowest fuzz windows first: tightly constrained short-interval cards take their few
+    # legal normal days first, letting wider-interval cards spread cleanly across Tue/Wed/Thu/Fri
+    # instead of piling onto the day immediately after an easy day (anti-cliff).
+    candidate_records.sort(key=lambda item: (item[0], item[1], str(item[2])))
+
+    assignments: dict[Any, dict[str, Any]] = {}
+    rescheduled_count = 0
+
+    for width, _, cid, card, (lo_ord, hi_ord), last_rev_ord, old_due_ord in candidate_records:
+        if width <= 0:
+            continue
+        # Temporarily remove this card from its current day count before re-evaluating placement.
+        counts_by_ord[old_due_ord] = max(0, counts_by_ord[old_due_ord] - 1)
+        horizon_after_by_ord[old_due_ord] = max(0, horizon_after_by_ord[old_due_ord] - 1)
+        cand_ords = list(range(lo_ord, hi_ord + 1))
+        best_ord = _choose_load_balanced_day(
+            cand_ords,
+            counts_by_ord,
+            ideal_day=float(old_due_ord),
+            today_date=today_date,
+            today_ord=today_ord,
+            weekday_weights=w_vec,
+            specific_dates_set=spec_set,
+        )
+        counts_by_ord[best_ord] += 1
+        horizon_after_by_ord[best_ord] += 1
+        delta_days = best_ord - old_due_ord
+        old_due_at = float(card.get("due_at") or moment)
+        new_due_at = _shift_timestamp_by_local_days(old_due_at, delta_days, zone)
+        new_ivl = max(1.0, float(best_ord - last_rev_ord))
+        if delta_days != 0:
+            rescheduled_count += 1
+        assignments[cid] = {
+            "old_due_at": old_due_at,
+            "new_due_at": new_due_at,
+            "old_due_day": old_due_ord,
+            "new_due_day": best_ord,
+            "old_due_date": date.fromordinal(old_due_ord).isoformat(),
+            "new_due_date": date.fromordinal(best_ord).isoformat(),
+            "due_range": (lo_ord, hi_ord),
+            "interval_days": round(new_ivl, 3),
+            "stability": card.get("stability"),
+            "moved": delta_days != 0,
+        }
+
+    all_active_ords = sorted(
+        set(range(today_ord, end_ord + 1))
+        | {d for d, cnt in horizon_before_by_ord.items() if cnt > 0}
+        | {d for d, cnt in horizon_after_by_ord.items() if cnt > 0}
+    )
+    before_per_day: dict[str, int] = {}
+    after_per_day: dict[str, int] = {}
+    before_easy_total = 0
+    after_easy_total = 0
+    normal_after_loads: list[int] = []
+    post_easy_after_loads: list[int] = []
+
+    for d_ord in all_active_ords:
+        d_date = date.fromordinal(d_ord)
+        d_iso = d_date.isoformat()
+        b_cnt = int(horizon_before_by_ord.get(d_ord, 0))
+        a_cnt = int(horizon_after_by_ord.get(d_ord, 0))
+        if b_cnt > 0:
+            before_per_day[d_iso] = b_cnt
+        if a_cnt > 0:
+            after_per_day[d_iso] = a_cnt
+        w_cur = _day_load_weight(d_date, w_vec, spec_set)
+        if w_cur < 1.0 - 1e-6:
+            before_easy_total += b_cnt
+            after_easy_total += a_cnt
+        elif today_ord <= d_ord <= end_ord:
+            normal_after_loads.append(a_cnt)
+            prev_date = d_date - timedelta(days=1)
+            if _day_load_weight(prev_date, w_vec, spec_set) < 1.0 - 1e-6:
+                post_easy_after_loads.append(a_cnt)
+
+    avg_normal = (
+        sum(normal_after_loads) / len(normal_after_loads) if normal_after_loads else 0.0
+    )
+    peak_post_easy = max(post_easy_after_loads) if post_easy_after_loads else 0
+    next_day_cliff_ratio = round(peak_post_easy / avg_normal, 4) if avg_normal > 0.0 else 0.0
+
+    return {
+        "ok": True,
+        "evaluated_count": len(candidate_records),
+        "rescheduled_count": rescheduled_count,
+        "horizon_days": horizon,
+        "easy_days_weights": list(w_vec),
+        "easy_specific_dates": sorted(spec_set),
+        "before_per_day": dict(sorted(before_per_day.items())),
+        "after_per_day": dict(sorted(after_per_day.items())),
+        "before_max_daily": max(before_per_day.values(), default=0),
+        "after_max_daily": max(after_per_day.values(), default=0),
+        "before_easy_day_total": before_easy_total,
+        "after_easy_day_total": after_easy_total,
+        "next_day_cliff_ratio": next_day_cliff_ratio,
+        "assignments": assignments,
+    }
+
+
+def apply_easy_days_in_db(
+    db_path_or_conn: Path | str | sqlite3.Connection,
+    *,
+    easy_days_weights: Sequence[float] | Mapping[int | str, float] | None = None,
+    easy_specific_dates: Sequence[str] | None = None,
+    now: float | None = None,
+    timezone: str = "UTC",
+    horizon_days: int = 35,
+    desired_retention: float | None = None,
+    maximum_interval: int = 365,
+    days_to_exam: int | None = None,
+    weights: Sequence[float] | None = None,
+    dry_run: bool = False,
+    allowed_material_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Apply Easy Days smoothing in SQLite without mutating ``stability`` or breaking exam caps."""
+    moment = validate_review_time(now) if now is not None else datetime.now().timestamp()
+    target = load_study_target(timezone=timezone, now=moment)
+    eff_ret = validate_desired_retention(
+        float(desired_retention if desired_retention is not None else target.get("desired_retention", DEFAULT_DESIRED_RETENTION))
+    )
+    eff_exam = days_to_exam if days_to_exam is not None else target.get("days_to_exam")
+    if easy_days_weights is None and easy_specific_dates is None:
+        cfg = get_easy_days_config()
+        eff_weights = cfg["weekday_weights"]
+        eff_dates = cfg["specific_dates"]
+    else:
+        eff_weights = normalize_easy_days_weights(easy_days_weights)
+        eff_dates = _normalize_specific_dates(easy_specific_dates)
+
+    with _use_practice_conn(db_path_or_conn) as conn:
+        cards = _fetch_eligible_review_cards(conn, allowed_material_ids=allowed_material_ids)
+        by_id = {int(c["entry_id"]): c for c in cards}
+        plan = plan_easy_days_schedule(
+            cards,
+            easy_days_weights=eff_weights,
+            easy_specific_dates=eff_dates,
+            now=moment,
+            timezone=timezone,
+            horizon_days=horizon_days,
+            desired_retention=eff_ret,
+            maximum_interval=maximum_interval,
+            days_to_exam=eff_exam,
+            weights=weights,
+        )
+        applied = 0
+        if not dry_run:
+            updates = [
+                (
+                    float(info["new_due_at"]),
+                    float(info["interval_days"]),
+                    int(eid),
+                    int(by_id[int(eid)].get("version") or 0),
+                )
+                for eid, info in plan["assignments"].items()
+                if info["moved"]
+            ]
+            if updates:
+                own_tx = not conn.in_transaction
+                if own_tx:
+                    conn.execute("BEGIN IMMEDIATE")
+                try:
+                    for new_due_at, new_ivl, eid, prev_ver in updates:
+                        cur = conn.execute(
+                            """
+                            UPDATE practice_review_state
+                            SET due_at = ?, interval_days = ?, version = version + 1
+                            WHERE entry_id = ? AND version = ? AND COALESCE(suspended, 0) = 0
+                            """,
+                            (new_due_at, new_ivl, eid, prev_ver),
+                        )
+                        if cur.rowcount == 1:
+                            applied += 1
+                    if own_tx:
+                        conn.commit()
+                except BaseException:
+                    if own_tx:
+                        conn.rollback()
+                    raise
+        else:
+            applied = int(plan["rescheduled_count"])
+
+        return {
+            **plan,
+            "dry_run": bool(dry_run),
+            "rescheduled_count": applied,
+        }
+
+
+def _water_fill_target_capacities(
+    candidate_days: Sequence[int],
+    base_counts: Mapping[int, int],
+    extra_cards: int,
+    *,
+    day_weights: Mapping[int, float] | None = None,
+) -> dict[int, int]:
+    """Distribute ``extra_cards`` across ``candidate_days`` via water-filling to minimize daily peaks."""
+    if not candidate_days or extra_cards <= 0:
+        return {d: 0 for d in candidate_days}
+    alloc = {d: 0 for d in candidate_days}
+    totals = {d: int(base_counts.get(d, 0)) for d in candidate_days}
+    weights_map = {
+        d: float(day_weights.get(d, 1.0)) if day_weights is not None else 1.0
+        for d in candidate_days
+    }
+    has_positive = any(w > 1e-6 for w in weights_map.values())
+
+    for _ in range(extra_cards):
+        def _slot_key(day_ord: int) -> tuple[int, float, int, int]:
+            w = weights_map[day_ord]
+            t = totals[day_ord]
+            if has_positive and w <= 1e-6:
+                return (1, float(t), t, day_ord)
+            eff_w = w if w > 1e-6 else 1.0
+            return (0, round((t + 1.0) / eff_w, 9), t, day_ord)
+
+        chosen = min(candidate_days, key=_slot_key)
+        alloc[chosen] += 1
+        totals[chosen] += 1
+    return alloc
+
+
+def plan_schedule_break(
+    cards: Sequence[Mapping[str, Any]],
+    *,
+    break_days: int,
+    spread_days: int,
+    now: float,
+    timezone: str = "UTC",
+    break_start_date: str | date | None = None,
+    direction: Literal["advance", "postpone"] = "advance",
+    easy_days_weights: Sequence[float] | Mapping[int | str, float] | None = None,
+    days_to_exam: int | None = None,
+    weights: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """Plan pre-break front-loading (default ``advance``) or post-break spreading (``postpone``).
+
+    Moves cards due during ``break_days`` smoothly across ``spread_days`` using water-filling
+    capacity targets and interval-sensitivity ordering, while never mutating ``stability``
+    and returning explainable retention & daily peak forecasts.
+    """
+    moment = validate_review_time(now)
+    b_days = int(break_days)
+    s_days = int(spread_days)
+    if not 1 <= b_days <= 60:
+        raise ValueError("break_days must be between 1 and 60")
+    if not 1 <= s_days <= 180:
+        raise ValueError("spread_days must be between 1 and 180")
+    if direction not in ("advance", "postpone"):
+        raise ValueError("direction must be 'advance' or 'postpone'")
+
+    zone = _resolve_zone(timezone)
+    today_date = _timestamp_to_local_date(moment, zone)
+    today_ord = today_date.toordinal()
+
+    if break_start_date is not None:
+        if isinstance(break_start_date, date):
+            b_start_date = break_start_date
+        else:
+            b_start_date = date.fromisoformat(str(break_start_date).strip()[:10])
+        break_start_ord = b_start_date.toordinal()
+    elif direction == "advance":
+        break_start_ord = today_ord + s_days
+    else:
+        break_start_ord = today_ord
+
+    break_end_ord = break_start_ord + b_days - 1
+
+    if direction == "advance":
+        spread_start_ord = max(today_ord, break_start_ord - s_days)
+        spread_end_ord = break_start_ord - 1
+        if spread_end_ord < spread_start_ord:
+            raise ValueError(
+                "break_start_date must be at least 1 day after today for pre-break front-loading ('advance')"
+            )
+    else:
+        spread_start_ord = break_end_ord + 1
+        spread_end_ord = break_end_ord + s_days
+
+    candidate_days = list(range(spread_start_ord, spread_end_ord + 1))
+    break_day_set = set(range(break_start_ord, break_end_ord + 1))
+    candidate_day_set = set(candidate_days)
+    horizon_days_list = sorted(candidate_day_set | break_day_set)
+
+    exam_cap_ord: int | None = None
+    if days_to_exam is not None and 0 <= int(days_to_exam) <= 180:
+        exam_cap_ord = today_ord + max(0, int(days_to_exam) - 1) if int(days_to_exam) >= 1 else today_ord
+
+    w_vec = normalize_easy_days_weights(easy_days_weights) if easy_days_weights is not None else None
+    day_weight_map = (
+        {d: float(w_vec[date.fromordinal(d).weekday()]) for d in candidate_days}
+        if w_vec is not None
+        else None
+    )
+
+    decay = fsrs_decay_for_weights(weights) if weights is not None else None
+    base_counts: dict[int, int] = defaultdict(int)
+    daily_load_before_ord: dict[int, int] = {d: 0 for d in horizon_days_list}
+    break_entries: list[dict[str, Any]] = []
+    skipped_count = 0
+
+    for idx, card in enumerate(cards):
+        if card.get("suspended"):
+            continue
+        cid = card.get("entry_id", card.get("card_id", idx))
+        due_at = float(card.get("due_at") or moment)
+        orig_due_ord = _timestamp_to_local_date(due_at, zone).toordinal()
+        if orig_due_ord in daily_load_before_ord:
+            daily_load_before_ord[orig_due_ord] += 1
+        if orig_due_ord in candidate_day_set:
+            base_counts[orig_due_ord] += 1
+            continue
+        if orig_due_ord not in break_day_set:
+            continue
+
+        raw_last = card.get("last_review_at")
+        if raw_last is not None:
+            last_rev_ord = _timestamp_to_local_date(float(raw_last), zone).toordinal()
+        else:
+            ivl_fb = max(1, int(round(float(card.get("interval_days") or 1.0))))
+            last_rev_ord = orig_due_ord - ivl_fb
+
+        stability = _resolve_stability(dict(card), decay=decay)
+        orig_ivl = max(1, orig_due_ord - last_rev_ord)
+
+        # Verify at least one candidate day is strictly after last_review_ord and within exam cap.
+        feasible_any = [
+            d
+            for d in candidate_days
+            if d > last_rev_ord
+            and (exam_cap_ord is None or orig_due_ord > exam_cap_ord or d <= exam_cap_ord)
+        ]
+        if not feasible_any:
+            skipped_count += 1
+            continue
+
+        break_entries.append(
+            {
+                "entry_id": cid,
+                "card": card,
+                "old_due_at": due_at,
+                "orig_due_ord": orig_due_ord,
+                "last_rev_ord": last_rev_ord,
+                "orig_ivl": orig_ivl,
+                "stability": stability,
+            }
+        )
+
+    # Water-fill extra capacities across spread_days so daily peaks stay flat.
+    remaining_cap = _water_fill_target_capacities(
+        candidate_days,
+        base_counts,
+        len(break_entries),
+        day_weights=day_weight_map,
+    )
+
+    # Allocate shortest-interval cards first (highest sensitivity to day shifts).
+    break_entries.sort(key=lambda e: (e["orig_ivl"], e["orig_due_ord"], str(e["entry_id"])))
+
+    daily_load_after_ord = dict(daily_load_before_ord)
+    card_moves: list[dict[str, Any]] = []
+    assignments: dict[Any, dict[str, Any]] = {}
+    ret_orig_sum = 0.0
+    ret_new_sum = 0.0
+
+    for entry in break_entries:
+        last_rev_ord = entry["last_rev_ord"]
+        orig_due_ord = entry["orig_due_ord"]
+        orig_ivl = entry["orig_ivl"]
+        stability = entry["stability"]
+
+        legal_days = [
+            d
+            for d in candidate_days
+            if d > last_rev_ord
+            and (exam_cap_ord is None or orig_due_ord > exam_cap_ord or d <= exam_cap_ord)
+        ]
+        feasible = [d for d in legal_days if remaining_cap.get(d, 0) > 0]
+        if not feasible:
+            feasible = legal_days
+        if not feasible:
+            skipped_count += 1
+            continue
+
+        r_orig = fsrs_power_forgetting_curve(float(orig_ivl), stability, decay=decay)
+
+        def _day_cost(day_ord: int) -> tuple[float, float, int]:
+            rel_shift = abs(day_ord - orig_due_ord) / max(1.0, float(orig_ivl))
+            new_ivl_d = max(1, day_ord - last_rev_ord)
+            r_cand = fsrs_power_forgetting_curve(float(new_ivl_d), stability, decay=decay)
+            return (round(rel_shift, 9), round(abs(r_cand - r_orig), 9), day_ord)
+
+        best_ord = min(feasible, key=_day_cost)
+        if remaining_cap.get(best_ord, 0) > 0:
+            remaining_cap[best_ord] -= 1
+
+        new_ivl = max(1, best_ord - last_rev_ord)
+        r_new = fsrs_power_forgetting_curve(float(new_ivl), stability, decay=decay)
+        delta_days = best_ord - orig_due_ord
+        new_due_at = _shift_timestamp_by_local_days(entry["old_due_at"], delta_days, zone)
+
+        daily_load_after_ord[orig_due_ord] = max(0, daily_load_after_ord.get(orig_due_ord, 0) - 1)
+        daily_load_after_ord[best_ord] = daily_load_after_ord.get(best_ord, 0) + 1
+
+        ret_orig_sum += r_orig
+        ret_new_sum += r_new
+        move_rec = {
+            "entry_id": entry["entry_id"],
+            "original_due_date": date.fromordinal(orig_due_ord).isoformat(),
+            "new_due_date": date.fromordinal(best_ord).isoformat(),
+            "original_due_at": entry["old_due_at"],
+            "new_due_at": new_due_at,
+            "original_interval": orig_ivl,
+            "new_interval": new_ivl,
+            "stability": round(float(stability), 4),
+            "retention_original": round(float(r_orig), 4),
+            "retention_new": round(float(r_new), 4),
+        }
+        card_moves.append(move_rec)
+        assignments[entry["entry_id"]] = move_rec
+
+    migrated_count = len(card_moves)
+    mean_ret_orig = round(ret_orig_sum / migrated_count, 4) if migrated_count else None
+    mean_ret_new = round(ret_new_sum / migrated_count, 4) if migrated_count else None
+    ret_delta = (
+        round(mean_ret_new - mean_ret_orig, 4)
+        if mean_ret_orig is not None and mean_ret_new is not None
+        else 0.0
+    )
+
+    daily_load_before = {
+        date.fromordinal(d).isoformat(): int(daily_load_before_ord[d])
+        for d in horizon_days_list
+    }
+    daily_load_after = {
+        date.fromordinal(d).isoformat(): int(daily_load_after_ord[d])
+        for d in horizon_days_list
+    }
+
+    return {
+        "ok": True,
+        "direction": direction,
+        "break_start_date": date.fromordinal(break_start_ord).isoformat(),
+        "break_end_date": date.fromordinal(break_end_ord).isoformat(),
+        "break_days": b_days,
+        "spread_start_date": date.fromordinal(spread_start_ord).isoformat(),
+        "spread_end_date": date.fromordinal(spread_end_ord).isoformat(),
+        "spread_days": len(candidate_days),
+        "total_break_cards": migrated_count + skipped_count,
+        "migrated_count": migrated_count,
+        "rescheduled_count": migrated_count,
+        "skipped_count": skipped_count,
+        "retention_original": mean_ret_orig,
+        "retention_new": mean_ret_new,
+        "retention_delta": ret_delta,
+        "peak_daily_before": max(daily_load_before.values(), default=0),
+        "peak_daily_after": max(daily_load_after.values(), default=0),
+        "daily_load_before": daily_load_before,
+        "daily_load_after": daily_load_after,
+        "card_moves": card_moves,
+        "assignments": assignments,
+    }
+
+
+def schedule_break_in_db(
+    db_path_or_conn: Path | str | sqlite3.Connection,
+    *,
+    break_days: int,
+    spread_days: int,
+    now: float | None = None,
+    timezone: str = "UTC",
+    break_start_date: str | date | None = None,
+    direction: Literal["advance", "postpone"] = "advance",
+    easy_days_weights: Sequence[float] | Mapping[int | str, float] | None = None,
+    days_to_exam: int | None = None,
+    weights: Sequence[float] | None = None,
+    dry_run: bool = False,
+    allowed_material_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Persist Schedule Break front-loading (or post-break spreading) in SQLite without mutating stability."""
+    moment = validate_review_time(now) if now is not None else datetime.now().timestamp()
+    target = load_study_target(timezone=timezone, now=moment)
+    eff_exam = days_to_exam if days_to_exam is not None else target.get("days_to_exam")
+
+    with _use_practice_conn(db_path_or_conn) as conn:
+        cards = _fetch_eligible_review_cards(conn, allowed_material_ids=allowed_material_ids)
+        by_id = {int(c["entry_id"]): c for c in cards}
+        plan = plan_schedule_break(
+            cards,
+            break_days=break_days,
+            spread_days=spread_days,
+            now=moment,
+            timezone=timezone,
+            break_start_date=break_start_date,
+            direction=direction,
+            easy_days_weights=easy_days_weights,
+            days_to_exam=eff_exam,
+            weights=weights,
+        )
+        applied = 0
+        if not dry_run and plan["card_moves"]:
+            own_tx = not conn.in_transaction
+            if own_tx:
+                conn.execute("BEGIN IMMEDIATE")
+            try:
+                for move in plan["card_moves"]:
+                    eid = int(move["entry_id"])
+                    prev_ver = int(by_id[eid].get("version") or 0)
+                    cur = conn.execute(
+                        """
+                        UPDATE practice_review_state
+                        SET due_at = ?, interval_days = ?, version = version + 1
+                        WHERE entry_id = ? AND version = ? AND COALESCE(suspended, 0) = 0
+                        """,
+                        (
+                            float(move["new_due_at"]),
+                            round(float(move["new_interval"]), 3),
+                            eid,
+                            prev_ver,
+                        ),
+                    )
+                    if cur.rowcount == 1:
+                        applied += 1
+                if own_tx:
+                    conn.commit()
+            except BaseException:
+                if own_tx:
+                    conn.rollback()
+                raise
+        else:
+            applied = int(plan["migrated_count"])
+
+        return {
+            **plan,
+            "dry_run": bool(dry_run),
+            "migrated_count": applied,
+            "rescheduled_count": applied,
+        }
 
 
 def compute_target_pace_ms(entry: dict[str, Any] | None) -> int:
@@ -981,6 +2666,8 @@ def schedule(
       in-session graduation recovers cleanly to `S'_f` instead of wiping history back to `w[2]`.
     - Exam-deadline `pre_exam_cap` and `desired_retention` scale ONLY display `interval_days`/`due_at`
       and NEVER amputate underlying `stability`.
+    - Delegates all spaced FSRS-6 difficulty/stability transitions through ``fsrs_step_dsr``,
+      including bounded ``r_prev`` overdue difficulty protection on low-grade reviews.
     """
     if rating not in _RATING_TO_GRADE:
         raise ValueError("Unknown review rating")
@@ -1110,6 +2797,7 @@ def schedule(
                 elapsed_days=elapsed,
                 grade=grade,
                 weights=w,
+                overdue_difficulty_protection=True,
             )
             d_norm_next = (min(10.0, d10 + (0.35 if confidence == "certain" else 0.0)) - 1.0) / 9.0
             next_card_state = prev_card_state
@@ -1122,6 +2810,7 @@ def schedule(
                 elapsed_days=elapsed,
                 grade=1,
                 weights=w,
+                overdue_difficulty_protection=True,
             )
             d_norm_next = (d10_next - 1.0) / 9.0
             s_next = max(0.2, min(s_prev, float(s_forget)))
@@ -1139,6 +2828,7 @@ def schedule(
             elapsed_days=elapsed,
             grade=grade,
             weights=w,
+            overdue_difficulty_protection=True,
         )
         d_norm_next = (d10 - 1.0) / 9.0
         next_card_state = "review"
@@ -1168,6 +2858,7 @@ def schedule(
                 elapsed_days=elapsed,
                 grade=2,
                 weights=w,
+                overdue_difficulty_protection=True,
             )
             d_norm_next = (d10_next - 1.0) / 9.0
             fsrs_ivl = fsrs_next_interval(s_next, effective_retention, decay=decay)
@@ -1199,6 +2890,7 @@ def schedule(
                 elapsed_days=elapsed,
                 grade=grade,
                 weights=w,
+                overdue_difficulty_protection=True,
             )
             d_norm_next = (d10_next - 1.0) / 9.0
             # WP-10: Keep online stability transition 100% mathematically identical to

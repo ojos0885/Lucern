@@ -175,6 +175,54 @@ _QUIZ_EVIDENCE_WINDOW = 2.0
 MAX_DETOUR_DEPTH = 2
 DETOUR_COOLDOWN_SECONDS = 86400.0
 
+# Math Academy FIRe circuit-breaker thresholds (equivalent to `speed < 1` drop rule)
+FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD = 0.65  # D10 >= 6.85 -> drop implicit credit, force explicit review
+FIRE_HIGH_FORGETTING_RISK_THRESHOLD = 0.55  # high forgetting risk -> drop implicit credit
+FIRE_MIN_RETRIEVABILITY_FOR_CREDIT = 0.60   # deeply decayed prerequisite -> require explicit review
+FIRE_CHRONIC_LAPSE_THRESHOLD = 3
+
+
+def should_block_fire_implicit_credit(
+    state: Any,
+    progress: LearningProgress,
+    kp_id: str,
+    scheduler: SpacedRepetitionScheduler,
+    *,
+    now: float,
+) -> tuple[bool, str, float]:
+    """Math Academy ``speed < 1`` FIRe circuit breaker for high-difficulty / high-risk prerequisites.
+
+    Returns ``(blocked, reason, learning_speed_proxy)``. When ``blocked`` is True, downward
+    implicit FIRe credit MUST be dropped so the learner gets an explicit review.
+    """
+    raw_d = float(getattr(state, "difficulty", 0.3) or 0.3)
+    d_norm = (min(10.0, raw_d) - 1.0) / 9.0 if raw_d > 1.0 else max(0.0, min(1.0, raw_d))
+    # Continuous proxy aligned with Math Academy speed: speed < 1.0 iff d_norm > threshold.
+    speed_proxy = round(1.0 + (FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD - d_norm) * 1.5, 4)
+
+    if d_norm >= FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD:
+        return True, "high_difficulty_circuit_breaker", min(speed_proxy, 0.9999)
+
+    lapses = int(getattr(state, "lapse_count", 0) or 0)
+    if lapses >= FIRE_CHRONIC_LAPSE_THRESHOLD and d_norm >= 0.55:
+        return True, "chronic_lapse_circuit_breaker", min(speed_proxy, 0.95)
+
+    try:
+        r_now = float(scheduler.retrievability(state, now=now))
+    except Exception:  # noqa: BLE001
+        r_now = 1.0
+    if r_now < FIRE_MIN_RETRIEVABILITY_FOR_CREDIT:
+        return True, "high_forgetting_risk_circuit_breaker", speed_proxy
+
+    try:
+        risk = float(scheduler.forgetting_risk(state, progress, kp_id, now=now))
+    except Exception:  # noqa: BLE001
+        risk = max(0.0, 1.0 - r_now)
+    if risk >= FIRE_HIGH_FORGETTING_RISK_THRESHOLD:
+        return True, "high_forgetting_risk_circuit_breaker", speed_proxy
+
+    return False, "", speed_proxy
+
 
 def _objective_fingerprint_or_detour(progress: LearningProgress, kp_id: str) -> str:
     from deeptutor.learning.lesson_evidence import objective_fingerprint
@@ -190,19 +238,34 @@ def _objective_fingerprint_or_detour(progress: LearningProgress, kp_id: str) -> 
 def _revoke_fire_evidence_for_question(
     progress: LearningProgress, question_id: str
 ) -> list[str]:
-    """Remove any ``fire_implicit`` evidence emitted by *question_id* and return affected KP IDs."""
+    """Remove any ``fire_implicit`` evidence (credit or penalty) emitted by *question_id*."""
     qid = str(question_id or "").strip()
     if not qid:
         return []
     affected: list[str] = []
+    penalty_warn_revoked: set[str] = set()
     kept: list[LearningEvidence] = []
     for event in progress.learning_evidence:
         if event.source == "fire_implicit" and event.fire_source_question_id == qid:
             if event.knowledge_point_id and event.knowledge_point_id not in affected:
                 affected.append(event.knowledge_point_id)
+            if event.knowledge_point_id and bool(
+                (event.visual_context or {}).get("raised_decay_warning")
+            ):
+                penalty_warn_revoked.add(event.knowledge_point_id)
             continue
         kept.append(event)
     progress.learning_evidence = kept
+    for kp_id in penalty_warn_revoked:
+        if int(progress.review_decay_warnings.get(kp_id, 0) or 0) == 1:
+            still_warned = any(
+                ev.knowledge_point_id == kp_id
+                and ev.source == "fire_implicit"
+                and bool((ev.visual_context or {}).get("raised_decay_warning"))
+                for ev in kept
+            )
+            if not still_warned:
+                progress.review_decay_warnings.pop(kp_id, None)
     return affected
 
 
@@ -1787,6 +1850,21 @@ class LearningService:
                     session_id=interaction.session_id,
                     turn_id=interaction.turn_id,
                 )
+            elif (
+                visual_result not in ("ungraded", "partial")
+                and receipt.get("result") != "partial"
+                and is_correct is False
+                and not pending.knowledge_point_id.startswith("detour:")
+            ):
+                self._propagate_mastery_fire_penalty(
+                    tx.progress,
+                    source_kp_id=pending.knowledge_point_id,
+                    source_question_id=pending.question_id,
+                    scheduler=scheduler,
+                    now=time.time(),
+                    session_id=interaction.session_id,
+                    turn_id=interaction.turn_id,
+                )
             tx.emit(
                 "interaction.graded",
                 dict(interaction.result),
@@ -2030,6 +2108,21 @@ class LearningService:
                 and not question.knowledge_point_id.startswith("detour:")
             ):
                 self._propagate_mastery_fire_credit(
+                    tx.progress,
+                    source_kp_id=question.knowledge_point_id,
+                    source_question_id=question.question_id,
+                    scheduler=scheduler,
+                    now=time.time(),
+                    session_id=session_id,
+                    turn_id=turn_id,
+                )
+            elif (
+                correct is False
+                and visual_result != "partial"
+                and result.get("result") != "partial"
+                and not question.knowledge_point_id.startswith("detour:")
+            ):
+                self._propagate_mastery_fire_penalty(
                     tx.progress,
                     source_kp_id=question.knowledge_point_id,
                     source_question_id=question.question_id,
@@ -2913,6 +3006,18 @@ class LearningService:
             if state.review_count < 1 and state.last_review_at is None:
                 continue
 
+            # Math Academy FIRe `speed < 1` circuit breaker: drop implicit credit for
+            # high-difficulty / high-forgetting-risk prerequisites to force explicit review.
+            blocked, _block_reason, _speed_proxy = should_block_fire_implicit_credit(
+                state,
+                progress,
+                kp_id,
+                scheduler,
+                now=now,
+            )
+            if blocked:
+                continue
+
             tgt_mats = [mat_by_source_id[sid] for sid in kp_u.topic_source_ids if sid in mat_by_source_id]
             if not _material_allows_fire(tgt_mats):
                 continue
@@ -2950,6 +3055,178 @@ class LearningService:
         if credited_ids:
             progress.review_queue = scheduler.build_review_queue(progress, now=now)
         return credited_ids
+
+    def _propagate_mastery_fire_penalty(
+        self,
+        progress: LearningProgress,
+        *,
+        source_kp_id: str,
+        source_question_id: str,
+        scheduler: SpacedRepetitionScheduler | None,
+        now: float,
+        session_id: str = "",
+        turn_id: str = "",
+    ) -> list[str]:
+        """Propagate conservative bounded FIRe Penalty Trickle-Up on prerequisite failure.
+
+        Enforces strict anti-cycle (origin exclusion + depth <= 2), anti-avalanche
+        (bounded w_eff <= 0.30, 24h per-node cooldown, no recursive secondary propagation),
+        anti-friendly-fire (high-stability shield & decay_warning capped at amber=1 without
+        revoking assessed mastery), and explicit cumulative stability floor invariants.
+        """
+        if scheduler is None or progress.path_kind == "project_sprint":
+            return []
+        from deeptutor.learning.policy import find_knowledge_point, is_kp_folded
+        from deeptutor.learning.scheduler import (
+            FIRE_PENALTY_HOP1_WEIGHT,
+            FIRE_PENALTY_HOP2_WEIGHT,
+            FIRE_PENALTY_MAX_WEIGHT,
+        )
+        from deeptutor.reading.paper_guard import enforce_paper_fsrs_guard
+        from deeptutor.services.practice.scheduler import load_study_target
+
+        source_kp, _, _ = find_knowledge_point(progress, source_kp_id)
+        if source_kp is None:
+            return []
+
+        topic = None
+        try:
+            topic = self._store.get_topic(progress.book_id, progress=progress)
+        except Exception:  # noqa: BLE001
+            topic = None
+        mat_by_source_id: dict[str, str] = {}
+        if topic is not None:
+            for src in getattr(topic, "sources", ()) or ():
+                if getattr(src.kind, "value", str(src.kind)) in {"book", "file"}:
+                    mat_id = str(getattr(src, "source_id", "") or "").strip()
+                    if mat_id:
+                        mat_by_source_id[src.id] = mat_id
+
+        global_target = load_study_target(now=now)
+        overview_ids = set(global_target.get("overview_only_material_ids") or ())
+
+        def _material_allows_fire(material_ids: list[str]) -> bool:
+            for mid in material_ids:
+                if not mid:
+                    continue
+                if not enforce_paper_fsrs_guard(mid, source="fire_implicit").allowed:
+                    return False
+                if mid in overview_ids:
+                    return False
+                t_cfg = load_study_target(now=now, material_id=mid)
+                if bool(t_cfg.get("overview_only_no_debt")):
+                    return False
+            return True
+
+        src_mats = [mat_by_source_id[sid] for sid in source_kp.topic_source_ids if sid in mat_by_source_id]
+        if not src_mats:
+            src_mats = list(mat_by_source_id.values())
+        if not _material_allows_fire(src_mats):
+            return []
+
+        kp_by_id: dict[str, KnowledgePoint] = {}
+        kp_by_atlas: dict[str, KnowledgePoint] = {}
+        for mod in progress.modules:
+            for kp in mod.knowledge_points:
+                kp_by_id[kp.id] = kp
+                if kp.atlas_kc_id:
+                    kp_by_atlas[kp.atlas_kc_id] = kp
+
+        # Reverse index: prereq_id -> direct higher-order dependent KPs (self-loops stripped).
+        dependents_by_id: dict[str, list[KnowledgePoint]] = {}
+        dep_seen_edges: set[tuple[str, str]] = set()
+        for kp in kp_by_id.values():
+            for pid in (*(kp.prerequisite_ids or ()), *(kp.atlas_prerequisite_ids or ())):
+                prereq_kp = kp_by_id.get(pid) or kp_by_atlas.get(pid)
+                if prereq_kp is None or prereq_kp.id == kp.id:
+                    continue
+                edge_key = (prereq_kp.id, kp.id)
+                if edge_key not in dep_seen_edges:
+                    dep_seen_edges.add(edge_key)
+                    dependents_by_id.setdefault(prereq_kp.id, []).append(kp)
+
+        # Strict 2-hop bounded BFS; origin is excluded so cycles & pseudo-cycles strictly terminate.
+        weights_by_kp: dict[str, tuple[float, int]] = {}
+        for d1 in dependents_by_id.get(source_kp.id, ()):
+            if d1.id == source_kp.id:
+                continue
+            w_prev, h_prev = weights_by_kp.get(d1.id, (0.0, 99))
+            weights_by_kp[d1.id] = (w_prev + FIRE_PENALTY_HOP1_WEIGHT, min(h_prev, 1))
+            for d2 in dependents_by_id.get(d1.id, ()):
+                if d2.id == source_kp.id or d2.id == d1.id:
+                    continue
+                w2_prev, h2_prev = weights_by_kp.get(d2.id, (0.0, 99))
+                weights_by_kp[d2.id] = (w2_prev + FIRE_PENALTY_HOP2_WEIGHT, min(h2_prev, 2))
+
+        if not weights_by_kp:
+            return []
+
+        last_penalty_by_kp: dict[str, float] = {}
+        for ev in progress.learning_evidence:
+            if ev.source == "fire_implicit" and (
+                ev.result == "incorrect" or float(getattr(ev, "fire_gamma", 0.0) or 0.0) < 0.0
+            ):
+                prev_ts = last_penalty_by_kp.get(ev.knowledge_point_id)
+                if prev_ts is None or float(ev.timestamp) > prev_ts:
+                    last_penalty_by_kp[ev.knowledge_point_id] = float(ev.timestamp)
+
+        penalized_ids: list[str] = []
+        for kp_id, (raw_w, min_hop) in weights_by_kp.items():
+            w_pen = round(min(FIRE_PENALTY_MAX_WEIGHT, raw_w), 6)
+            if w_pen <= 0.0:
+                continue
+            kp_u = kp_by_id.get(kp_id)
+            if kp_u is None or is_kp_folded(progress, kp_id):
+                continue
+            state = progress.repetition_states.get(kp_id)
+            if state is None or int(state.review_count or 0) < 1:
+                continue
+
+            tgt_mats = [mat_by_source_id[sid] for sid in kp_u.topic_source_ids if sid in mat_by_source_id]
+            if not _material_allows_fire(tgt_mats):
+                continue
+
+            existing_warn = int(progress.review_decay_warnings.get(kp_id, 0) or 0)
+            penalty_ev = LearningEvidence(
+                evidence_id=f"fire_pen_{source_question_id}_{kp_id}_{int(now * 1000)}",
+                question_id=source_question_id,
+                knowledge_point_id=kp_id,
+                timestamp=now,
+                source="fire_implicit",
+                assessment_type="review",
+                result="incorrect",
+                quality=0.0,
+                fire_source_question_id=source_question_id,
+                fire_source_kp_id=source_kp_id,
+                fire_gamma=-w_pen,
+                fire_hop=min_hop,
+                session_id=session_id,
+                turn_id=turn_id,
+                visual_context={
+                    "fire_direction": "penalty_trickle_up",
+                    "raised_decay_warning": existing_warn == 0,
+                },
+            )
+            prev_s = float(state.stability)
+            prev_due = float(state.next_review_at)
+            scheduler.apply_fire_penalty(
+                state,
+                kp_u.type,
+                penalty_ev,
+                now=now,
+                last_fire_penalty_at=last_penalty_by_kp.get(kp_id),
+            )
+            if state.stability < prev_s - 1e-6 or state.next_review_at < prev_due - 1e-6:
+                if existing_warn == 0:
+                    # Raise advisory amber decay warning (=1) without ever revoking mastery (>=2).
+                    progress.review_decay_warnings[kp_id] = 1
+                progress.learning_evidence.append(penalty_ev)
+                last_penalty_by_kp[kp_id] = float(now)
+                penalized_ids.append(kp_id)
+
+        if penalized_ids:
+            progress.review_queue = scheduler.build_review_queue(progress, now=now)
+        return penalized_ids
 
     def pop_detour(
         self,
@@ -3323,7 +3600,10 @@ class LearningService:
                 )
 
             self._recompute_objective_state(tx.progress, kp_id, scheduler)
-            if action_name == "void" or (action_name == "correct" and repaired_correct is not True):
+            if action_name == "void" or (
+                action_name == "correct"
+                and (repaired_correct is not True or previous_is_correct != repaired_correct)
+            ):
                 affected_fire_kps = _revoke_fire_evidence_for_question(tx.progress, resolved_id)
                 for fire_kp_id in affected_fire_kps:
                     self._recompute_objective_state(tx.progress, fire_kp_id, scheduler)

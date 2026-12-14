@@ -305,13 +305,23 @@ class SpacedRepetitionScheduler:
         *,
         now: float | None = None,
         days_to_exam: int | None = None,
+        last_fire_penalty_at: float | None = None,
     ) -> RepetitionState:
-        """Apply fractional FIRe implicit review credit without polluting explicit review logs."""
+        """Apply fractional FIRe implicit credit (or upward penalty when negative/incorrect)."""
+        raw_gamma = float(getattr(evidence, "fire_gamma", 0.0) or 0.0)
+        if evidence.result == "incorrect" or raw_gamma < 0.0:
+            return self.apply_fire_penalty(
+                state,
+                knowledge_type,
+                evidence,
+                now=now,
+                last_fire_penalty_at=last_fire_penalty_at,
+            )
         moment = validate_review_time(evidence.timestamp if now is None else now)
         validate_review_count(state.review_count)
         validate_desired_retention(state.desired_retention)
         self.hydrate(state, knowledge_type)
-        gamma = float(getattr(evidence, "fire_gamma", 0.0) or 0.0)
+        gamma = raw_gamma
         if gamma <= 0.0:
             hop = int(getattr(evidence, "fire_hop", 1) or 1)
             gamma = 0.40 if hop <= 1 else 0.15
@@ -339,6 +349,58 @@ class SpacedRepetitionScheduler:
         state.next_review_at = float(res["new_due"])
         state.consecutive_implicit_count = int(res["new_implicit_count"])
         state.last_fire_credit_at = float(moment)
+        state.retrievability = self.retrievability(state, now=moment)
+        intervals = self._rounds(knowledge_type)
+        state.interval_index = _snap_interval_index(
+            intervals, float(res["interval_days"]), len(intervals) - 1
+        )
+        return state
+
+    def apply_fire_penalty(
+        self,
+        state: RepetitionState,
+        knowledge_type: KnowledgeType,
+        evidence: LearningEvidence,
+        *,
+        now: float | None = None,
+        last_fire_penalty_at: float | None = None,
+    ) -> RepetitionState:
+        """Apply conservative bounded FIRe penalty trickle-up from a failed prerequisite."""
+        moment = validate_review_time(evidence.timestamp if now is None else now)
+        validate_review_count(state.review_count)
+        validate_desired_retention(state.desired_retention)
+        self.hydrate(state, knowledge_type)
+        raw_gamma = abs(float(getattr(evidence, "fire_gamma", 0.0) or 0.0))
+        if raw_gamma <= 0.0:
+            hop = int(getattr(evidence, "fire_hop", 1) or 1)
+            raw_gamma = FIRE_PENALTY_HOP1_WEIGHT if hop <= 1 else FIRE_PENALTY_HOP2_WEIGHT
+        weights = getattr(self, "weights", DEFAULT_FSRS_WEIGHTS)
+        anchor_s = (
+            float(state.last_explicit_stability)
+            if state.last_explicit_stability is not None and float(state.last_explicit_stability) > 0.0
+            else max(0.1, float(state.stability))
+        )
+        res = compute_fire_penalty_update(
+            stability_days=max(0.1, float(state.stability)),
+            last_review_at=state.last_review_at,
+            effective_anchor_at=state.effective_anchor_at,
+            old_due_at=state.next_review_at,
+            last_explicit_stability=anchor_s,
+            review_count=int(state.review_count or 0),
+            scheduled_after_failure=bool(state.scheduled_after_failure),
+            w_pen=raw_gamma,
+            now=moment,
+            last_fire_penalty_at=last_fire_penalty_at,
+            desired_retention=state.desired_retention or self.desired_retention,
+            weights=weights,
+            seconds_per_unit=self._seconds_per_unit(),
+        )
+        if not res["applied"]:
+            return state
+        if state.last_explicit_stability is None and state.stability > 0.0:
+            state.last_explicit_stability = float(state.stability)
+        state.stability = float(res["s_new"])
+        state.next_review_at = float(res["new_due"])
         state.retrievability = self.retrievability(state, now=moment)
         intervals = self._rounds(knowledge_type)
         state.interval_index = _snap_interval_index(
@@ -699,12 +761,36 @@ class SpacedRepetitionScheduler:
         desired_retention: float | None = None,
         initial_state: RepetitionState | None = None,
     ) -> RepetitionState:
+        def _replay_step(
+            st: RepetitionState,
+            event: LearningEvidence,
+            last_pen_ts: float | None,
+        ) -> float | None:
+            if event.source == "fire_implicit" and (
+                event.result == "incorrect" or float(getattr(event, "fire_gamma", 0.0) or 0.0) < 0.0
+            ):
+                prev_s = st.stability
+                prev_due = st.next_review_at
+                self.apply_fire_penalty(
+                    st,
+                    knowledge_type,
+                    event,
+                    now=event.timestamp,
+                    last_fire_penalty_at=last_pen_ts,
+                )
+                if st.stability != prev_s or st.next_review_at != prev_due:
+                    return float(event.timestamp)
+                return last_pen_ts
+            self.schedule_review(st, knowledge_type, event, now=event.timestamp)
+            return last_pen_ts
+
         if initial_state is not None:
             if desired_retention is not None:
                 raise ValueError("initial_state already contains desired_retention")
             state = initial_state.model_copy(deep=True)
+            last_pen_ts: float | None = None
             for event in evidence:
-                self.schedule_review(state, knowledge_type, event, now=event.timestamp)
+                last_pen_ts = _replay_step(state, event, last_pen_ts)
             return state
         if not evidence:
             return self.get_initial_state(
@@ -715,8 +801,9 @@ class SpacedRepetitionScheduler:
             now=evidence[0].timestamp,
             desired_retention=desired_retention,
         )
+        last_pen_ts = None
         for event in evidence:
-            self.schedule_review(state, knowledge_type, event, now=event.timestamp)
+            last_pen_ts = _replay_step(state, event, last_pen_ts)
         return state
 
 
@@ -940,6 +1027,41 @@ def _d10_to_norm(d10: float) -> float:
     return (min(10.0, max(1.0, float(d10))) - 1.0) / 9.0
 
 
+FSRS_OVERDUE_DIFFICULTY_MIN_SCALE: float = 0.45
+FSRS_OVERDUE_DIFFICULTY_MAX_SCALE: float = 1.10
+FSRS_OVERDUE_DIFFICULTY_ANCHOR_OFFSET: float = 0.10
+
+
+def fsrs_overdue_difficulty_scale(
+    retrievability: float,
+    *,
+    elapsed_days: float,
+    grade: int,
+) -> float:
+    """Bounded ``r_prev`` modulation for low-grade (Again/Hard) difficulty increments.
+
+    - Same-day short-term steps (``elapsed_days < 1.0``) and ``Good/Easy`` (``grade >= 3``)
+      return exact ``1.0`` to preserve canonical FSRS-6 short-term & recall semantics.
+    - On-time spaced reviews at nominal target retention (``r_prev == 0.90``) evaluate to
+      ``0.90 + 0.10 == 1.0`` exact identity, preserving calibrated FSRS-6 ``w[6]`` semantics.
+    - Surprising lapses/struggles at high retention (``r_prev > 0.90``) receive a bounded
+      boost up to ``1.10``; severely overdue lapses (``r_prev < 0.90``) are damped down to a
+      strict positive floor of ``0.45`` to prevent overdue-backlog Difficulty Hell.
+    """
+    if elapsed_days < 1.0 or int(grade) >= 3:
+        return 1.0
+    r_clamped = min(1.0, max(0.0, float(retrievability)))
+    return float(
+        min(
+            FSRS_OVERDUE_DIFFICULTY_MAX_SCALE,
+            max(
+                FSRS_OVERDUE_DIFFICULTY_MIN_SCALE,
+                r_clamped + FSRS_OVERDUE_DIFFICULTY_ANCHOR_OFFSET,
+            ),
+        )
+    )
+
+
 def fsrs_step_dsr(
     *,
     stability_days: float,
@@ -947,8 +1069,15 @@ def fsrs_step_dsr(
     elapsed_days: float,
     grade: int = 3,
     weights: Sequence[float] = DEFAULT_FSRS_WEIGHTS,
+    overdue_difficulty_protection: bool = False,
 ) -> tuple[float, float, float]:
     """Pure FSRS-6 single-step transition (backward-compatible with legacy 19-weight FSRS-5).
+
+    Defaults to the exact canonical 21-parameter FSRS-6 equations (preserving optimizer and
+    reference-equation parity). When ``overdue_difficulty_protection=True`` (enabled by online
+    schedulers ``FSRSScheduler`` and ``services.practice.scheduler.schedule``), low-grade spaced
+    reviews (``elapsed_days >= 1.0`` and ``grade < 3``) modulate ``delta_d`` via
+    :func:`fsrs_overdue_difficulty_scale` anchored at exact ``1.0`` for ``r_prev == 0.90``.
 
     Returns ``(new_stability_days, new_difficulty_d10, pre_review_retrievability)``.
     """
@@ -963,7 +1092,12 @@ def fsrs_step_dsr(
     r_prev = fsrs_power_forgetting_curve(max(0.0, elapsed_days), s_prev, decay=decay)
 
     d0_easy = min(10.0, max(1.0, w[4] - math.exp(w[5] * 3.0) + 1.0))
-    delta_d = -w[6] * (g - 3.0)
+    d_scale = (
+        fsrs_overdue_difficulty_scale(r_prev, elapsed_days=elapsed_days, grade=g)
+        if overdue_difficulty_protection
+        else 1.0
+    )
+    delta_d = -w[6] * (g - 3.0) * d_scale
     d_damped = d_prev + delta_d * ((10.0 - d_prev) / 9.0)
     d_next = min(10.0, max(1.0, w[7] * d0_easy + (1.0 - w[7]) * d_damped))
 
@@ -1119,6 +1253,118 @@ def compute_fire_fsrs_update(
     }
 
 
+FIRE_PENALTY_HOP1_WEIGHT: float = 0.22
+FIRE_PENALTY_HOP2_WEIGHT: float = 0.08
+FIRE_PENALTY_MAX_WEIGHT: float = 0.30
+FIRE_PENALTY_MAX_SINGLE_STEP_DECAY: float = 0.20
+FIRE_PENALTY_CUMULATIVE_FLOOR_RATIO: float = 0.50
+FIRE_PENALTY_HIGH_STABILITY_SHIELD_DAYS: float = 30.0
+FIRE_PENALTY_ABSOLUTE_SHIELD_DAYS: float = 45.0
+FIRE_PENALTY_SHIELD_MIN_REVIEWS: int = 3
+FIRE_PENALTY_MAX_DUE_PULLBACK_FRAC: float = 0.25
+FIRE_PENALTY_MAX_DUE_PULLBACK_DAYS: float = 7.0
+
+
+def compute_fire_penalty_update(
+    *,
+    stability_days: float,
+    last_review_at: float | None,
+    effective_anchor_at: float | None,
+    old_due_at: float,
+    last_explicit_stability: float | None,
+    review_count: int,
+    scheduled_after_failure: bool = False,
+    w_pen: float,
+    now: float,
+    last_fire_penalty_at: float | None = None,
+    desired_retention: float = DEFAULT_DESIRED_RETENTION,
+    weights: Sequence[float] = DEFAULT_FSRS_WEIGHTS,
+    seconds_per_unit: float = 86400.0,
+) -> dict[str, float | int | bool | str]:
+    """Conservative bounded FIRe Penalty Trickle-Up from a failed prerequisite.
+
+    Explicit mathematical invariants:
+    - Never applies to unseen items (``review_count < 1``).
+    - Shields high-stability consolidated items (``S >= 30d`` with ``review_count >= 3``,
+      or ``S >= 45d``, when not already post-failure) from friendly fire.
+    - 24h cooldown per target node prevents same-day stacking/avalanche.
+    - Single-step decay strictly bounded in ``[0, 0.20]`` (``0.80 * S <= S_new <= S``).
+    - Cumulative lower bound strictly guaranteed: ``S_new >= min(S, max(0.5, 0.50 * S_explicit))``.
+    - Pulls future ``due_at`` moderately closer (at most ``min(25% remaining, 7d)`` and never
+      before ``now``); never postpones ``due_at`` and never mutates explicit review/lapse counters.
+    """
+    unit = float(seconds_per_unit) if seconds_per_unit > 0 else 86400.0
+    s_cur = max(0.1, float(stability_days))
+    w_capped = min(FIRE_PENALTY_MAX_WEIGHT, max(0.0, abs(float(w_pen))))
+    t_now = validate_review_time(now)
+    r_target = validate_desired_retention(desired_retention)
+    due_cur = float(old_due_at)
+
+    if w_capped <= 0.0:
+        return {"applied": False, "reason": "zero_penalty_weight", "s_new": s_cur, "new_due": due_cur}
+    if int(review_count or 0) < 1:
+        return {"applied": False, "reason": "unseen_node", "s_new": s_cur, "new_due": due_cur}
+
+    # Anti-friendly-fire shield for consolidated high-stability nodes
+    if not scheduled_after_failure and (
+        (s_cur >= FIRE_PENALTY_HIGH_STABILITY_SHIELD_DAYS and int(review_count) >= FIRE_PENALTY_SHIELD_MIN_REVIEWS)
+        or s_cur >= FIRE_PENALTY_ABSOLUTE_SHIELD_DAYS
+    ):
+        return {"applied": False, "reason": "high_stability_shielded", "s_new": s_cur, "new_due": due_cur}
+
+    # 24h per-node penalty cooldown (prevents multi-prereq same-day stacking)
+    if last_fire_penalty_at is not None and (t_now - float(last_fire_penalty_at)) < unit:
+        return {"applied": False, "reason": "penalty_cooldown_24h", "s_new": s_cur, "new_due": due_cur}
+
+    anchor_s = (
+        float(last_explicit_stability)
+        if last_explicit_stability is not None and float(last_explicit_stability) > 0.0
+        else s_cur
+    )
+    s_floor = min(s_cur, max(0.5, FIRE_PENALTY_CUMULATIVE_FLOOR_RATIO * anchor_s))
+    if s_cur <= s_floor + 1e-6:
+        return {"applied": False, "reason": "penalty_floor_reached", "s_new": s_cur, "new_due": due_cur}
+
+    # Smooth stability damping between 10d and 30d so firmer nodes decay more gently.
+    stability_damp = 1.0 if s_cur <= 10.0 else max(0.25, 1.0 - (s_cur - 10.0) / 25.0)
+    decay_frac = min(
+        FIRE_PENALTY_MAX_SINGLE_STEP_DECAY,
+        max(0.02, w_capped * 0.65 * stability_damp),
+    )
+    s_new = max(s_floor, min(s_cur, s_cur * (1.0 - decay_frac)))
+    if s_cur - s_new < 1e-6:
+        return {"applied": False, "reason": "penalty_floor_reached", "s_new": s_cur, "new_due": due_cur}
+
+    decay = fsrs_decay_for_weights(weights)
+    i_new = fsrs_next_interval(s_new, r_target, decay=decay)
+    t_anc = _effective_anchor(last_review_at, effective_anchor_at)
+    if t_anc is None:
+        t_anc = t_now
+
+    if due_cur <= t_now:
+        new_due = due_cur
+    else:
+        remaining = due_cur - t_now
+        max_pullback = min(
+            FIRE_PENALTY_MAX_DUE_PULLBACK_FRAC * remaining,
+            FIRE_PENALTY_MAX_DUE_PULLBACK_DAYS * unit,
+        )
+        min_allowed_due = max(t_now, due_cur - max_pullback)
+        due_from_s = max(t_now, t_anc + i_new * unit)
+        new_due = min(due_cur, max(min_allowed_due, due_from_s))
+
+    return {
+        "applied": True,
+        "reason": "applied",
+        "s_new": round(float(s_new), 4),
+        "s_floor": round(float(s_floor), 4),
+        "decay_frac": round(float(decay_frac), 4),
+        "new_due": float(new_due),
+        "w_pen": float(w_capped),
+        "interval_days": round(float(i_new), 4),
+    }
+
+
 def fsrs_step_specimen_memory(
     *,
     stability_days: float,
@@ -1126,6 +1372,7 @@ def fsrs_step_specimen_memory(
     elapsed_days: float,
     grade: int = 3,
     weights: Sequence[float] = DEFAULT_FSRS_WEIGHTS,
+    overdue_difficulty_protection: bool = False,
 ) -> tuple[float, float, float]:
     """Compatibility adapter for the normalized difficulty in old specimen records."""
     stability, d10, retrievability = fsrs_step_dsr(
@@ -1134,6 +1381,7 @@ def fsrs_step_specimen_memory(
         elapsed_days=elapsed_days,
         grade=grade,
         weights=weights,
+        overdue_difficulty_protection=overdue_difficulty_protection,
     )
     return stability, (d10 - 1.0) / 9.0, retrievability
 
@@ -1310,6 +1558,7 @@ class FSRSScheduler(SpacedRepetitionScheduler):
                 elapsed_days=step_elapsed,
                 grade=grade,
                 weights=w,
+                overdue_difficulty_protection=True,
             )
             state.difficulty = d_norm_next
             state.stability = s_next
@@ -1344,15 +1593,27 @@ class FSRSScheduler(SpacedRepetitionScheduler):
 __all__ = [
     "BaselineRetentionScheduler",
     "DEFAULT_FSRS_WEIGHTS",
+    "FIRE_PENALTY_ABSOLUTE_SHIELD_DAYS",
+    "FIRE_PENALTY_CUMULATIVE_FLOOR_RATIO",
+    "FIRE_PENALTY_HIGH_STABILITY_SHIELD_DAYS",
+    "FIRE_PENALTY_HOP1_WEIGHT",
+    "FIRE_PENALTY_HOP2_WEIGHT",
+    "FIRE_PENALTY_MAX_SINGLE_STEP_DECAY",
+    "FIRE_PENALTY_MAX_WEIGHT",
+    "FSRS_OVERDUE_DIFFICULTY_ANCHOR_OFFSET",
+    "FSRS_OVERDUE_DIFFICULTY_MAX_SCALE",
+    "FSRS_OVERDUE_DIFFICULTY_MIN_SCALE",
     "FSRS_VERSION",
     "FSRSScheduler",
     "INTERVAL_SEQUENCES",
     "RetentionScheduler",
     "SpacedRepetitionScheduler",
     "compute_fire_fsrs_update",
+    "compute_fire_penalty_update",
     "fsrs_decay_for_weights",
     "fsrs_factor_for_decay",
     "fsrs_next_interval",
+    "fsrs_overdue_difficulty_scale",
     "fsrs_power_forgetting_curve",
     "fsrs_stability_from_interval",
     "fsrs_step_specimen_memory",
