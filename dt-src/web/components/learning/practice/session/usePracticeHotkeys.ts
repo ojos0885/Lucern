@@ -103,10 +103,19 @@ export function usePracticeHotkeys(
             event.preventDefault()
             const choiceSelector = `[data-practice-choice-idx="${idx}"]`
             flashKeycapEcho(choiceSelector)
-            if (isNonChoiceInteractiveTarget(target)) {
-              const choiceInput = document.querySelector<HTMLElement>(`${choiceSelector} input`)
+            const focusedEl = isNonChoiceInteractiveTarget(target)
+              ? target
+              : isNonChoiceInteractiveTarget(document.activeElement)
+                ? document.activeElement
+                : null
+            if (focusedEl) {
+              const choiceInput = document.querySelector<HTMLElement>(
+                `${choiceSelector} input:not(:disabled), ${choiceSelector} button:not(:disabled)`,
+              )
               if (choiceInput) choiceInput.focus({ preventScroll: true })
-              else if (target instanceof HTMLElement) target.blur()
+              if (document.activeElement === focusedEl && focusedEl instanceof HTMLElement) {
+                focusedEl.blur()
+              }
             }
             const [key] = choices[idx]
             const current = answer

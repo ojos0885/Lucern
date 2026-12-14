@@ -101,10 +101,12 @@ export default function MathSymbolPalette({
   const visualFieldRef = useRef<MathVisualFieldHandle | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const gridScrollRef = useRef<HTMLDivElement | null>(null);
-  const [gridMaxHeight, setGridMaxHeight] = useState<number>(
+  const [gridMaxHeight, setGridMaxHeight] = useState<number | undefined>(
     GRID_PAD_Y + 3 * GRID_ROW_STEP,
   );
+  const [tightBodyScroll, setTightBodyScroll] = useState(false);
   const [portalStyle, setPortalStyle] = useState<{
     top?: number;
     bottom?: number;
@@ -147,18 +149,27 @@ export default function MathSymbolPalette({
       });
 
       const cappedMaxH = Math.min(PALETTE_MAX_HEIGHT, placed.maxHeight);
-      if (placed.side === "top") {
+      const canAnchorAbove =
+        placed.side === "top" && rect.top - 8 - topMargin >= 180;
+      if (canAnchorAbove) {
+        const bottom = Math.max(
+          bottomMargin,
+          Math.min(vh - topMargin - 72, Math.ceil(vh - rect.top + 8)),
+        );
+        const availAbove = Math.max(120, Math.floor(vh - bottom - topMargin));
         setPortalStyle({
-          bottom: Math.max(bottomMargin, Math.min(vh - topMargin - 72, vh - rect.top + 8)),
+          bottom,
           left: placed.left,
-          maxHeight: cappedMaxH,
+          maxHeight: Math.min(cappedMaxH, availAbove),
           side: placed.side,
         });
       } else {
+        const top = Math.max(topMargin, placed.top);
+        const availBelow = Math.max(120, Math.floor(vh - top - bottomMargin));
         setPortalStyle({
-          top: Math.max(topMargin, placed.top),
+          top,
           left: placed.left,
-          maxHeight: cappedMaxH,
+          maxHeight: Math.min(cappedMaxH, availBelow),
           side: placed.side,
         });
       }
@@ -172,28 +183,50 @@ export default function MathSymbolPalette({
     };
   }, [align, anchorRef, placement]);
 
-  // Snap the scrollable symbol grid height to exact integer rows (8 + 66*N px) so no row is clipped mid-card.
+  const isCompactHeight = portalStyle != null && portalStyle.maxHeight <= 360;
+
+  // Snap the scrollable symbol grid height to exact integer rows (8 + 66*N px) when space permits,
+  // and stay strictly within the clamped panel budget so header, grid, and footer are never clipped.
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
+    const body = bodyRef.current;
     const grid = gridScrollRef.current;
-    if (!dialog || !grid || typeof window === "undefined") {
+    if (!dialog || !body || !grid || typeof window === "undefined") {
       return;
     }
+    const measureHeight = (el: Element): number =>
+      (el as HTMLElement).offsetHeight || el.getBoundingClientRect().height;
+
     const recalcGridHeight = () => {
       const fallbackMaxH = Math.min(
         PALETTE_MAX_HEIGHT,
-        Math.max(360, window.innerHeight - 96),
+        Math.max(240, window.innerHeight - 96),
       );
       const maxPanelH = portalStyle?.maxHeight ?? fallbackMaxH;
       let chromeHeight = 2; // top + bottom 1px border
       for (const child of Array.from(dialog.children)) {
-        if (child !== grid) {
-          chromeHeight += child.getBoundingClientRect().height;
+        if (child !== body) {
+          chromeHeight += measureHeight(child);
         }
       }
-      const availForGrid = Math.max(GRID_MIN_VISIBLE_HEIGHT, maxPanelH - chromeHeight);
-      const nextHeight = computeSnappedGridMaxHeight(availForGrid, 4);
-      setGridMaxHeight((prev) => (prev === nextHeight ? prev : nextHeight));
+      for (const child of Array.from(body.children)) {
+        if (child !== grid) {
+          chromeHeight += measureHeight(child);
+        }
+      }
+      const rawAvailForGrid = maxPanelH - chromeHeight;
+      if (rawAvailForGrid >= GRID_MIN_VISIBLE_HEIGHT) {
+        const nextHeight = computeSnappedGridMaxHeight(rawAvailForGrid, 4);
+        setTightBodyScroll((prev) => (prev ? false : prev));
+        setGridMaxHeight((prev) => (prev === nextHeight ? prev : nextHeight));
+      } else if (rawAvailForGrid >= 40) {
+        const clampedHeight = Math.floor(rawAvailForGrid);
+        setTightBodyScroll((prev) => (prev ? false : prev));
+        setGridMaxHeight((prev) => (prev === clampedHeight ? prev : clampedHeight));
+      } else {
+        setTightBodyScroll((prev) => (prev ? prev : true));
+        setGridMaxHeight((prev) => (prev === undefined ? prev : undefined));
+      }
     };
 
     recalcGridHeight();
@@ -202,6 +235,11 @@ export default function MathSymbolPalette({
     }
     const observer = new ResizeObserver(recalcGridHeight);
     for (const child of Array.from(dialog.children)) {
+      if (child !== body) {
+        observer.observe(child);
+      }
+    }
+    for (const child of Array.from(body.children)) {
       if (child !== grid) {
         observer.observe(child);
       }
@@ -209,6 +247,7 @@ export default function MathSymbolPalette({
     return () => observer.disconnect();
   }, [
     portalStyle?.maxHeight,
+    isCompactHeight,
     insertMode,
     showRawSource,
     recentIds.length,
@@ -332,6 +371,36 @@ export default function MathSymbolPalette({
   const canCommit = sanitizeMathliveLatex(draftLatex).length > 0;
   const usePortal = anchorRef != null && typeof document !== "undefined";
 
+  const recentStrip =
+    !query.trim() && recentItems.length > 0 ? (
+      <div
+        className={
+          isCompactHeight
+            ? "mb-2 flex items-center gap-2 border-b border-border/50 pb-1.5"
+            : "flex shrink-0 items-center gap-2 border-b border-border/50 px-3 py-1.5"
+        }
+      >
+        <span className="shrink-0 text-[10.5px] font-medium text-[var(--muted-foreground)]">
+          {t("Recently used")}
+        </span>
+        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {recentItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handlePick(item)}
+              aria-label={t(item.labelKey)}
+              className="inline-flex min-h-[26px] shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 font-serif text-[12.5px] leading-tight text-[var(--foreground)] transition-colors hover:border-primary/50 hover:bg-primary/[0.06] hover:text-[var(--primary)]"
+            >
+              {insertMode === "unicode" && item.unicode
+                ? item.unicode
+                : item.glyph}
+            </button>
+          ))}
+        </div>
+      </div>
+    ) : null;
+
   const dialogNode = (
     <div
       ref={dialogRef}
@@ -383,7 +452,12 @@ export default function MathSymbolPalette({
       }`}
     >
       {/* Top header: title + visual/symbol mode switch + close */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 px-3 py-2">
+      <div
+        data-math-palette-header="true"
+        className={`flex shrink-0 items-center justify-between gap-2 border-b border-border/70 px-3 ${
+          isCompactHeight ? "py-1.5" : "py-2"
+        }`}
+      >
         <div className="flex items-center gap-1.5">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-primary/[0.12] font-serif text-[13px] font-semibold text-[var(--primary)]">
             {"Σ"}
@@ -440,203 +514,213 @@ export default function MathSymbolPalette({
         </div>
       </div>
 
-      {/* WYSIWYG Visual Formula Canvas (Desmos / Word / Feishu style with visible placeholder slots) */}
-      {insertMode === "latex" && (
-        <div
-          data-math-visual-canvas="true"
-          className="shrink-0 border-b border-border/70 bg-transparent px-3 py-2"
-        >
-          <MathVisualField
-            ref={visualFieldRef}
-            value={draftLatex}
-            onChange={setDraftLatex}
-            onCommit={handleCommitFormula}
-            onEscape={onClose}
-          />
+      {/* Middle body: flex-1 min-h-0 so header & footer stay pinned without ever clipping */}
+      <div
+        ref={bodyRef}
+        data-math-palette-body="true"
+        className={`flex min-h-0 flex-1 flex-col ${
+          tightBodyScroll ? "overflow-y-auto overscroll-contain" : "overflow-hidden"
+        }`}
+      >
+        {/* WYSIWYG Visual Formula Canvas (Desmos / Word / Feishu style with visible placeholder slots) */}
+        {insertMode === "latex" && (
+          <div
+            data-math-visual-canvas="true"
+            className={`shrink-0 border-b border-border/70 bg-transparent px-3 ${
+              isCompactHeight ? "py-1" : "py-2"
+            }`}
+          >
+            <MathVisualField
+              ref={visualFieldRef}
+              value={draftLatex}
+              onChange={setDraftLatex}
+              onCommit={handleCommitFormula}
+              onEscape={onClose}
+            />
 
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                data-math-block-toggle="true"
-                aria-pressed={forceBlock}
-                onClick={() => setForceBlock((prev) => !prev)}
-                className={`rounded-lg border px-2 py-1 font-mono text-[10.5px] transition-colors ${
-                  forceBlock
-                    ? "border-primary/50 bg-primary/10 text-[var(--primary)]"
-                    : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                {forceBlock ? t("Block $$") : t("Inline $")}
-              </button>
-
-              <button
-                type="button"
-                data-math-source-toggle="true"
-                aria-pressed={showRawSource}
-                onClick={() => setShowRawSource((prev) => !prev)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] transition-colors ${
-                  showRawSource
-                    ? "border-primary/50 bg-primary/10 text-[var(--primary)]"
-                    : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                <Code2 size={11} />
-                <span>{"LaTeX"}</span>
-              </button>
-
-              {draftLatex.trim().length > 0 && (
+            <div className={`${isCompactHeight ? "mt-1.5" : "mt-2"} flex flex-wrap items-center justify-between gap-1.5`}>
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => visualFieldRef.current?.clear()}
-                  aria-label={t("Clear formula")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[10.5px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+                  data-math-block-toggle="true"
+                  aria-pressed={forceBlock}
+                  onClick={() => setForceBlock((prev) => !prev)}
+                  className={`rounded-lg border px-2 py-1 font-mono text-[10.5px] transition-colors ${
+                    forceBlock
+                      ? "border-primary/50 bg-primary/10 text-[var(--primary)]"
+                      : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }`}
                 >
-                  <RotateCcw size={11} />
-                  <span>{t("Clear")}</span>
+                  {forceBlock ? t("Block $$") : t("Inline $")}
                 </button>
-              )}
-            </div>
 
-            <button
-              type="button"
-              data-math-commit-btn="true"
-              disabled={!canCommit}
-              onClick={handleCommitFormula}
-              className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1 text-[11.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <span>
-                {editTarget ? t("Update formula") : t("Insert formula")}
-              </span>
-              <CornerDownLeft size={12} />
-            </button>
-          </div>
+                <button
+                  type="button"
+                  data-math-source-toggle="true"
+                  aria-pressed={showRawSource}
+                  onClick={() => setShowRawSource((prev) => !prev)}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] transition-colors ${
+                    showRawSource
+                      ? "border-primary/50 bg-primary/10 text-[var(--primary)]"
+                      : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  <Code2 size={11} />
+                  <span>{"LaTeX"}</span>
+                </button>
 
-          {showRawSource && (
-            <div className="mt-2">
-              <input
-                type="text"
-                data-math-raw-latex-input="true"
-                value={draftLatex}
-                onChange={(e) => {
-                  setDraftLatex(e.target.value);
-                  visualFieldRef.current?.setLatex(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (isImeComposing(e)) return;
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    handleCommitFormula();
-                  }
-                }}
-                placeholder={t("Synchronized LaTeX source…")}
-                aria-label={t("LaTeX source")}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-[11.5px] text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
-              />
-            </div>
-          )}
+                {draftLatex.trim().length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => visualFieldRef.current?.clear()}
+                    aria-label={t("Clear formula")}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[10.5px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+                  >
+                    <RotateCcw size={11} />
+                    <span>{t("Clear")}</span>
+                  </button>
+                )}
+              </div>
 
-          <p
-            title={t(
-              "Pick a structure below to fill each box · Arrow keys or Tab to move · Enter to insert",
-            )}
-            className="mt-1 truncate text-[10.5px] leading-snug text-[var(--muted-foreground)]"
-          >
-            {t("Pick a structure below to fill each box · Arrow keys or Tab to move · Enter to insert")}
-          </p>
-        </div>
-      )}
-
-      {/* Search bar */}
-      <div className="shrink-0 border-b border-border/60 px-3 py-1.5">
-        <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1">
-          <Search size={13} className="shrink-0 text-[var(--muted-foreground)]" />
-          <input
-            ref={searchInputRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Search symbol or LaTeX (e.g. frac, alpha, matrix)…")}
-            aria-label={t("Search symbol or LaTeX")}
-            className="w-full bg-transparent text-[12px] text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)]"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label={t("Clear search")}
-              className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-            >
-              <X size={12} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Category tabs */}
-      {!query.trim() && (
-        <div
-          role="tablist"
-          aria-label={t("STEM categories")}
-          className="flex shrink-0 gap-1 overflow-x-auto border-b border-border/60 px-2.5 py-1.5"
-        >
-          {MATH_CATEGORIES.map((cat) => {
-            const selected = cat.key === activeCategory;
-            return (
               <button
-                key={cat.key}
                 type="button"
-                role="tab"
-                data-math-category={cat.key}
-                aria-selected={selected}
-                onClick={() => setActiveCategory(cat.key)}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium transition-colors ${
-                  selected
-                    ? "bg-primary/[0.12] text-[var(--primary)]"
-                    : "text-[var(--muted-foreground)] hover:bg-muted/60 hover:text-[var(--foreground)]"
-                }`}
+                data-math-commit-btn="true"
+                disabled={!canCommit}
+                onClick={handleCommitFormula}
+                className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1 text-[11.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <span aria-hidden="true" className="font-serif text-[11px] opacity-85">
-                  {cat.shortBadge}
+                <span>
+                  {editTarget ? t("Update formula") : t("Insert formula")}
                 </span>
-                <span>{t(cat.labelKey)}</span>
+                <CornerDownLeft size={12} />
               </button>
-            );
-          })}
-        </div>
-      )}
+            </div>
 
-      {/* Recently used quick bar — single horizontal strip so tall glyphs never clip and grid keeps full rows */}
-      {!query.trim() && recentItems.length > 0 && (
-        <div className="flex shrink-0 items-center gap-2 border-b border-border/50 px-3 py-1.5">
-          <span className="shrink-0 text-[10.5px] font-medium text-[var(--muted-foreground)]">
-            {t("Recently used")}
-          </span>
-          <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {recentItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handlePick(item)}
-                aria-label={t(item.labelKey)}
-                className="inline-flex min-h-[26px] shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 font-serif text-[12.5px] leading-tight text-[var(--foreground)] transition-colors hover:border-primary/50 hover:bg-primary/[0.06] hover:text-[var(--primary)]"
+            {showRawSource && (
+              <div className="mt-1.5">
+                <input
+                  type="text"
+                  data-math-raw-latex-input="true"
+                  value={draftLatex}
+                  onChange={(e) => {
+                    setDraftLatex(e.target.value);
+                    visualFieldRef.current?.setLatex(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (isImeComposing(e)) return;
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleCommitFormula();
+                    }
+                  }}
+                  placeholder={t("Synchronized LaTeX source…")}
+                  aria-label={t("LaTeX source")}
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-[11.5px] text-[var(--foreground)] outline-none focus:border-[var(--primary)]"
+                />
+              </div>
+            )}
+
+            {!isCompactHeight && (
+              <p
+                title={t(
+                  "Pick a structure below to fill each box · Arrow keys or Tab to move · Enter to insert",
+                )}
+                className="mt-1 truncate text-[10.5px] leading-snug text-[var(--muted-foreground)]"
               >
-                {insertMode === "unicode" && item.unicode
-                  ? item.unicode
-                  : item.glyph}
+                {t("Pick a structure below to fill each box · Arrow keys or Tab to move · Enter to insert")}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Search bar */}
+        <div
+          className={`shrink-0 border-b border-border/60 px-3 ${
+            isCompactHeight ? "py-1" : "py-1.5"
+          }`}
+        >
+          <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1">
+            <Search size={13} className="shrink-0 text-[var(--muted-foreground)]" />
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("Search symbol or LaTeX (e.g. frac, alpha, matrix)…")}
+              aria-label={t("Search symbol or LaTeX")}
+              className="w-full bg-transparent text-[12px] text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label={t("Clear search")}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                <X size={12} />
               </button>
-            ))}
+            )}
           </div>
         </div>
-      )}
 
-      {/* Main grid of symbols & templates — snapped to exact complete rows (8 + 66*N px) */}
-      <div
-        ref={gridScrollRef}
-        data-math-symbol-grid-scroll="true"
-        style={{ maxHeight: gridMaxHeight, minHeight: GRID_MIN_VISIBLE_HEIGHT }}
-        className="overflow-y-auto px-2.5 py-2 scroll-py-2 snap-y snap-mandatory"
-      >
+        {/* Category tabs */}
+        {!query.trim() && (
+          <div
+            role="tablist"
+            aria-label={t("STEM categories")}
+            className={`flex shrink-0 gap-1 overflow-x-auto border-b border-border/60 px-2.5 ${
+              isCompactHeight ? "py-1" : "py-1.5"
+            }`}
+          >
+            {MATH_CATEGORIES.map((cat) => {
+              const selected = cat.key === activeCategory;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  role="tab"
+                  data-math-category={cat.key}
+                  aria-selected={selected}
+                  onClick={() => setActiveCategory(cat.key)}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 ${
+                    isCompactHeight ? "py-0.5" : "py-1"
+                  } text-[11.5px] font-medium transition-colors ${
+                    selected
+                      ? "bg-primary/[0.12] text-[var(--primary)]"
+                      : "text-[var(--muted-foreground)] hover:bg-muted/60 hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  <span aria-hidden="true" className="font-serif text-[11px] opacity-85">
+                    {cat.shortBadge}
+                  </span>
+                  <span>{t(cat.labelKey)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Recently used quick bar — pinned above grid in spacious mode; tucked into scroll area in compact height */}
+        {!isCompactHeight ? recentStrip : null}
+
+        {/* Main grid of symbols & templates — flex-1 min-h-0 guarantees zero clipping of grid or footer */}
+        <div
+          ref={gridScrollRef}
+          data-math-symbol-grid-scroll="true"
+          style={
+            !tightBodyScroll && gridMaxHeight !== undefined
+              ? { maxHeight: gridMaxHeight }
+              : undefined
+          }
+          className={
+            tightBodyScroll
+              ? "shrink-0 px-2.5 py-1.5"
+              : `min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 ${
+                  isCompactHeight ? "py-1 scroll-py-1" : "py-2 scroll-py-2"
+                } snap-y snap-mandatory`
+          }
+        >
+          {isCompactHeight ? recentStrip : null}
         {filteredItems.length === 0 ? (
           <div className="py-5 text-center text-[12px] text-[var(--muted-foreground)]">
             {t("No matching formula or symbol")}
@@ -742,10 +826,16 @@ export default function MathSymbolPalette({
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Footer shortcut hint */}
-      <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-transparent px-3 py-1.5 text-[10.5px] text-[var(--muted-foreground)]">
+      <div
+        data-math-palette-footer="true"
+        className={`flex shrink-0 items-center justify-between border-t border-border/60 bg-transparent px-3 ${
+          isCompactHeight ? "py-1" : "py-1.5"
+        } text-[10.5px] text-[var(--muted-foreground)]`}
+      >
         <span>
           {insertMode === "unicode"
             ? t("Single-click inserts symbol directly into your text")

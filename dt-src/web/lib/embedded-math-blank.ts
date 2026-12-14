@@ -110,8 +110,118 @@ export function collectBlankSlots(
   return [];
 }
 
+const KNOWN_MATH_WORDS = new Set([
+  "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan",
+  "sinh", "cosh", "tanh", "log", "ln", "exp", "det", "dim", "ker", "tr",
+  "rank", "nullity", "diag", "min", "max", "sup", "inf", "lim", "gcd",
+  "lcm", "mod", "deg", "arg", "re", "im", "sgn", "span", "proj", "var",
+  "cov", "dx", "dy", "dz", "dt", "du", "dv", "dr", "df",
+]);
+
+function hasNaturalEnglishProse(text: string): boolean {
+  // Strip LaTeX commands (\det, \lambda, \text{...}) before scanning for prose words.
+  const withoutLatex = text.replace(/\\[A-Za-z]+/g, " ");
+  const words = withoutLatex.match(/[A-Za-z]{2,}/g);
+  if (!words || words.length === 0) return false;
+  return words.some((word) => !KNOWN_MATH_WORDS.has(word.toLowerCase()));
+}
+
+function appendPlainChunkSegments(raw: string, segments: FormulaSegment[]): void {
+  const chunk = raw.trim();
+  if (!chunk) return;
+
+  // 1) Natural-language prefix terminated by colon + trailing math (e.g. "选择矩阵特征值：\det(A)=" or "Fill eigenvalues: x +")
+  const colonSplit = chunk.match(/^([^\\$^_=]+[:：])\s*(.+)$/);
+  if (colonSplit) {
+    const prefix = colonSplit[1].trim();
+    const rest = colonSplit[2].trim();
+    if (/[\u4e00-\u9fff]/.test(prefix) || hasNaturalEnglishProse(prefix)) {
+      if (prefix) segments.push({ type: "text", text: prefix });
+      appendPlainChunkSegments(rest, segments);
+      return;
+    }
+  }
+
+  // 2) CJK prose optionally followed by a math opener or expression (e.g. "解得特征值 (")
+  if (/[\u4e00-\u9fff]/.test(chunk)) {
+    const cjkLeadMath = chunk.match(
+      /^(.*[\u4e00-\u9fff][\u4e00-\u9fff\s，。、；：！？（）]*?)\s*(\\[A-Za-z].*|[(\[{]+(?:[^(\[{]*)$|[A-Za-z0-9][A-Za-z0-9\s^_=+\-*/<>()[\]{}|\\]*[=^_+\-*/<>\\][A-Za-z0-9\s^_=+\-*/<>()[\]{}|\\]*)$/,
+    );
+    if (cjkLeadMath) {
+      const prosePart = cjkLeadMath[1].trim();
+      const mathPart = cjkLeadMath[2].trim();
+      if (prosePart) segments.push({ type: "text", text: prosePart });
+      if (mathPart && !/[\u4e00-\u9fff]/.test(mathPart)) {
+        appendPlainChunkSegments(mathPart, segments);
+        return;
+      }
+    }
+    segments.push({ type: "text", text: chunk });
+    return;
+  }
+
+  // 3) English prose leading into a LaTeX command (e.g. "Compute \det(A - \lambda I) = (")
+  const enLeadLatex = chunk.match(/^([A-Za-z][A-Za-z\s,'"-]*?[A-Za-z:,])\s+(\\[A-Za-z].*)$/);
+  if (enLeadLatex && hasNaturalEnglishProse(enLeadLatex[1])) {
+    segments.push({ type: "text", text: enLeadLatex[1].trim() });
+    appendPlainChunkSegments(enLeadLatex[2], segments);
+    return;
+  }
+
+  // 4) English prose immediately followed by an opening math bracket (e.g. "Find eigenvalues (")
+  const enLeadBracket = chunk.match(/^([A-Za-z][A-Za-z\s,'"-]*?[A-Za-z])\s+([(\[{]+)$/);
+  if (enLeadBracket && hasNaturalEnglishProse(enLeadBracket[1])) {
+    segments.push({ type: "text", text: enLeadBracket[1].trim() });
+    segments.push({ type: "math", latex: enLeadBracket[2].trim() });
+    return;
+  }
+
+  // 5) Preserve regular English prose as `{ type: "text" }` instead of forcing it into KaTeX math italics.
+  if (hasNaturalEnglishProse(chunk) && !/\\text\s*\{/.test(chunk)) {
+    segments.push({ type: "text", text: chunk });
+    return;
+  }
+
+  segments.push({ type: "math", latex: chunk });
+}
+
+function appendTemplateChunkSegments(raw: string, segments: FormulaSegment[]): void {
+  const trimmed = raw.trim();
+  if (!trimmed) return;
+
+  // Respect explicit math delimiters ($...$, $$...$$, \(...\), \[...\]) mixed with prose.
+  const explicitMathRe = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
+  let lastIdx = 0;
+  let foundDelim = false;
+  let match: RegExpExecArray | null;
+  while ((match = explicitMathRe.exec(trimmed)) !== null) {
+    foundDelim = true;
+    const before = trimmed.slice(lastIdx, match.index);
+    if (before.trim()) {
+      appendPlainChunkSegments(before, segments);
+    }
+    const innerLatex = (match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").trim();
+    if (innerLatex) {
+      segments.push({ type: "math", latex: innerLatex });
+    }
+    lastIdx = match.index + match[0].length;
+  }
+
+  if (!foundDelim) {
+    appendPlainChunkSegments(trimmed, segments);
+    return;
+  }
+
+  const tail = trimmed.slice(lastIdx);
+  if (tail.trim()) {
+    appendPlainChunkSegments(tail, segments);
+  }
+}
+
 /**
  * Parse a compact math template like `"D = {{b1}} + {{b2}}"` into a FormulaBlankScaffoldSpec.
+ * Preserves regular English/CJK prose segments as `{ type: "text" }` while routing mathematical
+ * expressions to `{ type: "math" }`, and tolerates whitespace-padded `{{ slotId }}` tags.
  */
 export function parseFormulaBlankTemplate(
   template: string,
@@ -125,11 +235,11 @@ export function parseFormulaBlankTemplate(
   let lastIdx = 0;
   let match: RegExpExecArray | null;
   while ((match = tokenRe.exec(safeTemplate)) !== null) {
-    const before = safeTemplate.slice(lastIdx, match.index).trim();
-    if (before) {
-      segments.push({ type: "math", latex: before });
+    const before = safeTemplate.slice(lastIdx, match.index);
+    if (before.trim()) {
+      appendTemplateChunkSegments(before, segments);
     }
-    const slotId = match[1];
+    const slotId = match[1].trim();
     const slotDef = safeMap[slotId];
     if (slotDef) {
       segments.push({
@@ -145,9 +255,9 @@ export function parseFormulaBlankTemplate(
     }
     lastIdx = match.index + match[0].length;
   }
-  const tail = safeTemplate.slice(lastIdx).trim();
-  if (tail) {
-    segments.push({ type: "math", latex: tail });
+  const tail = safeTemplate.slice(lastIdx);
+  if (tail.trim()) {
+    appendTemplateChunkSegments(tail, segments);
   }
   return {
     kind: "formula",

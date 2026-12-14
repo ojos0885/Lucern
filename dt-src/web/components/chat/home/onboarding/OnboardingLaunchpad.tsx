@@ -82,6 +82,14 @@ function LaunchpadContent({
   );
   const [samplePreviewOpen, setSamplePreviewOpen] = useState(false);
   const [hasOwnPdf, setHasOwnPdf] = useState(false);
+  const handleSamplePreviewChange = useCallback((open: boolean) => {
+    setSamplePreviewOpen(open);
+    // Lock Step 1 once the user actively opens a sample micro-lesson so an in-flight
+    // listReadingLibraryMaterials() response never abruptly yanks them into Step 2.
+    if (open) {
+      setChoice((prev) => prev ?? "sample");
+    }
+  }, []);
   const [readiness, setReadiness] = useState<ZeroKeyReadinessResponse | null>(null);
   const [probe, setProbe] = useState<LocalRuntimeProbeResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -116,7 +124,7 @@ function LaunchpadContent({
       setError("");
     }
   }
-  const fallback: Tab = embedded || hasOwnPdf ? "apikey" : "sample";
+  const fallback: Tab = embedded || (hasOwnPdf && !samplePreviewOpen) ? "apikey" : "sample";
   const requested = choice ?? initialTab ?? fallback;
   const tab: Tab = embedded
     ? (requested === "local" && admin ? "local" : "apikey")
@@ -423,7 +431,7 @@ function LaunchpadContent({
                   cognitiveBand={effectiveBand}
                   samplePacksOrder={readiness?.sample_packs}
                   layout="stack"
-                  onPreviewChange={setSamplePreviewOpen}
+                  onPreviewChange={handleSamplePreviewChange}
                   onOpen={(href) => router.push(scopedUrl(href))}
                 />
               </article>

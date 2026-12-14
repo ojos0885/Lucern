@@ -326,10 +326,17 @@ export function AdaptivePlacementDialog({
           const letter = optionKeys[idx];
           const optionSelector = `[data-testid="stem-placement-option-${letter}"]`;
           flashKeycapEcho(optionSelector);
-          if (isNonChoiceInteractiveTarget(event.target)) {
+          const focusedEl = isNonChoiceInteractiveTarget(event.target)
+            ? event.target
+            : isNonChoiceInteractiveTarget(document.activeElement)
+              ? document.activeElement
+              : null;
+          if (focusedEl) {
             const optionNode = document.querySelector<HTMLElement>(optionSelector);
             if (optionNode) optionNode.focus({ preventScroll: true });
-            else if (event.target instanceof HTMLElement) event.target.blur();
+            if (document.activeElement === focusedEl && focusedEl instanceof HTMLElement) {
+              focusedEl.blur();
+            }
           }
           setSelectedChoice(letter);
           return;

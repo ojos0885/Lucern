@@ -145,6 +145,10 @@ export function AnnotationPopover({
     const element = ref.current
     if (!element) return
     const box = element.getBoundingClientRect()
+    // Use transform-invariant offsetWidth/offsetHeight so the 120ms scale(0.96 -> 1)
+    // entrance animation never under-measures the settled toolbar dimensions.
+    const panelWidth = element.offsetWidth || box.width || 320
+    const panelHeight = element.offsetHeight || box.height || 44
     // Protect the active selected line (approx 22px tall) and any visible Submit CTA.
     const selectedLineRect = toRectLike({
       left: anchor.x - 40,
@@ -155,9 +159,9 @@ export function AnnotationPopover({
     const placed = computeSafeFloatingPosition({
       anchor: selectedLineRect,
       panel: {
-        width: box.width || 320,
-        height: box.height || 44,
-        minHeight: box.height || 44,
+        width: panelWidth,
+        height: panelHeight,
+        minHeight: panelHeight,
       },
       preferredSide: 'top',
       align: 'center',

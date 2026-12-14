@@ -1083,7 +1083,20 @@ export function StepScaffoldCard({
         if (idx >= 0 && idx < stepOptions.length) {
           event.preventDefault();
           const chosenKey = stepOptions[idx].key;
-          flashKeycapEcho(`[data-step-choice-idx="${idx}"]`);
+          const choiceSelector = `[data-step-choice-idx="${idx}"]`;
+          flashKeycapEcho(choiceSelector);
+          const focusedEl = isNonChoiceInteractiveTarget(event.target)
+            ? event.target
+            : isNonChoiceInteractiveTarget(document.activeElement)
+              ? document.activeElement
+              : null;
+          if (focusedEl) {
+            const choiceBtn = document.querySelector<HTMLElement>(choiceSelector);
+            if (choiceBtn) choiceBtn.focus({ preventScroll: true });
+            if (document.activeElement === focusedEl && focusedEl instanceof HTMLElement) {
+              focusedEl.blur();
+            }
+          }
           setAnswer(chosenKey);
           return;
         }
@@ -2206,8 +2219,8 @@ export function StepScaffoldCard({
                   </div>
 
                   {!(
-                    activeEmbeddedSpec?.kind === "formula" &&
-                    /\{\{[A-Za-z0-9_-]+\}\}/.test(prompt)
+                    activeEmbeddedSpec &&
+                    /\{\{\s*[\w-]+\s*\}\}/.test(prompt)
                   ) ? (
                     <div className="text-[17px] leading-[1.75] text-[var(--foreground)]">
                       <InlineMathText text={prompt} />

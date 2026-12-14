@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { MathSymbolItem } from "@/lib/math-input";
 import {
@@ -34,6 +34,7 @@ export function MathSlashPopup({
   const { t } = useTranslation();
   const localRef = useRef<HTMLDivElement | null>(null);
   const activeRef = popupRef ?? localRef;
+  const hoverIndexRef = useRef<number | null>(null);
   const preferredSide: TooltipSide = placement === "below" ? "bottom" : "top";
   const [layout, setLayout] = useState<{
     side: TooltipSide;
@@ -87,6 +88,17 @@ export function MathSlashPopup({
     };
   }, [activeRef, matches.length, preferredSide]);
 
+  useEffect(() => {
+    if (hoverIndexRef.current === activeIndex) {
+      hoverIndexRef.current = null;
+      return;
+    }
+    const el = document.getElementById(`${listId}-option-${activeIndex}`);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, listId]);
+
   if (matches.length === 0) return null;
 
   return (
@@ -131,7 +143,10 @@ export function MathSlashPopup({
                   // Prevent textarea blur before selection completes.
                   e.preventDefault();
                 }}
-                onMouseEnter={() => onHoverIndex(index)}
+                onMouseEnter={() => {
+                  hoverIndexRef.current = index;
+                  onHoverIndex(index);
+                }}
                 onClick={() => onSelect(item)}
                 className={`flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-[12.5px] transition-colors ${
                   active

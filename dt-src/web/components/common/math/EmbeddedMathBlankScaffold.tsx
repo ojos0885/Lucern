@@ -98,6 +98,8 @@ function EmbeddedBlankDropdown({
   const listboxId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const navSourceRef = useRef<"keyboard" | "hover">("keyboard");
   const [open, setOpen] = useState(false);
   const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -120,6 +122,7 @@ function EmbeddedBlankDropdown({
   const openMenu = useCallback(() => {
     if (disabled || safeOptions.length === 0) return;
     const currentIdx = safeOptions.findIndex((opt) => opt.value === value);
+    navSourceRef.current = "keyboard";
     setActiveIndex(currentIdx >= 0 ? currentIdx : 0);
     setPortalHost(
       triggerRef.current?.closest<HTMLElement>(
@@ -148,9 +151,13 @@ function EmbeddedBlankDropdown({
     if (!trigger || !menu) return;
     const updatePosition = () => {
       const anchorRect = toRectLike(trigger.getBoundingClientRect());
+      // Prefer transform-invariant layout metrics (offsetWidth / offsetHeight / scrollHeight)
+      // so the 120ms scale(0.96 -> 1) entrance animation never under-measures the listbox.
       const menuRect = menu.getBoundingClientRect();
       const menuWidth = menu.offsetWidth || menuRect.width || 148;
-      const menuHeight = menu.offsetHeight || menuRect.height || Math.min(240, safeOptions.length * 36 + 12);
+      const naturalMenuHeight = Math.max(menu.offsetHeight, menu.scrollHeight);
+      const menuHeight =
+        naturalMenuHeight || menuRect.height || Math.min(240, safeOptions.length * 36 + 12);
       const placed = computeSafeFloatingPosition({
         anchor: anchorRect,
         panel: {
@@ -183,6 +190,14 @@ function EmbeddedBlankDropdown({
       window.removeEventListener("scroll", updatePosition, true);
     };
   }, [open, safeOptions.length]);
+
+  useEffect(() => {
+    if (!open || navSourceRef.current !== "keyboard") return;
+    const optionNode = optionRefs.current[activeIndex];
+    if (optionNode && typeof optionNode.scrollIntoView === "function") {
+      optionNode.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -226,12 +241,14 @@ function EmbeddedBlankDropdown({
     if (event.key === "ArrowDown") {
       event.preventDefault();
       event.stopPropagation();
+      navSourceRef.current = "keyboard";
       setActiveIndex((prev) => (prev + 1) % safeOptions.length);
       return;
     }
     if (event.key === "ArrowUp") {
       event.preventDefault();
       event.stopPropagation();
+      navSourceRef.current = "keyboard";
       setActiveIndex((prev) => (prev - 1 + safeOptions.length) % safeOptions.length);
       return;
     }
@@ -311,6 +328,11 @@ function EmbeddedBlankDropdown({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={
+          open && safeOptions[activeIndex]
+            ? `${listboxId}-opt-${activeIndex}`
+            : undefined
+        }
         data-liquid-control="button"
         data-testid={`math-blank-trigger-${slot.id}`}
         data-blank-status={status}
@@ -367,6 +389,10 @@ function EmbeddedBlankDropdown({
                 return (
                   <button
                     key={opt.value}
+                    ref={(node) => {
+                      optionRefs.current[optIdx] = node;
+                    }}
+                    id={`${listboxId}-opt-${optIdx}`}
                     type="button"
                     role="option"
                     aria-selected={isSelected}
@@ -374,7 +400,10 @@ function EmbeddedBlankDropdown({
                     onMouseDown={(event) => {
                       event.preventDefault();
                     }}
-                    onMouseEnter={() => setActiveIndex(optIdx)}
+                    onMouseEnter={() => {
+                      navSourceRef.current = "hover";
+                      setActiveIndex(optIdx);
+                    }}
                     onClick={() => commitOption(opt, false)}
                     className={`flex min-h-[34px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13.5px] transition-colors duration-short ease-standard motion-reduce:transition-none ${
                       isSelected
@@ -613,7 +642,11 @@ export function EmbeddedMathBlankScaffold({
               }
               if (seg.type === "text") {
                 return (
-                  <span key={`text-${idx}`} className="text-[14px]">
+                  <span
+                    key={`text-${idx}`}
+                    data-scaffold-text-segment="true"
+                    className="text-[15px] leading-relaxed text-[var(--foreground)]"
+                  >
                     {typeof seg.text === "string" ? seg.text : ""}
                   </span>
                 );

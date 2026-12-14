@@ -341,10 +341,17 @@ export function FastTrackPlacementModal({
         const letter = optionKeys[choiceIdx];
         const optionSelector = `[data-testid="placement-${activeQuestion.item_id}-${letter}"]`;
         flashKeycapEcho(optionSelector);
-        if (isNonChoiceInteractiveTarget(event.target)) {
+        const focusedEl = isNonChoiceInteractiveTarget(event.target)
+          ? event.target
+          : isNonChoiceInteractiveTarget(document.activeElement)
+            ? document.activeElement
+            : null;
+        if (focusedEl) {
           const optionNode = document.querySelector<HTMLElement>(optionSelector);
           if (optionNode) optionNode.focus({ preventScroll: true });
-          else if (event.target instanceof HTMLElement) event.target.blur();
+          if (document.activeElement === focusedEl && focusedEl instanceof HTMLElement) {
+            focusedEl.blur();
+          }
         }
         selectOption(clampedIdx, activeQuestion.item_id, letter);
         return;
@@ -395,8 +402,17 @@ export function FastTrackPlacementModal({
       : null;
 
   const activeQuestionId = activeQuestion?.item_id ?? null;
+  const prevActiveQuestionIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!open || !activeQuestionId || submitted) return;
+    if (!open || !activeQuestionId || submitted) {
+      prevActiveQuestionIdRef.current = null;
+      return;
+    }
+    const prevId = prevActiveQuestionIdRef.current;
+    prevActiveQuestionIdRef.current = activeQuestionId;
+    // Preserve scrollTop = 0 on initial open so the calming reassurance banner
+    // stays cleanly visible above Q1; only auto-scroll when advancing between items.
+    if (prevId === null || prevId === activeQuestionId) return;
     const card = cardRefs.current[activeQuestionId];
     if (!card || typeof card.scrollIntoView !== "function") return;
     const reduce =
@@ -782,8 +798,8 @@ export function FastTrackPlacementModal({
         {/* Footer — equal-width Don't Know / Skip fixed right beside Submit */}
         <div
           data-testid="mastery-placement-footer"
-          className={`flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2.5 sm:flex-nowrap sm:px-5 sm:py-3 ${
-            !submitted && !quiz?.all_mastered ? "justify-between" : "justify-end"
+          className={`flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2.5 sm:flex-row sm:flex-nowrap sm:items-center sm:px-5 sm:py-3 ${
+            !submitted && !quiz?.all_mastered ? "sm:justify-between" : "sm:justify-end"
           }`}
         >
           {submitted || quiz?.all_mastered ? (
@@ -798,7 +814,7 @@ export function FastTrackPlacementModal({
             </button>
           ) : (
             <>
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center justify-between gap-1.5 sm:justify-start">
                 {quiz && (
                   <button
                     type="button"
@@ -827,7 +843,7 @@ export function FastTrackPlacementModal({
               </div>
               <div
                 data-testid="mastery-placement-action-pair"
-                className="grid min-w-0 flex-1 grid-cols-2 items-stretch gap-2 sm:w-[336px] sm:flex-none"
+                className="grid w-full min-w-0 grid-cols-2 items-stretch gap-2 sm:w-[336px] sm:flex-none"
               >
                 <button
                   type="button"

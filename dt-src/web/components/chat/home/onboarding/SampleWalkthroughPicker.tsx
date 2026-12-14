@@ -113,6 +113,7 @@ export function SampleWalkthroughPicker({
     const token = Symbol()
     pending.current = token
     setSelection(current)
+    onPreviewChange?.(true)
     if (testIdPrefix === 'wizard-sample') {
       void recordBetaEvent('onboarding_mode_selected', {
         statusCode: 'sample',

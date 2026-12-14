@@ -13,6 +13,7 @@ import {
   toRectLike,
 } from "@/shared/ui/floating-collision";
 import { EmbeddedMathBlankScaffold } from "@/components/common/math/EmbeddedMathBlankScaffold";
+import MathSymbolPalette from "@/components/common/math/MathSymbolPalette";
 import {
   detectEmbeddedScaffoldFromStep,
   evaluateBlankScaffoldLocally,
@@ -45,6 +46,8 @@ const mocks = vi.hoisted(() => ({
   getPracticeReference: vi.fn(),
   listPracticeAppeals: vi.fn(),
   getPracticeHintState: vi.fn(),
+  getPracticeHint: vi.fn(),
+  listReadingLibraryMaterials: vi.fn(),
   generateMasteryPlacement: vi.fn(),
   submitMasteryPlacement: vi.fn(),
   installSamplePack: vi.fn(),
@@ -94,7 +97,8 @@ vi.mock("@/lib/onboarding-api", () => ({
 }));
 
 vi.mock("@/lib/reading-workspace-api", () => ({
-  listReadingLibraryMaterials: vi.fn(async () => ({ materials: [] })),
+  listReadingLibraryMaterials: (...args: unknown[]) =>
+    mocks.listReadingLibraryMaterials(...args),
 }));
 
 vi.mock("@/lib/practice-api", async (orig) => {
@@ -107,6 +111,7 @@ vi.mock("@/lib/practice-api", async (orig) => {
     getPracticeReference: (...args: unknown[]) => mocks.getPracticeReference(...args),
     listPracticeAppeals: (...args: unknown[]) => mocks.listPracticeAppeals(...args),
     getPracticeHintState: (...args: unknown[]) => mocks.getPracticeHintState(...args),
+    getPracticeHint: (...args: unknown[]) => mocks.getPracticeHint(...args),
   };
 });
 
@@ -239,8 +244,10 @@ beforeEach(() => {
   sessionStorage.clear();
   setKeycapEchoEnabled(true);
   mocks.getSamplePacksStatus.mockResolvedValue({ installed: [], packs: [] });
+  mocks.listReadingLibraryMaterials.mockResolvedValue({ materials: [] });
   mocks.listPracticeAppeals.mockResolvedValue([]);
   mocks.getPracticeHintState.mockResolvedValue({ hint_level_used: 0, hints: {} });
+  mocks.getPracticeHint.mockResolvedValue({ level: 1, content: "Hint 1" });
   mocks.apiFetch.mockResolvedValue(
     new Response(JSON.stringify({ detected_any: false, runtimes: [] }), { status: 200 }),
   );
@@ -1076,7 +1083,7 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     expect(screen.getByTestId("step-submit-btn")).toBeEnabled();
     cleanup();
 
-    // 4) English locale preference in detectEmbeddedScaffoldFromStep
+    // 4) English locale preference in detectEmbeddedScaffoldFromStep preserves prose as `{ type: "text" }`
     const enSpec = detectEmbeddedScaffoldFromStep(
       {
         prompt_zh: "中文 {{a}} + {{b}}",
@@ -1088,9 +1095,14 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
     expect(enSpec?.kind).toBe("formula");
     expect(
       enSpec && enSpec.kind === "formula"
-        ? enSpec.segments.some((s) => s.type === "math" && s.latex.includes("English"))
+        ? enSpec.segments.some((s) => s.type === "text" && s.text.includes("English"))
         : false,
     ).toBe(true);
+    expect(
+      enSpec && enSpec.kind === "formula"
+        ? enSpec.segments.some((s) => s.type === "math" && s.latex.includes("English"))
+        : false,
+    ).toBe(false);
   });
 
   it("9) fires onCompleteSubmit on keyboard-filling the last blank, closes dropdown on Tab, protects multi-select Space toggling, and gates hook kbd badges", async () => {
@@ -1342,6 +1354,372 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       startSpy.mockRestore();
       answerSpy.mockRestore();
       commitSpy.mockRestore();
+    }
+  });
+
+  it("12) keeps MathSymbolPalette grid and footer unclipped under clamped 1024x640 compact maxHeight while avoiding Submit", () => {
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 640 });
+
+    function PaletteHarness() {
+      const anchorRef = useRef<HTMLButtonElement | null>(null);
+      return (
+        <div>
+          <button
+            ref={(node) => {
+              anchorRef.current = node;
+              if (node) {
+                node.getBoundingClientRect = () =>
+                  ({
+                    left: 320,
+                    top: 365,
+                    right: 380,
+                    bottom: 397,
+                    width: 60,
+                    height: 32,
+                    x: 320,
+                    y: 365,
+                    toJSON: () => ({}),
+                  }) as DOMRect;
+              }
+            }}
+            type="button"
+          >
+            Σ
+          </button>
+          <button
+            type="button"
+            data-testid="step-submit-btn"
+            ref={(node) => {
+              if (node) {
+                node.getBoundingClientRect = () =>
+                  ({
+                    left: 320,
+                    top: 412,
+                    right: 480,
+                    bottom: 456,
+                    width: 160,
+                    height: 44,
+                    x: 320,
+                    y: 412,
+                    toJSON: () => ({}),
+                  }) as DOMRect;
+              }
+            }}
+          >
+            Submit
+          </button>
+          <MathSymbolPalette
+            anchorRef={anchorRef}
+            placement="above"
+            onInsert={vi.fn()}
+            onInsertRawLatex={vi.fn()}
+            onClose={vi.fn()}
+          />
+        </div>
+      );
+    }
+
+    try {
+      render(<PaletteHarness />);
+      const dialog = document.querySelector<HTMLElement>('[data-math-symbol-palette="true"]');
+      const body = document.querySelector<HTMLElement>('[data-math-palette-body="true"]');
+      const grid = document.querySelector<HTMLElement>('[data-math-symbol-grid-scroll="true"]');
+      const footer = document.querySelector<HTMLElement>('[data-math-palette-footer="true"]');
+      expect(dialog).not.toBeNull();
+      expect(body).not.toBeNull();
+      expect(grid).not.toBeNull();
+      expect(footer).not.toBeNull();
+
+      // Anchor at top=365 with topMargin=58 and gap=8 clamps maxHeight to <= 299px above anchor
+      expect(dialog?.getAttribute("data-side")).toBe("top");
+      const maxH = Number.parseFloat(dialog?.style.maxHeight || "0");
+      expect(maxH).toBeGreaterThanOrEqual(240);
+      expect(maxH).toBeLessThanOrEqual(299);
+      // Flex-column internal scroll structure must never impose an overflowing minHeight on the grid
+      expect(body?.className).toContain("min-h-0");
+      expect(body?.className).toContain("flex-1");
+      expect(footer?.className).toContain("shrink-0");
+      expect(grid?.style.minHeight || "").toBe("");
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origW });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origH });
+    }
+  });
+
+  it("13) preserves English/CJK prose as text segments, suppresses duplicate whitespace-padded {{ slotId }} prompts, and scrolls keyboard-navigated blank options", () => {
+    // 1) English & CJK prose preserved as `{ type: "text" }`, math kept as `{ type: "math" }`, whitespace-padded slots parsed
+    const parsedZh = parseFormulaBlankTemplate(
+      "选择矩阵特征值：\\det(A - \\lambda I) = ({{ b1 }} - \\lambda)({{ b2 }} - \\lambda)",
+      {
+        b1: { options: [{ value: "2" }, { value: "3" }] },
+        b2: { options: [{ value: "5" }, { value: "0" }] },
+      },
+    );
+    expect(parsedZh.segments[0]).toEqual({ type: "text", text: "选择矩阵特征值：" });
+    expect(parsedZh.segments[1]).toEqual({
+      type: "math",
+      latex: "\\det(A - \\lambda I) = (",
+    });
+    expect(parsedZh.segments[2]?.type).toBe("blank");
+
+    const parsedEn = parseFormulaBlankTemplate(
+      "Fill in the blanks: {{ a }} and {{ b }} are eigenvalues.",
+      {
+        a: { options: [{ value: "1" }, { value: "2" }] },
+        b: { options: [{ value: "3" }, { value: "4" }] },
+      },
+    );
+    expect(parsedEn.segments).toEqual([
+      { type: "text", text: "Fill in the blanks:" },
+      expect.objectContaining({ type: "blank" }),
+      { type: "text", text: "and" },
+      expect.objectContaining({ type: "blank" }),
+      { type: "text", text: "are eigenvalues." },
+    ]);
+
+    const parsedCjkNoColon = parseFormulaBlankTemplate(
+      "解得特征值 ({{ b1 }} - \\lambda)({{ b2 }} - \\lambda) = 0",
+      {
+        b1: { options: [{ value: "2" }, { value: "3" }] },
+        b2: { options: [{ value: "5" }, { value: "0" }] },
+      },
+    );
+    expect(parsedCjkNoColon.segments[0]).toEqual({ type: "text", text: "解得特征值" });
+    expect(parsedCjkNoColon.segments[1]).toEqual({ type: "math", latex: "(" });
+
+    // 2) StepScaffoldCard must NOT render duplicate raw `{{ b1 }}` prompt above EmbeddedMathBlankScaffold
+    const paddedSession = makeStepSession({
+      steps: [
+        {
+          ...makeStepSession().steps[0],
+          prompt_zh: "选择矩阵特征值：\\det(A - \\lambda I) = ({{ b1 }} - \\lambda)({{ b2 }} - \\lambda)",
+          prompt_en: "Fill eigenvalues: \\det(A - \\lambda I) = ({{ b1 }} - \\lambda)({{ b2 }} - \\lambda)",
+        },
+      ],
+    });
+    render(<StepScaffoldCard pathId="path_u_linalg" session={paddedSession} />);
+    const activePanel = screen.getByTestId("step-active-panel-1");
+    expect(activePanel.textContent).not.toContain("{{ b1 }}");
+    expect(activePanel.textContent).not.toContain("{{ b2 }}");
+    expect(screen.getByTestId("step-embedded-math-scaffold")).toBeVisible();
+    cleanup();
+
+    // 3) Keyboard ArrowDown/ArrowUp in EmbeddedMathBlankScaffold calls scrollIntoView({ block: "nearest" })
+    const scrollIntoViewSpy = vi.fn();
+    const origScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoViewSpy;
+    try {
+      const longSpec = parseFormulaBlankTemplate("x = {{ s1 }}", {
+        s1: {
+          options: Array.from({ length: 8 }, (_, idx) => ({
+            value: String(idx + 1),
+            latex: String(idx + 1),
+          })),
+        },
+      });
+      render(
+        <EmbeddedMathBlankScaffold
+          spec={longSpec}
+          values={{}}
+          onChange={vi.fn()}
+        />,
+      );
+      const trigger = screen.getByTestId("math-blank-trigger-s1");
+      fireEvent.keyDown(trigger, { key: "ArrowDown" });
+      scrollIntoViewSpy.mockClear();
+      fireEvent.keyDown(trigger, { key: "ArrowDown" });
+      expect(scrollIntoViewSpy).toHaveBeenCalledWith({ block: "nearest" });
+      expect(trigger).toHaveAttribute("aria-activedescendant");
+    } finally {
+      Element.prototype.scrollIntoView = origScrollIntoView;
+    }
+  });
+
+  it("14) prevents async listReadingLibraryMaterials from switching to apikey and unmounting an active sample preview", async () => {
+    let resolveLibrary!: (val: {
+      materials: Array<{ material_id: string; render_mode: string }>;
+    }) => void;
+    mocks.listReadingLibraryMaterials.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLibrary = resolve;
+        }),
+    );
+    mocks.installSamplePack.mockResolvedValueOnce({
+      pack_id: "stem_math",
+      title: "概率直觉与贝叶斯推断",
+      material_id: "mat_sample_1",
+      workspace_id: "ws_1",
+      question_count: 3,
+      read_href: "/learning/reading/ws_1?material=mat_sample_1",
+      practice_href: "/learning/practice",
+    });
+
+    render(<OnboardingLaunchpad onReady={vi.fn()} />);
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "1",
+    );
+
+    // User immediately enters sample preview BEFORE listReadingLibraryMaterials resolves
+    fireEvent.click(screen.getByTestId("wizard-sample-install-stem"));
+    expect(screen.getByTestId("onboarding-intent-grid")).toHaveAttribute(
+      "data-sample-preview-open",
+      "true",
+    );
+    expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
+
+    // Now async library fetch resolves reporting a user-owned PDF -> MUST NOT jump to Step 2 or unmount preview!
+    await act(async () => {
+      resolveLibrary({
+        materials: [{ material_id: "user_own_pdf_1", render_mode: "pdf" }],
+      });
+    });
+
+    expect(screen.getByTestId("first-run-onboarding-screen")).toHaveAttribute(
+      "data-onboarding-step",
+      "1",
+    );
+    expect(screen.getByTestId("wizard-sample-intuition-hook")).toBeVisible();
+    expect(screen.queryByTestId("onboarding-model-choice-grid")).toBeNull();
+  });
+
+  it("15) hands off keyboard focus from Hint button on 1-4/A-D so Enter submits instead of re-triggering Hint, and preserves placement scrollTop=0 on initial open", async () => {
+    // 1) PracticeTurn: focus on Hint button -> press "2" -> press Enter -> submits "B", NEVER triggers Hint!
+    mocks.getPracticeQuestion.mockResolvedValueOnce(makePracticeQuestion());
+    mocks.checkPracticeAnswer.mockResolvedValueOnce({
+      correct: true,
+      correct_answer: "B",
+      explanation: "Orthogonal matrices satisfy Q^T Q = I.",
+    });
+
+    render(
+      <PracticeTurn
+        id={101}
+        links={undefined}
+        pocket={{
+          open: false,
+          setOpen: vi.fn(),
+          setListening: vi.fn(),
+          register: () => () => undefined,
+        }}
+        onSaved={vi.fn()}
+        onSkip={vi.fn()}
+        onBusy={vi.fn()}
+      />,
+    );
+
+    await screen.findByText("Which matrix preserves Euclidean length?");
+    const hintBtn = await waitFor(() => {
+      const el = document.querySelector<HTMLButtonElement>('[data-hint-request="1"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    hintBtn.focus();
+    expect(document.activeElement).toBe(hintBtn);
+
+    fireEvent.keyDown(hintBtn, { key: "2" });
+    expect(document.activeElement).not.toBe(hintBtn);
+
+    fireEvent.keyDown(document.activeElement ?? window, { key: "Enter" });
+    expect(mocks.checkPracticeAnswer).toHaveBeenCalledWith(101, "B", undefined);
+    expect(mocks.getPracticeHint).not.toHaveBeenCalled();
+    cleanup();
+
+    // 2) StepScaffoldCard choice step: focus on step-hint-btn -> press "1" -> press Enter -> submits choice A
+    const onSubmitStep = vi.fn().mockResolvedValue({
+      is_correct: true,
+      phase: "p2_build",
+      mastery_tier: "practiced_assisted",
+      next_step_index: 1,
+      session_completed: true,
+      independent_pass: false,
+      hint_level_used: 0,
+    });
+    const onRequestHint = vi.fn();
+    const choiceStepSession = makeStepSession({
+      steps: [
+        {
+          ...makeStepSession().steps[0],
+          prompt_zh: "正交矩阵满足哪条性质？",
+          answer_type: "choice",
+          options: { A: "$Q^T Q = I$", B: "$Q^2 = 0$" },
+        },
+      ],
+    });
+    render(
+      <StepScaffoldCard
+        pathId="path_u_linalg"
+        session={choiceStepSession}
+        onSubmitStep={onSubmitStep}
+        onRequestHint={onRequestHint}
+      />,
+    );
+    const stepHintBtn = screen.getByTestId("step-hint-btn");
+    stepHintBtn.focus();
+    expect(document.activeElement).toBe(stepHintBtn);
+
+    fireEvent.keyDown(stepHintBtn, { key: "1" });
+    expect(document.activeElement).not.toBe(stepHintBtn);
+
+    fireEvent.keyDown(document.activeElement ?? window, { key: "Enter" });
+    await waitFor(() => expect(onSubmitStep).toHaveBeenCalledTimes(1));
+    expect(onRequestHint).not.toHaveBeenCalled();
+    cleanup();
+
+    // 3) FastTrackPlacementModal: initial open preserves scrollTop=0 (no scrollIntoView on Q1), only scrolls on Q2 advance
+    const scrollSpy = vi.fn();
+    const origScroll = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollSpy;
+    try {
+      mocks.generateMasteryPlacement.mockResolvedValueOnce({
+        token: "tok_scroll_1",
+        path_id: "path_linalg",
+        topic_name: "线性代数",
+        all_mastered: false,
+        potential_exempted_total: 2,
+        questions: [
+          {
+            item_id: "q_first",
+            kp_id: "kp_1",
+            kp_name: "内积",
+            module_name: "第一章",
+            cascaded_count: 0,
+            question: "Q1?",
+            options: { A: "0", B: "1" },
+          },
+          {
+            item_id: "q_second",
+            kp_id: "kp_2",
+            kp_name: "正交",
+            module_name: "第二章",
+            cascaded_count: 0,
+            question: "Q2?",
+            options: { A: "是", B: "否" },
+          },
+        ],
+      });
+      render(
+        <FastTrackPlacementModal
+          open
+          pathId="path_linalg"
+          subjectName="线性代数"
+          onClose={vi.fn()}
+          onApplied={vi.fn()}
+        />,
+      );
+      await screen.findByTestId("placement-q_first-A");
+      // Reassurance banner stays visible at scrollTop = 0; Q1 must NOT trigger scrollIntoView on initial open
+      expect(scrollSpy).not.toHaveBeenCalled();
+
+      // Selecting Q1 advances to Q2 -> now scrollIntoView fires for Q2
+      fireEvent.click(screen.getByTestId("placement-q_first-A"));
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      Element.prototype.scrollIntoView = origScroll;
     }
   });
 });

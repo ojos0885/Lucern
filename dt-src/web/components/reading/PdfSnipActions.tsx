@@ -584,10 +584,12 @@ export function PdfSnipActions({
       const el = barRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
+      // Prefer transform-invariant offsetWidth/offsetHeight so scale(0.96 -> 1) entrance
+      // animation never under-measures the snip bar during collision placement.
       const next = computeSnipBarPosition(
         capture.screenRect,
-        rect.width,
-        rect.height,
+        el.offsetWidth || rect.width,
+        el.offsetHeight || rect.height,
         el,
       );
       setBarPos((prev) =>
