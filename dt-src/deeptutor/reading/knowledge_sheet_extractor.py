@@ -1058,16 +1058,17 @@ class GenerationBudget:
     def record_stage_timeout(
         self,
         *,
-        max_consecutive: int = CONSECUTIVE_BRANCH_TIMEOUT_LIMIT,
+        max_consecutive: int | None = None,
         halt_on_limit: bool = True,
     ) -> None:
         if self.halted or self.is_overall_expired() or self.calls >= self.max_calls:
             self.failed(TimeoutError("Knowledge sheet generation budget exhausted"))
             return
+        limit = CONSECUTIVE_BRANCH_TIMEOUT_LIMIT if max_consecutive is None else max_consecutive
         self.failures += 1
         self.stage_timeouts += 1
         self.consecutive_timeouts += 1
-        if halt_on_limit and self.consecutive_timeouts >= max_consecutive:
+        if halt_on_limit and self.consecutive_timeouts >= limit:
             self.halted = True
             self.exhausted += 1
 
@@ -1182,7 +1183,8 @@ async def run_stage1_architect(
         '"branches": [{"branchId": "b_1", "title": "...", "pageSpan": [1, N], "subConcepts": ["..."]}]}]}'
     )
     tokens_used = {"prompt_chars": len(prompt), "completion_chars": 0}
-    architect_max_tokens = 2400 if stage0.unit_count > 80 else 1600
+    # Keep headroom for reasoning models (>= medium effort) without weakening thinking policy.
+    architect_max_tokens = 4096 if stage0.unit_count > 80 else 3072
     stage_timeout = (
         ARCHITECT_STAGE_TIMEOUT_SECONDS
         if stage_timeout_seconds is None
@@ -1740,6 +1742,60 @@ async def curate_single_branch(
         ],
     }
 
+    budget = budget or GenerationBudget()
+    if budget.halted or budget.calls >= budget.max_calls or budget.is_overall_expired():
+        budget.halted = True
+        if not budget.exhausted:
+            budget.exhausted += 1
+        fallback_nodes: list[dict[str, Any]] = []
+        for s_idx, sc_title in enumerate(sub_concepts or [b_title]):
+            excerpt = (stage0.compressed_pages.get(default_loc) or stage0.unit_texts.get(default_loc, ""))[:140]
+            fallback_nodes.append(
+                {
+                    "title": sc_title,
+                    "tier": "concept",
+                    "zoomLevel": "L1",
+                    "slots": {"features": [excerpt or f"详见 p.{default_loc}"]},
+                    "sourceAnchors": [
+                        {
+                            "materialId": stage0.material_id,
+                            "locator": default_loc,
+                            "quote": excerpt[:80] or sc_title,
+                            "groundingType": "verbatim_source",
+                        }
+                    ],
+                }
+            )
+        normalized_children: list[dict[str, Any]] = []
+        edges_out: list[dict[str, Any]] = []
+        for idx, raw_n in enumerate(fallback_nodes[:6]):
+            norm = _normalize_sheet_node(
+                raw_n,
+                page_slug=page_id,
+                default_parent_id=pillar_id,
+                material_id=stage0.material_id,
+                default_locator=default_loc,
+                order_index=idx,
+                unit_count=stage0.unit_count,
+                archetype=archetype,
+                source_sizes=stage0.source_sizes,
+            )
+            normalized_children.append(norm)
+            edges_out.append(
+                {
+                    "id": f"e_{pillar_id}_{norm['id']}"[:64],
+                    "source": norm["parentId"] or pillar_id,
+                    "target": norm["id"],
+                    "kind": "brace_child",
+                }
+            )
+        return (
+            pillar_node,
+            normalized_children,
+            edges_out,
+            {"prompt_chars": 0, "completion_chars": 0, "empty": 1, "model_nodes": 0, "failed": 1},
+        )
+
     if store is not None:
         context_text = await asyncio.to_thread(_build_branch_context, stage0, b_span, 4800, store=store)
     else:
@@ -1758,7 +1814,6 @@ async def curate_single_branch(
     full_buffer: list[str] = []
     token_stats = {"prompt_chars": len(prompt), "completion_chars": 0}
 
-    budget = budget or GenerationBudget()
     failed = False
     branch_timeout = (
         BRANCH_STAGE_TIMEOUT_SECONDS
@@ -1777,7 +1832,7 @@ async def curate_single_branch(
                     _branch_curator_system_prompt(b_title, archetype=archetype),
                     llm_stream=llm_stream,
                     llm_complete=llm_complete,
-                    max_tokens=1800,
+                    max_tokens=4096,
                 ):
                     if cancel_event is not None and cancel_event.is_set():
                         raise asyncio.CancelledError()
@@ -2894,6 +2949,14 @@ async def extract_knowledge_sheet_deck(
     for p_idx, p_plan in enumerate(plan["pages"]):
         if cancel_event is not None and cancel_event.is_set():
             partial_aborted = True
+            break
+        if budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+            if (budget.is_overall_expired() or budget.calls >= budget.max_calls) and not budget.exhausted:
+                budget.failed(TimeoutError("Knowledge sheet generation budget exhausted"))
+            # Stop spawning remaining pages once budget is halted so large 300p books
+            # return a clean partial draft (or timeout error) promptly instead of empty stub pages.
+            remaining_branches = sum(len(rem["branches"]) for rem in plan["pages"][p_idx:])
+            empty_branches += remaining_branches
             break
 
         p_id = p_plan["pageId"]

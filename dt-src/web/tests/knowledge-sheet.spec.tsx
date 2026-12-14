@@ -2212,6 +2212,23 @@ describe("Lucern v1.2.6 P0-2A / P0-2B / P0-2C / P0-6 Regression Guards", () => {
       );
     });
 
+    // 2b) Branch delta advances the visible status strip badge past (0/N)
+    streamController.enqueue(
+      encoder.encode(
+        `event: branch_delta\ndata: ${JSON.stringify({
+          page_id: "pg_skel_303",
+          branch_id: "b1",
+          nodes: [],
+          edges: [],
+          status: "complete",
+          progress: { done: 2, total: 12 },
+        })}\n\n`,
+      ),
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-stream-stage-badge")).toHaveTextContent("生成中 (2/12)…");
+    });
+
     // 3) Partial timeout error with partial_deck_saved -> shows recoverable error AND loads partial deck
     streamController.enqueue(
       encoder.encode(

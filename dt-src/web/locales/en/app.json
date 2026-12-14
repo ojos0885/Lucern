@@ -8105,6 +8105,7 @@
   "knowledgeSheet.sourceRolesLabel": "Authority Sources:",
   "knowledgeSheet.stageCriticalCardsBtn": "Send Critical to Review Inbox ({{count}})",
   "knowledgeSheet.stagedCardsResult": "Staged {{created}} card(s) to Review Inbox ({{dedup}} deduplicated)",
+  "knowledgeSheet.streamFailedFallback": "Knowledge sheet generation was interrupted. Please retry.",
   "knowledgeSheet.streamingPlanned": "Planned {{pages}} page(s), generating content…",
   "knowledgeSheet.streamingPlanning": "Skeleton ready, planning layout…",
   "knowledgeSheet.streamingProgress": "Generating ({{done}}/{{total}})…",

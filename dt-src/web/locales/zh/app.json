@@ -8105,6 +8105,7 @@
   "knowledgeSheet.sourceRolesLabel": "权威来源：",
   "knowledgeSheet.stageCriticalCardsBtn": "高危枝转记忆闪卡 ({{count}})",
   "knowledgeSheet.stagedCardsResult": "已推送 {{created}} 张闪卡至复习收件箱（去重 {{dedup}}）",
+  "knowledgeSheet.streamFailedFallback": "知识挂图生成中断，请稍后重试。",
   "knowledgeSheet.streamingPlanned": "已规划 {{pages}} 页，正在生成内容…",
   "knowledgeSheet.streamingPlanning": "骨架已就绪，正在规划分页…",
   "knowledgeSheet.streamingProgress": "生成中 ({{done}}/{{total}})…",

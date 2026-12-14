@@ -275,12 +275,12 @@ class _InflightFlight:
         item = (event_name, payload)
         self.events.append(item)
         for q in list(self.subscribers):
-            await q.put(item)
+            q.put_nowait(item)
 
     async def finish(self) -> None:
         self.finished = True
         for q in list(self.subscribers):
-            await q.put(None)
+            q.put_nowait(None)
 
 
 _INFLIGHT: dict[tuple[str, ...], _InflightFlight] = {}
@@ -388,11 +388,26 @@ async def _run_flight(
                 )
     except Exception as exc:  # noqa: BLE001
         logger.warning("Knowledge sheet extraction failed for %s: %s", material_id, exc, exc_info=True)
+        zh = str(payload.language or "zh").lower().startswith("zh")
+        if isinstance(exc, TimeoutError):
+            err_code = "generation_timeout"
+            err_msg = str(exc).strip() or (
+                "提取教材目录或构建骨架超时，请稍后重试或按章节/页码范围分批生成。"
+                if zh
+                else "Knowledge sheet extraction timed out. Retry or narrow the chapter/page range."
+            )
+        else:
+            err_code = type(exc).__name__
+            err_msg = str(exc).strip() or (
+                "知识挂图生成失败，请稍后重试。"
+                if zh
+                else "Knowledge sheet generation failed. Please retry."
+            )
         await flight.publish(
             "error",
             {
-                "code": type(exc).__name__,
-                "message": str(exc),
+                "code": err_code,
+                "message": err_msg,
                 "recoverable": True,
                 "partial_deck_saved": partial_saved,
             },

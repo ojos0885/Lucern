@@ -758,6 +758,15 @@ export default function KnowledgeSheetWorkbench({
             onBranchDelta: (delta) => {
               if (!active()) return;
               setStreamProgress(delta.progress);
+              if (delta.progress && delta.progress.total > 0 && delta.progress.done > 0) {
+                setStreamStageLabel(
+                  t("knowledgeSheet.streamingProgress", {
+                    done: delta.progress.done,
+                    total: delta.progress.total,
+                    defaultValue: `生成中 (${delta.progress.done}/${delta.progress.total})…`,
+                  }),
+                );
+              }
               updateStreamedBase((prev) => {
                 if (!prev) return prev;
                 const pages = prev.pages.map((page) => {
@@ -815,7 +824,12 @@ export default function KnowledgeSheetWorkbench({
             },
             onError: errEvt => {
               if (!active()) return;
-              setError(errEvt.message);
+              setError(
+                errEvt.message?.trim() ||
+                  t("knowledgeSheet.streamFailedFallback", {
+                    defaultValue: "知识挂图生成中断，请稍后重试。",
+                  }),
+              );
               const savedId = errEvt.deck_id || latestDeckId;
               if (errEvt.partial_deck_saved && savedId) {
                 setRetryDeckId(savedId);

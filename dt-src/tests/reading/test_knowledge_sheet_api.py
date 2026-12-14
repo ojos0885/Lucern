@@ -864,3 +864,126 @@ async def test_cancel_event_interrupts_stage1_architect_promptly(reading_env) ->
     assert deck is None
     assert status == "cancelled"
     assert time.monotonic() - t0 < 1.0
+
+
+def test_stage0_timeout_emits_non_empty_localized_recoverable_error(reading_env, monkeypatch) -> None:
+    """When Stage 0 hits asyncio.timeout (empty TimeoutError()), SSE error carries a non-empty message."""
+    from deeptutor.reading import knowledge_sheet_extractor as extractor
+
+    client: TestClient = reading_env["client"]
+    mid: str = reading_env["material_id"]
+
+    monkeypatch.setattr(extractor, "STAGE0_PRECHECK_TIMEOUT_SECONDS", 0.05)
+
+    def slow_precheck(*args, **kwargs):
+        time.sleep(0.3)
+        raise AssertionError("should have timed out")
+
+    monkeypatch.setattr(extractor, "run_stage0_precheck", slow_precheck)
+
+    resp = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"force_rebuild": True, "language": "zh", "enable_figures": False},
+    )
+    assert resp.status_code == 200
+    events = _parse_sse_lines(resp.text)
+    err_events = [e[1] for e in events if e[0] == "error"]
+    assert err_events
+    err = err_events[-1]
+    assert err["code"] == "generation_timeout"
+    assert err["recoverable"] is True
+    assert isinstance(err["message"], str) and len(err["message"].strip()) > 0
+    assert len(ks_router._INFLIGHT) == 0
+
+
+def test_303_page_budget_halt_stops_remaining_pages_without_stub_bloat(reading_env, monkeypatch) -> None:
+    """Once consecutive branch timeouts halt the budget on page 1, later pages are skipped cleanly."""
+    from deeptutor.reading import knowledge_sheet_extractor as extractor
+
+    store: ReadingStore = reading_env["store"]
+    client: TestClient = reading_env["client"]
+    mid = _seed_303_page_textbook(reading_env)
+
+    monkeypatch.setattr(extractor, "BRANCH_STAGE_TIMEOUT_SECONDS", 0.08)
+    monkeypatch.setattr(extractor, "CONSECUTIVE_BRANCH_TIMEOUT_LIMIT", 2)
+
+    pages_read: set[int] = set()
+    orig_rev_read = store.revision_unit_text
+
+    def tracked_read(material_id: str, revision: int, locator: int) -> str:
+        if material_id == mid:
+            pages_read.add(locator)
+        return orig_rev_read(material_id, revision, locator)
+
+    monkeypatch.setattr(store, "revision_unit_text", tracked_read)
+
+    async def multi_page_arch(prompt: str, **kwargs) -> str:
+        return json.dumps(
+            {
+                "atlasSplit": True,
+                "pages": [
+                    {
+                        "pageId": "pg_p1",
+                        "title": "第一页 极限与导数",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [1, 60],
+                        "branches": [
+                            {"branchId": "b1", "title": "快枝极限", "pageSpan": [1, 10], "subConcepts": ["重要极限"]},
+                            {"branchId": "b2", "title": "慢枝导数", "pageSpan": [11, 20], "subConcepts": ["求导法则"]},
+                            {"branchId": "b3", "title": "慢枝微分", "pageSpan": [21, 30], "subConcepts": ["中值定理"]},
+                        ],
+                    },
+                    {
+                        "pageId": "pg_p2",
+                        "title": "第二页 级数与空间几何",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [200, 290],
+                        "branches": [
+                            {"branchId": "b4", "title": "未执行级数", "pageSpan": [220, 240], "subConcepts": ["级数收敛"]},
+                            {"branchId": "b5", "title": "未执行曲面积分", "pageSpan": [250, 270], "subConcepts": ["高斯公式"]},
+                        ],
+                    },
+                ],
+            }
+        )
+
+    async def mixed_stream(prompt: str, **kwargs):
+        if "快枝极限" in prompt:
+            yield json.dumps(
+                {
+                    "nodes": [
+                        {
+                            "id": "n_fast_lim",
+                            "tier": "concept",
+                            "title": "重要极限",
+                            "sourceAnchors": [
+                                {"materialId": mid, "locator": 1, "quote": "高等数学核心定理与推导", "groundingType": "verbatim_source"}
+                            ],
+                        }
+                    ],
+                    "edges": [],
+                },
+                ensure_ascii=False,
+            )
+        else:
+            await asyncio.sleep(2.0)
+            yield "{}"
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", multi_page_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", mixed_stream)
+
+    resp = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"force_rebuild": True, "enable_figures": False},
+    )
+    assert resp.status_code == 200
+    events = _parse_sse_lines(resp.text)
+    err = [e[1] for e in events if e[0] == "error"][-1]
+    assert err["partial_deck_saved"] is True
+    loaded = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{err['deck_id']}").json()
+    assert loaded["status"] == "partial"
+    # Page 2's page range [220..270] should not be needlessly scanned after budget halt on page 1.
+    page_ids = {p["pageId"] for p in loaded["deck"]["pages"]}
+    assert "pg_p2" not in page_ids
+    assert all(not (221 <= loc <= 239) for loc in pages_read)
+
