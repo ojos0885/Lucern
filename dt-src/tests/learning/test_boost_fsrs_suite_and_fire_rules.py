@@ -70,6 +70,7 @@ from deeptutor.services.practice.scheduler import (
     apply_easy_days_in_db,
     apply_fsrs_fuzz_load_balance,
     compute_fsrs_fuzz_range,
+    compute_sibling_due_range,
     disperse_sibling_group,
     disperse_siblings_in_db,
     find_max_min_gap_and_arrangement,
@@ -2677,6 +2678,264 @@ def test_plan_easy_days_schedule_deduplicates_card_ids() -> None:
     assert sum(plan2["before_per_day"].values()) == 3
     assert sum(plan2["after_per_day"].values()) == 3
     assert plan2["rescheduled_count"] == 3
+
+
+def test_scheduler_missing_due_at_identity_collisions_suspended_and_postpone_clamp() -> None:
+    """Regression: missing due_at must not compute Year-3995 ordinal timestamps; anonymous card
+    fallback indices and blank string entry_ids must never collide with explicit IDs; suspended
+    cards must be ignored by disperse_sibling_group; postpone break spread must never land in the past."""
+    base_dt = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)  # Monday
+    now_ts = base_dt.timestamp()
+    sat_due = (base_dt + timedelta(days=5)).timestamp()
+    last_rev = (base_dt - timedelta(days=15)).timestamp()
+
+    # 1. Missing due_at defaults cleanly to today_ord (no OSError / Year-3995)
+    today_ord = date(2026, 6, 1).toordinal()
+    due_rng, _, cur_ord = compute_sibling_due_range(
+        {"entry_id": 1, "stability": 20.0},
+        today_ord=today_ord,
+        zone=ZoneInfo("UTC"),
+    )
+    assert cur_ord == today_ord
+    assert due_rng[0] <= due_rng[1]
+
+    # 2. Explicit ID vs positional fallback_idx collision (both orders) + blank string entry_id
+    c_exp = {"entry_id": 1, "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0}
+    c_anon = {"due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0}
+    c_zero = {"entry_id": 0, "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0}
+    c_blank1 = {"entry_id": "", "card_id": "k1", "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0}
+    c_blank2 = {"entry_id": "   ", "card_id": "k2", "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0}
+
+    ed1 = plan_easy_days_schedule([c_exp, c_anon], easy_days_weights=[1, 1, 1, 1, 1, 0, 0], now=now_ts)
+    assert ed1["evaluated_count"] == 2 and len(ed1["assignments"]) == 2
+    ed2 = plan_easy_days_schedule([c_anon, c_zero], easy_days_weights=[1, 1, 1, 1, 1, 0, 0], now=now_ts)
+    assert ed2["evaluated_count"] == 2 and 0 in ed2["assignments"]
+    ed3 = plan_easy_days_schedule([c_blank1, c_blank2], easy_days_weights=[1, 1, 1, 1, 1, 0, 0], now=now_ts)
+    assert ed3["evaluated_count"] == 2 and set(ed3["assignments"].keys()) == {"k1", "k2"}
+
+    disp_mix = disperse_sibling_group([c_exp, c_anon], now=now_ts)
+    assert disp_mix["card_count"] == 2 and len(disp_mix["assignments"]) == 2
+    brk_mix = plan_schedule_break(
+        [c_exp, c_anon], break_days=2, spread_days=4, break_start_date=date(2026, 6, 6), now=now_ts
+    )
+    assert brk_mix["total_break_cards"] == 2 and brk_mix["migrated_count"] == 2
+
+    # 3. disperse_sibling_group ignores suspended cards
+    disp_susp = disperse_sibling_group(
+        [
+            {"entry_id": 1, "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0, "suspended": False},
+            {"entry_id": 2, "due_at": sat_due, "last_review_at": last_rev, "interval_days": 20.0, "stability": 20.0, "suspended": True},
+        ],
+        now=now_ts,
+    )
+    assert disp_susp["card_count"] == 1 and disp_susp["moved_count"] == 0 and disp_susp["assignments"] == {}
+
+    # 4. Postpone break clamps spread_start_date to today (never schedules into the past)
+    past_break_card = {
+        "entry_id": 1,
+        "due_at": (base_dt - timedelta(days=4)).timestamp(),
+        "last_review_at": (base_dt - timedelta(days=20)).timestamp(),
+        "interval_days": 16.0,
+        "stability": 16.0,
+    }
+    brk_post = plan_schedule_break(
+        [past_break_card],
+        break_days=2,
+        spread_days=7,
+        break_start_date=date(2026, 5, 27),
+        direction="postpone",
+        now=now_ts,
+    )
+    assert brk_post["spread_start_date"] == "2026-06-01"
+    assert brk_post["card_moves"][0]["new_due_date"] >= "2026-06-01"
+
+
+def test_ambient_acl_uppercase_sqlite_cog_leak_and_conflict_force_undo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression: enforce ambient assigned_reading_material_ids() across all DB entrypoints,
+    handle uppercase SQLite column names & whitespace-padded frozensets, block unbackfilled
+    cognitive_evidence_log leaks & fire_credit mutation, preserve edited NULL outcome_json,
+    and allow force=True undo recovery after conflicted force=False undo."""
+    base_dt = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
+    now_ts = base_dt.timestamp()
+    sat_due = (base_dt + timedelta(days=5)).timestamp()
+    last_rev = (base_dt - timedelta(days=15)).timestamp()
+
+    # 1. Uppercase SQLite columns + whitespace-padded frozenset + ambient learner ACL intersection
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE notebook_entries (ID INTEGER PRIMARY KEY, MATERIAL_ID TEXT)")
+    conn.execute(
+        "CREATE TABLE practice_review_state ("
+        "ENTRY_ID INTEGER PRIMARY KEY, DUE_AT REAL, INTERVAL_DAYS REAL, STABILITY REAL, "
+        "DIFFICULTY REAL, CARD_STATE TEXT, REVIEW_COUNT INTEGER, LAST_REVIEW_AT REAL, VERSION INTEGER)"
+    )
+    conn.execute(
+        "CREATE TABLE practice_review_events ("
+        "REQUEST_ID TEXT PRIMARY KEY, ENTRY_ID INTEGER, RATING TEXT, REVIEWED_AT REAL, "
+        "OUTCOME_JSON TEXT, HINT_LEVEL_USED INTEGER, ANSWER_REVEALED INTEGER, UNDONE_AT REAL, IS_CRAM INTEGER)"
+    )
+    conn.execute("INSERT INTO notebook_entries VALUES (1, 'mat_A'), (2, 'mat_B')")
+    conn.execute("INSERT INTO practice_review_state VALUES (1, ?, 20, 20, 5, 'review', 2, ?, 1)", (sat_due, last_rev))
+    conn.execute("INSERT INTO practice_review_state VALUES (2, ?, 20, 20, 5, 'review', 2, ?, 1)", (sat_due, last_rev))
+    conn.execute("INSERT INTO practice_review_events VALUES ('ra', 1, 'hard', ?, '{\"correct\": false}', 0, 0, NULL, 0)", (now_ts - DAY,))
+    conn.execute("INSERT INTO practice_review_events VALUES ('rb', 2, 'hard', ?, '{\"correct\": false}', 0, 0, NULL, 0)", (now_ts - DAY,))
+
+    # Direct call with uppercase schema + whitespace-padded frozenset
+    ed_uc = apply_easy_days_in_db(
+        conn,
+        easy_days_weights=[1, 1, 1, 1, 1, 0, 0],
+        now=now_ts,
+        dry_run=True,
+        allowed_material_ids=frozenset({" mat_A "}),
+    )
+    assert ed_uc["evaluated_count"] == 1
+
+    # Ambient learner policy restricts to mat_A even when caller omits or widens allowed_material_ids
+    monkeypatch.setattr(
+        "deeptutor.multi_user.learning_access.assigned_reading_material_ids",
+        lambda: {"mat_A"},
+    )
+    assert apply_easy_days_in_db(conn, easy_days_weights=[1, 1, 1, 1, 1, 0, 0], now=now_ts, dry_run=True)["evaluated_count"] == 1
+    assert apply_easy_days_in_db(
+        conn, easy_days_weights=[1, 1, 1, 1, 1, 0, 0], now=now_ts, dry_run=True, allowed_material_ids={"mat_A", "mat_B"}
+    )["evaluated_count"] == 1
+    assert disperse_siblings_in_db(conn, now=now_ts, sibling_groups={"g": [1, 2]}, dry_run=True)["cards_evaluated"] == 0
+    assert schedule_break_in_db(
+        conn, break_days=2, spread_days=4, break_start_date=date(2026, 6, 6), now=now_ts, dry_run=True
+    )["total_break_cards"] == 1
+    assert detect_hard_misuse_drift(conn, min_reviews=1)["total_reviews"] == 1
+    assert remedy_hard_misuse_range(conn, start_ts=now_ts - 2 * DAY, end_ts=now_ts, dry_run=True)["affected_event_count"] == 1
+    monkeypatch.undo()
+    conn.close()
+
+    # 2. cognitive_evidence_log: unbackfilled material_id="" denied via notebook_entries,
+    #    trimmed material_id matched, orphan entry_id denied, fire_credit skipped
+    conn_cog = sqlite3.connect(":memory:")
+    conn_cog.execute("CREATE TABLE notebook_entries (id INTEGER PRIMARY KEY, material_id TEXT)")
+    conn_cog.execute("INSERT INTO notebook_entries VALUES (1, ''), (2, 'mat_B'), (3, 'mat_A')")
+    conn_cog.execute(
+        "CREATE TABLE cognitive_evidence_log ("
+        "event_id TEXT PRIMARY KEY, entry_id INTEGER, material_id TEXT, event_kind TEXT, "
+        "fsrs_rating INTEGER, is_correct INTEGER, observed_at REAL, voided_at REAL)"
+    )
+    conn_cog.execute("INSERT INTO cognitive_evidence_log VALUES ('e_denied', 2, '', 'fsrs_review', 2, 1, ?, NULL)", (now_ts - DAY,))
+    conn_cog.execute("INSERT INTO cognitive_evidence_log VALUES ('e_personal', 1, '', 'fsrs_review', 2, 1, ?, NULL)", (now_ts - DAY,))
+    conn_cog.execute("INSERT INTO cognitive_evidence_log VALUES ('e_trim', 3, ' mat_A ', 'fsrs_review', 2, 1, ?, NULL)", (now_ts - DAY,))
+    conn_cog.execute("INSERT INTO cognitive_evidence_log VALUES ('e_fire', 3, 'mat_A', 'fire_credit', 2, 1, ?, NULL)", (now_ts - DAY,))
+    conn_cog.execute("INSERT INTO cognitive_evidence_log VALUES ('e_orphan', 999, '', 'fsrs_review', 2, 1, ?, NULL)", (now_ts - DAY,))
+    assert detect_hard_misuse_drift(conn_cog, min_reviews=1, allowed_material_ids={"mat_A"})["total_reviews"] == 2
+    rm_cog = remedy_hard_misuse_range(conn_cog, start_ts=now_ts - 2 * DAY, end_ts=now_ts, allowed_material_ids={"mat_A"})
+    assert rm_cog["affected_cognition_count"] == 2
+    assert conn_cog.execute("SELECT fsrs_rating FROM cognitive_evidence_log WHERE event_id = 'e_denied'").fetchone()[0] == 2
+    assert conn_cog.execute("SELECT fsrs_rating FROM cognitive_evidence_log WHERE event_id = 'e_fire'").fetchone()[0] == 2
+    assert conn_cog.execute("SELECT fsrs_rating FROM cognitive_evidence_log WHERE event_id = 'e_orphan'").fetchone()[0] == 2
+    conn_cog.close()
+
+    # 3. undo_hard_misuse_remedy: NULL outcome_json edit conflict + force=True recovery (full & partial)
+    conn_u = sqlite3.connect(":memory:")
+    conn_u.execute(
+        "CREATE TABLE practice_review_events ("
+        "request_id TEXT PRIMARY KEY, entry_id INTEGER, rating TEXT, reviewed_at REAL, "
+        "outcome_json TEXT, undone_at REAL, is_cram INTEGER)"
+    )
+    conn_u.execute("INSERT INTO practice_review_events VALUES ('r1', 1, 'hard', ?, NULL, NULL, 0)", (now_ts - DAY,))
+    b1 = remedy_hard_misuse_range(conn_u, start_ts=now_ts - 2 * DAY, end_ts=now_ts)
+    conn_u.execute("UPDATE practice_review_events SET outcome_json = '{\"edited\":true}' WHERE request_id = 'r1'")
+    u_safe = undo_hard_misuse_remedy(conn_u, b1["batch_id"], force=False)
+    assert u_safe["restored_event_count"] == 0 and u_safe["skipped_conflict_count"] == 1
+    assert u_safe["undone_at"] is None
+    assert conn_u.execute("SELECT rating, outcome_json FROM practice_review_events WHERE request_id = 'r1'").fetchone() == (
+        "again",
+        '{"edited":true}',
+    )
+    u_force = undo_hard_misuse_remedy(conn_u, b1["batch_id"], force=True)
+    assert u_force["already_undone"] is False and u_force["restored_event_count"] == 1 and u_force["undone_at"] is not None
+    assert conn_u.execute("SELECT rating, outcome_json FROM practice_review_events WHERE request_id = 'r1'").fetchone() == ("hard", None)
+    assert undo_hard_misuse_remedy(conn_u, b1["batch_id"], force=True)["already_undone"] is True
+
+    # Partial conflict: force=True restores ONLY the previously skipped row
+    conn_u.execute("INSERT INTO practice_review_events VALUES ('r2', 1, 'hard', ?, '{}', NULL, 0)", (now_ts - DAY,))
+    b2 = remedy_hard_misuse_range(conn_u, start_ts=now_ts - 2 * DAY, end_ts=now_ts)
+    conn_u.execute("UPDATE practice_review_events SET rating = 'good' WHERE request_id = 'r2'")
+    u_part = undo_hard_misuse_remedy(conn_u, b2["batch_id"], force=False)
+    assert u_part["restored_event_count"] == 1 and u_part["skipped_conflict_count"] == 1
+    conn_u.execute("UPDATE practice_review_events SET rating = 'easy' WHERE request_id = 'r1'")
+    u_part_force = undo_hard_misuse_remedy(conn_u, b2["batch_id"], force=True)
+    assert u_part_force["already_undone"] is False and u_part_force["restored_event_count"] == 1
+    assert conn_u.execute("SELECT rating FROM practice_review_events WHERE request_id = 'r1'").fetchone()[0] == "easy"
+    assert conn_u.execute("SELECT rating FROM practice_review_events WHERE request_id = 'r2'").fetchone()[0] == "hard"
+    assert undo_hard_misuse_remedy(conn_u, b2["batch_id"], force=True)["already_undone"] is True
+    conn_u.close()
+
+
+def test_fire_warning_revocation_ignores_penalties_superseded_by_explicit_pass() -> None:
+    """Regression: revoking a recent FIRe penalty after an earlier explicit pass must clear
+    the amber decay warning instead of keeping it alive via pre-pass historical penalties."""
+    now_ts = 1_760_000_000.0
+    prog = LearningProgress(book_id="b_warn_pass", book_title="WarnPass")
+    prog.review_decay_warnings["kp_hi"] = 1
+    prog.learning_evidence = [
+        LearningEvidence(
+            evidence_id="p_old",
+            question_id="q_old",
+            knowledge_point_id="kp_hi",
+            timestamp=now_ts - 10 * DAY,
+            source="fire_implicit",
+            assessment_type="review",
+            result="incorrect",
+            quality=0.0,
+            fire_source_question_id="q_old",
+            fire_source_kp_id="kp_lo",
+            fire_gamma=-0.22,
+            fire_hop=1,
+            visual_context={"fire_direction": "penalty_trickle_up", "raised_decay_warning": True},
+        ),
+        LearningEvidence(
+            evidence_id="exp_pass",
+            question_id="q_pass",
+            knowledge_point_id="kp_hi",
+            timestamp=now_ts - 5 * DAY,
+            source="quiz",
+            assessment_type="review",
+            result="correct",
+            quality=0.9,
+        ),
+        LearningEvidence(
+            evidence_id="p_new",
+            question_id="q_new",
+            knowledge_point_id="kp_hi",
+            timestamp=now_ts - DAY,
+            source="fire_implicit",
+            assessment_type="review",
+            result="incorrect",
+            quality=0.0,
+            fire_source_question_id="q_new",
+            fire_source_kp_id="kp_lo",
+            fire_gamma=-0.22,
+            fire_hop=1,
+            visual_context={"fire_direction": "penalty_trickle_up", "raised_decay_warning": True},
+        ),
+    ]
+    _revoke_fire_evidence_for_question(prog, "q_new")
+    assert "kp_hi" not in prog.review_decay_warnings
+
+    # Non-finite difficulty explicitly blocked by circuit breaker
+    sched = FSRSScheduler()
+    st_nan = RepetitionState(
+        stability=10.0,
+        difficulty=0.3,
+        review_count=2,
+        last_review_at=now_ts - DAY,
+        next_review_at=now_ts + 9 * DAY,
+    )
+    st_nan.difficulty = float("nan")
+    assert should_block_fire_implicit_credit(st_nan, prog, "kp_hi", sched, now=now_ts) == (
+        True,
+        "high_difficulty_circuit_breaker",
+        0.0,
+    )
+
 
 
 

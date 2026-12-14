@@ -57,6 +57,26 @@ _WEIGHT_CACHE: dict[str, tuple[float, tuple[int, int], tuple[float, ...] | None]
 _PROFILE_META_CACHE: dict[str, tuple[float, tuple[int, int], dict[str, Any]]] = {}
 
 
+def _resolve_effective_allowed_materials(
+    allowed_material_ids: set[str] | frozenset[str] | None,
+) -> set[str] | None:
+    """Intersect an explicit material allowlist with the active learner's assigned materials."""
+    from deeptutor.multi_user.learning_access import assigned_reading_material_ids
+
+    norm_caller = (
+        {str(m).strip() for m in allowed_material_ids if str(m or "").strip()}
+        if allowed_material_ids is not None
+        else None
+    )
+    assigned = assigned_reading_material_ids()
+    if assigned is None:
+        return norm_caller
+    norm_assigned = {str(m).strip() for m in assigned if str(m or "").strip()}
+    if norm_caller is None:
+        return norm_assigned
+    return norm_assigned.intersection(norm_caller)
+
+
 def _notebook_entry_acl_clause(
     nb_cols: set[str],
     allowed_material_ids: set[str] | frozenset[str] | None,
@@ -75,25 +95,85 @@ def _notebook_entry_acl_clause(
         return "", []
     if alias and (not alias.isascii() or not alias.isidentifier()):
         raise ValueError("Expected a simple SQL table alias")
+    cols_l = {str(c).lower() for c in nb_cols}
+    norm_allowed = {str(m).strip() for m in allowed_material_ids if str(m or "").strip()}
     prefix = " AND " if leading_and else ""
-    if "id" not in nb_cols or "material_id" not in nb_cols:
+    if "id" not in cols_l or "material_id" not in cols_l:
         return f"{prefix}1=0", []
-    if "origin_type" in nb_cols and "origin_ref" in nb_cols:
+    if "origin_type" in cols_l and "origin_ref" in cols_l:
         from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
 
         return notebook_entry_acl_sql(
-            allowed_material_ids, alias=alias, leading_and=leading_and
+            norm_allowed, alias=alias, leading_and=leading_and
         )
     p = f"{alias}." if alias else ""
     eff = f"TRIM(COALESCE({p}material_id, ''))"
     id_guard = f"{p}id IS NOT NULL AND "
-    if allowed_material_ids:
-        ph = ",".join("?" for _ in allowed_material_ids)
+    if norm_allowed:
+        ph = ",".join("?" for _ in norm_allowed)
         return (
             f"{prefix}{id_guard}({eff} = '' OR {eff} IN ({ph}))",
-            sorted(allowed_material_ids),
+            sorted(norm_allowed),
         )
     return f"{prefix}{id_guard}{eff} = ''", []
+
+
+def _cognitive_evidence_acl_join_and_clause(
+    conn: sqlite3.Connection,
+    cog_cols: set[str],
+    allowed_material_ids: set[str] | frozenset[str] | None,
+    *,
+    alias: str = "c",
+) -> tuple[str, str, list[Any]]:
+    """Build a fail-closed, schema-adaptive JOIN + ACL predicate for ``cognitive_evidence_log``."""
+    if allowed_material_ids is None:
+        return "", "", []
+    if alias and (not alias.isascii() or not alias.isidentifier()):
+        raise ValueError("Expected a simple SQL table alias")
+    cols_l = {str(c).lower() for c in cog_cols}
+    if "material_id" not in cols_l:
+        return "", "1=0", []
+    norm_allowed = {str(m).strip() for m in allowed_material_ids if str(m or "").strip()}
+    p = f"{alias}." if alias else ""
+    c_mat = f"TRIM(COALESCE({p}material_id, ''))"
+    params: list[Any] = []
+
+    if norm_allowed:
+        ph = ",".join("?" for _ in norm_allowed)
+        direct_ok = f"({c_mat} != '' AND {c_mat} IN ({ph}))"
+        params.extend(sorted(norm_allowed))
+    else:
+        direct_ok = "0=1"
+
+    if "entry_id" not in cols_l:
+        return "", f"({c_mat} = '' OR {direct_ok})", params
+
+    has_nb = (
+        conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
+        ).fetchone()
+        is not None
+    )
+    if has_nb:
+        nb_cols = {
+            str(r[1]).lower()
+            for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+        }
+        if "id" in nb_cols and "material_id" in nb_cols:
+            nb_acl_sql, nb_acl_params = _notebook_entry_acl_clause(
+                nb_cols, norm_allowed, alias="n", leading_and=False
+            )
+            join_sql = f" LEFT JOIN notebook_entries n ON n.id = {p}entry_id"
+            params.extend(nb_acl_params)
+            clause = (
+                f"({direct_ok} "
+                f"OR ({c_mat} = '' AND {p}entry_id IS NULL) "
+                f"OR ({c_mat} = '' AND {p}entry_id IS NOT NULL AND ({nb_acl_sql})))"
+            )
+            return join_sql, clause, params
+
+    clause = f"({direct_ok} OR ({c_mat} = '' AND {p}entry_id IS NULL))"
+    return "", clause, params
 
 
 def ensure_personalized_fsrs_table(conn: sqlite3.Connection) -> None:
@@ -230,7 +310,8 @@ def _extract_clean_sequences_by_key(
     )
     if allowed_material_ids is not None and has_nb:
         nb_cols = {
-            str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+            str(r[1]).lower()
+            for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
         }
         if "id" not in nb_cols or "material_id" not in nb_cols:
             return ({}, 0)
@@ -1553,7 +1634,7 @@ def detect_hard_misuse_drift(
     start_ts: float | None = None,
     end_ts: float | None = None,
     min_reviews: int = MIN_REVIEWS_FOR_HARD_DRIFT,
-    allowed_material_ids: set[str] | None = None,
+    allowed_material_ids: set[str] | frozenset[str] | None = None,
     weights: Sequence[float] | None = None,
 ) -> dict[str, Any]:
     """Inspect local review history for habitual ``Again -> Hard`` misuse drift."""
@@ -1563,6 +1644,8 @@ def detect_hard_misuse_drift(
         end_ts = validate_review_time(end_ts)
     if start_ts is not None and end_ts is not None and start_ts > end_ts:
         raise ValueError("start_ts must be <= end_ts")
+
+    eff_allowed = _resolve_effective_allowed_materials(allowed_material_ids)
 
     if not isinstance(db_path_or_conn, sqlite3.Connection) and not Path(db_path_or_conn).exists():
         return analyze_hard_misuse_events([], min_reviews=min_reviews, fitted_weights=weights)
@@ -1574,7 +1657,8 @@ def detect_hard_misuse_drift(
         ).fetchone()
         if has_ev:
             ev_cols = {
-                str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
+                str(r[1]).lower()
+                for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
             }
             has_nb = (
                 conn.execute(
@@ -1596,15 +1680,15 @@ def detect_hard_misuse_drift(
                 params.append(end_ts)
 
             join_sql = ""
-            if allowed_material_ids is not None:
+            if eff_allowed is not None:
                 if has_nb:
                     nb_cols = {
-                        str(r[1])
+                        str(r[1]).lower()
                         for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
                     }
                     if "id" in nb_cols and "material_id" in nb_cols:
                         acl_sql, acl_params = _notebook_entry_acl_clause(
-                            nb_cols, allowed_material_ids, alias="n", leading_and=False
+                            nb_cols, eff_allowed, alias="n", leading_and=False
                         )
                         join_sql = " LEFT JOIN notebook_entries n ON n.id = e.entry_id"
                         if acl_sql:
@@ -1645,37 +1729,39 @@ def detect_hard_misuse_drift(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='cognitive_evidence_log'"
         ).fetchone():
             cog_cols = {
-                str(r[1])
+                str(r[1]).lower()
                 for r in conn.execute("PRAGMA table_info(cognitive_evidence_log)").fetchall()
             }
             if {"fsrs_rating", "observed_at"}.issubset(cog_cols):
-                where_parts = ["fsrs_rating IN (1, 2, 3, 4)"]
+                where_parts = ["c.fsrs_rating IN (1, 2, 3, 4)"]
                 params = []
                 if "voided_at" in cog_cols:
-                    where_parts.append("voided_at IS NULL")
+                    where_parts.append("c.voided_at IS NULL")
+                if "event_kind" in cog_cols:
+                    where_parts.append(
+                        "COALESCE(c.event_kind, '') NOT IN ('undo_reversal', 'learner_override', 'qualitative_rubric', 'fire_credit')"
+                    )
                 if start_ts is not None:
-                    where_parts.append("observed_at >= ?")
+                    where_parts.append("c.observed_at >= ?")
                     params.append(start_ts)
                 if end_ts is not None:
-                    where_parts.append("observed_at <= ?")
+                    where_parts.append("c.observed_at <= ?")
                     params.append(end_ts)
-                if allowed_material_ids is not None:
-                    if "material_id" in cog_cols:
-                        permitted = json.dumps(sorted(allowed_material_ids))
-                        where_parts.append(
-                            "(COALESCE(material_id, '') = '' OR material_id IN (SELECT value FROM json_each(?)))"
-                        )
-                        params.append(permitted)
-                    else:
-                        where_parts.append("1=0")
-                sel_entry = "entry_id" if "entry_id" in cog_cols else "NULL AS entry_id"
-                sel_corr = "is_correct" if "is_correct" in cog_cols else "NULL AS is_correct"
-                sel_hint = "hint_level" if "hint_level" in cog_cols else "0 AS hint_level"
-                sel_rev = "answer_revealed" if "answer_revealed" in cog_cols else "0 AS answer_revealed"
+                cog_join_sql, cog_acl_sql, cog_acl_params = _cognitive_evidence_acl_join_and_clause(
+                    conn, cog_cols, eff_allowed, alias="c"
+                )
+                if cog_acl_sql:
+                    where_parts.append(cog_acl_sql)
+                    params.extend(cog_acl_params)
+                sel_entry = "c.entry_id" if "entry_id" in cog_cols else "NULL AS entry_id"
+                sel_corr = "c.is_correct" if "is_correct" in cog_cols else "NULL AS is_correct"
+                sel_hint = "c.hint_level" if "hint_level" in cog_cols else "0 AS hint_level"
+                sel_rev = "c.answer_revealed" if "answer_revealed" in cog_cols else "0 AS answer_revealed"
                 rows = conn.execute(
-                    f"SELECT {sel_entry}, fsrs_rating, observed_at, {sel_corr}, {sel_hint}, {sel_rev} "
-                    f"FROM cognitive_evidence_log WHERE {' AND '.join(where_parts)} "
-                    f"ORDER BY observed_at ASC",  # nosec B608 - fixed schema checks
+                    f"SELECT {sel_entry}, c.fsrs_rating, c.observed_at, {sel_corr}, {sel_hint}, {sel_rev} "
+                    f"FROM cognitive_evidence_log c {cog_join_sql} "
+                    f"WHERE {' AND '.join(where_parts)} "
+                    f"ORDER BY c.observed_at ASC",  # nosec B608 - fixed schema checks
                     tuple(params),
                 ).fetchall()
                 for row in rows:
@@ -1734,7 +1820,7 @@ def remedy_hard_misuse_range(
     note: str = "",
     dry_run: bool = False,
     now: float | None = None,
-    allowed_material_ids: set[str] | None = None,
+    allowed_material_ids: set[str] | frozenset[str] | None = None,
     export_log_path: Path | None = None,
 ) -> dict[str, Any]:
     """Reversibly relabel historical ``Hard -> Again`` reviews in ``[start_ts, end_ts]``.
@@ -1750,6 +1836,7 @@ def remedy_hard_misuse_range(
     moment = time.time() if now is None else validate_review_time(now)
     batch_id = f"remedy_{uuid.uuid4().hex[:12]}"
     clean_note = str(note or "").strip()[:240]
+    eff_allowed = _resolve_effective_allowed_materials(allowed_material_ids)
 
     if not isinstance(db_path_or_conn, sqlite3.Connection) and not Path(db_path_or_conn).exists():
         return {
@@ -1775,6 +1862,7 @@ def remedy_hard_misuse_range(
 
             ev_rows: list[dict[str, Any]] = []
             ev_key_col = "rowid"
+            ev_cols: set[str] = set()
             has_ev = (
                 conn.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_events'"
@@ -1783,7 +1871,8 @@ def remedy_hard_misuse_range(
             )
             if has_ev:
                 ev_cols = {
-                    str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
+                    str(r[1]).lower()
+                    for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
                 }
                 ev_key_col = "request_id" if "request_id" in ev_cols else "rowid"
                 has_nb = (
@@ -1803,15 +1892,15 @@ def remedy_hard_misuse_range(
                 if "is_cram" in ev_cols:
                     where_parts.append("COALESCE(e.is_cram, 0) = 0")
                 join_sql = ""
-                if allowed_material_ids is not None:
+                if eff_allowed is not None:
                     if has_nb:
                         nb_cols = {
-                            str(r[1])
+                            str(r[1]).lower()
                             for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
                         }
                         if "id" in nb_cols and "material_id" in nb_cols:
                             acl_sql, acl_params = _notebook_entry_acl_clause(
-                                nb_cols, allowed_material_ids, alias="n", leading_and=False
+                                nb_cols, eff_allowed, alias="n", leading_and=False
                             )
                             join_sql = " LEFT JOIN notebook_entries n ON n.id = e.entry_id"
                             if acl_sql:
@@ -1830,9 +1919,10 @@ def remedy_hard_misuse_range(
                     f"ORDER BY e.reviewed_at ASC, e.rowid ASC",  # nosec B608 - fixed schema checks
                     tuple(params),
                 ).fetchall()
-                ev_rows = [dict(r) for r in raw_ev]
+                ev_rows = [{str(k).lower(): r[k] for k in r.keys()} for r in raw_ev]
 
             cog_rows: list[dict[str, Any]] = []
+            cog_cols: set[str] = set()
             has_cog = (
                 conn.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='cognitive_evidence_log'"
@@ -1841,35 +1931,38 @@ def remedy_hard_misuse_range(
             )
             if has_cog:
                 cog_cols = {
-                    str(r[1]) for r in conn.execute("PRAGMA table_info(cognitive_evidence_log)").fetchall()
+                    str(r[1]).lower()
+                    for r in conn.execute("PRAGMA table_info(cognitive_evidence_log)").fetchall()
                 }
                 if {"event_id", "fsrs_rating", "observed_at"}.issubset(cog_cols):
                     cog_where = [
-                        "fsrs_rating = 2",
-                        "observed_at >= ?",
-                        "observed_at <= ?",
+                        "c.fsrs_rating = 2",
+                        "c.observed_at >= ?",
+                        "c.observed_at <= ?",
                     ]
                     cog_params: list[Any] = [t_start, t_end]
                     if "voided_at" in cog_cols:
-                        cog_where.append("voided_at IS NULL")
-                    if allowed_material_ids is not None:
-                        if "material_id" in cog_cols:
-                            permitted = json.dumps(sorted(allowed_material_ids))
-                            cog_where.append(
-                                "(COALESCE(material_id, '') = '' OR material_id IN (SELECT value FROM json_each(?)))"
-                            )
-                            cog_params.append(permitted)
-                        else:
-                            cog_where.append("1=0")
-                    sel_entry = "entry_id" if "entry_id" in cog_cols else "NULL AS entry_id"
-                    sel_corr = "is_correct" if "is_correct" in cog_cols else "NULL AS is_correct"
+                        cog_where.append("c.voided_at IS NULL")
+                    if "event_kind" in cog_cols:
+                        cog_where.append(
+                            "COALESCE(c.event_kind, '') NOT IN ('undo_reversal', 'learner_override', 'qualitative_rubric', 'fire_credit')"
+                        )
+                    cog_join_sql, cog_acl_sql, cog_acl_params = _cognitive_evidence_acl_join_and_clause(
+                        conn, cog_cols, eff_allowed, alias="c"
+                    )
+                    if cog_acl_sql:
+                        cog_where.append(cog_acl_sql)
+                        cog_params.extend(cog_acl_params)
+                    sel_entry = "c.entry_id" if "entry_id" in cog_cols else "NULL AS entry_id"
+                    sel_corr = "c.is_correct" if "is_correct" in cog_cols else "NULL AS is_correct"
                     raw_cog = conn.execute(
-                        f"SELECT event_id AS _row_key, {sel_entry}, fsrs_rating, {sel_corr}, observed_at "
-                        f"FROM cognitive_evidence_log WHERE {' AND '.join(cog_where)} "
-                        f"ORDER BY observed_at ASC",  # nosec B608
+                        f"SELECT c.event_id AS _row_key, {sel_entry}, c.fsrs_rating, {sel_corr}, c.observed_at "
+                        f"FROM cognitive_evidence_log c {cog_join_sql} "
+                        f"WHERE {' AND '.join(cog_where)} "
+                        f"ORDER BY c.observed_at ASC",  # nosec B608
                         tuple(cog_params),
                     ).fetchall()
-                    cog_rows = [dict(r) for r in raw_cog]
+                    cog_rows = [{str(k).lower(): r[k] for k in r.keys()} for r in raw_cog]
 
             affected_entries = sorted(
                 {
@@ -1937,10 +2030,7 @@ def remedy_hard_misuse_range(
                 ),
             )
 
-            has_ev_outcome = has_ev and (
-                "outcome_json"
-                in {str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()}
-            )
+            has_ev_outcome = has_ev and ("outcome_json" in ev_cols)
             for row in ev_rows:
                 raw_rkey = row["_row_key"]
                 if ev_key_col == "request_id" and (raw_rkey is None or str(raw_rkey) == ""):
@@ -1995,10 +2085,7 @@ def remedy_hard_misuse_range(
                     }
                 )
 
-            has_cog_correct = has_cog and (
-                "is_correct"
-                in {str(r[1]) for r in conn.execute("PRAGMA table_info(cognitive_evidence_log)").fetchall()}
-            )
+            has_cog_correct = has_cog and ("is_correct" in cog_cols)
             for row in cog_rows:
                 rkey = str(row["_row_key"])
                 prev_fr = int(row["fsrs_rating"])
@@ -2157,17 +2244,30 @@ def undo_hard_misuse_remedy(
                 }
 
             resolved_batch_id = str(batch_row["batch_id"])
+            try:
+                batch_meta = json.loads(batch_row["snapshot_meta_json"] or "{}")
+            except (TypeError, ValueError):
+                batch_meta = {}
+            if not isinstance(batch_meta, dict):
+                batch_meta = {}
+            pending_conflict_keys = {
+                str(k) for k in (batch_meta.get("conflicted_keys") or []) if str(k)
+            }
+            forced_conflict_only = False
             if batch_row["undone_at"] is not None:
-                if own_tx:
-                    conn.rollback()
-                return {
-                    "ok": True,
-                    "already_undone": True,
-                    "batch_id": resolved_batch_id,
-                    "undone_at": float(batch_row["undone_at"]),
-                    "restored_event_count": 0,
-                    "restored_cognition_count": 0,
-                }
+                if force and batch_id is not None and pending_conflict_keys:
+                    forced_conflict_only = True
+                else:
+                    if own_tx:
+                        conn.rollback()
+                    return {
+                        "ok": True,
+                        "already_undone": True,
+                        "batch_id": resolved_batch_id,
+                        "undone_at": float(batch_row["undone_at"]),
+                        "restored_event_count": 0,
+                        "restored_cognition_count": 0,
+                    }
 
             items = conn.execute(
                 """
@@ -2179,14 +2279,20 @@ def undo_hard_misuse_remedy(
             ).fetchall()
 
             ev_cols = (
-                {str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()}
+                {
+                    str(r[1]).lower()
+                    for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
+                }
                 if conn.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_events'"
                 ).fetchone()
                 else set()
             )
             cog_cols = (
-                {str(r[1]) for r in conn.execute("PRAGMA table_info(cognitive_evidence_log)").fetchall()}
+                {
+                    str(r[1]).lower()
+                    for r in conn.execute("PRAGMA table_info(cognitive_evidence_log)").fetchall()
+                }
                 if conn.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='cognitive_evidence_log'"
                 ).fetchone()
@@ -2201,6 +2307,9 @@ def undo_hard_misuse_remedy(
                 tbl = str(item["table_name"])
                 key_col = str(item["row_key_col"])
                 raw_key = item["row_key"]
+                item_conflict_key = f"{tbl}:{raw_key}"
+                if forced_conflict_only and item_conflict_key not in pending_conflict_keys:
+                    continue
                 key_val: Any = int(raw_key) if key_col == "rowid" else str(raw_key)
                 if tbl == "practice_review_events" and ev_cols:
                     if key_col not in {"request_id", "rowid"}:
@@ -2217,7 +2326,7 @@ def undo_hard_misuse_remedy(
                         ).fetchone()
                         if cur_row is None:
                             continue
-                        cur_dict = dict(cur_row)
+                        cur_dict = {str(k).lower(): cur_row[k] for k in cur_row.keys()}
                         if (
                             ("undone_at" in ev_cols and cur_dict.get("undone_at") is not None)
                             or (
@@ -2227,12 +2336,11 @@ def undo_hard_misuse_remedy(
                             )
                             or (
                                 "outcome_json" in ev_cols
-                                and item["new_outcome_json"] is not None
                                 and cur_dict.get("outcome_json") != item["new_outcome_json"]
                             )
                         ):
                             skipped_conflicts += 1
-                            conflicted_keys.append(f"{tbl}:{raw_key}")
+                            conflicted_keys.append(item_conflict_key)
                             continue
                     if "outcome_json" in ev_cols:
                         cur = conn.execute(
@@ -2259,7 +2367,7 @@ def undo_hard_misuse_remedy(
                         ).fetchone()
                         if cur_crow is None:
                             continue
-                        cur_cdict = dict(cur_crow)
+                        cur_cdict = {str(k).lower(): cur_crow[k] for k in cur_crow.keys()}
                         if (
                             ("voided_at" in cog_cols and cur_cdict.get("voided_at") is not None)
                             or (
@@ -2268,12 +2376,11 @@ def undo_hard_misuse_remedy(
                             )
                             or (
                                 "is_correct" in cog_cols
-                                and item["new_is_correct"] is not None
                                 and cur_cdict.get("is_correct") != item["new_is_correct"]
                             )
                         ):
                             skipped_conflicts += 1
-                            conflicted_keys.append(f"{tbl}:{raw_key}")
+                            conflicted_keys.append(item_conflict_key)
                             continue
                     if "is_correct" in cog_cols:
                         cur = conn.execute(
@@ -2288,10 +2395,31 @@ def undo_hard_misuse_remedy(
                     if cur.rowcount == 1:
                         restored_cog += 1
 
-            conn.execute(
-                "UPDATE practice_fsrs_remedy_batches SET undone_at = ? WHERE batch_id = ?",
-                (moment, resolved_batch_id),
-            )
+            updated_meta = dict(batch_meta)
+            if conflicted_keys:
+                updated_meta["conflicted_keys"] = conflicted_keys
+            else:
+                updated_meta.pop("conflicted_keys", None)
+            meta_json = json.dumps(updated_meta, ensure_ascii=False)
+
+            if skipped_conflicts > 0 and (restored_events + restored_cog) == 0 and not forced_conflict_only:
+                # Nothing was restored because every item conflicted: keep batch active so
+                # a subsequent `force=True` call can override safely.
+                undone_ts_out: float | None = None
+                conn.execute(
+                    "UPDATE practice_fsrs_remedy_batches SET snapshot_meta_json = ? WHERE batch_id = ?",
+                    (meta_json, resolved_batch_id),
+                )
+            else:
+                undone_ts_out = (
+                    float(batch_row["undone_at"])
+                    if batch_row["undone_at"] is not None
+                    else moment
+                )
+                conn.execute(
+                    "UPDATE practice_fsrs_remedy_batches SET undone_at = ?, snapshot_meta_json = ? WHERE batch_id = ?",
+                    (undone_ts_out, meta_json, resolved_batch_id),
+                )
             if own_tx:
                 conn.commit()
         except BaseException:
@@ -2307,7 +2435,7 @@ def undo_hard_misuse_remedy(
             "ok": True,
             "already_undone": False,
             "batch_id": resolved_batch_id,
-            "undone_at": moment,
+            "undone_at": undone_ts_out,
             "restored_event_count": restored_events,
             "restored_cognition_count": restored_cog,
             "skipped_conflict_count": skipped_conflicts,

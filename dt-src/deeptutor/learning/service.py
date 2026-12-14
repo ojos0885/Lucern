@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import inspect
 import logging
+import math
 import time
 from typing import TYPE_CHECKING, Any, Literal
 import uuid
@@ -197,6 +198,8 @@ def should_block_fire_implicit_credit(
     """
     raw_d_attr = getattr(state, "difficulty", None)
     raw_d = 0.3 if raw_d_attr is None else float(raw_d_attr)
+    if not math.isfinite(raw_d):
+        return True, "high_difficulty_circuit_breaker", 0.0
     d_norm = (min(10.0, raw_d) - 1.0) / 9.0 if raw_d > 1.0 else max(0.0, min(1.0, raw_d))
     # Continuous proxy aligned with Math Academy speed: speed < 1.0 iff d_norm > threshold.
     speed_proxy = round(1.0 + (FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD - d_norm) * 1.5, 4)
@@ -259,9 +262,20 @@ def _revoke_fire_evidence_for_question(
     progress.learning_evidence = kept
     for kp_id in penalty_warn_revoked:
         if int(progress.review_decay_warnings.get(kp_id, 0) or 0) == 1:
+            last_explicit_pass_ts = max(
+                (
+                    float(ev.timestamp)
+                    for ev in kept
+                    if ev.knowledge_point_id == kp_id
+                    and ev.source != "fire_implicit"
+                    and ev.result == "correct"
+                ),
+                default=float("-inf"),
+            )
             still_warned = any(
                 ev.knowledge_point_id == kp_id
                 and ev.source == "fire_implicit"
+                and float(ev.timestamp) > last_explicit_pass_ts
                 and (
                     bool((ev.visual_context or {}).get("raised_decay_warning"))
                     or ev.result == "incorrect"
@@ -3166,6 +3180,13 @@ class LearningService:
         if not weights_by_kp:
             return []
 
+        last_explicit_pass_by_kp: dict[str, float] = {}
+        for ev in progress.learning_evidence:
+            if ev.source != "fire_implicit" and ev.result == "correct":
+                prev_pass = last_explicit_pass_by_kp.get(ev.knowledge_point_id)
+                if prev_pass is None or float(ev.timestamp) > prev_pass:
+                    last_explicit_pass_by_kp[ev.knowledge_point_id] = float(ev.timestamp)
+
         last_penalty_by_kp: dict[str, float] = {}
         prior_fire_warn_kps: set[str] = set()
         for ev in progress.learning_evidence:
@@ -3175,7 +3196,9 @@ class LearningService:
                 prev_ts = last_penalty_by_kp.get(ev.knowledge_point_id)
                 if prev_ts is None or float(ev.timestamp) > prev_ts:
                     last_penalty_by_kp[ev.knowledge_point_id] = float(ev.timestamp)
-                if bool((ev.visual_context or {}).get("raised_decay_warning")):
+                if bool((ev.visual_context or {}).get("raised_decay_warning")) and float(
+                    ev.timestamp
+                ) > last_explicit_pass_by_kp.get(ev.knowledge_point_id, float("-inf")):
                     prior_fire_warn_kps.add(ev.knowledge_point_id)
 
         penalized_ids: list[str] = []

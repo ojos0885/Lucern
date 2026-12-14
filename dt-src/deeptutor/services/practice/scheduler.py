@@ -1605,8 +1605,11 @@ def compute_sibling_due_range(
         float(card.get("desired_retention") or desired_retention)
     )
     stability = _resolve_stability(dict(card), base_retention=card_ret, decay=decay)
-    due_at = float(card.get("due_at") or (today_ord * DAY))
-    cur_due_ord = _timestamp_to_local_date(due_at, zone).toordinal()
+    raw_due_at = card.get("due_at")
+    if raw_due_at is not None:
+        cur_due_ord = _timestamp_to_local_date(float(raw_due_at), zone).toordinal()
+    else:
+        cur_due_ord = int(today_ord)
 
     raw_last_rev = card.get("last_review_at")
     if raw_last_rev is not None:
@@ -1693,22 +1696,16 @@ def disperse_sibling_group(
     zone = _resolve_zone(timezone)
     today_ord = _timestamp_to_local_date(moment, zone).toordinal()
 
-    if len(cards) < 2:
-        return {
-            "card_count": len(cards),
-            "moved_count": 0,
-            "before_min_gap_days": 0,
-            "min_gap_days": 0,
-            "assignments": {},
-        }
-
     due_ranges: dict[Any, tuple[int, int]] = {}
     last_reviews: dict[Any, int] = {}
     cur_dues: dict[Any, int] = {}
     cards_by_id: dict[Any, Mapping[str, Any]] = {}
+    reserved_ids = _collect_explicit_card_identities(cards)
 
     for idx, card in enumerate(cards):
-        cid = _card_identity(card, idx)
+        if card.get("suspended"):
+            continue
+        cid = _card_identity(card, idx, reserved_ids=reserved_ids)
         if cid in cards_by_id:
             continue
         due_range, last_rev_ord, cur_due_ord = compute_sibling_due_range(
@@ -1742,6 +1739,8 @@ def disperse_sibling_group(
     # another sibling), without artificially shrinking the optimal pairwise gap of future siblings.
     latest_review = max(last_reviews.values())
     sentinel_key = "__latest_sibling_review__"
+    while sentinel_key in due_ranges:
+        sentinel_key += "_"
     min_window_lo = min(lo for lo, _ in due_ranges.values())
     has_pinned_collision = any(lo == latest_review == hi for lo, hi in due_ranges.values())
 
@@ -1765,7 +1764,8 @@ def disperse_sibling_group(
     for cid, new_due_ord in best_dates.items():
         card = cards_by_id[cid]
         old_due_ord = cur_dues[cid]
-        old_due_at = float(card.get("due_at") or moment)
+        raw_due_at = card.get("due_at")
+        old_due_at = float(raw_due_at if raw_due_at is not None else moment)
         delta_days = int(new_due_ord - old_due_ord)
         new_due_at = _shift_timestamp_by_local_days(old_due_at, delta_days, zone)
         new_ivl = max(1.0, float(new_due_ord - last_reviews[cid]))
@@ -1820,7 +1820,10 @@ def _apply_review_state_due_updates(
     """Persist ``(new_due_at, new_ivl, entry_id, prev_version)`` updates schema-adaptively."""
     if not updates:
         return 0
-    r_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_state)").fetchall()}
+    r_cols = {
+        str(r[1]).lower()
+        for r in conn.execute("PRAGMA table_info(practice_review_state)").fetchall()
+    }
     has_version = "version" in r_cols
     has_suspended = "suspended" in r_cols
     set_sql = "due_at = ?, interval_days = ?" + (", version = version + 1" if has_version else "")
@@ -1852,15 +1855,70 @@ def _apply_review_state_due_updates(
     return applied
 
 
-def _card_identity(card: Mapping[str, Any], fallback_idx: int) -> Any:
-    """Resolve a stable card identity preferring non-None ``entry_id``, then ``card_id``, else index."""
-    cid = card.get("entry_id")
-    if cid is not None:
+def _explicit_card_identity(card: Mapping[str, Any]) -> Any | None:
+    """Extract an explicit card identity preferring non-blank ``entry_id``, then ``card_id``."""
+    for field in ("entry_id", "card_id"):
+        cid = card.get(field)
+        if cid is None:
+            continue
+        if isinstance(cid, str) and not cid.strip():
+            continue
         return cid
-    cid = card.get("card_id")
-    if cid is not None:
-        return cid
-    return fallback_idx
+    return None
+
+
+def _collect_explicit_card_identities(cards: Sequence[Mapping[str, Any]]) -> set[Any]:
+    """Collect explicit non-blank card IDs from active cards so positional fallbacks never collide."""
+    out: set[Any] = set()
+    for card in cards:
+        if card.get("suspended"):
+            continue
+        cid = _explicit_card_identity(card)
+        if cid is not None:
+            out.add(cid)
+    return out
+
+
+def _card_identity(
+    card: Mapping[str, Any],
+    fallback_idx: int,
+    *,
+    reserved_ids: set[Any] | frozenset[Any] = frozenset(),
+) -> Any:
+    """Resolve a stable, collision-free card identity.
+
+    Prefers non-blank ``entry_id``, then ``card_id``, else ``fallback_idx`` (falling back to a
+    unique ``__card_idx_<n>`` key if ``fallback_idx`` collides with an explicit card ID).
+    """
+    explicit = _explicit_card_identity(card)
+    if explicit is not None:
+        return explicit
+    if fallback_idx not in reserved_ids:
+        return fallback_idx
+    anon_key = f"__card_idx_{fallback_idx}"
+    while anon_key in reserved_ids:
+        anon_key += "_"
+    return anon_key
+
+
+def _resolve_effective_allowed_materials(
+    allowed_material_ids: set[str] | frozenset[str] | None,
+) -> set[str] | None:
+    """Intersect an explicit material allowlist with the active learner's assigned materials."""
+    from deeptutor.multi_user.learning_access import assigned_reading_material_ids
+
+    norm_caller = (
+        {str(m).strip() for m in allowed_material_ids if str(m or "").strip()}
+        if allowed_material_ids is not None
+        else None
+    )
+    assigned = assigned_reading_material_ids()
+    if assigned is None:
+        return norm_caller
+    norm_assigned = {str(m).strip() for m in assigned if str(m or "").strip()}
+    if norm_caller is None:
+        return norm_assigned
+    return norm_assigned.intersection(norm_caller)
 
 
 def _notebook_entry_acl_clause(
@@ -1881,23 +1939,25 @@ def _notebook_entry_acl_clause(
         return "", []
     if alias and (not alias.isascii() or not alias.isidentifier()):
         raise ValueError("Expected a simple SQL table alias")
+    cols_l = {str(c).lower() for c in n_cols}
+    norm_allowed = {str(m).strip() for m in allowed_material_ids if str(m or "").strip()}
     prefix = " AND " if leading_and else ""
-    if "id" not in n_cols or "material_id" not in n_cols:
+    if "id" not in cols_l or "material_id" not in cols_l:
         return f"{prefix}1=0", []
-    if "origin_type" in n_cols and "origin_ref" in n_cols:
+    if "origin_type" in cols_l and "origin_ref" in cols_l:
         from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
 
         return notebook_entry_acl_sql(
-            allowed_material_ids, alias=alias, leading_and=leading_and
+            norm_allowed, alias=alias, leading_and=leading_and
         )
     p = f"{alias}." if alias else ""
     eff = f"TRIM(COALESCE({p}material_id, ''))"
     id_guard = f"{p}id IS NOT NULL AND "
-    if allowed_material_ids:
-        ph = ",".join("?" for _ in allowed_material_ids)
+    if norm_allowed:
+        ph = ",".join("?" for _ in norm_allowed)
         return (
             f"{prefix}{id_guard}({eff} = '' OR {eff} IN ({ph}))",
-            sorted(allowed_material_ids),
+            sorted(norm_allowed),
         )
     return f"{prefix}{id_guard}{eff} = ''", []
 
@@ -1905,15 +1965,19 @@ def _notebook_entry_acl_clause(
 def _fetch_eligible_review_cards(
     conn: sqlite3.Connection,
     *,
-    allowed_material_ids: set[str] | None = None,
+    allowed_material_ids: set[str] | frozenset[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Load active review-stage cards from ``practice_review_state`` (schema-adaptive)."""
+    allowed_material_ids = _resolve_effective_allowed_materials(allowed_material_ids)
     has_prs = conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_state'"
     ).fetchone()
     if not has_prs:
         return []
-    r_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_state)").fetchall()}
+    r_cols = {
+        str(r[1]).lower()
+        for r in conn.execute("PRAGMA table_info(practice_review_state)").fetchall()
+    }
     has_ne = (
         conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
@@ -1959,7 +2023,10 @@ def _fetch_eligible_review_cards(
     join_sql = ""
     params: list[Any] = []
     if has_ne:
-        n_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()}
+        n_cols = {
+            str(r[1]).lower()
+            for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()
+        }
         if allowed_material_ids is not None and (
             "id" not in n_cols or "material_id" not in n_cols
         ):
@@ -2017,7 +2084,7 @@ def _fetch_eligible_review_cards(
         f"WHERE {' AND '.join(where_parts)} ORDER BY r.entry_id ASC",  # nosec B608 - fixed schema checks
         tuple(params),
     ).fetchall()
-    return [dict(r) for r in rows]
+    return [{str(k).lower(): r[k] for k in r.keys()} for r in rows]
 
 
 def _resolve_sibling_group_key(card: Mapping[str, Any], *, group_strategy: str = "auto") -> str:
@@ -2068,7 +2135,7 @@ def disperse_siblings_in_db(
     days_to_exam: int | None = None,
     weights: Sequence[float] | None = None,
     dry_run: bool = False,
-    allowed_material_ids: set[str] | None = None,
+    allowed_material_ids: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Disperse sibling cards stored in SQLite without mutating ``stability`` or violating exam caps."""
     moment = validate_review_time(now) if now is not None else datetime.now().timestamp()
@@ -2189,11 +2256,12 @@ def plan_easy_days_schedule(
     horizon_after_by_ord: dict[int, int] = defaultdict(int)
     candidate_records: list[tuple[int, int, Any, Mapping[str, Any], tuple[int, int], int, int]] = []
     seen_cids: set[Any] = set()
+    reserved_ids = _collect_explicit_card_identities(cards)
 
     for idx, card in enumerate(cards):
         if card.get("suspended"):
             continue
-        cid = _card_identity(card, idx)
+        cid = _card_identity(card, idx, reserved_ids=reserved_ids)
         if cid in seen_cids:
             continue
         seen_cids.add(cid)
@@ -2274,7 +2342,8 @@ def plan_easy_days_schedule(
         _, _, cid, card, (lo_ord, hi_ord), last_rev_ord, old_due_ord = candidate_records[rec_idx]
         best_ord = cur_ord_by_idx[rec_idx]
         delta_days = best_ord - old_due_ord
-        old_due_at = float(card.get("due_at") or moment)
+        raw_due_at = card.get("due_at")
+        old_due_at = float(raw_due_at if raw_due_at is not None else moment)
         new_due_at = _shift_timestamp_by_local_days(old_due_at, delta_days, zone)
         new_ivl = max(1.0, float(best_ord - last_rev_ord))
         if delta_days != 0:
@@ -2360,7 +2429,7 @@ def apply_easy_days_in_db(
     days_to_exam: int | None = None,
     weights: Sequence[float] | None = None,
     dry_run: bool = False,
-    allowed_material_ids: set[str] | None = None,
+    allowed_material_ids: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Apply Easy Days smoothing in SQLite without mutating ``stability`` or breaking exam caps."""
     moment = validate_review_time(now) if now is not None else datetime.now().timestamp()
@@ -2518,9 +2587,9 @@ def plan_schedule_break(
                 "break_start_date must be at least 1 day after today for pre-break front-loading ('advance')"
             )
     else:
-        spread_start_ord = break_end_ord + 1
+        spread_start_ord = max(today_ord, break_end_ord + 1)
         spread_end_ord = break_end_ord + s_days
-        if spread_end_ord < today_ord:
+        if spread_end_ord < spread_start_ord:
             raise ValueError(
                 "break_start_date produces a post-break spread window entirely in the past"
             )
@@ -2546,16 +2615,18 @@ def plan_schedule_break(
     daily_load_before_ord: dict[int, int] = {d: 0 for d in horizon_days_list}
     break_entries: list[dict[str, Any]] = []
     seen_cids: set[Any] = set()
+    reserved_ids = _collect_explicit_card_identities(cards)
     skipped_count = 0
 
     for idx, card in enumerate(cards):
         if card.get("suspended"):
             continue
-        cid = _card_identity(card, idx)
+        cid = _card_identity(card, idx, reserved_ids=reserved_ids)
         if cid in seen_cids:
             continue
         seen_cids.add(cid)
-        due_at = float(card.get("due_at") or moment)
+        raw_due_at = card.get("due_at")
+        due_at = float(raw_due_at if raw_due_at is not None else moment)
         orig_due_ord = _timestamp_to_local_date(due_at, zone).toordinal()
         if orig_due_ord in daily_load_before_ord:
             daily_load_before_ord[orig_due_ord] += 1
@@ -2758,7 +2829,7 @@ def schedule_break_in_db(
     days_to_exam: int | None = None,
     weights: Sequence[float] | None = None,
     dry_run: bool = False,
-    allowed_material_ids: set[str] | None = None,
+    allowed_material_ids: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Persist Schedule Break front-loading (or post-break spreading) in SQLite without mutating stability."""
     moment = validate_review_time(now) if now is not None else datetime.now().timestamp()
