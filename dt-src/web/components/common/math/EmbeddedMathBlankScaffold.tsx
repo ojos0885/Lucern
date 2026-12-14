@@ -101,6 +101,7 @@ function EmbeddedBlankDropdown({
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const navSourceRef = useRef<"keyboard" | "hover">("keyboard");
   const [open, setOpen] = useState(false);
+  const isOpen = open && !disabled;
   const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [menuPos, setMenuPos] = useState<{
@@ -145,7 +146,7 @@ function EmbeddedBlankDropdown({
   );
 
   useLayoutEffect(() => {
-    if (!open || typeof window === "undefined") return;
+    if (!isOpen || typeof window === "undefined") return;
     const trigger = triggerRef.current;
     const menu = menuRef.current;
     if (!trigger || !menu) return;
@@ -189,18 +190,18 @@ function EmbeddedBlankDropdown({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open, safeOptions.length]);
+  }, [isOpen, safeOptions.length]);
 
   useEffect(() => {
-    if (!open || navSourceRef.current !== "keyboard") return;
+    if (!isOpen || navSourceRef.current !== "keyboard") return;
     const optionNode = optionRefs.current[activeIndex];
     if (optionNode && typeof optionNode.scrollIntoView === "function") {
       optionNode.scrollIntoView({ block: "nearest" });
     }
-  }, [activeIndex, open]);
+  }, [activeIndex, isOpen]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!isOpen) return;
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as Node | null;
       if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) {
@@ -210,11 +211,11 @@ function EmbeddedBlankDropdown({
     };
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [open]);
+  }, [isOpen]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled || isImeComposing(event) || safeOptions.length === 0) return;
-    if (!open) {
+    if (!isOpen) {
       if (
         event.key === "ArrowDown" ||
         event.key === "ArrowUp" ||
@@ -236,6 +237,20 @@ function EmbeddedBlankDropdown({
       event.preventDefault();
       event.stopPropagation();
       setOpen(false);
+      return;
+    }
+    if (event.key === "Home") {
+      event.preventDefault();
+      event.stopPropagation();
+      navSourceRef.current = "keyboard";
+      setActiveIndex(0);
+      return;
+    }
+    if (event.key === "End") {
+      event.preventDefault();
+      event.stopPropagation();
+      navSourceRef.current = "keyboard";
+      setActiveIndex(safeOptions.length - 1);
       return;
     }
     if (event.key === "ArrowDown") {
@@ -325,11 +340,11 @@ function EmbeddedBlankDropdown({
         type="button"
         role="combobox"
         aria-label={ariaLabel}
-        aria-expanded={open}
+        aria-expanded={isOpen}
         aria-haspopup="listbox"
-        aria-controls={open ? listboxId : undefined}
+        aria-controls={isOpen ? listboxId : undefined}
         aria-activedescendant={
-          open && safeOptions[activeIndex]
+          isOpen && safeOptions[activeIndex]
             ? `${listboxId}-opt-${activeIndex}`
             : undefined
         }
@@ -337,7 +352,7 @@ function EmbeddedBlankDropdown({
         data-testid={`math-blank-trigger-${slot.id}`}
         data-blank-status={status}
         disabled={disabled}
-        onClick={() => (open ? setOpen(false) : openMenu())}
+        onClick={() => (isOpen ? setOpen(false) : openMenu())}
         onKeyDown={handleKeyDown}
         className={`inline-flex min-h-[36px] min-w-[68px] items-center justify-between gap-1.5 rounded-[var(--dt-radius-md)] border px-2.5 py-1 text-[13.5px] font-medium transition-[border-color,background-color,color] duration-short ease-standard motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-65 ${toneClass}`}
       >
@@ -355,12 +370,12 @@ function EmbeddedBlankDropdown({
           size={13}
           aria-hidden="true"
           className={`shrink-0 opacity-70 transition-transform duration-short ease-standard motion-reduce:transition-none ${
-            open ? "rotate-180" : ""
+            isOpen ? "rotate-180" : ""
           }`}
         />
       </button>
 
-      {open && typeof document !== "undefined"
+      {isOpen && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={menuRef}

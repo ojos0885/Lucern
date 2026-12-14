@@ -150,13 +150,13 @@ export default function MathSymbolPalette({
 
       const cappedMaxH = Math.min(PALETTE_MAX_HEIGHT, placed.maxHeight);
       const canAnchorAbove =
-        placed.side === "top" && rect.top - 8 - topMargin >= 180;
+        placed.side === "top" && rect.top - 8 - topMargin >= 120;
       if (canAnchorAbove) {
         const bottom = Math.max(
           bottomMargin,
           Math.min(vh - topMargin - 72, Math.ceil(vh - rect.top + 8)),
         );
-        const availAbove = Math.max(120, Math.floor(vh - bottom - topMargin));
+        const availAbove = Math.max(48, Math.floor(vh - bottom - topMargin));
         setPortalStyle({
           bottom,
           left: placed.left,
@@ -165,7 +165,7 @@ export default function MathSymbolPalette({
         });
       } else {
         const top = Math.max(topMargin, placed.top);
-        const availBelow = Math.max(120, Math.floor(vh - top - bottomMargin));
+        const availBelow = Math.max(48, Math.floor(vh - top - bottomMargin));
         setPortalStyle({
           top,
           left: placed.left,
@@ -215,11 +215,15 @@ export default function MathSymbolPalette({
         }
       }
       const rawAvailForGrid = maxPanelH - chromeHeight;
-      if (rawAvailForGrid >= GRID_MIN_VISIBLE_HEIGHT) {
+      const hasInlineCompactRecent =
+        isCompactHeight && !query.trim() && recentIds.length > 0;
+      const minRowVisibilityBudget =
+        GRID_CARD_HEIGHT + GRID_PAD_Y + (hasInlineCompactRecent ? 38 : 0);
+      if (rawAvailForGrid >= GRID_MIN_VISIBLE_HEIGHT && rawAvailForGrid >= minRowVisibilityBudget) {
         const nextHeight = computeSnappedGridMaxHeight(rawAvailForGrid, 4);
         setTightBodyScroll((prev) => (prev ? false : prev));
         setGridMaxHeight((prev) => (prev === nextHeight ? prev : nextHeight));
-      } else if (rawAvailForGrid >= 40) {
+      } else if (rawAvailForGrid >= minRowVisibilityBudget) {
         const clampedHeight = Math.floor(rawAvailForGrid);
         setTightBodyScroll((prev) => (prev ? false : prev));
         setGridMaxHeight((prev) => (prev === clampedHeight ? prev : clampedHeight));
@@ -230,8 +234,9 @@ export default function MathSymbolPalette({
     };
 
     recalcGridHeight();
+    window.addEventListener("resize", recalcGridHeight);
     if (typeof ResizeObserver === "undefined") {
-      return;
+      return () => window.removeEventListener("resize", recalcGridHeight);
     }
     const observer = new ResizeObserver(recalcGridHeight);
     for (const child of Array.from(dialog.children)) {
@@ -244,7 +249,10 @@ export default function MathSymbolPalette({
         observer.observe(child);
       }
     }
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener("resize", recalcGridHeight);
+      observer.disconnect();
+    };
   }, [
     portalStyle?.maxHeight,
     isCompactHeight,
@@ -716,8 +724,10 @@ export default function MathSymbolPalette({
             tightBodyScroll
               ? "shrink-0 px-2.5 py-1.5"
               : `min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 ${
-                  isCompactHeight ? "py-1 scroll-py-1" : "py-2 scroll-py-2"
-                } snap-y snap-mandatory`
+                  isCompactHeight
+                    ? "py-1"
+                    : "py-2 scroll-py-2 snap-y snap-mandatory"
+                }`
           }
         >
           {isCompactHeight ? recentStrip : null}

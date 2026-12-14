@@ -118,12 +118,32 @@ const KNOWN_MATH_WORDS = new Set([
   "cov", "dx", "dy", "dz", "dt", "du", "dv", "dr", "df",
 ]);
 
+function stripLatexSyntaxForProseCheck(text: string): string {
+  let cleaned = text;
+  // Strip \begin{env} / \end{env} environment markers.
+  cleaned = cleaned.replace(/\\(?:begin|end)\s*\{[^{}]*\}/g, " ");
+  // Iteratively strip LaTeX commands and their immediate braced arguments (e.g. \frac{ab}{cd}, \ce{H2O}, \mathbf{Ax}, \mathrm{SO}).
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = cleaned
+      .replace(/\\[A-Za-z]+(?:\s*\{[^{}]*\})+/g, " ")
+      .replace(/[_^]\s*\{[^{}]*\}/g, " ");
+    if (next === cleaned) break;
+    cleaned = next;
+  }
+  // Strip remaining bare LaTeX commands (\lambda, \to, \det, etc.).
+  cleaned = cleaned.replace(/\\[A-Za-z]+/g, " ");
+  return cleaned;
+}
+
 function hasNaturalEnglishProse(text: string): boolean {
-  // Strip LaTeX commands (\det, \lambda, \text{...}) before scanning for prose words.
-  const withoutLatex = text.replace(/\\[A-Za-z]+/g, " ");
+  const withoutLatex = stripLatexSyntaxForProseCheck(text);
   const words = withoutLatex.match(/[A-Za-z]{2,}/g);
   if (!words || words.length === 0) return false;
   return words.some((word) => !KNOWN_MATH_WORDS.has(word.toLowerCase()));
+}
+
+function hasRawLatexOrBracedScript(text: string): boolean {
+  return /\\[A-Za-z]+|[_^]\s*\{[^{}]+\}/.test(text);
 }
 
 function appendPlainChunkSegments(raw: string, segments: FormulaSegment[]): void {
@@ -160,7 +180,7 @@ function appendPlainChunkSegments(raw: string, segments: FormulaSegment[]): void
     return;
   }
 
-  // 3) English prose leading into a LaTeX command (e.g. "Compute \det(A - \lambda I) = (")
+  // 3) English prose leading into a LaTeX command (e.g. "Compute \det(A - \lambda I) = (" or "Find \frac{ab}{cd} +")
   const enLeadLatex = chunk.match(/^([A-Za-z][A-Za-z\s,'"-]*?[A-Za-z:,])\s+(\\[A-Za-z].*)$/);
   if (enLeadLatex && hasNaturalEnglishProse(enLeadLatex[1])) {
     segments.push({ type: "text", text: enLeadLatex[1].trim() });
@@ -168,7 +188,21 @@ function appendPlainChunkSegments(raw: string, segments: FormulaSegment[]): void
     return;
   }
 
-  // 4) English prose immediately followed by an opening math bracket (e.g. "Find eigenvalues (")
+  // 4) English prose leading into a symbolic math expression with script/operator syntax (e.g. "Compute A^T A =" or "Find F_{net} =")
+  const enLeadSymbolic = chunk.match(
+    /^([A-Za-z][A-Za-z\s,'"-]*?[A-Za-z:,])\s+([A-Za-z0-9(\[{][A-Za-z0-9\s^_=+\-*/<>()[\]{}|\\]*[\^_][A-Za-z0-9\s^_=+\-*/<>()[\]{}|\\]*)$/,
+  );
+  if (
+    enLeadSymbolic &&
+    hasNaturalEnglishProse(enLeadSymbolic[1]) &&
+    !hasNaturalEnglishProse(enLeadSymbolic[2])
+  ) {
+    segments.push({ type: "text", text: enLeadSymbolic[1].trim() });
+    appendPlainChunkSegments(enLeadSymbolic[2], segments);
+    return;
+  }
+
+  // 5) English prose immediately followed by an opening math bracket (e.g. "Find eigenvalues (")
   const enLeadBracket = chunk.match(/^([A-Za-z][A-Za-z\s,'"-]*?[A-Za-z])\s+([(\[{]+)$/);
   if (enLeadBracket && hasNaturalEnglishProse(enLeadBracket[1])) {
     segments.push({ type: "text", text: enLeadBracket[1].trim() });
@@ -176,8 +210,9 @@ function appendPlainChunkSegments(raw: string, segments: FormulaSegment[]): void
     return;
   }
 
-  // 5) Preserve regular English prose as `{ type: "text" }` instead of forcing it into KaTeX math italics.
-  if (hasNaturalEnglishProse(chunk) && !/\\text\s*\{/.test(chunk)) {
+  // 6) Preserve regular English prose as `{ type: "text" }` instead of forcing it into KaTeX math italics,
+  //    while NEVER dumping raw LaTeX commands (\frac, \ce, \mathbf, \begin) or braced scripts (F_{net}) into text.
+  if (hasNaturalEnglishProse(chunk) && !hasRawLatexOrBracedScript(chunk)) {
     segments.push({ type: "text", text: chunk });
     return;
   }
@@ -185,59 +220,116 @@ function appendPlainChunkSegments(raw: string, segments: FormulaSegment[]): void
   segments.push({ type: "math", latex: chunk });
 }
 
-function appendTemplateChunkSegments(raw: string, segments: FormulaSegment[]): void {
-  const trimmed = raw.trim();
-  if (!trimmed) return;
-
-  // Respect explicit math delimiters ($...$, $$...$$, \(...\), \[...\]) mixed with prose.
-  const explicitMathRe = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
-  let lastIdx = 0;
-  let foundDelim = false;
-  let match: RegExpExecArray | null;
-  while ((match = explicitMathRe.exec(trimmed)) !== null) {
-    foundDelim = true;
-    const before = trimmed.slice(lastIdx, match.index);
-    if (before.trim()) {
-      appendPlainChunkSegments(before, segments);
-    }
-    const innerLatex = (match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").trim();
-    if (innerLatex) {
-      segments.push({ type: "math", latex: innerLatex });
-    }
-    lastIdx = match.index + match[0].length;
-  }
-
-  if (!foundDelim) {
-    appendPlainChunkSegments(trimmed, segments);
-    return;
-  }
-
-  const tail = trimmed.slice(lastIdx);
-  if (tail.trim()) {
-    appendPlainChunkSegments(tail, segments);
-  }
+interface TopLevelRegion {
+  kind: "plain" | "math";
+  content: string;
 }
 
 /**
- * Parse a compact math template like `"D = {{b1}} + {{b2}}"` into a FormulaBlankScaffoldSpec.
- * Preserves regular English/CJK prose segments as `{ type: "text" }` while routing mathematical
- * expressions to `{ type: "math" }`, and tolerates whitespace-padded `{{ slotId }}` tags.
+ * Split a raw template into balanced explicit math spans (`$$...$$`, `$...$`,
+ * `\(...\)`, `\[...\]`) vs outside regions BEFORE substituting `{{slotId}}`,
+ * so blanks enclosed inside math delimiters (e.g. `$D = {{b1}} + {{b2}}$`)
+ * never leave stray literal `$` signs behind.
  */
-export function parseFormulaBlankTemplate(
-  template: string,
-  slotsById: Readonly<Record<string, Omit<MathBlankSlot, "id"> | MathBlankSlot>>,
-  options?: { id?: string; prompt?: string },
-): FormulaBlankScaffoldSpec {
-  const safeTemplate = typeof template === "string" ? template : "";
-  const safeMap = slotsById && typeof slotsById === "object" ? slotsById : {};
-  const segments: FormulaSegment[] = [];
+function splitTopLevelMathRegions(input: string): TopLevelRegion[] {
+  const regions: TopLevelRegion[] = [];
+  const len = input.length;
+  let plainStart = 0;
+  let i = 0;
+
+  const flushPlain = (endIdx: number) => {
+    if (endIdx > plainStart) {
+      regions.push({ kind: "plain", content: input.slice(plainStart, endIdx) });
+    }
+  };
+
+  while (i < len) {
+    // Skip escaped delimiters like \$ or \\
+    if (input[i] === "\\" && i + 1 < len) {
+      const next = input[i + 1];
+      if (next === "(" || next === "[") {
+        const closeToken = next === "(" ? "\\)" : "\\]";
+        const closeIdx = input.indexOf(closeToken, i + 2);
+        if (closeIdx !== -1) {
+          flushPlain(i);
+          regions.push({ kind: "math", content: input.slice(i + 2, closeIdx) });
+          i = closeIdx + 2;
+          plainStart = i;
+          continue;
+        }
+      }
+      i += 2;
+      continue;
+    }
+
+    if (input[i] === "$") {
+      const isDouble = i + 1 < len && input[i + 1] === "$";
+      const delim = isDouble ? "$$" : "$";
+      let searchFrom = i + delim.length;
+      let closeIdx = -1;
+      while (searchFrom < len) {
+        const idx = input.indexOf(delim, searchFrom);
+        if (idx === -1) break;
+        // Ensure closing delimiter is not escaped by an odd run of backslashes.
+        let bs = 0;
+        for (let k = idx - 1; k >= i + delim.length && input[k] === "\\"; k -= 1) {
+          bs += 1;
+        }
+        if (bs % 2 === 1) {
+          searchFrom = idx + 1;
+          continue;
+        }
+        // Single `$` inline math should not cross newlines.
+        if (!isDouble && input.slice(i + 1, idx).includes("\n")) {
+          break;
+        }
+        closeIdx = idx;
+        break;
+      }
+      if (closeIdx !== -1 && closeIdx > i + delim.length) {
+        flushPlain(i);
+        regions.push({
+          kind: "math",
+          content: input.slice(i + delim.length, closeIdx),
+        });
+        i = closeIdx + delim.length;
+        plainStart = i;
+        continue;
+      }
+      i += delim.length;
+      continue;
+    }
+
+    i += 1;
+  }
+
+  flushPlain(len);
+  return regions;
+}
+
+function appendRegionWithBlanks(
+  region: TopLevelRegion,
+  safeMap: Readonly<Record<string, Omit<MathBlankSlot, "id"> | MathBlankSlot>>,
+  segments: FormulaSegment[],
+): void {
   const tokenRe = /\{\{\s*([\w-]+)\s*\}\}/g;
   let lastIdx = 0;
   let match: RegExpExecArray | null;
-  while ((match = tokenRe.exec(safeTemplate)) !== null) {
-    const before = safeTemplate.slice(lastIdx, match.index);
+
+  const pushChunk = (raw: string) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (region.kind === "math") {
+      segments.push({ type: "math", latex: trimmed });
+    } else {
+      appendPlainChunkSegments(trimmed, segments);
+    }
+  };
+
+  while ((match = tokenRe.exec(region.content)) !== null) {
+    const before = region.content.slice(lastIdx, match.index);
     if (before.trim()) {
-      appendTemplateChunkSegments(before, segments);
+      pushChunk(before);
     }
     const slotId = match[1].trim();
     const slotDef = safeMap[slotId];
@@ -255,9 +347,30 @@ export function parseFormulaBlankTemplate(
     }
     lastIdx = match.index + match[0].length;
   }
-  const tail = safeTemplate.slice(lastIdx);
+  const tail = region.content.slice(lastIdx);
   if (tail.trim()) {
-    appendTemplateChunkSegments(tail, segments);
+    pushChunk(tail);
+  }
+}
+
+/**
+ * Parse a compact math template like `"D = {{b1}} + {{b2}}"` into a FormulaBlankScaffoldSpec.
+ * Preserves regular English/CJK prose segments as `{ type: "text" }` while routing mathematical
+ * expressions (including blanks wrapped inside `$...$` / `$$...$$` / `\(...\)` / `\[...\]`
+ * and LaTeX commands/chemistry like `\frac{ab}{cd}`, `\ce{H2O}`, `\mathbf{Ax}`) cleanly to
+ * `{ type: "math" }`, and tolerates whitespace-padded `{{ slotId }}` tags.
+ */
+export function parseFormulaBlankTemplate(
+  template: string,
+  slotsById: Readonly<Record<string, Omit<MathBlankSlot, "id"> | MathBlankSlot>>,
+  options?: { id?: string; prompt?: string },
+): FormulaBlankScaffoldSpec {
+  const safeTemplate = typeof template === "string" ? template : "";
+  const safeMap = slotsById && typeof slotsById === "object" ? slotsById : {};
+  const segments: FormulaSegment[] = [];
+  const regions = splitTopLevelMathRegions(safeTemplate);
+  for (const region of regions) {
+    appendRegionWithBlanks(region, safeMap, segments);
   }
   return {
     kind: "formula",

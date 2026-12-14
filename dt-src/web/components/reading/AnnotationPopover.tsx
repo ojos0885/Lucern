@@ -144,38 +144,47 @@ export function AnnotationPopover({
     if (isMobile) return
     const element = ref.current
     if (!element) return
-    const box = element.getBoundingClientRect()
-    // Use transform-invariant offsetWidth/offsetHeight so the 120ms scale(0.96 -> 1)
-    // entrance animation never under-measures the settled toolbar dimensions.
-    const panelWidth = element.offsetWidth || box.width || 320
-    const panelHeight = element.offsetHeight || box.height || 44
-    // Protect the active selected line (approx 22px tall) and any visible Submit CTA.
-    const selectedLineRect = toRectLike({
-      left: anchor.x - 40,
-      top: anchor.y - 2,
-      width: 80,
-      height: 24,
-    })
-    const placed = computeSafeFloatingPosition({
-      anchor: selectedLineRect,
-      panel: {
-        width: panelWidth,
-        height: panelHeight,
-        minHeight: panelHeight,
-      },
-      preferredSide: 'top',
-      align: 'center',
-      viewport: { width: window.innerWidth, height: window.innerHeight },
-      gap: 10,
-      margin: 10,
-      avoidRects: collectProtectedSubmitRects(element),
-      protectedAnchorRect: selectedLineRect,
-    })
-    setPosition({
-      left: placed.left,
-      top: placed.top,
-      side: placed.side,
-    })
+    const updatePosition = () => {
+      const box = element.getBoundingClientRect()
+      // Use transform-invariant offsetWidth/offsetHeight so the 120ms scale(0.96 -> 1)
+      // entrance animation never under-measures the settled toolbar dimensions.
+      const panelWidth = element.offsetWidth || box.width || 320
+      const panelHeight = element.offsetHeight || box.height || 44
+      // Protect the active selected line (approx 22px tall) and any visible Submit CTA.
+      const selectedLineRect = toRectLike({
+        left: anchor.x - 40,
+        top: anchor.y - 2,
+        width: 80,
+        height: 24,
+      })
+      const placed = computeSafeFloatingPosition({
+        anchor: selectedLineRect,
+        panel: {
+          width: panelWidth,
+          height: panelHeight,
+          minHeight: panelHeight,
+        },
+        preferredSide: 'top',
+        align: 'center',
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        gap: 10,
+        margin: 10,
+        avoidRects: collectProtectedSubmitRects(element),
+        protectedAnchorRect: selectedLineRect,
+      })
+      setPosition((prev) =>
+        prev.left === placed.left && prev.top === placed.top && prev.side === placed.side
+          ? prev
+          : {
+              left: placed.left,
+              top: placed.top,
+              side: placed.side,
+            },
+      )
+    }
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    return () => window.removeEventListener('resize', updatePosition)
   }, [anchor.x, anchor.y, isMobile, lensOpen, noteOpen, overflowOpen])
 
   useEffect(() => {

@@ -258,9 +258,53 @@ export function computeSafeFloatingPosition({
     scored.push(baseScored);
 
     // Compact / high-DPI (e.g. Windows 125%-150% -> 1024x640) fallback variants:
-    // if the base placement overlaps a protected Submit button, also evaluate
-    // vertically clamped (scrollable) and horizontally nudged variants so the
-    // panel stays strictly clear of Submit without leaving the viewport.
+    // 1) If preferred/opposite vertical band was smaller than `minHeight`, candidateForSide
+    //    expanded to fullBandH (overlapping anchor). Also evaluate a tightly clamped
+    //    scrollable variant strictly clear of the anchor when >= minClampedHeight exists.
+    if (baseScored.anchorOverlap > 0 && (side === "top" || side === "bottom")) {
+      const clampedW = base.rect.width;
+      if (side === "top") {
+        const availAboveAnchor = Math.floor(anchor.top - gap - topMargin);
+        if (availAboveAnchor >= minClampedHeight) {
+          const usableH = Math.min(panel.height, availAboveAnchor);
+          const top = Math.max(topMargin, Math.floor(anchor.top - gap - usableH));
+          scored.push(
+            scoreCandidate(side, orderIndex, 1, {
+              rect: toRectLike({
+                left: base.rect.left,
+                top,
+                width: clampedW,
+                height: usableH,
+              }),
+              maxHeight: availAboveAnchor,
+              fitsWithoutShrink: availAboveAnchor >= panel.height,
+            }),
+          );
+        }
+      } else {
+        const top = Math.ceil(anchor.bottom + gap);
+        const availBelowAnchor = Math.floor(viewport.height - bottomMargin - top);
+        if (availBelowAnchor >= minClampedHeight) {
+          const usableH = Math.min(panel.height, availBelowAnchor);
+          scored.push(
+            scoreCandidate(side, orderIndex, 1, {
+              rect: toRectLike({
+                left: base.rect.left,
+                top,
+                width: clampedW,
+                height: usableH,
+              }),
+              maxHeight: availBelowAnchor,
+              fitsWithoutShrink: availBelowAnchor >= panel.height,
+            }),
+          );
+        }
+      }
+    }
+
+    // 2) If the base placement overlaps a protected Submit button, also evaluate
+    //    vertically clamped (scrollable) and horizontally/vertically nudged variants so
+    //    the panel stays strictly clear of Submit without leaving the viewport.
     if (baseScored.avoidOverlap > 0 && (side === "top" || side === "bottom")) {
       const clampedW = base.rect.width;
       for (const avoid of avoidRects) {
@@ -339,6 +383,32 @@ export function computeSafeFloatingPosition({
               }),
               maxHeight: base.maxHeight,
               fitsWithoutShrink: base.fitsWithoutShrink,
+            }),
+          );
+        }
+      }
+    } else if (baseScored.avoidOverlap > 0 && (side === "left" || side === "right")) {
+      const clampedW = base.rect.width;
+      for (const avoid of avoidRects) {
+        if (overlapArea(base.rect, avoid, 4) <= 0) continue;
+        // Shift or clamp lateral panel cleanly above a bottom-pinned Submit button.
+        const availAboveSubmit = Math.floor(avoid.top - safetyGap - topMargin);
+        if (availAboveSubmit >= minClampedHeight) {
+          const usableH = Math.min(panel.height, availAboveSubmit);
+          const top = Math.max(
+            topMargin,
+            Math.min(base.rect.top, Math.floor(avoid.top - safetyGap - usableH)),
+          );
+          scored.push(
+            scoreCandidate(side, orderIndex, 1, {
+              rect: toRectLike({
+                left: base.rect.left,
+                top,
+                width: clampedW,
+                height: usableH,
+              }),
+              maxHeight: availAboveSubmit,
+              fitsWithoutShrink: availAboveSubmit >= panel.height,
             }),
           );
         }

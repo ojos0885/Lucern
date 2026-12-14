@@ -209,11 +209,15 @@ export function usePracticeHotkeys(
 
       if (onInteractiveControl) return
 
-      // 6) Enter submits or advances; Space flips open flashcards (never hijacks radio/checkbox toggle).
+      // 6) Enter submits or advances; Space flips open flashcards (never hijacks radio/checkbox/switch toggle).
       const isSpace = event.key === ' ' || event.code === 'Space'
       const onChoiceControl =
         target instanceof Element &&
-        Boolean(target.closest('input[type="radio"], input[type="checkbox"]'))
+        Boolean(
+          target.closest(
+            'input[type="radio"], input[type="checkbox"], [role="radio"], [role="checkbox"], [role="switch"]',
+          ),
+        )
       if (event.key === 'Enter' || (isSpace && !onChoiceControl)) {
         if (!revealed) {
           const canSubmitWithEnter =

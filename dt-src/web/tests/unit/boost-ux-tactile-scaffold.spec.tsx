@@ -1722,4 +1722,252 @@ describe("Boost UX, Tactile Controls, Placement, Anti-Collision & Embedded Math 
       Element.prototype.scrollIntoView = origScroll;
     }
   });
+
+  it("16) parses blanks inside $...$/$$...$$/\\(...\\) without stray delimiters and preserves LaTeX commands/chemistry/scripts as math", () => {
+    const slots = {
+      b1: { options: [{ value: "2" }, { value: "3" }] },
+      b2: { options: [{ value: "5" }, { value: "0" }] },
+    };
+
+    // Blanks enclosed inside $...$ and $$...$$ must never leak stray literal `$`
+    const enclosedInline = parseFormulaBlankTemplate(
+      "Find $\\det(A - {{ b1 }} I) = {{ b2 }}$ now.",
+      slots,
+    );
+    expect(enclosedInline.segments).toEqual([
+      { type: "text", text: "Find" },
+      { type: "math", latex: "\\det(A -" },
+      expect.objectContaining({ type: "blank" }),
+      { type: "math", latex: "I) =" },
+      expect.objectContaining({ type: "blank" }),
+      { type: "text", text: "now." },
+    ]);
+
+    const enclosedBlock = parseFormulaBlankTemplate(
+      "$$D = P^T A P = {{b1}} + {{b2}}$$",
+      slots,
+    );
+    expect(enclosedBlock.segments).toEqual([
+      { type: "math", latex: "D = P^T A P =" },
+      expect.objectContaining({ type: "blank" }),
+      { type: "math", latex: "+" },
+      expect.objectContaining({ type: "blank" }),
+    ]);
+
+    // LaTeX commands with multi-letter arguments, chemistry, environments & scripts stay `{ type: "math" }`
+    const fracAndBold = parseFormulaBlankTemplate(
+      "Find \\frac{ab}{cd} + \\mathbf{Ax} = {{b1}} and {{b2}}",
+      slots,
+    );
+    expect(fracAndBold.segments[0]).toEqual({ type: "text", text: "Find" });
+    expect(fracAndBold.segments[1]).toEqual({
+      type: "math",
+      latex: "\\frac{ab}{cd} + \\mathbf{Ax} =",
+    });
+    expect(fracAndBold.segments[3]).toEqual({ type: "text", text: "and" });
+
+    const chemSpec = parseFormulaBlankTemplate(
+      "\\ce{H2O} + \\ce{CO2} \\to {{b1}} + {{b2}}",
+      slots,
+    );
+    expect(chemSpec.segments[0]).toEqual({
+      type: "math",
+      latex: "\\ce{H2O} + \\ce{CO2} \\to",
+    });
+
+    const matrixEnvAndScript = parseFormulaBlankTemplate(
+      "Compute A^T A = {{b1}} and F_{net} = {{b2}}",
+      slots,
+    );
+    expect(matrixEnvAndScript.segments[0]).toEqual({ type: "text", text: "Compute" });
+    expect(matrixEnvAndScript.segments[1]).toEqual({ type: "math", latex: "A^T A =" });
+    expect(matrixEnvAndScript.segments[3]).toEqual({ type: "text", text: "and" });
+    expect(matrixEnvAndScript.segments[4]).toEqual({ type: "math", latex: "F_{net} =" });
+
+    // Upright units & plain prose without LaTeX remain `{ type: "text" }`
+    const unitSpec = parseFormulaBlankTemplate("Concentration: {{b1}} mol/L + {{b2}}", slots);
+    expect(unitSpec.segments[0]).toEqual({ type: "text", text: "Concentration:" });
+    expect(unitSpec.segments[2]).toEqual({ type: "text", text: "mol/L +" });
+  });
+
+  it("17) does not hijack Space on CbmConfidenceBar radio buttons for open/written PracticeTurn cards", async () => {
+    const writtenQuestion: PracticeQuestion = {
+      ...makePracticeQuestion(),
+      entry: {
+        ...makePracticeQuestion().entry,
+        question_type: "short_answer",
+        question: "State the defining property of an orthogonal matrix.",
+        options: {},
+      },
+    };
+    mocks.getPracticeQuestion.mockResolvedValueOnce(writtenQuestion);
+    mocks.checkPracticeAnswer.mockResolvedValueOnce({
+      correct: null,
+      correct_answer: "Q^T Q = I",
+      explanation: "Columns are orthonormal.",
+    });
+
+    render(
+      <PracticeTurn
+        id={202}
+        links={undefined}
+        pocket={{
+          open: false,
+          setOpen: vi.fn(),
+          setListening: vi.fn(),
+          register: () => () => undefined,
+        }}
+        onSaved={vi.fn()}
+        onSkip={vi.fn()}
+        onBusy={vi.fn()}
+      />,
+    );
+
+    await screen.findByText("State the defining property of an orthogonal matrix.");
+    const textarea = screen.getByRole("textbox");
+    fireEvent.change(textarea, { target: { value: "Q^T Q = I" } });
+
+    const certainRadio = await screen.findByTestId("practice-cbm-confidence-certain");
+    certainRadio.focus();
+    expect(document.activeElement).toBe(certainRadio);
+
+    // Pressing Space on the role="radio" confidence button must NOT submit/flip the card
+    const spaceEv = new KeyboardEvent("keydown", {
+      key: " ",
+      code: "Space",
+      bubbles: true,
+      cancelable: true,
+    });
+    certainRadio.dispatchEvent(spaceEv);
+    expect(spaceEv.defaultPrevented).toBe(false);
+    expect(mocks.checkPracticeAnswer).not.toHaveBeenCalled();
+
+    // Pressing Space outside radio controls still flips/checks open cards cleanly
+    certainRadio.blur();
+    fireEvent.keyDown(document.body, { key: " ", code: "Space" });
+    await waitFor(() => expect(mocks.checkPracticeAnswer).toHaveBeenCalledTimes(1));
+  });
+
+  it("18) enforces floating-collision compact/lateral Submit clearance, closes EmbeddedMathBlankScaffold on disabled + Home/End keys, and avoids snap-mandatory hiding recentStrip in MathSymbolPalette", () => {
+    // 1) Compact anchor clearance when availH < minHeight and Submit blocks below
+    const compactAnchor = toRectLike({ left: 320, top: 200, width: 60, height: 32 });
+    const submitBelow = toRectLike({ left: 300, top: 248, width: 180, height: 44 });
+    const placedCompact = computeSafeFloatingPosition({
+      anchor: compactAnchor,
+      panel: { width: 448, height: 620, minHeight: 240 },
+      preferredSide: "top",
+      align: "start",
+      viewport: { width: 1024, height: 640 },
+      gap: 8,
+      margin: 12,
+      topMargin: 58,
+      bottomMargin: 12,
+      avoidRects: [submitBelow],
+    });
+    const placedRect = toRectLike({
+      left: placedCompact.left,
+      top: placedCompact.top,
+      width: 448,
+      height: Math.min(620, placedCompact.maxHeight),
+    });
+    expect(rectsOverlap(placedRect, submitBelow)).toBe(false);
+    expect(rectsOverlap(placedRect, compactAnchor)).toBe(false);
+
+    // 2) Lateral placement avoids bottom-right Submit button
+    const leftAnchor = toRectLike({ left: 100, top: 380, width: 80, height: 32 });
+    const bottomRightSubmit = toRectLike({ left: 200, top: 560, width: 180, height: 44 });
+    const placedLateral = computeSafeFloatingPosition({
+      anchor: leftAnchor,
+      panel: { width: 220, height: 300, minHeight: 120 },
+      preferredSide: "right",
+      align: "start",
+      viewport: { width: 1024, height: 640 },
+      gap: 8,
+      margin: 8,
+      avoidRects: [bottomRightSubmit],
+    });
+    const lateralRect = toRectLike({
+      left: placedLateral.left,
+      top: placedLateral.top,
+      width: 220,
+      height: Math.min(300, placedLateral.maxHeight),
+    });
+    expect(rectsOverlap(lateralRect, bottomRightSubmit)).toBe(false);
+
+    // 3) EmbeddedMathBlankScaffold supports Home/End and immediately closes listbox when disabled flips true
+    const spec = parseFormulaBlankTemplate("x = {{ s1 }}", {
+      s1: {
+        options: [
+          { value: "1", latex: "1" },
+          { value: "2", latex: "2" },
+          { value: "3", latex: "3" },
+        ],
+      },
+    });
+    const { rerender } = render(
+      <EmbeddedMathBlankScaffold spec={spec} values={{}} onChange={vi.fn()} />,
+    );
+    const trigger = screen.getByTestId("math-blank-trigger-s1");
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    expect(screen.getByTestId("math-blank-listbox-s1")).toBeVisible();
+    fireEvent.keyDown(trigger, { key: "End" });
+    expect(trigger.getAttribute("aria-activedescendant")).toMatch(/-opt-2$/);
+    fireEvent.keyDown(trigger, { key: "Home" });
+    expect(trigger.getAttribute("aria-activedescendant")).toMatch(/-opt-0$/);
+
+    rerender(<EmbeddedMathBlankScaffold spec={spec} values={{}} onChange={vi.fn()} disabled />);
+    expect(screen.queryByTestId("math-blank-listbox-s1")).toBeNull();
+    cleanup();
+
+    // 4) MathSymbolPalette compact height disables snap-mandatory on grid scroll so recentStrip is never auto-scrolled out of view
+    const origW = window.innerWidth;
+    const origH = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 640 });
+    function CompactPaletteHarness() {
+      const anchorRef = useRef<HTMLButtonElement | null>(null);
+      return (
+        <div>
+          <button
+            ref={(node) => {
+              anchorRef.current = node;
+              if (node) {
+                node.getBoundingClientRect = () =>
+                  ({
+                    left: 160,
+                    top: 360,
+                    right: 200,
+                    bottom: 392,
+                    width: 40,
+                    height: 32,
+                    x: 160,
+                    y: 360,
+                    toJSON: () => ({}),
+                  }) as DOMRect;
+              }
+            }}
+            type="button"
+          >
+            Σ
+          </button>
+          <MathSymbolPalette
+            anchorRef={anchorRef}
+            placement="above"
+            onInsert={vi.fn()}
+            onInsertRawLatex={vi.fn()}
+            onClose={vi.fn()}
+          />
+        </div>
+      );
+    }
+    try {
+      render(<CompactPaletteHarness />);
+      const grid = document.querySelector<HTMLElement>('[data-math-symbol-grid-scroll="true"]');
+      expect(grid).not.toBeNull();
+      expect(grid?.className ?? "").not.toContain("snap-mandatory");
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origW });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origH });
+    }
+  });
 });
