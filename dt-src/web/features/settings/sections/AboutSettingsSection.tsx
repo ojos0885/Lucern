@@ -504,7 +504,7 @@ export default function AboutSettingsPage() {
           description={status?.repository?.comparison === "modified" || status?.repository?.comparison === "diverged" || status?.repository?.comparison === "ahead"
             ? t("privateUpdates.localChanges") : t("privateUpdates.compareHelp")}
           control={<span className={`inline-flex items-center gap-2 text-sm ${upToDate ? "text-[var(--success)]" : indicator.kind === "update" ? "text-[var(--destructive)]" : "text-[var(--muted-foreground)]"}`}>
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-current" />
+            <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${upToDate ? "bg-[var(--success-dot,var(--success))] ring-2 ring-[color-mix(in_srgb,var(--success-dot,var(--success))_20%,transparent)]" : "bg-current"}`} />
             {t(indicator.label)}
           </span>}
         />

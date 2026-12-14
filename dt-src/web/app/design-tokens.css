@@ -22,6 +22,7 @@
     --ring: #a84b18;
     --overlay: rgba(30, 27, 24, 0.40);
     --success: #1e6f43;
+    --success-dot: #2ea866;
     --success-foreground: #14532d;
     --success-surface: #eaf6ef;
     --warning: #9a5700;
@@ -97,6 +98,7 @@
     --ring: #a84b18;
     --overlay: rgba(30, 27, 24, 0.40);
     --success: #1e6f43;
+    --success-dot: #2ea866;
     --success-foreground: #14532d;
     --success-surface: #eaf6ef;
     --warning: #9a5700;
@@ -172,6 +174,7 @@
     --ring: #e0834f;
     --overlay: rgba(12, 10, 8, 0.62);
     --success: #5ed08c;
+    --success-dot: #5ed08c;
     --success-foreground: #bbf7d0;
     --success-surface: #163223;
     --warning: #f0b74a;

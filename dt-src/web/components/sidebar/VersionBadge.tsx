@@ -47,7 +47,8 @@ export function VersionBadge({ onNavigate }: VersionBadgeProps) {
   const indicator = appUpdateIndicator(status, error);
   const state = {
     label: t(indicator.label),
-    dot: indicator.kind === "current" ? "bg-[var(--success)]"
+    dot: indicator.kind === "current"
+      ? "bg-[var(--success-dot,var(--success))] ring-2 ring-[color-mix(in_srgb,var(--success-dot,var(--success))_20%,transparent)]"
       : indicator.kind === "update" ? "bg-[var(--destructive)]"
       : "bg-[var(--muted-foreground)]",
   };
