@@ -12511,5 +12511,16 @@
   "knowledgeSheet.manualReason": "未找到可靠图框，请在原页手动框选。",
   "knowledgeSheet.masteredOnPaper": "已稳固，略",
   "knowledgeSheet.timeNotToScale": "时间间隔非等距",
-  "knowledgeSheet.timeStep": "阶段 {{n}}"
+  "knowledgeSheet.timeStep": "阶段 {{n}}",
+  "r79.guiltFree15RestartBtn": "一键 15 卡保命重启",
+  "r79.guiltFree15RestartNotice": "已将 {{moved}} 道积压题平滑分散至未来 {{days}} 天，立即进入 {{kept}} 卡轻量重启。",
+  "closedLoop.lowMaintenanceBannerTitle": "考后低维护模式生效中（目标保留率 {{retention}}%）",
+  "closedLoop.lowMaintenanceBannerBody": "已暂停新卡推送并放宽复习间隔，无损保留原有记忆稳定性。",
+  "closedLoop.lowMaintenanceEnterBtn": "考后低维护（降至 75%）",
+  "closedLoop.lowMaintenanceRestoreBtn": "恢复常规复习（90%）",
+  "closedLoop.lowMaintenanceEnabledNotice": "已切换至考后低维护模式（目标保留率 75%，暂停每日新卡）。",
+  "closedLoop.lowMaintenanceRestoredNotice": "已恢复常规复习模式（目标保留率 90%，每日 15 新卡）。",
+  "closedLoop.lowMaintenanceActionFailed": "更新低维护模式失败，请稍后重试。",
+  "fsrsAdvanced.lowMaintenanceTitle": "考后低维护模式",
+  "fsrsAdvanced.lowMaintenanceHint": "考完或结课后一键将目标保留率从 90% 降至 75% 并暂停新卡，大幅降频而不毁掉 FSRS 记忆稳定性。"
 }

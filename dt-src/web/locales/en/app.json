@@ -12511,5 +12511,16 @@
   "knowledgeSheet.manualReason": "No reliable figure was found. Select a region on the source page.",
   "knowledgeSheet.masteredOnPaper": "Mastered, omitted",
   "knowledgeSheet.timeNotToScale": "Intervals are not to scale",
-  "knowledgeSheet.timeStep": "Step {{n}}"
+  "knowledgeSheet.timeStep": "Step {{n}}",
+  "r79.guiltFree15RestartBtn": "15-card guilt-free restart",
+  "r79.guiltFree15RestartNotice": "Deferred {{moved}} overdue cards across {{days}} days and launched a {{kept}}-card restart.",
+  "closedLoop.lowMaintenanceBannerTitle": "Post-exam low-maintenance mode active ({{retention}}% target retention)",
+  "closedLoop.lowMaintenanceBannerBody": "New cards are paused and review intervals are relaxed without losing your memory stability.",
+  "closedLoop.lowMaintenanceEnterBtn": "Post-exam low-maintenance (75%)",
+  "closedLoop.lowMaintenanceRestoreBtn": "Restore 90% normal review",
+  "closedLoop.lowMaintenanceEnabledNotice": "Switched to post-exam low-maintenance mode (75% retention, 0 new cards/day).",
+  "closedLoop.lowMaintenanceRestoredNotice": "Restored normal review mode (90% retention, 15 new cards/day).",
+  "closedLoop.lowMaintenanceActionFailed": "Could not update maintenance mode right now. Please retry.",
+  "fsrsAdvanced.lowMaintenanceTitle": "Post-Exam Low-Maintenance Mode",
+  "fsrsAdvanced.lowMaintenanceHint": "Drop target retention from 90% to 75% and pause new cards after an exam without erasing FSRS stability."
 }

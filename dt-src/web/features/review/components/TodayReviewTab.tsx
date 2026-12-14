@@ -21,9 +21,10 @@ import { useTranslation } from "react-i18next";
 import { ProgressRing } from "@/components/space/learning/ProgressRing";
 import { formatReadableKcLabel } from "@/lib/kc-labels";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
-import type {
-  PracticeSummary,
-  UnifiedTodayQueue,
+import {
+  updatePracticeStudyTarget,
+  type PracticeSummary,
+  type UnifiedTodayQueue,
 } from "@/lib/practice-api";
 import type {
   ReviewReminderPrefs,
@@ -216,6 +217,8 @@ export function TodayReviewTab({
   const [vacationSheetOpen, setVacationSheetOpen] = useState(false);
   const [resumingVacation, setResumingVacation] = useState(false);
   const [smoothingOverdueDays, setSmoothingOverdueDays] = useState<number | null>(null);
+  const [restarting15, setRestarting15] = useState(false);
+  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
   const focusScope = useSubjectFocusScope(
     scope && scope !== "*" ? { workspaceId: scope } : undefined,
   );
@@ -292,8 +295,12 @@ export function TodayReviewTab({
       overdueRescueCount >= 30,
   );
 
+  const currentDesiredRetention =
+    typeof summary?.desired_retention === "number" ? summary.desired_retention : 0.9;
+  const isLowMaintenanceMode = currentDesiredRetention <= 0.78;
+
   const handleSmoothOverdueFromTop = async (spreadDays: number) => {
-    if (smoothingOverdueDays !== null) return;
+    if (smoothingOverdueDays !== null || restarting15) return;
     setSmoothingOverdueDays(spreadDays);
     const tz =
       typeof Intl !== "undefined"
@@ -316,6 +323,62 @@ export function TodayReviewTab({
       onSetNotice(t("r79.backlogSmoothFailed"));
     } finally {
       setSmoothingOverdueDays(null);
+    }
+  };
+
+  const handleGuiltFree15Restart = async () => {
+    if (restarting15 || smoothingOverdueDays !== null) return;
+    setRestarting15(true);
+    const tz =
+      typeof Intl !== "undefined"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai"
+        : "Asia/Shanghai";
+    try {
+      const res = await smoothOverdueBacklog(
+        { spread_days: 5, keep_today: 15, timezone: tz },
+        scope === "*" ? undefined : scope,
+      );
+      onSetNotice(
+        t("r79.guiltFree15RestartNotice", {
+          moved: res.rescheduled_count,
+          kept: res.kept_today || 15,
+          days: res.spread_days,
+        }),
+      );
+      onRefresh();
+      onStart(scope, 15, isVacationActive);
+    } catch {
+      onSetNotice(t("r79.backlogSmoothFailed"));
+    } finally {
+      setRestarting15(false);
+    }
+  };
+
+  const handleToggleLowMaintenance = async (enable: boolean) => {
+    if (togglingMaintenance || savingTarget) return;
+    setTogglingMaintenance(true);
+    try {
+      if (enable) {
+        await updatePracticeStudyTarget(
+          { desired_retention: 0.75, new_cards_per_day: 0, exam_date: "" },
+          scope === "*" ? undefined : scope,
+        );
+        setExamDateDraft("");
+        setNewPerDayDraft(0);
+        onSetNotice(t("closedLoop.lowMaintenanceEnabledNotice"));
+      } else {
+        await updatePracticeStudyTarget(
+          { desired_retention: 0.9, new_cards_per_day: 15 },
+          scope === "*" ? undefined : scope,
+        );
+        setNewPerDayDraft(15);
+        onSetNotice(t("closedLoop.lowMaintenanceRestoredNotice"));
+      }
+      onRefresh();
+    } catch {
+      onSetNotice(t("closedLoop.lowMaintenanceActionFailed"));
+    } finally {
+      setTogglingMaintenance(false);
     }
   };
 
@@ -477,6 +540,36 @@ export function TodayReviewTab({
         </SemanticCallout>
       )}
 
+      {!isFocusedStudySurface && isLowMaintenanceMode && (
+        <SemanticCallout
+          tone="info"
+          data-testid="low-maintenance-active-banner"
+          title={t("closedLoop.lowMaintenanceBannerTitle", {
+            retention: Math.round(currentDesiredRetention * 100),
+          })}
+          action={
+            <button
+              type="button"
+              data-testid="low-maintenance-restore-btn"
+              disabled={togglingMaintenance || savingTarget}
+              onClick={() => void handleToggleLowMaintenance(false)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
+            >
+              {togglingMaintenance ? (
+                <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              ) : (
+                <ShieldCheck size={12} className="text-[var(--primary)]" aria-hidden="true" />
+              )}
+              <span>{t("closedLoop.lowMaintenanceRestoreBtn")}</span>
+            </button>
+          }
+        >
+          <p className="text-[12.5px] text-[var(--muted-foreground)]">
+            {t("closedLoop.lowMaintenanceBannerBody")}
+          </p>
+        </SemanticCallout>
+      )}
+
       {showTopOverdueRescue && (
         <SemanticCallout
           tone="warning"
@@ -486,22 +579,34 @@ export function TodayReviewTab({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                data-testid="today-smooth-3d-btn"
-                disabled={smoothingOverdueDays !== null}
-                onClick={() => void handleSmoothOverdueFromTop(3)}
+                data-testid="today-rescue-15-start-btn"
+                disabled={restarting15 || smoothingOverdueDays !== null || starting}
+                onClick={() => void handleGuiltFree15Restart()}
                 className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-45"
               >
-                {smoothingOverdueDays === 3 ? (
+                {restarting15 ? (
                   <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
                   <Wind size={12} aria-hidden="true" />
                 )}
+                <span>{t("r79.guiltFree15RestartBtn")}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="today-smooth-3d-btn"
+                disabled={restarting15 || smoothingOverdueDays !== null}
+                onClick={() => void handleSmoothOverdueFromTop(3)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-45"
+              >
+                {smoothingOverdueDays === 3 ? (
+                  <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                ) : null}
                 <span>{t("r79.smooth3DaysBtn")}</span>
               </button>
               <button
                 type="button"
                 data-testid="today-smooth-5d-btn"
-                disabled={smoothingOverdueDays !== null}
+                disabled={restarting15 || smoothingOverdueDays !== null}
                 onClick={() => void handleSmoothOverdueFromTop(5)}
                 className="inline-flex h-8 items-center gap-1.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-45"
               >
@@ -801,6 +906,22 @@ export function TodayReviewTab({
                     {t("closedLoop.examTargetClearBtn")}
                   </button>
                 )}
+                <button
+                  type="button"
+                  data-testid="study-target-low-maintenance-btn"
+                  disabled={togglingMaintenance || savingTarget || boostingNew}
+                  onClick={() => void handleToggleLowMaintenance(!isLowMaintenanceMode)}
+                  className="inline-flex h-8 items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
+                >
+                  {togglingMaintenance ? (
+                    <Loader2 size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  ) : null}
+                  <span>
+                    {isLowMaintenanceMode
+                      ? t("closedLoop.lowMaintenanceRestoreBtn")
+                      : t("closedLoop.lowMaintenanceEnterBtn")}
+                  </span>
+                </button>
               </div>
             )}
           </div>
