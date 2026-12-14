@@ -49,7 +49,7 @@ export function splitContract(sourceText, openapi) {
     if(methods.length)groups.get(domain).push(`readonly ${JSON.stringify(url)}: { ${methods.join("\n")} };`);
   }
   const published = counts.browser + counts.admin;
-  if(published>655)throw Error(`Browser contract contains ${published} operations (limit 655)`);
+  if(published>665)throw Error(`Browser contract contains ${published} operations (limit 665)`);
   const output=new Map();
   const skip=new Set(["paths","operations"]);
   const shared=file.statements.filter(s=>!skip.has(s.name?.text)).map(s=>s.getText(file)).join("\n\n");

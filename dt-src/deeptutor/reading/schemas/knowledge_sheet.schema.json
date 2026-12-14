@@ -1,0 +1,869 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lucern.local/schemas/knowledge-sheet/v1/knowledge_sheet.schema.json",
+  "title": "Lucern KnowledgeSheetDeck",
+  "description": "Production schema for Lucern Knowledge Sheet Engine covering all 6 cognitive archetypes, grounded provenance, KaTeX verification metadata, page budget telemetry, and non-destructive user overrides.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "deckId",
+    "title",
+    "subjectId",
+    "language",
+    "sources",
+    "pages",
+    "userOverrides"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "deckId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{4,64}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "subjectId": {
+      "type": "string",
+      "enum": [
+        "general",
+        "j_math",
+        "h_math",
+        "u_calc",
+        "u_linalg",
+        "u_prob",
+        "j_phys",
+        "h_phys",
+        "j_chem",
+        "h_chem",
+        "h_bio",
+        "cs",
+        "econ",
+        "history",
+        "law",
+        "med"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "default": "zh"
+    },
+    "aiBaseRev": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "materialRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/SourceDescriptor"
+      }
+    },
+    "atlasOverviewPageId": {
+      "type": ["string", "null"],
+      "description": "When multi-page Atlas Deck splitting occurs, points to Page 0 bird's-eye index page."
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/KnowledgeSheetPage"
+      }
+    },
+    "userOverrides": {
+      "$ref": "#/$defs/UserOverridesLayer"
+    },
+    "verificationSummary": {
+      "$ref": "#/$defs/VerificationSummary"
+    }
+  },
+  "$defs": {
+    "SourceDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materialId", "role"],
+      "properties": {
+        "materialId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["textbook", "slides", "notes", "mistakes"]
+        },
+        "authorityWeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Default authority ordering: textbook(1.0) > slides(0.8) > mistakes(0.75) > notes(0.6)."
+        },
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16,64}$"
+        },
+        "unitCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "KnowledgeSheetPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pageId",
+        "title",
+        "primaryArchetype",
+        "aspectTarget",
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{2,48}$"
+        },
+        "pageOrder": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "coreThesis": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Single overarching governing principle boxed beside root (e.g. 物体的受力和初始条件决定了物体的运动性质)."
+        },
+        "primaryArchetype": {
+          "type": "string",
+          "enum": [
+            "brace_taxonomy",
+            "axiom_derivation",
+            "decision_router",
+            "pathway_web",
+            "contrast_matrix",
+            "chrono_causal_lane"
+          ]
+        },
+        "aspectTarget": {
+          "type": "string",
+          "enum": ["a4_landscape", "a3_poster", "infinite_canvas"]
+        },
+        "pageSpan": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 1 },
+          "description": "[startLocator, endLocator] 1-based inclusive range in primary source."
+        },
+        "layoutConfig": {
+          "$ref": "#/$defs/ArchetypeLayoutConfig"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 120,
+          "items": {
+            "$ref": "#/$defs/SheetNode"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/SheetEdge"
+          }
+        },
+        "contrastMatrix": {
+          "$ref": "#/$defs/ContrastMatrixPayload"
+        },
+        "footerModule": {
+          "$ref": "#/$defs/FooterModule"
+        },
+        "budgetMetrics": {
+          "$ref": "#/$defs/PageBudgetMetrics"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "primaryArchetype": { "const": "axiom_derivation" } },
+            "required": ["primaryArchetype"]
+          },
+          "then": {
+            "required": ["layoutConfig"],
+            "properties": {
+              "layoutConfig": {
+                "required": ["centerAxiomNodeId"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "primaryArchetype": { "const": "contrast_matrix" } },
+            "required": ["primaryArchetype"]
+          },
+          "then": {
+            "required": ["contrastMatrix"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "primaryArchetype": { "const": "chrono_causal_lane" } },
+            "required": ["primaryArchetype"]
+          },
+          "then": {
+            "required": ["layoutConfig"],
+            "properties": {
+              "layoutConfig": {
+                "required": ["lanes"],
+                "properties": {
+                  "lanes": { "minItems": 1 }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ArchetypeLayoutConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "type": "string",
+          "enum": ["LR", "TB", "BIDIRECTIONAL_Y", "RADIAL_HUB"]
+        },
+        "rootOrientation": {
+          "type": "string",
+          "enum": ["vertical_rl", "horizontal_pill"]
+        },
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "centerAxiomNodeId": {
+          "type": "string",
+          "description": "Required when primaryArchetype is axiom_derivation."
+        },
+        "upwardAxisLabel": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Right-rail vertical brace label for upward derivation half (e.g. 动量联系)."
+        },
+        "downwardAxisLabel": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Right-rail vertical brace label for downward derivation half (e.g. 动能联系)."
+        },
+        "lanes": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["laneId", "label"],
+            "properties": {
+              "laneId": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "timeMarker": { "type": "string", "maxLength": 48 }
+            }
+          },
+          "description": "Used by chrono_causal_lane archetype."
+        },
+        "elkAlgorithm": {
+          "type": "string",
+          "enum": ["layered", "stress"],
+          "description": "Used by pathway_web archetype."
+        }
+      }
+    },
+    "SheetNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tier", "zoomLevel", "title"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{2,64}$"
+        },
+        "parentId": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9_-]{2,64}$"
+        },
+        "orderIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "root",
+            "pillar",
+            "concept",
+            "axiom",
+            "law",
+            "corollary",
+            "decision",
+            "species",
+            "milestone",
+            "example",
+            "redline"
+          ]
+        },
+        "zoomLevel": {
+          "type": "string",
+          "enum": ["L1", "L2", "L3"],
+          "description": "Minimum semantic zoom level at which this node is visible."
+        },
+        "axisPosition": {
+          "type": "string",
+          "enum": ["center", "up_1", "up_2", "down_1", "down_2", "side_left", "side_right"],
+          "description": "Used by axiom_derivation archetype."
+        },
+        "laneId": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Used by chrono_causal_lane archetype."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "conditionBadge": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": { "type": "string", "maxLength": 80 }
+            },
+            "latex": { "type": "string", "maxLength": 240 },
+            "clozeable": { "type": "boolean", "default": true }
+          },
+          "description": "Boxed governing criterion directly beneath branch heading (e.g. ΣF≠0, 恒定且 ΣF∥V0)."
+        },
+        "slots": {
+          "$ref": "#/$defs/SmallMultiplesSlots"
+        },
+        "formulas": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/FormulaItem"
+          }
+        },
+        "redline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": {
+            "label": { "type": "string", "maxLength": 32, "default": "前提红线" },
+            "text": { "type": "string", "minLength": 1, "maxLength": 280 },
+            "latex": { "type": "string", "maxLength": 240 },
+            "clozeable": { "type": "boolean", "default": true }
+          }
+        },
+        "microExample": {
+          "$ref": "#/$defs/MicroExampleBlock"
+        },
+        "figureCrop": {
+          "$ref": "#/$defs/FigureCropRef"
+        },
+        "sourceAnchors": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          }
+        },
+        "examTags": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "enum": ["high_freq", "classroom_emphasis", "pitfall", "critical_boundary", "multi_process"]
+          }
+        },
+        "pinnedMistakeIds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "fsrsMetrics": {
+          "$ref": "#/$defs/FsrsHydratedMetrics",
+          "description": "Hydrated dynamically from SQLite on read; omitted in immutable ai_base snapshots."
+        }
+      }
+    },
+    "SmallMultiplesSlots": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Uniform cognitive slot order across sibling branches (Small Multiples principle).",
+      "properties": {
+        "features": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "maxLength": 260 }
+        },
+        "laws": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "maxLength": 320 }
+        },
+        "corollaries": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "maxLength": 320 }
+        },
+        "specialCases": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "maxLength": 320 }
+        },
+        "applications": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "maxLength": 280 }
+        }
+      }
+    },
+    "FormulaItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "latex"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "label": { "type": "string", "maxLength": 64 },
+        "latex": { "type": "string", "minLength": 1, "maxLength": 480 },
+        "isCoreLaw": { "type": "boolean", "default": false },
+        "hasTallFraction": { "type": "boolean", "default": false },
+        "clozeable": { "type": "boolean", "default": true },
+        "clozeMaskLatex": {
+          "type": "string",
+          "maxLength": 480,
+          "description": "Optional partial mask (e.g. mask RHS while keeping LHS visible)."
+        },
+        "katexVerified": { "type": "boolean", "default": false },
+        "note": { "type": "string", "maxLength": 180 }
+      }
+    },
+    "MicroExampleBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stem", "solutionSteps"],
+      "properties": {
+        "title": { "type": "string", "maxLength": 96 },
+        "stem": { "type": "string", "minLength": 1, "maxLength": 480 },
+        "solutionSteps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "type": "string", "maxLength": 320 }
+        },
+        "keyResultLatex": { "type": "string", "maxLength": 240 },
+        "sympyVerified": {
+          "type": "string",
+          "enum": ["verified", "not_applicable", "flagged", "skipped"]
+        },
+        "fromMistakeEntryId": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        }
+      }
+    },
+    "FigureCropRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["track"],
+      "properties": {
+        "track": {
+          "type": "string",
+          "enum": ["visual_asset", "zero_vlm", "vlm", "user_manual", "inline_svg_schematic"]
+        },
+        "assetId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "materialId": { "type": "string", "maxLength": 80 },
+        "locator": { "type": "integer", "minimum": 1 },
+        "bboxNorm": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 },
+          "description": "[x0, y0, x1, y1] normalized in rotated CropBox space."
+        },
+        "caption": { "type": "string", "maxLength": 180 },
+        "figureLabel": { "type": "string", "maxLength": 32 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "placement": {
+          "type": "string",
+          "enum": ["right_rail", "inline_below", "side_card"],
+          "default": "right_rail"
+        },
+        "candidateAlternatives": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["locator", "bboxNorm"],
+            "properties": {
+              "locator": { "type": "integer", "minimum": 1 },
+              "bboxNorm": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": { "type": "number", "minimum": 0, "maximum": 1 }
+              },
+              "caption": { "type": "string", "maxLength": 120 },
+              "score": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "track": { "const": "visual_asset" } },
+            "required": ["track"]
+          },
+          "then": {
+            "required": ["assetId"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "track": { "enum": ["zero_vlm", "vlm", "user_manual"] } },
+            "required": ["track"]
+          },
+          "then": {
+            "required": ["locator", "bboxNorm"]
+          }
+        }
+      ]
+    },
+    "SourceAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materialId", "groundingType"],
+      "properties": {
+        "materialId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "locator": { "type": ["integer", "null"], "minimum": 1 },
+        "quote": { "type": "string", "maxLength": 160 },
+        "groundingType": {
+          "type": "string",
+          "enum": ["verbatim_source", "ai_synthesis", "user_note", "mistake_record"]
+        },
+        "matchScore": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bboxNorm": {
+          "type": ["array", "null"],
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "groundingType": { "const": "verbatim_source" } },
+            "required": ["groundingType"]
+          },
+          "then": {
+            "required": ["locator"],
+            "properties": {
+              "locator": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "groundingType": { "const": "ai_synthesis" } },
+            "required": ["groundingType"]
+          },
+          "then": {
+            "properties": {
+              "locator": { "type": "null" }
+            }
+          }
+        }
+      ]
+    },
+    "SheetEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "target", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "target": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "brace_child",
+            "derives_up",
+            "derives_down",
+            "decision_yes",
+            "decision_no",
+            "decision_branch",
+            "transforms",
+            "contrasts",
+            "causal_next",
+            "cross_link"
+          ]
+        },
+        "conditionLabel": { "type": "string", "maxLength": 120 },
+        "conditionLatex": { "type": "string", "maxLength": 180 },
+        "bidirectional": { "type": "boolean", "default": false },
+        "clozeable": { "type": "boolean", "default": false }
+      }
+    },
+    "ContrastMatrixPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groups"],
+      "properties": {
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["groupId", "title", "columns", "rows"],
+            "properties": {
+              "groupId": { "type": "string", "minLength": 1, "maxLength": 48 },
+              "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "subtitle": { "type": "string", "maxLength": 180 },
+              "columns": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["key", "label"],
+                  "properties": {
+                    "key": { "type": "string", "minLength": 1, "maxLength": 32 },
+                    "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "isClozeTarget": { "type": "boolean", "default": false },
+                    "isRedlineColumn": { "type": "boolean", "default": false }
+                  }
+                }
+              },
+              "rows": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["rowId", "itemLabel", "cells"],
+                  "properties": {
+                    "rowId": { "type": "string", "minLength": 1, "maxLength": 48 },
+                    "nodeId": { "type": "string", "maxLength": 64 },
+                    "itemLabel": { "type": "string", "minLength": 1, "maxLength": 96 },
+                    "zoomLevel": { "type": "string", "enum": ["L1", "L2", "L3"], "default": "L1" },
+                    "heatTier": { "type": "string", "enum": ["critical", "warning", "mastered", "unreviewed"] },
+                    "cells": {
+                      "type": "object",
+                      "additionalProperties": { "type": "string", "maxLength": 360 }
+                    },
+                    "cellTones": {
+                      "type": "object",
+                      "description": "Optional semantic pill tone keyed by column key, avoiding fragile Chinese text regexes in UI.",
+                      "additionalProperties": {
+                        "type": "string",
+                        "enum": ["high", "low", "neutral", "accent"]
+                      }
+                    },
+                    "cellNotes": {
+                      "type": "object",
+                      "description": "Optional compact secondary footnote beneath a cell value (e.g. 并联电阻箱示数), keyed by column key.",
+                      "additionalProperties": { "type": "string", "maxLength": 120 }
+                    },
+                    "figureCrop": {
+                      "$ref": "#/$defs/FigureCropRef"
+                    },
+                    "sourceLocator": { "type": "integer", "minimum": 1 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "FooterModule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "title", "items"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["method_summary", "contrast_strip", "cram_redlines"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["index", "text"],
+            "properties": {
+              "index": { "type": "integer", "minimum": 1 },
+              "text": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "highlight": { "type": "boolean", "default": false },
+              "clozeable": { "type": "boolean", "default": false }
+            }
+          }
+        }
+      }
+    },
+    "PageBudgetMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "estimatedWidthPx": { "type": "number", "minimum": 0 },
+        "estimatedHeightPx": { "type": "number", "minimum": 0 },
+        "aspectRatio": { "type": "number", "minimum": 0 },
+        "whitespaceRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "maxBranchFanOut": { "type": "integer", "minimum": 0 },
+        "leafSlotCount": { "type": "integer", "minimum": 0 },
+        "overflowRatio": { "type": "number", "minimum": 0 },
+        "splitTriggered": { "type": "boolean" }
+      }
+    },
+    "FsrsHydratedMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "heatTier": {
+          "type": "string",
+          "enum": ["critical", "warning", "mastered", "unreviewed"]
+        },
+        "avgRetrievability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "examRetrievability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "mistakeCount": { "type": "integer", "minimum": 0 },
+        "dueCount": { "type": "integer", "minimum": 0 },
+        "occlusionLapses": { "type": "integer", "minimum": 0 },
+        "misconceptionTags": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "maxLength": 96 }
+        }
+      }
+    },
+    "UserOverridesLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "nodes"],
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "pageOrder": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "nodes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/NodePatch"
+          }
+        },
+        "detachedOverrides": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["originalNodeId", "patch", "detachedAt"],
+            "properties": {
+              "originalNodeId": { "type": "string" },
+              "originalTitle": { "type": "string" },
+              "patch": { "$ref": "#/$defs/NodePatch" },
+              "detachedAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      }
+    },
+    "NodePatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "titleOverride": { "type": ["string", "null"], "maxLength": 140 },
+        "subtitleOverride": { "type": ["string", "null"], "maxLength": 140 },
+        "collapsed": { "type": ["boolean", "null"] },
+        "hidden": { "type": ["boolean", "null"] },
+        "orderIndex": { "type": ["integer", "null"], "minimum": 0 },
+        "editedSlots": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/SmallMultiplesSlots" }]
+        },
+        "redlineOverride": { "type": ["string", "null"], "maxLength": 280 },
+        "customNote": { "type": ["string", "null"], "maxLength": 600 },
+        "figureOverride": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/FigureCropRef" }]
+        },
+        "pinnedMistakeIds": {
+          "type": ["array", "null"],
+          "maxItems": 10,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "migratedFrom": { "type": ["string", "null"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "VerificationSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "totalFormulas": { "type": "integer", "minimum": 0 },
+        "katexPassed": { "type": "integer", "minimum": 0 },
+        "katexAutoFixed": { "type": "integer", "minimum": 0 },
+        "katexFailedIds": { "type": "array", "items": { "type": "string" } },
+        "verbatimAnchorCount": { "type": "integer", "minimum": 0 },
+        "downgradedToSynthesisCount": { "type": "integer", "minimum": 0 },
+        "sympyCheckedCount": { "type": "integer", "minimum": 0 },
+        "sympyFlaggedIds": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

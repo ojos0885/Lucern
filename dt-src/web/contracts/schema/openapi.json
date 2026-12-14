@@ -2403,6 +2403,188 @@
         "title": "ApproveCreationRequest",
         "type": "object"
       },
+      "ArchivedNoteInput": {
+        "additionalProperties": false,
+        "properties": {
+          "detachedAt": {
+            "title": "Detachedat",
+            "type": "string"
+          },
+          "originalNodeId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Originalnodeid",
+            "type": "string"
+          },
+          "originalTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Originaltitle"
+          },
+          "patch": {
+            "$ref": "#/components/schemas/ArchivedPatchInput"
+          }
+        },
+        "required": [
+          "originalNodeId",
+          "patch",
+          "detachedAt"
+        ],
+        "title": "ArchivedNoteInput",
+        "type": "object"
+      },
+      "ArchivedPatchInput": {
+        "additionalProperties": false,
+        "properties": {
+          "collapsed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collapsed"
+          },
+          "customNote": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customnote"
+          },
+          "editedSlots": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditedSlotsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "figureOverride": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FigureOverrideInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden"
+          },
+          "migratedFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Migratedfrom"
+          },
+          "orderIndex": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderindex"
+          },
+          "pinnedMistakeIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinnedmistakeids"
+          },
+          "redlineOverride": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redlineoverride"
+          },
+          "subtitleOverride": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitleoverride"
+          },
+          "titleOverride": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titleoverride"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "title": "ArchivedPatchInput",
+        "type": "object"
+      },
       "AskBrowserSidecarResponse": {
         "additionalProperties": true,
         "properties": {
@@ -15119,6 +15301,25 @@
         "title": "DeleteKnowledgeBaseRequest",
         "type": "object"
       },
+      "DeleteKnowledgeSheetResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "deck_id"
+        ],
+        "title": "DeleteKnowledgeSheetResponse",
+        "type": "object"
+      },
       "DeleteLabSnapshotResponse": {
         "additionalProperties": false,
         "properties": {
@@ -15557,6 +15758,37 @@
           "deleted"
         ],
         "title": "DetachCourseResourceResponse",
+        "type": "object"
+      },
+      "DetachedOverrideAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "restore",
+              "clear",
+              "clear_all"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "original_node_id": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Original Node Id",
+            "type": "string"
+          },
+          "target_node_id": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "DetachedOverrideAction",
         "type": "object"
       },
       "DetectAutoMaskBoxesEndpointResponse": {
@@ -17553,6 +17785,53 @@
           "modules"
         ],
         "title": "EditTopicMapRequest",
+        "type": "object"
+      },
+      "EditedSlotsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "applications": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Applications",
+            "type": "array"
+          },
+          "corollaries": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Corollaries",
+            "type": "array"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Features",
+            "type": "array"
+          },
+          "laws": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Laws",
+            "type": "array"
+          },
+          "specialCases": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Specialcases",
+            "type": "array"
+          }
+        },
+        "title": "EditedSlotsInput",
         "type": "object"
       },
       "EffectiveLearningProfile": {
@@ -19733,6 +20012,178 @@
         "title": "ExchangeSessionHandoffResponse",
         "type": "object"
       },
+      "ExpandBranchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "client_ai_rev": {
+            "minimum": 1.0,
+            "title": "Client Ai Rev",
+            "type": "integer"
+          },
+          "depth_delta": {
+            "default": 1,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Depth Delta",
+            "type": "integer"
+          },
+          "extra_source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Extra Source Ids",
+            "type": "array"
+          },
+          "include_examples": {
+            "default": true,
+            "title": "Include Examples",
+            "type": "boolean"
+          },
+          "include_figures": {
+            "default": true,
+            "title": "Include Figures",
+            "type": "boolean"
+          },
+          "instruction": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "mode": {
+            "default": "model",
+            "enum": [
+              "model",
+              "template"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "page_id": {
+            "maxLength": 48,
+            "minLength": 2,
+            "title": "Page Id",
+            "type": "string"
+          },
+          "target_node_id": {
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_id",
+          "target_node_id",
+          "instruction",
+          "client_ai_rev"
+        ],
+        "title": "ExpandBranchRequest",
+        "type": "object"
+      },
+      "ExpandBranchVerification": {
+        "additionalProperties": true,
+        "properties": {
+          "katex_errors": {
+            "title": "Katex Errors",
+            "type": "integer"
+          },
+          "sympy_checked": {
+            "title": "Sympy Checked",
+            "type": "integer"
+          },
+          "unverified_anchors": {
+            "title": "Unverified Anchors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "katex_errors",
+          "unverified_anchors",
+          "sympy_checked"
+        ],
+        "title": "ExpandBranchVerification",
+        "type": "object"
+      },
+      "ExpandKnowledgeSheetBranchResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "base_ai_rev": {
+            "title": "Base Ai Rev",
+            "type": "integer"
+          },
+          "budget_warning": {
+            "$ref": "#/components/schemas/SheetBudgetWarning"
+          },
+          "deck": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Deck",
+            "type": "object"
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "heatmap_summary": {
+            "$ref": "#/components/schemas/KnowledgeSheetHeatmapSummary"
+          },
+          "inverse_ops": {
+            "items": {
+              "$ref": "#/components/schemas/SheetPatchOpItem"
+            },
+            "title": "Inverse Ops",
+            "type": "array"
+          },
+          "new_ai_rev": {
+            "title": "New Ai Rev",
+            "type": "integer"
+          },
+          "ops": {
+            "items": {
+              "$ref": "#/components/schemas/SheetPatchOpItem"
+            },
+            "title": "Ops",
+            "type": "array"
+          },
+          "patch_id": {
+            "title": "Patch Id",
+            "type": "string"
+          },
+          "protected_override_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Protected Override Ids",
+            "type": "array"
+          },
+          "target_node_id": {
+            "title": "Target Node Id",
+            "type": "string"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/ExpandBranchVerification"
+          }
+        },
+        "required": [
+          "patch_id",
+          "deck_id",
+          "base_ai_rev",
+          "new_ai_rev",
+          "target_node_id",
+          "ops",
+          "inverse_ops",
+          "protected_override_ids",
+          "budget_warning",
+          "verification",
+          "deck",
+          "heatmap_summary"
+        ],
+        "title": "ExpandKnowledgeSheetBranchResponse",
+        "type": "object"
+      },
       "ExperimentUpdatePayload": {
         "properties": {
           "enabled": {
@@ -21421,6 +21872,197 @@
           }
         },
         "title": "FeynmanDefuseRequest",
+        "type": "object"
+      },
+      "FigureCandidateInput": {
+        "additionalProperties": false,
+        "properties": {
+          "bboxNorm": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bboxnorm",
+            "type": "array"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 180,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "locator": {
+            "minimum": 1.0,
+            "title": "Locator",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "locator",
+          "bboxNorm"
+        ],
+        "title": "FigureCandidateInput",
+        "type": "object"
+      },
+      "FigureOverrideInput": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assetid"
+          },
+          "bboxNorm": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bboxnorm"
+          },
+          "candidateAlternatives": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FigureCandidateInput"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatealternatives"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 180,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "figureLabel": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figurelabel"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locator"
+          },
+          "materialId": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materialid"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right_rail",
+                  "inline_below",
+                  "side_card"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement"
+          },
+          "track": {
+            "enum": [
+              "visual_asset",
+              "zero_vlm",
+              "vlm",
+              "user_manual",
+              "inline_svg_schematic"
+            ],
+            "title": "Track",
+            "type": "string"
+          }
+        },
+        "required": [
+          "track"
+        ],
+        "title": "FigureOverrideInput",
         "type": "object"
       },
       "FivePhaseMilestoneResponse": {
@@ -26685,6 +27327,71 @@
           "source_path_id"
         ],
         "title": "GetKcRegistryEndpointResponseKcsItem",
+        "type": "object"
+      },
+      "GetKnowledgeSheetResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "deck": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Deck",
+            "type": "object"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "exam_days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Days Left"
+          },
+          "heatmap_summary": {
+            "$ref": "#/components/schemas/KnowledgeSheetHeatmapSummary"
+          },
+          "snapshots": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SnapshotMetaItem"
+            },
+            "title": "Snapshots",
+            "type": "array"
+          },
+          "status": {
+            "default": "ready",
+            "enum": [
+              "ready",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck",
+          "workspace_id",
+          "heatmap_summary"
+        ],
+        "title": "GetKnowledgeSheetResponse",
         "type": "object"
       },
       "GetLabSnapshotResponse": {
@@ -40939,6 +41646,228 @@
         "title": "KnowledgePointInput",
         "type": "object"
       },
+      "KnowledgeSheetExtraSourceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "material_id": {
+            "maxLength": 80,
+            "minLength": 4,
+            "title": "Material Id",
+            "type": "string"
+          },
+          "role": {
+            "default": "notes",
+            "enum": [
+              "textbook",
+              "slides",
+              "notes",
+              "mistakes"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "material_id"
+        ],
+        "title": "KnowledgeSheetExtraSourceRequest",
+        "type": "object"
+      },
+      "KnowledgeSheetHeatmapSummary": {
+        "additionalProperties": true,
+        "properties": {
+          "critical_nodes": {
+            "title": "Critical Nodes",
+            "type": "integer"
+          },
+          "mastered_nodes": {
+            "title": "Mastered Nodes",
+            "type": "integer"
+          },
+          "occlusion_alert_nodes": {
+            "title": "Occlusion Alert Nodes",
+            "type": "integer"
+          },
+          "unreviewed_nodes": {
+            "title": "Unreviewed Nodes",
+            "type": "integer"
+          },
+          "warning_nodes": {
+            "title": "Warning Nodes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "critical_nodes",
+          "warning_nodes",
+          "mastered_nodes",
+          "unreviewed_nodes",
+          "occlusion_alert_nodes"
+        ],
+        "title": "KnowledgeSheetHeatmapSummary",
+        "type": "object"
+      },
+      "KnowledgeSheetScopeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "default": "full",
+            "enum": [
+              "full",
+              "pages",
+              "chapters"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "page_range": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Range"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "enum": [
+                  "general",
+                  "j_math",
+                  "h_math",
+                  "u_calc",
+                  "u_linalg",
+                  "u_prob",
+                  "j_phys",
+                  "h_phys",
+                  "j_chem",
+                  "h_chem",
+                  "h_bio",
+                  "cs",
+                  "econ",
+                  "history",
+                  "law",
+                  "med"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "toc_node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Toc Node Ids",
+            "type": "array"
+          }
+        },
+        "title": "KnowledgeSheetScopeRequest",
+        "type": "object"
+      },
+      "KnowledgeSheetSummaryItem": {
+        "additionalProperties": true,
+        "properties": {
+          "active_ai_rev": {
+            "title": "Active Ai Rev",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "title": "Language",
+            "type": "string"
+          },
+          "material_revision": {
+            "title": "Material Revision",
+            "type": "integer"
+          },
+          "page_count": {
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "primary_material_id": {
+            "title": "Primary Material Id",
+            "type": "string"
+          },
+          "source_material_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Material Ids",
+            "type": "array"
+          },
+          "status": {
+            "default": "ready",
+            "enum": [
+              "ready",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subtitle": {
+            "default": "",
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck_id",
+          "workspace_id",
+          "primary_material_id",
+          "source_material_ids",
+          "title",
+          "subject_id",
+          "active_ai_rev",
+          "material_revision",
+          "page_count",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "KnowledgeSheetSummaryItem",
+        "type": "object"
+      },
       "KnowledgeType": {
         "enum": [
           "memory",
@@ -44016,6 +44945,23 @@
           "type"
         ],
         "title": "ListKbRawFilesResponseFilesItem",
+        "type": "object"
+      },
+      "ListKnowledgeSheetsResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSheetSummaryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ListKnowledgeSheetsResponse",
         "type": "object"
       },
       "ListLabSnapshotsResponse": {
@@ -52779,6 +53725,130 @@
         "title": "NetworkSettingsUpdate",
         "type": "object"
       },
+      "NodePatchInput": {
+        "additionalProperties": false,
+        "properties": {
+          "collapsed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collapsed"
+          },
+          "customNote": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customnote"
+          },
+          "editedSlots": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditedSlotsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "figureOverride": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FigureOverrideInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden"
+          },
+          "orderIndex": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderindex"
+          },
+          "pinnedMistakeIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinnedmistakeids"
+          },
+          "redlineOverride": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redlineoverride"
+          },
+          "subtitleOverride": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitleoverride"
+          },
+          "titleOverride": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titleoverride"
+          }
+        },
+        "title": "NodePatchInput",
+        "type": "object"
+      },
       "NoteGeneration": {
         "additionalProperties": false,
         "description": "The learning block on the open note page this turn fills in.\n\nSent by the note companion when a block's own \"Generate\" runs. The server\nowns the instructions that follow from it, so the learner's message stays\nexactly what they see in the conversation.",
@@ -56270,6 +57340,126 @@
           "updated_at"
         ],
         "title": "PatchExamEvidenceResponse",
+        "type": "object"
+      },
+      "PatchKnowledgeSheetOverridesResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "deck": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Deck",
+            "type": "object"
+          },
+          "heatmap_summary": {
+            "$ref": "#/components/schemas/KnowledgeSheetHeatmapSummary"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/SnapshotMetaItem"
+            },
+            "title": "Snapshots",
+            "type": "array"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "user_overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "User Overrides",
+            "type": "object"
+          }
+        },
+        "required": [
+          "deck",
+          "user_overrides",
+          "snapshots",
+          "heatmap_summary",
+          "updated_at"
+        ],
+        "title": "PatchKnowledgeSheetOverridesResponse",
+        "type": "object"
+      },
+      "PatchOverridesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "detached_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DetachedOverrideAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detached_overrides": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArchivedNoteInput"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detached Overrides"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "label": {
+            "default": "manual_edit",
+            "maxLength": 64,
+            "title": "Label",
+            "type": "string"
+          },
+          "nodes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NodePatchInput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Nodes",
+            "type": "object"
+          },
+          "page_order": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Order"
+          }
+        },
+        "title": "PatchOverridesRequest",
         "type": "object"
       },
       "PathReviewStrategyRequest": {
@@ -67487,6 +68677,75 @@
         "title": "RoiWeaknessItem",
         "type": "object"
       },
+      "RollbackKnowledgeSheetSnapshotResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "deck": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Deck",
+            "type": "object"
+          },
+          "heatmap_summary": {
+            "$ref": "#/components/schemas/KnowledgeSheetHeatmapSummary"
+          },
+          "restored_snapshot_id": {
+            "title": "Restored Snapshot Id",
+            "type": "string"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/SnapshotMetaItem"
+            },
+            "title": "Snapshots",
+            "type": "array"
+          },
+          "user_overrides": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "User Overrides",
+            "type": "object"
+          }
+        },
+        "required": [
+          "deck",
+          "user_overrides",
+          "snapshots",
+          "restored_snapshot_id",
+          "heatmap_summary"
+        ],
+        "title": "RollbackKnowledgeSheetSnapshotResponse",
+        "type": "object"
+      },
+      "RollbackSnapshotRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_seq": {
+            "minimum": 1.0,
+            "title": "Expected Seq",
+            "type": "integer"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "snapshot_id": {
+            "pattern": "^snap_(?:00[1-9]|010)$",
+            "title": "Snapshot Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_seq",
+          "expected_version",
+          "snapshot_id"
+        ],
+        "title": "RollbackSnapshotRequest",
+        "type": "object"
+      },
       "RollbackWebdavSyncEndpointResponse": {
         "additionalProperties": true,
         "properties": {
@@ -68526,6 +69785,43 @@
         "title": "SaveChapterCheckpointResponse",
         "type": "object"
       },
+      "SaveKnowledgeSheetOutcomeResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "links_indexed": {
+            "title": "Links Indexed",
+            "type": "integer"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Metadata",
+            "type": "object"
+          },
+          "outcome_id": {
+            "title": "Outcome Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome_id",
+          "revision",
+          "title",
+          "links_indexed",
+          "metadata"
+        ],
+        "title": "SaveKnowledgeSheetOutcomeResponse",
+        "type": "object"
+      },
       "SaveOutputResponse": {
         "additionalProperties": true,
         "properties": {
@@ -68774,6 +70070,32 @@
           "confirmed"
         ],
         "title": "SaveRequest",
+        "type": "object"
+      },
+      "SaveSheetOutcomeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "include_clozes": {
+            "default": true,
+            "title": "Include Clozes",
+            "type": "boolean"
+          },
+          "page_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 24,
+            "title": "Page Ids",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "SaveSheetOutcomeRequest",
         "type": "object"
       },
       "SavedPage": {
@@ -70713,6 +72035,126 @@
         "title": "SetupShortcodePreviewResponse",
         "type": "object"
       },
+      "SheetBudgetWarning": {
+        "additionalProperties": true,
+        "properties": {
+          "overflow_ratio": {
+            "title": "Overflow Ratio",
+            "type": "number"
+          },
+          "suggestion": {
+            "enum": [
+              "none",
+              "split_subpage"
+            ],
+            "title": "Suggestion",
+            "type": "string"
+          }
+        },
+        "required": [
+          "overflow_ratio",
+          "suggestion"
+        ],
+        "title": "SheetBudgetWarning",
+        "type": "object"
+      },
+      "SheetPatchOpItem": {
+        "additionalProperties": true,
+        "properties": {
+          "edge": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge"
+          },
+          "edge_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge Id"
+          },
+          "node": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "op": {
+            "title": "Op",
+            "type": "string"
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "string"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "slot_patch": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot Patch"
+          }
+        },
+        "required": [
+          "op",
+          "page_id"
+        ],
+        "title": "SheetPatchOpItem",
+        "type": "object"
+      },
       "SidebarDescriptionUpdate": {
         "properties": {
           "description": {
@@ -71564,6 +73006,51 @@
         "title": "SmoothOverdueBacklogEndpointResponse",
         "type": "object"
       },
+      "SnapshotMetaItem": {
+        "additionalProperties": true,
+        "properties": {
+          "baseRev": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baserev"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "override_count": {
+            "title": "Override Count",
+            "type": "integer"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "seq",
+          "created_at",
+          "label",
+          "override_count"
+        ],
+        "title": "SnapshotMetaItem",
+        "type": "object"
+      },
       "SocraticDrillItemPublicResponse": {
         "additionalProperties": true,
         "properties": {
@@ -72359,6 +73846,132 @@
         "title": "StageImageOcclusionEndpointResponse",
         "type": "object"
       },
+      "StageKnowledgeSheetCardsResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "advisory": {
+            "default": "",
+            "title": "Advisory",
+            "type": "string"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/StagedSheetCardResultItem"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "created_count": {
+            "title": "Created Count",
+            "type": "integer"
+          },
+          "deduplicated_count": {
+            "title": "Deduplicated Count",
+            "type": "integer"
+          },
+          "over_daily_soft_cap": {
+            "title": "Over Daily Soft Cap",
+            "type": "boolean"
+          },
+          "total_cards": {
+            "title": "Total Cards",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created_count",
+          "deduplicated_count",
+          "total_cards",
+          "cards",
+          "over_daily_soft_cap"
+        ],
+        "title": "StageKnowledgeSheetCardsResponse",
+        "type": "object"
+      },
+      "StageSheetCardItem": {
+        "additionalProperties": false,
+        "properties": {
+          "correct_answer": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Correct Answer",
+            "type": "string"
+          },
+          "explanation": {
+            "default": "",
+            "maxLength": 3000,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "item_kind": {
+            "default": "node",
+            "enum": [
+              "formula",
+              "redline",
+              "cloze",
+              "node"
+            ],
+            "title": "Item Kind",
+            "type": "string"
+          },
+          "locator": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Locator",
+            "type": "integer"
+          },
+          "node_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Node Id",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "source_excerpt": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Source Excerpt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "question",
+          "correct_answer"
+        ],
+        "title": "StageSheetCardItem",
+        "type": "object"
+      },
+      "StageSheetCardsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StageSheetCardItem"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "language": {
+            "default": "zh",
+            "maxLength": 16,
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StageSheetCardsRequest",
+        "type": "object"
+      },
       "StagedCardBatchDecisionPayload": {
         "properties": {
           "action": {
@@ -72425,6 +74038,58 @@
           "action"
         ],
         "title": "StagedCardDecisionPayload",
+        "type": "object"
+      },
+      "StagedSheetCardResultItem": {
+        "additionalProperties": true,
+        "properties": {
+          "correct_answer": {
+            "default": "",
+            "title": "Correct Answer",
+            "type": "string"
+          },
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "draft_id": {
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "quality_issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quality Issues",
+            "type": "array"
+          },
+          "quality_score": {
+            "title": "Quality Score",
+            "type": "integer"
+          },
+          "question": {
+            "default": "",
+            "title": "Question",
+            "type": "string"
+          },
+          "source_kind": {
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft_id",
+          "deduplicated",
+          "status",
+          "source_kind",
+          "quality_score",
+          "quality_issues"
+        ],
+        "title": "StagedSheetCardResultItem",
         "type": "object"
       },
       "StartChapterBossCheckpointEndpointResponse": {
@@ -74473,6 +76138,88 @@
         ],
         "title": "Strategy",
         "type": "string"
+      },
+      "StreamKnowledgeSheetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect_target": {
+            "default": "a4_landscape",
+            "enum": [
+              "a4_landscape",
+              "a3_poster",
+              "infinite_canvas"
+            ],
+            "title": "Aspect Target",
+            "type": "string"
+          },
+          "enable_figures": {
+            "default": true,
+            "title": "Enable Figures",
+            "type": "boolean"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "extra_sources": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSheetExtraSourceRequest"
+            },
+            "maxItems": 12,
+            "title": "Extra Sources",
+            "type": "array"
+          },
+          "force_rebuild": {
+            "default": false,
+            "title": "Force Rebuild",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "zh",
+            "maxLength": 16,
+            "title": "Language",
+            "type": "string"
+          },
+          "preferred_archetype": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "brace_taxonomy",
+              "axiom_derivation",
+              "contrast_matrix",
+              "decision_router",
+              "pathway_web",
+              "chrono_causal_lane"
+            ],
+            "title": "Preferred Archetype",
+            "type": "string"
+          },
+          "rebuild_deck_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebuild Deck Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/KnowledgeSheetScopeRequest"
+          }
+        },
+        "title": "StreamKnowledgeSheetRequest",
+        "type": "object"
       },
       "StructureQuestionRequest": {
         "additionalProperties": false,
@@ -134516,6 +136263,98 @@
         "x-contract-surface": "browser"
       }
     },
+    "/api/reading/knowledge-sheets/{deck_id}": {
+      "get": {
+        "operationId": "get_knowledge_sheet_by_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exam_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam Date"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetKnowledgeSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Knowledge Sheet By Id Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
     "/api/reading/library/duplicate-check": {
       "post": {
         "description": "Say what the library already holds, before anything is uploaded.\n\nIdentical bytes are answered from the content id the browser computed;\na same-name-different-content upload is the genuinely ambiguous case and\nis reported separately so the client can ask instead of guessing.",
@@ -137551,6 +139390,976 @@
           }
         },
         "summary": "Mount Material In Knowledge Base",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets": {
+      "get": {
+        "operationId": "list_material_knowledge_sheets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListKnowledgeSheetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Material Knowledge Sheets Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/figure-crop": {
+      "get": {
+        "description": "Serve authenticated 240 DPI PDF crop PNG or Tier-0 VisualAssetStore image.",
+        "operationId": "get_knowledge_sheet_figure_crop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locator",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locator"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bbox",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Bbox",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "asset_id",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 64,
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dpi",
+            "required": false,
+            "schema": {
+              "default": 240,
+              "maximum": 300,
+              "minimum": 72,
+              "title": "Dpi",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Knowledge Sheet Figure Crop Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/stream": {
+      "post": {
+        "description": "Skeleton-First SSE endpoint for Knowledge Sheet generation with Single-Flight and 12s heartbeat.",
+        "operationId": "stream_knowledge_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreamKnowledgeSheetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Knowledge Sheet Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}": {
+      "delete": {
+        "operationId": "delete_material_knowledge_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteKnowledgeSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Material Knowledge Sheet Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      },
+      "get": {
+        "operationId": "get_material_knowledge_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exam_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam Date"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetKnowledgeSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Material Knowledge Sheet Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch": {
+      "post": {
+        "operationId": "expand_material_knowledge_sheet_branch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpandBranchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpandKnowledgeSheetBranchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Expand Material Knowledge Sheet Branch Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/overrides": {
+      "patch": {
+        "operationId": "patch_material_knowledge_sheet_overrides",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchOverridesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchKnowledgeSheetOverridesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Material Knowledge Sheet Overrides Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome": {
+      "post": {
+        "operationId": "save_material_knowledge_sheet_outcome",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSheetOutcomeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveKnowledgeSheetOutcomeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Material Knowledge Sheet Outcome Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback": {
+      "post": {
+        "operationId": "rollback_material_knowledge_sheet_snapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackSnapshotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RollbackKnowledgeSheetSnapshotResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rollback Material Knowledge Sheet Snapshot Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards": {
+      "post": {
+        "operationId": "stage_material_knowledge_sheet_cards",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageSheetCardsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageKnowledgeSheetCardsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stage Material Knowledge Sheet Cards Endpoint",
         "tags": [
           "reading"
         ],

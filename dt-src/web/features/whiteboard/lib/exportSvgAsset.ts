@@ -449,12 +449,8 @@ export function formatSvgMathLabel(raw: string): string {
   let text = (raw || "").trim();
   if (!text) return "";
   text = text.replace(/^\$\$|\$\$$/g, "").replace(/^\$|\$$/g, "");
-  text = text.replace(/\\(?:text|mathrm|mathbf|mathit|boldsymbol)\{([^{}]*)\}/g, "$1");
-  text = text.replace(/\\(?:vec|hat|bar|tilde)\{([^{}]*)\}/g, "$1");
-  text = text.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2");
-  text = text.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
-  text = text.replace(/\\([A-Za-z]+)/g, (_m, cmd: string) => UNICODE_GREEK[cmd] ?? cmd);
-  text = text.replace(/[{}]/g, "");
+  if (/[\\_^{}]/.test(text) && !/^\\[a-zA-Z]+$/.test(text)) return text;
+  text = text.replace(/\\([A-Za-z]+)/g, (_m, cmd: string) => UNICODE_GREEK[cmd] ?? _m);
   return text.replace(/\s+/g, " ").trim();
 }
 

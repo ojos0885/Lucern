@@ -1,0 +1,742 @@
+{
+  "schemaVersion": "1.0.0",
+  "deckId": "deck_golden_h_phys_v1",
+  "title": "高中物理力学与电路全景知识图集（Golden Fixture）",
+  "subtitle": "覆盖 BraceTaxonomy、AxiomDerivationHub、ContrastMatrix 三大核心认知原型",
+  "subjectId": "h_phys",
+  "language": "zh",
+  "aiBaseRev": 1,
+  "materialRevision": 1,
+  "generatedAt": "2026-12-11T16:00:00Z",
+  "sources": [
+    {
+      "materialId": "rm_golden_phys_01",
+      "title": "高中物理必修与选择性必修核心讲义",
+      "role": "textbook",
+      "authorityWeight": 1.0,
+      "unitCount": 180
+    }
+  ],
+  "atlasOverviewPageId": null,
+  "pages": [
+    {
+      "pageId": "pg_motion",
+      "pageOrder": 0,
+      "title": "运动的性质分类",
+      "coreThesis": "物体的受力和初始条件决定了物体的运动性质",
+      "primaryArchetype": "brace_taxonomy",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [12, 41],
+      "layoutConfig": {
+        "direction": "LR",
+        "rootOrientation": "vertical_rl",
+        "maxDepth": 4
+      },
+      "nodes": [
+        {
+          "id": "ks_mot_r_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "运动的性质分类"
+        },
+        {
+          "id": "ks_mot_p_linear",
+          "parentId": "ks_mot_r_root",
+          "orderIndex": 0,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "直线运动"
+        },
+        {
+          "id": "ks_mot_c_unif",
+          "parentId": "ks_mot_p_linear",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "匀速直线运动",
+          "conditionBadge": {
+            "lines": ["ΣF = 0", "v₀ ≠ 0"],
+            "latex": "\\Sigma F = 0,\\ v_0 \\neq 0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": ["任意相等时间内经过的位移相等（速度大小与方向均恒定）"],
+            "applications": ["一般不单独考，常作为平抛水平分运动或几何光程计时"]
+          },
+          "formulas": [
+            {
+              "id": "m_f1",
+              "latex": "s = v_0 t",
+              "isCoreLaw": true,
+              "hasTallFraction": false,
+              "clozeable": true,
+              "katexVerified": true
+            },
+            {
+              "id": "m_f2",
+              "latex": "v_t = v_0",
+              "isCoreLaw": false,
+              "hasTallFraction": false,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "sourceAnchors": [
+            {
+              "materialId": "rm_golden_phys_01",
+              "locator": 12,
+              "quote": "任意相等时间内经过的位移相等",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.96
+            }
+          ],
+          "fsrsMetrics": {
+            "heatTier": "mastered",
+            "avgRetrievability": 0.94,
+            "examRetrievability": 0.91,
+            "mistakeCount": 0,
+            "dueCount": 0,
+            "occlusionLapses": 0
+          }
+        },
+        {
+          "id": "ks_mot_c_accel",
+          "parentId": "ks_mot_p_linear",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "匀变速直线运动",
+          "conditionBadge": {
+            "lines": ["ΣF ≠ 0 恒定", "且 ΣF ∥ v₀"],
+            "latex": "\\Sigma F \\neq 0,\\ \\Sigma F \\parallel v_0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": ["任意相等时间内速度改变量 Δv 相等（注意速度、加速度均为矢量）"],
+            "applications": ["追及与相遇（临界共速 v₁ = v₂）；打点纸带与闪光照片分析"]
+          },
+          "redline": {
+            "label": "红线",
+            "text": "仅适用加速度 a 恒定的匀变速直线运动；无论加速或减速，必有中位速大于中时速；刹车题须先判停止时间",
+            "latex": "v_{\\frac{s}{2}} > v_{\\frac{t}{2}},\\quad t_0 = \\frac{v_0}{a}",
+            "clozeable": true
+          },
+          "sourceAnchors": [
+            {
+              "materialId": "rm_golden_phys_01",
+              "locator": 15,
+              "quote": "任意相等时间内速度改变量相等",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.94
+            }
+          ],
+          "examTags": ["high_freq", "pitfall"],
+          "fsrsMetrics": {
+            "heatTier": "critical",
+            "avgRetrievability": 0.58,
+            "examRetrievability": 0.44,
+            "mistakeCount": 3,
+            "dueCount": 2,
+            "occlusionLapses": 2
+          }
+        },
+        {
+          "id": "ks_mot_l_accel_laws",
+          "parentId": "ks_mot_c_accel",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "title": "规律"
+        },
+        {
+          "id": "ks_mot_l_accel_disp",
+          "parentId": "ks_mot_l_accel_laws",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "title": "位移",
+          "formulas": [
+            {
+              "id": "m_f3",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            },
+            {
+              "id": "m_f4",
+              "latex": "s = v_t t - \\frac{1}{2}at^2",
+              "isCoreLaw": false,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "ks_mot_l_accel_vel",
+          "parentId": "ks_mot_l_accel_laws",
+          "orderIndex": 1,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "title": "速度",
+          "formulas": [
+            {
+              "id": "m_f5",
+              "latex": "v_t = v_0 + at",
+              "isCoreLaw": true,
+              "hasTallFraction": false,
+              "clozeable": true,
+              "katexVerified": true
+            },
+            {
+              "id": "m_f6",
+              "latex": "v_t^2 - v_0^2 = 2as",
+              "isCoreLaw": true,
+              "hasTallFraction": false,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "ks_mot_l_accel_cor",
+          "parentId": "ks_mot_l_accel_laws",
+          "orderIndex": 2,
+          "tier": "corollary",
+          "zoomLevel": "L2",
+          "title": "推论",
+          "slots": {
+            "corollaries": [
+              "相等连续时间位移差恒定：$\\Delta s = aT^2 = s_n - s_{n-1}$；逐差法 $a = \\frac{s_{\\text{IV}}-s_{\\text{I}}}{3T^2}$",
+              "初速为零比例：$v_1:v_2:v_3 = 1:2:3$；$s_1:s_2:s_3 = 1:4:9$；连续等时位移 $1:3:5\\dots$"
+            ]
+          }
+        },
+        {
+          "id": "ks_mot_p_curve",
+          "parentId": "ks_mot_r_root",
+          "orderIndex": 1,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "曲线运动"
+        },
+        {
+          "id": "ks_mot_c_proj",
+          "parentId": "ks_mot_p_curve",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "匀变速曲线运动",
+          "subtitle": "类平抛 / 平抛",
+          "conditionBadge": {
+            "lines": ["ΣF ≠ 0 恒定", "ΣF ⊥ v₀"],
+            "latex": "\\Sigma F \\neq 0,\\ \\Sigma F \\perp v_0",
+            "clozeable": true
+          },
+          "slots": {
+            "features": ["水平抛出的物体仅受恒定重力，轨迹为抛物线"],
+            "applications": ["小船渡河、关联速度分解"]
+          },
+          "formulas": [
+            {
+              "id": "m_f9",
+              "latex": "x = v_0 t,\\quad y = \\frac{1}{2}gt^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            },
+            {
+              "id": "m_f10",
+              "latex": "\\tan\\theta = \\frac{v_y}{v_0} = \\frac{gt}{v_0} = 2\\tan\\alpha",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "速度偏角正切等于位移偏角正切的 2 倍（推论：任意时刻速度反向延长线必过水平位移中点）",
+            "clozeable": true
+          },
+          "sourceAnchors": [
+            {
+              "materialId": "rm_golden_phys_01",
+              "locator": 24,
+              "quote": "水平抛出的物体仅受恒定重力",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.93
+            }
+          ]
+        },
+        {
+          "id": "ks_mot_c_varcirc",
+          "parentId": "ks_mot_p_curve",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "变速圆周运动",
+          "subtitle": "竖直面圆周",
+          "conditionBadge": {
+            "lines": ["ΣF ≠ 0", "ΣF ̸⊥ v"],
+            "latex": "\\Sigma F \\neq 0,\\ \\Sigma F \\not\\perp v",
+            "clozeable": true
+          },
+          "slots": {
+            "features": ["合外力径向分量提供向心力，切向分量改变速率；中学重点考竖直面内的最低点与最高点"]
+          },
+          "formulas": [
+            {
+              "id": "m_f13",
+              "latex": "F_N - mg = m\\frac{v_{\\text{低}}^2}{R} = \\frac{2E_{k\\text{低}}}{R}",
+              "label": "最低点(动能最大)",
+              "isCoreLaw": false,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            },
+            {
+              "id": "m_f14",
+              "latex": "F_N + mg = m\\frac{v_{\\text{高}}^2}{R} = \\frac{2E_{k\\text{高}}}{R}",
+              "label": "最高点(动能最小)",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "最高点临界红线：轻绳/内轨恰过最高点弹力为零，轻杆/圆管恰过最高点速度可为零",
+            "latex": "v_{\\min,\\text{绳}} = \\sqrt{gR},\\quad v_{\\min,\\text{杆}} = 0",
+            "clozeable": true
+          },
+          "sourceAnchors": [
+            {
+              "materialId": "rm_golden_phys_01",
+              "locator": 33,
+              "quote": "合外力径向分量提供向心力",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.91
+            }
+          ],
+          "examTags": ["critical_boundary"]
+        },
+        {
+          "id": "ks_mot_p_shm",
+          "parentId": "ks_mot_r_root",
+          "orderIndex": 2,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "简谐运动"
+        },
+        {
+          "id": "ks_mot_c_shm",
+          "parentId": "ks_mot_p_shm",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "简谐运动与机械波",
+          "conditionBadge": {
+            "lines": ["ΣF = -kx", "回复力"],
+            "latex": "\\Sigma F = -kx",
+            "clozeable": true
+          },
+          "slots": {
+            "features": ["平衡位置附近往复振动；机械波质点只振动不随波迁移"]
+          },
+          "formulas": [
+            {
+              "id": "m_f15",
+              "latex": "x = A\\sin(\\omega t + \\varphi_0)",
+              "isCoreLaw": true,
+              "hasTallFraction": false,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "波速仅由介质决定，频率仅由波源决定；跨介质折射时频率不变",
+            "latex": "v = \\lambda f",
+            "clozeable": true
+          },
+          "sourceAnchors": [
+            {
+              "materialId": "rm_golden_phys_01",
+              "locator": 41,
+              "quote": "平衡位置附近往复振动",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.95
+            }
+          ]
+        }
+      ],
+      "edges": [
+        { "id": "e_m1", "source": "ks_mot_r_root", "target": "ks_mot_p_linear", "kind": "brace_child" },
+        { "id": "e_m2", "source": "ks_mot_r_root", "target": "ks_mot_p_curve", "kind": "brace_child" },
+        { "id": "e_m3", "source": "ks_mot_r_root", "target": "ks_mot_p_shm", "kind": "brace_child" },
+        { "id": "e_m4", "source": "ks_mot_p_linear", "target": "ks_mot_c_unif", "kind": "brace_child" },
+        { "id": "e_m5", "source": "ks_mot_p_linear", "target": "ks_mot_c_accel", "kind": "brace_child" },
+        { "id": "e_m6", "source": "ks_mot_c_accel", "target": "ks_mot_l_accel_laws", "kind": "brace_child" },
+        { "id": "e_m7", "source": "ks_mot_l_accel_laws", "target": "ks_mot_l_accel_disp", "kind": "brace_child" },
+        { "id": "e_m8", "source": "ks_mot_l_accel_laws", "target": "ks_mot_l_accel_vel", "kind": "brace_child" },
+        { "id": "e_m9", "source": "ks_mot_l_accel_laws", "target": "ks_mot_l_accel_cor", "kind": "brace_child" },
+        { "id": "e_m10", "source": "ks_mot_p_curve", "target": "ks_mot_c_proj", "kind": "brace_child" },
+        { "id": "e_m11", "source": "ks_mot_p_curve", "target": "ks_mot_c_varcirc", "kind": "brace_child" },
+        { "id": "e_m12", "source": "ks_mot_p_shm", "target": "ks_mot_c_shm", "kind": "brace_child" }
+      ],
+      "footerModule": {
+        "kind": "method_summary",
+        "title": "物体的运动过程分析",
+        "items": [
+          { "index": 1, "text": "位移的变化率是速度 v，速度的变化率是加速度 a；三者通过导数与积分互锁。" },
+          { "index": 2, "text": "复杂物理题的运动无非是上述几种基本性质的「串联」或「并联」组合，重在耐心拆分。" },
+          { "index": 3, "text": "分析运动过程必须明确初状态、中间临界态、末状态（标出各态 t, v, s, Ek, Ep, p）。" },
+          { "index": 4, "text": "必须查清状态过渡由哪些力作用引起——找出临界力与过程转折点是解题核心。" }
+        ]
+      },
+      "budgetMetrics": {
+        "estimatedWidthPx": 1330,
+        "estimatedHeightPx": 812,
+        "aspectRatio": 1.638,
+        "whitespaceRatio": 0.26,
+        "maxBranchFanOut": 3,
+        "leafSlotCount": 20,
+        "overflowRatio": 0.94,
+        "splitTriggered": false
+      }
+    },
+    {
+      "pageId": "pg_newton",
+      "pageOrder": 1,
+      "title": "牛顿定律 ↔ 动量与能量双向推导体系",
+      "primaryArchetype": "axiom_derivation",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [48, 82],
+      "layoutConfig": {
+        "direction": "BIDIRECTIONAL_Y",
+        "centerAxiomNodeId": "ks_new_a_f_ma",
+        "upwardAxisLabel": "动量联系",
+        "downwardAxisLabel": "动能联系"
+      },
+      "nodes": [
+        {
+          "id": "ks_new_a_f_ma",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "axiom",
+          "zoomLevel": "L1",
+          "axisPosition": "center",
+          "title": "中心公理 · 牛顿第二定律",
+          "formulas": [
+            {
+              "id": "n_f0",
+              "latex": "\\Sigma\\vec{F} = m\\vec{a}",
+              "isCoreLaw": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "slots": {
+            "features": [
+              "牛顿第一定律：惯性定义 & 界定惯性参考系",
+              "牛顿第三定律：作用力与反作用力同性质、同时生灭、异体"
+            ]
+          },
+          "sourceAnchors": [
+            { "materialId": "rm_golden_phys_01", "locator": 48, "quote": "牛顿第二定律", "groundingType": "verbatim_source", "matchScore": 0.98 }
+          ]
+        },
+        {
+          "id": "ks_new_l_impulse",
+          "parentId": "ks_new_a_f_ma",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "axisPosition": "up_1",
+          "title": "动量定理",
+          "formulas": [
+            {
+              "id": "n_f1",
+              "latex": "\\vec{I}_{\\text{合}} = \\Sigma\\vec{F}\\cdot t = m\\vec{v}_t - m\\vec{v}_0 = \\Delta\\vec{p}",
+              "isCoreLaw": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "矢量红线",
+            "text": "矢量方程须先定正方向；合外力冲量包含重力；专治求冲击时间 t / 流体连续冲击平均力",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "水枪连续冲力",
+            "stem": "水密度 ρ、枪口截面 S、流速 v 垂直击煤层后速度为零，求平均冲力",
+            "solutionSteps": [
+              "取 Δt 内水柱 m = ρSvΔt",
+              "-FΔt = 0 - mv ⇒ F = ρSv²"
+            ],
+            "keyResultLatex": "F = \\rho S v^2",
+            "sympyVerified": "verified"
+          },
+          "sourceAnchors": [
+            { "materialId": "rm_golden_phys_01", "locator": 62, "quote": "合外力的冲量等于动量的变化量", "groundingType": "verbatim_source", "matchScore": 0.92 }
+          ]
+        },
+        {
+          "id": "ks_new_l_mom_cons",
+          "parentId": "ks_new_l_impulse",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "axisPosition": "up_2",
+          "title": "动量守恒定律",
+          "formulas": [
+            {
+              "id": "n_f2",
+              "latex": "m_1\\vec{v}_1 + m_2\\vec{v}_2 = m_1\\vec{v}_1' + m_2\\vec{v}_2'",
+              "isCoreLaw": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "守恒红线",
+            "text": "① 系统合外力为零；② 碰撞/爆炸内力远大于外力；③ 某方向外力为零（仅该方向守恒）",
+            "clozeable": true
+          },
+          "sourceAnchors": [
+            { "materialId": "rm_golden_phys_01", "locator": 68, "quote": "系统不受外力或所受合外力为零", "groundingType": "verbatim_source", "matchScore": 0.95 }
+          ]
+        },
+        {
+          "id": "ks_new_l_work_ke",
+          "parentId": "ks_new_a_f_ma",
+          "orderIndex": 1,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "axisPosition": "down_1",
+          "title": "动能定理",
+          "formulas": [
+            {
+              "id": "n_f3",
+              "latex": "W_{\\text{合}} = \\frac{1}{2}mv_t^2 - \\frac{1}{2}mv_0^2 = \\Delta E_k",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "标量红线",
+            "text": "标量方程只看初末动能与总功，绕开中间曲线轨迹与加速度；全程列式极简，但无法直接求时间 t",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "5 kg 铅球落沙坑多过程",
+            "stem": "由 h = 5 m 静止下落，陷沙 d = 0.2 m，求平均阻力 f 与陷沙时间 t_BC",
+            "solutionSteps": [
+              "全程动能定理 mg(h+d) - fd = 0 ⇒ f = 1300 N",
+              "全程动量定理 mg(t_AB + t_BC) - f t_BC = 0 ⇒ t_BC = 0.04 s"
+            ],
+            "keyResultLatex": "f = 1300\\text{ N},\\ t_{BC} = 0.04\\text{ s}",
+            "sympyVerified": "verified"
+          },
+          "sourceAnchors": [
+            { "materialId": "rm_golden_phys_01", "locator": 76, "quote": "合外力做的功等于动能的变化量", "groundingType": "verbatim_source", "matchScore": 0.95 }
+          ]
+        },
+        {
+          "id": "ks_new_l_mech_cons",
+          "parentId": "ks_new_l_work_ke",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "axisPosition": "down_2",
+          "title": "机械能守恒定律 / 功能原理",
+          "formulas": [
+            {
+              "id": "n_f4",
+              "latex": "E_{k1} + E_{p1} = E_{k2} + E_{p2}\\quad (W_{\\text{其他}} = \\Delta E_{\\text{机}})",
+              "isCoreLaw": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "易错红线",
+            "text": "严防混淆：「合外力功=0」仅动能不变，绝非机械能守恒（例：匀速上升时拉力做正功，机械能增大）",
+            "clozeable": true
+          },
+          "sourceAnchors": [
+            { "materialId": "rm_golden_phys_01", "locator": 82, "quote": "只有重力或弹力做功", "groundingType": "verbatim_source", "matchScore": 0.94 }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_n_u1",
+          "source": "ks_new_a_f_ma",
+          "target": "ks_new_l_impulse",
+          "kind": "derives_up",
+          "conditionLabel": "对时间 t 累积（时间维度积分）",
+          "conditionLatex": "\\int \\Sigma\\vec{F}\\,dt",
+          "clozeable": true
+        },
+        {
+          "id": "e_n_u2",
+          "source": "ks_new_l_impulse",
+          "target": "ks_new_l_mom_cons",
+          "kind": "derives_up",
+          "conditionLabel": "多体系统 + 牛顿第三定律 + 系统合外力为零",
+          "conditionLatex": "\\Sigma\\vec{F}_{\\text{外}} = 0",
+          "clozeable": true
+        },
+        {
+          "id": "e_n_d1",
+          "source": "ks_new_a_f_ma",
+          "target": "ks_new_l_work_ke",
+          "kind": "derives_down",
+          "conditionLabel": "对位移 s 累积（空间维度积分）",
+          "conditionLatex": "\\int \\Sigma\\vec{F}\\cdot d\\vec{s}",
+          "clozeable": true
+        },
+        {
+          "id": "e_n_d2",
+          "source": "ks_new_l_work_ke",
+          "target": "ks_new_l_mech_cons",
+          "kind": "derives_down",
+          "conditionLabel": "只有重力或系统内弹簧弹力做功",
+          "conditionLatex": "W_{\\text{其他}} = 0",
+          "clozeable": true
+        }
+      ]
+    },
+    {
+      "pageId": "pg_matrix",
+      "pageOrder": 2,
+      "title": "电路测量与力学守恒高频易混对照矩阵",
+      "primaryArchetype": "contrast_matrix",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [48, 108],
+      "nodes": [
+        {
+          "id": "ks_mat_r_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "电路测量与力学守恒高频易混对照矩阵"
+        }
+      ],
+      "edges": [],
+      "contrastMatrix": {
+        "groups": [
+          {
+            "groupId": "grp_circuit",
+            "title": "矩阵 A · 电阻测量与供电电路高频易混对照",
+            "subtitle": "对标电磁学实验高频失分区（内/外接法 · 半偏法 · 限流/分压式）",
+            "columns": [
+              { "key": "cond", "label": "选用判据条件", "isClozeTarget": true },
+              { "key": "formula", "label": "测量表达式", "isClozeTarget": true },
+              { "key": "bias", "label": "系统误差", "isClozeTarget": true },
+              { "key": "redline", "label": "误差根源与防坑红线", "isClozeTarget": true, "isRedlineColumn": true }
+            ],
+            "rows": [
+              {
+                "rowId": "mr_inner",
+                "itemLabel": "伏安法 · 电流表内接",
+                "zoomLevel": "L1",
+                "heatTier": "critical",
+                "cells": {
+                  "cond": "$R_x \\gg R_A$（或 $R_x > \\sqrt{R_A R_V}$）",
+                  "formula": "$R_{\\text{测}} = \\frac{U}{I} = R_x + R_A$",
+                  "bias": "偏大（大内偏大）",
+                  "redline": "电流表分压导致 $U_{\\text{测}} > U_x$；若已知 $R_A$ 精确值则可消除系统误差"
+                },
+                "cellTones": { "bias": "high" },
+                "figureCrop": { "track": "inline_svg_schematic", "caption": "电流表内接电路简图" },
+                "sourceLocator": 104
+              },
+              {
+                "rowId": "mr_outer",
+                "itemLabel": "伏安法 · 电流表外接",
+                "zoomLevel": "L1",
+                "heatTier": "warning",
+                "cells": {
+                  "cond": "$R_x \\ll R_V$（或 $R_x < \\sqrt{R_A R_V}$）",
+                  "formula": "$R_{\\text{测}} = \\frac{R_x R_V}{R_x + R_V}$",
+                  "bias": "偏小（小外偏小）",
+                  "redline": "电压表分流导致 $I_{\\text{测}} > I_x$；未知阻值时用试触法比较 $\\frac{\\Delta I}{I}$ 与 $\\frac{\\Delta U}{U}$"
+                },
+                "cellTones": { "bias": "low" },
+                "figureCrop": { "track": "inline_svg_schematic", "caption": "电流表外接电路简图" },
+                "sourceLocator": 104
+              },
+              {
+                "rowId": "mr_half_i",
+                "itemLabel": "电流半偏法测 $R_g$",
+                "zoomLevel": "L2",
+                "heatTier": "critical",
+                "cells": {
+                  "cond": "总变阻器 $R_1 \\gg R_g$（电源电动势大）",
+                  "formula": "$R_g \\approx R_2$",
+                  "bias": "偏小（$R_{\\text{测}} < R_g$）",
+                  "redline": "闭合 $S_2$ 并入 $R_2$ 后总阻减小、干路电流略增，$I_{R_2} > \\frac{1}{2}I_g \\Rightarrow R_2 < R_g$"
+                },
+                "cellTones": { "bias": "low" },
+                "cellNotes": { "formula": "并联电阻箱示数" },
+                "figureCrop": { "track": "inline_svg_schematic", "caption": "电流半偏法电路简图" },
+                "sourceLocator": 106
+              },
+              {
+                "rowId": "mr_divider",
+                "itemLabel": "供电 · 限流 vs 分压",
+                "zoomLevel": "L2",
+                "heatTier": "mastered",
+                "cells": {
+                  "cond": "限流选大 $R_{\\text{滑}} \\gtrsim R_x$；分压选小 $R_{\\text{滑}} \\ll R_x$",
+                  "formula": "$U_x \\in [0, E]$",
+                  "bias": "三必用分压",
+                  "redline": "① 要求电压从零调起；② 滑变最大阻值远小于 $R_x$；③ 限流最小电流仍超电表量程"
+                },
+                "cellTones": { "bias": "neutral" },
+                "cellNotes": { "formula": "分压从零调；限流省电" },
+                "sourceLocator": 108
+              }
+            ]
+          }
+        ]
+      },
+      "footerModule": {
+        "kind": "cram_redlines",
+        "title": "高频防坑口诀",
+        "items": [
+          { "index": 1, "text": "电表内外接：大内偏大，小外偏小；临界阻值 $R_0 = \\sqrt{R_A R_V}$。", "highlight": true },
+          { "index": 2, "text": "力学审题顺序：先问有无时间 $t$（有→动量/牛顿；无→动能/守恒），再验外力与做功前提。", "highlight": true }
+        ]
+      }
+    }
+  ],
+  "userOverrides": {
+    "version": 1,
+    "nodes": {},
+    "detachedOverrides": []
+  },
+  "verificationSummary": {
+    "totalFormulas": 14,
+    "katexPassed": 14,
+    "katexAutoFixed": 0,
+    "katexFailedIds": [],
+    "verbatimAnchorCount": 10,
+    "downgradedToSynthesisCount": 0,
+    "sympyCheckedCount": 2,
+    "sympyFlaggedIds": []
+  }
+}

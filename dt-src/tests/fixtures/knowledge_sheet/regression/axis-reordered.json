@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "1.0.0",
+  "deckId": "deck_replay_1",
+  "title": "8.01SC S22 Chapter 4: One Dimensional Kinematics",
+  "subjectId": "h_phys",
+  "language": "zh",
+  "aiBaseRev": 1,
+  "materialRevision": 1,
+  "sources": [
+    {
+      "materialId": "acff3282002ca05f",
+      "title": "8.01SC S22 Chapter 4: One Dimensional Kinematics",
+      "role": "textbook",
+      "authorityWeight": 1.0,
+      "sourceSha256": "acff3282002ca05f",
+      "unitCount": 27
+    }
+  ],
+  "atlasOverviewPageId": null,
+  "pages": [
+    {
+      "pageId": "pg_7_8_p2",
+      "pageOrder": 0,
+      "title": "平均速度与中值定理：从割线到瞬时速度 (2/3)",
+      "primaryArchetype": "axiom_derivation",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [
+        7,
+        8
+      ],
+      "nodes": [
+        {
+          "id": "ks_pg_7_8_r_9226d294",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "平均速度与中值定理：从割线到瞬时速度 (2/3)",
+          "axisPosition": "center",
+          "sourceAnchors": []
+        },
+        {
+          "id": "ks_pg_7_8_p_4fe01c5a",
+          "parentId": "ks_pg_7_8_r_9226d294",
+          "orderIndex": 3,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "中值定理的表述与存在性",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_7aaafdb6",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "中值定理（MVT）表述",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_2861d4ba",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "内点存在性 ti < t1 < tf",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_513665ed",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 3,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "位移—瞬时速度等式 Δx = v(t1)(tf − ti)",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_1afa05b9",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 4,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "瞬时速度等于平均速度",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_a5f30094",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 5,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "几何意义：割线斜率＝切线斜率",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_d721e9a6",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 6,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "匀加速特例：中值点为时间中点",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_f6642377",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 7,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "连续可导前提条件",
+          "sourceAnchors": [],
+          "axisPosition": "down_1"
+        },
+        {
+          "id": "ks_pg_7_8_c_61fb9aea",
+          "parentId": "ks_pg_7_8_p_4fe01c5a",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "存在 t_i < t_1 < t_f",
+          "sourceAnchors": [],
+          "slots": {
+            "features": [
+              "t_1为开区间(t_i,t_f)内的某一时刻",
+              "该时刻瞬时速度等于平均速度",
+              "几何上割线斜率等于切线斜率",
+              "取点位置依赖函数x(t)的具体形状"
+            ],
+            "laws": [
+              "前提：x(t)连续且开区间内可导",
+              "存在性只保证至少一个内点",
+              "一般不能预先解析求出t_1"
+            ],
+            "corollaries": [
+              "匀加速运动的内点取时间中点",
+              "平均速度可由内点瞬时速度实现"
+            ],
+            "specialCases": [
+              "x(t)线性时任意内点均满足",
+              "匀加速时t_1=(t_i+t_f)/2"
+            ],
+            "applications": [
+              "由平均速度反求某瞬时速度",
+              "解释割线与切线斜率相等"
+            ]
+          },
+          "formulas": [
+            {
+              "id": "ks_pg_7_8_c_61fb9aea_f0",
+              "latex": "\\exists\\, t_1\\in(t_i,t_f)",
+              "isCoreLaw": false,
+              "hasTallFraction": false,
+              "clozeable": true,
+              "katexVerified": true,
+              "label": "内点存在性"
+            },
+            {
+              "id": "ks_pg_7_8_c_61fb9aea_f1",
+              "latex": "\\Delta x=v(t_1)\\,(t_f-t_i)",
+              "isCoreLaw": false,
+              "hasTallFraction": false,
+              "clozeable": true,
+              "katexVerified": true,
+              "label": "位移—瞬时速度关系"
+            },
+            {
+              "id": "ks_pg_7_8_c_61fb9aea_f2",
+              "latex": "v(t_1)=v_{\\mathrm{ave}}=\\frac{\\Delta x}{t_f-t_i}",
+              "isCoreLaw": false,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true,
+              "label": "瞬时速度等于平均速度"
+            },
+            {
+              "id": "ks_pg_7_8_c_61fb9aea_f3",
+              "latex": "t_1=\\frac{t_i+t_f}{2}\\;(\\text{匀加速})",
+              "isCoreLaw": false,
+              "hasTallFraction": true,
+              "clozeable": true,
+              "katexVerified": true,
+              "label": "匀加速特例"
+            }
+          ],
+          "axisPosition": "down_1"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_root_ks_pg_7_8_p_4fe01c5a",
+          "source": "ks_pg_7_8_r_9226d294",
+          "target": "ks_pg_7_8_p_4fe01c5a",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_b_2_0_ks_pg_7_",
+          "source": "ks_pg_7_8_c_f6642377",
+          "target": "ks_pg_7_8_c_7aaafdb6",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_b_2_1_ks_pg_7_",
+          "source": "ks_pg_7_8_c_7aaafdb6",
+          "target": "ks_pg_7_8_c_2861d4ba",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_b_2_2_ks_pg_7_",
+          "source": "ks_pg_7_8_c_7aaafdb6",
+          "target": "ks_pg_7_8_c_513665ed",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_b_2_3_ks_pg_7_",
+          "source": "ks_pg_7_8_c_513665ed",
+          "target": "ks_pg_7_8_c_1afa05b9",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_b_2_4_ks_pg_7_",
+          "source": "ks_pg_7_8_c_7aaafdb6",
+          "target": "ks_pg_7_8_c_a5f30094",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_b_2_5_ks_pg_7_",
+          "source": "ks_pg_7_8_c_7aaafdb6",
+          "target": "ks_pg_7_8_c_d721e9a6",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_7aaafdb6",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_7aaafdb6",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_2861d4ba",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_2861d4ba",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_513665ed",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_513665ed",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_1afa05b9",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_1afa05b9",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_a5f30094",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_a5f30094",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_d721e9a6",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_d721e9a6",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_f6642377",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_f6642377",
+          "kind": "brace_child"
+        },
+        {
+          "id": "e_ks_pg_7_8_p_4fe01c5a_ks_pg_7_8_c_61fb9aea",
+          "source": "ks_pg_7_8_p_4fe01c5a",
+          "target": "ks_pg_7_8_c_61fb9aea",
+          "kind": "brace_child"
+        }
+      ],
+      "coreThesis": "位移与平均速度由位置函数定义；中值定理保证在区间内存在某一时刻的瞬时速度等于平均速度，从而以割线斜率桥接瞬时斜率。",
+      "layoutConfig": {
+        "direction": "BIDIRECTIONAL_Y",
+        "centerAxiomNodeId": "ks_pg_7_8_r_9226d294",
+        "upwardAxisLabel": "前置/动量联系",
+        "downwardAxisLabel": "推论/能量联系"
+      },
+      "budgetMetrics": {
+        "estimatedWidthPx": 890.8,
+        "estimatedHeightPx": 656.4,
+        "aspectRatio": 1.357,
+        "whitespaceRatio": 0.835,
+        "maxBranchFanOut": 8,
+        "leafSlotCount": 17,
+        "overflowRatio": 0.763,
+        "splitTriggered": true
+      }
+    }
+  ],
+  "userOverrides": {
+    "version": 1,
+    "nodes": {},
+    "detachedOverrides": []
+  },
+  "verificationSummary": {
+    "totalFormulas": 4,
+    "katexPassed": 4,
+    "katexAutoFixed": 0,
+    "katexFailedIds": [],
+    "verbatimAnchorCount": 0,
+    "downgradedToSynthesisCount": 0,
+    "sympyCheckedCount": 0,
+    "sympyFlaggedIds": []
+  }
+}

@@ -1102,6 +1102,42 @@ export interface components {
       /** Tags */
       readonly tags?: readonly string[] | null;
     };
+    /** ArchivedNoteInput */
+    readonly ArchivedNoteInput: {
+      /** Detachedat */
+      readonly detachedAt: string;
+      /** Originalnodeid */
+      readonly originalNodeId: string;
+      /** Originaltitle */
+      readonly originalTitle?: string | null;
+      readonly patch: components["schemas"]["ArchivedPatchInput"];
+    };
+    /** ArchivedPatchInput */
+    readonly ArchivedPatchInput: {
+      /** Collapsed */
+      readonly collapsed?: boolean | null;
+      /** Customnote */
+      readonly customNote?: string | null;
+      readonly editedSlots?: components["schemas"]["EditedSlotsInput"] | null;
+      readonly figureOverride?:
+        components["schemas"]["FigureOverrideInput"] | null;
+      /** Hidden */
+      readonly hidden?: boolean | null;
+      /** Migratedfrom */
+      readonly migratedFrom?: string | null;
+      /** Orderindex */
+      readonly orderIndex?: number | null;
+      /** Pinnedmistakeids */
+      readonly pinnedMistakeIds?: readonly number[] | null;
+      /** Redlineoverride */
+      readonly redlineOverride?: string | null;
+      /** Subtitleoverride */
+      readonly subtitleOverride?: string | null;
+      /** Titleoverride */
+      readonly titleOverride?: string | null;
+      /** Updatedat */
+      readonly updatedAt?: string | null;
+    };
     /** AskBrowserSidecarResponse */
     readonly AskBrowserSidecarResponse: {
       /** Answer */
@@ -7037,6 +7073,15 @@ export interface components {
       /** Name */
       readonly name: string;
     };
+    /** DeleteKnowledgeSheetResponse */
+    readonly DeleteKnowledgeSheetResponse: {
+      /** Deck Id */
+      readonly deck_id: string;
+      /** Ok */
+      readonly ok: boolean;
+    } & {
+      readonly [key: string]: unknown;
+    };
     /** DeleteLabSnapshotResponse */
     readonly DeleteLabSnapshotResponse: {
       /** Deleted */
@@ -7274,6 +7319,24 @@ export interface components {
       readonly deleted: boolean;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** DetachedOverrideAction */
+    readonly DetachedOverrideAction: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      readonly action: "restore" | "clear" | "clear_all";
+      /**
+       * Original Node Id
+       * @default
+       */
+      readonly original_node_id?: string;
+      /**
+       * Target Node Id
+       * @default
+       */
+      readonly target_node_id?: string;
     };
     /** DetectAutoMaskBoxesEndpointResponse */
     readonly DetectAutoMaskBoxesEndpointResponse: {
@@ -8134,6 +8197,19 @@ export interface components {
             readonly [key: string]: number;
           }
         | null;
+    };
+    /** EditedSlotsInput */
+    readonly EditedSlotsInput: {
+      /** Applications */
+      readonly applications?: readonly string[];
+      /** Corollaries */
+      readonly corollaries?: readonly string[];
+      /** Features */
+      readonly features?: readonly string[];
+      /** Laws */
+      readonly laws?: readonly string[];
+      /** Specialcases */
+      readonly specialCases?: readonly string[];
     };
     /** EditRequest */
     readonly EditRequest: {
@@ -9260,6 +9336,79 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** ExpandBranchRequest */
+    readonly ExpandBranchRequest: {
+      /** Client Ai Rev */
+      readonly client_ai_rev: number;
+      /**
+       * Depth Delta
+       * @default 1
+       */
+      readonly depth_delta?: number;
+      /** Extra Source Ids */
+      readonly extra_source_ids?: readonly string[];
+      /**
+       * Include Examples
+       * @default true
+       */
+      readonly include_examples?: boolean;
+      /**
+       * Include Figures
+       * @default true
+       */
+      readonly include_figures?: boolean;
+      /** Instruction */
+      readonly instruction: string;
+      /**
+       * Mode
+       * @default model
+       * @enum {string}
+       */
+      readonly mode?: "model" | "template";
+      /** Page Id */
+      readonly page_id: string;
+      /** Target Node Id */
+      readonly target_node_id: string;
+    };
+    /** ExpandBranchVerification */
+    readonly ExpandBranchVerification: {
+      /** Katex Errors */
+      readonly katex_errors: number;
+      /** Sympy Checked */
+      readonly sympy_checked: number;
+      /** Unverified Anchors */
+      readonly unverified_anchors: number;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** ExpandKnowledgeSheetBranchResponse */
+    readonly ExpandKnowledgeSheetBranchResponse: {
+      /** Base Ai Rev */
+      readonly base_ai_rev: number;
+      readonly budget_warning: components["schemas"]["SheetBudgetWarning"];
+      /** Deck */
+      readonly deck: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      };
+      /** Deck Id */
+      readonly deck_id: string;
+      readonly heatmap_summary: components["schemas"]["KnowledgeSheetHeatmapSummary"];
+      /** Inverse Ops */
+      readonly inverse_ops: readonly components["schemas"]["SheetPatchOpItem"][];
+      /** New Ai Rev */
+      readonly new_ai_rev: number;
+      /** Ops */
+      readonly ops: readonly components["schemas"]["SheetPatchOpItem"][];
+      /** Patch Id */
+      readonly patch_id: string;
+      /** Protected Override Ids */
+      readonly protected_override_ids: readonly string[];
+      /** Target Node Id */
+      readonly target_node_id: string;
+      readonly verification: components["schemas"]["ExpandBranchVerification"];
+    } & {
+      readonly [key: string]: unknown;
+    };
     /** ExperimentUpdatePayload */
     readonly ExperimentUpdatePayload: {
       /** Enabled */
@@ -9885,6 +10034,49 @@ export interface components {
        * @default zh
        */
       readonly language?: string;
+    };
+    /** FigureCandidateInput */
+    readonly FigureCandidateInput: {
+      /** Bboxnorm */
+      readonly bboxNorm: readonly number[];
+      /** Caption */
+      readonly caption?: string | null;
+      /** Locator */
+      readonly locator: number;
+      /** Score */
+      readonly score?: number | null;
+    };
+    /** FigureOverrideInput */
+    readonly FigureOverrideInput: {
+      /** Assetid */
+      readonly assetId?: string | null;
+      /** Bboxnorm */
+      readonly bboxNorm?: readonly number[] | null;
+      /** Candidatealternatives */
+      readonly candidateAlternatives?:
+        readonly components["schemas"]["FigureCandidateInput"][] | null;
+      /** Caption */
+      readonly caption?: string | null;
+      /** Confidence */
+      readonly confidence?: number | null;
+      /** Figurelabel */
+      readonly figureLabel?: string | null;
+      /** Locator */
+      readonly locator?: number | null;
+      /** Materialid */
+      readonly materialId?: string | null;
+      /** Placement */
+      readonly placement?: ("right_rail" | "inline_below" | "side_card") | null;
+      /**
+       * Track
+       * @enum {string}
+       */
+      readonly track:
+        | "visual_asset"
+        | "zero_vlm"
+        | "vlm"
+        | "user_manual"
+        | "inline_svg_schematic";
     };
     /** FivePhaseMilestoneResponse */
     readonly FivePhaseMilestoneResponse: {
@@ -11828,6 +12020,33 @@ export interface components {
       readonly refinement_tier: string;
       /** Source Path Id */
       readonly source_path_id: string;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** GetKnowledgeSheetResponse */
+    readonly GetKnowledgeSheetResponse: {
+      /** Deck */
+      readonly deck: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      };
+      /** Exam Date */
+      readonly exam_date?: string | null;
+      /** Exam Days Left */
+      readonly exam_days_left?: number | null;
+      readonly heatmap_summary: components["schemas"]["KnowledgeSheetHeatmapSummary"];
+      /**
+       * Snapshots
+       * @default []
+       */
+      readonly snapshots?: readonly components["schemas"]["SnapshotMetaItem"][];
+      /**
+       * Status
+       * @default ready
+       * @enum {string}
+       */
+      readonly status?: "ready" | "partial";
+      /** Workspace Id */
+      readonly workspace_id: string;
     } & {
       readonly [key: string]: unknown;
     };
@@ -17334,6 +17553,109 @@ export interface components {
       /** @default concept */
       readonly type?: components["schemas"]["KnowledgeType"];
     };
+    /** KnowledgeSheetExtraSourceRequest */
+    readonly KnowledgeSheetExtraSourceRequest: {
+      /** Material Id */
+      readonly material_id: string;
+      /**
+       * Role
+       * @default notes
+       * @enum {string}
+       */
+      readonly role?: "textbook" | "slides" | "notes" | "mistakes";
+    };
+    /** KnowledgeSheetHeatmapSummary */
+    readonly KnowledgeSheetHeatmapSummary: {
+      /** Critical Nodes */
+      readonly critical_nodes: number;
+      /** Mastered Nodes */
+      readonly mastered_nodes: number;
+      /** Occlusion Alert Nodes */
+      readonly occlusion_alert_nodes: number;
+      /** Unreviewed Nodes */
+      readonly unreviewed_nodes: number;
+      /** Warning Nodes */
+      readonly warning_nodes: number;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** KnowledgeSheetScopeRequest */
+    readonly KnowledgeSheetScopeRequest: {
+      /**
+       * Mode
+       * @default full
+       * @enum {string}
+       */
+      readonly mode?: "full" | "pages" | "chapters";
+      /** Page Range */
+      readonly page_range?: readonly [number, number] | null;
+      /** Subject Id */
+      readonly subject_id?:
+        | (
+            | "general"
+            | "j_math"
+            | "h_math"
+            | "u_calc"
+            | "u_linalg"
+            | "u_prob"
+            | "j_phys"
+            | "h_phys"
+            | "j_chem"
+            | "h_chem"
+            | "h_bio"
+            | "cs"
+            | "econ"
+            | "history"
+            | "law"
+            | "med"
+          )
+        | null;
+      /** Toc Node Ids */
+      readonly toc_node_ids?: readonly string[];
+    };
+    /** KnowledgeSheetSummaryItem */
+    readonly KnowledgeSheetSummaryItem: {
+      /** Active Ai Rev */
+      readonly active_ai_rev: number;
+      /** Created At */
+      readonly created_at: number;
+      /** Deck Id */
+      readonly deck_id: string;
+      /**
+       * Language
+       * @default zh
+       */
+      readonly language?: string;
+      /** Material Revision */
+      readonly material_revision: number;
+      /** Page Count */
+      readonly page_count: number;
+      /** Primary Material Id */
+      readonly primary_material_id: string;
+      /** Source Material Ids */
+      readonly source_material_ids: readonly string[];
+      /**
+       * Status
+       * @default ready
+       * @enum {string}
+       */
+      readonly status?: "ready" | "partial";
+      /** Subject Id */
+      readonly subject_id: string;
+      /**
+       * Subtitle
+       * @default
+       */
+      readonly subtitle?: string;
+      /** Title */
+      readonly title: string;
+      /** Updated At */
+      readonly updated_at: number;
+      /** Workspace Id */
+      readonly workspace_id: string;
+    } & {
+      readonly [key: string]: unknown;
+    };
     /**
      * KnowledgeType
      * @enum {string}
@@ -18724,6 +19046,13 @@ export interface components {
       readonly size?: number;
       /** Type */
       readonly type: string;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** ListKnowledgeSheetsResponse */
+    readonly ListKnowledgeSheetsResponse: {
+      /** Items */
+      readonly items: readonly components["schemas"]["KnowledgeSheetSummaryItem"][];
     } & {
       readonly [key: string]: unknown;
     };
@@ -22560,6 +22889,28 @@ export interface components {
        */
       readonly public_api_base?: string;
     };
+    /** NodePatchInput */
+    readonly NodePatchInput: {
+      /** Collapsed */
+      readonly collapsed?: boolean | null;
+      /** Customnote */
+      readonly customNote?: string | null;
+      readonly editedSlots?: components["schemas"]["EditedSlotsInput"] | null;
+      readonly figureOverride?:
+        components["schemas"]["FigureOverrideInput"] | null;
+      /** Hidden */
+      readonly hidden?: boolean | null;
+      /** Orderindex */
+      readonly orderIndex?: number | null;
+      /** Pinnedmistakeids */
+      readonly pinnedMistakeIds?: readonly number[] | null;
+      /** Redlineoverride */
+      readonly redlineOverride?: string | null;
+      /** Subtitleoverride */
+      readonly subtitleOverride?: string | null;
+      /** Titleoverride */
+      readonly titleOverride?: string | null;
+    };
     /** NotebookCaptureRequest */
     readonly NotebookCaptureRequest: {
       /** Material Ids */
@@ -24224,6 +24575,45 @@ export interface components {
       readonly verified_by_user?: boolean;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** PatchKnowledgeSheetOverridesResponse */
+    readonly PatchKnowledgeSheetOverridesResponse: {
+      /** Deck */
+      readonly deck: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      };
+      readonly heatmap_summary: components["schemas"]["KnowledgeSheetHeatmapSummary"];
+      /** Snapshots */
+      readonly snapshots: readonly components["schemas"]["SnapshotMetaItem"][];
+      /** Updated At */
+      readonly updated_at: number;
+      /** User Overrides */
+      readonly user_overrides: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      };
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** PatchOverridesRequest */
+    readonly PatchOverridesRequest: {
+      readonly detached_action?:
+        components["schemas"]["DetachedOverrideAction"] | null;
+      /** Detached Overrides */
+      readonly detached_overrides?:
+        readonly components["schemas"]["ArchivedNoteInput"][] | null;
+      /** Expected Version */
+      readonly expected_version?: number | null;
+      /**
+       * Label
+       * @default manual_edit
+       */
+      readonly label?: string;
+      /** Nodes */
+      readonly nodes?: {
+        readonly [key: string]: components["schemas"]["NodePatchInput"] | null;
+      };
+      /** Page Order */
+      readonly page_order?: readonly string[] | null;
     };
     /**
      * PathReviewStrategyRequest
@@ -29114,6 +29504,33 @@ export interface components {
        */
       readonly status?: string;
     };
+    /** RollbackKnowledgeSheetSnapshotResponse */
+    readonly RollbackKnowledgeSheetSnapshotResponse: {
+      /** Deck */
+      readonly deck: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      };
+      readonly heatmap_summary: components["schemas"]["KnowledgeSheetHeatmapSummary"];
+      /** Restored Snapshot Id */
+      readonly restored_snapshot_id: string;
+      /** Snapshots */
+      readonly snapshots: readonly components["schemas"]["SnapshotMetaItem"][];
+      /** User Overrides */
+      readonly user_overrides: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      };
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** RollbackSnapshotRequest */
+    readonly RollbackSnapshotRequest: {
+      /** Expected Seq */
+      readonly expected_seq: number;
+      /** Expected Version */
+      readonly expected_version: number;
+      /** Snapshot Id */
+      readonly snapshot_id: string;
+    };
     /** RollbackWebdavSyncEndpointResponse */
     readonly RollbackWebdavSyncEndpointResponse: {
       /** Deleted Cards */
@@ -29605,6 +30022,23 @@ export interface components {
        */
       readonly unit: "chapter" | "slide" | "section" | "segment";
     };
+    /** SaveKnowledgeSheetOutcomeResponse */
+    readonly SaveKnowledgeSheetOutcomeResponse: {
+      /** Links Indexed */
+      readonly links_indexed: number;
+      /** Metadata */
+      readonly metadata: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      };
+      /** Outcome Id */
+      readonly outcome_id: string;
+      /** Revision */
+      readonly revision: number;
+      /** Title */
+      readonly title: string;
+    } & {
+      readonly [key: string]: unknown;
+    };
     /** SaveOutputResponse */
     readonly SaveOutputResponse: {
       /**
@@ -29714,6 +30148,21 @@ export interface components {
       readonly sources?: readonly components["schemas"]["SourceSelection"][];
       /** Title */
       readonly title: string;
+    };
+    /** SaveSheetOutcomeRequest */
+    readonly SaveSheetOutcomeRequest: {
+      /**
+       * Include Clozes
+       * @default true
+       */
+      readonly include_clozes?: boolean;
+      /** Page Ids */
+      readonly page_ids?: readonly string[];
+      /**
+       * Title
+       * @default
+       */
+      readonly title?: string;
     };
     /** ScheduleBreakRequest */
     readonly ScheduleBreakRequest: {
@@ -30395,6 +30844,47 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** SheetBudgetWarning */
+    readonly SheetBudgetWarning: {
+      /** Overflow Ratio */
+      readonly overflow_ratio: number;
+      /**
+       * Suggestion
+       * @enum {string}
+       */
+      readonly suggestion: "none" | "split_subpage";
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** SheetPatchOpItem */
+    readonly SheetPatchOpItem: {
+      /** Edge */
+      readonly edge?: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      } | null;
+      /** Edge Id */
+      readonly edge_id?: string | null;
+      /** Node */
+      readonly node?: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      } | null;
+      /** Node Id */
+      readonly node_id?: string | null;
+      /** Op */
+      readonly op: string;
+      /** Page Id */
+      readonly page_id: string;
+      /** Previous */
+      readonly previous?: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      } | null;
+      /** Slot Patch */
+      readonly slot_patch?: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      } | null;
+    } & {
+      readonly [key: string]: unknown;
+    };
     /** SidebarDescriptionUpdate */
     readonly SidebarDescriptionUpdate: {
       /** Description */
@@ -30752,6 +31242,23 @@ export interface components {
       readonly rescheduled_count: number;
       /** Spread Days */
       readonly spread_days?: number;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** SnapshotMetaItem */
+    readonly SnapshotMetaItem: {
+      /** Baserev */
+      readonly baseRev?: number | null;
+      /** Created At */
+      readonly created_at: number;
+      /** Label */
+      readonly label: string;
+      /** Override Count */
+      readonly override_count: number;
+      /** Seq */
+      readonly seq: number;
+      /** Snapshot Id */
+      readonly snapshot_id: string;
     } & {
       readonly [key: string]: unknown;
     };
@@ -31113,6 +31620,33 @@ export interface components {
       /** Edited Question */
       readonly edited_question?: string | null;
     };
+    /** StagedSheetCardResultItem */
+    readonly StagedSheetCardResultItem: {
+      /**
+       * Correct Answer
+       * @default
+       */
+      readonly correct_answer?: string;
+      /** Deduplicated */
+      readonly deduplicated: boolean;
+      /** Draft Id */
+      readonly draft_id: string;
+      /** Quality Issues */
+      readonly quality_issues: readonly string[];
+      /** Quality Score */
+      readonly quality_score: number;
+      /**
+       * Question
+       * @default
+       */
+      readonly question?: string;
+      /** Source Kind */
+      readonly source_kind: string;
+      /** Status */
+      readonly status: string;
+    } & {
+      readonly [key: string]: unknown;
+    };
     /** StageImageOcclusionEndpointResponse */
     readonly StageImageOcclusionEndpointResponse: {
       /** Cards */
@@ -31123,6 +31657,66 @@ export interface components {
       readonly total_cards: number;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** StageKnowledgeSheetCardsResponse */
+    readonly StageKnowledgeSheetCardsResponse: {
+      /**
+       * Advisory
+       * @default
+       */
+      readonly advisory?: string;
+      /** Cards */
+      readonly cards: readonly components["schemas"]["StagedSheetCardResultItem"][];
+      /** Created Count */
+      readonly created_count: number;
+      /** Deduplicated Count */
+      readonly deduplicated_count: number;
+      /** Over Daily Soft Cap */
+      readonly over_daily_soft_cap: boolean;
+      /** Total Cards */
+      readonly total_cards: number;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    /** StageSheetCardItem */
+    readonly StageSheetCardItem: {
+      /** Correct Answer */
+      readonly correct_answer: string;
+      /**
+       * Explanation
+       * @default
+       */
+      readonly explanation?: string;
+      /**
+       * Item Kind
+       * @default node
+       * @enum {string}
+       */
+      readonly item_kind?: "formula" | "redline" | "cloze" | "node";
+      /**
+       * Locator
+       * @default 0
+       */
+      readonly locator?: number;
+      /** Node Id */
+      readonly node_id: string;
+      /** Question */
+      readonly question: string;
+      /**
+       * Source Excerpt
+       * @default
+       */
+      readonly source_excerpt?: string;
+    };
+    /** StageSheetCardsRequest */
+    readonly StageSheetCardsRequest: {
+      /** Items */
+      readonly items: readonly components["schemas"]["StageSheetCardItem"][];
+      /**
+       * Language
+       * @default zh
+       */
+      readonly language?: string;
     };
     /** StartChapterBossCheckpointEndpointResponse */
     readonly StartChapterBossCheckpointEndpointResponse: {
@@ -32139,6 +32733,50 @@ export interface components {
      * @enum {string}
      */
     readonly Strategy: "single" | "smart_saver" | "custom" | "free_failover";
+    /** StreamKnowledgeSheetRequest */
+    readonly StreamKnowledgeSheetRequest: {
+      /**
+       * Aspect Target
+       * @default a4_landscape
+       * @enum {string}
+       */
+      readonly aspect_target?: "a4_landscape" | "a3_poster" | "infinite_canvas";
+      /**
+       * Enable Figures
+       * @default true
+       */
+      readonly enable_figures?: boolean;
+      /** Exam Date */
+      readonly exam_date?: string | null;
+      /** Extra Sources */
+      readonly extra_sources?: readonly components["schemas"]["KnowledgeSheetExtraSourceRequest"][];
+      /**
+       * Force Rebuild
+       * @default false
+       */
+      readonly force_rebuild?: boolean;
+      /**
+       * Language
+       * @default zh
+       */
+      readonly language?: string;
+      /**
+       * Preferred Archetype
+       * @default auto
+       * @enum {string}
+       */
+      readonly preferred_archetype?:
+        | "auto"
+        | "brace_taxonomy"
+        | "axiom_derivation"
+        | "contrast_matrix"
+        | "decision_router"
+        | "pathway_web"
+        | "chrono_causal_lane";
+      /** Rebuild Deck Id */
+      readonly rebuild_deck_id?: string | null;
+      readonly scope?: components["schemas"]["KnowledgeSheetScopeRequest"];
+    };
     /** StructureQuestionRequest */
     readonly StructureQuestionRequest: {
       /**
@@ -38914,6 +39552,12 @@ export type SchemaApproveCreationDraftResponse =
 export type SchemaApproveCreationRequest =
   components["schemas"]["ApproveCreationRequest"];
 
+export type SchemaArchivedNoteInput =
+  components["schemas"]["ArchivedNoteInput"];
+
+export type SchemaArchivedPatchInput =
+  components["schemas"]["ArchivedPatchInput"];
+
 export type SchemaAskBrowserSidecarResponse =
   components["schemas"]["AskBrowserSidecarResponse"];
 
@@ -39733,6 +40377,9 @@ export type SchemaDeleteKnowledgeBaseByNameResponse =
 export type SchemaDeleteKnowledgeBaseRequest =
   components["schemas"]["DeleteKnowledgeBaseRequest"];
 
+export type SchemaDeleteKnowledgeSheetResponse =
+  components["schemas"]["DeleteKnowledgeSheetResponse"];
+
 export type SchemaDeleteLabSnapshotResponse =
   components["schemas"]["DeleteLabSnapshotResponse"];
 
@@ -39788,6 +40435,9 @@ export type SchemaDesktopUpdateRestartRequest =
 
 export type SchemaDetachCourseResourceResponse =
   components["schemas"]["DetachCourseResourceResponse"];
+
+export type SchemaDetachedOverrideAction =
+  components["schemas"]["DetachedOverrideAction"];
 
 export type SchemaDetectAutoMaskBoxesEndpointResponse =
   components["schemas"]["DetectAutoMaskBoxesEndpointResponse"];
@@ -39937,6 +40587,8 @@ export type SchemaDuplicateReviewStrategyRequest =
 export type SchemaEasyDaysUpdateRequest =
   components["schemas"]["EasyDaysUpdateRequest"];
 
+export type SchemaEditedSlotsInput = components["schemas"]["EditedSlotsInput"];
+
 export type SchemaEditRequest = components["schemas"]["EditRequest"];
 
 export type SchemaEditTopicMapRequest =
@@ -40066,6 +40718,15 @@ export type SchemaExamTriageCramRequest =
 export type SchemaExchangeSessionHandoffResponse =
   components["schemas"]["ExchangeSessionHandoffResponse"];
 
+export type SchemaExpandBranchRequest =
+  components["schemas"]["ExpandBranchRequest"];
+
+export type SchemaExpandBranchVerification =
+  components["schemas"]["ExpandBranchVerification"];
+
+export type SchemaExpandKnowledgeSheetBranchResponse =
+  components["schemas"]["ExpandKnowledgeSheetBranchResponse"];
+
 export type SchemaExperimentUpdatePayload =
   components["schemas"]["ExperimentUpdatePayload"];
 
@@ -40169,6 +40830,12 @@ export type SchemaFetchModelsPayload =
 
 export type SchemaFeynmanDefuseRequest =
   components["schemas"]["FeynmanDefuseRequest"];
+
+export type SchemaFigureCandidateInput =
+  components["schemas"]["FigureCandidateInput"];
+
+export type SchemaFigureOverrideInput =
+  components["schemas"]["FigureOverrideInput"];
 
 export type SchemaFivePhaseMilestoneResponse =
   components["schemas"]["FivePhaseMilestoneResponse"];
@@ -40538,6 +41205,9 @@ export type SchemaGetKcRegistryEndpointResponseCoverage =
 
 export type SchemaGetKcRegistryEndpointResponseKcsItem =
   components["schemas"]["GetKcRegistryEndpointResponseKcsItem"];
+
+export type SchemaGetKnowledgeSheetResponse =
+  components["schemas"]["GetKnowledgeSheetResponse"];
 
 export type SchemaGetLabSnapshotResponse =
   components["schemas"]["GetLabSnapshotResponse"];
@@ -41426,6 +42096,18 @@ export type SchemaKnowledgePoint = components["schemas"]["KnowledgePoint"];
 export type SchemaKnowledgePointInput =
   components["schemas"]["KnowledgePointInput"];
 
+export type SchemaKnowledgeSheetExtraSourceRequest =
+  components["schemas"]["KnowledgeSheetExtraSourceRequest"];
+
+export type SchemaKnowledgeSheetHeatmapSummary =
+  components["schemas"]["KnowledgeSheetHeatmapSummary"];
+
+export type SchemaKnowledgeSheetScopeRequest =
+  components["schemas"]["KnowledgeSheetScopeRequest"];
+
+export type SchemaKnowledgeSheetSummaryItem =
+  components["schemas"]["KnowledgeSheetSummaryItem"];
+
 export type SchemaKnowledgeType = components["schemas"]["KnowledgeType"];
 
 export type SchemaKpiBarItem = components["schemas"]["KpiBarItem"];
@@ -41592,6 +42274,9 @@ export type SchemaListKbRawFilesResponse =
 
 export type SchemaListKbRawFilesResponseFilesItem =
   components["schemas"]["ListKbRawFilesResponseFilesItem"];
+
+export type SchemaListKnowledgeSheetsResponse =
+  components["schemas"]["ListKnowledgeSheetsResponse"];
 
 export type SchemaListLabSnapshotsResponse =
   components["schemas"]["ListLabSnapshotsResponse"];
@@ -42122,6 +42807,8 @@ export type SchemaNarrationCue = components["schemas"]["NarrationCue"];
 export type SchemaNetworkSettingsUpdate =
   components["schemas"]["NetworkSettingsUpdate"];
 
+export type SchemaNodePatchInput = components["schemas"]["NodePatchInput"];
+
 export type SchemaNotebookCaptureRequest =
   components["schemas"]["NotebookCaptureRequest"];
 
@@ -42317,6 +43004,12 @@ export type SchemaPatchExamEvidenceRequest =
 
 export type SchemaPatchExamEvidenceResponse =
   components["schemas"]["PatchExamEvidenceResponse"];
+
+export type SchemaPatchKnowledgeSheetOverridesResponse =
+  components["schemas"]["PatchKnowledgeSheetOverridesResponse"];
+
+export type SchemaPatchOverridesRequest =
+  components["schemas"]["PatchOverridesRequest"];
 
 export type SchemaPathReviewStrategyRequest =
   components["schemas"]["PathReviewStrategyRequest"];
@@ -42940,6 +43633,12 @@ export type SchemaRevokeGuardianRelationshipResponseRelationship =
 
 export type SchemaRoiWeaknessItem = components["schemas"]["RoiWeaknessItem"];
 
+export type SchemaRollbackKnowledgeSheetSnapshotResponse =
+  components["schemas"]["RollbackKnowledgeSheetSnapshotResponse"];
+
+export type SchemaRollbackSnapshotRequest =
+  components["schemas"]["RollbackSnapshotRequest"];
+
 export type SchemaRollbackWebdavSyncEndpointResponse =
   components["schemas"]["RollbackWebdavSyncEndpointResponse"];
 
@@ -43000,12 +43699,18 @@ export type SchemaSavedPlayback = components["schemas"]["SavedPlayback"];
 
 export type SchemaSavedUnit = components["schemas"]["SavedUnit"];
 
+export type SchemaSaveKnowledgeSheetOutcomeResponse =
+  components["schemas"]["SaveKnowledgeSheetOutcomeResponse"];
+
 export type SchemaSaveOutputResponse =
   components["schemas"]["SaveOutputResponse"];
 
 export type SchemaSavePlan = components["schemas"]["SavePlan"];
 
 export type SchemaSaveRequest = components["schemas"]["SaveRequest"];
+
+export type SchemaSaveSheetOutcomeRequest =
+  components["schemas"]["SaveSheetOutcomeRequest"];
 
 export type SchemaScheduleBreakRequest =
   components["schemas"]["ScheduleBreakRequest"];
@@ -43132,6 +43837,11 @@ export type SchemaSetupShortcodeEncodeResponse =
 export type SchemaSetupShortcodePreviewResponse =
   components["schemas"]["SetupShortcodePreviewResponse"];
 
+export type SchemaSheetBudgetWarning =
+  components["schemas"]["SheetBudgetWarning"];
+
+export type SchemaSheetPatchOpItem = components["schemas"]["SheetPatchOpItem"];
+
 export type SchemaSidebarDescriptionUpdate =
   components["schemas"]["SidebarDescriptionUpdate"];
 
@@ -43189,6 +43899,8 @@ export type SchemaSmartTocExtractResponse =
 export type SchemaSmoothOverdueBacklogEndpointResponse =
   components["schemas"]["SmoothOverdueBacklogEndpointResponse"];
 
+export type SchemaSnapshotMetaItem = components["schemas"]["SnapshotMetaItem"];
+
 export type SchemaSocraticDrillItemPublicResponse =
   components["schemas"]["SocraticDrillItemPublicResponse"];
 
@@ -43235,8 +43947,20 @@ export type SchemaStagedCardBatchDecisionPayload =
 export type SchemaStagedCardDecisionPayload =
   components["schemas"]["StagedCardDecisionPayload"];
 
+export type SchemaStagedSheetCardResultItem =
+  components["schemas"]["StagedSheetCardResultItem"];
+
 export type SchemaStageImageOcclusionEndpointResponse =
   components["schemas"]["StageImageOcclusionEndpointResponse"];
+
+export type SchemaStageKnowledgeSheetCardsResponse =
+  components["schemas"]["StageKnowledgeSheetCardsResponse"];
+
+export type SchemaStageSheetCardItem =
+  components["schemas"]["StageSheetCardItem"];
+
+export type SchemaStageSheetCardsRequest =
+  components["schemas"]["StageSheetCardsRequest"];
 
 export type SchemaStartChapterBossCheckpointEndpointResponse =
   components["schemas"]["StartChapterBossCheckpointEndpointResponse"];
@@ -43322,6 +44046,9 @@ export type SchemaStopLineCriterion =
 export type SchemaStopLineSpec = components["schemas"]["StopLineSpec"];
 
 export type SchemaStrategy = components["schemas"]["Strategy"];
+
+export type SchemaStreamKnowledgeSheetRequest =
+  components["schemas"]["StreamKnowledgeSheetRequest"];
 
 export type SchemaStructureQuestionRequest =
   components["schemas"]["StructureQuestionRequest"];

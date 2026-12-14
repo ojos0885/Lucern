@@ -1,5 +1,5 @@
 {
-  "fingerprint": "cf7d7928a9629dfdf01b5d51453873b21bf0748321b58723e4f854246453a92f",
+  "fingerprint": "3209d1a907aa24b06ee06b881cf411a71ef808913aad660fe281277d145b374e",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3256,6 +3256,94 @@
       {
         "path": "/socratic-drills/{drill_id}/opt-in-memory",
         "name": "opt_in_socratic_drill_memory_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/stream",
+        "name": "stream_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets",
+        "name": "list_material_knowledge_sheets_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/figure-crop",
+        "name": "get_knowledge_sheet_figure_crop_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}",
+        "name": "get_material_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/knowledge-sheets/{deck_id}",
+        "name": "get_knowledge_sheet_by_id_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}",
+        "name": "delete_material_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/overrides",
+        "name": "patch_material_knowledge_sheet_overrides_endpoint",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback",
+        "name": "rollback_material_knowledge_sheet_snapshot_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch",
+        "name": "expand_material_knowledge_sheet_branch_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards",
+        "name": "stage_material_knowledge_sheet_cards_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome",
+        "name": "save_material_knowledge_sheet_outcome_endpoint",
         "kind": "http",
         "methods": [
           "POST"
