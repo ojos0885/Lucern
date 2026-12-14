@@ -402,9 +402,15 @@ describe("Route A · StepBranchDrawer, Turn/Whiteboard /branch Entry & ExamVaria
     );
     expect(screen.queryByTestId("exam-variant-try-btn")).toBeNull();
 
-    // Empty variants renders null cleanly
+    // Empty variants smoothly falls back to 3 deterministic template cards (never renders empty/null)
     rerender(<ExamVariantPreviewCard topic="Empty" variants={[]} language="en" />);
-    expect(container.firstChild).toBeNull();
+    const fallbackCard = screen.getByTestId("exam-variant-preview-card");
+    expect(fallbackCard).toBeInTheDocument();
+    expect(fallbackCard.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    expect(screen.getByTestId("exam-variant-change-point").textContent!.trim().length).toBeGreaterThan(8);
+    expect(screen.getByTestId("exam-variant-opening-move").textContent!.trim().length).toBeGreaterThan(8);
+    expect(screen.getByTestId("exam-variant-common-trap").textContent!.trim().length).toBeGreaterThan(8);
+    expect(container.querySelectorAll(".katex-error")).toHaveLength(0);
   });
 
   it("extractDerivationAnchors rejects decimals/currency, keeps long display math, and prevents dangling step labels", () => {
@@ -689,5 +695,207 @@ describe("Route A · StepBranchDrawer, Turn/Whiteboard /branch Entry & ExamVaria
     fireEvent.keyDown(document.activeElement!, { key: "Home" });
     expect(document.activeElement).toBe(tab1);
     expect(tab1).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("ExamVariantPreviewCard weak-model fallback recovers from missing fields, raw Markdown/JSON fences, and truncated payloads without rendering empty cards or fences", () => {
+    // 1. Missing/undefined variants on physics topic falls back cleanly to 3 complete deterministic cards
+    const { rerender } = render(
+      <ExamVariantPreviewCard
+        topic={'```json\n{"variants": []}\n``` 斜面静摩擦力 L2'}
+        discipline="physics"
+        variants={undefined}
+        language="zh"
+      />,
+    );
+    const card = screen.getByTestId("exam-variant-preview-card");
+    expect(card.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    expect(card.textContent ?? "").not.toContain("```");
+    expect(card.textContent ?? "").not.toContain("~~~");
+    expect(card.textContent ?? "").not.toContain('"variants"');
+    expect(card.textContent ?? "").not.toMatch(FORBIDDEN_INTERNAL_CODES_RE);
+    expect(card.querySelectorAll(".katex-error")).toHaveLength(0);
+    expect(screen.getByTestId("exam-variant-change-point").textContent!.trim().length).toBeGreaterThan(8);
+    expect(screen.getByTestId("exam-variant-opening-move").textContent!.trim().length).toBeGreaterThan(8);
+    expect(screen.getByTestId("exam-variant-common-trap").textContent!.trim().length).toBeGreaterThan(8);
+
+    // 2. Partial fenced JSON string missing opening_move/common_trap + broken trailing fence
+    const partialFencedJson = [
+      "Here is the output:",
+      "```json",
+      JSON.stringify({
+        variants: [
+          {
+            title: "### 含参临界变式",
+            change_point: "把固定倾角改成含参角度 $\\theta$ 并考查打滑阈值。",
+            difficulty: "hard",
+          },
+        ],
+      }),
+      "```",
+    ].join("\n");
+    rerender(
+      <ExamVariantPreviewCard
+        topic="斜面受力"
+        discipline="physics"
+        variants={partialFencedJson}
+        language="zh"
+      />,
+    );
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(screen.getByTestId("exam-variant-panel").textContent).toContain("含参临界变式");
+    expect(screen.getByTestId("exam-variant-opening-move").textContent!.trim().length).toBeGreaterThan(8);
+    expect(screen.getByTestId("exam-variant-common-trap").textContent!.trim().length).toBeGreaterThan(8);
+    expect(screen.getByTestId("exam-variant-preview-card").textContent ?? "").not.toContain("```");
+    expect(screen.getByTestId("exam-variant-preview-card").textContent ?? "").not.toContain("###");
+    expect(screen.getByTestId("exam-variant-preview-card").querySelectorAll(".katex-error")).toHaveLength(0);
+
+    // 3. Truncated/broken JSON fence & dirty fields fall back cleanly without crashing or leaking fences/JSON
+    rerender(
+      <ExamVariantPreviewCard
+        topic="氧化还原配平"
+        discipline="chemistry"
+        variants={[
+          null,
+          "```json\n[{\"title\": \"truncated",
+          {
+            title: "```json\n{\"foo\": 1}\n```",
+            change_point: "{\"change_point\": \"raw json\"}",
+          },
+          {
+            title: "<script>alert(1)</script> 过量试剂边界",
+            change_point: "~~~markdown\n改为过量通入并保留不等式 $0 < n < 1$ 与坏公式 $x + {1\n~~~",
+            opening_move: "",
+            common_trap: undefined,
+          },
+        ]}
+        language="zh"
+      />,
+    );
+    const chemCard = screen.getByTestId("exam-variant-preview-card");
+    expect(chemCard.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    const fullText = chemCard.textContent ?? "";
+    expect(fullText).not.toContain("```");
+    expect(fullText).not.toContain("~~~");
+    expect(fullText).not.toContain("alert(1)");
+    expect(fullText).not.toContain('"change_point"');
+    expect(fullText).not.toMatch(FORBIDDEN_INTERNAL_CODES_RE);
+    expect(chemCard.querySelectorAll(".katex-error")).toHaveLength(0);
+    expect(screen.getByTestId("exam-variant-opening-move").textContent!.trim().length).toBeGreaterThan(8);
+    expect(screen.getByTestId("exam-variant-common-trap").textContent!.trim().length).toBeGreaterThan(8);
+  });
+
+  it("Windows high-DPI (1024x640 ~ 1280x800) layout preserves main area & submit button clearance and supports layered Esc exit", () => {
+    const onDismissCard = vi.fn();
+    const onCloseDrawer = vi.fn();
+    const onTryVariant = vi.fn();
+
+    // Render both an inline ExamVariantPreviewCard and a top-layer StepBranchDrawer plus an outside input
+    const { rerender } = render(
+      <div>
+        <input data-testid="outside-composer-input" type="text" aria-label="Main composer" />
+        <ExamVariantPreviewCard
+          topic="极限与洛必达法则"
+          variants={SAMPLE_VARIANTS_ZH}
+          language="zh"
+          onTryVariant={onTryVariant}
+        />
+        <StepBranchDrawer
+          open
+          onClose={onCloseDrawer}
+          sourceText={SAMPLE_DERIVATION_MD}
+          language="zh"
+          onSubmitBranch={vi.fn()}
+        />
+      </div>,
+    );
+
+    // 1. StepBranchDrawer high-DPI non-occluding geometry: top-anchored with bottom composer clearance & capped width
+    const drawer = screen.getByTestId("step-branch-drawer");
+    expect(drawer.className).not.toContain("inset-y-");
+    expect(drawer.className).toContain("calc(100dvh-7.5rem)");
+    expect(drawer.className).toContain("lg:w-[min(380px,35vw)]");
+    expect(drawer.className).toContain("xl:w-[min(410px,34vw)]");
+    expect(drawer.className).toContain("overflow-hidden");
+    expect(screen.getByTestId("step-branch-footer").className).toContain("shrink-0");
+    expect(screen.getByTestId("step-branch-submit-btn")).toBeInTheDocument();
+
+    // 2. ExamVariantPreviewCard high-DPI scroll cap & pinned footer CTA
+    const cardBody = screen.getByTestId("exam-variant-body");
+    expect(cardBody.className).toContain("calc(100dvh-14rem)");
+    expect(cardBody.className).toContain("overflow-y-auto");
+    expect(screen.getByTestId("exam-variant-footer").className).toContain("shrink-0");
+    expect(screen.getByTestId("exam-variant-try-btn")).toBeInTheDocument();
+
+    // 3. Layered LIFO Esc: first Esc closes ONLY top-layer StepBranchDrawer, leaving ExamVariantPreviewCard expanded
+    fireEvent.keyDown(window, { key: "Escape", isComposing: false });
+    expect(onCloseDrawer).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("exam-variant-panel")).toBeInTheDocument();
+
+    // Now close drawer so ExamVariantPreviewCard is the active layer
+    rerender(
+      <div>
+        <input data-testid="outside-composer-input" type="text" aria-label="Main composer" />
+        <ExamVariantPreviewCard
+          topic="极限与洛必达法则"
+          variants={SAMPLE_VARIANTS_ZH}
+          language="zh"
+          onTryVariant={onTryVariant}
+        />
+      </div>,
+    );
+
+    // Esc while typing in an unrelated outside composer input does NOT unexpectedly collapse inline card
+    const outsideInput = screen.getByTestId("outside-composer-input");
+    outsideInput.focus();
+    fireEvent.keyDown(outsideInput, { key: "Escape", isComposing: false });
+    expect(screen.getByTestId("exam-variant-panel")).toBeInTheDocument();
+
+    // IME composing Esc inside card is ignored
+    const tab1 = screen.getByTestId("exam-variant-tab-1");
+    tab1.focus();
+    fireEvent.keyDown(tab1, { key: "Escape", isComposing: true });
+    expect(screen.getByTestId("exam-variant-panel")).toBeInTheDocument();
+
+    // Real Esc exits expanded preview layer directly
+    fireEvent.keyDown(tab1, { key: "Escape", isComposing: false });
+    expect(screen.queryByTestId("exam-variant-panel")).toBeNull();
+    expect(screen.getByTestId("exam-variant-collapse-toggle")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+
+    // With onDismiss provided + StepBranchDrawer on top: 1st Esc closes ONLY drawer, 2nd Esc dismisses card
+    const onCloseTopDrawer = vi.fn();
+    rerender(
+      <div>
+        <ExamVariantPreviewCard
+          topic="极限与洛必达法则"
+          variants={SAMPLE_VARIANTS_ZH}
+          language="zh"
+          onDismiss={onDismissCard}
+        />
+        <StepBranchDrawer
+          open
+          onClose={onCloseTopDrawer}
+          sourceText={SAMPLE_DERIVATION_MD}
+          language="zh"
+          onSubmitBranch={vi.fn()}
+        />
+      </div>,
+    );
+    fireEvent.keyDown(window, { key: "Escape", isComposing: false });
+    expect(onCloseTopDrawer).toHaveBeenCalledTimes(1);
+    expect(onDismissCard).not.toHaveBeenCalled();
+
+    rerender(
+      <ExamVariantPreviewCard
+        topic="极限与洛必达法则"
+        variants={SAMPLE_VARIANTS_ZH}
+        language="zh"
+        onDismiss={onDismissCard}
+      />,
+    );
+    fireEvent.keyDown(window, { key: "Escape", isComposing: false });
+    expect(onDismissCard).toHaveBeenCalledTimes(1);
   });
 });

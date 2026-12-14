@@ -16,6 +16,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import json
 import math
+import re
 from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
@@ -42,6 +43,7 @@ DUAL_VERIFICATION_PASS_THRESHOLD: float = 0.8
 #   back under ZPD_LAPSE_SCORE_CAP until remediation + clean independent retry.
 ZPD_ASSISTED_SCORE_CAP: float = 0.72
 ZPD_LAPSE_SCORE_CAP: float = 0.55
+ZPD_FRUSTRATION_FAIL_STREAK: int = 3
 
 ZpdAttemptKind = Literal[
     "independent_pass",
@@ -51,14 +53,21 @@ ZpdAttemptKind = Literal[
 ]
 ZpdMasteryTrack = Literal[
     "unseen",
+    "frustrated_step_down",
     "scaffolding_needed",
     "assisted_progress",
     "independent_emerging",
     "independent_mastered",
 ]
+ZpdStepDownLevel = Literal[
+    "none",
+    "worked_example_demo",
+    "prerequisite_bridge",
+]
 NextVerificationAction = Literal[
     "start_guided_scaffold",
     "continue_scaffold_step",
+    "step_down_worked_example_or_prereq",
     "verify_independent_parallel",
     "verify_different_angle",
     "remediate_after_independent_lapse",
@@ -104,6 +113,196 @@ class VerificationAttempt:
     scaffold_assisted: bool = False
     worked_example_referenced: bool = False
     parallel_unseen: bool | None = None
+    problem_id: str = ""
+    response_text: str = ""
+    problem_stem: str = ""
+    stem_echo_or_boilerplate: bool = False
+    retry_after_hint: bool = False
+
+
+_ECHO_PUNCT_RE = re.compile(
+    r"[\s$\\,.;:!?，。；：！？、·\-—_()（）\[\]【】\"'`~～…|]+"
+)
+_ECHO_TOKEN_RE = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]")
+
+# Hollow meta-talk / cliché phrases that carry zero actual problem-solving evidence.
+# Intentionally avoids bare True/False / Yes/No / option tokens so concise valid
+# answers ("A", "2", "x = 1", "True", "收敛") are never misclassified.
+_EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
+    {
+        "懂了",
+        "明白了",
+        "我知道了",
+        "知道了",
+        "理解了",
+        "了解了",
+        "清楚了",
+        "会了",
+        "原来如此",
+        "思路清晰",
+        "思路清晰了",
+        "差不多懂了",
+        "大概明白了",
+        "好的",
+        "收到",
+        "同意",
+        "嗯",
+        "嗯嗯",
+        "哦",
+        "哦哦",
+        "略",
+        "如题",
+        "如题所示",
+        "易证",
+        "易得",
+        "显而易见",
+        "同理",
+        "同理可得",
+        "同理可证",
+        "综上所述",
+        "代入公式",
+        "代入公式即可",
+        "直接套公式",
+        "套公式",
+        "套公式就行",
+        "套公式即可",
+        "按公式算",
+        "按公式算就行",
+        "按公式计算就行",
+        "按步骤推导",
+        "按步骤推导即可",
+        "按步骤算就行",
+        "照着提示做",
+        "照着提示做就行",
+        "按照提示做就行",
+        "我知道怎么做了",
+        "就是这样",
+        "就是这样算",
+        "就是这样算的",
+        "根据题意可得",
+        "根据题意可知",
+        "gotit",
+        "isee",
+        "iunderstand",
+        "understood",
+        "makessense",
+        "thatmakessense",
+        "ok",
+        "okay",
+        "soundsgood",
+        "clear",
+        "allclear",
+        "trivial",
+        "obviously",
+        "asstated",
+        "asstatedintheproblem",
+        "sameasabove",
+        "applytheformula",
+        "plugintheformula",
+        "plugintotheformula",
+        "justplugintheformula",
+        "justplugintotheformula",
+        "justapplytheformula",
+        "justusetheformula",
+        "usetheformula",
+        "bytheformula",
+        "bythetheorem",
+        "followthehint",
+        "followthesteps",
+        "iknowhowtodoit",
+        "done",
+    }
+)
+
+_BOILERPLATE_PHRASE_RE = re.compile(
+    r"(?:"
+    r"我?(?:差不多|大概|完全|已经|现在)?(?:懂了|明白了|知道了|理解了|会了|清楚了|了解了)"
+    r"|(?:这(?:道|个)?题)?(?:很|挺|太|非常)?简单|原来如此|思路清晰了?|收到|同意|好的|嗯+|哦+|略"
+    r"|(?:直接|只要|只需要|只需|就是|就)?(?:套用?|代入?|按|按照|根据|使用|用|照着)"
+    r"(?:这个|一下|上面(?:的)?|刚才(?:的)?)?(?:公式|定理|定义|法则|步骤|提示|题意|条件|方法)"
+    r"(?:来)?(?:算|计算|求|推导|解|做|写)?(?:就(?:行|可以|好了|能算出来|能求出来)|即可|可得|可证|就行|就行了|即可得到(?:答案|结果)?)?"
+    r"|同理(?:可得|可证)?|显而易见|易(?:证|得)|综上所述|如题(?:所示)?|就是这样(?:算的?)?|我知道怎么做了"
+    r"|(?:这道|本|原)?(?:题目|题干|原题)?(?:说|说了|给了|给出|已知|让我|要求|问的是|问)"
+    r"|根据题意(?:可知|可得)?|(?:所以|因此|综上|答|答案|解)(?:案)?(?:是|为)?"
+    r"|\b(?:got\s+it|i\s+see|i\s+understand|understood|that\s+makes\s+sense|makes\s+sense"
+    r"|ok(?:ay)?|sounds\s+good|all\s+clear|clear|trivial|obviously|same\s+as\s+above"
+    r"|(?:so\s+|too\s+)?easy|as\s+stated(?:\s+in\s+the\s+problem)?|i\s+know\s+how\s+to\s+do\s+it"
+    r"|the\s+(?:problem|question)\s+(?:says|states|asks)|given\s+that|so|therefore|answer\s*:"
+    r"|(?:just\s+)?(?:apply|use|plug\s+into|follow)\s+the\s+(?:formula|theorem|hint|steps)"
+    r"|by\s+the\s+(?:formula|theorem))\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def _norm_echo_text(text: str) -> str:
+    return _ECHO_PUNCT_RE.sub("", str(text or "").casefold())
+
+
+def _extract_echo_units(text: str) -> list[str]:
+    clean = str(text or "").casefold().replace("$", " ").replace("\\", " ")
+    return _ECHO_TOKEN_RE.findall(clean)
+
+
+def is_stem_echo_or_boilerplate(
+    response_text: str,
+    problem_stem: str = "",
+) -> bool:
+    """Return True when *response_text* is pure boilerplate/cliché or merely echoes *problem_stem*.
+
+    Designed to block weak-grader false positives where a learner writes "懂了/套公式就行"
+    or copies the prompt text without supplying any genuine derivation or answer, while
+    never rejecting legitimate short answers ("A", "2", "x = 1", "True", "收敛") or
+    substantive solutions that restate the givens before solving.
+    """
+    raw_resp = str(response_text or "").strip()
+    if not raw_resp:
+        return False
+
+    norm_resp = _norm_echo_text(raw_resp)
+    if not norm_resp:
+        return True
+    if norm_resp in _EXACT_BOILERPLATE_NORM:
+        return True
+
+    stripped_resp = _BOILERPLATE_PHRASE_RE.sub(" ", raw_resp)
+    residual_norm = _norm_echo_text(stripped_resp)
+    if not residual_norm:
+        return True
+
+    raw_stem = str(problem_stem or "").strip()
+    if not raw_stem:
+        return False
+
+    norm_stem = _norm_echo_text(raw_stem)
+    if len(norm_stem) < 8:
+        return False
+
+    # Never flag concise atomic answers (e.g. "x=1", "2", "A", "H2O") as stem echoes.
+    if len(residual_norm) < 6:
+        return False
+
+    if residual_norm in norm_stem and (
+        len(residual_norm) >= 8 or len(residual_norm) / len(norm_stem) >= 0.45
+    ):
+        return True
+
+    resp_units = _extract_echo_units(stripped_resp)
+    stem_units = _extract_echo_units(raw_stem)
+    if not resp_units or not stem_units:
+        return False
+
+    stem_unit_set = set(stem_units)
+    matched = sum(1 for u in resp_units if u in stem_unit_set)
+    novel = [u for u in resp_units if u not in stem_unit_set]
+    in_stem_ratio = matched / len(resp_units)
+    coverage = len(set(resp_units) & stem_unit_set) / len(stem_unit_set)
+    return (
+        len(residual_norm) >= 8
+        and in_stem_ratio >= 0.82
+        and len(novel) <= 2
+        and coverage >= 0.45
+    )
 
 
 def _coerce_optional_bool(value: Any) -> bool | None:
@@ -179,13 +378,38 @@ def _any_truthy_flag(*values: Any) -> bool:
     return any(_coerce_optional_bool(val) is True for val in values)
 
 
+def _is_stem_echo_attempt(attempt: VerificationAttempt) -> bool:
+    return bool(attempt.stem_echo_or_boilerplate) or is_stem_echo_or_boilerplate(
+        attempt.response_text, attempt.problem_stem
+    )
+
+
+def _is_non_independent_repeat(attempt: VerificationAttempt) -> bool:
+    return bool(attempt.retry_after_hint) or attempt.parallel_unseen is False
+
+
+def _attempt_consumed_assistance(attempt: VerificationAttempt) -> bool:
+    """Return True when the attempt genuinely consumed hints, scaffolding, or worked-example aid."""
+    explicit_aid = (
+        _coerce_nonneg_int(attempt.hint_level_used) > 0
+        or bool(attempt.scaffold_assisted)
+        or bool(attempt.worked_example_referenced)
+    )
+    if attempt.stem_echo_or_boilerplate:
+        return explicit_aid
+    return explicit_aid or not bool(attempt.independent)
+
+
 def _effective_independent(attempt: VerificationAttempt) -> bool:
-    """Return True iff *attempt* had zero hints, zero scaffolding, and zero worked-example aid."""
+    """Return True iff *attempt* had zero hints, zero scaffolding, zero worked-example aid,
+    is not a stem-echo/boilerplate reply, and is not a post-hint / non-parallel repeat."""
     return (
         bool(attempt.independent)
         and _coerce_nonneg_int(attempt.hint_level_used) == 0
         and not bool(attempt.scaffold_assisted)
         and not bool(attempt.worked_example_referenced)
+        and not _is_stem_echo_attempt(attempt)
+        and not _is_non_independent_repeat(attempt)
     )
 
 
@@ -193,22 +417,83 @@ def _normalize_verification_attempt(
     attempt: VerificationAttempt | Mapping[str, Any],
 ) -> VerificationAttempt:
     if isinstance(attempt, VerificationAttempt):
-        eff_ind = _effective_independent(attempt)
+        echo = _is_stem_echo_attempt(attempt)
+        eff_passed: bool | float = False if echo else attempt.passed
+        eff_ind = False if echo else _effective_independent(attempt)
         eff_unprompted = bool(attempt.unprompted_recall) and eff_ind
-        if eff_ind == attempt.independent and eff_unprompted == attempt.unprompted_recall:
+        eff_hint = _coerce_nonneg_int(attempt.hint_level_used)
+        if (
+            eff_passed == attempt.passed
+            and eff_ind == attempt.independent
+            and eff_unprompted == attempt.unprompted_recall
+            and echo == attempt.stem_echo_or_boilerplate
+            and eff_hint == attempt.hint_level_used
+        ):
             return attempt
         return VerificationAttempt(
-            passed=attempt.passed,
+            passed=eff_passed,
             independent=eff_ind,
             unprompted_recall=eff_unprompted,
             after_direct_explanation=attempt.after_direct_explanation,
             angle=attempt.angle,
-            hint_level_used=_coerce_nonneg_int(attempt.hint_level_used),
+            hint_level_used=eff_hint,
             scaffold_assisted=bool(attempt.scaffold_assisted),
             worked_example_referenced=bool(attempt.worked_example_referenced),
             parallel_unseen=attempt.parallel_unseen,
+            problem_id=str(attempt.problem_id or "").strip(),
+            response_text=str(attempt.response_text or ""),
+            problem_stem=str(attempt.problem_stem or ""),
+            stem_echo_or_boilerplate=echo,
+            retry_after_hint=bool(attempt.retry_after_hint),
         )
     return verification_attempt_from_event(attempt)
+
+
+def _resolve_sequence_attempts(
+    attempts: Sequence[VerificationAttempt | Mapping[str, Any]],
+) -> list[VerificationAttempt]:
+    """Normalize attempts chronologically and taint any repeat of a previously hinted problem.
+
+    If a learner consumes hints/scaffolding/worked-example aid on ``problem_id="P1"``
+    (or on an identical ``problem_stem``) and subsequently re-answers that same problem
+    claiming ``independent=True``, the repeat is downgraded to
+    ``independent=False, retry_after_hint=True, parallel_unseen=False`` so it is never
+    misclassified as an ``independent_pass``.
+    """
+    resolved: list[VerificationAttempt] = []
+    hinted_problem_ids: set[str] = set()
+    hinted_stem_fps: set[str] = set()
+    for raw in attempts:
+        norm = _normalize_verification_attempt(raw)
+        pid = str(norm.problem_id or "").strip()
+        stem_fp = _norm_echo_text(norm.problem_stem)
+        matches_hinted_problem = (bool(pid) and pid in hinted_problem_ids) or (
+            len(stem_fp) >= 8 and stem_fp in hinted_stem_fps
+        )
+        if matches_hinted_problem:
+            norm = VerificationAttempt(
+                passed=norm.passed,
+                independent=False,
+                unprompted_recall=False,
+                after_direct_explanation=norm.after_direct_explanation,
+                angle=norm.angle,
+                hint_level_used=norm.hint_level_used,
+                scaffold_assisted=True,
+                worked_example_referenced=norm.worked_example_referenced,
+                parallel_unseen=False,
+                problem_id=pid,
+                response_text=norm.response_text,
+                problem_stem=norm.problem_stem,
+                stem_echo_or_boilerplate=norm.stem_echo_or_boilerplate,
+                retry_after_hint=True,
+            )
+        if _attempt_consumed_assistance(norm):
+            if pid:
+                hinted_problem_ids.add(pid)
+            if len(stem_fp) >= 8:
+                hinted_stem_fps.add(stem_fp)
+        resolved.append(norm)
+    return resolved
 
 
 def verification_attempt_from_event(
@@ -317,6 +602,79 @@ def verification_attempt_from_event(
             )
         )
     )
+    problem_id = str(
+        event.get("problem_id")
+        or outcome.get("problem_id")
+        or event.get("question_id")
+        or outcome.get("question_id")
+        or event.get("item_id")
+        or outcome.get("item_id")
+        or ""
+    ).strip()
+    response_text = str(
+        event.get("response_text")
+        or outcome.get("response_text")
+        or event.get("user_answer")
+        or outcome.get("user_answer")
+        or event.get("student_answer")
+        or outcome.get("student_answer")
+        or event.get("answer_text")
+        or outcome.get("answer_text")
+        or ""
+    )
+    problem_stem = str(
+        event.get("problem_stem")
+        or outcome.get("problem_stem")
+        or event.get("question_stem")
+        or outcome.get("question_stem")
+        or event.get("stem")
+        or outcome.get("stem")
+        or ""
+    )
+    retry_after_hint = _any_truthy_flag(
+        event.get("retry_after_hint"),
+        outcome.get("retry_after_hint"),
+        event.get("reanswered_after_hint"),
+        outcome.get("reanswered_after_hint"),
+        event.get("same_problem_after_hint"),
+        outcome.get("same_problem_after_hint"),
+        event.get("same_problem_retry"),
+        outcome.get("same_problem_retry"),
+        event.get("prior_hint_consumed"),
+        outcome.get("prior_hint_consumed"),
+    )
+    stem_echo = _any_truthy_flag(
+        event.get("stem_echo_or_boilerplate"),
+        outcome.get("stem_echo_or_boilerplate"),
+        event.get("stem_echo"),
+        outcome.get("stem_echo"),
+        event.get("is_stem_echo"),
+        outcome.get("is_stem_echo"),
+        event.get("boilerplate_reply"),
+        outcome.get("boilerplate_reply"),
+        event.get("is_boilerplate"),
+        outcome.get("is_boilerplate"),
+        event.get("rote_echo"),
+        outcome.get("rote_echo"),
+    ) or is_stem_echo_or_boilerplate(response_text, problem_stem)
+
+    if stem_echo:
+        return VerificationAttempt(
+            passed=False,
+            independent=False,
+            unprompted_recall=False,
+            after_direct_explanation=after_direct,
+            angle=resolved_angle,
+            hint_level_used=hint_level,
+            scaffold_assisted=scaffold_assisted or revealed,
+            worked_example_referenced=worked_example_ref,
+            parallel_unseen=parallel_unseen,
+            problem_id=problem_id,
+            response_text=response_text,
+            problem_stem=problem_stem,
+            stem_echo_or_boilerplate=True,
+            retry_after_hint=retry_after_hint,
+        )
 
     if is_l1_self_report:
         return VerificationAttempt(
@@ -329,9 +687,21 @@ def verification_attempt_from_event(
             scaffold_assisted=True,
             worked_example_referenced=worked_example_ref,
             parallel_unseen=parallel_unseen,
+            problem_id=problem_id,
+            response_text=response_text,
+            problem_stem=problem_stem,
+            stem_echo_or_boilerplate=False,
+            retry_after_hint=retry_after_hint,
         )
 
-    explicitly_assisted = hint_level > 0 or revealed or scaffold_assisted or worked_example_ref
+    explicitly_assisted = (
+        hint_level > 0
+        or revealed
+        or scaffold_assisted
+        or worked_example_ref
+        or retry_after_hint
+        or parallel_unseen is False
+    )
     raw_independent = _first_present_bool(
         event.get("independent"),
         outcome.get("independent"),
@@ -354,6 +724,11 @@ def verification_attempt_from_event(
         scaffold_assisted=scaffold_assisted or revealed,
         worked_example_referenced=worked_example_ref,
         parallel_unseen=parallel_unseen,
+        problem_id=problem_id,
+        response_text=response_text,
+        problem_stem=problem_stem,
+        stem_echo_or_boilerplate=False,
+        retry_after_hint=retry_after_hint,
     )
 
 
@@ -419,14 +794,16 @@ def evaluate_dual_verification(
     """Evaluate M8-A dual independent verification discipline for mastery promotion.
 
     Enforces:
-    1. Hinted/assisted attempts (``independent=False`` or any hint/scaffold/worked-example aid)
+    1. Hinted/assisted attempts (``independent=False`` or any hint/scaffold/worked-example aid),
+       stem-echo/boilerplate replies, and post-hint/non-parallel same-problem repeats
        earn zero promotion credit.
     2. Promotion requires ``>= min_independent`` passing independent verifications.
     3. Promotion requires ``>= min_unprompted`` passing unprompted recall checks.
     4. When a direct explanation was delivered, an unprompted passing re-test from
        a different angle than ``explained_angle`` is mandatory before promotion.
     """
-    independent_attempts = [a for a in attempts if _effective_independent(a)]
+    resolved = _resolve_sequence_attempts(attempts)
+    independent_attempts = [a for a in resolved if _effective_independent(a)]
     score = compute_mastery([a.passed for a in independent_attempts])
     independent_pass_count = sum(
         1 for a in independent_attempts if _is_passing_outcome(a.passed)
@@ -435,10 +812,10 @@ def evaluate_dual_verification(
         1 for a in independent_attempts if a.unprompted_recall and _is_passing_outcome(a.passed)
     )
     had_direct = bool(direct_explanation_given) or any(
-        a.after_direct_explanation for a in attempts
+        a.after_direct_explanation for a in resolved
     )
     retest_needed = needs_different_angle_retest(
-        attempts,
+        resolved,
         direct_explanation_given=direct_explanation_given,
         explained_angle=explained_angle,
     )
@@ -501,9 +878,12 @@ def classify_zpd_attempt(
     """Classify one attempt into ``independent_pass`` / ``assisted_pass`` / fail tracks.
 
     An attempt qualifies as ``independent_pass`` only when it passes without
-    hints, scaffolding, worked-example aid, or prompted recall.
+    hints, scaffolding, worked-example aid, prompted recall, stem-echo/boilerplate
+    filler, or post-hint/non-parallel repeat of the original problem.
     """
     norm = _normalize_verification_attempt(attempt)
+    if norm.stem_echo_or_boilerplate:
+        return "assisted_fail"
     passed = _is_passing_outcome(norm.passed)
     is_clean_independent = norm.independent and norm.unprompted_recall
     if is_clean_independent:
@@ -534,6 +914,12 @@ class ZpdDualTrackSummary:
     next_verification_signal_zh: str
     next_verification_signal_en: str
     dual_verification: DualVerificationDecision
+    consecutive_failures: int = 0
+    consecutive_assisted_failures: int = 0
+    frustration_triggered: bool = False
+    step_down_ladder_level: ZpdStepDownLevel = "none"
+    stem_echo_rejected_count: int = 0
+    post_hint_repeat_count: int = 0
 
 
 def evaluate_zpd_dual_track(
@@ -553,14 +939,18 @@ def evaluate_zpd_dual_track(
        strictly capped at ``ZPD_ASSISTED_SCORE_CAP`` (< ``DUAL_VERIFICATION_PASS_THRESHOLD``)
        and NEVER unlocks ``independent_mastery_unlocked``.
     2. ``independent_mastery_score`` is derived strictly from non-assisted attempts.
-    3. Re-answering the exact same problem verbatim (``parallel_unseen=False``)
-       after assisted practice cannot alone unlock independent mastery.
-    4. A trailing independent failure (``recent_independent_lapse=True``) revokes
+    3. Stem-echo/boilerplate replies and post-hint or explicit non-parallel repeats
+       (``parallel_unseen=False``, ``retry_after_hint=True``, or repeating a previously
+       hinted ``problem_id``) are NEVER misclassified as ``independent_pass``.
+    4. >= ``ZPD_FRUSTRATION_FAIL_STREAK`` (3) consecutive failures or assisted failures
+       trigger ``frustration_triggered=True`` with a clear step-down ladder signal
+       (``step_down_worked_example_or_prereq``) to prevent questioning-loop deadlocks.
+    5. A trailing independent failure (``recent_independent_lapse=True``) revokes
        independent mastery unlock until remediation + clean independent verification.
-    5. Legacy attempts lacking assistance/parallel fields degrade smoothly without
+    6. Legacy attempts lacking assistance/parallel fields degrade smoothly without
        breaking existing mastery progression semantics.
     """
-    normalized = [_normalize_verification_attempt(a) for a in attempts]
+    normalized = _resolve_sequence_attempts(attempts)
     dual_decision = evaluate_dual_verification(
         normalized,
         direct_explanation_given=direct_explanation_given,
@@ -598,6 +988,13 @@ def evaluate_zpd_dual_track(
     assisted_fail_count = sum(1 for k in kinds if k == "assisted_fail")
     independent_pass_count = sum(1 for k in kinds if k == "independent_pass")
     independent_fail_count = sum(1 for k in kinds if k == "independent_fail")
+    stem_echo_rejected_count = sum(1 for a in normalized if a.stem_echo_or_boilerplate)
+    post_hint_repeat_count = sum(
+        1
+        for a in normalized
+        if (a.retry_after_hint or a.parallel_unseen is False)
+        and not a.stem_echo_or_boilerplate
+    )
 
     independent_passing_attempts = [
         a for a, k in zip(normalized, kinds, strict=True) if k == "independent_pass"
@@ -614,7 +1011,8 @@ def evaluate_zpd_dual_track(
     assisted_score = round(min(assisted_raw, non_mastered_cap), 4)
 
     # Independent track score uses ONLY clean unassisted, unprompted attempts
-    # (consistent with classify_zpd_attempt so prompted-only attempts never inflate it).
+    # (consistent with classify_zpd_attempt so prompted-only, stem-echo, or
+    # post-hint repeat attempts never inflate it).
     clean_independent_attempts = [
         a for a in normalized if a.independent and a.unprompted_recall
     ]
@@ -637,6 +1035,32 @@ def evaluate_zpd_dual_track(
         else:
             break
 
+    consecutive_failures = 0
+    for k in reversed(kinds):
+        if k in {"assisted_fail", "independent_fail"}:
+            consecutive_failures += 1
+        else:
+            break
+
+    consecutive_assisted_failures = 0
+    for k in reversed(kinds):
+        if k == "assisted_fail":
+            consecutive_assisted_failures += 1
+        else:
+            break
+
+    frustration_triggered = consecutive_failures >= ZPD_FRUSTRATION_FAIL_STREAK
+    step_down_level: ZpdStepDownLevel
+    if not frustration_triggered:
+        step_down_level = "none"
+    elif (
+        consecutive_assisted_failures >= ZPD_FRUSTRATION_FAIL_STREAK
+        or consecutive_failures >= ZPD_FRUSTRATION_FAIL_STREAK + 1
+    ):
+        step_down_level = "prerequisite_bridge"
+    else:
+        step_down_level = "worked_example_demo"
+
     # Detect whether the most recent independent attempt failed.
     latest_independent_kind: ZpdAttemptKind | None = None
     for k in reversed(kinds):
@@ -648,8 +1072,8 @@ def evaluate_zpd_dual_track(
     # Parallel unseen honesty check:
     # - If require_explicit_parallel_unseen=True, require >=1 parallel_unseen=True pass.
     # - Otherwise, legacy records (parallel_unseen=None) degrade smoothly, while
-    #   histories whose ONLY independent passes are explicitly non-parallel repeats
-    #   (parallel_unseen=False) still require a genuinely parallel unseen check.
+    #   explicit non-parallel repeats (parallel_unseen=False) are already excluded
+    #   from independent_pass.
     explicit_same_problem_only = (
         parallel_unseen_pass_count == 0
         and bool(independent_passing_attempts)
@@ -663,6 +1087,7 @@ def evaluate_zpd_dual_track(
         dual_decision.eligible_for_promotion
         and independent_pass_count >= min_independent
         and independent_score + 1e-9 >= threshold
+        and not frustration_triggered
         and not recent_independent_lapse
         and not missing_required_parallel
     )
@@ -681,6 +1106,44 @@ def evaluate_zpd_dual_track(
         )
         sig_zh = "已达成独立掌握，后续按间隔复习节奏轻量回顾即可保持稳固。"
         sig_en = "Independent mastery verified; maintain retention with lightweight spaced reviews."
+    elif frustration_triggered:
+        track = "frustrated_step_down"
+        effective_score = round(min(assisted_score, ZPD_LAPSE_SCORE_CAP), 4)
+        next_action = "step_down_worked_example_or_prereq"
+        if step_down_level == "prerequisite_bridge":
+            fb_zh = (
+                f"这个考点已经连续卡壳 {consecutive_failures} 次，先暂停追问——"
+                "我们退回一步补齐前置直觉并看一遍完整示范例题，稳住手感再练。"
+            )
+            fb_en = (
+                f"Hit {consecutive_failures} consecutive snags on this concept—pausing questions "
+                "to step down to a prerequisite bridge and a full worked example first."
+            )
+            sig_zh = (
+                "已触发降级台阶：停止循环提问，切换至前置概念速通与完整示范例题，"
+                "看懂后再从最简分步微练重启。"
+            )
+            sig_en = (
+                "Step-down triggered: exit circular questioning, switch to a prerequisite bridge "
+                "plus a complete worked demo, then restart with one minimal guided step."
+            )
+        else:
+            fb_zh = (
+                f"这里连续出错 {consecutive_failures} 次，先不急着继续追问，"
+                "换回一道带关键转折批注的完整示范例题把起手动作看清。"
+            )
+            fb_en = (
+                f"Missed {consecutive_failures} attempts in a row—pausing quiz prompts "
+                "to walk through a complete annotated worked example first."
+            )
+            sig_zh = (
+                "已触发降级台阶：暂停循环追问，先展示完整标准示范例题与核心起手动作，"
+                "再从低门槛单步演练重启。"
+            )
+            sig_en = (
+                "Step-down triggered: pause questioning loops, present a full worked example "
+                "highlighting the opening move, then restart with one low-friction step."
+            )
     elif recent_independent_lapse:
         track = "independent_emerging" if independent_pass_count > 0 else "scaffolding_needed"
         if independent_pass_count > 0:
@@ -736,26 +1199,46 @@ def evaluate_zpd_dual_track(
         track = "assisted_progress"
         effective_score = assisted_score
         next_action = "verify_independent_parallel"
-        fb_zh = (
-            f"在提示或分步引导下已做对 {assisted_pass_count} 次，说明这一考点正处在你的可突破区间内。"
-        )
-        fb_en = (
-            f"Completed {assisted_pass_count} guided pass(es) with hints—this concept is right "
-            "inside your growth zone."
-        )
-        sig_zh = "受助过关暂不封顶独立掌握；接下来独立完成无提示平行新题即可正式晋级。"
-        sig_en = (
-            "Guided passes build momentum without inflating independent mastery; "
-            "solve an unassisted parallel problem next to promote."
-        )
+        if post_hint_repeat_count > 0:
+            fb_zh = (
+                "看过提示后重答原题能帮你巩固步骤，但仍需用全新的无提示平行题验证真正独立掌握。"
+            )
+            fb_en = (
+                "Re-answering the original item after hints consolidates the steps, "
+                "while independent mastery still requires a fresh unassisted parallel problem."
+            )
+            sig_zh = "提示消耗后的原题重答不计入独立过关；请无提示完成 1 道全新平行题正式检验。"
+            sig_en = (
+                "Re-answering a hinted item does not count as independent mastery; "
+                "solve a brand-new unassisted parallel problem next."
+            )
+        else:
+            fb_zh = (
+                f"在提示或分步引导下已做对 {assisted_pass_count} 次，说明这一考点正处在你的可突破区间内。"
+            )
+            fb_en = (
+                f"Completed {assisted_pass_count} guided pass(es) with hints—this concept is right "
+                "inside your growth zone."
+            )
+            sig_zh = "受助过关暂不封顶独立掌握；接下来独立完成无提示平行新题即可正式晋级。"
+            sig_en = (
+                "Guided passes build momentum without inflating independent mastery; "
+                "solve an unassisted parallel problem next to promote."
+            )
     else:
         track = "scaffolding_needed"
         effective_score = assisted_score
         next_action = "continue_scaffold_step"
-        fb_zh = "目前在引导下仍有卡壳，先放慢一步拆解核心条件与起手思路。"
-        fb_en = "Still hitting snags even with guidance; slow down and unpack the core condition step by step."
-        sig_zh = "先跟着分步引导完成当前拆解，稳定后再尝试无提示平行新题。"
-        sig_en = "Work through the guided breakdown first, then move to an unassisted parallel check."
+        if stem_echo_rejected_count > 0 and kinds[-1] == "assisted_fail" and normalized[-1].stem_echo_or_boilerplate:
+            fb_zh = "刚才的回答主要是复述题干或套话，还没看到你的具体起手步骤。"
+            fb_en = "That reply mostly echoed the prompt or filler phrasing without showing your concrete step."
+            sig_zh = "请直接写出第一步的关键式子、判断依据或具体数值，我们顺着你的思路往下推。"
+            sig_en = "Write your actual opening equation, reason, or value so we can verify your step."
+        else:
+            fb_zh = "目前在引导下仍有卡壳，先放慢一步拆解核心条件与起手思路。"
+            fb_en = "Still hitting snags even with guidance; slow down and unpack the core condition step by step."
+            sig_zh = "先跟着分步引导完成当前拆解，稳定后再尝试无提示平行新题。"
+            sig_en = "Work through the guided breakdown first, then move to an unassisted parallel check."
 
     return ZpdDualTrackSummary(
         track=track,
@@ -777,6 +1260,12 @@ def evaluate_zpd_dual_track(
         next_verification_signal_zh=sig_zh,
         next_verification_signal_en=sig_en,
         dual_verification=dual_decision,
+        consecutive_failures=consecutive_failures,
+        consecutive_assisted_failures=consecutive_assisted_failures,
+        frustration_triggered=frustration_triggered,
+        step_down_ladder_level=step_down_level,
+        stem_echo_rejected_count=stem_echo_rejected_count,
+        post_hint_repeat_count=post_hint_repeat_count,
     )
 
 
@@ -940,15 +1429,18 @@ __all__ = [
     "NextVerificationAction",
     "VerificationAttempt",
     "ZPD_ASSISTED_SCORE_CAP",
+    "ZPD_FRUSTRATION_FAIL_STREAK",
     "ZPD_LAPSE_SCORE_CAP",
     "ZpdAttemptKind",
     "ZpdDualTrackSummary",
     "ZpdMasteryTrack",
+    "ZpdStepDownLevel",
     "_check_detour_eligibility",
     "classify_zpd_attempt",
     "compute_mastery",
     "evaluate_dual_verification",
     "evaluate_zpd_dual_track",
+    "is_stem_echo_or_boilerplate",
     "needs_different_angle_retest",
     "verification_attempt_from_event",
 ]

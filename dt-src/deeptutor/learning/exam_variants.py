@@ -8,11 +8,13 @@ safe KaTeX validation.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import hashlib
+import json
+import math
 import re
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -69,6 +71,41 @@ _HTML_TAG_RE = re.compile(
     re.IGNORECASE,
 )
 _DANGEROUS_SCHEME_RE = re.compile(r"(?i)\b(?:javascript|vbscript|data)\s*:")
+_FENCED_BLOCK_RE = re.compile(
+    r"(```|~~~)\s*([A-Za-z0-9_+-]*)\s*\r?\n?([\s\S]*?)(?:\1|$)",
+    re.IGNORECASE,
+)
+_DROP_FENCE_LANGS = frozenset(
+    {
+        "json",
+        "jsonc",
+        "json5",
+        "yaml",
+        "yml",
+        "xml",
+        "html",
+        "js",
+        "javascript",
+        "ts",
+        "typescript",
+        "py",
+        "python",
+        "sql",
+        "sh",
+        "bash",
+        "csv",
+    }
+)
+_RAW_FENCE_MARKER_RE = re.compile(r"```[A-Za-z0-9_+-]*|~~~[A-Za-z0-9_+-]*")
+_MD_HEADING_PREFIX_RE = re.compile(r"(?m)^\s*#{1,6}\s+")
+_RAW_JSON_KV_RE = re.compile(
+    r'"(?:variant_id|variant_index|title|change_point|opening_move|common_trap|difficulty|question_type|preview_prompt|variants)"\s*:',
+    re.IGNORECASE,
+)
+_RAW_JSON_OBJECT_RE = re.compile(
+    r"\{\s*\"[A-Za-z0-9_ -]{1,40}\"\s*:\s*[\s\S]*?\}"
+    r"|\[\s*\{\s*\"[A-Za-z0-9_ -]{1,40}\"\s*:[\s\S]*?\]",
+)
 _INTERNAL_CODE_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?:(?:diag|ldr)\.)?(?:j_math|h_math|u_calc|u_linalg|u_prob|j_phys|h_phys|j_chem|h_chem|h_bio)"
     r"(?:\.[a-z0-9_]+)*"
@@ -213,14 +250,92 @@ def _find_unclosed_math_start(text: str) -> int | None:
     return open_pos if in_math else None
 
 
-def ensure_safe_latex(text: str, *, max_len: int = 280) -> str:
-    """Sanitize untrusted text into clean, KaTeX-safe prose without raw HTML or broken ``$``."""
-    raw = str(text or "").replace("\x00", "")
+def _looks_like_json_payload(text: str) -> bool:
+    stripped = str(text or "").strip()
+    if not stripped:
+        return False
+    if _RAW_JSON_KV_RE.search(stripped):
+        return True
+    if stripped.startswith(("{", "[")) and ":" in stripped and '"' in stripped:
+        return True
+    return False
+
+
+def _strip_embedded_json_blobs(text: str) -> str:
+    """Strip balanced or truncated JSON objects/arrays (`{"key":...}` / `[{"key":...}]`)."""
+    n = len(text)
+    out: list[str] = []
+    i = 0
+    while i < n:
+        ch = text[i]
+        if ch in "{[" and re.match(
+            r'[\[{]\s*(?:\{\s*)?"[A-Za-z0-9_ -]{1,48}"\s*:',
+            text[i : i + 80],
+        ):
+            depth = 0
+            in_str = False
+            j = i
+            while j < n:
+                c = text[j]
+                if in_str:
+                    if c == "\\":
+                        j += 2
+                        continue
+                    if c == '"':
+                        in_str = False
+                else:
+                    if c == '"':
+                        in_str = True
+                    elif c in "{[":
+                        depth += 1
+                    elif c in "}]":
+                        depth -= 1
+                        if depth == 0:
+                            j += 1
+                            break
+                j += 1
+            out.append(" ")
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _strip_markdown_and_json_artifacts(text: str) -> str:
+    """Remove raw Markdown/JSON code fences and JSON envelope leakage from untrusted text."""
+    raw = str(text or "")
+    if not raw:
+        return ""
+
+    def _replace_fence(match: re.Match[str]) -> str:
+        lang_tag = (match.group(2) or "").strip().lower()
+        body = (match.group(3) or "").strip()
+        if lang_tag in _DROP_FENCE_LANGS or _looks_like_json_payload(body):
+            return " "
+        return f" {body} "
+
+    cleaned = _FENCED_BLOCK_RE.sub(_replace_fence, raw)
+    cleaned = _RAW_FENCE_MARKER_RE.sub(" ", cleaned)
+    cleaned = _strip_embedded_json_blobs(cleaned)
+    cleaned = _RAW_JSON_OBJECT_RE.sub(" ", cleaned)
+    if _looks_like_json_payload(cleaned):
+        return ""
+    cleaned = _MD_HEADING_PREFIX_RE.sub("", cleaned)
+    return cleaned
+
+
+def ensure_safe_latex(text: Any, *, max_len: int = 280) -> str:
+    """Sanitize untrusted text into clean, KaTeX-safe prose without raw HTML, fences, JSON, or broken ``$``."""
+    if text is None or isinstance(text, (dict, list, tuple, set)):
+        return ""
+    raw = str(text).replace("\x00", "")
+    raw = _strip_markdown_and_json_artifacts(raw)
     raw = _SCRIPT_STYLE_BLOCK_RE.sub("", raw)
     raw = _HTML_TAG_RE.sub("", raw)
     raw = _DANGEROUS_SCHEME_RE.sub("", raw)
     cleaned = _WHITESPACE_RE.sub(" ", raw).strip()
-    if not cleaned:
+    if not cleaned or _looks_like_json_payload(cleaned):
         return ""
 
     if len(cleaned) > max_len:
@@ -1363,12 +1478,208 @@ def _render_template(
     )
 
 
+def _coerce_plain_str(value: Any) -> str:
+    if value is None or isinstance(value, (bool, dict, list, tuple, set)):
+        return ""
+    if isinstance(value, float) and not math.isfinite(value):
+        return ""
+    return str(value)
+
+
+def _normalize_difficulty(value: Any, default: VariantDifficulty = "standard") -> VariantDifficulty:
+    raw = _coerce_plain_str(value).strip().lower()
+    if raw in {"foundation", "core", "basic", "easy", "基础", "基础变式"}:
+        return "foundation"
+    if raw in {"standard", "medium", "normal", "high_yield", "高频", "高频考法"}:
+        return "standard"
+    if raw in {"challenge", "hard", "stretch", "advanced", "压轴", "压轴拉分"}:
+        return "challenge"
+    return default
+
+
+def _normalize_question_type(
+    value: Any,
+    default: VariantQuestionType = "calculation",
+) -> VariantQuestionType:
+    raw = _coerce_plain_str(value).strip().lower()
+    if raw in {
+        "calculation",
+        "parameter_range",
+        "inverse_design",
+        "proof_boundary",
+        "graph_experiment",
+    }:
+        return raw  # type: ignore[return-value]
+    if "param" in raw or "参" in raw or "range" in raw or "bound" in raw:
+        return "parameter_range"
+    if "inv" in raw or "reverse" in raw or "逆" in raw:
+        return "inverse_design"
+    if "proof" in raw or "boundary" in raw or "证" in raw or "辨析" in raw:
+        return "proof_boundary"
+    if "graph" in raw or "lab" in raw or "exp" in raw or "图" in raw or "实验" in raw:
+        return "graph_experiment"
+    return default
+
+
+def _try_parse_weak_model_json(raw_text: str) -> Any:
+    """Best-effort JSON extraction from fenced or prose-wrapped weak-model output."""
+    text = str(raw_text or "").strip()
+    if not text:
+        return None
+    candidates: list[str] = []
+    for match in _FENCED_BLOCK_RE.finditer(text):
+        body = (match.group(3) or "").strip()
+        if body:
+            candidates.append(body)
+    candidates.append(text)
+    for opener, closer in (("[", "]"), ("{", "}")):
+        start = text.find(opener)
+        end = text.rfind(closer)
+        if 0 <= start < end:
+            candidates.append(text[start : end + 1])
+    for snippet in candidates:
+        try:
+            return json.loads(snippet)
+        except (ValueError, TypeError):
+            continue
+    return None
+
+
+def _coerce_single_candidate(
+    raw_cand: Any,
+    *,
+    language: Literal["zh", "en"],
+    fallback_item: ExamVariantItem | None,
+    seed_prefix: str,
+    slot_idx: int,
+) -> ExamVariantItem | None:
+    """Coerce an ExamVariantItem or partial weak-model dict into a safe, complete variant."""
+    if isinstance(raw_cand, ExamVariantItem):
+        return _sanitize_custom_candidate(
+            raw_cand,
+            language=language,
+            fallback_item=fallback_item,
+        )
+    if not isinstance(raw_cand, Mapping):
+        return None
+
+    def _pick(*keys: str) -> str:
+        for k in keys:
+            val = raw_cand.get(k)
+            text = _coerce_plain_str(val).strip()
+            if text:
+                return text
+        return ""
+
+    title = _strip_internal_codes_outside_math(
+        ensure_safe_latex(_pick("title", "name", "heading"), max_len=120)
+    )
+    change_point = _strip_internal_codes_outside_math(
+        ensure_safe_latex(_pick("change_point", "change", "twist", "modification"), max_len=280)
+    )
+    if len(title) < 2 or len(change_point) < 4:
+        return None
+
+    opening_move = _strip_internal_codes_outside_math(
+        ensure_safe_latex(_pick("opening_move", "first_step", "strategy", "approach", "hint"), max_len=280)
+    )
+    if len(opening_move) < 4:
+        if fallback_item is not None:
+            opening_move = fallback_item.opening_move
+        else:
+            return None
+
+    common_trap = _strip_internal_codes_outside_math(
+        ensure_safe_latex(_pick("common_trap", "trap", "pitfall", "mistake"), max_len=280)
+    )
+    if len(common_trap) < 4:
+        if fallback_item is not None:
+            common_trap = fallback_item.common_trap
+        else:
+            return None
+
+    preview_prompt = _strip_internal_codes_outside_math(
+        ensure_safe_latex(_pick("preview_prompt", "prompt", "sample_shell", "example"), max_len=320)
+    )
+    if not preview_prompt and fallback_item is not None:
+        preview_prompt = fallback_item.preview_prompt
+
+    default_diff: VariantDifficulty = (
+        fallback_item.difficulty if fallback_item is not None else "standard"
+    )
+    default_qtype: VariantQuestionType = (
+        fallback_item.question_type if fallback_item is not None else "calculation"
+    )
+    difficulty = _normalize_difficulty(raw_cand.get("difficulty"), default=default_diff)
+    question_type = _normalize_question_type(raw_cand.get("question_type"), default=default_qtype)
+
+    diff_label = (
+        _strip_internal_codes_outside_math(
+            ensure_safe_latex(_pick("difficulty_label"), max_len=40)
+        )
+        or _DIFFICULTY_LABELS[language][difficulty]
+    )
+    type_label = (
+        _strip_internal_codes_outside_math(
+            ensure_safe_latex(_pick("question_type_label"), max_len=48)
+        )
+        or _QUESTION_TYPE_LABELS[language][question_type]
+    )
+
+    raw_vid = re.sub(r"[^A-Za-z0-9_.:-]", "", _pick("variant_id", "id"))[:64]
+    if not raw_vid:
+        digest = hashlib.sha256(
+            f"{seed_prefix}:custom:{slot_idx}:{title}".encode("utf-8")
+        ).hexdigest()[:8]
+        raw_vid = f"var_custom_{digest}"
+
+    v_idx: Literal[1, 2, 3] = min(3, max(1, slot_idx))  # type: ignore[assignment]
+    return ExamVariantItem(
+        variant_id=raw_vid,
+        variant_index=v_idx,
+        title=title,
+        change_point=change_point,
+        opening_move=opening_move,
+        common_trap=common_trap,
+        difficulty=difficulty,
+        question_type=question_type,
+        difficulty_label=diff_label,
+        question_type_label=type_label,
+        preview_prompt=preview_prompt,
+    )
+
+
+def _unpack_raw_candidates(raw_candidates: Any) -> list[Any]:
+    """Flatten raw weak-model inputs (None, fenced JSON str, deck dict, or sequence)."""
+    if raw_candidates is None:
+        return []
+    if isinstance(raw_candidates, ExamVariantItem):
+        return [raw_candidates]
+    if isinstance(raw_candidates, str):
+        parsed = _try_parse_weak_model_json(raw_candidates)
+        return _unpack_raw_candidates(parsed)
+    if isinstance(raw_candidates, Mapping):
+        if "variants" in raw_candidates:
+            return _unpack_raw_candidates(raw_candidates.get("variants"))
+        return [raw_candidates]
+    if isinstance(raw_candidates, Sequence) and not isinstance(raw_candidates, (bytes, bytearray)):
+        out: list[Any] = []
+        for entry in raw_candidates:
+            if isinstance(entry, str):
+                out.extend(_unpack_raw_candidates(entry))
+            else:
+                out.append(entry)
+        return out
+    return []
+
+
 def _sanitize_custom_candidate(
     item: ExamVariantItem,
     *,
     language: Literal["zh", "en"],
+    fallback_item: ExamVariantItem | None = None,
 ) -> ExamVariantItem | None:
-    """Sanitize externally supplied custom variant candidates for HTML, LaTeX, and code safety."""
+    """Sanitize externally supplied custom variant candidates for HTML, fences, JSON, LaTeX, and code safety."""
     title = _strip_internal_codes_outside_math(ensure_safe_latex(item.title, max_len=120))
     change_point = _strip_internal_codes_outside_math(
         ensure_safe_latex(item.change_point, max_len=280)
@@ -1386,19 +1697,24 @@ def _sanitize_custom_candidate(
         if item.preview_prompt
         else ""
     )
-    if (
-        len(title) < 2
-        or len(change_point) < 4
-        or len(opening_move) < 4
-        or len(common_trap) < 4
-    ):
+    if len(title) < 2 or len(change_point) < 4:
         return None
+    if len(opening_move) < 4:
+        if fallback_item is not None:
+            opening_move = fallback_item.opening_move
+        else:
+            return None
+    if len(common_trap) < 4:
+        if fallback_item is not None:
+            common_trap = fallback_item.common_trap
+        else:
+            return None
     diff_label = (
-        ensure_safe_latex(item.difficulty_label, max_len=40)
+        _strip_internal_codes_outside_math(ensure_safe_latex(item.difficulty_label, max_len=40))
         or _DIFFICULTY_LABELS[language][item.difficulty]
     )
     type_label = (
-        ensure_safe_latex(item.question_type_label, max_len=48)
+        _strip_internal_codes_outside_math(ensure_safe_latex(item.question_type_label, max_len=48))
         or _QUESTION_TYPE_LABELS[language][item.question_type]
     )
     return item.model_copy(
@@ -1485,6 +1801,10 @@ def validate_exam_variant_deck(deck: ExamVariantPreviewDeck) -> list[str]:
                 issues.append(f"unbalanced LaTeX in variant {v.variant_index}.{field_name}")
             if _HTML_TAG_RE.search(val):
                 issues.append(f"raw HTML tag in variant {v.variant_index}.{field_name}")
+            if _RAW_FENCE_MARKER_RE.search(val):
+                issues.append(f"raw code fence in variant {v.variant_index}.{field_name}")
+            if _looks_like_json_payload(val):
+                issues.append(f"raw JSON leaked in variant {v.variant_index}.{field_name}")
             # Verify no leaked internal tokens outside math spans
             plain = re.sub(r"\$\$[^$]+\$\$|\$[^$\n]+\$", " ", val)
             if _INTERNAL_CODE_RE.search(plain):
@@ -1495,54 +1815,83 @@ def validate_exam_variant_deck(deck: ExamVariantPreviewDeck) -> list[str]:
 
 def generate_exam_variants(
     *,
-    topic: str = "",
-    subject_id: str = "",
-    kc_id: str = "",
-    problem_stem: str = "",
-    misconception_note: str = "",
-    language: Literal["zh", "en"] = "zh",
-    custom_candidates: Sequence[ExamVariantItem] = (),
+    topic: Any = "",
+    subject_id: Any = "",
+    kc_id: Any = "",
+    problem_stem: Any = "",
+    misconception_note: Any = "",
+    language: Any = "zh",
+    custom_candidates: Any = (),
 ) -> ExamVariantPreviewDeck:
-    """Deterministically generate a deduplicated, KaTeX-safe 3-variant exam preview deck."""
-    lang: Literal["zh", "en"] = (
-        "en" if str(language or "zh").strip().lower().startswith("en") else "zh"
-    )
-    resolved_subject = str(subject_id or "").strip()
-    if not resolved_subject and "." in str(kc_id or ""):
-        resolved_subject = str(kc_id).split(".", 1)[0].strip()
+    """Deterministically generate a deduplicated, KaTeX-safe 3-variant exam preview deck.
 
-    discipline = discipline_from_subject(resolved_subject or topic)
+    Weak-model resilient: tolerates ``None``/partial/corrupted inputs, missing structured
+    fields, and raw Markdown/JSON code fences by smoothly backfilling from deterministic
+    STEM templates without ever raising or leaking raw fences/JSON.
+    """
+    lang: Literal["zh", "en"] = (
+        "en" if _coerce_plain_str(language).strip().lower().startswith("en") else "zh"
+    )
+    clean_topic = _coerce_plain_str(topic)
+    clean_kc_id = _coerce_plain_str(kc_id).strip()
+    clean_stem = _coerce_plain_str(problem_stem)
+    clean_misc_raw = _coerce_plain_str(misconception_note)
+
+    resolved_subject = _coerce_plain_str(subject_id).strip()
+    if not resolved_subject and "." in clean_kc_id:
+        resolved_subject = clean_kc_id.split(".", 1)[0].strip()
+
+    discipline = discipline_from_subject(resolved_subject or clean_topic)
     pack = _match_topic_pack(
-        topic=topic,
+        topic=clean_topic,
         subject_id=resolved_subject,
-        kc_id=kc_id,
-        problem_stem=problem_stem,
-        misconception_note=misconception_note,
+        kc_id=clean_kc_id,
+        problem_stem=clean_stem,
+        misconception_note=clean_misc_raw,
         discipline=discipline,
         pin_discipline=bool(resolved_subject),
     )
     if pack is not None and not resolved_subject:
         discipline = pack.discipline
 
-    topic_label = _sanitize_topic_label(topic or problem_stem, lang)
+    topic_label = _sanitize_topic_label(clean_topic or clean_stem, lang)
     clean_misc = (
-        _sanitize_topic_label(misconception_note, lang)
-        if str(misconception_note or "").strip()
+        _sanitize_topic_label(clean_misc_raw, lang)
+        if clean_misc_raw.strip()
         else ""
     )
     if clean_misc in {"核心考点", "Core Concept"}:
         clean_misc = ""
 
-    seed_prefix = f"{resolved_subject}|{kc_id}|{topic_label}"
+    seed_prefix = f"{resolved_subject}|{clean_kc_id}|{topic_label}"
 
     primary_templates: Sequence[_VariantTemplate] = (
         pack.variants if pack is not None else _DISCIPLINE_FALLBACK_PACKS[discipline][:3]
     )
     fallback_templates = _DISCIPLINE_FALLBACK_PACKS[discipline]
 
+    fallback_items = [
+        _render_template(
+            tpl,
+            variant_index=min(3, idx),  # type: ignore[arg-type]
+            topic_label=topic_label,
+            language=lang,
+            seed_prefix=f"{seed_prefix}:fb",
+        )
+        for idx, tpl in enumerate(fallback_templates, start=1)
+    ]
+
     primary_items: list[ExamVariantItem] = []
-    for raw_cand in custom_candidates:
-        sanitized = _sanitize_custom_candidate(raw_cand, language=lang)
+    unpacked_custom = _unpack_raw_candidates(custom_candidates)
+    for slot_idx, raw_cand in enumerate(unpacked_custom, start=1):
+        fb_slot = fallback_items[(slot_idx - 1) % len(fallback_items)] if fallback_items else None
+        sanitized = _coerce_single_candidate(
+            raw_cand,
+            language=lang,
+            fallback_item=fb_slot,
+            seed_prefix=seed_prefix,
+            slot_idx=slot_idx,
+        )
         if sanitized is not None:
             primary_items.append(sanitized)
     for idx, tpl in enumerate(primary_templates, start=1):
@@ -1558,24 +1907,13 @@ def generate_exam_variants(
             )
         )
 
-    fallback_items = [
-        _render_template(
-            tpl,
-            variant_index=min(3, idx),  # type: ignore[arg-type]
-            topic_label=topic_label,
-            language=lang,
-            seed_prefix=f"{seed_prefix}:fb",
-        )
-        for idx, tpl in enumerate(fallback_templates, start=1)
-    ]
-
     deduped = deduplicate_exam_variants(primary_items, fallback_pool=fallback_items)
     deck = ExamVariantPreviewDeck(
         topic=topic_label,
-        subject_id=resolved_subject,
+        subject_id=resolved_subject[:64],
         discipline_family=discipline,
         language=lang,
-        source_kc_id=str(kc_id or "").strip()[:96],
+        source_kc_id=clean_kc_id[:96],
         variants=deduped,
         dedup_verified=len(deduped) == 3,
     )

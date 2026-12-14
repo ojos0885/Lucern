@@ -391,6 +391,7 @@ export function StepBranchDrawer({
   const inputRef = useRef<HTMLInputElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const { isComposingRef, onCompositionStart, onCompositionEnd } =
     useImeComposing();
@@ -485,8 +486,19 @@ export function StepBranchDrawer({
       setExchanges((prev) =>
         prev.filter((item) => item.response !== null || item.error !== null),
       );
+      const prevEl = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prevEl && prevEl.isConnected) {
+        window.requestAnimationFrame(() => {
+          prevEl.focus();
+        });
+      }
       return;
     }
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     setSelectedAnchorPos(defaultSelectedIdx);
     window.requestAnimationFrame(() => {
       inputRef.current?.focus();
@@ -504,6 +516,13 @@ export function StepBranchDrawer({
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
+      const prevEl = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prevEl && prevEl.isConnected) {
+        window.requestAnimationFrame(() => {
+          prevEl.focus();
+        });
+      }
     };
   }, []);
 
@@ -705,9 +724,9 @@ export function StepBranchDrawer({
       aria-labelledby={titleId}
       data-testid="step-branch-drawer"
       data-wb-interactive="true"
-      className="fixed inset-y-3 right-3 z-modal-popover flex w-[calc(100vw-1.5rem)] max-w-[440px] flex-col rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)] transition-[opacity,transform] duration-medium ease-standard motion-reduce:transition-none sm:inset-y-5 sm:right-5"
+      className="fixed top-3 right-3 z-modal-popover flex max-h-[min(540px,calc(100dvh-7.5rem))] min-h-0 w-[min(360px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)] transition-[opacity,transform] duration-medium ease-standard motion-reduce:transition-none sm:top-4 sm:right-4 lg:w-[min(380px,35vw)] xl:max-h-[min(580px,calc(100dvh-7.5rem))] xl:w-[min(410px,34vw)]"
     >
-      <header className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <GitBranch
             size={15}
@@ -716,7 +735,7 @@ export function StepBranchDrawer({
           />
           <h2
             id={titleId}
-            className="truncate text-sm font-semibold text-[var(--foreground)]"
+            className="truncate text-[13.5px] font-semibold text-[var(--foreground)]"
           >
             {copy.title}
           </h2>
@@ -725,7 +744,7 @@ export function StepBranchDrawer({
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <kbd className="hidden rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--secondary)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)] sm:inline-block">
+          <kbd className="inline-block rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--secondary)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
             {copy.escHint}
           </kbd>
           <button
@@ -733,7 +752,7 @@ export function StepBranchDrawer({
             data-testid="step-branch-close-btn"
             aria-label={copy.closeAria}
             onClick={onClose}
-            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--dt-radius-md)] text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+            className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[var(--dt-radius-md)] text-[var(--muted-foreground)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -741,7 +760,7 @@ export function StepBranchDrawer({
       </header>
 
       {resolvedAnchors.length > 0 ? (
-        <div className="space-y-2 border-b border-[var(--border)] bg-[var(--secondary)] px-4 py-2.5">
+        <div className="shrink-0 space-y-1.5 border-b border-[var(--border)] bg-[var(--secondary)] px-3.5 py-2">
           <p className="text-xs font-medium text-[var(--muted-foreground)]">
             {copy.selectStepLabel}
           </p>
@@ -749,7 +768,7 @@ export function StepBranchDrawer({
             data-testid="step-branch-anchor-list"
             role="tablist"
             aria-label={copy.selectStepLabel}
-            className="flex flex-wrap gap-1.5"
+            className="flex max-h-[4.25rem] flex-wrap gap-1 overflow-y-auto overscroll-contain"
           >
             {resolvedAnchors.map((anchor, index) => {
               const selected = index === safeAnchorPos;
@@ -769,7 +788,7 @@ export function StepBranchDrawer({
                   data-testid={anchorTestIds[index]}
                   onClick={() => setSelectedAnchorPos(index)}
                   onKeyDown={(e) => handleAnchorKeyDown(e, index)}
-                  className={`inline-flex min-h-[28px] max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                  className={`inline-flex min-h-[26px] max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
                     selected
                       ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                       : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
@@ -788,9 +807,9 @@ export function StepBranchDrawer({
               role="tabpanel"
               aria-labelledby={`${anchorPanelId}-tab-${safeAnchorPos}`}
               data-testid="step-branch-active-anchor"
-              className="max-h-36 overflow-y-auto rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs leading-relaxed text-[var(--foreground)]"
+              className="max-h-24 overflow-y-auto overscroll-contain rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs leading-relaxed text-[var(--foreground)]"
             >
-              <span className="mb-1 block text-xs font-semibold text-[var(--primary)]">
+              <span className="mb-0.5 block text-xs font-semibold text-[var(--primary)]">
                 {copy.currentExcerptLabel}
               </span>
               <InlineMathText text={activeAnchor.excerpt} inlineDisplayMath />
@@ -802,7 +821,7 @@ export function StepBranchDrawer({
       <div
         ref={threadRef}
         data-testid="step-branch-thread"
-        className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3"
+        className="min-h-[96px] flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3.5 py-2.5"
       >
         {exchanges.length === 0 ? (
           <div className="space-y-3">
@@ -921,7 +940,10 @@ export function StepBranchDrawer({
         )}
       </div>
 
-      <footer className="space-y-2 border-t border-[var(--border)] px-4 py-3">
+      <footer
+        data-testid="step-branch-footer"
+        className="shrink-0 space-y-1.5 border-t border-[var(--border)] px-3.5 py-2.5"
+      >
         <form onSubmit={handleFormSubmit} className="flex items-center gap-2">
           <input
             ref={inputRef}
@@ -942,14 +964,14 @@ export function StepBranchDrawer({
                 event.preventDefault();
               }
             }}
-            className="min-h-[38px] min-w-0 flex-1 rounded-[var(--dt-radius-md)] border border-[var(--input)] bg-[var(--background)] px-3 text-[13.5px] text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+            className="min-h-[36px] min-w-0 flex-1 rounded-[var(--dt-radius-md)] border border-[var(--input)] bg-[var(--background)] px-2.5 text-[13px] text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
           />
           <button
             type="submit"
             data-testid="step-branch-submit-btn"
             aria-label={copy.submitAria}
             disabled={loading || !draft.trim()}
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity duration-150 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity duration-150 motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50"
           >
             {loading ? (
               <Loader2

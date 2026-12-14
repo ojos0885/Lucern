@@ -18,12 +18,14 @@ from deeptutor.learning.lesson_phase import LessonPhaseMachine, LessonPhaseTrans
 from deeptutor.learning.mastery import (
     DUAL_VERIFICATION_PASS_THRESHOLD,
     ZPD_ASSISTED_SCORE_CAP,
+    ZPD_FRUSTRATION_FAIL_STREAK,
     ZPD_LAPSE_SCORE_CAP,
     VerificationAttempt,
     classify_zpd_attempt,
     compute_mastery,
     evaluate_dual_verification,
     evaluate_zpd_dual_track,
+    is_stem_echo_or_boilerplate,
     verification_attempt_from_event,
 )
 from deeptutor.learning.models import LessonPhaseState
@@ -127,7 +129,7 @@ def test_zpd_assisted_then_independent_parallel_unlocks_honest_mastery() -> None
     assert s_assisted.effective_mastery_score == pytest.approx(ZPD_ASSISTED_SCORE_CAP)
 
     # Step 2: Re-answering the exact same problem verbatim (parallel_unseen=False) twice
-    # after assisted passes still cannot claim parallel unseen independent mastery.
+    # after assisted passes MUST NOT be misclassified as independent_pass or unlock mastery.
     verbatim_only = [
         *history,
         VerificationAttempt(passed=True, independent=True, parallel_unseen=False),
@@ -135,7 +137,9 @@ def test_zpd_assisted_then_independent_parallel_unlocks_honest_mastery() -> None
     ]
     s_verbatim = evaluate_zpd_dual_track(verbatim_only)
     assert s_verbatim.independent_mastery_unlocked is False
-    assert s_verbatim.track == "independent_emerging"
+    assert s_verbatim.independent_pass_count == 0
+    assert s_verbatim.independent_mastery_score == 0.0
+    assert s_verbatim.track == "assisted_progress"
     assert s_verbatim.next_verification_action == "verify_independent_parallel"
     assert s_verbatim.effective_mastery_score <= ZPD_ASSISTED_SCORE_CAP
 
@@ -309,10 +313,11 @@ def test_lesson_phase_machine_zpd_transitions_and_honesty_guards() -> None:
     assert t3_assisted_p5.state.phase == "p5_l2_transfer"
     assert t3_assisted_p5.next_verification_signal == "retry_clean_parallel_unseen"
 
-    # Passing P5 on non-parallel repeat (parallel_unseen=False) also blocks independent mastery claim
+    # Passing P5 on non-parallel repeat (parallel_unseen=False) downgrades to assisted_pass and blocks mastery claim
     t3_repeat = LessonPhaseMachine.record_phase_outcome(
         t3_assisted_p5.state, passed=True, parallel_unseen=False
     )
+    assert t3_repeat.outcome_kind == "assisted_pass"
     assert t3_repeat.independent_mastery_claimed is False
     assert t3_repeat.next_verification_signal == "p5_parallel_unseen_required"
 
@@ -634,3 +639,339 @@ def test_exam_variants_preserves_math_inequalities_pins_discipline_and_sanitizes
     assert "alert" not in sanitized_deck.variants[0].title
     assert "u_calc" not in sanitized_deck.variants[0].title
     assert "$0 < x < 1$" in sanitized_deck.variants[0].change_point
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. Adversarial ZPD Boundaries (Stem Echo / Post-Hint Retry / Frustration Step-Down)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def test_zpd_blocks_stem_echo_boilerplate_and_post_hint_same_problem_retry() -> None:
+    stem_zh = "已知函数 $f(x)=x^2-2x+3$，求 $f(x)$ 在闭区间 $[0, 3]$ 上的最小值。"
+    stem_en = "Given f(x) = x^2 - 4x + 1, find the minimum value on [0, 5]."
+
+    # Pure boilerplate clichés & stem echoes MUST be flagged
+    for bad_reply, stem in (
+        ("懂了", stem_zh),
+        ("明白了，直接套公式就行", stem_zh),
+        ("根据题意，按步骤推导即可", ""),
+        ("Got it, just plug into the formula", stem_en),
+        ("obviously", ""),
+        ("已知函数 f(x)=x^2-2x+3，求 f(x) 在闭区间 [0, 3] 上的最小值", stem_zh),
+        ("题目已知函数 f(x)=x^2-2x+3，求 f(x) 在闭区间 [0, 3] 上的最小值，懂了，套公式就行", stem_zh),
+        ("The problem says given f(x) = x^2 - 4x + 1, find the minimum value on [0, 5], got it.", stem_en),
+    ):
+        assert is_stem_echo_or_boilerplate(bad_reply, stem) is True
+        attempt = VerificationAttempt(
+            passed=True,
+            independent=True,
+            response_text=bad_reply,
+            problem_stem=stem,
+            parallel_unseen=True,
+        )
+        assert classify_zpd_attempt(attempt) == "assisted_fail"
+
+    # Legitimate concise answers & genuine derivations that restate givens MUST NOT false-positive
+    for valid_reply, stem in (
+        ("A", stem_zh),
+        ("2", stem_zh),
+        ("x = 1", stem_zh),
+        ("True", ""),
+        ("False", ""),
+        ("收敛", ""),
+        ("H2O", ""),
+        ("已知函数 f(x)=x^2-2x+3，求导得 f'(x)=2x-2=0，驻点 x=1，最小值为 f(1)=2", stem_zh),
+        ("f'(x) = 2x - 4 = 0 so x = 2 and the minimum is f(2) = -3", stem_en),
+    ):
+        assert is_stem_echo_or_boilerplate(valid_reply, stem) is False
+        attempt = VerificationAttempt(
+            passed=True,
+            independent=True,
+            response_text=valid_reply,
+            problem_stem=stem,
+            parallel_unseen=True,
+        )
+        assert classify_zpd_attempt(attempt) == "independent_pass"
+
+    # Spoofing 2 independent passes via stem echo / cliché events gets 0 credit
+    echo_events = [
+        {"passed": True, "independent": True, "user_answer": "明白了，按公式算就行", "stem": stem_zh},
+        {"passed": True, "independent": True, "user_answer": stem_zh, "stem": stem_zh},
+    ]
+    s_echo = evaluate_zpd_dual_track(echo_events)
+    assert s_echo.independent_pass_count == 0
+    assert s_echo.assisted_pass_count == 0
+    assert s_echo.stem_echo_rejected_count == 2
+    assert s_echo.independent_mastery_unlocked is False
+    assert s_echo.track == "scaffolding_needed"
+    assert not _INTERNAL_LEAK_RE.search(s_echo.confidence_feedback_zh)
+    assert not _INTERNAL_LEAK_RE.search(s_echo.next_verification_signal_zh)
+
+    # Stem echo WITHOUT hint on prob_clean does NOT taint prob_clean when student subsequently solves it cleanly
+    echo_then_real = [
+        VerificationAttempt(
+            passed=True,
+            independent=True,
+            problem_id="prob_clean",
+            response_text="懂了，套公式就行",
+            problem_stem=stem_zh,
+        ),
+        VerificationAttempt(
+            passed=True,
+            independent=True,
+            problem_id="prob_clean",
+            response_text="求导 f'(x)=2x-2=0，x=1，最小值为 2",
+            problem_stem=stem_zh,
+            parallel_unseen=True,
+        ),
+    ]
+    s_clean_recover = evaluate_zpd_dual_track(echo_then_real)
+    assert s_clean_recover.independent_pass_count == 1
+    assert s_clean_recover.stem_echo_rejected_count == 1
+
+    # Viewing hint on prob_1 then re-answering prob_1 (even claiming independent=True & parallel_unseen=True)
+    # MUST be downgraded to assisted_pass and NEVER combine with 1 unseen problem to unlock mastery.
+    post_hint_attack = [
+        VerificationAttempt(passed=False, independent=False, hint_level_used=1, problem_id="prob_1"),
+        VerificationAttempt(passed=True, independent=True, parallel_unseen=True, problem_id="prob_1"),
+        VerificationAttempt(passed=True, independent=True, parallel_unseen=True, problem_id="prob_2"),
+    ]
+    s_attack = evaluate_zpd_dual_track(post_hint_attack)
+    assert s_attack.independent_pass_count == 1
+    assert s_attack.assisted_pass_count == 1
+    assert s_attack.post_hint_repeat_count == 1
+    assert s_attack.independent_mastery_unlocked is False
+    assert s_attack.track == "independent_emerging"
+
+    # Explicit retry_after_hint event flag also blocks independent_pass standalone
+    ev_retry = verification_attempt_from_event(
+        {"passed": True, "independent": True, "reanswered_after_hint": True}
+    )
+    assert classify_zpd_attempt(ev_retry) == "assisted_pass"
+
+    # Re-answering the exact same problem_stem after a hint (even without problem_id or parallel_unseen=False)
+    # is also downgraded from independent_pass to assisted_pass.
+    same_stem_retry = [
+        VerificationAttempt(passed=False, independent=False, hint_level_used=1, problem_stem=stem_zh),
+        VerificationAttempt(
+            passed=True,
+            independent=True,
+            problem_stem=stem_zh,
+            response_text="求导得 f'(x)=2x-2=0，驻点 x=1，最小值为 2",
+        ),
+    ]
+    s_same_stem = evaluate_zpd_dual_track(same_stem_retry)
+    assert s_same_stem.independent_pass_count == 0
+    assert s_same_stem.assisted_pass_count == 1
+    assert s_same_stem.post_hint_repeat_count == 1
+    assert s_same_stem.independent_mastery_unlocked is False
+
+    # Adding a 2nd genuinely unseen parallel problem (prob_3) finally unlocks independent mastery
+    s_verified = evaluate_zpd_dual_track(
+        [
+            *post_hint_attack,
+            VerificationAttempt(passed=True, independent=True, parallel_unseen=True, problem_id="prob_3"),
+        ]
+    )
+    assert s_verified.independent_pass_count == 2
+    assert s_verified.independent_mastery_unlocked is True
+    assert s_verified.track == "independent_mastered"
+
+    # LessonPhaseMachine P5 guards against stem echo & post-hint same-problem repeat
+    p5_state = LessonPhaseState(phase="p5_l2_transfer", discipline_family="math", active_problem_id="prob_1")
+    t_echo = LessonPhaseMachine.record_phase_outcome(
+        p5_state,
+        passed=True,
+        parallel_unseen=True,
+        response_text="懂了，直接套公式就行",
+        problem_stem=stem_zh,
+    )
+    assert t_echo.outcome_kind == "assisted_fail"
+    assert t_echo.advances_progress is False
+    assert t_echo.independent_mastery_claimed is False
+    assert t_echo.reason == "stem_echo_or_boilerplate_rejected"
+
+    t_hint_repeat = LessonPhaseMachine.record_phase_outcome(
+        p5_state,
+        passed=True,
+        problem_id="prob_1",
+        hinted_problem_ids=["prob_1"],
+    )
+    assert t_hint_repeat.outcome_kind == "assisted_pass"
+    assert t_hint_repeat.independent_mastery_claimed is False
+    assert t_hint_repeat.requires_independent_verification is True
+    assert t_hint_repeat.next_verification_signal == "p5_parallel_unseen_required"
+
+
+def test_zpd_frustration_threshold_triggers_clear_step_down_signal_and_breaks_loop() -> None:
+    assert ZPD_FRUSTRATION_FAIL_STREAK == 3
+
+    # 2 consecutive assisted fails: still in normal scaffolding_needed (below frustration threshold)
+    two_fails = [
+        VerificationAttempt(passed=False, independent=False, hint_level_used=1),
+        VerificationAttempt(passed=False, independent=False, hint_level_used=2),
+    ]
+    s_two = evaluate_zpd_dual_track(two_fails)
+    assert s_two.consecutive_failures == 2
+    assert s_two.frustration_triggered is False
+    assert s_two.step_down_ladder_level == "none"
+    assert s_two.track == "scaffolding_needed"
+
+    # 3 consecutive assisted fails (even after an earlier assisted pass!) -> triggers frustrated_step_down
+    pass_then_three_fails = [
+        VerificationAttempt(passed=True, independent=False, hint_level_used=1),
+        VerificationAttempt(passed=False, independent=False, hint_level_used=1),
+        VerificationAttempt(passed=False, independent=False, hint_level_used=2),
+        VerificationAttempt(passed=False, independent=False, hint_level_used=3),
+    ]
+    s_frust = evaluate_zpd_dual_track(pass_then_three_fails)
+    assert s_frust.frustration_triggered is True
+    assert s_frust.consecutive_failures == 3
+    assert s_frust.consecutive_assisted_failures == 3
+    assert s_frust.track == "frustrated_step_down"
+    assert s_frust.step_down_ladder_level == "prerequisite_bridge"
+    assert s_frust.next_verification_action == "step_down_worked_example_or_prereq"
+    assert s_frust.independent_mastery_unlocked is False
+    assert s_frust.effective_mastery_score <= ZPD_LAPSE_SCORE_CAP
+    assert not _INTERNAL_LEAK_RE.search(s_frust.confidence_feedback_zh)
+    assert not _INTERNAL_LEAK_RE.search(s_frust.confidence_feedback_en)
+    assert not _INTERNAL_LEAK_RE.search(s_frust.next_verification_signal_zh)
+    assert not _INTERNAL_LEAK_RE.search(s_frust.next_verification_signal_en)
+
+    # 3 consecutive independent fails -> steps down to worked_example_demo; 4th escalates to prerequisite_bridge
+    three_ind_fails = [
+        VerificationAttempt(passed=False, independent=True, parallel_unseen=True),
+        VerificationAttempt(passed=False, independent=True, parallel_unseen=True),
+        VerificationAttempt(passed=False, independent=True, parallel_unseen=True),
+    ]
+    s_demo = evaluate_zpd_dual_track(three_ind_fails)
+    assert s_demo.frustration_triggered is True
+    assert s_demo.track == "frustrated_step_down"
+    assert s_demo.step_down_ladder_level == "worked_example_demo"
+    assert s_demo.next_verification_action == "step_down_worked_example_or_prereq"
+
+    s_prereq = evaluate_zpd_dual_track(
+        [*three_ind_fails, VerificationAttempt(passed=False, independent=True, parallel_unseen=True)]
+    )
+    assert s_prereq.step_down_ladder_level == "prerequisite_bridge"
+
+    # Passing after step-down clears frustration state cleanly
+    s_recovered = evaluate_zpd_dual_track(
+        [*pass_then_three_fails, VerificationAttempt(passed=True, independent=False, hint_level_used=1)]
+    )
+    assert s_recovered.frustration_triggered is False
+    assert s_recovered.consecutive_failures == 0
+    assert s_recovered.step_down_ladder_level == "none"
+    assert s_recovered.track == "assisted_progress"
+
+    # LessonPhaseMachine breaks P4 questioning loop at 3 consecutive failures -> steps down to P3 demo, then P2 build
+    p4_state = LessonPhaseState(phase="p4_l1_scaffold", discipline_family="math", step_cursor=1)
+    t1 = LessonPhaseMachine.record_phase_outcome(
+        p4_state, passed=False, hint_level_used=1, prior_consecutive_failures=0
+    )
+    assert t1.consecutive_failures == 1
+    assert t1.frustration_triggered is False
+    assert t1.state.phase == "p4_l1_scaffold"
+
+    t2 = LessonPhaseMachine.record_phase_outcome(
+        t1.state, passed=False, hint_level_used=2, prior_consecutive_failures=t1.consecutive_failures
+    )
+    assert t2.consecutive_failures == 2
+    assert t2.frustration_triggered is False
+    assert t2.state.phase == "p4_l1_scaffold"
+
+    t3 = LessonPhaseMachine.record_phase_outcome(
+        t2.state, passed=False, hint_level_used=3, prior_consecutive_failures=t2.consecutive_failures
+    )
+    assert t3.consecutive_failures == 3
+    assert t3.frustration_triggered is True
+    assert t3.step_down_ladder_level == "worked_example_demo"
+    assert t3.state.phase == "p3_l0_demo"
+    assert t3.state.step_cursor == 0
+    assert t3.state.hint_level_per_step == {}
+    assert t3.next_verification_signal == "step_down_to_worked_example_demo"
+
+    t4 = LessonPhaseMachine.record_phase_outcome(
+        t3.state, passed=False, prior_consecutive_failures=t3.consecutive_failures
+    )
+    assert t4.consecutive_failures == 4
+    assert t4.frustration_triggered is True
+    assert t4.step_down_ladder_level == "prerequisite_bridge"
+    assert t4.state.phase == "p2_build"
+    assert t4.next_verification_signal == "step_down_to_prereq_and_concept_build"
+
+
+def test_exam_variants_weak_model_fallback_fences_missing_fields_and_corrupted_inputs() -> None:
+    # 1. All-None / corrupted scalar inputs never raise and still produce 3 valid deterministic cards
+    none_deck = generate_exam_variants(
+        topic=None,
+        subject_id=None,
+        kc_id=None,
+        problem_stem=None,
+        misconception_note=None,
+        language=None,
+        custom_candidates=None,
+    )
+    assert len(none_deck.variants) == 3
+    assert none_deck.dedup_verified is True
+    assert validate_exam_variant_deck(none_deck) == []
+
+    # 2. Fenced JSON string with missing opening_move/common_trap smoothly backfills missing fields + remaining slots
+    partial_fenced_json = (
+        "Here are the exam variants:\n"
+        "```json\n"
+        '{"variants": [{"title": "含参单调边界变式", "change_point": "在原式加入参数 $k$ 考查分段临界点。", "difficulty": "hard"}]}\n'
+        "```"
+    )
+    fenced_deck = generate_exam_variants(
+        topic="```markdown\n### 导数单调性\n```",
+        subject_id="h_math",
+        language="zh",
+        custom_candidates=partial_fenced_json,
+    )
+    assert len(fenced_deck.variants) == 3
+    assert validate_exam_variant_deck(fenced_deck) == []
+    assert "```" not in fenced_deck.topic
+    assert "###" not in fenced_deck.topic
+    assert fenced_deck.variants[0].title == "含参单调边界变式"
+    assert fenced_deck.variants[0].difficulty == "challenge"
+    assert len(fenced_deck.variants[0].opening_move) >= 4
+    assert len(fenced_deck.variants[0].common_trap) >= 4
+
+    # 3. Truncated/broken JSON fence & raw JSON leaked inside fields never crash or leak raw fences/JSON
+    broken_deck = generate_exam_variants(
+        topic='```json\n{"variants": [{"title": "broken',
+        subject_id="h_phys",
+        language="en",
+        custom_candidates=[
+            None,
+            123,
+            "```json\n[{\"title\": \"truncated",
+            {
+                "title": "```json\n{\"foo\": 1}\n```",
+                "change_point": "{\"change_point\": \"raw json leak\"}",
+            },
+            {
+                "title": "### Critical Slope Reversal",
+                "change_point": "~~~markdown\nVaries incline angle $\\theta$ across the $f=\\mu N$ slip threshold.\n~~~",
+                "opening_move": None,
+                "common_trap": "",
+                "difficulty": "unknown_tier",
+            },
+        ],
+    )
+    assert broken_deck.discipline_family == "physics"
+    assert len(broken_deck.variants) == 3
+    assert validate_exam_variant_deck(broken_deck) == []
+    for item in broken_deck.variants:
+        for txt in (item.title, item.change_point, item.opening_move, item.common_trap, item.preview_prompt):
+            assert "```" not in txt
+            assert "~~~" not in txt
+            assert '"change_point"' not in txt
+            assert '"variants"' not in txt
+
+    # 4. Nested JSON blob embedded inside prose is stripped cleanly without leftover `]}`
+    nested_cleaned = ensure_safe_latex('前置说明 {"variants": [{"title": "x"}]} 保留不等式 $0 < x < 1$')
+    assert "variants" not in nested_cleaned
+    assert "]}" not in nested_cleaned
+    assert "$0 < x < 1$" in nested_cleaned
