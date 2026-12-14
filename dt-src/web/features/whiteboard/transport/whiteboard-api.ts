@@ -281,6 +281,7 @@ export interface WhiteboardNarration {
   audio_url?: string | null;
   tts_fallback_mode: "opus_pack" | "local_onnx" | "web_speech" | "silent_timer";
   spoken_narration_zh: string;
+  subtitle_zh?: string;
   duration_ms: number;
   captions: WhiteboardNarrationCue[];
 }

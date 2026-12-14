@@ -48,6 +48,7 @@ import {
 } from "@/shared/ui/SandboxedKitFrame";
 import { useWhiteboardViewport } from "../hooks/useWhiteboardViewport";
 import { formatLatexForInline } from "../lib/exportSvgAsset";
+import { enhanceWhiteboardKitHtml } from "../lib/kitLabHtml";
 import { fetchInternationalWhiteboard } from "../transport/enrichment-api";
 import {
   askWhiteboardBtw,
@@ -238,11 +239,12 @@ function KitLabIframe({
   }, []);
 
   const paused = !inViewport || !docVisible;
+  const enhancedHtml = useMemo(() => enhanceWhiteboardKitHtml(html), [html]);
 
   return (
     <div ref={containerRef} className="w-full">
       <SandboxedKitFrame
-        html={html}
+        html={enhancedHtml}
         title={title}
         kitId={kitId}
         paused={paused}
@@ -1680,7 +1682,7 @@ function WhiteboardLesson({
             <div
               data-testid="wb-kit-lab-scroll-wrapper"
               style={{ maxHeight: kitLabMaxHeight }}
-              className="overflow-y-auto"
+              className="overflow-y-auto overscroll-contain pb-4"
             >
               <KitLabIframe
                 key={kitKey}
@@ -1783,7 +1785,7 @@ function WhiteboardLesson({
                   data-testid="wb-kit-lab-scroll-wrapper"
                   data-wb-interactive="true"
                   style={{ maxHeight: kitLabMaxHeight }}
-                  className="overflow-y-auto rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)]"
+                  className="overflow-y-auto overscroll-contain rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] pb-4"
                 >
                   <KitLabIframe
                     html={effectivePersistentVisual.html}
@@ -2367,11 +2369,11 @@ function WhiteboardLesson({
               </div>
               <div
                 data-testid="wb-kit-lab-scroll-wrapper"
-                className="min-h-0 flex-1 overflow-y-auto p-1.5"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 pb-4"
               >
                 <SandboxedKitFrame
                   key={`${kpId}:${pinnedLab.template_id}`}
-                  html={pinnedLab.html}
+                  html={enhanceWhiteboardKitHtml(pinnedLab.html)}
                   title={pinnedLab.title || kpTitle || kpId}
                   kitId={pinnedLab.template_id}
                   kitParams={pinnedLab.params}

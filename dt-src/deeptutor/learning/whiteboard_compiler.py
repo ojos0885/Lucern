@@ -1931,6 +1931,7 @@ class WhiteboardNarration(StrictWhiteboardModel):
     audio_url: str | None = None
     tts_fallback_mode: Literal["opus_pack", "local_onnx", "web_speech", "silent_timer"] = "silent_timer"
     spoken_narration_zh: str
+    subtitle_zh: str = ""
     duration_ms: int = Field(ge=0)
     captions: list[NarrationCue] = Field(default_factory=list)
 
@@ -1986,9 +1987,9 @@ def _norm_tone(raw: Any, default: AnatomyTone = "info") -> AnatomyTone:
 
 def _strip_outer_math(raw: Any) -> str:
     s = str(raw or "").strip()
-    if s.startswith("$$") and s.endswith("$$") and len(s) >= 4:
+    if s.startswith("$$") and s.endswith("$$") and len(s) >= 4 and s.count("$$") == 2:
         return s[2:-2].strip()
-    if s.startswith("$") and s.endswith("$") and len(s) >= 2:
+    if s.startswith("$") and s.endswith("$") and len(s) >= 2 and s.count("$") == 2:
         return s[1:-1].strip()
     return s
 
@@ -2000,6 +2001,196 @@ def _clean_spoken_text(raw: Any) -> str:
     s = s.replace("$", "")
     s = re.sub(r"\s+", " ", s).strip()
     return s
+
+
+def _split_sentences_preserving_math(text: str) -> list[str]:
+    """Split display subtitle text into cue sentences without breaking inside ``$...$`` or ``$$...$$``."""
+    s = str(text or "").strip()
+    if not s:
+        return []
+    parts: list[str] = []
+    buf: list[str] = []
+    in_math = False
+    delim_len = 0
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n and s[i + 1] == "$":
+            buf.append(ch)
+            buf.append("$")
+            i += 2
+            continue
+        if ch == "$":
+            is_double = i + 1 < n and s[i + 1] == "$"
+            if not in_math:
+                in_math = True
+                delim_len = 2 if is_double else 1
+                buf.append("$$" if is_double else "$")
+                i += delim_len
+                continue
+            if delim_len == 2 and is_double:
+                in_math = False
+                delim_len = 0
+                buf.append("$$")
+                i += 2
+                continue
+            if delim_len == 1:
+                in_math = False
+                delim_len = 0
+                buf.append("$")
+                i += 1
+                continue
+        buf.append(ch)
+        if not in_math and ch in "。！？!?;；\n":
+            chunk = "".join(buf).strip()
+            if chunk:
+                parts.append(chunk)
+            buf = []
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+_SUBTITLE_MATH_SPAN_RE = re.compile(r"\$\$[^$]+\$\$|\$[^$]+\$")
+_SUBTITLE_TTS_FRAC_RE = re.compile(
+    r"([A-Za-z0-9\)\]\u0391-\u03C9](?:[A-Za-z0-9\s\+\-\(\)\[\]\u0391-\u03C9]{0,20}[A-Za-z0-9\)\]\u0391-\u03C9])?)"
+    r"\s*分之\s*"
+    r"([A-Za-z0-9\(\[\u0391-\u03C9](?:[A-Za-z0-9\s\+\-\(\)\[\]\u0391-\u03C9]{0,24}[A-Za-z0-9\)\]\u0391-\u03C9])?)"
+)
+_SUBTITLE_TTS_SUBSCRIPT_RE = re.compile(
+    r"(?<![A-Za-z0-9_\\])([A-Za-z\u0391-\u03C9\u0394]{1,3})\s*下标\s*([\u4e00-\u9fff]{1,2}|[A-Za-z0-9]{1,3})"
+)
+_SUBTITLE_TTS_VEC_MAP = {
+    "vecp": r"$\vec{p}$",
+    "vecI": r"$\vec{I}$",
+    "veca": r"$\vec{a}$",
+    "vecb": r"$\vec{b}$",
+    "vecF": r"$\vec{F}$",
+    "vecn": r"$\vec{n}$",
+    "veci": r"$\vec{i}$",
+    "vecj": r"$\vec{j}$",
+    "veck": r"$\vec{k}$",
+}
+_SUBTITLE_TTS_BAR_RE = re.compile(r"(?<![A-Za-z\\])bar([A-Z])\b")
+
+
+def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool = False) -> str:
+    """Clean narration text for visual subtitles without leaking oral TTS strings."""
+    s = str(raw or "").replace("\t", " ").replace("\r", " ").replace("\b", " ").replace("\f", " ")
+    s = re.sub(r"\s+", " ", s).strip()
+    if not s:
+        return ""
+
+    # Preserve existing balanced $...$ / $$...$$ spans intact while sanitizing prose outside math.
+    preserved: list[str] = []
+
+    def _mask_math(m: re.Match[str]) -> str:
+        idx = len(preserved)
+        preserved.append(m.group(0))
+        return f"@@WBSUB_{idx}@@"
+
+    masked = _SUBTITLE_MATH_SPAN_RE.sub(_mask_math, s)
+    # Remove any stray unbalanced lone $ in outside prose.
+    masked = masked.replace("$", "")
+
+    if lang != "en":
+        # Convert explicit oral TTS leaks (e.g. "b - a分之f(b) - f(a)", "f'(xi)", "Q下标吸", "barX")
+        masked = re.sub(r"f'\(\s*xi\s*\)", lambda _m: r"$f'(\xi)$", masked)
+        masked = masked.replace("chi的平方", r"$\chi^2$").replace("sigma的平方", r"$\sigma^2$")
+        for raw_vec, latex_vec in _SUBTITLE_TTS_VEC_MAP.items():
+            masked = re.sub(rf"(?<![A-Za-z\\]){re.escape(raw_vec)}\b", lambda _m, rep=latex_vec: rep, masked)
+        masked = _SUBTITLE_TTS_BAR_RE.sub(lambda m: f"$\\bar{{{m.group(1)}}}$", masked)
+
+        def _fix_tts_frac(m: re.Match[str]) -> str:
+            denom = m.group(1).strip()
+            numer = m.group(2).strip()
+            if not denom or not numer:
+                return m.group(0)
+            return f"$\\frac{{{numer}}}{{{denom}}}$"
+
+        masked = _SUBTITLE_TTS_FRAC_RE.sub(_fix_tts_frac, masked)
+
+        def _fix_tts_sub(m: re.Match[str]) -> str:
+            base, sub = m.group(1), m.group(2)
+            if _CJK_RE.search(sub):
+                return f"${base}_{{\\text{{{sub}}}}}$"
+            return f"${base}_{{{sub}}}$"
+
+        masked = _SUBTITLE_TTS_SUBSCRIPT_RE.sub(_fix_tts_sub, masked)
+
+    for idx, original in enumerate(preserved):
+        masked = masked.replace(f"@@WBSUB_{idx}@@", original)
+
+    # Final safety guard: ensure balanced unescaped $ delimiters.
+    unescaped = re.sub(r"\\\$", "", masked)
+    unescaped = re.sub(r"\$\$[^$]*\$\$", "", unescaped)
+    if (unescaped.count("$") % 2) != 0:
+        masked = masked.replace("$", "")
+
+    return re.sub(r"\s+", " ", masked).strip()
+
+
+def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "") -> str:
+    """Block/correct known audited STEM factual errors injected from offline Feynman cards."""
+    clean = str(text or "").strip()
+    if not clean:
+        return ""
+    kp = str(kp_id or "").strip()
+    topic = str(topic_name or "").strip()
+
+    # 1. Lagrange MVT (u_calc.u03.t03) must NEVER require f(a)=f(b) or sign change.
+    if kp.startswith("u_calc.u03.t03") or ("拉格朗日中值定理" in topic):
+        if "端点函数值" in clean and "相等" in clean and not any(k in clean for k in ("不要求", "不需要", "误把", "无需")):
+            return "拉格朗日中值定理仅要求在闭区间 $[a,b]$ 连续、在开区间 $(a,b)$ 可导，不要求端点函数值 $f(a)=f(b)$（端点等值是罗尔定理的额外前提）。"
+        if "区间内是否存在定义点" in clean or "端点函数值符号" in clean:
+            return "使用拉格朗日中值定理前需确认区间内无不可导点或间断点，但不要求端点函数值异号或相等。"
+
+    # 2. Closed-interval continuity theorems (u_calc.u01.t13 / t14) do not require differentiability or endpoint equality.
+    if kp.startswith(("u_calc.u01.t13", "u_calc.u01.t14")) and "开区间可导" in clean and "端点等值" in clean:
+        return "闭区间连续函数性质（最值定理、介值定理、零点定理）仅要求在闭区间 $[a,b]$ 上连续，不要求开区间可导或端点函数值相等。"
+
+    # 3. Typo "有定义点 / 是否存在定义点" -> "无定义点" in u_calc.u03.t02 / u_calc.u09.t02
+    if "忽略区间内有定义点" in clean:
+        clean = clean.replace("忽略区间内有定义点", "忽略区间内无定义点")
+    if "区间内是否存在定义点" in clean:
+        clean = clean.replace("区间内是否存在定义点", "区间内是否存在无定义点")
+    if "区间内定义点" in clean and "无定义点" not in clean:
+        clean = clean.replace("区间内定义点", "区间内无定义点")
+
+    # 4. Na2O2 electron transfer (h_chem.u02.t02): 1 mol Na2O2 transfers 1 mol e-, NOT 2!
+    if (kp.startswith("h_chem.u02.t02") or "过氧化钠" in clean) and any(
+        bad in clean for bad in ("不是1，而是2", "不是 1，而是 2", "转移2个电子", "转移 2 个电子", "转移2mol", "转移 2 mol")
+    ):
+        return "$\\mathrm{Na}_2\\mathrm{O}_2$ 与 $\\mathrm{H}_2\\mathrm{O}$ 或 $\\mathrm{CO}_2$ 发生歧化反应时，$1\\,\\mathrm{mol}\\,\\mathrm{Na}_2\\mathrm{O}_2$ 仅转移 $1\\,\\mathrm{mol}\\,e^-$（不是 $2\\,\\mathrm{mol}$）。"
+
+    # 5. Cross-topic mismatched pitfalls on sulfuric acid (h_chem.u04.t02) and carboxylic acids (h_chem.u12.t02)
+    if kp.startswith("h_chem.u04.t02") and "浓硝酸" in clean and "硫酸" not in clean:
+        return "浓硫酸的强氧化性需在浓、加热条件下体现，与金属反应主要还原为 $\\mathrm{SO}_2$ 而非 $\\mathrm{H}_2$；常温下浓硫酸使铁、铝钝化。"
+    if kp.startswith("h_chem.u12.t02") and "甲醛" in clean and "银镜" in clean and "羧酸" not in clean:
+        return "羧基中的碳氧双键受羟基共轭影响，不能与 $\\mathrm{H}_2$ 发生加成；酯化反应遵循「酸脱羟基、醇脱氢」的断键规律。"
+
+    # 6. Lab safety: solid heating test tube mouth must tilt SLIGHTLY DOWNWARD, NEVER upward!
+    if "试管口" in clean and "向上倾斜" in clean:
+        return "给固体药品加热时，试管口必须略向下倾斜，防止冷凝水倒流至灼热的试管底部导致炸裂。"
+
+    # 7. Linear algebra: similarity ALWAYS implies equivalence (u_linalg.u09.t02)
+    if "相似比等价强" in clean and "不一定等价" in clean:
+        return "矩阵相似必等价（且同秩、同行列式、同迹、同特征多项式），但等价矩阵不一定相似。"
+
+    # 8. Probability max/min order statistics (u_prob.u04.t06): max is direct product, min is complement product!
+    if kp.startswith("u_prob.u04.t06") or ("最大值是补集乘积" in clean or "最小值是直接乘积" in clean):
+        if (
+            "最大值是补集乘积" in clean
+            or "最小值是直接乘积" in clean
+            or ("\\min" in clean and "\\prod" in clean and "1-" not in clean and "1 -" not in clean)
+            or ("min" in clean and "prod F" in clean and "1-" not in clean)
+        ):
+            return "独立随机变量极值分布：$P(\\max X_i \\le z) = \\prod F_i(z)$（直接乘积），$P(\\min X_i \\le z) = 1 - \\prod(1 - F_i(z))$（补集乘积），切勿颠倒。"
+
+    return clean
 
 
 def _to_float(val: Any) -> float | None:
@@ -2940,7 +3131,7 @@ class MicroChartDataNormalizer:
                                 }
                             )
                         )
-            # Inline children[] inside nodes[]
+            # Inline children[] or parent references inside nodes[]
             if not edges:
                 for idx, rn in enumerate(raw_nodes):
                     if isinstance(rn, Mapping) and isinstance(rn.get("children"), list):
@@ -2955,6 +3146,14 @@ class MicroChartDataNormalizer:
                                 if cid:
                                     _add_node(cid, cid)
                                     _add_edge(src, cid)
+            if not edges:
+                for idx, rn in enumerate(raw_nodes):
+                    if isinstance(rn, Mapping):
+                        nid = str(rn.get("id") or f"n{idx + 1}").strip()
+                        pid = str(rn.get("parent") or "").strip()
+                        if pid and pid != nid:
+                            _add_node(pid, pid)
+                            _add_edge(pid, nid)
 
         # Case 2: {root, children} or {root: {label, children}} or {root, root2}
         elif "root" in data and ("children" in data or isinstance(data.get("root"), Mapping)):
@@ -3841,8 +4040,10 @@ def _build_narration(
     *,
     frame_id: str,
     block_id: str,
+    raw_subtitle: str = "",
     raw_duration_ms: Any = None,
     lang: str = "zh",
+    is_chem: bool = False,
 ) -> WhiteboardNarration:
     spoken = _clean_spoken_text(raw_spoken)
     if not spoken:
@@ -3851,14 +4052,18 @@ def _build_narration(
             if lang == "en"
             else "请结合右侧板书与微图梳理这一步的核心关系。"
         )
+    subtitle_source = raw_subtitle if str(raw_subtitle or "").strip() else spoken
+    subtitle = _sanitize_subtitle_display_text(subtitle_source, lang=lang, is_chem=is_chem)
+    if not subtitle:
+        subtitle = spoken
     duration_ms = (
         int(raw_duration_ms)
         if isinstance(raw_duration_ms, (int, float)) and int(raw_duration_ms) >= 1500
         else max(2500, int(len(spoken) / 4.2 * 1000))
     )
-    parts = [p.strip() for p in _SENTENCE_SPLIT_RE.split(spoken) if p.strip()]
+    parts = _split_sentences_preserving_math(subtitle)
     if not parts:
-        parts = [spoken]
+        parts = [subtitle]
     total_chars = max(1, sum(len(p) for p in parts))
     cues: list[NarrationCue] = []
     cursor_ms = 0
@@ -3883,6 +4088,7 @@ def _build_narration(
         audio_url=None,
         tts_fallback_mode="silent_timer",
         spoken_narration_zh=spoken,
+        subtitle_zh=subtitle,
         duration_ms=max(duration_ms, cursor_ms),
         captions=cues,
     )
@@ -3901,6 +4107,80 @@ def _passes_kit_html_guard(html: Any) -> bool:
         and "$" not in html
         and not re.search(r"https?://", _W3C_SVG_XMLNS_RE.sub("", html), re.IGNORECASE)
     )
+
+
+_WB_KIT_ENHANCE_MARKER = "<!--wb-p0b-kit-v1-->"
+_WB_KIT_COMPACT_CSS = (
+    "<style data-wb-p0b='1'>"
+    "html,body{box-sizing:border-box}"
+    "body{margin:0;padding-bottom:20px !important}"
+    ".kit-card{padding-bottom:14px !important}"
+    ".kit-card svg{max-height:330px;width:100%;height:auto;display:block;margin:0 auto}"
+    ".ctrl-bar,.lk-kpi-bar{row-gap:4px !important;column-gap:6px !important}"
+    "figcaption,.ve-cap{margin-top:6px !important;padding-bottom:8px !important;line-height:1.45 !important}"
+    ".lk-kpi sub,.pill sub,.readout sub,figcaption sub,.ve-cap sub,.ctrl-bar sub{font-size:0.74em;line-height:0;vertical-align:sub}"
+    "</style>"
+)
+_WB_KIT_SUBSCRIPT_JS = (
+    "<script data-wb-p0b='1'>(function(){"
+    "var SEL='.lk-kpi,.pill,.readout,figcaption,.ve-cap,.ctrl-bar label';"
+    "var RE=/(^|[^A-Za-z0-9_])([A-Za-z\\u0391-\\u03C9\\u0394]+)_(\\{[^}]+\\}|[\\u4e00-\\u9fff]{1,3}|[A-Za-z0-9]{1,3})(?![A-Za-z0-9_])/g;"
+    "var SKIP={SUB:1,SUP:1,SCRIPT:1,STYLE:1,CODE:1,PRE:1,TEXTAREA:1,INPUT:1};"
+    "var busy=false;"
+    "function fmtNode(tn){"
+    "var s=tn.nodeValue;if(!s||s.indexOf('_')<0)return;"
+    "RE.lastIndex=0;var m=RE.exec(s);if(!m)return;"
+    "var frag=document.createDocumentFragment(),last=0;"
+    "RE.lastIndex=0;"
+    "while((m=RE.exec(s))!==null){"
+    "var pre=m[1]||'',base=m[2],sub=m[3];"
+    "if(sub.charAt(0)==='{'&&sub.charAt(sub.length-1)==='}')sub=sub.slice(1,-1);"
+    "var start=m.index+pre.length;"
+    "if(start>last)frag.appendChild(document.createTextNode(s.slice(last,start)));"
+    "frag.appendChild(document.createTextNode(base));"
+    "var el=document.createElement('sub');el.textContent=sub;frag.appendChild(el);"
+    "last=m.index+m[0].length;"
+    "}"
+    "if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));"
+    "if(tn.parentNode)tn.parentNode.replaceChild(frag,tn);"
+    "}"
+    "function scanEl(root){"
+    "if(!root||SKIP[root.tagName])return;"
+    "var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);"
+    "var list=[],cur;"
+    "while((cur=w.nextNode())){if(cur.parentNode&&!SKIP[cur.parentNode.tagName])list.push(cur);}"
+    "for(var i=0;i<list.length;i++)fmtNode(list[i]);"
+    "}"
+    "function run(){if(busy)return;busy=true;try{"
+    "var els=document.querySelectorAll(SEL);for(var i=0;i<els.length;i++)scanEl(els[i]);"
+    "}finally{busy=false;}}"
+    "if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);}"
+    "run();"
+    "if(typeof MutationObserver!=='undefined'&&document.body){"
+    "new MutationObserver(function(){if(!busy)run();}).observe(document.body,{childList:true,subtree:true,characterData:true});"
+    "}"
+    "})();</script>"
+)
+
+
+def _enhance_whiteboard_kit_html(html: str) -> str:
+    """Idempotently inject 1440x900 anti-clipping CSS + KPI subscript ``<sub>`` formatter into KitLab HTML."""
+    if not isinstance(html, str) or not html.strip() or _WB_KIT_ENHANCE_MARKER in html:
+        return html
+    enhanced = html
+    if "</head>" in enhanced:
+        enhanced = enhanced.replace("</head>", f"{_WB_KIT_ENHANCE_MARKER}{_WB_KIT_COMPACT_CSS}</head>", 1)
+    elif "<body" in enhanced:
+        enhanced = f"{_WB_KIT_ENHANCE_MARKER}{_WB_KIT_COMPACT_CSS}{enhanced}"
+    else:
+        enhanced = f"{_WB_KIT_ENHANCE_MARKER}{_WB_KIT_COMPACT_CSS}{enhanced}"
+    if "</body>" in enhanced:
+        enhanced = enhanced.replace("</body>", f"{_WB_KIT_SUBSCRIPT_JS}</body>", 1)
+    else:
+        enhanced = f"{enhanced}{_WB_KIT_SUBSCRIPT_JS}"
+    if len(enhanced.encode("utf-8")) < 65_536 and _passes_kit_html_guard(enhanced):
+        return enhanced
+    return html
 
 
 def _lookup_counterexample_values(
@@ -4182,6 +4462,7 @@ def _resolve_kit_lab_block(kp_id: str, block_id: str, title: str) -> KitLabBlock
                         kc_id=clean_kp,
                     )
                 if _passes_kit_html_guard(geom_html):
+                    geom_html = _enhance_whiteboard_kit_html(geom_html)
                     keyframes = _build_default_step_keyframes(
                         scene,
                         template_id=template_id or scene_id,
@@ -4206,6 +4487,7 @@ def _resolve_kit_lab_block(kp_id: str, block_id: str, title: str) -> KitLabBlock
         html = render_visualizer_template(template_id, default_params, kc_id=clean_kp)
         if not _passes_kit_html_guard(html):
             return None
+        html = _enhance_whiteboard_kit_html(html)
         keyframes = _build_default_step_keyframes(
             None,
             template_id=template_id,
@@ -4377,7 +4659,11 @@ def _compile_source_a(
                 ).strip()
             else:
                 txt = str(item or "").strip()
-            cleaned = _clean_student_heading(txt)
+            cleaned = _sanitize_feynman_pitfall(
+                _clean_student_heading(txt),
+                kp_id=kp_id,
+                topic_name=raw_topic_name,
+            )
             if cleaned:
                 return cleaned
         return ""
@@ -4399,8 +4685,10 @@ def _compile_source_a(
 
         intuition_txt = _clean_student_heading(str(matched_fc.get("intuition_30s_zh") or "").strip())
         why_txt = _clean_student_heading(str(matched_fc.get("why_invent_zh") or "").strip())
-        boundary_txt = _clean_student_heading(
-            str(matched_fc.get("boundary_counterexample_zh") or "").strip()
+        boundary_txt = _sanitize_feynman_pitfall(
+            _clean_student_heading(str(matched_fc.get("boundary_counterexample_zh") or "").strip()),
+            kp_id=kp_id,
+            topic_name=raw_topic_name,
         )
         pitfall_txt = _extract_pitfall_text(matched_fc.get("top3_pitfalls_zh"))
 
@@ -4571,13 +4859,18 @@ def _compile_source_a(
                 )
 
         raw_spoken = str(rf.get("spoken_narration_zh") or raw_heading).strip()
+        raw_sub = str(rf.get("narration_subtitle_zh") or "").strip()
         if len(raw_spoken) < 42 and narration_extra:
             raw_spoken = f"{raw_spoken.rstrip('。')}。{narration_extra}"
+            if raw_sub:
+                raw_sub = f"{raw_sub.rstrip('。')}。{board_norm_fn(narration_extra)}"
         narration = _build_narration(
             raw_spoken,
+            raw_subtitle=raw_sub,
             frame_id=frame_id,
             block_id=board_id,
             raw_duration_ms=rf.get("duration_ms"),
+            is_chem=is_chem,
         )
         frames_out.append(
             WhiteboardLessonFrame(
@@ -4693,10 +4986,20 @@ def _compile_source_b(
         str(feynman.get("why_invent_zh") or "为了把复杂条件转化为可计算的结构关系。").strip()
     )
     boundary = board_norm_fn(
-        str(feynman.get("boundary_counterexample_zh") or "注意前提假设与定义域边界，切勿无条件套用结论。").strip()
+        _sanitize_feynman_pitfall(
+            str(feynman.get("boundary_counterexample_zh") or "注意前提假设与定义域边界，切勿无条件套用结论。").strip(),
+            kp_id=kp_id,
+            topic_name=raw_kp_name,
+        )
     )
     pitfalls = [
-        board_norm_fn(str(p.get("tip_zh") or "").strip())
+        board_norm_fn(
+            _sanitize_feynman_pitfall(
+                str(p.get("tip_zh") or "").strip(),
+                kp_id=kp_id,
+                topic_name=raw_kp_name,
+            )
+        )
         for p in (feynman.get("top3_pitfalls_zh") or ())
         if isinstance(p, Mapping) and str(p.get("tip_zh") or "").strip()
     ] or ["先检查公式适用前提，再代值化简。"]
@@ -4785,7 +5088,13 @@ def _compile_source_b(
             lesson_phase="p1_hook",
             keypoint_zh="直觉与引入动机",
             blocks=f1_blocks,
-            narration=_build_narration(f"我们先看 {raw_kp_name} 的直觉。{intuition}", frame_id="f1", block_id="f1_board"),
+            narration=_build_narration(
+                f"我们先看 {raw_kp_name} 的直觉。{intuition}",
+                raw_subtitle=f"我们先看 {kp_name} 的直觉。{intuition}",
+                frame_id="f1",
+                block_id="f1_board",
+                is_chem=is_chem,
+            ),
         ),
         WhiteboardLessonFrame(
             frame_id="f2",
@@ -4793,7 +5102,7 @@ def _compile_source_b(
             lesson_phase="p2_build",
             keypoint_zh="关键推导步骤",
             blocks=f2_blocks,
-            narration=_build_narration("接下来看核心推导步骤，理清每一步为什么要这样做。", frame_id="f2", block_id="f2_board"),
+            narration=_build_narration("接下来看核心推导步骤，理清每一步为什么要这样做。", frame_id="f2", block_id="f2_board", is_chem=is_chem),
         ),
         WhiteboardLessonFrame(
             frame_id="f3",
@@ -4801,7 +5110,13 @@ def _compile_source_b(
             lesson_phase="p2_build",
             keypoint_zh="边界与防踩坑",
             blocks=f3_blocks,
-            narration=_build_narration(f"做题最容易忽略的是边界条件。{boundary}", frame_id="f3", block_id="f3_board"),
+            narration=_build_narration(
+                f"做题最容易忽略的是边界条件。{boundary}",
+                raw_subtitle=f"做题最容易忽略的是边界条件。{boundary}",
+                frame_id="f3",
+                block_id="f3_board",
+                is_chem=is_chem,
+            ),
         ),
         WhiteboardLessonFrame(
             frame_id="f4",
@@ -5200,6 +5515,7 @@ def _resolve_intl_kit_lab_block(
             )
             if len(geom_html.encode("utf-8")) >= 65_536 or not _passes_kit_html_guard(geom_html):
                 return None
+            geom_html = _enhance_whiteboard_kit_html(geom_html)
             keyframes = _build_default_step_keyframes(
                 loc_scene,
                 template_id=template_id or scene_id,
@@ -5226,6 +5542,7 @@ def _resolve_intl_kit_lab_block(
             html = localize_kit_html(html, template_id)
             if len(html.encode("utf-8")) >= 65_536 or not _passes_kit_html_guard(html):
                 return None
+            html = _enhance_whiteboard_kit_html(html)
             keyframes = _build_default_step_keyframes(
                 None,
                 template_id=template_id,

@@ -23,6 +23,8 @@ import {
 } from "@/features/settings/transport/voice-quickwin-api";
 import { getLocale } from "@/lib/datetime";
 import { notify } from "@/lib/notifications";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { formatSvgMathLabel } from "../lib/exportSvgAsset";
 import type { WhiteboardNarration } from "../transport/whiteboard-api";
 
 export interface WhiteboardSubtitleBarProps {
@@ -115,6 +117,98 @@ async function getCachedVoiceCapabilities(
 
   inFlightCapabilitiesPromise = req;
   return req;
+}
+
+const SUBTITLE_MATH_SPAN_RE = /\$\$[^$]+\$\$|\$[^$]+\$/g;
+const SUBTITLE_TTS_LEAK_RE =
+  /(?:[A-Za-z0-9)\]\u0391-\u03C9]\s*分之|\bbar[A-Z]\b|f'\(\s*xi\s*\)|下标|chi的平方|sigma的平方|\bvec(?:p|I|a|b|F|n|i|j|k)\b)/;
+const SUBTITLE_TTS_FRAC_RE =
+  /([A-Za-z0-9)\]\u0391-\u03C9](?:[A-Za-z0-9\s+\-()[\]\u0391-\u03C9]{0,20}[A-Za-z0-9)\]\u0391-\u03C9])?)\s*分之\s*([A-Za-z0-9([\u0391-\u03C9](?:[A-Za-z0-9\s+\-()[\]\u0391-\u03C9]{0,24}[A-Za-z0-9)\]\u0391-\u03C9])?)/g;
+const SUBTITLE_TTS_SUBSCRIPT_RE =
+  /(?<![A-Za-z0-9_\\])([A-Za-z\u0391-\u03C9\u0394]{1,3})\s*下标\s*([\u4e00-\u9fff]{1,2}|[A-Za-z0-9]{1,3})/g;
+const SUBTITLE_TTS_VEC_MAP: Record<string, string> = {
+  vecp: "$\\vec{p}$",
+  vecI: "$\\vec{I}$",
+  veca: "$\\vec{a}$",
+  vecb: "$\\vec{b}$",
+  vecF: "$\\vec{F}$",
+  vecn: "$\\vec{n}$",
+  veci: "$\\vec{i}$",
+  vecj: "$\\vec{j}$",
+  veck: "$\\vec{k}$",
+};
+
+/**
+ * Defensively converts residual oral TTS tokens (e.g. ``b - a分之f(b) - f(a)``,
+ * ``f'(xi)``, ``Q下标吸``, ``barX``) into clean KaTeX display text so spoken TTS
+ * strings never leak verbatim into the visible subtitle bar.
+ */
+export function sanitizeSubtitleDisplayText(raw: string): string {
+  const input = (raw || "").replace(/[\t\r\f]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!input) return "";
+
+  const preserved: string[] = [];
+  let masked = input.replace(SUBTITLE_MATH_SPAN_RE, (match) => {
+    const idx = preserved.length;
+    preserved.push(match);
+    return `@@WBSUB_${idx}@@`;
+  });
+
+  // Drop any stray unbalanced lone $ in outside prose.
+  masked = masked.replace(/\$/g, "");
+  masked = masked.replace(/f'\(\s*xi\s*\)/g, () => "$f'(\\xi)$");
+  masked = masked.replace(/chi的平方/g, () => "$\\chi^2$");
+  masked = masked.replace(/sigma的平方/g, () => "$\\sigma^2$");
+  masked = masked.replace(/(?<![A-Za-z\\])bar([A-Z])\b/g, (_m, sym: string) => `$\\bar{${sym}}$`);
+  for (const [token, replacement] of Object.entries(SUBTITLE_TTS_VEC_MAP)) {
+    masked = masked.replace(new RegExp(`(?<![A-Za-z\\\\])${token}\\b`, "g"), () => replacement);
+  }
+  masked = masked.replace(
+    SUBTITLE_TTS_FRAC_RE,
+    (_m, denom: string, numer: string) => {
+      const d = denom.trim();
+      const n = numer.trim();
+      return d && n ? `$\\frac{${n}}{${d}}$` : _m;
+    },
+  );
+  masked = masked.replace(
+    SUBTITLE_TTS_SUBSCRIPT_RE,
+    (_m, base: string, sub: string) =>
+      /[\u4e00-\u9fff]/.test(sub) ? `$${base}_{\\text{${sub}}}$` : `$${base}_{${sub}}$`,
+  );
+
+  for (let i = 0; i < preserved.length; i += 1) {
+    masked = masked.replace(`@@WBSUB_${i}@@`, () => preserved[i]);
+  }
+
+  // Final balance guard on unescaped single-$ spans.
+  const withoutEscaped = masked.replace(/\\\$/g, "").replace(/\$\$[^$]*\$\$/g, "");
+  const singleCount = (withoutEscaped.match(/\$/g) ?? []).length;
+  if (singleCount % 2 !== 0) {
+    masked = masked.replace(/\$/g, "");
+  }
+
+  return masked.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Resolves the visible subtitle string, strictly preferring clean display text
+ * (``captions`` / ``subtitle_zh``) over raw TTS ``spoken_narration_zh`` and
+ * filtering out oral pronunciation strings.
+ */
+export function resolveSubtitleDisplayText(
+  narration: WhiteboardNarration,
+  activeCueText?: string | null,
+): string {
+  const cue = (activeCueText || "").trim();
+  const explicitSub = (narration.subtitle_zh || "").trim();
+  if (cue && !SUBTITLE_TTS_LEAK_RE.test(cue)) {
+    return sanitizeSubtitleDisplayText(cue);
+  }
+  if (explicitSub) {
+    return sanitizeSubtitleDisplayText(explicitSub);
+  }
+  return sanitizeSubtitleDisplayText(cue || narration.spoken_narration_zh || "");
 }
 
 export function WhiteboardSubtitleBar({
@@ -711,7 +805,8 @@ export function WhiteboardSubtitleBar({
     100,
     Math.max(0, Math.round((elapsedMs / Math.max(1, totalDurationMs)) * 100)),
   );
-  const captionText = activeCue?.text || narration.spoken_narration_zh || "";
+  const captionText = resolveSubtitleDisplayText(narration, activeCue?.text);
+  const captionPlainTitle = formatSvgMathLabel(captionText);
 
   return (
     <div
@@ -748,10 +843,11 @@ export function WhiteboardSubtitleBar({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p
-              title={captionText}
-              className="min-w-0 flex-1 truncate text-[13px] leading-[18px] text-[var(--foreground)]"
+              data-testid="wb-subtitle-caption"
+              title={captionPlainTitle}
+              className="min-w-0 flex-1 truncate text-[13px] leading-[20px] text-[var(--foreground)]"
             >
-              {captionText}
+              <InlineMathText text={captionText} inlineDisplayMath />
             </p>
             {hasOpusAudio || showNaturalBadge ? (
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">

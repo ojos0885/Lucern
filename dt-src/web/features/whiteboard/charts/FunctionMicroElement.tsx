@@ -13,6 +13,7 @@ import {
   formatSvgMathLabel,
   SVG_MATH_TEXT_STYLE,
   toneStyleTokens,
+  truncateMathSafeLabel,
 } from "../lib/exportSvgAsset";
 
 export interface FunctionMicroElementProps {
@@ -228,7 +229,7 @@ export function FunctionMicroElement({
                       style={SVG_MATH_TEXT_STYLE}
                       fill={tone.ink}
                     >
-                      <SvgMathTspans text={formatSvgMathLabel(curve.label).slice(0, 14)} />
+                      <SvgMathTspans text={truncateMathSafeLabel(formatSvgMathLabel(curve.label), 26)} />
                     </text>
                   ) : null}
                 </g>
@@ -249,7 +250,7 @@ export function FunctionMicroElement({
                     style={SVG_MATH_TEXT_STYLE}
                     fill="var(--foreground)"
                   >
-                    <SvgMathTspans text={formatSvgMathLabel(ann.text).slice(0, 18)} />
+                    <SvgMathTspans text={truncateMathSafeLabel(formatSvgMathLabel(ann.text), 28)} />
                   </text>
                 </g>
               );
