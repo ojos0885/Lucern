@@ -47,6 +47,42 @@ export const AVATAR_COLORS: Record<string, string> = {
 
 export const AVATAR_COLOR_NAMES = Object.keys(AVATAR_COLORS);
 
+export const WATERCOLOR_AVATAR_IDS = [
+  "owl",
+  "cat",
+  "fox",
+  "shiba",
+  "lantern",
+  "compass",
+  "fern",
+  "quill",
+] as const;
+
+export type WatercolorAvatarId = (typeof WATERCOLOR_AVATAR_IDS)[number];
+
+/** Traditional mineral paper-ink tones for monogram bookplate seals (>= 4.5:1 with white ink). */
+export const SEAL_COLORS: Record<string, string> = {
+  cinnabar: "#b33b2e",
+  ink: "#2c2a29",
+  ochre: "#a84b18",
+  cobalt: "#275279",
+  bamboo: "#25684d",
+  indigo: "#3b4b72",
+};
+
+export const SEAL_COLOR_NAMES = Object.keys(SEAL_COLORS);
+
+export function watercolorAvatarSrc(id: WatercolorAvatarId): string {
+  return `/avatars/watercolor/${id}.webp`;
+}
+
+export function extractSealMonogram(name: string): string {
+  const cleaned = (name || "").trim();
+  if (!cleaned) return "澄";
+  const first = Array.from(cleaned)[0] || "澄";
+  return /[a-z]/i.test(first) ? first.toUpperCase() : first;
+}
+
 export const STORYBOOK_PRESET_NAMES: readonly string[] = [
   ...AVATAR_ICON_NAMES,
 ];
@@ -77,12 +113,18 @@ export function fallbackAvatarFor(username: string): {
 
 export type AvatarDescriptor =
   | { kind: "image"; version: string }
+  | { kind: "local-image"; version: string }
+  | { kind: "watercolor"; preset: WatercolorAvatarId }
+  | { kind: "seal"; color: string }
   | { kind: "storybook"; preset: string }
   | { kind: "icon"; icon: string; color: string }
   | { kind: "fallback" };
 
 const ICON_MARKER_RE = /^icon:([a-z0-9-]+):([a-z0-9-]+)$/;
 const PRESET_MARKER_RE = /^preset:([a-z0-9-]+)$/;
+const WATERCOLOR_MARKER_RE = /^watercolor:([a-z0-9-]+)$/;
+const SEAL_MARKER_RE = /^seal:([a-z0-9-]+)$/;
+const LOCAL_IMG_MARKER_RE = /^local-img:([a-zA-Z0-9_-]{1,32})$/;
 
 /**
  * Classify an avatar marker. Unknown icon/color names (e.g. from a stale or
@@ -95,6 +137,24 @@ export function parseAvatarMarker(
   const value = (marker ?? "").trim();
   if (value.startsWith("img:")) {
     return { kind: "image", version: value.slice(4) };
+  }
+  const localImgMatch = LOCAL_IMG_MARKER_RE.exec(value);
+  if (localImgMatch) {
+    return { kind: "local-image", version: localImgMatch[1] };
+  }
+  const wcMatch = WATERCOLOR_MARKER_RE.exec(value);
+  if (
+    wcMatch &&
+    (WATERCOLOR_AVATAR_IDS as readonly string[]).includes(wcMatch[1])
+  ) {
+    return {
+      kind: "watercolor",
+      preset: wcMatch[1] as WatercolorAvatarId,
+    };
+  }
+  const sealMatch = SEAL_MARKER_RE.exec(value);
+  if (sealMatch && SEAL_COLORS[sealMatch[1]]) {
+    return { kind: "seal", color: sealMatch[1] };
   }
   const presetMatch = PRESET_MARKER_RE.exec(value);
   if (presetMatch && STORYBOOK_PRESET_NAMES.includes(presetMatch[1])) {

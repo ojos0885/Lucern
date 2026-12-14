@@ -8859,7 +8859,17 @@ export interface components {
        */
       readonly initialized?: boolean;
       readonly learning_worldview?: components["schemas"]["LearningWorldviewPrefs"];
+      /**
+       * Local Avatar
+       * @default
+       */
+      readonly local_avatar?: string;
       readonly pedagogy_rhythm?: components["schemas"]["PedagogyRhythmPrefs"];
+      /**
+       * Preferred Name
+       * @default
+       */
+      readonly preferred_name?: string;
       /**
        * Show All Pro Tools
        * @default false
@@ -8871,6 +8881,11 @@ export interface components {
        * @enum {string}
        */
       readonly source_scope?: "account" | "workspace" | "default";
+      /**
+       * Study Goal
+       * @default
+       */
+      readonly study_goal?: string;
       /**
        * Sub Band
        * @default default
@@ -8884,6 +8899,11 @@ export interface components {
        */
       readonly ui_surface_preset?:
         "focused_study" | "exam_prep" | "research_studio";
+      /**
+       * Use Name In Tutor
+       * @default true
+       */
+      readonly use_name_in_tutor?: boolean;
       readonly workspace_override?:
         components["schemas"]["WorkspaceLearningOverride"] | null;
     };
@@ -18750,6 +18770,16 @@ export interface components {
        */
       readonly initialized?: boolean;
       /**
+       * Local Avatar
+       * @default
+       */
+      readonly local_avatar?: string;
+      /**
+       * Preferred Name
+       * @default
+       */
+      readonly preferred_name?: string;
+      /**
        * Show All Pro Tools
        * @default false
        */
@@ -18760,6 +18790,11 @@ export interface components {
        * @enum {string}
        */
       readonly source_scope?: "account" | "workspace" | "default";
+      /**
+       * Study Goal
+       * @default
+       */
+      readonly study_goal?: string;
       /**
        * Sub Band
        * @default default
@@ -18773,6 +18808,11 @@ export interface components {
        */
       readonly ui_surface_preset?:
         "focused_study" | "exam_prep" | "research_studio";
+      /**
+       * Use Name In Tutor
+       * @default true
+       */
+      readonly use_name_in_tutor?: boolean;
     } & {
       readonly [key: string]: unknown;
     };
@@ -18802,8 +18842,18 @@ export interface components {
        */
       readonly initialized?: boolean;
       readonly learning_worldview?: components["schemas"]["LearningWorldviewPrefs"];
+      /**
+       * Local Avatar
+       * @default
+       */
+      readonly local_avatar?: string;
       readonly pedagogy_rhythm?:
         components["schemas"]["PedagogyRhythmPrefs"] | null;
+      /**
+       * Preferred Name
+       * @default
+       */
+      readonly preferred_name?: string;
       /**
        * Scope
        * @default account
@@ -18816,6 +18866,11 @@ export interface components {
        */
       readonly show_all_pro_tools?: boolean;
       /**
+       * Study Goal
+       * @default
+       */
+      readonly study_goal?: string;
+      /**
        * Sub Band
        * @default default
        * @enum {string}
@@ -18824,6 +18879,11 @@ export interface components {
       /** Ui Surface Preset */
       readonly ui_surface_preset?:
         ("focused_study" | "exam_prep" | "research_studio") | null;
+      /**
+       * Use Name In Tutor
+       * @default true
+       */
+      readonly use_name_in_tutor?: boolean;
     };
     /** LearningWorldviewPrefs */
     readonly LearningWorldviewPrefs: {
@@ -37125,7 +37185,17 @@ export interface components {
        */
       readonly initialized?: boolean;
       readonly learning_worldview?: components["schemas"]["LearningWorldviewPrefs"];
+      /**
+       * Local Avatar
+       * @default
+       */
+      readonly local_avatar?: string;
       readonly pedagogy_rhythm?: components["schemas"]["PedagogyRhythmPrefs"];
+      /**
+       * Preferred Name
+       * @default
+       */
+      readonly preferred_name?: string;
       /**
        * Schema Version
        * @default 1
@@ -37138,6 +37208,11 @@ export interface components {
        */
       readonly show_all_pro_tools?: boolean;
       /**
+       * Study Goal
+       * @default
+       */
+      readonly study_goal?: string;
+      /**
        * Sub Band
        * @default default
        * @enum {string}
@@ -37146,6 +37221,11 @@ export interface components {
       /** Ui Surface Preset */
       readonly ui_surface_preset?:
         ("focused_study" | "exam_prep" | "research_studio") | null;
+      /**
+       * Use Name In Tutor
+       * @default true
+       */
+      readonly use_name_in_tutor?: boolean;
     };
     /** UnitBossProblemSummary */
     readonly UnitBossProblemSummary: {

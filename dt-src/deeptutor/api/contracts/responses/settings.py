@@ -1727,6 +1727,10 @@ class LearningProfileSummary(ResponsePayload):
     show_all_pro_tools: bool = False
     focus_spoiler_lock: bool = False
     auto_adapt_mastery: bool = True
+    preferred_name: str = ""
+    use_name_in_tutor: bool = True
+    study_goal: str = ""
+    local_avatar: str = ""
     source_scope: Literal["account", "workspace", "default"] = "default"
     has_workspace_override: bool = False
 

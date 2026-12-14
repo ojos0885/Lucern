@@ -19188,8 +19188,18 @@
           "learning_worldview": {
             "$ref": "#/components/schemas/LearningWorldviewPrefs"
           },
+          "local_avatar": {
+            "default": "",
+            "title": "Local Avatar",
+            "type": "string"
+          },
           "pedagogy_rhythm": {
             "$ref": "#/components/schemas/PedagogyRhythmPrefs"
+          },
+          "preferred_name": {
+            "default": "",
+            "title": "Preferred Name",
+            "type": "string"
           },
           "show_all_pro_tools": {
             "default": false,
@@ -19204,6 +19214,11 @@
               "default"
             ],
             "title": "Source Scope",
+            "type": "string"
+          },
+          "study_goal": {
+            "default": "",
+            "title": "Study Goal",
             "type": "string"
           },
           "sub_band": {
@@ -19225,6 +19240,11 @@
             ],
             "title": "Ui Surface Preset",
             "type": "string"
+          },
+          "use_name_in_tutor": {
+            "default": true,
+            "title": "Use Name In Tutor",
+            "type": "boolean"
           },
           "workspace_override": {
             "anyOf": [
@@ -44447,6 +44467,16 @@
             "title": "Initialized",
             "type": "boolean"
           },
+          "local_avatar": {
+            "default": "",
+            "title": "Local Avatar",
+            "type": "string"
+          },
+          "preferred_name": {
+            "default": "",
+            "title": "Preferred Name",
+            "type": "string"
+          },
           "show_all_pro_tools": {
             "default": false,
             "title": "Show All Pro Tools",
@@ -44460,6 +44490,11 @@
               "default"
             ],
             "title": "Source Scope",
+            "type": "string"
+          },
+          "study_goal": {
+            "default": "",
+            "title": "Study Goal",
             "type": "string"
           },
           "sub_band": {
@@ -44481,6 +44516,11 @@
             ],
             "title": "Ui Surface Preset",
             "type": "string"
+          },
+          "use_name_in_tutor": {
+            "default": true,
+            "title": "Use Name In Tutor",
+            "type": "boolean"
           }
         },
         "title": "LearningProfileSummary",
@@ -44528,6 +44568,12 @@
           "learning_worldview": {
             "$ref": "#/components/schemas/LearningWorldviewPrefs"
           },
+          "local_avatar": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Local Avatar",
+            "type": "string"
+          },
           "pedagogy_rhythm": {
             "anyOf": [
               {
@@ -44537,6 +44583,12 @@
                 "type": "null"
               }
             ]
+          },
+          "preferred_name": {
+            "default": "",
+            "maxLength": 48,
+            "title": "Preferred Name",
+            "type": "string"
           },
           "scope": {
             "default": "account",
@@ -44551,6 +44603,12 @@
             "default": false,
             "title": "Show All Pro Tools",
             "type": "boolean"
+          },
+          "study_goal": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Study Goal",
+            "type": "string"
           },
           "sub_band": {
             "default": "default",
@@ -44577,6 +44635,11 @@
               }
             ],
             "title": "Ui Surface Preset"
+          },
+          "use_name_in_tutor": {
+            "default": true,
+            "title": "Use Name In Tutor",
+            "type": "boolean"
           }
         },
         "title": "LearningProfileUpdate",
@@ -86564,8 +86627,20 @@
           "learning_worldview": {
             "$ref": "#/components/schemas/LearningWorldviewPrefs"
           },
+          "local_avatar": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Local Avatar",
+            "type": "string"
+          },
           "pedagogy_rhythm": {
             "$ref": "#/components/schemas/PedagogyRhythmPrefs"
+          },
+          "preferred_name": {
+            "default": "",
+            "maxLength": 48,
+            "title": "Preferred Name",
+            "type": "string"
           },
           "schema_version": {
             "const": 1,
@@ -86577,6 +86652,12 @@
             "default": false,
             "title": "Show All Pro Tools",
             "type": "boolean"
+          },
+          "study_goal": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Study Goal",
+            "type": "string"
           },
           "sub_band": {
             "default": "default",
@@ -86603,6 +86684,11 @@
               }
             ],
             "title": "Ui Surface Preset"
+          },
+          "use_name_in_tutor": {
+            "default": true,
+            "title": "Use Name In Tutor",
+            "type": "boolean"
           }
         },
         "title": "UnifiedLearningProfile",

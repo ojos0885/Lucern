@@ -5,6 +5,7 @@ import { Check, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, InlineAlert } from "@/shared/ui";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
+import { setLocalScholarName } from "@/lib/scholar-avatar-marker";
 import { useAtlasPackInstaller } from "@/features/pedagogy/hooks/useAtlasPackInstaller";
 import {
   fetchAtlasPackCatalog,
@@ -93,6 +94,7 @@ export function CognitiveBandOnboardingStrip({
 
   const [pendingBand, setPendingBand] = useState<CognitiveBand | null>(null);
   const [pendingSubBand, setPendingSubBand] = useState<CognitiveSubBand>("default");
+  const [nameDraft, setNameDraft] = useState("");
   const [rovingIndex, setRovingIndex] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
   const [completedOutcome, setCompletedOutcome] = useState<
@@ -211,10 +213,20 @@ export function CognitiveBandOnboardingStrip({
     [onComplete],
   );
 
+  const persistPreferredNameIfSet = useCallback(() => {
+    const trimmed = nameDraft.trim().slice(0, 48);
+    if (trimmed) {
+      setLocalScholarName(trimmed);
+      return trimmed;
+    }
+    return undefined;
+  }, [nameDraft]);
+
   const handleSelectBand = useCallback(
     async (band: CognitiveBand) => {
       const idx = BAND_OPTIONS.findIndex((item) => item.band === band);
       if (idx >= 0) setRovingIndex(idx);
+      const preferredNamePatch = persistPreferredNameIfSet();
 
       if (band === "foundational") {
         const nextSub: CognitiveSubBand =
@@ -228,6 +240,7 @@ export function CognitiveBandOnboardingStrip({
             initialized: true,
             cognitive_band: "foundational",
             sub_band: nextSub,
+            ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
           });
           void prefetchBandPacks("foundational", nextSub);
         } catch {
@@ -242,6 +255,7 @@ export function CognitiveBandOnboardingStrip({
         initialized: true,
         cognitive_band: band,
         sub_band: "default",
+        ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
       });
       if (!res) return;
       void prefetchBandPacks(band, "default");
@@ -251,17 +265,27 @@ export function CognitiveBandOnboardingStrip({
         setCompletedOutcome("selected");
       }
     },
-    [activeSubBand, collapseOnComplete, compact, prefetchBandPacks, scheduleCollapse, updateAccount],
+    [
+      activeSubBand,
+      collapseOnComplete,
+      compact,
+      persistPreferredNameIfSet,
+      prefetchBandPacks,
+      scheduleCollapse,
+      updateAccount,
+    ],
   );
 
   const handleSelectSubBand = useCallback(
     async (subBand: Exclude<CognitiveSubBand, "default">) => {
       setPendingBand("foundational");
       setPendingSubBand(subBand);
+      const preferredNamePatch = persistPreferredNameIfSet();
       const res = await updateAccount({
         initialized: true,
         cognitive_band: "foundational",
         sub_band: subBand,
+        ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
       });
       if (!res) return;
       void prefetchBandPacks("foundational", subBand);
@@ -271,20 +295,29 @@ export function CognitiveBandOnboardingStrip({
         setCompletedOutcome("selected");
       }
     },
-    [collapseOnComplete, compact, prefetchBandPacks, scheduleCollapse, updateAccount],
+    [
+      collapseOnComplete,
+      compact,
+      persistPreferredNameIfSet,
+      prefetchBandPacks,
+      scheduleCollapse,
+      updateAccount,
+    ],
   );
 
   const handleSkip = useCallback(async () => {
     setPendingBand(null);
     setPendingSubBand("default");
+    const preferredNamePatch = persistPreferredNameIfSet();
     const res = await updateAccount({
       initialized: true,
       cognitive_band: null,
       sub_band: "default",
+      ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
     });
     if (!res) return;
     scheduleCollapse("skipped", null);
-  }, [scheduleCollapse, updateAccount]);
+  }, [persistPreferredNameIfSet, scheduleCollapse, updateAccount]);
 
   const handleRadioKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -350,6 +383,31 @@ export function CognitiveBandOnboardingStrip({
           {t("cognitive.onboardingHeading")}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            maxLength={48}
+            value={nameDraft}
+            onChange={(event) => setNameDraft(event.target.value)}
+            onBlur={() => {
+              const saved = persistPreferredNameIfSet();
+              if (saved) void updateAccount({ preferred_name: saved });
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                const saved = persistPreferredNameIfSet();
+                if (saved) void updateAccount({ preferred_name: saved });
+              }
+            }}
+            data-testid="onboarding-preferred-name-input"
+            aria-label={t("greeting.askHowToCallYou", {
+              defaultValue: "What should Lucern call you?",
+            })}
+            placeholder={t("greeting.onboardingNamePlaceholder", {
+              defaultValue: "What should I call you? (optional)",
+            })}
+            className="h-9 w-48 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 text-[13px] text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--ring)]"
+          />
           <div
             role="radiogroup"
             aria-labelledby={headingId}
@@ -509,6 +567,40 @@ export function CognitiveBandOnboardingStrip({
                 {t("cognitive.onboardingSkip")}
               </Button>
             ) : null}
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <label
+              htmlFor={`${headingId}-name`}
+              className="text-xs font-medium text-[var(--muted-foreground)]"
+            >
+              {t("greeting.askHowToCallYou", {
+                defaultValue: "What should Lucern call you?",
+              })}
+            </label>
+            <input
+              id={`${headingId}-name`}
+              type="text"
+              maxLength={48}
+              value={nameDraft}
+              onChange={(event) => setNameDraft(event.target.value)}
+              onBlur={() => {
+                const saved = persistPreferredNameIfSet();
+                if (saved) void updateAccount({ preferred_name: saved });
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  const saved = persistPreferredNameIfSet();
+                  if (saved) void updateAccount({ preferred_name: saved });
+                }
+              }}
+              data-testid="onboarding-preferred-name-input"
+              placeholder={t("greeting.onboardingNamePlaceholder", {
+                defaultValue: "What should I call you? (optional)",
+              })}
+              className="h-9 min-w-[200px] flex-1 max-w-xs rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-[13px] text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--ring)]"
+            />
           </div>
 
           <div

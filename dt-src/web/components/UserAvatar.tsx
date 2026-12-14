@@ -26,12 +26,18 @@ import {
   AVATAR_COLOR_NAMES,
   AVATAR_COLORS,
   AVATAR_ICON_NAMES,
+  extractSealMonogram,
   fallbackAvatarFor,
   parseAvatarMarker,
+  SEAL_COLOR_NAMES,
+  SEAL_COLORS,
   STORYBOOK_PRESET_NAMES,
+  WATERCOLOR_AVATAR_IDS,
+  watercolorAvatarSrc,
 } from "@/lib/avatar";
 import { avatarImageUrl } from "@/lib/profile-api";
 import { userPresetAvatarAsset } from "@/lib/gamification-assets";
+import { getLocalScholarAvatarImage } from "@/lib/scholar-avatar-marker";
 
 export function resolveStorybookAvatarSrc(preset: string): string | null {
   const key = preset.trim().toLowerCase();
@@ -72,8 +78,13 @@ export {
   AVATAR_COLOR_NAMES,
   AVATAR_COLORS,
   AVATAR_ICON_NAMES,
+  extractSealMonogram,
   fallbackAvatarFor,
+  SEAL_COLOR_NAMES,
+  SEAL_COLORS,
   STORYBOOK_PRESET_NAMES,
+  WATERCOLOR_AVATAR_IDS,
+  watercolorAvatarSrc,
 };
 
 const ADMIN_RING_COLOR = "#e0a83c";
@@ -143,8 +154,19 @@ export function UserAvatar({
       }
     : undefined;
   const adminLabel = t("Administrator");
+  const localImgSrc =
+    !isImage && descriptor.kind === "local-image" && !imageBroken
+      ? getLocalScholarAvatarImage()
+      : null;
+  const watercolorSrc =
+    !isImage && !localImgSrc && descriptor.kind === "watercolor"
+      ? watercolorAvatarSrc(descriptor.preset)
+      : null;
+  const isSeal = !isImage && !localImgSrc && !watercolorSrc && descriptor.kind === "seal";
+  const sealColor = isSeal ? SEAL_COLORS[descriptor.color] ?? SEAL_COLORS.cinnabar : null;
+  const sealGlyph = isSeal ? extractSealMonogram(username) : "";
   const storybookSrc =
-    !isImage && descriptor.kind === "storybook"
+    !isImage && !localImgSrc && !watercolorSrc && !isSeal && descriptor.kind === "storybook"
       ? resolveStorybookAvatarSrc(descriptor.preset)
       : null;
 
@@ -168,6 +190,47 @@ export function UserAvatar({
           className="h-full w-full rounded-full object-cover"
           style={ringStyle}
         />
+      ) : localImgSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={localImgSrc}
+          alt=""
+          aria-hidden="true"
+          width={size}
+          height={size}
+          onError={() => setImageBroken(true)}
+          className="h-full w-full rounded-full object-cover ring-1 ring-inset ring-[var(--border)]"
+          style={ringStyle}
+        />
+      ) : watercolorSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={watercolorSrc}
+          alt=""
+          aria-hidden="true"
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full rounded-full object-cover ring-1 ring-inset ring-[var(--border)]"
+          style={ringStyle}
+        />
+      ) : isSeal && sealColor ? (
+        <span
+          className="relative flex h-full w-full items-center justify-center rounded-full font-serif font-semibold text-white select-none"
+          style={{
+            backgroundColor: sealColor,
+            fontSize: Math.max(11, Math.round(size * 0.46)),
+            lineHeight: 1,
+            ...ringStyle,
+          }}
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[3px] rounded-full border border-white/40"
+          />
+          <span>{sealGlyph}</span>
+        </span>
       ) : storybookSrc ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

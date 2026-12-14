@@ -143,6 +143,13 @@ function HeaderSectionLabel({ pathname }: { pathname: string }) {
   if (pathname.startsWith("/help")) {
     return <span className="truncate px-1.5 text-[12.5px] font-medium text-[var(--foreground)]">{t("How to use")}</span>;
   }
+  if (pathname === "/profile" || pathname.startsWith("/profile/")) {
+    return (
+      <span className="truncate px-1.5 text-[12.5px] font-medium text-[var(--foreground)]">
+        {t("profile.pageTitle", { defaultValue: "Scholar Profile" })}
+      </span>
+    );
+  }
   if (pathname === "/learning/lab" || pathname.startsWith("/learning/lab/")) {
     return (
       <span className="truncate px-1.5 text-[12.5px] font-medium text-[var(--foreground)]">

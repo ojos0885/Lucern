@@ -71,6 +71,13 @@ class PedagogyRhythmPrefs(BaseModel):
     one_bite: OneBiteRhythm = "auto"
 
 
+def _validate_safe_profile_text(value: str, field_name: str) -> str:
+    cleaned = value.strip()
+    if any(unicodedata.category(ch).startswith("C") or ch in "<>" for ch in cleaned):
+        raise ValueError(f"{field_name} must not contain control characters or angle brackets")
+    return cleaned
+
+
 class UnifiedLearningProfile(BaseModel):
     """Account-scoped default persisted in ``settings_dir/cognitive_profile.json``."""
 
@@ -84,8 +91,27 @@ class UnifiedLearningProfile(BaseModel):
     show_all_pro_tools: bool = False
     focus_spoiler_lock: bool = False
     auto_adapt_mastery: bool = True
+    preferred_name: str = Field(default="", max_length=48)
+    use_name_in_tutor: bool = True
+    study_goal: str = Field(default="", max_length=80)
+    local_avatar: str = Field(default="", max_length=200)
     learning_worldview: LearningWorldviewPrefs = Field(default_factory=LearningWorldviewPrefs)
     pedagogy_rhythm: PedagogyRhythmPrefs = Field(default_factory=PedagogyRhythmPrefs)
+
+    @field_validator("preferred_name")
+    @classmethod
+    def _validate_preferred_name(cls, value: str) -> str:
+        return _validate_safe_profile_text(value, "preferred_name")
+
+    @field_validator("study_goal")
+    @classmethod
+    def _validate_study_goal(cls, value: str) -> str:
+        return _validate_safe_profile_text(value, "study_goal")
+
+    @field_validator("local_avatar")
+    @classmethod
+    def _validate_local_avatar(cls, value: str) -> str:
+        return _validate_safe_profile_text(value, "local_avatar")
 
 
 class WorkspaceLearningOverride(BaseModel):
@@ -111,6 +137,10 @@ class EffectiveLearningProfile(BaseModel):
     show_all_pro_tools: bool = False
     focus_spoiler_lock: bool = False
     auto_adapt_mastery: bool = True
+    preferred_name: str = ""
+    use_name_in_tutor: bool = True
+    study_goal: str = ""
+    local_avatar: str = ""
     learning_worldview: LearningWorldviewPrefs = Field(default_factory=LearningWorldviewPrefs)
     pedagogy_rhythm: PedagogyRhythmPrefs = Field(default_factory=PedagogyRhythmPrefs)
     has_workspace_override: bool = False
@@ -415,6 +445,10 @@ def resolve_effective_learning_profile(
         show_all_pro_tools=acc.show_all_pro_tools,
         focus_spoiler_lock=acc.focus_spoiler_lock,
         auto_adapt_mastery=acc.auto_adapt_mastery,
+        preferred_name=acc.preferred_name,
+        use_name_in_tutor=acc.use_name_in_tutor,
+        study_goal=acc.study_goal,
+        local_avatar=acc.local_avatar,
         learning_worldview=acc.learning_worldview,
         pedagogy_rhythm=effective_rhythm,
         has_workspace_override=has_override,

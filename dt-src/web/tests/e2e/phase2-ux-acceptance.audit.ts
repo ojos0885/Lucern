@@ -1559,7 +1559,7 @@ test.describe("Phase 2 UX Overhaul 4-Combo Acceptance Matrix", () => {
         await expect(page.getByTestId("profile-avatar-studio")).toBeVisible();
         await expect(page.getByTestId("profile-mastery-overview")).toBeVisible();
         await expect(page.getByTestId("profile-data-sovereignty")).toBeVisible();
-        await expect(page.getByTestId("profile-local-switcher-slot")).toBeVisible();
+        await expect(page.getByTestId("profile-learning-prefs")).toBeVisible();
         await expect(page.getByTestId("profile-auth-session-card")).toHaveCount(
           0,
         );
