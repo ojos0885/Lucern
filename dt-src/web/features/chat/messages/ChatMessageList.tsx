@@ -161,7 +161,10 @@ const MessageThreadMarker = dynamic(
 );
 import { buildVisiblePath, type SiblingInfo } from "@/lib/message-branches";
 import { turnAnchorKey } from "@/lib/chat-outline";
-import { readingPassageHref } from "@/lib/reading-citations";
+import {
+  inferredReadingMaterialId,
+  readingPassageHref,
+} from "@/lib/reading-citations";
 import { isImeComposing } from "@/lib/ime";
 import { shouldSubmitOnEnter } from "@/lib/composer-keyboard";
 import { useImeComposing } from "@/lib/use-ime-composing";
@@ -897,11 +900,13 @@ export const AssistantMessage = memo(function AssistantMessage({
   onSkipMasteryQuestion,
   onChallengeMasteryQuestion,
   researchRequestSnapshot,
+  fallbackReadingMaterialId,
   onTraceToggle,
   masteryGrades,
   masterySkips,
   masteryAnswerRejections,
   onPeekCitation,
+  onJumpToCitation,
   onStrictRetry,
   turnPedagogyMeta,
   isLeakFolded = false,
@@ -931,6 +936,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   language?: string;
   density?: "prose" | "compact";
   researchRequestSnapshot?: MessageRequestSnapshot | null;
+  fallbackReadingMaterialId?: string;
   /** Notified when a persisted trace is opened or collapsed. Takes the id so
    *  the list can hand one callback to every row — see ``handleTraceToggle``. */
   onTraceToggle?: (messageId: number, open: boolean) => void;
@@ -938,6 +944,11 @@ export const AssistantMessage = memo(function AssistantMessage({
     citation: Citation,
     openFullReader: (targetPage?: number) => Promise<void>,
   ) => void;
+  onJumpToCitation?: (
+    citation: Citation,
+    targetPage: number,
+    options?: { compare?: boolean },
+  ) => boolean | Promise<boolean>;
   onStrictRetry?: () => void;
   /**
    * Submit a reply for a turn that is paused on ``ask_user``. Wired
@@ -976,9 +987,21 @@ export const AssistantMessage = memo(function AssistantMessage({
 }) {
   const { t } = useTranslation();
   const events = useMemo(() => msg.events ?? [], [msg.events]);
-  const readingMaterialId = researchRequestSnapshot?.readingMaterialId;
+  const eventReadingMaterialId = useMemo(
+    () =>
+      researchRequestSnapshot?.readingMaterialId
+        ? undefined
+        : inferredReadingMaterialId(events),
+    [events, researchRequestSnapshot?.readingMaterialId],
+  );
+  const readingMaterialId =
+    researchRequestSnapshot?.readingMaterialId ||
+    eventReadingMaterialId ||
+    fallbackReadingMaterialId;
   const readingMaterialRevision =
-    researchRequestSnapshot?.readingMaterialRevision;
+    researchRequestSnapshot?.readingMaterialId
+      ? researchRequestSnapshot?.readingMaterialRevision
+      : undefined;
   const resultEvent = useMemo(
     () => msg.events?.find((event) => event.type === "result") ?? null,
     [msg.events],
@@ -1580,6 +1603,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         messageId={msg.id}
         isStreaming={isStreaming}
         onPeekCitation={onPeekCitation}
+        onJumpToCitation={onJumpToCitation}
       />
       {(() => {
         let correction: {
@@ -2445,6 +2469,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   defaultLocator,
   onPrefillInput,
   onPeekCitation,
+  onJumpToCitation,
   onPedagogyAction,
 }: {
   messages: ChatMessageItem[];
@@ -2474,6 +2499,12 @@ export const ChatMessageList = memo(function ChatMessageList({
     citation: Citation,
     openFullReader: (targetPage?: number) => Promise<void>,
   ) => void;
+  /** Optional in-place citation jump handler (passed by ReadingCompanion). */
+  onJumpToCitation?: (
+    citation: Citation,
+    targetPage: number,
+    options?: { compare?: boolean },
+  ) => boolean | Promise<boolean>;
   onOpenConsultation?: (events: StreamEvent[]) => void;
   onDeleteTurn?: (messageId: number) => void;
   onDiscardFailedSubmission?: (messageId: number) => boolean | Promise<boolean>;
@@ -3082,8 +3113,9 @@ export const ChatMessageList = memo(function ChatMessageList({
               materialTitle={materialTitle}
               materialKind={materialKind}
               locator={(() => {
-                const m = /\[p\.(\d+)\]/.exec(visibleAnswer || msg.content || "");
-                return m ? Number(m[1]) : (defaultLocator ?? 0);
+                const text = visibleAnswer || msg.content || "";
+                const m = /[\[【]\s*(?:pp?\.\s*(\d+)|第\s*(\d+)\s*页)/i.exec(text);
+                return m ? Number(m[1] || m[2]) : (defaultLocator ?? 0);
               })()}
               language={language}
               capability={pairedUserMessage?.capability}
@@ -3141,8 +3173,12 @@ export const ChatMessageList = memo(function ChatMessageList({
               {answerOnly ? (isActiveAssistant ? <Loader2 role="status" aria-label={t("Working")} size={15} className="animate-spin motion-reduce:animate-none" /> : <AssistantResponse
                 density={density}
                 content={visibleAnswer}
-                readingMaterialId={pairedUserMessage?.requestSnapshot?.readingMaterialId}
-                readingMaterialRevision={pairedUserMessage?.requestSnapshot?.readingMaterialRevision}
+                readingMaterialId={
+                  pairedUserMessage?.requestSnapshot?.readingMaterialId ||
+                  inferredReadingMaterialId(events) ||
+                  materialId
+                }
+                readingMaterialRevision={pairedUserMessage?.requestSnapshot?.readingMaterialId ? pairedUserMessage?.requestSnapshot?.readingMaterialRevision : undefined}
                 events={events}
                 language={language}
               />) : <AssistantMessage
@@ -3159,11 +3195,13 @@ export const ChatMessageList = memo(function ChatMessageList({
                 researchRequestSnapshot={
                   pairedUserMessage?.requestSnapshot ?? null
                 }
+                fallbackReadingMaterialId={materialId}
                 onTraceToggle={handleTraceToggle}
                 masteryGrades={masteryGrades}
                 masterySkips={masterySkips}
                 masteryAnswerRejections={masteryAnswerRejections}
                 onPeekCitation={onPeekCitation}
+                onJumpToCitation={onJumpToCitation}
                 onStrictRetry={
                   isLastAssistant && !isStreaming && !isActiveAssistant
                     ? () => onRegenerateMessage({ strictAnswerReview: true })

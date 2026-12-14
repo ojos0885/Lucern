@@ -1257,7 +1257,10 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
     padding-left: var(--composer-pet-reserve-left, 24px);
   }
   [data-composer-pet="on"][data-has-messages="true"] [data-chat-scroll-root="true"] {
-    padding-bottom: 72px !important;
+    padding-bottom: 96px !important;
+  }
+  [data-composer-pet="on"][data-has-messages="true"] [data-chat-scroll-end="true"] {
+    height: 76px;
   }
 }
 @media (max-width: 639.98px) {

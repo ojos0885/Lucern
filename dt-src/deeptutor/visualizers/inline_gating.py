@@ -36,8 +36,8 @@ INLINE_VISUAL_CAPABILITIES: frozenset[str] = frozenset(
 LOCAL_ALLOWED_VISUALIZERS: tuple[str, ...] = ("html", "svg", "mermaid", "chartjs")
 
 _EXPLICIT_VISUAL_RE = re.compile(
-    r"(?:画个|画一张|画张|画幅|画一幅|画图|画出来|配图|配个图|配张图|图解一下|画个示意图|"
-    r"画个流程图|画个思维导图|用图展示|给我画|帮我画|交互图|交互式图|可视化|动态演示|做个演示|"
+    r"(?:画个|画一张|画张|画幅|画一幅|画图|画出来|配图|配个图|配张图|配(?:一个|个|张|幅)?(?:可交互|交互式?)?图(?:解)?|"
+    r"可交互图解|图解一下|画个示意图|画个流程图|画个思维导图|用图展示|给我画|帮我画|交互图|交互式图|可视化|动态演示|做个演示|"
     r"交互演示|滑块演示|做个交互|画一下|"
     r"\b(?:draw\s+(?:a|an|me|the)?\s*(?:diagram|graph|chart|plot|visual|figure|sketch|flowchart|mindmap)|"
     r"visuali[sz]e(?:\s+this|\s+it)?|"
@@ -181,6 +181,10 @@ def resolve_inline_visuals_gate(
         return InlineVisualGateDecision(
             enabled=False, tier=tier, reason="disabled_partner"
         )
+    if str(meta.get("pedagogy_stage") or "").strip() == "feynman_invite":
+        return InlineVisualGateDecision(
+            enabled=False, tier=tier, reason="disabled_feynman_invite"
+        )
 
     cap = str(context.active_capability or "").strip().lower()
     if cap not in INLINE_VISUAL_CAPABILITIES:
@@ -194,13 +198,18 @@ def resolve_inline_visuals_gate(
         )
 
     user_text = str(context.user_message or "")
-    explicit_request = has_explicit_visual_request(user_text)
+    origin_text = str(meta.get("feynman_origin_question") or "").strip()
+    user_refused_visual = bool(_USER_TEXT_ONLY_RE.search(user_text))
+    explicit_request = (not user_refused_visual) and (
+        has_explicit_visual_request(user_text)
+        or (bool(origin_text) and has_explicit_visual_request(origin_text))
+    )
     pure_text_lookup = is_pure_text_lookup_query(user_text) or bool(
         meta.get("is_page_lookup_stage1")
     )
 
     # Explicit "don't draw / text only" overrides everything.
-    if _USER_TEXT_ONLY_RE.search(user_text):
+    if user_refused_visual:
         return InlineVisualGateDecision(
             enabled=False,
             tier=tier,

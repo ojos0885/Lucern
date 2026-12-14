@@ -46,7 +46,7 @@ import { notify } from "@/lib/notifications";
 import type { ReaderHeading } from "@/lib/reading-outline";
 import { setReadingViewport } from "@/lib/reading-turn-state";
 import { LocatedReadingActions, ReadingLocatorRegion, ReadingRangeRegion } from "./ReadingLocatorRegion";
-import { useCitationDocumentJump, useReaderHandoff } from "./useCitationNavigation";
+import { useCitationDocumentJump, useReaderHandoff, useWorkspaceCitationJump } from "./useCitationNavigation";
 import { consumePendingPrompt } from "@/lib/pending-prompt";
 import { TRANSCRIPT_UNAVAILABLE } from "@/lib/video-transcription-api";
 import { type ReadingLibraryMaterial } from "@/lib/reading-workspace-api";
@@ -298,6 +298,7 @@ export function ReadingWorkspacePage() {
   // and a fresh arrow every render re-registered them forever.
   const openLinker = useCallback(() => setShowLinker(true), []);
   const [showNotebook, setShowNotebook] = useState(false);
+  const [showKnowledgeSheet, setShowKnowledgeSheet] = useState(false);
   const [showAddSource, setShowAddSource] = useState(false);
   const { host: menuHost, sections: menuSections } = useWorkspaceMenuHost();
   const [showRename, setShowRename] = useState(false);
@@ -382,8 +383,9 @@ export function ReadingWorkspacePage() {
     setCompanionOpen,
     navigatorOpen: preferredNavigatorOpen,
     companionOpen,
+    preserveCompanionWithOverlayNav: true,
   });
-  const activePreset = !companionOpen && !navigatorOpen ? "focus" : companionOpen && !navigatorOpen ? "discussion" : "reading";
+  const activePreset = !companionOpen && !navigatorOpen ? "focus" : companionOpen && (!navigatorOpen || panels.navigatorOverlay) ? "discussion" : "reading";
   const applyPreset = useCallback(
     (preset: "reading" | "discussion" | "focus") => {
       if (preset !== "focus") setRestorePreset(preset);
@@ -494,27 +496,26 @@ export function ReadingWorkspacePage() {
     (loc: number, label?: string) => void toggleBookmark(loc, label),
     [toggleBookmark],
   );
-  const handleCloseReader = useCallback(
-    () => router.push(scopedUrl(READING_HOME)),
-    [router],
-  );
+  const handleCloseReader = useCallback(() => router.push(scopedUrl(READING_HOME)), [router]);
   const handleOpenAddSource = useCallback(() => setShowAddSource(true), []);
-  const handleOpenOutline = useCallback(
-    () => toggleNavigator(true),
-    [toggleNavigator],
-  );
-  const handleOpenCompanion = useCallback(
-    () => toggleCompanion(true),
-    [toggleCompanion],
-  );
+  const handleOpenOutline = useCallback(() => toggleNavigator(true), [toggleNavigator]);
+  const handleOpenCompanion = useCallback(() => toggleCompanion(true), [toggleCompanion]);
   const handleClearSelection = useCallback(() => setSelection(null), []);
+  const notifyLocatorOnly = useCallback(
+    () => notify(t("This source has only a page number; there is no text to highlight."), { tone: "info", durationMs: 6000 }),
+    [t],
+  );
+  const handleJumpToCitation = useWorkspaceCitationJump({
+    tabs: workspace?.tabs, activeMaterialId: activeTab?.material.material_id, switchMaterial, setActiveLocator, reportViewport, setDocumentJump, onLocatorOnly: notifyLocatorOnly,
+  });
   const handleJumpToLocator = useCallback(
-    (targetLocator: number, quote?: string) => {
+    (targetLocator: number, quote?: string, bbox?: number[]) => {
       setActiveLocator(targetLocator);
       reportViewport({ locator: targetLocator });
       setDocumentJump((current) => ({
         locator: targetLocator,
         ...(quote ? { quote } : {}),
+        ...(bbox ? { bbox, bboxSpace: "normalised" as const, preferBbox: true, scrollAlign: "upper_third" as const } : {}),
         nonce: (current?.nonce ?? 0) + 1,
       }));
     },
@@ -557,7 +558,7 @@ export function ReadingWorkspacePage() {
     activeTab?.material.render_mode === "video" ||
     activeTab?.material.render_mode === "audio";
 
-  const showScrim = (companionOpen && !companionDocked) || (navigatorOpen && !isDocked);
+  const showScrim = (companionOpen && !companionDocked) || (navigatorOpen && (!isDocked || panels.navigatorOverlay));
   const materialReady =
     activeTab?.material.status === "ready" && !isMedia && Boolean(material);
 
@@ -640,6 +641,7 @@ export function ReadingWorkspacePage() {
           streaming={state.isStreaming}
           onQuiz={quizThisPage}
           onChapterStudy={openChapterStudy}
+          onOpenKnowledgeSheet={() => setShowKnowledgeSheet(true)}
           learning={learning}
           onToggleLearning={() => (learning ? closeLearning() : handleEnterLearning())}
           menuSections={menuSections}
@@ -684,12 +686,13 @@ export function ReadingWorkspacePage() {
             type="button"
             className="absolute inset-0 z-20 bg-[var(--overlay)]"
             onClick={() => {
-              // Only the panels that are sheets at this width: a docked
-              // navigator has nothing to do with a tap on the scrim.
-              if (!isDocked) {
+              // Only dismiss overlay sheets; docked companion stays open when closing an overlaid TOC.
+              if (!isDocked || panels.navigatorOverlay) {
                 setNavigatorOpen(false);
               }
-              setCompanionOpen(false);
+              if (!companionDocked) {
+                setCompanionOpen(false);
+              }
             }}
             aria-label={t("Close panels")}
           />
@@ -731,19 +734,13 @@ export function ReadingWorkspacePage() {
           onRefreshOutline={handleStageRefresh}
           annotationCount={annotations.length}
           unitCount={material?.unit_count ?? 0}
-          open={navigatorOpen}
+          open={navigatorOpen} overlay={panels.navigatorOverlay}
           onClose={() => setNavigatorOpen(false)}
-          onNavigate={(locator, quote) => {
-            setActiveLocator(locator);
-            reportViewport({ locator });
-            setDocumentJump((current) => ({
-              locator,
-              quote,
-              nonce: (current?.nonce ?? 0) + 1,
-            }));
+          onNavigate={(loc, quote) => {
+            handleJumpToLocator(loc, quote);
             if (quote) {
-              setSelection({ quote, locator });
-              setReadingViewport({ locator, selection: quote });
+              setSelection({ quote, locator: loc });
+              setReadingViewport({ locator: loc, selection: quote });
             }
           }}
         />
@@ -839,6 +836,7 @@ export function ReadingWorkspacePage() {
             prefillInputRef={prefillInputRef}
             scopePageRange={scopePageRange}
             onJumpToLocator={handleJumpToLocator}
+            onJumpToCitation={handleJumpToCitation}
             onAddMaterial={handleOpenAddSource}
           />
           )}</ReadingRangeRegion>
@@ -853,18 +851,19 @@ export function ReadingWorkspacePage() {
         showAddSource={showAddSource}
         showLinker={showLinker}
         showNotebook={showNotebook}
+        showKnowledgeSheet={showKnowledgeSheet}
+        activeMaterialId={material?.material_id}
+        activeMaterialTitle={material?.title || material?.filename || workspace.title}
+        currentLocator={locator.get()}
         organizedNotes={organizedNotes}
         conversations={conversations}
         activeConversation={activeConversation}
         onClose={(dialog) => {
           const close = {
-            remove: () => setRemoveTarget(null),
-            rename: () => setShowRename(false),
-            mastery: () => setShowMastery(false),
-            add: () => setShowAddSource(false),
-            linker: () => setShowLinker(false),
-            notebook: () => setShowNotebook(false),
-            notes: () => setOrganizedNotes(null),
+            remove: () => setRemoveTarget(null), rename: () => setShowRename(false),
+            mastery: () => setShowMastery(false), add: () => setShowAddSource(false),
+            linker: () => setShowLinker(false), notebook: () => setShowNotebook(false),
+            notes: () => setOrganizedNotes(null), knowledgeSheet: () => setShowKnowledgeSheet(false),
           };
           close[dialog]();
         }}
@@ -874,6 +873,8 @@ export function ReadingWorkspacePage() {
         onMaterialsAdded={setWorkspace}
         onSaveLinks={saveConversationLinks}
         onNotebookSaved={() => setNotice(t("Reading notes sent to Notebook."))}
+        onSwitchMaterial={(candidate) => void switchMaterial(candidate)}
+        onJumpToSheetSource={(loc, bbox) => handleJumpToLocator(loc, undefined, bbox)}
       />
       {modelDialogOpen && <InlineModelConnectModal open={modelDialogOpen} onClose={() => setModelDialogOpen(false)} onReady={() => setModelDialogOpen(false)} />}
       {showChapterStudy && material && <ReadingRangeRegion store={locator} material={material}>{(activeLocator, scopePageRange) => (<ChapterStudyEntry key={`${workspaceId}:${sessionIdParam ?? state.sessionId ?? ""}:${material.material_id}`}

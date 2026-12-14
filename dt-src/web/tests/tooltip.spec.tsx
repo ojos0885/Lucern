@@ -178,3 +178,32 @@ it("clears hover warmth when suppressed so opening a popover does not flash inte
   fireEvent.pointerEnter(interior, { pointerType: "mouse" });
   expect(visualTooltip()).toBeNull();
 });
+
+it("dismisses an active hover tooltip immediately on mouse pointerDown/click without sticking", async () => {
+  render(
+    <div>
+      <Tooltip label="Reading and discussion" delay={0}>
+        <button type="button" role="radio" aria-checked="false">
+          Discussion
+        </button>
+      </Tooltip>
+      <button type="button">Outside</button>
+    </div>,
+  );
+  const radio = screen.getByRole("radio", { name: "Discussion" });
+  const wrapper = radio.parentElement!;
+
+  fireEvent.pointerEnter(wrapper, { pointerType: "mouse" });
+  await waitFor(() => expect(visualTooltip()).toHaveTextContent("Reading and discussion"));
+
+  // Clicking via mouse dismisses the tooltip even if pointerLeave never fires after a layout shift.
+  fireEvent.pointerDown(wrapper, { pointerType: "mouse" });
+  fireEvent.click(radio);
+  expect(visualTooltip()).toBeNull();
+
+  // Re-opening via hover and clicking outside also dismisses cleanly.
+  fireEvent.pointerEnter(wrapper, { pointerType: "mouse" });
+  await waitFor(() => expect(visualTooltip()).toHaveTextContent("Reading and discussion"));
+  fireEvent.pointerDown(screen.getByRole("button", { name: "Outside" }), { pointerType: "mouse" });
+  expect(visualTooltip()).toBeNull();
+});

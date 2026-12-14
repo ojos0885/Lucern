@@ -53,6 +53,89 @@ logger = logging.getLogger(__name__)
 _LITERAL_FALLBACK_SIGNAL = re.compile(r'["\'“”‘’「」『』《》=^\\${}()+\-*/<>_]')
 _LITERAL_FALLBACK_MAX_CHARS = 48
 
+# Deterministic Chinese <-> English STEM theorem / scientist alias pairs for
+# full-book PDF search fallback when a textbook prints the Latin name (e.g.
+# "定理 2.7 Fermat、Rolle 与 Lagrange") while the reader searches in Chinese.
+_BILINGUAL_STEM_ALIASES: tuple[tuple[str, str], ...] = (
+    ("拉格朗日", "Lagrange"),
+    ("罗尔", "Rolle"),
+    ("柯西", "Cauchy"),
+    ("费马", "Fermat"),
+    ("泰勒", "Taylor"),
+    ("麦克劳林", "Maclaurin"),
+    ("洛必达", "Hospital"),
+    ("牛顿", "Newton"),
+    ("莱布尼茨", "Leibniz"),
+    ("高斯", "Gauss"),
+    ("格林", "Green"),
+    ("斯托克斯", "Stokes"),
+    ("欧拉", "Euler"),
+    ("傅里叶", "Fourier"),
+    ("拉普拉斯", "Laplace"),
+    ("雅可比", "Jacobian"),
+    ("海森", "Hessian"),
+    ("克拉默", "Cramer"),
+    ("施密特", "Schmidt"),
+    ("贝叶斯", "Bayes"),
+    ("泊松", "Poisson"),
+    ("伯努利", "Bernoulli"),
+    ("切比雪夫", "Chebyshev"),
+    ("马尔可夫", "Markov"),
+    ("狄利克雷", "Dirichlet"),
+    ("阿贝尔", "Abel"),
+    ("魏尔斯特拉斯", "Weierstrass"),
+    ("达布", "Darboux"),
+    ("黎曼", "Riemann"),
+    ("勒贝格", "Lebesgue"),
+    ("麦克斯韦", "Maxwell"),
+    ("法拉第", "Faraday"),
+    ("洛伦兹", "Lorentz"),
+    ("基尔霍夫", "Kirchhoff"),
+    ("库仑", "Coulomb"),
+    ("安培", "Ampere"),
+    ("欧姆", "Ohm"),
+    ("卡诺", "Carnot"),
+    ("玻尔兹曼", "Boltzmann"),
+    ("普朗克", "Planck"),
+    ("薛定谔", "Schrodinger"),
+    ("海森堡", "Heisenberg"),
+    ("阿伏伽德罗", "Avogadro"),
+    ("勒夏特列", "Chatelier"),
+    ("盖斯", "Hess"),
+    ("能斯特", "Nernst"),
+    ("阿伦尼乌斯", "Arrhenius"),
+    ("孟德尔", "Mendel"),
+    ("哈代", "Hardy"),
+)
+
+
+def bilingual_stem_alias_pairs(query: str) -> list[tuple[str, str]]:
+    """Return ``(matched_source_term, target_alias)`` pairs for bilingual STEM search fallback."""
+    clean = (query or "").strip()
+    if not clean:
+        return []
+    lowered = clean.casefold()
+    pairs: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for zh_term, en_term in _BILINGUAL_STEM_ALIASES:
+        if zh_term in clean:
+            key = en_term.casefold()
+            if key not in seen:
+                seen.add(key)
+                pairs.append((zh_term, en_term))
+        elif en_term.casefold() in lowered:
+            if zh_term not in seen:
+                seen.add(zh_term)
+                pairs.append((en_term, zh_term))
+    return pairs
+
+
+def bilingual_stem_fallback_queries(query: str) -> list[str]:
+    return [alt for _, alt in bilingual_stem_alias_pairs(query)]
+
+
+_bilingual_stem_fallback_queries = bilingual_stem_fallback_queries
+
 def format_epistemic_margin_notes(hits: Sequence[dict[str, Any]]) -> str:
     """Format recalled user margin notes / handwritten derivations with strict epistemic XML tags (RT-06)."""
     if not hits:
@@ -252,12 +335,63 @@ class ReadingFtsIndex(DocumentFtsIndex):
             if result.hits and result.mode in {"exact", "normalised"}:
                 return result
             stripped = (query or "").strip()
+            alias_pairs = bilingual_stem_alias_pairs(stripped)
+
+            def _primary_misses_bilingual_anchor() -> bool:
+                if not alias_pairs:
+                    return False
+                if not result.hits:
+                    return True
+                # If primary FTS only matched generic words (e.g. "定理" on unrelated
+                # pages) without matching the named theorem/scientist token (e.g.
+                # "拉格朗日"), prefer the bilingual alias (e.g. "Lagrange").
+                hit_locators = {int(h.locator) for h in result.hits}
+                row_text_by_loc = {int(r[0]): str(r[1] or "").casefold() for r in rows}
+                for src_term, _ in alias_pairs:
+                    src_low = src_term.casefold()
+                    if any(src_low in row_text_by_loc.get(loc, "") for loc in hit_locators):
+                        return False
+                return True
+
+            def _try_bilingual_fallback() -> SearchResult | None:
+                # Bilingual STEM fallback: e.g. searching "拉格朗日中值定理" in a
+                # textbook whose heading is "定理 2.7 Fermat、Rolle 与 Lagrange".
+                # Returns mode="terms" so strict verify_quote() callers (which only
+                # trust exact/normalised) never confuse an alias match with a
+                # literal verbatim quote.
+                for _, alt_query in alias_pairs:
+                    alt_match = build_safe_fts_query(alt_query, document_frequency=self._document_frequency)
+                    alt_rows = []
+                    if alt_match:
+                        alt_rows = conn.execute(
+                            """SELECT locator,body FROM doc_units_fts WHERE doc_units_fts MATCH ? AND material_id=?
+                            ORDER BY bm25(doc_units_fts),CAST(locator AS INTEGER) LIMIT ?""",
+                            (alt_match, material_id, max(48, limit * 4)),
+                        ).fetchall()
+                    if not alt_rows:
+                        alt_rows = conn.execute(
+                            """SELECT locator,body FROM doc_units_fts WHERE material_id=? AND instr(lower(body),lower(?))>0
+                            ORDER BY CAST(locator AS INTEGER) LIMIT ?""",
+                            (material_id, alt_query, limit + 1),
+                        ).fetchall()
+                    if alt_rows:
+                        alt_res = search_units(
+                            sorted(alt_rows, key=lambda row: int(row[0])), alt_query, limit=limit
+                        )
+                        if alt_res.hits:
+                            return SearchResult(alt_res.hits, "terms", truncated=alt_res.truncated)
+                return None
+
             # Only fall back to literal SQL + Python UDF scanning for short queries that
             # carry quotes/explicit formula tokens or when FTS5 returned no candidate rows.
             # Natural-language queries never trigger a full-book normalise_reading() scan.
             if len(stripped) > _LITERAL_FALLBACK_MAX_CHARS or (
                 rows and not _LITERAL_FALLBACK_SIGNAL.search(stripped)
             ):
+                if _primary_misses_bilingual_anchor():
+                    bilingual = _try_bilingual_fallback()
+                    if bilingual is not None:
+                        return bilingual
                 return result
             # Substrings and punctuation may span indexed lexical boundaries. The SQL fallback
             # reads stored text and materializes only literal matches, preserving quote offsets.
@@ -270,7 +404,13 @@ class ReadingFtsIndex(DocumentFtsIndex):
                 (material_id, query, needle, needle, query, limit + 1),
             )
             exact = search_units(literal, query, limit=limit)
-            return exact if exact.hits else result
+            if exact.hits:
+                return exact
+            if _primary_misses_bilingual_anchor():
+                bilingual = _try_bilingual_fallback()
+                if bilingual is not None:
+                    return bilingual
+            return result
         finally:
             if conn is not None:
                 conn.close()

@@ -42,6 +42,7 @@ export interface DialogProps {
   busy?: boolean;
   alert?: boolean;
   className?: string;
+  bodyClassName?: string;
 }
 
 const widths = {
@@ -65,6 +66,7 @@ export function Dialog({
   busy = false,
   alert = false,
   className,
+  bodyClassName,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const depth = useContext(OverlayDepth) + 1;
@@ -167,7 +169,7 @@ export function Dialog({
             onClick={onClose}
           />
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>
           {children}
         </div>
         {footer ? (

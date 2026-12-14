@@ -611,6 +611,15 @@ export interface SseSkeletonEvent {
   fsrs_heatmap?: KnowledgeSheetHeatmapSummary;
 }
 
+export interface SseStageEvent {
+  stage: "extract_outline" | "planning" | "generating" | "verifying" | string;
+  label?: string;
+  unit_count?: number;
+  page_count?: number;
+  done_branches?: number;
+  total_branches?: number;
+}
+
 export interface SseBudgetPlanPage {
   page_id: string;
   title: string;
@@ -665,6 +674,7 @@ export interface SseErrorEvent {
   message: string;
   recoverable: boolean;
   partial_deck_saved?: boolean;
+  deck_id?: string;
 }
 
 export interface DesktopSheetPdfExportOptions {

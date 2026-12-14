@@ -94,6 +94,7 @@ export function ExamCheatsheetModal({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [sheetUpgradeOpen, setSheetUpgradeOpen] = useState(false);
+  const [sheetFullscreen, setSheetFullscreen] = useState(false);
   const [materialsLoading, setMaterialsLoading] = useState(false);
   const [materials, setMaterials] = useState<MaterialInfo[]>([]);
   const [selectedMaterialId, setSelectedMaterialId] = useState("");
@@ -499,7 +500,8 @@ export function ExamCheatsheetModal({
                                   </span>
                                 </div>
                                 <Link
-                                  href={scopedUrl("/learning/wiki", wsId)}
+                                  data-testid="cheatsheet-open-wiki-link"
+                                  href={scopedUrl("/notebooks?tab=wiki", wsId)}
                                   className="dt-cheatsheet-no-print inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--primary)] hover:underline"
                                 >
                                   <BookOpen size={12} aria-hidden="true" />
@@ -710,16 +712,24 @@ export function ExamCheatsheetModal({
       {sheetUpgradeOpen ? (
         <Dialog
           open={sheetUpgradeOpen}
-          onClose={() => setSheetUpgradeOpen(false)}
+          onClose={() => {
+            setSheetUpgradeOpen(false);
+            setSheetFullscreen(false);
+          }}
           title={t("knowledgeSheet.upgradeDialogTitle", {
             defaultValue: "全景知识挂图工作台",
           })}
           closeLabel={t("Close")}
           size="xl"
-          className="max-w-[96vw]"
+          className={
+            sheetFullscreen
+              ? "h-[95vh] max-h-[95vh] max-w-[98vw]"
+              : "h-[88vh] max-h-[92vh] max-w-[96vw]"
+          }
+          bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden p-3"
         >
           {materialsLoading ? (
-            <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
+            <div className="flex flex-1 items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
               <Loader2
                 size={16}
                 className="animate-spin motion-reduce:animate-none"
@@ -728,15 +738,18 @@ export function ExamCheatsheetModal({
               <span>{t("Loading")}</span>
             </div>
           ) : materials.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
+            <p className="flex flex-1 items-center justify-center py-8 text-center text-sm text-muted-foreground">
               {t("knowledgeSheet.noMaterialsForUpgrade", {
                 defaultValue: "请先在沉浸阅读中上传教材或讲义，再生成全景知识挂图。",
               })}
             </p>
           ) : (
-            <div className="space-y-3">
+            <div
+              data-testid="cheatsheet-ks-upgrade-container"
+              className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden"
+            >
               {materials.length > 1 ? (
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex shrink-0 items-center gap-2 text-xs">
                   <label htmlFor="ks-upgrade-material-select" className="font-medium text-foreground">
                     {t("knowledgeSheet.selectMaterialLabel", { defaultValue: "关联阅读资料：" })}
                   </label>
@@ -755,13 +768,20 @@ export function ExamCheatsheetModal({
                 </div>
               ) : null}
               {selectedMaterialId ? (
-                <LazyKnowledgeSheetWorkbench
-                  materialId={selectedMaterialId}
-                  materialTitle={
-                    materials.find((m) => m.material_id === selectedMaterialId)?.title ||
-                    sheet?.title
-                  }
-                />
+                <div
+                  data-testid="cheatsheet-ks-workbench-host"
+                  className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border"
+                >
+                  <LazyKnowledgeSheetWorkbench
+                    materialId={selectedMaterialId}
+                    materialTitle={
+                      materials.find((m) => m.material_id === selectedMaterialId)?.title ||
+                      sheet?.title
+                    }
+                    isFullscreen={sheetFullscreen}
+                    onToggleFullscreen={() => setSheetFullscreen((prev) => !prev)}
+                  />
+                </div>
               ) : null}
             </div>
           )}

@@ -1643,12 +1643,27 @@ def materialize_placement_progress(
     m0_legal_anchors = [
         aid for aid in get_m0_legal_anchor_kc_ids(session.subject_id, registry=registry) if aid in ext_by_id
     ]
+    curated_m0: list[str] = []
     for aid in m0_legal_anchors:
-        if aid in reachable_prereqs and aid not in weak_ext_candidates:
+        if aid in reachable_prereqs:
             if fast_start or float(session.posteriors.get(aid, 0.50)) <= WEAK_EXT_THRESHOLD:
-                weak_ext_candidates.append(aid)
+                curated_m0.append(aid)
+                if aid not in weak_ext_candidates:
+                    weak_ext_candidates.append(aid)
 
-    topo_weak = _topological_sort_subset(weak_ext_candidates, session.prereqs)[:MAX_M0_PREREQS]
+    if curated_m0:
+        curated_set = set(curated_m0)
+        ordered_curated = _topological_sort_subset(curated_m0, session.prereqs)
+        remaining_slots = max(0, MAX_M0_PREREQS - len(ordered_curated))
+        other_candidates = [kid for kid in weak_ext_candidates if kid not in curated_set]
+        ordered_rest = (
+            _topological_sort_subset(other_candidates, session.prereqs)[:remaining_slots]
+            if remaining_slots > 0
+            else []
+        )
+        topo_weak = (ordered_curated + ordered_rest)[:MAX_M0_PREREQS]
+    else:
+        topo_weak = _topological_sort_subset(weak_ext_candidates, session.prereqs)[:MAX_M0_PREREQS]
     m0_set = set(topo_weak)
 
     outer_fringe_ids = compute_outer_fringe(

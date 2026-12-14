@@ -47,7 +47,23 @@ const AddMaterialsDialog = dynamic(
   },
 );
 
-export type WorkspaceDialog = "remove" | "rename" | "mastery" | "add" | "linker" | "notebook" | "notes";
+const ReadingConceptMapModal = dynamic(
+  () =>
+    import("@/components/reading/ReadingConceptMapModal").then(
+      (module) => module.ReadingConceptMapModal,
+    ),
+  { ssr: false },
+);
+
+export type WorkspaceDialog =
+  | "remove"
+  | "rename"
+  | "mastery"
+  | "add"
+  | "linker"
+  | "notebook"
+  | "notes"
+  | "knowledgeSheet";
 
 interface ReadingWorkspaceDialogsProps {
   workspace: ReadingWorkspace;
@@ -57,6 +73,10 @@ interface ReadingWorkspaceDialogsProps {
   showAddSource: boolean;
   showLinker: boolean;
   showNotebook: boolean;
+  showKnowledgeSheet?: boolean;
+  activeMaterialId?: string | null;
+  activeMaterialTitle?: string;
+  currentLocator?: number;
   organizedNotes: OrganizedReadingNotes | null;
   conversations: ReadingConversation[];
   activeConversation: ReadingConversation | null;
@@ -67,6 +87,11 @@ interface ReadingWorkspaceDialogsProps {
   onMaterialsAdded: (workspace: ReadingWorkspace) => void;
   onSaveLinks: (ids: string[]) => Promise<void>;
   onNotebookSaved: () => void;
+  onSwitchMaterial?: (material: ReadingLibraryMaterial) => void;
+  onJumpToSheetSource?: (
+    locator: number,
+    bbox?: number[],
+  ) => void;
 }
 
 /** Dialog presentation; workspace state and domain operations stay in the host. */
@@ -78,6 +103,10 @@ export function ReadingWorkspaceDialogs({
   showAddSource,
   showLinker,
   showNotebook,
+  showKnowledgeSheet = false,
+  activeMaterialId,
+  activeMaterialTitle,
+  currentLocator = 1,
   organizedNotes,
   conversations,
   activeConversation,
@@ -88,6 +117,8 @@ export function ReadingWorkspaceDialogs({
   onMaterialsAdded,
   onSaveLinks,
   onNotebookSaved,
+  onSwitchMaterial,
+  onJumpToSheetSource,
 }: ReadingWorkspaceDialogsProps) {
   const { t } = useTranslation();
   return (
@@ -175,6 +206,30 @@ export function ReadingWorkspaceDialogs({
         <OrganizedNotesDialog
           notes={organizedNotes}
           onClose={() => onClose("notes")}
+        />
+      )}
+
+      {showKnowledgeSheet && activeMaterialId && (
+        <ReadingConceptMapModal
+          open
+          initialViewMode="sheet"
+          materialId={activeMaterialId}
+          materialTitle={activeMaterialTitle || workspace.title}
+          currentLocator={currentLocator}
+          onJumpToLocator={(targetLocator, sourceId, bboxNorm) => {
+            const targetTab = sourceId
+              ? workspace.tabs.find((tab) => tab.material.material_id === sourceId)
+              : undefined;
+            if (targetTab && targetTab.material.material_id !== workspace.active_material_id) {
+              onSwitchMaterial?.(targetTab.material);
+            }
+            const scaledBbox =
+              bboxNorm && bboxNorm.length === 4
+                ? bboxNorm.map((v) => Math.round(v * 1000))
+                : undefined;
+            onJumpToSheetSource?.(targetLocator, scaledBbox);
+          }}
+          onClose={() => onClose("knowledgeSheet")}
         />
       )}
     </>

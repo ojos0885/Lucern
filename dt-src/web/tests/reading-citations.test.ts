@@ -5,6 +5,7 @@ import {
   citationTargetFromHref,
   codeRanges,
   findLocatorCitations,
+  inferredReadingMaterialId,
   linkifyLocatorCitations,
   locatorFromHref,
   locatorLabel,
@@ -438,4 +439,109 @@ test("absorption is still idempotent", () => {
     "It is on page 3 of the document [p.3].",
   );
   assert.equal(linkifyLocatorCitations(once), once);
+});
+
+test("P1-3: parses and linkifies Chinese bracketed page citations [第55页] / 【第55页】", () => {
+  const found = findLocatorCitations("定理详见 [第55页] 与 【第 56 页】，范围 [第58-60页]。");
+  assert.equal(found.length, 3);
+  assert.deepEqual(found[0].locators, [55]);
+  assert.deepEqual(found[1].locators, [56]);
+  assert.deepEqual(found[2].locators, [58, 59, 60]);
+  assert.deepEqual(findLocatorCitations("[第0页]"), []);
+
+  const linked = linkifyLocatorCitations("拉格朗日中值定理见 [第55页] 与 `[p.55]`。", {
+    materialId: "0123456789abcdef",
+    maxLocator: 303,
+  });
+  assert.equal(
+    linked,
+    "拉格朗日中值定理见 [第55页](#dt-material-0123456789abcdef-locator-55) 与 [p.55](#dt-material-0123456789abcdef-locator-55)。",
+  );
+});
+
+test("P1-3: verifiedReadingLocators extracts locators from RAG sources events matching materialId or digest prefix", () => {
+  const digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+  const materialId = digest.slice(0, 16);
+  const events = [
+    {
+      type: "sources",
+      metadata: {
+        sources: [
+          { source_digest: digest, page_index: 54, page: "55", title: "高等数学" },
+          { material_id: materialId, physical_page: 56, title: "高等数学" },
+          { source_digest: "ffffffffffffffffffffffffffffffff", page_index: 99, title: "其他教材" },
+        ],
+      },
+    },
+  ];
+  assert.deepEqual(
+    [...verifiedReadingLocators(events, materialId, null, "高等数学")].sort((a, b) => a - b),
+    [55, 56],
+  );
+});
+
+test("P1-3: parses [p.55, p.56], [pp.55-56], 【p.55】, [第55页, 第56页] and infers turn materialId from events", () => {
+  const mat = "0123456789abcdef";
+  assert.equal(
+    linkifyLocatorCitations("见 [p.55, p.56] 与 [pp.57-58] 及 【p.59】 和 [第60页, 第61页]。", {
+      materialId: mat,
+      maxLocator: 303,
+    }),
+    `见 [p.55](#dt-material-${mat}-locator-55), [56](#dt-material-${mat}-locator-56) ` +
+      `与 [p.57-58](#dt-material-${mat}-locator-57) ` +
+      `及 [p.59](#dt-material-${mat}-locator-59) ` +
+      `和 [第60页](#dt-material-${mat}-locator-60), [第61页](#dt-material-${mat}-locator-61)。`,
+  );
+
+  // Explicit reading-tool material_id takes precedence over fallback book after tab switch
+  assert.equal(
+    inferredReadingMaterialId([
+      {
+        type: "tool_result",
+        metadata: {
+          tool: "read_material",
+          tool_metadata: { material_id: "0123456789abcdef", locators: [55] },
+        },
+      },
+    ]),
+    "0123456789abcdef",
+  );
+  // Single-source digest inference
+  assert.equal(
+    inferredReadingMaterialId([
+      {
+        type: "sources",
+        metadata: {
+          sources: [
+            {
+              source_digest:
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              page: 55,
+            },
+          ],
+        },
+      },
+    ]),
+    "0123456789abcdef",
+  );
+  // Ambiguous multi-material events return undefined
+  assert.equal(
+    inferredReadingMaterialId([
+      {
+        type: "tool_result",
+        metadata: {
+          tool: "read_material",
+          tool_metadata: { material_id: "0123456789abcdef", locators: [55] },
+        },
+      },
+      {
+        type: "tool_result",
+        metadata: {
+          tool: "read_material",
+          tool_metadata: { material_id: "fedcba9876543210", locators: [12] },
+        },
+      },
+    ]),
+    undefined,
+  );
 });

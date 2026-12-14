@@ -843,6 +843,17 @@ def next_objective(
             ),
         )
 
+    def _is_m0_module(mod: LearningModule) -> bool:
+        return mod.id == "M0" or mod.id.endswith(".m0") or mod.order == 0
+
+    m0_kp_ids: set[str] = set()
+    for m in progress.modules:
+        if _is_m0_module(m):
+            for kp in m.knowledge_points:
+                m0_kp_ids.add(kp.id)
+                if kp.atlas_kc_id:
+                    m0_kp_ids.add(kp.atlas_kc_id)
+
     mastered_ids = {
         kp.id
         for m in progress.modules
@@ -850,8 +861,10 @@ def next_objective(
         if not is_kp_folded(progress, kp.id, kp_tier=getattr(kp, "tier", None))
         and is_mastered(progress, kp)
     }
+    ordered_modules = sorted(progress.modules, key=lambda m: (1 if _is_m0_module(m) else 0, m.order))
     deferred_fallback: NextStep | None = None
-    for module in sorted(progress.modules, key=lambda m: m.order):
+    for module in ordered_modules:
+        is_m0 = _is_m0_module(module)
         unmastered = [
             kp
             for kp in module.knowledge_points
@@ -869,7 +882,12 @@ def next_objective(
         ready = [
             kp
             for kp in non_deferred
-            if all(pid in mastered_ids or is_kp_folded(progress, pid) for pid in kp.prerequisite_ids)
+            if all(
+                pid in mastered_ids
+                or is_kp_folded(progress, pid)
+                or (not is_m0 and pid in m0_kp_ids)
+                for pid in kp.prerequisite_ids
+            )
         ]
         candidates = ready or non_deferred
         chosen = min(candidates, key=lambda item: _advisory_score(progress, item))

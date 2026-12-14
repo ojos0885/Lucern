@@ -582,6 +582,39 @@ class TurnRequestPreparer:
                 "reading_material_id": reading_material_id,
                 "reading_material_revision": reading_material_revision,
             }
+        # P0-5: Preserve reading viewport page focus across "skip_direct" / direct-explain
+        # follow-up turns when the follow-up payload omits reading_viewport.
+        if (
+            workspace_mode == WORKSPACE_MODE_READING
+            and reading_material_id
+            and not payload.get("reading_viewport")
+            and preferences.get("reading_material_id") == reading_material_id
+            and isinstance(preferences.get("last_reading_viewport"), dict)
+            and preferences["last_reading_viewport"]
+        ):
+            ped_turn = payload.get("pedagogy_turn")
+            is_skip_direct = isinstance(ped_turn, dict) and (
+                ped_turn.get("feynman_action") == "skip_direct"
+            )
+            if not is_skip_direct:
+                from deeptutor.services.session.turns.executor import (
+                    _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE,
+                    _DIRECT_EXPLAIN_FOLLOWUP_RE,
+                )
+
+                raw_follow = str(payload.get("content") or "").strip()
+                is_skip_direct = bool(
+                    raw_follow
+                    and (
+                        (len(raw_follow) <= 40 and _DIRECT_EXPLAIN_FOLLOWUP_RE.match(raw_follow))
+                        or _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE.match(raw_follow)
+                    )
+                )
+            if is_skip_direct:
+                payload = {
+                    **payload,
+                    "reading_viewport": dict(preferences["last_reading_viewport"]),
+                }
         # A mastery path has a longer lifetime than any one conversation.
         # Persist the explicit association on the session, and restore it on
         # later turns whose frontend payload omits the field.
@@ -953,6 +986,11 @@ class TurnRequestPreparer:
                     "reading_material_id": reading_material_id,
                 }
             )
+            vp_for_pref = payload.get("reading_viewport")
+            if isinstance(vp_for_pref, dict) and (
+                vp_for_pref.get("locator") is not None or vp_for_pref.get("page") is not None
+            ):
+                preference_update["last_reading_viewport"] = dict(vp_for_pref)
         elif (
             workspace_mode_explicit
             and not workspace_mode

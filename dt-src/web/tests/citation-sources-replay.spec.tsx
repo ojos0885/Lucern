@@ -157,4 +157,39 @@ describe("CitationSources B18 live & replayed history", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /教材 A.*第 7 页/ })).toBeEnabled());
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("P1-3: never displays contradictory '回答未标注页码' when answer cites p.55 / [p.55] / [第55页] even if retrieved chunks are on other pages", () => {
+    installWorkspaceMock(false);
+    const { rerender } = render(
+      <CitationSources
+        events={[SAMPLE_EVENT]}
+        answer="拉格朗日中值定理的几何直觉见教材 [p.55]。"
+        sessionId="sess-1"
+        messageId={42}
+      />,
+    );
+    expect(screen.queryByText(/回答未标注页码/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /另有 2 条检索来源/ })).toBeInTheDocument();
+
+    rerender(
+      <CitationSources
+        events={[SAMPLE_EVENT]}
+        answer="拉格朗日中值定理的几何直觉见教材 p.55 与 [第56页]。"
+        sessionId="sess-1"
+        messageId={42}
+      />,
+    );
+    expect(screen.queryByText(/回答未标注页码/)).not.toBeInTheDocument();
+
+    // When the answer truly cites NO page at all, the notice remains accurate
+    rerender(
+      <CitationSources
+        events={[SAMPLE_EVENT]}
+        answer="这是一段未提及任何页码的通识讲解。"
+        sessionId="sess-1"
+        messageId={42}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /回答未标注页码/ })).toBeInTheDocument();
+  });
 });

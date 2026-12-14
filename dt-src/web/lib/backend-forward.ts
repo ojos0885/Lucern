@@ -44,6 +44,9 @@ export function prepareBackendForwardHeaders(
     headers.set("connection", "Upgrade");
     headers.set("upgrade", "websocket");
   }
+  if (headers.get("accept")?.toLowerCase().includes("text/event-stream")) {
+    headers.set("accept-encoding", "identity");
+  }
   if (frontendHost) headers.set(FRONTEND_HOST_HEADER, frontendHost);
   return headers;
 }

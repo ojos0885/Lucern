@@ -467,7 +467,9 @@ function MasteryPathRoute() {
                         />
                         <span>
                           {topicTask.status === "downloading"
-                            ? t("atlasPacks.stage.downloading", { pct: topicPct })
+                            ? topicPct === 0 && (topicTask.downloaded_bytes ?? 0) <= 0
+                              ? t("atlasPacks.stage.connecting")
+                              : t("atlasPacks.stage.downloading", { pct: topicPct })
                             : t(`atlasPacks.stage.${topicTask.status}`)}
                         </span>
                       </span>
@@ -480,10 +482,17 @@ function MasteryPathRoute() {
                       </button>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
-                      <div
-                        className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
-                        style={{ width: `${topicPct}%` }}
-                      />
+                      {topicTask.status === "queued" ||
+                      (topicTask.status === "downloading" &&
+                        topicPct === 0 &&
+                        (topicTask.downloaded_bytes ?? 0) <= 0) ? (
+                        <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--primary)] opacity-70 motion-reduce:animate-none" />
+                      ) : (
+                        <div
+                          className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
+                          style={{ width: `${Math.max(4, topicPct)}%` }}
+                        />
+                      )}
                     </div>
                   </div>
                 );
@@ -868,7 +877,9 @@ function MasteryPathRoute() {
                               />
                               <span>
                                 {task.status === "downloading"
-                                  ? t("atlasPacks.stage.downloading", { pct })
+                                  ? pct === 0 && (task.downloaded_bytes ?? 0) <= 0
+                                    ? t("atlasPacks.stage.connecting")
+                                    : t("atlasPacks.stage.downloading", { pct })
                                   : t(`atlasPacks.stage.${task.status}`)}
                               </span>
                             </span>
@@ -881,10 +892,17 @@ function MasteryPathRoute() {
                             </button>
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
-                            <div
-                              className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
-                              style={{ width: `${pct}%` }}
-                            />
+                            {task.status === "queued" ||
+                            (task.status === "downloading" &&
+                              pct === 0 &&
+                              (task.downloaded_bytes ?? 0) <= 0) ? (
+                              <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--primary)] opacity-70 motion-reduce:animate-none" />
+                            ) : (
+                              <div
+                                className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
+                                style={{ width: `${Math.max(4, pct)}%` }}
+                              />
+                            )}
                           </div>
                         </div>
                       ) : needsDownload ? (

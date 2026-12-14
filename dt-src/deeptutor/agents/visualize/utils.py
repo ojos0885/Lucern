@@ -65,6 +65,59 @@ def extract_code_block(text: str, language: str = "") -> str:
     return (text or "").strip()
 
 
+def extract_html_document(text: str) -> str:
+    """Robustly extract an HTML document from LLM repair/generation output.
+
+    Handles ```html ... ``` fences, bare ``` ... ``` fences, unclosed trailing
+    fences, JSON envelopes ({"html": "..."} / {"payload": "..."}), and prose
+    wrapping ``<!doctype html>...</html>`` or ``<html...>...</html>``.
+    """
+    raw = (text or "").strip()
+    if not raw:
+        return ""
+
+    # 1. Explicit ```html fence, then generic ``` fence.
+    for lang in ("html", ""):
+        fenced = extract_code_block(raw, lang)
+        if fenced != raw and "<" in fenced:
+            raw = fenced.strip()
+            break
+    else:
+        # Unclosed leading fence (e.g. model hit token ceiling before closing ```).
+        unclosed = re.match(r"^```(?:html)?\s*\r?\n([\s\S]+)$", raw, re.IGNORECASE)
+        if unclosed and "<" in unclosed.group(1):
+            raw = re.sub(r"\n?```\s*$", "", unclosed.group(1)).strip()
+
+    # 2. JSON wrapper (e.g. {"html": "<!doctype html>..."} or {"payload": "..."}).
+    if raw.startswith("{") and raw.endswith("}"):
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            parsed = None
+        if isinstance(parsed, dict):
+            for key in ("html", "payload", "code", "document", "content"):
+                val = parsed.get(key)
+                if isinstance(val, str) and "<" in val:
+                    raw = val.strip()
+                    break
+
+    # 3. Strip surrounding prose when a complete <!doctype html>/<html> block is embedded.
+    doc_match = re.search(
+        r"(<!doctype\s+html\b[\s\S]*?</html\s*>|<html\b[^>]*>[\s\S]*?</html\s*>)",
+        raw,
+        re.IGNORECASE,
+    )
+    if doc_match:
+        return doc_match.group(1).strip()
+
+    # 4. If prose precedes <!doctype html> or <html> without a closing </html> yet.
+    start_match = re.search(r"(<!doctype\s+html\b|<html\b)", raw, re.IGNORECASE)
+    if start_match and start_match.start() > 0:
+        return raw[start_match.start() :].strip()
+
+    return raw
+
+
 def is_valid_html_document(html: str) -> bool:
     """Heuristic check that *html* looks like a renderable HTML fragment."""
     if not html:
@@ -1766,16 +1819,701 @@ _LEGACY_CJK_FONT_TOKEN_RE = re.compile(
 _FONT_FAMILY_PROP_RE = re.compile(r"(font-family\s*:\s*)([^;{}]+)", re.IGNORECASE)
 _HEAD_OPEN_TAG_RE = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
 _HTML_OPEN_TAG_RE = re.compile(r"<html(?:\s[^>]*)?>", re.IGNORECASE)
+_INLINE_SCRIPT_OPEN_RE = re.compile(r"<script(?P<attrs>(?:\s[^>]*)?)>", re.IGNORECASE)
+_INLINE_SVG_VIEWBOX_RE = re.compile(r"(<svg\b[^>]*?)\bviewbox(\s*=)", re.IGNORECASE)
+_CANVAS_CASE_TYPO_MAP: dict[str, str] = {
+    "moveto": "moveTo",
+    "lineto": "lineTo",
+    "beginpath": "beginPath",
+    "closepath": "closePath",
+    "fillrect": "fillRect",
+    "strokerect": "strokeRect",
+    "clearrect": "clearRect",
+    "quadraticcurveto": "quadraticCurveTo",
+    "beziercurveto": "bezierCurveTo",
+}
+_JS_CANVAS_RECV_PATTERN = (
+    r"[A-Za-z_$][\w$]*"
+    r"(?:\s*(?:\.\s*[A-Za-z_$][\w$]*|\[\s*[^\[\]]{1,40}\s*\]|\(\s*[^()]{0,40}\s*\)))*"
+)
+_CANVAS_CASE_TYPO_RE = re.compile(
+    rf"(?<!\.)\b({_JS_CANVAS_RECV_PATTERN})\s*\.\s*"
+    r"(moveto|lineto|beginpath|closepath|fillrect|strokerect|clearrect|quadraticcurveto|beziercurveto)"
+    r"(\s*\()",
+    re.IGNORECASE,
+)
+_CANVAS_PATH_CALL_RE = re.compile(
+    rf"(?<!\.)\b(?P<recv>{_JS_CANVAS_RECV_PATTERN})\s*\.\s*"
+    r"(?P<method>moveTo|lineTo|quadraticCurveTo|bezierCurveTo|arc)\s*\(",
+)
+_CANVAS_MIN_ARGS: dict[str, int] = {
+    "moveTo": 2,
+    "lineTo": 2,
+    "quadraticCurveTo": 4,
+    "bezierCurveTo": 6,
+    "arc": 5,
+}
+_CANVAS_SAFE_PT_HELPER = (
+    "function __dtSafeCanvasPt(c,m,a){if(!c||typeof c[m]!=='function')return;"
+    "var n=function(v){var x=Number(v);return Number.isFinite(x)?x:0;};"
+    "if(Array.isArray(a)){c[m](n(a[0]),n(a[1]));}"
+    "else if(a&&typeof a==='object'){c[m](n(a.x??a[0]),n(a.y??a[1]));}"
+    "else{c[m](n(a),0);}}"
+)
+_USE_STRICT_PREFIX_RE = re.compile(r"""^\s*(["'])use strict\1\s*;?[ \t]*(?:\r?\n)?""")
+_JS_REGEX_PREFIX_KEYWORDS = frozenset(
+    {
+        "return",
+        "case",
+        "throw",
+        "typeof",
+        "void",
+        "delete",
+        "in",
+        "instanceof",
+        "of",
+        "else",
+        "do",
+        "yield",
+        "await",
+        "new",
+    }
+)
+_JS_REGEX_PREFIX_PUNCT = frozenset("=([{}.,;:!?&|^~+-*%<>") - frozenset(".")
+_DOM_ID_DEREF_RE = re.compile(
+    r"""\bdocument\s*\.\s*(?:getElementById\(\s*(['"])([^'"\n]+)\1\s*\)|querySelector\(\s*(['"])#([A-Za-z_][\w:-]*)\3\s*\))\s*\.(?!\s*\?)"""
+)
+_HTML_ID_ATTR_RE = re.compile(r"""\bid\s*=\s*(?:["']([^"']+)["']|([^\s"'=<>`/]+))""", re.IGNORECASE)
+_DYNAMIC_ID_ASSIGN_RE = re.compile(
+    r"""(?:\.id\s*=\s*['"]([^'"]+)['"]|setAttribute\(\s*['"]id['"]\s*,\s*['"]([^'"]+)['"]|\bid\s*=\s*['"]([^'"]+)['"])"""
+)
+_CTX_METHOD_USE_RE = re.compile(
+    r"(?<!\.)\bctx\s*\.\s*(?:moveTo|lineTo|beginPath|closePath|stroke|fill|arc|fillRect|strokeRect|clearRect|fillText)\s*\("
+)
+_CTX_DECL_RE = re.compile(
+    r"(?:\b(?:const|let|var|function)\b[^;=\n]*\bctx\b"
+    r"|\b(?:const|let|var)\s*\{[^}]*\bctx\b[^}]*\}"
+    r"|\b(?:const|let|var)\s*\[[^\]]*\bctx\b[^\]]*\]"
+    r"|\bctx\s*="
+    r"|\([^)]*\bctx\b[^)]*\))"
+)
 
 
-def normalize_html_boilerplate(raw_payload: str, *, inject_viewport: bool = True) -> str:
+def _extract_inline_script_spans(html: str) -> list[tuple[int, int]]:
+    """Return ``(body_start, body_end)`` spans for inline JS ``<script>`` blocks."""
+    spans: list[tuple[int, int]] = []
+    n = len(html)
+    pos = 0
+    while pos < n:
+        lt = html.find("<", pos)
+        if lt == -1:
+            break
+        if html.startswith("<!--", lt):
+            pos = _find_html_comment_end(html, lt)
+            continue
+        m = _INLINE_SCRIPT_OPEN_RE.match(html, lt)
+        if not m:
+            pos = lt + 1
+            continue
+        attrs = _parse_attrs_dict(m.group("attrs") or "")
+        body_start = m.end()
+        close_info = _find_raw_text_close_tag(html, "script", body_start)
+        if close_info is None:
+            body_end = n
+            pos = n
+        else:
+            body_end, pos = close_info
+        script_type = (attrs.get("type") or "").strip().lower()
+        is_js_type = script_type in {
+            "",
+            "text/javascript",
+            "application/javascript",
+            "module",
+            "text/ecmascript",
+            "application/ecmascript",
+        }
+        if is_js_type and "src" not in attrs and body_end > body_start:
+            spans.append((body_start, body_end))
+    return spans
+
+
+def _mask_js_non_code(js: str) -> tuple[str, list[tuple[str, int]]]:
+    """Return an equal-length JS string with comments, strings, templates, and regexes masked."""
+    n = len(js)
+    chars = list(js)
+    errors: list[tuple[str, int]] = []
+    i = 0
+    line = 1
+    prev_token = ""
+    tpl_expr_brace_stack: list[int] = []
+
+    def _mask(start: int, end: int) -> None:
+        for k in range(start, end):
+            if chars[k] != "\n":
+                chars[k] = " "
+
+    while i < n:
+        ch = js[i]
+        nxt = js[i + 1] if i + 1 < n else ""
+
+        # Line comment
+        if ch == "/" and nxt == "/":
+            nl = js.find("\n", i + 2)
+            end = nl if nl != -1 else n
+            _mask(i, end)
+            i = end
+            continue
+
+        # Block comment
+        if ch == "/" and nxt == "*":
+            start_line = line
+            end_idx = js.find("*/", i + 2)
+            if end_idx == -1:
+                errors.append(("unterminated block comment /*", start_line))
+                _mask(i, n)
+                break
+            line += js[i : end_idx + 2].count("\n")
+            _mask(i, end_idx + 2)
+            i = end_idx + 2
+            continue
+
+        # Single / double quoted string
+        if ch in ("'", '"'):
+            quote = ch
+            start = i
+            start_line = line
+            i += 1
+            closed = False
+            while i < n:
+                c = js[i]
+                if c == "\\" and i + 1 < n:
+                    if js[i + 1] == "\n":
+                        line += 1
+                    i += 2
+                    continue
+                if c == "\n":
+                    errors.append((f"unterminated string literal ({quote})", start_line))
+                    line += 1
+                    i += 1
+                    break
+                if c == quote:
+                    closed = True
+                    i += 1
+                    break
+                i += 1
+            else:
+                if not closed:
+                    errors.append((f"unterminated string literal ({quote})", start_line))
+            _mask(start, i)
+            prev_token = "STR"
+            continue
+
+        # Template literal (supports nested ${...})
+        if ch == "`":
+            start = i
+            start_line = line
+            i += 1
+            while i < n:
+                c = js[i]
+                if c == "\\" and i + 1 < n:
+                    if js[i + 1] == "\n":
+                        line += 1
+                    i += 2
+                    continue
+                if c == "\n":
+                    line += 1
+                    i += 1
+                    continue
+                if c == "$" and i + 1 < n and js[i + 1] == "{":
+                    _mask(start, i + 2)
+                    tpl_expr_brace_stack.append(1)
+                    i += 2
+                    prev_token = "{"
+                    break
+                if c == "`":
+                    i += 1
+                    _mask(start, i)
+                    prev_token = "STR"
+                    break
+                i += 1
+            else:
+                errors.append(("unterminated template literal", start_line))
+                _mask(start, n)
+            continue
+
+        # Resume template literal when closing `${...}` brace pops back to 0
+        if ch == "}" and tpl_expr_brace_stack:
+            tpl_expr_brace_stack[-1] -= 1
+            if tpl_expr_brace_stack[-1] == 0:
+                tpl_expr_brace_stack.pop()
+                chars[i] = " "
+                start = i + 1
+                start_line = line
+                i += 1
+                while i < n:
+                    c = js[i]
+                    if c == "\\" and i + 1 < n:
+                        if js[i + 1] == "\n":
+                            line += 1
+                        i += 2
+                        continue
+                    if c == "\n":
+                        line += 1
+                        i += 1
+                        continue
+                    if c == "$" and i + 1 < n and js[i + 1] == "{":
+                        _mask(start, i + 2)
+                        tpl_expr_brace_stack.append(1)
+                        i += 2
+                        prev_token = "{"
+                        break
+                    if c == "`":
+                        i += 1
+                        _mask(start, i)
+                        prev_token = "STR"
+                        break
+                    i += 1
+                else:
+                    errors.append(("unterminated template literal", start_line))
+                    _mask(start, n)
+                continue
+            prev_token = "}"
+            i += 1
+            continue
+
+        if ch == "{" and tpl_expr_brace_stack:
+            tpl_expr_brace_stack[-1] += 1
+            prev_token = "{"
+            i += 1
+            continue
+
+        # Regex literal heuristic (skip when `/` is division)
+        if ch == "/" and (
+            prev_token == ""
+            or prev_token in _JS_REGEX_PREFIX_KEYWORDS
+            or (len(prev_token) == 1 and prev_token in _JS_REGEX_PREFIX_PUNCT)
+        ):
+            start = i
+            j = i + 1
+            in_class = False
+            found_close = False
+            while j < n:
+                c = js[j]
+                if c == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if c == "\n":
+                    break
+                if c == "[":
+                    in_class = True
+                elif c == "]" and in_class:
+                    in_class = False
+                elif c == "/" and not in_class:
+                    found_close = True
+                    j += 1
+                    while j < n and js[j].isalpha():
+                        j += 1
+                    break
+                j += 1
+            if found_close:
+                _mask(start, j)
+                prev_token = "REGEX"
+                i = j
+                continue
+
+        if ch == "\n":
+            line += 1
+            i += 1
+            continue
+        if ch.isspace():
+            i += 1
+            continue
+
+        if ch.isalpha() or ch in ("_", "$"):
+            j = i + 1
+            while j < n and (js[j].isalnum() or js[j] in ("_", "$")):
+                j += 1
+            prev_token = js[i:j]
+            i = j
+            continue
+        if ch.isdigit():
+            j = i + 1
+            while j < n and (js[j].isalnum() or js[j] == "."):
+                j += 1
+            prev_token = "NUM"
+            i = j
+            continue
+
+        if (ch == "+" and nxt == "+") or (ch == "-" and nxt == "-"):
+            prev_token = ch + nxt
+            i += 2
+            continue
+
+        prev_token = ch
+        i += 1
+
+    return "".join(chars), errors
+
+
+def _find_matching_paren(masked_js: str, open_idx: int) -> int:
+    """Return index of matching ``)`` for ``(`` at *open_idx*, or ``-1``."""
+    depth = 0
+    n = len(masked_js)
+    for idx in range(open_idx, n):
+        ch = masked_js[idx]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return idx
+    return -1
+
+
+def _split_top_level_js_args(raw_inner: str, masked_inner: str) -> list[str]:
+    """Split a JS call argument slice on top-level commas (preserving nested calls)."""
+    args: list[str] = []
+    start = 0
+    p_depth = 0
+    b_depth = 0
+    c_depth = 0
+    for idx, ch in enumerate(masked_inner):
+        if ch == "(":
+            p_depth += 1
+        elif ch == ")" and p_depth > 0:
+            p_depth -= 1
+        elif ch == "[":
+            b_depth += 1
+        elif ch == "]" and b_depth > 0:
+            b_depth -= 1
+        elif ch == "{":
+            c_depth += 1
+        elif ch == "}" and c_depth > 0:
+            c_depth -= 1
+        elif ch == "," and p_depth == 0 and b_depth == 0 and c_depth == 0:
+            piece = raw_inner[start:idx].strip()
+            if piece:
+                args.append(piece)
+            start = idx + 1
+    tail = raw_inner[start:].strip()
+    if tail:
+        args.append(tail)
+    return args
+
+
+def _find_top_level_semicolon(masked_inner: str) -> int:
+    """Return index of a single top-level ``;`` inside call args, or ``-1``."""
+    found = -1
+    p_depth = 0
+    b_depth = 0
+    c_depth = 0
+    for idx, ch in enumerate(masked_inner):
+        if ch == "(":
+            p_depth += 1
+        elif ch == ")" and p_depth > 0:
+            p_depth -= 1
+        elif ch == "[":
+            b_depth += 1
+        elif ch == "]" and b_depth > 0:
+            b_depth -= 1
+        elif ch == "{":
+            c_depth += 1
+        elif ch == "}" and c_depth > 0:
+            c_depth -= 1
+        elif ch == ";" and p_depth == 0 and b_depth == 0 and c_depth == 0:
+            if found != -1:
+                return -1
+            found = idx
+    return found
+
+
+def repair_canvas_and_svg_typos(html: str) -> tuple[str, list[str]]:
+    """Deterministically repair common Canvas 2D and inline SVG typos in HTML widgets.
+
+    - Fixes lowercase inline SVG ``viewbox=`` -> ``viewBox=``.
+    - Fixes case typos on Canvas 2D methods (e.g. ``ctx.moveto(`` -> ``ctx.moveTo(``).
+    - Fixes semicolon separators inside ``moveTo(x; y)`` / ``lineTo(x; y)``.
+    - Safely wraps single-argument non-spread ``ctx.moveTo(arg)`` / ``ctx.lineTo(arg)``
+      calls via ``__dtSafeCanvasPt`` so array ``[x, y]``, point ``{x, y}``, and scalar
+      typos never throw ``CanvasRenderingContext2D: 2 arguments required, but only 1 present``.
+    - Inserts a missing ``beginPath()`` before the first statement-level ``moveTo`` when a
+      script strokes/fills paths without ever calling ``beginPath()``.
+    """
+    text = str(html or "")
+    if not text or text.lstrip().startswith("{"):
+        return text, []
+
+    notes: list[str] = []
+
+    # 1. Fix inline SVG lowercase `viewbox=` inside HTML documents.
+    fixed_svg = _INLINE_SVG_VIEWBOX_RE.sub(r"\1viewBox\2", text)
+    if fixed_svg != text:
+        notes.append("auto-repaired lowercase SVG viewbox attribute to viewBox.")
+        text = fixed_svg
+
+    spans = _extract_inline_script_spans(text)
+    if not spans:
+        return text, notes
+
+    out_chunks: list[str] = []
+    cursor = 0
+    for body_start, body_end in spans:
+        out_chunks.append(text[cursor:body_start])
+        script = text[body_start:body_end]
+        masked, _ = _mask_js_non_code(script)
+
+        # 2a. Fix Canvas 2D method case typos on real code offsets only.
+        case_edits: list[tuple[int, int, str]] = []
+        for m in _CANVAS_CASE_TYPO_RE.finditer(masked):
+            raw_method = script[m.start(2) : m.end(2)]
+            canonical = _CANVAS_CASE_TYPO_MAP.get(raw_method.lower(), raw_method)
+            if raw_method != canonical:
+                case_edits.append((m.start(2), m.end(2), canonical))
+        if case_edits:
+            rebuilt: list[str] = []
+            pos = 0
+            for s_idx, e_idx, repl in case_edits:
+                rebuilt.append(script[pos:s_idx])
+                rebuilt.append(repl)
+                pos = e_idx
+            rebuilt.append(script[pos:])
+            script = "".join(rebuilt)
+            masked, _ = _mask_js_non_code(script)
+            notes.append("auto-repaired Canvas 2D method capitalization typos.")
+
+        # 2b. Auto-insert missing beginPath() when a script strokes/fills moveTo paths without beginPath().
+        if ".beginPath(" not in masked and (".stroke(" in masked or ".fill(" in masked):
+            for first_path_m in re.finditer(
+                r"(?<!\.)\b(?P<recv>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\s*\d+\s*\])*)\s*\.\s*moveTo\s*\(",
+                masked,
+            ):
+                recv_name = first_path_m.group("recv") or ""
+                if recv_name and re.search(
+                    rf"(?<!\.)\b{re.escape(recv_name)}\s*\.\s*(?:stroke|fill)\s*\(",
+                    masked,
+                ):
+                    prefix = masked[: first_path_m.start()].rstrip()
+                    safe_stmt_boundary = (
+                        not prefix
+                        or prefix[-1] in "{};"
+                        or (
+                            "\n" in masked[len(prefix) : first_path_m.start()]
+                            and not prefix.endswith((")", "else", "=>", ",", "?", ":", "&&", "||"))
+                        )
+                    )
+                    if safe_stmt_boundary:
+                        idx = first_path_m.start()
+                        script = f"{script[:idx]}{recv_name}.beginPath();{script[idx:]}"
+                        notes.append(
+                            f"auto-inserted missing {recv_name}.beginPath() before Canvas path drawing."
+                        )
+                        masked, _ = _mask_js_non_code(script)
+                        break
+
+        # 2c. Inspect moveTo/lineTo calls for semicolon typos and single-argument crashes.
+        call_edits: list[tuple[int, int, str]] = []
+        needs_safe_pt_helper = False
+        fixed_single_arg_methods: set[str] = set()
+        for m in _CANVAS_PATH_CALL_RE.finditer(masked):
+            method = m.group("method")
+            if method not in {"moveTo", "lineTo"}:
+                continue
+            open_paren = m.end() - 1
+            close_paren = _find_matching_paren(masked, open_paren)
+            if close_paren == -1:
+                continue
+            raw_inner = script[open_paren + 1 : close_paren]
+            masked_inner = masked[open_paren + 1 : close_paren]
+            args = _split_top_level_js_args(raw_inner, masked_inner)
+            if len(args) == 1:
+                single_arg = args[0]
+                if single_arg.startswith("..."):
+                    continue
+                semi = _find_top_level_semicolon(masked_inner)
+                if semi != -1:
+                    fixed_inner = raw_inner[:semi] + "," + raw_inner[semi + 1 :]
+                    call_edits.append((open_paren + 1, close_paren, fixed_inner))
+                    notes.append(f"auto-repaired semicolon separator in {method}(...).")
+                    continue
+                recv = script[m.start("recv") : m.end("recv")]
+                call_edits.append(
+                    (
+                        m.start("recv"),
+                        close_paren + 1,
+                        f'__dtSafeCanvasPt({recv},"{method}",{single_arg})',
+                    )
+                )
+                needs_safe_pt_helper = True
+                fixed_single_arg_methods.add(method)
+
+        if call_edits:
+            # Guard against nested edits by keeping non-overlapping sorted spans.
+            call_edits.sort(key=lambda item: item[0])
+            rebuilt = []
+            pos = 0
+            for s_idx, e_idx, repl in call_edits:
+                if s_idx < pos:
+                    continue
+                rebuilt.append(script[pos:s_idx])
+                rebuilt.append(repl)
+                pos = e_idx
+            rebuilt.append(script[pos:])
+            script = "".join(rebuilt)
+            if needs_safe_pt_helper and "function __dtSafeCanvasPt" not in script:
+                strict_m = _USE_STRICT_PREFIX_RE.match(script)
+                if strict_m is not None:
+                    script = (
+                        f"{script[: strict_m.end()]}"
+                        f"{_CANVAS_SAFE_PT_HELPER}\n"
+                        f"{script[strict_m.end() :].lstrip()}"
+                    )
+                else:
+                    script = f"\n{_CANVAS_SAFE_PT_HELPER}\n{script.lstrip()}"
+            if fixed_single_arg_methods:
+                methods_txt = "/".join(sorted(fixed_single_arg_methods))
+                notes.append(
+                    f"auto-repaired single-argument Canvas {methods_txt}(...) via 2-arg guard helper."
+                )
+            masked, _ = _mask_js_non_code(script)
+
+        out_chunks.append(script)
+        cursor = body_end
+
+    out_chunks.append(text[cursor:])
+    return "".join(out_chunks), notes
+
+
+def audit_inline_script_safety(html: str, *, attempt: int = 1) -> tuple[list[str], list[str]]:
+    """Static precheck for inline ``<script>`` syntax balance, Canvas arity, and DOM refs."""
+    hard_errors: list[str] = []
+    soft_warnings: list[str] = []
+    spans = _extract_inline_script_spans(html)
+    if not spans:
+        return hard_errors, soft_warnings
+
+    html_ids: set[str] = set()
+    # Collect static HTML ids outside scripts/comments.
+    no_scripts = _blank_html_comments(html)
+    for body_start, body_end in spans:
+        no_scripts = (
+            no_scripts[:body_start]
+            + (" " * (body_end - body_start))
+            + no_scripts[body_end:]
+        )
+    for id_m in _HTML_ID_ATTR_RE.finditer(no_scripts):
+        found_id = (id_m.group(1) or id_m.group(2) or "").strip()
+        if found_id:
+            html_ids.add(found_id)
+
+    all_scripts_concat = "\n".join(html[s:e] for s, e in spans)
+    dynamic_ids: set[str] = set()
+    for dyn_m in _DYNAMIC_ID_ASSIGN_RE.finditer(all_scripts_concat):
+        val = (dyn_m.group(1) or dyn_m.group(2) or dyn_m.group(3) or "").strip()
+        if val:
+            dynamic_ids.add(val)
+    known_ids = html_ids | dynamic_ids
+    masked_scripts_by_span = [
+        (body_start, body_end, html[body_start:body_end], *_mask_js_non_code(html[body_start:body_end]))
+        for body_start, body_end in spans
+    ]
+    ctx_declared_anywhere = bool(
+        _CTX_DECL_RE.search("\n".join(masked_chunk for _, _, _, masked_chunk, _ in masked_scripts_by_span))
+    )
+
+    def _emit_tier1(msg: str) -> None:
+        if attempt <= 1:
+            hard_errors.append(msg)
+        else:
+            soft_warnings.append(msg)
+
+    for body_start, body_end, script, masked, lex_errors in masked_scripts_by_span:
+        base_line = html[:body_start].count("\n") + 1
+
+        for err_msg, rel_line in lex_errors[:3]:
+            hard_errors.append(
+                f"line {base_line + rel_line - 1}: {err_msg} in inline <script>."
+            )
+
+        # 1. Balanced delimiters (), [], {}
+        delim_stack: list[tuple[str, int]] = []
+        matching_open = {")": "(", "]": "[", "}": "{"}
+        for idx, ch in enumerate(masked):
+            if ch in "([{":
+                ln = base_line + masked[:idx].count("\n")
+                delim_stack.append((ch, ln))
+            elif ch in ")]}":
+                ln = base_line + masked[:idx].count("\n")
+                if not delim_stack or delim_stack[-1][0] != matching_open[ch]:
+                    hard_errors.append(
+                        f"line {ln}: unbalanced closing '{ch}' in inline <script>."
+                    )
+                    break
+                delim_stack.pop()
+        if delim_stack and not any("unbalanced" in e for e in hard_errors):
+            open_ch, open_ln = delim_stack[-1]
+            hard_errors.append(
+                f"line {open_ln}: unclosed '{open_ch}' in inline <script>."
+            )
+
+        # 2. Canvas 2D path method arity check (catches 0-arg moveTo/lineTo and under-arity curves/arc)
+        for m in _CANVAS_PATH_CALL_RE.finditer(masked):
+            method = m.group("method")
+            min_args = _CANVAS_MIN_ARGS[method]
+            open_paren = m.end() - 1
+            close_paren = _find_matching_paren(masked, open_paren)
+            if close_paren == -1:
+                continue
+            raw_inner = script[open_paren + 1 : close_paren]
+            masked_inner = masked[open_paren + 1 : close_paren]
+            args = _split_top_level_js_args(raw_inner, masked_inner)
+            if any(arg.startswith("...") for arg in args):
+                continue
+            if len(args) < min_args:
+                ln = base_line + masked[: m.start()].count("\n")
+                _emit_tier1(
+                    f"line {ln}: Canvas 2D {method}() requires at least {min_args} numeric arguments "
+                    f"(got {len(args)})."
+                )
+
+        # 3. Undeclared `ctx` canvas context usage
+        if not ctx_declared_anywhere:
+            ctx_m = _CTX_METHOD_USE_RE.search(masked)
+            if ctx_m is not None:
+                ln = base_line + masked[: ctx_m.start()].count("\n")
+                hard_errors.append(
+                    f"line {ln}: Canvas variable 'ctx' is used without declaration in <script>."
+                )
+
+        # 4. Direct non-optional dereference of getElementById/querySelector("#id") missing in HTML
+        for dom_m in _DOM_ID_DEREF_RE.finditer(script):
+            # Ignore matches inside masked comments/strings.
+            if masked[dom_m.start() : dom_m.start() + 8] != "document":
+                continue
+            target_id = (dom_m.group(2) or dom_m.group(4) or "").strip()
+            if target_id and target_id not in known_ids:
+                ln = base_line + script[: dom_m.start()].count("\n")
+                _emit_tier1(
+                    f'line {ln}: DOM element id "{target_id}" referenced in <script> does not exist in HTML.'
+                )
+
+    return hard_errors, soft_warnings
+
+
+def normalize_html_boilerplate(
+    raw_payload: str,
+    *,
+    inject_viewport: bool = True,
+    fix_canvas_typos: bool = True,
+) -> str:
     """Deterministically repair trivial HTML boilerplate omissions on visual payloads.
 
     Leaves JSON geometry/motherboard payloads untouched, strips legacy CJK font names
     (``Microsoft YaHei`` / ``SimSun`` / ``STSong``) inside ``font-family`` declarations,
-    and optionally injects a missing ``<meta name="viewport">`` tag so otherwise valid
+    optionally injects a missing ``<meta name="viewport">`` tag, and deterministically
+    auto-repairs common Canvas 2D / inline SVG typos (single-arg ``moveTo``/``lineTo``,
+    method case typos, missing ``beginPath()``, lowercase ``viewbox``) so otherwise valid
     interactive STEM widgets pass Attempt 1 across standalone, inline, and /btw self-heal
-    paths without wasting a regeneration round.
+    paths without wasting a regeneration round or crashing in the sandbox.
     """
     text = str(raw_payload or "").strip()
     if not text or text.startswith("{"):
@@ -1800,6 +2538,8 @@ def normalize_html_boilerplate(raw_payload: str, *, inject_viewport: bool = True
         return f"{prefix}{cleaned}"
 
     text = _FONT_FAMILY_PROP_RE.sub(_clean_font_decl, text)
+    if fix_canvas_typos:
+        text, _ = repair_canvas_and_svg_typos(text)
     return text
 
 
@@ -1809,7 +2549,7 @@ def audit_visualization_payload(
     *,
     attempt: int = 1,
 ) -> VisualizationAuditReport:
-    """Run the 4-rule 0-token audit on ``html`` or ``svg`` payloads."""
+    """Run the 4-rule + inline-script safety 0-token audit on ``html`` or ``svg`` payloads."""
     text = str(raw or "").strip()
     if not text:
         return VisualizationAuditReport(
@@ -1837,7 +2577,11 @@ def audit_visualization_payload(
         normalized_text = normalize_html_boilerplate(
             text,
             inject_viewport=not bool(_OPT_IN_KIT_RE.search(text)),
+            fix_canvas_typos=False,
         )
+        normalized_text, canvas_repair_notes = repair_canvas_and_svg_typos(normalized_text)
+        if canvas_repair_notes:
+            soft_warnings.extend(canvas_repair_notes)
         if normalized_text != text:
             working = normalized_text
             auto_repaired = True
@@ -1855,6 +2599,11 @@ def audit_visualization_payload(
                 auto_repaired = True
 
         hard_errors.extend(check_html_structure_and_refs(escaped_for_downstream))
+        script_hard, script_soft = audit_inline_script_safety(
+            escaped_for_downstream, attempt=attempt
+        )
+        hard_errors.extend(script_hard)
+        soft_warnings.extend(script_soft)
         svg_hard, svg_soft = audit_svg_text_legibility(escaped_for_downstream, "html")
         hard_errors.extend(svg_hard)
         soft_warnings.extend(svg_soft)
@@ -1867,14 +2616,20 @@ def audit_visualization_payload(
         hard_errors.extend(slop_hard)
         soft_warnings.extend(slop_soft)
     elif rtype == "svg":
-        svg_hard, svg_soft = audit_svg_text_legibility(text, "svg")
+        fixed_svg, svg_repair_notes = repair_canvas_and_svg_typos(text)
+        if svg_repair_notes:
+            soft_warnings.extend(svg_repair_notes)
+        if fixed_svg != text:
+            working = fixed_svg
+            auto_repaired = True
+        svg_hard, svg_soft = audit_svg_text_legibility(working, "svg")
         hard_errors.extend(svg_hard)
         soft_warnings.extend(svg_soft)
         from deeptutor.learning.whiteboard_conflicts import detect_svg_layout_conflicts
 
-        conflict_report = detect_svg_layout_conflicts(text)
+        conflict_report = detect_svg_layout_conflicts(working)
         soft_warnings.extend(c.message for c in conflict_report.conflicts[:4])
-        slop_hard, slop_soft = audit_anti_slop(text, "svg", attempt=attempt)
+        slop_hard, slop_soft = audit_anti_slop(working, "svg", attempt=attempt)
         hard_errors.extend(slop_hard)
         soft_warnings.extend(slop_soft)
 
@@ -1985,16 +2740,19 @@ __all__ = [
     "MAX_PAYLOAD_CHARS",
     "VisualizationAuditReport",
     "audit_anti_slop",
+    "audit_inline_script_safety",
     "audit_svg_text_legibility",
     "audit_visualization_payload",
     "build_fallback_html",
     "check_html_structure_and_refs",
     "escape_katex_lt_in_html",
     "extract_code_block",
+    "extract_html_document",
     "extract_json_object",
     "find_katex_lt_hazards",
     "is_valid_html_document",
     "normalize_html_boilerplate",
+    "repair_canvas_and_svg_typos",
     "validate_and_audit_visualization",
     "validate_visualization",
 ]

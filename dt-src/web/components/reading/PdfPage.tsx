@@ -130,6 +130,8 @@ export const PdfPage = memo(function PdfPage({
   const textLayerTaskRef = useRef<{ cancel: () => void } | null>(null);
   const [ratio, setRatio] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const [paintedKey, setPaintedKey] = useState("");
+  const isPainted = paintedKey === inkKey;
   const [renderNonce, setRenderNonce] = useState(0);
   const [inkState, setInkState] = useState<{
     key: string;
@@ -336,6 +338,7 @@ export const PdfPage = memo(function PdfPage({
       }
       scratch = scratchRef.current = null;
       canvas.dataset.readerPdfPainted = "true";
+      setPaintedKey(inkKey);
       retryCountRef.current = 0;
       evictedRef.current = false;
 
@@ -371,7 +374,7 @@ export const PdfPage = memo(function PdfPage({
       cancelPaint();
     };
   }, [
-    doc, materialId, locator, active, virtualized, readyToPaint, settledFullWidth,
+    doc, materialId, locator, inkKey, active, virtualized, readyToPaint, settledFullWidth,
     hideEmbeddedAnnotations, renderNonce,
   ]);
 
@@ -773,6 +776,30 @@ export const PdfPage = memo(function PdfPage({
       {!active && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span className="font-mono text-[12px] text-[var(--muted-foreground)]">{locator}</span>
+        </div>
+      )}
+      {active && !isPainted && !failed && (
+        <div
+          aria-hidden="true"
+          data-testid="pdf-page-paint-skeleton"
+          className="pointer-events-none absolute inset-0 flex flex-col gap-3.5 rounded-[6px] bg-[var(--card)] p-8"
+        >
+          <div className="flex items-center justify-between">
+            <div className="h-4 w-1/3 animate-pulse rounded bg-[var(--secondary)] motion-reduce:animate-none" />
+            <span className="font-mono text-[12px] tabular-nums text-[var(--muted-foreground)]">
+              {locator}
+            </span>
+          </div>
+          <div className="space-y-2.5 pt-2">
+            <div className="h-3 w-full animate-pulse rounded bg-[var(--muted)] opacity-75 motion-reduce:animate-none" />
+            <div className="h-3 w-11/12 animate-pulse rounded bg-[var(--muted)] opacity-75 motion-reduce:animate-none" />
+            <div className="h-3 w-4/5 animate-pulse rounded bg-[var(--muted)] opacity-75 motion-reduce:animate-none" />
+          </div>
+          <div className="my-2 h-20 w-full animate-pulse rounded-lg bg-[var(--secondary)] opacity-75 motion-reduce:animate-none" />
+          <div className="space-y-2.5">
+            <div className="h-3 w-10/12 animate-pulse rounded bg-[var(--muted)] opacity-75 motion-reduce:animate-none" />
+            <div className="h-3 w-3/4 animate-pulse rounded bg-[var(--muted)] opacity-75 motion-reduce:animate-none" />
+          </div>
         </div>
       )}
       {active && failed && (

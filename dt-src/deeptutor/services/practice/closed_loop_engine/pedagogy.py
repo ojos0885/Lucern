@@ -470,9 +470,13 @@ def resolve_effective_pedagogy_mode(
     return "direct"
 
 
-_FEYNMAN_SKIP_ZH_RE = re.compile(r"(?:直接讲|跳过|一次讲完|别问了|直接说)")
+_FEYNMAN_SKIP_ZH_RE = re.compile(
+    r"(?:直接讲|跳过(?:费曼)?(?:热身)?|一次讲完|别问了|直接说|"
+    r"不要(?:费曼)?热身|直接完整讲|直接帮我讲)"
+)
 _FEYNMAN_SKIP_EN_RE = re.compile(
-    r"\b(?:just explain|skip check|skip|explain directly|all at once)\b", re.I
+    r"\b(?:just explain|skip check|skip(?:\s+feynman|\s+warm-?up)?|no\s+warm-?up|explain directly|all at once)\b",
+    re.I,
 )
 _ONE_BITE_CONTINUE_ZH_RE = re.compile(r"(?:继续|下一步|继续下一块)")
 _ONE_BITE_CONTINUE_EN_RE = re.compile(r"\b(?:continue|next bite|next step|next)\b", re.I)
@@ -484,6 +488,36 @@ _PRINCIPLE_KW_RE = re.compile(
     r"(?:为什么|原理|本质|区别|怎么工作|推导|直觉|\b(?:why|how does|intuition|difference|derive|mechanism)\b)",
     re.I,
 )
+_EXPLICIT_FULL_OR_COMPOUND_ZH_RE = re.compile(
+    r"(?:讲透|讲清楚|讲明白|彻底讲|详细(?:讲|解释|说明|介绍)|全面(?:讲|解析|解释|介绍)|系统(?:讲|梳理|介绍)|"
+    r"完整(?:讲|解释|说明|梳理)|结合.{0,8}(?:教材|原文|课本|书里|书中)|"
+    r"可交互图解|交互(?:式)?(?:图解?|演示)|配(?:一个|个|张|幅)?(?:可交互|交互式?)?图(?:解)?|"
+    r"画(?:一个|个|张|幅)?(?:可交互|交互式?|示意)?图|动态演示|可视化|"
+    r"(?:再|顺便|并|然后)?(?:出|附|配|给)(?:一道|几道|个|些|道).{0,10}(?:题|小题|选择题|测验|小测|练习|验真)|"
+    r"随堂(?:验真|小测|练习|测验|选择题))"
+)
+_EXPLICIT_FULL_OR_COMPOUND_EN_RE = re.compile(
+    r"\b(?:explain\s+(?:in\s+detail|thoroughly|completely|fully)|thorough\s+explanation|"
+    r"walk\s+me\s+through|combine\s+with\s+the\s+textbook|"
+    r"interactive\s+(?:diagram|visual|demo|widget|chart|plot|simulation)|"
+    r"draw\s+(?:a|an|me)?\s*(?:diagram|figure|plot|graph)|"
+    r"with\s+(?:an?\s+)?(?:interactive\s+)?(?:diagram|visual|demo|chart|plot|figure|quiz|quick\s+check)|"
+    r"quiz\s+me|practice\s+(?:question|problem)|quick\s+check)\b",
+    re.I,
+)
+
+
+def _is_explicit_full_or_compound_request(user_text: str) -> bool:
+    """Return True when the learner explicitly asks for a thorough/textbook explanation
+    or concrete compound deliverables (interactive visual, quick check/quiz) that
+    should NOT be stalled behind a short feynman_invite warm-up."""
+    raw = (user_text or "").strip()
+    if not raw:
+        return False
+    return bool(
+        _EXPLICIT_FULL_OR_COMPOUND_ZH_RE.search(raw)
+        or _EXPLICIT_FULL_OR_COMPOUND_EN_RE.search(raw)
+    )
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 _NON_ZH_EN_SCRIPT_RE = re.compile(
     r"[\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f\u00c0-\u024f]"
@@ -662,6 +696,21 @@ def decide_feynman_one_bite_stage(
         return FeynmanOneBiteDecision(
             stage="direct",
             gate_reason="direct_bypass",
+            cooldown_active=cooldown_active,
+            session_skip_count=session_skip_count,
+        )
+
+    # P0-5 gate: explicit thorough/textbook-grounded explanation or compound
+    # deliverable requests (interactive visual, quick-check quiz) skip feynman_invite
+    # AND one_bite truncation so the tutor fulfills the full request on Turn 1.
+    if resolved_intent == "concept_explain" and _is_explicit_full_or_compound_request(user_text):
+        return FeynmanOneBiteDecision(
+            stage="direct",
+            feynman_skippable=False,
+            feynman_skipped=False,
+            suppress_micro_check_bar=False,
+            skip_answer_review=False,
+            gate_reason="explicit_compound_or_full_request",
             cooldown_active=cooldown_active,
             session_skip_count=session_skip_count,
         )

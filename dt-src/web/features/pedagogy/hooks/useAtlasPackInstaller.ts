@@ -19,7 +19,7 @@ export interface UseAtlasPackInstallerOptions {
 export function useAtlasPackInstaller(
   options: UseAtlasPackInstallerOptions = {},
 ) {
-  const { pollIntervalMs = 450, onTaskTerminal } = options;
+  const { pollIntervalMs = 350, onTaskTerminal } = options;
   const [tasksBySubject, setTasksBySubject] = useState<
     Record<string, AtlasPackTask>
   >({});
@@ -63,7 +63,7 @@ export function useAtlasPackInstaller(
       activeTaskIdRef.current.set(subjectId, taskId);
       let consecutiveErrors = 0;
 
-      const scheduleNext = () => {
+      const scheduleNext = (delayMs = pollIntervalMs) => {
         stopPolling(subjectId);
         const timerId = window.setTimeout(async () => {
           timersRef.current.delete(subjectId);
@@ -112,10 +112,10 @@ export function useAtlasPackInstaller(
             }
             scheduleNext();
           }
-        }, pollIntervalMs);
+        }, delayMs);
         timersRef.current.set(subjectId, timerId);
       };
-      scheduleNext();
+      scheduleNext(Math.min(120, pollIntervalMs));
     },
     [pollIntervalMs, setSubjectTask, stopPolling],
   );

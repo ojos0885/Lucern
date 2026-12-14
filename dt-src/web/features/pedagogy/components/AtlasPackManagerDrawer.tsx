@@ -33,6 +33,15 @@ export interface AtlasPackManagerDrawerProps {
   onUninstalled?: (subjectId: string, freedBytes: number) => void;
 }
 
+function isConnectingStage(task: AtlasPackTask): boolean {
+  return (
+    task.status === "queued" ||
+    (task.status === "downloading" &&
+      Math.round(task.progress_pct ?? 0) === 0 &&
+      (task.downloaded_bytes ?? 0) <= 0)
+  );
+}
+
 function stageLabel(
   t: (key: string, opts?: Record<string, unknown>) => string,
   task: AtlasPackTask,
@@ -41,8 +50,18 @@ function stageLabel(
   switch (task.status) {
     case "queued":
       return t("atlasPacks.stage.queued");
-    case "downloading":
-      return t("atlasPacks.stage.downloading", { pct });
+    case "downloading": {
+      const downloaded = task.downloaded_bytes ?? 0;
+      const total = task.total_bytes ?? 0;
+      if (pct === 0 && downloaded <= 0) {
+        return t("atlasPacks.stage.connecting");
+      }
+      const base = t("atlasPacks.stage.downloading", { pct });
+      if (downloaded > 0 && total > 0) {
+        return `${base} (${formatPackSizeMb(downloaded)} / ${formatPackSizeMb(total)})`;
+      }
+      return base;
+    }
     case "verifying":
       return t("atlasPacks.stage.verifying");
     case "extracting":
@@ -317,13 +336,17 @@ export function AtlasPackManagerDrawer({
                         />
                         <span>{stageLabel(t, task)}</span>
                       </span>
-                      <span>{pct}%</span>
+                      <span>{isConnectingStage(task) ? "…" : `${pct}%`}</span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
-                      <div
-                        className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
-                        style={{ width: `${pct}%` }}
-                      />
+                      {isConnectingStage(task) ? (
+                        <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--primary)] opacity-70 motion-reduce:animate-none" />
+                      ) : (
+                        <div
+                          className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-150"
+                          style={{ width: `${Math.max(4, pct)}%` }}
+                        />
+                      )}
                     </div>
                   </div>
                 ) : null}

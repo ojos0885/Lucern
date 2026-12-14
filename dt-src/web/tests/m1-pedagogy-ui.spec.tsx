@@ -612,6 +612,7 @@ describe("M1 TurnPostActionBar C4 Mutual Exclusion, Focus Lock, Transport & Hydr
     fireEvent.click(screen.getByTestId("feynman-skip-direct-btn"));
     expect(onPedagogyAction).toHaveBeenCalledWith(
       expect.objectContaining({
+        prompt: expect.stringContaining("讲一下拉格朗日中值定理"),
         pedagogyTurn: { feynman_action: "skip_direct" },
       }),
     );

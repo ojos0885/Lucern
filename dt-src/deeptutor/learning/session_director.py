@@ -790,8 +790,19 @@ def get_or_create_today_plan(
         used_minutes += payload["est_minutes"]
         seen_kcs.add(kc_id)
 
-    # Act 1: M0 Warmup (if foundation gaps exist)
-    for gap_kc in kst_state.m0_foundation_gaps[:1]:
+    # Act 1: M0 Warmup (if verified foundation gaps exist; prefer curated M0 anchors over raw external KPs)
+    ordered_m0_gaps = list(kst_state.m0_foundation_gaps)
+    if ordered_m0_gaps and resolved_subj != "general":
+        try:
+            from deeptutor.learning.stem_placement import get_m0_legal_anchor_kc_ids
+
+            curated_anchors = get_m0_legal_anchor_kc_ids(resolved_subj, registry=reg)
+            if curated_anchors:
+                rank_map = {aid: idx for idx, aid in enumerate(curated_anchors)}
+                ordered_m0_gaps.sort(key=lambda kid: (0 if kid in rank_map else 1, rank_map.get(kid, 9999)))
+        except Exception:
+            pass
+    for gap_kc in ordered_m0_gaps[:1]:
         if is_kp_folded(progress, gap_kc):
             continue
         q, roi = _roi_and_quadrant(gap_kc, default_quad="Q1_goldmine", default_roi=0.75)
