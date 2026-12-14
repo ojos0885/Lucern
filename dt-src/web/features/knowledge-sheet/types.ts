@@ -359,11 +359,15 @@ export interface KnowledgeSheetDeck {
   verificationSummary?: VerificationSummary;
 }
 
+export type KnowledgeSheetScopeMode = "full" | "pages" | "chapters" | "current_chapter";
+
 export interface KnowledgeSheetScope {
   subject_id?: SubjectId;
-  mode?: "full" | "pages" | "chapters";
+  mode?: KnowledgeSheetScopeMode;
   page_range?: [number, number] | null;
   toc_node_ids?: string[];
+  include_front_matter?: boolean;
+  current_locator?: number | null;
 }
 
 export interface ExtraSheetSource {
@@ -381,6 +385,8 @@ export interface StreamKnowledgeSheetRequest {
   enable_figures?: boolean;
   force_rebuild?: boolean;
   rebuild_deck_id?: string | null;
+  current_locator?: number | null;
+  resume_partial?: boolean;
 }
 
 export interface SnapshotMetaItem {
@@ -652,6 +658,8 @@ export interface SseFigureCandidatesEvent {
 
 export interface SseVerificationReportEvent {
   empty_branches?: number;
+  pending_branches?: number;
+  completed_branches?: number;
   provider_failures?: number;
   budget_exhausted?: number;
   katex_fixed_count: number;
@@ -675,6 +683,8 @@ export interface SseErrorEvent {
   recoverable: boolean;
   partial_deck_saved?: boolean;
   deck_id?: string;
+  pending_branches?: number;
+  completed_branches?: number;
 }
 
 export interface DesktopSheetPdfExportOptions {

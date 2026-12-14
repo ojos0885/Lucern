@@ -38,11 +38,20 @@ import {
   stageKnowledgeSheetCards,
   streamKnowledgeSheet,
 } from "@/features/knowledge-sheet/transport/knowledge-sheet-client";
+import {
+  classifyOutlineForScope,
+  findCurrentBodyChapter,
+  isFrontMatterTitle,
+} from "@/features/knowledge-sheet/scopeUtils";
 import type { KnowledgeSheetDeck } from "@/features/knowledge-sheet/types";
-import { ExamCheatsheetModal } from "@/components/learning/ExamCheatsheetModal";
+import {
+  ExamCheatsheetModal,
+  pickBestMaterialForCheatsheet,
+} from "@/components/learning/ExamCheatsheetModal";
 import { ReadingConceptMapModal } from "@/components/reading/ReadingConceptMapModal";
 import * as closedLoopApi from "@/lib/closed-loop-api";
 import * as readingApi from "@/lib/reading-api";
+import type { MaterialInfo, OutlineRow } from "@/lib/reading-api";
 import * as readingWorkspaceApi from "@/lib/reading-workspace-api";
 import { clearClientCache } from "@/lib/client-cache";
 
@@ -2335,5 +2344,419 @@ describe("Lucern v1.2.6 P0-2A / P0-2B / P0-2C / P0-6 Regression Guards", () => {
     expect(await screen.findByTestId("knowledge-sheet-workbench")).toBeInTheDocument();
     expect(bilinksSpy).not.toHaveBeenCalled();
     expect(conceptMapSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fixes, and P1-E subject matching", () => {
+  const LINALG_140P_OUTLINE: OutlineRow[] = [
+    { locator: 1, title: "前言", level: 1, synthesised: false },
+    { locator: 2, title: "致谢", level: 1, synthesised: false },
+    { locator: 3, title: "目录", level: 1, synthesised: false },
+    { locator: 4, title: "使用说明", level: 1, synthesised: false },
+    { locator: 5, title: "考研三卷种阅读路线", level: 2, synthesised: false },
+    { locator: 8, title: "符号表", level: 1, synthesised: false },
+    { locator: 11, title: "第一章 行列式", level: 1, synthesised: false },
+    { locator: 27, title: "第二章 矩阵及其运算", level: 1, synthesised: false },
+    { locator: 43, title: "第三章 矩阵的秩与线性方程组", level: 1, synthesised: false },
+    { locator: 59, title: "第四章 向量组的线性相关性", level: 1, synthesised: false },
+    { locator: 75, title: "第五章 相似矩阵与二次型", level: 1, synthesised: false },
+  ];
+
+  const makeMaterial = (
+    id: string,
+    title: string,
+    filename: string,
+    unitCount = 140,
+  ): MaterialInfo => ({
+    material_id: id,
+    filename,
+    unit: "page",
+    unit_count: unitCount,
+    mime: "application/pdf",
+    title,
+    byte_size: 4096,
+    char_count: 80000,
+    created_at: 1000,
+    has_raw_view: true,
+    render_mode: "pdf",
+    extractor: "pdfium",
+    annotation_count: 0,
+  });
+
+  it("classifies front-matter accurately and defaults reader entry to current body chapter (never Preface)", () => {
+    expect(isFrontMatterTitle("前言")).toBe(true);
+    expect(isFrontMatterTitle("考研三卷种阅读路线")).toBe(true);
+    expect(isFrontMatterTitle("符号表")).toBe(true);
+    expect(isFrontMatterTitle("Table of Contents")).toBe(true);
+    expect(isFrontMatterTitle("第一章 行列式")).toBe(false);
+    expect(isFrontMatterTitle("时间序列分析")).toBe(false);
+    expect(isFrontMatterTitle("符号积分")).toBe(false);
+
+    const classified = classifyOutlineForScope(LINALG_140P_OUTLINE, 140);
+    // Page 64 -> Chapter 4 (p.59-74)
+    const chAt64 = findCurrentBodyChapter(classified, 64);
+    expect(chAt64?.title).toBe("第四章 向量组的线性相关性");
+    expect(chAt64?.locator).toBe(59);
+    expect(chAt64?.endLocator).toBe(74);
+
+    // Page 3 (inside Preface) -> auto-focuses Chapter 1 (p.11-26), NEVER Preface
+    const chAt3 = findCurrentBodyChapter(classified, 3);
+    expect(chAt3?.title).toBe("第一章 行列式");
+    expect(chAt3?.locator).toBe(11);
+    expect(chAt3?.endLocator).toBe(26);
+  });
+
+  it("renders restrained scope selector with 4 modes and sends exact scope payloads to /stream", async () => {
+    const streamPayloads: Array<Record<string, unknown>> = [];
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/stream")) {
+        streamPayloads.push(JSON.parse(String(init?.body || "{}")));
+        return new Response(
+          `event: done\ndata: ${JSON.stringify({ deck_id: GOLDEN_DECK.deckId, ai_base_rev: 1 })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        );
+      }
+      if (url.includes(`/knowledge-sheets/${GOLDEN_DECK.deckId}`)) {
+        return new Response(JSON.stringify({ deck: GOLDEN_DECK, status: "ready", snapshots: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ items: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_11a191400001"
+        materialTitle="线性代数复习讲义"
+        currentLocator={64}
+        outline={LINALG_140P_OUTLINE}
+        unitCount={140}
+      />,
+    );
+
+    // Empty state defaults to current_chapter focusing Chapter 4
+    expect(await screen.findByTestId("ks-empty-scope-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("ks-scope-mode-current_chapter")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("ks-scope-current-chapter-hint")).toHaveTextContent("第四章 向量组的线性相关性");
+
+    // 1) Click Generate in default current_chapter mode
+    fireEvent.click(screen.getByTestId("ks-empty-generate-btn"));
+    await waitFor(() => expect(streamPayloads).toHaveLength(1));
+    expect(streamPayloads[0].current_locator).toBe(64);
+    expect(streamPayloads[0].scope).toMatchObject({
+      mode: "current_chapter",
+      current_locator: 64,
+      include_front_matter: false,
+    });
+
+    // Wait for deck load to settle so toolbar scope drawer can be opened
+    await waitFor(() => expect(screen.queryByTestId("ks-empty-scope-panel")).toBeNull());
+
+    // 2) Open toolbar scope selector -> switch to chapters multi-select (front-matter hidden by default)
+    fireEvent.click(screen.getByTestId("ks-scope-toggle-btn"));
+    expect(screen.getByTestId("ks-scope-panel")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("ks-scope-mode-chapters"));
+    const chapterList = screen.getByTestId("ks-scope-chapter-list");
+    expect(chapterList).toHaveTextContent("第一章 行列式");
+    expect(chapterList).not.toHaveTextContent("前言");
+    expect(chapterList).not.toHaveTextContent("符号表");
+
+    // Toggle include front-matter checkbox -> 前言 becomes selectable
+    fireEvent.click(screen.getByTestId("ks-scope-include-fm"));
+    expect(screen.getByTestId("ks-scope-chapter-list")).toHaveTextContent("前言");
+    fireEvent.click(screen.getByTestId("ks-scope-include-fm")); // uncheck again
+
+    // Select Chapter 1 (toc_7) in addition to default Chapter 4 (toc_10)
+    const ch1Checkbox = screen
+      .getByTestId("ks-scope-chapter-toc_7")
+      .querySelector('input[type="checkbox"]') as HTMLInputElement;
+    fireEvent.click(ch1Checkbox);
+    fireEvent.click(screen.getByTestId("ks-scope-apply-btn"));
+    await waitFor(() => expect(streamPayloads).toHaveLength(2));
+    expect(streamPayloads[1].scope).toMatchObject({
+      mode: "chapters",
+      include_front_matter: false,
+    });
+    expect(
+      ((streamPayloads[1].scope as Record<string, unknown>).toc_node_ids as string[]).includes("toc_7"),
+    ).toBe(true);
+
+    // 3) Switch to explicit page range [1, 8] -> sends mode: "pages", page_range: [1, 8], include_front_matter: true
+    fireEvent.click(screen.getByTestId("ks-scope-toggle-btn"));
+    fireEvent.click(screen.getByTestId("ks-scope-mode-pages"));
+    fireEvent.change(screen.getByTestId("ks-scope-page-start"), { target: { value: "1" } });
+    fireEvent.change(screen.getByTestId("ks-scope-page-end"), { target: { value: "8" } });
+    fireEvent.click(screen.getByTestId("ks-scope-apply-btn"));
+    await waitFor(() => expect(streamPayloads).toHaveLength(3));
+    expect(streamPayloads[2].scope).toMatchObject({
+      mode: "pages",
+      page_range: [1, 8],
+      include_front_matter: true,
+    });
+
+    // 4) Switch to full body -> sends mode: "full", include_front_matter: false
+    fireEvent.click(screen.getByTestId("ks-scope-toggle-btn"));
+    fireEvent.click(screen.getByTestId("ks-scope-mode-full"));
+    expect(screen.getByTestId("ks-scope-full-hint")).toHaveTextContent(/跳过/);
+    fireEvent.click(screen.getByTestId("ks-scope-apply-btn"));
+    await waitFor(() => expect(streamPayloads).toHaveLength(4));
+    expect(streamPayloads[3].scope).toMatchObject({
+      mode: "full",
+      include_front_matter: false,
+    });
+  });
+
+  it("shows '继续补全未完成分支' for partial decks (after timeout AND on reopen) and calls resume_partial=true", async () => {
+    const partialDeck: KnowledgeSheetDeck = {
+      ...GOLDEN_DECK,
+      deckId: "ksd_partial_resume_01",
+    };
+    const streamPayloads: Array<Record<string, unknown>> = [];
+    let deckNowReady = false;
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/stream")) {
+        const body = JSON.parse(String(init?.body || "{}"));
+        streamPayloads.push(body);
+        if (body.resume_partial) {
+          deckNowReady = true;
+          return new Response(
+            `event: done\ndata: ${JSON.stringify({ deck_id: partialDeck.deckId, ai_base_rev: 2 })}\n\n`,
+            { status: 200, headers: { "Content-Type": "text/event-stream" } },
+          );
+        }
+        return new Response(
+          `event: error\ndata: ${JSON.stringify({
+            code: "partial_generation",
+            message: "部分章节超时，已保存阶段性挂图。",
+            recoverable: true,
+            partial_deck_saved: true,
+            deck_id: partialDeck.deckId,
+            pending_branches: 3,
+            completed_branches: 1,
+          })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        );
+      }
+      if (url.includes(`/knowledge-sheets/${partialDeck.deckId}`)) {
+        return new Response(
+          JSON.stringify({
+            deck: partialDeck,
+            status: deckNowReady ? "ready" : "partial",
+            snapshots: [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/knowledge-sheets")) {
+        return new Response(
+          JSON.stringify({
+            items: [{ deck_id: partialDeck.deckId, status: deckNowReady ? "ready" : "partial" }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({ outline: [], unit_count: 140 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    // Reopen an already-saved partial deck -> status strip exposes resume button
+    render(<KnowledgeSheetWorkbench materialId="rm_11a191400001" />);
+    const resumeBtnOnReopen = await screen.findByTestId("ks-resume-partial-btn");
+    expect(resumeBtnOnReopen).toHaveTextContent("继续补全未完成分支");
+    expect(screen.getByTestId("ks-partial-status-badge")).toBeInTheDocument();
+
+    // Clicking resume sends resume_partial: true + rebuild_deck_id without force_rebuild
+    fireEvent.click(resumeBtnOnReopen);
+    await waitFor(() => expect(streamPayloads).toHaveLength(1));
+    expect(streamPayloads[0]).toMatchObject({
+      resume_partial: true,
+      force_rebuild: false,
+      rebuild_deck_id: "ksd_partial_resume_01",
+    });
+
+    // Once resumed deck returns status="ready", resume button disappears
+    await waitFor(() => expect(screen.queryByTestId("ks-resume-partial-btn")).toBeNull());
+
+    // Simulate a fresh partial_generation error -> error banner shows count-aware resume button
+    deckNowReady = false;
+    fireEvent.click(screen.getByTestId("ks-generate-btn"));
+    const resumeBtnInBanner = await screen.findByTestId("ks-resume-partial-btn");
+    expect(resumeBtnInBanner).toHaveTextContent("剩 3 支");
+  });
+
+  it("P1-E: ExamCheatsheetModal smartly defaults selectedMaterialId to matching subject textbook instead of most recently opened", async () => {
+    const materials: MaterialInfo[] = [
+      makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin_book_math.pdf", 220),
+      makeMaterial("rm_linalg", "线性代数复习讲义", "linalg_notes.pdf", 140),
+      makeMaterial("rm_calc", "高等数学复习讲义", "calculus_review.pdf", 303),
+    ];
+
+    // Pure matcher checks
+    expect(
+      pickBestMaterialForCheatsheet(materials, {
+        subjectId: "u_calc",
+        title: "高等数学考前急救单",
+      }),
+    ).toBe("rm_calc");
+    expect(
+      pickBestMaterialForCheatsheet(materials, {
+        courseFilter: "线性代数",
+        title: "考前急救单",
+      }),
+    ).toBe("rm_linalg");
+    expect(
+      pickBestMaterialForCheatsheet(materials, {
+        title: "机器学习考前速查",
+      }),
+    ).toBe("rm_pumpkin");
+    // Unrelated subject falls back to materials[0] (most recently opened)
+    expect(
+      pickBestMaterialForCheatsheet(materials, {
+        subjectId: "history",
+        title: "中国近代史考前急救单",
+      }),
+    ).toBe("rm_pumpkin");
+
+    // Full ExamCheatsheetModal integration check
+    vi.spyOn(closedLoopApi, "generateExamCheatsheet").mockResolvedValue({
+      title: "高等数学考前急救单",
+      markdown: "# 高数急救单",
+      subject_id: "u_calc",
+      habits_count: 1,
+      stubborn_count: 1,
+      illusions_count: 0,
+      weak_kps_count: 1,
+      priority_kps: [{ kp_id: "kp_limit", title: "泰勒展开", tier: "A" }],
+      redlines: [{ title: "等价无穷小替换前提", prescription: "仅限乘除因子使用", source: "subject_rule" }],
+    });
+    vi.spyOn(readingApi, "listMaterials").mockResolvedValue(materials);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 })),
+    );
+
+    render(<ExamCheatsheetModal open onClose={vi.fn()} pathId="path_calc" courseFilter="高等数学" />);
+    expect(await screen.findByTestId("exam-cheatsheet-content")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("cheatsheet-upgrade-knowledge-sheet-btn"));
+    const select = (await screen.findByTestId("ks-upgrade-material-select")) as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe("rm_calc"));
+  });
+
+  it("renders narrow depth-2 source anchor as compact single-line badge without text wrapping or mid-sentence truncation", () => {
+    const fullSentence =
+      "本章涵盖二次型化标准形与正定性判别，数学一还要求 n 维向量空间的基变换与坐标变换公式。";
+    const deckWithLongRootAndNarrowBranch: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_layout_fix_01",
+      title: "线性代数：第四章 向量组的线性相关性与向量空间基变换全景挂图",
+      subjectId: "u_linalg",
+      language: "zh",
+      sources: [{ materialId: "rm_11a191400001", role: "textbook", title: "线性代数复习讲义" }],
+      pages: [
+        {
+          pageId: "pg_layout_1",
+          pageOrder: 0,
+          title: "第四章 向量组的线性相关性与基变换全景挂图",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [59, 74],
+          nodes: [
+            {
+              id: "n_root",
+              parentId: null,
+              orderIndex: 0,
+              tier: "root",
+              zoomLevel: "L1",
+              title: "第四章 向量组的线性相关性与基变换全景挂图",
+            },
+            {
+              id: "n_pillar",
+              parentId: "n_root",
+              orderIndex: 0,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "线性表出与基变换",
+            },
+            {
+              id: "n_branch",
+              parentId: "n_pillar",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "向量空间基变换",
+              sourceAnchors: [
+                {
+                  materialId: "rm_11a191400001",
+                  locator: 3,
+                  quote: "向量空间基变换",
+                  groundingType: "verbatim_source",
+                  matchScore: 0.92,
+                },
+              ],
+            },
+            {
+              id: "n_leaf",
+              parentId: "n_branch",
+              orderIndex: 0,
+              tier: "corollary",
+              zoomLevel: "L1",
+              title: "数学一专项要求",
+              slots: {
+                features: [fullSentence],
+              },
+            },
+          ],
+          edges: [
+            { id: "e1", source: "n_root", target: "n_pillar", kind: "brace_child" },
+            { id: "e2", source: "n_pillar", target: "n_branch", kind: "brace_child" },
+            { id: "e3", source: "n_branch", target: "n_leaf", kind: "brace_child" },
+          ],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetPageRenderer
+        deck={deckWithLongRootAndNarrowBranch}
+        page={deckWithLongRootAndNarrowBranch.pages[0]}
+        pageIndex={0}
+        totalPages={1}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={vi.fn()}
+        materialId="rm_11a191400001"
+      />,
+    );
+
+    // Narrow depth-2 anchor chip must be compact single-line ("p.3") with full match status in aria-label
+    const compactChip = container.querySelector('[data-compact-chip="true"]') as HTMLElement | null;
+    expect(compactChip).not.toBeNull();
+    expect(compactChip?.textContent?.trim()).toBe("p.3");
+    expect(compactChip?.getAttribute("aria-label")).toContain("原文位置已匹配");
+
+    // Full sentence renders completely without mid-sentence truncation
+    expect(container.textContent).toContain(fullSentence);
+
+    // CSS guard: vertical title wraps cleanly (no clipping) and source chip stays single-line
+    const cssText = fs.readFileSync(
+      path.resolve(process.cwd(), "features/knowledge-sheet/knowledge-sheet.css"),
+      "utf8",
+    );
+    expect(cssText).toMatch(/\.ks-src-chip\s*\{[^}]*white-space:\s*nowrap/);
+    expect(cssText).toMatch(/\.ks-root-title-v\s*\{[^}]*white-space:\s*normal/);
   });
 });

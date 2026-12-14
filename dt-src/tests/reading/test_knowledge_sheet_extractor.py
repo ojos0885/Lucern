@@ -481,3 +481,229 @@ async def test_provider_budget_and_honest_terminal(tmp_path: Path, mode: str):
             assert report["provider_failures"] == 1
         if mode in {"quota", "cap", "deadline"}:
             assert report["budget_exhausted"] > 0
+
+
+def _seed_140p_linalg_with_frontmatter(tmp_path: Path) -> tuple[ReadingStore, Path, str]:
+    store = ReadingStore(tmp_path / "reading_140p")
+    mid = "11a1914000010001"
+    units: list[str] = []
+    for p in range(1, 141):
+        if p <= 10:
+            units.append(
+                f"第 {p} 页 前言与使用说明：本书面向考研数学一二三卷种阅读路线与常用符号表说明。"
+            )
+        else:
+            ch = min(8, ((p - 11) // 16) + 1)
+            units.append(
+                f"第 {p} 页 第{ch}章 线性代数核心定理：设矩阵 A 为 n 阶实对称矩阵，存在正交矩阵 Q 使得 "
+                f"$Q^T A Q = \\Lambda$。数学一还要求 n 维向量空间的基变换与坐标变换公式，以及过渡矩阵的可逆性证明。"
+            )
+
+    outline = [
+        OutlineEntry(locator=1, title="前言", level=1),
+        OutlineEntry(locator=2, title="致谢", level=1),
+        OutlineEntry(locator=3, title="目录", level=1),
+        OutlineEntry(locator=4, title="使用说明", level=1),
+        OutlineEntry(locator=5, title="考研三卷种阅读路线", level=2),
+        OutlineEntry(locator=6, title="数学一二三卷种差异", level=2),
+        OutlineEntry(locator=8, title="常用符号表与缩略语", level=1),
+        OutlineEntry(locator=10, title="版权页", level=1),
+        OutlineEntry(locator=11, title="第一章 行列式", level=1),
+        OutlineEntry(locator=14, title="1.1 行列式定义与性质", level=2),
+        OutlineEntry(locator=19, title="1.2 展开定理与克莱姆法则", level=2),
+        OutlineEntry(locator=27, title="第二章 矩阵及其运算", level=1),
+        OutlineEntry(locator=31, title="2.1 矩阵乘法与逆矩阵", level=2),
+        OutlineEntry(locator=38, title="2.2 初等变换与分块矩阵", level=2),
+        OutlineEntry(locator=43, title="第三章 矩阵的秩与线性方程组", level=1),
+        OutlineEntry(locator=48, title="3.1 矩阵的秩", level=2),
+        OutlineEntry(locator=54, title="3.2 齐次与非齐次方程组解的结构", level=2),
+        OutlineEntry(locator=59, title="第四章 向量组的线性相关性", level=1),
+        OutlineEntry(locator=64, title="4.1 线性表出与极大无关组", level=2),
+        OutlineEntry(locator=70, title="4.2 向量空间与基变换", level=2),
+        OutlineEntry(locator=75, title="第五章 相似矩阵与二次型", level=1),
+        OutlineEntry(locator=80, title="5.1 特征值与特征向量", level=2),
+        OutlineEntry(locator=86, title="5.2 实对称矩阵正交对角化", level=2),
+        OutlineEntry(locator=91, title="第六章 二次型与正定性", level=1),
+        OutlineEntry(locator=107, title="第七章 线性空间与线性变换", level=1),
+        OutlineEntry(locator=123, title="第八章 考前综合专题", level=1),
+    ]
+    store.ingest_units(
+        mid,
+        filename="线性代数复习讲义.pdf",
+        units=units,
+        unit="page",
+        title="线性代数复习讲义",
+        outline=outline,
+    )
+    db_path = tmp_path / "sessions_140p.db"
+    db_path.write_bytes(b"")
+    return store, db_path, mid
+
+
+def test_front_matter_classifier_skips_preface_and_preserves_body_headings() -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import is_front_matter_title
+
+    should_skip = [
+        "前言",
+        "再版前言",
+        "序",
+        "自序",
+        "译者序",
+        "致谢",
+        "目录",
+        "使用说明",
+        "考研三卷种阅读路线",
+        "符号表",
+        "常用符号说明",
+        "缩略语",
+        "版权页",
+        "Preface",
+        "Foreword",
+        "Acknowledgments",
+        "Table of Contents",
+        "List of Notation",
+        "How to Use This Book",
+    ]
+    for title in should_skip:
+        assert is_front_matter_title(title) is True, f"expected front-matter: {title}"
+
+    should_keep = [
+        "第一章 行列式",
+        "第二章 矩阵及其运算",
+        "时间序列分析",
+        "目录树与B+树索引",
+        "符号积分与有理函数积分",
+        "有序集合与偏序关系",
+        "Chapter 1 Linear Equations",
+        "1.2 Notation and Definitions",
+    ]
+    for title in should_keep:
+        assert is_front_matter_title(title) is False, f"false-positive front-matter: {title}"
+
+
+def test_140p_linalg_skips_frontmatter_and_auto_focuses_current_body_chapter(tmp_path: Path) -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _fallback_architect_plan,
+        _normalize_architect_plan,
+        run_stage0_precheck,
+    )
+
+    store, _, mid = _seed_140p_linalg_with_frontmatter(tmp_path)
+
+    # 1) Default full mode (no locator) skips all 8 front-matter entries (including nested L2 under 使用说明)
+    ctx_full = run_stage0_precheck(store, mid, scope={"mode": "full"}, eager_all_pages=False)
+    assert ctx_full.skipped_front_matter_count == 8
+    assert ctx_full.target_locators[0] == 11
+    assert ctx_full.target_locators[-1] == 140
+    assert all("前言" not in row["title"] and "符号表" not in row["title"] and "阅读路线" not in row["title"] for row in ctx_full.outline)
+
+    fb_full = _fallback_architect_plan(ctx_full, preferred_archetype="brace_taxonomy")
+    # Fallback must pack 3..5 branches/page (not explode into 12 front-matter pages)
+    assert len(fb_full["pages"]) <= 3
+    for pg in fb_full["pages"]:
+        assert pg["pageSpan"][0] >= 11
+        for br in pg["branches"]:
+            assert br["pageSpan"][0] >= 11
+            assert "前言" not in br["title"] and "符号" not in br["title"]
+
+    # 2) LLM architect hallucinating front-matter pages/branches gets stripped when include_front_matter=False
+    hallucinated = {
+        "pages": [
+            {
+                "pageId": "pg_fm",
+                "title": "前言与考研卷种阅读路线",
+                "pageSpan": [1, 10],
+                "branches": [
+                    {"branchId": "b_fm1", "title": "前言", "pageSpan": [1, 4], "subConcepts": ["背景"]},
+                    {"branchId": "b_fm2", "title": "符号表", "pageSpan": [8, 9], "subConcepts": ["记号"]},
+                ],
+            },
+            {
+                "pageId": "pg_ch1",
+                "title": "第一章 行列式",
+                "pageSpan": [11, 26],
+                "branches": [
+                    {"branchId": "b_c1", "title": "行列式定义", "pageSpan": [11, 18], "subConcepts": ["逆序数"]},
+                ],
+            },
+        ]
+    }
+    norm = _normalize_architect_plan(hallucinated, ctx_full, preferred_archetype="auto")
+    assert len(norm["pages"]) == 1
+    assert norm["pages"][0]["title"] == "第一章 行列式"
+    assert norm["pages"][0]["pageSpan"][0] >= 11
+
+    # 3) Large book (>30p) with current_locator=64 and implicit scope auto-focuses Chapter 4 (p.59..74)
+    ctx_loc64 = run_stage0_precheck(
+        store,
+        mid,
+        scope={"mode": "full"},
+        current_locator=64,
+        explicit_scope=False,
+        eager_all_pages=False,
+    )
+    assert ctx_loc64.resolved_scope.get("resolved_from") == "current_chapter"
+    assert (ctx_loc64.target_locators[0], ctx_loc64.target_locators[-1]) == (59, 74)
+    fb_ch4 = _fallback_architect_plan(ctx_loc64, preferred_archetype="auto")
+    assert len(fb_ch4["pages"]) == 1
+    assert fb_ch4["pages"][0]["pageSpan"] == [59, 74]
+    # Single-chapter fallback promotes L2 sections into branches
+    br_titles = [b["title"] for b in fb_ch4["pages"][0]["branches"]]
+    assert any("线性表出" in t for t in br_titles)
+    assert any("向量空间" in t for t in br_titles)
+
+    # 4) Large book (>30p) with current_locator=3 (on Preface!) auto-focuses Chapter 1 (p.11..26), never Preface
+    ctx_loc3 = run_stage0_precheck(
+        store,
+        mid,
+        scope={"mode": "full"},
+        current_locator=3,
+        explicit_scope=False,
+        eager_all_pages=False,
+    )
+    assert ctx_loc3.resolved_scope.get("resolved_from") == "current_chapter"
+    assert (ctx_loc3.target_locators[0], ctx_loc3.target_locators[-1]) == (11, 26)
+    assert any("第一章 行列式" in row["title"] for row in ctx_loc3.outline)
+
+    # 5) Explicit include_front_matter=True and explicit pages=[1, 10] allow front-matter override
+    ctx_with_fm = run_stage0_precheck(
+        store,
+        mid,
+        scope={"mode": "full", "include_front_matter": True},
+        explicit_scope=True,
+        eager_all_pages=False,
+    )
+    assert ctx_with_fm.skipped_front_matter_count == 0
+    assert (ctx_with_fm.target_locators[0], ctx_with_fm.target_locators[-1]) == (1, 140)
+    assert any(row["title"] == "前言" for row in ctx_with_fm.outline)
+
+    ctx_pages_fm = run_stage0_precheck(
+        store,
+        mid,
+        scope={"mode": "pages", "page_range": [1, 8]},
+        explicit_scope=True,
+        eager_all_pages=False,
+    )
+    assert ctx_pages_fm.include_front_matter is True
+    assert (ctx_pages_fm.target_locators[0], ctx_pages_fm.target_locators[-1]) == (1, 8)
+
+
+def test_safe_truncate_text_never_cuts_mid_sentence_or_splits_latex() -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import safe_truncate_text
+
+    # Reproduces the exact v1.2.6 screenshot bug ("数学一还要求 n")
+    sample = (
+        "本章涵盖二次型化标准形与正定性判别，数二要求配方法与正交变换法。"
+        "数学一还要求 n 维向量空间的基变换与坐标变换公式 $y = P^{-1}x$。"
+    )
+    truncated = safe_truncate_text(sample, 45)
+    assert truncated.endswith("。")
+    assert "数学一还要求 n" not in truncated
+    assert truncated.count("$") % 2 == 0
+
+    # LaTeX formula boundary must never leave an unclosed single '$'
+    math_sample = "关键性质：实对称矩阵必可正交对角化且满足 $Q^T A Q = \\Lambda$，不同特征值的特征向量正交。"
+    math_cut = safe_truncate_text(math_sample, 34)
+    assert math_cut.count("$") % 2 == 0
+    assert not math_cut.endswith("$")
+

@@ -987,3 +987,378 @@ def test_303_page_budget_halt_stops_remaining_pages_without_stub_bloat(reading_e
     assert "pg_p2" not in page_ids
     assert all(not (221 <= loc <= 239) for loc in pages_read)
 
+
+def _seed_140p_linalg_book_in_env(reading_env: dict[str, Any]) -> str:
+    store: ReadingStore = reading_env["store"]
+    mid = "11a19140a0010001"
+    units: list[str] = []
+    for p in range(1, 141):
+        if p <= 10:
+            units.append(f"第 {p} 页 前言与考研三卷种阅读路线说明，附常用符号表。")
+        else:
+            ch = min(8, ((p - 11) // 16) + 1)
+            units.append(
+                f"第 {p} 页 第{ch}章 线性代数核心定理：实对称矩阵正交对角化与向量空间基变换。"
+            )
+    outline = [
+        OutlineEntry(locator=1, title="前言", level=1),
+        OutlineEntry(locator=2, title="致谢", level=1),
+        OutlineEntry(locator=3, title="目录", level=1),
+        OutlineEntry(locator=4, title="使用说明", level=1),
+        OutlineEntry(locator=5, title="考研三卷种阅读路线", level=2),
+        OutlineEntry(locator=8, title="符号表", level=1),
+        OutlineEntry(locator=11, title="第一章 行列式", level=1),
+        OutlineEntry(locator=15, title="1.1 行列式性质", level=2),
+        OutlineEntry(locator=27, title="第二章 矩阵及其运算", level=1),
+        OutlineEntry(locator=43, title="第三章 矩阵的秩与方程组", level=1),
+        OutlineEntry(locator=59, title="第四章 向量组的线性相关性", level=1),
+        OutlineEntry(locator=64, title="4.1 极大线性无关组", level=2),
+        OutlineEntry(locator=75, title="第五章 相似矩阵与二次型", level=1),
+        OutlineEntry(locator=91, title="第六章 二次型与正定性", level=1),
+        OutlineEntry(locator=107, title="第七章 线性空间", level=1),
+        OutlineEntry(locator=123, title="第八章 综合专题", level=1),
+    ]
+    store.ingest_units(
+        mid,
+        filename="线性代数复习讲义.pdf",
+        units=units,
+        unit="page",
+        title="线性代数复习讲义",
+        outline=outline,
+    )
+    return mid
+
+
+def test_140p_api_stream_auto_focuses_current_body_chapter_and_supports_explicit_scopes(
+    reading_env, monkeypatch
+) -> None:
+    """140p book with front-matter focuses current body chapter on reader locator, never Preface."""
+    client: TestClient = reading_env["client"]
+    mid = _seed_140p_linalg_book_in_env(reading_env)
+
+    architect_prompts: list[str] = []
+
+    async def fake_arch(prompt: str, **kwargs) -> str:
+        architect_prompts.append(prompt)
+        return json.dumps(
+            {
+                "atlasSplit": False,
+                "pages": [
+                    {
+                        "pageId": "pg_focus",
+                        "title": "聚焦单章",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [1, 140],
+                        "branches": [
+                            {
+                                "branchId": "b_main",
+                                "title": "核心主干",
+                                "pageSpan": [1, 140],
+                                "subConcepts": ["线性相关性"],
+                            }
+                        ],
+                    }
+                ],
+            }
+        )
+
+    async def fake_stream(prompt: str, **kwargs):
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": "n_ch",
+                        "tier": "concept",
+                        "title": "核心结论",
+                        "sourceAnchors": [
+                            {
+                                "materialId": mid,
+                                "locator": 64,
+                                "quote": "线性代数核心定理",
+                                "groundingType": "verbatim_source",
+                            }
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", fake_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", fake_stream)
+
+    # Case 1: current_locator=64 without explicit scope -> focuses Chapter 4 (p.59..74)
+    resp1 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"current_locator": 64, "force_rebuild": True, "enable_figures": False},
+    )
+    assert resp1.status_code == 200
+    ev1 = _parse_sse_lines(resp1.text)
+    done1 = [e[1] for e in ev1 if e[0] == "done"][-1]
+    deck1 = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{done1['deck_id']}").json()["deck"]
+    assert deck1["pages"][0]["pageSpan"] == [59, 74]
+    assert "前言" not in architect_prompts[-1] and "符号表" not in architect_prompts[-1]
+
+    # Case 2: current_locator=3 (Preface!) without explicit scope -> auto-focuses Chapter 1 (p.11..26)
+    resp2 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"current_locator": 3, "force_rebuild": True, "enable_figures": False},
+    )
+    assert resp2.status_code == 200
+    ev2 = _parse_sse_lines(resp2.text)
+    done2 = [e[1] for e in ev2 if e[0] == "done"][-1]
+    deck2 = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{done2['deck_id']}").json()["deck"]
+    assert deck2["pages"][0]["pageSpan"] == [11, 26]
+
+    # Case 3: Explicit page_range=[1, 8] overrides front-matter skip
+    resp3 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={
+            "scope": {"mode": "pages", "page_range": [1, 8]},
+            "force_rebuild": True,
+            "enable_figures": False,
+        },
+    )
+    assert resp3.status_code == 200
+    ev3 = _parse_sse_lines(resp3.text)
+    done3 = [e[1] for e in ev3 if e[0] == "done"][-1]
+    deck3 = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{done3['deck_id']}").json()["deck"]
+    assert deck3["pages"][0]["pageSpan"] == [1, 8]
+
+
+def test_resume_partial_only_runs_pending_branches_preserves_overrides_and_clears_state(
+    reading_env, monkeypatch
+) -> None:
+    """Clicking '继续补全未完成分支' skips Stage 1 and completed branches, merges into same deck_id."""
+    from deeptutor.reading import knowledge_sheet as ks_store
+    from deeptutor.reading import knowledge_sheet_extractor as extractor
+
+    store: ReadingStore = reading_env["store"]
+    client: TestClient = reading_env["client"]
+    mid: str = reading_env["material_id"]
+
+    monkeypatch.setattr(extractor, "BRANCH_STAGE_TIMEOUT_SECONDS", 0.08)
+    monkeypatch.setattr(extractor, "CONSECUTIVE_BRANCH_TIMEOUT_LIMIT", 2)
+
+    arch_calls = 0
+    branch_calls: list[str] = []
+    phase = {"run": 1}
+
+    async def four_branch_arch(prompt: str, **kwargs) -> str:
+        nonlocal arch_calls
+        arch_calls += 1
+        return json.dumps(
+            {
+                "atlasSplit": False,
+                "pages": [
+                    {
+                        "pageId": "pg_resume",
+                        "title": "力学增量续补测试",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [1, 3],
+                        "branches": [
+                            {"branchId": "b1", "title": "已完成支一", "pageSpan": [1, 1], "subConcepts": ["匀速直线运动"]},
+                            {"branchId": "b2", "title": "待补全支二", "pageSpan": [2, 2], "subConcepts": ["匀变速直线运动"]},
+                            {"branchId": "b3", "title": "待补全支三", "pageSpan": [3, 3], "subConcepts": ["平抛运动"]},
+                            {"branchId": "b4", "title": "待补全支四", "pageSpan": [3, 3], "subConcepts": ["斜抛运动"]},
+                        ],
+                    }
+                ],
+            }
+        )
+
+    async def phased_stream(prompt: str, **kwargs):
+        if "已完成支一" in prompt:
+            branch_calls.append("b1")
+            node_id, title = "n_b1", "匀速直线运动"
+        elif "待补全支二" in prompt:
+            branch_calls.append("b2")
+            if phase["run"] == 1:
+                await asyncio.sleep(2.0)
+                yield "{}"
+                return
+            node_id, title = "n_b2", "匀变速直线运动"
+        elif "待补全支三" in prompt:
+            branch_calls.append("b3")
+            if phase["run"] == 1:
+                await asyncio.sleep(2.0)
+                yield "{}"
+                return
+            node_id, title = "n_b3", "平抛运动"
+        else:
+            branch_calls.append("b4")
+            if phase["run"] == 1:
+                await asyncio.sleep(2.0)
+                yield "{}"
+                return
+            node_id, title = "n_b4", "斜抛运动"
+
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": node_id,
+                        "tier": "concept",
+                        "title": title,
+                        "sourceAnchors": [
+                            {"materialId": mid, "locator": 1, "quote": "匀速直线运动", "groundingType": "verbatim_source"}
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", four_branch_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", phased_stream)
+
+    # Run 1: b1 finishes, b2 & b3 time out -> saves partial deck + partial_state.json
+    r1 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"force_rebuild": True, "enable_figures": False},
+    )
+    assert r1.status_code == 200
+    ev1 = _parse_sse_lines(r1.text)
+    err1 = [e[1] for e in ev1 if e[0] == "error"][-1]
+    assert err1["partial_deck_saved"] is True
+    assert err1["pending_branches"] == 3
+    assert err1["completed_branches"] == 1
+    deck_id = err1["deck_id"]
+    assert arch_calls == 1
+    assert "b1" in branch_calls
+
+    saved_state = ks_store.load_partial_resume_state(store, mid, deck_id, workspace_id="default")
+    assert saved_state is not None
+    assert "pg_resume:b1" in saved_state["completed_branches"]
+
+    # Apply a user manual edit on b1's persisted node before resuming
+    partial_loaded = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}").json()
+    assert partial_loaded["status"] == "partial"
+    b1_node = next(
+        n
+        for pg in partial_loaded["deck"]["pages"]
+        for n in pg["nodes"]
+        if n["title"] == "匀速直线运动"
+    )
+    b1_node_id = b1_node["id"]
+    patch_resp = client.patch(
+        f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}/overrides",
+        json={"nodes": {b1_node_id: {"customNote": "我的重要手写笔记"}}},
+    )
+    assert patch_resp.status_code == 200
+
+    # Run 2: resume_partial=True must NOT re-run Architect or b1!
+    phase["run"] = 2
+    branch_calls.clear()
+    r2 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"resume_partial": True, "rebuild_deck_id": deck_id, "enable_figures": False},
+    )
+    assert r2.status_code == 200
+    ev2 = _parse_sse_lines(r2.text)
+    ev2_names = [e[0] for e in ev2]
+    assert "done" in ev2_names
+    assert "error" not in ev2_names
+    assert arch_calls == 1  # Stage 1 Architect skipped completely!
+    assert "b1" not in branch_calls  # Completed branch b1 was NOT re-run!
+    assert set(branch_calls) == {"b2", "b3", "b4"}
+
+    done2 = [e[1] for e in ev2 if e[0] == "done"][-1]
+    assert done2["deck_id"] == deck_id
+
+    final_resp = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}").json()
+    assert final_resp["status"] == "ready"
+    all_node_titles = {n["title"] for pg in final_resp["deck"]["pages"] for n in pg["nodes"]}
+    assert {"匀速直线运动", "匀变速直线运动", "平抛运动", "斜抛运动"}.issubset(all_node_titles)
+    # User override on b1's node survived incremental resume!
+    assert final_resp["deck"]["userOverrides"]["nodes"][b1_node_id]["customNote"] == "我的重要手写笔记"
+    # partial_state.json cleaned up once status reached ready
+    assert ks_store.load_partial_resume_state(store, mid, deck_id, workspace_id="default") is None
+
+
+def test_resume_partial_legacy_fallback_without_partial_state_file(
+    reading_env, monkeypatch
+) -> None:
+    """Even if partial_state.json is missing (legacy partial deck), resume_partial completes missing branches."""
+    from deeptutor.reading import knowledge_sheet as ks_store
+    from deeptutor.reading import knowledge_sheet_extractor as extractor
+
+    store: ReadingStore = reading_env["store"]
+    client: TestClient = reading_env["client"]
+    mid: str = reading_env["material_id"]
+
+    monkeypatch.setattr(extractor, "BRANCH_STAGE_TIMEOUT_SECONDS", 0.08)
+    monkeypatch.setattr(extractor, "CONSECUTIVE_BRANCH_TIMEOUT_LIMIT", 2)
+
+    phase = {"run": 1}
+
+    async def three_branch_arch(prompt: str, **kwargs) -> str:
+        return json.dumps(
+            {
+                "atlasSplit": False,
+                "pages": [
+                    {
+                        "pageId": "pg_leg",
+                        "title": "旧版局部恢复",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [1, 3],
+                        "branches": [
+                            {"branchId": "b1", "title": "旧支一", "pageSpan": [1, 1], "subConcepts": ["匀速直线运动"]},
+                            {"branchId": "b2", "title": "旧支二", "pageSpan": [2, 2], "subConcepts": ["匀变速直线运动"]},
+                            {"branchId": "b3", "title": "旧支三", "pageSpan": [3, 3], "subConcepts": ["平抛运动"]},
+                        ],
+                    }
+                ],
+            }
+        )
+
+    async def stream_fn(prompt: str, **kwargs):
+        if phase["run"] == 1 and "旧支一" not in prompt:
+            await asyncio.sleep(2.0)
+            yield "{}"
+            return
+        nid = "n_leg_1" if "旧支一" in prompt else ("n_leg_2" if "旧支二" in prompt else "n_leg_3")
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": nid,
+                        "tier": "concept",
+                        "title": nid,
+                        "sourceAnchors": [
+                            {"materialId": mid, "locator": 1, "quote": "匀速直线运动", "groundingType": "verbatim_source"}
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", three_branch_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", stream_fn)
+
+    r1 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"force_rebuild": True, "enable_figures": False},
+    )
+    err1 = [e[1] for e in _parse_sse_lines(r1.text) if e[0] == "error"][-1]
+    deck_id = err1["deck_id"]
+    # Simulate legacy deck by deleting partial_state.json
+    ks_store.clear_partial_resume_state(store, mid, deck_id, workspace_id="default")
+    assert ks_store.load_partial_resume_state(store, mid, deck_id, workspace_id="default") is None
+
+    phase["run"] = 2
+    r2 = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"resume_partial": True, "rebuild_deck_id": deck_id, "enable_figures": False},
+    )
+    assert r2.status_code == 200
+    ev2_names = [e[0] for e in _parse_sse_lines(r2.text)]
+    assert "done" in ev2_names
+    final_resp = client.get(f"/api/reading/materials/{mid}/knowledge-sheets/{deck_id}").json()
+    assert final_resp["status"] == "ready"
+
+

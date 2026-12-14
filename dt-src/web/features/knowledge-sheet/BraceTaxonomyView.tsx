@@ -231,10 +231,13 @@ function ConceptBranch({
               <span>{concept.title}</span>
             </InlineEditableText>
             {anchorsOnFallback && !concept.formulas?.length ? (
-              <SourceAnchorChips
-                anchors={anchorsOnFallback}
-                onJumpToLocator={ctx.onJumpToLocator}
-              />
+              <div className="ks-concept-anchor-row">
+                <SourceAnchorChips
+                  compact
+                  anchors={anchorsOnFallback}
+                  onJumpToLocator={ctx.onJumpToLocator}
+                />
+              </div>
             ) : null}
           </div>
           {concept.subtitle ? (

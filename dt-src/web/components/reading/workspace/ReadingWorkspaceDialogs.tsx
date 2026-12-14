@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { OutlineRow } from "@/lib/reading-api";
 import type {
   OrganizedReadingNotes,
   ReadingConversation,
@@ -77,6 +78,8 @@ interface ReadingWorkspaceDialogsProps {
   activeMaterialId?: string | null;
   activeMaterialTitle?: string;
   currentLocator?: number;
+  outline?: OutlineRow[];
+  unitCount?: number;
   organizedNotes: OrganizedReadingNotes | null;
   conversations: ReadingConversation[];
   activeConversation: ReadingConversation | null;
@@ -107,6 +110,8 @@ export function ReadingWorkspaceDialogs({
   activeMaterialId,
   activeMaterialTitle,
   currentLocator = 1,
+  outline,
+  unitCount,
   organizedNotes,
   conversations,
   activeConversation,
@@ -121,6 +126,10 @@ export function ReadingWorkspaceDialogs({
   onJumpToSheetSource,
 }: ReadingWorkspaceDialogsProps) {
   const { t } = useTranslation();
+  const activeUnitCount =
+    unitCount ??
+    workspace.tabs.find((tab) => tab.material.material_id === activeMaterialId)?.material
+      .unit_count;
   return (
     <>
       {removeTarget && (
@@ -216,6 +225,8 @@ export function ReadingWorkspaceDialogs({
           materialId={activeMaterialId}
           materialTitle={activeMaterialTitle || workspace.title}
           currentLocator={currentLocator}
+          outline={outline}
+          unitCount={activeUnitCount}
           onJumpToLocator={(targetLocator, sourceId, bboxNorm) => {
             const targetTab = sourceId
               ? workspace.tabs.find((tab) => tab.material.material_id === sourceId)

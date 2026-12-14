@@ -474,6 +474,83 @@ def delete_deck(
     return True
 
 
+PARTIAL_STATE_FILENAME = "partial_state.json"
+
+
+def save_partial_resume_state(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    state: Mapping[str, Any],
+    *,
+    workspace_id: str | None = None,
+) -> None:
+    """Persist sidecar plan + completed branch cache for incremental partial-deck resume."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+        assert_sheet_access(meta)
+        deck_dir = _deck_dir(store, mid, did)
+        deck_dir.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(
+            deck_dir / PARTIAL_STATE_FILENAME,
+            json.dumps(dict(state), ensure_ascii=False, indent=2),
+        )
+
+
+def load_partial_resume_state(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    *,
+    workspace_id: str | None = None,
+) -> dict[str, Any] | None:
+    """Load sidecar partial resume state under workspace/material ACL isolation."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    meta = get_deck_index(store, did, workspace_id=ws_id)
+    if meta is None or meta.get("primary_material_id") != mid:
+        return None
+    assert_sheet_access(meta)
+    state_path = _deck_dir(store, mid, did) / PARTIAL_STATE_FILENAME
+    if not state_path.is_file():
+        return None
+    try:
+        parsed = json.loads(state_path.read_text(encoding="utf-8"))
+        return parsed if isinstance(parsed, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def clear_partial_resume_state(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    *,
+    workspace_id: str | None = None,
+) -> None:
+    """Remove sidecar partial resume state once a deck reaches 'ready'."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is not None:
+            if meta.get("primary_material_id") != mid:
+                return
+            assert_sheet_access(meta)
+        state_path = _deck_dir(store, mid, did) / PARTIAL_STATE_FILENAME
+        try:
+            state_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def _compute_metrics_for_pages(
     pages: Sequence[int],
     telemetry: Mapping[str, Any],

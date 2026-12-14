@@ -31,6 +31,7 @@ from deeptutor.reading.knowledge_sheet import (
     assert_sheet_access,
     KnowledgeSheetConflict,
     apply_overrides_patch,
+    clear_partial_resume_state,
     delete_deck,
     expand_branch_with_occ,
     find_reusable_deck,
@@ -38,15 +39,20 @@ from deeptutor.reading.knowledge_sheet import (
     list_material_decks,
     list_snapshots,
     load_hydrated_deck,
+    load_partial_resume_state,
     resolve_workspace_id,
     rollback_overrides_snapshot,
     save_deck,
+    save_partial_resume_state,
     validate_deck_id,
 )
 from deeptutor.reading.knowledge_sheet_extractor import (
+    build_legacy_resume_state,
     compute_scope_hash,
     extract_knowledge_sheet_deck,
     make_deck_id,
+    resolve_effective_scope,
+    run_stage0_precheck,
 )
 from deeptutor.reading.models import MaterialNotFound, ReadingError
 from deeptutor.reading.store import ReadingStore
@@ -70,13 +76,15 @@ class SheetWriteModel(BaseModel):
 
 
 class KnowledgeSheetScopeRequest(SheetWriteModel):
-    mode: Literal["full", "pages", "chapters"] = "full"
+    mode: Literal["full", "pages", "chapters", "current_chapter"] = "full"
     page_range: tuple[int, int] | None = None
     subject_id: Literal[
         "general", "j_math", "h_math", "u_calc", "u_linalg", "u_prob", "j_phys", "h_phys",
         "j_chem", "h_chem", "h_bio", "cs", "econ", "history", "law", "med",
     ] | None = None
     toc_node_ids: list[str] = Field(default_factory=list, max_length=64)
+    include_front_matter: bool = False
+    current_locator: int | None = Field(default=None, ge=1)
 
 
 class KnowledgeSheetExtraSourceRequest(SheetWriteModel):
@@ -102,6 +110,8 @@ class StreamKnowledgeSheetRequest(SheetWriteModel):
     enable_figures: bool = True
     force_rebuild: bool = False
     rebuild_deck_id: str | None = Field(default=None, max_length=64)
+    current_locator: int | None = Field(default=None, ge=1)
+    resume_partial: bool = False
 
 
 class FigureCandidateInput(SheetWriteModel):
@@ -296,6 +306,10 @@ async def _run_flight(
     workspace_id: str,
     scope_hash: str,
     payload: StreamKnowledgeSheetRequest,
+    explicit_scope: bool = False,
+    current_locator: int | None = None,
+    resume_state: dict[str, Any] | None = None,
+    legacy_resume_deck: dict[str, Any] | None = None,
 ) -> None:
     started = time.perf_counter()
     partial_saved = False
@@ -303,6 +317,29 @@ async def _run_flight(
         async def _on_event(ev: str, data: dict[str, Any]) -> None:
             await flight.publish(ev, data)
 
+        effective_resume_state = resume_state
+        if payload.resume_partial and effective_resume_state is None and legacy_resume_deck is not None:
+            try:
+                legacy_stage0 = await asyncio.to_thread(
+                    run_stage0_precheck,
+                    store,
+                    material_id,
+                    scope=payload.scope.model_dump(),
+                    language=payload.language,
+                    extra_sources=[s.model_dump() for s in payload.extra_sources],
+                    eager_all_pages=False,
+                    current_locator=current_locator,
+                    explicit_scope=explicit_scope,
+                )
+                effective_resume_state = build_legacy_resume_state(
+                    legacy_resume_deck,
+                    legacy_stage0,
+                    preferred_archetype=payload.preferred_archetype,
+                )
+            except Exception:
+                effective_resume_state = None
+
+        partial_state_out: dict[str, Any] = {}
         deck, _report, token_usage, status = await extract_knowledge_sheet_deck(
             store,
             material_id,
@@ -317,6 +354,10 @@ async def _run_flight(
             enable_figures=payload.enable_figures,
             on_event=_on_event,
             cancel_event=flight.cancel_event,
+            current_locator=current_locator,
+            explicit_scope=explicit_scope,
+            resume_state=effective_resume_state,
+            partial_state_out=partial_state_out,
         )
 
         if status == "error":
@@ -359,20 +400,39 @@ async def _run_flight(
             )
             if status == "partial":
                 partial_saved = True
+                if partial_state_out:
+                    await asyncio.to_thread(
+                        save_partial_resume_state,
+                        store,
+                        material_id,
+                        meta["deck_id"],
+                        partial_state_out,
+                        workspace_id=workspace_id,
+                    )
                 if not flight.cancel_event.is_set():
                     zh = str(payload.language or "zh").lower().startswith("zh")
+                    report_dict = _report if isinstance(_report, dict) else {}
                     await flight.publish("error", {
                         "code": "partial_generation",
                         "recoverable": True,
                         "message": (
-                            "部分分支生成超时或失败，已自动保存可用的阶段草稿，可先查看或重新生成。"
+                            "部分分支生成超时或失败，已自动保存可用的阶段草稿，可先查看或点击「继续补全未完成分支」。"
                             if zh
-                            else "Some branches timed out or failed. A usable partial draft has been saved for review."
+                            else "Some branches timed out or failed. A usable partial draft has been saved — review it or resume missing branches."
                         ),
                         "partial_deck_saved": True,
                         "deck_id": meta["deck_id"],
+                        "pending_branches": int(report_dict.get("pending_branches") or 0),
+                        "completed_branches": int(report_dict.get("completed_branches") or 0),
                     })
             else:
+                await asyncio.to_thread(
+                    clear_partial_resume_state,
+                    store,
+                    material_id,
+                    meta["deck_id"],
+                    workspace_id=workspace_id,
+                )
                 etag_raw = f"{meta['deck_id']}:{meta['active_ai_rev']}:{meta['material_revision']}"
                 etag = hashlib.sha1(etag_raw.encode("utf-8")).hexdigest()[:16]
                 elapsed_ms = int((time.perf_counter() - started) * 1000)
@@ -443,23 +503,47 @@ async def stream_knowledge_sheet_endpoint(
         store = _store()
         mid = store._validate_id(material_id)
         manifest = await asyncio.to_thread(store.manifest, mid)
+        raw_outline = await asyncio.to_thread(store.outline, mid)
         _parse_exam_target(payload.exam_date)
         workspace_id = resolve_workspace_id()
         db_path = _db_path()
     except Exception as exc:
         raise _map_error(exc) from exc
 
-    scope_hash = compute_scope_hash(
+    scope_fields = payload.scope.model_fields_set if "scope" in payload.model_fields_set else set()
+    explicit_scope = bool(
+        {"mode", "page_range", "toc_node_ids", "include_front_matter"} & scope_fields
+    )
+    effective_locator = (
+        payload.scope.current_locator
+        if payload.scope.current_locator is not None
+        else payload.current_locator
+    )
+    _, canonical_scope, _, _ = resolve_effective_scope(
+        max(1, int(manifest.unit_count or 1)),
+        raw_outline,
         payload.scope.model_dump(),
+        current_locator=effective_locator,
+        explicit_scope=explicit_scope,
+    )
+    scope_hash = compute_scope_hash(
+        canonical_scope,
         aspect_target=payload.aspect_target,
         preferred_archetype=payload.preferred_archetype,
         language=payload.language,
         extra_sources=[s.model_dump() for s in payload.extra_sources],
     )
-    flight_key = (current_account_id(), workspace_id, mid, scope_hash, payload.rebuild_deck_id or "")
+    flight_key = (
+        current_account_id(),
+        workspace_id,
+        mid,
+        scope_hash,
+        payload.rebuild_deck_id or "",
+        "resume" if payload.resume_partial else "",
+    )
 
-    # Check reusable cached deck when force_rebuild=False and no active flight
-    if not payload.force_rebuild and not (x_idempotency_key or "").strip():
+    # Check reusable cached deck when force_rebuild=False, resume_partial=False, and no active flight
+    if not payload.force_rebuild and not payload.resume_partial and not (x_idempotency_key or "").strip():
         async with _INFLIGHT_LOCK:
             active = _INFLIGHT.get(flight_key)
         if active is None:
@@ -544,8 +628,10 @@ async def stream_knowledge_sheet_endpoint(
                 except Exception:
                     pass
 
-    # Resolve target deck_id when force_rebuild=True so user_overrides.json is preserved
+    # Resolve target deck_id when force_rebuild=True or resume_partial=True so user_overrides.json is preserved
     rebuild_target_id: str | None = None
+    resume_state: dict[str, Any] | None = None
+    legacy_resume_deck: dict[str, Any] | None = None
     if payload.rebuild_deck_id:
         try:
             rebuild_did = validate_deck_id(payload.rebuild_deck_id)
@@ -556,8 +642,50 @@ async def stream_knowledge_sheet_endpoint(
                 raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
             assert_sheet_access(existing_meta)
             rebuild_target_id = rebuild_did
+            if payload.resume_partial:
+                if existing_meta.get("scope_hash"):
+                    scope_hash = str(existing_meta["scope_hash"])
+                resume_state = await asyncio.to_thread(
+                    load_partial_resume_state, store, mid, rebuild_did, workspace_id=workspace_id
+                )
+                if resume_state is None:
+                    loaded_deck, _, _, _, _ = await asyncio.to_thread(
+                        load_hydrated_deck,
+                        store,
+                        db_path,
+                        mid,
+                        rebuild_did,
+                        workspace_id=workspace_id,
+                    )
+                    legacy_resume_deck = loaded_deck
         except Exception as exc:
             raise _map_error(exc) from exc
+    elif payload.resume_partial:
+        try:
+            prior_decks = await asyncio.to_thread(
+                list_material_decks, store, mid, workspace_id=workspace_id, limit=20
+            )
+            for pm in prior_decks:
+                if pm.get("status") == "partial" and pm.get("deck_id"):
+                    rebuild_target_id = str(pm["deck_id"])
+                    if pm.get("scope_hash"):
+                        scope_hash = str(pm["scope_hash"])
+                    resume_state = await asyncio.to_thread(
+                        load_partial_resume_state, store, mid, rebuild_target_id, workspace_id=workspace_id
+                    )
+                    if resume_state is None:
+                        loaded_deck, _, _, _, _ = await asyncio.to_thread(
+                            load_hydrated_deck,
+                            store,
+                            db_path,
+                            mid,
+                            rebuild_target_id,
+                            workspace_id=workspace_id,
+                        )
+                        legacy_resume_deck = loaded_deck
+                    break
+        except Exception:
+            rebuild_target_id = None
     elif payload.force_rebuild:
         try:
             prior_decks = await asyncio.to_thread(
@@ -589,6 +717,10 @@ async def stream_knowledge_sheet_endpoint(
                     workspace_id=workspace_id,
                     scope_hash=scope_hash,
                     payload=payload,
+                    explicit_scope=explicit_scope,
+                    current_locator=effective_locator,
+                    resume_state=resume_state,
+                    legacy_resume_deck=legacy_resume_deck,
                 )
             )
         else:
