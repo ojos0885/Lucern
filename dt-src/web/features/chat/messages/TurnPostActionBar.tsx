@@ -2,8 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { BookOpen, Compass, Lightbulb, Scale, Sparkles } from "lucide-react";
+import { BookOpen, Compass, GitBranch, Lightbulb, Scale, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type {
+  StepBranchAnchor,
+  StepBranchDrawerProps,
+} from "@/components/learning/StepBranchDrawer";
 import type {
   PedagogyTurnClientConfig,
   TurnPedagogyMeta,
@@ -23,6 +27,61 @@ const PaceSuggestUpdateAlert = dynamic(
     ),
   { ssr: false },
 );
+
+const StepBranchDrawer = dynamic(
+  () =>
+    import("@/components/learning/StepBranchDrawer").then(
+      (m) => m.StepBranchDrawer,
+    ),
+  { ssr: false },
+);
+
+const STEP_BRANCH_COPY = {
+  zh: {
+    groupAria: "推导步骤支线追问",
+    triggerLabel: "按步追问",
+    triggerHint: "选定某一步或某条等式开侧边支线，不污染主对话",
+  },
+  en: {
+    groupAria: "Step-level branch side question",
+    triggerLabel: "Branch a step",
+    triggerHint: "Ask about one derivation step in a local side drawer",
+  },
+} as const;
+
+const DERIVATION_STEP_LINE_RE =
+  /^\s*(?:第\s*[1-9]\d?\s*步|Step\s*[1-9]\d?|[1-9]\d?(?:\.(?!\d)\s+|[、)）]\s*)|[（(][1-9]\d?[)）]|[①②③④⑤⑥])\s*[:：\-—]?\s*\S/i;
+const DERIVATION_DISPLAY_MATH_RE = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]/;
+const DERIVATION_INLINE_MATH_RE =
+  /(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$|\\\(([\s\S]+?)\\\)/g;
+const DERIVATION_OP_RE = /(?:=|\\Rightarrow|\\implies|\\to|\\le|\\ge)/;
+
+function hasStepBranchableDerivation(text: string): boolean {
+  const clean = text.trim();
+  if (!clean) return false;
+  if (DERIVATION_DISPLAY_MATH_RE.test(clean)) return true;
+  DERIVATION_INLINE_MATH_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = DERIVATION_INLINE_MATH_RE.exec(clean)) !== null) {
+    const inner = (match[1] ?? match[2] ?? "").trim();
+    if (
+      !inner ||
+      /^\d+(?:\.\d+)?\s*[,，.]/.test(inner) ||
+      /[\u4e00-\u9fff]{3,}/.test(inner)
+    ) {
+      continue;
+    }
+    if (DERIVATION_OP_RE.test(inner)) return true;
+  }
+  let stepLines = 0;
+  for (const line of clean.split(/\r?\n/)) {
+    if (DERIVATION_STEP_LINE_RE.test(line)) {
+      stepLines += 1;
+      if (stepLines >= 2) return true;
+    }
+  }
+  return false;
+}
 
 export type ExplanationMove =
   | "plain_analogy"
@@ -58,6 +117,9 @@ export interface TurnPostActionBarProps {
   onSendFollowup?: (prompt: string) => void;
   onPedagogyAction?: (action: TurnPedagogyActionPayload) => void;
   onPrefillComposer?: (text: string) => void;
+  stepBranchAnchors?: readonly StepBranchAnchor[];
+  stepScaffoldSessionId?: string | null;
+  onSubmitStepBranch?: StepBranchDrawerProps["onSubmitBranch"];
 }
 
 const MIN_SUBSTANTIVE_LENGTH = 120;
@@ -78,6 +140,7 @@ export function TurnPostActionBar({
   materialTitle,
   materialKind,
   locator,
+  language,
   capability,
   isLastAssistant = false,
   compactActions = false,
@@ -87,8 +150,12 @@ export function TurnPostActionBar({
   onSendFollowup,
   onPedagogyAction,
   onPrefillComposer,
+  stepBranchAnchors,
+  stepScaffoldSessionId,
+  onSubmitStepBranch,
 }: TurnPostActionBarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [branchOpen, setBranchOpen] = useState(false);
   const cleanAnswer = (assistantAnswer || "").trim();
   const proseAnswer = useMemo(
     () => stripMicrocardFences(cleanAnswer),
@@ -113,6 +180,12 @@ export function TurnPostActionBar({
     setPrevOfferKey(offerKey);
     setOfferDismissed(false);
   }
+  const branchTurnKey = turnId ?? "";
+  const [prevBranchTurnKey, setPrevBranchTurnKey] = useState(branchTurnKey);
+  if (prevBranchTurnKey !== branchTurnKey) {
+    setPrevBranchTurnKey(branchTurnKey);
+    setBranchOpen(false);
+  }
 
   // Yield completely when interactive cards or choice bars already own the turn's next action.
   if (hasInlineCards || hasInteractiveChoices || capability === "quiz") {
@@ -131,6 +204,77 @@ export function TurnPostActionBar({
   };
 
   const hasActionHandler = Boolean(onPedagogyAction || onSendFollowup);
+  const branchLang: "zh" | "en" = (language || i18n.language || "zh")
+    .toLowerCase()
+    .startsWith("en")
+    ? "en"
+    : "zh";
+  const branchCopy = STEP_BRANCH_COPY[branchLang];
+
+  const showStepBranchEntry =
+    isLastAssistant &&
+    !compactActions &&
+    !hasMasteryQuestion &&
+    capability !== "mastery_path" &&
+    capability !== "video_lesson" &&
+    turnPedagogyMeta?.stage !== "feynman_invite" &&
+    turnPedagogyMeta?.one_bite_has_more !== true &&
+    ((stepBranchAnchors != null && stepBranchAnchors.length > 0) ||
+      hasStepBranchableDerivation(proseAnswer));
+
+  const renderStepBranchEntry = (hasSiblingBar: boolean) => {
+    if (!showStepBranchEntry) return null;
+    return (
+      <>
+        <div
+          data-study-actions=""
+          data-testid="step-branch-entry-bar"
+          role="group"
+          aria-label={branchCopy.groupAria}
+          className={
+            hasSiblingBar
+              ? "mt-1.5 flex flex-wrap items-center gap-1.5"
+              : "mt-2.5 flex flex-wrap items-center gap-1.5"
+          }
+        >
+          <Tooltip
+            label={branchCopy.triggerLabel}
+            description={branchCopy.triggerHint}
+            side="top"
+          >
+            <button
+              type="button"
+              data-testid="step-branch-trigger"
+              aria-expanded={branchOpen}
+              onClick={() => setBranchOpen(true)}
+              className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <GitBranch
+                size={12.5}
+                aria-hidden="true"
+                className="shrink-0 text-[var(--primary)]"
+              />
+              <span className="break-words">{branchCopy.triggerLabel}</span>
+            </button>
+          </Tooltip>
+        </div>
+        {branchOpen ? (
+          <StepBranchDrawer
+            open={branchOpen}
+            onClose={() => setBranchOpen(false)}
+            sourceText={proseAnswer}
+            anchors={stepBranchAnchors}
+            parentSessionId={sessionId}
+            materialId={materialId}
+            locator={locator && locator > 0 ? locator : undefined}
+            stepScaffoldSessionId={stepScaffoldSessionId}
+            language={branchLang}
+            onSubmitBranch={onSubmitStepBranch}
+          />
+        ) : null}
+      </>
+    );
+  };
 
   const showAdaptiveCapsules =
     isLastAssistant &&
@@ -404,7 +548,7 @@ export function TurnPostActionBar({
 
     const showMainBar = showMicroCheck || showPaceControls;
 
-    if (!showMainBar && !showRefinementChips && !showAdaptiveCapsules) {
+    if (!showMainBar && !showRefinementChips && !showAdaptiveCapsules && !showStepBranchEntry) {
       return null;
     }
 
@@ -548,6 +692,9 @@ export function TurnPostActionBar({
         ) : null}
         {renderRefinementBar(showMainBar)}
         {renderAdaptiveCapsules(showMainBar)}
+        {renderStepBranchEntry(
+          showMainBar || showRefinementChips || showAdaptiveCapsules,
+        )}
       </>
     );
   }
@@ -568,7 +715,7 @@ export function TurnPostActionBar({
 
   const showMainBar = showMicroCheck || showFollowupPills;
 
-  if (!showMainBar && !showRefinementChips && !showAdaptiveCapsules) {
+  if (!showMainBar && !showRefinementChips && !showAdaptiveCapsules && !showStepBranchEntry) {
     return null;
   }
 
@@ -641,6 +788,9 @@ export function TurnPostActionBar({
       ) : null}
       {renderRefinementBar(showMainBar)}
       {renderAdaptiveCapsules(showMainBar)}
+      {renderStepBranchEntry(
+        showMainBar || showRefinementChips || showAdaptiveCapsules,
+      )}
     </>
   );
 }
