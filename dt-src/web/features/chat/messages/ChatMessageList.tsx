@@ -902,6 +902,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   masterySkips,
   masteryAnswerRejections,
   onPeekCitation,
+  onJumpToCitation,
   onStrictRetry,
   turnPedagogyMeta,
   isLeakFolded = false,
@@ -938,6 +939,11 @@ export const AssistantMessage = memo(function AssistantMessage({
     citation: Citation,
     openFullReader: (targetPage?: number) => Promise<void>,
   ) => void;
+  onJumpToCitation?: (
+    citation: Citation,
+    targetPage: number,
+    options?: { compare?: boolean },
+  ) => boolean | Promise<boolean>;
   onStrictRetry?: () => void;
   /**
    * Submit a reply for a turn that is paused on ``ask_user``. Wired
@@ -1580,6 +1586,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         messageId={msg.id}
         isStreaming={isStreaming}
         onPeekCitation={onPeekCitation}
+        onJumpToCitation={onJumpToCitation}
       />
       {(() => {
         let correction: {
@@ -2445,6 +2452,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   defaultLocator,
   onPrefillInput,
   onPeekCitation,
+  onJumpToCitation,
   onPedagogyAction,
 }: {
   messages: ChatMessageItem[];
@@ -2474,6 +2482,12 @@ export const ChatMessageList = memo(function ChatMessageList({
     citation: Citation,
     openFullReader: (targetPage?: number) => Promise<void>,
   ) => void;
+  /** Optional in-place citation jump handler (passed by ReadingCompanion). */
+  onJumpToCitation?: (
+    citation: Citation,
+    targetPage: number,
+    options?: { compare?: boolean },
+  ) => boolean | Promise<boolean>;
   onOpenConsultation?: (events: StreamEvent[]) => void;
   onDeleteTurn?: (messageId: number) => void;
   onDiscardFailedSubmission?: (messageId: number) => boolean | Promise<boolean>;
@@ -3164,6 +3178,7 @@ export const ChatMessageList = memo(function ChatMessageList({
                 masterySkips={masterySkips}
                 masteryAnswerRejections={masteryAnswerRejections}
                 onPeekCitation={onPeekCitation}
+                onJumpToCitation={onJumpToCitation}
                 onStrictRetry={
                   isLastAssistant && !isStreaming && !isActiveAssistant
                     ? () => onRegenerateMessage({ strictAnswerReview: true })

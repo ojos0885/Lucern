@@ -35,6 +35,7 @@ import {
   PanelRight,
   X,
 } from "lucide-react";
+import type { JumpToCitationHandler } from "./useCitationNavigation";
 import type { BriefSession } from "./brief-session";
 import { memo, useId, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -205,6 +206,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   scopePageRange,
   head,
   onJumpToLocator,
+  onJumpToCitation,
   onAddMaterial,
 }: {
   docked?: boolean;
@@ -231,6 +233,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   /** The sheet's own header, with the companion's controls. */
   head?: React.ReactNode;
   onJumpToLocator?: (locator: number) => void;
+  onJumpToCitation?: JumpToCitationHandler;
   onAddMaterial?: () => void;
 }) {
   const { t } = useTranslation();
@@ -905,6 +908,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                 materialKind={material?.material_kind === "paper" ? "paper" : "general"}
                 defaultLocator={selection?.locator || activeLocator || 0}
                 onPrefillInput={(text) => prefillInputRef.current?.(text)}
+                onJumpToCitation={onJumpToCitation}
                 onPedagogyAction={(action) => {
                   if (!action.prompt.trim() || state.isStreaming) return;
                   const scopeKind = readSearchScope();

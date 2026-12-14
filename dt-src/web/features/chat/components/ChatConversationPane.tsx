@@ -100,6 +100,7 @@ export function ChatConversationPane({
           {children}
           <div
             ref={messagesEndRef}
+            data-chat-scroll-end="true"
             className="h-px w-full shrink-0"
           />
         </div>

@@ -2251,14 +2251,53 @@ async def search_single_material(
             "unit_count": 0,
             "hits": [],
         }
-    needle_low = needle.lower()
     store = _store()
 
     def _scan() -> dict[str, Any]:
+        from deeptutor.reading.fts_index import bilingual_stem_fallback_queries
+
         manifest = store.manifest(material_id)
         hits: list[dict[str, Any]] = []
         total_hits = 0
         empty_pages = 0
+        cached_units: list[tuple[int, str]] = []
+
+        def _collect_matches(
+            units: list[tuple[int, str]],
+            term: str,
+            seen_positions: set[tuple[int, int]],
+        ) -> None:
+            nonlocal total_hits
+            term_low = term.lower()
+            term_len = len(term)
+            for loc, text_str in units:
+                low = text_str.lower()
+                pos = 0
+                page_match_idx = 0
+                while True:
+                    idx = low.find(term_low, pos)
+                    if idx < 0:
+                        break
+                    key = (loc, idx)
+                    if key not in seen_positions:
+                        seen_positions.add(key)
+                        total_hits += 1
+                        if len(hits) < limit:
+                            start = max(0, idx - 32)
+                            end = min(len(text_str), idx + term_len + 64)
+                            snippet = " ".join(text_str[start:end].split())
+                            hits.append(
+                                {
+                                    "locator": loc,
+                                    "match_index": page_match_idx,
+                                    "match_text": text_str[idx : idx + term_len],
+                                    "snippet": snippet,
+                                }
+                            )
+                    page_match_idx += 1
+                    pos = idx + max(1, term_len)
+
+        seen_positions: set[tuple[int, int]] = set()
         for locator, unit_text in store.iter_units(material_id):
             text_str = str(unit_text or "")
             non_space = "".join(text_str.split())
@@ -2266,28 +2305,14 @@ async def search_single_material(
                 empty_pages += 1
             if not text_str:
                 continue
-            low = text_str.lower()
-            pos = 0
-            page_match_idx = 0
-            while True:
-                idx = low.find(needle_low, pos)
-                if idx < 0:
+            cached_units.append((int(locator), text_str))
+
+        _collect_matches(cached_units, needle, seen_positions)
+        if total_hits == 0:
+            for alt_needle in bilingual_stem_fallback_queries(needle):
+                _collect_matches(cached_units, alt_needle, seen_positions)
+                if total_hits > 0:
                     break
-                total_hits += 1
-                if len(hits) < limit:
-                    start = max(0, idx - 32)
-                    end = min(len(text_str), idx + len(needle) + 64)
-                    snippet = " ".join(text_str[start:end].split())
-                    hits.append(
-                        {
-                            "locator": int(locator),
-                            "match_index": page_match_idx,
-                            "match_text": text_str[idx : idx + len(needle)],
-                            "snippet": snippet,
-                        }
-                    )
-                page_match_idx += 1
-                pos = idx + max(1, len(needle))
         return {
             "query": needle,
             "total_hits": total_hits,

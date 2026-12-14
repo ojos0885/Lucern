@@ -227,10 +227,10 @@ export function ChapterYearHeatmapMatrix({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[12.5px]">
+          <table className="w-full table-fixed border-collapse text-left text-[12px]">
             <thead>
               <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--muted-foreground)]">
-                <th className="min-w-[168px] py-2 pr-3 font-medium">
+                <th className="w-[34%] min-w-[112px] py-2 pr-2 font-medium">
                   {t("examHeatmap.matrix.chapterCol", {
                     defaultValue: "Chapter",
                   })}
@@ -238,12 +238,12 @@ export function ChapterYearHeatmapMatrix({
                 {years.map((year) => (
                   <th
                     key={year}
-                    className="min-w-[52px] px-1 py-2 text-center font-medium tabular-nums"
+                    className="w-[44px] px-0.5 py-2 text-center font-medium tabular-nums"
                   >
                     {year}
                   </th>
                 ))}
-                <th className="min-w-[68px] py-2 pl-2 text-right font-medium tabular-nums">
+                <th className="w-[54px] whitespace-nowrap py-2 pl-1.5 text-right font-medium tabular-nums">
                   {totalColHeader}
                 </th>
               </tr>
@@ -265,37 +265,39 @@ export function ChapterYearHeatmapMatrix({
                         : undefined
                     }
                   >
-                    <td className="py-1.5 pr-3 align-middle">
-                      <button
-                        type="button"
-                        data-testid={`heatmap-unit-row-${row.unitId}`}
-                        aria-pressed={isUnitActive}
-                        aria-label={t("examHeatmap.matrix.unitRowAria", {
-                          unit: row.unitName,
-                          mastery: row.avgMasteryPct,
-                          defaultValue:
-                            "Filter by {{unit}}, average mastery {{mastery}}%",
-                        })}
-                        onClick={() => onSelectUnit(row.unitId)}
-                        className={`group flex w-full flex-col gap-1 rounded-[var(--dt-radius-sm)] px-1.5 py-1 text-left transition-[transform,background-color] active:scale-[0.98] ${
-                          isUnitActive
-                            ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
-                            : "text-[var(--foreground)] hover:bg-[var(--card)]"
-                        }`}
-                      >
-                        <span className="line-clamp-1 text-[12.5px] font-medium leading-4">
-                          {row.unitName}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="block h-[3px] w-full overflow-hidden rounded-full bg-[var(--muted)]"
+                    <td className="py-1.5 pr-2 align-middle">
+                      <Tooltip label={row.unitName} className="block w-full">
+                        <button
+                          type="button"
+                          data-testid={`heatmap-unit-row-${row.unitId}`}
+                          aria-pressed={isUnitActive}
+                          aria-label={t("examHeatmap.matrix.unitRowAria", {
+                            unit: row.unitName,
+                            mastery: row.avgMasteryPct,
+                            defaultValue:
+                              "Filter by {{unit}}, average mastery {{mastery}}%",
+                          })}
+                          onClick={() => onSelectUnit(row.unitId)}
+                          className={`group flex w-full min-w-0 flex-col gap-1 rounded-[var(--dt-radius-sm)] px-1 py-1 text-left transition-[transform,background-color] active:scale-[0.98] ${
+                            isUnitActive
+                              ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                              : "text-[var(--foreground)] hover:bg-[var(--card)]"
+                          }`}
                         >
+                          <span className="block truncate text-[12px] font-medium leading-4">
+                            {row.unitName}
+                          </span>
                           <span
-                            className="block h-full rounded-full bg-[var(--primary)]"
-                            style={{ width: `${row.avgMasteryPct}%` }}
-                          />
-                        </span>
-                      </button>
+                            aria-hidden="true"
+                            className="block h-[3px] w-full overflow-hidden rounded-full bg-[var(--muted)]"
+                          >
+                            <span
+                              className="block h-full rounded-full bg-[var(--primary)]"
+                              style={{ width: `${row.avgMasteryPct}%` }}
+                            />
+                          </span>
+                        </button>
+                      </Tooltip>
                     </td>
 
                     {years.map((year) => {
@@ -319,7 +321,7 @@ export function ChapterYearHeatmapMatrix({
                           "{{unit}} · {{year}} · {{count}} questions · {{score}} pts",
                       });
                       return (
-                        <td key={year} className="px-1 py-1 text-center">
+                        <td key={year} className="px-0.5 py-1 text-center">
                           <Tooltip label={tooltipLabel} className="block w-full">
                             <button
                               type="button"
@@ -332,7 +334,7 @@ export function ChapterYearHeatmapMatrix({
                                 backgroundColor: tone.backgroundColor,
                                 color: tone.color,
                               }}
-                              className={`inline-flex min-h-[32px] w-full items-center justify-center rounded-[var(--dt-radius-sm)] border px-1.5 text-[12px] font-medium tabular-nums transition-[transform,border-color] active:scale-[0.96] ${
+                              className={`inline-flex min-h-[30px] w-full items-center justify-center rounded-[var(--dt-radius-sm)] border px-1 text-[12px] font-medium tabular-nums transition-[transform,border-color] active:scale-[0.96] ${
                                 isCellSelected
                                   ? "border-[var(--foreground)] ring-1 ring-[var(--foreground)]"
                                   : "border-[var(--border)] hover:border-[var(--primary)]"
@@ -345,7 +347,7 @@ export function ChapterYearHeatmapMatrix({
                       );
                     })}
 
-                    <td className="py-1.5 pl-2 text-right align-middle font-semibold tabular-nums text-[var(--foreground)]">
+                    <td className="whitespace-nowrap py-1.5 pl-1.5 text-right align-middle font-semibold tabular-nums text-[var(--foreground)]">
                       {formatScoreValue(row.totalScore)}
                     </td>
                   </tr>

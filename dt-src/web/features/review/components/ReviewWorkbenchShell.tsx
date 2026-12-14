@@ -1266,7 +1266,7 @@ export function ReviewWorkbenchShell() {
                 <div
                   role="tablist"
                   aria-label={t("reviewWorkbench.tabs.ariaLabel")}
-                  className="inline-flex min-w-0 max-w-full flex-wrap overflow-x-auto rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] p-0.5 text-[12.5px]"
+                  className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] p-0.5 text-[12.5px]"
                 >
                   {VALID_REVIEW_TABS.map((tabId, tabIdx) => {
                     const active = reviewScope.tab === tabId;
@@ -1277,6 +1277,7 @@ export function ReviewWorkbenchShell() {
                         type="button"
                         role="tab"
                         aria-selected={active}
+                        data-active={active ? "true" : "false"}
                         tabIndex={active ? 0 : -1}
                         data-testid={`review-tab-${tabId}`}
                         onClick={() => switchTab(tabId)}
@@ -1292,10 +1293,10 @@ export function ReviewWorkbenchShell() {
                           switchTab(nextTab);
                           document.getElementById(`review-tab-${nextTab}`)?.focus();
                         }}
-                        className={`shrink-0 whitespace-nowrap rounded-[var(--dt-radius-sm)] px-3 py-1 font-medium transition-colors duration-[var(--dt-duration-short)] ${
+                        className={`shrink-0 whitespace-nowrap rounded-[var(--dt-radius-sm)] px-3 py-1 font-medium transition-[color,opacity] duration-[var(--dt-duration-short)] ${
                           active
-                            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                            ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                            : "bg-transparent text-[var(--muted-foreground)] hover:bg-muted/60 hover:text-[var(--foreground)]"
                         }`}
                       >
                         {tabId === "calc300"

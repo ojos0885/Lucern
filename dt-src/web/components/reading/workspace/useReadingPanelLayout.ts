@@ -93,7 +93,19 @@ export function useReadingPanelLayout({
     readWidth('dt.reader.companionWidth', 380, COMPANION_MIN, 2400)
   )
   const [focus, setFocus] = useState<{ width?: number } | null>(null)
-  const companionDocked = canDockCompanion(wide, frame, preferredNavigatorOpen)
+  const [twoColumnViewport, setTwoColumnViewport] = useState(false)
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia(`(max-width: ${READING_TWO_COLUMN_MAX_WIDTH}px)`)
+    const update = () => setTwoColumnViewport(mq.matches)
+    update()
+    mq.addEventListener?.('change', update)
+    return () => mq.removeEventListener?.('change', update)
+  }, [])
+  const rawNavigatorOpen = focus !== null && enabled && companionOpen ? false : preferredNavigatorOpen
+  const navigatorOverlay = enabled && rawNavigatorOpen && companionOpen && twoColumnViewport
+  const dockedNavigatorOpen = enabled && rawNavigatorOpen && !navigatorOverlay
+  const companionDocked = canDockCompanion(wide, frame, dockedNavigatorOpen)
   const dockedCompanionOpen = companionDocked && companionOpen
   const companionFocus = focus !== null && enabled && dockedCompanionOpen
   const navigatorOpen = companionFocus ? false : preferredNavigatorOpen
@@ -115,7 +127,7 @@ export function useReadingPanelLayout({
 
   const bounds = readingPanelBounds(
     frame,
-    enabled && navigatorOpen,
+    dockedNavigatorOpen,
     dockedCompanionOpen,
     navigatorWidth,
     companionFocus ? (focus.width ?? frame / 2) : companionWidth
@@ -143,7 +155,7 @@ export function useReadingPanelLayout({
   const measured = enabled && frame > 0
   const gridTemplateColumns = measured
     ? [
-        ...(navigatorOpen ? [`${bounds.navigatorWidth}px`, `${HANDLE}px`] : []),
+        ...(dockedNavigatorOpen ? [`${bounds.navigatorWidth}px`, `${HANDLE}px`] : []),
         'minmax(0,1fr)',
         ...(dockedCompanionOpen ? [`${HANDLE}px`, `${bounds.companionWidth}px`] : []),
       ].join(' ')
@@ -168,7 +180,8 @@ export function useReadingPanelLayout({
     companionDocked,
     gridStyle: gridTemplateColumns ? { gridTemplateColumns } : undefined,
     navigatorOpen,
-    showNavigatorHandle: enabled && navigatorOpen,
+    navigatorOverlay,
+    showNavigatorHandle: dockedNavigatorOpen,
     showCompanionHandle: dockedCompanionOpen,
     companionFocus,
     toggleFocus,
@@ -218,6 +231,7 @@ export function useReadingViewportCoordinator({
   exitFocus,
   setNavigatorOpen,
   setCompanionOpen,
+  preserveCompanionWithOverlayNav = false,
 }: {
   workspaceId: string
   collapseSidebar?: () => void
@@ -226,6 +240,8 @@ export function useReadingViewportCoordinator({
   setCompanionOpen: (open: boolean) => void
   navigatorOpen?: boolean
   companionOpen?: boolean
+  /** When true, opening the navigator at <=1440px floats it as a left overlay drawer instead of closing the docked companion. */
+  preserveCompanionWithOverlayNav?: boolean
 }) {
   const [closeExclusivePanelsNonce, setCloseExclusivePanelsNonce] = useState(0)
   const [exclusivePanelActive, setExclusivePanelActive] =
@@ -254,6 +270,7 @@ export function useReadingViewportCoordinator({
       if (open) {
         closeReaderExclusivePanels()
         if (
+          !preserveCompanionWithOverlayNav &&
           typeof window !== 'undefined' &&
           window.matchMedia(`(max-width: ${READING_TWO_COLUMN_MAX_WIDTH}px)`).matches
         ) {
@@ -262,7 +279,7 @@ export function useReadingViewportCoordinator({
       }
       setNavigatorOpen(open)
     },
-    [closeReaderExclusivePanels, exitFocus, setCompanionOpen, setNavigatorOpen]
+    [closeReaderExclusivePanels, exitFocus, preserveCompanionWithOverlayNav, setCompanionOpen, setNavigatorOpen]
   )
 
   const toggleCompanion = useCallback(

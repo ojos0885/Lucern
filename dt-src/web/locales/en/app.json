@@ -6167,6 +6167,7 @@
   "atlasPacks.restoredMissingBannerTitle": "{{count}} restored curriculum pack(s) ready to download",
   "atlasPacks.stage.cancelled": "Cancelled",
   "atlasPacks.stage.completed": "Ready",
+  "atlasPacks.stage.connecting": "Connecting to mirror…",
   "atlasPacks.stage.downloading": "Downloading {{pct}}%…",
   "atlasPacks.stage.extracting": "Unpacking…",
   "atlasPacks.stage.failed": "Failed",

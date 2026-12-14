@@ -2432,11 +2432,25 @@ async def generate_exam_cheatsheet(
                 if not display_course and getattr(prog, "name", ""):
                     display_course = str(prog.name).strip()
                 summary = learning_policy.map_summary(prog)
+                target_subj_cf = prog_subj.casefold()
                 for mod in summary.get("modules") or []:
+                    mod_id = str(mod.get("id") or "").strip()
+                    if mod_id == "M0" or mod_id.endswith(".m0") or mod.get("order") == 0:
+                        continue
                     for kp in mod.get("knowledge_points") or []:
                         if not kp.get("mastered") and str(kp.get("status") or "") != "mastered":
                             raw_kp_name = str(kp.get("name") or "").strip()
                             raw_kp_id = str(kp.get("atlas_kc_id") or kp.get("id") or "").strip()
+                            kp_subj = str(kp.get("subject_id") or "").strip()
+                            if target_subj_cf and kp_subj and kp_subj.casefold() != target_subj_cf:
+                                continue
+                            if (
+                                target_subj_cf
+                                and raw_kp_id
+                                and _has_known_kc_prefix(raw_kp_id)
+                                and raw_kp_id.split(".", 1)[0].strip().casefold() != target_subj_cf
+                            ):
+                                continue
                             kp_tier = str(kp.get("tier") or "A").strip() or "A"
                             kp_name = _resolve_kp_label(raw_kp_id, raw_kp_name)
                             if kp_name and kp_name not in weak_kps:
@@ -2661,12 +2675,9 @@ async def generate_exam_cheatsheet(
             preset_formulas = _SUBJECT_CORE_FORMULAS.get(
                 resolved_subject_id, _GENERIC_CORE_FORMULAS
             )
-            for idx, f_item in enumerate(preset_formulas[:6]):
-                unit_tag = ""
-                if idx < len(weak_kps):
-                    unit_tag = weak_kps[idx]
-                elif idx < len(core_unit_labels):
-                    unit_tag = core_unit_labels[idx]
+            for f_item in preset_formulas[:6]:
+                # Never blindly zip unrelated weak_kps[idx] or module titles onto curated formula cards.
+                unit_tag = str(f_item.get("unit_zh" if zh else "unit_en") or "").strip()
                 formula_mistake_items.append(
                     {
                         "kind": "formula",

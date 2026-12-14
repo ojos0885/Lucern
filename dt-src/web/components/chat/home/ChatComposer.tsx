@@ -1677,10 +1677,10 @@ function ChatComposer({
             <div className={styles.readerScope}>
               {scopeSelector}
               {scopeBook && (
-                <Tooltip label={`${t("This book (auto)")} · ${scopeBook.name}`} side="top" className="min-w-0">
+                <Tooltip label={`${t("This book (auto)")} · ${scopeBook.name}`} side="top" className={styles.readerBookWrap}>
                   <button type="button" className={`${styles.readerBook} text-xs`} onClick={scopeBook.onDismiss}
                     aria-label={`${t("Remove")} ${scopeBook.name}`}>
-                    <span className="truncate">{scopeBook.name}</span>
+                    <span className="min-w-0 truncate">{scopeBook.name}</span>
                     <X size={14} className="shrink-0" aria-hidden="true" />
                   </button>
                 </Tooltip>

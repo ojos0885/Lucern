@@ -6167,6 +6167,7 @@
   "atlasPacks.restoredMissingBannerTitle": "检测到 {{count}} 个备份恢复的课程包待补下",
   "atlasPacks.stage.cancelled": "已取消",
   "atlasPacks.stage.completed": "已就绪",
+  "atlasPacks.stage.connecting": "正在连接下载镜像…",
   "atlasPacks.stage.downloading": "下载中 {{pct}}%…",
   "atlasPacks.stage.extracting": "解压校验中…",
   "atlasPacks.stage.failed": "失败",

@@ -49,7 +49,7 @@ DEFAULT_GITHUB_BASE_URL = "https://github.com/ojos0885/Lucern/releases/download/
 CATALOG_TTL_SECONDS = 300.0
 MAX_ARCHIVE_UNCOMPRESSED_BYTES = 256 * 1024 * 1024
 MAX_ARCHIVE_MEMBERS = 20_000
-DOWNLOAD_CHUNK_BYTES = 64 * 1024
+DOWNLOAD_CHUNK_BYTES = 32 * 1024
 
 _ATLAS_DIR = Path(__file__).resolve().parent
 _BUNDLED_CATALOG_PATH = _ATLAS_DIR / "atlas_catalog.json"
@@ -815,7 +815,7 @@ class AtlasPackManager:
                     downloaded_bytes=offset,
                     total_bytes=expected_size,
                     progress_pct=round((offset / expected_size) * 100.0, 1) if expected_size > 0 else 0.0,
-                    stage_message=f"Downloading from {source_name}",
+                    stage_message=f"Connecting to {source_name}",
                 )
 
                 try:
@@ -848,6 +848,16 @@ class AtlasPackManager:
                                     response=resp,
                                 )
 
+                            self._update_task(
+                                task_id,
+                                status="downloading",
+                                source_used=source_name,
+                                downloaded_bytes=offset,
+                                total_bytes=total_size,
+                                progress_pct=round((offset / total_size) * 100.0, 1) if total_size > 0 else 0.0,
+                                stage_message=f"Downloading from {source_name}",
+                            )
+
                             downloaded = offset
                             with part_path.open(open_mode) as out_fh:
                                 for chunk in resp.iter_bytes(chunk_size=DOWNLOAD_CHUNK_BYTES):
@@ -862,7 +872,7 @@ class AtlasPackManager:
                                         )
                                     out_fh.write(chunk)
                                     pct = (
-                                        min(99.5, round((downloaded / total_size) * 100.0, 1))
+                                        min(99.5, max(1.0, round((downloaded / total_size) * 100.0, 1)))
                                         if total_size > 0
                                         else 0.0
                                     )

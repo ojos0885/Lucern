@@ -1413,9 +1413,28 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         }`}
       >
         {!doc ? (
-          <div className="flex h-full items-center justify-center gap-2 text-[12px] text-[var(--muted-foreground)]">
-            <Loader2 size={14} className="animate-spin" />
-            {t("Opening document…")}
+          <div
+            data-testid="pdf-document-loading-skeleton"
+            className="mx-auto flex h-full w-full max-w-[720px] flex-col items-center justify-start py-4"
+          >
+            <div className="relative flex w-full flex-1 flex-col gap-4 rounded-[6px] border border-[var(--border)] bg-[var(--card)] p-8 shadow-xs">
+              <div className="flex items-center gap-2 text-[12px] text-[var(--muted-foreground)]">
+                <Loader2 size={14} className="animate-spin text-[var(--primary)]" />
+                <span>{t("Opening document…")}</span>
+              </div>
+              <div className="h-5 w-2/5 animate-pulse rounded bg-[var(--secondary)] motion-reduce:animate-none" />
+              <div className="space-y-2.5 pt-2">
+                <div className="h-3 w-full animate-pulse rounded bg-[var(--muted)] opacity-80 motion-reduce:animate-none" />
+                <div className="h-3 w-11/12 animate-pulse rounded bg-[var(--muted)] opacity-80 motion-reduce:animate-none" />
+                <div className="h-3 w-4/5 animate-pulse rounded bg-[var(--muted)] opacity-80 motion-reduce:animate-none" />
+              </div>
+              <div className="my-2 h-24 w-full animate-pulse rounded-lg bg-[var(--secondary)] opacity-85 motion-reduce:animate-none" />
+              <div className="space-y-2.5">
+                <div className="h-3 w-full animate-pulse rounded bg-[var(--muted)] opacity-80 motion-reduce:animate-none" />
+                <div className="h-3 w-5/6 animate-pulse rounded bg-[var(--muted)] opacity-80 motion-reduce:animate-none" />
+                <div className="h-3 w-3/4 animate-pulse rounded bg-[var(--muted)] opacity-80 motion-reduce:animate-none" />
+              </div>
+            </div>
           </div>
         ) : (
           <div

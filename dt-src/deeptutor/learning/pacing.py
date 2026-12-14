@@ -1899,6 +1899,30 @@ def derive_kst_frontier_from_progress(
 ) -> KstFrontierState:
     known: set[str] = set()
     m0_gaps: list[str] = []
+    # Distinguish a freshly seeded zero-base fast-start path (no attempts, no
+    # learning evidence, no detours, no placement test-outs, and all target
+    # advisory scores untouched at default 0.5) from a path with real learner
+    # diagnostic or practice evidence. Untouched cross-subject M0 bridge KPs
+    # must not hijack day-1 study plans for subjects like u_calc / h_chem.
+    has_learner_signal = bool(
+        progress.quiz_attempts
+        or progress.learning_evidence
+        or progress.detour_stack
+        or progress.placement_test_outs
+        or any(
+            float(progress.mastery_levels.get(kp.id, 0.0)) > 0.0
+            for m in progress.modules
+            for kp in m.knowledge_points
+        )
+        or any(
+            abs(float(progress.placement_advisory_scores.get(kp.atlas_kc_id or kp.id, 0.5)) - 0.5) > 1e-6
+            for m in progress.modules
+            if not (m.id == "M0" or m.id.endswith(".m0") or m.order == 0)
+            for kp in m.knowledge_points
+            if (kp.atlas_kc_id or kp.id) in progress.placement_advisory_scores
+        )
+    )
+    target_subj = str(getattr(progress, "atlas_subject_id", "") or "").strip()
     for mod in progress.modules:
         is_m0 = mod.id == "M0" or mod.id.endswith(".m0") or mod.order == 0
         for kp in mod.knowledge_points:
@@ -1907,6 +1931,16 @@ def derive_kst_frontier_from_progress(
                 known.add(kid)
                 known.add(kp.id)
             elif is_m0 and not is_kp_folded(progress, kp.id, kp_tier=getattr(kp, "tier", None)):
+                kp_subj = str(getattr(kp, "subject_id", "") or "").strip()
+                is_cross_subject = bool(
+                    target_subj
+                    and (
+                        (kp_subj and kp_subj != target_subj)
+                        or ("." in kid and not kid.startswith(f"{target_subj}."))
+                    )
+                )
+                if is_cross_subject and not has_learner_signal:
+                    continue
                 m0_gaps.append(kid)
 
     known.update(progress.placement_test_outs.keys())

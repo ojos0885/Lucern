@@ -71,6 +71,7 @@ export function SourceNavigator({
   annotationCount,
   unitCount,
   open,
+  overlay = false,
   onClose,
   onNavigate,
   bookmarks,
@@ -97,6 +98,8 @@ export function SourceNavigator({
   annotationCount: number;
   unitCount: number;
   open: boolean;
+  /** When true, float over the reader edge even on desktop so dual-pane companion stays open. */
+  overlay?: boolean;
   onClose: () => void;
   onNavigate: (locator: number, quote?: string) => void;
   /** Places the reader kept, listed above the outline. */
@@ -339,7 +342,7 @@ export function SourceNavigator({
       data-reading-navigator
       className={`min-h-0 min-w-0 flex-col border-r border-[var(--border)] bg-[var(--card)] dark:border-[var(--border)] dark:bg-[var(--card)] ${
         open
-          ? "absolute inset-y-0 left-0 z-30 flex w-[min(300px,88vw)] shadow-[18px_0_42px_rgba(0,0,0,.12)] lg:static lg:w-auto lg:shadow-none"
+          ? `absolute inset-y-0 left-0 z-30 flex w-[min(300px,88vw)] shadow-[18px_0_42px_rgba(0,0,0,.12)] ${overlay ? "" : "lg:static lg:w-auto lg:shadow-none"}`
           : "hidden"
       }`}
     >

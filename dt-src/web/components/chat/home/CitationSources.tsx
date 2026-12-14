@@ -163,6 +163,7 @@ export default function CitationSources({
   messageId,
   isStreaming = false,
   onPeekCitation,
+  onJumpToCitation,
 }: {
   events: CitationEvent[];
   answer?: string;
@@ -174,6 +175,12 @@ export default function CitationSources({
     citation: Citation,
     openFullReader: (targetPage?: number) => Promise<void>,
   ) => void;
+  /** Optional in-place jump handler (provided by ReadingWorkspace) so clicking a citation in dual-pane reading jumps the left PDF without leaving or wiping the companion chat. */
+  onJumpToCitation?: (
+    citation: Citation,
+    targetPage: number,
+    options?: { compare?: boolean },
+  ) => boolean | Promise<boolean>;
 }) {
   const { t } = useTranslation();
   const live = useMemo(() => toCitations(events), [events]);
@@ -255,9 +262,17 @@ export default function CitationSources({
       options?: { compare?: boolean; page?: number },
     ) => {
       if (citation.readerPage === null) return;
+      const requestedPage =
+        typeof options?.page === "number" && options.page >= 1
+          ? Math.floor(options.page)
+          : citation.readerPage;
       setBusy(citation.key);
       cancelHover();
       try {
+        if (onJumpToCitation) {
+          const handled = await onJumpToCitation(citation, requestedPage, options);
+          if (handled) return;
+        }
         // A citation already knows the book and the page. If a collection holds
         // the book, reuse it (making the book the active tab); if it does not,
         // create the collection here instead of sending the learner off to find
@@ -354,10 +369,17 @@ export default function CitationSources({
         // and mark it, instead of landing on an unmarked page.
         const quote = sameAsCited ? citation.quote : undefined;
         if (quote) params.set("quote", quote);
-        // Remember where we came from: the reader's back arrow should return to
-        // this conversation, not to the folder page.
-        params.set("from", "chat");
-        if (sessionId) params.set("session", sessionId);
+        // Remember where we came from: when already inside this reading workspace
+        // (e.g. compare drawer), stay on the active reading session route instead
+        // of stripping `/sessions/<id>` and wiping the companion chat.
+        const readingBase = `/learning/reading/${workspace.workspace_id}`;
+        const alreadyInWorkspace =
+          typeof window !== "undefined" &&
+          window.location.pathname.startsWith(readingBase);
+        if (!alreadyInWorkspace) {
+          params.set("from", "chat");
+          if (sessionId) params.set("session", sessionId);
+        }
         // The reader arrives with its query stripped (see ReadingWorkspace), so
         // the target also travels through the parked hand-off. The URL params
         // stay for the case where they do survive.
@@ -369,13 +391,16 @@ export default function CitationSources({
           ...(sameAsCited && citation.bboxSpace ? { bboxSpace: citation.bboxSpace } : {}),
           quote,
           ...(citation.locatorOnly ? { locatorOnly: true } : {}),
-          from: "chat",
-          session: sessionId ?? "",
+          ...(alreadyInWorkspace ? {} : { from: "chat" as const, session: sessionId ?? "" }),
           message: typeof messageId === "number" ? messageId : undefined,
           compare: options?.compare === true,
           ts: Date.now(),
         });
-        const href = `/learning/reading/${workspace.workspace_id}?${params.toString()}`;
+        const targetPath =
+          alreadyInWorkspace && sessionId
+            ? `${readingBase}/sessions/${encodeURIComponent(sessionId)}`
+            : readingBase;
+        const href = `${targetPath}?${params.toString()}`;
         // Shared element: the card is named, and the reader's page column
         // carries the same name, so the browser can carry the card into the
         // page instead of cutting. Browsers without View Transitions — and
@@ -425,7 +450,7 @@ export default function CitationSources({
         setBusy("");
       }
     },
-    [cancelHover, messageId, router, sessionId, t],
+    [cancelHover, messageId, onJumpToCitation, router, sessionId, t],
   );
 
   const visualInspected = useMemo(

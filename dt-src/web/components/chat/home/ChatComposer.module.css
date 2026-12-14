@@ -101,15 +101,21 @@
   margin: 0;
   padding-inline: var(--dt-space-sm);
 }
+.readerBookWrap {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: min(220px, 46%);
+}
 .readerBook {
   display: inline-flex;
-  min-inline-size: 32px;
+  min-inline-size: 0;
   min-block-size: 32px;
-  max-inline-size: 36%;
+  max-inline-size: 100%;
   align-items: center;
   justify-content: center;
   gap: var(--dt-space-xs);
-  padding-inline: var(--dt-space-xs);
+  padding-inline: var(--dt-space-sm);
   border-radius: var(--dt-radius-md);
   color: var(--muted-foreground);
 }
