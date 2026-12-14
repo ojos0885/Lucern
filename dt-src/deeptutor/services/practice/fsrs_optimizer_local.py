@@ -1489,7 +1489,14 @@ def _use_optimizer_conn(
     db_path_or_conn: Path | str | sqlite3.Connection,
 ) -> Iterator[tuple[sqlite3.Connection, Path | None]]:
     if isinstance(db_path_or_conn, sqlite3.Connection):
-        yield db_path_or_conn, None
+        prev_factory = db_path_or_conn.row_factory
+        if prev_factory is None:
+            db_path_or_conn.row_factory = sqlite3.Row
+        try:
+            yield db_path_or_conn, None
+        finally:
+            if prev_factory is None:
+                db_path_or_conn.row_factory = prev_factory
         return
     path = Path(db_path_or_conn)
     with open_sqlite(path, timeout=10.0, row_factory=sqlite3.Row) as conn:
@@ -1585,35 +1592,55 @@ def detect_hard_misuse_drift(
         if not events and conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='cognitive_evidence_log'"
         ).fetchone():
-            where_parts = ["voided_at IS NULL", "fsrs_rating IN (1, 2, 3, 4)"]
-            params = []
-            if start_ts is not None:
-                where_parts.append("observed_at >= ?")
-                params.append(start_ts)
-            if end_ts is not None:
-                where_parts.append("observed_at <= ?")
-                params.append(end_ts)
-            rows = conn.execute(
-                f"SELECT entry_id, fsrs_rating, observed_at, is_correct, hint_level, answer_revealed "
-                f"FROM cognitive_evidence_log WHERE {' AND '.join(where_parts)} "
-                f"ORDER BY observed_at ASC",  # nosec B608
-                tuple(params),
-            ).fetchall()
-            for row in rows:
-                r_name = _GRADE_TO_RATING.get(int(row["fsrs_rating"] or 0))
-                if not r_name:
-                    continue
-                corr_raw = row["is_correct"]
-                events.append(
-                    {
-                        "entry_id": row["entry_id"],
-                        "rating": r_name,
-                        "reviewed_at": row["observed_at"],
-                        "correct": None if corr_raw is None else bool(corr_raw),
-                        "hint_level_used": int(row["hint_level"] or 0),
-                        "answer_revealed": int(row["answer_revealed"] or 0),
-                    }
-                )
+            cog_cols = {
+                str(r[1])
+                for r in conn.execute("PRAGMA table_info(cognitive_evidence_log)").fetchall()
+            }
+            if {"fsrs_rating", "observed_at"}.issubset(cog_cols):
+                where_parts = ["fsrs_rating IN (1, 2, 3, 4)"]
+                params = []
+                if "voided_at" in cog_cols:
+                    where_parts.append("voided_at IS NULL")
+                if start_ts is not None:
+                    where_parts.append("observed_at >= ?")
+                    params.append(start_ts)
+                if end_ts is not None:
+                    where_parts.append("observed_at <= ?")
+                    params.append(end_ts)
+                if allowed_material_ids is not None:
+                    if "material_id" in cog_cols:
+                        permitted = json.dumps(sorted(allowed_material_ids))
+                        where_parts.append(
+                            "(COALESCE(material_id, '') = '' OR material_id IN (SELECT value FROM json_each(?)))"
+                        )
+                        params.append(permitted)
+                    else:
+                        where_parts.append("1=0")
+                sel_entry = "entry_id" if "entry_id" in cog_cols else "NULL AS entry_id"
+                sel_corr = "is_correct" if "is_correct" in cog_cols else "NULL AS is_correct"
+                sel_hint = "hint_level" if "hint_level" in cog_cols else "0 AS hint_level"
+                sel_rev = "answer_revealed" if "answer_revealed" in cog_cols else "0 AS answer_revealed"
+                rows = conn.execute(
+                    f"SELECT {sel_entry}, fsrs_rating, observed_at, {sel_corr}, {sel_hint}, {sel_rev} "
+                    f"FROM cognitive_evidence_log WHERE {' AND '.join(where_parts)} "
+                    f"ORDER BY observed_at ASC",  # nosec B608 - fixed schema checks
+                    tuple(params),
+                ).fetchall()
+                for row in rows:
+                    r_name = _GRADE_TO_RATING.get(int(row["fsrs_rating"] or 0))
+                    if not r_name:
+                        continue
+                    corr_raw = row["is_correct"]
+                    events.append(
+                        {
+                            "entry_id": row["entry_id"],
+                            "rating": r_name,
+                            "reviewed_at": row["observed_at"],
+                            "correct": None if corr_raw is None else bool(corr_raw),
+                            "hint_level_used": int(row["hint_level"] or 0),
+                            "answer_revealed": int(row["answer_revealed"] or 0),
+                        }
+                    )
 
         eff_weights = weights
         if eff_weights is None and db_file is not None:
@@ -1672,6 +1699,20 @@ def remedy_hard_misuse_range(
     batch_id = f"remedy_{uuid.uuid4().hex[:12]}"
     clean_note = str(note or "").strip()[:240]
 
+    if not isinstance(db_path_or_conn, sqlite3.Connection) and not Path(db_path_or_conn).exists():
+        return {
+            "ok": True,
+            "dry_run": bool(dry_run),
+            "batch_id": None,
+            "start_ts": t_start,
+            "end_ts": t_end,
+            "affected_event_count": 0,
+            "affected_cognition_count": 0,
+            "affected_card_count": 0,
+            "affected_entry_ids": [],
+            "reversible": True,
+        }
+
     with _use_optimizer_conn(db_path_or_conn) as (conn, db_file):
         own_tx = not conn.in_transaction
         if not dry_run and own_tx:
@@ -1723,7 +1764,7 @@ def remedy_hard_misuse_range(
 
                 sel_outcome = "e.outcome_json" if "outcome_json" in ev_cols else "NULL AS outcome_json"
                 raw_ev = conn.execute(
-                    f"SELECT e.{ev_key_col} AS _row_key, e.entry_id, e.rating, e.reviewed_at, {sel_outcome} "
+                    f"SELECT e.{ev_key_col} AS _row_key, e.rowid AS _rowid, e.entry_id, e.rating, e.reviewed_at, {sel_outcome} "
                     f"FROM practice_review_events e {join_sql} "
                     f"WHERE {' AND '.join(where_parts)} "
                     f"ORDER BY e.reviewed_at ASC, e.rowid ASC",  # nosec B608 - fixed schema checks
@@ -1751,12 +1792,15 @@ def remedy_hard_misuse_range(
                     cog_params: list[Any] = [t_start, t_end]
                     if "voided_at" in cog_cols:
                         cog_where.append("voided_at IS NULL")
-                    if allowed_material_ids is not None and "material_id" in cog_cols:
-                        permitted = json.dumps(sorted(allowed_material_ids))
-                        cog_where.append(
-                            "(material_id = '' OR material_id IN (SELECT value FROM json_each(?)))"
-                        )
-                        cog_params.append(permitted)
+                    if allowed_material_ids is not None:
+                        if "material_id" in cog_cols:
+                            permitted = json.dumps(sorted(allowed_material_ids))
+                            cog_where.append(
+                                "(COALESCE(material_id, '') = '' OR material_id IN (SELECT value FROM json_each(?)))"
+                            )
+                            cog_params.append(permitted)
+                        else:
+                            cog_where.append("1=0")
                     sel_entry = "entry_id" if "entry_id" in cog_cols else "NULL AS entry_id"
                     sel_corr = "is_correct" if "is_correct" in cog_cols else "NULL AS is_correct"
                     raw_cog = conn.execute(
@@ -1838,7 +1882,13 @@ def remedy_hard_misuse_range(
                 in {str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()}
             )
             for row in ev_rows:
-                rkey = row["_row_key"]
+                raw_rkey = row["_row_key"]
+                if ev_key_col == "request_id" and (raw_rkey is None or str(raw_rkey) == ""):
+                    item_key_col = "rowid"
+                    rkey: Any = int(row["_rowid"])
+                else:
+                    item_key_col = ev_key_col
+                    rkey = raw_rkey
                 prev_rating = str(row["rating"])
                 prev_outcome = row.get("outcome_json")
                 new_outcome = (
@@ -1855,7 +1905,7 @@ def remedy_hard_misuse_range(
                     """,
                     (
                         batch_id,
-                        ev_key_col,
+                        item_key_col,
                         str(rkey),
                         row.get("entry_id"),
                         prev_rating,
@@ -1865,18 +1915,18 @@ def remedy_hard_misuse_range(
                 )
                 if has_ev_outcome:
                     conn.execute(
-                        f"UPDATE practice_review_events SET rating = 'again', outcome_json = ? WHERE {ev_key_col} = ?",  # nosec B608
+                        f"UPDATE practice_review_events SET rating = 'again', outcome_json = ? WHERE {item_key_col} = ?",  # nosec B608
                         (new_outcome, rkey),
                     )
                 else:
                     conn.execute(
-                        f"UPDATE practice_review_events SET rating = 'again' WHERE {ev_key_col} = ?",  # nosec B608
+                        f"UPDATE practice_review_events SET rating = 'again' WHERE {item_key_col} = ?",  # nosec B608
                         (rkey,),
                     )
                 snapshot_items.append(
                     {
                         "table_name": "practice_review_events",
-                        "row_key_col": ev_key_col,
+                        "row_key_col": item_key_col,
                         "row_key": str(rkey),
                         "entry_id": row.get("entry_id"),
                         "prev_rating": prev_rating,
@@ -1981,9 +2031,26 @@ def undo_hard_misuse_remedy(
     batch_id: str | None = None,
     *,
     now: float | None = None,
+    force: bool = False,
 ) -> dict[str, Any]:
-    """Restore historical ``Hard`` ratings & exact original ``outcome_json`` from a remedy snapshot."""
+    """Restore historical ``Hard`` ratings & exact original ``outcome_json`` from a remedy snapshot.
+
+    When ``force=False`` (default), rows modified or undone after the remedy batch are preserved
+    and reported under ``skipped_conflict_count`` / ``conflicted_keys`` instead of silently
+    overwriting intervening learner edits.
+    """
     moment = time.time() if now is None else validate_review_time(now)
+    if not isinstance(db_path_or_conn, sqlite3.Connection) and not Path(db_path_or_conn).exists():
+        return {
+            "ok": False,
+            "reason": "no_remedy_batches",
+            "batch_id": batch_id,
+            "restored_event_count": 0,
+            "restored_cognition_count": 0,
+            "skipped_conflict_count": 0,
+            "conflicted_keys": [],
+        }
+
     with _use_optimizer_conn(db_path_or_conn) as (conn, db_file):
         has_batches = conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_fsrs_remedy_batches'"
@@ -1995,6 +2062,8 @@ def undo_hard_misuse_remedy(
                 "batch_id": batch_id,
                 "restored_event_count": 0,
                 "restored_cognition_count": 0,
+                "skipped_conflict_count": 0,
+                "conflicted_keys": [],
             }
 
         own_tx = not conn.in_transaction
@@ -2066,6 +2135,8 @@ def undo_hard_misuse_remedy(
 
             restored_events = 0
             restored_cog = 0
+            skipped_conflicts = 0
+            conflicted_keys: list[str] = []
             for item in items:
                 tbl = str(item["table_name"])
                 key_col = str(item["row_key_col"])
@@ -2074,6 +2145,35 @@ def undo_hard_misuse_remedy(
                 if tbl == "practice_review_events" and ev_cols:
                     if key_col not in {"request_id", "rowid"}:
                         continue
+                    if not force:
+                        sel_cols = ["rating"]
+                        if "outcome_json" in ev_cols:
+                            sel_cols.append("outcome_json")
+                        if "undone_at" in ev_cols:
+                            sel_cols.append("undone_at")
+                        cur_row = conn.execute(
+                            f"SELECT {', '.join(sel_cols)} FROM practice_review_events WHERE {key_col} = ?",  # nosec B608
+                            (key_val,),
+                        ).fetchone()
+                        if cur_row is None:
+                            continue
+                        cur_dict = dict(cur_row)
+                        if (
+                            ("undone_at" in ev_cols and cur_dict.get("undone_at") is not None)
+                            or (
+                                item["new_rating"] is not None
+                                and str(cur_dict.get("rating") or "").lower()
+                                != str(item["new_rating"]).lower()
+                            )
+                            or (
+                                "outcome_json" in ev_cols
+                                and item["new_outcome_json"] is not None
+                                and cur_dict.get("outcome_json") != item["new_outcome_json"]
+                            )
+                        ):
+                            skipped_conflicts += 1
+                            conflicted_keys.append(f"{tbl}:{raw_key}")
+                            continue
                     if "outcome_json" in ev_cols:
                         cur = conn.execute(
                             f"UPDATE practice_review_events SET rating = ?, outcome_json = ? WHERE {key_col} = ?",  # nosec B608
@@ -2087,6 +2187,34 @@ def undo_hard_misuse_remedy(
                     if cur.rowcount == 1:
                         restored_events += 1
                 elif tbl == "cognitive_evidence_log" and cog_cols:
+                    if not force:
+                        c_sel = ["fsrs_rating"]
+                        if "is_correct" in cog_cols:
+                            c_sel.append("is_correct")
+                        if "voided_at" in cog_cols:
+                            c_sel.append("voided_at")
+                        cur_crow = conn.execute(
+                            f"SELECT {', '.join(c_sel)} FROM cognitive_evidence_log WHERE event_id = ?",  # nosec B608
+                            (str(raw_key),),
+                        ).fetchone()
+                        if cur_crow is None:
+                            continue
+                        cur_cdict = dict(cur_crow)
+                        if (
+                            ("voided_at" in cog_cols and cur_cdict.get("voided_at") is not None)
+                            or (
+                                item["new_fsrs_rating"] is not None
+                                and cur_cdict.get("fsrs_rating") != item["new_fsrs_rating"]
+                            )
+                            or (
+                                "is_correct" in cog_cols
+                                and item["new_is_correct"] is not None
+                                and cur_cdict.get("is_correct") != item["new_is_correct"]
+                            )
+                        ):
+                            skipped_conflicts += 1
+                            conflicted_keys.append(f"{tbl}:{raw_key}")
+                            continue
                     if "is_correct" in cog_cols:
                         cur = conn.execute(
                             "UPDATE cognitive_evidence_log SET fsrs_rating = ?, is_correct = ? WHERE event_id = ?",
@@ -2122,6 +2250,8 @@ def undo_hard_misuse_remedy(
             "undone_at": moment,
             "restored_event_count": restored_events,
             "restored_cognition_count": restored_cog,
+            "skipped_conflict_count": skipped_conflicts,
+            "conflicted_keys": conflicted_keys,
         }
 
 

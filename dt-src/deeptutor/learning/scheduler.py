@@ -1332,11 +1332,15 @@ def compute_fire_penalty_update(
         max(0.02, w_capped * 0.65 * stability_damp),
     )
     s_new = max(s_floor, min(s_cur, s_cur * (1.0 - decay_frac)))
-    if s_cur - s_new < 1e-6:
+    s_new_out = round(float(s_new), 4)
+    if s_new_out < s_floor:
+        # Never round below the exact mathematical cumulative floor (0.50 * S_explicit).
+        s_new_out = min(s_cur, math.ceil(s_floor * 10000.0) / 10000.0)
+    if s_cur - s_new_out < 1e-6:
         return {"applied": False, "reason": "penalty_floor_reached", "s_new": s_cur, "new_due": due_cur}
 
     decay = fsrs_decay_for_weights(weights)
-    i_new = fsrs_next_interval(s_new, r_target, decay=decay)
+    i_new = fsrs_next_interval(s_new_out, r_target, decay=decay)
     t_anc = _effective_anchor(last_review_at, effective_anchor_at)
     if t_anc is None:
         t_anc = t_now
@@ -1356,7 +1360,7 @@ def compute_fire_penalty_update(
     return {
         "applied": True,
         "reason": "applied",
-        "s_new": round(float(s_new), 4),
+        "s_new": float(s_new_out),
         "s_floor": round(float(s_floor), 4),
         "decay_frac": round(float(decay_frac), 4),
         "new_due": float(new_due),

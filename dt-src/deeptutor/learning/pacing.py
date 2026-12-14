@@ -762,6 +762,7 @@ class DailyBudgetAllocator:
             return {
                 "selected_domino_cards": [],
                 "suppressed_kc_ids": set(),
+                "covered_kc_ids": set(),
                 "protected_high_risk_prereqs": [],
                 "boosted_nodes": {},
                 "redundant_reviews_saved": 0,
@@ -803,6 +804,7 @@ class DailyBudgetAllocator:
             return {
                 "selected_domino_cards": [],
                 "suppressed_kc_ids": set(),
+                "covered_kc_ids": set(),
                 "protected_high_risk_prereqs": sorted(protected_high_risk_kcs),
                 "boosted_nodes": {},
                 "redundant_reviews_saved": 0,
@@ -841,6 +843,7 @@ class DailyBudgetAllocator:
             return {
                 "selected_domino_cards": [],
                 "suppressed_kc_ids": set(),
+                "covered_kc_ids": set(),
                 "protected_high_risk_prereqs": sorted(protected_high_risk_kcs),
                 "boosted_nodes": {},
                 "redundant_reviews_saved": 0,
@@ -885,13 +888,16 @@ class DailyBudgetAllocator:
                 break
 
             total_score, _, base_r, best_card, uncovered_hits, bonus, eff_cov = best_choice
-            # Never displace emergency non-domino cards whose risk strictly exceeds this composite score.
+            # Never displace emergency non-domino cards whose risk strictly exceeds this composite score,
+            # excluding prerequisites that selecting best_card itself immediately covers.
+            candidate_covered = {p_kc for p_kc, _ in uncovered_hits}
             uncovered_due_emergencies = sum(
                 1
                 for c in due_cards
                 if id(c) not in selected_ids
                 and c.kc_id != best_card.kc_id
                 and c.kc_id not in covered_kcs
+                and c.kc_id not in candidate_covered
                 and risk_by_card_id.get(id(c), 0.0) > total_score + 1e-9
             )
             if len(selected_domino_cards) + uncovered_due_emergencies >= max_items:
@@ -935,6 +941,7 @@ class DailyBudgetAllocator:
         return {
             "selected_domino_cards": selected_domino_cards,
             "suppressed_kc_ids": suppressed_due_kcs,
+            "covered_kc_ids": set(covered_kcs),
             "protected_high_risk_prereqs": sorted(protected_high_risk_kcs),
             "boosted_nodes": boosted_nodes,
             "redundant_reviews_saved": saved_count,
@@ -1064,7 +1071,12 @@ class DailyBudgetAllocator:
         due_pool[:] = [c for c in ranked_due if id(c) not in consumed_ids]
         if near_due_pool is not None and chosen_domino:
             chosen_near_ids = {id(c) for c in chosen_domino}
-            near_due_pool[:] = [c for c in near_due_pool if id(c) not in chosen_near_ids]
+            covered_all_kcs: set[str] = set(domino_info.get("covered_kc_ids") or ())
+            near_due_pool[:] = [
+                c
+                for c in near_due_pool
+                if id(c) not in chosen_near_ids and c.kc_id not in covered_all_kcs
+            ]
 
         # New / M0 patch buckets
         m0_min = min(b_new, int(daily_budget * float(m0_cap))) if m0_queue else 0
@@ -1574,12 +1586,13 @@ class WeeklyPacingPlanner:
                             )
 
         due_module_by_kc: dict[str, str] = {}
-        for dc in due_cards:
+        for dc in (*due_cards, *near_due_backlog):
             if dc.module_id:
                 due_module_by_kc.setdefault(dc.kc_id, dc.module_id)
 
         all_candidate_kids = (
             {dc.kc_id for dc in due_cards}
+            | {dc.kc_id for dc in near_due_backlog}
             | set(m0_queue)
             | {kid for kid, _ in new_queue}
         )
@@ -1630,6 +1643,10 @@ class WeeklyPacingPlanner:
                 kc_name_lookup[kid] = (disp_name, prev_est, prev_tier)
 
         risk_by_kc: dict[str, int] = {}
+        for dc in near_due_backlog:
+            risk = DailyBudgetAllocator.compute_forgetting_risk(dc, now=ref_now, weights=weights)
+            ret = max(10, min(99, int(round((1.0 - min(0.95, risk)) * 100))))
+            risk_by_kc[dc.kc_id] = ret
         for dc in due_cards:
             risk = DailyBudgetAllocator.compute_forgetting_risk(dc, now=ref_now, weights=weights)
             ret = max(10, min(99, int(round((1.0 - min(0.95, risk)) * 100))))
@@ -2480,7 +2497,7 @@ def get_weekly_pacing_plan_for_path(
             kp_meta_nd[kp.id] = (kid, mod.id)
             kp_meta_nd[kid] = (kid, mod.id)
     for kp_id, rep in progress.repetition_states.items():
-        if is_kp_folded(progress, kp_id):
+        if is_kp_folded(progress, kp_id) or int(rep.review_count or 0) < 1:
             continue
         near_due_cutoff = ref_now_eff + _domino_near_due_window_days(rep.stability) * _DAY_SECONDS
         if not (ref_now_eff < rep.next_review_at <= near_due_cutoff):

@@ -195,7 +195,8 @@ def should_block_fire_implicit_credit(
     Returns ``(blocked, reason, learning_speed_proxy)``. When ``blocked`` is True, downward
     implicit FIRe credit MUST be dropped so the learner gets an explicit review.
     """
-    raw_d = float(getattr(state, "difficulty", 0.3) or 0.3)
+    raw_d_attr = getattr(state, "difficulty", None)
+    raw_d = 0.3 if raw_d_attr is None else float(raw_d_attr)
     d_norm = (min(10.0, raw_d) - 1.0) / 9.0 if raw_d > 1.0 else max(0.0, min(1.0, raw_d))
     # Continuous proxy aligned with Math Academy speed: speed < 1.0 iff d_norm > threshold.
     speed_proxy = round(1.0 + (FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD - d_norm) * 1.5, 4)
@@ -261,7 +262,11 @@ def _revoke_fire_evidence_for_question(
             still_warned = any(
                 ev.knowledge_point_id == kp_id
                 and ev.source == "fire_implicit"
-                and bool((ev.visual_context or {}).get("raised_decay_warning"))
+                and (
+                    bool((ev.visual_context or {}).get("raised_decay_warning"))
+                    or ev.result == "incorrect"
+                    or float(getattr(ev, "fire_gamma", 0.0) or 0.0) < 0.0
+                )
                 for ev in kept
             )
             if not still_warned:
@@ -3162,6 +3167,7 @@ class LearningService:
             return []
 
         last_penalty_by_kp: dict[str, float] = {}
+        prior_fire_warn_kps: set[str] = set()
         for ev in progress.learning_evidence:
             if ev.source == "fire_implicit" and (
                 ev.result == "incorrect" or float(getattr(ev, "fire_gamma", 0.0) or 0.0) < 0.0
@@ -3169,6 +3175,8 @@ class LearningService:
                 prev_ts = last_penalty_by_kp.get(ev.knowledge_point_id)
                 if prev_ts is None or float(ev.timestamp) > prev_ts:
                     last_penalty_by_kp[ev.knowledge_point_id] = float(ev.timestamp)
+                if bool((ev.visual_context or {}).get("raised_decay_warning")):
+                    prior_fire_warn_kps.add(ev.knowledge_point_id)
 
         penalized_ids: list[str] = []
         for kp_id, (raw_w, min_hop) in weights_by_kp.items():
@@ -3187,6 +3195,9 @@ class LearningService:
                 continue
 
             existing_warn = int(progress.review_decay_warnings.get(kp_id, 0) or 0)
+            owns_amber_warning = existing_warn == 0 or (
+                existing_warn == 1 and kp_id in prior_fire_warn_kps
+            )
             penalty_ev = LearningEvidence(
                 evidence_id=f"fire_pen_{source_question_id}_{kp_id}_{int(now * 1000)}",
                 question_id=source_question_id,
@@ -3204,7 +3215,7 @@ class LearningService:
                 turn_id=turn_id,
                 visual_context={
                     "fire_direction": "penalty_trickle_up",
-                    "raised_decay_warning": existing_warn == 0,
+                    "raised_decay_warning": owns_amber_warning,
                 },
             )
             prev_s = float(state.stability)
@@ -3220,6 +3231,8 @@ class LearningService:
                 if existing_warn == 0:
                     # Raise advisory amber decay warning (=1) without ever revoking mastery (>=2).
                     progress.review_decay_warnings[kp_id] = 1
+                if owns_amber_warning:
+                    prior_fire_warn_kps.add(kp_id)
                 progress.learning_evidence.append(penalty_ev)
                 last_penalty_by_kp[kp_id] = float(now)
                 penalized_ids.append(kp_id)
@@ -3600,9 +3613,21 @@ class LearningService:
                 )
 
             self._recompute_objective_state(tx.progress, kp_id, scheduler)
+            repaired_result_str = (
+                (interaction.result or {}).get("result")
+                if interaction is not None and isinstance(interaction.result, dict)
+                else None
+            )
+            verdict_changed = previous_is_correct != repaired_correct or (
+                previous_result.get("result") == "incorrect"
+                and repaired_result_str == "partial"
+            )
             if action_name == "void" or (
                 action_name == "correct"
-                and (repaired_correct is not True or previous_is_correct != repaired_correct)
+                and (
+                    verdict_changed
+                    or (previous_is_correct is None and repaired_correct is not True)
+                )
             ):
                 affected_fire_kps = _revoke_fire_evidence_for_question(tx.progress, resolved_id)
                 for fire_kp_id in affected_fire_kps:

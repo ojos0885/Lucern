@@ -16,6 +16,7 @@ from pathlib import Path
 import random
 import sqlite3
 import time
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -59,6 +60,7 @@ from deeptutor.learning.scheduler import (
 from deeptutor.learning.service import (
     FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD,
     LearningService,
+    _revoke_fire_evidence_for_question,
     should_block_fire_implicit_credit,
 )
 from deeptutor.learning.storage import LearningStore
@@ -72,6 +74,8 @@ from deeptutor.services.practice.fsrs_optimizer_local import (
 )
 from deeptutor.services.practice.scheduler import (
     DAY,
+    _shift_timestamp_by_local_days,
+    _timestamp_to_local_date,
     apply_easy_days_in_db,
     apply_fsrs_fuzz_load_balance,
     compute_fsrs_fuzz_range,
@@ -1788,3 +1792,559 @@ def test_fsrs6_overdue_difficulty_protection_90_day_backlog_recovery_simulation(
     )
     assert mean_d_overdue < 8.0
     assert mean_d_surprising > 8.5
+
+
+# ============================================================================
+# 8. Adversarial Edge-Case & Regression Suite (DST, Cliffs, ACL, Conflicts, Replay)
+# ============================================================================
+
+
+def test_dst_and_non_utc_local_day_shifting_and_db_operations() -> None:
+    """Verify exact local-date preservation across global DST gaps and DB scheduling helpers."""
+    for tz_name in (
+        "America/New_York",
+        "Europe/London",
+        "America/Nuuk",
+        "America/Havana",
+        "Australia/Lord_Howe",
+    ):
+        zone = ZoneInfo(tz_name)
+        for month, day, hh, mm in (
+            (3, 7, 2, 30),
+            (3, 7, 0, 0),
+            (3, 27, 23, 30),
+            (3, 28, 1, 30),
+            (10, 3, 2, 15),
+            (10, 31, 1, 30),
+            (11, 1, 1, 30),
+        ):
+            ts = datetime(2026, month, day, hh, mm, tzinfo=zone).timestamp()
+            base_d = _timestamp_to_local_date(ts, zone)
+            for delta in (-1, 1, 7):
+                shifted = _shift_timestamp_by_local_days(ts, delta, zone)
+                assert _timestamp_to_local_date(shifted, zone) == base_d + timedelta(days=delta)
+
+    # Midnight local-date bucketing in Asia/Shanghai: 50 cards at Sat 00:30 must NOT be counted as Fri!
+    z_sh = ZoneInfo("Asia/Shanghai")
+    now_sh = datetime(2026, 12, 14, 23, 30, tzinfo=z_sh).timestamp()  # Mon 23:30
+    sat_early = datetime(2026, 12, 19, 0, 30, tzinfo=z_sh).timestamp()  # Sat 00:30 (+5 local days)
+    conn = sqlite3.connect(":memory:")
+    conn.execute(
+        "CREATE TABLE practice_review_state (entry_id INTEGER PRIMARY KEY, due_at REAL, suspended INTEGER DEFAULT 0)"
+    )
+    for eid in range(1, 51):
+        conn.execute("INSERT INTO practice_review_state VALUES (?, ?, 0)", (eid, sat_early))
+    bal_ivl, bal_due = apply_fsrs_fuzz_load_balance(
+        conn,
+        entry_id=999,
+        base_interval_days=5.0,
+        now=now_sh,
+        easy_days_weights=[1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5],
+        timezone="Asia/Shanghai",
+    )
+    placed_date = _timestamp_to_local_date(bal_due, z_sh)
+    assert placed_date == date(2026, 12, 18)  # Shifted to Friday, NOT piled onto 50-card Saturday
+    assert bal_ivl == 4.0
+    conn.close()
+
+    # DB scheduling across America/New_York spring-forward weekend (2026-03-08 02:30 gap)
+    z_ny = ZoneInfo("America/New_York")
+    now_ny = datetime(2026, 3, 2, 2, 30, tzinfo=z_ny).timestamp()
+    conn_ny = sqlite3.connect(":memory:")
+    conn_ny.execute(
+        "CREATE TABLE practice_review_state ("
+        "entry_id INTEGER PRIMARY KEY, due_at REAL, interval_days REAL, stability REAL, "
+        "review_count INTEGER, last_review_at REAL, card_state TEXT)"
+    )
+    for eid in range(1, 7):
+        due_ny = datetime(2026, 3, 7, 2, 30, tzinfo=z_ny).timestamp()  # Sat before DST
+        last_ny = datetime(2026, 2, 25, 2, 30, tzinfo=z_ny).timestamp()
+        conn_ny.execute(
+            "INSERT INTO practice_review_state VALUES (?, ?, 10, 10, 2, ?, 'review')",
+            (eid, due_ny, last_ny),
+        )
+    # Also validates raw sqlite3.Connection (row_factory=None) and minimal schema (no version/suspended)
+    disp = disperse_siblings_in_db(
+        conn_ny,
+        now=now_ny,
+        timezone="America/New_York",
+        sibling_groups={"g1": [1, 2, 3], "g2": [3, 4, 5]},  # overlapping eid=3 cleanly deduplicated
+    )
+    assert disp["ok"] is True
+    assert disp["cards_evaluated"] == 5  # 3 in g1 + 2 remaining in g2 (eid=3 not double-counted)
+    assert disp["moved_count"] > 0
+    assert conn_ny.row_factory is None  # Caller's row_factory restored
+
+    ed = apply_easy_days_in_db(
+        conn_ny,
+        easy_days_weights=[1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
+        now=now_ny,
+        timezone="America/New_York",
+        horizon_days=21,
+    )
+    assert ed["ok"] is True
+
+    sb = schedule_break_in_db(
+        conn_ny,
+        break_days=2,
+        spread_days=4,
+        now=now_ny,
+        timezone="America/New_York",
+        direction="advance",
+    )
+    assert sb["ok"] is True
+    conn_ny.close()
+
+
+def test_easy_days_short_interval_multi_pass_anti_cliff_and_schedule_break_constrained_legal_days() -> None:
+    """Short-interval Easy Days must diffuse Friday/Monday cliffs, and constrained Schedule Break
+    must balance legal days without dumping onto a single day or zero-weight off-day."""
+    base_dt = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)  # Monday
+    now_ts = base_dt.timestamp()
+
+    # 21 days x 20 cards/day at 4d interval (narrow +-1d fuzz) with weekends completely off (0.0)
+    short_cards = []
+    eid = 1
+    for d_off in range(21):
+        due_ts = (base_dt + timedelta(days=d_off)).timestamp()
+        last_ts = (base_dt + timedelta(days=d_off - 4)).timestamp()
+        for _ in range(20):
+            short_cards.append(
+                {
+                    "entry_id": eid,
+                    "due_at": due_ts,
+                    "last_review_at": last_ts,
+                    "stability": 4.0,
+                    "interval_days": 4.0,
+                }
+            )
+            eid += 1
+    plan_ed = plan_easy_days_schedule(
+        short_cards,
+        easy_days_weights=[1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
+        now=now_ts,
+        horizon_days=21,
+    )
+    # Single-pass naive sweep produced a 41-card Friday cliff; multi-pass relaxation diffuses to <= 30.
+    assert plan_ed["after_easy_day_total"] == 0
+    assert plan_ed["after_max_daily"] <= 30
+    assert plan_ed["next_day_cliff_ratio"] <= 1.20
+    assert sum(plan_ed["before_per_day"].values()) == sum(plan_ed["after_per_day"].values())
+
+    # Schedule Break postpone constrained by days_to_exam=6 (only 3 of 7 spread days legal)
+    sb_exam_cards = [
+        {
+            "entry_id": i + 1,
+            "due_at": (base_dt + timedelta(days=i % 3)).timestamp(),
+            "last_review_at": (base_dt + timedelta(days=(i % 3) - 10)).timestamp(),
+            "stability": 10.0,
+            "interval_days": 10.0,
+        }
+        for i in range(30)
+    ]
+    plan_exam = plan_schedule_break(
+        sb_exam_cards,
+        break_days=3,
+        spread_days=7,
+        now=now_ts,
+        direction="postpone",
+        days_to_exam=6,
+    )
+    assert plan_exam["peak_daily_after"] == 10  # Exact 10/10/10 split (was 21/5/4 cliff!)
+    assert plan_exam["daily_load_after"]["2026-12-17"] == 10
+    assert plan_exam["daily_load_after"]["2026-12-18"] == 10
+    assert plan_exam["daily_load_after"]["2026-12-19"] == 10
+
+    # Schedule Break advance where all cards were reviewed today (Mon illegal) AND Fri is off-day=0.0
+    sb_today_cards = [
+        {
+            "entry_id": i + 1,
+            "due_at": (base_dt + timedelta(days=5 + (i % 3))).timestamp(),
+            "last_review_at": now_ts,
+            "stability": 15.0,
+            "interval_days": float(5 + (i % 3)),
+        }
+        for i in range(20)
+    ]
+    plan_offday = plan_schedule_break(
+        sb_today_cards,
+        break_days=3,
+        spread_days=5,
+        now=now_ts,
+        direction="advance",
+        easy_days_weights=[1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0],  # Friday=0.0
+    )
+    assert plan_offday["daily_load_after"]["2026-12-14"] == 0  # Mon illegal (reviewed today)
+    assert plan_offday["daily_load_after"]["2026-12-18"] == 0  # Fri zero-weight off-day respected!
+    assert plan_offday["peak_daily_after"] == 7  # Smooth 7/7/6 across Tue/Wed/Thu
+
+    # Past break_start_date in postpone mode rejected cleanly
+    with pytest.raises(ValueError, match="entirely in the past"):
+        plan_schedule_break(
+            sb_exam_cards[:1],
+            break_days=3,
+            spread_days=5,
+            now=now_ts,
+            break_start_date="2020-01-01",
+            direction="postpone",
+        )
+
+
+def test_disperse_siblings_adversarial_edge_cases_and_no_phantom_db(tmp_path: Path) -> None:
+    """Duplicate IDs, NULL last_review_at, overdue+future mix, days_to_exam=0/1/2, 120 siblings,
+    and nonexistent DB paths must all behave safely without crashes or phantom files."""
+    now_ts = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc).timestamp()
+
+    # Duplicate entry_id must not crash min()
+    dup_card = {"entry_id": 7, "due_at": now_ts + 10 * DAY, "last_review_at": now_ts, "stability": 10.0}
+    res_dup = disperse_sibling_group([dup_card, dup_card], now=now_ts)
+    assert res_dup["card_count"] == 1 and res_dup["moved_count"] == 0
+
+    # Mixed NULL last_review_at, overdue card, future siblings, and days_to_exam=0/1/2
+    mixed_cards = [
+        {"entry_id": 1, "due_at": now_ts - 3 * DAY, "last_review_at": None, "interval_days": 12.0, "stability": 12.0},
+        {"entry_id": 2, "due_at": now_ts + 10 * DAY, "last_review_at": None, "interval_days": 10.0, "stability": 10.0},
+        {"entry_id": 3, "due_at": now_ts + 10 * DAY, "last_review_at": now_ts, "interval_days": 10.0, "stability": 10.0},
+    ]
+    for exam_d in (0, 1, 2):
+        res_ex = disperse_sibling_group(mixed_cards, now=now_ts, days_to_exam=exam_d)
+        today_ord = _timestamp_to_local_date(now_ts, ZoneInfo("UTC")).toordinal()
+        for cid, a in res_ex["assignments"].items():
+            if exam_d <= 1:
+                assert a["moved"] is False
+            elif a["old_due_day"] <= today_ord + exam_d - 1:
+                assert a["new_due_day"] <= today_ord + exam_d - 1
+
+    # 120 siblings in a single note group completes fast and respects all bounds
+    big_group = [
+        {
+            "entry_id": i,
+            "due_at": now_ts + (20 + (i % 15)) * DAY,
+            "last_review_at": now_ts - 10 * DAY,
+            "stability": 30.0 + (i % 20),
+            "interval_days": 30.0,
+        }
+        for i in range(120)
+    ]
+    res_big = disperse_sibling_group(big_group, now=now_ts)
+    assert res_big["card_count"] == 120
+    for a in res_big["assignments"].values():
+        lo, hi = a["due_range"]
+        assert lo <= a["new_due_day"] <= hi
+
+    # Nonexistent DB path must NOT create phantom files on disk
+    ghost_db = tmp_path / "never_created.sqlite3"
+    assert disperse_siblings_in_db(ghost_db, now=now_ts, dry_run=True)["groups_processed"] == 0
+    assert apply_easy_days_in_db(ghost_db, easy_days_weights=[1, 1, 1, 1, 1, 0.5, 0.5], now=now_ts)["evaluated_count"] == 0
+    assert schedule_break_in_db(ghost_db, break_days=2, spread_days=4, now=now_ts)["migrated_count"] == 0
+    assert not ghost_db.exists()
+
+
+def test_hard_misuse_acl_isolation_stacked_batches_conflict_safe_undo_and_no_phantom_db(
+    tmp_path: Path,
+) -> None:
+    """Verify multi-user ACL isolation on cognitive_evidence_log, fail-closed missing material_id,
+    out-of-order stacked remedy undo, intervening-edit conflict protection, and no phantom DBs."""
+    now_ts = 1_760_000_000.0
+
+    # Nonexistent DB path creates zero files
+    ghost_db = tmp_path / "ghost_remedy.sqlite3"
+    assert remedy_hard_misuse_range(ghost_db, start_ts=0.0, end_ts=now_ts, dry_run=True)["affected_event_count"] == 0
+    assert undo_hard_misuse_remedy(ghost_db)["ok"] is False
+    assert not ghost_db.exists()
+
+    # Multi-user ACL isolation on cognitive_evidence_log fallback in detect_hard_misuse_drift
+    conn_acl = sqlite3.connect(":memory:")
+    conn_acl.execute("CREATE TABLE notebook_entries (id INTEGER PRIMARY KEY, material_id TEXT, origin_type TEXT, origin_ref TEXT)")
+    conn_acl.execute(
+        "CREATE TABLE practice_review_events ("
+        "request_id TEXT PRIMARY KEY, entry_id INTEGER, rating TEXT, reviewed_at REAL, "
+        "outcome_json TEXT, hint_level_used INTEGER, answer_revealed INTEGER, undone_at REAL, is_cram INTEGER)"
+    )
+    conn_acl.execute(
+        "CREATE TABLE cognitive_evidence_log ("
+        "event_id TEXT PRIMARY KEY, entry_id INTEGER, material_id TEXT, fsrs_rating INTEGER, "
+        "observed_at REAL, is_correct INTEGER, hint_level INTEGER, answer_revealed INTEGER, voided_at REAL)"
+    )
+    for i in range(40):
+        conn_acl.execute(
+            "INSERT INTO cognitive_evidence_log VALUES (?, ?, 'mat_B', ?, ?, ?, 0, 0, NULL)",
+            (f"ev_{i}", i + 1, 2 if i < 20 else 3, now_ts - (40 - i) * DAY, 0 if i < 20 else 1),
+        )
+    # User A (allowed={'mat_A'}) must see ZERO rows from mat_B (raw connection without row_factory too!)
+    drift_a = detect_hard_misuse_drift(conn_acl, allowed_material_ids={"mat_A"})
+    assert drift_a["total_reviews"] == 0 and drift_a["detected"] is False
+    assert conn_acl.row_factory is None
+    # User B sees mat_B drift
+    drift_b = detect_hard_misuse_drift(conn_acl, allowed_material_ids={"mat_B"})
+    assert drift_b["total_reviews"] == 40 and drift_b["detected"] is True
+    conn_acl.close()
+
+    # Fail-closed when cognitive_evidence_log lacks material_id column
+    conn_nomat = sqlite3.connect(":memory:")
+    conn_nomat.execute(
+        "CREATE TABLE cognitive_evidence_log (event_id TEXT PRIMARY KEY, entry_id INTEGER, fsrs_rating INTEGER, is_correct INTEGER, observed_at REAL, voided_at REAL)"
+    )
+    conn_nomat.execute("INSERT INTO cognitive_evidence_log VALUES ('c1', 1, 2, 1, ?, NULL)", (now_ts - DAY,))
+    assert remedy_hard_misuse_range(conn_nomat, start_ts=now_ts - 2 * DAY, end_ts=now_ts, allowed_material_ids={"mat_A"})["affected_cognition_count"] == 0
+    conn_nomat.close()
+
+    # Stacked overlapping batches + out-of-order undo + intervening edit conflict protection
+    conn = sqlite3.connect(":memory:")
+    conn.execute(
+        "CREATE TABLE practice_review_events ("
+        "request_id TEXT, entry_id INTEGER, rating TEXT, reviewed_at REAL, "
+        "outcome_json TEXT, undone_at REAL, is_cram INTEGER DEFAULT 0)"
+    )
+    for i in range(1, 7):
+        req_id = None if i == 6 else f"r{i}"  # Exercise NULL request_id rowid fallback on i=6!
+        conn.execute(
+            "INSERT INTO practice_review_events VALUES (?, 1, 'hard', ?, ?, NULL, 0)",
+            (req_id, now_ts - (10 - i) * DAY, json.dumps({"rating": "hard", "correct": True, "seq": i})),
+        )
+    b1 = remedy_hard_misuse_range(conn, start_ts=now_ts - 9.5 * DAY, end_ts=now_ts - 5.5 * DAY)  # r1..r4
+    b2 = remedy_hard_misuse_range(conn, start_ts=now_ts - 7.5 * DAY, end_ts=now_ts - 3.5 * DAY)  # r5, rowid(6)
+    assert b1["affected_event_count"] == 4
+    assert b2["affected_event_count"] == 2
+
+    # Intervening user edit on r1 after b1 was applied
+    conn.execute(
+        "UPDATE practice_review_events SET rating = 'good', outcome_json = '{\"rating\":\"good\",\"edited\":true}' WHERE request_id = 'r1'"
+    )
+    # Out-of-order undo: undo b1 first (preserves r1 edit, restores r2..r4), then undo b2 (restores r5 & NULL-request_id row 6)
+    u1 = undo_hard_misuse_remedy(conn, b1["batch_id"])
+    assert u1["ok"] is True
+    assert u1["restored_event_count"] == 3
+    assert u1["skipped_conflict_count"] == 1
+    assert u1["conflicted_keys"] == ["practice_review_events:r1"]
+    u2 = undo_hard_misuse_remedy(conn, b2["batch_id"])
+    assert u2["ok"] is True and u2["restored_event_count"] == 2 and u2["skipped_conflict_count"] == 0
+
+    rows_after = conn.execute(
+        "SELECT request_id, rating, outcome_json FROM practice_review_events ORDER BY rowid"
+    ).fetchall()
+    assert rows_after[0] == ("r1", "good", '{"rating":"good","edited":true}')
+    assert all(r[1] == "hard" for r in rows_after[1:])
+    assert rows_after[5][0] is None and rows_after[5][1] == "hard"
+    conn.close()
+
+
+def test_fire_penalty_floor_rounding_multi_warning_revocation_and_domino_edge_cases() -> None:
+    """Verify exact cumulative floor after rounding, difficulty=0.0 handling, multi-penalty
+    warning lifecycle, and Domino self-blocking emergency + near-due pool cleanup."""
+    now_ts = 1_760_000_000.0
+
+    # 1. compute_fire_penalty_update never rounds down below 0.50 * anchor_s
+    res_fp = compute_fire_penalty_update(
+        stability_days=0.55,
+        last_review_at=now_ts - DAY,
+        effective_anchor_at=None,
+        old_due_at=now_ts + 5 * DAY,
+        last_explicit_stability=1.0001,
+        review_count=2,
+        w_pen=0.30,
+        now=now_ts,
+    )
+    assert res_fp["applied"] is True
+    assert float(res_fp["s_new"]) >= FIRE_PENALTY_CUMULATIVE_FLOOR_RATIO * 1.0001
+
+    # 2. should_block_fire_implicit_credit respects difficulty == 0.0 (not coerced to 0.3)
+    sched = FSRSScheduler()
+    prog = LearningProgress(book_id="b_zero", book_title="ZeroD")
+    st_zero = RepetitionState(
+        stability=10.0, difficulty=0.0, review_count=2, last_review_at=now_ts - DAY, next_review_at=now_ts + 9 * DAY
+    )
+    blocked, _, speed_proxy = should_block_fire_implicit_credit(st_zero, prog, "kp", sched, now=now_ts)
+    assert blocked is False
+    assert speed_proxy == pytest.approx(1.0 + FIRE_HIGH_DIFFICULTY_NORM_THRESHOLD * 1.5, abs=1e-4)
+
+    # 3. Two penalty events raising/sustaining warning: revoking q1 keeps warning, revoking q2 clears it;
+    #    external pre-existing warning is never cleared by revoking a FIRe penalty.
+    prog.review_decay_warnings["kp_hi"] = 1
+    prog.review_decay_warnings["kp_ext"] = 1
+    prog.learning_evidence = [
+        LearningEvidence(
+            evidence_id="p1", question_id="q1", knowledge_point_id="kp_hi", timestamp=now_ts - 2 * DAY,
+            source="fire_implicit", assessment_type="review", result="incorrect", quality=0.0,
+            fire_source_question_id="q1", fire_source_kp_id="kp_lo", fire_gamma=-0.22, fire_hop=1,
+            visual_context={"fire_direction": "penalty_trickle_up", "raised_decay_warning": True},
+        ),
+        LearningEvidence(
+            evidence_id="p2", question_id="q2", knowledge_point_id="kp_hi", timestamp=now_ts,
+            source="fire_implicit", assessment_type="review", result="incorrect", quality=0.0,
+            fire_source_question_id="q2", fire_source_kp_id="kp_lo", fire_gamma=-0.22, fire_hop=1,
+            visual_context={"fire_direction": "penalty_trickle_up", "raised_decay_warning": True},
+        ),
+        LearningEvidence(
+            evidence_id="p_ext", question_id="q_ext", knowledge_point_id="kp_ext", timestamp=now_ts,
+            source="fire_implicit", assessment_type="review", result="incorrect", quality=0.0,
+            fire_source_question_id="q_ext", fire_source_kp_id="kp_lo", fire_gamma=-0.22, fire_hop=1,
+            visual_context={"fire_direction": "penalty_trickle_up", "raised_decay_warning": False},
+        ),
+    ]
+    _revoke_fire_evidence_for_question(prog, "q1")
+    assert prog.review_decay_warnings.get("kp_hi") == 1  # q2 still active
+    _revoke_fire_evidence_for_question(prog, "q2")
+    assert "kp_hi" not in prog.review_decay_warnings  # both cleared
+    _revoke_fire_evidence_for_question(prog, "q_ext")
+    assert prog.review_decay_warnings.get("kp_ext") == 1  # pre-existing external warning preserved
+
+    # 4. Domino compression must NOT let its own covered prereqs self-block selection under tight max_items
+    due_cards = [
+        DueReviewCard(
+            card_id="c_comp", kc_id="comp", module_id="m1", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 10 * DAY, stability=10.0, difficulty=0.3,
+        ),
+        DueReviewCard(
+            card_id="c_p1", kc_id="p1", module_id="m1", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 80 * DAY, stability=2.0, difficulty=0.3,
+        ),
+        DueReviewCard(
+            card_id="c_p2", kc_id="p2", module_id="m1", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 80 * DAY, stability=2.0, difficulty=0.3,
+        ),
+    ]
+    dom = DailyBudgetAllocator.compute_domino_compression(
+        due_cards, prerequisite_map={"comp": ["p1", "p2"]}, now=now_ts, max_items=2
+    )
+    assert [c.kc_id for c in dom["selected_domino_cards"]] == ["comp"]
+    assert dom["redundant_reviews_saved"] == 2
+
+    # 5. allocate_day cleans covered near-due prereqs from near_due_pool so Day 2 never double-counts them
+    due_pool = [
+        DueReviewCard(
+            card_id="dp1", kc_id="p1", module_id="m1", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 12 * DAY, stability=10.0, difficulty=0.3,
+        ),
+        DueReviewCard(
+            card_id="dp2", kc_id="p2", module_id="m2", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 12 * DAY, stability=10.0, difficulty=0.3,
+        ),
+    ]
+    near_pool = [
+        DueReviewCard(
+            card_id="nc1", kc_id="comp1", module_id="m1", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 9 * DAY, stability=10.0, difficulty=0.3,
+            due_at=now_ts + DAY, is_near_due=True,
+        ),
+        DueReviewCard(
+            card_id="nc2", kc_id="comp2", module_id="m2", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 9 * DAY, stability=10.0, difficulty=0.3,
+            due_at=now_ts + DAY, is_near_due=True,
+        ),
+        DueReviewCard(
+            card_id="npn", kc_id="p_near", module_id="m1", mastery_tier="verified_mastered",
+            review_count=3, last_review_at=now_ts - 9 * DAY, stability=10.0, difficulty=0.3,
+            due_at=now_ts + DAY, is_near_due=True,
+        ),
+    ]
+    DailyBudgetAllocator.allocate_day(
+        day_index=1,
+        daily_budget=15,
+        w_new=0.5,
+        w_inter=0.5,
+        m0_cap=0.0,
+        grade_band="university",
+        due_pool=due_pool,
+        m0_queue=[],
+        new_queue=[],
+        now=now_ts,
+        prerequisite_map={"comp1": ["p1", "p_near"], "comp2": ["p2", "p_near"]},
+        near_due_pool=near_pool,
+    )
+    assert "p_near" not in {c.kc_id for c in near_pool}
+
+
+def test_fire_penalty_repair_question_correct_preserves_when_still_wrong_and_revokes_on_flip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """repair_question(action='correct') must preserve upward penalty when answer remains incorrect,
+    revoke it when verdict flips False->True, and maintain exact replay() parity throughout."""
+    monkeypatch.setenv("DEEPTUTOR_DATA_DIR", str(tmp_path / "dt_data_rep"))
+    store = LearningStore(root=tmp_path / "learn_rep")
+    service = LearningService(store)
+    sched = FSRSScheduler(desired_retention=0.90)
+    t0 = time.time() - 5.0 * DAY
+
+    kp_pre = KnowledgePoint(id="kp_pre", name="Pre", type=KnowledgeType.CONCEPT, module_id="M1")
+    kp_hi = KnowledgePoint(
+        id="kp_hi", name="Hi", type=KnowledgeType.CONCEPT, module_id="M1", prerequisite_ids=["kp_pre"]
+    )
+    ev1 = LearningEvidence(
+        knowledge_point_id="kp_hi",
+        timestamp=t0,
+        assessment_type="quiz",
+        result="correct",
+        quality=0.85,
+    )
+    ev2 = LearningEvidence(
+        knowledge_point_id="kp_hi",
+        timestamp=t0 + 2.0 * DAY,
+        assessment_type="review",
+        result="correct",
+        quality=0.85,
+    )
+    st_hi = sched.replay(KnowledgeType.CONCEPT, [ev1, ev2])
+    s_before = st_hi.stability
+    due_before = st_hi.next_review_at
+
+    prog = LearningProgress(
+        book_id="pen_correct_book",
+        modules=[LearningModule(id="M1", name="M1", order=1, knowledge_points=[kp_pre, kp_hi])],
+        knowledge_types={"kp_pre": KnowledgeType.CONCEPT, "kp_hi": KnowledgeType.CONCEPT},
+        qualitative_mastery={"kp_hi": True},
+        learning_evidence=[ev1, ev2],
+        repetition_states={"kp_hi": st_hi},
+    )
+    store.save(prog)
+
+    pq = PendingQuestion(
+        question_id="q_pre_corr",
+        knowledge_point_id="kp_pre",
+        module_id="M1",
+        prompt="Compute 2+2",
+        question_type="short",
+        expected_answer="4",
+        source_evidence={"verified": True},
+    )
+    service.register_question("pen_correct_book", pq)
+    service.grade_interaction("pen_correct_book", answer="999", question_id="q_pre_corr", scheduler=sched)
+
+    after_fail = store.load("pen_correct_book")
+    s_penalized = after_fail.repetition_states["kp_hi"].stability
+    assert s_penalized < s_before
+    assert after_fail.review_decay_warnings.get("kp_hi") == 1
+
+    # Bypass source_evidence validation only for this synthetic test question
+    monkeypatch.setattr("deeptutor.learning.lesson_evidence.validate_evidence", lambda *a, **kw: None)
+
+    # 1. Correct answer key 4 -> 5: user answer '999' is STILL incorrect -> penalty MUST stay intact!
+    still_wrong, _ = service.repair_question(
+        "pen_correct_book",
+        "q_pre_corr",
+        action="correct",
+        expected_answer="5",
+        reason="key refined but answer still wrong",
+        scheduler=sched,
+    )
+    assert math.isclose(still_wrong.repetition_states["kp_hi"].stability, s_penalized, rel_tol=1e-6)
+    assert still_wrong.review_decay_warnings.get("kp_hi") == 1
+    hi_evs_mid = [e for e in still_wrong.learning_evidence if e.knowledge_point_id == "kp_hi"]
+    rep_mid = sched.replay(KnowledgeType.CONCEPT, hi_evs_mid)
+    assert math.isclose(rep_mid.stability, still_wrong.repetition_states["kp_hi"].stability, rel_tol=1e-6)
+    assert math.isclose(rep_mid.next_review_at, still_wrong.repetition_states["kp_hi"].next_review_at, rel_tol=1e-6)
+
+    # 2. Correct answer key to '999': verdict flips False -> True -> penalty & warning cleanly revoked!
+    flipped_ok, _ = service.repair_question(
+        "pen_correct_book",
+        "q_pre_corr",
+        action="correct",
+        expected_answer="999",
+        reason="grading key fixed to match learner answer",
+        scheduler=sched,
+    )
+    assert math.isclose(flipped_ok.repetition_states["kp_hi"].stability, s_before, rel_tol=1e-6)
+    assert math.isclose(flipped_ok.repetition_states["kp_hi"].next_review_at, due_before, rel_tol=1e-6)
+    assert flipped_ok.review_decay_warnings.get("kp_hi", 0) == 0
+
+

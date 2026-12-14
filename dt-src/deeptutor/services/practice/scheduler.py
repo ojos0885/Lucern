@@ -928,7 +928,42 @@ def _shift_timestamp_by_local_days(ts: float, delta_days: int, zone: ZoneInfo) -
         return float(ts)
     dt = datetime.fromtimestamp(float(ts), zone)
     shifted_date = dt.date() + timedelta(days=int(delta_days))
-    return datetime.combine(shifted_date, dt.timetz()).timestamp()
+    candidate = datetime(
+        shifted_date.year,
+        shifted_date.month,
+        shifted_date.day,
+        dt.hour,
+        dt.minute,
+        dt.second,
+        dt.microsecond,
+        tzinfo=zone,
+    ).timestamp()
+    # Guard nonexistent DST gap wall times (e.g. 23:30 on a 23:00->00:00 spring-forward day
+    # such as America/Nuuk) so the shifted timestamp ALWAYS falls on shifted_date.
+    got_date = datetime.fromtimestamp(candidate, zone).date()
+    if got_date != shifted_date:
+        step = -1 if got_date > shifted_date else 1
+        adj_hour = dt.hour + step
+        if 0 <= adj_hour <= 23:
+            near = datetime(
+                shifted_date.year,
+                shifted_date.month,
+                shifted_date.day,
+                adj_hour,
+                dt.minute,
+                dt.second,
+                dt.microsecond,
+                tzinfo=zone,
+            ).timestamp()
+            if datetime.fromtimestamp(near, zone).date() == shifted_date:
+                return near
+        for h in (12, 18, 6, 22, 2, 0):
+            probe = datetime(
+                shifted_date.year, shifted_date.month, shifted_date.day, h, 0, tzinfo=zone
+            ).timestamp()
+            if datetime.fromtimestamp(probe, zone).date() == shifted_date:
+                return probe
+    return candidate
 
 
 def _normalize_specific_dates(raw_dates: Sequence[str] | None) -> list[str]:
@@ -1179,8 +1214,17 @@ def apply_fsrs_fuzz_load_balance(
     if high_d <= low_d:
         return (ivl, now + ivl * DAY)
 
-    win_start = now + (low_d - 0.5) * DAY
-    win_end = now + (high_d + 0.5) * DAY
+    zone = _resolve_zone(timezone)
+    today_date = _timestamp_to_local_date(now, zone)
+    today_ord = today_date.toordinal()
+    low_date = today_date + timedelta(days=low_d)
+    high_next_date = today_date + timedelta(days=high_d + 1)
+    # Include a 1-hour DST safety margin on the SQL filter, then bucket by exact local calendar date.
+    win_start = datetime(low_date.year, low_date.month, low_date.day, 0, 0, tzinfo=zone).timestamp() - 3600.0
+    win_end = (
+        datetime(high_next_date.year, high_next_date.month, high_next_date.day, 0, 0, tzinfo=zone).timestamp()
+        + 3600.0
+    )
     rows = conn.execute(
         """
         SELECT due_at FROM practice_review_state
@@ -1194,7 +1238,7 @@ def apply_fsrs_fuzz_load_balance(
 
     counts = {d: 0 for d in range(low_d, high_d + 1)}
     for r in rows:
-        d_val = int(round((float(r[0]) - now) / DAY))
+        d_val = _timestamp_to_local_date(float(r[0]), zone).toordinal() - today_ord
         if low_d <= d_val <= high_d:
             counts[d_val] += 1
 
@@ -1207,9 +1251,6 @@ def apply_fsrs_fuzz_load_balance(
             key=lambda d: (counts[d], abs(d - ivl), d),
         )
     else:
-        zone = _resolve_zone(timezone)
-        today_date = _timestamp_to_local_date(now, zone)
-        today_ord = today_date.toordinal()
         counts_by_ord = {today_ord + d: cnt for d, cnt in counts.items()}
         cand_ords = [today_ord + d for d in range(low_d, high_d + 1)]
         best_ord = _choose_load_balanced_day(
@@ -1226,7 +1267,8 @@ def apply_fsrs_fuzz_load_balance(
     if best_d == target_d and abs(ivl - target_d) < 1e-6:
         return (ivl, now + ivl * DAY)
     balanced_ivl = round(float(best_d), 3)
-    return (balanced_ivl, now + balanced_ivl * DAY)
+    balanced_due = _shift_timestamp_by_local_days(now, int(best_d), zone)
+    return (balanced_ivl, balanced_due)
 
 
 # ---------------------------------------------------------------------------
@@ -1667,6 +1709,8 @@ def disperse_sibling_group(
 
     for idx, card in enumerate(cards):
         cid = card.get("entry_id", card.get("card_id", idx))
+        if cid in cards_by_id:
+            continue
         due_range, last_rev_ord, cur_due_ord = compute_sibling_due_range(
             card,
             today_ord=today_ord,
@@ -1680,6 +1724,15 @@ def disperse_sibling_group(
         last_reviews[cid] = last_rev_ord
         cur_dues[cid] = cur_due_ord
         cards_by_id[cid] = card
+
+    if len(cards_by_id) < 2:
+        return {
+            "card_count": len(cards_by_id),
+            "moved_count": 0,
+            "before_min_gap_days": 0,
+            "min_gap_days": 0,
+            "assignments": {},
+        }
 
     sorted_cur = sorted(cur_dues.values())
     before_min_gap = min(b - a for a, b in zip(sorted_cur, sorted_cur[1:]))
@@ -1732,7 +1785,7 @@ def disperse_sibling_group(
         }
 
     return {
-        "card_count": len(cards),
+        "card_count": len(cards_by_id),
         "moved_count": moved_count,
         "before_min_gap_days": int(before_min_gap),
         "min_gap_days": int(after_min_gap),
@@ -1745,12 +1798,58 @@ def _use_practice_conn(
     db_path_or_conn: Path | str | sqlite3.Connection,
 ) -> Iterator[sqlite3.Connection]:
     if isinstance(db_path_or_conn, sqlite3.Connection):
-        yield db_path_or_conn
+        prev_factory = db_path_or_conn.row_factory
+        if prev_factory is None:
+            db_path_or_conn.row_factory = sqlite3.Row
+        try:
+            yield db_path_or_conn
+        finally:
+            if prev_factory is None:
+                db_path_or_conn.row_factory = prev_factory
         return
     from deeptutor.services.storage.sqlite_conn import open_sqlite
 
     with open_sqlite(Path(db_path_or_conn), timeout=10.0, row_factory=sqlite3.Row) as conn:
         yield conn
+
+
+def _apply_review_state_due_updates(
+    conn: sqlite3.Connection,
+    updates: Sequence[tuple[float, float, int, int]],
+) -> int:
+    """Persist ``(new_due_at, new_ivl, entry_id, prev_version)`` updates schema-adaptively."""
+    if not updates:
+        return 0
+    r_cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(practice_review_state)").fetchall()}
+    has_version = "version" in r_cols
+    has_suspended = "suspended" in r_cols
+    set_sql = "due_at = ?, interval_days = ?" + (", version = version + 1" if has_version else "")
+    where_parts = ["entry_id = ?"]
+    if has_version:
+        where_parts.append("version = ?")
+    if has_suspended:
+        where_parts.append("COALESCE(suspended, 0) = 0")
+    update_sql = f"UPDATE practice_review_state SET {set_sql} WHERE {' AND '.join(where_parts)}"  # nosec B608 - fixed schema checks
+
+    applied = 0
+    own_tx = not conn.in_transaction
+    if own_tx:
+        conn.execute("BEGIN IMMEDIATE")
+    try:
+        for new_due_at, new_ivl, eid, prev_ver in updates:
+            params: tuple[Any, ...] = (
+                (new_due_at, new_ivl, eid, prev_ver) if has_version else (new_due_at, new_ivl, eid)
+            )
+            cur = conn.execute(update_sql, params)
+            if cur.rowcount == 1:
+                applied += 1
+        if own_tx:
+            conn.commit()
+    except BaseException:
+        if own_tx and conn.in_transaction:
+            conn.rollback()
+        raise
+    return applied
 
 
 def _fetch_eligible_review_cards(
@@ -1923,17 +2022,31 @@ def disperse_siblings_in_db(
     )
     eff_exam = days_to_exam if days_to_exam is not None else target.get("days_to_exam")
 
+    if not isinstance(db_path_or_conn, sqlite3.Connection) and not Path(db_path_or_conn).exists():
+        return {
+            "ok": True,
+            "dry_run": bool(dry_run),
+            "groups_processed": 0,
+            "cards_evaluated": 0,
+            "moved_count": 0,
+            "groups": {},
+        }
+
     with _use_practice_conn(db_path_or_conn) as conn:
         cards = _fetch_eligible_review_cards(conn, allowed_material_ids=allowed_material_ids)
         by_id = {int(c["entry_id"]): c for c in cards}
 
         groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
         if sibling_groups is not None:
-            for gkey, ids in sibling_groups.items():
-                for raw_id in ids:
+            claimed_eids: set[int] = set()
+            for gkey in sorted(sibling_groups, key=str):
+                seen_in_group: set[int] = set()
+                for raw_id in sibling_groups[gkey]:
                     eid = int(raw_id)
-                    if eid in by_id:
+                    if eid in by_id and eid not in seen_in_group and eid not in claimed_eids:
                         groups[str(gkey)].append(by_id[eid])
+                        seen_in_group.add(eid)
+                        claimed_eids.add(eid)
         else:
             for card in cards:
                 gkey = _resolve_sibling_group_key(card, group_strategy=group_strategy)
@@ -1977,27 +2090,7 @@ def disperse_siblings_in_db(
                     )
 
         if not dry_run and updates:
-            own_tx = not conn.in_transaction
-            if own_tx:
-                conn.execute("BEGIN IMMEDIATE")
-            try:
-                for new_due_at, new_ivl, eid, prev_ver in updates:
-                    cur = conn.execute(
-                        """
-                        UPDATE practice_review_state
-                        SET due_at = ?, interval_days = ?, version = version + 1
-                        WHERE entry_id = ? AND version = ? AND COALESCE(suspended, 0) = 0
-                        """,
-                        (new_due_at, new_ivl, eid, prev_ver),
-                    )
-                    if cur.rowcount == 1:
-                        total_moved += 1
-                if own_tx:
-                    conn.commit()
-            except BaseException:
-                if own_tx:
-                    conn.rollback()
-                raise
+            total_moved = _apply_review_state_due_updates(conn, updates)
         else:
             total_moved = len(updates)
 
@@ -2063,31 +2156,63 @@ def plan_easy_days_schedule(
             )
 
     # Sort narrowest fuzz windows first: tightly constrained short-interval cards take their few
-    # legal normal days first, letting wider-interval cards spread cleanly across Tue/Wed/Thu/Fri
-    # instead of piling onto the day immediately after an easy day (anti-cliff).
+    # legal normal days first, letting wider-interval cards spread cleanly across normal days.
     candidate_records.sort(key=lambda item: (item[0], item[1], str(item[2])))
+
+    # Multi-pass Gauss-Seidel coordinate-descent relaxation inside legal [lo_ord, hi_ord] fuzz
+    # windows: Pass 0 offloads easy-day cards first, then alternating backward/forward sweeps
+    # diffuse any pre-/post-easy-day wave (e.g., Fri/Mon on short-interval 4d decks) across
+    # adjacent normal weekdays without ever violating fuzz bounds or stability.
+    cur_ord_by_idx = [rec[6] for rec in candidate_records]
+    movable_indices = [i for i, rec in enumerate(candidate_records) if rec[0] > 0]
+    easy_first_order = sorted(
+        movable_indices,
+        key=lambda i: (
+            0
+            if _day_load_weight(date.fromordinal(candidate_records[i][6]), w_vec, spec_set)
+            < 1.0 - 1e-6
+            else 1,
+            candidate_records[i][0],
+            candidate_records[i][1],
+            str(candidate_records[i][2]),
+        ),
+    )
+    sweep_orders = (
+        easy_first_order,
+        list(reversed(movable_indices)),
+        list(movable_indices),
+        list(reversed(movable_indices)),
+    )
+    for sweep_idx, order in enumerate(sweep_orders):
+        moved_in_sweep = 0
+        for rec_idx in order:
+            _, _, _, _, (lo_ord, hi_ord), _, orig_due_ord = candidate_records[rec_idx]
+            prev_ord = cur_ord_by_idx[rec_idx]
+            counts_by_ord[prev_ord] = max(0, counts_by_ord[prev_ord] - 1)
+            horizon_after_by_ord[prev_ord] = max(0, horizon_after_by_ord[prev_ord] - 1)
+            cand_ords = list(range(lo_ord, hi_ord + 1))
+            best_ord = _choose_load_balanced_day(
+                cand_ords,
+                counts_by_ord,
+                ideal_day=float(orig_due_ord),
+                today_date=today_date,
+                today_ord=today_ord,
+                weekday_weights=w_vec,
+                specific_dates_set=spec_set,
+            )
+            counts_by_ord[best_ord] += 1
+            horizon_after_by_ord[best_ord] += 1
+            if best_ord != prev_ord:
+                cur_ord_by_idx[rec_idx] = best_ord
+                moved_in_sweep += 1
+        if sweep_idx >= 1 and moved_in_sweep == 0:
+            break
 
     assignments: dict[Any, dict[str, Any]] = {}
     rescheduled_count = 0
-
-    for width, _, cid, card, (lo_ord, hi_ord), last_rev_ord, old_due_ord in candidate_records:
-        if width <= 0:
-            continue
-        # Temporarily remove this card from its current day count before re-evaluating placement.
-        counts_by_ord[old_due_ord] = max(0, counts_by_ord[old_due_ord] - 1)
-        horizon_after_by_ord[old_due_ord] = max(0, horizon_after_by_ord[old_due_ord] - 1)
-        cand_ords = list(range(lo_ord, hi_ord + 1))
-        best_ord = _choose_load_balanced_day(
-            cand_ords,
-            counts_by_ord,
-            ideal_day=float(old_due_ord),
-            today_date=today_date,
-            today_ord=today_ord,
-            weekday_weights=w_vec,
-            specific_dates_set=spec_set,
-        )
-        counts_by_ord[best_ord] += 1
-        horizon_after_by_ord[best_ord] += 1
+    for rec_idx in movable_indices:
+        _, _, cid, card, (lo_ord, hi_ord), last_rev_ord, old_due_ord = candidate_records[rec_idx]
+        best_ord = cur_ord_by_idx[rec_idx]
         delta_days = best_ord - old_due_ord
         old_due_at = float(card.get("due_at") or moment)
         new_due_at = _shift_timestamp_by_local_days(old_due_at, delta_days, zone)
@@ -2192,6 +2317,21 @@ def apply_easy_days_in_db(
         eff_weights = normalize_easy_days_weights(easy_days_weights)
         eff_dates = _normalize_specific_dates(easy_specific_dates)
 
+    if not isinstance(db_path_or_conn, sqlite3.Connection) and not Path(db_path_or_conn).exists():
+        plan = plan_easy_days_schedule(
+            [],
+            easy_days_weights=eff_weights,
+            easy_specific_dates=eff_dates,
+            now=moment,
+            timezone=timezone,
+            horizon_days=horizon_days,
+            desired_retention=eff_ret,
+            maximum_interval=maximum_interval,
+            days_to_exam=eff_exam,
+            weights=weights,
+        )
+        return {**plan, "dry_run": bool(dry_run), "rescheduled_count": 0}
+
     with _use_practice_conn(db_path_or_conn) as conn:
         cards = _fetch_eligible_review_cards(conn, allowed_material_ids=allowed_material_ids)
         by_id = {int(c["entry_id"]): c for c in cards}
@@ -2220,27 +2360,7 @@ def apply_easy_days_in_db(
                 if info["moved"]
             ]
             if updates:
-                own_tx = not conn.in_transaction
-                if own_tx:
-                    conn.execute("BEGIN IMMEDIATE")
-                try:
-                    for new_due_at, new_ivl, eid, prev_ver in updates:
-                        cur = conn.execute(
-                            """
-                            UPDATE practice_review_state
-                            SET due_at = ?, interval_days = ?, version = version + 1
-                            WHERE entry_id = ? AND version = ? AND COALESCE(suspended, 0) = 0
-                            """,
-                            (new_due_at, new_ivl, eid, prev_ver),
-                        )
-                        if cur.rowcount == 1:
-                            applied += 1
-                    if own_tx:
-                        conn.commit()
-                except BaseException:
-                    if own_tx:
-                        conn.rollback()
-                    raise
+                applied = _apply_review_state_due_updates(conn, updates)
         else:
             applied = int(plan["rescheduled_count"])
 
@@ -2340,6 +2460,10 @@ def plan_schedule_break(
     else:
         spread_start_ord = break_end_ord + 1
         spread_end_ord = break_end_ord + s_days
+        if spread_end_ord < today_ord:
+            raise ValueError(
+                "break_start_date produces a post-break spread window entirely in the past"
+            )
 
     candidate_days = list(range(spread_start_ord, spread_end_ord + 1))
     break_day_set = set(range(break_start_ord, break_end_ord + 1))
@@ -2361,12 +2485,16 @@ def plan_schedule_break(
     base_counts: dict[int, int] = defaultdict(int)
     daily_load_before_ord: dict[int, int] = {d: 0 for d in horizon_days_list}
     break_entries: list[dict[str, Any]] = []
+    seen_cids: set[Any] = set()
     skipped_count = 0
 
     for idx, card in enumerate(cards):
         if card.get("suspended"):
             continue
         cid = card.get("entry_id", card.get("card_id", idx))
+        if cid in seen_cids:
+            continue
+        seen_cids.add(cid)
         due_at = float(card.get("due_at") or moment)
         orig_due_ord = _timestamp_to_local_date(due_at, zone).toordinal()
         if orig_due_ord in daily_load_before_ord:
@@ -2407,15 +2535,25 @@ def plan_schedule_break(
                 "last_rev_ord": last_rev_ord,
                 "orig_ivl": orig_ivl,
                 "stability": stability,
+                "legal_days": feasible_any,
             }
         )
 
-    # Water-fill extra capacities across spread_days so daily peaks stay flat.
+    # Water-fill extra capacities ONLY across candidate days that are legal for at least one
+    # break entry, preventing quota waste on universally-illegal days (e.g., exam-capped or
+    # reviewed-today days) that would otherwise trigger overflow cliffs.
+    legal_union = {d for entry in break_entries for d in entry["legal_days"]}
+    active_candidate_days = [d for d in candidate_days if d in legal_union]
+    active_weight_map = (
+        {d: day_weight_map[d] for d in active_candidate_days}
+        if day_weight_map is not None
+        else None
+    )
     remaining_cap = _water_fill_target_capacities(
-        candidate_days,
+        active_candidate_days,
         base_counts,
         len(break_entries),
-        day_weights=day_weight_map,
+        day_weights=active_weight_map,
     )
 
     # Allocate shortest-interval cards first (highest sensitivity to day shifts).
@@ -2432,29 +2570,50 @@ def plan_schedule_break(
         orig_due_ord = entry["orig_due_ord"]
         orig_ivl = entry["orig_ivl"]
         stability = entry["stability"]
+        legal_days = entry["legal_days"]
 
-        legal_days = [
-            d
-            for d in candidate_days
-            if d > last_rev_ord
-            and (exam_cap_ord is None or orig_due_ord > exam_cap_ord or d <= exam_cap_ord)
-        ]
         feasible = [d for d in legal_days if remaining_cap.get(d, 0) > 0]
+        using_overflow_fallback = False
         if not feasible:
             feasible = legal_days
+            using_overflow_fallback = True
         if not feasible:
             skipped_count += 1
             continue
 
         r_orig = fsrs_power_forgetting_curve(float(orig_ivl), stability, decay=decay)
 
-        def _day_cost(day_ord: int) -> tuple[float, float, int]:
-            rel_shift = abs(day_ord - orig_due_ord) / max(1.0, float(orig_ivl))
-            new_ivl_d = max(1, day_ord - last_rev_ord)
-            r_cand = fsrs_power_forgetting_curve(float(new_ivl_d), stability, decay=decay)
-            return (round(rel_shift, 9), round(abs(r_cand - r_orig), 9), day_ord)
+        if using_overflow_fallback:
+            has_pos_w = day_weight_map is not None and any(
+                day_weight_map.get(d, 1.0) > 1e-6 for d in feasible
+            )
 
-        best_ord = min(feasible, key=_day_cost)
+            def _fallback_cost(day_ord: int) -> tuple[int, float, float, float, int]:
+                w = day_weight_map.get(day_ord, 1.0) if day_weight_map is not None else 1.0
+                load_now = int(daily_load_after_ord.get(day_ord, 0))
+                rel_shift = abs(day_ord - orig_due_ord) / max(1.0, float(orig_ivl))
+                new_ivl_d = max(1, day_ord - last_rev_ord)
+                r_cand = fsrs_power_forgetting_curve(float(new_ivl_d), stability, decay=decay)
+                if has_pos_w and w <= 1e-6:
+                    return (1, float(load_now), round(rel_shift, 9), round(abs(r_cand - r_orig), 9), day_ord)
+                eff_w = w if w > 1e-6 else 1.0
+                return (
+                    0,
+                    round((load_now + 1.0) / eff_w, 9),
+                    round(rel_shift, 9),
+                    round(abs(r_cand - r_orig), 9),
+                    day_ord,
+                )
+
+            best_ord = min(feasible, key=_fallback_cost)
+        else:
+            def _day_cost(day_ord: int) -> tuple[float, float, int]:
+                rel_shift = abs(day_ord - orig_due_ord) / max(1.0, float(orig_ivl))
+                new_ivl_d = max(1, day_ord - last_rev_ord)
+                r_cand = fsrs_power_forgetting_curve(float(new_ivl_d), stability, decay=decay)
+                return (round(rel_shift, 9), round(abs(r_cand - r_orig), 9), day_ord)
+
+            best_ord = min(feasible, key=_day_cost)
         if remaining_cap.get(best_ord, 0) > 0:
             remaining_cap[best_ord] -= 1
 
@@ -2546,6 +2705,21 @@ def schedule_break_in_db(
     target = load_study_target(timezone=timezone, now=moment)
     eff_exam = days_to_exam if days_to_exam is not None else target.get("days_to_exam")
 
+    if not isinstance(db_path_or_conn, sqlite3.Connection) and not Path(db_path_or_conn).exists():
+        plan = plan_schedule_break(
+            [],
+            break_days=break_days,
+            spread_days=spread_days,
+            now=moment,
+            timezone=timezone,
+            break_start_date=break_start_date,
+            direction=direction,
+            easy_days_weights=easy_days_weights,
+            days_to_exam=eff_exam,
+            weights=weights,
+        )
+        return {**plan, "dry_run": bool(dry_run), "migrated_count": 0, "rescheduled_count": 0}
+
     with _use_practice_conn(db_path_or_conn) as conn:
         cards = _fetch_eligible_review_cards(conn, allowed_material_ids=allowed_material_ids)
         by_id = {int(c["entry_id"]): c for c in cards}
@@ -2563,34 +2737,16 @@ def schedule_break_in_db(
         )
         applied = 0
         if not dry_run and plan["card_moves"]:
-            own_tx = not conn.in_transaction
-            if own_tx:
-                conn.execute("BEGIN IMMEDIATE")
-            try:
-                for move in plan["card_moves"]:
-                    eid = int(move["entry_id"])
-                    prev_ver = int(by_id[eid].get("version") or 0)
-                    cur = conn.execute(
-                        """
-                        UPDATE practice_review_state
-                        SET due_at = ?, interval_days = ?, version = version + 1
-                        WHERE entry_id = ? AND version = ? AND COALESCE(suspended, 0) = 0
-                        """,
-                        (
-                            float(move["new_due_at"]),
-                            round(float(move["new_interval"]), 3),
-                            eid,
-                            prev_ver,
-                        ),
-                    )
-                    if cur.rowcount == 1:
-                        applied += 1
-                if own_tx:
-                    conn.commit()
-            except BaseException:
-                if own_tx:
-                    conn.rollback()
-                raise
+            updates = [
+                (
+                    float(move["new_due_at"]),
+                    round(float(move["new_interval"]), 3),
+                    int(move["entry_id"]),
+                    int(by_id[int(move["entry_id"])].get("version") or 0),
+                )
+                for move in plan["card_moves"]
+            ]
+            applied = _apply_review_state_due_updates(conn, updates)
         else:
             applied = int(plan["migrated_count"])
 
