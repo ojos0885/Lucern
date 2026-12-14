@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState, type FormEvent } from "react";
 import {
   ChevronDown,
   ChevronRight,
+  GitBranch,
   Loader2,
   MapPin,
   MessageCircleQuestion,
@@ -14,7 +16,27 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Markdown from "@/components/common/MarkdownRenderer";
+import type { StepBranchDrawerProps } from "@/components/learning/StepBranchDrawer";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+
+const StepBranchDrawer = dynamic(
+  () =>
+    import("@/components/learning/StepBranchDrawer").then(
+      (m) => m.StepBranchDrawer,
+    ),
+  { ssr: false },
+);
+
+const WB_BRANCH_COPY = {
+  zh: {
+    triggerLabel: "本步支线追问",
+    triggerAria: "针对当前白板步骤打开侧边支线追问",
+  },
+  en: {
+    triggerLabel: "Branch this step",
+    triggerAria: "Open a local side-branch Q&A for this whiteboard step",
+  },
+} as const;
 
 export interface InlineInterruptQaItem {
   id: string;
@@ -40,6 +62,11 @@ export interface WhiteboardInlineQaSectionProps {
   onPauseNarration: () => void;
   onResumeNarration: () => void;
   onJumpToAnchor?: (anchorId: string) => void;
+  language?: string;
+  parentSessionId?: string | null;
+  materialId?: string | null;
+  stepScaffoldSessionId?: string | null;
+  onSubmitBranchQuestion?: StepBranchDrawerProps["onSubmitBranch"];
 }
 
 export function WhiteboardInlineQaSection({
@@ -56,9 +83,21 @@ export function WhiteboardInlineQaSection({
   onPauseNarration,
   onResumeNarration,
   onJumpToAnchor,
+  language,
+  parentSessionId,
+  materialId,
+  stepScaffoldSessionId,
+  onSubmitBranchQuestion,
 }: WhiteboardInlineQaSectionProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [draft, setDraft] = useState("");
+  const [branchItem, setBranchItem] = useState<InlineInterruptQaItem | null>(null);
+  const resolvedLang: "zh" | "en" = (language || i18n.language || "zh")
+    .toLowerCase()
+    .startsWith("en")
+    ? "en"
+    : "zh";
+  const branchCopy = WB_BRANCH_COPY[resolvedLang];
 
   if (!composerOpen && items.length === 0) return null;
 
@@ -237,8 +276,18 @@ export function WhiteboardInlineQaSection({
               className="space-y-2 px-3.5 py-3 text-[13.5px] leading-[1.6] text-[var(--foreground)]"
             >
               <Markdown content={item.answer} enableMath />
-              {item.anchorId && onJumpToAnchor ? (
-                <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  data-testid="wb-step-branch-trigger"
+                  aria-label={branchCopy.triggerAria}
+                  onClick={() => setBranchItem(item)}
+                  className="inline-flex min-h-[28px] items-center gap-1 rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12px] font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                >
+                  <GitBranch size={12} aria-hidden="true" />
+                  <span>{branchCopy.triggerLabel}</span>
+                </button>
+                {item.anchorId && onJumpToAnchor ? (
                   <button
                     type="button"
                     data-testid="wb-inline-qa-locate"
@@ -252,12 +301,32 @@ export function WhiteboardInlineQaSection({
                       })}
                     </span>
                   </button>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
           ) : null}
         </article>
       ))}
+
+      {branchItem ? (
+        <StepBranchDrawer
+          open={Boolean(branchItem)}
+          onClose={() => setBranchItem(null)}
+          sourceText={branchItem.answer}
+          initialAnchor={{
+            stepIndex: Math.max(1, branchItem.anchorNumber ?? frameIndex + 1),
+            label: branchItem.question,
+            excerpt: branchItem.answer,
+            anchorId: branchItem.anchorId ?? branchItem.frameId,
+          }}
+          frameId={branchItem.frameId}
+          parentSessionId={parentSessionId}
+          materialId={materialId}
+          stepScaffoldSessionId={stepScaffoldSessionId}
+          language={resolvedLang}
+          onSubmitBranch={onSubmitBranchQuestion}
+        />
+      ) : null}
     </section>
   );
 }

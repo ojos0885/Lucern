@@ -69,6 +69,8 @@ _HISTORY_MESSAGE_LIMIT = _HISTORY_TURN_LIMIT * 2
 _MESSAGE_EXCERPT_LIMIT = 500
 _UNIT_EXCERPT_LIMIT = 1500
 _CONTEXT_EXCERPT_LIMIT = 3000
+_ANCHOR_LABEL_LIMIT = 240
+_ANCHOR_EXCERPT_LIMIT = 1500
 
 _LOCATOR_RE = re.compile(
     r"^\s*\[?\s*(?:p(?:age)?\.?\s*)?(\d{1,6})\s*\]?\s*$",
@@ -546,11 +548,64 @@ def _load_step_scaffold_guard_context(
     return _build_guard_context_from_state(state, cached_spec=cached_spec)
 
 
+def _normalize_step_index(step_index: int | None) -> int | None:
+    if step_index is None:
+        return None
+    if isinstance(step_index, bool):
+        raise ValueError("step_index must be a positive integer, not a boolean")
+    idx = int(step_index)
+    if idx < 1 or idx > 200:
+        raise ValueError("step_index must be between 1 and 200")
+    return idx
+
+
+def _format_step_branch_context(
+    *,
+    step_index: int | None,
+    derivation_anchor: str | None,
+    anchor_excerpt: str | None,
+    language: Literal["zh", "en"],
+) -> tuple[str, str | None]:
+    """Build a read-only prompt block for step/equation-anchored /branch side-questions."""
+    norm_idx = _normalize_step_index(step_index)
+    clean_anchor = " ".join(str(derivation_anchor or "").split())[:_ANCHOR_LABEL_LIMIT].strip()
+    clean_excerpt = transcript_excerpt(
+        str(anchor_excerpt or "").strip(),
+        _ANCHOR_EXCERPT_LIMIT,
+    )
+    if norm_idx is None and not clean_anchor and not clean_excerpt:
+        return ("", None)
+
+    jump_anchor = f"step-{norm_idx}" if norm_idx is not None else None
+    if language == "en":
+        if norm_idx is not None and clean_anchor:
+            header = f"Anchored derivation step (Step {norm_idx} · {clean_anchor}):"
+        elif norm_idx is not None:
+            header = f"Anchored derivation step (Step {norm_idx}):"
+        elif clean_anchor:
+            header = f"Anchored derivation equation ({clean_anchor}):"
+        else:
+            header = "Anchored derivation excerpt:"
+    else:
+        if norm_idx is not None and clean_anchor:
+            header = f"锚定推导步骤（第 {norm_idx} 步 · {clean_anchor}）："
+        elif norm_idx is not None:
+            header = f"锚定推导步骤（第 {norm_idx} 步）："
+        elif clean_anchor:
+            header = f"锚定推导等式（{clean_anchor}）："
+        else:
+            header = "锚定推导片段："
+
+    section = f"{header}\n{clean_excerpt}" if clean_excerpt else header
+    return (section, jump_anchor)
+
+
 def _build_system_prompt(
     *,
     language: Literal["zh", "en"],
     page_num: int | None,
     guard_active: bool,
+    has_step_anchor: bool = False,
 ) -> str:
     if language == "en":
         parts = [
@@ -558,6 +613,8 @@ def _build_system_prompt(
         ]
         if page_num is not None:
             parts.append(f" Cite [p.{page_num}] for page info.")
+        if has_step_anchor:
+            parts.append(" Focus strictly on the anchored step/equation.")
         if guard_active:
             parts.append(
                 " [ANTI-SPOILER] Unpassed practice step: NEVER reveal step/final answer, option, or direct calculation; concepts only."
@@ -569,6 +626,8 @@ def _build_system_prompt(
     ]
     if page_num is not None:
         parts.append(f"涉及当前页内容时自然标注 [p.{page_num}]。")
+    if has_step_anchor:
+        parts.append("紧扣锚定的推导步骤或等式解答，不偏离当前步。")
     if guard_active:
         parts.append(
             "【防剧透】学生正处于未通过的独立练习步骤，严禁给出当前步或最终答案、数值结果、选项或直接代算，只讲通用概念。"
@@ -611,8 +670,13 @@ def _build_user_prompt(
     page_num: int | None,
     language: Literal["zh", "en"],
     core_memory_card_text: str = "",
+    step_anchor_section: str = "",
 ) -> str:
     sections: list[str] = []
+    clean_step_anchor = str(step_anchor_section or "").strip()
+    if clean_step_anchor:
+        sections.append(clean_step_anchor)
+
     clean_ctx = str(context_excerpt or "").strip()
     if clean_ctx:
         clean_ctx = transcript_excerpt(clean_ctx, _CONTEXT_EXCERPT_LIMIT)
@@ -646,6 +710,7 @@ def _build_copyable_prompt(
     history_summary: str,
     guard_active: bool,
     language: Literal["zh", "en"],
+    step_anchor_section: str = "",
 ) -> str:
     if language == "en":
         lines = [
@@ -653,6 +718,8 @@ def _build_copyable_prompt(
         ]
         if page_num is not None:
             lines.append(f"Reference locator: [p.{page_num}].")
+        if step_anchor_section:
+            lines.append("Focus strictly on the anchored derivation step or equation below.")
         if guard_active:
             lines.append(
                 "IMPORTANT ANTI-SPOILER RULE: I am currently solving an active practice step. Do NOT give away any step answer, option, numerical result, or direct calculation; explain concepts and intuition only."
@@ -663,6 +730,8 @@ def _build_copyable_prompt(
         ]
         if page_num is not None:
             lines.append(f"参考页码：[p.{page_num}]。")
+        if step_anchor_section:
+            lines.append("请紧扣下方锚定的推导步骤或等式解答，不偏离当前步。")
         if guard_active:
             lines.append(
                 "【防剧透要求】我正在独立作答练习步骤，严禁给出具体答案、选项、数值结果或直接代算步骤，仅讲解通用概念与直觉。"
@@ -675,6 +744,7 @@ def _build_copyable_prompt(
         page_excerpt=page_excerpt,
         page_num=page_num,
         language=language,
+        step_anchor_section=step_anchor_section,
     )
     return "\n".join(lines) + "\n\n" + body
 
@@ -1128,6 +1198,9 @@ async def answer_btw_question(
     locator: str | int | None = None,
     step_scaffold_session_id: str | None = None,
     frame_id: str | None = None,
+    step_index: int | None = None,
+    derivation_anchor: str | None = None,
+    anchor_excerpt: str | None = None,
     language: Literal["zh", "en"] = "zh",
     chat_db_path: Path | None = None,
     learning_db_path: Path | None = None,
@@ -1135,7 +1208,7 @@ async def answer_btw_question(
     scaffold_runtime: StepScaffoldRuntime | None = None,
     memory_db_path: Path | None = None,
 ) -> BtwServiceResult:
-    """Answer an ephemeral /btw side-question with zero DB/FSRS/hint side effects."""
+    """Answer an ephemeral /btw or step-anchored /branch side-question with zero DB/FSRS/hint side effects."""
     started = time.perf_counter()
     clean_question = str(question or "").strip()
     if not clean_question:
@@ -1148,6 +1221,15 @@ async def answer_btw_question(
             language=language,
             started=started,
         )
+
+    step_anchor_section, step_jump_anchor = _format_step_branch_context(
+        step_index=step_index,
+        derivation_anchor=derivation_anchor,
+        anchor_excerpt=anchor_excerpt,
+        language=language,
+    )
+    has_step_anchor = bool(step_anchor_section)
+    resolved_jump_anchor = clean_frame_id or step_jump_anchor
 
     history_summary = _read_parent_session_summary(
         parent_session_id,
@@ -1180,7 +1262,9 @@ async def answer_btw_question(
     atlas_kc_id, current_step_id = _resolve_step_scaffold_kc_and_step(session_pair)
 
     if atlas_kc_id:
-        is_intent_hit = bool(offline_tutor_store.PREBAKED_INTENT_RE.search(clean_question))
+        is_intent_hit = (not has_step_anchor) and bool(
+            offline_tutor_store.PREBAKED_INTENT_RE.search(clean_question)
+        )
         is_unconfigured_real_llm = (complete is _ORIGINAL_COMPLETE) and (not _has_configured_llm())
         if is_intent_hit or is_unconfigured_real_llm:
             prebaked = offline_tutor_store.match_prebaked_reply(
@@ -1207,7 +1291,7 @@ async def answer_btw_question(
                     "copyable_prompt": "",
                     "latency_ms": elapsed_ms,
                     "source": "prebaked_offline",
-                    "jump_anchor_id": clean_frame_id,
+                    "jump_anchor_id": resolved_jump_anchor,
                     "core_memory_card_text": core_card_text,
                 }
 
@@ -1215,6 +1299,7 @@ async def answer_btw_question(
         language=language,
         page_num=page_num,
         guard_active=guard_active,
+        has_step_anchor=has_step_anchor,
     )
     user_prompt = _build_user_prompt(
         question=clean_question,
@@ -1224,6 +1309,7 @@ async def answer_btw_question(
         page_num=page_num,
         language=language,
         core_memory_card_text=core_card_text,
+        step_anchor_section=step_anchor_section,
     )
     copyable_prompt = _build_copyable_prompt(
         question=clean_question,
@@ -1233,6 +1319,7 @@ async def answer_btw_question(
         history_summary=history_summary,
         guard_active=guard_active,
         language=language,
+        step_anchor_section=step_anchor_section,
     )
 
     try:
@@ -1258,7 +1345,7 @@ async def answer_btw_question(
             "copyable_prompt": "",
             "latency_ms": elapsed_ms,
             "source": "llm",
-            "jump_anchor_id": clean_frame_id,
+            "jump_anchor_id": resolved_jump_anchor,
             "core_memory_card_text": core_card_text,
         }
     except (LLMConfigError, PermissionError):
@@ -1276,7 +1363,7 @@ async def answer_btw_question(
             "copyable_prompt": copyable_prompt,
             "latency_ms": elapsed_ms,
             "source": "fallback",
-            "jump_anchor_id": clean_frame_id,
+            "jump_anchor_id": resolved_jump_anchor,
             "core_memory_card_text": core_card_text,
         }
     except Exception as exc:
@@ -1295,6 +1382,6 @@ async def answer_btw_question(
             "copyable_prompt": copyable_prompt,
             "latency_ms": elapsed_ms,
             "source": "fallback",
-            "jump_anchor_id": clean_frame_id,
+            "jump_anchor_id": resolved_jump_anchor,
             "core_memory_card_text": core_card_text,
         }

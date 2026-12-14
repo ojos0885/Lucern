@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import json
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     from deeptutor.learning.models import LearningProgress
@@ -31,6 +31,38 @@ _CONFIDENCE_CAP: dict[int, float] = {1: 0.5, 2: 0.8}
 MIN_INDEPENDENT_VERIFICATIONS: int = 2
 MIN_UNPROMPTED_RECALL_VERIFICATIONS: int = 1
 DUAL_VERIFICATION_PASS_THRESHOLD: float = 0.8
+
+# ZPD dual-track mastery honesty caps:
+# - Assisted passes (with hints, step scaffolding, or worked-example reference)
+#   can advance learner progress & confidence up to ZPD_ASSISTED_SCORE_CAP,
+#   strictly below DUAL_VERIFICATION_PASS_THRESHOLD so assisted success alone
+#   never claims or caps out independent mastery.
+# - An unassisted failure after assisted passes visibly pulls the headline score
+#   back under ZPD_LAPSE_SCORE_CAP until remediation + clean independent retry.
+ZPD_ASSISTED_SCORE_CAP: float = 0.72
+ZPD_LAPSE_SCORE_CAP: float = 0.55
+
+ZpdAttemptKind = Literal[
+    "independent_pass",
+    "assisted_pass",
+    "independent_fail",
+    "assisted_fail",
+]
+ZpdMasteryTrack = Literal[
+    "unseen",
+    "scaffolding_needed",
+    "assisted_progress",
+    "independent_emerging",
+    "independent_mastered",
+]
+NextVerificationAction = Literal[
+    "start_guided_scaffold",
+    "continue_scaffold_step",
+    "verify_independent_parallel",
+    "verify_different_angle",
+    "remediate_after_independent_lapse",
+    "maintain_spaced_review",
+]
 
 
 def compute_mastery(correctness: list[bool | float]) -> float:
@@ -51,13 +83,74 @@ def compute_mastery(correctness: list[bool | float]) -> float:
 
 @dataclass(frozen=True)
 class VerificationAttempt:
-    """One recorded verification attempt for M8-A dual-verification gating."""
+    """One recorded verification attempt for M8-A / ZPD dual-track gating."""
 
     passed: bool | float
     independent: bool = True
     unprompted_recall: bool = True
     after_direct_explanation: bool = False
     angle: str = "canonical"
+    hint_level_used: int = 0
+    scaffold_assisted: bool = False
+    worked_example_referenced: bool = False
+    parallel_unseen: bool | None = None
+
+
+def _coerce_optional_bool(value: Any) -> bool | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    if isinstance(value, str):
+        low = value.strip().lower()
+        if low in {"true", "1", "yes"}:
+            return True
+        if low in {"false", "0", "no"}:
+            return False
+    return None
+
+
+def _coerce_nonneg_int(value: Any) -> int:
+    if value is None or isinstance(value, bool):
+        return 0
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _effective_independent(attempt: VerificationAttempt) -> bool:
+    """Return True iff *attempt* had zero hints, zero scaffolding, and zero worked-example aid."""
+    return (
+        bool(attempt.independent)
+        and _coerce_nonneg_int(attempt.hint_level_used) == 0
+        and not bool(attempt.scaffold_assisted)
+        and not bool(attempt.worked_example_referenced)
+    )
+
+
+def _normalize_verification_attempt(
+    attempt: VerificationAttempt | Mapping[str, Any],
+) -> VerificationAttempt:
+    if isinstance(attempt, VerificationAttempt):
+        eff_ind = _effective_independent(attempt)
+        eff_unprompted = bool(attempt.unprompted_recall) and eff_ind
+        if eff_ind == attempt.independent and eff_unprompted == attempt.unprompted_recall:
+            return attempt
+        return VerificationAttempt(
+            passed=attempt.passed,
+            independent=eff_ind,
+            unprompted_recall=eff_unprompted,
+            after_direct_explanation=attempt.after_direct_explanation,
+            angle=attempt.angle,
+            hint_level_used=_coerce_nonneg_int(attempt.hint_level_used),
+            scaffold_assisted=bool(attempt.scaffold_assisted),
+            worked_example_referenced=bool(attempt.worked_example_referenced),
+            parallel_unseen=attempt.parallel_unseen,
+        )
+    return verification_attempt_from_event(attempt)
 
 
 def verification_attempt_from_event(
@@ -66,12 +159,20 @@ def verification_attempt_from_event(
     passed: bool | float | None = None,
     angle: str = "canonical",
 ) -> VerificationAttempt:
-    """Construct a VerificationAttempt from a practice review event.
+    """Construct a VerificationAttempt from a practice review or legacy mastery event.
 
-    Asymmetric Cognitive Trust Firewall: any event marked ``self_report=True``,
-    ``trust_tier == "L1_flashcard"``, or ``grading_tier == "self_report"`` is
-    strictly forced to ``independent=False, unprompted_recall=False`` so it
-    never earns promotion credit toward L2 mastery or Boss unlock.
+    Asymmetric Cognitive Trust & ZPD Assistance Firewall:
+    - Any event marked ``self_report=True``, ``trust_tier == "L1_flashcard"``,
+      or ``grading_tier == "self_report"`` is strictly forced to
+      ``independent=False, unprompted_recall=False`` so it never earns promotion
+      credit toward L2 mastery or Boss unlock.
+    - Any explicit assistance signal (``hint_level_used > 0``, ``hints_used > 0``,
+      ``answer_revealed=True``, ``assisted=True``, ``scaffold_assisted=True``,
+      ``sub_scaffold_answered=True``, ``worked_example_referenced=True``)
+      likewise forces ``independent=False, unprompted_recall=False`` even if a
+      caller also sets ``independent=True``.
+    - Legacy records omitting assistance/independence keys degrade smoothly to
+      ``independent=True, unprompted_recall=True`` without breaking old data.
     """
     raw_outcome = event.get("outcome")
     if isinstance(raw_outcome, Mapping):
@@ -98,11 +199,24 @@ def verification_attempt_from_event(
         resolved_passed: bool | float = passed
     elif isinstance(outcome.get("correct"), bool):
         resolved_passed = bool(outcome["correct"])
-    elif isinstance(outcome.get("correct"), (int, float)):
+    elif isinstance(outcome.get("correct"), (int, float)) and not isinstance(outcome.get("correct"), bool):
         resolved_passed = float(outcome["correct"])
     elif event.get("passed") is not None:
         raw_p = event["passed"]
         resolved_passed = bool(raw_p) if isinstance(raw_p, bool) else float(raw_p)
+    elif event.get("is_correct") is not None:
+        raw_ic = event["is_correct"]
+        resolved_passed = bool(raw_ic) if isinstance(raw_ic, bool) else float(raw_ic)
+    elif isinstance(event.get("correct"), bool):
+        resolved_passed = bool(event["correct"])
+    elif isinstance(event.get("result") or outcome.get("result"), str):
+        res_str = str(event.get("result") or outcome.get("result") or "").strip().lower()
+        if res_str == "correct":
+            resolved_passed = True
+        elif res_str == "partial":
+            resolved_passed = 0.5
+        else:
+            resolved_passed = False
     else:
         resolved_passed = False
 
@@ -112,6 +226,38 @@ def verification_attempt_from_event(
     after_direct = bool(
         event.get("after_direct_explanation", outcome.get("after_direct_explanation", False))
     )
+    hint_level = max(
+        _coerce_nonneg_int(event.get("hint_level_used")),
+        _coerce_nonneg_int(outcome.get("hint_level_used")),
+        _coerce_nonneg_int(event.get("hints_used")),
+        _coerce_nonneg_int(outcome.get("hints_used")),
+    )
+    revealed = bool(event.get("answer_revealed") or outcome.get("answer_revealed"))
+    scaffold_assisted = bool(
+        event.get("assisted")
+        or outcome.get("assisted")
+        or event.get("scaffold_assisted")
+        or outcome.get("scaffold_assisted")
+        or event.get("sub_scaffold_answered")
+        or outcome.get("sub_scaffold_answered")
+    )
+    worked_example_ref = bool(
+        event.get("worked_example_referenced")
+        or outcome.get("worked_example_referenced")
+        or event.get("after_worked_example")
+        or outcome.get("after_worked_example")
+        or event.get("worked_example_revealed")
+        or outcome.get("worked_example_revealed")
+    )
+    parallel_unseen = _coerce_optional_bool(
+        event.get(
+            "parallel_unseen",
+            outcome.get(
+                "parallel_unseen",
+                event.get("unseen", outcome.get("unseen")),
+            ),
+        )
+    )
 
     if is_l1_self_report:
         return VerificationAttempt(
@@ -120,20 +266,31 @@ def verification_attempt_from_event(
             unprompted_recall=False,
             after_direct_explanation=after_direct,
             angle=resolved_angle,
+            hint_level_used=hint_level,
+            scaffold_assisted=True,
+            worked_example_referenced=worked_example_ref,
+            parallel_unseen=parallel_unseen,
         )
 
-    hint_used = int(event.get("hint_level_used") or outcome.get("hint_level_used") or 0) > 0
-    revealed = bool(event.get("answer_revealed") or outcome.get("answer_revealed"))
-    independent = bool(event.get("independent", outcome.get("independent", not (hint_used or revealed))))
-    unprompted = bool(
-        event.get("unprompted_recall", outcome.get("unprompted_recall", not (hint_used or revealed)))
+    explicitly_assisted = hint_level > 0 or revealed or scaffold_assisted or worked_example_ref
+    raw_independent = bool(
+        event.get("independent", outcome.get("independent", not explicitly_assisted))
     )
+    raw_unprompted = bool(
+        event.get("unprompted_recall", outcome.get("unprompted_recall", not explicitly_assisted))
+    )
+    independent = False if explicitly_assisted else raw_independent
+    unprompted = False if explicitly_assisted else (raw_unprompted and independent)
     return VerificationAttempt(
         passed=resolved_passed,
         independent=independent,
         unprompted_recall=unprompted,
         after_direct_explanation=after_direct,
         angle=resolved_angle,
+        hint_level_used=hint_level,
+        scaffold_assisted=scaffold_assisted or revealed,
+        worked_example_referenced=worked_example_ref,
+        parallel_unseen=parallel_unseen,
     )
 
 
@@ -175,8 +332,9 @@ def needs_different_angle_retest(
     base_angle = _normalize_angle(explained_angle)
     relevant_attempts = attempts[after_indices[0] :] if after_indices else attempts
     for attempt in relevant_attempts:
+        eff_ind = _effective_independent(attempt)
         if (
-            attempt.independent
+            eff_ind
             and attempt.unprompted_recall
             and _is_passing_outcome(attempt.passed)
             and _normalize_angle(attempt.angle) != base_angle
@@ -197,13 +355,14 @@ def evaluate_dual_verification(
     """Evaluate M8-A dual independent verification discipline for mastery promotion.
 
     Enforces:
-    1. Hinted/assisted attempts (``independent=False``) earn zero promotion credit.
+    1. Hinted/assisted attempts (``independent=False`` or any hint/scaffold/worked-example aid)
+       earn zero promotion credit.
     2. Promotion requires ``>= min_independent`` passing independent verifications.
     3. Promotion requires ``>= min_unprompted`` passing unprompted recall checks.
     4. When a direct explanation was delivered, an unprompted passing re-test from
        a different angle than ``explained_angle`` is mandatory before promotion.
     """
-    independent_attempts = [a for a in attempts if a.independent]
+    independent_attempts = [a for a in attempts if _effective_independent(a)]
     score = compute_mastery([a.passed for a in independent_attempts])
     independent_pass_count = sum(
         1 for a in independent_attempts if _is_passing_outcome(a.passed)
@@ -251,7 +410,7 @@ def evaluate_dual_verification(
             different_angle_passed=False,
             reason="requires_different_angle_retest",
         )
-    if score < threshold:
+    if score + 1e-9 < threshold:
         return DualVerificationDecision(
             eligible_for_promotion=False,
             score=score,
@@ -263,12 +422,293 @@ def evaluate_dual_verification(
         )
     return DualVerificationDecision(
         eligible_for_promotion=True,
-        score=score,
+        score=round(score, 6),
         independent_pass_count=independent_pass_count,
         unprompted_recall_pass_count=unprompted_recall_pass_count,
         requires_different_angle_retest=False,
         different_angle_passed=different_angle_passed,
         reason="verified",
+    )
+
+
+def classify_zpd_attempt(
+    attempt: VerificationAttempt | Mapping[str, Any],
+) -> ZpdAttemptKind:
+    """Classify one attempt into ``independent_pass`` / ``assisted_pass`` / fail tracks.
+
+    An attempt qualifies as ``independent_pass`` only when it passes without
+    hints, scaffolding, worked-example aid, or prompted recall.
+    """
+    norm = _normalize_verification_attempt(attempt)
+    passed = _is_passing_outcome(norm.passed)
+    is_clean_independent = norm.independent and norm.unprompted_recall
+    if is_clean_independent:
+        return "independent_pass" if passed else "independent_fail"
+    return "assisted_pass" if passed else "assisted_fail"
+
+
+@dataclass(frozen=True)
+class ZpdDualTrackSummary:
+    """Honest ZPD dual-track mastery state separating assisted vs independent passes."""
+
+    track: ZpdMasteryTrack
+    assisted_mastery_score: float
+    independent_mastery_score: float
+    effective_mastery_score: float
+    independent_mastery_unlocked: bool
+    assisted_pass_count: int
+    assisted_fail_count: int
+    independent_pass_count: int
+    independent_fail_count: int
+    parallel_unseen_independent_pass_count: int
+    consecutive_assisted_passes: int
+    consecutive_independent_passes: int
+    recent_independent_lapse: bool
+    confidence_feedback_zh: str
+    confidence_feedback_en: str
+    next_verification_action: NextVerificationAction
+    next_verification_signal_zh: str
+    next_verification_signal_en: str
+    dual_verification: DualVerificationDecision
+
+
+def evaluate_zpd_dual_track(
+    attempts: Sequence[VerificationAttempt | Mapping[str, Any]],
+    *,
+    direct_explanation_given: bool = False,
+    explained_angle: str = "canonical",
+    threshold: float = DUAL_VERIFICATION_PASS_THRESHOLD,
+    min_independent: int = MIN_INDEPENDENT_VERIFICATIONS,
+    min_unprompted: int = MIN_UNPROMPTED_RECALL_VERIFICATIONS,
+    require_explicit_parallel_unseen: bool = False,
+) -> ZpdDualTrackSummary:
+    """Compute honest ZPD dual-track mastery from chronological verification attempts.
+
+    Invariants:
+    1. ``assisted_pass`` advances assisted progress & confidence feedback, but is
+       strictly capped at ``ZPD_ASSISTED_SCORE_CAP`` (< ``DUAL_VERIFICATION_PASS_THRESHOLD``)
+       and NEVER unlocks ``independent_mastery_unlocked``.
+    2. ``independent_mastery_score`` is derived strictly from non-assisted attempts.
+    3. Re-answering the exact same problem verbatim (``parallel_unseen=False``)
+       after assisted practice cannot alone unlock independent mastery.
+    4. A trailing independent failure (``recent_independent_lapse=True``) revokes
+       independent mastery unlock until remediation + clean independent verification.
+    5. Legacy attempts lacking assistance/parallel fields degrade smoothly without
+       breaking existing mastery progression semantics.
+    """
+    normalized = [_normalize_verification_attempt(a) for a in attempts]
+    dual_decision = evaluate_dual_verification(
+        normalized,
+        direct_explanation_given=direct_explanation_given,
+        explained_angle=explained_angle,
+        threshold=threshold,
+        min_independent=min_independent,
+        min_unprompted=min_unprompted,
+    )
+
+    if not normalized:
+        return ZpdDualTrackSummary(
+            track="unseen",
+            assisted_mastery_score=0.0,
+            independent_mastery_score=0.0,
+            effective_mastery_score=0.0,
+            independent_mastery_unlocked=False,
+            assisted_pass_count=0,
+            assisted_fail_count=0,
+            independent_pass_count=0,
+            independent_fail_count=0,
+            parallel_unseen_independent_pass_count=0,
+            consecutive_assisted_passes=0,
+            consecutive_independent_passes=0,
+            recent_independent_lapse=False,
+            confidence_feedback_zh="尚未开始该考点的作答，先从直观例题与分步引导起步即可。",
+            confidence_feedback_en="No attempts recorded yet; start with a worked example and guided steps.",
+            next_verification_action="start_guided_scaffold",
+            next_verification_signal_zh="完成分步引导后，再做 1 道无提示平行新题检验独立掌握。",
+            next_verification_signal_en="Finish the guided step practice, then verify with an unassisted parallel problem.",
+            dual_verification=dual_decision,
+        )
+
+    kinds = [classify_zpd_attempt(a) for a in normalized]
+    assisted_pass_count = sum(1 for k in kinds if k == "assisted_pass")
+    assisted_fail_count = sum(1 for k in kinds if k == "assisted_fail")
+    independent_pass_count = sum(1 for k in kinds if k == "independent_pass")
+    independent_fail_count = sum(1 for k in kinds if k == "independent_fail")
+
+    independent_passing_attempts = [
+        a for a, k in zip(normalized, kinds, strict=True) if k == "independent_pass"
+    ]
+    parallel_unseen_pass_count = sum(
+        1 for a in independent_passing_attempts if a.parallel_unseen is True
+    )
+
+    # Assisted track score reflects real progress inside the learner's ZPD,
+    # strictly capped below independent mastery threshold.
+    assisted_raw = compute_mastery([a.passed for a in normalized])
+    assisted_score = round(min(assisted_raw, ZPD_ASSISTED_SCORE_CAP), 4)
+
+    # Independent track score uses ONLY unassisted independent attempts.
+    independent_attempts = [a for a in normalized if a.independent]
+    independent_score = round(
+        compute_mastery([a.passed for a in independent_attempts]), 4
+    )
+
+    # Trailing streaks
+    consecutive_assisted = 0
+    for k in reversed(kinds):
+        if k == "assisted_pass":
+            consecutive_assisted += 1
+        else:
+            break
+
+    consecutive_independent = 0
+    for k in reversed(kinds):
+        if k == "independent_pass":
+            consecutive_independent += 1
+        else:
+            break
+
+    # Detect whether the most recent independent attempt failed.
+    latest_independent_kind: ZpdAttemptKind | None = None
+    for k in reversed(kinds):
+        if k in {"independent_pass", "independent_fail"}:
+            latest_independent_kind = k
+            break
+    recent_independent_lapse = latest_independent_kind == "independent_fail"
+
+    # Parallel unseen honesty check:
+    # - If require_explicit_parallel_unseen=True, require >=1 parallel_unseen=True pass.
+    # - Otherwise, legacy records (parallel_unseen=None) degrade smoothly, while
+    #   explicit parallel_unseen=False after assisted practice still requires a
+    #   genuinely parallel unseen independent check.
+    explicit_same_problem_only = (
+        assisted_pass_count > 0
+        and parallel_unseen_pass_count == 0
+        and bool(independent_passing_attempts)
+        and all(a.parallel_unseen is False for a in independent_passing_attempts)
+    )
+    missing_required_parallel = (
+        require_explicit_parallel_unseen and parallel_unseen_pass_count < 1
+    ) or explicit_same_problem_only
+
+    independent_unlocked = (
+        dual_decision.eligible_for_promotion
+        and not recent_independent_lapse
+        and not missing_required_parallel
+    )
+
+    non_mastered_cap = min(ZPD_ASSISTED_SCORE_CAP, max(0.0, threshold - 0.05))
+
+    if independent_unlocked:
+        track: ZpdMasteryTrack = "independent_mastered"
+        effective_score = round(independent_score, 4)
+        next_action: NextVerificationAction = "maintain_spaced_review"
+        fb_zh = (
+            f"已连续 {max(1, consecutive_independent)} 次无提示独立做对，"
+            "你已经稳定具备独立迁移解题能力。"
+        )
+        fb_en = (
+            f"Solved {max(1, consecutive_independent)} unassisted check(s) in a row; "
+            "independent mastery is solidly verified."
+        )
+        sig_zh = "已达成独立掌握，后续按间隔复习节奏轻量回顾即可保持稳固。"
+        sig_en = "Independent mastery verified; maintain retention with lightweight spaced reviews."
+    elif recent_independent_lapse:
+        track = "independent_emerging" if independent_pass_count > 0 else "scaffolding_needed"
+        if independent_pass_count > 0:
+            effective_score = round(min(independent_score, non_mastered_cap), 4)
+        else:
+            effective_score = round(
+                min(assisted_score * 0.75, ZPD_LAPSE_SCORE_CAP), 4
+            )
+        next_action = "remediate_after_independent_lapse"
+        if assisted_pass_count > 0:
+            fb_zh = (
+                "有提示时你能顺畅推进，但去掉提示后在关键步骤出现回落，"
+                "说明思路接近稳固、只差独立起手这一步。"
+            )
+            fb_en = (
+                "Guided steps went smoothly, while the unassisted check slipped—you are close "
+                "and mainly need to lock in the independent opening step."
+            )
+        else:
+            fb_zh = "这次无提示独立检验出现失误，已回退到定向补漏，先把卡点理顺再复测。"
+            fb_en = "The unassisted check missed a key step; review the snag briefly and retry independently."
+        sig_zh = "先针对刚才卡住的环节做 1 步定向复盘，随后重做 1 道无提示平行新题。"
+        sig_en = "Review the missed step once, then retry a fresh unassisted parallel problem."
+    elif dual_decision.requires_different_angle_retest and independent_pass_count >= min_independent:
+        track = "independent_emerging"
+        effective_score = round(min(max(independent_score, assisted_score), non_mastered_cap), 4)
+        next_action = "verify_different_angle"
+        fb_zh = "你已经能按原角度独立做对，下一步只需换一个设问角度确认真正迁徙。"
+        fb_en = "You solved the standard angle independently; verify transfer from a fresh angle next."
+        sig_zh = "再完成 1 道不同角度的无提示新题即可正式解锁独立掌握。"
+        sig_en = "Complete 1 unassisted problem from a different angle to unlock independent mastery."
+    elif independent_pass_count > 0:
+        track = "independent_emerging"
+        effective_score = round(min(max(independent_score, assisted_score), non_mastered_cap), 4)
+        next_action = "verify_independent_parallel"
+        remaining = max(1, min_independent - independent_pass_count)
+        if missing_required_parallel:
+            fb_zh = "原题已经能独立完成，但还需要用一道全新的平行题确认不是照搬记忆。"
+            fb_en = "You solved the original item without hints; now confirm on a fresh parallel item."
+            sig_zh = "请完成 1 道无提示平行新题，通过后即可封顶独立掌握。"
+            sig_en = "Solve 1 unseen parallel problem with zero hints to unlock independent mastery."
+        else:
+            fb_zh = (
+                f"已经完成 {independent_pass_count} 次无提示独立过关，独立解题能力正在成形。"
+            )
+            fb_en = (
+                f"Completed {independent_pass_count} unassisted pass(es); "
+                "independent mastery is emerging steadily."
+            )
+            sig_zh = f"再无提示独立做对 {remaining} 道平行新题，即可解锁独立掌握。"
+            sig_en = f"Pass {remaining} more unassisted parallel problem(s) to unlock independent mastery."
+    elif assisted_pass_count > 0:
+        track = "assisted_progress"
+        effective_score = assisted_score
+        next_action = "verify_independent_parallel"
+        fb_zh = (
+            f"在提示或分步引导下已做对 {assisted_pass_count} 次，说明这一考点正处在你的可突破区间内。"
+        )
+        fb_en = (
+            f"Completed {assisted_pass_count} guided pass(es) with hints—this concept is right "
+            "inside your growth zone."
+        )
+        sig_zh = "受助过关暂不封顶独立掌握；接下来独立完成无提示平行新题即可正式晋级。"
+        sig_en = (
+            "Guided passes build momentum without inflating independent mastery; "
+            "solve an unassisted parallel problem next to promote."
+        )
+    else:
+        track = "scaffolding_needed"
+        effective_score = assisted_score
+        next_action = "continue_scaffold_step"
+        fb_zh = "目前在引导下仍有卡壳，先放慢一步拆解核心条件与起手思路。"
+        fb_en = "Still hitting snags even with guidance; slow down and unpack the core condition step by step."
+        sig_zh = "先跟着分步引导完成当前拆解，稳定后再尝试无提示平行新题。"
+        sig_en = "Work through the guided breakdown first, then move to an unassisted parallel check."
+
+    return ZpdDualTrackSummary(
+        track=track,
+        assisted_mastery_score=assisted_score,
+        independent_mastery_score=independent_score,
+        effective_mastery_score=effective_score,
+        independent_mastery_unlocked=independent_unlocked,
+        assisted_pass_count=assisted_pass_count,
+        assisted_fail_count=assisted_fail_count,
+        independent_pass_count=independent_pass_count,
+        independent_fail_count=independent_fail_count,
+        parallel_unseen_independent_pass_count=parallel_unseen_pass_count,
+        consecutive_assisted_passes=consecutive_assisted,
+        consecutive_independent_passes=consecutive_independent,
+        recent_independent_lapse=recent_independent_lapse,
+        confidence_feedback_zh=fb_zh,
+        confidence_feedback_en=fb_en,
+        next_verification_action=next_action,
+        next_verification_signal_zh=sig_zh,
+        next_verification_signal_en=sig_en,
+        dual_verification=dual_decision,
     )
 
 
@@ -429,10 +869,18 @@ __all__ = [
     "DualVerificationDecision",
     "MIN_INDEPENDENT_VERIFICATIONS",
     "MIN_UNPROMPTED_RECALL_VERIFICATIONS",
+    "NextVerificationAction",
     "VerificationAttempt",
+    "ZPD_ASSISTED_SCORE_CAP",
+    "ZPD_LAPSE_SCORE_CAP",
+    "ZpdAttemptKind",
+    "ZpdDualTrackSummary",
+    "ZpdMasteryTrack",
     "_check_detour_eligibility",
+    "classify_zpd_attempt",
     "compute_mastery",
     "evaluate_dual_verification",
+    "evaluate_zpd_dual_track",
     "needs_different_angle_retest",
     "verification_attempt_from_event",
 ]

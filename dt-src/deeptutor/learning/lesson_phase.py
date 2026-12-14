@@ -7,8 +7,10 @@ micro-instructions.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Literal
 
+from deeptutor.learning.mastery import ZpdAttemptKind
 from deeptutor.learning.models import (
     DisciplineFamily,
     KnowledgePoint,
@@ -197,6 +199,19 @@ def get_phase_micro_instruction(
     return table[(disc, ph)]  # type: ignore[index]
 
 
+@dataclass(frozen=True)
+class LessonPhaseTransition:
+    """Outcome of applying one learner attempt to the 5-phase ZPD lesson state machine."""
+
+    state: LessonPhaseState
+    outcome_kind: ZpdAttemptKind
+    advances_progress: bool
+    independent_mastery_claimed: bool
+    requires_independent_verification: bool
+    next_verification_signal: str
+    reason: str
+
+
 class LessonPhaseMachine:
     """Pure 5-phase micro-lesson state machine operating on :class:`LessonPhaseState`."""
 
@@ -208,10 +223,25 @@ class LessonPhaseMachine:
         direct_challenge: bool,
         discipline_family: DisciplineFamily,
         active_problem_id: str = "",
+        assisted_only: bool = False,
     ) -> LessonPhaseState:
         p = float(prior_p or 0.0)
-        if direct_challenge or p >= 0.85:
+        if direct_challenge:
             phase: LessonPhase = "p5_l2_transfer"
+            fast_tracked = True
+        elif assisted_only:
+            # Assisted-only progress never claims fast-tracked mastery bypass:
+            # learners with strong assisted momentum enter clean P5 transfer
+            # (fast_tracked=False), while mid-range assisted learners stay in P4.
+            if p >= 0.70:
+                phase = "p5_l2_transfer"
+            elif 0.45 <= p < 0.70 and not teach_first:
+                phase = "p4_l1_scaffold"
+            else:
+                phase = "p1_hook"
+            fast_tracked = False
+        elif p >= 0.85:
+            phase = "p5_l2_transfer"
             fast_tracked = True
         elif 0.70 <= p < 0.85 and not teach_first:
             phase = "p4_l1_scaffold"
@@ -311,6 +341,225 @@ class LessonPhaseMachine:
         )
 
     @staticmethod
+    def record_hint_usage(
+        state: LessonPhaseState,
+        *,
+        step_key: str | int,
+        hint_level: int,
+    ) -> LessonPhaseState:
+        """Record progressive hint level for a step in P1-P4; forbidden in P5."""
+        level = max(0, int(hint_level or 0))
+        if level > 0 and state.phase == "p5_l2_transfer":
+            raise ValueError("Hint escalation is forbidden during independent transfer (P5).")
+        key = str(step_key).strip() or str(state.step_cursor + 1)
+        updated_hints = dict(state.hint_level_per_step or {})
+        updated_hints[key] = max(int(updated_hints.get(key, 0) or 0), level)
+        return state.model_copy(update={"hint_level_per_step": updated_hints})
+
+    @staticmethod
+    def has_step_assistance(
+        state: LessonPhaseState,
+        *,
+        step_key: str | int | None = None,
+    ) -> bool:
+        """Return True if hint usage (> 0) was recorded on *step_key* (or any step if None)."""
+        hints = state.hint_level_per_step or {}
+        if step_key is not None:
+            return int(hints.get(str(step_key).strip(), 0) or 0) > 0
+        return any(int(level or 0) > 0 for level in hints.values())
+
+    @staticmethod
+    def record_phase_outcome(
+        state: LessonPhaseState,
+        *,
+        passed: bool,
+        hint_level_used: int = 0,
+        scaffold_assisted: bool = False,
+        worked_example_referenced: bool = False,
+        parallel_unseen: bool | None = None,
+        total_steps: int | None = None,
+        misconception_code: str = "",
+        target_step_index: int | None = None,
+        is_conceptual_root: bool = False,
+    ) -> LessonPhaseTransition:
+        """Apply a ZPD-honest attempt outcome across the 5-phase lesson state machine.
+
+        Invariants:
+        - While paused for QnA (``is_paused_for_qna=True``), state is frozen.
+        - Passing inside P1-P4 (even with zero hints) advances progress toward P5
+          but NEVER claims independent mastery.
+        - Passing inside P5 with any hint, worked-example aid, or scaffold aid is
+          downgraded to ``assisted_pass``: it preserves learner momentum but keeps
+          state in P5 (with cleared step hints) until a clean unassisted parallel
+          check succeeds.
+        - Passing inside P5 on an explicitly non-parallel repeat
+          (``parallel_unseen=False``) blocks independent mastery claim and requests
+          a parallel unseen verification item.
+        - Failing inside P5 triggers targeted rollback via ``rollback_from_l2``
+          with clean step hints.
+        """
+        step_key = str(state.step_cursor + 1)
+        recorded_hints = dict(state.hint_level_per_step or {})
+        recorded_step_hint = max(0, int(recorded_hints.get(step_key, 0) or 0))
+        eff_hint = max(recorded_step_hint, max(0, int(hint_level_used or 0)))
+        any_problem_hint = eff_hint > 0 or any(int(v or 0) > 0 for v in recorded_hints.values())
+        is_assisted = (
+            any_problem_hint
+            or bool(scaffold_assisted)
+            or bool(worked_example_referenced)
+        )
+
+        outcome_kind: ZpdAttemptKind
+        if is_assisted:
+            outcome_kind = "assisted_pass" if passed else "assisted_fail"
+        else:
+            outcome_kind = "independent_pass" if passed else "independent_fail"
+
+        if state.is_paused_for_qna:
+            return LessonPhaseTransition(
+                state=state.model_copy(),
+                outcome_kind=outcome_kind,
+                advances_progress=False,
+                independent_mastery_claimed=False,
+                requires_independent_verification=True,
+                next_verification_signal="resume_from_qna_first",
+                reason="paused_for_qna",
+            )
+
+        if state.phase == "p4_l1_scaffold":
+            if eff_hint > 0:
+                recorded_hints[step_key] = eff_hint
+            working_state = state.model_copy(update={"hint_level_per_step": recorded_hints})
+            if not passed:
+                return LessonPhaseTransition(
+                    state=working_state,
+                    outcome_kind=outcome_kind,
+                    advances_progress=False,
+                    independent_mastery_claimed=False,
+                    requires_independent_verification=True,
+                    next_verification_signal="retry_current_scaffold_step",
+                    reason="p4_step_not_passed",
+                )
+
+            if total_steps is not None and working_state.step_cursor + 1 < total_steps:
+                next_state = working_state.model_copy(
+                    update={"step_cursor": working_state.step_cursor + 1}
+                )
+                return LessonPhaseTransition(
+                    state=next_state,
+                    outcome_kind=outcome_kind,
+                    advances_progress=True,
+                    independent_mastery_claimed=False,
+                    requires_independent_verification=True,
+                    next_verification_signal="advance_scaffold_then_verify_p5",
+                    reason="p4_step_advanced",
+                )
+
+            # Finished P4 scaffold -> transition into fresh P5 independent transfer check.
+            p5_state = working_state.model_copy(
+                update={
+                    "phase": "p5_l2_transfer",
+                    "step_cursor": 0,
+                    "hint_level_per_step": {},
+                    "is_paused_for_qna": False,
+                }
+            )
+            return LessonPhaseTransition(
+                state=p5_state,
+                outcome_kind=outcome_kind,
+                advances_progress=True,
+                independent_mastery_claimed=False,
+                requires_independent_verification=True,
+                next_verification_signal="p5_parallel_unseen_required",
+                reason=(
+                    "assisted_p4_completed_requires_p5"
+                    if is_assisted
+                    else "p4_completed_requires_p5"
+                ),
+            )
+
+        if state.phase == "p5_l2_transfer":
+            if not passed:
+                rolled_back = LessonPhaseMachine.rollback_from_l2(
+                    state,
+                    misconception_code=misconception_code,
+                    target_step_index=target_step_index,
+                    is_conceptual_root=is_conceptual_root,
+                ).model_copy(update={"hint_level_per_step": {}})
+                return LessonPhaseTransition(
+                    state=rolled_back,
+                    outcome_kind=outcome_kind,
+                    advances_progress=False,
+                    independent_mastery_claimed=False,
+                    requires_independent_verification=True,
+                    next_verification_signal="remediate_then_retry_p5",
+                    reason="independent_transfer_failed_rollback",
+                )
+
+            if is_assisted:
+                # Honest ZPD guard: passing P5 with hints/example aid cannot claim
+                # independent mastery. Keep P5 active with clean hints for a fresh check.
+                fresh_p5 = state.model_copy(
+                    update={"hint_level_per_step": {}, "step_cursor": 0}
+                )
+                return LessonPhaseTransition(
+                    state=fresh_p5,
+                    outcome_kind="assisted_pass",
+                    advances_progress=True,
+                    independent_mastery_claimed=False,
+                    requires_independent_verification=True,
+                    next_verification_signal="retry_clean_parallel_unseen",
+                    reason="assisted_pass_requires_clean_independent_transfer",
+                )
+
+            if parallel_unseen is False:
+                fresh_p5 = state.model_copy(
+                    update={"hint_level_per_step": {}, "step_cursor": 0}
+                )
+                return LessonPhaseTransition(
+                    state=fresh_p5,
+                    outcome_kind="independent_pass",
+                    advances_progress=True,
+                    independent_mastery_claimed=False,
+                    requires_independent_verification=True,
+                    next_verification_signal="p5_parallel_unseen_required",
+                    reason="non_parallel_repeat_requires_parallel_unseen",
+                )
+
+            verified_state = state.model_copy(update={"hint_level_per_step": {}})
+            return LessonPhaseTransition(
+                state=verified_state,
+                outcome_kind="independent_pass",
+                advances_progress=True,
+                independent_mastery_claimed=True,
+                requires_independent_verification=False,
+                next_verification_signal="independent_mastery_verified",
+                reason="independent_transfer_passed",
+            )
+
+        # P1-P3 phases: passing moves linearly forward but never claims independent mastery.
+        if not passed:
+            return LessonPhaseTransition(
+                state=state.model_copy(),
+                outcome_kind=outcome_kind,
+                advances_progress=False,
+                independent_mastery_claimed=False,
+                requires_independent_verification=True,
+                next_verification_signal="continue_current_phase",
+                reason="pre_transfer_phase_retry",
+            )
+        advanced = LessonPhaseMachine.advance(state, total_steps=total_steps)
+        return LessonPhaseTransition(
+            state=advanced,
+            outcome_kind=outcome_kind,
+            advances_progress=True,
+            independent_mastery_claimed=False,
+            requires_independent_verification=True,
+            next_verification_signal="continue_toward_p5_transfer",
+            reason="pre_transfer_phase_advanced",
+        )
+
+    @staticmethod
     def sync_legacy_micro_stage(kp: KnowledgePoint, state: LessonPhaseState) -> KnowledgePoint:
         """Keep legacy ``KnowledgePoint.stem_micro_stage`` synchronized with ``LessonPhaseState``."""
         kp.stem_micro_stage = _LEGACY_MICRO_STAGE_MAP[state.phase]
@@ -320,6 +569,7 @@ class LessonPhaseMachine:
 __all__ = [
     "LessonPhase",
     "LessonPhaseMachine",
+    "LessonPhaseTransition",
     "PHASE_ORDER",
     "discipline_from_subject",
     "get_phase_micro_instruction",
