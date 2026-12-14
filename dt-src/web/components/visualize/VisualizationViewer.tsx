@@ -186,12 +186,14 @@ function HtmlRenderer({
   const repairKey = useMemo(() => buildVisualRepairKey(visualId, html || ""), [visualId, html]);
   const mountedRef = useRef(true);
   const hasAppliedRepairRef = useRef(false);
+  const isRepairingRef = useRef(false);
   const lastAppliedSrcdocRef = useRef<string>("");
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      isRepairingRef.current = false;
     };
   }, []);
 
@@ -293,6 +295,9 @@ function HtmlRenderer({
               ? { stack: data.stack.trim().slice(0, 360) }
               : {}),
           };
+          if (isRepairingRef.current) {
+            return;
+          }
           setLastFailure(failure);
           if (hasAppliedRepairRef.current) {
             markVisualRepairFailed(repairKey, failure.message);
@@ -320,8 +325,10 @@ function HtmlRenderer({
             setHealthState("degraded");
             return;
           }
+          isRepairingRef.current = true;
           setHealthState("repairing");
           void repairPromise.then((repairRes) => {
+            isRepairingRef.current = false;
             if (!mountedRef.current) return;
             if (repairRes.ok && repairRes.repairedHtml) {
               hasAppliedRepairRef.current = true;

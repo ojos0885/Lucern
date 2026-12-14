@@ -426,24 +426,29 @@ class ReadingCapability:
         parts: list[str] = []
         if locator:
             parts.append(f"The reader is currently showing locator {locator}.")
-            embedded = self._embedded_image_count(material_id, locator)
-            if embedded:
-                parts.append(
-                    f"Locator {locator} contains {embedded} embedded image(s) from the document; "
-                    "they are attached to this message, so read them directly when the question "
-                    "concerns a figure."
-                )
-            reading_ext = context.extension("reading")
-            if "viewport_has_render" in reading_ext:
-                has_render = bool(reading_ext["viewport_has_render"])
-            else:
-                has_render = self._page_render_attached(material_id, locator)
-            if has_render:
-                parts.append(
-                    f"Locator {locator}'s content is drawn (diagrams/figures) rather than typed; "
-                    "a rendered image of that page is attached to this message, so read it "
-                    "directly when the question concerns a figure."
-                )
+            is_feynman_warmup = (
+                str((context.metadata or {}).get("pedagogy_stage") or "").strip()
+                == "feynman_invite"
+            )
+            if not is_feynman_warmup:
+                embedded = self._embedded_image_count(material_id, locator)
+                if embedded:
+                    parts.append(
+                        f"Locator {locator} contains {embedded} embedded image(s) from the document; "
+                        "they are attached to this message, so read them directly when the question "
+                        "concerns a figure."
+                    )
+                reading_ext = context.extension("reading")
+                if "viewport_has_render" in reading_ext:
+                    has_render = bool(reading_ext["viewport_has_render"])
+                else:
+                    has_render = self._page_render_attached(material_id, locator)
+                if has_render:
+                    parts.append(
+                        f"Locator {locator}'s content is drawn (diagrams/figures) rather than typed; "
+                        "a rendered image of that page is attached to this message, so read it "
+                        "directly when the question concerns a figure."
+                    )
             captions = self._figure_caption_line(material_id, locator)
             if captions:
                 parts.append(captions)

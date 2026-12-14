@@ -203,6 +203,97 @@ export function isSafeRepairedHtml(html: string): boolean {
   return true;
 }
 
+const CANVAS_METHOD_MIN_ARGS: Record<string, number> = {
+  moveTo: 2,
+  lineTo: 2,
+  quadraticCurveTo: 4,
+  bezierCurveTo: 6,
+  arc: 5,
+};
+
+function countTopLevelCallArgs(script: string, openParenIdx: number): { count: number; hasSpread: boolean } | null {
+  let depthParen = 0;
+  let depthBracket = 0;
+  let depthBrace = 0;
+  let quote: string | null = null;
+  let commas = 0;
+  let hasContent = false;
+  let hasSpread = false;
+  for (let i = openParenIdx; i < script.length; i += 1) {
+    const ch = script[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < script.length) {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      if (depthParen === 1 && depthBracket === 0 && depthBrace === 0) hasContent = true;
+      quote = ch;
+      continue;
+    }
+    if (ch === "(") {
+      depthParen += 1;
+      continue;
+    }
+    if (ch === ")") {
+      depthParen -= 1;
+      if (depthParen === 0) {
+        return { count: hasContent ? commas + 1 : 0, hasSpread };
+      }
+      continue;
+    }
+    if (depthParen === 1) {
+      if (ch === "[") depthBracket += 1;
+      else if (ch === "]" && depthBracket > 0) depthBracket -= 1;
+      else if (ch === "{") depthBrace += 1;
+      else if (ch === "}" && depthBrace > 0) depthBrace -= 1;
+      else if (ch === "," && depthBracket === 0 && depthBrace === 0) {
+        commas += 1;
+      } else if (
+        ch === "." &&
+        depthBracket === 0 &&
+        depthBrace === 0 &&
+        script.slice(i, i + 3) === "..."
+      ) {
+        hasSpread = true;
+        hasContent = true;
+      } else if (!/\s/.test(ch)) {
+        hasContent = true;
+      }
+    }
+  }
+  return null;
+}
+
+function findUnderArityCanvasCallIndex(
+  joinedScripts: string,
+  failure: VisualRuntimeHealthFailure,
+): number {
+  const msg = String(failure.message || "");
+  if (!/CanvasRenderingContext2D|arguments?\s+required/i.test(msg)) return -1;
+  const methodMatch = msg.match(/\b(moveTo|lineTo|quadraticCurveTo|bezierCurveTo|arc)\b/);
+  if (!methodMatch) return -1;
+  const method = methodMatch[1];
+  const minArgs = CANVAS_METHOD_MIN_ARGS[method];
+  if (!minArgs) return -1;
+  const needle = `.${method}(`;
+  let from = 0;
+  while (from < joinedScripts.length) {
+    const idx = joinedScripts.indexOf(needle, from);
+    if (idx < 0) break;
+    const openParen = idx + needle.length - 1;
+    const parsed = countTopLevelCallArgs(joinedScripts, openParen);
+    if (parsed && !parsed.hasSpread && parsed.count < minArgs) {
+      return idx;
+    }
+    from = openParen + 1;
+  }
+  return -1;
+}
+
 function extractErrorAnchorSymbols(failure: VisualRuntimeHealthFailure): string[] {
   const symbols: string[] = [];
   const pushSym = (sym: string | undefined) => {
@@ -216,23 +307,31 @@ function extractErrorAnchorSymbols(failure: VisualRuntimeHealthFailure): string[
       symbols.push(clean);
     }
   };
-  const msg = String(failure.message || "");
-  for (const m of msg.matchAll(/['"`]([A-Za-z_$][\w$]{1,48})['"`]/g)) {
-    pushSym(m[1]);
+  // Prioritize stack frame function names (e.g. `drawSecant`) ahead of generic
+  // Canvas API method names (`moveTo`/`lineTo`) that may appear earlier in valid
+  // helpers like `drawAxes()`.
+  const stack = String(failure.stack || "");
+  for (const m of stack.matchAll(/\bat\s+([A-Za-z_$][\w$]{1,48})\s*\(/g)) {
+    if (m[1] !== "eval" && m[1] !== "Function" && m[1] !== "Object" && m[1] !== "HTMLButtonElement") {
+      pushSym(m[1]);
+    }
   }
+  const msg = String(failure.message || "");
   for (const m of msg.matchAll(/\b([A-Za-z_$][\w$]{1,48})\s+is\s+not\s+(?:defined|a\s+function)/gi)) {
     pushSym(m[1]);
+  }
+  for (const m of msg.matchAll(/['"`]([A-Za-z_$][\w$]{1,48})['"`]/g)) {
+    if (!(m[1] in CANVAS_METHOD_MIN_ARGS)) {
+      pushSym(m[1]);
+    }
   }
   if (/CanvasRenderingContext2D/i.test(msg)) {
     for (const m of msg.matchAll(/\b(moveTo|lineTo|quadraticCurveTo|bezierCurveTo|arc|beginPath|stroke|fill)\b/g)) {
       pushSym(m[1]);
     }
   }
-  const stack = String(failure.stack || "");
-  for (const m of stack.matchAll(/\bat\s+([A-Za-z_$][\w$]{1,48})\s*\(/g)) {
-    if (m[1] !== "eval" && m[1] !== "Function") {
-      pushSym(m[1]);
-    }
+  for (const m of msg.matchAll(/['"`]([A-Za-z_$][\w$]{1,48})['"`]/g)) {
+    pushSym(m[1]);
   }
   return symbols;
 }
@@ -241,22 +340,42 @@ function sliceErrorFocusedScript(
   joinedScripts: string,
   maxScriptBudget: number,
   symbols: string[],
+  failure: VisualRuntimeHealthFailure,
 ): { focused: string; overflow: string } {
   if (joinedScripts.length <= maxScriptBudget) {
     return { focused: joinedScripts, overflow: "" };
   }
 
-  let hitIdx = -1;
-  for (const sym of symbols) {
-    const callIdx = joinedScripts.indexOf(`.${sym}(`);
-    if (callIdx >= 0) {
-      hitIdx = callIdx;
-      break;
+  // 1. Prefer the exact under-arity Canvas 2D call site over earlier valid calls.
+  let hitIdx = findUnderArityCanvasCallIndex(joinedScripts, failure);
+
+  // 2. Otherwise locate the highest-priority stack/error symbol.
+  if (hitIdx < 0) {
+    for (const sym of symbols) {
+      const fnIdx = joinedScripts.search(new RegExp(`\\bfunction\\s+${sym}\\s*\\(`));
+      if (fnIdx >= 0) {
+        hitIdx = fnIdx;
+        break;
+      }
+      const callIdx = joinedScripts.indexOf(`.${sym}(`);
+      if (callIdx >= 0) {
+        hitIdx = callIdx;
+        break;
+      }
+      const bareIdx = joinedScripts.indexOf(sym);
+      if (bareIdx >= 0) {
+        hitIdx = bareIdx;
+        break;
+      }
     }
-    const bareIdx = joinedScripts.indexOf(sym);
-    if (bareIdx >= 0) {
-      hitIdx = bareIdx;
-      break;
+  }
+
+  // 3. Fallback to approximate script line offset when failure.line is available.
+  if (hitIdx < 0 && typeof failure.line === "number" && failure.line > 1) {
+    const lines = joinedScripts.split("\n");
+    if (lines.length > 10) {
+      const approxIdx = Math.min(lines.length - 1, Math.max(0, Math.floor(failure.line) - 1));
+      hitIdx = lines.slice(0, approxIdx).join("\n").length;
     }
   }
 
@@ -366,6 +485,7 @@ export function buildVisualRepairBtwBody(input: VisualRepairRequestInput): {
         joinedScripts,
         maxScriptBudget,
         symbols,
+        input.failure,
       );
       const remainingForBody = Math.max(400, 2900 - focused.length - 32);
       const bodyPart = bodyNoScripts.slice(0, remainingForBody);

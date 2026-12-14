@@ -2,7 +2,7 @@ import { render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AssistantResponse from "@/components/common/AssistantResponse";
 import { initI18n } from "@/i18n/init";
-import { citationTargetFromHref } from "@/lib/reading-citations";
+import { citationTargetFromHref, inferredReadingMaterialId } from "@/lib/reading-citations";
 
 const mockReadingState = vi.hoisted(() => ({
   material: null as {
@@ -101,5 +101,49 @@ describe("P1-3 dual-pane inline page citation pills", () => {
       expect(hrefs).toEqual(["#dt-material-0123456789abcdef-locator-55"]);
     });
     expect(container.textContent).toContain("[p.80]");
+  });
+
+  it("prevents historical Book A turns without requestSnapshot from misbinding to Book B after tab switch", async () => {
+    // Open tab is Book B; historical turn events prove the turn belonged to Book A
+    mockReadingState.material = {
+      material_id: "fedcba9876543210",
+      title: "线性代数",
+      unit: "page",
+      unit_count: 200,
+      revision: 1,
+    };
+    const bookAEvents = [
+      {
+        type: "tool_result",
+        metadata: {
+          tool: "read_material",
+          tool_metadata: {
+            material_id: "0123456789abcdef",
+            locators: [55],
+          },
+        },
+      },
+    ];
+    const resolvedMaterialId =
+      inferredReadingMaterialId(bookAEvents) || mockReadingState.material.material_id;
+    expect(resolvedMaterialId).toBe("0123456789abcdef");
+
+    const { container } = render(
+      <AssistantResponse
+        content="拉格朗日中值定理见 [p.55, p.56]，范围 [pp.55-56] 与 【p.55】。"
+        readingMaterialId={resolvedMaterialId}
+        events={bookAEvents as never}
+      />,
+    );
+
+    await waitFor(() => {
+      const anchors = Array.from(container.querySelectorAll("a[href]"));
+      const hrefs = anchors.map((a) => a.getAttribute("href"));
+      // Verified Book A page 55 links to Book A, NEVER Book B
+      expect(hrefs.length).toBeGreaterThan(0);
+      expect(hrefs.every((h) => h === "#dt-material-0123456789abcdef-locator-55")).toBe(true);
+    });
+    // Unverified page 56 in historical non-open Book A stays plain text rather than misbinding to Book B
+    expect(container.textContent).toContain("[p.55, p.56]");
   });
 });

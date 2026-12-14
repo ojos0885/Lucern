@@ -161,7 +161,10 @@ const MessageThreadMarker = dynamic(
 );
 import { buildVisiblePath, type SiblingInfo } from "@/lib/message-branches";
 import { turnAnchorKey } from "@/lib/chat-outline";
-import { readingPassageHref } from "@/lib/reading-citations";
+import {
+  inferredReadingMaterialId,
+  readingPassageHref,
+} from "@/lib/reading-citations";
 import { isImeComposing } from "@/lib/ime";
 import { shouldSubmitOnEnter } from "@/lib/composer-keyboard";
 import { useImeComposing } from "@/lib/use-ime-composing";
@@ -978,8 +981,17 @@ export const AssistantMessage = memo(function AssistantMessage({
 }) {
   const { t } = useTranslation();
   const events = useMemo(() => msg.events ?? [], [msg.events]);
+  const eventReadingMaterialId = useMemo(
+    () =>
+      researchRequestSnapshot?.readingMaterialId
+        ? undefined
+        : inferredReadingMaterialId(events),
+    [events, researchRequestSnapshot?.readingMaterialId],
+  );
   const readingMaterialId =
-    researchRequestSnapshot?.readingMaterialId || fallbackReadingMaterialId;
+    researchRequestSnapshot?.readingMaterialId ||
+    eventReadingMaterialId ||
+    fallbackReadingMaterialId;
   const readingMaterialRevision =
     researchRequestSnapshot?.readingMaterialId
       ? researchRequestSnapshot?.readingMaterialRevision
@@ -3087,8 +3099,9 @@ export const ChatMessageList = memo(function ChatMessageList({
               materialTitle={materialTitle}
               materialKind={materialKind}
               locator={(() => {
-                const m = /\[p\.(\d+)\]/.exec(visibleAnswer || msg.content || "");
-                return m ? Number(m[1]) : (defaultLocator ?? 0);
+                const text = visibleAnswer || msg.content || "";
+                const m = /[\[【]\s*(?:pp?\.\s*(\d+)|第\s*(\d+)\s*页)/i.exec(text);
+                return m ? Number(m[1] || m[2]) : (defaultLocator ?? 0);
               })()}
               language={language}
               capability={pairedUserMessage?.capability}
@@ -3146,7 +3159,11 @@ export const ChatMessageList = memo(function ChatMessageList({
               {answerOnly ? (isActiveAssistant ? <Loader2 role="status" aria-label={t("Working")} size={15} className="animate-spin motion-reduce:animate-none" /> : <AssistantResponse
                 density={density}
                 content={visibleAnswer}
-                readingMaterialId={pairedUserMessage?.requestSnapshot?.readingMaterialId || materialId}
+                readingMaterialId={
+                  pairedUserMessage?.requestSnapshot?.readingMaterialId ||
+                  inferredReadingMaterialId(events) ||
+                  materialId
+                }
                 readingMaterialRevision={pairedUserMessage?.requestSnapshot?.readingMaterialId ? pairedUserMessage?.requestSnapshot?.readingMaterialRevision : undefined}
                 events={events}
                 language={language}

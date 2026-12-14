@@ -188,3 +188,65 @@ async def test_p0_1_visualize_guide_and_show_inline_visual_guard_canvas_move_to(
     submitted = res.metadata["inline_visual"]["payload"]["data"]
     assert '__dtSafeCanvasPt(ctx,"moveTo",pt)' in submitted
     assert "ctx.beginPath()" in submitted
+
+
+def test_p0_1_js_lexer_edge_cases_complex_receivers_and_standalone_svg_viewbox() -> None:
+    from deeptutor.agents.visualize.utils import (
+        audit_inline_script_safety,
+        audit_visualization_payload,
+        repair_canvas_and_svg_typos,
+    )
+
+    # Valid JS with postfix ++ division AND regex after closing brace must NOT false-positive
+    valid_tricky_js = (
+        "<!doctype html><html><head><meta name='viewport' content='width=device-width'></head>"
+        "<body><canvas id='c'></canvas><button aria-label='r'>Reset</button><script>\n"
+        "const {\n  ctx,\n  width,\n} = { ctx: document.getElementById('c').getContext('2d'), width: 300 };\n"
+        "let i = 1, j = 2;\n"
+        "const slope = (i++ / 2) + j / 3;\n"
+        "if (width > 0) { console.log(slope); }\n"
+        "/['\"]/g.test('a');\n"
+        "ctx.beginPath(); ctx.moveTo(0, slope); ctx.lineTo(10, 20); ctx.stroke();\n"
+        "</script></body></html>"
+    )
+    hard, soft = audit_inline_script_safety(valid_tricky_js, attempt=1)
+    assert hard == [] and soft == []
+
+    # Commented-out ctx declaration must NOT mask genuinely undeclared ctx usage
+    commented_ctx = (
+        "<!doctype html><html><head><meta name='viewport' content='width=device-width'></head>"
+        "<body><canvas id='c'></canvas><button aria-label='r'>Reset</button><script>\n"
+        "// const ctx = document.getElementById('c').getContext('2d');\n"
+        "ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, 10); ctx.stroke();\n"
+        "</script></body></html>"
+    )
+    commented_hard, _ = audit_inline_script_safety(commented_ctx, attempt=1)
+    assert any("ctx" in err for err in commented_hard)
+
+    # Indexed / call-expression receivers, this.ctx missing beginPath(), and "use strict" preservation
+    complex_canvas = (
+        "<!doctype html><html><body><script>\n"
+        '"use strict";\n'
+        "const ctxs = [c.getContext('2d')];\n"
+        "ctxs[0].moveTo(pt);\n"
+        "canvas.getContext('2d').lineTo(pt2);\n"
+        "this.ctx.moveTo(10, 20); this.ctx.lineTo(30, 40); this.ctx.stroke();\n"
+        "</script></body></html>"
+    )
+    fixed, notes = repair_canvas_and_svg_typos(complex_canvas)
+    assert fixed.splitlines()[1].strip() == '"use strict";'
+    assert '__dtSafeCanvasPt(ctxs[0],"moveTo",pt)' in fixed
+    assert """__dtSafeCanvasPt(canvas.getContext('2d'),"lineTo",pt2)""" in fixed
+    assert "this.ctx.beginPath();this.ctx.moveTo(10, 20)" in fixed
+    assert "Number.isFinite" in fixed
+    assert len(notes) >= 2
+
+    # Standalone SVG lowercase viewbox attribute is auto-repaired in audit_visualization_payload
+    svg_report = audit_visualization_payload(
+        '<svg viewbox="0 0 240 120"><title>T</title><desc>D</desc><text x="10" y="24" fill="var(--foreground)">MVT</text></svg>',
+        "svg",
+        attempt=1,
+    )
+    assert svg_report.ok is True, svg_report.error
+    assert svg_report.auto_repaired is True
+    assert 'viewBox="0 0 240 120"' in svg_report.normalized_payload

@@ -227,6 +227,10 @@ _DIRECT_EXPLAIN_FOLLOWUP_RE = re.compile(
     r"[\s。！!？?.，,]*$",
     re.IGNORECASE,
 )
+_ANCHORED_DIRECT_EXPLAIN_PREFIX_RE = re.compile(
+    r"^(?:请直接讲解|Please\s+explain\s+directly)\s*[：:]",
+    re.IGNORECASE,
+)
 
 
 def _extract_plain_history_text(content: Any) -> str:
@@ -258,8 +262,10 @@ def _resolve_feynman_origin_question(
         or (
             prior_stage == "feynman_invite"
             and bool(clean_current)
-            and len(clean_current) <= 40
-            and _DIRECT_EXPLAIN_FOLLOWUP_RE.match(clean_current)
+            and (
+                (len(clean_current) <= 40 and _DIRECT_EXPLAIN_FOLLOWUP_RE.match(clean_current))
+                or bool(_ANCHORED_DIRECT_EXPLAIN_PREFIX_RE.match(clean_current))
+            )
         )
     )
     if not is_direct_followup:
@@ -2866,7 +2872,9 @@ class TurnExecutor:
             from deeptutor.services.llm.local_concurrency import local_foreground_scope
 
             if workspace_mode == WORKSPACE_MODE_READING:
-                context.extension("reading")["viewport_has_render"] = bool(_viewport_has_render)
+                context.extension("reading")["viewport_has_render"] = bool(
+                    _viewport_has_render and _pedagogy_stage != "feynman_invite"
+                )
             _prep_ms = max(0, int(round((time.perf_counter() - _turn_started_at) * 1000.0)))
             _turn_latency_ext = context.extension("turn_latency")
             _turn_latency_ext.setdefault("schema", "lucern.turn_latency.v1")

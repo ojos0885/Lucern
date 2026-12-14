@@ -1309,3 +1309,29 @@ async def test_p0_1_visual_repair_recovers_single_arg_move_to_via_llm_retry_and_
     )
     assert res_unfixable["status"] == "no_llm_configured"
     assert res_unfixable["answer"] == ""
+
+    # Case 4: Shared total repair deadline prevents second retry when remaining budget is exhausted
+    call_count = 0
+    real_perf = btw_service.time.perf_counter
+    fake_now = [1000.0]
+
+    async def _slow_invalid_complete(*args: Any, **kwargs: Any) -> str:
+        nonlocal call_count
+        call_count += 1
+        # Simulate first LLM call consuming 80s of the 85s shared deadline
+        fake_now[0] += 80.0
+        return "<div>still broken fragment</div>"
+
+    monkeypatch.setattr(btw_service, "complete", _slow_invalid_complete)
+    monkeypatch.setattr(btw_service.time, "perf_counter", lambda: fake_now[0])
+    try:
+        res_budget_capped = await btw_service.answer_btw_question(
+            question="Fix widget crash",
+            context_excerpt="<html><body><script>boom()</script></body></html>",
+            frame_id=btw_service._VISUAL_REPAIR_FRAME_ID,
+            language="zh",
+        )
+    finally:
+        monkeypatch.setattr(btw_service.time, "perf_counter", real_perf)
+    assert call_count == 1
+    assert res_budget_capped["status"] == "error"

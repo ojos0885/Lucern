@@ -1078,3 +1078,75 @@ async def test_p0_5_compound_request_skips_feynman_and_skip_direct_anchors_prior
     viz_direct = resolve_inline_visuals_gate(ctx_visual_origin)
     assert viz_direct.enabled is True
     assert viz_direct.explicit_request is True
+
+
+def test_p0_5_compound_variants_microcard_anchoring_and_feynman_image_notice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from deeptutor.capabilities.reading.capability import ReadingCapability
+    from deeptutor.services.cognition.microcard_gating import resolve_microcards_gate
+    from deeptutor.services.session.turns.executor import _resolve_feynman_origin_question
+
+    # Varied explicit compound/thorough prompts (gap words, 交互演示, 选择题, EN quick check, 不要费曼热身)
+    for prompt in (
+        "请结合第55页教材原文和几何直觉，帮我把拉格朗日中值定理彻底讲明白，附一个交互演示和一道选择题。",
+        "What is Lagrange MVT? Please include a quick check and an interactive visual.",
+        "求解例2.12，不要费曼热身，请直接完整讲解并配一个交互图解。",
+    ):
+        intent = cle.classify_learning_intent(prompt)
+        dec = cle.decide_feynman_one_bite_stage(
+            user_text=prompt,
+            configured_mode="auto",
+            resolved_style="concept_probe",
+            intent=intent,
+        )
+        assert dec.stage == "direct", (prompt, intent, dec)
+
+    # Fallback anchored direct-explain prompt recovers full untruncated Turn-1 question even without feynman_action
+    long_origin = "为什么拉格朗日中值定理一定存在切线平行于割线？" + ("补充说明教材背景" * 18)
+    recovered = _resolve_feynman_origin_question(
+        raw_user_content=f"请直接讲解：{long_origin[:120]}…",
+        feynman_action="auto",
+        prior_stage="feynman_invite",
+        conversation_history=[
+            {"role": "user", "content": long_origin},
+            {"role": "assistant", "content": "你先凭直觉猜猜看？"},
+        ],
+    )
+    assert recovered == long_origin
+
+    # Microcard gating honors feynman_origin_question explicit quick-check request
+    ctx_mc = UnifiedContext(
+        session_id="s_mc",
+        user_message="请直接讲解。",
+        active_capability="immersive_reading",
+        metadata={
+            "pedagogy_stage": "direct",
+            "feynman_origin_question": "为什么拉格朗日中值定理不能去掉闭区间连续？再出一道随堂验真小题。",
+            "_model_tier": "frontier",
+        },
+    )
+    mc = resolve_microcards_gate(ctx_mc)
+    assert mc.enabled is True
+    assert mc.suggested_kind == "quick_check"
+
+    # ReadingCapability.pre_loop_seed must NOT falsely claim viewport images are attached on feynman_invite
+    monkeypatch.setattr(
+        "deeptutor.multi_user.learning_access.learning_material_allowed",
+        lambda _mid: True,
+    )
+    monkeypatch.setattr(ReadingCapability, "_embedded_image_count", staticmethod(lambda _m, _l: 2))
+    monkeypatch.setattr(ReadingCapability, "_page_render_attached", staticmethod(lambda _m, _l: True))
+    monkeypatch.setattr(ReadingCapability, "_figure_caption_line", staticmethod(lambda _m, _l: ""))
+    ctx_feynman_vp = UnifiedContext(
+        session_id="s_vp",
+        user_message="为什么拉格朗日中值定理一定存在切线平行于割线？",
+        metadata={
+            "pedagogy_stage": "feynman_invite",
+            "reading_material_id": "mat_calc_01",
+            "reading_viewport": {"locator": 55},
+        },
+    )
+    prefix = ReadingCapability().pre_loop_seed(ctx_feynman_vp)
+    assert "locator 55" in prefix
+    assert "attached to this message" not in prefix

@@ -596,6 +596,20 @@ class TurnRequestPreparer:
             is_skip_direct = isinstance(ped_turn, dict) and (
                 ped_turn.get("feynman_action") == "skip_direct"
             )
+            if not is_skip_direct:
+                from deeptutor.services.session.turns.executor import (
+                    _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE,
+                    _DIRECT_EXPLAIN_FOLLOWUP_RE,
+                )
+
+                raw_follow = str(payload.get("content") or "").strip()
+                is_skip_direct = bool(
+                    raw_follow
+                    and (
+                        (len(raw_follow) <= 40 and _DIRECT_EXPLAIN_FOLLOWUP_RE.match(raw_follow))
+                        or _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE.match(raw_follow)
+                    )
+                )
             if is_skip_direct:
                 payload = {
                     **payload,

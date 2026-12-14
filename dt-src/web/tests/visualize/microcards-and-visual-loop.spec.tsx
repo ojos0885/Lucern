@@ -678,6 +678,102 @@ describe("Lucern v1.2.0 Sandbox Runtime Self-Heal (maxAutoRepairs = 1) & Honest 
     }
   });
 
+  it("P0-1: pinpoints crashing single-arg ctx.moveTo(pt) even after earlier valid drawAxes moveTo(x,y) and ignores duplicate in-flight errors", async () => {
+    const pad = Array.from(
+      { length: 75 },
+      (_, i) => `  const helperVal_${i} = Math.sin(${i} * 0.1) + Math.cos(${i} * 0.2);`,
+    ).join("\n");
+    const multiMoveToHtml =
+      "<!doctype html><html><head><meta name='viewport' content='width=device-width'></head>" +
+      "<body><canvas id='cv' width='480' height='260'></canvas><button id='rst'>Reset</button><script>\n" +
+      "const cv = document.getElementById('cv');\nconst ctx = cv.getContext('2d');\n" +
+      "function drawAxes() {\n  ctx.beginPath();\n  ctx.moveTo(20, 220);\n  ctx.lineTo(460, 220);\n  ctx.stroke();\n}\n" +
+      `${pad}\n` +
+      "function drawSecant(pt) {\n  ctx.beginPath();\n  ctx.moveTo(pt);\n  ctx.lineTo(420, 60);\n  ctx.stroke();\n}\n" +
+      "drawAxes(); drawSecant([40, 200]);\n</script></body></html>";
+
+    const btwBody = buildVisualRepairBtwBody({
+      visualKey: "mvt-multi-moveto",
+      title: "Lagrange MVT",
+      html: multiMoveToHtml,
+      failure: {
+        phase: "runtime_error",
+        message:
+          "Uncaught TypeError: Failed to execute 'moveTo' on 'CanvasRenderingContext2D': 2 arguments required, but only 1 present.",
+        line: 86,
+        col: 7,
+        stack: "TypeError: Failed to execute 'moveTo' at drawSecant (about:srcdoc:86:7)",
+      },
+      language: "zh",
+    });
+
+    // Must NOT get tricked by valid ctx.moveTo(20, 220) in drawAxes(); must capture drawSecant's crashing ctx.moveTo(pt)
+    expect(btwBody.context_excerpt).toContain("drawSecant");
+    expect(btwBody.context_excerpt).toContain("ctx.moveTo(pt)");
+
+    // Duplicate error arriving while repair is still in-flight must NOT reload the iframe twice
+    let resolveRepair!: (res: { ok: boolean; repairedHtml: string }) => void;
+    const deferred = new Promise<{ ok: boolean; repairedHtml: string }>((resolve) => {
+      resolveRepair = resolve;
+    });
+    const repairSpy = vi.fn().mockReturnValue(deferred);
+
+    render(
+      <InlineVisualCard
+        segmentKey="seg-inflight-dedupe"
+        data={{
+          result: makeHtmlResult(multiMoveToHtml),
+          title: "Lagrange MVT",
+          visualizer: "html",
+          description: "Test duplicate in-flight error handling",
+          loadingMessages: [],
+          streaming: false,
+        }}
+        onRequestRepair={repairSpy}
+      />,
+    );
+
+    const iframe = (await screen.findByTitle("HTML visualization")) as HTMLIFrameElement;
+    const firstNonce = iframe.getAttribute("data-bridge-nonce") || "";
+
+    dispatchIframeMessage(iframe, {
+      type: "dt:visualize-health",
+      nonce: firstNonce,
+      status: "error",
+      phase: "runtime_error",
+      message: "Uncaught TypeError: Failed to execute 'moveTo' on 'CanvasRenderingContext2D': 2 arguments required, but only 1 present.",
+    });
+    // Second duplicate error while in-flight
+    dispatchIframeMessage(iframe, {
+      type: "dt:visualize-health",
+      nonce: firstNonce,
+      status: "error",
+      phase: "blank_render",
+      message: "Widget canvas remained blank after mount",
+    });
+
+    const nonceChanges: string[] = [];
+    const obs = new MutationObserver(() => {
+      const n = iframe.getAttribute("data-bridge-nonce") || "";
+      if (n && n !== firstNonce) nonceChanges.push(n);
+    });
+    obs.observe(iframe, { attributes: true, attributeFilter: ["data-bridge-nonce"] });
+
+    resolveRepair({
+      ok: true,
+      repairedHtml:
+        "<!doctype html><html><body><canvas id='cv'></canvas><button>Reset</button><script>console.log('healed');</script></body></html>",
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("viz-self-healed-badge")).toBeTruthy();
+    });
+    obs.disconnect();
+
+    expect(repairSpy).toHaveBeenCalledTimes(1);
+    expect(nonceChanges.length).toBe(1);
+  });
+
   it("shares a single in-flight/settled repair across React StrictMode remounts without triggering a 2nd request", async () => {
     const runner = vi.fn().mockResolvedValue({
       ok: true,

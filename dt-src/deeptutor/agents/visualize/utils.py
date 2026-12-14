@@ -1832,14 +1832,18 @@ _CANVAS_CASE_TYPO_MAP: dict[str, str] = {
     "quadraticcurveto": "quadraticCurveTo",
     "beziercurveto": "bezierCurveTo",
 }
+_JS_CANVAS_RECV_PATTERN = (
+    r"[A-Za-z_$][\w$]*"
+    r"(?:\s*(?:\.\s*[A-Za-z_$][\w$]*|\[\s*[^\[\]]{1,40}\s*\]|\(\s*[^()]{0,40}\s*\)))*"
+)
 _CANVAS_CASE_TYPO_RE = re.compile(
-    r"(?<!\.)\b([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\.\s*"
+    rf"(?<!\.)\b({_JS_CANVAS_RECV_PATTERN})\s*\.\s*"
     r"(moveto|lineto|beginpath|closepath|fillrect|strokerect|clearrect|quadraticcurveto|beziercurveto)"
     r"(\s*\()",
     re.IGNORECASE,
 )
 _CANVAS_PATH_CALL_RE = re.compile(
-    r"(?<!\.)\b(?P<recv>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\.\s*"
+    rf"(?<!\.)\b(?P<recv>{_JS_CANVAS_RECV_PATTERN})\s*\.\s*"
     r"(?P<method>moveTo|lineTo|quadraticCurveTo|bezierCurveTo|arc)\s*\(",
 )
 _CANVAS_MIN_ARGS: dict[str, int] = {
@@ -1851,10 +1855,12 @@ _CANVAS_MIN_ARGS: dict[str, int] = {
 }
 _CANVAS_SAFE_PT_HELPER = (
     "function __dtSafeCanvasPt(c,m,a){if(!c||typeof c[m]!=='function')return;"
-    "if(Array.isArray(a)){c[m](Number(a[0])||0,Number(a[1])||0);}"
-    "else if(a&&typeof a==='object'){c[m](Number(a.x??a[0])||0,Number(a.y??a[1])||0);}"
-    "else{c[m](Number(a)||0,0);}}"
+    "var n=function(v){var x=Number(v);return Number.isFinite(x)?x:0;};"
+    "if(Array.isArray(a)){c[m](n(a[0]),n(a[1]));}"
+    "else if(a&&typeof a==='object'){c[m](n(a.x??a[0]),n(a.y??a[1]));}"
+    "else{c[m](n(a),0);}}"
 )
+_USE_STRICT_PREFIX_RE = re.compile(r"""^\s*(["'])use strict\1\s*;?[ \t]*(?:\r?\n)?""")
 _JS_REGEX_PREFIX_KEYWORDS = frozenset(
     {
         "return",
@@ -1873,11 +1879,11 @@ _JS_REGEX_PREFIX_KEYWORDS = frozenset(
         "new",
     }
 )
-_JS_REGEX_PREFIX_PUNCT = frozenset("=([{,;:!?&|^~+-*%<>")
+_JS_REGEX_PREFIX_PUNCT = frozenset("=([{}.,;:!?&|^~+-*%<>") - frozenset(".")
 _DOM_ID_DEREF_RE = re.compile(
     r"""\bdocument\s*\.\s*(?:getElementById\(\s*(['"])([^'"\n]+)\1\s*\)|querySelector\(\s*(['"])#([A-Za-z_][\w:-]*)\3\s*\))\s*\.(?!\s*\?)"""
 )
-_HTML_ID_ATTR_RE = re.compile(r"""\bid\s*=\s*(?:["']([^"']+)["']|([^\s>]+))""", re.IGNORECASE)
+_HTML_ID_ATTR_RE = re.compile(r"""\bid\s*=\s*(?:["']([^"']+)["']|([^\s"'=<>`/]+))""", re.IGNORECASE)
 _DYNAMIC_ID_ASSIGN_RE = re.compile(
     r"""(?:\.id\s*=\s*['"]([^'"]+)['"]|setAttribute\(\s*['"]id['"]\s*,\s*['"]([^'"]+)['"]|\bid\s*=\s*['"]([^'"]+)['"])"""
 )
@@ -1885,7 +1891,11 @@ _CTX_METHOD_USE_RE = re.compile(
     r"(?<!\.)\bctx\s*\.\s*(?:moveTo|lineTo|beginPath|closePath|stroke|fill|arc|fillRect|strokeRect|clearRect|fillText)\s*\("
 )
 _CTX_DECL_RE = re.compile(
-    r"(?:\b(?:const|let|var|function)\b[^;=\n]*\bctx\b|\bctx\s*=|\([^)]*\bctx\b[^)]*\))"
+    r"(?:\b(?:const|let|var|function)\b[^;=\n]*\bctx\b"
+    r"|\b(?:const|let|var)\s*\{[^}]*\bctx\b[^}]*\}"
+    r"|\b(?:const|let|var)\s*\[[^\]]*\bctx\b[^\]]*\]"
+    r"|\bctx\s*="
+    r"|\([^)]*\bctx\b[^)]*\))"
 )
 
 
@@ -2134,6 +2144,11 @@ def _mask_js_non_code(js: str) -> tuple[str, list[tuple[str, int]]]:
             i = j
             continue
 
+        if (ch == "+" and nxt == "+") or (ch == "-" and nxt == "-"):
+            prev_token = ch + nxt
+            i += 2
+            continue
+
         prev_token = ch
         i += 1
 
@@ -2268,11 +2283,10 @@ def repair_canvas_and_svg_typos(html: str) -> tuple[str, list[str]]:
 
         # 2b. Auto-insert missing beginPath() when a script strokes/fills moveTo paths without beginPath().
         if ".beginPath(" not in masked and (".stroke(" in masked or ".fill(" in masked):
-            first_path_m = re.search(
-                r"(?<!\.)\b(?P<recv>[A-Za-z_$][\w$]*)\s*\.\s*moveTo\s*\(",
+            for first_path_m in re.finditer(
+                r"(?<!\.)\b(?P<recv>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\s*\d+\s*\])*)\s*\.\s*moveTo\s*\(",
                 masked,
-            )
-            if first_path_m is not None:
+            ):
                 recv_name = first_path_m.group("recv") or ""
                 if recv_name and re.search(
                     rf"(?<!\.)\b{re.escape(recv_name)}\s*\.\s*(?:stroke|fill)\s*\(",
@@ -2294,6 +2308,7 @@ def repair_canvas_and_svg_typos(html: str) -> tuple[str, list[str]]:
                             f"auto-inserted missing {recv_name}.beginPath() before Canvas path drawing."
                         )
                         masked, _ = _mask_js_non_code(script)
+                        break
 
         # 2c. Inspect moveTo/lineTo calls for semicolon typos and single-argument crashes.
         call_edits: list[tuple[int, int, str]] = []
@@ -2345,7 +2360,15 @@ def repair_canvas_and_svg_typos(html: str) -> tuple[str, list[str]]:
             rebuilt.append(script[pos:])
             script = "".join(rebuilt)
             if needs_safe_pt_helper and "function __dtSafeCanvasPt" not in script:
-                script = f"\n{_CANVAS_SAFE_PT_HELPER}\n{script.lstrip()}"
+                strict_m = _USE_STRICT_PREFIX_RE.match(script)
+                if strict_m is not None:
+                    script = (
+                        f"{script[: strict_m.end()]}"
+                        f"{_CANVAS_SAFE_PT_HELPER}\n"
+                        f"{script[strict_m.end() :].lstrip()}"
+                    )
+                else:
+                    script = f"\n{_CANVAS_SAFE_PT_HELPER}\n{script.lstrip()}"
             if fixed_single_arg_methods:
                 methods_txt = "/".join(sorted(fixed_single_arg_methods))
                 notes.append(
@@ -2389,7 +2412,13 @@ def audit_inline_script_safety(html: str, *, attempt: int = 1) -> tuple[list[str
         if val:
             dynamic_ids.add(val)
     known_ids = html_ids | dynamic_ids
-    ctx_declared_anywhere = bool(_CTX_DECL_RE.search(all_scripts_concat))
+    masked_scripts_by_span = [
+        (body_start, body_end, html[body_start:body_end], *_mask_js_non_code(html[body_start:body_end]))
+        for body_start, body_end in spans
+    ]
+    ctx_declared_anywhere = bool(
+        _CTX_DECL_RE.search("\n".join(masked_chunk for _, _, _, masked_chunk, _ in masked_scripts_by_span))
+    )
 
     def _emit_tier1(msg: str) -> None:
         if attempt <= 1:
@@ -2397,10 +2426,8 @@ def audit_inline_script_safety(html: str, *, attempt: int = 1) -> tuple[list[str
         else:
             soft_warnings.append(msg)
 
-    for body_start, body_end in spans:
+    for body_start, body_end, script, masked, lex_errors in masked_scripts_by_span:
         base_line = html[:body_start].count("\n") + 1
-        script = html[body_start:body_end]
-        masked, lex_errors = _mask_js_non_code(script)
 
         for err_msg, rel_line in lex_errors[:3]:
             hard_errors.append(
@@ -2589,14 +2616,20 @@ def audit_visualization_payload(
         hard_errors.extend(slop_hard)
         soft_warnings.extend(slop_soft)
     elif rtype == "svg":
-        svg_hard, svg_soft = audit_svg_text_legibility(text, "svg")
+        fixed_svg, svg_repair_notes = repair_canvas_and_svg_typos(text)
+        if svg_repair_notes:
+            soft_warnings.extend(svg_repair_notes)
+        if fixed_svg != text:
+            working = fixed_svg
+            auto_repaired = True
+        svg_hard, svg_soft = audit_svg_text_legibility(working, "svg")
         hard_errors.extend(svg_hard)
         soft_warnings.extend(svg_soft)
         from deeptutor.learning.whiteboard_conflicts import detect_svg_layout_conflicts
 
-        conflict_report = detect_svg_layout_conflicts(text)
+        conflict_report = detect_svg_layout_conflicts(working)
         soft_warnings.extend(c.message for c in conflict_report.conflicts[:4])
-        slop_hard, slop_soft = audit_anti_slop(text, "svg", attempt=attempt)
+        slop_hard, slop_soft = audit_anti_slop(working, "svg", attempt=attempt)
         hard_errors.extend(slop_hard)
         soft_warnings.extend(slop_soft)
 

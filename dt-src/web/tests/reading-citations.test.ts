@@ -5,6 +5,7 @@ import {
   citationTargetFromHref,
   codeRanges,
   findLocatorCitations,
+  inferredReadingMaterialId,
   linkifyLocatorCitations,
   locatorFromHref,
   locatorLabel,
@@ -476,5 +477,71 @@ test("P1-3: verifiedReadingLocators extracts locators from RAG sources events ma
   assert.deepEqual(
     [...verifiedReadingLocators(events, materialId, null, "高等数学")].sort((a, b) => a - b),
     [55, 56],
+  );
+});
+
+test("P1-3: parses [p.55, p.56], [pp.55-56], 【p.55】, [第55页, 第56页] and infers turn materialId from events", () => {
+  const mat = "0123456789abcdef";
+  assert.equal(
+    linkifyLocatorCitations("见 [p.55, p.56] 与 [pp.57-58] 及 【p.59】 和 [第60页, 第61页]。", {
+      materialId: mat,
+      maxLocator: 303,
+    }),
+    `见 [p.55](#dt-material-${mat}-locator-55), [56](#dt-material-${mat}-locator-56) ` +
+      `与 [p.57-58](#dt-material-${mat}-locator-57) ` +
+      `及 [p.59](#dt-material-${mat}-locator-59) ` +
+      `和 [第60页](#dt-material-${mat}-locator-60), [第61页](#dt-material-${mat}-locator-61)。`,
+  );
+
+  // Explicit reading-tool material_id takes precedence over fallback book after tab switch
+  assert.equal(
+    inferredReadingMaterialId([
+      {
+        type: "tool_result",
+        metadata: {
+          tool: "read_material",
+          tool_metadata: { material_id: "0123456789abcdef", locators: [55] },
+        },
+      },
+    ]),
+    "0123456789abcdef",
+  );
+  // Single-source digest inference
+  assert.equal(
+    inferredReadingMaterialId([
+      {
+        type: "sources",
+        metadata: {
+          sources: [
+            {
+              source_digest:
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              page: 55,
+            },
+          ],
+        },
+      },
+    ]),
+    "0123456789abcdef",
+  );
+  // Ambiguous multi-material events return undefined
+  assert.equal(
+    inferredReadingMaterialId([
+      {
+        type: "tool_result",
+        metadata: {
+          tool: "read_material",
+          tool_metadata: { material_id: "0123456789abcdef", locators: [55] },
+        },
+      },
+      {
+        type: "tool_result",
+        metadata: {
+          tool: "read_material",
+          tool_metadata: { material_id: "fedcba9876543210", locators: [12] },
+        },
+      },
+    ]),
+    undefined,
   );
 });

@@ -1012,6 +1012,8 @@ _VISUAL_REPAIR_FRAME_ID = "__lucern_visual_repair__"
 _VISUAL_REPAIR_MAX_TOKENS = 8192
 _VISUAL_REPAIR_RETRY_MAX_TOKENS = 12288
 _VISUAL_REPAIR_TIMEOUT_SEC = 75.0
+_VISUAL_REPAIR_TOTAL_DEADLINE_SEC = 85.0
+_VISUAL_REPAIR_MIN_RETRY_BUDGET_SEC = 10.0
 _VISUAL_REPAIR_MAX_RETRIES = 1
 
 
@@ -1175,7 +1177,12 @@ async def _handle_visual_runtime_repair(
             return report.normalized_payload, ""
         return None, f"Repaired HTML failed validation: {report.error}"
 
+    def _remaining_budget(default_cap: float) -> float:
+        elapsed = max(0.0, time.perf_counter() - started)
+        return min(default_cap, max(0.0, _VISUAL_REPAIR_TOTAL_DEADLINE_SEC - elapsed))
+
     try:
+        first_timeout = max(_VISUAL_REPAIR_MIN_RETRY_BUDGET_SEC, _remaining_budget(eff_timeout))
         raw = await asyncio.wait_for(
             complete(
                 prompt=user_prompt,
@@ -1186,54 +1193,58 @@ async def _handle_visual_runtime_repair(
                 temperature=0.15,
                 **extra_kwargs,
             ),
-            timeout=eff_timeout,
+            timeout=first_timeout,
         )
         did_second_call = False
         if not str(raw or "").strip() and (is_reasoning or complete is _ORIGINAL_COMPLETE):
             # Budget-expansion rescue when reasoning tokens consumed the first budget
             # (keeps reasoning intensity >= medium; never downgrades to low).
-            did_second_call = True
-            retry_kwargs = dict(extra_kwargs)
-            if "reasoning_effort" not in retry_kwargs and is_reasoning:
-                retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
-            raw = await asyncio.wait_for(
-                complete(
-                    prompt=user_prompt,
-                    system_prompt=system_prompt,
-                    tools=None,
-                    max_tokens=max(eff_max_tokens, _VISUAL_REPAIR_RETRY_MAX_TOKENS),
-                    max_retries=_VISUAL_REPAIR_MAX_RETRIES,
-                    temperature=0.15,
-                    **retry_kwargs,
-                ),
-                timeout=eff_timeout,
-            )
+            retry_timeout = _remaining_budget(eff_timeout)
+            if retry_timeout >= _VISUAL_REPAIR_MIN_RETRY_BUDGET_SEC:
+                did_second_call = True
+                retry_kwargs = dict(extra_kwargs)
+                if "reasoning_effort" not in retry_kwargs and is_reasoning:
+                    retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
+                raw = await asyncio.wait_for(
+                    complete(
+                        prompt=user_prompt,
+                        system_prompt=system_prompt,
+                        tools=None,
+                        max_tokens=max(eff_max_tokens, _VISUAL_REPAIR_RETRY_MAX_TOKENS),
+                        max_retries=_VISUAL_REPAIR_MAX_RETRIES,
+                        temperature=0.15,
+                        **retry_kwargs,
+                    ),
+                    timeout=retry_timeout,
+                )
 
         validated, validation_err = _extract_and_validate(str(raw or ""))
         if validated is None and not did_second_call:
             # One bounded validation-feedback retry so concrete HTML/JS/Canvas issues
-            # can be corrected without aborting into the degraded yellow card.
-            retry_kwargs = dict(extra_kwargs)
-            if "reasoning_effort" not in retry_kwargs and is_reasoning:
-                retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
-            feedback_prompt = (
-                f"{user_prompt}\n\n"
-                f"Your previous repair attempt failed validation with:\n{validation_err}\n"
-                "Fix this exact issue and return ONLY the complete valid `<!doctype html>` document."
-            )
-            raw_retry = await asyncio.wait_for(
-                complete(
-                    prompt=feedback_prompt,
-                    system_prompt=system_prompt,
-                    tools=None,
-                    max_tokens=max(eff_max_tokens, _VISUAL_REPAIR_RETRY_MAX_TOKENS),
-                    max_retries=_VISUAL_REPAIR_MAX_RETRIES,
-                    temperature=0.15,
-                    **retry_kwargs,
-                ),
-                timeout=eff_timeout,
-            )
-            validated, validation_err = _extract_and_validate(str(raw_retry or ""))
+            # can be corrected within the shared total deadline before frontend abort.
+            retry_timeout = _remaining_budget(eff_timeout)
+            if retry_timeout >= _VISUAL_REPAIR_MIN_RETRY_BUDGET_SEC:
+                retry_kwargs = dict(extra_kwargs)
+                if "reasoning_effort" not in retry_kwargs and is_reasoning:
+                    retry_kwargs["reasoning_effort"] = _MIN_REASONING_EFFORT
+                feedback_prompt = (
+                    f"{user_prompt}\n\n"
+                    f"Your previous repair attempt failed validation with:\n{validation_err}\n"
+                    "Fix this exact issue and return ONLY the complete valid `<!doctype html>` document."
+                )
+                raw_retry = await asyncio.wait_for(
+                    complete(
+                        prompt=feedback_prompt,
+                        system_prompt=system_prompt,
+                        tools=None,
+                        max_tokens=max(eff_max_tokens, _VISUAL_REPAIR_RETRY_MAX_TOKENS),
+                        max_retries=_VISUAL_REPAIR_MAX_RETRIES,
+                        temperature=0.15,
+                        **retry_kwargs,
+                    ),
+                    timeout=retry_timeout,
+                )
+                validated, validation_err = _extract_and_validate(str(raw_retry or ""))
 
         if validated is None:
             raise RuntimeError(validation_err or "Repair model returned invalid HTML output")
