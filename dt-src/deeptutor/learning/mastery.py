@@ -161,9 +161,17 @@ _EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
         "略",
         "如题",
         "如题所示",
+        "如题所示的",
+        "如上所示",
+        "同上",
         "易证",
         "易得",
         "显而易见",
+        "显而易见的",
+        "显然",
+        "显然的",
+        "不言而喻",
+        "一目了然",
         "同理",
         "同理可得",
         "同理可证",
@@ -203,9 +211,16 @@ _EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
         "allclear",
         "crystalclear",
         "trivial",
+        "trivially",
+        "obvious",
         "obviously",
+        "selfevident",
+        "straightforward",
+        "easy",
         "asstated",
         "asstatedintheproblem",
+        "asabove",
+        "seeabove",
         "sameasabove",
         "applytheformula",
         "plugintheformula",
@@ -224,6 +239,17 @@ _EXACT_BOILERPLATE_NORM: frozenset[str] = frozenset(
     }
 )
 
+_EN_CLICHE_ATOM = (
+    r"(?:(?:just|so|too|very|quite|pretty|really|totally|completely|super|simply)\s+){0,2}"
+    r"(?:"
+    r"(?<!non-)obvious(?:ly)?"
+    r"|(?<!non-)trivial(?:ly)?(?!\s+(?:solution|solutions|subgroup|topology|zero|zeros|case|root|roots|representation|equilibrium|ideal|bundle|ring|group)\b)"
+    r"|self[\s-]evident"
+    r"|straightforward"
+    r"|easy"
+    r")"
+)
+
 _BOILERPLATE_PHRASE_RE = re.compile(
     r"(?:"
     r"老师(?:讲|说|分析|写|给)?(?:得|的)?(?:很|挺|非常|太)?(?:清楚|明白|透彻|有道理|好|对)了?"
@@ -231,21 +257,31 @@ _BOILERPLATE_PHRASE_RE = re.compile(
     r"|我?(?:差不多|大概|基本|完全|彻底|已经|现在)?(?:懂了|明白了|知道了|理解了|会了|清楚了|了解了|掌握了|学会了|搞懂了|搞明白了)"
     r"|(?:那?我)?(?:这就|马上|现在|接下来)(?:去|来)?(?:算|做|写|解|推|试试|试一下)"
     r"|(?:这(?:道|个)?题)?(?:其实|本来|原来|无非)?就是(?:考|考查|考察)(?:这|那)?个?(?:知识点|考点|公式|定理|概念|方法)(?:嘛|吧|呀|啊)?"
-    r"|(?:这(?:道|个)?题)(?:很|挺|太|非常|真|确实)?简单(?:了|嘛|啊)?"
-    r"|(?:很|挺|太|非常|真|确实)简单(?:了|嘛|啊)?(?=$|[\s，。；！？,.!?])"
+    r"|(?:这(?:道|个)?题)(?:很|挺|太|非常|真|确实)?简单(?:的|了|嘛|啊)?"
+    r"|(?:很|挺|太|非常|真|确实)简单(?:的|了|嘛|啊)?(?=$|[\s，。；！？,.!?])"
     r"|(?:思路|方向|步骤|方法)(?:已经)?(?:很|挺|非常)?(?:清晰|明确|清楚|明白了?)了?"
     r"|原来如此|收到|同意|好的|嗯+|哦+|略"
     r"|(?:直接|只要|只需要|只需|就是|就)?(?:套用?|代入?|按|按照|根据|使用|用|照着|顺着)"
     r"(?:这个|一下|上面(?:的)?|刚才(?:讲|给|说)?(?:的)?|常规(?:的)?){0,2}(?:公式|定理|定义|法则|步骤|提示|题意|条件|方法|思路)"
-    r"(?:来|去)?(?:一步步|逐步|慢慢)?(?:算|计算|求|推导|化简|解|做|写|代入)?(?:就(?:行|可以|好了|能(?:算|求|做|推)?出来了?)|即可|可得|可证|就行|就行了|即可得到(?:答案|结果)?)?"
-    r"|同理(?:可得|可证)?|显而易见|易(?:证|得)|综上所述|如题(?:所示)?|就是这样(?:算的?)?|我知道怎么做了"
-    r"|(?:这道|这|本|原)?(?:题目|题干|原题|题)(?:其实)?(?:说|说了|给了|给出|已知|让我|让我们|要求(?:我们)?|问的是|问|就是求)?"
+    r"(?:来|去)?(?:一步步|逐步|慢慢)?(?:算|计算|求|推导|化简|解|做|写|代入)?(?:就(?:行|可以|好了|完了|能(?:算|求|做|推)?出来了?)|即可|可得|可证|就行|就行了|即可得到(?:答案|结果)?)?(?:了|的)?"
+    r"|同理(?:可得|可证)?|(?:很|非常|太|再)?显而易见(?:的|了|嘛|吧|啊)?|(?:很|非常|太)?显然(?:的|易见|如此|成立|可得|可证|了|嘛|吧|啊)?|不言而喻(?:的)?|一目了然(?:的)?|易(?:证|得)|综上所述|如(?:题|上)(?:所示)?(?:的)?|同上(?:所示)?|就是这样(?:算的?)?|我知道怎么做了"
+    r"|(?:这道|这个|这|本|原)?(?:题目|题干|原题|题)(?:(?:其实)?(?:说|说了|给了|给出|已知|让我|让我们|要求(?:我们)?|问的是|问|就是求)|的)?"
     r"|根据题意(?:可知|可得)?"
-    r"|\b(?:got\s+it|gotcha|i\s+see(?:\s+what\s+you\s+mean)?|i\s+understand|understood"
+    r"|\b(?:(?:(?:it|that|this)\s+is|(?:it|that)'s)\s+"
+    + _EN_CLICHE_ATOM
+    + r"(?:\s*(?:,|and|or)\s*"
+    + _EN_CLICHE_ATOM
+    + r"){0,2}(?=\s*(?:$|[.,;!?]))"
+    r"|"
+    + _EN_CLICHE_ATOM
+    + r"(?:\s*(?:,|and|or)\s*"
+    + _EN_CLICHE_ATOM
+    + r"){0,2}"
+    r"|got\s+it|gotcha|i\s+see(?:\s+what\s+you\s+mean)?|i\s+understand|understood"
     r"|(?:that\s+)?makes\s+(?:total\s+|complete\s+|perfect\s+)?sense(?:\s+now)?"
     r"|now\s+i\s+(?:get|see|understand)\s+it|i\s+get\s+it(?:\s+now)?"
-    r"|ok(?:ay)?|sounds\s+good|all\s+clear|crystal\s+clear|trivial|obviously|same\s+as\s+above"
-    r"|(?:so\s+|too\s+)?easy|as\s+stated(?:\s+in\s+the\s+problem)?|i\s+know\s+how\s+to\s+do\s+it"
+    r"|ok(?:ay)?|sounds\s+good|all\s+clear|crystal\s+clear|same\s+as\s+above|as\s+above|see\s+above"
+    r"|as\s+stated(?:\s+in\s+the\s+problem)?|i\s+know\s+how\s+to\s+do\s+it"
     r"|the\s+(?:problem|question)\s+(?:says|states|asks)|given\s+that"
     r"|(?:i\s+)?(?:will|can|could|'ll)\s+(?:just\s+)?(?:follow\s+the\s+(?:steps|hint)|solve\s+it(?:\s+(?:using|with|by)\s+the\s+(?:formula|steps|hint|theorem|method))?)"
     r"|(?:just\s+)?(?:apply|use|plug\s+into|follow)\s+the\s+(?:formula|theorem|hint|steps)"
@@ -255,15 +291,20 @@ _BOILERPLATE_PHRASE_RE = re.compile(
 )
 
 _ECHO_CONNECTOR_RE = re.compile(
-    r"(?:我们|就是|其实|本来|寻找|找|求|求解|计算|所以|因此|综上|答|答案|解|是什么|是多少|怎么(?:求|做|算|解)|如何(?:求|做|算|解)|嘛|吧|呀|啊|呢|哈|\b(?:what\s+is|how\s+to\s+(?:find|solve|compute))\b)",
+    r"(?:"
+    r"(?:最小值|最大值|极小值|极大值|答案|结果|解集|实数解|解|值|极限|概率|导数|积分|斜率|范围|区间)\s*(?:应该|应当|肯定|一定|必然|其实|本来|无非|大概|可能|就|都|也){0,2}(?:(?:是|为|等于)\s*(?::|：)?|=|≈|∈|:|：)"
+    r"|我们|就是|其实|本来|寻找|找|求|求解|计算|所以|因此|综上|并且|而且|以及|答案|答|解|是什么|是多少|怎么(?:求|做|算|解)|如何(?:求|做|算|解)|嘛|吧|呀|啊|呢|哈"
+    r"|\b(?:(?:the|this|that)\s+)?(?:final\s+)?(?:answer|result|solution|minimum(?:\s+value)?|maximum(?:\s+value)?|min|max|value|root|limit|derivative|integral|probability|slope|range)(?:\s+(?:(?:must|should|will|would|can)\s+be|is|equals?)\b\s*(?::|=)?|\s*(?:=|:))"
+    r"|\b(?:what\s+is|how\s+to\s+(?:find|solve|compute))\b"
+    r")",
     re.IGNORECASE,
 )
 
 _ZH_ANSWER_CLAIM_RE = re.compile(
-    r"(?:最小值|最大值|极小值|极大值|答案|结果|解集|实数解|解|值|极限|概率|导数|积分|斜率|范围|区间|速度|加速度|质量|浓度|压强|温度|面积|体积|长度|电流|电压|电阻|周期|频率|个数|条数|次数)\s*(?:是|为|等于|=|≈|∈)\s*([^\s，。；！？,;]+)",
+    r"(?:最小值|最大值|极小值|极大值|答案|结果|解集|实数解|解|值|极限|概率|导数|积分|斜率|范围|区间|速度|加速度|质量|浓度|压强|温度|面积|体积|长度|电流|电压|电阻|周期|频率|个数|条数|次数)\s*(?:(?:是|为|等于)\s*(?::|：)?|=|≈|∈|:|：)\s*([^\s，。；！？,;]+)",
 )
 _EN_ANSWER_CLAIM_RE = re.compile(
-    r"\b(?:answer|result|minimum(?:\s+value)?|maximum(?:\s+value)?|min|max|limit|value|probability|solution|root|slope|integral|derivative|range)\s*(?:is|equals?|=|:)\s*([^\s,;.!?]+)"
+    r"\b(?:answer|result|minimum(?:\s+value)?|maximum(?:\s+value)?|min|max|limit|value|probability|solution|root|slope|integral|derivative|range)(?:\s+(?:is|equals?)\b\s*(?::|=)?|\s*(?:=|:))\s*([^\s,;.!?]+)"
     r"|(?<!\bwhat\s)(?<!\bwhere\s)\b(?:is|equals?)\s+([\-+]?\d+(?:\.\d+)?(?:/\d+)?)\b",
     re.IGNORECASE,
 )
@@ -271,7 +312,22 @@ _EQUATION_CLAIM_RE = re.compile(
     r"([A-Za-z0-9_()^'/\[\]\\{}\s.+\-*]+?)\s*(?:=|≈)\s*([\-+]?[A-Za-z0-9_()^'/\[\]\\{}\.]+)",
 )
 _HOLLOW_CLAIM_VALUES: frozenset[str] = frozenset(
-    {"?", "？", "多少", "什么", "未知", "待求", "x", "unknown", "what"}
+    {
+        "?",
+        "？",
+        "多少",
+        "什么",
+        "未知",
+        "待求",
+        "x",
+        "unknown",
+        "what",
+        "的",
+        "了",
+        "并且",
+        "而且",
+        "以及",
+    }
 )
 
 
@@ -284,6 +340,17 @@ def _extract_echo_units(text: str) -> list[str]:
     return _ECHO_TOKEN_RE.findall(clean)
 
 
+def _is_hollow_claim_value(val_raw: str) -> bool:
+    """Return True when a claimed answer token is empty, hollow, or boilerplate cliché."""
+    val_norm = _norm_echo_text(val_raw)
+    if not val_norm or val_norm in _HOLLOW_CLAIM_VALUES or val_norm in _EXACT_BOILERPLATE_NORM:
+        return True
+    stripped = _BOILERPLATE_PHRASE_RE.sub(" ", val_raw)
+    if not _norm_echo_text(stripped):
+        return True
+    return not _norm_echo_text(_ECHO_CONNECTOR_RE.sub(" ", stripped))
+
+
 def _has_new_answer_claim(raw_resp: str, raw_stem: str) -> bool:
     """Return True when *raw_resp* asserts a concrete answer/value/equation not stated in *raw_stem*."""
     norm_stem = _norm_echo_text(raw_stem)
@@ -291,8 +358,7 @@ def _has_new_answer_claim(raw_resp: str, raw_stem: str) -> bool:
         for match in pattern.finditer(raw_resp):
             raw_group = next((g for g in match.groups() if g is not None), "")
             val_raw = raw_group.strip().strip(".,;!?，。；！？")
-            val_norm = _norm_echo_text(val_raw)
-            if not val_norm or val_norm in _HOLLOW_CLAIM_VALUES:
+            if _is_hollow_claim_value(val_raw):
                 continue
             claim_norm = _norm_echo_text(match.group(0))
             if claim_norm and claim_norm not in norm_stem:
@@ -300,8 +366,9 @@ def _has_new_answer_claim(raw_resp: str, raw_stem: str) -> bool:
 
     for match in _EQUATION_CLAIM_RE.finditer(raw_resp):
         lhs = _norm_echo_text(match.group(1))
-        rhs = _norm_echo_text(match.group(2))
-        if not lhs or not rhs or rhs in _HOLLOW_CLAIM_VALUES:
+        rhs_raw = match.group(2)
+        rhs = _norm_echo_text(rhs_raw)
+        if not lhs or not rhs or _is_hollow_claim_value(rhs_raw):
             continue
         eq_fp = f"{lhs}={rhs}"
         if eq_fp not in norm_stem and f"={rhs}" not in norm_stem:
@@ -330,18 +397,18 @@ def is_stem_echo_or_boilerplate(
     if norm_resp in _EXACT_BOILERPLATE_NORM:
         return True
 
-    if _has_new_answer_claim(raw_resp, str(problem_stem or "")):
-        return False
-
     stripped_resp = _BOILERPLATE_PHRASE_RE.sub(" ", raw_resp)
     residual_norm = _norm_echo_text(stripped_resp)
     if not residual_norm:
         return True
 
-    # Strip trailing interjections/connectors when checking pure boilerplate remnants
+    # Strip trailing interjections/connectors & empty answer cues when checking pure boilerplate remnants
     remnant_after_particles = _norm_echo_text(_ECHO_CONNECTOR_RE.sub(" ", stripped_resp))
     if not remnant_after_particles:
         return True
+
+    if _has_new_answer_claim(stripped_resp, str(problem_stem or "")):
+        return False
 
     raw_stem = str(problem_stem or "").strip()
     if not raw_stem:

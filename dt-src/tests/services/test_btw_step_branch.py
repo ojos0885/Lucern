@@ -8,6 +8,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 import pytest
 
 from deeptutor.api.routers.btw import BtwStepBranchRequest
@@ -133,12 +134,20 @@ def test_btw_router_keeps_single_route_and_validates_step_branch_fields(
         {"question": "ok", "step_index": 0},
         {"question": "ok", "step_index": 201},
         {"question": "ok", "step_index": True},
+        {"question": "ok", "step_index": False},
+        {"question": "ok", "step_index": 2.0},
+        {"question": "ok", "step_index": 2.7},
+        {"question": "ok", "step_index": "2"},
+        {"question": "ok", "step_index": "2.0"},
         {"question": "ok", "derivation_anchor": "a" * 241},
         {"question": "ok", "anchor_excerpt": "b" * 1501},
         {"question": "ok", "unknown_extra_field": "nope"},
     ):
         resp = client.post("/api/chat/btw", json=bad_payload)
         assert resp.status_code == 422, f"Expected 422 for {bad_payload}"
+
+    with pytest.raises(ValidationError):
+        BtwStepBranchRequest.model_validate_json('{"question": "ok", "step_index": 2.0}')
 
 
 @pytest.mark.asyncio
@@ -396,11 +405,15 @@ async def test_step_branch_blocks_future_step_leak_when_current_step_completed_a
     assert "公因子" in res_back_clean["answer"]
 
     # Non-integer float step_index rejected strictly at both service & router layers
-    with pytest.raises(ValueError):
-        await btw_service.answer_btw_question(
-            question="解释一下",
-            step_index=2.7,  # type: ignore[arg-type]
-            language="zh",
+    for bad_float in (2.0, 2.7):
+        with pytest.raises(ValueError):
+            await btw_service.answer_btw_question(
+                question="解释一下",
+                step_index=bad_float,  # type: ignore[arg-type]
+                language="zh",
+            )
+        client = _make_client()
+        assert (
+            client.post("/api/chat/btw", json={"question": "ok", "step_index": bad_float}).status_code
+            == 422
         )
-    client = _make_client()
-    assert client.post("/api/chat/btw", json={"question": "ok", "step_index": 2.7}).status_code == 422

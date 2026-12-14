@@ -36,9 +36,11 @@ class BtwStepBranchRequest(BtwRequest):
 
     @field_validator("step_index", mode="before")
     @classmethod
-    def _reject_bool_step_index(cls, value: Any) -> Any:
-        if isinstance(value, bool):
-            raise ValueError("step_index must be a positive integer, not a boolean")
+    def _reject_non_int_step_index(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("step_index must be a positive integer, not a boolean or float")
         return value
 
 
