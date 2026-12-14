@@ -400,6 +400,7 @@ export default function KnowledgeSheetWorkbench({
   const [loading, setLoading] = useState(!initialDeck && Boolean(materialId));
   const [streaming, setStreaming] = useState(false);
   const [streamProgress, setStreamProgress] = useState<{ done: number; total: number } | null>(null);
+  const [streamStageLabel, setStreamStageLabel] = useState<string>("");
   const [exportingPdf, setExportingPdf] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string>("");
   const [error, setError] = useState<string>("");
@@ -557,6 +558,7 @@ export default function KnowledgeSheetWorkbench({
 
   useEffect(() => {
     setStreaming(false);
+    setStreamStageLabel("");
     setRetryDeckId("");
     return () => {
       generation.current++;
@@ -632,6 +634,9 @@ export default function KnowledgeSheetWorkbench({
       setError("");
       setStatusNotice("");
       setStreamProgress(null);
+      setStreamStageLabel(
+        t("knowledgeSheet.streamingSkeleton", { defaultValue: "正在构建骨架…" }),
+      );
 
       const wsId = activeWorkspaceId();
       let latestDeckId = deck?.deckId ?? "";
@@ -661,6 +666,11 @@ export default function KnowledgeSheetWorkbench({
             onSkeleton: (skel) => {
               if (!active()) return;
               latestDeckId = skel.deck_id;
+              setStreamStageLabel(
+                t("knowledgeSheet.streamingPlanning", {
+                  defaultValue: "骨架已就绪，正在规划分页…",
+                }),
+              );
               if (skel.fsrs_heatmap) setHeatmapSummary(skel.fsrs_heatmap);
               syncFromServer(
                 {
@@ -678,8 +688,37 @@ export default function KnowledgeSheetWorkbench({
               );
               setActivePageIndex(0);
             },
+            onStage: (stageEvt) => {
+              if (!active()) return;
+              if (stageEvt.label) {
+                setStreamStageLabel(stageEvt.label);
+              }
+              if (
+                typeof stageEvt.done_branches === "number" &&
+                typeof stageEvt.total_branches === "number" &&
+                stageEvt.total_branches > 0
+              ) {
+                setStreamProgress({
+                  done: stageEvt.done_branches,
+                  total: stageEvt.total_branches,
+                });
+              }
+            },
             onBudgetPlan: (plan) => {
               if (!active()) return;
+              const plannedBranches = plan.pages.reduce(
+                (acc, bp) => acc + (Array.isArray(bp.branch_plan) ? bp.branch_plan.length : 0),
+                0,
+              );
+              if (plannedBranches > 0) {
+                setStreamProgress({ done: 0, total: plannedBranches });
+              }
+              setStreamStageLabel(
+                t("knowledgeSheet.streamingPlanned", {
+                  pages: plan.pages.length,
+                  defaultValue: `已规划 ${plan.pages.length} 页，正在生成内容…`,
+                }),
+              );
               updateStreamedBase((prev) => {
                 if (!prev) return prev;
                 const byId = new Map(prev.pages.map((p) => [p.pageId, p]));
@@ -758,6 +797,11 @@ export default function KnowledgeSheetWorkbench({
             },
             onVerificationReport: report => {
               if (!active()) return;
+              setStreamStageLabel(
+                t("knowledgeSheet.streamingVerifying", {
+                  defaultValue: "正在读取最终稿…",
+                }),
+              );
               setStatusNotice(t("knowledgeSheet.verificationResults", {
                 formulas: report.sympy_verified_count ?? 0,
                 sources: report.downgraded_anchors ?? 0,
@@ -772,7 +816,11 @@ export default function KnowledgeSheetWorkbench({
             onError: errEvt => {
               if (!active()) return;
               setError(errEvt.message);
-              if (errEvt.partial_deck_saved && latestDeckId) setRetryDeckId(latestDeckId);
+              const savedId = errEvt.deck_id || latestDeckId;
+              if (errEvt.partial_deck_saved && savedId) {
+                setRetryDeckId(savedId);
+                void loadFinalDraft(savedId, task, ctrl);
+              }
             },
           },
           { signal: ctrl.signal, workspaceId: wsId },
@@ -785,6 +833,7 @@ export default function KnowledgeSheetWorkbench({
         if (active()) {
           setStreaming(false);
           setStreamProgress(null);
+          setStreamStageLabel("");
         }
       }
     },
@@ -1294,14 +1343,15 @@ export default function KnowledgeSheetWorkbench({
                 <Sparkles size={13} aria-hidden="true" />
               )}
               <span>
-                {streaming && streamProgress
+                {streaming && streamProgress && streamProgress.done > 0
                   ? t("knowledgeSheet.streamingProgress", {
                       done: streamProgress.done,
                       total: streamProgress.total,
                       defaultValue: `生成中 (${streamProgress.done}/${streamProgress.total})…`,
                     })
                   : streaming
-                    ? t("knowledgeSheet.streamingSkeleton", { defaultValue: "正在构建骨架…" })
+                    ? (streamStageLabel ||
+                        t("knowledgeSheet.streamingSkeleton", { defaultValue: "正在构建骨架…" }))
                     : deck
                       ? t("knowledgeSheet.rebuildBtn", { defaultValue: "重新生成" })
                       : t("knowledgeSheet.generateBtn", { defaultValue: "生成全景知识挂图" })}
@@ -1645,9 +1695,19 @@ export default function KnowledgeSheetWorkbench({
         </div>
       ) : null}
 
-      {clozeMode !== "none" || statusNotice ? (
+      {clozeMode !== "none" || statusNotice || (streaming && streamStageLabel) ? (
         <div className="ks-status-strip is-visible" aria-live="polite">
           <div className="ks-status-left">
+            {streaming && streamStageLabel ? (
+              <span className="ks-status-badge" data-testid="ks-stream-stage-badge">
+                <Loader2
+                  size={12}
+                  className="animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+                <span>{streamStageLabel}</span>
+              </span>
+            ) : null}
             {clozeMode !== "none" ? (
               <span className="ks-status-badge" data-testid="ks-cloze-status">
                 {t("knowledgeSheet.clozeStatusText", {

@@ -58,6 +58,7 @@ export interface ReadingConceptMapModalProps {
   materialId: string;
   materialTitle: string;
   currentLocator: number;
+  initialViewMode?: "outline" | "tree" | "sheet";
   onJumpToLocator: SheetSourceJump;
   onClose: () => void;
 }
@@ -74,6 +75,7 @@ export function ReadingConceptMapModal({
   materialId,
   materialTitle,
   currentLocator,
+  initialViewMode = "tree",
   onJumpToLocator,
   onClose,
 }: ReadingConceptMapModalProps) {
@@ -84,7 +86,7 @@ export function ReadingConceptMapModal({
   const [synthesizing, setSynthesizing] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"outline" | "tree" | "sheet">("tree");
+  const [viewMode, setViewMode] = useState<"outline" | "tree" | "sheet">(initialViewMode);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [onlyAtRisk, setOnlyAtRisk] = useState(false);
   const [exportNote, setExportNote] = useState("");
@@ -96,7 +98,13 @@ export function ReadingConceptMapModal({
   const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   useEffect(() => {
-    if (!open || !materialId) return;
+    if (open) {
+      setViewMode(initialViewMode);
+    }
+  }, [open, initialViewMode]);
+
+  useEffect(() => {
+    if (!open || !materialId || viewMode === "sheet") return;
     let active = true;
     void fetchUnifiedBilinks({
       material_id: materialId,
@@ -112,7 +120,7 @@ export function ReadingConceptMapModal({
     return () => {
       active = false;
     };
-  }, [open, materialId, materialTitle, currentLocator]);
+  }, [open, materialId, materialTitle, currentLocator, viewMode]);
 
   async function handleStageOutlineCard(node: ConceptMapNode) {
     if (stagingNodeId) return;
@@ -135,7 +143,7 @@ export function ReadingConceptMapModal({
   }
 
   useEffect(() => {
-    if (!open || !materialId) return;
+    if (!open || !materialId || viewMode === "sheet") return;
     let active = true;
     setLoading(true);
     setError("");
@@ -156,7 +164,7 @@ export function ReadingConceptMapModal({
     return () => {
       active = false;
     };
-  }, [open, materialId, lang, examDate]);
+  }, [open, materialId, lang, examDate, viewMode]);
 
   const { root, depth } = useOverlayFocus<HTMLDivElement>(open, onClose, true);
   const sheetMode = viewMode === "sheet";
@@ -282,7 +290,7 @@ export function ReadingConceptMapModal({
       <div
         className={`flex w-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-2xl ${
           isFullscreen ? "h-[92vh] max-h-[92vh] max-w-[96vw]" :
-            sheetMode ? "h-[90vh] max-w-4xl" : "max-h-[86vh] max-w-4xl"
+            sheetMode ? "h-[90vh] max-w-[94vw]" : "max-h-[86vh] max-w-4xl"
         }`}
       >
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
@@ -299,9 +307,11 @@ export function ReadingConceptMapModal({
                   data-testid="concept-map-mode-badge"
                   className="rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--primary)]"
                 >
-                  {data?.mode === "ai"
-                    ? t("concept_map_mode_ai", { defaultValue: "AI 深度概念图谱" })
-                    : t("concept_map_mode_outline", { defaultValue: "零成本大纲图谱" })}
+                  {sheetMode
+                    ? t("knowledgeSheet.conceptMapTab", { defaultValue: "全景挂图" })
+                    : data?.mode === "ai"
+                      ? t("concept_map_mode_ai", { defaultValue: "AI 深度概念图谱" })
+                      : t("concept_map_mode_outline", { defaultValue: "零成本大纲图谱" })}
                 </span>
               </div>
               <p className="truncate text-[11.5px] text-[var(--muted-foreground)]">
@@ -548,7 +558,7 @@ export function ReadingConceptMapModal({
           </div>
         )}
 
-        <div className={sheetMode ? "min-h-0 flex-1 overflow-hidden p-1.5" : "flex-1 overflow-y-auto p-5"}>
+        <div className={sheetMode ? "flex min-h-0 flex-1 flex-col overflow-hidden p-1.5" : "flex-1 overflow-y-auto p-5"}>
           {viewMode === "sheet" ? (
             <LazyKnowledgeSheetWorkbench
               materialId={materialId}

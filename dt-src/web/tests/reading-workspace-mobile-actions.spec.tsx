@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReadingActionsContext, type ReadingActionEntry, type ReadingActionsValue } from "@/components/reading/reading-actions-context";
 import { ReadingWorkspaceActions, type ReadingWorkspaceActionsProps } from "@/components/reading/workspace/ReadingWorkspaceActions";
@@ -81,5 +81,51 @@ describe("reading workspace page actions below md", () => {
     const menu = openMenu();
     expect(menu.queryByRole("button", { name: "Read this page aloud" })).not.toBeInTheDocument();
     expect(menu.queryByRole("button", { name: "Quiz me on this page" })).not.toBeInTheDocument();
+  });
+
+  it("P0-2B exposes a direct Panorama Knowledge Sheet entry in both top bar and overflow menu", () => {
+    const onOpenKnowledgeSheet = vi.fn();
+    props.onOpenKnowledgeSheet = onOpenKnowledgeSheet;
+    render(view());
+
+    const barTrigger = screen.getByTestId("reading-knowledge-sheet-trigger");
+    expect(barTrigger).toBeEnabled();
+    fireEvent.click(barTrigger);
+    expect(onOpenKnowledgeSheet).toHaveBeenCalledTimes(1);
+
+    const menu = openMenu();
+    const menuTrigger = menu.getByRole("button", { name: "knowledgeSheet.readerEntryMenu" });
+    expect(menuTrigger).toBeEnabled();
+    fireEvent.click(menuTrigger);
+    expect(onOpenKnowledgeSheet).toHaveBeenCalledTimes(2);
+  });
+
+  it("P0-2B disables the Knowledge Sheet entries when materialReady is false", () => {
+    props.materialReady = false;
+    props.onOpenKnowledgeSheet = vi.fn();
+    render(view());
+
+    expect(screen.getByTestId("reading-knowledge-sheet-trigger")).toBeDisabled();
+    const menu = openMenu();
+    expect(menu.getByRole("button", { name: "knowledgeSheet.readerEntryMenu" })).toBeDisabled();
+  });
+
+  it("P1-5 dismisses the layout-preset tooltip immediately after clicking Reading and discussion", async () => {
+    props.showLayoutStrip = true;
+    props.onApplyLayoutPreset = vi.fn();
+    render(view());
+
+    const discussionBtn = screen.getByRole("radio", { name: "Reading and discussion" });
+    fireEvent.focus(discussionBtn);
+    await waitFor(() =>
+      expect(document.body.querySelector('[role="tooltip"].fixed')).toHaveTextContent(
+        "Reading and discussion",
+      ),
+    );
+
+    fireEvent.pointerDown(discussionBtn.parentElement!, { pointerType: "mouse" });
+    fireEvent.click(discussionBtn);
+    expect(props.onApplyLayoutPreset).toHaveBeenCalledWith("discussion");
+    expect(document.body.querySelector('[role="tooltip"].fixed')).toBeNull();
   });
 });

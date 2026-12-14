@@ -298,6 +298,7 @@ export function ReadingWorkspacePage() {
   // and a fresh arrow every render re-registered them forever.
   const openLinker = useCallback(() => setShowLinker(true), []);
   const [showNotebook, setShowNotebook] = useState(false);
+  const [showKnowledgeSheet, setShowKnowledgeSheet] = useState(false);
   const [showAddSource, setShowAddSource] = useState(false);
   const { host: menuHost, sections: menuSections } = useWorkspaceMenuHost();
   const [showRename, setShowRename] = useState(false);
@@ -509,12 +510,13 @@ export function ReadingWorkspacePage() {
   );
   const handleClearSelection = useCallback(() => setSelection(null), []);
   const handleJumpToLocator = useCallback(
-    (targetLocator: number, quote?: string) => {
+    (targetLocator: number, quote?: string, bbox?: number[]) => {
       setActiveLocator(targetLocator);
       reportViewport({ locator: targetLocator });
       setDocumentJump((current) => ({
         locator: targetLocator,
         ...(quote ? { quote } : {}),
+        ...(bbox ? { bbox, bboxSpace: "normalised" as const, preferBbox: true, scrollAlign: "upper_third" as const } : {}),
         nonce: (current?.nonce ?? 0) + 1,
       }));
     },
@@ -640,6 +642,7 @@ export function ReadingWorkspacePage() {
           streaming={state.isStreaming}
           onQuiz={quizThisPage}
           onChapterStudy={openChapterStudy}
+          onOpenKnowledgeSheet={() => setShowKnowledgeSheet(true)}
           learning={learning}
           onToggleLearning={() => (learning ? closeLearning() : handleEnterLearning())}
           menuSections={menuSections}
@@ -853,6 +856,10 @@ export function ReadingWorkspacePage() {
         showAddSource={showAddSource}
         showLinker={showLinker}
         showNotebook={showNotebook}
+        showKnowledgeSheet={showKnowledgeSheet}
+        activeMaterialId={material?.material_id}
+        activeMaterialTitle={material?.title || material?.filename || workspace.title}
+        currentLocator={locator.get()}
         organizedNotes={organizedNotes}
         conversations={conversations}
         activeConversation={activeConversation}
@@ -865,6 +872,7 @@ export function ReadingWorkspacePage() {
             linker: () => setShowLinker(false),
             notebook: () => setShowNotebook(false),
             notes: () => setOrganizedNotes(null),
+            knowledgeSheet: () => setShowKnowledgeSheet(false),
           };
           close[dialog]();
         }}
@@ -874,6 +882,8 @@ export function ReadingWorkspacePage() {
         onMaterialsAdded={setWorkspace}
         onSaveLinks={saveConversationLinks}
         onNotebookSaved={() => setNotice(t("Reading notes sent to Notebook."))}
+        onSwitchMaterial={(candidate) => void switchMaterial(candidate)}
+        onJumpToSheetSource={(loc, bbox) => handleJumpToLocator(loc, undefined, bbox)}
       />
       {modelDialogOpen && <InlineModelConnectModal open={modelDialogOpen} onClose={() => setModelDialogOpen(false)} onReady={() => setModelDialogOpen(false)} />}
       {showChapterStudy && material && <ReadingRangeRegion store={locator} material={material}>{(activeLocator, scopePageRange) => (<ChapterStudyEntry key={`${workspaceId}:${sessionIdParam ?? state.sessionId ?? ""}:${material.material_id}`}

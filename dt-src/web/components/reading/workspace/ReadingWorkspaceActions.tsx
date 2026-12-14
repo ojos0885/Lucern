@@ -17,6 +17,7 @@ import {
   ListChecks,
   MessagesSquare,
   Minimize2,
+  Network,
   PanelRightClose,
   PanelRightOpen,
   SquarePen,
@@ -38,6 +39,7 @@ export interface ReadingWorkspaceActionsProps {
   streaming: boolean;
   onQuiz: () => void;
   onChapterStudy?: () => void;
+  onOpenKnowledgeSheet?: () => void;
   learning: boolean;
   onToggleLearning: () => void;
   menuSections: WorkspaceMenuSections;
@@ -64,6 +66,7 @@ export function ReadingWorkspaceActions({
   streaming,
   onQuiz,
   onChapterStudy,
+  onOpenKnowledgeSheet,
   learning,
   onToggleLearning,
   menuSections,
@@ -81,6 +84,17 @@ export function ReadingWorkspaceActions({
   const mobileTools = useMobilePageToolMenu({ materialReady, streaming, onQuiz });
 
   const extraMaterialItems: WorkspaceMenuItem[] = [];
+  if (onOpenKnowledgeSheet) {
+    extraMaterialItems.push({
+      key: "knowledge-sheet",
+      icon: Network,
+      label: t("knowledgeSheet.readerEntryMenu", {
+        defaultValue: "全景知识挂图 / 一页纸速查图谱",
+      }),
+      disabled: !materialReady,
+      onSelect: onOpenKnowledgeSheet,
+    });
+  }
   if (onChapterStudy) {
     extraMaterialItems.push({
       key: "chapter-study",
@@ -139,6 +153,27 @@ export function ReadingWorkspaceActions({
       )}
       {/* Below md the same actions live in the menu, leaving room for the title. */}
       <span data-desktop-page-tools="" className="hidden md:contents">
+        {onOpenKnowledgeSheet ? (
+          <Tooltip
+            label={t("knowledgeSheet.readerEntryTooltip", {
+              defaultValue: "全景知识挂图",
+            })}
+          >
+            <button
+              type="button"
+              data-liquid-control="icon"
+              data-testid="reading-knowledge-sheet-trigger"
+              disabled={!materialReady}
+              onClick={onOpenKnowledgeSheet}
+              className={`${ICON_BUTTON} text-[var(--muted-foreground)] hover:text-[var(--primary)] disabled:opacity-40`}
+              aria-label={t("knowledgeSheet.readerEntryTooltip", {
+                defaultValue: "全景知识挂图",
+              })}
+            >
+              <Network size={14} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        ) : null}
         <ReadAloudButton disabled={!materialReady} />
         <PageToolButtons disabled={!materialReady || streaming} onQuiz={onQuiz} />
       </span>

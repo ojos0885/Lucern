@@ -126,28 +126,32 @@ export function Tooltip({
     window.addEventListener("popstate", dismiss);
     window.addEventListener("hashchange", dismiss);
     window.addEventListener("dt:route-change", dismiss);
+    window.addEventListener("blur", dismiss);
     document.addEventListener("click", onDocumentClick, true);
     return () => {
       window.removeEventListener("popstate", dismiss);
       window.removeEventListener("hashchange", dismiss);
       window.removeEventListener("dt:route-change", dismiss);
+      window.removeEventListener("blur", dismiss);
       document.removeEventListener("click", onDocumentClick, true);
     };
   }, [hide, renderedVisible]);
 
   useEffect(() => {
     if (!renderedVisible) return;
-    const dismissTouch = (event: PointerEvent) => {
+    const dismissOutside = (event: PointerEvent) => {
       if (
-        touchRef.current &&
         wrapperRef.current &&
         !wrapperRef.current.contains(event.target as Node)
       ) {
+        hoverRef.current = false;
+        keyboardFocusRef.current = false;
+        hoverShown.current = false;
         hide();
       }
     };
-    document.addEventListener("pointerdown", dismissTouch, true);
-    return () => document.removeEventListener("pointerdown", dismissTouch, true);
+    document.addEventListener("pointerdown", dismissOutside, true);
+    return () => document.removeEventListener("pointerdown", dismissOutside, true);
   }, [hide, renderedVisible]);
 
   if (!isValidElement(children)) return children;
@@ -179,16 +183,32 @@ export function Tooltip({
       onPointerDown={(event) => {
         pointerFocusRef.current = true;
         if (Wrapper === "li" && isNestedControl(event.target)) {
+          hoverRef.current = false;
+          keyboardFocusRef.current = false;
+          hoverShown.current = false;
           hide();
           return;
         }
-        if (event.pointerType !== "touch") return;
+        if (event.pointerType !== "touch") {
+          hoverRef.current = false;
+          keyboardFocusRef.current = false;
+          hoverShown.current = false;
+          hide();
+          return;
+        }
         touchRef.current = true;
         if (renderedVisible) hide();
         else {
           show(true);
           timerRef.current = setTimeout(hide, 3000);
         }
+      }}
+      onClickCapture={() => {
+        if (touchRef.current) return;
+        hoverRef.current = false;
+        keyboardFocusRef.current = false;
+        hoverShown.current = false;
+        hide();
       }}
       onPointerUp={() => {
         queueMicrotask(() => {
