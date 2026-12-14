@@ -1,3 +1,4 @@
+import { flashKeycapEcho } from '@/lib/keycap-echo'
 import { playSubtleFoley } from '@/lib/feedback-sound'
 import { extractImageOcclusion } from '../ImageOcclusionReviewCard'
 import { gradeSubjectiveSubmission, type SubjectiveGradeResponse, type TransferVerifyResult } from '@/lib/closed-loop-api'
@@ -65,6 +66,9 @@ export function usePracticeTurn({
   const [ladderCleared, setLadderCleared] = useState(false)
   const [leechSuspending, setLeechSuspending] = useState(false)
   const [correct, setCorrect] = useState<boolean | null>(null)
+  const [spoilerRevealed, setSpoilerRevealed] = useState(false)
+  const [optimisticPhase, setOptimisticPhase] = useState<'idle' | 'checking' | 'rating'>('idle')
+  const [optimisticRating, setOptimisticRating] = useState<PracticeRating | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
@@ -457,6 +461,9 @@ export function usePracticeTurn({
     if (pending.current || !question) return
     pending.current = true
     pauseCardClock()
+    // <16ms local optimistic tactile + checking feedback before server roundtrip.
+    flashKeycapEcho('[data-practice-enter-target="true"]')
+    setOptimisticPhase('checking')
     setBusy(true)
     onBusy(true)
     setError('')
@@ -464,6 +471,7 @@ export function usePracticeTurn({
       const { verdict, report } = await gradeWithPyodide(id, answer, workspaceId, language || 'zh')
       setPyodideSandboxReport(report)
       setCorrect(verdict.correct)
+      setSpoilerRevealed(verdict.correct === true)
       if (verdict.correct_answer !== undefined || verdict.explanation !== undefined) {
         setReference({
           correct_answer: verdict.correct_answer ?? '',
@@ -483,18 +491,37 @@ export function usePracticeTurn({
       setError(err instanceof Error ? err.message : String(err))
     } finally {
       pending.current = false
+      setOptimisticPhase('idle')
       setBusy(false)
       onBusy(false)
     }
   }
+  function retryWrongAnswer() {
+    if (pending.current) return
+    setRevealed(false)
+    setCorrect(null)
+    setSpoilerRevealed(false)
+    setReference(null)
+    setCheckMisconception(null)
+    setCheckPrereqRootCause(null)
+    setError('')
+    setOptimisticPhase('idle')
+    setOptimisticRating(null)
+    submission.current = null
+  }
   async function showReference() {
-    if (pending.current || reference) return
+    if (reference) {
+      setSpoilerRevealed(true)
+      return
+    }
+    if (pending.current) return
     pending.current = true
     setBusy(true)
     onBusy(true)
     setError('')
     try {
       setReference(await getPracticeReference(id, workspaceId, 'post_attempt_flip'))
+      setSpoilerRevealed(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -526,6 +553,9 @@ export function usePracticeTurn({
     if (pending.current || !question || conflict) return
     pending.current = true
     const netRtMs = pauseCardClock()
+    // <16ms local optimistic rating highlight while server persists review.
+    setOptimisticPhase('rating')
+    setOptimisticRating(rating)
     setBusy(true)
     onBusy(true)
     setError('')
@@ -583,6 +613,8 @@ export function usePracticeTurn({
       if (err instanceof PracticeRequestError && err.status === 409) setConflict(true)
     } finally {
       pending.current = false
+      setOptimisticPhase('idle')
+      setOptimisticRating(null)
       setBusy(false)
       onBusy(false)
     }
@@ -619,6 +651,9 @@ export function usePracticeTurn({
     if (!examMode) changeAnswer('')
     setRevealed(false)
     setCorrect(null)
+    setSpoilerRevealed(false)
+    setOptimisticPhase('idle')
+    setOptimisticRating(null)
     setReference(null)
     setError('')
     setConflict(false)
@@ -710,6 +745,8 @@ export function usePracticeTurn({
     multi,
     onChallengeSolved,
     onSkip,
+    optimisticPhase,
+    optimisticRating,
     pending,
     pocket,
     pocketOpen,
@@ -722,6 +759,7 @@ export function usePracticeTurn({
     recallFirstMode,
     reference,
     reset,
+    retryWrongAnswer,
     reveal,
     revealed,
     rubricBusy,
@@ -743,10 +781,12 @@ export function usePracticeTurn({
     setRecallDraftResult,
     setRecallFirstMode,
     setRevealed,
+    setSpoilerRevealed,
     setTransferVerdict,
     showReference,
     solvedChallenges,
     sourceMaterialHref,
+    spoilerRevealed,
     submission,
     submitAppeal,
     submitExamTurn,

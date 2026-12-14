@@ -46,8 +46,14 @@ import {
 } from "./workspace/sample-material-helpers";
 import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
+import {
+  collectProtectedSubmitRects,
+  computeSafeFloatingPosition,
+  toRectLike,
+} from "@/shared/ui/floating-collision";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import Tooltip from "@/shared/ui/Tooltip";
+import type { TooltipSide } from "@/shared/ui/tooltip-position";
 import type { PdfAreaSnipOverlayProps, SnipCapture } from "./pdf-snip-types";
 
 const FALLBACK_BAR_WIDTH = 560;
@@ -57,7 +63,8 @@ function computeSnipBarPosition(
   screenRect: SnipCapture["screenRect"],
   measuredWidth: number,
   measuredHeight: number,
-): { left: number; top: number } {
+  excludeBar?: Element | null,
+): { left: number; top: number; side: TooltipSide } {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1024;
   const vh = typeof window !== "undefined" ? window.innerHeight : 768;
   const width =
@@ -65,22 +72,23 @@ function computeSnipBarPosition(
       ? measuredWidth
       : Math.min(FALLBACK_BAR_WIDTH, Math.max(240, vw - 24));
   const height = measuredHeight > 0 ? measuredHeight : FALLBACK_BAR_HEIGHT;
-  const left = Math.max(
-    12,
-    Math.min(Math.max(12, vw - width - 12), screenRect.left),
-  );
-  const spaceBelow = vh - (screenRect.top + screenRect.height + 10);
-  const fitsBelow = spaceBelow >= height + 12;
-  const canFlipAbove = screenRect.top > height + 12;
-  const rawTop =
-    !fitsBelow && canFlipAbove
-      ? screenRect.top - height - 10
-      : screenRect.top + screenRect.height + 10;
-  const top = Math.max(
-    12,
-    Math.min(Math.max(12, vh - height - 12), rawTop),
-  );
-  return { left, top };
+  const anchor = toRectLike({
+    left: screenRect.left,
+    top: screenRect.top,
+    width: screenRect.width,
+    height: screenRect.height,
+  });
+  const placed = computeSafeFloatingPosition({
+    anchor,
+    panel: { width, height, minHeight: height },
+    preferredSide: "bottom",
+    align: "start",
+    viewport: { width: vw, height: vh },
+    gap: 10,
+    margin: 12,
+    avoidRects: collectProtectedSubmitRects(excludeBar),
+  });
+  return { left: placed.left, top: placed.top, side: placed.side };
 }
 
 const ImageOcclusionModal = dynamic(
@@ -115,7 +123,7 @@ export function PdfSnipActions({
     isZh ? zhText : enText;
   const [capture, setCapture] = useState<SnipCapture | null>(initialCapture);
   const barRef = useRef<HTMLDivElement>(null);
-  const [barPos, setBarPos] = useState<{ left: number; top: number } | null>(
+  const [barPos, setBarPos] = useState<{ left: number; top: number; side: TooltipSide } | null>(
     null,
   );
 
@@ -576,13 +584,18 @@ export function PdfSnipActions({
       const el = barRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
+      // Prefer transform-invariant offsetWidth/offsetHeight so scale(0.96 -> 1) entrance
+      // animation never under-measures the snip bar during collision placement.
       const next = computeSnipBarPosition(
         capture.screenRect,
-        rect.width,
-        rect.height,
+        el.offsetWidth || rect.width,
+        el.offsetHeight || rect.height,
+        el,
       );
       setBarPos((prev) =>
-        prev && prev.left === next.left && prev.top === next.top ? prev : next,
+        prev && prev.left === next.left && prev.top === next.top && prev.side === next.side
+          ? prev
+          : next,
       );
     };
     updatePosition();
@@ -605,12 +618,16 @@ export function PdfSnipActions({
 
   return (
     <>
-      {capture && !harvestPreview && !visionRequired && !ocrResult && (
+      {capture && !harvestPreview && !visionRequired && !ocrResult && (() => {
+        const resolvedBar = barPos ?? computeSnipBarPosition(capture.screenRect, 0, 0);
+        return (
         <div
           ref={barRef}
           data-testid="pdf-area-snip-bar"
           data-snip-action-bar="true"
-          style={barPos ?? computeSnipBarPosition(capture.screenRect, 0, 0)}
+          data-side={resolvedBar.side}
+          data-align="start"
+          style={{ left: resolvedBar.left, top: resolvedBar.top }}
           className="fixed z-popover flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-1 rounded-[10px] border border-border bg-popover/95 px-1.5 py-1 shadow-[var(--shadow-raised)] backdrop-blur-sm sm:justify-start max-sm:!inset-x-3 max-sm:!bottom-3 max-sm:!top-auto max-sm:!left-3 max-sm:justify-center"
         >
           <button
@@ -799,7 +816,8 @@ export function PdfSnipActions({
             <X size={13} aria-hidden="true" />
           </button>
         </div>
-      )}
+        );
+      })()}
 
       {ocrResult && (
         <Dialog

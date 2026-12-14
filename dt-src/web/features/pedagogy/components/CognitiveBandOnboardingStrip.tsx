@@ -13,6 +13,7 @@ import type {
 
 export interface CognitiveBandOnboardingStripProps {
   compact?: boolean;
+  lightweight?: boolean;
   initialSummary?: LearningProfileSummary | null;
   collapseOnComplete?: boolean;
   hideSkip?: boolean;
@@ -62,6 +63,7 @@ const SUB_BAND_OPTIONS: ReadonlyArray<{
 
 export function CognitiveBandOnboardingStrip({
   compact = false,
+  lightweight = false,
   initialSummary,
   collapseOnComplete = false,
   hideSkip = false,
@@ -249,6 +251,97 @@ export function CognitiveBandOnboardingStrip({
             {t("cognitive.changePaceBtn")}
           </Button>
         </div>
+      </div>
+    );
+  }
+
+  if (lightweight) {
+    return (
+      <div
+        data-testid="cognitive-band-onboarding-strip"
+        data-density="lightweight"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--card)] px-3.5 py-2"
+      >
+        <h2
+          id={headingId}
+          className="text-[13px] font-medium text-[var(--foreground-secondary)]"
+        >
+          {t("cognitive.onboardingHeading")}
+        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="radiogroup"
+            aria-labelledby={headingId}
+            className="inline-flex flex-wrap items-center gap-1.5"
+          >
+            {BAND_OPTIONS.map((option, index) => {
+              const selected = activeBand === option.band;
+              const isTabStop = index === selectedTabIndex;
+              return (
+                <button
+                  key={option.band}
+                  ref={(el) => {
+                    radioRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  tabIndex={isTabStop ? 0 : -1}
+                  disabled={saving}
+                  data-liquid-control="button"
+                  data-testid={`cognitive-band-card-${option.band}`}
+                  onClick={() => void handleSelectBand(option.band)}
+                  onKeyDown={(event) => handleRadioKeyDown(event, index)}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-medium transition-[border-color,background-color,color] duration-short ease-standard motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                    selected
+                      ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                      : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--ring)]"
+                  }`}
+                >
+                  {selected ? (
+                    <Check size={13} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+                  ) : null}
+                  <span>{t(option.titleKey)}</span>
+                </button>
+              );
+            })}
+          </div>
+          {activeBand === "foundational" ? (
+            <div
+              role="radiogroup"
+              aria-label={t("cognitive.subBandAria")}
+              data-testid="cognitive-subband-toggle"
+              className="inline-flex items-center gap-1 border-l border-[var(--border)] pl-2"
+            >
+              {SUB_BAND_OPTIONS.map((subOption) => {
+                const subSelected = activeSubBand === subOption.subBand;
+                return (
+                  <button
+                    key={subOption.subBand}
+                    type="button"
+                    role="radio"
+                    aria-checked={subSelected}
+                    disabled={saving}
+                    data-testid={`cognitive-subband-${subOption.subBand}`}
+                    onClick={() => void handleSelectSubBand(subOption.subBand)}
+                    className={`inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                      subSelected
+                        ? "border-[var(--primary)] bg-[var(--card)] text-[var(--accent-foreground)]"
+                        : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--ring)]"
+                    }`}
+                  >
+                    <span>{t(subOption.labelKey)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+        {error ? (
+          <InlineAlert tone="danger" className="w-full">
+            {error}
+          </InlineAlert>
+        ) : null}
       </div>
     );
   }

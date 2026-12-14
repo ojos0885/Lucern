@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Markdown from "@/components/common/MarkdownRenderer";
+import { EmbeddedMathBlankScaffold } from "@/components/common/math/EmbeddedMathBlankScaffold";
+import { IntuitionHookMicroCard } from "@/components/learning/IntuitionHookMicroCard";
 import { DiagramSvgFrame } from "@/components/learning/practice/DiagramSvgFrame";
 import { CbmConfidenceBar } from "@/components/learning/practice/session/CbmConfidenceBar";
 import type { InterventionDualChoicePrompt } from "@/features/director/transport/director-api";
@@ -28,7 +30,23 @@ import {
   type GuidancePolicySettings,
   type RevealWorkedExampleResponse,
 } from "@/features/pedagogy/transport/guidance-policy-api";
+import {
+  collectBlankSlots,
+  detectEmbeddedScaffoldFromStep,
+  serializeBlankScaffoldAnswer,
+  type EmbeddedMathBlankSpec,
+} from "@/lib/embedded-math-blank";
 import { isImeComposing } from "@/lib/ime";
+import { flashKeycapEcho } from "@/lib/keycap-echo";
+import {
+  resolveIntuitionHookPreset,
+  type IntuitionHookPreset,
+} from "@/lib/p1-hook-presets";
+import {
+  isEditableTextTarget,
+  isNonChoiceInteractiveTarget,
+  resolveChoiceKeyIndex,
+} from "@/lib/practice-keyboard";
 import {
   fetchOfflineKcPack,
   requestStepScaffoldHint,
@@ -368,6 +386,8 @@ export interface StepScaffoldCardProps {
   onContinueNextPoint?: (kcId: string) => void;
   onGoToTodayReview?: () => void;
   onAskTutorDeepDive?: (prompt: string) => void;
+  embeddedScaffoldSpec?: EmbeddedMathBlankSpec | null;
+  p1HookPreset?: IntuitionHookPreset | null;
   workspaceId?: string;
   className?: string;
 }
@@ -525,6 +545,8 @@ export function StepScaffoldCard({
   onContinueNextPoint,
   onGoToTodayReview,
   onAskTutorDeepDive,
+  embeddedScaffoldSpec = null,
+  p1HookPreset = null,
   workspaceId,
   className = "",
 }: StepScaffoldCardProps) {
@@ -537,6 +559,7 @@ export function StepScaffoldCard({
   const [localSession, setLocalSession] =
     useState<StepScaffoldSessionResponse>(session);
   const [answer, setAnswer] = useState("");
+  const [blankValues, setBlankValues] = useState<Record<string, string>>({});
   const [confidence, setConfidence] = useState<CbmConfidence | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [hintLoading, setHintLoading] = useState(false);
@@ -595,6 +618,7 @@ export function StepScaffoldCard({
     if (prevSessionKeyRef.current !== nextKey) {
       prevSessionKeyRef.current = nextKey;
       setAnswer("");
+      setBlankValues({});
       setConfidence(null);
       setActiveHint(null);
       setSubAnswer("");
@@ -674,7 +698,31 @@ export function StepScaffoldCard({
 
   useEffect(() => {
     setOfflineChipMode(null);
+    setBlankValues({});
   }, [activeStep?.step_id]);
+
+  const activeEmbeddedSpec = useMemo<EmbeddedMathBlankSpec | null>(() => {
+    if (embeddedScaffoldSpec) return embeddedScaffoldSpec;
+    if (!activeStep) return null;
+    return detectEmbeddedScaffoldFromStep(activeStep, language);
+  }, [activeStep, embeddedScaffoldSpec, language]);
+
+  const activeEmbeddedSlots = useMemo(
+    () => (activeEmbeddedSpec ? collectBlankSlots(activeEmbeddedSpec) : []),
+    [activeEmbeddedSpec],
+  );
+  // If a weak-model embedded spec degrades to a plain fallback input (0 slots),
+  // rely on non-empty `answer` so the user is never stuck with a disabled Submit button.
+  const allEmbeddedFilled =
+    activeEmbeddedSlots.length === 0
+      ? Boolean(answer.trim())
+      : activeEmbeddedSlots.every((slot) => Boolean((blankValues[slot.id] ?? "").trim()));
+
+  const resolvedP1HookPreset = useMemo<IntuitionHookPreset | null>(() => {
+    if (p1HookPreset) return p1HookPreset;
+    if (localSession.phase !== "p1_hook") return null;
+    return resolveIntuitionHookPreset({ subjectId: localSession.subject_id });
+  }, [localSession.phase, localSession.subject_id, p1HookPreset]);
 
   const feynmanCard = offlinePack?.feynman_card ?? null;
   const feynmanPitfalls = useMemo(
@@ -924,6 +972,7 @@ export function StepScaffoldCard({
         };
         updateSession(nextSession);
         setAnswer("");
+        setBlankValues({});
         setActiveHint(null);
         setOfflineChipMode(null);
         setSubAnswer("");
@@ -1006,6 +1055,83 @@ export function StepScaffoldCard({
       setSubmitting(false);
     }
   };
+
+  const handleSubmitStepRef = useRef(handleSubmitStep);
+  handleSubmitStepRef.current = handleSubmitStep;
+  const handleRequestHintRef = useRef(handleRequestHint);
+  handleRequestHintRef.current = handleRequestHint;
+
+  // Unified 1-4 / A-D / Enter / H keyboard protocol for active choice steps.
+  useEffect(() => {
+    if (!activeStep || isWorkedDemo || localSession.completed || submitting) return;
+    const isChoiceStep = activeStep.answer_type === "choice" && !activeEmbeddedSpec;
+    const stepOptions = isChoiceStep ? normalizeOptions(activeStep.options) : [];
+    const optionKeys = stepOptions.map((opt) => opt.key);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
+        return;
+      }
+      if (isEditableTextTarget(event.target)) return;
+      if (isChoiceStep && optionKeys.length > 0) {
+        const idx = resolveChoiceKeyIndex(event.key, optionKeys);
+        if (idx >= 0 && idx < stepOptions.length) {
+          event.preventDefault();
+          const chosenKey = stepOptions[idx].key;
+          const choiceSelector = `[data-step-choice-idx="${idx}"]`;
+          flashKeycapEcho(choiceSelector);
+          const focusedEl = isNonChoiceInteractiveTarget(event.target)
+            ? event.target
+            : isNonChoiceInteractiveTarget(document.activeElement)
+              ? document.activeElement
+              : null;
+          if (focusedEl) {
+            const choiceBtn = document.querySelector<HTMLElement>(choiceSelector);
+            if (choiceBtn) choiceBtn.focus({ preventScroll: true });
+            if (document.activeElement === focusedEl && focusedEl instanceof HTMLElement) {
+              focusedEl.blur();
+            }
+          }
+          setAnswer(chosenKey);
+          return;
+        }
+      }
+      if ((event.key === "h" || event.key === "H") && !isIndependentCheck) {
+        event.preventDefault();
+        flashKeycapEcho('[data-testid="step-hint-btn"]');
+        void handleRequestHintRef.current();
+        return;
+      }
+      if (
+        event.key === "Enter" &&
+        !isNonChoiceInteractiveTarget(event.target) &&
+        answer.trim() &&
+        (!activeEmbeddedSpec || allEmbeddedFilled) &&
+        (!isIndependentCheck || Boolean(confidence))
+      ) {
+        event.preventDefault();
+        flashKeycapEcho('[data-testid="step-submit-btn"]');
+        void handleSubmitStepRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    activeEmbeddedSpec,
+    activeStep,
+    allEmbeddedFilled,
+    answer,
+    confidence,
+    isIndependentCheck,
+    isWorkedDemo,
+    localSession.completed,
+    submitting,
+  ]);
 
   const isStrictLock = Boolean(
     strictLockNotice ||
@@ -1363,6 +1489,14 @@ export function StepScaffoldCard({
           >
             <InlineMathText text={stemText} />
           </div>
+          {resolvedP1HookPreset && !localSession.completed && !isWorkedDemo ? (
+            <IntuitionHookMicroCard
+              preset={resolvedP1HookPreset}
+              compact
+              testId="step-p1-hook-card"
+              className="mt-2"
+            />
+          ) : null}
           {kaoyanStep0?.step0_visual_signal_zh?.trim() ||
           kaoyanTrap?.trap_takeaway_zh?.trim() ? (
             <div
@@ -2084,11 +2218,37 @@ export function StepScaffoldCard({
                     ) : null}
                   </div>
 
-                  <div className="text-[17px] leading-[1.75] text-[var(--foreground)]">
-                    <InlineMathText text={prompt} />
-                  </div>
+                  {!(
+                    activeEmbeddedSpec &&
+                    /\{\{\s*[\w-]+\s*\}\}/.test(prompt)
+                  ) ? (
+                    <div className="text-[17px] leading-[1.75] text-[var(--foreground)]">
+                      <InlineMathText text={prompt} />
+                    </div>
+                  ) : null}
 
-                  {step.answer_type === "choice" && options.length > 0 ? (
+                  {activeEmbeddedSpec ? (
+                    <EmbeddedMathBlankScaffold
+                      spec={activeEmbeddedSpec}
+                      values={blankValues}
+                      disabled={submitting}
+                      onChange={(nextValues) => {
+                        setBlankValues(nextValues);
+                        setAnswer(
+                          serializeBlankScaffoldAnswer(
+                            activeEmbeddedSpec,
+                            nextValues,
+                          ),
+                        );
+                      }}
+                      onCompleteSubmit={() => {
+                        if (!isIndependentCheck || Boolean(confidence)) {
+                          void handleSubmitStepRef.current();
+                        }
+                      }}
+                      testId="step-embedded-math-scaffold"
+                    />
+                  ) : step.answer_type === "choice" && options.length > 0 ? (
                     <div
                       role="radiogroup"
                       aria-label={t("phase1_ui.stepCard.stepLabel", {
@@ -2106,6 +2266,7 @@ export function StepScaffoldCard({
                             role="radio"
                             aria-checked={chosen}
                             disabled={submitting}
+                            data-step-choice-idx={idx}
                             data-testid={`step-choice-${opt.key}`}
                             onClick={() => setAnswer(opt.key)}
                             className={`flex min-h-[44px] w-full items-center gap-3 rounded-[var(--dt-radius-md)] border px-3.5 py-2 text-left text-[14px] leading-[22px] transition-[border-color,background-color] duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
@@ -2120,6 +2281,14 @@ export function StepScaffoldCard({
                             <span className="min-w-0 flex-1">
                               <InlineMathText text={opt.label} inlineDisplayMath />
                             </span>
+                            {idx < 4 ? (
+                              <kbd
+                                aria-hidden="true"
+                                className="hidden shrink-0 rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 font-sans text-xs tabular-nums text-[var(--muted-foreground)] sm:inline-block"
+                              >
+                                {idx + 1}
+                              </kbd>
+                            ) : null}
                           </button>
                         );
                       })}
@@ -2462,10 +2631,12 @@ export function StepScaffoldCard({
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
                       type="button"
+                      data-tactile="commit"
                       data-testid="step-submit-btn"
                       disabled={
                         submitting ||
                         !answer.trim() ||
+                        (Boolean(activeEmbeddedSpec) && !allEmbeddedFilled) ||
                         (isIndependentCheck && !confidence)
                       }
                       onClick={() => void handleSubmitStep()}

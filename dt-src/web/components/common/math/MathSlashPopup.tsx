@@ -1,8 +1,14 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { MathSymbolItem } from "@/lib/math-input";
+import {
+  collectProtectedSubmitRects,
+  computeSafeFloatingPosition,
+  toRectLike,
+} from "@/shared/ui/floating-collision";
+import type { TooltipSide } from "@/shared/ui/tooltip-position";
 
 export interface MathSlashPopupProps {
   listId: string;
@@ -26,14 +32,85 @@ export function MathSlashPopup({
   placement = "above",
 }: MathSlashPopupProps) {
   const { t } = useTranslation();
+  const localRef = useRef<HTMLDivElement | null>(null);
+  const activeRef = popupRef ?? localRef;
+  const hoverIndexRef = useRef<number | null>(null);
+  const preferredSide: TooltipSide = placement === "below" ? "bottom" : "top";
+  const [layout, setLayout] = useState<{
+    side: TooltipSide;
+    maxListHeight: number;
+    leftOffset: number;
+  }>({ side: preferredSide, maxListHeight: 240, leftOffset: 0 });
+
+  useLayoutEffect(() => {
+    const el = activeRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent || typeof window === "undefined") return;
+    const updateSide = () => {
+      const anchorRect = toRectLike(parent.getBoundingClientRect());
+      const box = el.getBoundingClientRect();
+      const panelW = el.offsetWidth || box.width || 310;
+      const panelH = el.offsetHeight || box.height || 220;
+      const placed = computeSafeFloatingPosition({
+        anchor: anchorRect,
+        panel: {
+          width: panelW,
+          height: panelH,
+          minHeight: 120,
+        },
+        preferredSide,
+        align: "start",
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        gap: 8,
+        margin: 8,
+        avoidRects: collectProtectedSubmitRects(el),
+      });
+      const nextSide: TooltipSide =
+        placed.side === "bottom" || placed.side === "top"
+          ? placed.side
+          : preferredSide;
+      const nextMaxListHeight = Math.min(240, Math.max(88, placed.maxHeight - 36));
+      const nextLeftOffset = Math.round(placed.left - anchorRect.left);
+      setLayout((prev) =>
+        prev.side === nextSide &&
+        prev.maxListHeight === nextMaxListHeight &&
+        prev.leftOffset === nextLeftOffset
+          ? prev
+          : { side: nextSide, maxListHeight: nextMaxListHeight, leftOffset: nextLeftOffset },
+      );
+    };
+    updateSide();
+    window.addEventListener("resize", updateSide);
+    window.addEventListener("scroll", updateSide, true);
+    return () => {
+      window.removeEventListener("resize", updateSide);
+      window.removeEventListener("scroll", updateSide, true);
+    };
+  }, [activeRef, matches.length, preferredSide]);
+
+  useEffect(() => {
+    if (hoverIndexRef.current === activeIndex) {
+      hoverIndexRef.current = null;
+      return;
+    }
+    const el = document.getElementById(`${listId}-option-${activeIndex}`);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, listId]);
+
   if (matches.length === 0) return null;
 
   return (
     <div
-      ref={popupRef}
+      ref={activeRef}
       data-math-slash-popup="true"
-      className={`absolute left-0 z-[75] ${
-        placement === "below" ? "top-full mt-1.5" : "bottom-full mb-2"
+      data-math-floating=""
+      data-side={layout.side}
+      data-align="start"
+      style={layout.leftOffset !== 0 ? { left: `${layout.leftOffset}px` } : undefined}
+      className={`absolute left-0 z-popover ${
+        layout.side === "bottom" ? "top-full mt-1.5" : "bottom-full mb-2"
       }`}
     >
       <div
@@ -48,7 +125,10 @@ export function MathSlashPopup({
           </span>
           <span className="font-mono text-[10px]">{"Tab / Enter"}</span>
         </div>
-        <div className="max-h-[240px] overflow-y-auto">
+        <div
+          className="overflow-y-auto"
+          style={{ maxHeight: `${layout.maxListHeight}px` }}
+        >
           {matches.map((item, index) => {
             const active = index === activeIndex;
             return (
@@ -63,7 +143,10 @@ export function MathSlashPopup({
                   // Prevent textarea blur before selection completes.
                   e.preventDefault();
                 }}
-                onMouseEnter={() => onHoverIndex(index)}
+                onMouseEnter={() => {
+                  hoverIndexRef.current = index;
+                  onHoverIndex(index);
+                }}
                 onClick={() => onSelect(item)}
                 className={`flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-[12.5px] transition-colors ${
                   active

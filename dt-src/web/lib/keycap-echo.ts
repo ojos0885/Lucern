@@ -1,8 +1,17 @@
 "use client";
 
-import { getKeycapEchoEnabled } from "./feedback-experience";
+import * as feedbackExperience from "./feedback-experience";
 
 const activeTimers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
+
+function isKeycapEchoAllowed(): boolean {
+  try {
+    const fn = feedbackExperience.getKeycapEchoEnabled;
+    return typeof fn === "function" ? fn() : true;
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Briefly mark a target control or `<kbd>` badge with `[data-key-pressed="true"]`
@@ -15,7 +24,7 @@ export function flashKeycapEcho(
   durationMs = 95,
 ): boolean {
   if (typeof document === "undefined" || !target) return false;
-  if (!getKeycapEchoEnabled()) return false;
+  if (!isKeycapEchoAllowed()) return false;
 
   let el: Element | null = null;
   try {

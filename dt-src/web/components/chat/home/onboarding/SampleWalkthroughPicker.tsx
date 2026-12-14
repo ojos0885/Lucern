@@ -1,15 +1,18 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { recordBetaEvent } from '@/lib/beta-telemetry'
 import { readingCollectionRoute } from '@/lib/learning-routes'
+import { resolveIntuitionHookPreset } from '@/lib/p1-hook-presets'
 import { installSamplePack } from '@/lib/practice-export-api'
 import workbooks from '@/lib/sample-workbooks.json'
 import { activeWorkspaceId, scopedUrl } from '@/lib/workspace-scope'
 import { Button } from '@/shared/ui/Button'
+import { IntuitionHookMicroCard } from '@/components/learning/IntuitionHookMicroCard'
 import type { CognitiveBand } from '@/features/pedagogy/model/types'
+import { SamplePackThumbnail } from './OnboardingMiniPreviews'
 
 type WalkthroughPackId = keyof typeof workbooks
 const ids = Object.keys(workbooks) as WalkthroughPackId[]
@@ -49,6 +52,11 @@ const testIds: Record<WalkthroughPackId, string> = {
   humanities_reading: 'humanities',
   exam_cert: 'exam-cert',
 }
+const teaserKeys: Record<WalkthroughPackId, string> = {
+  stem_math: 'onboarding.sampleTeaser.stemMath',
+  humanities_reading: 'onboarding.sampleTeaser.humanities',
+  exam_cert: 'onboarding.sampleTeaser.examCert',
+}
 type Locale = 'en' | 'zh'
 type Selection = {
   id: WalkthroughPackId
@@ -62,17 +70,21 @@ type Selection = {
 interface Props {
   language: string
   onOpen: (readHref: string) => void
+  onPreviewChange?: (active: boolean) => void
   testIdPrefix?: 'wizard-sample' | 'sample-pack'
   cognitiveBand?: CognitiveBand | null
   samplePacksOrder?: readonly string[] | null
+  layout?: 'grid' | 'stack'
 }
 
 export function SampleWalkthroughPicker({
   language,
   onOpen,
+  onPreviewChange,
   testIdPrefix = 'wizard-sample',
   cognitiveBand,
   samplePacksOrder,
+  layout = 'grid',
 }: Props) {
   const orderedIds = orderSamplePacks(cognitiveBand, samplePacksOrder)
   const { t } = useTranslation()
@@ -86,6 +98,11 @@ export function SampleWalkthroughPicker({
   const id = chosen?.id
   const page = id ? workbooks[id][lang] : undefined
 
+  const isPreviewOpen = Boolean(chosen && page)
+  useEffect(() => {
+    onPreviewChange?.(isPreviewOpen)
+  }, [isPreviewOpen, onPreviewChange])
+
   useEffect(() => {
     if (id) heading.current?.focus({ preventScroll: true })
   }, [id])
@@ -96,6 +113,7 @@ export function SampleWalkthroughPicker({
     const token = Symbol()
     pending.current = token
     setSelection(current)
+    onPreviewChange?.(true)
     if (testIdPrefix === 'wizard-sample') {
       void recordBetaEvent('onboarding_mode_selected', {
         statusCode: 'sample',
@@ -128,25 +146,44 @@ export function SampleWalkthroughPicker({
 
   if (!chosen || !page) {
     return (
-      <div data-testid={`${testIdPrefix}-panel`} className="grid gap-2 sm:grid-cols-3">
+      <div
+        data-testid={`${testIdPrefix}-panel`}
+        className={layout === 'stack' ? 'grid gap-1.5' : 'grid gap-2.5 sm:grid-cols-3'}
+      >
         {orderedIds.map(pack => (
-          <Button
+          <button
             key={pack}
             type="button"
-            variant="secondary"
+            data-liquid-control="button"
             data-testid={`${testIdPrefix}-install-${testIds[pack]}`}
-            className="h-auto min-w-0 justify-start whitespace-normal p-3 text-left"
             onClick={() => select(pack)}
+            className={`group flex w-full min-w-0 items-center gap-2.5 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--card)] text-left transition-[border-color,background-color] duration-short ease-standard motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--secondary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+              layout === 'stack' ? 'min-h-[48px] px-2.5 py-1.5' : 'min-h-[60px] p-2.5'
+            }`}
           >
-            <BookOpen size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
-            <span className="text-sm font-medium text-foreground">
-              {workbooks[pack][lang].title}
+            <SamplePackThumbnail packId={pack} />
+            <span className="min-w-0 flex-1 space-y-0.5">
+              <span className="block text-[13px] font-semibold leading-4 text-[var(--foreground)]">
+                {workbooks[pack][lang].title}
+              </span>
+              <span
+                data-testid={`${testIdPrefix}-teaser-${testIds[pack]}`}
+                className="block text-xs leading-4 text-[var(--muted-foreground)]"
+              >
+                {t(teaserKeys[pack])}
+              </span>
             </span>
-          </Button>
+            <ArrowRight
+              size={14}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--muted-foreground)] transition-transform duration-short ease-standard motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
+            />
+          </button>
         ))}
       </div>
     )
   }
+  const hookPreset = resolveIntuitionHookPreset({ samplePackId: chosen.id })
   return (
     <div className="space-y-3" data-testid="sample-workbook-preview">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -173,7 +210,7 @@ export function SampleWalkthroughPicker({
       <article
         lang={lang}
         aria-labelledby={headingId}
-        className="prose max-h-[52vh] max-w-none overflow-y-auto rounded-lg border border-border bg-card px-5 py-5 text-foreground sm:px-8"
+        className="prose max-h-[30vh] max-w-none overflow-y-auto rounded-lg border border-border bg-card px-4 py-3.5 text-foreground sm:px-6"
       >
         <p className="mb-2 text-xs text-muted-foreground">
           {page.title} · {t('samplePreview.firstPage')}
@@ -207,6 +244,12 @@ export function SampleWalkthroughPicker({
           {page.reflection}
         </p>
       </article>
+      <IntuitionHookMicroCard
+        preset={hookPreset}
+        compact
+        enableHotkeys
+        testId={`${testIdPrefix}-intuition-hook`}
+      />
       <div
         aria-live="polite"
         data-testid={chosen.href || chosen.practiceHref ? `${testIdPrefix}-ready-bar` : undefined}
@@ -233,6 +276,7 @@ export function SampleWalkthroughPicker({
             {chosen.href && (
               <a
                 data-testid={`${testIdPrefix}-open-reader`}
+                data-tactile="commit"
                 href={scopedUrl(chosen.href, chosen.workspace)}
                 onClick={event => {
                   if (
@@ -246,7 +290,7 @@ export function SampleWalkthroughPicker({
                     onOpen(chosen.href)
                   }
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground"
               >
                 {t('samplePreview.continue')}
                 <ArrowRight size={14} aria-hidden="true" />

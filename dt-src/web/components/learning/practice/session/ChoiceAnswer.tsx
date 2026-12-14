@@ -5,6 +5,7 @@ import { normalizeChemProseAndMath } from '@/lib/katex-config'
 import { TargetedMicroRemediationCard } from '../TargetedMicroRemediationCard'
 import { MathRecallField } from '@/components/common/math/MathRecallField'
 import { isImeComposing } from '@/lib/ime'
+import { flashKeycapEcho } from '@/lib/keycap-echo'
 import { practiceMarkdown } from '@/lib/practice-content'
 import {
   inferClientAssessmentModality,
@@ -39,11 +40,13 @@ export function ChoiceAnswer({
   setRecallDraft,
   setRecallDraftResult,
   setRecallFirstMode,
+  submitExamTurn,
   t,
   workspaceId,
 }: Pick<PracticeTurnState, 'answer' | 'busy' | 'changeAnswer' | 'checkModality' | 'choices' | 'choicesHidden' | 'choicesUnlocked' | 'correct' | 'draft' | 'entry' | 'examMode' | 'id' | 'multi' | 'recallDraft' | 'recallDraftResult' | 'recallFirstMode' | 'reveal' | 'revealed' | 'setChoicesUnlocked' | 'setRecallDraft' | 'setRecallDraftResult' | 'setRecallFirstMode' | 't' | 'workspaceId'> & {
   assessmentModality?: PracticeTurnState['assessmentModality']
   question?: PracticeTurnState['question']
+  submitExamTurn?: PracticeTurnState['submitExamTurn']
 }) {
   const resolvedModality: AssessmentModality =
     checkModality ??
@@ -188,6 +191,25 @@ export function ChoiceAnswer({
             <fieldset
               disabled={revealed || busy}
               data-choice-layout={useTwoColGrid ? 'grid-2x2' : 'stack'}
+              onKeyDown={(event) => {
+                if (
+                  !revealed &&
+                  !busy &&
+                  !isImeComposing(event) &&
+                  !event.ctrlKey &&
+                  !event.metaKey &&
+                  !event.altKey &&
+                  !event.shiftKey &&
+                  event.key === 'Enter' &&
+                  Boolean(answer)
+                ) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  flashKeycapEcho('[data-practice-enter-target="true"]')
+                  if (examMode && submitExamTurn) void submitExamTurn()
+                  else void reveal()
+                }
+              }}
               className={
                 useTwoColGrid
                   ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2'
@@ -197,16 +219,33 @@ export function ChoiceAnswer({
             <legend className="sr-only">{t('Your answer')}</legend>
             {choices.map(([key, text], choiceIdx) => {
               const selected = multi ? answer.split(',').includes(key) : answer === key
+              const choiceStateTone =
+                revealed && selected
+                  ? correct === true
+                    ? 'border-[var(--success)] bg-[var(--success-surface)] text-[var(--foreground)]'
+                    : correct === false
+                      ? 'border-[var(--warning)] bg-[var(--warning-surface)] text-[var(--foreground)]'
+                      : 'border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]'
+                  : selected
+                    ? 'border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]'
+                    : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--ring)] hover:bg-[var(--secondary)]'
               return (
                 <label
                   key={key}
                   data-liquid-control="button"
                   data-practice-choice-idx={choiceIdx}
-                  className={`flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[var(--dt-radius-xl)] border p-3.5 text-[14px] leading-[22px] transition-[border-color,background-color] duration-150 motion-reduce:transition-none ${
-                    selected
-                      ? 'border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]'
-                      : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--ring)] hover:bg-[var(--secondary)]'
-                  }`}
+                  data-choice-state={
+                    revealed && selected
+                      ? correct === true
+                        ? 'correct'
+                        : correct === false
+                          ? 'retry'
+                          : 'selected'
+                      : selected
+                        ? 'selected'
+                        : 'idle'
+                  }
+                  className={`flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[var(--dt-radius-xl)] border p-3.5 text-[14px] leading-[22px] transition-[border-color,background-color] duration-150 motion-reduce:transition-none ${choiceStateTone}`}
                 >
                   <input
                     type={multi ? 'checkbox' : 'radio'}

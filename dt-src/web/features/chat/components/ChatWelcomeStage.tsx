@@ -115,11 +115,13 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
 } = {}) {
   const { t } = useTranslation();
   const [localDismissedSignal, setLocalDismissedSignal] = useState<number | null>(null);
+  const [localReopenSignal, setLocalReopenSignal] = useState(0);
   const [nonChatBoot] = useState(() => getStartupViewMode() !== "chat");
   const dismissed =
     typeof wizardDismissed === "boolean"
       ? wizardDismissed
       : localDismissedSignal === wizardReopenSignal;
+  const effectiveReopenSignal = wizardReopenSignal + localReopenSignal;
 
   const handleDismiss = () => {
     setLocalDismissedSignal(wizardReopenSignal);
@@ -128,6 +130,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
 
   const handleReopen = () => {
     setLocalDismissedSignal(null);
+    setLocalReopenSignal((n) => n + 1);
     onReopenWizard?.();
   };
 
@@ -138,6 +141,8 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
       ) : null}
       {needsModelSetup && !dismissed ? (
         <FirstRunModelWizard
+          initialTab={effectiveReopenSignal > 0 ? "apikey" : undefined}
+          reopenSignal={effectiveReopenSignal}
           onReady={() => {
             handleDismiss();
             onModelReady?.();

@@ -3194,6 +3194,7 @@ export default function ChatWorkspace() {
                     minimalHome={!needsModelSetup}
                     showReadingHistory
                     llmOptionsReady={!llmOptionsLoading}
+                    wizardReopenSignal={wizardReopenSignal}
                     wizardDismissed={wizardDismissedSignal === wizardReopenSignal}
                     onDismissWizard={() => setWizardDismissedSignal(wizardReopenSignal)}
                     onReopenWizard={() => setWizardDismissedSignal(null)}

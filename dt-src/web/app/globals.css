@@ -895,12 +895,72 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dt-dialog-panel, [data-select-menu][data-side], [role="tooltip"].fixed:not([data-instant]) {
+  .dt-dialog-panel,
+  [data-select-menu][data-side],
+  [data-anchored-menu][data-side],
+  [data-snip-action-bar][data-side],
+  [data-annotation-popover][data-side],
+  [data-math-floating][data-side],
+  [role="tooltip"].fixed:not([data-instant]) {
     animation: dt-overlay-surface-in var(--dt-duration-short) var(--dt-ease-standard);
   }
   [data-select-menu] { --dt-overlay-start-scale: .97; }
   [data-select-menu][data-side="bottom"] { transform-origin: top left; }
   [data-select-menu][data-side="top"] { transform-origin: bottom left; }
+  [data-anchored-menu],
+  [data-snip-action-bar],
+  [data-annotation-popover],
+  [data-math-floating] {
+    --dt-overlay-start-scale: .96;
+  }
+  [data-anchored-menu][data-side="top"],
+  [data-snip-action-bar][data-side="top"],
+  [data-annotation-popover][data-side="top"],
+  [data-math-floating][data-side="top"] {
+    transform-origin: bottom center;
+  }
+  [data-anchored-menu][data-side="top"][data-align="start"],
+  [data-snip-action-bar][data-side="top"][data-align="start"],
+  [data-annotation-popover][data-side="top"][data-align="start"],
+  [data-math-floating][data-side="top"][data-align="start"] {
+    transform-origin: bottom left;
+  }
+  [data-anchored-menu][data-side="top"][data-align="end"],
+  [data-snip-action-bar][data-side="top"][data-align="end"],
+  [data-annotation-popover][data-side="top"][data-align="end"],
+  [data-math-floating][data-side="top"][data-align="end"] {
+    transform-origin: bottom right;
+  }
+  [data-anchored-menu][data-side="bottom"],
+  [data-snip-action-bar][data-side="bottom"],
+  [data-annotation-popover][data-side="bottom"],
+  [data-math-floating][data-side="bottom"] {
+    transform-origin: top center;
+  }
+  [data-anchored-menu][data-side="bottom"][data-align="start"],
+  [data-snip-action-bar][data-side="bottom"][data-align="start"],
+  [data-annotation-popover][data-side="bottom"][data-align="start"],
+  [data-math-floating][data-side="bottom"][data-align="start"] {
+    transform-origin: top left;
+  }
+  [data-anchored-menu][data-side="bottom"][data-align="end"],
+  [data-snip-action-bar][data-side="bottom"][data-align="end"],
+  [data-annotation-popover][data-side="bottom"][data-align="end"],
+  [data-math-floating][data-side="bottom"][data-align="end"] {
+    transform-origin: top right;
+  }
+  [data-anchored-menu][data-side="left"],
+  [data-snip-action-bar][data-side="left"],
+  [data-annotation-popover][data-side="left"],
+  [data-math-floating][data-side="left"] {
+    transform-origin: right center;
+  }
+  [data-anchored-menu][data-side="right"],
+  [data-snip-action-bar][data-side="right"],
+  [data-annotation-popover][data-side="right"],
+  [data-math-floating][data-side="right"] {
+    transform-origin: left center;
+  }
   [role="tooltip"].fixed:not([data-instant]) {
     --dt-overlay-start-scale: .98;
   }
