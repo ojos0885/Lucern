@@ -4,6 +4,7 @@ import path from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { themeChoices } from "@/features/settings/theme-choices";
 import ThemeScript from "@/components/ThemeScript";
 import { THEME_STORAGE_KEY, initializeTheme, setTheme } from "@/lib/theme";
 
@@ -185,8 +186,13 @@ describe("appearance settings", () => {
       "utf8",
     );
 
-    expect(source).toMatch(/id:\s*"system"/);
-    expect(source).toMatch(/t\("System"\)/);
+    expect(themeChoices).toEqual([
+      { value: "system", label: "System" },
+      { value: "light", label: "Warm Paper" },
+      { value: "dark", label: "Dark" },
+    ]);
+    expect(source).toContain("themeChoices.map(");
+    expect(source).toContain("label={t(label)}");
   });
 
   it("starts the live system listener from the app shell", () => {

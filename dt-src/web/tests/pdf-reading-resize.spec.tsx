@@ -1,5 +1,6 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pdfVram } from "@/lib/pdf-vram-manager";
 import {
   PdfDocumentView,
   type PdfDocumentViewProps,
@@ -195,6 +196,103 @@ describe("PDF reading position during layout changes", () => {
     expect(
       onVisibleLocatorChange.mock.calls.every(([locator]) => locator === 99),
     ).toBe(true);
+  });
+
+  it("pins the same line through zoom preview, commit, resize and zoom-out on page 99", async () => {
+    const view = await openReader();
+    await scrollTo(view.root, 99, 0.32);
+    view.onVisibleLocatorChange.mockClear();
+    const preview = view.root.querySelector<HTMLElement>("[data-layout-revision]")!;
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.15} />);
+    expect(preview.style.transform).toBe("scale(1.15)");
+    expect(preview.style.transformOrigin).toContain(String(view.root.scrollTop - GAP));
+    await waitFor(() => expect(pageAt(view.root, 99).style.width).toBe("690px"));
+    expect(positionWithin(view.root, 99)).toBeCloseTo(0.32, 5);
+    await resize(1048);
+    expect(pageAt(view.root, 99).style.width).toBe("1150px");
+    expect(positionWithin(view.root, 99)).toBeCloseTo(0.32, 5);
+    await scrollTo(view.root, 99, 0.22);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={0.75} />);
+    await waitFor(() => expect(pageAt(view.root, 99).style.width).toBe("750px"));
+    expect(positionWithin(view.root, 99)).toBeCloseTo(0.22, 5);
+    expect(view.onVisibleLocatorChange.mock.calls.every(([locator]) => locator === 99)).toBe(true);
+  });
+
+  it.each([2.1, 1.35])(
+    "reclaims the offscreen neighbour when the same active page crosses the opposite edge (budget %s pages)",
+    async capacity => {
+      const realLimit = pdfVram.limit;
+      const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+        clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D);
+      // A page at this test's scale is ~2 MiB. A small real allocator models
+      // high-DPI pages under the same constraints, including a filtered page.
+      Object.defineProperty(pdfVram, "limit", { value: Math.floor(capacity * 600 * 849 * 4) });
+      try {
+        const view = await openReader();
+        const painted = (n: number) => pageAt(view.root, n).querySelector('canvas[data-reader-pdf-painted="true"]');
+        const expectPair = async (edge: number) => {
+          await waitFor(() => {
+            expect(painted(99)).toBeTruthy();
+            expect(painted(edge)).toBeTruthy();
+            expect(pdfVram.bytes).toBeLessThanOrEqual(pdfVram.limit);
+          }, { timeout: 2000 });
+          expect(view.onVisibleLocatorChange).toHaveBeenLastCalledWith(99);
+          expect(view.root).not.toHaveTextContent("This page could not be rendered.");
+        };
+        await scrollTo(view.root, 98, 0.8);
+        await expectPair(98);
+        const primary = painted(99);
+        await scrollTo(view.root, 99, 0.65);
+        await expectPair(100);
+        await scrollTo(view.root, 98, 0.8);
+        await expectPair(98);
+        expect(painted(99)).toBe(primary);
+        view.unmount();
+        expect(pdfVram.bytes).toBe(0);
+      } finally {
+        Object.defineProperty(pdfVram, "limit", { value: realLimit });
+        canvas.mockRestore();
+      }
+    },
+  );
+
+  it("keeps the active page and its margin when a previous page tail is still visible", async () => {
+    const view = await openReader();
+    const { root, onVisibleLocatorChange } = view;
+    await scrollTo(root, 98, 0.8);
+    expect(onVisibleLocatorChange).toHaveBeenLastCalledWith(99);
+    const margin = () => pageTop(pageAt(root, 99)) - root.scrollTop;
+    const initial = margin();
+    expect(initial).toBeGreaterThan(GAP);
+    expect(initial).toBeLessThan(viewportHeight / 2);
+    onVisibleLocatorChange.mockClear();
+
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={2.25} />);
+    const preview = root.querySelector<HTMLElement>("[data-layout-revision]")!;
+    expect(preview.style.transformOrigin).toContain(String(pageTop(pageAt(root, 99)) - GAP));
+    await waitFor(() => expect(pageAt(root, 99).style.width).toBe("1350px"));
+    expect(margin()).toBeCloseTo(initial, 5);
+    await resize(848);
+    expect(margin()).toBeCloseTo(initial, 5);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1} />);
+    await waitFor(() => expect(pageAt(root, 99).style.width).toBe("800px"));
+    expect(margin()).toBeCloseTo(initial, 5);
+    expect(onVisibleLocatorChange.mock.calls.every(([locator]) => locator === 99)).toBe(true);
+  });
+
+  it("uses the latest scroll for rapid zoom changes and clears cancelled zoom previews", async () => {
+    const view = await openReader();
+    await scrollTo(view.root, 33);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.15} />);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1} />);
+    await scrollTo(view.root, 34, 0.24);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.5} />);
+    view.rerender(<PdfDocumentView {...view.props} zoomScale={1.75} />);
+    await waitFor(() => expect(pageAt(view.root, 34).style.width).toBe("1050px"));
+    expect(positionWithin(view.root, 34)).toBeCloseTo(0.24, 5);
+    await resize(698);
+    expect(positionWithin(view.root, 34)).toBeCloseTo(0.24, 5);
   });
 
   it("uses the latest user scroll as the anchor during successive window resizes", async () => {

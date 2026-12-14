@@ -1,5 +1,7 @@
 "use client";
 
+import Tooltip from "@/shared/ui/Tooltip";
+
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -166,24 +168,27 @@ export function TextbookKcBridgeChip({
 
   return (
     <>
-      <button
-        type="button"
-        data-testid="textbook-kc-bridge-trigger"
-        onClick={() => setOpen(true)}
-        className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-[var(--dt-radius-md)] border px-2 text-[12px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
-          currentPageLinkCount > 0
-            ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-            : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
-        }`}
-      >
-        <Link2 size={13} aria-hidden="true" />
-        <span className="hidden sm:inline">
-          {t("phase1_ui.textbookBridge.chipLabel")}
-        </span>
-        {currentPageLinkCount > 0 ? (
-          <span className="tabular-nums">{currentPageLinkCount}</span>
-        ) : null}
-      </button>
+      <Tooltip label={t("phase1_ui.textbookBridge.chipLabel")} suppressed={open}>
+        <button
+          type="button"
+          data-testid="textbook-kc-bridge-trigger"
+          aria-label={t("phase1_ui.textbookBridge.chipLabel")}
+          onClick={() => setOpen(true)}
+          className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-[var(--dt-radius-md)] border px-2 text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
+            currentPageLinkCount > 0
+              ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+              : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          <Link2 size={13} aria-hidden="true" />
+          <span className="hidden xl:inline">
+            {t("phase1_ui.textbookBridge.chipLabel")}
+          </span>
+          {currentPageLinkCount > 0 ? (
+            <span className="tabular-nums">{currentPageLinkCount}</span>
+          ) : null}
+        </button>
+      </Tooltip>
 
       {open ? (
         <LazyDialog

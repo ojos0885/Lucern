@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpenCheck, Check, Compass, Calculator, Loader2, MessageSquarePlus } from "lucide-react";
+import { isImeComposing } from "@/lib/ime";
 import { useTranslation } from "react-i18next";
 import {
   upsertMistakeTriage,
@@ -380,6 +381,7 @@ export function MistakeTriageQuickBar({
             maxLength={240}
             onChange={(event) => setNoteShort(event.target.value.slice(0, 240))}
             onKeyDown={(event) => {
+              if (isImeComposing(event)) return;
               if (event.key === "Enter") {
                 event.preventDefault();
                 handleSaveNote();

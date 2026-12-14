@@ -300,10 +300,20 @@ describe("Track B: Home / First-Run Wizard / PDF Reading / Help", () => {
 
   afterEach(() => {
     cleanup();
+    updateRecoveryPrincipal(null);
     vi.restoreAllMocks();
   });
 
+  it("waits for a confirmed owner before fetching any reading position", async () => {
+    render(<ContinueLearning hideNetworkWelcome compact />);
+    expect(mocks.apiFetch).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: "Continue learning" })).toBeNull();
+    act(() => updateRecoveryPrincipal({ enabled: true, authenticated: true, user_id: "reader" }));
+    await waitFor(() => expect(mocks.apiFetch).toHaveBeenCalledTimes(1));
+  });
+
   it("1) Home dismissed onboarding hides 3 cognitive cards, compresses config reminder & shows <= 3 sample pills with no extra primary CTA", async () => {
+    updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: "reader" });
     render(<ContinueLearning hideNetworkWelcome compact />);
     await waitFor(() => expect(mocks.apiFetch).toHaveBeenCalled());
     expect(screen.queryByTestId("cognitive-band-onboarding-strip")).toBeNull();
@@ -338,6 +348,7 @@ describe("Track B: Home / First-Run Wizard / PDF Reading / Help", () => {
       session: null,
       cognitive_profile: { initialized: false },
     };
+    updateRecoveryPrincipal({ enabled: false, authenticated: true, user_id: "reader" });
     const { container } = render(<ContinueLearning hideNetworkWelcome compact />);
     const resumeLink = await screen.findByRole("link", { name: "Continue learning" });
     expect(resumeLink).toHaveAttribute("href", "/learning/reading/ws_prob?material=prob&unit=12");

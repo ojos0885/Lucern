@@ -258,6 +258,10 @@ describe("Batch W3: Mistake Triage, Taste Feedback, Archive, Pitfall Card & Web-
 
     // Save short note
     fireEvent.change(noteInput, { target: { value: "混淆左极限" } });
+    for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
+      expect(fireEvent.keyDown(noteInput, { key: "Enter", ...composition })).toBe(true);
+      expect(testMocks.apiRequest.mock.calls.length).toBe(callsBeforeKeyInInput);
+    }
     fireEvent.click(screen.getByTestId("triage-save-note-btn"));
     await waitFor(() => {
       expect(testMocks.apiRequest).toHaveBeenLastCalledWith(

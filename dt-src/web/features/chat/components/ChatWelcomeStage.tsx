@@ -96,6 +96,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
   needsModelSetup = false,
   minimalHome = false,
   showReadingHistory = false,
+  returningStudent = false,
   llmOptionsReady = true,
   wizardReopenSignal = 0,
   wizardDismissed,
@@ -106,6 +107,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
   needsModelSetup?: boolean;
   minimalHome?: boolean;
   showReadingHistory?: boolean;
+  returningStudent?: boolean;
   llmOptionsReady?: boolean;
   wizardReopenSignal?: number;
   wizardDismissed?: boolean;
@@ -149,7 +151,7 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
           }}
           onDismiss={handleDismiss}
         />
-      ) : needsModelSetup && dismissed ? (
+      ) : needsModelSetup && dismissed && !returningStudent ? (
         <>
           <div
             data-testid="dismissed-model-setup-strip"
@@ -178,14 +180,25 @@ export const ChatWelcomeStage = memo(function ChatWelcomeStage({
           />
           <QuickstartSamplePackCard variant="chat" />
         </>
-      ) : minimalHome ? (
+      ) : minimalHome || returningStudent ? (
         <div className="mx-auto w-full max-w-[960px] px-6 pt-[var(--dt-space-xl)] pb-[var(--dt-space-sm)] lg:pr-56">
-          <h1
-            id="learning-start-title"
-            className="font-serif text-[clamp(26px,3vw,32px)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--foreground)]"
-          >
-            {t("Start with a book")}
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <h1
+              id="learning-start-title"
+              className="font-serif text-[clamp(26px,3vw,32px)] font-semibold leading-snug text-foreground"
+            >
+              {t(returningStudent ? "study.homeTitle" : "Start with a book")}
+            </h1>
+            {needsModelSetup && returningStudent && (
+              <button
+                type="button"
+                onClick={handleReopen}
+                className="inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("study.connectModel")}
+              </button>
+            )}
+          </div>
           {showReadingHistory && <ContinueLearning resumeOnly />}
         </div>
       ) : (

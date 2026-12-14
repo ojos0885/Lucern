@@ -3,6 +3,8 @@
 import Link from "next/link";
 import {
   Check,
+  ArrowUpRight,
+  Plug,
   CircleAlert,
   FileAudio,
   FileText,
@@ -151,45 +153,48 @@ export function CompanionWelcome({
 
 export function CompanionGuideEmptyState({
   onQuickAsk,
+  offline,
+  onConnect,
 }: {
+  offline?: boolean;
+  onConnect?: () => void;
   onQuickAsk?: (prompt: string) => void;
 }) {
   const { t } = useTranslation();
   const starters = [
     {
       id: "summarize",
-      label: t("Summarize this page"),
-      prompt: t("Summarize the core concepts and key takeaways of this page in 3 bullet points."),
+      label: t("reader.margin.why"),
+      prompt: t("reader.margin.whyPrompt"),
     },
     {
       id: "example",
-      label: t("Give an intuitive example"),
+      label: t("reader.margin.example"),
       prompt: t("Explain the main idea on this page with one simple, intuitive everyday example."),
     },
     {
       id: "check",
-      label: t("Quiz me on this page"),
-      prompt: t("Ask me one short check-your-understanding question based on this page so I can test myself."),
+      label: t("reader.margin.trap"),
+      prompt: t("reader.margin.trapPrompt"),
     },
   ];
+  if (offline && onConnect) return (
+    <div data-testid="reading-guide-empty-guidance" className="flex flex-wrap items-center justify-between gap-x-2 border-t border-border px-5 text-xs text-muted-foreground">
+      <span>{t("reader.guide.ownText")}</span>
+      <button type="button" onClick={onConnect}
+        className="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
+        <Plug size={14} aria-hidden />{t("reader.guide.connect")}
+      </button>
+    </div>
+  );
   return (
     <section
       data-testid="reading-guide-empty-guidance"
-      aria-label={t("v1_1_polish_a.trackB.guideEmptyTitle", {
-        defaultValue: "本页导读与快捷研习",
-      })}
-      className="mx-3.5 my-3 rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4"
+      aria-label={t("reader.guide.heading")}
+      className="border-t border-border px-5 py-3"
     >
-      <p className="text-[13px] font-semibold text-[var(--foreground)]">
-        {t("v1_1_polish_a.trackB.guideEmptyTitle", {
-          defaultValue: "本页导读与快捷研习",
-        })}
-      </p>
-      <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
-        {t("v1_1_polish_a.trackB.guideEmptyHint", {
-          defaultValue:
-            "点击上方生成本页 3 句导读与核心公式，也可按住 Alt 拖选公式，或直接点下方快捷提问开始研读。",
-        })}
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        {t("reader.guide.hint")}
       </p>
       {onQuickAsk ? (
         <div
@@ -197,16 +202,16 @@ export function CompanionGuideEmptyState({
           aria-label={t("v1_1_polish_a.trackB.guideQuickChipsLabel", {
             defaultValue: "快捷研习操作",
           })}
-          className="mt-3 flex flex-wrap gap-1.5"
+          className="mt-1 flex flex-wrap items-center gap-x-4"
         >
           {starters.map((chip) => (
             <button
               key={chip.id}
               type="button"
               onClick={() => onQuickAsk(chip.prompt)}
-              className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              className="flex min-h-11 items-center gap-1 text-left text-sm font-medium text-foreground hover:text-primary"
             >
-              {chip.label}
+              {chip.label} <ArrowUpRight size={13} aria-hidden className="text-muted-foreground" />
             </button>
           ))}
         </div>

@@ -25,17 +25,13 @@ import {
   type MaterialMediaItem,
 } from "@/lib/reading-api";
 import {
-  DEFAULT_FONT_SIZE,
-  DEFAULT_LINE_WIDTH,
   DEFAULT_READER_DISPLAY_PREFERENCES,
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
   loadReaderDisplayPreferences,
   readerDisplayShortcut,
   saveReaderDisplayPreferences,
-  type EpubSpreadMode,
   type ReaderDisplayPreferences,
-  type ReaderTheme,
 } from "@/lib/reading-display-preferences";
 import {
   activeReaderHeading,
@@ -43,6 +39,7 @@ import {
   readerLinesWithHeadings,
   type ReaderHeading,
 } from "@/lib/reading-outline";
+import { reflowQuoteRange, markReflowQuote } from "@/lib/reading-text-citation";
 import { cleanQuote } from "@/lib/reading-selection";
 import {
   imageMarkerNames,
@@ -51,6 +48,7 @@ import {
 import { collectLightboxImages } from "@/lib/reading-images";
 import { toRecogitoTextAnnotation } from "@/lib/reading-w3c-annotations";
 import type { JumpRequest, SelectionPayload } from "./PdfDocumentView";
+import { useReadingLineAnchor } from "./useReadingLineAnchor";
 import { PreferenceButton, ReaderDisplayControls } from "./ReaderDisplayControls";
 import dynamic from "next/dynamic";
 import type { LightboxImage } from "./ReaderImageLightbox";
@@ -125,15 +123,15 @@ export function TextUnitView({
     ) => { prefix: string; suffix: string };
   } | null>(null);
   const [locator, setLocator] = useState(1);
+  const [missedQuote, setMissedQuote] = useState<JumpRequest | null>(null);
+  const loaded = useRef<{ id: string; section: number } | null>(null);
   const [text, setText] = useState("");
   const [media, setMedia] = useState<MaterialMediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE);
-  const [lineWidth, setLineWidth] = useState(DEFAULT_LINE_WIDTH);
-  const [serif, setSerif] = useState(true);
-  const [readerTheme, setReaderTheme] = useState<ReaderTheme>("auto");
-  const [spreadMode, setSpreadMode] = useState<EpubSpreadMode>("none");
+  const [preferences, setPreferences] = useState<ReaderDisplayPreferences>(loadReaderDisplayPreferences);
+  const { fontSize, lineWidth, lineHeight = 1.75, serif, readerTheme } = preferences;
+  const rememberLine = useReadingLineAnchor(containerRef, articleRef, `${materialId}:${locator}`, !loading && !error);
   const isWebMarkdown = contentFormat === "web_markdown";
   const [lightbox, setLightbox] = useState<{
     images: LightboxImage[];
@@ -156,28 +154,16 @@ export function TextUnitView({
   // would be a second, differently coloured page inside the first.
   const paperSheet = readerTheme === "auto";
 
-  useEffect(() => {
-    const value = loadReaderDisplayPreferences();
-    setFontSize(value.fontSize);
-    setLineWidth(value.lineWidth);
-    setSerif(value.serif);
-    setReaderTheme(value.readerTheme);
-    setSpreadMode(value.spreadMode);
-  }, []);
-
   const updatePreferences = useCallback(
-    (
-      next: Partial<ReaderDisplayPreferences>,
-    ) => {
-      const merged = { fontSize, lineWidth, serif, readerTheme, spreadMode, ...next };
-      setFontSize(merged.fontSize);
-      setLineWidth(merged.lineWidth);
-      setSerif(merged.serif);
-      setReaderTheme(merged.readerTheme);
-      setSpreadMode(merged.spreadMode);
+    (next: Partial<ReaderDisplayPreferences>) => {
+      rememberLine.current();
+      const merged = next === DEFAULT_READER_DISPLAY_PREFERENCES
+        ? DEFAULT_READER_DISPLAY_PREFERENCES
+        : { ...preferences, ...next };
+      setPreferences(merged);
       saveReaderDisplayPreferences(merged);
     },
-    [fontSize, lineWidth, readerTheme, serif, spreadMode],
+    [preferences, rememberLine],
   );
 
   const changeFontSize = useCallback(
@@ -260,7 +246,10 @@ export function TextUnitView({
     (async () => {
       try {
         const unitText = await getUnitText(materialId, locator);
-        if (!cancelled) setText(unitText.text);
+        if (!cancelled) {
+          loaded.current = { id: materialId, section: locator };
+          setText(unitText.text);
+        }
       } catch (loadError) {
         if (!cancelled) {
           setError(
@@ -295,6 +284,27 @@ export function TextUnitView({
     // the part that matters. CSS `scroll-behavior` supplies the easing.
     if (containerRef.current) containerRef.current.scrollTop = 0;
   }, [jump, unitCount]);
+
+  useEffect(() => {
+    const article = articleRef.current;
+    const scroller = containerRef.current;
+    if (!article || !scroller || !jump?.quote || locator !== jump.locator ||
+        loading || error || loaded.current?.id !== materialId || loaded.current.section !== locator) return;
+    let unmark: (() => void) | undefined;
+    const frame = requestAnimationFrame(() => {
+      const range = reflowQuoteRange(article, text, jump.quote ?? "", jump.quoteOffset);
+      if (range) {
+        unmark = markReflowQuote(range);
+        const top = range.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        scroller.scrollTop += top - scroller.clientHeight / 3;
+      }
+      setMissedQuote(unmark ? null : jump);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      unmark?.();
+    };
+  }, [jump, materialId, locator, text, loading, error]);
 
   useEffect(() => {
     const article = articleRef.current;
@@ -496,42 +506,18 @@ export function TextUnitView({
       onClickCapture={openImageFromClick}
       onPointerDown={(event) => {
         const root = readerRootRef.current;
-        if (root?.contains(event.target as Node)) {
+        if (root?.contains(event.target as Node) && !(event.target instanceof Element && event.target.closest("button, a, input, select, textarea"))) {
           root.focus({ preventScroll: true });
         }
       }}
-      className="flex h-full flex-col"
-      style={
-        readerTheme === "sepia"
-          ? { background: "#f4ecd8", color: "#473c2c" }
-          : readerTheme === "night"
-            ? { background: "#16181d", color: "#e8e5df" }
-            // A desk, not a page — the page is the article below, the same
-            // relationship a scrolled PDF already has between its grey field
-            // and the white sheets on it. Sepia and Night are whole-surface
-            // paper by design, so they keep painting edge to edge.
-            : { background: "var(--secondary)" }
-      }
+      className="dt-text-reader flex h-full min-h-0 min-w-0 flex-col"
     >
-      {/* Display controls on the left, position on the right.
-
-          This row used to also print "106%" and "84ch" between its buttons and
-          repeat the reader's position — "Section 1 of 74" — 44px under the
-          header's own "Section 1/74", in a monospace font. Three readouts of
-          state nobody had asked to see made a reading surface look like a
-          debug panel, and one of them said the same thing twice.
-
-          Each value is now where it belongs: the size and width live in the
-          label of the control that changes them (so a screen reader announces
-          the new value on press, which the silent spans never did), and the
-          position is the header's to state, since that is the one line that is
-          there in every render mode. What is left here is what you can *do*. */}
-      <div className="flex shrink-0 items-center justify-between gap-2 px-2 py-2 sm:px-3">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-2 py-1 sm:px-3">
         {/* #1641: scroll display controls independently so a narrow reader
             never hides the only way to reach the next section. */}
         <div className="min-w-0 flex-1 overflow-x-auto">
           <ReaderDisplayControls
-            preferences={{ fontSize, lineWidth, serif, readerTheme, spreadMode }}
+            preferences={preferences}
             onChange={updatePreferences}
           />
         </div>
@@ -558,7 +544,7 @@ export function TextUnitView({
         data-reader-unit={locator}
         onMouseUp={handlePointerUp}
         onScroll={handleContainerScroll}
-        className="dt-reader-scroll flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8"
+        className="dt-reader-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 [overflow-anchor:none] sm:px-6"
       >
         {loading ? (
           <div className="flex items-center gap-2 text-[12px] text-[var(--muted-foreground)]">
@@ -569,23 +555,14 @@ export function TextUnitView({
           <p className="text-[12px] text-[var(--muted-foreground)]">{error}</p>
         ) : (
           <>
+          {jump?.quote && missedQuote === jump && jump.locator === locator && (
+            <p role="status" className="mb-3 text-sm text-muted-foreground">{t("study.sectionOnly")}</p>
+          )}
           <article
             ref={articleRef}
-            // The sheet. Text used to run edge to edge on the same white as
-            // everything around it, so the chosen line width was invisible and
-            // the reading column had no boundary to sit inside — four white
-            // panes separated by hairlines. A PDF already reads as pages on a
-            // desk; this gives the text modes the same surface.
-            //
-            // The edge is the border token rather than a black hairline
-            // because the desk is not reliably darker than the sheet: of the
-            // four palettes, Dark is the one whose --secondary sits above
-            // --card. `--border` is defined against each palette's own
-            // surfaces, so the boundary holds in all of them — and it is what
-            // the mastery cards draw themselves with.
-            className={`mx-auto leading-[1.75] selection:bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] ${
+            className={`dt-reader-article mx-auto min-w-0 selection:bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] ${
               paperSheet
-                ? "rounded-2xl bg-[var(--card)] px-6 py-8 shadow-[0_0_0_1px_rgba(0,0,0,0.035),0_1px_3px_rgba(0,0,0,0.06),0_10px_30px_-16px_rgba(0,0,0,0.14)] sm:px-10 "
+                ? "rounded-xl border border-border bg-card px-6 py-8 sm:px-10 "
                 : ""
             }${isWebMarkdown ? "" : "whitespace-pre-wrap "}${
               serif ? "font-serif" : "font-sans"
@@ -597,6 +574,7 @@ export function TextUnitView({
                 ? `calc(${lineWidth}ch + 5rem)`
                 : `${lineWidth}ch`,
               fontSize: `${fontSize}px`,
+              lineHeight,
               color: readerTheme === "auto" ? "var(--foreground)" : "inherit",
             }}
           >
@@ -643,7 +621,7 @@ export function TextUnitView({
                       loading="lazy"
                       className="max-h-[70vh] w-auto max-w-full rounded-lg border border-[var(--border)]"
                     />
-                    <figcaption className="mt-1.5 text-center text-[10.5px] text-[var(--muted-foreground)]">
+                    <figcaption className="mt-1.5 text-center text-[length:var(--dt-text-caption)] leading-[var(--dt-leading-caption)] text-muted-foreground">
                       {item.name}
                     </figcaption>
                   </figure>
@@ -697,7 +675,7 @@ function TextWithHeadings({
         <figure className="my-6 flex flex-col items-center">
           <span
             aria-hidden="true"
-            className="inline-block size-0 overflow-hidden align-top text-[0px]"
+            className="inline-block size-0 overflow-hidden align-top"
           >
             {markerText}
           </span>
@@ -739,12 +717,12 @@ function TextWithHeadings({
               <Heading
                 id={line.heading.id}
                 data-reader-heading-id={line.heading.id}
-                className="mt-5 mb-2 font-serif text-[var(--foreground)] first:mt-0"
+                className="mt-5 mb-2 font-serif text-inherit first:mt-0"
               >
                 {markerPrefix && (
                   <span
                     aria-hidden="true"
-                    className="inline-block size-0 overflow-hidden align-top text-[0px]"
+                    className="inline-block size-0 overflow-hidden align-top"
                   >
                     {markerPrefix}
                   </span>
@@ -753,7 +731,7 @@ function TextWithHeadings({
                 {markerSuffix && (
                   <span
                     aria-hidden="true"
-                    className="inline-block size-0 overflow-hidden align-top text-[0px]"
+                    className="inline-block size-0 overflow-hidden align-top"
                   >
                     {markerSuffix}
                   </span>

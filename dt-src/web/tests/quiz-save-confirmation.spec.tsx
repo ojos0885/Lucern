@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import QuizViewer from '@/components/quiz/QuizViewer'
 import type { QuizQuestion } from '@/lib/quiz-types'
 import { initI18n } from '@/i18n/init'
+import { localProfile } from './fixtures/resolved-local-profile'
 import { updateRecoveryPrincipal } from '@/lib/recovery-principal'
 import { lookupNotebookEntry, upsertNotebookEntry, listCategories } from '@/lib/notebook-api'
 import { recordQuizResults } from '@/lib/session-api'
@@ -16,7 +17,7 @@ vi.mock('@/components/common/MarkdownRenderer', () => ({ default: ({ content }: 
 initI18n('en')
 const question: QuizQuestion = { question_id: 'q_1', question: 'Standardize X', question_type: 'short_answer', correct_answer: '(X-mu)/sigma', explanation: '' }
 beforeEach(() => {
-  localStorage.clear(); updateRecoveryPrincipal({ enabled: false, authenticated: true })
+  localStorage.clear(); updateRecoveryPrincipal(localProfile)
   vi.mocked(lookupNotebookEntry).mockResolvedValue(null); vi.mocked(listCategories).mockResolvedValue([])
   vi.mocked(recordQuizResults).mockResolvedValue(); vi.mocked(readAnswerDraft).mockResolvedValue(null)
   vi.mocked(saveAnswerDraft).mockImplementation(async (scope, key, payload, status) => ({ scope, key, payload, status: status ?? '', updated_at: 2 }))

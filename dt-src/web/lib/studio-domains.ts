@@ -116,6 +116,7 @@ const KNOWLEDGE_ROOTS = [
 ] as const;
 
 const READING_ROOTS = [
+  `${LEARNING_HUB}/study`,
   "/chat",
   `${LEARNING_HUB}/reading`,
   WATCHING_HOME,

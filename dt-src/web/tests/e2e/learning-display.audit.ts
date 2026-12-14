@@ -63,6 +63,7 @@ async function fixtures(page: Page) {
       return json({
         enabled: false,
         authenticated: true,
+        user_id: 'desktop-fixture',
         role: 'admin',
         is_admin: true,
       })
@@ -233,9 +234,11 @@ async function fixtures(page: Page) {
       })
     if (path === '/api/question-notebook/practice/questions/8')
       return json({
-        entry,
+        entry: { ...entry, correct_answer: undefined, explanation: undefined },
         state: { version: 1, review_count: 0, is_mistake: false, due_at: null },
       })
+    if (path.endsWith('/questions/8/reference'))
+      return json({ correct_answer: entry.correct_answer, explanation: entry.explanation })
     if (path.endsWith('/questions/8/check')) return json({ correct: true })
     if (path.endsWith('/practice/summary'))
       return json({
@@ -266,6 +269,7 @@ async function fixtures(page: Page) {
   })
   return {
     writes,
+    currentUi: () => ui,
     failNextApply: () => {
       failApply = true
     },
@@ -310,49 +314,51 @@ for (const [name, viewport] of [
   ['tablet', { width: 820, height: 1180 }],
   ['mobile', { width: 375, height: 812 }],
 ] as const) {
-  test(`${name}: learning text draft, Apply, real chat and practice remain usable`, async ({
+  test(`${name}: immediate learning preferences, retry, real chat and practice remain usable`, async ({
     page,
   }, info) => {
     test.setTimeout(120_000)
     await page.setViewportSize(viewport)
     const fixture = await fixtures(page)
     await page.goto('/settings#appearance', { waitUntil: 'domcontentloaded' })
-    const size = page.getByRole('combobox', { name: 'Learning text size' })
+    const size = page.getByRole('slider', { name: 'Learning text size' })
     await expect(size).toBeVisible({ timeout: 60_000 })
     const preview = page.getByTestId('learning-text-preview')
-    await expect(preview).toHaveCSS('font-size', '16px')
+    await expect(preview).toHaveCSS('font-size', '17px')
+    await expect(preview.locator('.katex').first()).toBeVisible()
     const chrome = await size.evaluate(el => getComputedStyle(el).fontSize)
-    // Reset and Discard stay drafts and recover the server's live settings.
-    await size.selectOption('125')
+    // Typography is now immediately persisted. It must never dirty, apply
+    // or discard unrelated drafts. Simulate a real failure and explicit retry.
+    const writes = () => fixture.writes.filter(p => p === '/api/settings/ui').length
+    expect(writes()).toBe(0)
+    await size.fill('3')
+    await expect.poll(() => fixture.currentUi().content_font_scale).toBe(125)
     await page.getByRole('button', { name: 'Reset learning text', exact: true }).click()
-    await expect(size).toHaveValue('100')
-    await size.selectOption('110')
-    await page.getByRole('button', { name: 'Discard', exact: true }).click()
-    await expect(size).toHaveValue('100')
-    await size.selectOption('150')
-    await page.getByRole('combobox', { name: 'Learning line spacing' }).selectOption('relaxed')
-    await expect(preview).toHaveCSS('font-size', '24px')
-    await expect(preview).toHaveCSS('line-height', '48px')
-    expect(
-      await page.locator('html').evaluate(el => el.style.getPropertyValue('--learning-font-scale'))
-    ).toBe('1')
-    expect(fixture.writes).not.toContain('/api/settings/ui')
-    await page.getByRole('button', { name: 'Save draft', exact: true }).click()
-    expect(fixture.writes).not.toContain('/api/settings/ui')
+    await expect(size).toHaveAttribute('aria-valuetext', '100%')
+    await expect.poll(() => fixture.currentUi().content_font_scale).toBe(100)
+    await size.press('ArrowRight')
+    await expect.poll(() => fixture.currentUi().content_font_scale).toBe(110)
+    fixture.failNextApply()
+    await size.press('End')
+    const alert = page.getByRole('alert').filter({ hasText: /hasn’t been saved/ })
+    await expect(alert).toBeVisible()
+    expect(fixture.currentUi().content_font_scale).toBe(110)
+    await alert.getByRole('button', { name: 'Retry' }).click()
+    await expect(alert).toHaveCount(0)
+    await expect.poll(() => fixture.currentUi().content_font_scale).toBe(150)
+    await page.getByRole('radio', { name: 'Relaxed', exact: true }).click()
+    await expect.poll(() => fixture.currentUi().content_line_spacing).toBe('relaxed')
+    expect(writes()).toBe(6)
+    expect(fixture.writes).not.toContain('/api/settings')
+    await expect(preview).toHaveCSS('font-size', '25.5px')
+    await expect(preview).toHaveCSS('line-height', '51px')
     await expect(size).toHaveCSS('font-size', chrome)
     await preview.scrollIntoViewIfNeeded()
     await page.screenshot({
       path: info.outputPath(`${name}-appearance.png`),
       fullPage: true,
     })
-    fixture.failNextApply()
-    await page.getByRole('button', { name: 'Apply changes', exact: true }).click()
-    await expect(page.getByText(/Could not apply:.*Disposable Apply failure/)).toBeVisible()
-    expect(
-      await page.locator('html').evaluate(el => el.style.getPropertyValue('--learning-font-scale'))
-    ).toBe('1')
-    await expect(size).toHaveValue('150')
-    await page.getByRole('button', { name: 'Apply changes', exact: true }).click()
+    await expect(size).toHaveAttribute('aria-valuetext', '150%')
     await expect
       .poll(() =>
         page.locator('html').evaluate(el => el.style.getPropertyValue('--learning-font-scale'))
@@ -361,8 +367,8 @@ for (const [name, viewport] of [
     await page.goto(`/chat/${SESSION}`, { waitUntil: 'domcontentloaded' })
     const answer = page.locator('.learning-text').filter({ hasText: ANSWER })
     await expect(answer).toBeVisible({ timeout: 60_000 })
-    await expect(answer).toHaveCSS('font-size', '24px')
-    await expect(answer.locator('p')).toHaveCSS('line-height', '48px')
+    await expect(answer).toHaveCSS('font-size', name === 'mobile' ? '21px' : '25.5px')
+    await expect(answer.locator('p')).toHaveCSS('line-height', name === 'mobile' ? '35.28px' : '51px')
     await expectWrappedHeading(page, 1, 36, (32 * 1.5 * 2) / 1.75)
     await expectWrappedHeading(page, 2, 30, (28 * 1.5 * 2) / 1.75)
     const user = page.locator('[data-turn-bubble] .learning-text').filter({ hasText: QUESTION })
@@ -377,8 +383,10 @@ for (const [name, viewport] of [
     const question = page.locator('.learning-text').filter({ hasText: QUESTION })
     await expect(question).toBeVisible({ timeout: 60_000 })
     await expect(question).toHaveCSS('font-size', '24px')
-    await page.getByRole('radio').first().check()
-    await page.getByRole('button', { name: 'Check and reveal answer', exact: true }).click()
+    await page.getByRole('group', { name: 'Your answer' }).getByRole('radio', { name: /A Connect ideas/ }).check()
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click()
+    expect(fixture.writes.some(path => path.endsWith('/questions/8/reference'))).toBe(false)
+    await page.getByRole('button', { name: 'View reference answer', exact: true }).click()
     const explanation = page
       .locator('.learning-text')
       .filter({ hasText: 'Connections make recall easier.' })
@@ -409,9 +417,10 @@ for (const [name, viewport] of [
     // Standards mode matters: quirks-mode inline layout can hide the parent's
     // taller line strut. Exercise a real wrapped user message at 90% compact.
     await page.goto('/settings#appearance', { waitUntil: 'domcontentloaded' })
-    await page.getByRole('combobox', { name: 'Learning text size' }).selectOption('90')
-    await page.getByRole('combobox', { name: 'Learning line spacing' }).selectOption('compact')
-    await page.getByRole('button', { name: 'Apply changes', exact: true }).click()
+    await size.fill('0')
+    await page.getByRole('radio', { name: 'Compact', exact: true }).click()
+    await expect.poll(() => fixture.currentUi().content_font_scale).toBe(90)
+    await expect.poll(() => fixture.currentUi().content_line_spacing).toBe('compact')
     await expect
       .poll(() =>
         page.locator('html').evaluate(el => el.style.getPropertyValue('--learning-font-scale'))
@@ -428,7 +437,7 @@ for (const [name, viewport] of [
     const wrapped = await compactUser.evaluate(el => {
       const parent = el.parentElement!
       parent.style.width = '140px'
-      const text = el.firstChild!
+      const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!
       const asciiEnd = (text.textContent ?? '').search(/[^\u0020-\u007E]/)
       const range = document.createRange()
       range.setStart(text, 0)
@@ -455,9 +464,10 @@ for (const [name, viewport] of [
 
     // Normal at 100% keeps the incumbent heading sizes and line pitch exactly.
     await page.goto('/settings#appearance', { waitUntil: 'domcontentloaded' })
-    await page.getByRole('combobox', { name: 'Learning text size' }).selectOption('100')
-    await page.getByRole('combobox', { name: 'Learning line spacing' }).selectOption('normal')
-    await page.getByRole('button', { name: 'Apply changes', exact: true }).click()
+    await size.fill('1')
+    await page.getByRole('radio', { name: 'Normal', exact: true }).click()
+    await expect.poll(() => fixture.currentUi().content_font_scale).toBe(100)
+    await expect.poll(() => fixture.currentUi().content_line_spacing).toBe('normal')
     await expect
       .poll(() =>
         page.locator('html').evaluate(el => el.style.getPropertyValue('--learning-font-scale'))

@@ -102,7 +102,7 @@ class EventBus:
         await self._task_queue.put(event)
         logger.debug("Event published: %s (task_id=%s)", event.type.value, event.task_id)
 
-        if not self._running:
+        if not self._running or (self._processor_task and self._processor_task.done()):
             await self.start()
 
     async def _process_events(self) -> None:
@@ -141,11 +141,23 @@ class EventBus:
                 break
             except Exception as exc:
                 logger.error("Event processing error: %s", exc, exc_info=True)
+                # Even a broken queue must yield to startup and cancellation.
+                await asyncio.sleep(0.1)
 
     async def start(self) -> None:
-        if self._running:
+        previous = self._processor_task
+        if self._running and previous and not previous.done():
             return
 
+        # asyncio.Queue binds itself to the first loop that waits on an
+        # empty queue. A restarted ASGI lifespan can use a different loop.
+        # Retain queued deliveries and subscribers without reusing its waiters.
+        if previous and previous.get_loop() is not asyncio.get_running_loop():
+            pending = self._task_queue
+            self._task_queue = asyncio.Queue()
+            while not pending.empty():
+                self._task_queue.put_nowait(pending.get_nowait())
+                pending.task_done()
         self._running = True
         self._processor_task = asyncio.create_task(self._process_events())
         logger.info("EventBus started")

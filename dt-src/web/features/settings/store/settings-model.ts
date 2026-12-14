@@ -328,6 +328,7 @@ export type SettingsContextValue = {
   updateContentFontScale: (next: LearningDisplay["content_font_scale"]) => Promise<void>;
   updateContentLineSpacing: (next: LearningDisplay["content_line_spacing"]) => Promise<void>;
   resetLearningText: () => Promise<void>;
+  retryLearningText?: () => Promise<void>;
 
   // Catalog mutation
   mutateCatalog: (mutator: (next: Catalog) => void) => void;

@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import Tooltip from "@/shared/ui/Tooltip";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BookmarkPlus,
@@ -30,6 +32,7 @@ export interface OrbitMicroQuizBarProps {
   materialKind?: "general" | "paper";
   workspaceId?: string;
   hidden?: boolean;
+  triggerSlot?: HTMLElement | null;
 }
 
 function isAbortError(err: unknown, signal?: AbortSignal): boolean {
@@ -71,6 +74,7 @@ export function OrbitMicroQuizBar({
   materialKind = "general",
   workspaceId,
   hidden = false,
+  triggerSlot,
 }: OrbitMicroQuizBarProps) {
   const { t, i18n } = useTranslation();
   const language = normalizeLanguage(i18n?.language);
@@ -367,17 +371,25 @@ export function OrbitMicroQuizBar({
         ? submitResult.feedback_en || submitResult.feedback_zh
         : submitResult.feedback_zh || submitResult.feedback_en;
 
-  return (
-    <section
-      data-testid="orbit-micro-quiz-bar"
-      aria-label={t("v1_1_orbit.regionLabel", {
-        defaultValue: "本页随读助记",
-      })}
-      style={{
-        backgroundColor: "color-mix(in srgb, var(--card) 94%, transparent)",
-      }}
-      className="shrink-0 border-t border-[var(--border)] px-3 py-2"
-    >
+  const quickLabel = hasPrompt ? t("v1_1_orbit.pillHasPrompt") : t("reader.tools.recallHint");
+  const trigger = triggerSlot ? createPortal(
+    <Tooltip label={quickLabel} suppressed={expanded}>
+      <button
+        type="button"
+        data-testid="orbit-pill-trigger"
+        aria-label={quickLabel}
+        aria-expanded={expanded}
+        onClick={() => void handlePillClick()}
+        disabled={generatingPrompt}
+        className="inline-flex min-h-[44px] min-w-9 items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground aria-expanded:text-primary pointer-coarse:min-w-11"
+      >
+        {generatingPrompt
+          ? <Loader2 size={15} aria-hidden className="animate-spin motion-reduce:animate-none" />
+          : <BookmarkPlus size={15} aria-hidden />}
+        <span className="hidden 2xl:inline">{t("reader.tools.recall")}</span>
+      </button>
+    </Tooltip>, triggerSlot,
+  ) : (
       <div className="flex items-center justify-end gap-2">
         <button
           type="button"
@@ -422,11 +434,27 @@ export function OrbitMicroQuizBar({
           ) : null}
         </button>
       </div>
+  );
+  // In a hosted reader the collapsed control belongs in the toolbar. Keep
+  // the document at full height and mount the exercise only on demand.
+  if (triggerSlot !== undefined && !expanded) return triggerSlot ? trigger : null;
 
+  return (
+    <section
+      data-testid="orbit-micro-quiz-bar"
+      aria-label={t("v1_1_orbit.regionLabel", {
+        defaultValue: "本页随读助记",
+      })}
+      style={{
+        backgroundColor: "color-mix(in srgb, var(--card) 94%, transparent)",
+      }}
+      className="max-h-[50%] shrink-0 overflow-y-auto border-t border-border px-3 py-2"
+    >
+      {trigger}
       {expanded ? (
         <div
           data-testid="orbit-quiz-card"
-          className="ml-auto mt-2.5 w-full max-w-[64ch] rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-[13px] text-[var(--foreground)] shadow-[var(--shadow-raised)]"
+          className="mx-auto w-full max-w-[68ch] bg-card px-2 py-1 text-sm text-foreground"
         >
           <div className="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-2.5">
             <div className="min-w-0 flex-1 space-y-0.5">

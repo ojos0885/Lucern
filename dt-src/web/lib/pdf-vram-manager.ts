@@ -101,9 +101,9 @@ export class PdfVramManager {
     priority: number,
     cancel: () => void,
   ) {
-    // A large primary at high zoom may need to fit below 0.5 DPR while
-    // keeping the last frame intact. Never settle for less than a preview.
-    const minimum = priority === 0
+    // A large primary or exposed neighbour at high zoom may need to fit below
+    // 0.5 DPR while keeping the last frame intact. Never settle for less than a preview.
+    const minimum = priority <= 1
       ? Math.min(0.5, PREVIEW_EDGE / Math.max(width, height))
       : undefined;
     const dpr = this.reserve(

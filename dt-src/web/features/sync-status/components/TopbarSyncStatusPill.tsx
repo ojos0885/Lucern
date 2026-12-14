@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import { useSearchParams } from "next/navigation";
 import { activeWorkspaceId, workspaceIdOf } from "@/lib/workspace-scope";
 import { AUTH_STATUS_UPDATED_EVENT, cachedAuthStatusSnapshot } from "@/lib/auth";
+import Tooltip from "@/shared/ui/Tooltip";
 import { browserStorage } from "@/shared/storage";
 import { Cloud, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -206,35 +207,36 @@ function BoundStatus({ identity, workspace, owner, enabled, sequence }: {
   }
 
   return (
-    <button
-      type="button"
-      data-testid="topbar-sync-status-pill"
-      title={details}
-      aria-label={t("syncStatus.ariaLabel") + " · " + statusText + " · " + details}
-      disabled={syncing}
-      onClick={() => void handleManualSync()}
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors disabled:opacity-60 ${
-        syncFailed
-          ? "border-[var(--destructive)] bg-[var(--secondary)] text-[var(--destructive)] hover:bg-[var(--muted)]"
-          : "border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:bg-[var(--muted)]"
-      }`}
-    >
-      {syncing ? (
-        <RefreshCw
-          size={13}
-          aria-hidden="true"
-          className="animate-spin text-[var(--primary)]"
-        />
-      ) : (
-        <Cloud
-          size={13}
-          aria-hidden="true"
-          className={
-            syncFailed ? "text-[var(--destructive)]" : "text-[var(--primary)]"
-          }
-        />
-      )}
-      <span>{statusText}</span>
-    </button>
+    <Tooltip label={details}>
+      <button
+        type="button"
+        data-testid="topbar-sync-status-pill"
+        aria-label={t("syncStatus.ariaLabel") + " · " + statusText + " · " + details}
+        disabled={syncing}
+        onClick={() => void handleManualSync()}
+        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors disabled:opacity-60 ${
+          syncFailed
+            ? "border-[var(--destructive)] bg-[var(--secondary)] text-[var(--destructive)] hover:bg-[var(--muted)]"
+            : "border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:bg-[var(--muted)]"
+        }`}
+      >
+        {syncing ? (
+          <RefreshCw
+            size={13}
+            aria-hidden="true"
+            className="animate-spin text-[var(--primary)]"
+          />
+        ) : (
+          <Cloud
+            size={13}
+            aria-hidden="true"
+            className={
+              syncFailed ? "text-[var(--destructive)]" : "text-[var(--primary)]"
+            }
+          />
+        )}
+        <span>{statusText}</span>
+      </button>
+    </Tooltip>
   );
 }

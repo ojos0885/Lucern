@@ -76,6 +76,8 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
   const { t, i18n } = useTranslation();
   const pathname = usePathname();
   const { isMobile } = useDevice();
+  // Large desktop zoom can leave just a few lines for a course exercise.
+  const compactStudy = isMobile && pathname?.startsWith("/learning/study/");
   const appShell = useOptionalAppShell();
   const hideChrome = Boolean(
     appShell?.fullscreenOnboarding || appShell?.zenPracticeMode,
@@ -172,7 +174,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
               <MobileNavigationBackButton pathname={pathname ?? ""} />
               <Link href={homeHref} className="flex min-w-0 items-center gap-2">
                 <TarnLogoMark size={20} />
-                <span className="font-serif text-[15px] font-semibold tracking-[0.06em] text-[var(--foreground)]">
+                <span className={compactStudy ? "sr-only" : "font-serif text-[15px] font-semibold tracking-[0.06em] text-[var(--foreground)]"}>
                   {t("Lucern")}
                 </span>
               </Link>
@@ -186,6 +188,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
               >
                 <Search size={18} strokeWidth={1.7} />
               </button>
+              {compactStudy && <ContextFeatureGuide key={pathname} path={pathname ?? '/chat'} inline />}
             </div>
           )}
 
@@ -193,7 +196,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
               actions up into the bar (see PageChrome). */}
           <PageChromeProvider>
             {!hideChrome && pageBar}
-            {!hideChrome && (
+            {!hideChrome && !compactStudy && (
               <Suspense fallback={null}><ContextFeatureGuide key={pathname} path={pathname ?? '/chat'} /></Suspense>
             )}
             <div className="min-h-0 flex-1 overflow-hidden">

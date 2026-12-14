@@ -41,6 +41,12 @@ const ROUTE_TARGETS = [
     // growth: treat any further increase as a regression to investigate.
     budgetKb: 1_220,
   },
+  // Course study measured 325 KB at entry. Document engines remain lazy.
+  {
+    route: "/learning/study/[courseId]",
+    requestPath: "/learning/study/perf-budget",
+    budgetKb: 340,
+  },
   {
     route: "/learning/mastery/[pathId]/sessions/[sessionId]",
     requestPath: "/learning/mastery/perf-budget/sessions/perf-session",

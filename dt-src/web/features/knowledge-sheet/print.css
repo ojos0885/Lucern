@@ -124,7 +124,7 @@
 .ks-page-frame {
   background: white;
   border: 1px solid rgb(34 34 34);
-  box-shadow: 0 20px 54px rgb(0 0 0 / 0.42);
+  box-shadow: 0 20px 54px color-mix(in srgb, black 42%, transparent);
   padding: 18px 24px 14px;
   display: flex;
   flex-direction: column;
@@ -266,7 +266,7 @@
   padding-top: 6px;
   margin-top: 10px;
   border-top: 1px solid rgb(212 212 212);
-  font-size: 9.5px;
+  font-size: 12px;
   color: rgb(85 85 85);
   font-variant-numeric: tabular-nums;
   width: var(--ks-design-width, 1330px);

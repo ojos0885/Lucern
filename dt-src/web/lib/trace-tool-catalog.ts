@@ -62,6 +62,7 @@ const TOOL_CATALOG: Readonly<Record<string, ToolLabelEntry>> = {
   mastery_paths: { key: "traceTools.masteryPaths", fallbackEn: "Loading mastery paths" },
   mastery_prepare_lesson: { key: "traceTools.masteryPrepareLesson", fallbackEn: "Preparing lesson" },
   mastery_profile: { key: "traceTools.masteryProfile", fallbackEn: "Checking learner profile" },
+  exam_weight_analyzer: { key: "traceTools.examWeightAnalyzer", fallbackEn: "Comparing past exam questions" },
   mastery_quiz: { key: "traceTools.masteryQuiz", fallbackEn: "Preparing practice question" },
   mastery_repair_question: { key: "traceTools.masteryRepairQuestion", fallbackEn: "Refining practice question" },
   mastery_revise: { key: "traceTools.masteryRevise", fallbackEn: "Adjusting learning path" },

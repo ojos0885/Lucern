@@ -89,6 +89,7 @@ export default function CourseSyllabus({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!editing) setDraft(unitsToText(units as SyllabusUnit[]));
@@ -97,10 +98,13 @@ export default function CourseSyllabus({
   }, [editing, syllabus.total, syllabus.covered]);
 
   const save = async () => {
+    setFailed(false);
     setSaving(true);
     try {
       await onSave(textToUnits(draft, units as SyllabusUnit[]));
       setEditing(false);
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -115,41 +119,41 @@ export default function CourseSyllabus({
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
       <div className="flex items-baseline justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 font-serif text-[16px] font-semibold text-[var(--foreground)]">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
             <ListTree size={15} strokeWidth={1.7} />
             {t("Syllabus")}
           </h2>
-          <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+          <p className="mt-0.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
             {syllabus.total > 0
               ? t("{{covered}} of {{total}} units covered", {
                   covered: syllabus.covered,
                   total: syllabus.total,
                 })
-              : t(
-                  "What this course should cover. Without it, progress has no denominator.",
-                )}
+              : t("study.shelfOutline")}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setEditing((open) => !open)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-muted/50"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-muted/50"
         >
           <Pencil size={12} />
           {editing ? t("Cancel") : syllabus.total > 0 ? t("Edit") : t("Add")}
         </button>
       </div>
 
+      {failed && <p role="alert" className="mt-2 text-sm">{t("study.shelfPending")}</p>}
       {syllabus.total > 0 && !editing ? (
         <div
           className="mt-3 h-1 overflow-hidden rounded-full bg-[var(--muted)]"
           role="progressbar"
+          aria-label={t("Syllabus")}
           aria-valuenow={percent}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
-            className="h-full rounded-full bg-foreground/45 transition-[width] duration-300"
+            className="h-full rounded-full bg-primary"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -158,30 +162,30 @@ export default function CourseSyllabus({
       {editing ? (
         <div className="mt-3">
           <textarea
+            aria-label={t("Syllabus")}
+            readOnly={saving}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             rows={8}
             placeholder={t(
               "One unit per line. Add keywords after a | so DeepTutor can tell which questions belong to it:\n\nProcesses and threads | context switch, scheduling\nVirtual memory | address translation, page replacement",
             )}
-            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 font-mono text-[12px] leading-relaxed text-[var(--foreground)] outline-none transition-colors focus:border-[var(--ring)]"
+            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 font-mono text-sm leading-relaxed text-[var(--foreground)] outline-none transition-colors focus:border-[var(--ring)]"
           />
           <div className="mt-2 flex justify-end">
             <button
               type="button"
               onClick={save}
               disabled={saving}
-              className="rounded-lg bg-[var(--foreground)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--background)] transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {saving ? t("Saving") : t("Save")}
             </button>
           </div>
         </div>
       ) : units.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-dashed border-[var(--border)] px-3 py-4 text-center text-[11.5px] text-[var(--muted-foreground)]">
-          {t(
-            "Paste the course outline and every number on this page gains a denominator.",
-          )}
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {t("study.shelfOutlineEmpty")}
         </p>
       ) : (
         <ul className="mt-3 space-y-0.5">
@@ -190,16 +194,19 @@ export default function CourseSyllabus({
             return (
               <li key={unit.id}>
                 <label
-                  className={`flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/40 ${
+                  className={`flex min-h-11 cursor-pointer items-start gap-2.5 py-3 focus-within:outline-2 focus-within:outline-ring rounded-lg px-2 transition-colors hover:bg-muted/40 ${
                     isNext ? "bg-muted/30" : ""
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={unit.covered}
-                    onChange={(event) =>
-                      void onToggle(unit.id, event.target.checked)
-                    }
+                    disabled={saving}
+                    onChange={(event) => {
+                      setFailed(false);
+                      setSaving(true);
+                      void onToggle(unit.id,event.target.checked).catch(()=>setFailed(true)).finally(()=>setSaving(false));
+                    }}
                     className="sr-only"
                   />
                   <span
@@ -214,7 +221,7 @@ export default function CourseSyllabus({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span
-                      className={`block text-[12.5px] ${
+                      className={`block text-sm ${
                         unit.covered
                           ? "text-[var(--muted-foreground)] line-through"
                           : "text-[var(--foreground)]"
@@ -223,7 +230,7 @@ export default function CourseSyllabus({
                       {unit.position + 1}. {unit.title}
                     </span>
                     {unit.topics.length > 0 ? (
-                      <span className="mt-0.5 block truncate text-[10.5px] text-muted-foreground/80">
+                      <span className="mt-0.5 block truncate text-sm text-muted-foreground">
                         {unit.topics.join(" · ")}
                       </span>
                     ) : null}
@@ -235,7 +242,7 @@ export default function CourseSyllabus({
                       )}
                       side="top"
                     >
-                      <span className="mt-0.5 shrink-0 text-[10.5px] text-[var(--muted-foreground)]">
+                      <span className="mt-0.5 shrink-0 text-sm text-[var(--muted-foreground)]">
                         {t("{{count}} wrong", { count: unit.wrong_questions })}
                       </span>
                     </Tooltip>

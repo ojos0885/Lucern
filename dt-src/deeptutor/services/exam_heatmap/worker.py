@@ -98,7 +98,11 @@ class ExamParseWorker:
     ) -> int:
         if not questions:
             return 0
-        exam_year = int(member.get("exam_year") or 2024)
+        # Legacy annual evidence requires a known year. An undated paper
+        # still belongs to the set and can be reviewed in its course.
+        if member.get("exam_year") is None:
+            return 0
+        exam_year = int(member["exam_year"])
         records: list[dict[str, Any]] = []
         for q in questions:
             if cancel_ev.is_set():

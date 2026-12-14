@@ -233,16 +233,28 @@
 }
 [data-chat-column="true"] .dt-learning-prose:not(.dt-reader-content) {
   max-inline-size: min(100%, 740px);
-  --dt-chat-body-size: 15.5px;
-  font-size: var(--dt-chat-body-size, 15.5px);
-  line-height: 1.76;
+  --dt-chat-body-size: var(--dt-text-reading);
+  font-size: var(--dt-chat-body-size);
+  line-height: var(--learning-line-height, var(--dt-leading-reading));
 }
 .dt-assistant-response .dt-learning-prose:not(.dt-reader-content):where(:not([data-md-variant="compact"])) {
-  --dt-chat-body-size: 15.5px;
-  --learning-line-height: 1.76;
+  --dt-chat-body-size: var(--dt-text-reading);
   --dt-reading-paragraph-gap: 0.95em;
   --dt-reading-section-gap: 1.65em;
   --dt-reading-heading-gap: 0.5em;
+}
+/* Match the settings preview without overriding the user's line-height.
+   Headings change pitch with the body, including wrapped headings. */
+:root[data-prose-font="serif"] .dt-assistant-response .dt-learning-prose[data-md-variant="prose"] {
+  --dt-chat-body-size: var(--dt-text-reading-serif);
+}
+.md-renderer[data-md-variant].learning-text:not([data-md-variant="trace"], [data-md-variant="compact"]) {
+  --dt-text-reading-h1: calc(var(--dt-text-title-1) * var(--learning-font-scale, 1));
+  --dt-text-reading-h2: calc(var(--dt-text-lesson-section) * var(--learning-font-scale, 1));
+  --dt-text-reading-h3: calc(var(--dt-text-reading-serif) * var(--learning-font-scale, 1));
+  --dt-lesson-pitch: calc(var(--learning-font-scale, 1) * var(--learning-line-height, 1.75) / 1.75);
+  --dt-leading-reading-h1: calc(var(--dt-leading-title-1) * var(--dt-lesson-pitch));
+  --dt-leading-reading-h2: calc(var(--dt-leading-lesson-section) * var(--dt-lesson-pitch));
 }
 @container chat-surface (max-width: 460px) {
   [data-chat-column="true"] .dt-learning-prose:not(.dt-reader-content),
@@ -561,6 +573,89 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
 .dt-learning-prose:not(.dt-reader-content) .dt-reading-chunk { display:block; }
 .dt-learning-prose:not(.dt-reader-content) .dt-reading-chunk + .dt-reading-chunk { margin-block-start: 0.62em; }
 .dt-learning-prose:not(.dt-reader-content) p { text-wrap:pretty; }
+/* The toolbar remains UI text. A book's own measure and rhythm apply only
+   to the reading column. Explicit paper colours must reach tables and math. */
+.dt-text-reader {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.dt-text-reader[data-reader-theme="sepia"] {
+  --page-paper: var(--dt-color-reader-sepia-paper);
+  --page-ink: var(--dt-color-reader-sepia-ink);
+}
+.dt-text-reader[data-reader-theme="night"] {
+  --page-paper: var(--dt-color-reader-night-paper);
+  --page-ink: var(--dt-color-reader-night-ink);
+}
+.dt-text-reader:is([data-reader-theme="night"], [data-reader-theme="sepia"]) {
+  --background: var(--page-paper);
+  --card: var(--page-paper);
+  --foreground: var(--page-ink);
+  --foreground-secondary: color-mix(in srgb, var(--page-ink) 84%, var(--page-paper));
+  --muted-foreground: var(--foreground-secondary);
+  --border: color-mix(in srgb, var(--page-ink) 20%, var(--page-paper));
+  --secondary: color-mix(in srgb, var(--page-ink) 6%, var(--page-paper));
+  color: var(--page-ink);
+  background: var(--page-paper);
+}
+.dt-reader-article {
+  --dt-reading-paragraph-gap: 0.82em;
+  --dt-reading-section-gap: 1.55em;
+  --dt-text-reading-h1: 1.41em;
+  --dt-leading-reading-h1: 1.38;
+  --dt-text-reading-h2: 1.18em;
+  text-autospace: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+.dt-reader-article.font-serif { font-family: var(--dt-font-serif); }
+.dt-reader-article.font-sans { font-family: var(--dt-font-ui); }
+.dt-reader-article :where(code, pre, math, .katex, .katex-display) {
+  text-autospace: no-autospace;
+}
+.dt-reader-article > h1,
+.dt-reader-article .md-renderer.dt-reader-content[data-md-variant] h1 {
+  font-family: var(--dt-font-serif);
+  font-size: var(--dt-text-reading-h1);
+  line-height: var(--dt-leading-reading-h1);
+  font-weight: var(--dt-weight-reading-h1);
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+.dt-reader-article > h2 {
+  font-size: var(--dt-text-reading-h2);
+  line-height: var(--dt-leading-reading-h2);
+  font-weight: var(--dt-weight-reading-h2);
+}
+.dt-reader-article .md-renderer.dt-reader-content[data-md-variant] :where(h2,h3,h4) {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+.dt-reader-article .dt-reader-content p { text-wrap: pretty; }
+.dt-reader-article :is(.dt-math-copy-control, figcaption) {
+  font-family: var(--dt-font-ui);
+}
+.dt-reader-article .dt-reader-content .dt-math-display > .katex-display {
+  font-size: 1em;
+}
+.dt-reader-article .dt-reader-content .dt-math-display > .katex-display > .katex {
+  font-size: 1.1em;
+  max-inline-size: none;
+}
+.dt-reader-article .dt-math-display > .dt-math-copy-control {
+  min-block-size: 0;
+  gap: var(--dt-space-xs);
+}
+.dt-reader-article .dt-math-display > .dt-math-copy-control button {
+  min-block-size: 30px;
+  padding-inline: var(--dt-space-sm);
+}
+@media (pointer: coarse) {
+  .dt-reader-article .dt-math-display > .dt-math-copy-control button {
+    min-block-size: 44px;
+  }
+}
+
 /* The reader owns size, family, measure and paper colour. Never override it. */
 .md-renderer.dt-reader-content {
   max-inline-size: 100%;
@@ -660,4 +755,23 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
 .dt-bilingual-target :where(p, li) {
   line-break: strict;
   text-wrap: pretty;
+}
+
+/* A lesson, an exam question and its settings sample use the same measure.
+   Reader preferences, chat density and source pages stay independent. */
+.dt-study-prose {
+  --learning-text-base: var(--dt-text-reading);
+  max-inline-size: 68ch;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+:root[data-prose-font="serif"] .dt-study-prose,
+.dt-study-prose[data-prose-font="serif"] {
+  --learning-text-base: var(--dt-text-reading-serif);
+  font-family: var(--dt-font-serif);
+}
+.dt-setting-row .lk-seg > [role="radio"] {
+  min-height: 44px;
+  font-size: var(--dt-text-body);
 }

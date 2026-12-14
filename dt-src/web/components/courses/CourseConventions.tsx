@@ -30,8 +30,8 @@ export default function CourseConventions({
   const { t } = useTranslation();
   const [draft, setDraft] = useState(instructions);
   const [saving, setSaving] = useState(false);
-  // Shown briefly after a save so the learner knows it landed. Without it a
-  // blur-save is completely silent — indistinguishable from a lost edit.
+  const [failed, setFailed] = useState(false);
+  // Keep the acknowledgement visible until the next edit.
   const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
@@ -42,11 +42,13 @@ export default function CourseConventions({
 
   const save = async () => {
     if (!dirty || saving) return;
+    setFailed(false);
     setSaving(true);
     try {
       await onSave(draft.trim());
       setJustSaved(true);
-      window.setTimeout(() => setJustSaved(false), 2000);
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -56,17 +58,17 @@ export default function CourseConventions({
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
       <div className="flex items-baseline justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="font-serif text-[16px] font-semibold text-[var(--foreground)]">
+          <h2 className="text-base font-semibold text-[var(--foreground)]">
             {t("Course conventions")}
           </h2>
-          <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+          <p className="mt-0.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
             {t(
               "Notation, the teacher's angle, how you want to be taught. Every conversation in this course starts knowing this.",
             )}
           </p>
         </div>
         {!dirty && justSaved ? (
-          <span className="shrink-0 text-[11.5px] text-[var(--muted-foreground)]">
+          <span className="shrink-0 text-sm text-[var(--muted-foreground)]">
             {t("Saved")}
           </span>
         ) : null}
@@ -75,32 +77,35 @@ export default function CourseConventions({
             type="button"
             onClick={save}
             disabled={saving}
-            className="shrink-0 rounded-lg bg-[var(--foreground)] px-3 py-1.5 text-[11.5px] font-medium text-[var(--background)] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="min-h-11 shrink-0 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {saving ? t("Saving") : t("Save")}
           </button>
         ) : null}
       </div>
 
+      {failed && <p role="alert" className="my-2 text-sm">{t("study.shelfPending")}</p>}
       <textarea
+        aria-label={t("Course conventions")}
+        readOnly={saving}
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {setDraft(event.target.value);setJustSaved(false)}}
         onBlur={save}
         rows={3}
         maxLength={4000}
         placeholder={t(
           "e.g. Use C for examples. Focus on POSIX. Exams are proof-based.",
         )}
-        className="mt-3 w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-[12.5px] leading-relaxed text-[var(--foreground)] outline-none transition-colors focus:border-[var(--ring)]"
+        className="mt-3 w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm leading-relaxed text-[var(--foreground)] outline-none transition-colors focus:border-[var(--ring)]"
       />
 
       {agentNotes ? (
         <details className="group mt-3">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11.5px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
             <Sparkles size={12} strokeWidth={1.8} />
             {t("What DeepTutor has noticed")}
           </summary>
-          <div className="mt-2 whitespace-pre-line rounded-xl border border-dashed border-[var(--border)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+          <div className="mt-2 whitespace-pre-line rounded-xl border border-dashed border-[var(--border)] px-3 py-2.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
             {agentNotes}
           </div>
         </details>
