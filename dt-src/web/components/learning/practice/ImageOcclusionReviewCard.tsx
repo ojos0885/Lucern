@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -37,6 +37,10 @@ export function ImageOcclusionReviewCard({
 }: ImageOcclusionReviewCardProps) {
   const { t } = useTranslation();
   const [peekIds, setPeekIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    setPeekIds(new Set());
+  }, [occlusion]);
 
   const toggleMask = (id: string) => {
     setPeekIds((prev) => {

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { isImeComposing } from "@/lib/ime";
+import { isTopLayerOverlayActive } from "@/lib/practice-keyboard";
 import type { CbmConfidence } from "@/lib/learning-api";
 
 export interface CbmConfidenceBarProps {
@@ -62,6 +63,7 @@ export function CbmConfidenceBar({
       if (
         event.defaultPrevented ||
         isImeComposing(event) ||
+        isTopLayerOverlayActive(event.target) ||
         !event.altKey ||
         event.ctrlKey ||
         event.metaKey

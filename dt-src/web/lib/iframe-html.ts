@@ -54,6 +54,9 @@ const KATEX_INIT_SCRIPT =
   "<" +
   "/script>";
 
+const NON_KIT_SANDBOX_CSP =
+  '<meta http-equiv="Content-Security-Policy" data-dt-sandbox-csp content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\';">';
+
 const HTML_RAW_TEXT_TAGS = new Set(["script", "style", "textarea", "title"]);
 const DANGEROUS_URI_ATTRS = new Set(["href", "src", "formaction", "action", "xlink:href"]);
 const NAMED_HTML_ENTITIES: Record<string, string> = {
@@ -546,7 +549,7 @@ export function sanitizeIframeHtml(html: string, kitMode = false): string {
     if (tag === "meta") {
       const attrs = parseTagAttrsMap(attrRegion);
       const httpEquiv = decodeNumericEntities(attrs["http-equiv"] ?? "").trim().toLowerCase();
-      if (httpEquiv === "refresh") {
+      if (httpEquiv === "refresh" || httpEquiv === "content-security-policy") {
         continue;
       }
     }
@@ -714,11 +717,8 @@ function buildIframeThemeHead(
   const info = sanitizeCssValue(theme.info ?? "", defaults.info!);
 
   const parts: string[] = [];
-  if (kitMode) {
-    if (!hasViewport) {
-      parts.push('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
-    }
-    parts.push(LUCERN_KIT_OFFLINE_CSP);
+  if (kitMode && !hasViewport) {
+    parts.push('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
   }
   parts.push(
     `<meta name="color-scheme" content="${mode}" data-dt-color-scheme>`,
@@ -776,12 +776,6 @@ function injectThemeHead(
   const hasViewport = /<meta\b[^>]*\bname\s*=\s*["']?viewport["']?/i.test(maskedForAttrs);
   const themeHead = buildIframeThemeHead(theme, kitMode, hasViewport);
   let cleaned = html.replace(/<meta[^>]*name=["']?color-scheme["']?[^>]*>/gi, "");
-  if (kitMode) {
-    cleaned = cleaned.replace(
-      /<meta\b[^>]*\bhttp-equiv\s*=\s*["']?Content-Security-Policy["']?[^>]*>/gi,
-      "",
-    );
-  }
   cleaned = setHtmlThemeModeAttr(cleaned, mode);
 
   const masked = maskHtmlForTagSearch(cleaned, true);
@@ -1483,6 +1477,35 @@ function injectEarlyHealth(html: string, nonce?: string): string {
   return prependPreservingDoctype(html, script);
 }
 
+function injectSandboxCsp(html: string, kitMode: boolean): string {
+  const cspTag = kitMode ? LUCERN_KIT_OFFLINE_CSP : NON_KIT_SANDBOX_CSP;
+  const masked = maskHtmlForTagSearch(html, true);
+  const headOpenM = /<head\b[^>]*>/i.exec(masked);
+  if (headOpenM) {
+    const beforeHead = masked.slice(0, headOpenM.index);
+    const hasExecutableBeforeHead = /<(?:script|link|style|img|iframe|object|embed|svg|audio|video|source)\b/i.test(
+      beforeHead,
+    );
+    if (!hasExecutableBeforeHead) {
+      const insertAt = headOpenM.index + headOpenM[0].length;
+      return html.slice(0, insertAt) + "\n  " + cspTag + html.slice(insertAt);
+    }
+    return prependPreservingDoctype(html, cspTag);
+  }
+  const htmlOpenM = /<html\b[^>]*>/i.exec(masked);
+  if (htmlOpenM) {
+    const beforeHtml = masked.slice(0, htmlOpenM.index);
+    const hasExecutableBeforeHtml = /<(?:script|link|style|img|iframe|object|embed|svg|audio|video|source)\b/i.test(
+      beforeHtml,
+    );
+    if (!hasExecutableBeforeHtml) {
+      const insertAt = htmlOpenM.index + htmlOpenM[0].length;
+      return html.slice(0, insertAt) + "\n  " + cspTag + html.slice(insertAt);
+    }
+  }
+  return prependPreservingDoctype(html, cspTag);
+}
+
 function injectBridge(html: string, nonce?: string): string {
   const bridge = buildBridgeScript(nonce);
   return (
@@ -1495,7 +1518,8 @@ function injectBridge(html: string, nonce?: string): string {
 /**
  * Convenience: sanitize, escape raw KaTeX `<letter` hazards, inject KaTeX,
  * inject initial theme tokens/color-scheme, optionally inject opt-in Kit v2
- * CSS/defs/JS, then add early runtime health hooks and the host bridge.
+ * CSS/defs/JS, then add early runtime health hooks, first-in-head offline CSP,
+ * and the host bridge.
  */
 export function prepareIframeHtml(
   html: string,
@@ -1512,5 +1536,6 @@ export function prepareIframeHtml(
     out = injectKitAssets(out);
   }
   out = injectEarlyHealth(out, options?.nonce);
+  out = injectSandboxCsp(out, kitMode);
   return injectBridge(out, options?.nonce);
 }

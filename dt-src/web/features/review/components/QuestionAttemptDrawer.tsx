@@ -28,6 +28,7 @@ import {
   type IsomorphicVariantResponse,
 } from "@/lib/practice-api";
 import { optionIsAnswer } from "@/lib/question-bank-answers";
+import { filterChoiceOptionEntries } from "@/lib/practice-source-clean";
 import { scopedUrl } from "@/lib/workspace-scope";
 import { Dialog } from "@/shared/ui/Dialog";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
@@ -132,7 +133,8 @@ export function QuestionAttemptDrawer({
   const entry = data?.entry;
   const state = data?.review_state;
   const attempts = data?.attempts ?? [];
-  const hasOptions = Boolean(entry?.options && Object.keys(entry.options).length > 0);
+  const optionEntries = filterChoiceOptionEntries(entry?.options as Record<string, unknown> | undefined);
+  const hasOptions = optionEntries.length > 0;
   const entryUserAnswer = (entry as { user_answer?: string } | undefined)?.user_answer || "";
   const effectiveUserAnswer =
     entryUserAnswer || attempts[attempts.length - 1]?.user_answer || "";
@@ -314,9 +316,9 @@ export function QuestionAttemptDrawer({
                   />
                 </div>
 
-                {hasOptions && entry.options && (
+                {hasOptions && (
                   <ul className="space-y-1.5 text-[13px]">
-                    {Object.entries(entry.options).map(([optKey, optText]) => {
+                    {optionEntries.map(([optKey, optText]) => {
                       const isCorrectOption = optionIsAnswer(
                         optKey,
                         optText,

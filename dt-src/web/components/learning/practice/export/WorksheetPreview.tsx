@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { practiceMarkdown } from "@/lib/practice-content";
+import { filterChoiceOptionEntries } from "@/lib/practice-source-clean";
 import type { PracticeExportRow } from "@/lib/practice-export-api";
 
 function scratchpadHeightForType(qType: string): string {
@@ -72,16 +73,21 @@ export function WorksheetPreview({ worksheetRows, deckName, triggerIsolatedPrint
             <div className="text-sm leading-relaxed">
               <MarkdownRenderer content={practiceMarkdown(item.question)} />
             </div>
-            {Object.keys(item.options || {}).length > 0 && (
-              <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                {Object.entries(item.options).map(([key, val]) => (
-                  <div key={key} className="flex items-start gap-1.5 text-xs">
-                    <span className="font-semibold">{key}.</span>
-                    <MarkdownRenderer content={practiceMarkdown(val)} />
-                  </div>
-                ))}
-              </div>
-            )}
+            {(() => {
+              const choiceEntries = filterChoiceOptionEntries(
+                item.options as Record<string, unknown> | undefined,
+              );
+              return choiceEntries.length > 0 ? (
+                <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                  {choiceEntries.map(([key, val]) => (
+                    <div key={key} className="flex items-start gap-1.5 text-xs">
+                      <span className="font-semibold">{key}.</span>
+                      <MarkdownRenderer content={practiceMarkdown(val)} />
+                    </div>
+                  ))}
+                </div>
+              ) : null;
+            })()}
             <div
               className={`mt-3 rounded-lg border border-dashed border-[var(--border)] ${scratchpadHeightForType(item.question_type)}`}
               aria-label={t("worksheet_scratchpad_space", { defaultValue: "手写演算留白区" })}

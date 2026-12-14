@@ -96,6 +96,7 @@ _REPLAY_SNAPSHOT_FIELDS: dict[str, str] = {
     "reading_material_id": "readingMaterialId",
     "reading_material_revision": "readingMaterialRevision",
     "reading_workspace_id": "readingWorkspaceId",
+    "data_saver_mode": "dataSaverMode",
     "timed_media_id": "timedMediaId",
     "consult_partner_id": "consultPartnerId",
     "partner_discussion_group_id": "partnerDiscussionGroupId",
@@ -304,9 +305,12 @@ class TurnRequestPreparer:
         strict_answer_review = _coerce_bool(
             payload.get("strict_answer_review"), False
         ) or _coerce_bool(raw_config.pop("strict_answer_review", None), False)
-        data_saver_mode = _coerce_bool(
-            payload.get("data_saver_mode"), False
-        ) or _coerce_bool(raw_config.pop("data_saver_mode", None), False)
+        raw_config_data_saver = raw_config.pop("data_saver_mode", None)
+        data_saver_mode = (
+            _coerce_bool(payload.get("data_saver_mode"), False)
+            if payload.get("data_saver_mode") is not None
+            else _coerce_bool(raw_config_data_saver, False)
+        )
         per_turn_auto_route = payload.get("auto_route")
         if per_turn_auto_route is None:
             from deeptutor.services.config.runtime_settings import load_system_settings
@@ -1508,8 +1512,7 @@ class TurnRequestPreparer:
             config.setdefault("strict_answer_review", True)
         data_saver_override = overrides.get("data_saver_mode")
         if data_saver_override is not None:
-            if _coerce_bool(data_saver_override, False):
-                config["data_saver_mode"] = True
+            config["data_saver_mode"] = _coerce_bool(data_saver_override, False)
         elif snapshot.get("dataSaverMode") is True:
             config.setdefault("data_saver_mode", True)
         consultation_fields = {}
@@ -1682,6 +1685,11 @@ class TurnRequestPreparer:
                 # The saved language already includes a former fixed choice.
                 # Explicitly clearing it restores the current default.
                 payload["language"] = language
+            if data_saver_override is not None:
+                resolved_ds = _coerce_bool(data_saver_override, False)
+                payload["data_saver_mode"] = resolved_ds
+                if isinstance(payload.get("config"), dict):
+                    payload["config"] = {**payload["config"], "data_saver_mode": resolved_ds}
 
         # Validate the complete replay request before removing the answer it
         # supersedes. A malformed stored snapshot or override must leave the

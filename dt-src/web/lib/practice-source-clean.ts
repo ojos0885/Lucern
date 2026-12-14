@@ -229,6 +229,18 @@ const EXAM_NON_STEM_RE =
 const STEM_SYMBOLIC_RE =
   /(?:\\(?:frac|int|sum|prod|lim|sqrt|sin|cos|tan|ln|log|partial|infty)|\$\$|\b(?:sin|cos|tan|ln|log|sqrt|lim)\s*\(|[a-zA-Z]\s*\^\s*[\d(-]|∫|∑|∂|导数|求导|微分|积分|极限|矩阵|行列式|特征值|解方程|概率分布|数学期望|方差|derivative|integral|eigenvalue|matrix|equation)/i;
 
+export function filterChoiceOptionEntries(
+  options?: Record<string, unknown> | null,
+): Array<[string, string]> {
+  if (!options || typeof options !== "object") return [];
+  return Object.entries(options).filter(
+    (pair): pair is [string, string] =>
+      pair[0] !== "__lucern_image_occlusion__" &&
+      pair[0] !== "__tarn_image_occlusion__" &&
+      typeof pair[1] === "string",
+  );
+}
+
 export function inferClientAssessmentModality(entry?: {
   question?: string;
   options?: Record<string, unknown> | null;
@@ -240,15 +252,8 @@ export function inferClientAssessmentModality(entry?: {
 } | null): AssessmentModality {
   if (!entry) return "exam_mcq";
   const cats = (entry.categories ?? []).map((c) => c.name).join(" ");
-  const choiceEntries = entry.options
-    ? Object.entries(entry.options).filter(
-        ([k, v]) =>
-          k !== "__lucern_image_occlusion__" &&
-          k !== "__tarn_image_occlusion__" &&
-          typeof v === "string",
-      )
-    : [];
-  const optText = choiceEntries.map(([, v]) => v as string).join(" ");
+  const choiceEntries = filterChoiceOptionEntries(entry.options);
+  const optText = choiceEntries.map(([, v]) => v).join(" ");
   const probe = `${entry.material_title ?? ""} ${entry.section_title ?? ""} ${cats} ${entry.question ?? ""} ${optText} ${(entry.explanation ?? "").slice(0, 300)}`;
   const hasChoices =
     choiceEntries.length >= 2 ||

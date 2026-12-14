@@ -32,6 +32,7 @@ interface HardDriftInfo {
   recommended_window?: { start_ts?: number; end_ts?: number } | null;
   reason_zh?: string;
   reason_en?: string;
+  latest_undoable_batch_id?: string | null;
 }
 
 function parseWeekdayWeights(profile: PersonalizedFsrsProfile | null): number[] {
@@ -87,6 +88,7 @@ export function FsrsAdvancedSchedulingPanel({
 
   const [remedyPreview, setRemedyPreview] = useState<FsrsOperationResponse | null>(null);
   const [lastRemedyBatchId, setLastRemedyBatchId] = useState<string | null>(null);
+  const [undoneBatchId, setUndoneBatchId] = useState<string | null>(null);
   const [remedyStatus, setRemedyStatus] = useState("");
   const [remedyError, setRemedyError] = useState("");
 
@@ -95,7 +97,14 @@ export function FsrsAdvancedSchedulingPanel({
   }, [profile]);
 
   const drift = (profile?.hard_misuse_drift ?? null) as HardDriftInfo | null;
-  const showHardRemedy = Boolean(drift?.detected) || Boolean(lastRemedyBatchId);
+  const persistedUndoBatchId =
+    typeof drift?.latest_undoable_batch_id === "string" &&
+    drift.latest_undoable_batch_id &&
+    drift.latest_undoable_batch_id !== undoneBatchId
+      ? drift.latest_undoable_batch_id
+      : null;
+  const effectiveUndoBatchId = lastRemedyBatchId ?? persistedUndoBatchId;
+  const showHardRemedy = Boolean(drift?.detected) || Boolean(effectiveUndoBatchId);
 
   function toggleDayWeight(index: number) {
     setWeights(prev => {
@@ -224,6 +233,7 @@ export function FsrsAdvancedSchedulingPanel({
         setRemedyStatus(t("fsrsAdvanced.remedyPreviewResult", { events, cards }));
       } else {
         setRemedyPreview(null);
+        setUndoneBatchId(null);
         if (typeof res.batch_id === "string" && res.batch_id) {
           setLastRemedyBatchId(res.batch_id);
         }
@@ -242,12 +252,14 @@ export function FsrsAdvancedSchedulingPanel({
     setBusyAction("remedy-undo");
     setRemedyError("");
     try {
+      const targetBatchId = effectiveUndoBatchId;
       const res = await undoFsrsHardMisuse(
-        lastRemedyBatchId ? { batch_id: lastRemedyBatchId } : {},
+        targetBatchId ? { batch_id: targetBatchId } : {},
         workspaceId,
       );
       const restored = Number(res.restored_event_count ?? 0);
       if (res.ok) {
+        if (targetBatchId) setUndoneBatchId(targetBatchId);
         setLastRemedyBatchId(null);
         setRemedyPreview(null);
         setRemedyStatus(t("fsrsAdvanced.remedyUndoneResult", { count: restored }));
@@ -478,7 +490,9 @@ export function FsrsAdvancedSchedulingPanel({
             >
               <div className="font-semibold text-foreground">{t("fsrsAdvanced.remedyTitle")}</div>
               <p className="text-muted-foreground">
-                {(isZh ? drift?.reason_zh : drift?.reason_en) || t("fsrsAdvanced.remedyFallbackReason")}
+                {drift?.detected
+                  ? (isZh ? drift?.reason_zh : drift?.reason_en) || t("fsrsAdvanced.remedyFallbackReason")
+                  : t("fsrsAdvanced.remedyUndoAvailableHint")}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 {drift?.detected && (
@@ -503,15 +517,17 @@ export function FsrsAdvancedSchedulingPanel({
                     </button>
                   </>
                 )}
-                <button
-                  type="button"
-                  data-testid="fsrs-hard-remedy-undo-btn"
-                  disabled={busyAction !== null}
-                  onClick={() => void runHardRemedyUndo()}
-                  className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-background disabled:opacity-50"
-                >
-                  {t("fsrsAdvanced.remedyUndoBtn")}
-                </button>
+                {effectiveUndoBatchId && (
+                  <button
+                    type="button"
+                    data-testid="fsrs-hard-remedy-undo-btn"
+                    disabled={busyAction !== null}
+                    onClick={() => void runHardRemedyUndo()}
+                    className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-background disabled:opacity-50"
+                  >
+                    {t("fsrsAdvanced.remedyUndoBtn")}
+                  </button>
+                )}
                 {remedyStatus && (
                   <span data-testid="fsrs-hard-remedy-status" className="text-muted-foreground">
                     {remedyStatus}

@@ -13,7 +13,24 @@ export function useModelSetupAccess() {
   const owner = useRecoveryPrincipal();
   const auth = useSyncExternalStore(subscribe, cachedAuthStatusSnapshot, () => null);
   if (!owner || !auth) return null;
-  if (!auth.enabled) return owner === "single-user" ? {owner, admin: true} : null;
-  if (!auth.authenticated || owner !== "user:" + auth.user_id || auth.learning_policy) return null;
-  return {owner, admin: auth.role === "admin" || auth.is_admin === true};
+  if (!auth.enabled) {
+    if (!auth.authenticated || auth.learning_policy) return null;
+    const id = auth.user_id?.trim();
+    const expectedLocalOwner = id ? `local:${encodeURIComponent(id)}` : null;
+    const isLocalOwner =
+      owner === "single-user" ||
+      (expectedLocalOwner !== null && owner === expectedLocalOwner);
+    if (!isLocalOwner) return null;
+    return { owner, admin: auth.role === "admin" || auth.is_admin !== false };
+  }
+  const userId = auth.user_id?.trim();
+  if (
+    !auth.authenticated ||
+    !userId ||
+    (owner !== `user:${userId}` && owner !== `user:${encodeURIComponent(userId)}`) ||
+    auth.learning_policy
+  ) {
+    return null;
+  }
+  return { owner, admin: auth.role === "admin" || auth.is_admin === true };
 }

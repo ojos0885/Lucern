@@ -1224,36 +1224,103 @@ def _enforce_remedy_batch_acl(
                 raise PermissionError(f"Remedy batch {resolved_id} contains entries outside allowed scope.")
 
 
+def _latest_undoable_remedy_batch_id(
+    db_path: Path,
+    allowed_material_ids: set[str] | frozenset[str] | None,
+) -> str | None:
+    if not db_path.exists():
+        return None
+    from deeptutor.services.storage.sqlite_conn import open_sqlite
+
+    with open_sqlite(db_path, timeout=5.0, row_factory=sqlite3.Row) as conn:
+        has_batches = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_fsrs_remedy_batches'"
+        ).fetchone()
+        if not has_batches:
+            return None
+        rows = conn.execute(
+            "SELECT batch_id FROM practice_fsrs_remedy_batches WHERE undone_at IS NULL "
+            "ORDER BY created_at DESC, rowid DESC LIMIT 20"
+        ).fetchall()
+        if not rows:
+            return None
+        if allowed_material_ids is None:
+            for row in rows:
+                batch_id = str(row["batch_id"] or "").strip()
+                if batch_id:
+                    return batch_id
+            return None
+        has_nb = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
+        ).fetchone()
+        if not has_nb:
+            return None
+        for row in rows:
+            batch_id = str(row["batch_id"] or "").strip()
+            if not batch_id:
+                continue
+            items = conn.execute(
+                "SELECT DISTINCT entry_id FROM practice_fsrs_remedy_items WHERE batch_id = ? AND entry_id IS NOT NULL",
+                (batch_id,),
+            ).fetchall()
+            in_scope = True
+            for item in items:
+                nb_row = conn.execute(
+                    "SELECT material_id FROM notebook_entries WHERE id = ?",
+                    (int(item["entry_id"]),),
+                ).fetchone()
+                mat_id = str(nb_row["material_id"] or "").strip() if nb_row is not None else ""
+                if not mat_id or mat_id not in allowed_material_ids:
+                    in_scope = False
+                    break
+            if in_scope:
+                return batch_id
+        return None
+
+
+def _enrich_fsrs_profile(
+    profile: dict[str, Any],
+    db_path: Path,
+    allowed: set[str] | frozenset[str] | None,
+) -> dict[str, Any]:
+    from deeptutor.services.practice.fsrs_optimizer_local import detect_hard_misuse_drift
+    from deeptutor.services.practice.scheduler import get_easy_days_config
+
+    enriched = dict(profile)
+    try:
+        enriched["easy_days"] = get_easy_days_config()
+    except Exception:  # noqa: BLE001
+        enriched["easy_days"] = None
+    try:
+        drift = detect_hard_misuse_drift(db_path, allowed_material_ids=allowed)
+        if isinstance(drift, dict):
+            drift = dict(drift)
+            drift["latest_undoable_batch_id"] = _latest_undoable_remedy_batch_id(
+                db_path, allowed
+            )
+        enriched["hard_misuse_drift"] = drift
+    except Exception:  # noqa: BLE001
+        enriched["hard_misuse_drift"] = None
+    return enriched
+
+
 @router.get("/fsrs-profile", response_model=PersonalizedFsrsProfileResponse)
 async def get_fsrs_profile_endpoint():
     """Round 66 P1.1: Inspect local personalized FSRS optimizer state, Easy Days & Hard-misuse drift."""
     from pathlib import Path
 
     from deeptutor.multi_user.learning_access import assigned_reading_material_ids
-    from deeptutor.services.practice.fsrs_optimizer_local import (
-        detect_hard_misuse_drift,
-        get_personalized_fsrs_profile,
-    )
-    from deeptutor.services.practice.scheduler import get_easy_days_config
+    from deeptutor.services.practice.fsrs_optimizer_local import get_personalized_fsrs_profile
 
     db_path = Path(get_sqlite_session_store().db_path)
     allowed = assigned_reading_material_ids()
 
     def _load() -> dict[str, Any]:
-        profile = dict(
-            get_personalized_fsrs_profile(db_path, allowed_material_ids=allowed)
+        return _enrich_fsrs_profile(
+            get_personalized_fsrs_profile(db_path, allowed_material_ids=allowed),
+            db_path,
+            allowed,
         )
-        try:
-            profile["easy_days"] = get_easy_days_config()
-        except Exception:  # noqa: BLE001
-            profile["easy_days"] = None
-        try:
-            profile["hard_misuse_drift"] = detect_hard_misuse_drift(
-                db_path, allowed_material_ids=allowed
-            )
-        except Exception:  # noqa: BLE001
-            profile["hard_misuse_drift"] = None
-        return profile
 
     return await asyncio.to_thread(_load)
 
@@ -1267,12 +1334,16 @@ async def refit_fsrs_profile_endpoint():
     from deeptutor.services.practice.fsrs_optimizer_local import fit_personalized_fsrs_weights
 
     db_path = Path(get_sqlite_session_store().db_path)
-    return await asyncio.to_thread(
-        fit_personalized_fsrs_weights,
-        db_path,
-        force=True,
-        allowed_material_ids=assigned_reading_material_ids(),
-    )
+    allowed = assigned_reading_material_ids()
+
+    def _run() -> dict[str, Any]:
+        return _enrich_fsrs_profile(
+            fit_personalized_fsrs_weights(db_path, force=True, allowed_material_ids=allowed),
+            db_path,
+            allowed,
+        )
+
+    return await asyncio.to_thread(_run)
 
 
 @router.post("/fsrs-profile/reset", response_model=PersonalizedFsrsProfileResponse)
@@ -1284,11 +1355,16 @@ async def reset_fsrs_profile_endpoint():
     from deeptutor.services.practice.fsrs_optimizer_local import reset_personalized_fsrs_weights
 
     db_path = Path(get_sqlite_session_store().db_path)
-    return await asyncio.to_thread(
-        reset_personalized_fsrs_weights,
-        db_path,
-        allowed_material_ids=assigned_reading_material_ids(),
-    )
+    allowed = assigned_reading_material_ids()
+
+    def _run() -> dict[str, Any]:
+        return _enrich_fsrs_profile(
+            reset_personalized_fsrs_weights(db_path, allowed_material_ids=allowed),
+            db_path,
+            allowed,
+        )
+
+    return await asyncio.to_thread(_run)
 
 
 @router.post(
@@ -1303,6 +1379,7 @@ async def update_fsrs_easy_days_endpoint(payload: EasyDaysUpdateRequest):
     from deeptutor.multi_user.learning_access import assigned_reading_material_ids
     from deeptutor.services.practice.scheduler import (
         apply_easy_days_in_db,
+        preview_easy_days_config,
         save_easy_days_config,
     )
 
@@ -1312,9 +1389,16 @@ async def update_fsrs_easy_days_endpoint(payload: EasyDaysUpdateRequest):
     allowed = assigned_reading_material_ids()
 
     def _run() -> dict[str, Any]:
-        cfg = save_easy_days_config(
-            payload.weekday_weights,
-            specific_dates=payload.specific_dates,
+        cfg = (
+            preview_easy_days_config(
+                payload.weekday_weights,
+                specific_dates=payload.specific_dates,
+            )
+            if payload.dry_run
+            else save_easy_days_config(
+                payload.weekday_weights,
+                specific_dates=payload.specific_dates,
+            )
         )
         out: dict[str, Any] = {
             "ok": True,

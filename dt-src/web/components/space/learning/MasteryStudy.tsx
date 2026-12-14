@@ -54,6 +54,7 @@ import {
   type WeeklyPacingPlanResponse,
 } from "@/lib/learning-api";
 import { isImeComposing } from "@/lib/ime";
+import { isTopLayerOverlayActive } from "@/lib/practice-keyboard";
 import type { PracticeRef, PracticeSummary } from "@/lib/practice-api";
 import { EMPTY_REVIEW_SCOPE } from "@/features/review/model/review-scope";
 import {
@@ -624,6 +625,9 @@ export function MasteryStudy({
   }, [stepScaffoldSession]);
   const launchSeqRef = useRef(0);
   const launchAbortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const stageModeRef = useRef({ initialStage, sessionMode });
+  stageModeRef.current = { initialStage, sessionMode };
   const prevPathIdRef = useRef(pathId);
   const prevInitialKcIdRef = useRef(initialKcId);
 
@@ -657,7 +661,14 @@ export function MasteryStudy({
     setStepScaffoldLoading(false);
     setStepScaffoldError(null);
     setSelectedKcId(initialKcId ?? null);
-    if (pathChanged) {
+    const keepExistingSession = Boolean(
+      !pathChanged &&
+        initialKcId &&
+        stepScaffoldSessionRef.current &&
+        stepScaffoldSessionRef.current.path_id === pathId &&
+        stepScaffoldSessionRef.current.atlas_kc_id === initialKcId,
+    );
+    if (!keepExistingSession) {
       autoLaunchedDirectorRef.current = "";
       directorAutoLaunchInFlightRef.current = null;
     }
@@ -674,7 +685,9 @@ export function MasteryStudy({
     });
   }, [pathId, initialKcId]);
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       launchAbortRef.current?.abort();
     };
   }, []);
@@ -718,7 +731,7 @@ export function MasteryStudy({
       : "zh";
     void Promise.resolve()
       .then(() => {
-        if (!active || seq !== launchSeqRef.current) return null;
+        if (!active || !mountedRef.current || seq !== launchSeqRef.current) return null;
         started = true;
         autoLaunchedDirectorRef.current = launchKey;
         setStepScaffoldLoading(true);
@@ -734,7 +747,18 @@ export function MasteryStudy({
         );
       })
       .then((nextSession) => {
-        if (!active || seq !== launchSeqRef.current) return;
+        if (
+          !started ||
+          !mountedRef.current ||
+          seq !== launchSeqRef.current ||
+          stageModeRef.current.initialStage !== "practice" ||
+          stageModeRef.current.sessionMode !== "study"
+        ) {
+          if (autoLaunchedDirectorRef.current === launchKey) {
+            autoLaunchedDirectorRef.current = "";
+          }
+          return;
+        }
         if (!nextSession || !nextSession.session_id) {
           autoLaunchedDirectorRef.current = "";
           setStepScaffoldError(
@@ -748,7 +772,18 @@ export function MasteryStudy({
         setStepScaffoldSession(nextSession);
       })
       .catch((err) => {
-        if (!active || seq !== launchSeqRef.current) return;
+        if (
+          !started ||
+          !mountedRef.current ||
+          seq !== launchSeqRef.current ||
+          stageModeRef.current.initialStage !== "practice" ||
+          stageModeRef.current.sessionMode !== "study"
+        ) {
+          if (autoLaunchedDirectorRef.current === launchKey) {
+            autoLaunchedDirectorRef.current = "";
+          }
+          return;
+        }
         autoLaunchedDirectorRef.current = "";
         setStepScaffoldError(
           err instanceof Error
@@ -762,7 +797,7 @@ export function MasteryStudy({
         if (directorAutoLaunchInFlightRef.current === launchKey) {
           directorAutoLaunchInFlightRef.current = null;
         }
-        if (seq === launchSeqRef.current) {
+        if (mountedRef.current && seq === launchSeqRef.current) {
           setStepScaffoldLoading(false);
         }
       });
@@ -1074,6 +1109,7 @@ export function MasteryStudy({
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isImeComposing(event)) return;
+      if (isTopLayerOverlayActive(event.target)) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key !== "/") return;
       const target = event.target as HTMLElement | null;

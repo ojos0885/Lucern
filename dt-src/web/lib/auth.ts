@@ -172,8 +172,11 @@ export function fetchAuthStatus({ force = false } = {}): Promise<AuthStatus | nu
           previousVersion !== recoveryPrincipalVersion() &&
           previousPrincipal !== nextPrincipal;
         if (principalChanged) {
-          if (previousVersion === 0 && nextPrincipal === "single-user") {
-            // Cold-boot hydration to single-user keeps lucern.llm_options.v1::single-user intact
+          if (
+            previousVersion === 0 &&
+            (nextPrincipal === "single-user" || nextPrincipal?.startsWith("local:"))
+          ) {
+            // Cold-boot hydration to single-user/local keeps cached llm options intact
             // so cached /chat renders skip the startup skeleton without re-invalidating.
           } else if (previousVersion === 0 && nextPrincipal?.startsWith("user:")) {
             // Clear only any cold-start fallback in memory without wiping user:<id>'s persisted cache.

@@ -1065,6 +1065,31 @@ def get_easy_days_config(
     }
 
 
+def preview_easy_days_config(
+    weekday_weights: Sequence[float] | Mapping[int | str, float] | None = None,
+    *,
+    specific_dates: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Validate and merge Easy Days settings without persisting to disk (for ``dry_run=True``)."""
+    current = get_easy_days_config()
+    weights = (
+        normalize_easy_days_weights(weekday_weights)
+        if weekday_weights is not None
+        else tuple(current["weekday_weights"])
+    )
+    specific = (
+        _normalize_specific_dates(specific_dates)
+        if specific_dates is not None
+        else list(current["specific_dates"])
+    )
+    active = any(w < 1.0 - 1e-6 for w in weights) or bool(specific)
+    return {
+        "weekday_weights": weights,
+        "specific_dates": specific,
+        "active": active,
+    }
+
+
 def save_easy_days_config(
     weekday_weights: Sequence[float] | Mapping[int | str, float] | None = None,
     *,

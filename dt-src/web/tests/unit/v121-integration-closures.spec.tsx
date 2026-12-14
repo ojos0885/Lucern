@@ -7,6 +7,12 @@ import { StepBranchDrawer } from "@/components/learning/StepBranchDrawer";
 import { IntuitionHookMicroCard } from "@/components/learning/IntuitionHookMicroCard";
 import { SAMPLE_PACK_HOOK_PRESETS } from "@/lib/p1-hook-presets";
 import { StepScaffoldCard } from "@/components/space/learning/StepScaffoldCard";
+import {
+  detectEmbeddedScaffoldFromStep,
+  parseMatrixBlankTemplate,
+  serializeBlankScaffoldAnswer,
+  splitEmbeddedBlankChoices,
+} from "@/lib/embedded-math-blank";
 import { isTopLayerOverlayActive } from "@/lib/practice-keyboard";
 import type { StepScaffoldSessionResponse, StepSubmitResponse } from "@/lib/learning-api";
 
@@ -285,5 +291,165 @@ describe("v1.2.1 Cross-Branch Frontend Integration Closures", () => {
       expect(screen.getByTestId("step-scaffold-completed-banner")).toBeTruthy();
       expect(screen.getByTestId("step-exam-variants-slot")).toBeTruthy();
     });
+  });
+
+  it("detects embedded LaTeX matrix & single/multi-blank formula prompts and serializes cleanly without prose or CJK period leaks", () => {
+    // 1. Matrix blank prompt -> kind="matrix" with clean prompt, prefixLatex, and canonical LaTeX serialization
+    const matrixSpec = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "填写对角矩阵：$A = \\begin{bmatrix} {{m11}} & 0 \\\\ 0 & {{m22}} \\end{bmatrix}$。",
+        answer_type: "symbolic",
+        options: {
+          m11: "1 | 2 | 0",
+          m22: "2 | -1 | 3",
+        },
+      },
+      "zh",
+    );
+    expect(matrixSpec?.kind).toBe("matrix");
+    if (matrixSpec?.kind === "matrix") {
+      expect(matrixSpec.bracket).toBe("bmatrix");
+      expect(matrixSpec.prefixLatex).toBe("A =");
+      expect(matrixSpec.prompt).toBe("填写对角矩阵：");
+      expect(matrixSpec.rows).toHaveLength(2);
+      expect(
+        serializeBlankScaffoldAnswer(matrixSpec, { m11: "1", m22: "2" }),
+      ).toBe("A = \\begin{bmatrix}1 & 0 \\\\ 0 & 2\\end{bmatrix}");
+    }
+
+    // 2. Single-blank formula prompt -> detects and strips leading prose on serialize
+    const singleFormula = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "求条件概率：$P(B|A) = {{ans}}$",
+        answer_type: "symbolic",
+        options: { ans: "1/3 | 1/2 | 2/3" },
+      },
+      "zh",
+    );
+    expect(singleFormula?.kind).toBe("formula");
+    expect(serializeBlankScaffoldAnswer(singleFormula, { ans: "1/3" })).toBe(
+      "P(B|A) = 1/3",
+    );
+
+    // 3. Multi-blank formula prompt with earlier math + Chinese punctuation `。` keeps `。` as text and strips it on serialize
+    const multiFormula = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "已知 $P(A)=0.6, P(AB)=0.2$，写出最简分数 $P(B|A) = {{num}} / {{den}}$。",
+        answer_type: "symbolic",
+        options: { num: "1 | 2", den: "3 | 4" },
+      },
+      "zh",
+    );
+    expect(multiFormula?.kind).toBe("formula");
+    if (multiFormula?.kind === "formula") {
+      const lastSeg = multiFormula.segments[multiFormula.segments.length - 1];
+      expect(lastSeg).toEqual({ type: "text", text: "。" });
+    }
+    expect(
+      serializeBlankScaffoldAnswer(multiFormula, { num: "1", den: "3" }),
+    ).toBe("P(B|A) = 1 / 3");
+
+    // 4. Choice step with {{...}} never hijacks choice radio UI
+    expect(
+      detectEmbeddedScaffoldFromStep(
+        {
+          prompt_zh: "选择 {{A}}",
+          answer_type: "choice",
+          options: { A: "1 | 2" },
+        },
+        "zh",
+      ),
+    ).toBeNull();
+
+    // 5. Matrix template with mixed token inside one cell safely returns null from parseMatrixBlankTemplate
+    expect(
+      parseMatrixBlankTemplate(
+        "$\\begin{bmatrix} {{a}} + 1 & 0 \\\\ 0 & {{b}} \\end{bmatrix}$",
+        {
+          a: { options: [{ value: "1" }, { value: "2" }] },
+          b: { options: [{ value: "3" }, { value: "4" }] },
+        },
+      ),
+    ).toBeNull();
+
+    // 6. Trailing English/CJK prose & conditions are stripped from serialized formula answers, while SI units stay
+    const trailingEn = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "Find $\\det(A - {{ b1 }} I) = {{ b2 }}$ now.",
+        answer_type: "symbolic",
+        options: { b1: "2 | 3", b2: "5 | 0" },
+      },
+      "zh",
+    );
+    expect(serializeBlankScaffoldAnswer(trailingEn, { b1: "2", b2: "5" })).toBe(
+      "\\det(A - 2 I) = 5",
+    );
+
+    const trailingCjkClause = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "求条件概率：$P(B|A) = {{ans}}$，请写出最简分数。",
+        answer_type: "symbolic",
+        options: { ans: "1/3 | 1/2" },
+      },
+      "zh",
+    );
+    expect(serializeBlankScaffoldAnswer(trailingCjkClause, { ans: "1/3" })).toBe(
+      "P(B|A) = 1/3",
+    );
+
+    const trailingMathCond = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "求 $x = {{a}} + {{b}}$，其中 $a < b$。",
+        answer_type: "symbolic",
+        options: { a: "1 | 2", b: "2 | 3" },
+      },
+      "zh",
+    );
+    expect(serializeBlankScaffoldAnswer(trailingMathCond, { a: "1", b: "2" })).toBe(
+      "x = 1 + 2",
+    );
+
+    const trailingUnit = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh: "Speed: ${{v}}$ m/s",
+        answer_type: "symbolic",
+        options: { v: "10 | 20" },
+      },
+      "zh",
+    );
+    expect(serializeBlankScaffoldAnswer(trailingUnit, { v: "10" })).toBe("10 m/s");
+
+    // 7. Pipe options preserve P(B|A), |x|, and set-builder braces
+    expect(splitEmbeddedBlankChoices("P(B|A) | P(A|B) | P(B)")).toEqual([
+      "P(B|A)",
+      "P(A|B)",
+      "P(B)",
+    ]);
+    expect(splitEmbeddedBlankChoices("|x| | -|x| | x")).toEqual([
+      "|x|",
+      "-|x|",
+      "x",
+    ]);
+    expect(splitEmbeddedBlankChoices("\\{x | x > 0\\} | \\{x | x < 0\\}")).toEqual([
+      "\\{x | x > 0\\}",
+      "\\{x | x < 0\\}",
+    ]);
+
+    // 8. Matrix parser preserves trailing constraint text and strips LaTeX \\[4pt] row spacing
+    const matWithCond = detectEmbeddedScaffoldFromStep(
+      {
+        prompt_zh:
+          "填写对角矩阵：$A = \\begin{bmatrix} {{m11}} & 0 \\\\[4pt] 0 & {{m22}} \\end{bmatrix}$，其中主对角元按升序排列（$\\lambda_1 < \\lambda_2$）。",
+        answer_type: "symbolic",
+        options: { m11: "1 | 2", m22: "2 | 1" },
+      },
+      "zh",
+    );
+    expect(matWithCond?.kind).toBe("matrix");
+    if (matWithCond?.kind === "matrix") {
+      expect(matWithCond.prompt).toContain("其中主对角元按升序排列");
+      expect(matWithCond.prompt).toContain("$\\lambda_1 < \\lambda_2$");
+      expect(matWithCond.rows[1][0]).toEqual({ type: "fixed", latex: "0" });
+    }
   });
 });

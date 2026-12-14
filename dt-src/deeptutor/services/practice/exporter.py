@@ -358,9 +358,9 @@ def _extract_inline_images_to_bundle(
 
 _HOST_PATH_SCRUB_RE = re.compile(
     r"(?i)"
-    r"(?:file:///[A-Za-z]:[^\s\"'<>|)\]]+)"
-    r"|(?:(?<![A-Za-z0-9_:/\\])[A-Za-z]:[\\/](?:Users|Documents and Settings|AppData|ProgramData|Windows)[\\/][^\s\"'<>|)\]]+)"
-    r"|(?:(?<![A-Za-z0-9_:/\\])/(?:Users|home)/[^/\s\"'<>|)\]]+(?:/[^\s\"'<>|)\]]+)*)"
+    r"(?:file://(?:localhost)?/(?:[A-Za-z]:|(?:Users|home)/)[^\s\"'<>|)\]]+)"
+    r"|(?:(?<![A-Za-z0-9_/\\])(?:(?:\\{2,4}|/{2})\?(?:\\{1,2}|/))?[A-Za-z]:(?:\\{1,2}|/)(?:Users|Documents and Settings|AppData|ProgramData|Windows)(?:\\{1,2}|/)[^\s\"'<>|)\]]+)"
+    r"|(?:(?<![A-Za-z0-9_/\\])/(?:Users|home)/[^/\s\"'<>|)\]]+(?:/[^\s\"'<>|)\]]+)*)"
 )
 _INLINE_DATA_IMAGE_URI_RE = re.compile(
     r"data:image/[A-Za-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]{16,}",
@@ -984,6 +984,16 @@ def _stable_int_id(seed: str, bits: int = 46) -> int:
     return max(1_000_000, val)
 
 
+def _clean_choice_options(raw_opts: Any) -> dict[str, str]:
+    if not isinstance(raw_opts, dict):
+        return {}
+    return {
+        str(k): str(v)
+        for k, v in raw_opts.items()
+        if str(k) not in _OCCLUSION_OPTION_KEYS and isinstance(v, str)
+    }
+
+
 def _extract_row_occlusion(item: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, str]]:
     """Return normalized occlusion payload (if any) and sanitized choice options."""
     raw_opts = item.get("options") or {}
@@ -1003,7 +1013,9 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
     """Build a valid Anki 2.1+ ``.apkg`` zip bundle with lossless offline media & image occlusion."""
     from deeptutor.notes.anki_export import encode_practice_metadata, practice_deck_path
 
-    deck_name = "::".join(practice_deck_path(deck_name or "Lucern · Spaced Review"))
+    deck_name = "::".join(
+        practice_deck_path(_scrub_export_privacy_paths(deck_name or "Lucern · Spaced Review"))
+    )
     now_sec = int(time.time())
     deck_id = _stable_int_id(f"tarn-deck:{deck_name}")
     model_id = _stable_int_id("tarn-note-model-v1")
@@ -1092,7 +1104,12 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
     }
     card_decks = []
     for row in rows:
-        path = practice_deck_path(row.get("deck_path", row.get("deck_name", deck_name)))
+        raw_deck_val = row.get("deck_path", row.get("deck_name", deck_name))
+        if isinstance(raw_deck_val, (list, tuple)):
+            raw_deck_val = [_scrub_export_privacy_paths(seg) for seg in raw_deck_val]
+        else:
+            raw_deck_val = _scrub_export_privacy_paths(raw_deck_val)
+        path = practice_deck_path(raw_deck_val)
         name = "::".join(path)
         did = _stable_int_id(f"tarn-deck:{name}")
         decks[str(did)] = {**decks[str(deck_id)], "id": did, "name": name}
@@ -1152,9 +1169,11 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             note_id = now_sec * 1000 + seq * 2
             card_id = note_id + 1
             csum = int(hashlib.sha1(front_html.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16)
+            safe_sfld = _scrub_export_privacy_paths(sfld)[:64]
+            safe_tags = _scrub_export_privacy_paths(tag_str)
             conn.execute(
                 "INSERT INTO notes VALUES (?, ?, ?, ?, -1, ?, ?, ?, ?, 0, '')",
-                (note_id, guid, note_mid, now_sec, tag_str, flds, sfld[:64], csum),
+                (note_id, guid, note_mid, now_sec, safe_tags, flds, safe_sfld, csum),
             )
             conn.execute(
                 "INSERT INTO cards VALUES (?, ?, ?, 0, ?, -1, 0, 0, ?, 0, 0, 0, ?, 0, 0, 0, 0, '')",
@@ -1177,7 +1196,12 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             )
             clean_citation = _scrub_export_privacy_paths(item.get("citation") or "")
             src_html = html.escape(clean_citation) if clean_citation else ""
-            clean_tag = re.sub(r"\s+", "_", item.get("kc_tag") or "") if item.get("kc_tag") else "Lucern"
+            clean_kc_tag = _scrub_export_privacy_paths(item.get("kc_tag") or "").strip()
+            clean_tag = re.sub(r"\s+", "_", clean_kc_tag) if clean_kc_tag else "Lucern"
+            clean_source = _scrub_export_privacy_paths(item.get("source") or "")
+            clean_origin_ref = _scrub_export_privacy_paths(item.get("origin_ref") or "")
+            clean_mat_title = _scrub_export_privacy_paths(item.get("material_title") or "")
+            clean_sec_title = _scrub_export_privacy_paths(item.get("section_title") or "")
             lapses = int(item.get("lapses") or 0)
 
             if occ is not None:
@@ -1227,14 +1251,20 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                         continue
 
                     card_sync_key = f"{sync_key}_b{box_ord}" if multi_fanout else sync_key
+                    safe_base_q = meta_q or _scrub_export_privacy_paths(item.get("question") or "")
                     card_q = (
-                        f"{meta_q} (#{box_ord}/{len(card_targets)})"
+                        f"{safe_base_q or 'Image Occlusion'} (#{box_ord}/{len(card_targets)})"
                         if multi_fanout
-                        else (meta_q or item.get("question") or "Image Occlusion")
+                        else (safe_base_q or "Image Occlusion")
                     )
                     ans_html, meta_ans = _render_card_html_with_media(ans_label, media_bundle)
                     meta_item = {
                         **item,
+                        "kc_tag": clean_kc_tag,
+                        "source": clean_source,
+                        "origin_ref": clean_origin_ref,
+                        "material_title": clean_mat_title,
+                        "section_title": clean_sec_title,
                         "citation": clean_citation,
                         "question_type": "image_occlusion",
                         "question": card_q[:20_000],
@@ -1286,7 +1316,7 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                 opt_lines = []
                 for k, v in sorted(clean_opts.items()):
                     opt_html, meta_opt_v = _render_card_html_with_media(v, media_bundle)
-                    meta_opts[k] = (meta_opt_v or v)[:20_000]
+                    meta_opts[k] = meta_opt_v[:20_000]
                     opt_lines.append(f"<div><strong>{html.escape(k)}.</strong> {opt_html}</div>")
                 front_parts.append(f"<div class='tarn-opts'>{''.join(opt_lines)}</div>")
             front_html = "".join(front_parts)
@@ -1313,7 +1343,10 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
                 ext = _ALLOWED_IMAGE_MIME_TO_EXT[mime]
                 fname = media_bundle.add(raw_img, ext, prefix="lucern_ans")
                 if fname is not None:
-                    alt = html.escape(str(img_rec.get("filename") or "Answer image"), quote=True)
+                    alt = html.escape(
+                        _scrub_export_privacy_paths(str(img_rec.get("filename") or "Answer image")),
+                        quote=True,
+                    )
                     packed_ans_imgs.append(
                         f'<img src="{html.escape(fname, quote=True)}" alt="{alt}">'
                     )
@@ -1323,6 +1356,11 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
 
             meta_item = {
                 **item,
+                "kc_tag": clean_kc_tag,
+                "source": clean_source,
+                "origin_ref": clean_origin_ref,
+                "material_title": clean_mat_title,
+                "section_title": clean_sec_title,
                 "citation": clean_citation,
                 "question": (meta_q or _scrub_export_privacy_paths(item["question"]))[:20_000],
                 "options": meta_opts,
@@ -1367,9 +1405,10 @@ def build_markdown_export(rows: list[dict[str, Any]], *, title: str = "Lucern �
     lines = [f"# {_clean_text(title)}", ""]
     for idx, item in enumerate(rows, 1):
         lines.append(f"## {idx}. {_clean_text(item['question'])}")
-        if item["options"]:
+        choice_opts = _clean_choice_options(item.get("options"))
+        if choice_opts:
             lines.append("")
-            for k, v in sorted(item["options"].items()):
+            for k, v in sorted(choice_opts.items()):
                 lines.append(f"- **{k}.** {_clean_text(v)}")
         lines.append("")
         clean_cite = _clean_text(item.get("citation"))
@@ -1402,7 +1441,8 @@ def build_csv_export(rows: list[dict[str, Any]]) -> str:
     writer = csv.writer(buf)
     writer.writerow(["id", "question", "options", "correct_answer", "explanation", "kc_tag", "source"])
     for item in rows:
-        opts_str = " | ".join(f"{k}. {_clean_text(v)}" for k, v in sorted(item["options"].items()))
+        choice_opts = _clean_choice_options(item.get("options"))
+        opts_str = " | ".join(f"{k}. {_clean_text(v)}" for k, v in sorted(choice_opts.items()))
         writer.writerow(
             [
                 _neutralize_csv_cell(item["id"]),
@@ -1464,28 +1504,32 @@ def push_to_anki_connect(
             raise RuntimeError(str(payload["error"]))
         return payload.get("result")
 
-    _rpc("createDeck", {"deck": deck_name})
+    clean_deck_name = _scrub_export_privacy_paths(deck_name)
+    _rpc("createDeck", {"deck": clean_deck_name})
     notes = []
     for item in rows:
-        front = _html_card_text(item["question"])
-        if item["options"]:
+        front = _html_card_text(_scrub_export_privacy_paths(item["question"]))
+        choice_opts = _clean_choice_options(item.get("options"))
+        if choice_opts:
             opts = "".join(
-                f"<div><strong>{html.escape(k)}.</strong> {_html_card_text(v)}</div>"
-                for k, v in sorted(item["options"].items())
+                f"<div><strong>{html.escape(k)}.</strong> {_html_card_text(_scrub_export_privacy_paths(v))}</div>"
+                for k, v in sorted(choice_opts.items())
             )
             front = f"{front}<div style='margin-top:8px'>{opts}</div>"
-        back = _html_card_text(item["correct_answer"] or "—")
+        back = _html_card_text(_scrub_export_privacy_paths(item["correct_answer"] or "—"))
         if item["explanation"]:
-            back = f"<strong>{back}</strong><br><br>{_html_card_text(item['explanation'])}"
-        if item["citation"]:
-            back = f"{back}<br><small>{html.escape(item['citation'])}</small>"
+            back = f"<strong>{back}</strong><br><br>{_html_card_text(_scrub_export_privacy_paths(item['explanation']))}"
+        clean_cite = _scrub_export_privacy_paths(item.get("citation") or "")
+        if clean_cite:
+            back = f"{back}<br><small>{html.escape(clean_cite)}</small>"
         sync_key = str(item.get("sync_key") or entry_sync_key(item))
         tags = ["Lucern", f"lucern::sk_{sync_key}"]
-        if item["kc_tag"]:
-            tags.append(re.sub(r"\s+", "_", item["kc_tag"]))
+        clean_kc = _scrub_export_privacy_paths(item.get("kc_tag") or "").strip()
+        if clean_kc:
+            tags.append(re.sub(r"\s+", "_", clean_kc))
         notes.append(
             {
-                "deckName": deck_name,
+                "deckName": clean_deck_name,
                 "modelName": "Basic",
                 "fields": {"Front": front, "Back": back},
                 "options": {"allowDuplicate": False},
@@ -1526,12 +1570,14 @@ def build_blank_self_test_markdown(
         "",
     ]
     for idx, item in enumerate(rows, 1):
-        cite = f" *({item['citation']})*" if item.get("citation") else ""
-        lines.append(f"### {idx}. {item['question']}{cite}")
-        if item.get("options"):
+        clean_cite = _scrub_export_privacy_paths(item.get("citation") or "")
+        cite = f" *({clean_cite})*" if clean_cite else ""
+        lines.append(f"### {idx}. {_scrub_export_privacy_paths(item['question'])}{cite}")
+        choice_opts = _clean_choice_options(item.get("options"))
+        if choice_opts:
             lines.append("")
-            for k, v in sorted(item["options"].items()):
-                lines.append(f"- [ ] **{k}.** {v}")
+            for k, v in sorted(choice_opts.items()):
+                lines.append(f"- [ ] **{k}.** {_scrub_export_privacy_paths(v)}")
         lines.extend(
             [
                 "",
@@ -1553,8 +1599,8 @@ def build_blank_self_test_markdown(
         ]
     )
     for idx, item in enumerate(rows, 1):
-        ans = item.get("correct_answer") or "—"
-        exp = item.get("explanation") or ""
+        ans = _scrub_export_privacy_paths(item.get("correct_answer") or "") or "—"
+        exp = _scrub_export_privacy_paths(item.get("explanation") or "")
         lines.append(f"- **Q{idx}**: {ans}")
         if exp:
             lines.append(f"  - {exp}")
@@ -1618,33 +1664,37 @@ def build_blank_self_test_html(
         issues: set[str] = set()
         eid = int(item.get("id") or 0)
         opts_html = ""
-        if item.get("options"):
+        choice_opts = _clean_choice_options(item.get("options"))
+        if choice_opts:
             opt_items = "".join(
-                f"<li><strong>{html.escape(k)}.</strong> {printable_math(v, failures=issues)}</li>"
-                for k, v in sorted(item["options"].items())
+                f"<li><strong>{html.escape(k)}.</strong> {printable_math(_scrub_export_privacy_paths(v), failures=issues)}</li>"
+                for k, v in sorted(choice_opts.items())
             )
             opts_html = f"<ul class='opts'>{opt_items}</ul>"
-        cite_html = f"<span class='cite'>{html.escape(item['citation'])}</span>" if item.get("citation") else ""
+        clean_cite = _scrub_export_privacy_paths(item.get("citation") or "")
+        cite_html = f"<span class='cite'>{html.escape(clean_cite)}</span>" if clean_cite else ""
         scratch_lines = (
             "<div class='scratch'></div>"
-            if item.get("options")
+            if choice_opts
             else "<div class='scratch'></div><div class='scratch'></div><div class='scratch'></div>"
         )
         id_badge = f" <span class='q-id'>#{eid}</span>" if eid > 0 else ""
         anchor_tag = f"<span class='q-anchor' data-q-index='{idx}' data-entry-id='{eid}'>[#Q{idx}]</span>{id_badge}"
         q_blocks.append(
             f"<article class='q-card' data-entry-id='{eid}'>"
-            f"<div class='q-head'>{anchor_tag} <strong>Q{idx}.</strong> {printable_math(item['question'], failures=issues)} {cite_html}</div>"
+            f"<div class='q-head'>{anchor_tag} <strong>Q{idx}.</strong> {printable_math(_scrub_export_privacy_paths(item['question']), failures=issues)} {cite_html}</div>"
             f"{opts_html}<div class='answer-box'>{scratch_lines}</div>"
             f"</article>"
         )
+        clean_exp = _scrub_export_privacy_paths(item.get("explanation") or "")
         exp_html = (
-            f"<div class='exp'>{printable_math(item['explanation'], failures=issues)}</div>"
-            if item.get("explanation")
+            f"<div class='exp'>{printable_math(clean_exp, failures=issues)}</div>"
+            if clean_exp
             else ""
         )
+        clean_ans = _scrub_export_privacy_paths(item.get("correct_answer") or "") or "—"
         a_blocks.append(
-            f"<div class='a-row'><strong>Q{idx}:</strong> {printable_math(item.get('correct_answer') or '—', failures=issues)}{exp_html}</div>"
+            f"<div class='a-row'><strong>Q{idx}:</strong> {printable_math(clean_ans, failures=issues)}{exp_html}</div>"
         )
         if issues:
             failures[idx] = issues

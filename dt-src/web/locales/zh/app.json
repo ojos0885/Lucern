@@ -7631,6 +7631,7 @@
   "fsrsAdvanced.remedyNothingToUndo": "当前没有可撤销的 Hard 误用修复批次。",
   "fsrsAdvanced.remedyPreviewResult": "预览：将重标定 {{events}} 条 Hard 记录（涉及 {{cards}} 张卡片）。",
   "fsrsAdvanced.remedyTitle": "Hard 误用漂移可逆修复",
+  "fsrsAdvanced.remedyUndoAvailableHint": "已应用可逆的 Hard 误用修复，可随时一键无损恢复原始评分。",
   "fsrsAdvanced.remedyUndoBtn": "一键撤销修复",
   "fsrsAdvanced.remedyUndoneResult": "已无损恢复 {{count}} 条原始复习评分。",
   "fsrsAdvanced.spreadDaysLabel": "分散天数",

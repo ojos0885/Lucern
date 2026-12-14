@@ -581,6 +581,24 @@ export function ReviewSubjectDiagnosisPanel({
             ))}
           </div>
         )}
+
+        <details
+          className="rounded-[var(--dt-radius-lg)] border border-border/70 bg-[var(--card)]"
+          onToggle={(event) => setInsightsOpen(event.currentTarget.open)}
+        >
+          <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium text-[var(--foreground)]">
+            {t("Practice analytics")}
+          </summary>
+          <div className="border-t border-border/60 p-4">
+            {insightsOpen ? (
+              <PracticeInsights
+                courseId=""
+                revision={0}
+                workspaceId={workspaceId}
+              />
+            ) : null}
+          </div>
+        </details>
       </section>
     );
   }

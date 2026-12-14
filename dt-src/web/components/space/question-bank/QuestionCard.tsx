@@ -31,6 +31,7 @@ import { optionIsAnswer, questionResult, questionResultBadge } from "@/lib/quest
 import { bookRoute, masterySessionRoute } from "@/lib/learning-routes";
 import CategoryMenu from "./CategoryMenu";
 import { practiceMarkdown } from "@/lib/practice-content";
+import { filterChoiceOptionEntries } from "@/lib/practice-source-clean";
 import Tooltip from "@/shared/ui/Tooltip";
 import type { PracticeEvidence } from "@/lib/practice-api";
 
@@ -204,8 +205,8 @@ export default function QuestionCard({
     entry.knowledge_point_id ||
     ""
   ).trim();
-  const options = entry.options || {};
-  const hasOptions = Object.keys(options).length > 0;
+  const optionEntries = filterChoiceOptionEntries(entry.options as Record<string, unknown> | undefined);
+  const hasOptions = optionEntries.length > 0;
   const isCode = entry.question_type === "coding";
   const filed = entry.categories || [];
   const result = questionResult(entry);
@@ -527,7 +528,7 @@ export default function QuestionCard({
       <div className="mt-3 space-y-2" style={{ paddingLeft: "1.625rem" }}>
         {hasOptions && (
           <div className="space-y-1">
-            {Object.entries(options).map(([key, text]) => {
+            {optionEntries.map(([key, text]) => {
               const isUserAnswer =
                 answersVisible && optionIsAnswer(key, text, entry.user_answer || "");
               const isCorrectAnswer =

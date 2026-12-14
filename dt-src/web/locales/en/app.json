@@ -7631,6 +7631,7 @@
   "fsrsAdvanced.remedyNothingToUndo": "No active Hard-misuse remedy batch to undo.",
   "fsrsAdvanced.remedyPreviewResult": "Preview: {{events}} Hard reviews across {{cards}} cards would be relabeled.",
   "fsrsAdvanced.remedyTitle": "Hard-Misuse Drift Remedy",
+  "fsrsAdvanced.remedyUndoAvailableHint": "A reversible Hard-misuse remedy is active. You can restore the original ratings at any time.",
   "fsrsAdvanced.remedyUndoBtn": "Undo remedy",
   "fsrsAdvanced.remedyUndoneResult": "Restored {{count}} original review ratings.",
   "fsrsAdvanced.spreadDaysLabel": "Spread days",

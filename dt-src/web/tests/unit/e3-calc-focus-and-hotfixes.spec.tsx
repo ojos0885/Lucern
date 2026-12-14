@@ -341,6 +341,131 @@ describe("E3 T3: P0 Director Fix, P1 Kit Labels, Calc-300 UI & Silent Focus Trac
     expect(mocks.startStepScaffoldSession).toHaveBeenCalledTimes(3);
   });
 
+  it("1b) Live P0 regression: MasteryStudy direct-link stage=practice keeps in-flight auto-launch response across dependency churn during hydration", async () => {
+    let resolveInFlight!: (v: StepScaffoldSessionResponse) => void;
+    const pendingInFlight = new Promise<StepScaffoldSessionResponse>((r) => {
+      resolveInFlight = r;
+    });
+    mocks.startStepScaffoldSession.mockReturnValueOnce(pendingInFlight);
+
+    const { rerender } = render(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t05.s2"
+        initialStage="practice"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mocks.startStepScaffoldSession).toHaveBeenCalledTimes(1);
+    });
+
+    // Simulate effect dependency churn (e.g. directorSessionId / hydration update) while HTTP request is in flight
+    rerender(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t05.s2"
+        initialStage="practice"
+        directorSessionId=""
+      />,
+    );
+
+    await act(async () => {
+      resolveInFlight(makeStepSession());
+      await Promise.resolve();
+    });
+
+    expect(await screen.findByTestId("step-scaffold-card")).toBeInTheDocument();
+    expect(mocks.startStepScaffoldSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("1c) Live P0 regression: MasteryStudy re-launches same KC after switching KC/stage and drops stale in-flight launch on stage leave", async () => {
+    mocks.startStepScaffoldSession
+      .mockResolvedValueOnce({ ...makeStepSession(), session_id: "sess_kc_a_1", atlas_kc_id: "u_calc.u01.t05.s2" })
+      .mockResolvedValueOnce({ ...makeStepSession(), session_id: "sess_kc_a_2", atlas_kc_id: "u_calc.u01.t05.s2" });
+
+    const { rerender } = render(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t05.s2"
+        initialStage="practice"
+      />,
+    );
+
+    expect(await screen.findByTestId("step-scaffold-card")).toBeInTheDocument();
+    expect(mocks.startStepScaffoldSession).toHaveBeenCalledTimes(1);
+
+    // Navigate on the same path to another KC in learn stage, then back to kc_A in practice stage
+    rerender(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t09.s1"
+        initialStage="learn"
+      />,
+    );
+    rerender(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t05.s2"
+        initialStage="practice"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mocks.startStepScaffoldSession).toHaveBeenCalledTimes(2);
+    });
+    expect(await screen.findByTestId("step-scaffold-card")).toBeInTheDocument();
+
+    // Switching stage from practice -> learn while a launch is in-flight must drop the stale session
+    cleanup();
+    mocks.startStepScaffoldSession.mockReset();
+    let resolveStale!: (v: StepScaffoldSessionResponse) => void;
+    const stalePending = new Promise<StepScaffoldSessionResponse>((r) => {
+      resolveStale = r;
+    });
+    mocks.startStepScaffoldSession
+      .mockReturnValueOnce(stalePending)
+      .mockResolvedValueOnce({ ...makeStepSession(), session_id: "sess_fresh_after_learn", atlas_kc_id: "u_calc.u01.t05.s2" });
+
+    const { rerender: rerender2 } = render(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t05.s2"
+        initialStage="practice"
+      />,
+    );
+    await waitFor(() => {
+      expect(mocks.startStepScaffoldSession).toHaveBeenCalledTimes(1);
+    });
+
+    // Leave practice stage before stale request resolves
+    rerender2(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t05.s2"
+        initialStage="learn"
+      />,
+    );
+    await act(async () => {
+      resolveStale({ ...makeStepSession(), session_id: "sess_stale_should_drop", atlas_kc_id: "u_calc.u01.t05.s2" });
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId("step-scaffold-card")).not.toBeInTheDocument();
+
+    // Returning to practice stage must cleanly re-launch instead of staying locked
+    rerender2(
+      <MasteryStudy
+        pathId="path_e3_calc"
+        initialKcId="u_calc.u01.t05.s2"
+        initialStage="practice"
+      />,
+    );
+    await waitFor(() => {
+      expect(mocks.startStepScaffoldSession).toHaveBeenCalledTimes(2);
+    });
+    expect(await screen.findByTestId("step-scaffold-card")).toBeInTheDocument();
+  });
+
   it("2) Live P1: placeLabels penalizes self-point collision and keeps axis point labels clear of dots and x-axis", () => {
     const xAxisY = 200;
     const placed = placeLabels(

@@ -24,6 +24,7 @@ import {
   previewPracticeImport,
   type ImportPreview,
 } from "@/lib/practice-api";
+import { filterChoiceOptionEntries } from "@/lib/practice-source-clean";
 
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -609,20 +610,25 @@ export function PracticeImport({
                             <div className="text-sm leading-relaxed text-foreground">
                               <MarkdownRenderer content={displayQuestion} />
                             </div>
-                            {Object.keys(item.options || {}).length > 0 && (
-                              <div className="grid grid-cols-1 gap-1 text-xs text-muted-foreground sm:grid-cols-2">
-                                {Object.entries(item.options).map(([k, v]) => (
-                                  <div key={k} className="flex items-baseline gap-1 min-w-0">
-                                    <span className="shrink-0 font-semibold text-foreground">{k}.</span>
-                                    <MarkdownRenderer
-                                      variant="compact"
-                                      className="min-w-0 truncate [&_p]:inline"
-                                      content={v}
-                                    />
-                                  </div>
-                                ))}
-                              </div>
-                            )}
+                            {(() => {
+                              const choiceEntries = filterChoiceOptionEntries(
+                                item.options as Record<string, unknown> | undefined,
+                              );
+                              return choiceEntries.length > 0 ? (
+                                <div className="grid grid-cols-1 gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+                                  {choiceEntries.map(([k, v]) => (
+                                    <div key={k} className="flex items-baseline gap-1 min-w-0">
+                                      <span className="shrink-0 font-semibold text-foreground">{k}.</span>
+                                      <MarkdownRenderer
+                                        variant="compact"
+                                        className="min-w-0 truncate [&_p]:inline"
+                                        content={v}
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : null;
+                            })()}
                             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                               <span className="inline-flex flex-wrap items-baseline gap-1">
                                 <span>{t("Correct answer")}:</span>

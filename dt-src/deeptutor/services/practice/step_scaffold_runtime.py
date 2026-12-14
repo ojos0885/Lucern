@@ -709,7 +709,9 @@ def _parse_matrix_entries(raw: str) -> tuple[str, list[list[str]]] | None:
         body = m.group("body").strip()
         if not body:
             return None
-        row_chunks = [r.strip() for r in re.split(r"\\\\+", body) if r.strip()]
+        row_chunks = [
+            r.strip() for r in re.split(r"\\\\(?:\s*\[[^\]]*\])?", body) if r.strip()
+        ]
         if not row_chunks:
             return None
         rows: list[list[str]] = []
@@ -917,9 +919,35 @@ def _grade_step_answer(
                 grading_tier="sympy_matrix",
             )
 
-        # Embedded formula-blank serializer may emit `A = 1/3` or `P(B|A) = 1/3`
-        # when the step's expected answer is bare RHS (`1/3`) and answer_type != "equation".
-        if answer_type != "equation" and "=" in str(user_answer or "") and "=" not in str(expected_answer or ""):
+        # Embedded formula-blank serializer may emit `A = 1/3` or `P(B|A) = 1/3`.
+        # Unwrap matching safe LHS labels (e.g. `P(B|A) = 1/3` vs `P(B|A) = \frac{1}{3}`)
+        # or a single safe LHS label when expected_answer is bare RHS (`1/3`).
+        if "=" in str(user_answer or "") and "=" in str(expected_answer or ""):
+            exp_lhs, exp_rhs = _split_safe_formula_prefix(expected_answer)
+            ans_lhs, ans_rhs = _split_safe_formula_prefix(user_answer)
+            if (
+                exp_lhs
+                and ans_lhs
+                and _fold(exp_lhs, preserve_case=True) == _fold(ans_lhs, preserve_case=True)
+            ):
+                expected_answer = exp_rhs
+                user_answer = ans_rhs
+                if clean_dmap:
+                    extra_dmap: dict[str, str] = {}
+                    for dk, dv in clean_dmap.items():
+                        d_lhs, d_rhs = _split_safe_formula_prefix(dk)
+                        if (
+                            d_lhs
+                            and d_rhs
+                            and _fold(d_lhs, preserve_case=True) == _fold(exp_lhs, preserve_case=True)
+                            and d_rhs not in clean_dmap
+                        ):
+                            extra_dmap[d_rhs] = dv
+                    if extra_dmap:
+                        clean_dmap.update(extra_dmap)
+                if answer_type == "equation" and "=" not in exp_rhs and "=" not in ans_rhs:
+                    answer_type = "symbolic"
+        elif answer_type != "equation" and "=" in str(user_answer or "") and "=" not in str(expected_answer or ""):
             lhs_label, rhs_val = _split_safe_formula_prefix(user_answer)
             if lhs_label and rhs_val:
                 user_answer = rhs_val
@@ -1124,6 +1152,92 @@ def _shuffle_choice_list(
     return new_items, new_expected, new_distractors, choice_key_map
 
 
+_EMBEDDED_BLANK_TOKEN_RE = re.compile(r"\{\{\s*([\w-]+)\s*\}\}")
+
+
+def _is_embedded_blank_options_step(step: ProblemStepSpec) -> bool:
+    """Return True when ``step.options`` maps ``{{slotId}}`` blank keys rather than A/B/C/D choices."""
+    if step.answer_type == "choice" or not isinstance(step.options, dict) or not step.options:
+        return False
+    slot_ids = set(_EMBEDDED_BLANK_TOKEN_RE.findall(step.prompt_zh or ""))
+    slot_ids.update(_EMBEDDED_BLANK_TOKEN_RE.findall(step.prompt_en or ""))
+    if not slot_ids:
+        return False
+    opt_keys = {str(k).strip() for k in step.options if str(k).strip()}
+    return bool(slot_ids & opt_keys)
+
+
+def _split_embedded_blank_choices(raw_val: str) -> list[str]:
+    """Split pipe-delimited embedded blank options without breaking ``P(B|A)``, ``|x|``, or ``\\{x | x > 0\\}``."""
+    text = str(raw_val or "").strip()
+    if not text:
+        return []
+    n = len(text)
+    depth = 0
+    spaced_splits: list[int] = []
+    plain_splits: list[int] = []
+    i = 0
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = text[i + 1]
+            if nxt == "{":
+                depth += 1
+            elif nxt == "}":
+                depth = max(0, depth - 1)
+            i += 2
+            continue
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif ch == "|" and depth == 0:
+            plain_splits.append(i)
+            if i > 0 and i + 1 < n and text[i - 1].isspace() and text[i + 1].isspace():
+                spaced_splits.append(i)
+        i += 1
+    splits = spaced_splits if spaced_splits else plain_splits
+    if not splits:
+        return [text]
+    parts: list[str] = []
+    start = 0
+    for idx in splits:
+        seg = text[start:idx].strip()
+        if seg:
+            parts.append(seg)
+        start = idx + 1
+    tail = text[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _prepare_embedded_blank_options(
+    options: dict[str, str],
+    rng: random.Random,
+) -> dict[str, str]:
+    """Preserve ``{{slotId}}`` keys and deterministically shuffle pipe-delimited choices per slot."""
+    prepared: dict[str, str] = {}
+    for raw_k, raw_v in options.items():
+        key = str(raw_k).strip()
+        if not key:
+            continue
+        raw_val = str(raw_v or "").strip()
+        if not raw_val:
+            prepared[key] = ""
+            continue
+        choices = [_clean_prose_text(part) for part in _split_embedded_blank_choices(raw_val)]
+        choices = [c for c in choices if c]
+        if len(choices) >= 2:
+            rng.shuffle(choices)
+            prepared[key] = " | ".join(choices)
+        elif choices:
+            prepared[key] = choices[0]
+        else:
+            prepared[key] = ""
+    return prepared
+
+
 def _prepare_problem_spec(
     spec: StepScaffoldProblemSpec,
     *,
@@ -1159,7 +1273,15 @@ def _prepare_problem_spec(
         step_copy.why_zh = _clean_prose_text(step_copy.why_zh)
 
         rng = random.Random(f"{seed}:{step_copy.step_id}")
-        if isinstance(step_copy.options, dict) and step_copy.options:
+        if _is_embedded_blank_options_step(step_copy) and isinstance(step_copy.options, dict):
+            step_copy.options = _prepare_embedded_blank_options(step_copy.options, rng)
+            step_copy.expected_answer = _clean_prose_text(step_copy.expected_answer)
+            step_copy.distractor_misconceptions = {
+                _clean_prose_text(str(k).strip()): str(v).strip()
+                for k, v in step_copy.distractor_misconceptions.items()
+                if str(k).strip()
+            }
+        elif isinstance(step_copy.options, dict) and step_copy.options:
             new_opts, new_exp, new_dm, kmap = _shuffle_choice_dict(
                 step_copy.options,
                 step_copy.expected_answer,
