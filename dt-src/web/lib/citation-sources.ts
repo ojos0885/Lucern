@@ -185,7 +185,7 @@ const GENERAL_CHINESE_PAGES = new RegExp(
   String.raw`第\s*${PAGE_SERIES}\s*页`, "g",
 );
 const GENERAL_ENGLISH_PAGES = new RegExp(
-  String.raw`\b(?:pages?|p\.?)\s*${PAGE_SERIES}`, "gi",
+  String.raw`\b(?:pages?|pp?\.?)\s*${PAGE_SERIES}`, "gi",
 );
 
 function extractCitationMentions(answer: string): CitationMentions {

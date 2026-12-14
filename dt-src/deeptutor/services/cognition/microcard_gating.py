@@ -80,6 +80,13 @@ _MISCONCEPTION_CUE_RE = re.compile(
     re.IGNORECASE,
 )
 
+_EXPLICIT_QUICK_CHECK_RE = re.compile(
+    r"(?:随堂(?:验真|小测|测验|练习|选择题)|"
+    r"(?:出|附|配|给)(?:一道|几道|个|道).{0,10}(?:题|小题|选择题|测验|小测|验真)|"
+    r"\b(?:quick\s+check|quiz\s+me|multiple[- ]choice\s+question|self[- ]check\s+question)\b)",
+    re.IGNORECASE,
+)
+
 _PLAIN_SHORT_FACT_RE = re.compile(
     r"^(?:.{0,12}(?:哪一年|几几年|首都是|作者是谁|是什么朝代|哪个朝代|哪位(?:诗人|作家|作者)|全称是什么|英文怎么说|中文怎么说|怎么读|怎么拼)|"
     r"(?:who\s+wrote|what\s+year\s+was|capital\s+of|what\s+does\s+\w+\s+stand\s+for|how\s+do\s+you\s+spell)\b)",
@@ -315,19 +322,24 @@ def resolve_microcards_gate(
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_local_tier")
 
     user_text = str(context.user_message or "").strip()
-    if not user_text:
+    origin_text = str(meta.get("feynman_origin_question") or "").strip()
+    effective_text = f"{origin_text}\n{user_text}".strip() if origin_text else user_text
+    if not effective_text:
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_empty")
     if _CARD_OPT_OUT_RE.search(user_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_user_opt_out")
-    if is_direct_escape_request(user_text):
+    explicit_quiz = bool(_EXPLICIT_QUICK_CHECK_RE.search(effective_text))
+    if not explicit_quiz and is_direct_escape_request(user_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_direct_escape")
-    if is_pure_text_lookup_query(user_text):
+    if not explicit_quiz and is_pure_text_lookup_query(effective_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_lookup")
-    if is_smalltalk_or_plain_fact(user_text):
+    if not explicit_quiz and is_smalltalk_or_plain_fact(effective_text):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_smalltalk_or_fact")
 
     suggested: MicrocardKind | None = None
-    if _MISCONCEPTION_CUE_RE.search(user_text):
+    if explicit_quiz:
+        suggested = "quick_check"
+    elif _MISCONCEPTION_CUE_RE.search(effective_text):
         suggested = "misconception"
 
     return MicrocardGateDecision(
@@ -347,11 +359,12 @@ def build_microcards_runtime_hint(
         return ""
     zh = str(language or "en").lower().startswith("zh")
     if zh:
-        cue = (
-            "本轮疑似存在高发概念误区，若对照呈现更清晰，可酌情附 1 张 `misconception` 卡。"
-            if decision.suggested_kind == "misconception"
-            else "多数时候干净自然短段即可，切勿为了凑形式每轮硬塞。"
-        )
+        if decision.suggested_kind == "quick_check":
+            cue = "学习者明确要求随堂验真/小测题，请在讲解收尾附 1 张 `quick_check` 卡（2–4 选，含针对性选项反馈）。"
+        elif decision.suggested_kind == "misconception":
+            cue = "本轮疑似存在高发概念误区，若对照呈现更清晰，可酌情附 1 张 `misconception` 卡。"
+        else:
+            cue = "多数时候干净自然短段即可，切勿为了凑形式每轮硬塞。"
         return (
             "可选对话微卡片（极克制、绝非每轮必出；单轮至多 1 张，严禁破坏真人老师自然口语声线）：\n"
             f"- {cue}\n"
@@ -361,11 +374,12 @@ def build_microcards_runtime_hint(
             '  3) 随堂验真小测（2–4选）：`{"type":"quick_check","title":"可选短标题","question":"题干","options":[{"id":"A","label":"选项","correct":false,"feedback":"针对该干扰项的定制纠偏"},{"id":"B","label":"选项","correct":true,"feedback":"简洁确认"}]}`'
         )
 
-    cue = (
-        "This turn looks like a classic conceptual misconception; if a crisp side-by-side contrast helps, one optional `misconception` card fits well."
-        if decision.suggested_kind == "misconception"
-        else "Plain short conversational paragraphs remain the default—never force a card."
-    )
+    if decision.suggested_kind == "quick_check":
+        cue = "The learner explicitly requested a quick-check/quiz question—append 1 `quick_check` card (2–4 options with tailored option feedback) at the end of your explanation."
+    elif decision.suggested_kind == "misconception":
+        cue = "This turn looks like a classic conceptual misconception; if a crisp side-by-side contrast helps, one optional `misconception` card fits well."
+    else:
+        cue = "Plain short conversational paragraphs remain the default—never force a card."
     return (
         "Optional inline microcards (strictly on-demand, NEVER mandatory; at most 1 per reply; preserve natural human-tutor voice):\n"
         f"- {cue}\n"

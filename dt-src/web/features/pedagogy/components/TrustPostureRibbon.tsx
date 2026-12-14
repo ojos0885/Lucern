@@ -20,20 +20,25 @@ export function TrustPostureRibbon({ posture }: TrustPostureRibbonProps) {
   }
 
   const locatorCount = posture.locator_count ?? 0;
+  const isLegacyGroundedFeynman =
+    posture.posture === "exploration" &&
+    posture.evidence_basis === "stage:feynman_invite" &&
+    locatorCount >= 1;
+  const effectivePosture = isLegacyGroundedFeynman ? "grounded" : posture.posture;
 
   let borderClass = "border-l-2 border-[var(--border)]";
   let label = t("pedagogy.trust.general");
 
-  if (posture.posture === "exploration") {
+  if (effectivePosture === "exploration") {
     borderClass = "border-l-2 border-dashed border-[var(--warning)]";
     label = t("pedagogy.trust.exploration");
   } else if (posture.epistemic_fallback_triggered) {
     borderClass = "border-l-2 border-[var(--info)]";
     label = t("pedagogy.trust.hybridFallback");
-  } else if (posture.posture === "grounded" && locatorCount >= 1) {
+  } else if (effectivePosture === "grounded" && locatorCount >= 1) {
     borderClass = "border-l-2 border-[var(--success)]";
     label = t("pedagogy.trust.grounded", { count: locatorCount });
-  } else if (posture.posture === "grounded") {
+  } else if (effectivePosture === "grounded") {
     borderClass = "border-l-2 border-[var(--warning)]";
     label = t("pedagogy.trust.unverifiedClaims");
   }
@@ -41,7 +46,7 @@ export function TrustPostureRibbon({ posture }: TrustPostureRibbonProps) {
   return (
     <p
       data-testid="trust-posture-ribbon"
-      data-posture={posture.posture}
+      data-posture={effectivePosture}
       className={`mt-2 pl-2.5 text-xs leading-4 tabular-nums text-[var(--muted-foreground)] ${borderClass}`}
     >
       {label}

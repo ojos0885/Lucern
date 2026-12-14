@@ -495,6 +495,22 @@ describe("M2 Pedagogy UI & Contracts", () => {
     rerender(
       <TrustPostureRibbon
         posture={{
+          posture: "exploration",
+          evidence_basis: "stage:feynman_invite",
+          locator_count: 1,
+          epistemic_fallback_triggered: false,
+          consistency_status: "unchecked",
+        }}
+      />,
+    );
+    expect(screen.getByTestId("trust-posture-ribbon")).toHaveAttribute("data-posture", "grounded");
+    expect(screen.getByTestId("trust-posture-ribbon")).toHaveTextContent(
+      "Grounded in 1 source locator(s)",
+    );
+
+    rerender(
+      <TrustPostureRibbon
+        posture={{
           posture: "verification_conflict",
           locator_count: 1,
           epistemic_fallback_triggered: false,

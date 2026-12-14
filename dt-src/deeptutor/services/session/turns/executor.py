@@ -220,6 +220,73 @@ def _compute_problem_guard_eligibility(
     return should_run_reference, is_problem_turn
 
 
+_DIRECT_EXPLAIN_FOLLOWUP_RE = re.compile(
+    r"^(?:请)?(?:直接(?:讲解|讲|告诉我|说|回答|给出|展开)|"
+    r"不用问了|别问了|跳过|一次讲完|继续(?:讲|说|吧)?|往下讲|展开讲(?:讲)?|"
+    r"explain\s+directly|just\s+explain|tell\s+me\s+directly|go\s+ahead|continue|skip(?:\s+warm-?up|\s+check)?)"
+    r"[\s。！!？?.，,]*$",
+    re.IGNORECASE,
+)
+_ANCHORED_DIRECT_EXPLAIN_PREFIX_RE = re.compile(
+    r"^(?:请直接讲解|Please\s+explain\s+directly)\s*[：:]",
+    re.IGNORECASE,
+)
+
+
+def _extract_plain_history_text(content: Any) -> str:
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts = [
+            str(part.get("text") or "").strip()
+            for part in content
+            if isinstance(part, dict) and part.get("type") == "text"
+        ]
+        return " ".join(p for p in parts if p).strip()
+    return ""
+
+
+def _resolve_feynman_origin_question(
+    *,
+    raw_user_content: str,
+    feynman_action: str,
+    prior_stage: str,
+    preloaded_lineage: Any = None,
+    conversation_history: Any = None,
+) -> str:
+    """Recover the learner's prior original question when they click '直接讲'
+    (`skip_direct`) or reply '请直接讲解。' right after a `feynman_invite` turn."""
+    clean_current = (raw_user_content or "").strip()
+    is_direct_followup = bool(
+        feynman_action == "skip_direct"
+        or (
+            prior_stage == "feynman_invite"
+            and bool(clean_current)
+            and (
+                (len(clean_current) <= 40 and _DIRECT_EXPLAIN_FOLLOWUP_RE.match(clean_current))
+                or bool(_ANCHORED_DIRECT_EXPLAIN_PREFIX_RE.match(clean_current))
+            )
+        )
+    )
+    if not is_direct_followup:
+        return ""
+    for seq in (preloaded_lineage, conversation_history):
+        if not isinstance(seq, list):
+            continue
+        for item in reversed(seq):
+            if not isinstance(item, dict) or item.get("role") != "user":
+                continue
+            text = _extract_plain_history_text(item.get("content"))
+            if not text or text == clean_current or len(text) < 3:
+                continue
+            if text.startswith("[Runtime context:") or text.startswith("[Knowledge Base Context]"):
+                continue
+            if len(text) <= 40 and _DIRECT_EXPLAIN_FOLLOWUP_RE.match(text):
+                continue
+            return text
+    return ""
+
+
 def _resolve_turn_pedagogy_and_guard_controls(
     *,
     effective_guidance_policy: str,
@@ -1868,6 +1935,15 @@ class TurnExecutor:
                 or bool((history_result.conversation_summary or "").strip())
             )
 
+            feynman_origin_question = _resolve_feynman_origin_question(
+                raw_user_content=raw_user_content,
+                feynman_action=feynman_action,
+                prior_stage=str(prior_turn_meta.get("stage") or ""),
+                preloaded_lineage=_preloaded_lineage,
+                conversation_history=history_result.conversation_history,
+            )
+            anchored_user_query = feynman_origin_question or raw_user_content
+
             topic_mastery_signal = await asyncio.to_thread(
                 estimate_topic_mastery,
                 Path(raw_db_path) if raw_db_path else None,
@@ -1875,7 +1951,7 @@ class TurnExecutor:
                 workspace_id=_profile_workspace_id,
                 material_id=active_mat_id,
                 material_kind=material_kind,  # type: ignore[arg-type]
-                user_text=raw_user_content,
+                user_text=anchored_user_query,
                 prior_knowledge_text=_tm_prior_knowledge,
                 turn_index=max(0, len(history_result.conversation_history) // 2),
                 prev_level=prev_mastery_level,
@@ -1900,7 +1976,7 @@ class TurnExecutor:
             )
 
             explanation_route = route_explanation_move(
-                user_text=raw_user_content,
+                user_text=anchored_user_query,
                 explicit_move=explanation_move,  # type: ignore[arg-type]
                 language=turn_lang,
                 is_page_lookup=is_page_lookup_stage1,
@@ -2361,8 +2437,14 @@ class TurnExecutor:
                     )
                 if _should_inject_explanation_route and explanation_route.prompt_block:
                     turn_pedagogy_parts.append(explanation_route.prompt_block)
+                if fsm_decision.stage == "direct" and feynman_origin_question:
+                    turn_pedagogy_parts.append(
+                        f"【直接讲解主题锚定】学习者跳过了费曼热身，要求直接回答其上一轮原问题：「{feynman_origin_question[:320]}」。请严格围绕该原问题展开完整讲解，并逐一兑现其中提出的具体要求（如结合教材原文、配可交互图解、出随堂验真小题等）；切勿因本轮消息简短而跑题去讲当前页上的其他无关例题或小节。"
+                        if turn_lang.startswith("zh")
+                        else f"[Direct-Explanation Topic Anchor] The learner skipped the warm-up and requested a direct answer to their previous question: \"{feynman_origin_question[:320]}\". Answer that exact original question thoroughly and fulfill every explicit request in it (such as textbook grounding, an interactive visual, or a quick check); do NOT drift to unrelated examples or sections on the same page."
+                    )
                 if fsm_decision.stage != "feynman_invite":
-                    stem_guardrail = build_stem_accuracy_guardrail(raw_user_content, turn_lang)
+                    stem_guardrail = build_stem_accuracy_guardrail(anchored_user_query, turn_lang)
                     if stem_guardrail:
                         turn_pedagogy_parts.append(stem_guardrail)
                 if _needs_tail_anchor and interaction_policy.prompt_block.tail_anchor_compact:
@@ -2392,7 +2474,7 @@ class TurnExecutor:
                     try:
                         cognition_block = await asyncio.to_thread(
                             dynamic_cognition,
-                            query=raw_user_content,
+                            query=anchored_user_query,
                             material_id=active_mat_id,
                             memory_references=memory_references,
                             language=turn_lang,
@@ -2605,6 +2687,21 @@ class TurnExecutor:
             elif _session_messages:
                 assistant_parent = _session_messages[-1].get("id")
 
+            # P0-5: On feynman_invite warm-up turns, drop auto-rendered ephemeral
+            # viewport page screenshots (preserve any user-submitted attachments)
+            # so warm-ups stay fast without heavy vision encoding overhead.
+            effective_attachments = attachments
+            if _pedagogy_stage == "feynman_invite":
+                ephemeral_vp_ids = {
+                    str(r.get("id") or "")
+                    for r in attachment_records
+                    if isinstance(r, dict) and r.get("ephemeral_viewport")
+                }
+                if ephemeral_vp_ids:
+                    effective_attachments = [
+                        a for a in attachments if str(getattr(a, "id", "") or "") not in ephemeral_vp_ids
+                    ]
+
             context = UnifiedContext(
                 session_id=session_id,
                 user_message=effective_user_message,
@@ -2615,7 +2712,7 @@ class TurnExecutor:
                 allowed_builtin_tools=[] if side_chat_context else None,
                 active_capability=payload.get("capability"),
                 knowledge_bases=payload.get("knowledge_bases", []),
-                attachments=attachments,
+                attachments=effective_attachments,
                 config_overrides=request_config,
                 language=turn_lang,
                 memory_context=memory_context,
@@ -2688,6 +2785,11 @@ class TurnExecutor:
                     ),
                     "effective_pedagogy": _effective_pedagogy_for_guard,
                     "pedagogy_stage": _pedagogy_stage,
+                    **(
+                        {"feynman_origin_question": feynman_origin_question}
+                        if feynman_origin_question
+                        else {}
+                    ),
                     "cognitive_lens": cognitive_lens,
                     "explanation_move": effective_explanation_move,
                     "preserve_scaffolds_in_grounded_review": (
@@ -2770,7 +2872,9 @@ class TurnExecutor:
             from deeptutor.services.llm.local_concurrency import local_foreground_scope
 
             if workspace_mode == WORKSPACE_MODE_READING:
-                context.extension("reading")["viewport_has_render"] = bool(_viewport_has_render)
+                context.extension("reading")["viewport_has_render"] = bool(
+                    _viewport_has_render and _pedagogy_stage != "feynman_invite"
+                )
             _prep_ms = max(0, int(round((time.perf_counter() - _turn_started_at) * 1000.0)))
             _turn_latency_ext = context.extension("turn_latency")
             _turn_latency_ext.setdefault("schema", "lucern.turn_latency.v1")

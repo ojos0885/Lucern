@@ -865,25 +865,50 @@ function buildEarlyHealthScript(nonce?: string): string {
   var BRIDGE_NONCE = ${nonceLit};
   window.__dtBridgeNonce = BRIDGE_NONCE;
   window.__dtHealthSent = false;
-  window.__dtReportHealth = function (status, phase, message) {
+  function compactStack(err) {
+    try {
+      var raw = err && typeof err.stack === "string" ? err.stack : "";
+      if (!raw) return "";
+      return raw.split(/[\\r\\n]+/).slice(0, 4).join(" | ").replace(/\\s+/g, " ").trim().slice(0, 360);
+    } catch (e) {
+      return "";
+    }
+  }
+  window.__dtReportHealth = function (status, phase, message, meta) {
     try {
       if (status === "error") {
         if (window.__dtHealthSent) return;
         window.__dtHealthSent = true;
       }
-      parent.postMessage({
+      var payload = {
         type: "dt:visualize-health",
         nonce: BRIDGE_NONCE,
         status: status === "ok" ? "ok" : "error",
         phase: String(phase || "runtime_error").slice(0, 40),
         message: String(message || "").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 320)
-      }, "*");
+      };
+      if (meta && typeof meta === "object") {
+        if (typeof meta.line === "number" && isFinite(meta.line) && meta.line > 0) {
+          payload.line = Math.floor(meta.line);
+        }
+        if (typeof meta.col === "number" && isFinite(meta.col) && meta.col > 0) {
+          payload.col = Math.floor(meta.col);
+        }
+        if (typeof meta.stack === "string" && meta.stack.trim()) {
+          payload.stack = meta.stack.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 360);
+        }
+      }
+      parent.postMessage(payload, "*");
     } catch (e) {}
   };
   window.addEventListener("error", function (ev) {
     try {
       var msg = (ev && (ev.message || (ev.error && ev.error.message))) || "Runtime script error";
-      window.__dtReportHealth("error", "runtime_error", msg);
+      window.__dtReportHealth("error", "runtime_error", msg, {
+        line: ev && typeof ev.lineno === "number" ? ev.lineno : 0,
+        col: ev && typeof ev.colno === "number" ? ev.colno : 0,
+        stack: compactStack(ev && ev.error)
+      });
       if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
     } catch (e) {}
   });
@@ -891,7 +916,11 @@ function buildEarlyHealthScript(nonce?: string): string {
   window.onerror = function (msg, src, line, col, err) {
     try {
       var detail = (err && err.message) ? err.message : String(msg || "Runtime script error");
-      window.__dtReportHealth("error", "runtime_error", detail);
+      window.__dtReportHealth("error", "runtime_error", detail, {
+        line: typeof line === "number" ? line : 0,
+        col: typeof col === "number" ? col : 0,
+        stack: compactStack(err)
+      });
     } catch (e) {}
     if (typeof prevOnError === "function") {
       try { prevOnError.apply(this, arguments); } catch (e) {}
@@ -902,7 +931,9 @@ function buildEarlyHealthScript(nonce?: string): string {
     try {
       var reason = ev && ev.reason;
       var msg = (reason && reason.message) ? reason.message : String(reason || "Unhandled promise rejection");
-      window.__dtReportHealth("error", "unhandled_rejection", msg);
+      window.__dtReportHealth("error", "unhandled_rejection", msg, {
+        stack: compactStack(reason)
+      });
       if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
     } catch (e) {}
   });

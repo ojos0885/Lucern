@@ -854,3 +854,299 @@ async def test_feynman_invite_suppresses_conflicting_full_lecture_prompts(
     assert "[DELTA:" not in snapshot
     assert "首段直给结论" not in snapshot
     assert "【费曼热身诱导" not in snapshot
+
+
+@pytest.mark.asyncio
+async def test_p0_5_compound_request_skips_feynman_and_skip_direct_anchors_prior_topic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P0-5 regression:
+    1) Explicit thorough/compound prompt (textbook + visual + quick check) skips feynman_invite.
+    2) feynman_invite warm-up strips heavy tools, KB seed, inline visuals, and full-book _locate.
+    3) Clicking '直接讲' / sending '请直接讲解。' anchors RAG, reading _locate, visual gating,
+       and LLM prompt onto the prior user question instead of drifting to unrelated page examples.
+    """
+    from deeptutor.agents.loop.pipeline import _resolve_followup_seed_query
+    from deeptutor.capabilities.reading.capability import ReadingCapability
+    from deeptutor.visualizers.inline_gating import resolve_inline_visuals_gate
+
+    # 1. Exact compound Turn-1 prompt from defect report MUST skip feynman_invite -> direct
+    compound_prompt = (
+        "怎么直观理解拉格朗日中值定理？请结合教材原文和几何直觉讲透，"
+        "最好配一个可交互图解帮我直观感受，再出一道随堂验真小题。"
+    )
+    d_compound = decide_feynman_one_bite_stage(
+        user_text=compound_prompt,
+        configured_mode="auto",
+        resolved_style="concept_probe",
+        feynman_first="gentle",
+        one_bite="auto",
+    )
+    assert d_compound.stage == "direct"
+    assert d_compound.feynman_skipped is False
+    assert d_compound.gate_reason == "explicit_compound_or_full_request"
+
+    # Also verify under strict + one_bite=always that explicit compound request still goes direct
+    d_compound_strict = decide_feynman_one_bite_stage(
+        user_text="请详细解释牛顿-莱布尼茨公式的几何直觉并配一个可交互图解",
+        configured_mode="coach",
+        resolved_style="concept_probe",
+        feynman_first="strict",
+        one_bite="always",
+    )
+    assert d_compound_strict.stage == "direct"
+    assert d_compound_strict.gate_reason == "explicit_compound_or_full_request"
+
+    # Simple concept question without compound/full cues still enters feynman_invite
+    d_simple = decide_feynman_one_bite_stage(
+        user_text="为什么拉格朗日中值定理一定存在切线平行于割线？",
+        configured_mode="auto",
+        resolved_style="concept_probe",
+    )
+    assert d_simple.stage == "feynman_invite"
+
+    # 2. feynman_invite warm-up fast-path: strips heavy tools, KB seed, inline visuals, & _locate
+    pipeline = AgenticChatPipeline(language="zh")
+    fi_ctx = UnifiedContext(
+        session_id="fi_fast",
+        user_message="为什么拉格朗日中值定理一定存在切线平行于割线？",
+        knowledge_bases=["calc_book"],
+        enabled_tools=["rag", "read_material", "search_material", "show_inline_visual"],
+        metadata={
+            "pedagogy_stage": "feynman_invite",
+            "reading_material_id": "mat_calc_01",
+            "reading_viewport": {"locator": 55},
+        },
+    )
+    assert pipeline._compose_enabled_tools(fi_ctx) == []
+    seed_out = await pipeline._retrieve_kb_seed_block(fi_ctx, StreamBus())
+    assert seed_out == ""
+    assert fi_ctx.extension("kb_lookup").get("skipped_reason") == "feynman_invite_fastpath"
+
+    viz_fi = resolve_inline_visuals_gate(fi_ctx, binding="openai", model="gpt-5.4")
+    assert viz_fi.enabled is False
+    assert viz_fi.reason == "disabled_feynman_invite"
+
+    locate_calls: list[str] = []
+    cap = ReadingCapability()
+    monkeypatch.setattr(
+        cap,
+        "_locate",
+        lambda _mid, q, **_kw: locate_calls.append(q) or None,
+    )
+    pre_fi = await cap.pre_loop(fi_ctx, StreamBus(), usage=None)
+    assert pre_fi is None
+    assert locate_calls == []
+
+    # 3. Cross-turn anchoring on '直接讲' / '请直接讲解。' via TurnRuntimeManager
+    monkeypatch.setenv("DEEPTUTOR_DATA_DIR", str(tmp_path / "p05_data"))
+    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "p05_home"))
+    cle.set_pedagogy_mode("auto")
+    store = SQLiteSessionStore(tmp_path / "p05_anchor.db")
+    captured_contexts: list[UnifiedContext] = []
+
+    class _CaptureAnchorOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            captured_contexts.append(context)
+            reply = (
+                "先不急着上公式，你直觉里为什么割线和切线一定会平行？想让我直接讲也随时说。"
+                if context.metadata.get("pedagogy_stage") == "feynman_invite"
+                else "拉格朗日中值定理的核心几何直觉是：光滑曲线上必存在一点的切线与端点割线平行。"
+            )
+            yield StreamEvent(
+                type=StreamEventType.CONTENT,
+                content=reply,
+                source="chat",
+                stage="answering",
+                metadata={"call_kind": "llm_final_response"},
+            )
+            yield StreamEvent(
+                type=StreamEventType.DONE,
+                source=context.active_capability,
+                metadata={},
+            )
+
+    class _HistoryContextBuilder:
+        def __init__(self, *_args, **_kwargs) -> None:
+            pass
+
+        async def build(self, *, session_id: str, **_kwargs):
+            msgs = await store.get_messages(session_id)
+            hist = [{"role": m["role"], "content": m["content"]} for m in msgs]
+            return SimpleNamespace(
+                conversation_history=hist,
+                conversation_summary="",
+                context_text="",
+                token_count=0,
+                budget=0,
+            )
+
+    async def _noop_async(*_a, **_kw) -> None:
+        return None
+
+    monkeypatch.setattr(
+        "deeptutor.services.config.runtime_settings.load_system_settings",
+        lambda: {"capability_routing_enabled": False},
+    )
+    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr(
+        "deeptutor.services.session.context_builder.ContextBuilder", _HistoryContextBuilder
+    )
+    monkeypatch.setattr(
+        "deeptutor.runtime.orchestrator.ChatOrchestrator", _CaptureAnchorOrchestrator
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.memory.get_memory_store",
+        lambda: SimpleNamespace(read_l3_concat=lambda _refs, *, mission: "", emit=_noop_async),
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.persona.get_persona_service",
+        lambda: SimpleNamespace(load_for_context=lambda _name: ""),
+    )
+    monkeypatch.setattr(TurnRuntimeManager, "_maybe_generate_session_title", _noop_async)
+
+    runtime = TurnRuntimeManager(store)
+    origin_q = "为什么拉格朗日中值定理一定存在切线平行于割线？"
+    sess, turn1 = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": origin_q,
+            "capability": "chat",
+            "tools": [],
+            "knowledge_bases": [],
+            "attachments": [],
+            "language": "zh",
+        }
+    )
+    async for _ev in runtime.subscribe_turn(turn1["id"], after_seq=0):
+        pass
+
+    assert len(captured_contexts) == 1
+    assert captured_contexts[0].metadata["pedagogy_stage"] == "feynman_invite"
+
+    # Turn 2: user clicks '直接讲' sending bare '请直接讲解。' with feynman_action=skip_direct
+    _sess2, turn2 = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "session_id": sess["id"],
+            "content": "请直接讲解。",
+            "capability": "chat",
+            "tools": [],
+            "knowledge_bases": [],
+            "attachments": [],
+            "language": "zh",
+            "pedagogy_turn": {"feynman_action": "skip_direct"},
+        }
+    )
+    async for _ev in runtime.subscribe_turn(turn2["id"], after_seq=0):
+        pass
+
+    assert len(captured_contexts) == 2
+    ctx2 = captured_contexts[1]
+    assert ctx2.metadata["pedagogy_stage"] == "direct"
+    assert ctx2.metadata.get("feynman_origin_question") == origin_q
+    snapshot2 = str(ctx2.metadata.get("turn_pedagogy_snapshot") or "")
+    assert "直接讲解主题锚定" in snapshot2
+    assert "拉格朗日中值定理" in snapshot2
+
+    # Downstream RAG seed & ReadingCapability.pre_loop both search origin_q instead of '请直接讲解。'
+    assert _resolve_followup_seed_query("请直接讲解。", ctx2) == origin_q
+    ctx2_reading = UnifiedContext(
+        session_id=sess["id"],
+        user_message="请直接讲解。",
+        conversation_history=ctx2.conversation_history,
+        metadata={
+            "pedagogy_stage": "direct",
+            "feynman_origin_question": origin_q,
+            "reading_material_id": "mat_calc_01",
+            "reading_viewport": {"locator": 55},
+        },
+    )
+    await cap.pre_loop(ctx2_reading, StreamBus(), usage=None)
+    assert locate_calls == [origin_q]
+
+    # Inline visual gating also preserves prior explicit visual request via feynman_origin_question
+    ctx_visual_origin = UnifiedContext(
+        session_id=sess["id"],
+        user_message="请直接讲解。",
+        metadata={
+            "pedagogy_stage": "direct",
+            "feynman_origin_question": "讲一下拉格朗日中值定理，最好配一个可交互图解",
+            "_model_tier": "local_7b_14b",
+        },
+    )
+    viz_direct = resolve_inline_visuals_gate(ctx_visual_origin)
+    assert viz_direct.enabled is True
+    assert viz_direct.explicit_request is True
+
+
+def test_p0_5_compound_variants_microcard_anchoring_and_feynman_image_notice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from deeptutor.capabilities.reading.capability import ReadingCapability
+    from deeptutor.services.cognition.microcard_gating import resolve_microcards_gate
+    from deeptutor.services.session.turns.executor import _resolve_feynman_origin_question
+
+    # Varied explicit compound/thorough prompts (gap words, 交互演示, 选择题, EN quick check, 不要费曼热身)
+    for prompt in (
+        "请结合第55页教材原文和几何直觉，帮我把拉格朗日中值定理彻底讲明白，附一个交互演示和一道选择题。",
+        "What is Lagrange MVT? Please include a quick check and an interactive visual.",
+        "求解例2.12，不要费曼热身，请直接完整讲解并配一个交互图解。",
+    ):
+        intent = cle.classify_learning_intent(prompt)
+        dec = cle.decide_feynman_one_bite_stage(
+            user_text=prompt,
+            configured_mode="auto",
+            resolved_style="concept_probe",
+            intent=intent,
+        )
+        assert dec.stage == "direct", (prompt, intent, dec)
+
+    # Fallback anchored direct-explain prompt recovers full untruncated Turn-1 question even without feynman_action
+    long_origin = "为什么拉格朗日中值定理一定存在切线平行于割线？" + ("补充说明教材背景" * 18)
+    recovered = _resolve_feynman_origin_question(
+        raw_user_content=f"请直接讲解：{long_origin[:120]}…",
+        feynman_action="auto",
+        prior_stage="feynman_invite",
+        conversation_history=[
+            {"role": "user", "content": long_origin},
+            {"role": "assistant", "content": "你先凭直觉猜猜看？"},
+        ],
+    )
+    assert recovered == long_origin
+
+    # Microcard gating honors feynman_origin_question explicit quick-check request
+    ctx_mc = UnifiedContext(
+        session_id="s_mc",
+        user_message="请直接讲解。",
+        active_capability="immersive_reading",
+        metadata={
+            "pedagogy_stage": "direct",
+            "feynman_origin_question": "为什么拉格朗日中值定理不能去掉闭区间连续？再出一道随堂验真小题。",
+            "_model_tier": "frontier",
+        },
+    )
+    mc = resolve_microcards_gate(ctx_mc)
+    assert mc.enabled is True
+    assert mc.suggested_kind == "quick_check"
+
+    # ReadingCapability.pre_loop_seed must NOT falsely claim viewport images are attached on feynman_invite
+    monkeypatch.setattr(
+        "deeptutor.multi_user.learning_access.learning_material_allowed",
+        lambda _mid: True,
+    )
+    monkeypatch.setattr(ReadingCapability, "_embedded_image_count", staticmethod(lambda _m, _l: 2))
+    monkeypatch.setattr(ReadingCapability, "_page_render_attached", staticmethod(lambda _m, _l: True))
+    monkeypatch.setattr(ReadingCapability, "_figure_caption_line", staticmethod(lambda _m, _l: ""))
+    ctx_feynman_vp = UnifiedContext(
+        session_id="s_vp",
+        user_message="为什么拉格朗日中值定理一定存在切线平行于割线？",
+        metadata={
+            "pedagogy_stage": "feynman_invite",
+            "reading_material_id": "mat_calc_01",
+            "reading_viewport": {"locator": 55},
+        },
+    )
+    prefix = ReadingCapability().pre_loop_seed(ctx_feynman_vp)
+    assert "locator 55" in prefix
+    assert "attached to this message" not in prefix

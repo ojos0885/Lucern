@@ -59,28 +59,33 @@ function AssistantResponseImpl({
   const completedLines = displayContent.slice(0, boundary);
   const settledLines = useMemo(() => repairCompletedEmphasis(completedLines), [completedLines]);
   const visibleText = settledLines + displayContent.slice(boundary);
-  // A locator becomes interactive only when this turn's persisted reading-tool
-  // events prove it belongs to the material that was open for the turn. The
-  // currently open material is used only for an extra range check; it never
-  // supplies identity for a historical answer.
+  // In dual-pane reading, when the turn's bound material is actively open on
+  // the adjacent reader pane, in-range `[p.N]` / `[第N页]` citations link
+  // directly into the reader's internal `#dt-material-...` jump callback even
+  // if `search_material` missed a bilingual heading. Historical answers from
+  // non-open materials stay gated by persisted tool/source evidence.
   const { material } = useReading();
+  const openMaterialMatches = Boolean(
+    readingMaterialId &&
+      material?.material_id === readingMaterialId &&
+      (!readingMaterialRevision || material.revision === readingMaterialRevision),
+  );
   const verifiedLocators = useMemo(
     () =>
       verifiedReadingLocators(
         events,
         readingMaterialId,
         readingMaterialRevision,
+        openMaterialMatches ? material?.title : undefined,
       ),
-    [events, readingMaterialId, readingMaterialRevision],
+    [events, readingMaterialId, readingMaterialRevision, openMaterialMatches, material?.title],
   );
   const evidenceLinks = useMemo(() => videoEvidenceLinks(events, readingMaterialId), [events, readingMaterialId]);
   const citedContent = useMemo(() => {
     if (evidenceLinks.size) return linkifyMediaTimestamps(visibleText, seconds => evidenceLinks.get(seconds) ?? null);
     if (
       material?.unit === "segment" &&
-      readingMaterialId && material.material_id === readingMaterialId &&
-      (!readingMaterialRevision ||
-        material.revision === readingMaterialRevision)
+      openMaterialMatches
     ) {
       return linkifyMediaTimestamps(visibleText, seconds => {
         const refs = material.unit_refs ?? [];
@@ -94,22 +99,25 @@ function AssistantResponseImpl({
         return ref && verifiedLocators.has(ref.locator) ? "#dt-media-time-" + seconds : null;
       });
     }
+    if (readingMaterialId && openMaterialMatches && material && material.unit_count > 0) {
+      return linkifyLocatorCitations(visibleText, {
+        materialId: readingMaterialId,
+        materialRevision: readingMaterialRevision,
+        maxLocator: material.unit_count,
+      });
+    }
     return readingMaterialId && verifiedLocators.size > 0
       ? linkifyLocatorCitations(visibleText, {
           materialId: readingMaterialId,
           materialRevision: readingMaterialRevision,
           allowedLocators: verifiedLocators,
-          ...(material?.material_id === readingMaterialId &&
-          (!readingMaterialRevision ||
-            material.revision === readingMaterialRevision)
-            ? { maxLocator: material.unit_count }
-            : {}),
         })
       : visibleText;
   }, [
     visibleText,
     evidenceLinks,
     material,
+    openMaterialMatches,
     readingMaterialId,
     readingMaterialRevision,
     verifiedLocators,

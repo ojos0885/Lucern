@@ -298,8 +298,8 @@ _SCANNED_VISUAL_QUERY_RE = re.compile(
 
 _FOLLOWUP_DIRECT_EXPLAIN_RE = re.compile(
     r"^(?:请)?(?:直接(?:讲解|讲|告诉我|说|回答|给出|展开)|"
-    r"不用问了|继续(?:讲|说|吧)?|往下讲|展开讲(?:讲)?|"
-    r"explain\s+directly|just\s+explain|tell\s+me\s+directly|go\s+ahead|continue|skip\s+warm-?up)"
+    r"不用问了|别问了|跳过|一次讲完|继续(?:讲|说|吧)?|往下讲|展开讲(?:讲)?|"
+    r"explain\s+directly|just\s+explain|tell\s+me\s+directly|go\s+ahead|continue|skip(?:\s+warm-?up|\s+check)?)"
     r"[\s。！!？?.，,]*$",
     re.IGNORECASE,
 )
@@ -319,7 +319,11 @@ def _extract_plain_message_text(content: Any) -> str:
 
 
 def _resolve_followup_seed_query(query: str, context: UnifiedContext) -> str:
-    """When the learner replies '请直接讲解。' after feynman_invite, recover the prior topic question."""
+    """When the learner replies '请直接讲解。' (or clicks skip_direct) after feynman_invite,
+    recover the full prior topic question."""
+    origin = str((context.metadata or {}).get("feynman_origin_question") or "").strip()
+    if origin:
+        return origin
     clean = (query or "").strip()
     if not clean or len(clean) > 32 or not _FOLLOWUP_DIRECT_EXPLAIN_RE.match(clean):
         return clean
@@ -1488,6 +1492,11 @@ class AgenticLoopPipeline:
         # (saves ~2,000 tool tokens/turn & prevents educational workflow hijacking).
         if (context.metadata or {}).get("companion_strip_tools"):
             return []
+        # P0-5: A feynman_invite turn is strictly a 1-2 paragraph intuition warm-up;
+        # stripping heavy RAG/reading/visual tools prevents multi-round tool calls
+        # and ~3,000 schema tokens without lowering reasoning intensity.
+        if str((context.metadata or {}).get("pedagogy_stage") or "").strip() == "feynman_invite":
+            return []
 
         selection_tutor = bool((context.metadata or {}).get("selection_tutor_context"))
         withhold_local_tools = (
@@ -2464,6 +2473,9 @@ class AgenticLoopPipeline:
             return ""
         if _is_generic_reading_snip_turn(context):
             lookup["skipped_reason"] = "reading_snip_fastpath"
+            return ""
+        if str((context.metadata or {}).get("pedagogy_stage") or "").strip() == "feynman_invite":
+            lookup["skipped_reason"] = "feynman_invite_fastpath"
             return ""
         single_selected = len(self._selected_kbs(context)) == 1
         brief_query = (

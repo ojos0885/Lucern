@@ -186,12 +186,14 @@ function HtmlRenderer({
   const repairKey = useMemo(() => buildVisualRepairKey(visualId, html || ""), [visualId, html]);
   const mountedRef = useRef(true);
   const hasAppliedRepairRef = useRef(false);
+  const isRepairingRef = useRef(false);
   const lastAppliedSrcdocRef = useRef<string>("");
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      isRepairingRef.current = false;
     };
   }, []);
 
@@ -258,6 +260,9 @@ function HtmlRenderer({
         status?: string;
         phase?: string;
         message?: string;
+        line?: unknown;
+        col?: unknown;
+        stack?: unknown;
       };
       if (!data || typeof data !== "object") return;
       const incomingNonce = typeof data.nonce === "string" ? data.nonce : "";
@@ -280,7 +285,19 @@ function HtmlRenderer({
           const failure: VisualRuntimeHealthFailure = {
             phase,
             message: String(data.message || phase).trim().slice(0, 320),
+            ...(typeof data.line === "number" && Number.isFinite(data.line) && data.line > 0
+              ? { line: Math.floor(data.line) }
+              : {}),
+            ...(typeof data.col === "number" && Number.isFinite(data.col) && data.col > 0
+              ? { col: Math.floor(data.col) }
+              : {}),
+            ...(typeof data.stack === "string" && data.stack.trim()
+              ? { stack: data.stack.trim().slice(0, 360) }
+              : {}),
           };
+          if (isRepairingRef.current) {
+            return;
+          }
           setLastFailure(failure);
           if (hasAppliedRepairRef.current) {
             markVisualRepairFailed(repairKey, failure.message);
@@ -308,8 +325,10 @@ function HtmlRenderer({
             setHealthState("degraded");
             return;
           }
+          isRepairingRef.current = true;
           setHealthState("repairing");
           void repairPromise.then((repairRes) => {
+            isRepairingRef.current = false;
             if (!mountedRef.current) return;
             if (repairRes.ok && repairRes.repairedHtml) {
               hasAppliedRepairRef.current = true;
