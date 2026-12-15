@@ -4,7 +4,7 @@ const WB_KIT_ENHANCE_MARKER = "<!--wb-p0b-kit-v1-->";
 
 const WB_KIT_COMPACT_CSS = [
   "<style data-wb-p0b='1'>",
-  "html,body{box-sizing:border-box}",
+  "html,body{box-sizing:border-box;overflow-x:hidden;scroll-padding-top:16px}",
   "body{margin:0;padding:8px 10px 14px !important}",
   ".kit-card{gap:6px !important;padding-bottom:10px !important}",
   ".kit-head h1{font-size:14px !important;margin-bottom:1px !important}",
@@ -92,6 +92,8 @@ const WB_KIT_SUBSCRIPT_JS = [
   "if(typeof MutationObserver!=='undefined'&&document.body){",
   "new MutationObserver(function(){if(!busy)run();}).observe(document.body,{childList:true,subtree:true,characterData:true});",
   "}",
+  "function pinTop(ev){var t=ev&&ev.target;if(!t||t.tagName!=='INPUT'||t.type!=='range')return;if(document.documentElement.scrollHeight<=window.innerHeight+36){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0);});}}",
+  "document.addEventListener('pointerdown',pinTop,true);document.addEventListener('focusin',pinTop,true);",
   "})();</script>",
 ].join("");
 

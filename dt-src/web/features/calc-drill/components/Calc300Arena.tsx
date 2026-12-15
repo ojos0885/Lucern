@@ -27,6 +27,7 @@ export interface Calc300ArenaProps {
   initialLevel?: number | null;
   initialTrack?: "M1" | "M2" | "M3";
   onTrackChange?: (track: "M1" | "M2" | "M3") => void;
+  onAttemptGraded?: (result: CalcGradeResponse) => void;
   directorSessionId?: string;
   directorItemId?: string;
   workspaceId?: string;
@@ -133,6 +134,10 @@ function formatStudentMisconceptionLabel(
       return t("calcDrill.misconceptions.uc_lhopital_not_indet", {
         defaultValue: "非未定式误用洛必达法则",
       });
+    case "uc_limit_arith_exist_req":
+      return t("calcDrill.misconceptions.uc_limit_arith_exist_req", {
+        defaultValue: "未定式未化简直接拆极限",
+      });
     case "uc_log_diff_power_base_mix":
     case "uc_log_diff_power_exp_mix":
       return t("calcDrill.misconceptions.uc_log_diff_power_base_mix", {
@@ -205,6 +210,7 @@ export function Calc300Arena({
   initialLevel = null,
   initialTrack = "M1",
   onTrackChange,
+  onAttemptGraded,
   directorSessionId,
   directorItemId,
   workspaceId,
@@ -469,6 +475,7 @@ export function Calc300Arena({
           domains: nextDomains,
         };
       });
+      onAttemptGraded?.(result);
     } catch (err) {
       setGradeError(
         err instanceof Error
@@ -480,7 +487,7 @@ export function Calc300Arena({
     } finally {
       setSubmitting(false);
     }
-  }, [activeItem, answer, selectedLevelNo, submitting, t, track, workspaceId]);
+  }, [activeItem, answer, onAttemptGraded, selectedLevelNo, submitting, t, track, workspaceId]);
 
   const trackLabel = useCallback(
     (id: CalcTrack, count: number) => {
@@ -927,8 +934,13 @@ export function Calc300Arena({
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       <div
                         data-testid="calc300-expected-latex"
-                        className="text-[13px] text-[var(--muted-foreground)]"
+                        className="flex flex-wrap items-center gap-1.5 text-[13px] text-[var(--muted-foreground)]"
                       >
+                        <span className="font-medium text-[var(--foreground)]">
+                          {t("calcDrill.standardAnswerLabel", {
+                            defaultValue: "Standard answer:",
+                          })}
+                        </span>
                         <InlineMathText text={wrapDisplayLatex(gradeResult.expected_latex)} />
                       </div>
                       {nextLevelNo !== null ? (

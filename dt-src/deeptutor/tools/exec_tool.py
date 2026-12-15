@@ -129,6 +129,15 @@ class ExecTool(BaseTool):
         return await self._execute_source(code=code, language=language, kwargs=kwargs)
 
     async def _execute_shell(self, *, code: str, kwargs: dict[str, Any]) -> ToolResult:
+        if await self._is_pure_math_only_mode(kwargs):
+            return ToolResult(
+                content=(
+                    "Error: Shell execution is disabled because no external sandbox is active. "
+                    "Only read-only pure-math Python verification (SymPy/math) is allowed."
+                ),
+                success=False,
+            )
+
         for pattern in _DENY_PATTERNS:
             if re.search(pattern, code.lower()):
                 return ToolResult(content=t("sandbox.command_blocked"), success=False)
@@ -176,17 +185,36 @@ class ExecTool(BaseTool):
 
         limits = self._limits(kwargs.get("timeout"))
         student_input = str(kwargs.get("stdin") or "")
+        pure_math_only = await self._is_pure_math_only_mode(kwargs)
 
-        # Verified pure-math fast-path (auto-approved on tainted turns): runs
-        # strictly inside the built-in zero-secret pure-math sandbox with zero
-        # dependency on host PATH or external Docker/bwrap backends.
-        if language == "python" and kwargs.get("_pure_math_verified") is True:
+        if pure_math_only and language != "python":
+            return ToolResult(
+                content=(
+                    f"Error: Language {language!r} is disabled because no external sandbox is "
+                    "active. Only read-only pure-math Python verification (SymPy/math) is allowed."
+                ),
+                success=False,
+            )
+
+        # Verified pure-math fast-path (auto-approved on tainted turns OR when
+        # external sandbox is IsolationLevel.OFF): runs strictly inside the
+        # built-in zero-secret pure-math sandbox with zero dependency on host
+        # PATH, shell, or external Docker/bwrap backends.
+        if language == "python" and (
+            kwargs.get("_pure_math_verified") is True or pure_math_only
+        ):
             if not self._account_allows_exec():
                 return ToolResult(content=f"Error: {t('sandbox.disabled_for_account')}", success=False)
             check = inspect_pure_math_python(code)
             if not check.is_pure_math:
+                prefix = (
+                    "Only read-only pure-math Python verification is allowed when external "
+                    "sandbox is off"
+                    if pure_math_only
+                    else "Pure-math verification rejected code"
+                )
                 return ToolResult(
-                    content=f"Error: Pure-math verification rejected code: {check.reason}",
+                    content=f"Error: {prefix}: {check.reason}",
                     success=False,
                 )
             outcome = await run_pure_math_python_async(
@@ -321,6 +349,21 @@ class ExecTool(BaseTool):
                 ),
             },
         )
+
+    @staticmethod
+    async def _is_pure_math_only_mode(kwargs: dict[str, Any]) -> bool:
+        if kwargs.get("_pure_math_only") is True:
+            return True
+        try:
+            from deeptutor.services.sandbox import IsolationLevel, get_sandbox_service
+
+            service = get_sandbox_service()
+            level_fn = getattr(service, "isolation_level", None)
+            if not callable(level_fn):
+                return False
+            return (await level_fn()) is IsolationLevel.OFF
+        except Exception:
+            return False
 
     @staticmethod
     def _account_allows_exec() -> bool:

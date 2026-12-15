@@ -353,8 +353,18 @@ def _verify_problem_answer(problem: CalcProblem, answer: str) -> tuple[bool, str
     if res is not None:
         if res.passed:
             return True, None
-        code = str((res.details or {}).get("misconception_code") or problem.primary_misconception_code)
-        return False, code
+        from ..stem_verifiers.univ_stem import _CALC_ALIASES, _CHECKER_TO_PRIMARY_CODE
+
+        bare_checker = _CALC_ALIASES.get(problem.checker, problem.checker)
+        checker_default = _CHECKER_TO_PRIMARY_CODE.get(bare_checker)
+        raw_code = str((res.details or {}).get("misconception_code") or "")
+        # When the verifier fell back to its generic checker default (e.g.
+        # check_limit_exact -> uc_one_sided_lim_sign), prefer the generator's
+        # specific primary_misconception_code so rationalize/squeeze/1^inf
+        # limits are never misdiagnosed as one-sided e^{1/x} limits.
+        if not raw_code or (raw_code == checker_default and problem.primary_misconception_code):
+            return False, problem.primary_misconception_code
+        return False, raw_code
 
     # Guard: never bypass +C or ln|...| checks via raw symbolic equivalence
     if problem.domain_id != "D3":

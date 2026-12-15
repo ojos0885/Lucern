@@ -73,7 +73,7 @@ class LimRationalizeGenerator:
                 expected_latex=ans_tex,
                 checker="check_limit_exact",
                 subject_id="u_calc",
-                primary_misconception_code="uc_one_sided_lim_sign",
+                primary_misconception_code="uc_limit_arith_exist_req",
             )
             return prob, (ans,)
 
