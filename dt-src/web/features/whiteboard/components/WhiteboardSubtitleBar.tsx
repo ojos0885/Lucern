@@ -852,7 +852,7 @@ export function WhiteboardSubtitleBar({
             <p
               data-testid="wb-subtitle-caption"
               title={captionPlainTitle}
-              className="min-w-0 flex-1 truncate py-0.5 text-[13px] leading-[24px] text-[var(--foreground)]"
+              className="min-w-0 flex-1 overflow-x-clip overflow-y-visible text-ellipsis whitespace-nowrap py-1 text-[13px] leading-[26px] text-[var(--foreground)]"
             >
               <InlineMathText text={captionText} inlineDisplayMath />
             </p>

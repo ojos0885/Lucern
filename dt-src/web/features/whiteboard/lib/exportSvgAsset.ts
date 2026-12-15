@@ -4,8 +4,24 @@ export const SVG_MATH_TEXT_STYLE = {
   fontVariantNumeric: "lining-nums tabular-nums",
 } as const;
 
+const UNBRACED_CJK_SUBSCRIPT_RE =
+  /(?<![A-Za-z0-9_\\])([A-Za-z\u0391-\u03C9\u0394][A-Za-z0-9\u0391-\u03C9\u0394'′]*)_([\u4e00-\u9fff]{1,3}[0-9]?)/g;
+
+/**
+ * Braces unbraced CJK subscripts (e.g. ``k_割`` -> ``k_{割}``, ``R_外`` -> ``R_{外}``,
+ * ``V_标`` -> ``V_{标}``) so ``parseSvgMathSegments`` parses them as true SVG subscript
+ * ``<tspan>`` segments instead of leaking literal underscores.
+ */
+export function braceSvgCjkSubscripts(raw: string): string {
+  if (!raw || !raw.includes("_")) return raw;
+  return raw.replace(
+    UNBRACED_CJK_SUBSCRIPT_RE,
+    (_m, base: string, sub: string) => `${base}_{${sub}}`,
+  );
+}
+
 export function formatSvgTspanMarkup(raw: string): string {
-  const segs = parseSvgMathSegments(raw);
+  const segs = parseSvgMathSegments(braceSvgCjkSubscripts(raw));
   if (segs.length <= 1 && segs[0]?.kind === "normal") {
     return escapeXml(segs[0]?.text ?? "");
   }
@@ -239,15 +255,104 @@ function escapeXml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function wrapTextLines(text: string, maxChars = 26): string[] {
-  const clean = text.replace(/\s+/g, " ").trim();
+const WRAP_NO_LEAD_PUNCT_RE = /^[，。、；：！？,.;:!?%°′'\])}]$/;
+const WRAP_NO_TRAIL_OPEN_RE = /^[（「【《]$/;
+const WRAP_ALNUM_TOKEN_RE = /^[A-Za-z0-9'′]$/;
+
+/**
+ * Wraps an SVG mirror-card label into at most ``maxLines`` lines without ever
+ * slicing inside balanced ``_{...}``, ``^{...}``, ``(...)``, ``[...]``, or ``$...$``
+ * tokens, and without detaching base symbols from their ``_`` / ``^`` scripts.
+ */
+export function wrapTextLines(
+  text: string,
+  maxChars = 26,
+  maxLines = 4,
+): string[] {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
   if (!clean) return [];
+  if (maxChars <= 0 || clean.length <= maxChars) return [clean];
+
   const lines: string[] = [];
   let cursor = 0;
-  while (cursor < clean.length && lines.length < 4) {
-    lines.push(clean.slice(cursor, cursor + maxChars));
-    cursor += maxChars;
+  const n = clean.length;
+
+  while (cursor < n && lines.length < maxLines) {
+    while (cursor < n && clean[cursor] === " ") cursor += 1;
+    if (cursor >= n) break;
+    if (n - cursor <= maxChars) {
+      lines.push(clean.slice(cursor).trim());
+      break;
+    }
+
+    let parenDepth = 0;
+    let braceDepth = 0;
+    let bracketDepth = 0;
+    let inDollar = false;
+    let lastSafeWithin = -1;
+    let firstSafeAfter = -1;
+    const limit = cursor + maxChars;
+
+    for (let i = cursor; i < n; i += 1) {
+      const ch = clean[i];
+      if (ch === "$" && (i === 0 || clean[i - 1] !== "\\")) {
+        inDollar = !inDollar;
+      } else if (ch === "(") {
+        parenDepth += 1;
+      } else if (ch === ")") {
+        parenDepth = Math.max(0, parenDepth - 1);
+      } else if (ch === "{") {
+        braceDepth += 1;
+      } else if (ch === "}") {
+        braceDepth = Math.max(0, braceDepth - 1);
+      } else if (ch === "[") {
+        bracketDepth += 1;
+      } else if (ch === "]") {
+        bracketDepth = Math.max(0, bracketDepth - 1);
+      }
+
+      const end = i + 1;
+      const next = end < n ? clean[end] : "";
+      const balanced =
+        !inDollar && parenDepth === 0 && braceDepth === 0 && bracketDepth === 0;
+      const isSafe =
+        balanced &&
+        ch !== "_" &&
+        ch !== "^" &&
+        ch !== "\\" &&
+        !WRAP_NO_TRAIL_OPEN_RE.test(ch) &&
+        (end === n ||
+          (next !== "_" &&
+            next !== "^" &&
+            !WRAP_NO_LEAD_PUNCT_RE.test(next) &&
+            !(WRAP_ALNUM_TOKEN_RE.test(ch) && (WRAP_ALNUM_TOKEN_RE.test(next) || next === ".")) &&
+            !(ch === "." && /[0-9]/.test(next))));
+
+      if (isSafe) {
+        if (end <= limit) {
+          lastSafeWithin = end;
+        } else {
+          firstSafeAfter = end;
+          break;
+        }
+      } else if (end > limit && lastSafeWithin > cursor) {
+        break;
+      }
+    }
+
+    const splitAt =
+      lastSafeWithin > cursor
+        ? lastSafeWithin
+        : firstSafeAfter > cursor
+          ? firstSafeAfter
+          : n;
+    const piece = clean.slice(cursor, splitAt).trim();
+    if (piece) {
+      lines.push(piece);
+    }
+    cursor = Math.max(cursor + 1, splitAt);
   }
+
   return lines;
 }
 
@@ -653,7 +758,7 @@ export function formatSvgMathLabel(raw: string): string {
     text = text.replace(/(?<![_^])\{([^{}]*)\}/g, "$1");
   }
 
-  return text.replace(/\s+/g, " ").trim();
+  return braceSvgCjkSubscripts(text.replace(/\s+/g, " ").trim());
 }
 
 /**
@@ -683,6 +788,7 @@ export function truncateMathSafeLabel(raw: string, maxLen: number): string {
       braceDepth = Math.max(0, braceDepth - 1);
     }
 
+    const next = i + 1 < clean.length ? clean[i + 1] : "";
     if (
       i + 1 <= maxLen &&
       !inDollar &&
@@ -690,7 +796,9 @@ export function truncateMathSafeLabel(raw: string, maxLen: number): string {
       braceDepth === 0 &&
       ch !== "_" &&
       ch !== "^" &&
-      ch !== "\\"
+      ch !== "\\" &&
+      next !== "_" &&
+      next !== "^"
     ) {
       safeCut = i + 1;
     }

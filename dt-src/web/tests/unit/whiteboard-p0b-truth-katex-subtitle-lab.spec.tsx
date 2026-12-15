@@ -2,9 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CausalDependencyTree } from "@/features/whiteboard/charts/CausalDependencyTree";
 import {
+  buildMirrorCardSvg,
   formatSvgMathLabel,
+  formatSvgTspanMarkup,
   truncateMathSafeLabel,
+  wrapTextLines,
 } from "@/features/whiteboard/lib/exportSvgAsset";
+import { SvgMathTspans } from "@/features/whiteboard/charts/WbChartHeader";
 import {
   enhanceWhiteboardKitHtml,
   formatBareSubscriptsToHtml,
@@ -151,6 +155,88 @@ describe("P0-B: CausalDependencyTree KaTeX rendering & zero formula truncation",
     }
   });
 
+  it("braces unbraced CJK subscripts (k_割, R_外, V_标) across formatSvgMathLabel, formatSvgTspanMarkup, and SvgMathTspans", () => {
+    expect(formatSvgMathLabel("k_割")).toBe("k_{割}");
+    expect(formatSvgMathLabel("R_外")).toBe("R_{外}");
+    expect(formatSvgMathLabel("V_标")).toBe("V_{标}");
+    expect(formatSvgMathLabel("斜率 k_割 = 0.50，外阻 R_外 与内阻 R_内R_外，滴定 V_标")).toBe(
+      "斜率 k_{割} = 0.50，外阻 R_{外} 与内阻 R_{内}R_{外}，滴定 V_{标}",
+    );
+    // Already-braced and ASCII subscripts remain idempotent
+    expect(formatSvgMathLabel("k_{割} 与 x_0")).toBe("k_{割} 与 x_0");
+
+    // Direct formatSvgTspanMarkup must convert k_割 / R_外 / V_标 to <tspan> subscripts with zero literal '_'
+    for (const [raw, expectedSub] of [
+      ["k_割", "割"],
+      ["R_外", "外"],
+      ["V_标", "标"],
+    ] as const) {
+      const markup = formatSvgTspanMarkup(raw);
+      expect(markup).toContain(`<tspan dy="0.25em" font-size="0.72em">${expectedSub}</tspan>`);
+      expect(markup).not.toContain("_");
+      expect(markup).not.toContain("{");
+      expect(markup).not.toContain("}");
+    }
+
+    // Direct SvgMathTspans JSX component must render CJK subscripts without literal underscores
+    const { container } = render(
+      <svg>
+        <text data-testid="cjk-sub-svg-text">
+          <SvgMathTspans text="斜率 k_割，外阻 R_外，标准液 V_标" />
+        </text>
+      </svg>,
+    );
+    const textEl = screen.getByTestId("cjk-sub-svg-text");
+    expect(textEl.textContent).not.toContain("_");
+    expect(textEl.textContent).not.toContain("{");
+    const subTspans = Array.from(container.querySelectorAll('tspan[font-size="0.72em"]')).map(
+      (el) => el.textContent,
+    );
+    expect(subTspans).toEqual(["割", "外", "标"]);
+  });
+
+  it("wraps mirror-card SVG lines safely without splitting _{...}, ^{...}, (...), or script bases", () => {
+    const samples: Array<[string, number]> = [
+      ["导数斜率满足 k_{割} = (f(b) - f(a))/(b - a)，即瞬时变化率等于平均变化率", 16],
+      ["硫酸根离子 SO_4^{2-} 与铁离子 Fe^{3+} 发生氧化还原反应", 12],
+      ["前缀文本测试 k_{割} 与区间起点 x_0 处可导", 9],
+      ["((a+b)+(c+d)+(e+f)) 与后缀说明", 8],
+    ];
+
+    for (const [input, maxChars] of samples) {
+      const lines = wrapTextLines(input, maxChars, 6);
+      expect(lines.length).toBeGreaterThan(0);
+      for (const line of lines) {
+        expect((line.match(/\{/g) ?? []).length).toBe((line.match(/\}/g) ?? []).length);
+        expect((line.match(/\(/g) ?? []).length).toBe((line.match(/\)/g) ?? []).length);
+        expect((line.match(/\[/g) ?? []).length).toBe((line.match(/\]/g) ?? []).length);
+        expect(line).not.toMatch(/[_^\\]$/);
+        expect(line).not.toMatch(/^[_^]/);
+      }
+      expect(lines.join(" ")).not.toContain("k_ {");
+    }
+
+    // End-to-end mirror card SVG export: CJK subscripts + fractions never leak raw '_' or unbalanced braces
+    const { markup } = buildMirrorCardSvg({
+      title: "拉格朗日割线斜率 k_割",
+      leftTitle: "核心公式",
+      leftBody: ["割线斜率 k_割 = (f(b) - f(a))/(b - a) 与外阻 R_外"],
+      rightTitle: "符号拆解",
+      rightRows: [
+        {
+          label: "标准液 V_标",
+          detail: "当滴定终点前移时 V_标 偏小，硫酸根 SO_4^{2-} 与 k_割 = (f(b) - f(a))/(b - a) 保持完整",
+          tone: "focal",
+        },
+      ],
+      footer: "注意区分 R_外 与 V_标 的物理量纲",
+    });
+    expect(markup).toContain('<tspan dy="0.25em" font-size="0.72em">割</tspan>');
+    expect(markup).toContain('<tspan dy="0.25em" font-size="0.72em">外</tspan>');
+    expect(markup).toContain('<tspan dy="0.25em" font-size="0.72em">标</tspan>');
+    expect(markup).not.toMatch(/k_割|R_外|V_标|_\{|\^\{/);
+  });
+
   it("renders mixed CJK + bare LaTeX or bare subscript CausalDependencyTree nodes via KaTeX without raw \\mathrm or underscores", () => {
     const spec: CausalDependencyTreeSpec = {
       kind: "causal_dependency_tree",
@@ -233,6 +319,10 @@ describe("P0-B: Subtitle display vs TTS spoken text separation", () => {
     expect(caption.querySelector(".katex")).not.toBeNull();
     expect(caption.textContent).not.toContain("b - a分之");
     expect(caption.textContent).not.toContain("$");
+    // Must clip horizontally while staying vertically visible so tall KaTeX \frac never clips top/bottom
+    expect(caption.className).toContain("overflow-x-clip");
+    expect(caption.className).toContain("overflow-y-visible");
+    expect(caption.className).not.toContain("truncate");
 
     fireEvent.click(screen.getByTestId("wb-subtitle-play-btn"));
     expect(speakSpy).toHaveBeenCalled();
@@ -290,28 +380,65 @@ describe("P0-B: KitLab subscript rendering & 1440x900 anti-clipping", () => {
     expect(enhanced).toContain("padding:8px 10px 14px");
     expect(enhanced).toContain("max-height:285px");
     expect(enhanced).toContain(".wb-sub-run");
+    expect(enhanced).toContain(".wb-sub-run sup");
     expect(enhanced).not.toContain("$");
     expect(enhanced).not.toMatch(/https?:\/\//i);
     // Idempotent
     expect(enhanceWhiteboardKitHtml(enhanced)).toBe(enhanced);
 
-    // Execute the injected subscript script directly against live DOM nodes to prove runtime transformation
+    // Execute the injected subscript script directly against live DOM nodes — including all 4
+    // production flex-container text-node + <sub> templates and <sup> runs — to prove runtime wrapping
     const scriptMatch = enhanced.match(/<script data-wb-p0b='1'>([\s\S]*?)<\/script>/);
     expect(scriptMatch).not.toBeNull();
     const host = document.createElement("div");
     host.innerHTML =
-      "<div class='ctrl-bar'><label>动点 <i>x</i><sub>0</sub>: <strong>0.50</strong></label></div>" +
-      "<span class='pill lk-kpi'>割线斜率 k_割 = 0.50</span><figcaption>在 x_0 与 R_外 处观察</figcaption>";
+      "<div class='ctrl-bar'>" +
+      "<label>动点 <i>x</i><sub>0</sub>: <strong>0.50</strong><input type='range'></label>" +
+      "<label for='ec-eps'>介电常数 &epsilon;<sub>r</sub>: <strong id='ec-ev'>4</strong><input id='ec-eps' type='range'></label>" +
+      "<label for='hb-rho'>物块密度 &rho;<sub>物</sub>: <strong id='hb-rv'>0.9 g/cm³</strong><input id='hb-rho' type='range'></label>" +
+      "</div>" +
+      "<span class='lk-kpi' id='icm-k3'>气体/微粒: 22.4 L | 1.0 N<sub>A</sub></span>" +
+      "<span class='lk-kpi' id='whd-k1'>测量值 R<sub>测</sub> = 96.7 Ω</span>" +
+      "<span class='lk-kpi' id='sup-k1'>浓度 10<sup>-5</sup> mol/L</span>" +
+      "<span class='pill lk-kpi' id='raw-k'>割线斜率 k_割 = 0.50</span>" +
+      "<figcaption>在 x_0 与 R_外 处观察</figcaption>";
     document.body.appendChild(host);
     try {
       const fn = new Function(scriptMatch![1]);
       fn();
+      // Re-run once to prove idempotency (no nested .wb-sub-run)
+      fn();
+
       const subs = Array.from(host.querySelectorAll("sub")).map((el) => el.textContent);
-      expect(subs).toEqual(["0", "割", "0", "外"]);
-      // Verify flex-safe inline wrapper prevents flex gap/height-0 collapse on both k_割 and <i>x</i><sub>0</sub>
-      expect(host.querySelector(".lk-kpi .wb-sub-run sub")?.textContent).toBe("割");
+      expect(subs).toEqual(["0", "r", "物", "A", "测", "割", "0", "外"]);
+      const sups = Array.from(host.querySelectorAll("sup")).map((el) => el.textContent);
+      expect(sups).toEqual(["-5"]);
+
+      // Every flex-container <sub> / <sup> and its adjacent text/<i> base sits inside one .wb-sub-run
+      expect(host.querySelector("#raw-k .wb-sub-run sub")?.textContent).toBe("割");
+      expect(host.querySelector("#icm-k3 > .wb-sub-run")?.textContent).toBe("气体/微粒: 22.4 L | 1.0 NA");
+      expect(host.querySelector("#icm-k3 > .wb-sub-run sub")?.textContent).toBe("A");
+      expect(host.querySelector("#whd-k1 > .wb-sub-run")?.textContent).toBe("测量值 R测 = 96.7 Ω");
+      expect(host.querySelector("#whd-k1 > .wb-sub-run sub")?.textContent).toBe("测");
+      expect(host.querySelector("#sup-k1 > .wb-sub-run sup")?.textContent).toBe("-5");
+
+      // Label runs wrap prefix + symbol + sub + colon while leaving <strong> and <input> as direct flex children
+      const ecLabel = host.querySelector("label[for='ec-eps']")!;
+      expect(ecLabel.querySelector(":scope > .wb-sub-run sub")?.textContent).toBe("r");
+      expect(ecLabel.querySelector(":scope > .wb-sub-run")?.textContent?.trim()).toBe("介电常数 εr:");
+      expect(ecLabel.querySelector(":scope > strong#ec-ev")?.textContent).toBe("4");
+      expect(ecLabel.querySelector(":scope > input#ec-eps")).not.toBeNull();
+
+      const hbLabel = host.querySelector("label[for='hb-rho']")!;
+      expect(hbLabel.querySelector(":scope > .wb-sub-run sub")?.textContent).toBe("物");
+      expect(hbLabel.querySelector(":scope > .wb-sub-run")?.textContent?.trim()).toBe("物块密度 ρ物:");
+      expect(hbLabel.querySelector(":scope > strong#hb-rv")?.textContent).toBe("0.9 g/cm³");
+
+      // Existing <i>x</i><sub>0</sub> label pattern remains wrapped in one .wb-sub-run with zero nested .wb-sub-run
       expect(host.querySelector(".ctrl-bar label .wb-sub-run i")?.textContent).toBe("x");
       expect(host.querySelector(".ctrl-bar label .wb-sub-run sub")?.textContent).toBe("0");
+      expect(host.querySelector(".wb-sub-run .wb-sub-run")).toBeNull();
+
       expect(host.textContent).not.toContain("k_割");
       expect(host.textContent).not.toContain("x_0");
     } finally {

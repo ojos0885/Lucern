@@ -5,9 +5,10 @@ import { useTranslation } from "react-i18next";
 import { normalizeChemProseAndMath, parseSvgMathSegments } from "@/lib/katex-config";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import Tooltip from "@/shared/ui/Tooltip";
+import { braceSvgCjkSubscripts } from "../lib/exportSvgAsset";
 
 export function SvgMathTspans({ text }: { text: string }) {
-  const segs = parseSvgMathSegments(text);
+  const segs = parseSvgMathSegments(braceSvgCjkSubscripts(text));
   if (segs.length <= 1 && segs[0]?.kind === "normal") {
     return <>{segs[0]?.text ?? ""}</>;
   }

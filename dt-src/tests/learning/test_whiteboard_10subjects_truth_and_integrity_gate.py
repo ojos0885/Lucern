@@ -12,6 +12,8 @@ from typing import Any, Iterator
 
 from deeptutor.learning.whiteboard_compiler import (
     _RAW_LATEX_SPOKEN_RE,
+    _WB_KIT_COMPACT_CSS,
+    _WB_KIT_SUBSCRIPT_JS,
     _build_narration,
     _enhance_whiteboard_kit_html,
     _passes_kit_html_guard,
@@ -440,10 +442,48 @@ def test_pinned_kit_lab_html_enhancement_subscripts_and_size_guard() -> None:
     assert "padding:8px 10px 14px" in html
     assert "max-height:285px" in html
     assert "wb-sub-run" in html
+    assert ".wb-sub-run sup" in html
+    assert "isRunNode" in html
     assert "createElement('sub')" in html
     assert "$" not in html
     assert _passes_kit_html_guard(html)
     assert len(html.encode("utf-8")) < 65_536
+
+    # All 4 production flex-container text-node + <sub> KitLab templates stay enhanced & guard-compliant
+    for kc_id in (
+        "h_chem.u01.t02.s1",
+        "h_phys.u06.t01.s1",
+        "j_phys.u07.t01.s1",
+        "h_phys.u07.t04.s1",
+    ):
+        tpl_deck = compile_whiteboard_deck(kc_id, path_id="p0b_gate")
+        assert tpl_deck.pinned_lab is not None
+        tpl_html = tpl_deck.pinned_lab.html
+        assert "<!--wb-p0b-kit-v1-->" in tpl_html
+        assert ".wb-sub-run sup" in tpl_html
+        assert "isRunNode" in tpl_html
+        assert _passes_kit_html_guard(tpl_html)
+        assert len(tpl_html.encode("utf-8")) < 65_536
+
+    # Byte-for-byte parity between backend whiteboard_compiler.py and frontend kitLabHtml.ts
+    kit_ts_path = (
+        Path(__file__).resolve().parents[2]
+        / "web"
+        / "features"
+        / "whiteboard"
+        / "lib"
+        / "kitLabHtml.ts"
+    )
+    kit_ts_src = kit_ts_path.read_text(encoding="utf-8")
+
+    def _extract_ts_joined(var_name: str) -> str:
+        match = re.search(rf"const {var_name} = \[(.*?)\]\.join\(\"\"\);", kit_ts_src, re.S)
+        assert match is not None, f"Missing {var_name} in kitLabHtml.ts"
+        items = re.findall(r'"((?:\\.|[^"\\])*)"', match.group(1))
+        return "".join(json.loads(f'"{item}"') for item in items)
+
+    assert _extract_ts_joined("WB_KIT_COMPACT_CSS") == _WB_KIT_COMPACT_CSS
+    assert _extract_ts_joined("WB_KIT_SUBSCRIPT_JS") == _WB_KIT_SUBSCRIPT_JS
 
     # Idempotency & size ceiling guard
     assert _enhance_whiteboard_kit_html(html) == html
