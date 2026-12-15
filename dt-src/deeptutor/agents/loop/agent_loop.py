@@ -41,10 +41,13 @@ from deeptutor.agents._shared.capability_result import emit_capability_result
 from deeptutor.agents.loop.answer_review import (
     AnswerReviewMode,
     cache_preserving_review_messages,
+    extract_physical_page_from_source,
+    format_grounding_review_summary,
     formula_absence_conflicts,
     has_reading_material,
     needs_answer_review,
     resolve_answer_review_mode,
+    sync_turn_evidence_ledger,
 )
 from deeptutor.agents.loop.ask_user_drafts import AskUserDraftEmitter
 from deeptutor.agents.loop.inline_visual_drafts import InlineVisualDraftEmitter
@@ -267,6 +270,8 @@ class AgentLoop:
         self._rag_tool_references: dict[str, dict[str, str]] = {}
         self._withheld_answer_messages: list[dict[str, Any]] = []
         self._withheld_tool_messages: list[dict[str, Any]] = []
+        self._active_messages: list[dict[str, Any]] = []
+        self._active_state: AgentLoopState | None = None
 
     async def _timed_pre_loop(
         self, label: str, coro: Any
@@ -293,13 +298,14 @@ class AgentLoop:
         briefing_fn = self.pipeline._capability_pre_loop_briefings
         briefing_params = inspect.signature(briefing_fn).parameters
         if "include_names" in briefing_params and "exclude_names" in briefing_params:
+            reading_names = ("reading", "immersive_reading")
             reading_briefing = await briefing_fn(
-                self.context, self.stream, include_names=("reading",)
+                self.context, self.stream, include_names=reading_names
             )
             other_briefing, seed_block = await asyncio.gather(
                 self._timed_pre_loop(
                     "explore",
-                    briefing_fn(self.context, self.stream, exclude_names=("reading",)),
+                    briefing_fn(self.context, self.stream, exclude_names=reading_names),
                 ),
                 self._timed_pre_loop(
                     "retrieval",
@@ -405,8 +411,12 @@ class AgentLoop:
             self.context.runtime.provider_response_state = outcome.provider_response_state
 
         if state.sources:
+            render_modes = self.context.extension("reading").get("material_render_modes")
             await self.stream.sources(
-                state.sources,
+                _normalize_emitted_sources(
+                    state.sources,
+                    render_modes=render_modes if isinstance(render_modes, dict) else None,
+                ),
                 source=self.source,
                 stage=self.stage,
                 metadata={"trace_kind": "sources"},
@@ -454,6 +464,8 @@ class AgentLoop:
     ) -> LoopOutcome:
         from deeptutor.agents.loop.loop_host import run_loop_with_host
 
+        self._active_messages = messages
+        self._active_state = state
         return await run_loop_with_host(
             self,
             messages=messages,
@@ -688,6 +700,12 @@ class AgentLoop:
         lat = self.context.extension("turn_latency")
         lat.setdefault("schema", "lucern.turn_latency.v1")
         ledger = get_evidence_ledger(self.context)
+        active_state = getattr(self, "_active_state", None)
+        sync_turn_evidence_ledger(
+            self.context,
+            messages=getattr(self, "_active_messages", ()),
+            sources=active_state.sources if active_state is not None else (),
+        )
         has_grounding = bool(
             getattr(self.context, "knowledge_bases", None)
             or has_reading_material(self.context)
@@ -719,12 +737,15 @@ class AgentLoop:
         allow_strict_retry = self._review_mode != "tier2_strict_blocking"
         if not tier0.passed:
             if self._review_mode == "tier1_async_patch":
+                sanitizing_stream = _SanitizingGroundingStream(
+                    self.stream, language=self.pipeline.language
+                )
                 obs = await run_tier1_fast_check(
                     text,
                     ledger,
                     tier0,
                     context=self.context,
-                    stream=self.stream,
+                    stream=sanitizing_stream,
                     source=self.source,
                     stage=self.stage,
                     language=self.pipeline.language,
@@ -732,10 +753,17 @@ class AgentLoop:
                 )
                 audit_ext["observation_emitted"] = obs is not None
             elif tier0.has_hard_violation:
+                friendly_summary = format_grounding_review_summary(
+                    _deterministic_summary(tier0, language=self.pipeline.language),
+                    invalid_pages=tier0.invalid_pages,
+                    allowed_pages=tier0.allowed_pages,
+                    violation_codes=[v.code for v in tier0.violations],
+                    language=self.pipeline.language,
+                )
                 obs = await emit_grounding_correction_observation(
                     self.stream,
                     tier0=tier0,
-                    summary=_deterministic_summary(tier0, language=self.pipeline.language),
+                    summary=friendly_summary,
                     source=self.source,
                     stage=self.stage,
                     can_strict_retry=allow_strict_retry,
@@ -2144,6 +2172,122 @@ async def _single_chunk_stream(response: Any) -> Any:
         ],
         usage=getattr(response, "usage", None),
     )
+
+
+def _normalize_emitted_sources(
+    sources: list[dict[str, Any]],
+    *,
+    render_modes: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """Backfill citation identity/revision/physical-page fields on reading tool sources."""
+    normalized: list[dict[str, Any]] = []
+    known_modes: dict[str, str] = {
+        str(k).strip(): str(v or "").strip().lower()
+        for k, v in (render_modes or {}).items()
+        if str(k).strip()
+    }
+    store_lookup_cache: dict[str, str] = {}
+
+    def _resolve_render_mode(raw: dict[str, Any], mat_id: str) -> str:
+        explicit = str(raw.get("render_mode") or "").strip().lower()
+        if explicit:
+            return explicit
+        if not mat_id:
+            return ""
+        if mat_id in known_modes:
+            return known_modes[mat_id]
+        if raw.get("type") != "reading":
+            return ""
+        if mat_id not in store_lookup_cache:
+            try:
+                from deeptutor.reading import ReadingStore
+
+                manifest = ReadingStore().manifest(mat_id)
+                store_lookup_cache[mat_id] = str(
+                    getattr(manifest, "render_mode", "") or ""
+                ).strip().lower()
+            except Exception:
+                store_lookup_cache[mat_id] = ""
+        return store_lookup_cache[mat_id]
+
+    for raw in sources:
+        if not isinstance(raw, dict):
+            continue
+        mat_id = str(raw.get("material_id") or "").strip()
+        render_mode = _resolve_render_mode(raw, mat_id)
+        if render_mode in {"video", "audio"}:
+            if (
+                ("revision" not in raw or raw.get("revision") is None)
+                and raw.get("material_revision") is not None
+            ):
+                item = dict(raw)
+                item["revision"] = item["material_revision"]
+                normalized.append(item)
+            else:
+                normalized.append(raw)
+            continue
+        if mat_id and (
+            raw.get("type") == "reading"
+            or (not raw.get("doc_id") and not raw.get("source_document_id"))
+        ):
+            item = dict(raw)
+            item.setdefault("doc_id", mat_id)
+            item.setdefault("source_document_id", mat_id)
+            item.setdefault("source_digest", mat_id)
+            if not item.get("document_key") and item.get("title"):
+                item["document_key"] = item["title"]
+            if (
+                ("revision" not in item or item.get("revision") is None)
+                and item.get("material_revision") is not None
+            ):
+                item["revision"] = item["material_revision"]
+            page = extract_physical_page_from_source(item)
+            if page is not None:
+                if "physical_page" not in item:
+                    item["physical_page"] = page
+                item.setdefault("locator", page)
+                item.setdefault("page", page)
+            normalized.append(item)
+        elif (
+            ("revision" not in raw or raw.get("revision") is None)
+            and raw.get("material_revision") is not None
+        ):
+            item = dict(raw)
+            item["revision"] = item["material_revision"]
+            normalized.append(item)
+        else:
+            normalized.append(raw)
+    return normalized
+
+
+class _SanitizingGroundingStream:
+    """Thin StreamBus proxy that formats ``grounding_correction`` summaries before emission."""
+
+    def __init__(self, inner: StreamBus, *, language: str) -> None:
+        self._inner = inner
+        self._language = language
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    async def emit(self, event: Any) -> Any:
+        meta = getattr(event, "metadata", None)
+        if isinstance(meta, dict) and meta.get("trace_kind") == "grounding_correction":
+            raw_summary = str(meta.get("summary") or "")
+            violations = meta.get("violations") or ()
+            codes = [
+                str(v.get("code") or "")
+                for v in violations
+                if isinstance(v, dict) and v.get("code")
+            ]
+            meta["summary"] = format_grounding_review_summary(
+                raw_summary,
+                invalid_pages=meta.get("invalid_pages") or (),
+                allowed_pages=meta.get("allowed_pages") or (),
+                violation_codes=codes,
+                language=self._language,
+            )
+        return await self._inner.emit(event)
 
 
 def _last_context_checkpoint(dispatch: DispatchOutcome) -> tuple[str, str]:

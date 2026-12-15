@@ -42,6 +42,7 @@ from .._turn_runtime_shared import (
     _reading_material_id,
     _reading_material_revision,
     _reading_references,
+    _reading_viewport,
     _reading_workspace_id,
     _resolve_side_chat_context,
     _timed_media_id,
@@ -55,6 +56,29 @@ if TYPE_CHECKING:
     from deeptutor.services.session.protocol import SessionStoreProtocol
 
 logger = logging.getLogger(__name__)
+
+
+def _positive_non_bool_int(value: Any) -> int:
+    if isinstance(value, bool):
+        return 0
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return parsed if parsed > 0 else 0
+
+
+def _normalize_reading_viewport(value: Any) -> dict[str, Any]:
+    """Normalize ``reading_viewport`` while accepting legacy ``page`` and rejecting ``bool``."""
+    if not isinstance(value, dict):
+        return {}
+    locator = _positive_non_bool_int(value.get("locator")) or _positive_non_bool_int(
+        value.get("page")
+    )
+    sanitized = {k: v for k, v in value.items() if k not in {"locator", "page"}}
+    if locator > 0:
+        sanitized["locator"] = locator
+    return _reading_viewport(sanitized)
 
 
 # Request snapshots use the browser's display keys. Only these saved turn
@@ -259,9 +283,17 @@ class TurnRequestPreparer:
             raise RuntimeError("Restore this workspace before starting a conversation.")
         # ``TurnRuntimeManager`` remains a one-version compatibility facade;
         # transport adapters normally strip their envelope before reaching it.
-        payload = TurnRequest.model_validate(
-            {key: value for key, value in payload.items() if key != "type"}
-        ).to_payload()
+        raw_request = {key: value for key, value in payload.items() if key != "type"}
+        raw_vp = raw_request.get("reading_viewport")
+        if isinstance(raw_vp, dict) and "page" in raw_vp:
+            vp_copy = dict(raw_vp)
+            legacy_page = vp_copy.pop("page", None)
+            if vp_copy.get("locator") is None:
+                parsed_page = _positive_non_bool_int(legacy_page)
+                if parsed_page > 0:
+                    vp_copy["locator"] = parsed_page
+            raw_request["reading_viewport"] = vp_copy
+        payload = TurnRequest.model_validate(raw_request).to_payload()
         persona_explicit = "persona" in payload
         if not payload.get("language"):
             from deeptutor.services.settings.interface_settings import (
@@ -558,6 +590,38 @@ class TurnRequestPreparer:
                 tab.material.material_id for tab in reading_workspace.tabs
             }:
                 raise RuntimeError("The active material is not part of this reading workspace.")
+        elif (
+            workspace_mode == WORKSPACE_MODE_READING
+            and not reading_material_id
+            and not payload.get("reading_workspace_id")
+        ):
+            # Recover open reading material if a reading turn payload omitted
+            # reading_material_id during an upload/open race. Prefer the live
+            # reading workspace's active tab over stale session preferences so
+            # mid-session tab switches or closed tabs are never overridden.
+            fallback_mid = ""
+            pref_ws_id = _reading_workspace_id(preferences.get("reading_workspace_id"))
+            workspace_checked = False
+            if pref_ws_id:
+                from deeptutor.reading import ReadingCatalogStore
+
+                live_ws = ReadingCatalogStore().get_workspace(pref_ws_id)
+                if live_ws is not None:
+                    workspace_checked = True
+                    fallback_mid = _reading_material_id(live_ws.active_material_id)
+            if not fallback_mid and not workspace_checked:
+                from deeptutor.reading import kb_link as reading_kb_link
+
+                fallback_mid = _reading_material_id(
+                    await asyncio.to_thread(
+                        reading_kb_link.reading_material_for_session, str(session["id"])
+                    )
+                )
+            if not fallback_mid and not workspace_checked:
+                fallback_mid = _reading_material_id(preferences.get("reading_material_id"))
+            if fallback_mid:
+                reading_material_id = fallback_mid
+                payload = {**payload, "reading_material_id": reading_material_id}
         # The workspace and saved session can still contain a material whose
         # learner assignment has since been revoked. Authorize the resolved
         # material, including a default chosen from the workspace, before
@@ -584,6 +648,12 @@ class TurnRequestPreparer:
             }
         # P0-5: Preserve reading viewport page focus across "skip_direct" / direct-explain
         # follow-up turns when the follow-up payload omits reading_viewport.
+        if isinstance(payload.get("reading_viewport"), dict):
+            normalized_vp = _normalize_reading_viewport(payload.get("reading_viewport"))
+            if normalized_vp:
+                payload = {**payload, "reading_viewport": normalized_vp}
+            else:
+                payload = {k: v for k, v in payload.items() if k != "reading_viewport"}
         if (
             workspace_mode == WORKSPACE_MODE_READING
             and reading_material_id
@@ -611,10 +681,12 @@ class TurnRequestPreparer:
                     )
                 )
             if is_skip_direct:
-                payload = {
-                    **payload,
-                    "reading_viewport": dict(preferences["last_reading_viewport"]),
-                }
+                restored_vp = _normalize_reading_viewport(preferences["last_reading_viewport"])
+                if restored_vp:
+                    payload = {
+                        **payload,
+                        "reading_viewport": restored_vp,
+                    }
         # A mastery path has a longer lifetime than any one conversation.
         # Persist the explicit association on the session, and restore it on
         # later turns whose frontend payload omits the field.
@@ -978,11 +1050,11 @@ class TurnRequestPreparer:
             # opened and must survive every later turn that does not restate it.
             if mastery_session_mode:
                 preference_update["mastery_session_mode"] = mastery_session_mode
-        if workspace_mode == WORKSPACE_MODE_READING and reading_workspace_id:
+        if workspace_mode == WORKSPACE_MODE_READING and (reading_workspace_id or reading_material_id):
             preference_update.update(
                 {
                     "session_kind": "immersive_reading",
-                    "reading_workspace_id": reading_workspace_id,
+                    **({"reading_workspace_id": reading_workspace_id} if reading_workspace_id else {}),
                     "reading_material_id": reading_material_id,
                 }
             )

@@ -86,6 +86,29 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+
+def _positive_non_bool_int(value: Any) -> int:
+    if isinstance(value, bool):
+        return 0
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return parsed if parsed > 0 else 0
+
+
+def _normalize_reading_viewport(value: Any) -> dict[str, Any]:
+    """Normalize ``reading_viewport`` while accepting legacy ``page`` and rejecting ``bool``."""
+    if not isinstance(value, dict):
+        return {}
+    locator = _positive_non_bool_int(value.get("locator")) or _positive_non_bool_int(
+        value.get("page")
+    )
+    sanitized = {k: v for k, v in value.items() if k not in {"locator", "page"}}
+    if locator > 0:
+        sanitized["locator"] = locator
+    return _reading_viewport(sanitized)
+
 _VAGUE_STUDY_GOAL_RE = re.compile(
     r"(?:我要|我想|准备|打算|计划|帮我)?\s*(?:备考|准备考|考|学|自学|入门|复习|冲刺|系统学)\s*"
     r"(?:考研|数学[一二三]|高数|高等数学|线代|线性代数|概率论|英语[一二]|政治|408|公考|国考|省考|行测|申论|法考|教资|雅思|托福|GRE|GMAT|微积分|物理|化学|算法|数据结构|机器学习|深度学习|Python|C\+\+|编程|[A-Za-z\u4e00-\u9fff]{2,14})"
@@ -398,6 +421,22 @@ def _resolve_turn_pedagogy_and_guard_controls(
     )
     if strict_lock_problem_guard and fsm_decision.stage == "direct":
         fsm_decision = fsm_decision.model_copy(update={"stage": resolved_pedagogy})
+    elif fsm_decision.stage == "feynman_invite":
+        from deeptutor.services.cognition.microcard_gating import (
+            has_explicit_quick_check_request,
+        )
+
+        if has_explicit_quick_check_request(raw_user_content):
+            fsm_decision = fsm_decision.model_copy(
+                update={
+                    "stage": "direct",
+                    "feynman_skippable": False,
+                    "feynman_skipped": False,
+                    "suppress_micro_check_bar": False,
+                    "skip_answer_review": False,
+                    "gate_reason": "explicit_quick_check_request",
+                }
+            )
 
     effective_pedagogy_for_guard = (
         "direct"
@@ -846,6 +885,9 @@ class TurnExecutor:
                 followup_question_context
                 and str(followup_question_context.get("atlas_kc_id") or "").strip()
             ):
+                from deeptutor.services.cognition.microcard_gating import (
+                    has_explicit_quick_check_request,
+                )
                 from .fast_path import is_fast_path_eligible, try_entry3_offline_fast_path
 
                 _early_ped_raw = (
@@ -861,7 +903,7 @@ class TurnExecutor:
                     and str(kb)
                     != str((payload.get("_inherited_knowledge_base") or {}).get("name") or "")
                 ]
-                if is_fast_path_eligible(
+                if not has_explicit_quick_check_request(raw_user_content) and is_fast_path_eligible(
                     capability_name=capability_name,
                     workspace_mode=workspace_mode,
                     strict_answer_review=strict_answer_review,
@@ -882,7 +924,7 @@ class TurnExecutor:
                     followup_question_context=followup_question_context,
                     side_chat_context=raw_side_chat_context,
                     reading_material_id=str(material_id or ""),
-                    reading_viewport=_reading_viewport(payload.get("reading_viewport")),
+                    reading_viewport=_normalize_reading_viewport(payload.get("reading_viewport")),
                     viewport_has_render=False,
                     user_query=raw_user_content,
                 ):
@@ -1118,7 +1160,7 @@ class TurnExecutor:
                 local_has_user_attachments = bool(local_records)
                 local_viewport_has_render = False
                 if workspace_mode == "immersive_reading":
-                    vp_parsed = _reading_viewport(payload.get("reading_viewport"))
+                    vp_parsed = _normalize_reading_viewport(payload.get("reading_viewport"))
                     include_page_render = (
                         _should_render_viewport_page(
                             material_id,
@@ -1899,6 +1941,9 @@ class TurnExecutor:
                         PAGE_QUESTION,
                         is_page_lookup,
                     )
+                    from deeptutor.services.cognition.microcard_gating import (
+                        has_explicit_quick_check_request,
+                    )
 
                     is_page_lookup_stage1 = bool(
                         (
@@ -1906,6 +1951,7 @@ class TurnExecutor:
                             or re.search(r"第\s*\d+\s*页|\bpage\s+\d+\b", raw_user_content, re.I)
                         )
                         and is_page_lookup(raw_user_content)
+                        and not has_explicit_quick_check_request(raw_user_content)
                     )
 
             _tail_anchor_min_msgs = 4
@@ -2085,7 +2131,7 @@ class TurnExecutor:
                     solve_reference_solution,
                 )
 
-                vp = _reading_viewport(payload.get("reading_viewport"))
+                vp = _normalize_reading_viewport(payload.get("reading_viewport"))
                 active_locator = int(
                     (vp.get("locator") or vp.get("page") or 1)
                     if isinstance(vp, dict)
@@ -2507,7 +2553,7 @@ class TurnExecutor:
                     workspace_context = await asyncio.to_thread(
                         _reading_action_context,
                         _reading_material_id(payload.get("reading_material_id")),
-                        _reading_viewport(payload.get("reading_viewport")),
+                        _normalize_reading_viewport(payload.get("reading_viewport")),
                         raw_user_content,
                     )
                 elif workspace_mode == WORKSPACE_MODE_MASTERY:
@@ -2562,33 +2608,56 @@ class TurnExecutor:
                     **parent_kwargs,
                 )
 
+            from deeptutor.services.cognition.microcard_gating import (
+                has_explicit_quick_check_request,
+            )
             from .fast_path import is_fast_path_eligible, try_run_teaching_fast_path
 
             _prep_ms = max(0, int(round((time.perf_counter() - _turn_started_at) * 1000.0)))
-            _fp_eligible = is_fast_path_eligible(
-                capability_name=capability_name,
-                workspace_mode=workspace_mode,
-                strict_answer_review=strict_answer_review,
-                visualize=bool(request_config.get("visualize") or payload.get("visualize")),
-                is_regenerate=is_regenerate,
-                is_vague_study_goal=_is_vague_study_goal,
-                attachments=attachments,
-                attachment_records=attachment_records,
-                document_texts=document_texts,
-                prior_images=prior_images,
-                notebook_references=notebook_references,
-                history_references=history_references,
-                book_references=book_references,
-                partner_group_references=partner_group_references,
-                question_notebook_references=question_notebook_references,
-                explicit_kbs=explicit_kbs,
-                cognitive_lens=cognitive_lens,
-                followup_question_context=followup_question_context,
-                side_chat_context=side_chat_context,
-                reading_material_id=_reading_material_id(payload.get("reading_material_id")),
-                reading_viewport=_reading_viewport(payload.get("reading_viewport")),
-                viewport_has_render=bool(_viewport_has_render),
-                user_query=raw_user_content,
+            _active_reading_mid = _reading_material_id(payload.get("reading_material_id"))
+            # Dual-pane reading turns with a mounted material and explicit quick-check
+            # requests MUST run through AgentLoop + ReadingCapability + microcard_gating
+            # so current/mentioned pages produce real citation pills, grounded trust
+            # posture, and structured interactive quick_check cards instead of fast-path
+            # single-excerpt plain prose.
+            _bypass_fast_path = bool(
+                (
+                    workspace_mode == WORKSPACE_MODE_READING
+                    and _active_reading_mid
+                    and not followup_question_context
+                    and not side_chat_context
+                )
+                or has_explicit_quick_check_request(raw_user_content)
+                or has_explicit_quick_check_request(anchored_user_query)
+            )
+            _fp_eligible = (
+                False
+                if _bypass_fast_path
+                else is_fast_path_eligible(
+                    capability_name=capability_name,
+                    workspace_mode=workspace_mode,
+                    strict_answer_review=strict_answer_review,
+                    visualize=bool(request_config.get("visualize") or payload.get("visualize")),
+                    is_regenerate=is_regenerate,
+                    is_vague_study_goal=_is_vague_study_goal,
+                    attachments=attachments,
+                    attachment_records=attachment_records,
+                    document_texts=document_texts,
+                    prior_images=prior_images,
+                    notebook_references=notebook_references,
+                    history_references=history_references,
+                    book_references=book_references,
+                    partner_group_references=partner_group_references,
+                    question_notebook_references=question_notebook_references,
+                    explicit_kbs=explicit_kbs,
+                    cognitive_lens=cognitive_lens,
+                    followup_question_context=followup_question_context,
+                    side_chat_context=side_chat_context,
+                    reading_material_id=_active_reading_mid,
+                    reading_viewport=_normalize_reading_viewport(payload.get("reading_viewport")),
+                    viewport_has_render=bool(_viewport_has_render),
+                    user_query=raw_user_content,
+                )
             )
             if _fp_eligible:
                 _fp_handled = await try_run_teaching_fast_path(
@@ -2613,7 +2682,7 @@ class TurnExecutor:
                     followup_question_context=followup_question_context,
                     side_chat_context=side_chat_context,
                     reading_material_id=_reading_material_id(payload.get("reading_material_id")),
-                    reading_viewport=_reading_viewport(payload.get("reading_viewport")),
+                    reading_viewport=_normalize_reading_viewport(payload.get("reading_viewport")),
                     conversation_history=conversation_history,
                     topic_mastery_level=topic_mastery_signal.level,
                     effective_band=interaction_policy.effective_band,
@@ -2792,6 +2861,7 @@ class TurnExecutor:
                     ),
                     "cognitive_lens": cognitive_lens,
                     "explanation_move": effective_explanation_move,
+                    "is_page_lookup_stage1": is_page_lookup_stage1,
                     "preserve_scaffolds_in_grounded_review": (
                         interaction_policy.preserve_scaffolds_in_grounded_review
                     ),
@@ -2840,7 +2910,7 @@ class TurnExecutor:
                         payload.get("reading_workspace_id")
                     ),
                     "immersive_reading_mode": workspace_mode == WORKSPACE_MODE_READING,
-                    "reading_viewport": _reading_viewport(payload.get("reading_viewport")),
+                    "reading_viewport": _normalize_reading_viewport(payload.get("reading_viewport")),
                     "book_context": book_context,
                     "book_context_warnings": book_context_result.warnings,
                     "question_bank_context": question_bank_context,
@@ -2895,6 +2965,7 @@ class TurnExecutor:
             _turn_source_locators = sum(
                 len(r.get("locators") or []) for r in reading_references if isinstance(r, dict)
             )
+            _seen_tool_locators: set[tuple[str, int]] = set()
             from deeptutor.core.stream_cleanup import owned_stream
 
             async with local_foreground_scope(
@@ -2950,10 +3021,45 @@ class TurnExecutor:
                         _effective_pedagogy_for_guard = "direct"
                         _is_problem_turn = False
                     if event.type == StreamEventType.SOURCES and (event.metadata or {}).get("sources"):
+                        from deeptutor.agents.loop.answer_review import (
+                            extract_physical_page_from_source,
+                        )
+
                         _turn_had_sources = True
                         _ev_sources = (event.metadata or {}).get("sources") or []
                         if isinstance(_ev_sources, list):
-                            _turn_source_locators += len(_ev_sources)
+                            for _src in _ev_sources:
+                                if isinstance(_src, dict):
+                                    _src_mat = str(
+                                        _src.get("material_id")
+                                        or _src.get("source_document_id")
+                                        or _src.get("doc_id")
+                                        or _src.get("kb_name")
+                                        or ""
+                                    )
+                                    _src_page = extract_physical_page_from_source(_src)
+                                    if _src_page is not None:
+                                        _key = (_src_mat, _src_page)
+                                        if _key not in _seen_tool_locators:
+                                            _seen_tool_locators.add(_key)
+                                            _turn_source_locators += 1
+                                        continue
+                                _turn_source_locators += 1
+                    elif event.type == StreamEventType.TOOL_RESULT:
+                        _tm = (event.metadata or {}).get("tool_metadata")
+                        if (
+                            isinstance(_tm, dict)
+                            and isinstance(_tm.get("locators"), list)
+                            and not _tm.get("scanned_pdf_no_text_layer")
+                        ):
+                            _tm_mat = str(_tm.get("material_id") or active_mat_id or "")
+                            for _loc in _tm["locators"]:
+                                if isinstance(_loc, int) and not isinstance(_loc, bool) and _loc >= 1:
+                                    _turn_had_sources = True
+                                    _key = (_tm_mat, _loc)
+                                    if _key not in _seen_tool_locators:
+                                        _seen_tool_locators.add(_key)
+                                        _turn_source_locators += 1
                     if event.type == StreamEventType.DONE:
                         pending_done_event = event
                         if event.metadata.get("usage_summary"):
@@ -3569,7 +3675,7 @@ class TurnExecutor:
                             finalize_turn_tutor_guard,
                         )
 
-                        _vp_post = _reading_viewport(payload.get("reading_viewport"))
+                        _vp_post = _normalize_reading_viewport(payload.get("reading_viewport"))
                         _loc_post = int(
                             (_vp_post.get("locator") or _vp_post.get("page") or 0)
                             if isinstance(_vp_post, dict)

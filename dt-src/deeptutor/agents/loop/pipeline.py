@@ -630,12 +630,19 @@ def _record_seed_evidence(
 ) -> None:
     if context is None:
         return
+    from deeptutor.agents.loop.answer_review import extract_physical_page_from_source
+
     ledger = get_evidence_ledger(context)
     metadata = result.get("metadata") or {}
     sources = list(result.get("sources") or [])
     src_ids: list[str] = []
     pages_by_mat: dict[str, set[int]] = {}
     texts_by_mat: dict[str, list[str]] = {}
+    max_units = _parse_int_page(
+        metadata.get("max_unit_count")
+        or metadata.get("total_pages")
+        or metadata.get("page_count")
+    )
     for src in sources:
         if not isinstance(src, dict):
             continue
@@ -645,14 +652,15 @@ def _record_seed_evidence(
         mat_id = str(
             src.get("material_id") or src.get("document_id") or src.get("kb_name") or kb_name
         ).strip() or kb_name
-        page = (
-            _parse_int_page(src.get("physical_page"))
-            or _parse_int_page(src.get("page"))
-            or _parse_int_page(src.get("page_number"))
-        )
+        page = extract_physical_page_from_source(src)
         if page is not None:
             pages_by_mat.setdefault(mat_id, set()).add(page)
-        snippet = str(src.get("content") or src.get("text") or src.get("snippet") or "").strip()
+        src_max = _parse_int_page(
+            src.get("max_unit_count") or src.get("total_pages") or src.get("page_count")
+        )
+        if src_max is not None and (max_units is None or src_max > max_units):
+            max_units = src_max
+        snippet = str(src.get("content") or src.get("evidence_text") or src.get("text") or src.get("snippet") or "").strip()
         if snippet:
             texts_by_mat.setdefault(mat_id, []).append(snippet)
         score = src.get("score")
@@ -660,7 +668,6 @@ def _record_seed_evidence(
             ledger.update_confidence(float(score))
     if src_ids:
         ledger.record_source_ids(src_ids)
-    max_units = _parse_int_page(metadata.get("max_unit_count") or metadata.get("total_pages"))
     for mat_id, pages in pages_by_mat.items():
         ledger.record_pages(
             mat_id,
@@ -1973,7 +1980,7 @@ class AgenticLoopPipeline:
                 requested=len(tool_calls),
                 limit=MAX_PARALLEL_TOOL_CALLS,
             )
-        return await dispatch_tool_calls(
+        outcome = await dispatch_tool_calls(
             tool_calls=tool_calls,
             context=context,
             stream=stream,
@@ -1996,6 +2003,16 @@ class AgenticLoopPipeline:
             tool_error_message_factory=tool_error_message_factory(self._t),
             trace_id_prefix=f"{self.event_source}-loop",
         )
+        for tool_meta in (outcome.tool_metadata_by_id or {}).values():
+            if not isinstance(tool_meta, dict):
+                continue
+            mat_id = str(tool_meta.get("material_id") or "").strip()
+            render_mode = str(tool_meta.get("render_mode") or "").strip().lower()
+            if mat_id and render_mode:
+                context.extension("reading").setdefault("material_render_modes", {})[
+                    mat_id
+                ] = render_mode
+        return outcome
 
     async def _notify_pause_hooks(
         self,
@@ -2454,6 +2471,32 @@ class AgenticLoopPipeline:
 
     # ---- KB seed ---------------------------------------------------------
 
+    def _is_only_sync_grounded_inherited_reading_kb(
+        self,
+        context: UnifiedContext,
+        kbs: list[str],
+        deferred_kbs: list[str],
+    ) -> bool:
+        """True when searched KB(s) only cover the open reading book already sync-grounded this turn."""
+        sync_mat = str(context.extension("reading").get("sync_grounded_material") or "").strip()
+        if not sync_mat or deferred_kbs:
+            return False
+        meta = context.metadata or {}
+        if meta.get("explicit_knowledge_bases"):
+            return False
+        inherited = meta.get("inherited_knowledge_base")
+        if not isinstance(inherited, dict):
+            return False
+        if (
+            inherited.get("source") not in {"reading_material", "workspace_default"}
+            or str(inherited.get("material_id") or "").strip() != sync_mat
+        ):
+            return False
+        inherited_name = str(inherited.get("name") or "").strip()
+        if not inherited_name:
+            return False
+        return kbs == [inherited_name] and self._selected_kbs(context) == [inherited_name]
+
     async def _retrieve_kb_seed_block(
         self,
         context: UnifiedContext,
@@ -2539,6 +2582,12 @@ class AgenticLoopPipeline:
             text, kb_sources = result
             sections.append(f"## {kb}\n{text}")
             sources.extend(kb_sources)
+        if (
+            not sources
+            and not brief_query
+            and self._is_only_sync_grounded_inherited_reading_kb(context, kbs, deferred_kbs)
+        ):
+            return ""
         if query != (context.user_message or "").strip():
             if sections:
                 lookup["term"] = query
