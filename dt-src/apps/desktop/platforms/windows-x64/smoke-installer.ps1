@@ -158,7 +158,17 @@ try {
         # run_pure_math_python_async proves its own child-process isolation.
         $env:PYTHONPATH = $srcDir
         $env:PYTHONUTF8 = '1'
-        $sandboxOut = & $bundledPy.FullName -s -c "import asyncio; from deeptutor.core.pure_math_sandbox import run_pure_math_python_async; r = asyncio.run(run_pure_math_python_async('import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.integrate(x**2, (x, 0, 3)))')); assert r.exit_code == 0 and '9' in r.stdout, r; print('PURE_MATH_OK')" 2>&1
+        $probeScript = Join-Path $root 'sandbox_smoke.py'
+        @'
+import asyncio
+from deeptutor.core.pure_math_sandbox import run_pure_math_python_async
+
+code = 'import sympy as sp\nx = sp.Symbol("x")\nprint(sp.integrate(x**2, (x, 0, 3)))'
+result = asyncio.run(run_pure_math_python_async(code))
+assert result.exit_code == 0 and "9" in result.stdout, result
+print("PURE_MATH_OK")
+'@ | Set-Content -LiteralPath $probeScript -Encoding UTF8
+        $sandboxOut = & $bundledPy.FullName -s $probeScript 2>&1
         if ($LASTEXITCODE -ne 0 -or ($sandboxOut -join "`n") -notmatch 'PURE_MATH_OK') {
             throw "pure_math_sandbox failed under Chinese+space path: $($sandboxOut -join "`n")"
         }
