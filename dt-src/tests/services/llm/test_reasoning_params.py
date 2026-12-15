@@ -166,7 +166,10 @@ def test_gemini4_and_deepseek_v4_preserve_high_and_reject_low_downgrade() -> Non
         binding="openai",
         model="deepseek-ai/DeepSeek-V4.1-flash",
         reasoning_effort="low",
-    ) == {"reasoning_effort": "medium"}
+    ) == {
+        "reasoning_effort": "medium",
+        "extra_body": {"thinking": {"type": "enabled"}},
+    }
 
 
 @pytest.mark.parametrize(
