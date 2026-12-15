@@ -18,7 +18,6 @@ import time
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-import json_repair
 from loguru import logger
 
 from deeptutor.services.keypool import KeyPool
@@ -61,6 +60,7 @@ from deeptutor.services.llm.provider_core.response_recovery import (
     guarded_responses,
     responses_owner,
 )
+from deeptutor.services.llm.provider_core.tool_arguments import load_tool_arguments
 from deeptutor.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
 )
@@ -73,6 +73,7 @@ from deeptutor.services.llm.stream_progress import (
     DEFAULT_STREAM_IDLE_TIMEOUT_S,
     DEFAULT_STREAM_OPEN_TIMEOUT_S,
     StreamProgressBudget,
+    effective_stream_base_timeouts,
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
@@ -622,7 +623,11 @@ class OpenAICompatProvider(LLMProvider):
                 return True
             return False
 
-        timeout = httpx.Timeout(STREAM_IDLE_TIMEOUT_S, connect=STREAM_OPEN_TIMEOUT_S)
+        ollama_open_s, ollama_idle_s = effective_stream_base_timeouts(
+            STREAM_OPEN_TIMEOUT_S,
+            STREAM_IDLE_TIMEOUT_S,
+        )
+        timeout = httpx.Timeout(ollama_idle_s, connect=ollama_open_s)
         async with httpx.AsyncClient(timeout=timeout, trust_env=False) as http:
             if not stream:
                 for _attempt in range(3):
@@ -705,7 +710,7 @@ class OpenAICompatProvider(LLMProvider):
                 args_dict = raw_args
             elif isinstance(raw_args, str):
                 try:
-                    loaded = json_repair.loads(raw_args)
+                    loaded = load_tool_arguments(raw_args)
                     args_dict = loaded if isinstance(loaded, dict) else {}
                 except Exception:
                     args_dict = {}
@@ -1256,7 +1261,7 @@ class OpenAICompatProvider(LLMProvider):
         for tc in raw_tool_calls:
             args = tc.function.arguments
             if isinstance(args, str):
-                args = json_repair.loads(args)
+                args = load_tool_arguments(args)
             tool_calls.append(
                 ToolCallRequest(
                     id=getattr(tc, "id", None) or _short_tool_id(),
@@ -1352,7 +1357,7 @@ class OpenAICompatProvider(LLMProvider):
                 ToolCallRequest(
                     id=b["id"] or _short_tool_id(),
                     name=b["name"],
-                    arguments=json_repair.loads(b["arguments"]) if b["arguments"] else {},
+                    arguments=load_tool_arguments(b["arguments"]) if b["arguments"] else {},
                     arguments_complete=complete_tool_arguments(b["arguments"]),
                 )
                 for _, b in sorted(tc_bufs.items())
@@ -1549,9 +1554,13 @@ class OpenAICompatProvider(LLMProvider):
         if self._gpt6_policy_applies(model):
             apply_gpt6_request_policy(request_kwargs, model or self.default_model, responses=False)
         effective_effort = extract_reasoning_effort(request_kwargs, fallback=reasoning_effort)
-        open_timeout_s, idle_timeout_s = resolve_stream_timeouts(
+        base_open_s, base_idle_s = effective_stream_base_timeouts(
             STREAM_OPEN_TIMEOUT_S,
             STREAM_IDLE_TIMEOUT_S,
+        )
+        open_timeout_s, idle_timeout_s = resolve_stream_timeouts(
+            base_open_s,
+            base_idle_s,
             reasoning_effort=effective_effort,
         )
         progress = StreamProgressBudget(open_timeout_s, idle_timeout_s)

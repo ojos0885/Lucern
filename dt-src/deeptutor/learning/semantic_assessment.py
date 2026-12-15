@@ -121,6 +121,7 @@ def exact_verdict(question, answer):
     from deeptutor.learning.pending import (
         _STEM_SUBJECT_IDS,
         call_with_supported_kwargs,
+        can_semantically_judge_choice,
         derive_subject_id,
         is_chem_subject,
         resolve_choice_submission,
@@ -140,6 +141,16 @@ def exact_verdict(question, answer):
     is_stem = is_chem or subject_id in _STEM_SUBJECT_IDS
 
     if question.question_type == "choice":
+        expected_label = (
+            call_with_supported_kwargs(
+                resolve_choice_submission,
+                question.expected_answer,
+                question.choice_map,
+                subject_id=subject_id,
+            )
+            if question.choice_map
+            else ""
+        )
         label = call_with_supported_kwargs(
             resolve_choice_submission,
             answer,
@@ -147,7 +158,10 @@ def exact_verdict(question, answer):
             subject_id=subject_id,
         )
         if label:
-            is_right = label == question.expected_answer
+            if question.choice_map and not expected_label:
+                # Stored key names no option (#3204): let the semantic judge decide.
+                return None
+            is_right = label == (expected_label or question.expected_answer)
             if is_right:
                 fb = question.explanation or "Checked against the stored answer key."
             elif is_stem:
@@ -161,6 +175,12 @@ def exact_verdict(question, answer):
             )
             v._grading_method = "option_match"
             return v
+        if (question.choice_map and not expected_label) or can_semantically_judge_choice(
+            answer, question.choice_map, subject_id=subject_id
+        ):
+            # Deterministic text/letter matching missed without an unambiguous
+            # option letter (or the key names no option): fall back to AI judge.
+            return None
         return Verdict(result="ungraded", confidence=0, feedback="Choose one unambiguous option.")
 
     candidates = [

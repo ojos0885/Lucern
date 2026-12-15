@@ -45,6 +45,20 @@ const BINARY_THINKING_PROVIDERS = new Set([
   "minimax",
 ]);
 
+const FORCED_THINKING_GLM_MODELS = new Set([
+  "glm-5.3",
+  "glm-5.3-flash",
+  "glm-5.3-flashx",
+  "glm-5.3-flashx-legal",
+  "glm-5.3-prime",
+  "glm-5.4",
+]);
+
+function isForcedThinkingModel(modelName: string): boolean {
+  const modelId = modelName.slice(modelName.lastIndexOf("/") + 1);
+  return FORCED_THINKING_GLM_MODELS.has(modelId);
+}
+
 function includesAny(value: string, patterns: string[]): boolean {
   return patterns.some((pattern) => value.includes(pattern));
 }
@@ -118,6 +132,9 @@ function tableReasoningEffortOptions(
   }
 
   if (provider === "gemini" || modelName.includes("gemini")) {
+    if (modelName.includes("gemini-4")) {
+      return options(["medium", "high"], current);
+    }
     if (
       modelName.includes("gemini-3") ||
       modelName.includes("gemini-2.5-pro")
@@ -164,10 +181,13 @@ function tableReasoningEffortOptions(
   }
 
   if (
-    (OPENAI_PROVIDERS.has(provider) || provider === "custom" || provider === "zhipu") &&
-    (modelName === "glm-5.3" || modelName.endsWith("/glm-5.3"))
+    (OPENAI_PROVIDERS.has(provider) ||
+      provider === "custom" ||
+      provider === "zhipu" ||
+      provider === "openrouter") &&
+    isForcedThinkingModel(modelName)
   ) {
-    // GLM-5.3 always thinks; older GLM families have different controls.
+    // Forced-thinking GLM-5.3/5.4 models always think (low/high/max only).
     // https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3
     return options(["low", "high", "max"], current);
   }

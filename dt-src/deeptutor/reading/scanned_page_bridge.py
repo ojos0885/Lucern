@@ -159,7 +159,7 @@ def _ocr_no_thinking_kwargs(client: Any) -> dict[str, Any]:
         supported = supported_reasoning_efforts(provider, model)
         if not supported:
             return {}
-        for candidate in ("none", "minimal", "low"):
+        for candidate in ("none", "minimal", "low", "medium"):
             if candidate in supported:
                 effort = (
                     thinking_off_effort_for(provider, model)

@@ -19,6 +19,12 @@ from loguru import logger
 from deeptutor.services.llm.provider_core.openai_responses.parsing import (
     _parse_tool_arguments,
 )
+from deeptutor.services.llm.provider_core.tool_arguments import (
+    load_tool_arguments,
+    preserve_latex_escapes,
+    repair_tool_arguments,
+)
+from deeptutor.tools.ask_user import build_ask_user_preview
 
 
 @contextlib.contextmanager
@@ -84,3 +90,93 @@ def test_arguments_repair_cannot_make_an_object_of_reach_the_tool_as_raw() -> No
 
     assert args == {"raw": "not json at all"}
     assert any("Could not parse" in line for line in lines), lines
+
+
+# ---------------------------------------------------------------------------
+# LaTeX in the arguments
+# ---------------------------------------------------------------------------
+
+_LATEX_MATRIX = (
+    r'{"question": "转移矩阵如下：\begin{pmatrix} 0.5 & 0.5 & 0 & 0\\ '
+    r'0.5 & 0.5 & 0 & 0\end{pmatrix}"}'
+)
+
+
+def test_latex_commands_and_row_breaks_survive_repair() -> None:
+    args = _parse_tool_arguments(_LATEX_MATRIX, "mastery_quiz")
+
+    assert args["question"] == (
+        r"转移矩阵如下：\begin{pmatrix} 0.5 & 0.5 & 0 & 0\\ "
+        r"0.5 & 0.5 & 0 & 0\end{pmatrix}"
+    )
+    assert "\x08" not in args["question"]
+    assert "\x0c" not in args["question"]
+
+
+def test_single_backslash_frac_and_lambda_survive_strict_and_repair_paths() -> None:
+    # Single-backslash \frac is accidentally valid JSON (\f = form feed);
+    # sanitize_latex_json_escapes rescues it before returning.
+    valid_json_frac = r'{"q": "Compute $\frac{1}{2}$"}'
+    assert load_tool_arguments(valid_json_frac) == {"q": r"Compute $\frac{1}{2}$"}
+    assert _parse_tool_arguments(valid_json_frac, "mastery_quiz") == {
+        "q": r"Compute $\frac{1}{2}$"
+    }
+
+    invalid_json_lambda = r'{"q": "Eigenvalue \lambda with \frac{1}{2}"}'
+    assert load_tool_arguments(invalid_json_lambda) == {
+        "q": r"Eigenvalue \lambda with \frac{1}{2}"
+    }
+
+
+def test_greek_and_relation_commands_survive_repair() -> None:
+    raw = r'{"q": "求 \theta、\right、\lambda 与 $\frac12$", "bad": "a"b"}'
+    args = load_tool_arguments(raw)
+
+    assert args["q"] == r"求 \theta、\right、\lambda 与 $\frac12$"
+
+
+def test_a_real_newline_escape_stays_a_newline() -> None:
+    raw = '{"q": "第一行\\n第二行"}'
+    args = load_tool_arguments(raw)
+
+    assert args == {"q": "第一行\n第二行"}
+
+
+def test_valid_json_is_decoded_exactly_as_written() -> None:
+    raw = r'{"q": "\\\\begin{pmatrix} 1 \\\\end{pmatrix}", "n": "a\nb"}'
+
+    assert load_tool_arguments(raw) == {
+        "q": r"\\begin{pmatrix} 1 \\end{pmatrix}",
+        "n": "a\nb",
+    }
+
+
+def test_windows_paths_are_not_mistaken_for_latex() -> None:
+    raw = r'{"file": "C:\Users\frank\x.txt", "bad": "a"b"}'
+
+    assert load_tool_arguments(raw)["file"] == r"C:\Users\frank\x.txt"
+
+
+def test_escaping_leaves_already_escaped_text_alone() -> None:
+    raw = r'{"q": "\\alpha"}'
+
+    assert preserve_latex_escapes(raw) == raw
+
+
+def test_dollar_math_with_properly_escaped_latex_is_not_double_escaped() -> None:
+    raw = r'{"q": "Solve $\\alpha + \\frac{1}{2}$", "bad": "a"b"}'
+
+    assert load_tool_arguments(raw)["q"] == r"Solve $\alpha + \frac{1}{2}$"
+
+    truncated_preview = r'{"questions": [{"prompt": "Solve $\\frac{1}{2}$ and \\alpha"'
+    preview = build_ask_user_preview(truncated_preview)
+    assert preview is not None
+    assert preview["questions"][0]["prompt"] == r"Solve $\frac{1}{2}$ and \alpha"
+
+
+def test_crlf_escape_is_preserved_and_literal_rn_is_not_mistaken_for_crlf() -> None:
+    crlf_raw = '{"q": "line1\\r\\nline2", "bad": "a"b"}'
+    assert load_tool_arguments(crlf_raw)["q"] == "line1\r\nline2"
+
+    literal_rn = r'{"q": "foo\rnbar", "bad": "a"b"}'
+    assert repair_tool_arguments(literal_rn)["q"] == r"foo\rnbar"

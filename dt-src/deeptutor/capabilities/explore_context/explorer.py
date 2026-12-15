@@ -43,13 +43,21 @@ from deeptutor.runtime.agentic import (
 )
 from deeptutor.runtime.agentic.messages import assistant_message, assistant_message_with_tool_calls
 from deeptutor.runtime.agentic.tool_call_stream import ToolCallAccumulator
+from deeptutor.runtime.agentic.tool_dispatch import refuse_truncated_tool_calls
 from deeptutor.runtime.registry.tool_registry import get_tool_registry
 from deeptutor.runtime.stream_bus import StreamBus
 from deeptutor.services.config.loader import get_capability_params
-from deeptutor.services.llm import clean_thinking_tags, get_llm_config, get_token_limit_kwargs
+from deeptutor.services.llm import (
+    clean_thinking_tags,
+    finish_was_truncated,
+    get_llm_config,
+    get_token_limit_kwargs,
+)
 from deeptutor.services.llm import stream as llm_stream
+from deeptutor.services.llm.exceptions import LLMProviderTransportError
 from deeptutor.services.llm.prompt_cache import create_with_cache_fallback
 from deeptutor.services.llm.query_think_policy import lowest_non_thinking_effort
+from deeptutor.services.llm.stream_timeout import get_stream_idle_timeout_seconds
 from deeptutor.services.model_router.task_calls import TaskKind, task_call
 from deeptutor.services.session.provider_response_state import normalize_provider_response_state
 
@@ -105,6 +113,19 @@ _KIND_BY_PREFIX: dict[str, tuple[str, str]] = {
 }
 
 
+async def _bounded_stream_chunks(stream: Any):
+    """Yield stream chunks, raising once the provider goes idle for too long."""
+    iterator = stream.__aiter__()
+    idle_timeout_s = get_stream_idle_timeout_seconds()
+    while True:
+        try:
+            yield await asyncio.wait_for(iterator.__anext__(), idle_timeout_s)
+        except StopAsyncIteration:
+            return
+        except TimeoutError:
+            raise LLMProviderTransportError("The model provider stream timed out.") from None
+
+
 @dataclass(slots=True)
 class _CallResult:
     text: str = ""
@@ -121,6 +142,9 @@ class _CallResult:
     # the thinking mode must be passed back to the API".
     response_output_items: list[dict[str, Any]] = field(default_factory=list)
     thinking_blocks: list[dict[str, Any]] = field(default_factory=list)
+    # The provider terminal reason; a round cut off at the output cap is not
+    # safe to dispatch because its tool arguments may be partial.
+    finish_reason: str | None = None
 
 
 class ContextExplorer:
@@ -350,6 +374,16 @@ class ContextExplorer:
                         continue
                     break
                 messages.append(_assistant_message_with_provider_state(result))
+                if result.tool_calls and finish_was_truncated(result.finish_reason):
+                    messages.extend(
+                        await refuse_truncated_tool_calls(
+                            tool_calls=result.tool_calls,
+                            stream=stream,
+                            source=EXPLORE_SOURCE,
+                            stage=EXPLORE_STAGE,
+                        )
+                    )
+                    continue
                 dispatch = await dispatch_tool_calls(
                     tool_calls=result.tool_calls,
                     context=context,
@@ -410,16 +444,25 @@ class ContextExplorer:
         thinking_blocks: list[dict[str, Any]] = []
         tool_acc = ToolCallAccumulator()
         output_chars = 0
+        finish_reason: str | None = None
         from deeptutor.services.llm.prompt_cache import apply_prompt_cache_policy
 
         apply_prompt_cache_policy(kwargs, self.binding, session_id=session_id)
-        response_stream = await create_with_cache_fallback(client.chat.completions.create, kwargs)
         try:
-            async for chunk in response_stream:
+            async with asyncio.timeout(get_stream_idle_timeout_seconds()):
+                response_stream = await create_with_cache_fallback(
+                    client.chat.completions.create, kwargs
+                )
+        except TimeoutError:
+            raise LLMProviderTransportError("The model provider stream timed out.") from None
+        try:
+            async for chunk in _bounded_stream_chunks(response_stream):
                 choices = getattr(chunk, "choices", None) or []
                 if not choices:
                     continue
                 choice = choices[0]
+                # The final chunk carries the reason and commonly no delta.
+                finish_reason = getattr(choice, "finish_reason", None) or finish_reason
                 provider_fields = getattr(choice, "provider_specific_fields", None)
                 if isinstance(provider_fields, dict):
                     native_items = provider_fields.get("native_output_items")
@@ -465,6 +508,7 @@ class ContextExplorer:
             reasoning_content="".join(reasoning_parts),
             response_output_items=response_output_items,
             thinking_blocks=thinking_blocks,
+            finish_reason=finish_reason,
         )
 
     def _read_source_schemas(self, source_index: dict[str, str]) -> list[dict[str, Any]]:

@@ -52,6 +52,22 @@ def extract_reasoning_effort(
     return None
 
 
+def effective_stream_base_timeouts(
+    open_override: float,
+    idle_override: float,
+    *,
+    default_open_s: float = DEFAULT_STREAM_OPEN_TIMEOUT_S,
+    default_idle_s: float = DEFAULT_STREAM_IDLE_TIMEOUT_S,
+) -> tuple[float, float]:
+    """Read configured stream idle timeout unless a test tightened module defaults."""
+    from deeptutor.services.llm.stream_timeout import get_stream_idle_timeout_seconds
+
+    configured = float(get_stream_idle_timeout_seconds())
+    base_open = configured if open_override == default_open_s else float(open_override)
+    base_idle = configured if idle_override == default_idle_s else float(idle_override)
+    return base_open, base_idle
+
+
 def resolve_stream_timeouts(
     base_open_s: float,
     base_idle_s: float,

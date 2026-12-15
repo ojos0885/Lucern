@@ -67,6 +67,7 @@ from deeptutor.services.llm.stream_progress import (
     DEFAULT_STREAM_IDLE_TIMEOUT_S,
     DEFAULT_STREAM_OPEN_TIMEOUT_S,
     StreamProgressBudget,
+    effective_stream_base_timeouts,
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
@@ -169,6 +170,7 @@ async def run_labeled_step(
     final_meta: dict[str, Any] | None = None,
     eager_sub_trace: bool = False,
     implicit_think_label: str | None = None,
+    use_short_final_idle_timeout: bool = True,
 ) -> LabeledStepResult:
     """Drive one streaming LLM call under the label protocol.
 
@@ -521,9 +523,13 @@ async def run_labeled_step(
                 return await create_with_cache_fallback(client.chat.completions.create, kwargs)
             raise
 
-    open_timeout_s, idle_timeout_s = resolve_stream_timeouts(
+    base_open_s, base_idle_s = effective_stream_base_timeouts(
         _STREAM_OPEN_TIMEOUT_S,
         _MODEL_PROGRESS_IDLE_TIMEOUT_S,
+    )
+    open_timeout_s, idle_timeout_s = resolve_stream_timeouts(
+        base_open_s,
+        base_idle_s,
         reasoning_effort=extract_reasoning_effort(kwargs),
     )
     # Durable admission runs before create. Give it the connection deadline;
@@ -547,7 +553,7 @@ async def run_labeled_step(
                     usage_trailer_waited = True
                 else:
                     break
-            elif label in final_labels and content_acc:
+            elif use_short_final_idle_timeout and label in final_labels and content_acc:
                 timeout = _FINAL_LABEL_IDLE_TIMEOUT_S
             try:
                 if timeout is None:
