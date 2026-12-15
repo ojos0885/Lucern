@@ -49,17 +49,18 @@ _INTERNAL_ID_RE = re.compile(
 )
 
 _CHAPTER_LABEL_RE = re.compile(
-    r"(?:第\s*([一二三四五六七八九十\d]{1,3})\s*章|chapter\s*(\d{1,3}))",
+    r"(?:第\s*([一二三四五六七八九十\d]{1,3})\s*[章课讲节单元]+|(?:chapter|lesson|lecture|unit|module)\s*(\d{1,3}))",
     re.I,
 )
 _CHAPTER_EXPR_RE = re.compile(
     r"第\s*[一二三四五六七八九十\d]{1,3}"
-    r"(?:\s*(?:[-~～到至]|、|,|，|和|与|及)\s*(?:第\s*)?[一二三四五六七八九十\d]{1,3})*\s*章|"
-    r"\bchapters?\s+\d{1,3}(?:\s*(?:-|to|,|and|&)\s*\d{1,3})*\b",
+    r"(?:\s*(?:[-~～到至]|、|,|，|和|与|及)\s*(?:第\s*)?[一二三四五六七八九十\d]{1,3})*\s*[章课讲单元]|"
+    r"\b(?:chapters?|lessons?|lectures?|units?|modules?)\s+\d{1,3}"
+    r"(?:\s*(?:-|to|,|and|&)\s*(?:(?:chapters?|lessons?|lectures?|units?|modules?)\s+)?\d{1,3})*\b",
     re.I,
 )
 _BLIND_PREFIX_RE = re.compile(
-    r"^(?:\s*(?:(?:question|problem|exercise|q)\s*\.?\s*\d{1,3}\b|第\s*[一二三四五六七八九十百\d]+\s*题|\d{1,3}\s*[.．、)）:：])\s*)*",
+    r"^(?:\s*(?:(?:question|problem|exercise|assignment|task|lab|q)\s*\.?\s*\d{1,3}(?:\s*[.．、)）:：]|\b)|第\s*[一二三四五六七八九十百\d]+\s*题|(?:作业|练习|习题)\s*[一二三四五六七八九十百\d]+|\d{1,3}\s*[.．、)）:：])\s*)*",
     re.I,
 )
 _BLIND_MARKS_RE = re.compile(
@@ -67,7 +68,7 @@ _BLIND_MARKS_RE = re.compile(
     re.I,
 )
 _BLIND_CHAPTER_HEAD_RE = re.compile(
-    r"^(?:第\s*[一二三四五六七八九十\d]{1,3}\s*章|chapter\s*\d{1,3})"
+    r"^(?:第\s*[一二三四五六七八九十\d]{1,3}\s*[章课讲单元]|(?:chapter|lesson|lecture|unit|module)\s*\d{1,3})"
     r"(?:\s*[·:：\-—]?\s*(?:(?!(?:已知|求|设|证明|判断|试|正态|甲|现|某|(?:given|find|compute|prove|determine|let|suppose|consider)\b))[^\n,，。；;(\[（【]){0,24})?",
     re.I,
 )
@@ -117,18 +118,22 @@ def extract_chapter_numbers(text: str) -> list[int]:
                 if num not in found:
                     found.append(num)
 
-    # Ranges like "第1-3章", "第 1~3 章", "第1到3章", "第1至3章"
+    # Ranges like "第1-3章", "第 1~3 课", "第1到3讲", "Chapters 1-3", "Lessons 2 to 4"
     for m in re.finditer(
-        r"第\s*([一二三四五六七八九十\d]{1,3})\s*[-~～到至]\s*(?:第\s*)?([一二三四五六七八九十\d]{1,3})\s*章",
+        r"第\s*([一二三四五六七八九十\d]{1,3})\s*[-~～到至]\s*(?:第\s*)?([一二三四五六七八九十\d]{1,3})\s*[章课讲单元]",
         norm,
     ):
         _add_range(_parse_cn_or_arabic_int(m.group(1)), _parse_cn_or_arabic_int(m.group(2)))
-    for m in re.finditer(r"\bchapters?\s+(\d{1,3})\s*(?:-|to)\s*(\d{1,3})\b", norm, re.I):
+    for m in re.finditer(
+        r"\b(?:chapters?|lessons?|lectures?|units?|modules?)\s+(\d{1,3})\s*(?:-|to)\s*(?:(?:chapters?|lessons?|lectures?|units?|modules?)\s+)?(\d{1,3})\b",
+        norm,
+        re.I,
+    ):
         _add_range(_parse_cn_or_arabic_int(m.group(1)), _parse_cn_or_arabic_int(m.group(2)))
 
-    # Multi-chapter list like "第1、2章" or "第1和第2章" or "chapters 1 and 2"
+    # Multi-chapter list like "第1、2章" or "第1和第2课" or "Lesson 3 and Lesson 4"
     for m in re.finditer(
-        r"第\s*([一二三四五六七八九十\d]{1,3}(?:\s*[、,，和与及]\s*(?:第\s*)?[一二三四五六七八九十\d]{1,3})*)\s*章",
+        r"第\s*([一二三四五六七八九十\d]{1,3}(?:\s*[、,，和与及]\s*(?:第\s*)?[一二三四五六七八九十\d]{1,3})*)\s*[章课讲单元]",
         norm,
     ):
         for token in re.split(r"[、,，和与及\s第]+", m.group(1)):
@@ -136,7 +141,7 @@ def extract_chapter_numbers(text: str) -> list[int]:
             if n and n not in found:
                 found.append(n)
     for m in re.finditer(
-        r"\bchapters?\s+(\d{1,3}(?:\s*(?:,|and|&)\s*\d{1,3})*)\b",
+        r"\b(?:chapters?|lessons?|lectures?|units?|modules?)\s+(\d{1,3}(?:\s*(?:,|and|&|和|与|、)\s*(?:(?:chapters?|lessons?|lectures?|units?|modules?)\s+)?\d{1,3})*)\b",
         norm,
         re.I,
     ):
@@ -717,12 +722,106 @@ _GENERAL_DISTRACTOR_SPECS: tuple[_PatternSpec, ...] = (
 )
 
 
+_PROB_EVENT_P_RE = re.compile(r"(?<![A-Za-z0-9_])P\(\s*[A-Za-z0-9_]+(?:\s*[|∩∪,><=≤≥]|\s*\))")
+_PROB_CTX_RE = re.compile(
+    r"(?:随机|分布|概率|样本|正态|泊松|二项|方差|期望|密度|事件|独立性|\b(?:random|probab|distribution|pdf|pmf|density|normal|poisson|binomial|expectation|variance|standard deviation|sample mean|event)\b)",
+    re.I,
+)
+_SIGNALS_CTX_RE = re.compile(
+    r"(?:奈奎斯特|混叠|低通|高通|带通|频谱|角频率|滤波|信号|时域|频域|冲激|阶跃|传递函数|\b(?:nyquist|aliasing|low[- ]?pass|high[- ]?pass|band[- ]?pass|spectrum|frequency|signal|time[- ]?domain|impulse|lti|transfer function)\b|ω_?[sm0]|omega_?[sm0]|h\(j)",
+    re.I,
+)
+_NON_SIGNALS_CYCLE_RE = re.compile(r"(?:生命|产品|研发|开发|项目|迭代|商业|经济|元素|细胞)周期")
+_LINALG_CTX_RE = re.compile(
+    r"(?:矩阵|对角|特征|方程组|向量|阶梯|主元|基向量|\b(?:matrix|matrices|diagonal|eigen|vector|rref|echelon|pivot|span|basis|subspace|null space|column space)\b)",
+    re.I,
+)
+_CALC_CTX_RE = re.compile(
+    r"(?:\\lim|\blim_|->|→|∞|无穷|收敛|发散|连续|导数|微分|积分|\b(?:converg|diverg|continu|deriv|integral|function|asymptot|l'hopital)\b)",
+    re.I,
+)
+
+
+_PROB_STAT_CTX_RE = re.compile(
+    r"(?:随机变量|概率密度|分布函数|数学期望|方差|协方差|正态|泊松|二项|显著性|原假设|置信|样本均值|e\(|d\(|var\(|cov\(|\b(?:random variable|pdf|pmf|normal|poisson|binomial|variance|covariance|standard deviation|null hypothesis|p-value|significance|chi-square|t-test|z-test)\b)",
+    re.I,
+)
+_CALC_DERIV_CTX_RE = re.compile(
+    r"(?:\\int|\\frac\{d|\\lim|\blim_|dy/dx|d/dx|f'\(|[a-z]\s*(?:->|→)\s*(?:[0-9∞+-]|\\infty)|∞|导数|求导|微分|积分|斜率|切线|\b(?:first|second|partial|directional|implicit)\s+derivative\b|\b(?:calculus|slope|tangent|differentiab|antiderivative|dx|dt|du|converg|diverg|asymptot|l'hopital)\b)",
+    re.I,
+)
+_LINALG_RANK_CTX_RE = re.compile(
+    r"(?:矩阵的秩|行最简|阶梯|主元|零空间|列空间|方程组|线性无关|\b(?:rank\s*\(|(?:row|column|full)\s+rank|rank\s+of\s+(?:a|the)?\s*matrix|matrix\s+rank|rref|echelon|nullity|null\s+space|column\s+space|pivot|linear\s+system|ax\s*=\s*b|eigen)\b)",
+    re.I,
+)
+_NON_MATH_EXPECT_RE = re.compile(r"(?:客户|用户|市场|团队|产品|投资|利益相关|管理|质量|性能|功能)期望")
+_PROB_CONVOLVE_OVERRIDE_RE = re.compile(r"(?:概率密度|随机变量|联合密度|分布函数|指数分布|独立同分布|\b(?:random variable|pdf|i\.i\.d\.)\b)", re.I)
+
+
+def _keyword_hit(kw: str, haystack_lower: str, raw_haystack: str) -> bool:
+    if kw == "p(":
+        return bool(_PROB_EVENT_P_RE.search(raw_haystack))
+    if kw == "independent":
+        if re.search(r"\blinearly\s+independent\b", haystack_lower):
+            return False
+        return bool(re.search(r"\bindependent\b", haystack_lower)) and bool(_PROB_CTX_RE.search(haystack_lower))
+    if kw in {"mean", "var", "cov"}:
+        return bool(re.search(rf"(?<![a-z0-9_]){re.escape(kw)}(?![a-z0-9_])", haystack_lower)) and bool(
+            _PROB_STAT_CTX_RE.search(haystack_lower)
+        )
+    if kw == "期望":
+        cleaned = _NON_MATH_EXPECT_RE.sub("", haystack_lower)
+        return "期望" in cleaned and bool(_PROB_STAT_CTX_RE.search(cleaned))
+    if kw == "hypothesis":
+        return bool(re.search(r"(?<![a-z0-9_])hypothesis(?![a-z0-9_])", haystack_lower)) and bool(
+            _PROB_STAT_CTX_RE.search(haystack_lower)
+        )
+    if kw in {"卷积", "convolution"}:
+        pat = r"(?<![a-z0-9_])convolution(?![a-z0-9_])" if kw.isascii() else re.escape(kw)
+        if not re.search(pat, haystack_lower):
+            return False
+        if _PROB_CONVOLVE_OVERRIDE_RE.search(haystack_lower) and not _SIGNALS_CTX_RE.search(haystack_lower):
+            return False
+        return True
+    if kw in {"sampling", "filter", "采样"}:
+        pat = rf"(?<![a-z0-9_]){re.escape(kw)}(?![a-z0-9_])" if kw.isascii() else re.escape(kw)
+        return bool(re.search(pat, haystack_lower)) and bool(_SIGNALS_CTX_RE.search(haystack_lower))
+    if kw == "周期":
+        cleaned = _NON_SIGNALS_CYCLE_RE.sub("", haystack_lower)
+        return "周期" in cleaned
+    if kw == "相似":
+        return "相似" in haystack_lower and bool(_LINALG_CTX_RE.search(haystack_lower))
+    if kw == "rank":
+        return bool(re.search(r"(?<![a-z0-9_])rank(?![a-z0-9_])", haystack_lower)) and bool(
+            _LINALG_RANK_CTX_RE.search(haystack_lower)
+        )
+    if kw == "derivative":
+        return bool(re.search(r"(?<![a-z0-9_])derivative(?![a-z0-9_])", haystack_lower)) and bool(
+            _CALC_DERIV_CTX_RE.search(haystack_lower)
+        )
+    if kw in {"limit", "integral"}:
+        if kw == "integral" and re.search(r"\bintegral\s+(?:architecture|part|role|component|design|product)\b", haystack_lower):
+            return False
+        return bool(re.search(rf"(?<![a-z0-9_]){kw}(?![a-z0-9_])", haystack_lower)) and bool(
+            _CALC_DERIV_CTX_RE.search(haystack_lower)
+        )
+    if kw in {"eigen", "time revers"}:
+        return bool(re.search(rf"(?<![a-z0-9_]){re.escape(kw)}", haystack_lower))
+    if kw.isascii():
+        # Enforce word/token boundaries on ASCII keywords so e.g. 'mle'/'z'/'poles' never match inside words.
+        prefix = r"(?<![a-z0-9_])" if kw[0].isalnum() else ""
+        suffix = r"(?![a-z0-9_])" if kw[-1].isalnum() else ""
+        return bool(re.search(prefix + re.escape(kw) + suffix, haystack_lower))
+    return kw in haystack_lower
+
+
 def _match_pattern_spec(method: str, concepts: list[str], prompt: str) -> _PatternSpec | None:
-    haystack = normalized(" ".join([method, *concepts, prompt[:600]])).lower()
+    raw_haystack = normalized(" ".join([method, *concepts, prompt[:600]]))
+    haystack = raw_haystack.lower()
     if not haystack:
         return None
     for spec in _PATTERN_SPECS:
-        if any(kw in haystack for kw in spec.keywords):
+        if any(_keyword_hit(kw, haystack, raw_haystack) for kw in spec.keywords):
             return spec
     return None
 
@@ -942,7 +1041,7 @@ def _blind_stem_preview(prompt: str) -> str:
     lines = [line.strip() for line in (prompt or "").splitlines() if line.strip()]
     if not lines:
         return ""
-    first = _BLIND_PREFIX_RE.sub("", lines[0]).strip()
+    first = _BLIND_PREFIX_RE.sub("", lines[0]).lstrip(".．、)）:： ").strip()
     if _BLIND_CHAPTER_HEAD_RE.match(first):
         remainder = _BLIND_CHAPTER_HEAD_RE.sub("", first)
         remainder = _BLIND_MARKS_RE.sub("", remainder).strip(" ·:：-—")
@@ -1476,7 +1575,7 @@ _SKIP_CLAUSE_RE = re.compile(
     re.I,
 )
 _BOOST_CLAUSE_RE = re.compile(
-    r"(?:把重心放到|重心放到|重心放在|重心放|重点(?:复习|放在|放|看|练|攻克|突破)?|优先(?:复习|看|练)?|加权|主攻|多练|集中(?:在|于)?|\bfocus on\b|\bprioritize\b|\bemphasize\b|\bweight\b)",
+    r"(?:把重心放到|重心放到|重心放在|重心放|重点(?:复习|放在|放|看|练|攻克|突破|突击)?|优先(?:复习|看|练)?|加权|加倍|主攻|多练|突击|集中(?:在|于)?|\bfocus(?:\s+\w+){0,2}\s+on\b|\bprioritize\b|\bemphasize\b|\bweight\b|\bdouble\b)",
     re.I,
 )
 _TOP_CHAPTER_RE = re.compile(
@@ -1491,19 +1590,19 @@ _DAYS_RE = re.compile(
     re.I,
 )
 _DAILY_MINS_RE = re.compile(
-    r"(?:每天|每日|daily|per day)?\s*(\d{2,3})\s*(?:分钟|mins?|minutes?)(?:\s*(?:每天|每日|daily|per day|/day))?",
+    r"(?:每天|每日|daily|per day)?\s*(\d{2,3})\s*(?:分钟|minutes?|mins?)(?:\s*(?:每天|每日|daily|per day|/day))?",
     re.I,
 )
 _DAILY_HOURS_RE = re.compile(
-    r"(?:(?:每天|每日|daily|per day)\s*([一二三四五六七八九十两\d](?:\.\d)?)\s*(?:个?小时|hrs?|hours?)"
-    r"|([一二三四五六七八九十两\d](?:\.\d)?)\s*(?:个?小时|hrs?|hours?)\s*(?:每天|每日|daily|per day|/day))",
+    r"(?:(?:每天|每日|daily|per day)\s*([一二三四五六七八九十两\d](?:\.\d)?)\s*(?:个?小时|hours?|hrs?)"
+    r"|([一二三四五六七八九十两\d](?:\.\d)?)\s*(?:个?小时|hours?|hrs?)\s*(?:每天|每日|daily|per day|/day))",
     re.I,
 )
 _NOISE_PHRASES_RE = re.compile(
     r"(?:我都会了|都会了|已掌握|会了|不考|不复习|跳过|略过|排除|去掉|移除|"
-    r"把重心放到|重心放到|重心放在|重心放|重点复习|重点放在|重点放|重点看|重点练|重点攻克|重点突破|重点|"
-    r"优先复习|优先看|优先练|优先|加权|主攻|多练|集中在|集中于|放到前面|放前面|靠前|只看|只有|还剩|还有|仅剩|冲刺|时间|"
-    r"\bskip\b|\bomit\b|\bexclude\b|\balready know\b|\bmastered\b|\bfocus on\b|\bprioritize\b|\bemphasize\b|\bonly\b|\bleft\b|\bremaining\b|\bthe\b|\bper day\b|\bdaily\b)",
+    r"把重心放到|重心放到|重心放在|重心放|重点复习|重点放在|重点放|重点看|重点练|重点攻克|重点突破|重点突击|重点|"
+    r"优先复习|优先看|优先练|优先|加权|加倍|主攻|多练|突击|集中在|集中于|放到前面|放前面|靠前|只看|只有|还剩|还有|仅剩|冲刺|时间|"
+    r"\bskip\b|\bomit\b|\bexclude\b|\balready know\b|\bmastered\b|\bfocus(?:\s+\w+){0,2}\s+on\b|\bprioritize\b|\bemphasize\b|\bdouble\b|\bheavily\b|\bonly\b|\bleft\b|\bremaining\b|\bthe\b|\bwith\b|\bper day\b|\bdaily\b)",
     re.I,
 )
 

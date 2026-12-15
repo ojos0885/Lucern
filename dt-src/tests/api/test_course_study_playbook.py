@@ -855,5 +855,190 @@ def test_multi_section_exam_preserves_marks_boundaries_and_supplement_closure():
     assert cn_items[1].regions[0].box[3] < 0.42
 
 
+def test_ood_mcq_options_answer_table_homework_beamer_and_textbook_exercises():
+    # 1. MCQ options (both inline and multiline) must stay inside parent stems, never spawn sub-questions;
+    #    cover-page wrapped prose mentioning "速查答案表。" must not stop parsing, while standalone "速查答案表" does.
+    mcq_doc = [
+        (
+            1,
+            [
+                Row("期中复习题库 · 每题解析紧随其后，文末附", 0.08, 0.10),
+                Row("速查答案表。", 0.10, 0.10),
+                Row("Q1. ［单选］ According to the course, product development is:", 0.20, 0.10),
+                Row("A. Marketing only", 0.25, 0.10),
+                Row("B. Engineering only", 0.30, 0.10),
+                Row("C. End-to-end activities from opportunity to delivery", 0.35, 0.10),
+                Row("D. Production only", 0.40, 0.10),
+                Row("一、单项选择题（每小题 5 分，共 10 分）", 0.50, 0.10),
+                Row("2.（5 分）设事件 A 与 B 互斥，则下列结论一定正确的是（ ）。", 0.58, 0.10),
+                Row("A. A 与 B 独立 B. P(A|B)=P(A) C. A 与 B 一定不独立 D. P(A∪B)=1", 0.64, 0.12),
+            ],
+        ),
+        (
+            2,
+            [
+                Row("速查答案表", 0.08, 0.10),
+                Row("Q1 C Q2 C", 0.14, 0.10),
+            ],
+        ),
+    ]
+    mcq_items = segment_rows(mcq_doc, "ood-mcq", "zh")
+    assert [(it.number, it.parent_id, it.marks) for it in mcq_items] == [
+        ("1", None, None),
+        ("2", None, 5.0),
+    ]
+    assert "D. Production only" in mcq_items[0].prompt
+    assert "C. A 与 B 一定不独立" in mcq_items[1].prompt
+
+    # 2. Chinese homework headers ("作业 1...") and Beamer multi-slide Assignment continuations ("... I" -> "... II")
+    hw_doc = [
+        (
+            1,
+            [
+                Row("作业 1（条件概率）：某城市 85% 的出租车为绿色。", 0.15, 0.12),
+                Row("作业 2（独立性）：设 X 在 {-1,0,1} 上等概率取值。", 0.45, 0.12),
+            ],
+        )
+    ]
+    hw_items = segment_rows(hw_doc, "ood-hw", "zh")
+    assert [it.number for it in hw_items] == ["1", "2"]
+
+    beamer_doc = [
+        (1, [Row("Assignment 1: First python program I", 0.08, 0.05), Row("print('hello')", 0.30, 0.05)]),
+        (2, [Row("Assignment 1: First python program II", 0.08, 0.05), Row("a = 10", 0.30, 0.05)]),
+        (3, [Row("Assignment 2: Matrix dot product I", 0.08, 0.05), Row("A @ B", 0.30, 0.05)]),
+    ]
+    beamer_items = segment_rows(beamer_doc, "ood-beamer", "en")
+    assert [it.number for it in beamer_items] == ["1", "2"]
+    assert [r.page for r in beamer_items[0].regions] == [1, 2]
+
+    # 3. Textbook exercises under Exercises banner (decimal + checkmark + dotless) not killed by example prose "Solution Here..."
+    tb_doc = [
+        (
+            1,
+            [
+                Row("EXAMPLE 8 Newton cooling.", 0.12, 0.20),
+                Row("Solution Here y = 70 and y0 = 90.", 0.18, 0.20),
+                Row("6.3 EXERCISES", 0.30, 0.43),
+                Row("X 2.6 Repeat Example 2.5 for the matrix.", 0.42, 0.16),
+                Row("2.7 Diagonalize this matrix.", 0.54, 0.16),
+                Row("23 Most drugs in the bloodstream decay exponentially.", 0.68, 0.08),
+            ],
+        )
+    ]
+    tb_items = segment_rows(tb_doc, "ood-tb", "en")
+    assert [it.number for it in tb_items] == ["2.6", "2.7", "23"]
+
+
+def test_ood_pattern_pollution_guard_and_lesson_unit_nl_directives():
+    from deeptutor.services.course_study.access import source_display_title
+    from deeptutor.services.course_study.playbook import (
+        _blind_stem_preview,
+        _extract_topic_keywords,
+        _match_pattern_spec,
+        extract_chapter_numbers,
+    )
+
+    # Non-math Product Design & Python/DL stems must NEVER falsely match Signals/Probability/Linear Algebra/Calculus
+    non_math_stems = [
+        "产品生命周期与研发周期管理中的 filter concepts 与 customer sampling 策略比较",
+        "Check variable cost, discover ranking order, time limit, and step(1) execution in Python map(fn, xs)",
+        "Integral architecture vs modular architecture in a process-product matrix organization meeting 客户期望 and market hypothesis",
+    ]
+    for stem in non_math_stems:
+        assert _match_pattern_spec("综合题", [], stem) is None, f"Unexpected math match on: {stem}"
+
+    # Probability convolution of random variables must NOT match Signals LTI convolution
+    prob_conv = _match_pattern_spec("", [], "设 X, Y 独立同分布于指数分布，求 Z = X + Y 的概率密度函数（卷积定限法）。")
+    assert prob_conv is None or prob_conv.subject_family != "signals"
+
+    # Linear Algebra 'linearly independent' must not match Probability 'joint'
+    la_spec = _match_pattern_spec(
+        "", [], "Prove that eigenvectors of distinct eigenvalues are linearly independent and find the matrix rank."
+    )
+    assert la_spec is not None and la_spec.subject_family == "linalg"
+
+    # Real P(A|B) still matches probability conditional cleanly
+    prob_spec = _match_pattern_spec("", [], "Given P(A|B) = 0.8 and P(B) = 0.2, find P(B|A).")
+    assert prob_spec is not None and prob_spec.key == "conditional"
+
+    # Lesson / Lecture / Unit / Module / 第N课/讲 extraction works in NL sprint directives
+    assert extract_chapter_numbers("跳过 Lesson 1，重点复习 Lesson 3 和 Lesson 4") == [1, 3, 4]
+    assert set(extract_chapter_numbers("Focus on Lessons 2-4 and Unit 6")) == {2, 3, 4, 6}
+    assert set(extract_chapter_numbers("跳过第1课，主攻第3-5讲")) == {1, 3, 4, 5}
+    # "with 90 minutes per day" must not leave behind fragment "with utes"
+    assert _extract_topic_keywords("focus heavily on Chapter 5 with 90 minutes per day") == []
+
+    # Blind stem preview strips Q4. / Assignment 1: without dangling punctuation
+    assert _blind_stem_preview("Q4. ［单选］ What is the order?").startswith("［单选］")
+    assert _blind_stem_preview("Assignment 1: First python program").startswith("First python")
+
+    # Generic ReportLab '(anonymous)' PDF metadata falls back to clean filename
+    assert source_display_title(SimpleNamespace(title="(anonymous)", filename="prob_exam_2025.pdf")) == "prob_exam_2025.pdf"
+
+
+def test_lookup_verbatim_whitespace_wrap_and_latex_json_rescue(monkeypatch):
+    import asyncio
+    from deeptutor.services.course_study.lookup import SupportedReply, _explain, _locate_evidence
+    from deeptutor.services.course_study.models import StudyCitation, StudyConsultation, StudyLookup, StudySelection
+
+    # PDF hard line-break inside verbatim quote resolves to the exact original PDF slice & offset
+    raw_pdf_passage = "Theorem 7.1:\nIf A v = lambda v for a nonzero\nvector v, then lambda is an eigenvalue."
+    match = StudyCitation(
+        material_id="mat1",
+        revision=1,
+        title="Linear Algebra",
+        role="textbook",
+        locator=1,
+        quote=raw_pdf_passage,
+        offset=10,
+    )
+    reply = SupportedReply(
+        explanation="Core Principle: ...",
+        evidence=[{"number": 1, "quote": "If A v = lambda v for a nonzero vector v, then lambda is an eigenvalue."}],
+    )
+    cits = _locate_evidence([match], reply)
+    assert len(cits) == 1
+    assert cits[0].quote == "If A v = lambda v for a nonzero\nvector v, then lambda is an eigenvalue."
+    assert cits[0].offset == 10 + raw_pdf_passage.index("If A v")
+
+    # Missing or altered text (changing a sign or word) still strictly raises ValueError
+    altered = SupportedReply(
+        explanation="Bad",
+        evidence=[{"number": 1, "quote": "If A v = -lambda v for a nonzero vector v"}],
+    )
+    with pytest.raises(ValueError):
+        _locate_evidence([match], altered)
+
+    # Unescaped LaTeX backslash inside strict JSON explanation is rescued cleanly
+    async def fake_complete(*args, **kwargs):
+        return (
+            '{"evidence":[{"number":1,"quote":"If A v = lambda v for a nonzero vector v, then lambda is an eigenvalue."}],'
+            '"explanation":"Core Principle: Solve $\\det(A-\\lambda I)=0$ with \\lambda."}'
+        ).replace("\\\\lambda", "\\lambda")
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", fake_complete)
+    req = StudyConsultation(
+        request_id="latex-rescue-1",
+        question="Find eigenvalues",
+        sources=[StudySelection(material_id="mat1", revision=1, locator=1)],
+        explain=True,
+        language="en",
+        response_style="four_step",
+    )
+    res = StudyLookup(
+        lookup_id="latex-rescue-1",
+        searched=req.sources,
+        matches=[match],
+        citations=[],
+        status="excerpt",
+    )
+    asyncio.run(_explain(req, res))
+    assert res.status == "explained"
+    assert len(res.citations) == 1
+    assert "\\lambda" in res.explanation
+
+
+
 
 

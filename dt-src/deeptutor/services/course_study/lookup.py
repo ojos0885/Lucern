@@ -72,9 +72,23 @@ def _locate_evidence(matches: list[StudyCitation], reply: SupportedReply) -> lis
             # readable quotation. Keep the full passage available to inspect.
             raise ValueError("Fragmented passage")
         start = match.quote.find(quote)
-        if start < 0 or match.quote.find(quote, start + 1) != -1:
+        resolved_quote = quote
+        if start < 0 and re.search(r"\s", quote):
+            # Allow strictly whitespace-wrap differences from PDF line breaks while
+            # never normalizing signs, digits, punctuation, or formula delimiters,
+            # and always returning the exact verbatim slice from match.quote.
+            tokens = re.split(r"\s+", quote)
+            if len(tokens) >= 2:
+                ws_pat = r"\s+".join(re.escape(tok) for tok in tokens)
+                found = list(re.finditer(ws_pat, match.quote))
+                if len(found) == 1:
+                    start = found[0].start()
+                    resolved_quote = match.quote[found[0].start() : found[0].end()]
+        elif start >= 0 and match.quote.find(quote, start + 1) != -1:
             raise ValueError("Citation missing or ambiguous in its source")
-        row = match.model_copy(update={"quote": quote, "offset": match.offset + start})
+        if start < 0:
+            raise ValueError("Citation missing or ambiguous in its source")
+        row = match.model_copy(update={"quote": resolved_quote, "offset": match.offset + start})
         if row not in citations:
             citations.append(row)
     return citations
@@ -134,7 +148,8 @@ def _find(
                 0,
             )
         start = max(0, offset - 210)
-        passage = text[start : start + 750]
+        window = 1800 if source.locator is not None else 750
+        passage = text[start : start + window]
         quote = passage.strip()
         if not quote:
             return None
@@ -267,8 +282,9 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
             "【核心原理】一句话点破底层逻辑。\n"
             "步骤 1：...\n步骤 2：...\n步骤 3：...\n步骤 4：...\n"
             "每步不超过两行，直接给出考场动作与关键公式。"
-            "若输入包含 playbook_excerpt，请结合 passages 原题与 playbook_excerpt 给出该题型的四步拆解，"
-            "且 evidence 仍必须从 passages 中逐字复制支持句。"
+            "注意：当 passages 中是真题原题题干、习题、选项或定理陈述（本身不含现成解答）时，不要因为缺少标准答案而输出 {}！"
+            "请紧扣 passages 中的原题条件与 playbook_excerpt 给出该题型的完整四步破题步骤，"
+            "并在 evidence 中从 passages 逐字复制对应的原题题干或核心定义句作为依据。仅当 passages 与问题完全无关时才输出 {}。"
         )
         if request.response_style == "four_step" and request.language == "zh"
         else (
@@ -276,8 +292,10 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
             "Core Principle: one sentence.\n"
             "Step 1: ...\nStep 2: ...\nStep 3: ...\nStep 4: ...\n"
             "Keep each step crisp and exam-actionable. "
-            "When playbook_excerpt is provided, explain that playbook cue grounded in passages, "
-            "while keeping evidence[].quote copied verbatim from passages."
+            "Note: When passages contain an exam problem stem, exercise, or theorem statement without a printed solution, "
+            "do NOT output {}! Use the problem conditions in passages and playbook_excerpt to give the complete 4-step walkthrough, "
+            "and copy the verbatim problem stem or theorem sentence from passages into evidence[].quote. "
+            "Output {} only when passages are completely unrelated to the question."
         )
         if request.response_style == "four_step"
         else ""
@@ -309,7 +327,14 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
                 timeout=55,
             )
         clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.I)
-        reply = SupportedReply.model_validate_json(clean, strict=True)
+        try:
+            reply = SupportedReply.model_validate_json(clean, strict=True)
+        except ValidationError:
+            # Rescue harmless unescaped LaTeX backslashes (e.g. \lambda, \frac) inside JSON strings.
+            repaired = re.sub(r'\\(?!(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))', r"\\\\", clean)
+            if repaired == clean:
+                raise
+            reply = SupportedReply.model_validate_json(repaired, strict=True)
         result.citations = _locate_evidence(result.matches, reply)
         result.explanation = reply.explanation.strip()
         result.status = "explained"

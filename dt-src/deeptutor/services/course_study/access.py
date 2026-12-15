@@ -96,7 +96,7 @@ def check_excerpt(
 def source_display_title(manifest: MaterialManifest) -> str:
     """Prefer meaningful document titles; fall back to filename when PDF metadata is generic 'untitled'."""
     raw = (manifest.title or "").strip()
-    if raw and raw.lower() not in {"untitled", "document", "none"}:
+    if raw and raw.lower() not in {"untitled", "document", "none", "anonymous", "(anonymous)"}:
         return raw
     return (manifest.filename or raw or "").strip()
 

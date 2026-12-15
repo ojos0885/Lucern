@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 
 _CACHE_MAX_ENTRIES = 256
 _CACHE_TTL_SECONDS = 1800.0
-_LLM_TIMEOUT_SECONDS = 16.0
+_LLM_TIMEOUT_SECONDS = 35.0
 _LLM_MAX_TOKENS = 2000
 
 _CACHE_LOCK = threading.RLock()

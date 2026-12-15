@@ -21,11 +21,34 @@ from .question_task import classify, normalized, read_task
 from .store import StudyError, StudyStore, digest
 
 _HEAD = re.compile(
-    r"^(?:(?:question|problem|exercise|q)\s*\.?\s*(\d{1,3})\b"
+    r"^(?:(?:question|problem|exercise|assignment|task|lab|q)\s*\.?\s*(\d{1,3})\b"
     r"|第\s*([一二三四五六七八九十百\d]+)\s*题"
+    r"|(?:作业|练习|习题)\s*([一二三四五六七八九十百\d]+)(?=\s|[（(：:.、]|$)"
     r"|([1-9]\d{0,2})\s*(?:[.．](?!\d)|[、)）]))",
     re.I,
 )
+_EXERCISES_BANNER_RE = re.compile(
+    r"^(?:(?:\d+(?:\.\d+)*\s+)?(?:exercises?|problems?|review\s+exercises?|homework\s+problems?)|课后习题|习题\s*\d*(?:\.\d+)*)\s*$",
+    re.I,
+)
+# Textbook decimal-numbered exercises (e.g. "✓ 2.6 Repeat..." or "2.16 Show that...")
+# and dotless numbered textbook problems (e.g. "23 Most drugs...") active only after an Exercises banner.
+_TEXTBOOK_DECIMAL_HEAD = re.compile(
+    r"^(?:[✓✔✗✘⋆*•·X]\s+)?(\d{1,2}\.\d{1,3})\s+(?=[A-Za-z\u4e00-\u9fff])"
+)
+_TEXTBOOK_DOTLESS_HEAD = re.compile(r"^([1-9]\d{0,2})\s+(?=[A-Z][a-z]{2,})")
+_MCQ_SECTION_RE = re.compile(
+    r"(?:单选|多选|选择题|multiple[- ]choice|single[- ]choice)",
+    re.I,
+)
+_MCQ_STEM_RE = re.compile(
+    r"(?:［\s*(?:单选|多选)[^］]*］|\[\s*(?:单选|多选)[^\]]*\]|\bselect\s+all\b|"
+    r"\bwhich\s+of\s+the\s+following\b|下列(?:结论|说法|选项|各项|描述)?[^\n]{0,16}(?:正确|错误|不正确|属于|不是|符合)|"
+    r"（\s*）\s*[。.]?$|\(\s*\)\s*[。.]?$)",
+    re.I,
+)
+_INLINE_MULTI_OPTION_RE = re.compile(r"^[A-H]\s*[.)）、]\s*.+\s+[B-H]\s*[.)）、]\s+")
+_UPPER_BARE_CHOICE_RE = re.compile(r"^([A-H])\s*[.)）、](?!\d)")
 # A bare repeated number is a review conflict. Only fold a matching running
 # title at a page boundary if the paper itself calls it a continuation.
 _CONTINUED = re.compile(
@@ -117,10 +140,14 @@ _EXPLICIT_CHAPTER_TAG = re.compile(
     r"(?:第\s*[一二三四五六七八九十\d]{1,3}\s*章|chapter\s+\d{1,3})",
     re.I,
 )
+_BEAMER_CONT_RE = re.compile(r"\s+(II|III|IV|V|VI)$")
+_BEAMER_FIRST_RE = re.compile(r"\s+(I|II|III|IV|V)$")
 _END = re.compile(
     r"^(?:mit opencourseware|terms of use|end of (?:the )?(?:exam|paper)|参考答案|答案与解析|"
+    r"(?:速查答案表|答案速查(?:表)?|参考答案速查|quick answer (?:key|table))(?:\s*$|[:：])|"
     r"评分标准|参考解答|仅供教师(?:核对|参考)|教师(?:用卷|版答案)|"
-    r"(?:answer key|solutions?|marking (?:guide|scheme)|instructor(?:'s)? (?:copy|key))(?:\s|[:：]|$))",
+    r"(?:answer key|marking (?:guide|scheme)|instructor(?:'s)? (?:copy|key))(?:\s|[:：]|$)|"
+    r"solutions?(?:\s*$|[:：]|\s+(?:to|for|manual|guide|key)\b))",
     re.I,
 )
 _FURNITURE = re.compile(r"^(?:\d{1,3}|第?\s*\d+\s*页(?:.*共.*页)?|page\s+\d+(?: of \d+)?)$", re.I)
@@ -381,6 +408,8 @@ def segment_rows(
     current: _Open | None = None
     root: _Open | None = None
     section_each_marks: float | None = None
+    in_mcq_section = False
+    in_exercises_section = False
     recent_headers: set[str] = set()
     single = _Open("item_" + digest([fingerprint, "unlabelled"])[:24], None, "1")
     # A short worksheet or pasted question can have no printed number at all.
@@ -429,6 +458,22 @@ def segment_rows(
                         single_start = max(0.0, line.top - 0.005)
                     single.rows.append(line.text)
             header = _HEAD.match(text) if line.left < 0.4 else None
+            if not header and in_exercises_section and line.left < 0.35:
+                header = _TEXTBOOK_DECIMAL_HEAD.match(text) or (
+                    _TEXTBOOK_DOTLESS_HEAD.match(text) if line.left < 0.22 else None
+                )
+            if not header and line.left < 0.65 and _EXERCISES_BANNER_RE.match(unicodedata.normalize("NFKC", text).strip()):
+                if current:
+                    if page_has_content:
+                        current.span(page, start, max(0.0, line.top - 0.005))
+                    if current.regions:
+                        output.append(current.finish(language))
+                current = root = parent_id = None
+                page_has_content = False
+                section_each_marks = None
+                in_mcq_section = False
+                in_exercises_section = True
+                continue
             if (
                 not header
                 and line.left < 0.65
@@ -442,6 +487,7 @@ def segment_rows(
                 current = root = parent_id = None
                 page_has_content = False
                 section_each_marks = _extract_section_each_points(text)
+                in_mcq_section = bool(_MCQ_SECTION_RE.search(text))
                 continue
             if current is None and not header:
                 each_val = _extract_section_each_points(text)
@@ -457,14 +503,28 @@ def segment_rows(
                 and root
                 and root.rows
                 and next(value for value in header.groups() if value) == root.number
-                and (continued := _CONTINUED.search(text))
             ):
-                tail = text[header.end() : continued.start()].strip(" .：:、")
-                original = re.sub(r"^#{1,6}\s+", "", root.rows[0])
-                title = _HEAD.sub("", original).strip(" .：:、")
-                if not tail or tail.casefold() == title.casefold():
-                    continue
+                continued = _CONTINUED.search(text)
+                beamer_cont = _BEAMER_CONT_RE.search(text) if not continued else None
+                if continued:
+                    tail = text[header.end() : continued.start()].strip(" .：:、")
+                    original = re.sub(r"^#{1,6}\s+", "", root.rows[0])
+                    title = _HEAD.sub("", original).strip(" .：:、")
+                    if not tail or tail.casefold() == title.casefold():
+                        continue
+                elif beamer_cont:
+                    tail = text[header.end() : beamer_cont.start()].strip(" .：:、")
+                    original = re.sub(r"^#{1,6}\s+", "", root.rows[0])
+                    orig_title = _HEAD.sub("", original).strip(" .：:、")
+                    orig_base = _BEAMER_FIRST_RE.sub("", orig_title).strip(" .：:、")
+                    if tail and tail.casefold() == orig_base.casefold():
+                        continue
             part = _PART.match(text) if parent_id and not header and line.left < 0.4 else None
+            if part and _UPPER_BARE_CHOICE_RE.match(text):
+                root_head = "\n".join(root.rows[:4]) if root else ""
+                root_is_mcq = in_mcq_section or bool(_MCQ_STEM_RE.search(root_head))
+                if root_is_mcq or _INLINE_MULTI_OPTION_RE.match(text):
+                    part = None
             marker = header or part
             if marker:
                 if current:
