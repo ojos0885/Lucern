@@ -23,7 +23,7 @@ import logging
 from pathlib import Path
 import sqlite3
 import time
-from typing import Any
+from typing import Any, Literal
 
 from deeptutor.services.storage.sqlite_conn import open_sqlite
 
@@ -41,6 +41,41 @@ logger = logging.getLogger(__name__)
 DEFAULT_MIN_CONTRACT_CARDS = 5
 DEFAULT_MIN_READING_ACTIONS = 3
 BACKLOG_ALERT_THRESHOLD = 30
+COMEBACK_GAP_DAYS_THRESHOLD = 3
+COMEBACK_OVERDUE_THRESHOLD = 15
+POST_EXAM_DESIRED_RETENTION = 0.75
+STANDARD_DESIRED_RETENTION = 0.90
+MaintenanceMode = Literal["standard", "post_exam", "frozen"]
+
+
+def _read_maintenance_mode() -> MaintenanceMode:
+    try:
+        from deeptutor.services.cognition.preferences import read_preference
+
+        saved = read_preference("practice_maintenance_mode", None)
+        mode = str((saved or {}).get("mode") or "").strip().lower()
+        if mode in {"standard", "post_exam", "frozen"}:
+            return mode  # type: ignore[return-value]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        target = load_study_target(timezone="UTC")
+        if float(target.get("desired_retention") or STANDARD_DESIRED_RETENTION) <= 0.78:
+            return "post_exam"
+    except Exception:  # noqa: BLE001
+        pass
+    return "standard"
+
+
+def _write_maintenance_mode(mode: MaintenanceMode) -> None:
+    try:
+        from deeptutor.services.cognition.preferences import edit_preference
+
+        with edit_preference("practice_maintenance_mode", None) as pref:
+            pref["mode"] = mode
+            pref["updated_at"] = time.time()
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("retention_engine: write maintenance mode skipped: %s", exc)
 
 
 def _count_reading_actions_today(
@@ -122,6 +157,10 @@ def _finalize_contract_dict(
     due_today_count: int,
     total_cards: int,
     daily_budget: int,
+    days_since_last_review: int | None = None,
+    maintenance_mode: MaintenanceMode = "standard",
+    desired_retention: float = STANDARD_DESIRED_RETENTION,
+    frozen_count: int = 0,
 ) -> dict[str, Any]:
     completed_by_reviews = reviewed_today >= target
     completed_by_reading = reading_actions_today >= DEFAULT_MIN_READING_ACTIONS
@@ -134,6 +173,11 @@ def _finalize_contract_dict(
     reading_ratio = reading_actions_today / DEFAULT_MIN_READING_ACTIONS
     progress_pct = 100 if completed else min(100, int(round(max(review_ratio, reading_ratio) * 100)))
     backlog_alert = overdue_count >= BACKLOG_ALERT_THRESHOLD
+    comeback_gap_detected = bool(
+        days_since_last_review is not None
+        and days_since_last_review >= COMEBACK_GAP_DAYS_THRESHOLD
+        and overdue_count >= COMEBACK_OVERDUE_THRESHOLD
+    )
     recommended_spread = 5 if overdue_count >= 90 else 3
     today_target_cards = min(due_today_count, daily_budget)
     backlog_pool_count = max(0, due_today_count - daily_budget)
@@ -155,6 +199,11 @@ def _finalize_contract_dict(
         "total_cards": total_cards,
         "backlog_alert": backlog_alert,
         "recommended_spread_days": recommended_spread,
+        "days_since_last_review": days_since_last_review,
+        "comeback_gap_detected": comeback_gap_detected,
+        "maintenance_mode": maintenance_mode,
+        "desired_retention": round(float(desired_retention), 3),
+        "frozen_count": frozen_count,
     }
 
 
@@ -181,6 +230,8 @@ def get_daily_min_contract(
     overdue_count = 0
     due_today_count = 0
     total_cards = 0
+    frozen_count = 0
+    days_since_last_review: int | None = None
 
     from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
     from .learner_model import exclude_paper_fsrs_entry_sql
@@ -256,9 +307,53 @@ def get_daily_min_contract(
                     ).fetchone()[0]
                     or 0
                 )
+                frozen_count = int(
+                    conn.execute(
+                        f"""
+                        SELECT COUNT(*) FROM practice_review_state r
+                        JOIN notebook_entries n ON n.id = r.entry_id
+                        LEFT JOIN sessions s ON s.id = n.session_id
+                        WHERE COALESCE(r.suspended, 0) = 1
+                          AND (n.session_id IS NULL OR s.deleted_at IS NULL)
+                          AND {paper_guard}
+                          {acl_sql}
+                        """,  # nosec B608 - fixed scope SQL; values bound
+                        acl_params,
+                    ).fetchone()[0]
+                    or 0
+                )
+                last_rev_row = conn.execute(
+                    f"""
+                    SELECT MAX(e.reviewed_at) FROM practice_review_events e
+                    JOIN notebook_entries n ON n.id = e.entry_id
+                    LEFT JOIN sessions s ON s.id = n.session_id
+                    WHERE e.undone_at IS NULL
+                      AND COALESCE(e.is_cram, 0) = 0
+                      AND e.reviewed_at < ?
+                      AND (n.session_id IS NULL OR s.deleted_at IS NULL)
+                      AND {paper_guard}
+                      {acl_sql}
+                    """,  # nosec B608 - fixed scope SQL; values bound
+                    (start_today, *acl_params),
+                ).fetchone()
+                last_rev_ts = float(last_rev_row[0]) if last_rev_row and last_rev_row[0] is not None else None
+                if last_rev_ts is not None and reviewed_today == 0:
+                    gap_days = int((start_today - last_rev_ts) // DAY) + 1
+                    days_since_last_review = max(1, gap_days)
+                elif reviewed_today > 0:
+                    days_since_last_review = 0
             reading_actions_today = _count_reading_actions_today(
                 conn, db_path, start_today, end_today
             )
+
+    maintenance_mode = _read_maintenance_mode()
+    try:
+        study_target = load_study_target(timezone=timezone_name or "UTC")
+        desired_retention = float(study_target.get("desired_retention") or STANDARD_DESIRED_RETENTION)
+    except Exception:  # noqa: BLE001
+        desired_retention = (
+            POST_EXAM_DESIRED_RETENTION if maintenance_mode == "post_exam" else STANDARD_DESIRED_RETENTION
+        )
 
     return _finalize_contract_dict(
         target=target,
@@ -268,6 +363,10 @@ def get_daily_min_contract(
         due_today_count=due_today_count,
         total_cards=total_cards,
         daily_budget=_resolve_daily_budget(timezone_name),
+        days_since_last_review=days_since_last_review,
+        maintenance_mode=maintenance_mode,
+        desired_retention=desired_retention,
+        frozen_count=frozen_count,
     )
 
 
@@ -284,7 +383,22 @@ def aggregate_daily_min_contracts(
     overdue_count = sum(int(row.get("overdue_count") or 0) for row in contracts)
     due_today_count = sum(int(row.get("due_today_count") or 0) for row in contracts)
     total_cards = sum(int(row.get("total_cards") or 0) for row in contracts)
+    frozen_count = sum(int(row.get("frozen_count") or 0) for row in contracts)
+    gap_values = [
+        int(row["days_since_last_review"])
+        for row in contracts
+        if row.get("days_since_last_review") is not None
+    ]
+    days_since_last_review = min(gap_values) if gap_values else None
     daily_budget = _resolve_daily_budget(timezone_name)
+    maintenance_mode = _read_maintenance_mode()
+    try:
+        study_target = load_study_target(timezone=timezone_name or "UTC")
+        desired_retention = float(study_target.get("desired_retention") or STANDARD_DESIRED_RETENTION)
+    except Exception:  # noqa: BLE001
+        desired_retention = (
+            POST_EXAM_DESIRED_RETENTION if maintenance_mode == "post_exam" else STANDARD_DESIRED_RETENTION
+        )
     return _finalize_contract_dict(
         target=target,
         reviewed_today=reviewed_today,
@@ -293,6 +407,10 @@ def aggregate_daily_min_contracts(
         due_today_count=due_today_count,
         total_cards=total_cards,
         daily_budget=daily_budget,
+        days_since_last_review=days_since_last_review,
+        maintenance_mode=maintenance_mode,
+        desired_retention=desired_retention,
+        frozen_count=frozen_count,
     )
 
 
@@ -429,11 +547,128 @@ def smooth_overdue_backlog(
     }
 
 
+def apply_maintenance_mode(
+    db_path: Path,
+    *,
+    mode: MaintenanceMode,
+    timezone_name: str = "Asia/Shanghai",
+    now: float | None = None,
+    allowed_material_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Switch between standard (90%), post-exam low-maintenance (75%), and frozen/archived mode.
+
+    Strict FSRS invariant: NEVER alters ``stability``, ``difficulty``, ``streak``, or ``review_count``.
+    """
+    from deeptutor.learning.scheduler import fsrs_next_interval
+    from .scheduler import save_study_target
+    from .storage import PracticeStore, initialize_practice
+
+    if mode not in {"standard", "post_exam", "frozen"}:
+        raise ValueError(f"Unsupported maintenance mode: {mode}")
+
+    now_ts = validate_review_time(now) if now is not None else time.time()
+    target_retention = (
+        POST_EXAM_DESIRED_RETENTION if mode == "post_exam" else STANDARD_DESIRED_RETENTION
+    )
+
+    if mode in {"standard", "post_exam"}:
+        save_study_target(desired_retention=target_retention, timezone=timezone_name or "UTC")
+    _write_maintenance_mode(mode)
+
+    affected_cards = 0
+    if db_path.exists():
+        from deeptutor.multi_user.learning_access import notebook_entry_acl_sql
+        from .learner_model import exclude_paper_fsrs_entry_sql
+
+        acl_sql, acl_params = notebook_entry_acl_sql(allowed_material_ids, alias="n")
+        pstore = PracticeStore(db_path)
+        with pstore.connect() as conn:
+            has_ne = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
+            ).fetchone()
+            if has_ne:
+                initialize_practice(conn)
+                paper_guard = exclude_paper_fsrs_entry_sql(conn, alias="n")
+                rows = conn.execute(
+                    f"""
+                    SELECT r.entry_id, r.due_at, r.stability, r.last_review_at,
+                           COALESCE(r.suspended, 0) AS suspended, r.version
+                    FROM practice_review_state r
+                    JOIN notebook_entries n ON n.id = r.entry_id
+                    LEFT JOIN sessions s ON s.id = n.session_id
+                    WHERE (n.session_id IS NULL OR s.deleted_at IS NULL)
+                      AND {paper_guard}
+                      {acl_sql}
+                    """,  # nosec B608 - fixed scope SQL; values bound
+                    acl_params,
+                ).fetchall()
+
+                conn.execute("BEGIN IMMEDIATE")
+                for row in rows:
+                    entry_id = int(row["entry_id"])
+                    ver = int(row["version"] or 0)
+                    was_suspended = int(row["suspended"] or 0)
+                    if mode == "frozen":
+                        if was_suspended == 0:
+                            cur = conn.execute(
+                                """
+                                UPDATE practice_review_state
+                                SET suspended = 1, version = version + 1
+                                WHERE entry_id = ? AND version = ?
+                                """,
+                                (entry_id, ver),
+                            )
+                            affected_cards += int(cur.rowcount or 0)
+                    else:
+                        stability = row["stability"]
+                        last_rev = row["last_review_at"]
+                        new_due = row["due_at"]
+                        if stability is not None and float(stability) > 0 and last_rev is not None:
+                            ivl_days = max(1.0, float(fsrs_next_interval(float(stability), target_retention)))
+                            projected = float(last_rev) + ivl_days * DAY
+                            if mode == "post_exam":
+                                new_due = max(float(new_due or projected), projected)
+                            else:
+                                new_due = projected
+                        if was_suspended == 1 or new_due != row["due_at"]:
+                            cur = conn.execute(
+                                """
+                                UPDATE practice_review_state
+                                SET suspended = 0, due_at = ?, version = version + 1
+                                WHERE entry_id = ? AND version = ?
+                                """,
+                                (new_due, entry_id, ver),
+                            )
+                            affected_cards += int(cur.rowcount or 0)
+                conn.commit()
+
+        if affected_cards > 0:
+            try:
+                from .background_scheduler import notify_practice_mutated
+
+                notify_practice_mutated(db_path)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("retention_engine: maintenance notify skipped: %s", exc)
+
+    return {
+        "ok": True,
+        "mode": mode,
+        "desired_retention": round(target_retention, 3),
+        "affected_cards": affected_cards,
+    }
+
+
 __all__ = [
     "DEFAULT_MIN_CONTRACT_CARDS",
     "DEFAULT_MIN_READING_ACTIONS",
     "BACKLOG_ALERT_THRESHOLD",
+    "COMEBACK_GAP_DAYS_THRESHOLD",
+    "COMEBACK_OVERDUE_THRESHOLD",
+    "POST_EXAM_DESIRED_RETENTION",
+    "STANDARD_DESIRED_RETENTION",
+    "MaintenanceMode",
     "aggregate_daily_min_contracts",
+    "apply_maintenance_mode",
     "get_daily_min_contract",
     "smooth_overdue_backlog",
 ]

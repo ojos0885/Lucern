@@ -17,8 +17,10 @@ import {
   installCuratedPack,
   listCuratedPacks,
   removeCuratedPack,
+  setRetentionMaintenanceMode,
   smoothOverdueBacklog,
   type CuratedStarterPackItem,
+  type MaintenanceMode,
   type RetentionContractStatus,
 } from "@/lib/practice-export-api";
 
@@ -57,6 +59,7 @@ export function CuratedPacksAndRetentionStrip({
   const [contract, setContract] = useState<RetentionContractStatus | null>(null);
   const [packs, setPacks] = useState<CuratedStarterPackItem[]>([]);
   const [smoothing, setSmoothing] = useState<number | null>(null);
+  const [maintenanceBusy, setMaintenanceBusy] = useState<MaintenanceMode | null>(null);
   const [packBusy, setPackBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState("");
   const [packsOpenOverride, setPacksOpenOverride] = useState<boolean | null>(null);
@@ -115,6 +118,61 @@ export function CuratedPacksAndRetentionStrip({
       setBanner(t("r79.backlogSmoothFailed"));
     } finally {
       setSmoothing(null);
+    }
+  }
+
+  async function handleComeback15Restart() {
+    if (smoothing !== null) return;
+    setSmoothing(15);
+    setBanner("");
+    const tz =
+      typeof Intl !== "undefined"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai"
+        : "Asia/Shanghai";
+    try {
+      const res = await smoothOverdueBacklog(
+        { spread_days: 5, keep_today: 15, timezone: tz },
+        workspaceId,
+      );
+      const msg = t("v129Retention.comebackDone", {
+        kept: res.kept_today,
+        moved: res.rescheduled_count,
+      });
+      setBanner(msg);
+      await loadAll();
+      onChanged(msg);
+      onStartQuickContract(15);
+    } catch {
+      setBanner(t("r79.backlogSmoothFailed"));
+    } finally {
+      setSmoothing(null);
+    }
+  }
+
+  async function handleMaintenanceMode(mode: MaintenanceMode) {
+    if (maintenanceBusy !== null) return;
+    setMaintenanceBusy(mode);
+    setBanner("");
+    const tz =
+      typeof Intl !== "undefined"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai"
+        : "Asia/Shanghai";
+    try {
+      const res = await setRetentionMaintenanceMode({ mode, timezone: tz }, workspaceId);
+      const msgKey =
+        mode === "post_exam"
+          ? "v129Retention.maintenancePostExamDone"
+          : mode === "frozen"
+            ? "v129Retention.maintenanceFrozenDone"
+            : "v129Retention.maintenanceStandardDone";
+      const msg = t(msgKey, { count: res.affected_cards });
+      setBanner(msg);
+      await loadAll();
+      onChanged(msg);
+    } catch {
+      setBanner(t("v129Retention.maintenanceFailed"));
+    } finally {
+      setMaintenanceBusy(null);
     }
   }
 
@@ -187,8 +245,8 @@ export function CuratedPacksAndRetentionStrip({
         </div>
       )}
 
-      {/* 1. Anti-Backlog Bankruptcy Rescue Banner (auto-surfaces ONLY when overdue >= 30 and not already pinned top-level) */}
-      {!hideBacklogRescue && contract && contract.backlog_alert && (
+      {/* 1. Anti-Backlog Bankruptcy & Comeback 15-Card Guilt-Free Rescue */}
+      {!hideBacklogRescue && contract && (contract.backlog_alert || contract.comeback_gap_detected) && (
         <section
           data-testid="r79-backlog-rescue-card"
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/[0.06] px-5 py-3.5 text-xs"
@@ -197,14 +255,33 @@ export function CuratedPacksAndRetentionStrip({
             <Wind size={16} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
             <div className="min-w-0">
               <p className="font-semibold text-foreground">
-                {t("r79.backlogAlertTitle", { count: contract.overdue_count })}
+                {contract.comeback_gap_detected && !contract.backlog_alert
+                  ? t("v129Retention.comebackTitle", {
+                      days: contract.days_since_last_review ?? 3,
+                      count: contract.overdue_count,
+                    })
+                  : t("r79.backlogAlertTitle", { count: contract.overdue_count })}
               </p>
               <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted-foreground">
-                {t("r79.backlogAlertSubtitle")}
+                {contract.comeback_gap_detected && !contract.backlog_alert
+                  ? t("v129Retention.comebackSubtitle")
+                  : t("r79.backlogAlertSubtitle")}
               </p>
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {contract.comeback_gap_detected ? (
+              <button
+                type="button"
+                data-testid="v129-comeback-15-btn"
+                disabled={smoothing !== null}
+                onClick={() => void handleComeback15Restart()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-45"
+              >
+                {smoothing === 15 ? <Loader2 size={12} className="animate-spin motion-reduce:animate-none" /> : null}
+                <span>{t("v129Retention.comeback15Btn")}</span>
+              </button>
+            ) : null}
             <button
               type="button"
               data-testid="r79-smooth-3d-btn"
@@ -225,6 +302,54 @@ export function CuratedPacksAndRetentionStrip({
               {smoothing === 5 ? <Loader2 size={12} className="animate-spin" /> : null}
               <span>{t("r79.smooth5DaysBtn")}</span>
             </button>
+          </div>
+        </section>
+      )}
+
+      {/* 2. Post-Exam Low-Maintenance Mode (90% standard / 75% post-exam / frozen) */}
+      {effectiveTotal > 0 && contract && (
+        <section
+          data-testid="v129-maintenance-mode-bar"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-3 text-xs"
+        >
+          <div className="min-w-0">
+            <p className="font-semibold text-foreground">{t("v129Retention.maintenanceTitle")}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {contract.maintenance_mode === "frozen"
+                ? t("v129Retention.maintenanceFrozenHint", { count: contract.frozen_count ?? 0 })
+                : contract.maintenance_mode === "post_exam"
+                  ? t("v129Retention.maintenancePostExamHint")
+                  : t("v129Retention.maintenanceStandardHint")}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5" role="group" aria-label={t("v129Retention.maintenanceTitle")}>
+            {(
+              [
+                { mode: "standard" as const, label: t("v129Retention.modeStandard") },
+                { mode: "post_exam" as const, label: t("v129Retention.modePostExam") },
+                { mode: "frozen" as const, label: t("v129Retention.modeFrozen") },
+              ] as const
+            ).map((opt) => {
+              const active = (contract.maintenance_mode ?? "standard") === opt.mode;
+              return (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  data-testid={`v129-maintenance-${opt.mode}-btn`}
+                  aria-pressed={active}
+                  disabled={maintenanceBusy !== null || active}
+                  onClick={() => void handleMaintenanceMode(opt.mode)}
+                  className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+                    active
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {maintenanceBusy === opt.mode ? <Loader2 size={11} className="animate-spin motion-reduce:animate-none" /> : null}
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
         </section>
       )}

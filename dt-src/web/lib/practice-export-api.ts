@@ -455,6 +455,8 @@ export async function importStudyPackBundle(
   );
 }
 
+export type MaintenanceMode = "standard" | "post_exam" | "frozen";
+
 export interface RetentionContractStatus {
   min_cards: number;
   reviewed_today: number;
@@ -472,6 +474,18 @@ export interface RetentionContractStatus {
   total_cards: number;
   backlog_alert: boolean;
   recommended_spread_days: number;
+  days_since_last_review?: number | null;
+  comeback_gap_detected?: boolean;
+  maintenance_mode?: MaintenanceMode;
+  desired_retention?: number;
+  frozen_count?: number;
+}
+
+export interface MaintenanceModeResult {
+  ok: boolean;
+  mode: MaintenanceMode;
+  desired_retention: number;
+  affected_cards: number;
 }
 
 export interface BacklogSmoothResult {
@@ -515,6 +529,21 @@ export async function smoothOverdueBacklog(
   const payload = workspaceId === "*" ? { ...params, all_workspaces: true } : params;
   return requestJson<BacklogSmoothResult>(
     practicePath("/retention/smooth-backlog", workspaceId),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function setRetentionMaintenanceMode(
+  params: { mode: MaintenanceMode; timezone?: string; all_workspaces?: boolean },
+  workspaceId?: string,
+): Promise<MaintenanceModeResult> {
+  const payload = workspaceId === "*" ? { ...params, all_workspaces: true } : params;
+  return requestJson<MaintenanceModeResult>(
+    practicePath("/retention/maintenance-mode", workspaceId),
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

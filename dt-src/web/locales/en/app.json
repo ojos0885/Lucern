@@ -13451,5 +13451,21 @@
   "∫_a^b f'(x) dx = f(b) - f(a)": "∫_a^b f'(x) dx = f(b) - f(a)",
   "⌘↵ to generate": "⌘↵ to generate",
   "✓ do(Ban Ice Cream)": "✓ do(Ban Ice Cream)",
-  "✦ {{v0}} Stars": "✦ {{v0}} Stars"
+  "✦ {{v0}} Stars": "✦ {{v0}} Stars",
+  "v129Retention.comeback15Btn": "Restart with 15 cards",
+  "v129Retention.comebackDone": "Welcome back — kept {{kept}} priority cards for today and smoothly spread {{moved}} cards across 5 days without losing memory progress.",
+  "v129Retention.comebackSubtitle": "No guilt and zero memory loss — keep just 15 high-priority cards today and spread the rest gently over 5 days.",
+  "v129Retention.comebackTitle": "Welcome back after {{days}} days ({{count}} due cards waiting)",
+  "v129Retention.maintenanceFailed": "Could not update review cadence. Please try again.",
+  "v129Retention.maintenanceFrozenDone": "Review queue paused ({{count}} cards safely frozen with zero memory loss).",
+  "v129Retention.maintenanceFrozenHint": "Paused ({{count}} cards safely frozen). Resume anytime without losing FSRS stability.",
+  "v129Retention.maintenancePostExamDone": "Switched to post-exam low maintenance (75% target, {{count}} cards eased).",
+  "v129Retention.maintenancePostExamHint": "Post-exam low maintenance (75% target) — keeps long-term memory with far fewer daily cards.",
+  "v129Retention.maintenanceStandardDone": "Restored standard study cadence (90% target, {{count}} cards active).",
+  "v129Retention.maintenanceStandardHint": "Standard cadence (90% retention target). Switch to 75% or pause after exams.",
+  "v129Retention.maintenanceTitle": "Review Cadence & Post-Exam Mode",
+  "v129Retention.modeFrozen": "Pause / Freeze",
+  "v129Retention.modePostExam": "Post-Exam 75%",
+  "v129Retention.modeStandard": "Standard 90%",
+  "v129Retention.quietUsageSummary": "Recorded usage for this run: ~{{tokens}} tokens across {{calls}} request(s)."
 }

@@ -10,6 +10,10 @@ export function OperationUsageDetails({ receipt, label }: { receipt?: OperationU
   const task = receipt?.task_kind === "reading_quiz" ? t("Reading quiz generation")
     : receipt?.task_kind === "quiz_semantic_grade" ? t("AI answer review") : receipt?.task_kind;
   const incomplete = receipt?.complete === false || (receipt?.pending_calls ?? 0) > 0;
+  const totalMeasuredTokens = (receipt?.call_details ?? []).reduce(
+    (acc, call) => acc + (typeof call.total_tokens === "number" && Number.isFinite(call.total_tokens) ? call.total_tokens : 0),
+    0,
+  );
   return (
     <details className="mt-2 min-w-0 border-t border-[var(--border)] pt-2 text-xs text-[var(--foreground)]">
       <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]">
@@ -20,6 +24,14 @@ export function OperationUsageDetails({ receipt, label }: { receipt?: OperationU
       ) : (
         <div className="mt-2 max-h-72 space-y-2 overflow-y-auto overscroll-contain pr-1">
           {incomplete ? <p className="text-[var(--warning)]">{t("Some model requests have not finished; usage may be incomplete.")}</p> : null}
+          {totalMeasuredTokens > 0 ? (
+            <p className="text-[var(--muted-foreground)]" data-testid="operation-usage-quiet-total">
+              {t("v129Retention.quietUsageSummary", {
+                tokens: totalMeasuredTokens.toLocaleString(),
+                calls: receipt.call_details.length,
+              })}
+            </p>
+          ) : null}
           <dl className="space-y-1 break-all">
             <div><dt className="inline font-medium">{t("Task")}: </dt><dd className="inline">{task}</dd></div>
             <div><dt className="inline font-medium">{t("Operation ID")}: </dt><dd className="inline">{receipt.operation_id}</dd></div>

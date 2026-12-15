@@ -13451,5 +13451,21 @@
   "∫_a^b f'(x) dx = f(b) - f(a)": "∫_a^b f'(x) dx = f(b) - f(a)",
   "⌘↵ to generate": "⌘↵ 生成",
   "✓ do(Ban Ice Cream)": "✓ 已执行 do(禁售冷饮)",
-  "✦ {{v0}} Stars": "✦ {{v0}} 颗命星"
+  "✦ {{v0}} Stars": "✦ {{v0}} 颗命星",
+  "v129Retention.comeback15Btn": "一键 15 卡保命重启",
+  "v129Retention.comebackDone": "欢迎回来：今日仅保留 {{kept}} 张高优先卡片，其余 {{moved}} 张已平滑分散到未来 5 天（不损失长期记忆进度）。",
+  "v129Retention.comebackSubtitle": "断签完全没关系，也不重置记忆稳定性——今天只做 15 张最关键卡片，其余温和摊平到 5 天。",
+  "v129Retention.comebackTitle": "欢迎回来（间隔 {{days}} 天 · 当前待复习 {{count}} 张）",
+  "v129Retention.maintenanceFailed": "切换复习节奏失败，请稍后重试。",
+  "v129Retention.maintenanceFrozenDone": "已切换为暂停冻结（{{count}} 张卡片已安全冻结，FSRS 稳定性完整保留）。",
+  "v129Retention.maintenanceFrozenHint": "已暂停冻结（{{count}} 张卡片安全静默），随时可一键恢复且不损失记忆稳定性。",
+  "v129Retention.maintenancePostExamDone": "已切换为考后低维护模式（目标保留率 75%，已延缓 {{count}} 张卡片）。",
+  "v129Retention.maintenancePostExamHint": "考后低维护（75% 保留率）——大幅减少每日复习量，同时守住长期核心记忆。",
+  "v129Retention.maintenanceStandardDone": "已恢复日常标准节奏（目标保留率 90%，{{count}} 张卡片生效）。",
+  "v129Retention.maintenanceStandardHint": "日常标准节奏（90% 保留率），考后可一键降至 75% 或冻结静默。",
+  "v129Retention.maintenanceTitle": "复习节奏与考后低维护",
+  "v129Retention.modeFrozen": "冻结暂停",
+  "v129Retention.modePostExam": "考后低维护 75%",
+  "v129Retention.modeStandard": "标准 90%",
+  "v129Retention.quietUsageSummary": "本次估算用量：约 {{tokens}} tokens（共 {{calls}} 次模型请求）。"
 }

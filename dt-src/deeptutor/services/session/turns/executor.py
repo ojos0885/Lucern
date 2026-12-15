@@ -254,6 +254,47 @@ _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE = re.compile(
     r"^(?:请直接讲解|Please\s+explain\s+directly)\s*[：:]",
     re.IGNORECASE,
 )
+_FRUSTRATION_CUE_RE = re.compile(
+    r"(?:还是不懂|还是不明白|完全看不懂|太难了|搞不懂|听晕了|看晕了|好崩溃|崩溃了|想放弃|学不会|头大|越看越乱|"
+    r"\b(?:still\s+(?:confused|don'?t\s+(?:get|understand))|totally\s+lost|makes\s+no\s+sense|"
+    r"too\s+hard|give\s+up|so\s+frustrated|i'?m\s+stuck)\b)",
+    re.IGNORECASE,
+)
+
+
+def _needs_turn4_empathy_deescalation(
+    raw_user_content: str,
+    conversation_history: Any,
+    consecutive_pace_clicks: int,
+) -> bool:
+    """Trigger a grounded 1-sentence empathetic de-escalation on Turn 4+ frustration or repeated slow-downs."""
+    if consecutive_pace_clicks <= -2:
+        return True
+    text = (raw_user_content or "").strip()
+    if not text or not _FRUSTRATION_CUE_RE.search(text):
+        return False
+    prior_user_turns = sum(
+        1
+        for msg in (conversation_history or ())
+        if isinstance(msg, dict) and msg.get("role") == "user"
+    )
+    return prior_user_turns >= 3
+
+
+def _build_turn4_empathy_directive(language: str) -> str:
+    if (language or "").lower().startswith("zh"):
+        return (
+            "【温和降温共情】学习者已连续多轮卡在同一难点并流露疲惫/挫败。"
+            "请在开篇先用 1 句简短、真实、不居高临下也不谄媚的平实人话接住情绪"
+            "（例如「这一步确实是全章最容易卡住的坎，慢下来换个角度看」），"
+            "随后立刻把步伐降阶、用更小更直白的切口拆解眼前这一步；绝不喊口号、不说教、不空洞夸奖。"
+        )
+    return (
+        "[Calm Empathy De-escalation] The learner has hit a multi-turn snag and shows frustration. "
+        "Open with ONE brief, genuine, grounded sentence acknowledging the difficulty without "
+        "sycophancy or lecturing (e.g., 'This step trips almost everyone up—let's slow down and "
+        "take a smaller angle'), then immediately lower step size and unpack just one concrete piece."
+    )
 
 
 def _extract_plain_history_text(content: Any) -> str:
@@ -2504,6 +2545,15 @@ class TurnExecutor:
                         if turn_lang.startswith("zh")
                         else "[No Assumed Learner Guess] The learner requested a direct explanation and did NOT submit any guess, intuition, or attempt. Any examples, metaphors, or rhetorical options mentioned in the assistant's previous warm-up message came solely from the assistant—NEVER attribute them to the learner! Do NOT write phrases like 'your guess from last turn', 'as you guessed', or critique an unstated guess; explain the concept directly on its own terms."
                     )
+                if (
+                    fsm_decision.stage != "feynman_invite"
+                    and _needs_turn4_empathy_deescalation(
+                        raw_user_content,
+                        history_result.conversation_history,
+                        consecutive_pace_clicks,
+                    )
+                ):
+                    turn_pedagogy_parts.append(_build_turn4_empathy_directive(turn_lang))
                 if fsm_decision.stage != "feynman_invite":
                     stem_guardrail = build_stem_accuracy_guardrail(anchored_user_query, turn_lang)
                     if stem_guardrail:

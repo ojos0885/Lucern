@@ -2178,10 +2178,15 @@ class TestDueRemindersEndpointResponse(ResponsePayload):
 class GetRetentionContractEndpointResponse(ResponsePayload):
     backlog_alert: bool
     backlog_pool_count: int
+    comeback_gap_detected: bool = False
     completed: bool
     completed_via: str
     daily_budget: int
+    days_since_last_review: int | None = None
+    desired_retention: float = 0.9
     due_today_count: int
+    frozen_count: int = 0
+    maintenance_mode: str = "standard"
     min_cards: int
     overdue_count: int
     progress_pct: int
@@ -2191,6 +2196,13 @@ class GetRetentionContractEndpointResponse(ResponsePayload):
     reviewed_today: int
     today_target_cards: int
     total_cards: int
+
+
+class SetMaintenanceModeEndpointResponse(ResponsePayload):
+    affected_cards: int
+    desired_retention: float
+    mode: str
+    ok: bool
 
 
 class SmoothOverdueBacklogEndpointResponse(ResponsePayload):

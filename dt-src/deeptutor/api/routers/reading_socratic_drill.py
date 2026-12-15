@@ -105,11 +105,21 @@ async def opt_in_socratic_drill_memory_endpoint(
         svc = _service()
         material_id = await asyncio.to_thread(svc.get_drill_material_id, drill_id)
         assert_learning_material(material_id)
-        resp = await asyncio.to_thread(
-            svc.opt_in_memory,
-            drill_id,
-            item_ids=payload.item_ids,
-        )
+        if payload.practice_today_variant:
+            from deeptutor.multi_user.learning_access import assigned_reading_material_ids
+
+            resp = await svc.opt_in_memory_and_practice_today(
+                drill_id,
+                item_ids=payload.item_ids,
+                practice_today_variant=True,
+                allowed_material_ids=assigned_reading_material_ids(),
+            )
+        else:
+            resp = await asyncio.to_thread(
+                svc.opt_in_memory,
+                drill_id,
+                item_ids=payload.item_ids,
+            )
         return resp.model_dump()
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
