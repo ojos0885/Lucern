@@ -1,22 +1,60 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import {
+  Camera,
+  Check,
+  Cpu,
+  Gamepad2,
+  Loader2,
+  Music,
+  PenLine,
+  Sparkles,
+  TrendingUp,
+  Trophy,
+  UtensilsCrossed,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, InlineAlert } from "@/shared/ui";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
 import { setLocalScholarName } from "@/lib/scholar-avatar-marker";
 import { useAtlasPackInstaller } from "@/features/pedagogy/hooks/useAtlasPackInstaller";
 import {
+  ANALOGY_DOMAIN_PRESETS,
+  ANALOGY_PRESET_BY_ID,
+  MAX_ANALOGY_DOMAINS,
+  MAX_CUSTOM_DOMAIN_LENGTH,
+  buildWorldviewPayload,
+  isPrimaryWorldviewPreset,
+  normalizeSelectedPresets,
+  toggleDomainPreset,
+  type AnalogyDomainIconId,
+} from "@/features/pedagogy/model/analogy-bridge-presets";
+import {
   fetchAtlasPackCatalog,
   isAtlasPackTaskTerminal,
   recommendedPacksForBand,
 } from "@/features/pedagogy/transport/atlas-packs-api";
 import type {
+  AnalogyStrength,
   CognitiveBand,
   CognitiveSubBand,
   LearningProfileSummary,
+  PrimaryWorldviewPreset,
+  WorldviewPreset,
 } from "@/features/pedagogy/model/types";
+
+const ONBOARDING_DOMAIN_ICONS: Readonly<Record<AnalogyDomainIconId, LucideIcon>> = {
+  gamepad: Gamepad2,
+  music: Music,
+  trophy: Trophy,
+  camera: Camera,
+  cpu: Cpu,
+  utensils: UtensilsCrossed,
+  trending: TrendingUp,
+  pen: PenLine,
+};
 
 export interface CognitiveBandOnboardingStripProps {
   compact?: boolean;
@@ -103,6 +141,271 @@ export function CognitiveBandOnboardingStrip({
   const [prefetchSubjects, setPrefetchSubjects] = useState<string[]>([]);
   const [prefetchFailedIds, setPrefetchFailedIds] = useState<Record<string, boolean>>({});
   const { tasksBySubject, startInstall } = useAtlasPackInstaller();
+
+  const persistedWorldview =
+    data?.account?.learning_worldview ?? data?.effective?.learning_worldview ?? null;
+  const persistedDomainList = useMemo(
+    () => normalizeSelectedPresets(persistedWorldview),
+    [persistedWorldview],
+  );
+  const persistedDomainKey = persistedDomainList.join(",");
+  const persistedCustomDomain = (persistedWorldview?.custom_domain ?? "").trim();
+  const persistedAnalogyStrength: AnalogyStrength =
+    persistedWorldview?.analogy_strength === "off" ||
+    persistedWorldview?.analogy_strength === "frequent"
+      ? persistedWorldview.analogy_strength
+      : "auto";
+
+  const [selectedDomains, setSelectedDomains] =
+    useState<WorldviewPreset[]>(persistedDomainList);
+  const [prevPersistedDomainKey, setPrevPersistedDomainKey] =
+    useState(persistedDomainKey);
+  const [previewDomain, setPreviewDomain] =
+    useState<PrimaryWorldviewPreset | null>(() => {
+      const firstPrimary = persistedDomainList.find(isPrimaryWorldviewPreset);
+      return firstPrimary ?? null;
+    });
+  const [customDomainDraft, setCustomDomainDraft] = useState(persistedCustomDomain);
+  const [prevPersistedCustomDomain, setPrevPersistedCustomDomain] = useState(
+    persistedCustomDomain,
+  );
+  const [domainLimitHit, setDomainLimitHit] = useState(false);
+  const [analogyStepSkipped, setAnalogyStepSkipped] = useState(false);
+
+  if (persistedDomainKey !== prevPersistedDomainKey) {
+    setPrevPersistedDomainKey(persistedDomainKey);
+    const synced = persistedDomainKey
+      ? (persistedDomainKey.split(",") as WorldviewPreset[])
+      : [];
+    setSelectedDomains(synced);
+    if (previewDomain === null && synced.length > 0) {
+      setPreviewDomain(synced.find(isPrimaryWorldviewPreset) ?? null);
+    }
+  }
+
+  if (persistedCustomDomain !== prevPersistedCustomDomain) {
+    setPrevPersistedCustomDomain(persistedCustomDomain);
+    setCustomDomainDraft(persistedCustomDomain);
+  }
+
+  const handleToggleOnboardingDomain = useCallback(
+    (target: PrimaryWorldviewPreset) => {
+      // Zero-latency, zero-API local preview update (<150ms, 0 tokens)
+      setPreviewDomain(target);
+      const { next, limitReached } = toggleDomainPreset(selectedDomains, target);
+      setDomainLimitHit(limitReached);
+      if (limitReached) return;
+      setSelectedDomains(next);
+      void updateAccount({
+        learning_worldview: buildWorldviewPayload(
+          next,
+          customDomainDraft,
+          persistedAnalogyStrength,
+        ),
+      });
+    },
+    [customDomainDraft, persistedAnalogyStrength, selectedDomains, updateAccount],
+  );
+
+  const commitOnboardingCustomDomain = useCallback(
+    (raw: string) => {
+      const trimmed = raw.trim().slice(0, MAX_CUSTOM_DOMAIN_LENGTH);
+      setCustomDomainDraft(trimmed);
+      if (!selectedDomains.includes("custom")) return;
+      void updateAccount({
+        learning_worldview: buildWorldviewPayload(
+          selectedDomains,
+          trimmed,
+          persistedAnalogyStrength,
+        ),
+      });
+    },
+    [persistedAnalogyStrength, selectedDomains, updateAccount],
+  );
+
+  const activePreviewSpec = previewDomain
+    ? ANALOGY_PRESET_BY_ID[previewDomain]
+    : null;
+
+  const renderAnalogyBridgeStep = (isCompactSurface: boolean) => {
+    if (analogyStepSkipped) return null;
+    return (
+      <div
+        data-testid="onboarding-analogy-bridge-step"
+        className={
+          isCompactSurface
+            ? "w-full border-t border-[var(--border)] pt-2.5 space-y-2"
+            : "mt-3.5 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--secondary)] p-3.5 space-y-2.5"
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-medium text-[var(--foreground)]">
+                {t("analogyBridge.onboarding.heading")}
+              </p>
+              <span
+                data-testid="onboarding-analogy-count"
+                className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-xs tabular-nums text-[var(--muted-foreground)]"
+              >
+                {t("analogyBridge.onboarding.countBadge", {
+                  count: selectedDomains.length,
+                  max: MAX_ANALOGY_DOMAINS,
+                })}
+              </span>
+            </div>
+            {!isCompactSurface ? (
+              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                {t("analogyBridge.onboarding.subheading")}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            data-testid="onboarding-analogy-skip"
+            onClick={() => setAnalogyStepSkipped(true)}
+            className="inline-flex min-h-7 items-center rounded-md px-2 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            {t("analogyBridge.onboarding.skip")}
+          </button>
+        </div>
+
+        <div
+          role="group"
+          aria-label={t("analogyBridge.workbench.groupAria")}
+          className="flex flex-wrap gap-1.5"
+        >
+          {ANALOGY_DOMAIN_PRESETS.map((spec) => {
+            const Icon = ONBOARDING_DOMAIN_ICONS[spec.icon];
+            const selected = selectedDomains.includes(spec.id);
+            return (
+              <button
+                key={spec.id}
+                type="button"
+                aria-pressed={selected}
+                data-testid={`onboarding-analogy-domain-${spec.id}`}
+                onClick={() => handleToggleOnboardingDomain(spec.id)}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-[border-color,background-color,color] duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                  selected
+                    ? "border-[var(--primary)] bg-[var(--accent)] font-medium text-[var(--accent-foreground)]"
+                    : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground-secondary)] hover:border-[var(--ring)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {selected ? (
+                  <Check
+                    size={12}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--primary)]"
+                  />
+                ) : (
+                  <Icon
+                    size={12}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--muted-foreground)]"
+                  />
+                )}
+                <span className="whitespace-nowrap">{t(spec.labelKey)}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {domainLimitHit ? (
+          <p
+            role="status"
+            data-testid="onboarding-analogy-limit-hint"
+            className="text-xs text-[var(--warning-foreground)]"
+          >
+            {t("analogyBridge.onboarding.limitHint")}
+          </p>
+        ) : null}
+
+        {selectedDomains.includes("custom") ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              maxLength={MAX_CUSTOM_DOMAIN_LENGTH}
+              value={customDomainDraft}
+              onChange={(event) => setCustomDomainDraft(event.target.value)}
+              onBlur={() => commitOnboardingCustomDomain(customDomainDraft)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  commitOnboardingCustomDomain(customDomainDraft);
+                }
+              }}
+              data-testid="onboarding-analogy-custom-input"
+              aria-label={t("analogyBridge.custom.label")}
+              placeholder={t("analogyBridge.custom.placeholder")}
+              className="h-8 min-w-[200px] flex-1 max-w-md rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--ring)]"
+            />
+            <span className="text-xs tabular-nums text-[var(--muted-foreground)]">
+              {t("analogyBridge.custom.counter", {
+                count: customDomainDraft.length,
+                max: MAX_CUSTOM_DOMAIN_LENGTH,
+              })}
+            </span>
+          </div>
+        ) : null}
+
+        {/* 0-API, 0-Token instant local structural analogy preview card */}
+        <div
+          data-testid="onboarding-analogy-preview-card"
+          data-preview-domain={previewDomain ?? "idle"}
+          className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 transition-[border-color,background-color] duration-150 motion-reduce:transition-none"
+        >
+          {activePreviewSpec ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--foreground)]">
+                  <Sparkles
+                    size={12}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--primary)]"
+                  />
+                  <span>{t(activePreviewSpec.labelKey)}</span>
+                  <span aria-hidden="true" className="text-[var(--muted-foreground)]">
+                    ·
+                  </span>
+                  <span
+                    data-testid="onboarding-analogy-preview-concept"
+                    className="text-[var(--primary)]"
+                  >
+                    {t(activePreviewSpec.previewConceptKey)}
+                  </span>
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {t("analogyBridge.onboarding.previewBadge")}
+                </span>
+              </div>
+              <p
+                data-testid="onboarding-analogy-preview-text"
+                className="mt-1 text-xs leading-relaxed text-[var(--foreground)]"
+              >
+                {t(activePreviewSpec.previewAnalogyKey)}
+              </p>
+              <p
+                data-testid="onboarding-analogy-preview-boundary"
+                className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]"
+              >
+                <span className="font-medium text-[var(--foreground-secondary)]">
+                  {t("analogyBridge.onboarding.previewBoundaryPrefix")}{" "}
+                </span>
+                <span>{t(activePreviewSpec.previewBoundaryKey)}</span>
+              </p>
+            </>
+          ) : (
+            <p
+              data-testid="onboarding-analogy-preview-idle"
+              className="text-xs leading-relaxed text-[var(--muted-foreground)]"
+            >
+              {t("analogyBridge.onboarding.previewIdle")}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   const prefetchBandPacks = useCallback(
     async (band: CognitiveBand, subBand: CognitiveSubBand) => {
@@ -222,11 +525,28 @@ export function CognitiveBandOnboardingStrip({
     return undefined;
   }, [nameDraft]);
 
+  const pendingWorldviewIfDirty = useCallback(() => {
+    if (!selectedDomains.includes("custom")) return undefined;
+    const trimmed = customDomainDraft.trim().slice(0, MAX_CUSTOM_DOMAIN_LENGTH);
+    if (trimmed === persistedCustomDomain) return undefined;
+    return buildWorldviewPayload(
+      selectedDomains,
+      trimmed,
+      persistedAnalogyStrength,
+    );
+  }, [
+    customDomainDraft,
+    persistedAnalogyStrength,
+    persistedCustomDomain,
+    selectedDomains,
+  ]);
+
   const handleSelectBand = useCallback(
     async (band: CognitiveBand) => {
       const idx = BAND_OPTIONS.findIndex((item) => item.band === band);
       if (idx >= 0) setRovingIndex(idx);
       const preferredNamePatch = persistPreferredNameIfSet();
+      const worldviewPatch = pendingWorldviewIfDirty();
 
       if (band === "foundational") {
         const nextSub: CognitiveSubBand =
@@ -241,6 +561,7 @@ export function CognitiveBandOnboardingStrip({
             cognitive_band: "foundational",
             sub_band: nextSub,
             ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+            ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
           });
           void prefetchBandPacks("foundational", nextSub);
         } catch {
@@ -256,6 +577,7 @@ export function CognitiveBandOnboardingStrip({
         cognitive_band: band,
         sub_band: "default",
         ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+        ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
       });
       if (!res) return;
       void prefetchBandPacks(band, "default");
@@ -269,6 +591,7 @@ export function CognitiveBandOnboardingStrip({
       activeSubBand,
       collapseOnComplete,
       compact,
+      pendingWorldviewIfDirty,
       persistPreferredNameIfSet,
       prefetchBandPacks,
       scheduleCollapse,
@@ -281,11 +604,13 @@ export function CognitiveBandOnboardingStrip({
       setPendingBand("foundational");
       setPendingSubBand(subBand);
       const preferredNamePatch = persistPreferredNameIfSet();
+      const worldviewPatch = pendingWorldviewIfDirty();
       const res = await updateAccount({
         initialized: true,
         cognitive_band: "foundational",
         sub_band: subBand,
         ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+        ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
       });
       if (!res) return;
       void prefetchBandPacks("foundational", subBand);
@@ -298,6 +623,7 @@ export function CognitiveBandOnboardingStrip({
     [
       collapseOnComplete,
       compact,
+      pendingWorldviewIfDirty,
       persistPreferredNameIfSet,
       prefetchBandPacks,
       scheduleCollapse,
@@ -309,15 +635,22 @@ export function CognitiveBandOnboardingStrip({
     setPendingBand(null);
     setPendingSubBand("default");
     const preferredNamePatch = persistPreferredNameIfSet();
+    const worldviewPatch = pendingWorldviewIfDirty();
     const res = await updateAccount({
       initialized: true,
       cognitive_band: null,
       sub_band: "default",
       ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+      ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
     });
     if (!res) return;
     scheduleCollapse("skipped", null);
-  }, [persistPreferredNameIfSet, scheduleCollapse, updateAccount]);
+  }, [
+    pendingWorldviewIfDirty,
+    persistPreferredNameIfSet,
+    scheduleCollapse,
+    updateAccount,
+  ]);
 
   const handleRadioKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -476,6 +809,7 @@ export function CognitiveBandOnboardingStrip({
             </div>
           ) : null}
         </div>
+        {renderAnalogyBridgeStep(true)}
         {prefetchSummary ? (
           <div
             role="status"
@@ -690,6 +1024,8 @@ export function CognitiveBandOnboardingStrip({
               );
             })}
           </div>
+
+          {renderAnalogyBridgeStep(false)}
 
           {prefetchSummary ? (
             <div

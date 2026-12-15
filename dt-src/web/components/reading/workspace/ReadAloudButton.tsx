@@ -27,11 +27,15 @@ export function ReadAloudButton({ disabled }: { disabled?: boolean }) {
   const label = shared.speaking
     ? t("Stop reading aloud")
     : t("Read this page aloud");
+  const shortLabel = shared.speaking
+    ? t("readingSpeed.chrome.stopAloudShort")
+    : t("readingSpeed.chrome.readAloudShort");
   return (
     <Tooltip label={label}>
       <button
         type="button"
         data-liquid-control="icon"
+        data-testid="reading-read-aloud-btn"
         aria-busy={busy || undefined}
         disabled={!shared.speaking && (disabled || busy)}
         onClick={() =>
@@ -39,19 +43,22 @@ export function ReadAloudButton({ disabled }: { disabled?: boolean }) {
         }
         aria-label={label}
         aria-pressed={shared.speaking}
-        className={`flex size-7 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 ${
+        className={`inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 lg:px-2 ${
           shared.speaking
-            ? "text-[var(--primary)]"
+            ? "bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]"
             : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
         }`}
       >
         {busy ? (
-          <Loader2 size={14} className="animate-spin" />
+          <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
         ) : shared.speaking ? (
           <Square size={11} fill="currentColor" />
         ) : (
           <Volume2 size={14} />
         )}
+        <span className="hidden whitespace-nowrap leading-none lg:inline">
+          {shortLabel}
+        </span>
       </button>
     </Tooltip>
   );

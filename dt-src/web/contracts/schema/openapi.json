@@ -864,6 +864,53 @@
         "title": "AdminResourcesResponseToolsItem",
         "type": "object"
       },
+      "AnalogyPreferenceTelemetry": {
+        "additionalProperties": false,
+        "description": "Lightweight preference counters to adapt unsolicited analogy frequency.",
+        "properties": {
+          "consecutive_pure_math": {
+            "default": 0,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Consecutive Pure Math",
+            "type": "integer"
+          },
+          "helpful_count": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Helpful Count",
+            "type": "integer"
+          },
+          "last_feedback": {
+            "default": "none",
+            "enum": [
+              "none",
+              "helpful",
+              "swap",
+              "pure_math"
+            ],
+            "title": "Last Feedback",
+            "type": "string"
+          },
+          "pure_math_count": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Pure Math Count",
+            "type": "integer"
+          },
+          "swap_count": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Swap Count",
+            "type": "integer"
+          }
+        },
+        "title": "AnalogyPreferenceTelemetry",
+        "type": "object"
+      },
       "AnalyzeExamTriageEndpointResponse": {
         "additionalProperties": true,
         "properties": {
@@ -7026,6 +7073,189 @@
           "question"
         ],
         "title": "BtwStepBranchRequest",
+        "type": "object"
+      },
+      "BtwStreamRequest": {
+        "additionalProperties": false,
+        "description": "Input payload for true-streaming fast-intuition /api/chat/btw/stream.",
+        "properties": {
+          "analogy_directive": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional analogy directive reserved for upstream analogy module integration.",
+            "title": "Analogy Directive"
+          },
+          "anchor_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional focused excerpt of the anchored derivation step or equation.",
+            "title": "Anchor Excerpt"
+          },
+          "context_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 3000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional read-only excerpt from the current learning view or selection.",
+            "title": "Context Excerpt"
+          },
+          "derivation_anchor": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional derivation step label or equation anchor.",
+            "title": "Derivation Anchor"
+          },
+          "frame_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional active whiteboard frame ID for anchor jump-back.",
+            "title": "Frame Id"
+          },
+          "image_base64": {
+            "anyOf": [
+              {
+                "maxLength": 4500000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional base64-encoded image snip for formula/diagram fast-intuition ask.",
+            "title": "Image Base64"
+          },
+          "image_mime_type": {
+            "default": "image/png",
+            "description": "MIME type for image_base64 when supplied.",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "title": "Image Mime Type",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "description": "Preferred reply language.",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').",
+            "title": "Locator"
+          },
+          "material_id": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional reading material ID for read-only page context lookup.",
+            "title": "Material Id"
+          },
+          "parent_session_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional parent chat session ID for read-only last-4-turns context.",
+            "title": "Parent Session Id"
+          },
+          "question": {
+            "description": "Side-question asked by the learner without mutating active session state.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "step_index": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional 1-based derivation step index being branched.",
+            "title": "Step Index"
+          },
+          "step_scaffold_session_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.",
+            "title": "Step Scaffold Session Id"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "BtwStreamRequest",
         "type": "object"
       },
       "BudgetRecord": {
@@ -18828,6 +19058,25 @@
             },
             "title": "Entry Ids",
             "type": "array"
+          },
+          "immediate_practice_ready": {
+            "default": false,
+            "title": "Immediate Practice Ready",
+            "type": "boolean"
+          },
+          "same_day_variant": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Same Day Variant"
           }
         },
         "required": [
@@ -18848,6 +19097,11 @@
             "minItems": 1,
             "title": "Item Ids",
             "type": "array"
+          },
+          "practice_today_variant": {
+            "default": false,
+            "title": "Practice Today Variant",
+            "type": "boolean"
           }
         },
         "required": [
@@ -35200,6 +35454,11 @@
             "title": "Backlog Pool Count",
             "type": "integer"
           },
+          "comeback_gap_detected": {
+            "default": false,
+            "title": "Comeback Gap Detected",
+            "type": "boolean"
+          },
           "completed": {
             "title": "Completed",
             "type": "boolean"
@@ -35212,9 +35471,35 @@
             "title": "Daily Budget",
             "type": "integer"
           },
+          "days_since_last_review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since Last Review"
+          },
+          "desired_retention": {
+            "default": 0.9,
+            "title": "Desired Retention",
+            "type": "number"
+          },
           "due_today_count": {
             "title": "Due Today Count",
             "type": "integer"
+          },
+          "frozen_count": {
+            "default": 0,
+            "title": "Frozen Count",
+            "type": "integer"
+          },
+          "maintenance_mode": {
+            "default": "standard",
+            "title": "Maintenance Mode",
+            "type": "string"
           },
           "min_cards": {
             "title": "Min Cards",
@@ -43089,12 +43374,30 @@
       "KnowledgeSheetScopeRequest": {
         "additionalProperties": false,
         "properties": {
+          "current_locator": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Locator"
+          },
+          "include_front_matter": {
+            "default": false,
+            "title": "Include Front Matter",
+            "type": "boolean"
+          },
           "mode": {
             "default": "full",
             "enum": [
               "full",
               "pages",
-              "chapters"
+              "chapters",
+              "current_chapter"
             ],
             "title": "Mode",
             "type": "string"
@@ -44529,6 +44832,22 @@
       "LearningProfileUpdate": {
         "additionalProperties": false,
         "properties": {
+          "analogy_feedback": {
+            "anyOf": [
+              {
+                "enum": [
+                  "helpful",
+                  "swap",
+                  "pure_math"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analogy Feedback"
+          },
           "auto_adapt_mastery": {
             "default": true,
             "title": "Auto Adapt Mastery",
@@ -44648,6 +44967,19 @@
       "LearningWorldviewPrefs": {
         "additionalProperties": false,
         "properties": {
+          "analogy_strength": {
+            "default": "auto",
+            "enum": [
+              "off",
+              "auto",
+              "frequent"
+            ],
+            "title": "Analogy Strength",
+            "type": "string"
+          },
+          "analogy_telemetry": {
+            "$ref": "#/components/schemas/AnalogyPreferenceTelemetry"
+          },
           "custom_domain": {
             "default": "",
             "maxLength": 60,
@@ -44658,15 +44990,41 @@
             "default": "none",
             "enum": [
               "none",
-              "cafe_ops",
               "game_systems",
-              "clinical_triage",
-              "logistics_supply",
+              "music_acoustics",
+              "sports_tactics",
+              "photography_visual",
               "software_architecture",
-              "custom"
+              "cooking_everyday",
+              "finance_strategy",
+              "custom",
+              "cafe_ops",
+              "clinical_triage",
+              "logistics_supply"
             ],
             "title": "Preset",
             "type": "string"
+          },
+          "presets": {
+            "items": {
+              "enum": [
+                "none",
+                "game_systems",
+                "music_acoustics",
+                "sports_tactics",
+                "photography_visual",
+                "software_architecture",
+                "cooking_everyday",
+                "finance_strategy",
+                "custom",
+                "cafe_ops",
+                "clinical_triage",
+                "logistics_supply"
+              ],
+              "type": "string"
+            },
+            "title": "Presets",
+            "type": "array"
           }
         },
         "title": "LearningWorldviewPrefs",
@@ -51470,6 +51828,33 @@
           "subject_id"
         ],
         "title": "M0MicroPatchPackResponse",
+        "type": "object"
+      },
+      "MaintenanceModeRequest": {
+        "properties": {
+          "all_workspaces": {
+            "default": false,
+            "title": "All Workspaces",
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "post_exam",
+            "enum": [
+              "standard",
+              "post_exam",
+              "frozen"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "timezone": {
+            "default": "Asia/Shanghai",
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "title": "MaintenanceModeRequest",
         "type": "object"
       },
       "ManageFamilyProfilesResponse": {
@@ -72085,6 +72470,9 @@
               "stem_math",
               "humanities_reading",
               "exam_cert",
+              "calculus_lagrange_mvt",
+              "linalg_eigen_diag",
+              "prob_clt",
               "bergtrom-cell-biology-ch6-7",
               "favero-stats",
               "kuttler-linalg-ch1-3",
@@ -74074,6 +74462,35 @@
           "type"
         ],
         "title": "SetLearnerOverrideResponseMapModulesItemKnowledgePointsItem",
+        "type": "object"
+      },
+      "SetMaintenanceModeEndpointResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "affected_cards": {
+            "title": "Affected Cards",
+            "type": "integer"
+          },
+          "desired_retention": {
+            "title": "Desired Retention",
+            "type": "number"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "affected_cards",
+          "desired_retention",
+          "mode",
+          "ok"
+        ],
+        "title": "SetMaintenanceModeEndpointResponse",
         "type": "object"
       },
       "SetMaterialTargetResponse": {
@@ -78626,6 +79043,18 @@
             "title": "Aspect Target",
             "type": "string"
           },
+          "current_locator": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Locator"
+          },
           "enable_figures": {
             "default": true,
             "title": "Enable Figures",
@@ -78687,6 +79116,11 @@
               }
             ],
             "title": "Rebuild Deck Id"
+          },
+          "resume_partial": {
+            "default": false,
+            "title": "Resume Partial",
+            "type": "boolean"
           },
           "scope": {
             "$ref": "#/components/schemas/KnowledgeSheetScopeRequest"
@@ -84442,6 +84876,11 @@
         "additionalProperties": false,
         "description": "Turn-level pedagogy metadata emitted in DONE.metadata and persisted on assistant rows.",
         "properties": {
+          "analogy_bridge_enabled": {
+            "default": false,
+            "title": "Analogy Bridge Enabled",
+            "type": "boolean"
+          },
           "effective_band": {
             "default": "undergrad_exam",
             "enum": [
@@ -92218,6 +92657,11 @@
             "title": "Spoken Narration Zh",
             "type": "string"
           },
+          "subtitle_zh": {
+            "default": "",
+            "title": "Subtitle Zh",
+            "type": "string"
+          },
           "tts_fallback_mode": {
             "default": "silent_timer",
             "enum": [
@@ -98414,6 +98858,83 @@
           }
         },
         "summary": "Ask a zero-pollution ephemeral side-question",
+        "tags": [
+          "conversation"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/chat/btw/stream": {
+      "post": {
+        "description": "True-streaming SSE endpoint for fast-intuition reading side-questions (meta/delta/done/error).",
+        "operationId": "stream_chat_btw",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BtwStreamRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream a zero-pollution fast-intuition side-question over SSE",
         "tags": [
           "conversation"
         ],
@@ -136626,6 +137147,83 @@
           }
         },
         "summary": "Get Retention Contract Endpoint",
+        "tags": [
+          "practice"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/question-notebook/practice/retention/maintenance-mode": {
+      "post": {
+        "description": "Switch between standard (90%), post-exam low-maintenance (75%), and frozen mode without FSRS loss.",
+        "operationId": "set_retention_maintenance_mode_endpoint_api_question_notebook_practice_retention_maintenance_mode_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetMaintenanceModeEndpointResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Retention Maintenance Mode Endpoint",
         "tags": [
           "practice"
         ],

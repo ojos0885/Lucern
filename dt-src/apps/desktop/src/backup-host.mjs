@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { translate } from './i18n.mjs';
 import { BackupOrchestrator } from './backup-orchestrator.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 
 const execute = promisify(execFile);
 const operations = new Set([
@@ -131,18 +132,19 @@ export function createBackupHost(options) {
         windowsHide: true,
         timeout: 600000,
         maxBuffer: 4 * 1024 * 1024,
-        env: {
-          ...Object.fromEntries(
+        env: buildIsolatedPythonEnv(
+          Object.fromEntries(
             Object.entries(process.env).filter(([name]) =>
               /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|TEMP|TMP|TMPDIR|USERPROFILE|HOME|LANG|LC_ALL|TZ|APPDATA|LOCALAPPDATA)$/i.test(
                 name
               )
             )
           ),
-          DEEPTUTOR_HOME: home,
-          PYTHONPATH: sourcePath,
-          PYTHONNOUSERSITE: '1',
-        },
+          {
+            DEEPTUTOR_HOME: home,
+            PYTHONPATH: sourcePath,
+          },
+        ),
       })
     ).stdout;
   }

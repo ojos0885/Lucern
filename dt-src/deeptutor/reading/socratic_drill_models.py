@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -147,6 +147,7 @@ class DrillOptInMemoryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     item_ids: list[str] = Field(min_length=1, max_length=3)
+    practice_today_variant: bool = False
 
 
 class DrillOptInMemoryResponse(BaseModel):
@@ -154,6 +155,8 @@ class DrillOptInMemoryResponse(BaseModel):
 
     committed_count: int
     entry_ids: list[int]
+    immediate_practice_ready: bool = False
+    same_day_variant: dict[str, Any] | None = None
 
 
 def project_drill_item_public(item: SocraticDrillItemServer) -> SocraticDrillItemPublic:

@@ -100,9 +100,52 @@ export function InlineVisualCard({
     });
   };
 
-  const isHtmlVisual =
-    !isManimResult(data.result) &&
-    (data.result.renderer.native_renderer || data.result.render_type) === "html";
+  const resolvedRenderer = !isManimResult(data.result)
+    ? data.result.renderer.native_renderer || data.result.render_type
+    : "manim";
+  const isHtmlVisual = resolvedRenderer === "html";
+  const isFramelessSvg = resolvedRenderer === "svg";
+
+  if (isFramelessSvg) {
+    return (
+      <figure
+        data-testid="inline-visual-card"
+        data-frameless-svg="true"
+        className="group relative my-3 bg-transparent"
+      >
+        <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
+          <button
+            type="button"
+            data-testid="inline-visual-pin-btn"
+            onClick={handlePinToCanvas}
+            className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-background/90 px-2 py-1 text-xs font-medium text-[var(--muted-foreground)] backdrop-blur-sm transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            <PanelRightOpen size={12} strokeWidth={1.8} aria-hidden="true" />
+            {t("inlineVisual.pinToCanvas")}
+          </button>
+        </div>
+        <div className="bg-transparent">
+          <VisualizationViewer
+            result={data.result}
+            visualId={segmentKey}
+            sessionKey={sessionKey}
+            onRequestRepair={onRequestRepair}
+            maxAutoRepairs={maxAutoRepairs}
+            onPinToCanvas={handlePinToCanvas}
+            hidePinAction
+            hideOpenInNewTab
+            frameless
+            openInNewTabRef={openInNewTabRef}
+          />
+        </div>
+        {resolvedTitle ? (
+          <figcaption className="mt-1.5 text-center text-xs text-[var(--muted-foreground)]">
+            {resolvedTitle}
+          </figcaption>
+        ) : null}
+      </figure>
+    );
+  }
 
   return (
     <div

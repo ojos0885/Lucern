@@ -217,8 +217,19 @@ export function SourceAnchorChips({
 
   const unique = new Map<string, (typeof valid)[number]>();
   for (const item of valid) {
-    const key = JSON.stringify([item.materialId, item.locator, item.bboxNorm ?? null]);
-    if (!unique.has(key)) unique.set(key, item);
+    const key = compact
+      ? JSON.stringify([item.materialId, item.locator])
+      : JSON.stringify([item.materialId, item.locator, item.bboxNorm ?? null]);
+    const prev = unique.get(key);
+    if (!prev) {
+      unique.set(key, item);
+    } else if (compact) {
+      const prevMatched = prev.groundingType === "verbatim_source" && (prev.matchScore ?? 0) >= 0.55;
+      const curMatched = item.groundingType === "verbatim_source" && (item.matchScore ?? 0) >= 0.55;
+      if ((curMatched && !prevMatched) || (item.matchScore ?? 0) > (prev.matchScore ?? 0)) {
+        unique.set(key, item);
+      }
+    }
   }
   const books = [...new Set(valid.map((item) => item.materialId))];
   const firstMatch = [...unique.values()].find(
@@ -704,7 +715,7 @@ export function NodeCoCreationActions({
   ctx: SheetInteractionContext;
 }) {
   const { t } = useTranslation();
-  if (node.tier === "root") return null;
+  if (node.tier === "root" || ctx.isPrintMode) return null;
 
   const isCritical = node.fsrsMetrics?.heatTier === "critical";
   const pinnedIds = node.pinnedMistakeIds ?? [];

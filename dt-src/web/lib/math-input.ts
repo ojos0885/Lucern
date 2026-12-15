@@ -1841,6 +1841,7 @@ export function toMathliveSnippet(item: MathSymbolItem): string {
 export function sanitizeMathliveLatex(raw: string): string {
   return raw
     .replace(/\\placeholder(?:\[[^\]]*\])?\{[^}]*\}/g, "")
+    .replace(/\\(?:text)?backslash\s*([A-Za-z]+)/g, "\\$1")
     .replace(/\s+\n/g, "\n")
     .trim();
 }

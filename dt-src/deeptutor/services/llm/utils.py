@@ -267,6 +267,12 @@ def clean_thinking_tags(
     cleaned = content
     for match in reversed(list(tags.finditer("".join(masked)))):
         cleaned = cleaned[: match.start()] + cleaned[match.end() :]
+    # Deterministically strip leaked internal visual tool draft prose (outside fenced code)
+    cleaned = re.sub(
+        r"(?im)^[ \t]*Visual\s+card\s+via\s+show_inline_visual\.?[ \t]*(?:\r?\n|$)",
+        "",
+        cleaned,
+    )
     return cleaned.strip()
 
 

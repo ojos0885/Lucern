@@ -389,11 +389,13 @@ class VisualizeGuideTool(BaseTool):
         inline_recipe = (
             "\n\n### 内嵌交互 HTML 精简配方 (`visualizer=\"html\"`)\n"
             "- `<canvas>` 或 `<svg>` + 1–3 个滑块/按钮 +「重置」+ 带状态追问按钮（80–160 行）；Canvas 路径：`ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();`。\n"
+            "- 配色必须使用浅色暖纸底（`transparent` 或 `#faf8f4`）+ 深色墨水文字（`#2b2723`），严禁深蓝/深黑底配深色字；正文严禁输出 `Visual card via show_inline_visual.` 等内部草稿句。\n"
             "- 示例：`btn.onclick = () => window.sendPrompt('当前参数下为什么会这样？', { zeta: +slider.value });`\n"
             "- 几何图请调 `visualize_guide(kind=\"geometry\")` 选主板 ID。"
             if zh
             else "\n\n### Compact Inline HTML Recipe (`visualizer=\"html\"`)\n"
             "- `<canvas>` or `<svg>` + 1–3 sliders/toggles + `Reset` + stateful follow-up button (~80–160 lines); Canvas paths: `ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();`.\n"
+            "- Always use light warm-paper surfaces (`transparent` or `#faf8f4`) with dark ink text (`#2b2723`); never place dark text on dark navy/blue backgrounds, and never emit meta prose like `Visual card via show_inline_visual.`.\n"
             "- Snippet: `btn.onclick = () => window.sendPrompt('Why does this happen here?', { zeta: +slider.value });`\n"
             "- Geometry figures: call `visualize_guide(kind=\"geometry\")` for motherboard IDs."
         )

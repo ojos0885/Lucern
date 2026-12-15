@@ -33,7 +33,7 @@ _PROVIDER_THINKING_STYLES = {
     "minimax": "reasoning_split",
 }
 _PROVIDER_REASONING_PATTERNS = {
-    "deepseek": ("deepseek-v4-pro", "deepseek-reasoner"),
+    "deepseek": ("deepseek-v4-pro", "deepseek-v4-flash", "deepseek-v4.1-flash", "deepseek-v4", "deepseek-reasoner"),
     "dashscope": ("qwen3", "qwen-3", "qwq", "qwen-plus"),
 }
 # Models that ship with thinking enabled by default and burn the entire
@@ -58,7 +58,7 @@ _NO_LOW_DOWNGRADE_MODELS: tuple[str, ...] = ("gemini-4", "deepseek-v4")
 _BELOW_MEDIUM_EFFORTS = frozenset({"none", "minimal", "minimum", "low"})
 _CUSTOM_MODEL_THINKING_STYLES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("qwen3", "qwen-3", "qwq", "qwen-plus"), "enable_thinking"),
-    (("deepseek-v4-pro", "deepseek-reasoner", "deepseek-r1"), "thinking_type"),
+    (("deepseek-v4-pro", "deepseek-v4-flash", "deepseek-v4.1-flash", "deepseek-v4", "deepseek-reasoner", "deepseek-r1"), "thinking_type"),
 )
 # Models we send an explicit "thinking off" to, by model substring and by
 # (provider, model) pair. Both are deliberately EMPTY.

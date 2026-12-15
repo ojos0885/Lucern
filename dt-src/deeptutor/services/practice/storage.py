@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from datetime import datetime, timezone
 import hashlib
 import inspect
 import json
@@ -14,6 +15,7 @@ import time
 from typing import Any, Mapping
 import uuid
 
+from deeptutor.learning.scheduler import ACTIVE_SCHEDULER_VERSION
 from deeptutor.multi_user.learning_access import assigned_reading_material_ids
 from deeptutor.services.storage.sqlite_conn import connect_sqlite
 
@@ -136,6 +138,11 @@ def ensure_review_sequence(conn: sqlite3.Connection) -> None:
         raise
 
 
+def _utc_second_iso(ts: float) -> str:
+    """Format a Unix timestamp to exact second-precision UTC ISO-8601 (never collapsed by day)."""
+    return datetime.fromtimestamp(float(ts), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _ensure_review_event_hint_columns(conn: sqlite3.Connection) -> None:
     """T6 answer record: how much help the learner used before answering.
 
@@ -162,6 +169,9 @@ def _ensure_review_event_hint_columns(conn: sqlite3.Connection) -> None:
         ("session_run_id", "TEXT NOT NULL DEFAULT ''"),
         ("is_cram", "INTEGER NOT NULL DEFAULT 0"),
         ("misconception_code", "TEXT NOT NULL DEFAULT ''"),
+        # v1.2.9 FSRS-7 zero-rework foundation: exact second-precision UTC timestamp & scheduler version
+        ("reviewed_at_iso", "TEXT NOT NULL DEFAULT ''"),
+        ("scheduler_version", "TEXT NOT NULL DEFAULT 'fsrs-6'"),
     ):
         if name not in columns:
             conn.execute(f"ALTER TABLE practice_review_events ADD COLUMN {name} {ddl}")
@@ -2334,9 +2344,10 @@ class PracticeStore:
                         hint_level_used, hint_used_at, answer_revealed,
                         prev_state_json, resolved_before, response_time_ms, response_time_before,
                         mastery_undo_json, growth_undo_json,
-                        artifact_id, session_run_id, is_cram, misconception_code
+                        artifact_id, session_run_id, is_cram, misconception_code,
+                        reviewed_at_iso, scheduler_version
                     )
-                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, 'null', '{}', ?, ?, 1, ?)""",
+                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, 'null', '{}', ?, ?, 1, ?, ?, ?)""",
                     (
                         request_id,
                         entry_id,
@@ -2352,6 +2363,8 @@ class PracticeStore:
                         token_artifact_id,
                         clean_session_run_id,
                         eff_mc_code,
+                        _utc_second_iso(now),
+                        ACTIVE_SCHEDULER_VERSION,
                     ),
                 )
                 conn.execute("DELETE FROM practice_hint_state WHERE entry_id=?", (entry_id,))
@@ -2557,8 +2570,9 @@ class PracticeStore:
                         reviewed_at, outcome_json, hint_level_used, hint_used_at, answer_revealed,
                         prev_state_json, resolved_before, response_time_ms, response_time_before,
                         mastery_undo_json, growth_undo_json,
-                        artifact_id, session_run_id, is_cram, misconception_code)
-                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, 'null', '{}', ?, ?, 0, ?)""",
+                        artifact_id, session_run_id, is_cram, misconception_code,
+                        reviewed_at_iso, scheduler_version)
+                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, 'null', '{}', ?, ?, 0, ?, ?, ?)""",
                     (
                         request_id,
                         entry_id,
@@ -2574,6 +2588,8 @@ class PracticeStore:
                         token_artifact_id,
                         clean_session_run_id,
                         eff_mc_code,
+                        _utc_second_iso(now),
+                        ACTIVE_SCHEDULER_VERSION,
                     ),
                 )
                 conn.execute("DELETE FROM practice_hint_state WHERE entry_id=?", (entry_id,))
@@ -2853,8 +2869,9 @@ class PracticeStore:
                     reviewed_at, outcome_json, hint_level_used, hint_used_at, answer_revealed,
                     prev_state_json, resolved_before, response_time_ms, response_time_before,
                     mastery_undo_json, growth_undo_json,
-                    artifact_id, session_run_id, is_cram, misconception_code)
-                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'null', ?, ?, ?, 0, ?)""",
+                    artifact_id, session_run_id, is_cram, misconception_code,
+                    reviewed_at_iso, scheduler_version)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'null', ?, ?, ?, 0, ?, ?, ?)""",
                 (
                     request_id,
                     entry_id,
@@ -2873,6 +2890,8 @@ class PracticeStore:
                     token_artifact_id,
                     clean_session_run_id,
                     eff_mc_code,
+                    _utc_second_iso(now),
+                    ACTIVE_SCHEDULER_VERSION,
                 ),
             )
             # "This attempt" ends here; the usage log keeps the history.

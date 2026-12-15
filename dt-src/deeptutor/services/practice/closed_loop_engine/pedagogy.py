@@ -143,6 +143,9 @@ def classify_learning_intent(
     direct_escapes = (
         "直接给",
         "直接告诉",
+        "告诉我答案",
+        "直接算",
+        "答案是什么",
         "完整推导",
         "完整解析",
         "完整解答",
@@ -154,6 +157,7 @@ def classify_learning_intent(
         "full derivation",
         "just give me the answer",
         "give me the answer",
+        "what is the answer",
         "show the full answer",
         "direct answer",
     )

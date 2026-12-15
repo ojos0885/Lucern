@@ -138,7 +138,7 @@ export function useChatTurnActions({
         exactReplay ? (replaySnapshot?.workspaceMode ?? null) :
         replaySnapshot?.workspaceMode ?? session.workspaceMode;
       const effectiveTools =
-        replaySnapshot?.enabledTools ?? session.enabledTools;
+        replaySnapshot?.enabledTools ?? options?.enabledTools ?? session.enabledTools;
       const effectiveKnowledgeBases =
         replaySnapshot?.knowledgeBases ?? session.knowledgeBases;
       const effectiveLLMSelection =

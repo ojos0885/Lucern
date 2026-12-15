@@ -18,6 +18,7 @@ import { registerOverlay } from "@/shared/ui/overlay-stack";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import type {
   DrillAnswerResponse,
+  DrillSameDayVariant,
   SocraticDrillItemPublic,
   SocraticDrillPublicView,
 } from "../model/socratic-drill";
@@ -71,6 +72,8 @@ export function SocraticDrillDrawer({
   const [lastFeedback, setLastFeedback] = useState<DrillAnswerResponse | null>(null);
   const [selectedOptInIds, setSelectedOptInIds] = useState<Set<string>>(() => new Set());
   const [optInCommittedCount, setOptInCommittedCount] = useState<number | null>(null);
+  const [sameDayVariant, setSameDayVariant] = useState<DrillSameDayVariant | null>(null);
+  const [showVariantAnswer, setShowVariantAnswer] = useState(false);
 
   const loadDrill = useCallback(async () => {
     if (!materialId) return;
@@ -80,6 +83,8 @@ export function SocraticDrillDrawer({
     setAnswerText("");
     setSelectedOptInIds(new Set());
     setOptInCommittedCount(null);
+    setSameDayVariant(null);
+    setShowVariantAnswer(false);
     try {
       const from = Math.max(1, Math.floor(Math.min(pageFrom, pageTo)));
       const to = Math.max(from, Math.floor(Math.max(pageFrom, pageTo)));
@@ -172,23 +177,32 @@ export function SocraticDrillDrawer({
     [answerText, currentItem, drill, inputMode, submitting, t, workspaceId],
   );
 
-  const handleOptInPaperMemory = useCallback(async () => {
-    if (!drill || selectedOptInIds.size === 0 || optInBusy) return;
-    setOptInBusy(true);
-    setError(null);
-    try {
-      const res = await optInDrillMemory(
-        drill.drill_id,
-        { item_ids: Array.from(selectedOptInIds) },
-        workspaceId,
-      );
-      setOptInCommittedCount(res.committed_count);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("pedagogy.drill.optInError"));
-    } finally {
-      setOptInBusy(false);
-    }
-  }, [drill, optInBusy, selectedOptInIds, t, workspaceId]);
+  const handleOptInPaperMemory = useCallback(
+    async (practiceTodayVariant = false) => {
+      if (!drill || selectedOptInIds.size === 0 || optInBusy) return;
+      setOptInBusy(true);
+      setError(null);
+      try {
+        const payload = practiceTodayVariant
+          ? {
+              item_ids: Array.from(selectedOptInIds),
+              practice_today_variant: true,
+            }
+          : { item_ids: Array.from(selectedOptInIds) };
+        const res = await optInDrillMemory(drill.drill_id, payload, workspaceId);
+        setOptInCommittedCount(res.committed_count);
+        if (res.immediate_practice_ready && res.same_day_variant?.question) {
+          setSameDayVariant(res.same_day_variant);
+          setShowVariantAnswer(false);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : t("pedagogy.drill.optInError"));
+      } finally {
+        setOptInBusy(false);
+      }
+    },
+    [drill, optInBusy, selectedOptInIds, t, workspaceId],
+  );
 
   const drawerRef = useRef<HTMLElement | null>(null);
 
@@ -555,23 +569,79 @@ export function SocraticDrillDrawer({
             </ol>
 
             {drill.track === "paper" && paperOptInCandidates.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="space-y-2.5 pt-1">
                 {optInCommittedCount !== null ? (
                   <p role="status" className="text-xs font-medium text-[var(--success)] tabular-nums">
                     {t("pedagogy.drill.optInCommitted", { count: optInCommittedCount })}
                   </p>
                 ) : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    data-testid="socratic-drill-optin-submit"
-                    disabled={optInBusy || selectedOptInIds.size === 0}
-                    onClick={() => void handleOptInPaperMemory()}
-                  >
-                    {t("pedagogy.drill.optInSubmitBtn")}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      data-testid="socratic-drill-optin-submit"
+                      disabled={optInBusy || selectedOptInIds.size === 0}
+                      onClick={() => void handleOptInPaperMemory(false)}
+                    >
+                      {t("pedagogy.drill.optInSubmitBtn")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="primary"
+                      data-testid="socratic-drill-optin-practice-today"
+                      disabled={optInBusy || selectedOptInIds.size === 0}
+                      onClick={() => void handleOptInPaperMemory(true)}
+                    >
+                      {t("practice.tryAgainBtn")}
+                    </Button>
+                  </div>
                 )}
+
+                {sameDayVariant ? (
+                  <div
+                    data-testid="socratic-drill-same-day-variant"
+                    className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 text-xs leading-relaxed"
+                  >
+                    <p className="font-medium text-[var(--foreground)]">
+                      <InlineMathText text={sameDayVariant.question} inlineDisplayMath />
+                    </p>
+                    {sameDayVariant.hint ? (
+                      <p className="text-[var(--muted-foreground)]">
+                        <InlineMathText text={sameDayVariant.hint} inlineDisplayMath />
+                      </p>
+                    ) : null}
+                    {(sameDayVariant.answer || sameDayVariant.solution || sameDayVariant.explanation) ? (
+                      <div className="space-y-1.5 pt-1">
+                        <button
+                          type="button"
+                          data-testid="socratic-drill-variant-toggle-answer"
+                          onClick={() => setShowVariantAnswer((prev) => !prev)}
+                          className="text-xs font-medium text-[var(--primary)] hover:underline"
+                        >
+                          {showVariantAnswer ? t("Hide answer") : t("Show answer")}
+                        </button>
+                        {showVariantAnswer ? (
+                          <div
+                            data-testid="socratic-drill-variant-answer"
+                            className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 text-[var(--foreground-secondary)]"
+                          >
+                            <InlineMathText
+                              text={
+                                sameDayVariant.solution ||
+                                sameDayVariant.answer ||
+                                sameDayVariant.explanation ||
+                                ""
+                              }
+                              inlineDisplayMath
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             )}
 

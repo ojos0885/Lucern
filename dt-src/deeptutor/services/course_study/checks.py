@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 
 from deeptutor.learning.models import ProblemStepSpec
+from deeptutor.services.practice.stem_verifiers import (
+    CHECKER_TO_PLUGIN,
+    dispatch_stem_answer,
+    normalize_checker_name,
+)
 
 from .attempt_models import AttemptCheck, StudyAttemptResult, StudyWork
 from .exercise import Exercise
@@ -81,6 +86,45 @@ def _read(checker: str, raw: str):
     return None
 
 
+def _stem_check(step: ProblemStepSpec, raw: str, lang: StudyLanguage) -> tuple[str, tuple[str, str]] | None:
+    """Delegate unrecognized STEM checkers to the 10-subject deterministic stem_verifiers."""
+    checker_raw = str(step.checker or "").strip()
+    expected_raw = str(step.expected_answer or "").strip()
+    if not checker_raw or not expected_raw:
+        return None
+
+    subject_id = ""
+    stem_checker = ""
+    if checker_raw.startswith("stem:"):
+        _, _, rest = checker_raw.partition(":")
+        if ":" in rest:
+            subject_id, _, stem_checker = rest.partition(":")
+        else:
+            stem_checker = rest
+    else:
+        norm = normalize_checker_name(checker_raw)
+        if norm in CHECKER_TO_PLUGIN:
+            stem_checker = norm
+        else:
+            return None
+
+    res = dispatch_stem_answer(
+        expected=expected_raw,
+        answer=raw,
+        subject_id=subject_id,
+        checker=stem_checker,
+        language=lang,
+    )
+    if res is None or res.passed is None:
+        return None
+    if res.passed:
+        return "match", ("这一项与题干推导相符。", "This entry agrees with the derivation.")
+    hint = (res.zero_spoiler_hint or "").strip()
+    if hint:
+        return "mismatch", (hint, hint)
+    return "mismatch", _difference(step.step_id, checker_raw)
+
+
 def check_line(step: ProblemStepSpec, answer: str, lang: StudyLanguage) -> AttemptCheck:
     raw = answer.strip()
     key = step.step_id
@@ -91,18 +135,22 @@ def check_line(step: ProblemStepSpec, answer: str, lang: StudyLanguage) -> Attem
         value = _read(step.checker, raw)
         expected = _read(step.checker, step.expected_answer)
         if value is None or expected is None:
-            outcome = "unknown"
-            message = (
-                (
-                    "暂时无法核对这种写法。保留原推导，展开参考步骤自行对照。",
-                    "This notation needs review. Keep your work and compare it with the reference.",
+            stem_outcome = _stem_check(step, raw, lang)
+            if stem_outcome is not None:
+                outcome, message = stem_outcome
+            else:
+                outcome = "unknown"
+                message = (
+                    (
+                        "暂时无法核对这种写法。保留原推导，展开参考步骤自行对照。",
+                        "This notation needs review. Keep your work and compare it with the reference.",
+                    )
+                    if step.checker
+                    else (
+                        "这一步需要核对依据，暂不自动判断。",
+                        "Check the evidence for this step manually.",
+                    )
                 )
-                if step.checker
-                else (
-                    "这一步需要核对依据，暂不自动判断。",
-                    "Check the evidence for this step manually.",
-                )
-            )
         elif value == expected:
             outcome = "match"
             message = ("这一项与题干推导相符。", "This entry agrees with the derivation.")

@@ -21,6 +21,7 @@ import {
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import type { WikiPageDetailResponse } from "../model/types";
 import { fetchWikiPage } from "../transport/wiki-client";
+import { preprocessWikilinks } from "./WikiPageViewer";
 
 export interface WikiPageDrawerViewProps {
   subjectId: string;
@@ -87,6 +88,21 @@ export function WikiPageDrawerView({
     const link = (event.target as HTMLElement | null)?.closest("a");
     if (!link) return;
     const href = link.getAttribute("href") ?? "";
+    if (href.startsWith("#wiki-link:")) {
+      event.preventDefault();
+      const target = decodeURIComponent(href.slice("#wiki-link:".length)).trim();
+      if (target) {
+        const cleanTarget = target.replace(/^\.?\//, "").replace(/\.md$/i, "");
+        const targetKc = cleanTarget.split("/").pop() ?? cleanTarget;
+        router.push(
+          scopedUrl(
+            `/notebooks?tab=wiki&kc=${encodeURIComponent(targetKc)}`,
+            normalizeWorkspaceId(workspaceId ?? activeWorkspaceId()),
+          ),
+        );
+      }
+      return;
+    }
     if (href.includes("#dt-anchor=") || href.startsWith("dt-anchor=")) {
       event.preventDefault();
       const parsed = parseAnchorFragment(href);
@@ -149,7 +165,7 @@ export function WikiPageDrawerView({
 
       {loading ? (
         <div className="flex items-center gap-2 py-4 text-[13px] text-[var(--muted-foreground)]">
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
           <span>{t("Loading…", { defaultValue: "Loading…" })}</span>
         </div>
       ) : error ? (
@@ -184,7 +200,7 @@ export function WikiPageDrawerView({
                 <div className="mb-1 font-semibold text-[var(--foreground)]">
                   <InlineMathText text={block.title} />
                 </div>
-                <MarkdownRenderer content={block.markdown} />
+                <MarkdownRenderer content={preprocessWikilinks(block.markdown)} />
               </div>
             ))}
             {detail.user_section_md.trim() ? (
@@ -194,7 +210,7 @@ export function WikiPageDrawerView({
                     defaultValue: "My Notes & Feynman Check",
                   })}
                 </div>
-                <MarkdownRenderer content={detail.user_section_md} />
+                <MarkdownRenderer content={preprocessWikilinks(detail.user_section_md)} />
               </div>
             ) : null}
           </div>

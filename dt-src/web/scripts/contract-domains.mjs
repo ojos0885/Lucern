@@ -57,7 +57,7 @@ export function createContractBudget() {
       }
     } else if (surface === "browser" || surface === "admin") {
       published++;
-      if (published > 670) throw Error("Browser contract contains " + published + " operations (limit 670)");
+      if (published > 671) throw Error("Browser contract contains " + published + " operations (limit 671)");
     }
   };
 }

@@ -28,7 +28,14 @@ from .progress_models import (
     WithdrawCourseReviewPlan,
 )
 from .recall import record_recall
-from .review_queue import Observation, next_task, observe, scheduler_for_course, summarize
+from .review_queue import (
+    Observation,
+    next_task,
+    observe,
+    prioritize_overdue_rescue_tasks,
+    scheduler_for_course,
+    summarize,
+)
 from .store import StudyError, StudyRecords, StudyStore, check_version, digest, uid
 
 
@@ -135,20 +142,31 @@ _PRIORITY = {
 }
 
 
-def _today(tasks: list[CourseReviewTask], plan: CourseReviewPlan, minutes: int) -> int:
+def _today(
+    tasks: list[CourseReviewTask],
+    plan: CourseReviewPlan,
+    minutes: int,
+    *,
+    now: float | None = None,
+) -> int:
     # Priority proposes an order. An explicit, confirmed choice overrides it.
     # Skip an oversized task instead of hiding later short reviews.
     selected = {_key(item): i for i, item in enumerate(plan.order)}
     for task in tasks:
         task.in_plan = _key(task.source) in selected
-    tasks.sort(
-        key=lambda t: (
-            bool(plan.plan_id) and not t.in_plan,
-            selected.get(_key(t.source), len(selected)),
-            _PRIORITY[t.reason],
-            t.due_at or 0,
+    rescue_now = float(now) if now is not None else time.time()
+    rescued, rescue_active = prioritize_overdue_rescue_tasks(tasks, now=rescue_now)
+    if rescue_active and not plan.plan_id:
+        tasks[:] = rescued
+    else:
+        tasks.sort(
+            key=lambda t: (
+                bool(plan.plan_id) and not t.in_plan,
+                selected.get(_key(t.source), len(selected)),
+                _PRIORITY[t.reason],
+                t.due_at or 0,
+            )
         )
-    )
     used = 0
     for task in tasks:
         if task.reason == "waiting" or (plan.plan_id and not task.in_plan):
@@ -200,7 +218,7 @@ def _view(
                 _reference(row), identity, group, now=now, scheduler=scheduler, exam_at=exam_at
             )
         )
-    used = _today(tasks, plan, budget.minutes)
+    used = _today(tasks, plan, budget.minutes, now=now)
     return CourseStudyProgress(
         catalog_key=catalog_key,
         budget=budget,

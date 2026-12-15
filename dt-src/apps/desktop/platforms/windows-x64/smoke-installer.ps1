@@ -137,27 +137,28 @@ try {
         throw "Frontend-proxied /api/lab/verify-equation failed under dead HTTP_PROXY: $($proxiedEq.Content)"
     }
     $bundledPy = Get-ChildItem -Path (Join-Path $userRoot 'runtimes') -Recurse -Filter 'python.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($bundledPy) {
-        $runtimeDir = Split-Path -Parent (Split-Path -Parent $bundledPy.FullName)
-        $srcDir = Join-Path $runtimeDir 'app'
-        if (Test-Path -LiteralPath $srcDir) {
-            $oldPyPath = $env:PYTHONPATH
-            $oldNoUserSite = $env:PYTHONNOUSERSITE
-            $oldPyUtf8 = $env:PYTHONUTF8
-            try {
-                $env:PYTHONPATH = $srcDir
-                $env:PYTHONNOUSERSITE = '1'
-                $env:PYTHONUTF8 = '1'
-                $sandboxOut = & $bundledPy.FullName -c "from deeptutor.core.pure_math_sandbox import run_pure_math_python; r = run_pure_math_python('import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.integrate(x**2, (x, 0, 3)))'); assert r.exit_code == 0 and '9' in r.stdout, r; print('PURE_MATH_OK')" 2>&1
-                if ($LASTEXITCODE -ne 0 -or ($sandboxOut -join "`n") -notmatch 'PURE_MATH_OK') {
-                    throw "pure_math_sandbox failed under Chinese+space path: $($sandboxOut -join "`n")"
-                }
-            } finally {
-                if ($null -eq $oldPyPath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue } else { $env:PYTHONPATH = $oldPyPath }
-                if ($null -eq $oldNoUserSite) { Remove-Item Env:PYTHONNOUSERSITE -ErrorAction SilentlyContinue } else { $env:PYTHONNOUSERSITE = $oldNoUserSite }
-                if ($null -eq $oldPyUtf8) { Remove-Item Env:PYTHONUTF8 -ErrorAction SilentlyContinue } else { $env:PYTHONUTF8 = $oldPyUtf8 }
-            }
+    if (-not $bundledPy) {
+        throw "Bundled python.exe not found under $(Join-Path $userRoot 'runtimes')"
+    }
+    $runtimeDir = Split-Path -Parent (Split-Path -Parent $bundledPy.FullName)
+    $srcDir = Join-Path $runtimeDir 'core'
+    if (-not (Test-Path -LiteralPath $srcDir)) {
+        throw "Bundled core source dir not found at $srcDir"
+    }
+    $oldPyPath = $env:PYTHONPATH
+    $oldPyUtf8 = $env:PYTHONUTF8
+    try {
+        # Keep poisoned PYTHONUSERBASE / PYTHONSTARTUP in the outer env so
+        # run_pure_math_python_async proves its own child-process isolation.
+        $env:PYTHONPATH = $srcDir
+        $env:PYTHONUTF8 = '1'
+        $sandboxOut = & $bundledPy.FullName -s -c "import asyncio; from deeptutor.core.pure_math_sandbox import run_pure_math_python_async; r = asyncio.run(run_pure_math_python_async('import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.integrate(x**2, (x, 0, 3)))')); assert r.exit_code == 0 and '9' in r.stdout, r; print('PURE_MATH_OK')" 2>&1
+        if ($LASTEXITCODE -ne 0 -or ($sandboxOut -join "`n") -notmatch 'PURE_MATH_OK') {
+            throw "pure_math_sandbox failed under Chinese+space path: $($sandboxOut -join "`n")"
         }
+    } finally {
+        if ($null -eq $oldPyPath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue } else { $env:PYTHONPATH = $oldPyPath }
+        if ($null -eq $oldPyUtf8) { Remove-Item Env:PYTHONUTF8 -ErrorAction SilentlyContinue } else { $env:PYTHONUTF8 = $oldPyUtf8 }
     }
 
     # ADR-A2 C-10: Overwrite-install while app is running must trigger --quit-if-running cleanly.

@@ -1045,4 +1045,67 @@ class SocraticDrillService:
 
         session.updated_at = time.time()
         self._save_session(session)
-        return DrillOptInMemoryResponse(committed_count=len(entry_ids), entry_ids=entry_ids)
+        return DrillOptInMemoryResponse(
+            committed_count=len(entry_ids),
+            entry_ids=entry_ids,
+            immediate_practice_ready=bool(entry_ids),
+        )
+
+    async def opt_in_memory_and_practice_today(
+        self,
+        drill_id: str,
+        *,
+        item_ids: list[str],
+        practice_today_variant: bool = False,
+        allowed_material_ids: set[str] | None = None,
+    ) -> DrillOptInMemoryResponse:
+        """Commit selected reading misconceptions with due_at=now and optionally prepare 1 immediate same-day variant."""
+        base = await asyncio.to_thread(self.opt_in_memory, drill_id, item_ids=item_ids)
+        if not practice_today_variant or not base.entry_ids:
+            return base
+
+        session = await asyncio.to_thread(self._load_session, drill_id)
+        first_entry_id = base.entry_ids[0]
+        db_path = self._db_path()
+        variant_payload: dict[str, Any] | None = None
+        try:
+            from deeptutor.services.practice.isomorphic_variant_service import generate_variant
+
+            cand = await generate_variant(
+                db_path,
+                first_entry_id,
+                allowed=allowed_material_ids,
+                language=session.language,
+            )
+            if isinstance(cand, dict) and str(cand.get("question") or "").strip():
+                variant_payload = cand
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Same-day LLM variant unavailable for entry %s; using deterministic recall card: %s", first_entry_id, exc)
+
+        if variant_payload is None:
+            selected_item = next((it for it in session.items if it.item_id in item_ids), session.items[0])
+            zh = session.language == "zh"
+            key_hint = (selected_item.expected_key_points[0] if selected_item.expected_key_points else "").strip()
+            variant_payload = {
+                "variant_id": f"sameday_{drill_id}_{selected_item.item_id}"[:64],
+                "entry_id": first_entry_id,
+                "question": (
+                    f"【当天同构巩固】不看原文 p.{selected_item.locator}，换一组条件/表述独立复述或求解：{selected_item.question}"
+                    if zh
+                    else f"[Same-day reinforcement] Without looking at p.{selected_item.locator}, independently restate or solve: {selected_item.question}"
+                ),
+                "hint": (
+                    f"抓住核心前提与关键环节：{key_hint[:80]}"
+                    if zh and key_hint
+                    else (f"Anchor on the core premise: {key_hint[:100]}" if key_hint else "")
+                ),
+                "verified_by": "deterministic_same_day_fallback",
+                "due_immediately": True,
+            }
+
+        return DrillOptInMemoryResponse(
+            committed_count=base.committed_count,
+            entry_ids=base.entry_ids,
+            immediate_practice_ready=True,
+            same_day_variant=variant_payload,
+        )

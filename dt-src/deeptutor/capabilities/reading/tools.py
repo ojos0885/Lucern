@@ -551,11 +551,31 @@ class ReadMaterialTool(_ReadingToolBase):
             followup = "\n\nCite transcript passages with their exact [MM:SS] or [H:MM:SS] times. The learner can open each citation."
         from deeptutor.reading.epistemic_guard import wrap_untrusted_document
 
+        # Guard against multi-call read_material context overflow on large code/textbooks
+        # (e.g. 6 sequential page reads on a 368-page algorithm book accumulating >100k tokens).
+        _READ_TURN_CHAR_BUDGET = 28_000
+        _READ_SINGLE_CALL_CAP = 12_000
+        used_chars = int(stop_state.get("_read_material_chars_used") or 0)
+        remaining_chars = max(2_400, _READ_TURN_CHAR_BUDGET - used_chars)
+        effective_cap = min(_READ_SINGLE_CALL_CAP, remaining_chars)
+        body_text = rendered.text
+        budget_truncated = False
+        if len(body_text) > effective_cap:
+            body_text = body_text[:effective_cap].rstrip()
+            budget_truncated = True
+        stop_state["_read_material_chars_used"] = used_chars + len(body_text)
+
         isolated_body = wrap_untrusted_document(
-            rendered.text,
+            body_text,
             source=manifest.filename,
             page=str(spec),
         )
+        if budget_truncated:
+            isolated_body += (
+                "\n\n（已达本轮教材读取篇幅上限，请直接基于已读取的原文作答，避免继续批量翻页。）"
+                if language.lower().startswith("zh")
+                else "\n\n(Per-turn reading context budget reached; synthesize from the verified excerpts already loaded rather than reading additional pages.)"
+            )
         if page_failures:
             failed = ", ".join(str(loc) for loc in sorted(page_failures))
             isolated_body += (

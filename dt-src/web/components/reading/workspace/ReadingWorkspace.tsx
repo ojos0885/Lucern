@@ -63,6 +63,7 @@ import {
 import { ReadingCompanion } from "./ReadingCompanion";
 import { ChapterStudyEntry, useChapterStudyState } from "./ChapterStudyEntry";
 import { ReadingWorkspaceActions } from "./ReadingWorkspaceActions";
+import { ChromeToolButton } from "@/components/reading/ReaderPaneChrome";
 import { ReadingWorkspaceDialogs } from "./ReadingWorkspaceDialogs";
 import { ReadingWorkspaceStage } from "./ReadingWorkspaceStage";
 import { ReaderReturnBar } from "./ReaderReturnBar";
@@ -585,24 +586,15 @@ export function ReadingWorkspacePage() {
         {/* The outline opens on the left, so its switch lives on the left:
             it sat at the far right, next to the companion's, and a learner
             had to guess which of two panel icons was which. */}
-        <Tooltip label={navigatorOpen ? t("Collapse contents") : t("Expand contents")}>
-          <button
-            data-liquid-control="icon"
-            type="button"
-            onClick={() => toggleNavigator(!navigatorOpen)}
-            className={`flex size-7 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--muted)] ${
-              navigatorOpen
-                ? "text-[var(--primary)]"
-                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-            }`}
-            aria-label={
-              navigatorOpen ? t("Collapse contents") : t("Expand contents")
-            }
-            aria-expanded={navigatorOpen}
-          >
-            {navigatorOpen ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
-          </button>
-        </Tooltip>
+        <ChromeToolButton
+          icon={navigatorOpen ? PanelLeftClose : PanelLeftOpen}
+          label={navigatorOpen ? t("Collapse contents") : t("Expand contents")}
+          shortLabel={t("readingSpeed.chrome.outlineShort")}
+          active={navigatorOpen}
+          ariaExpanded={navigatorOpen}
+          testId="reading-outline-toggle"
+          onClick={() => toggleNavigator(!navigatorOpen)}
+        />
         {/* The title is the only elastic item on this bar: a long collection
             name (a Chinese textbook filename easily runs past 200px) must
             truncate instead of pushing the action icons off a 390px screen.

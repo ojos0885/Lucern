@@ -225,12 +225,13 @@ function plausibleMathBody(body: string, tight: boolean): boolean {
   }
 
   // An explicit, tightly delimited compact expression can juxtapose variables
-  // (`uvw`, `abc+def`); it need not contain a named function or LaTeX command.
+  // (`uvw`, `abc+def`) or indexed array/DP notation (`dp[n,cap]`, `val[i-1]`, `mem[i][c]`);
+  // it need not contain a named function or LaTeX command.
   // Whitespace still sends prose and gaps between prices through the word guard.
   if (
     tight &&
     /[A-Za-z]/.test(value) &&
-    /^[A-Za-z0-9()+*/=<>.,|'-]+$/.test(value)
+    /^[A-Za-z0-9()+*/=<>.,|'\[\]-]+$/.test(value)
   ) {
     return true;
   }
@@ -972,9 +973,51 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
   const afterLatex = math.restore(wrapBareLatex(math.masked));
   const mathAfterLatex = maskSpans(afterLatex, MATH_SPAN_RE, "MATHB");
   result = mathAfterLatex.restore(wrapBareAsciiMath(mathAfterLatex.masked));
+  if (placeholders) {
+    result = maskStreamingUnclosedMathInProse(result, placeholders);
+  }
   result = escapeStrayDollars(result, placeholders);
 
   return code.restore(result);
+}
+
+function maskStreamingUnclosedMathInProse(
+  prose: string,
+  placeholders: MathPlaceholders,
+): string {
+  let out = prose;
+  const lastOpenBracket = out.lastIndexOf("\\[");
+  if (lastOpenBracket !== -1) {
+    const afterBracket = out.slice(lastOpenBracket + 2);
+    if (!afterBracket.includes("\\]")) {
+      out = out.slice(0, lastOpenBracket) + placeholders.display;
+    }
+  }
+  const lastOpenParen = out.lastIndexOf("\\(");
+  if (lastOpenParen !== -1) {
+    const afterParen = out.slice(lastOpenParen + 2);
+    if (!afterParen.includes("\\)") && !afterParen.includes("\n")) {
+      out = out.slice(0, lastOpenParen) + placeholders.inline;
+    }
+  }
+  return out;
+}
+
+/**
+ * Mask an incomplete trailing `\(...` or `\[...` span during active streaming
+ * so raw TeX delimiters never flicker before the closing delimiter arrives.
+ */
+export function maskStreamingUnclosedMath(
+  content: string,
+  placeholders: MathPlaceholders = { inline: "…", display: "\n\n…\n\n" },
+): string {
+  if (!content || (!content.includes("\\(") && !content.includes("\\["))) {
+    return content;
+  }
+  return mapMarkdownProse(content, (prose) => {
+    const code = maskSpans(prose, INLINE_CODE_SPAN_RE, "CODE");
+    return code.restore(maskStreamingUnclosedMathInProse(code.masked, placeholders));
+  });
 }
 
 /**

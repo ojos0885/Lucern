@@ -870,6 +870,12 @@ class BacklogSmoothRequest(BaseModel):
     all_workspaces: bool = False
 
 
+class MaintenanceModeRequest(BaseModel):
+    mode: Literal["standard", "post_exam", "frozen"] = "post_exam"
+    timezone: str = Field(default="Asia/Shanghai", max_length=64)
+    all_workspaces: bool = False
+
+
 class CuratedPackInstallRequest(BaseModel):
     pack_id: str = Field(min_length=1, max_length=80)
     language: Literal["en", "zh"] = "zh"
@@ -978,6 +984,54 @@ async def smooth_overdue_backlog_endpoint(payload: BacklogSmoothRequest | None =
         spread_days=req.spread_days,
         keep_today=req.keep_today,
         timezone_name=req.timezone,
+        allowed_material_ids=allowed_ids,
+    )
+
+
+@router.post(
+    "/retention/maintenance-mode",
+    response_model=practice_responses.SetMaintenanceModeEndpointResponse,
+    response_model_exclude_unset=True,
+)
+async def set_retention_maintenance_mode_endpoint(payload: MaintenanceModeRequest):
+    """Switch between standard (90%), post-exam low-maintenance (75%), and frozen mode without FSRS loss."""
+    from pathlib import Path
+
+    from deeptutor.multi_user.learning_access import assigned_reading_material_ids
+    from deeptutor.services.practice.retention_engine import apply_maintenance_mode
+
+    allowed_ids = assigned_reading_material_ids()
+    if payload.all_workspaces:
+        from deeptutor.services.workspace.navigation import read_workspace_indexes
+
+        async def _apply_ws() -> list[dict[str, Any]]:
+            db_path = Path(get_sqlite_session_store().db_path)
+            return [
+                await asyncio.to_thread(
+                    apply_maintenance_mode,
+                    db_path,
+                    mode=payload.mode,
+                    timezone_name=payload.timezone,
+                    allowed_material_ids=allowed_ids,
+                )
+            ]
+
+        results, _unavailable = await read_workspace_indexes(_apply_ws)
+        total_affected = sum(int(item.get("affected_cards") or 0) for item in results)
+        desired = float(results[0].get("desired_retention") or 0.9) if results else 0.9
+        return {
+            "ok": True,
+            "mode": payload.mode,
+            "desired_retention": desired,
+            "affected_cards": total_affected,
+        }
+
+    db_path = Path(get_sqlite_session_store().db_path)
+    return await asyncio.to_thread(
+        apply_maintenance_mode,
+        db_path,
+        mode=payload.mode,
+        timezone_name=payload.timezone,
         allowed_material_ids=allowed_ids,
     )
 
@@ -1172,7 +1226,13 @@ async def export_blank_self_test_endpoint(payload: BlankSelfTestExportRequest | 
         allowed_material_ids=assigned_reading_material_ids(),
     )
     if not rows:
-        raise HTTPException(status_code=404, detail="No matching practice items to export.")
+        is_zh = str(req.language or "zh").strip().lower().startswith("zh")
+        detail_msg = (
+            "当前筛选范围内暂无可导出的题目，请先完成练习或切换导出范围。"
+            if is_zh
+            else "No matching practice items to export."
+        )
+        raise HTTPException(status_code=404, detail=detail_msg)
     if req.format == "markdown":
         md = build_blank_self_test_markdown(rows, title=req.title, language=req.language)
         return Response(

@@ -9,7 +9,6 @@ from deeptutor.capabilities.protocol import PromptBlock
 from deeptutor.capabilities.setup.binding import (
     SETUP_CAPABILITY_NAME,
     cached_gaps,
-    is_setup_turn,
     mark_intro_shown,
     setup_activation,
 )
@@ -25,7 +24,7 @@ class SetupCapability:
     owned_tools = SETUP_TOOL_NAMES
 
     def is_active(self, context: UnifiedContext) -> bool:
-        return is_setup_turn(context)
+        return setup_activation(context) in {"explicit", "intent"}
 
     def system_block(
         self,
@@ -37,15 +36,23 @@ class SetupCapability:
         reason = setup_activation(context)
         if not reason:
             return None
-        override = _prompt_text(prompts, ("setup", "system"))
-        content = override or _load_system_prompt(language)
+        if reason == "intro":
+            # Proactive intro already embeds all detected gaps below; do not
+            # inject tool-calling instructions ("Use inspect_setup...") that
+            # would lure reasoning models into an extra uncached round-trip on
+            # unrelated Turn-1 study questions.
+            content = ""
+        else:
+            override = _prompt_text(prompts, ("setup", "system"))
+            content = override or _load_system_prompt(language)
 
         gaps = cached_gaps(context)
         if gaps:
             lines = "\n".join(f"- {gap.summary} {gap.remedy}".strip() for gap in gaps)
-            content = f"{content}\n\n## What this install is currently missing\n{lines}"
+            gaps_section = f"## What this install is currently missing\n{lines}"
         else:
-            content = f"{content}\n\n## What this install is currently missing\n- Nothing."
+            gaps_section = "## What this install is currently missing\n- Nothing."
+        content = f"{content}\n\n{gaps_section}".strip() if content else gaps_section
 
         if reason == "intro":
             # The user did not raise this subject, so the opening has to earn its
@@ -54,10 +61,11 @@ class SetupCapability:
             content = (
                 f"{content}\n\n## This is the user's first conversation\n"
                 "They have not asked about configuration. Answer whatever they "
-                "actually said first. Then, in one or two sentences at the end, "
-                "mention the single most important gap above and explain where they can set it "
-                "up. Do not list every gap, do not open with it, and do not "
-                "raise it again if they move on."
+                "actually said first. Do not call `inspect_setup` or any "
+                "configuration tool on this turn. Then, in one or two sentences "
+                "at the end, mention the single most important gap above and "
+                "explain where they can set it up. Do not list every gap, do not "
+                "open with it, and do not raise it again if they move on."
             )
             # Spent only here: an explicit or intent-driven turn must not consume
             # the one proactive offer an unconfigured install gets.

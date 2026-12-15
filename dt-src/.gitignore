@@ -43,6 +43,7 @@ data/
 !tests/fixtures/pdf_visible_and_ocr_label.pdf
 !tests/fixtures/lightrag_bridge/original.pdf
 !tests/fixtures/lightrag_bridge/mineru-v2-current/*_origin.pdf
+!deeptutor/services/practice/assets/experience_chapters/*.pdf
 
 # ============================================
 # Python Related

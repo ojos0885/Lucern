@@ -204,6 +204,27 @@ def test_the_first_run_offer_is_not_spent_by_an_ordinary_request(
     assert setup_activation(fresh) == "intro", "the first-run offer must still be available"
 
 
+def test_first_run_academic_turn_does_not_mount_inspect_setup(isolated_settings: Path) -> None:
+    """First-run study questions must not mount inspect_setup or mutate Turn-1/2 tool prefixes."""
+    context = UnifiedContext(
+        user_message="请直接讲解：特征值和特征向量的本质直觉是什么？",
+        conversation_history=[],
+    )
+    assert setup_gaps(), "fixture expects missing gaps on fresh install"
+    assert not SetupCapability().is_active(context)
+    active = active_loop_capabilities(context)
+    assert not any(cap.name == "setup" for cap in active)
+    composed = compose_enabled_tools(
+        registry=get_tool_registry(),
+        requested_tools=["web_search"],
+        optional_whitelist=["web_search"],
+        mount_flags=ToolMountFlags(),
+        capability_owned=tuple(name for cap in active for name in cap.owned_tools),
+        exclusive=any_exclusive_capability_active(context),
+    )
+    assert "inspect_setup" not in composed
+
+
 def test_the_first_run_offer_is_spent_once(isolated_settings: Path) -> None:
     from deeptutor.capabilities.setup.binding import setup_activation
 
@@ -213,6 +234,8 @@ def test_the_first_run_offer_is_spent_once(isolated_settings: Path) -> None:
     block = capability.system_block(first, language="en", prompts={})
     assert block is not None
     assert "first conversation" in block.content
+    assert "missing" in block.content
+    assert "Do not call `inspect_setup`" in block.content
 
     second = UnifiedContext(user_message="你好", conversation_history=[])
     assert setup_activation(second) == "", "the offer must not repeat every new chat"

@@ -177,7 +177,11 @@ export function compileReactiveNotebook(
     const deps = new Set<string>();
     const parents = new Set<string>();
 
-    const registerIdent = (ident: string, ignoreVar?: string) => {
+    const registerIdent = (
+      ident: string,
+      ignoreVar?: string,
+      allowSelfOutput = false,
+    ) => {
       if (ignoreVar && ident === ignoreVar) return;
       if (controlNames.has(ident)) {
         deps.add(ident);
@@ -186,10 +190,27 @@ export function compileReactiveNotebook(
         if (producerId !== cell.id) {
           deps.add(ident);
           parents.add(producerId);
-        } else {
-          // Direct self-reference forms a 1-node cycle
+        } else if (!allowSelfOutput) {
+          // Direct self-reference in the cell's own scalar formula forms a 1-node cycle.
+          // Series plots run AFTER cell.expr computes cell.outputVar, so self-output is valid there.
           deps.add(ident);
           parents.add(cell.id);
+        }
+      }
+    };
+
+    const registerShadowedConsts = (
+      rawSource: string,
+      ignoreVar?: string,
+      allowSelfOutput = false,
+    ) => {
+      if (!rawSource) return;
+      for (const name of ["pi", "e", "tau"] as const) {
+        if (
+          (controlNames.has(name) || producerByVar.has(name)) &&
+          new RegExp(`\\b${name}\\b`).test(rawSource)
+        ) {
+          registerIdent(name, ignoreVar, allowSelfOutput);
         }
       }
     };
@@ -198,6 +219,7 @@ export function compileReactiveNotebook(
       for (const ident of exprCompiled.freeVars) {
         registerIdent(ident);
       }
+      registerShadowedConsts(cell.expr || "");
     } else if (isPyodide) {
       // For optional Pyodide cells, track referenced controls & upstream outputVars cleanly
       const tokenMatches = (cell.pyCode || cell.expr || "").match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
@@ -210,8 +232,9 @@ export function compileReactiveNotebook(
     const pythonDeps = isPyodide ? Array.from(deps) : [];
     if (seriesCompiled && seriesCompiled.ok) {
       for (const ident of seriesCompiled.freeVars) {
-        registerIdent(ident, seriesVarName);
+        registerIdent(ident, seriesVarName, true);
       }
+      registerShadowedConsts(cell.series?.expr || "", seriesVarName, true);
     }
 
     cellParents.set(cell.id, parents);

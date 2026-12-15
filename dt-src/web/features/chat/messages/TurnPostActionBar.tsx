@@ -12,6 +12,8 @@ import type {
   PedagogyTurnClientConfig,
   TurnPedagogyMeta,
 } from "@/contracts/generated/turn-protocol";
+import { AnalogyFeedbackStrip } from "@/features/pedagogy/components/AnalogyFeedbackStrip";
+import { updateAccountLearningProfile } from "@/features/pedagogy/store/cognitive-profile-store";
 import { extractInteractivePrompt } from "@/lib/chat-interactive-choices";
 import { parseTeachingMicrocards } from "@/lib/teaching-microcards";
 import Tooltip from "@/shared/ui/Tooltip";
@@ -558,8 +560,22 @@ export function TurnPostActionBar({
       capability !== "video_lesson";
 
     const showMainBar = showMicroCheck || showPaceControls;
+    const showAnalogyFeedback =
+      isLastAssistant &&
+      hasActionHandler &&
+      !compactActions &&
+      Boolean(turnPedagogyMeta.analogy_bridge_enabled) &&
+      capability !== "mastery_path" &&
+      capability !== "video_lesson" &&
+      !hasMasteryQuestion;
 
-    if (!showMainBar && !showRefinementChips && !showAdaptiveCapsules && !showStepBranchEntry) {
+    if (
+      !showMainBar &&
+      !showRefinementChips &&
+      !showAdaptiveCapsules &&
+      !showStepBranchEntry &&
+      !showAnalogyFeedback
+    ) {
       return null;
     }
 
@@ -706,6 +722,32 @@ export function TurnPostActionBar({
         {renderStepBranchEntry(
           showMainBar || showRefinementChips || showAdaptiveCapsules,
         )}
+        {showAnalogyFeedback ? (
+          <div className="mt-1.5" data-study-actions="">
+            <AnalogyFeedbackStrip
+              compact
+              onFeedback={(action) => {
+                void updateAccountLearningProfile({ analogy_feedback: action });
+              }}
+              onSwapAnalogy={() =>
+                dispatchAction(t("cognitive.lensAnalogyPrompt"), {
+                  cognitive_lens: "analogy",
+                  explanation_move: "plain_analogy",
+                  lens_selection_excerpt: proseAnswer.slice(0, 1200),
+                })
+              }
+              onSwitchPureMath={() =>
+                dispatchAction(
+                  t("phase4_ui.chips.strictTextbookPrompt", {
+                    defaultValue:
+                      "请去掉通俗类比，仅按教材严谨定义、前提条件、核心公式与页码依据给出简明推导。",
+                  }),
+                  { explanation_move: "strict_textbook" },
+                )
+              }
+            />
+          </div>
+        ) : null}
       </>
     );
   }

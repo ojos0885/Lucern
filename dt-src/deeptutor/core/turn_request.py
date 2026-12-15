@@ -203,6 +203,7 @@ class TurnPedagogyMeta(BaseModel):
     pace_delta: int = Field(default=0, ge=-2, le=2)
     suggest_default_update: bool = False
     suggested_direction: PaceAction | None = None
+    analogy_bridge_enabled: bool = False
 
 
 class TrustPostureMeta(BaseModel):

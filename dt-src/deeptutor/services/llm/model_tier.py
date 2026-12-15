@@ -975,7 +975,15 @@ class ThinkBudgetPolicy:
                         )
                     )
             elif tier_profile.is_reasoning:
-                floor = 4096 if tier_profile.tier == TIER_LOCAL else 8192
+                if tier_profile.tier == TIER_LOCAL:
+                    floor = 4096
+                elif _MEDIUM_MIN_REASONING_RE.search(str(model or "")):
+                    # Mandatory-thinking models (Gemini 4 / DeepSeek V4.x) cannot lower
+                    # reasoning_effort below medium; expand heavy_tool headroom to 16384
+                    # so chain-of-thought never starves JSON/HTML/SVG tool arguments.
+                    floor = 16384
+                else:
+                    floor = 8192
                 max_tokens = max(max_tokens, floor)
                 if is_r1_retry:
                     effort = cls.lowest_non_thinking_effort(

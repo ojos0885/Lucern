@@ -808,6 +808,7 @@ export default function VisualizationViewer({
   inSidePanel = false,
   hidePinAction = false,
   hideOpenInNewTab = false,
+  frameless = false,
   openInNewTabRef,
   visualId,
   sessionKey,
@@ -819,6 +820,7 @@ export default function VisualizationViewer({
   inSidePanel?: boolean;
   hidePinAction?: boolean;
   hideOpenInNewTab?: boolean;
+  frameless?: boolean;
   openInNewTabRef?: { current: (() => void) | null };
   visualId?: string;
   sessionKey?: string | null;
@@ -875,17 +877,20 @@ export default function VisualizationViewer({
   };
 
   return (
-    <div className="space-y-3">
+    <div className={frameless ? "space-y-1.5" : "space-y-3"}>
       {/* Visualization area */}
       <div
+        data-testid={frameless ? "viz-frameless-surface" : undefined}
         className={`relative ${
-          result.renderer.target === "iframe" ||
-          result.renderer.native_renderer === "html"
-            ? "overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)]"
-            : "overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] p-4"
+          frameless
+            ? "bg-transparent"
+            : result.renderer.target === "iframe" ||
+                result.renderer.native_renderer === "html"
+              ? "overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)]"
+              : "overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] p-4"
         }`}
       >
-        {supportsFullscreen && (
+        {supportsFullscreen && !frameless && (
           <button
             type="button"
             onClick={() => setFullscreen(true)}
@@ -907,6 +912,7 @@ export default function VisualizationViewer({
       </div>
 
       {/* Toolbar */}
+      {!frameless && (
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -988,6 +994,7 @@ export default function VisualizationViewer({
           {visualizationLabel(result)}
         </span>
       </div>
+      )}
 
       {/* Code panel — matches the always-dark .md-code-block style used by the
           markdown renderers so a "Show code" toggle inside a chart message

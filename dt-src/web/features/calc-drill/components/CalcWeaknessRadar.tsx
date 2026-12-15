@@ -6,6 +6,7 @@ import { ArrowRight, Compass, Loader2, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SvgMathTspans } from "@/features/whiteboard/charts/WbChartHeader";
 import { SVG_MATH_TEXT_STYLE } from "@/features/whiteboard/lib/exportSvgAsset";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { fetchAllProgress } from "@/lib/learning-api";
 import {
   dispatchCalcWarmup,
@@ -391,7 +392,7 @@ export function CalcWeaknessRadar({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[13px] font-medium text-[var(--foreground)]">
-                        {slip.tag_zh}
+                        <InlineMathText text={slip.tag_zh} inlineDisplayMath />
                       </span>
                       <span className="text-[12px] tabular-nums text-[var(--primary)]">
                         {t("calcDrill.radar.slipHitCount", {

@@ -13,6 +13,7 @@ import {
   hasBareLatexTrigger,
   hasInlineMathCandidate,
   mapMarkdownProse,
+  maskStreamingUnclosedMath,
   normalizeMathMarkup,
 } from "./latex-normalize";
 
@@ -423,7 +424,10 @@ export function processLatexContent(content: string): string {
   return normalizeMathMarkup(str);
 }
 
-export function processMarkdownContent(content: string): string {
+export function processMarkdownContent(
+  content: string,
+  options?: { isStreaming?: boolean },
+): string {
   if (!content) return "";
 
   let result = String(content);
@@ -433,6 +437,9 @@ export function processMarkdownContent(content: string): string {
   result = injectEditorMdTableOfContents(result);
   result = resolveDocumentEquationRefs(result);
   result = normalizeMathMarkup(result);
+  if (options?.isStreaming) {
+    result = maskStreamingUnclosedMath(result);
+  }
   result = result.replace(/\n{3,}/g, "\n\n");
 
   return result;

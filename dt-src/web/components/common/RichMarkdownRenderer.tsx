@@ -111,9 +111,9 @@ export default function RichMarkdownRenderer({
       return enableMath ? resolveDocumentEquationRefs(normalizedContent) : normalizedContent;
     }
     return enableMath || enableMermaid
-      ? processMarkdownContent(normalizedContent)
+      ? processMarkdownContent(normalizedContent, { isStreaming })
       : normalizedContent;
-  }, [enableMath, enableMermaid, normalizedContent, trackSourceLines]);
+  }, [enableMath, enableMermaid, isStreaming, normalizedContent, trackSourceLines]);
 
   const isStreamingRef = useRef(isStreaming);
   isStreamingRef.current = isStreaming;

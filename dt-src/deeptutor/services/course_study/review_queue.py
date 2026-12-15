@@ -5,7 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from deeptutor.learning.models import KnowledgeType, LearningEvidence
+from deeptutor.learning.pacing import GRADE_BAND_CONFIG
 from deeptutor.learning.scheduler import FSRSScheduler, SpacedRepetitionScheduler
+from deeptutor.services.practice.retention_engine import BACKLOG_ALERT_THRESHOLD
+from deeptutor.services.practice.scheduler import compute_card_retrievability
 
 from .attempt_models import AttemptSource, AttemptVariant
 from .attempt_record import AttemptRecord
@@ -158,14 +161,61 @@ def _due(
             source="course_study",
             assessment_type="review",
             result="correct" if entry.outcome == "verified" else "incorrect",
+            hints_used=int(entry.help_count or 0),
         )
         state = scheduler.schedule_review(state, SKILL, evidence, now=event.practiced_at)
     due = max(last + DAY, state.next_review_at)
     if not any(x.visit.delayed for x in events):
         due = min(last + 3 * DAY, due)
+    # Assisted-pass FIRe guard: a hint-assisted pass never skips a near-term
+    # independent verification window (<= 2 days).
+    latest_entry = ordered[-1].visit
+    if latest_entry.outcome == "verified" and int(latest_entry.help_count or 0) > 0:
+        due = min(due, last + 2 * DAY)
     if exam_at is not None and exam_at > last:
         due = max(last + DAY, min(due, exam_at))
     return due
+
+
+def prioritize_overdue_rescue_tasks(
+    tasks: list[CourseReviewTask],
+    *,
+    now: float,
+    backlog_threshold: int = BACKLOG_ALERT_THRESHOLD,
+    grade_band: str = "university",
+) -> tuple[list[CourseReviewTask], bool]:
+    """Order overdue course-study tasks by forgetting risk when backlog pressure spikes.
+
+    Bridges ``course_study`` to ``pacing`` (grade-band target retention) and
+    ``retention_engine`` (overdue rescue threshold) without mutating stored FSRS state.
+    """
+    overdue = [
+        t for t in tasks if t.due_at is not None and t.due_at <= now and t.reason != "waiting"
+    ]
+    if len(overdue) < max(1, int(backlog_threshold)):
+        return tasks, False
+
+    band_cfg = GRADE_BAND_CONFIG.get(grade_band) or GRADE_BAND_CONFIG["university"]
+    target_r = float(band_cfg.target_retention)
+
+    def _risk_key(task: CourseReviewTask) -> tuple[int, float, float]:
+        if task.due_at is None or task.due_at > now:
+            return (1, 1.0, float(task.due_at or 0.0))
+        overdue_days = max(0.0, (now - task.due_at) / DAY)
+        # Approximate retrievability drop via retention_engine / FSRS-6 power-law helper
+        est_stability = max(1.0, 2.0 / max(0.05, 1.0 - target_r))
+        retr = compute_card_retrievability(
+            {
+                "stability": est_stability,
+                "interval_days": est_stability,
+                "last_review_at": task.due_at - est_stability * DAY,
+            },
+            now,
+        )
+        return (0, retr, -overdue_days)
+
+    ordered = sorted(tasks, key=_risk_key)
+    return ordered, True
 
 
 def next_task(

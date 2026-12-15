@@ -15,6 +15,9 @@ from deeptutor.learning.models import (
     ReviewTask,
 )
 
+# Protocol version tag stored on second-precision review logs for future FSRS-7 dual-track evaluation.
+ACTIVE_SCHEDULER_VERSION = "fsrs-6"
+
 INTERVAL_SEQUENCES: dict[KnowledgeType, list[int]] = {
     KnowledgeType.MEMORY: [0, 1, 3, 7, 14, 30, 60],
     KnowledgeType.CONCEPT: [3, 7, 14, 30],

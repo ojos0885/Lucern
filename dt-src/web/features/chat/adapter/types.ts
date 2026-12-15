@@ -72,6 +72,8 @@ export interface SendMessageOptions {
   noteGeneration?: { block_id: string; kind?: string } | null;
   /** Per-turn pedagogy, Feynman/One-Bite, cognitive lens, and pace control options. */
   pedagogyTurn?: PedagogyTurnClientConfig | null;
+  /** Resolved optional tools override when /api/tools hydrates just before Turn 1 send. */
+  enabledTools?: string[];
 }
 
 /** Per-conversation narrowing of the workspace's skill and MCP selections.

@@ -42,6 +42,7 @@ import { READER_ASK_EVENT } from "./reading-actions-context";
 import { READER_CLEAR_FLASH_EVENT } from "@/lib/reading-reader-action";
 import {
   detectSampleMaterialKind,
+  isExperienceChapterKind,
   publishSampleFormulaSnip,
 } from "./workspace/sample-material-helpers";
 import { Button } from "@/shared/ui/Button";
@@ -55,6 +56,12 @@ import { InlineMathText } from "@/shared/ui/InlineMathText";
 import Tooltip from "@/shared/ui/Tooltip";
 import type { TooltipSide } from "@/shared/ui/tooltip-position";
 import type { PdfAreaSnipOverlayProps, SnipCapture } from "./pdf-snip-types";
+import { QuickFollowUpPanel, QuickFollowUpTrigger } from "./QuickFollowUpChips";
+import {
+  createAmberAnchorId,
+  saveAmberAnchor,
+} from "@/lib/reading-amber-anchors";
+import { dispatchReadingFastFollowUp } from "@/lib/reading-fast-ask";
 
 const FALLBACK_BAR_WIDTH = 560;
 const FALLBACK_BAR_HEIGHT = 40;
@@ -158,6 +165,7 @@ export function PdfSnipActions({
   const [ocrError, setOcrError] = useState<string | null>(null);
   const [copiedKind, setCopiedKind] = useState<"latex" | "markdown" | null>(null);
   const [wikiSavedIngestId, setWikiSavedIngestId] = useState<string | null>(null);
+  const [followUpOpen, setFollowUpOpen] = useState(false);
 
   const resolvedWorkspace = workspaceId ?? activeWorkspaceId();
 
@@ -183,12 +191,53 @@ export function PdfSnipActions({
     setWikiSavedIngestId(null);
     setManualStem("");
     setManualAnswer("");
+    setFollowUpOpen(false);
   }, [onDismiss]);
+
+  const handleQuickFollowUp = (prompt: string) => {
+    if (!capture) return;
+    const base64 = extractBase64FromDataUrl(capture.dataUrl);
+    const detectedSample = detectSampleMaterialKind(undefined, materialTitle);
+    if (detectedSample && !isExperienceChapterKind(detectedSample)) {
+      publishSampleFormulaSnip({
+        locator: capture.locator,
+        imageDataUrl: capture.dataUrl,
+        ts: Date.now(),
+      });
+    }
+    const anchorId = createAmberAnchorId();
+    if (materialId) {
+      saveAmberAnchor({
+        anchorId,
+        materialId,
+        locator: capture.locator,
+        rects: [capture.normRect],
+        quote: `[p.${capture.locator}]`,
+        question: prompt,
+        source: "snip",
+        createdAt: Date.now(),
+      });
+    }
+    dispatchReadingFastFollowUp({
+      question: prompt,
+      quote: `[p.${capture.locator}]`,
+      locator: capture.locator,
+      rects: [capture.normRect],
+      source: "snip",
+      anchorId,
+      imageBase64: base64,
+      imageDataUrl: capture.dataUrl,
+      imageMimeType: "image/png",
+    });
+    dismiss();
+    onExitSnipMode?.();
+  };
 
   const handleAskCompanion = () => {
     if (!capture) return;
     const base64 = extractBase64FromDataUrl(capture.dataUrl);
-    if (detectSampleMaterialKind(undefined, materialTitle)) {
+    const detectedSample = detectSampleMaterialKind(undefined, materialTitle);
+    if (detectedSample && !isExperienceChapterKind(detectedSample)) {
       publishSampleFormulaSnip({
         locator: capture.locator,
         imageDataUrl: capture.dataUrl,
@@ -611,7 +660,7 @@ export function PdfSnipActions({
       observer?.disconnect();
       window.removeEventListener("resize", updatePosition);
     };
-  }, [capture, harvestPreview, visionRequired, ocrResult, materialKind, hasSaveExcerpt, i18n.language]);
+  }, [capture, harvestPreview, visionRequired, ocrResult, materialKind, hasSaveExcerpt, i18n.language, followUpOpen]);
 
   const actionBtnClass =
     "inline-flex h-7 shrink-0 items-center gap-1 rounded-[7px] px-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50";
@@ -628,8 +677,14 @@ export function PdfSnipActions({
           data-side={resolvedBar.side}
           data-align="start"
           style={{ left: resolvedBar.left, top: resolvedBar.top }}
-          className="fixed z-popover flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-1 rounded-[10px] border border-border bg-popover/95 px-1.5 py-1 shadow-[var(--shadow-raised)] backdrop-blur-sm sm:justify-start max-sm:!inset-x-3 max-sm:!bottom-3 max-sm:!top-auto max-sm:!left-3 max-sm:justify-center"
+          className="fixed z-popover flex max-w-[calc(100vw-24px)] flex-col rounded-[10px] border border-border bg-popover/95 px-1.5 py-1 shadow-[var(--shadow-raised)] backdrop-blur-sm max-sm:!inset-x-3 max-sm:!bottom-3 max-sm:!top-auto max-sm:!left-3"
         >
+          <div className="flex flex-wrap items-center justify-center gap-1 sm:justify-start max-sm:justify-center">
+          <QuickFollowUpTrigger
+            expanded={followUpOpen}
+            testId="snip-quick-followup-trigger"
+            onToggle={() => setFollowUpOpen((open) => !open)}
+          />
           <button
             type="button"
             data-testid="snip-ask-companion"
@@ -815,6 +870,13 @@ export function PdfSnipActions({
           >
             <X size={13} aria-hidden="true" />
           </button>
+          </div>
+          {followUpOpen && (
+            <QuickFollowUpPanel
+              testIdPrefix="snip-followup"
+              onSubmitPrompt={handleQuickFollowUp}
+            />
+          )}
         </div>
         );
       })()}

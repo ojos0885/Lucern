@@ -70,6 +70,14 @@ const LazyLectureAudioImportCard = dynamic(
   { ssr: false },
 );
 
+const LazyQuickstartSamplePackCard = dynamic(
+  () =>
+    import("@/components/learning/QuickstartSamplePackCard").then(
+      (m) => m.QuickstartSamplePackCard,
+    ),
+  { ssr: false },
+);
+
 import { AddMaterialsDialog } from "./AddMaterialsDialog";
 import { AssignDialog } from "./AssignDialog";
 import { DeleteMaterialDialog } from "./LibraryDeleteDialogs";
@@ -687,13 +695,22 @@ export function MaterialLibraryPage() {
         // Same rule as the collections view: an error already said what
         // happened, and "nothing here" would contradict it.
         error ? null : (
-          <LearningEmptyState
-            title={
-              search || category !== "all" || filter !== "all"
-                ? t("Nothing matches that.")
-                : t("Everything you upload shows up here.")
-            }
-          />
+          <div className="space-y-4">
+            <LearningEmptyState
+              title={
+                search || category !== "all" || filter !== "all"
+                  ? t("Nothing matches that.")
+                  : t("Everything you upload shows up here.")
+              }
+            />
+            {!search && category === "all" && filter === "all" && (
+              <LazyQuickstartSamplePackCard
+                variant="cockpit"
+                showPickerWhenEmpty
+                onChanged={() => void refresh()}
+              />
+            )}
+          </div>
         )
       ) : (
         <ul>

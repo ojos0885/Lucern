@@ -1245,4 +1245,156 @@ def test_safe_truncate_handles_post_math_clauses_quotes_abbrevs_ellipsis_and_bra
     assert child_node["slots"]["corollaries"][0].count("$") % 2 == 0
 
 
+def test_full_textbook_overflow_auto_upgrades_to_a3_and_figure_cancel_never_poisons_status(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Gate 4 auto-upgrades dense 14-chapter A4 decks to A3 without dropping chapters or trapping status='partial'."""
+    from deeptutor.reading.knowledge_sheet_extractor import extract_knowledge_sheet_deck
+
+    store = ReadingStore(tmp_path / "reading_14ch_a3")
+    mid = "c14a300000000001"
+    units = [f"第 {p} 页 概率论核心定理与分布性质推导内容。" for p in range(1, 141)]
+    outline = [
+        OutlineEntry(locator=ch * 10 + 1, title=f"第{ch + 1}章 概率论专题{ch + 1}", level=1)
+        for ch in range(14)
+    ]
+    store.ingest_units(
+        mid,
+        filename="probability_14ch.pdf",
+        units=units,
+        unit="page",
+        title="概率论与数理统计",
+        outline=outline,
+    )
+
+    plan_pages = [
+        {
+            "pageId": f"pg_{ch + 1}",
+            "title": f"第{ch + 1}章 概率论专题{ch + 1}",
+            "primaryArchetype": "brace_taxonomy",
+            "pageSpan": [ch * 10 + 1, (ch + 1) * 10],
+            "branches": [
+                {
+                    "branchId": f"b_{b + 1}",
+                    "title": f"专题{ch + 1}分支{b + 1}",
+                    "pageSpan": [ch * 10 + 1, (ch + 1) * 10],
+                    "subConcepts": [f"概念{ch + 1}.{b + 1}.{c + 1}" for c in range(3)],
+                }
+                for b in range(3)
+            ],
+        }
+        for ch in range(14)
+    ]
+
+    async def fake_stage1(_stage0, **_kw):
+        return (
+            {"atlasSplit": True, "pages": plan_pages},
+            {"prompt_chars": 100, "completion_chars": 100},
+        )
+
+    async def fake_branch(
+        stage0,
+        *,
+        page_id: str,
+        root_id: str,
+        branch_plan,
+        branch_index: int,
+        **_kw,
+    ):
+        bid = branch_plan["branchId"]
+        pil_id = f"p_{page_id}_{bid}"
+        loc = int(branch_plan["pageSpan"][0])
+        children = []
+        edges = []
+        for c_i, c_title in enumerate(branch_plan["subConcepts"]):
+            cid = f"c_{page_id}_{bid}_{c_i}"
+            children.append({
+                "id": cid,
+                "parentId": pil_id,
+                "orderIndex": c_i,
+                "tier": "concept",
+                "zoomLevel": "L1",
+                "title": c_title,
+                "conditionBadge": {"lines": ["条件成立", "参数可识别"]},
+                "formulas": [{
+                    "id": f"f_{page_id}_{bid}_{c_i}",
+                    "latex": r"E(X^k) = \frac{1}{n}\sum_{i=1}^n X_i^k",
+                    "isCoreLaw": True,
+                    "hasTallFraction": True,
+                    "clozeable": True,
+                    "katexVerified": True,
+                }],
+                "slots": {
+                    "features": ["样本矩收敛于总体矩", "独立同分布条件", "可逐项计算"],
+                    "laws": ["核心定理关系"],
+                    "applications": ["参数点估计应用"],
+                },
+                "redline": {"label": "前提红线", "text": "总体矩必须存在"},
+                "sourceAnchors": [{
+                    "materialId": stage0.material_id,
+                    "locator": loc,
+                    "quote": f"第 {loc} 页 概率论核心定理",
+                    "groundingType": "verbatim_source",
+                }],
+            })
+            edges.append({"id": f"e_{page_id}_{bid}_{c_i}", "source": pil_id, "target": cid, "kind": "brace_child"})
+        pillar = {
+            "id": pil_id,
+            "parentId": root_id,
+            "orderIndex": branch_index,
+            "tier": "pillar",
+            "zoomLevel": "L1",
+            "title": branch_plan["title"],
+            "sourceAnchors": [{
+                "materialId": stage0.material_id,
+                "locator": loc,
+                "quote": f"第 {loc} 页 概率论核心定理",
+                "groundingType": "verbatim_source",
+            }],
+        }
+        return pillar, children, edges, {
+            "prompt_chars": 100,
+            "completion_chars": 100,
+            "empty": 0,
+            "model_nodes": len(children),
+        }
+
+    async def fake_cancelled_figures(*_a, **_kw):
+        raise asyncio.CancelledError("optional figure locator timed out")
+
+    monkeypatch.setattr("deeptutor.reading.knowledge_sheet_extractor.run_stage1_architect", fake_stage1)
+    monkeypatch.setattr("deeptutor.reading.knowledge_sheet_extractor.curate_single_branch", fake_branch)
+    monkeypatch.setattr("deeptutor.reading.figure_locator.attach_figures_to_deck", fake_cancelled_figures)
+
+    events: list[tuple[str, dict]] = []
+
+    async def on_evt(ev: str, payload: dict) -> None:
+        events.append((ev, payload))
+
+    deck, ver_report, _token_usage, status = asyncio.run(
+        extract_knowledge_sheet_deck(
+            store,
+            mid,
+            deck_id="ksd_14ch_a3_test",
+            scope={"mode": "full"},
+            explicit_scope=True,
+            aspect_target="a4_landscape",
+            enable_figures=True,
+            use_node_katex=False,
+            on_event=on_evt,
+        )
+    )
+    assert status == "ready"
+    assert deck is not None
+    assert 2 <= len(deck["pages"]) <= 24
+    # Must auto-upgrade to a3_poster rather than dropping Chapters 8..14
+    assert any(p.get("aspectTarget") == "a3_poster" for p in deck["pages"][1:])
+    assert any((p.get("pageSpan") or [0, 0])[1] >= 131 for p in deck["pages"][1:])
+    assert ver_report["budget_trimmed"] is False
+    assert ver_report["pending_branches"] == 0
+    assert ver_report["empty_branches"] == 0
+
+
+
 
