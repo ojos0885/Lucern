@@ -223,3 +223,53 @@ class TestDSMLStreamFilter:
 
     def test_plain_angle_brackets_are_untouched(self) -> None:
         assert self._run(["1 < 2 and <b>", "bold</b>"]) == "1 < 2 and <b>bold</b>"
+
+    def test_deepseek_spaced_calls_after_chinese_period_without_space(self) -> None:
+        # Exact v1.2.7 real-device leak from DeepSeek-V4.1-Flash:
+        # space after fullwidth bar, `<｜DSML｜ calls>` wrapper, and no space after `。`.
+        text = (
+            "我先核对一下第61页和第66页的原文，再和你聊聊。"
+            '<｜DSML｜ calls><｜DSML｜ invoke name="read_material">'
+            '<｜DSML｜ parameter name="locators" string="false">[61, 62, 66]'
+            "</｜DSML｜ parameter></｜DSML｜ invoke></｜DSML｜ calls>"
+        )
+        calls, cleaned = extract_dsml_tool_calls(text)
+        assert len(calls) == 1
+        assert calls[0]["name"] == "read_material"
+        assert json.loads(calls[0]["arguments"]) == {"locators": [61, 62, 66]}
+        assert cleaned == "我先核对一下第61页和第66页的原文，再和你聊聊。"
+
+        # Must also hold at every possible streaming chunk boundary.
+        for split_at in range(len(text) + 1):
+            stream_filter = DSMLStreamFilter()
+            out = (
+                stream_filter.feed(text[:split_at])
+                + stream_filter.feed(text[split_at:])
+                + stream_filter.flush()
+            )
+            assert out == "我先核对一下第61页和第66页的原文，再和你聊聊。"
+            assert len(stream_filter.calls) == 1
+            assert stream_filter.calls[0]["name"] == "read_material"
+            assert json.loads(stream_filter.calls[0]["arguments"]) == {"locators": [61, 62, 66]}
+
+    def test_deepseek_function_calls_and_unspaced_prose_boundary(self) -> None:
+        text = (
+            "让我查一下教材"
+            '<｜DSML｜ function_calls><｜DSML｜ invoke name="search_material">'
+            '<｜DSML｜ parameter name="query" string="true">实对称矩阵</｜DSML｜ parameter>'
+            "</｜DSML｜ invoke></｜DSML｜ function_calls>"
+        )
+        calls, cleaned = extract_dsml_tool_calls(text)
+        assert len(calls) == 1
+        assert calls[0]["name"] == "search_material"
+        assert json.loads(calls[0]["arguments"]) == {"query": "实对称矩阵"}
+        assert cleaned == "让我查一下教材"
+
+    def test_bare_xml_calls_tag_and_colon_example_remain_literal(self) -> None:
+        plain_xml = "XML example <calls><item>1</item></calls> stays literal."
+        assert extract_dsml_tool_calls(plain_xml) == ([], plain_xml)
+
+        colon_example = (
+            "示例：<｜DSML｜ calls><｜DSML｜ invoke name=\"exec\"></｜DSML｜ invoke></｜DSML｜ calls>"
+        )
+        assert extract_dsml_tool_calls(colon_example) == ([], colon_example)

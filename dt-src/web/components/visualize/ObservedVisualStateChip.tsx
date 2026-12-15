@@ -37,26 +37,32 @@ export function ObservedVisualStateChip({
   const summary = formatObservedVisualStateSummary(observed.state);
   if (!summary) return null;
 
+  const labelText = observed.title
+    ? t("inlineVisual.observedStateWithTitle", { title: observed.title })
+    : t("inlineVisual.observedStateLabel");
+
   return (
     <div
       data-testid="observed-visual-state-chip"
-      className={`flex items-center gap-2 px-4 pt-2.5 text-[12.5px] ${className}`}
+      className={`flex min-w-0 items-center gap-2 px-3 pt-1.5 text-xs ${className}`}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-2.5 py-1.5">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-2.5 py-1">
         <SlidersHorizontal
           size={13}
           strokeWidth={1.8}
           aria-hidden="true"
           className="shrink-0 text-[var(--primary)]"
         />
-        <span className="shrink-0 font-medium text-[var(--foreground)]">
-          {observed.title
-            ? t("inlineVisual.observedStateWithTitle", { title: observed.title })
-            : t("inlineVisual.observedStateLabel")}
+        <span
+          title={labelText}
+          className="min-w-0 max-w-[62%] truncate font-medium text-[var(--foreground)]"
+        >
+          {labelText}
         </span>
         <span
           data-testid="observed-visual-state-summary"
-          className="min-w-0 flex-1 truncate font-mono text-[12px] text-[var(--muted-foreground)]"
+          title={summary}
+          className="min-w-0 flex-1 truncate font-mono text-xs text-[var(--muted-foreground)]"
         >
           {summary}
         </span>

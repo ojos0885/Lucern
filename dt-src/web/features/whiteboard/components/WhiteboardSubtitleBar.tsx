@@ -121,7 +121,7 @@ async function getCachedVoiceCapabilities(
 
 const SUBTITLE_MATH_SPAN_RE = /\$\$[^$]+\$\$|\$[^$]+\$/g;
 const SUBTITLE_TTS_LEAK_RE =
-  /(?:[A-Za-z0-9)\]\u0391-\u03C9]\s*分之|\bbar[A-Z]\b|f'\(\s*xi\s*\)|下标|chi的平方|sigma的平方|\bvec(?:p|I|a|b|F|n|i|j|k)\b|0cdot无穷大|\[[AE]mid\s|\b[A-Z]\s+(?:cup|cap)\s+[A-Z]\b|\boverline[A-Z]\b)/;
+  /(?:[A-Za-z0-9)\]\u0391-\u03C9]\s*分之|\bbar[A-Z]\b|f'\(\s*xi\s*\)|(?<=[\u4e00-\u9fff]\s*)xi(?=\s*[\u4e00-\u9fff])|下标|chi的平方|sigma的平方|\bvec(?:p|I|a|b|F|n|i|j|k)\b|0cdot无穷大|\[[AE]mid\s|\b[A-Z]\s+(?:cup|cap)\s+[A-Z]\b|\boverline[A-Z]\b)/;
 const SUBTITLE_TTS_FRAC_RE =
   /([A-Za-z0-9)\]\u0391-\u03C9](?:[A-Za-z0-9\s+\-()[\]\u0391-\u03C9]{0,20}[A-Za-z0-9)\]\u0391-\u03C9])?)\s*分之\s*([A-Za-z0-9([\u0391-\u03C9](?:[A-Za-z0-9\s+\-()[\]\u0391-\u03C9]{0,24}[A-Za-z0-9)\]\u0391-\u03C9])?)/g;
 const SUBTITLE_TTS_SUBSCRIPT_RE =
@@ -157,6 +157,22 @@ export function sanitizeSubtitleDisplayText(raw: string): string {
   // Drop any stray unbalanced lone $ in outside prose.
   masked = masked.replace(/\$/g, "");
   masked = masked.replace(/f'\(\s*xi\s*\)/g, () => "$f'(\\xi)$");
+  masked = masked.replace(
+    /(?<![A-Za-z0-9_\\])xi(?![A-Za-z0-9_])/g,
+    (match, offset: number, full: string) => {
+      const before = full.slice(Math.max(0, offset - 1), offset);
+      const after = full.slice(offset + match.length, offset + match.length + 1);
+      if (
+        before &&
+        after &&
+        /[\u4e00-\u9fff\s（(，,。；;：:∈]/.test(before) &&
+        /[\u4e00-\u9fff\s）)，,。；;：:∈]/.test(after)
+      ) {
+        return "$\\xi$";
+      }
+      return match;
+    },
+  );
   masked = masked.replace(/chi的平方/g, () => "$\\chi^2$");
   masked = masked.replace(/sigma的平方/g, () => "$\\sigma^2$");
   masked = masked.replace(/(?<![A-Za-z\\])bar([A-Z])\b/g, (_m, sym: string) => `$\\bar{${sym}}$`);

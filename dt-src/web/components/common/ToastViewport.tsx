@@ -205,61 +205,87 @@ export default function ToastViewport() {
 
   if (toasts.length === 0) return null;
 
+  const topCenterVisible = visible.filter((toast) => toast.placement === "top-center");
+  const bottomRightVisible = visible.filter((toast) => toast.placement !== "top-center");
+
   return (
-    <div
-      role="region"
-      aria-label={t("Notifications")}
-      data-toast-viewport="true"
-      onMouseEnter={() => beginInteraction("hovered")}
-      onMouseLeave={() => endInteraction("hovered")}
-      onFocusCapture={() => beginInteraction("focused")}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          endInteraction("focused");
-      }}
-      className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[200] flex max-h-[60dvh] w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain sm:bottom-6 sm:right-6"
-    >
-      {visible.map((toast) => (
-        <ToastCard key={toast.id} toast={toast} dismiss={dismiss} />
-      ))}
-      {toasts.length > 3 ? (
-        <nav
-          aria-label={t("Notification history")}
-          className="pointer-events-auto flex items-center justify-between gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] px-2 text-[var(--dt-color-ink)] shadow-[var(--shadow-raised)]"
+    <>
+      {topCenterVisible.length > 0 ? (
+        <div
+          role="region"
+          aria-label={t("Notifications")}
+          data-toast-viewport="top-center"
+          onMouseEnter={() => beginInteraction("hovered")}
+          onMouseLeave={() => endInteraction("hovered")}
+          onFocusCapture={() => beginInteraction("focused")}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              endInteraction("focused");
+          }}
+          className="pointer-events-none fixed left-1/2 top-[calc(var(--dt-header-h,44px)+12px)] z-[200] flex max-h-[40dvh] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 overflow-y-auto overscroll-contain"
         >
-          <button
-            type="button"
-            data-liquid-control="button"
-            aria-label={t("Earlier notifications")}
-            disabled={start === 0}
-            onClick={() => showBatchEndingAt(start)}
-            className="min-h-11 rounded-[var(--dt-radius-sm)] px-2 text-[length:var(--dt-text-body-sm)] hover:bg-[var(--muted)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--dt-color-primary)]"
-          >
-            {t("Previous")}
-          </button>
-          <span
-            aria-live="polite"
-            className="text-[length:var(--dt-text-caption)] tabular-nums"
-          >
-            {t("{{start}}–{{end}} of {{total}}", {
-              start: start + 1,
-              end,
-              total: toasts.length,
-            })}
-          </span>
-          <button
-            type="button"
-            data-liquid-control="button"
-            aria-label={t("Newer notifications")}
-            disabled={end >= toasts.length}
-            onClick={() => showBatchEndingAt(Math.min(toasts.length, end + 3))}
-            className="min-h-11 rounded-[var(--dt-radius-sm)] px-2 text-[length:var(--dt-text-body-sm)] hover:bg-[var(--muted)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--dt-color-primary)]"
-          >
-            {t("Next")}
-          </button>
-        </nav>
+          {topCenterVisible.map((toast) => (
+            <ToastCard key={toast.id} toast={toast} dismiss={dismiss} />
+          ))}
+        </div>
       ) : null}
-    </div>
+      {bottomRightVisible.length > 0 || toasts.length > 3 ? (
+        <div
+          role="region"
+          aria-label={t("Notifications")}
+          data-toast-viewport="true"
+          onMouseEnter={() => beginInteraction("hovered")}
+          onMouseLeave={() => endInteraction("hovered")}
+          onFocusCapture={() => beginInteraction("focused")}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              endInteraction("focused");
+          }}
+          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[200] flex max-h-[60dvh] w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain sm:bottom-6 sm:right-6"
+        >
+          {bottomRightVisible.map((toast) => (
+            <ToastCard key={toast.id} toast={toast} dismiss={dismiss} />
+          ))}
+          {toasts.length > 3 ? (
+            <nav
+              aria-label={t("Notification history")}
+              className="pointer-events-auto flex items-center justify-between gap-2 rounded-[var(--dt-radius-md)] border border-[var(--dt-color-line)] bg-[var(--dt-color-surface)] px-2 text-[var(--dt-color-ink)] shadow-[var(--shadow-raised)]"
+            >
+              <button
+                type="button"
+                data-liquid-control="button"
+                aria-label={t("Earlier notifications")}
+                disabled={start === 0}
+                onClick={() => showBatchEndingAt(start)}
+                className="min-h-11 rounded-[var(--dt-radius-sm)] px-2 text-[length:var(--dt-text-body-sm)] hover:bg-[var(--muted)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--dt-color-primary)]"
+              >
+                {t("Previous")}
+              </button>
+              <span
+                aria-live="polite"
+                className="text-[length:var(--dt-text-caption)] tabular-nums"
+              >
+                {t("{{start}}–{{end}} of {{total}}", {
+                  start: start + 1,
+                  end,
+                  total: toasts.length,
+                })}
+              </span>
+              <button
+                type="button"
+                data-liquid-control="button"
+                aria-label={t("Newer notifications")}
+                disabled={end >= toasts.length}
+                onClick={() => showBatchEndingAt(Math.min(toasts.length, end + 3))}
+                className="min-h-11 rounded-[var(--dt-radius-sm)] px-2 text-[length:var(--dt-text-body-sm)] hover:bg-[var(--muted)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--dt-color-primary)]"
+              >
+                {t("Next")}
+              </button>
+            </nav>
+          ) : null}
+        </div>
+      ) : null}
+    </>
   );
 }
 

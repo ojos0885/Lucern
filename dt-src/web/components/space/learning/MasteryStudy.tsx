@@ -66,6 +66,7 @@ import {
   commitStemPlacement,
   type StemPlacementSummary,
 } from "@/features/pedagogy/transport/stem-atlas-api";
+import { fetchTopicKnowledgeMap } from "@/features/pedagogy/transport/knowledge-map-api";
 import { findStemAtlasSubject } from "@/features/pedagogy/data/stem-atlas-catalog";
 import { notify } from "@/lib/notifications";
 import { copyText } from "@/lib/clipboard";
@@ -585,6 +586,11 @@ export function MasteryStudy({
     pathId: string;
     plan: WeeklyPacingPlanResponse | null;
   }>({ pathId, plan: null });
+  const [knowledgeMapCountsState, setKnowledgeMapCountsState] = useState<{
+    pathId: string;
+    verified: number;
+    total: number;
+  } | null>(null);
   const pacingPlan =
     pacingPlanState.pathId === pathId ? pacingPlanState.plan : null;
   const handlePacingPlanChange = useCallback(
@@ -1306,6 +1312,47 @@ export function MasteryStudy({
       workspaceId: subjectSyncWorkspaceId,
     });
   }, [normalizedAtlasSubjectId, subjectSyncWorkspaceId]);
+  useEffect(() => {
+    if (!pathId || !normalizedAtlasSubjectId || sessionLoading || sessionError) {
+      return;
+    }
+    let cancelled = false;
+    void fetchTopicKnowledgeMap(
+      pathId,
+      topic?.content_workspace_id || state.workspaceId || undefined,
+    )
+      .then((km) => {
+        if (cancelled) return;
+        const summary = km?.state_summary;
+        if (!summary) return;
+        const total =
+          summary.verified +
+          summary.learning +
+          summary.review_due +
+          summary.unseen;
+        if (total > 0) {
+          setKnowledgeMapCountsState({
+            pathId,
+            verified: summary.verified,
+            total,
+          });
+        }
+      })
+      .catch(() => {
+        // Catalog fallback keeps the topbar KC total accurate if map fetch fails.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    normalizedAtlasSubjectId,
+    pathId,
+    sessionError,
+    sessionLoading,
+    state.workspaceId,
+    topic?.content_workspace_id,
+    topic?.map?.counts?.mastered,
+  ]);
   const isUniversityMathSubject =
     atlasSubjectId === "u_calc" ||
     atlasSubjectId === "u_linalg" ||
@@ -1665,14 +1712,23 @@ export function MasteryStudy({
   const needsStemPlacement = isStemSubject && !stemTopic.placement_completed;
   const latestScratchpadAudit = extractLatestScratchpadStepAudit(state.messages);
   const waypoint = currentWaypoint(displayTopic, displayName, t);
-  const completed = displayTopic.map.counts.mastered;
-  const total = displayTopic.map.counts.total;
+  const subjectCatalogMeta = findStemAtlasSubject(stemTopic.atlas_subject_id);
+  const kmCounts =
+    knowledgeMapCountsState?.pathId === pathId ? knowledgeMapCountsState : null;
+  const hasKaoyanPruning = Boolean(pacingPlan?.kaoyan_pruned_kc_ids?.length);
+  const completed = kmCounts
+    ? kmCounts.verified
+    : displayTopic.map.counts.mastered;
+  const total = kmCounts
+    ? kmCounts.total
+    : !hasKaoyanPruning && subjectCatalogMeta?.kcCount
+      ? Math.max(displayTopic.map.counts.total, subjectCatalogMeta.kcCount)
+      : displayTopic.map.counts.total;
   const uiLang: "zh" | "en" = String(i18n?.language ?? "zh")
     .toLowerCase()
     .startsWith("en")
     ? "en"
     : "zh";
-  const subjectCatalogMeta = findStemAtlasSubject(stemTopic.atlas_subject_id);
   const cockpitSubjectLabel = subjectCatalogMeta
     ? uiLang === "zh"
       ? subjectCatalogMeta.nameZh

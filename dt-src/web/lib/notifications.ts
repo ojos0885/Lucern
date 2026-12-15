@@ -27,6 +27,7 @@
  */
 
 export type NotificationTone = "info" | "success" | "error";
+export type NotificationPlacement = "bottom-right" | "top-center";
 
 export interface NotificationAction {
   label: string;
@@ -42,6 +43,8 @@ export interface Notification {
   action?: NotificationAction;
   /** Stable task/error identity. Only use the same key for the same recovery action. */
   dedupeKey?: string;
+  /** Optional viewport anchor when bottom-right overlaps primary playback/nav buttons. */
+  placement?: NotificationPlacement;
 }
 
 type Listener = (n: Notification) => void;
@@ -67,6 +70,7 @@ export function notify(
     durationMs?: number;
     action?: NotificationAction;
     dedupeKey?: string;
+    placement?: NotificationPlacement;
   } = {},
 ): number {
   if (!message) return 0;
@@ -79,6 +83,7 @@ export function notify(
     durationMs: options.durationMs ?? DEFAULT_DURATION_MS[tone],
     ...(options.action ? { action: options.action } : {}),
     ...(options.dedupeKey ? { dedupeKey: options.dedupeKey } : {}),
+    ...(options.placement ? { placement: options.placement } : {}),
   };
   if (listeners.size === 0) {
     if (pendingBuffer.length >= MAX_PENDING_BUFFER) {

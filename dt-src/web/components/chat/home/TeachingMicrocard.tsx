@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   CheckCircle2,
   Eye,
@@ -20,7 +20,59 @@ import type {
   TeachingMicrocard as TeachingMicrocardData,
 } from "@/lib/teaching-microcards";
 
-function CommonMisconceptionCard({ card }: { card: MisconceptionMicrocard }) {
+const MICROCARD_CITATION_LINK_RE =
+  /\[([^\]]+)\]\((#dt-(?:material-[^)\s]+-locator-\d+|locator-\d+|media-time-\d+))\)/g;
+
+function MicrocardInlineText({
+  text,
+  linkifyText,
+}: {
+  text: string;
+  linkifyText?: (raw: string) => string;
+}) {
+  const linked = linkifyText ? linkifyText(text) : text;
+  if (!linked.includes("](#dt-")) {
+    return <InlineMathText text={linked} inlineDisplayMath />;
+  }
+  const parts: Array<
+    { kind: "text"; value: string } | { kind: "link"; label: string; href: string }
+  > = [];
+  let lastIndex = 0;
+  for (const match of linked.matchAll(MICROCARD_CITATION_LINK_RE)) {
+    const matchIndex = match.index ?? 0;
+    if (matchIndex > lastIndex) {
+      parts.push({ kind: "text", value: linked.slice(lastIndex, matchIndex) });
+    }
+    parts.push({ kind: "link", label: match[1], href: match[2] });
+    lastIndex = matchIndex + match[0].length;
+  }
+  if (lastIndex < linked.length) {
+    parts.push({ kind: "text", value: linked.slice(lastIndex) });
+  }
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part.kind === "link" ? (
+          <a key={`cite-${idx}`} href={part.href}>
+            {part.label}
+          </a>
+        ) : (
+          <Fragment key={`txt-${idx}`}>
+            <InlineMathText text={part.value} inlineDisplayMath />
+          </Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+function CommonMisconceptionCard({
+  card,
+  linkifyText,
+}: {
+  card: MisconceptionMicrocard;
+  linkifyText?: (raw: string) => string;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -56,7 +108,7 @@ function CommonMisconceptionCard({ card }: { card: MisconceptionMicrocard }) {
             <span>{t("microcard.misconception.trapLabel")}</span>
           </div>
           <p className="m-0 text-[13.5px] leading-relaxed text-[var(--foreground)]">
-            <InlineMathText text={card.trap} inlineDisplayMath />
+            <MicrocardInlineText text={card.trap} linkifyText={linkifyText} />
           </p>
         </div>
 
@@ -69,7 +121,7 @@ function CommonMisconceptionCard({ card }: { card: MisconceptionMicrocard }) {
             <span>{t("microcard.misconception.truthLabel")}</span>
           </div>
           <p className="m-0 text-[13.5px] leading-relaxed text-[var(--foreground)]">
-            <InlineMathText text={card.truth} inlineDisplayMath />
+            <MicrocardInlineText text={card.truth} linkifyText={linkifyText} />
           </p>
         </div>
       </div>
@@ -79,14 +131,20 @@ function CommonMisconceptionCard({ card }: { card: MisconceptionMicrocard }) {
           <span className="mr-1.5 font-semibold text-[var(--foreground)]">
             {t("microcard.misconception.exampleLabel")}
           </span>
-          <InlineMathText text={card.example} inlineDisplayMath />
+          <MicrocardInlineText text={card.example} linkifyText={linkifyText} />
         </div>
       ) : null}
     </section>
   );
 }
 
-function StopAndThinkCard({ card }: { card: StopThinkMicrocard }) {
+function StopAndThinkCard({
+  card,
+  linkifyText,
+}: {
+  card: StopThinkMicrocard;
+  linkifyText?: (raw: string) => string;
+}) {
   const { t } = useTranslation();
   const [revealed, setRevealed] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
@@ -111,7 +169,7 @@ function StopAndThinkCard({ card }: { card: StopThinkMicrocard }) {
 
       <div className="space-y-3 p-3.5">
         <p className="m-0 text-[14px] font-medium leading-relaxed text-[var(--foreground)]">
-          <InlineMathText text={card.prompt} inlineDisplayMath />
+          <MicrocardInlineText text={card.prompt} linkifyText={linkifyText} />
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -153,7 +211,7 @@ function StopAndThinkCard({ card }: { card: StopThinkMicrocard }) {
             data-testid="microcard-stop-think-hint"
             className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-[13px] leading-relaxed text-[var(--foreground-secondary)]"
           >
-            <InlineMathText text={card.hint} inlineDisplayMath />
+            <MicrocardInlineText text={card.hint} linkifyText={linkifyText} />
           </div>
         ) : null}
 
@@ -165,7 +223,7 @@ function StopAndThinkCard({ card }: { card: StopThinkMicrocard }) {
             <div className="mb-1 text-[12px] font-semibold text-[var(--success)]">
               {t("microcard.stopThink.answerLabel")}
             </div>
-            <InlineMathText text={card.reveal} inlineDisplayMath />
+            <MicrocardInlineText text={card.reveal} linkifyText={linkifyText} />
           </div>
         ) : null}
       </div>
@@ -173,7 +231,13 @@ function StopAndThinkCard({ card }: { card: StopThinkMicrocard }) {
   );
 }
 
-function QuickCheckCard({ card }: { card: QuickCheckMicrocard }) {
+function QuickCheckCard({
+  card,
+  linkifyText,
+}: {
+  card: QuickCheckMicrocard;
+  linkifyText?: (raw: string) => string;
+}) {
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -217,7 +281,7 @@ function QuickCheckCard({ card }: { card: QuickCheckMicrocard }) {
 
       <div className="space-y-2.5 p-3.5">
         <p className="m-0 text-[14px] font-medium leading-relaxed text-[var(--foreground)]">
-          <InlineMathText text={card.question} inlineDisplayMath />
+          <MicrocardInlineText text={card.question} linkifyText={linkifyText} />
         </p>
 
         <div className="space-y-1.5" role="radiogroup" aria-label={t("microcard.quickCheck.badge")}>
@@ -304,14 +368,14 @@ function QuickCheckCard({ card }: { card: QuickCheckMicrocard }) {
                 </>
               )}
             </div>
-            <InlineMathText
+            <MicrocardInlineText
               text={
                 selectedOption.feedback ||
                 (isSolved
                   ? t("microcard.quickCheck.defaultCorrectFeedback")
                   : t("microcard.quickCheck.defaultWrongFeedback"))
               }
-              inlineDisplayMath
+              linkifyText={linkifyText}
             />
           </div>
         ) : null}
@@ -336,14 +400,20 @@ export function TeachingMicrocardSkeleton() {
   );
 }
 
-export function TeachingMicrocard({ card }: { card: TeachingMicrocardData }) {
+export function TeachingMicrocard({
+  card,
+  linkifyText,
+}: {
+  card: TeachingMicrocardData;
+  linkifyText?: (raw: string) => string;
+}) {
   if (card.type === "misconception") {
-    return <CommonMisconceptionCard card={card} />;
+    return <CommonMisconceptionCard card={card} linkifyText={linkifyText} />;
   }
   if (card.type === "stop_think") {
-    return <StopAndThinkCard card={card} />;
+    return <StopAndThinkCard card={card} linkifyText={linkifyText} />;
   }
-  return <QuickCheckCard card={card} />;
+  return <QuickCheckCard card={card} linkifyText={linkifyText} />;
 }
 
 export default TeachingMicrocard;
