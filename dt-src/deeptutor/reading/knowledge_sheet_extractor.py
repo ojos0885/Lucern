@@ -2171,8 +2171,7 @@ async def run_stage1_architect(
             cancel_event=cancel_event,
         )
         tokens_used["completion_chars"] = len(str(raw or ""))
-        cleaned, _ = strip_thinking_blocks(str(raw or ""))
-        cleaned = recover_ascii_control_chars(cleaned)
+        cleaned = level1_clean_json_text(str(raw or ""))
         parsed = _closed_json(cleaned)
         if not isinstance(parsed, dict) or not parsed.get("pages"):
             tokens_used["plan_fallback"] = 1

@@ -592,4 +592,154 @@ def test_archetype_fallback_preserves_clean_user_facing_title():
     assert "按分类树展示" not in matrix_page["title"]
 
 
+@pytest.mark.asyncio
+async def test_architect_sanitizes_single_backslash_latex_in_json(tmp_path: Path):
+    from deeptutor.reading.catalog_store import ReadingCatalogStore
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        GenerationBudget,
+        run_stage0_precheck,
+        run_stage1_architect,
+    )
+    from deeptutor.reading.catalog_models import SourceKind
+    from deeptutor.reading.store import ReadingStore
+
+    root = tmp_path / "reading"
+    mid = "rm_a1b2c3d4e5f6"
+    ReadingCatalogStore(root).upsert_material(
+        content_id="a1b2c3d4e5f60001",
+        material_id=mid,
+        filename="linalg.txt",
+        title="线性代数",
+        source_kind=SourceKind.FILE,
+        status="ready",
+    )
+    store = ReadingStore(root)
+    store.ingest_units(
+        mid,
+        filename="linalg.txt",
+        units=["实对称矩阵 A 的特征值 \\lambda 均为实数，且可正交对角化。"],
+        unit="page",
+        title="线性代数",
+    )
+    s0 = run_stage0_precheck(store, mid)
+
+    async def fake_architect(*_args, **_kwargs) -> str:
+        # Deliberately single-backslash LaTeX commands (\lambda, \mathbf, \sigma) inside JSON strings
+        return (
+            '{"title":"实对称矩阵与谱定理","subtitle":"正交相似对角化",'
+            '"pages":[{"pageId":"pg_1","title":"实对称矩阵谱定理",'
+            '"coreThesis":"实对称矩阵 $\\mathbf{A}$ 的特征值 $\\lambda$ 全实且正交对角化",'
+            '"primaryArchetype":"axiom_derivation","pageSpan":[1,1],"footerKind":"method_summary",'
+            '"branches":[{"branchId":"b_1","title":"特征值 $\\lambda$ 与 $\\sigma$ 性质",'
+            '"pageSpan":[1,1],"subConcepts":["特征值全实","正交对角化"]}]}]}'
+        ).replace("\\\\", "\\")
+
+    plan, stats = await run_stage1_architect(
+        s0,
+        budget=GenerationBudget(max_calls=3, seconds=30.0),
+        llm_complete=fake_architect,
+    )
+    assert stats.get("plan_fallback", 0) == 0
+    assert plan["pages"][0]["primaryArchetype"] == "axiom_derivation"
+    assert len(plan["pages"][0]["branches"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_expand_branch_preserves_reasoning_token_headroom_and_sanitizes_latex(tmp_path: Path):
+    from deeptutor.reading.catalog_models import SourceKind
+    from deeptutor.reading.catalog_store import ReadingCatalogStore
+    from deeptutor.reading.knowledge_sheet import (
+        expand_branch_with_occ,
+        save_deck,
+    )
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        GenerationBudget,
+        extract_knowledge_sheet_deck,
+    )
+    from deeptutor.reading.store import ReadingStore
+
+    root = tmp_path / "reading"
+    mid = "rm_b1b2c3d4e5f6"
+    ReadingCatalogStore(root).upsert_material(
+        content_id="b1b2c3d4e5f60001",
+        material_id=mid,
+        filename="prob.txt",
+        title="概率论",
+        source_kind=SourceKind.FILE,
+        status="ready",
+    )
+    store = ReadingStore(root)
+    store.ingest_units(
+        mid,
+        filename="prob.txt",
+        units=[
+            "随机变量 X 的数学期望 E(X) = \\sum x_i p_i，方差 D(X) = E(X^2) - [E(X)]^2。"
+            "若 X 与 Y 独立，则 D(X+Y) = D(X) + D(Y)。"
+        ],
+        unit="page",
+        title="概率论",
+    )
+
+    async def fake_arch(*_a, **_kw) -> str:
+        return (
+            '{"atlasSplit":false,"pages":[{"pageId":"pg_1","title":"期望与方差","coreThesis":"独立可加性",'
+            '"primaryArchetype":"brace_taxonomy","pageSpan":[1,1],"footerKind":"method_summary",'
+            '"branches":[{"branchId":"b_1","title":"期望与方差","pageSpan":[1,1],"subConcepts":["方差"]}]}]}'
+        )
+
+    async def fake_stream(*_a, **_kw):
+        yield (
+            '{"nodes":[{"id":"n_var","tier":"concept","title":"方差性质",'
+            '"formulas":[{"id":"f1","latex":"D(X)=E(X^2)-[E(X)]^2","isCoreLaw":true}],'
+            '"sourceAnchors":[{"locator":1,"quote":"方差 D(X)","groundingType":"verbatim_source"}]}],"edges":[]}'
+        )
+
+    deck, _ver, _tok, status = await extract_knowledge_sheet_deck(
+        store,
+        mid,
+        deck_id="ks_expandhead01",
+        generation_budget=GenerationBudget(max_calls=5, seconds=30.0),
+        llm_complete=fake_arch,
+        llm_stream=fake_stream,
+        use_node_katex=False,
+    )
+    assert deck is not None and status == "ready"
+    save_deck(store, mid, deck)
+    page = deck["pages"][0]
+    target = next(n for n in page["nodes"] if n.get("tier") != "root")
+    seen_max_tokens: list[int] = []
+
+    async def fake_expand(_prompt: str, **kwargs) -> str:
+        seen_max_tokens.append(int(kwargs.get("max_tokens") or 0))
+        payload = (
+            "<think>Reasoning about variance decomposition and independence conditions...</think>\n"
+            '{"ops":[{"op":"update_node_slots","node_id":"'
+            + target["id"]
+            + '","slot_patch":{"slots":{"specialCases":["独立情形下 \\sigma^2(X+Y)=\\sigma^2(X)+\\sigma^2(Y)"],'
+            '"examples":["掷两枚独立骰子时总点数方差等于各自方差之和"]}}}]}'
+        )
+        return payload.replace("\\\\sigma", "\\sigma")
+
+    res = await expand_branch_with_occ(
+        store,
+        None,
+        mid,
+        deck["deckId"],
+        page_id=page["pageId"],
+        target_node_id=target["id"],
+        instruction="补充独立性与方差可加性边界",
+        client_ai_rev=1,
+        llm_complete=fake_expand,
+        use_node_katex=False,
+    )
+    assert seen_max_tokens and seen_max_tokens[0] >= 4096
+    assert res["new_ai_rev"] == 2
+    assert len(res["ops"]) == 1
+    assert res["verification"]["katex_errors"] == 0
+    updated_node = next(n for n in res["deck"]["pages"][0]["nodes"] if n["id"] == target["id"])
+    assert "examples" not in (updated_node.get("slots") or {})
+    assert any("骰子" in item for item in (updated_node.get("slots") or {}).get("applications", []))
+
+
+
 
