@@ -425,6 +425,8 @@ Section
   discard_old:
     Pop $0
     StrCmp $0 "" 0 discard_old
+  ; Clear any stale hot-switch staging pointer so the newly installed version boots directly.
+  Delete "$LOCALAPPDATA\${APP}\staging-runtime.json"
   ; Launch the newly committed app before deleting tens of thousands of old
   ; backup files in $BackupDir so in-app updates reopen without a 40-60s pause.
   Call LaunchAutostartIfRequested

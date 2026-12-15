@@ -344,6 +344,117 @@ test('resolveBootSelection handles fresh builtIn, Plan 2 staged hot-switch, roll
   assert.equal(shellUpgrade.previous.runtimeId, v102.runtimeId);
 });
 
+test('resolveBootSelection never lets stale staged or older-shell quarantine veto a fresh Setup.exe builtIn runtime', () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const signed = (coreVersion, runtimeId) => {
+    const manifest = {
+      formatVersion: 1,
+      protocolVersion: 1,
+      platform: process.platform,
+      arch: process.arch,
+      runtimeId,
+      coreVersion,
+      archive: `open-deeptutor-core-${runtimeId}.tar.gz`,
+      sha256: 'a'.repeat(64),
+    };
+    manifest.signature = sign(null, Buffer.from(canonicalManifest(manifest)), privateKey).toString('base64');
+    return manifest;
+  };
+  const v127 = signed('1.2.7', `1.2.7-old-${process.arch}`);
+  const v128a = signed('1.2.8', `1.2.8-cd9583837-${process.arch}`);
+  const v128b = signed('1.2.8', `1.2.8-patched01-${process.arch}`);
+  const v129 = signed('1.2.9', `1.2.9-hot000001-${process.arch}`);
+
+  // 1. Legacy upgrade.json quarantine (written by 1.1.1 shell without shellVersion/candidateSource)
+  // MUST NOT veto freshly installed Setup.exe builtIn runtime, even with identical runtimeId.
+  const legacyQuarantine = {
+    phase: 'recovered',
+    failed: true,
+    previous: v127,
+    candidate: v128a,
+    quarantinedRuntimeId: v128a.runtimeId,
+    fallbackReason: 'runtime_rollback',
+  };
+  const afterLegacy = resolveBootSelection({
+    builtIn: v128a,
+    saved: v127,
+    staged: null,
+    transaction: legacyQuarantine,
+    shellVersion: '1.2.8',
+    publicKey,
+  });
+  assert.equal(afterLegacy.source, 'builtIn');
+  assert.equal(afterLegacy.manifest.runtimeId, v128a.runtimeId);
+  assert.equal(afterLegacy.previous.runtimeId, v127.runtimeId);
+
+  // 2. Staged hot-switch failure MUST NOT veto a fresh Setup.exe builtIn of the same runtimeId.
+  const stagedQuarantine = {
+    phase: 'recovered',
+    failed: true,
+    previous: v127,
+    candidate: v128a,
+    candidateSource: 'staged',
+    shellVersion: '1.2.8',
+    quarantinedRuntimeId: v128a.runtimeId,
+  };
+  const afterStaged = resolveBootSelection({
+    builtIn: v128a,
+    saved: v127,
+    staged: null,
+    transaction: stagedQuarantine,
+    shellVersion: '1.2.8',
+    publicKey,
+  });
+  assert.equal(afterStaged.source, 'builtIn');
+  assert.equal(afterStaged.manifest.runtimeId, v128a.runtimeId);
+
+  // 3. Genuine builtIn failure under the SAME shellVersion MUST still quarantine to prevent crash loops.
+  const sameShellBuiltInFailure = {
+    phase: 'recovered',
+    failed: true,
+    previous: v127,
+    candidate: v128a,
+    candidateSource: 'builtIn',
+    shellVersion: '1.2.8',
+    quarantinedRuntimeId: v128a.runtimeId,
+  };
+  const crashLoopGuard = resolveBootSelection({
+    builtIn: v128a,
+    saved: v127,
+    staged: null,
+    transaction: sameShellBuiltInFailure,
+    shellVersion: '1.2.8',
+    publicKey,
+  });
+  assert.equal(crashLoopGuard.source, 'installed');
+  assert.equal(crashLoopGuard.manifest.runtimeId, v127.runtimeId);
+
+  // 4. Repacked Setup.exe for the same coreVersion (different runtimeId) upgrades saved 1.2.8-old -> builtIn 1.2.8-new.
+  const sameVersionRepack = resolveBootSelection({
+    builtIn: v128b,
+    saved: v128a,
+    staged: null,
+    transaction: null,
+    shellVersion: '1.2.8',
+    publicKey,
+  });
+  assert.equal(sameVersionRepack.source, 'builtIn');
+  assert.equal(sameVersionRepack.manifest.runtimeId, v128b.runtimeId);
+  assert.equal(sameVersionRepack.previous.runtimeId, v128a.runtimeId);
+
+  // 5. Steady-state hot-switched runtime strictly newer than builtIn still stays active.
+  const steadyNewer = resolveBootSelection({
+    builtIn: v128b,
+    saved: v129,
+    staged: null,
+    transaction: null,
+    shellVersion: '1.2.8',
+    publicKey,
+  });
+  assert.equal(steadyNewer.source, 'installed');
+  assert.equal(steadyNewer.manifest.runtimeId, v129.runtimeId);
+});
+
 test('Windows NSIS installer supports silent /S /AUTOSTART relaunch without breaking headless /S smoke tests', async () => {
   const nsi = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url), 'utf8');
   assert.match(nsi, /!define MUI_FINISHPAGE_RUN "\$INSTDIR\\\$\{EXE\}"/);

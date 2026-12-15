@@ -25,7 +25,7 @@ export async function afterDesktopContentPaint(contents, timeout = 4000) {
   const deadline = new Promise(resolve => { watchdog = setTimeout(() => resolve(false), timeout); });
   const renderer = contents.executeJavaScript(`new Promise(resolve => {
     const settling = () => Boolean(document.querySelector?.(${settlingJson}));
-    const usable = () => !document.hidden && !settling() && [...document.querySelectorAll(${selectorJson})].some(el => {
+    const usableVisible = () => !document.hidden && !settling() && [...document.querySelectorAll(${selectorJson})].some(el => {
       const rect = el.getBoundingClientRect();
       const style = getComputedStyle(el);
       const x = (Math.max(0, rect.left) + Math.min(innerWidth, rect.right)) / 2;
@@ -34,26 +34,56 @@ export async function afterDesktopContentPaint(contents, timeout = 4000) {
         style.visibility === 'visible' && style.opacity !== '0' && rect.width > 0 && rect.height > 0 &&
         rect.right > 0 && rect.bottom > 0 && rect.left < innerWidth && rect.top < innerHeight;
     });
+    const usableHidden = () => Boolean(document.hidden) && !settling() && [...document.querySelectorAll(${selectorJson})].some(el => {
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility !== 'visible' || style.opacity === '0') return false;
+      if (el.disabled || el.readOnly || el.closest('[inert], [aria-hidden="true"]')) return false;
+      if (innerWidth > 0 && innerHeight > 0) {
+        const rect = el.getBoundingClientRect();
+        if (!(rect.width > 0 && rect.height > 0)) return false;
+      }
+      return true;
+    });
     let finished = false;
+    let hiddenTimer = null;
+    const clearHiddenTimer = () => {
+      if (hiddenTimer !== null) {
+        clearTimeout(hiddenTimer);
+        hiddenTimer = null;
+      }
+    };
     const finish = painted => {
       if (finished) return;
       finished = true;
       observer.disconnect();
+      document.removeEventListener?.('visibilitychange', check);
+      clearHiddenTimer();
       clearTimeout(timer);
       resolve(painted);
     };
     let scheduled = false;
     const check = () => {
-      if (scheduled || !usable()) return;
+      if (finished) return;
+      if (document.hidden) {
+        if (hiddenTimer !== null || !usableHidden()) return;
+        hiddenTimer = setTimeout(() => {
+          hiddenTimer = null;
+          if (!finished && usableHidden()) finish(true);
+        }, Math.min(120, Math.max(0, ${JSON.stringify(timeout)} - 10)));
+        return;
+      }
+      clearHiddenTimer();
+      if (scheduled || !usableVisible()) return;
       scheduled = true;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         scheduled = false;
-        if (usable()) finish(true);
+        if (!finished && usableVisible()) finish(true);
       }));
     };
     const observer = new MutationObserver(check);
     const timer = setTimeout(() => finish(false), ${JSON.stringify(timeout)});
     observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    document.addEventListener?.('visibilitychange', check);
     check();
   })`).catch(() => false);
   try { return await Promise.race([renderer, deadline]) === true && !contents.isDestroyed(); }

@@ -232,3 +232,120 @@ test('main.mjs reveals WebContentsView before first-paint check and avoids self-
     'boot() must not re-backup or self-quarantine the already-active builtIn runtime after rolling back a failed candidate',
   );
 });
+
+test('afterDesktopContentPaint succeeds when window is hidden or minimized with parked rAF and hydrated controls', async () => {
+  for (const viewport of [
+    { innerWidth: 1280, innerHeight: 800, rect: { left: 10, top: 20, right: 110, bottom: 60, width: 100, height: 40 } },
+    { innerWidth: 0, innerHeight: 0, rect: { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 } },
+  ]) {
+    const contents = {
+      isDestroyed: () => false,
+      executeJavaScript: async code => {
+        const ctx = vm.createContext({
+          innerWidth: viewport.innerWidth,
+          innerHeight: viewport.innerHeight,
+          getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1' }),
+          document: {
+            hidden: true,
+            documentElement: {},
+            addEventListener() {},
+            removeEventListener() {},
+            elementFromPoint: () => null,
+            querySelector: () => null,
+            querySelectorAll: () => [{
+              getBoundingClientRect: () => viewport.rect,
+              closest: () => null,
+              disabled: false,
+              readOnly: false,
+            }],
+          },
+          MutationObserver: class {
+            observe() {}
+            disconnect() {}
+          },
+          requestAnimationFrame: () => { throw new Error('rAF should not be required while hidden'); },
+          setTimeout,
+          clearTimeout,
+        });
+        return vm.runInContext(code, ctx);
+      },
+    };
+    const painted = await afterDesktopContentPaint(contents, 400);
+    assert.equal(painted, true);
+  }
+});
+
+test('afterDesktopContentPaint still rejects blank or settling hidden pages and re-checks on visibilitychange', async () => {
+  const blankHidden = {
+    isDestroyed: () => false,
+    executeJavaScript: async code => {
+      const ctx = vm.createContext({
+        innerWidth: 0,
+        innerHeight: 0,
+        getComputedStyle: () => ({ display: 'none', visibility: 'visible', opacity: '1' }),
+        document: {
+          hidden: true,
+          documentElement: {},
+          addEventListener() {},
+          removeEventListener() {},
+          elementFromPoint: () => null,
+          querySelector: () => null,
+          querySelectorAll: () => [{ closest: () => null, disabled: false, readOnly: false }],
+        },
+        MutationObserver: class {
+          observe() {}
+          disconnect() {}
+        },
+        requestAnimationFrame: () => {},
+        setTimeout,
+        clearTimeout,
+      });
+      return vm.runInContext(code, ctx);
+    },
+  };
+  assert.equal(await afterDesktopContentPaint(blankHidden, 80), false);
+
+  let visibilityHandler = null;
+  let hidden = true;
+  let settling = true;
+  const restored = {
+    isDestroyed: () => false,
+    executeJavaScript: async code => {
+      const ctx = vm.createContext({
+        innerWidth: 1280,
+        innerHeight: 800,
+        getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1' }),
+        document: {
+          get hidden() { return hidden; },
+          documentElement: {},
+          addEventListener(event, fn) { if (event === 'visibilitychange') visibilityHandler = fn; },
+          removeEventListener(event, fn) { if (event === 'visibilitychange' && visibilityHandler === fn) visibilityHandler = null; },
+          elementFromPoint: () => 'visible control',
+          querySelector: () => (settling ? {} : null),
+          querySelectorAll: () => [{
+            contains: node => node === 'visible control',
+            getBoundingClientRect: () => ({ left: 10, top: 20, right: 110, bottom: 60, width: 100, height: 40 }),
+            closest: () => null,
+            disabled: false,
+            readOnly: false,
+          }],
+        },
+        MutationObserver: class {
+          observe() {}
+          disconnect() {}
+        },
+        requestAnimationFrame: fn => setImmediate(fn),
+        setTimeout,
+        clearTimeout,
+      });
+      return vm.runInContext(code, ctx);
+    },
+  };
+  const pending = afterDesktopContentPaint(restored, 500);
+  await new Promise(r => setTimeout(r, 25));
+  hidden = false;
+  settling = false;
+  visibilityHandler?.();
+  assert.equal(await pending, true);
+  assert.equal(visibilityHandler, null, 'visibilitychange listener must be cleaned up');
+});

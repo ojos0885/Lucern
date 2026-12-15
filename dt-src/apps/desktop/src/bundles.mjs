@@ -83,6 +83,26 @@ export function quarantinedId(transaction) {
     ? transaction.candidate?.runtimeId : null;
 }
 
+/**
+ * Whether a recorded rollback quarantine should block a pre-expanded builtIn
+ * runtime shipped inside an installed desktop shell.
+ *
+ * A legacy upgrade.json (no shellVersion), a failure recorded under an older
+ * shell, or a failure from a staged hot-switch must never veto a newly
+ * installed Setup.exe builtIn runtime. Crash-loop protection still applies
+ * when the same shellVersion's own builtIn runtime failed.
+ */
+export function isBuiltInQuarantined(builtIn, transaction, shellVersion) {
+  const failedCandidateId = quarantinedId(transaction);
+  if (!builtIn || !failedCandidateId || failedCandidateId !== builtIn.runtimeId) return false;
+  if (transaction?.candidateSource === 'staged') return false;
+  if (shellVersion) {
+    if (!transaction?.shellVersion || !versionParts(transaction.shellVersion)) return false;
+    if (versionAbove(shellVersion, transaction.shellVersion)) return false;
+  }
+  return true;
+}
+
 async function optionalJSON(file) {
   try { return JSON.parse(await readFile(file, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
@@ -306,7 +326,11 @@ export function resolveBootSelection({ builtIn, saved, staged, transaction, publ
   // Determine the base runtime before considering staged updates.
   let base = null;
   if (builtIn) {
-    const builtInFailed = Boolean(failedCandidateId && failedCandidateId === builtIn.runtimeId);
+    const builtInFailed = isBuiltInQuarantined(builtIn, transaction, shellVersion);
+    const builtInPreferred = Boolean(
+      validSaved && builtIn.runtimeId !== validSaved.runtimeId &&
+      versionParts(builtIn.coreVersion) && !versionAbove(validSaved.coreVersion, builtIn.coreVersion),
+    );
     if (!validSaved || validSaved.runtimeId === builtIn.runtimeId) {
       base = {
         source: 'builtIn',
@@ -314,8 +338,8 @@ export function resolveBootSelection({ builtIn, saved, staged, transaction, publ
         previous: null,
         replaceUntrusted,
       };
-    } else if (newerRuntime(builtIn, validSaved) && !builtInFailed) {
-      // A newer Setup.exe installed a newer pre-expanded builtIn runtime on top of an older hot-switched saved runtime.
+    } else if (builtInPreferred && !builtInFailed) {
+      // A newer or repacked Setup.exe installed a builtIn runtime at or above the saved runtime version.
       base = {
         source: 'builtIn',
         manifest: builtIn,

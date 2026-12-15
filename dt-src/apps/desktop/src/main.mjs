@@ -962,7 +962,14 @@ async function boot(confirmedManifest) {
         await requireIdle(active);
         identity = snapshotIdentity(await backupForUpgrade(active));
       }
-      transaction = { phase: 'testing', previous: rollbackManifest, candidate: active.manifest, ...identity };
+      transaction = {
+        phase: 'testing',
+        previous: rollbackManifest,
+        candidate: active.manifest,
+        candidateSource: selection.source,
+        shellVersion: app.getVersion(),
+        ...identity,
+      };
       await writeJSON(transactionFile, transaction);
     }
     if (quitting) return;
@@ -992,7 +999,9 @@ async function boot(confirmedManifest) {
     publish();
     watchInterface();
     await refreshInterface();
-    const expected = selection.source === 'staged' ? selection.manifest.runtimeId : confirmedManifest?.runtimeId;
+    const expected = (selection.source === 'staged' || (selection.source === 'builtIn' && Boolean(transaction)))
+      ? selection.manifest.runtimeId
+      : confirmedManifest?.runtimeId;
     const outcome = bootOutcome(previousTransaction, expected, active.manifest.runtimeId);
     if (transaction) Object.assign(transaction, outcome);
     await commitRuntime(ready, active, transaction, saveActive);

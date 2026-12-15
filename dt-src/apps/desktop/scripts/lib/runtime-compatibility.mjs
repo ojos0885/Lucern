@@ -1,10 +1,11 @@
 import { sign } from 'node:crypto';
 import { canonicalManifest, versionAbove, versionParts, verifyManifest } from '../../src/bundles.mjs';
 
-// 1.1.1 fixes the WebContentsView.setVisible(false) first-paint deadlock during
-// in-process runtime hot-switch updates, rollbacks, and retries; older shells
-// must upgrade through the native installer first. Older checkouts remain buildable.
-export const MIN_SHELL_VERSION = '1.1.1';
+// 1.2.8 fixes hidden/minimized-window false first-paint rollbacks during
+// hot-switch, prevents stale hot-switch quarantines from vetoing Setup.exe
+// builtIn runtimes, adds native right-click paste menus, and isolates the
+// bundled Python environment. Older shells must upgrade via the native installer.
+export const MIN_SHELL_VERSION = '1.2.8';
 
 export function requiredShell(coreVersion) {
   const version = versionParts(coreVersion);
