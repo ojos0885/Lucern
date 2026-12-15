@@ -33,12 +33,20 @@ export interface ChronoCausalLaneViewProps {
 }
 
 const NON_DATE_PREFIX_RE =
-  /(?:第|p\.|pp\.|no\.|sec\.|art\.|§|\$|¥|£|€|#|http|https|tcp|udp|rfc|ieee|iso|sha-?|aes-?|utf-?|ip|port|端口|编号|代码|cpi|gdp|bmi)\s*$/i;
-const NON_DATE_UNIT_RE =
-  /^\s*(?:kJ|J|kcal|cal|mg|kg|g|μg|ug|mL|L|nm|μm|um|mm|cm|km|m(?!\w)|Hz|kHz|MHz|GHz|Pa|hPa|kPa|MPa|atm|bar|K(?!\w)|℃|°C|°F|V(?!\w)|mV|kV|A(?!\w)|mA|Ω|kΩ|W(?!\w)|kW|MW|ms|μs|ns|s(?!\w)|min|hr|KB|MB|GB|TB|px|pt|em|%|‰|mmHg|mol|mmol|bp|kb|Mb|Da|kDa|条|款|项|章|节|页|元|美元|万|亿|人|次|个|位|bits?|bytes?|fps|rpm|dpi|dB|年前|年后|年来|年内|年间|余年|多年)(?![A-Za-z0-9])/i;
+  /(?:第|端口|编号|代码|持续|长达|历经|距今|共约?|约计?|§|\$|¥|£|€|#|[x×])\s*$|\b(?:p|pp|no|sec|art|article|section|clause|rule|chapter|fig|figure|table|case|http|https|tcp|udp|rfc|ieee|iso|rsa|sha|aes|utf|ip|port|cpi|gdp|bmi|ver|version|model)\.?[-\s]*$/i;
+const DURATION_YEAR_PREFIX_RE = /(?:第|持续|长达|历经|距今|共约?)\s*$/;
+// Case-sensitive single-letter SI/byte units so lowercase English articles like "In 1945 a charter" never match Amperes ("A").
+const NON_DATE_UNIT_CS_RE =
+  /^\s*(?:[KJNVAWLGBmgsTCHF]|℃|°C|°F|°|Ω)(?![A-Za-z0-9])/;
+const NON_DATE_UNIT_CI_RE =
+  /^(?:\s*(?:kJ|MJ|kcal|cal|mg|kg|μg|ug|mL|μL|nm|μm|um|mm|cm|dm|km|Hz|kHz|MHz|GHz|Pa|hPa|kPa|MPa|GPa|atm|bar|mmHg|mV|kV|mA|μA|kΩ|MΩ|kW|MW|ms|μs|ns|min|hr|KB|MB|GB|TB|px|pt|em|%|‰|mol|mmol|bp|kb|Mb|Gb|Da|kDa|eV|keV|MeV|GeV|rad|sr|deg|USD|EUR|GBP|CNY|RMB|JPY|条|款|项|章|节|页|元|美元|万|亿|人|次|个|位|bits?|bytes?|fps|rpm|dpi|dB|年前|年后|年来|年内|年间|余年|多年)(?![A-Za-z0-9])|-bits?\b|-bytes?\b|[pP](?![A-Za-z0-9])|[x×]\d)/i;
+
+function hasNonDateUnitSuffix(suffix: string): boolean {
+  return NON_DATE_UNIT_CS_RE.test(suffix) || NON_DATE_UNIT_CI_RE.test(suffix);
+}
 
 const CHRONO_DATE_TOKEN_RE =
-  /(?:公元前|前)\s*(\d{1,4})\s*年?(?![前后内间余多])|公元\s*(\d{1,4})\s*年?(?![前后内间余多])|(?:(?<![A-Za-z])(?:A\.?D\.?|C\.?E\.?)\s*(\d{1,4})(?!\d))|(?<!\d)(\d{1,4})\s*(?:[-–—~～]\s*(\d{1,4})\s*)?(B\.?C\.?E?\.?|C\.?E\.?|A\.?D\.?)(?![A-Za-z])|(?<!\d)(\d{3,4})\s*年(?![前后内间余多])|(?<!\d)(1\d{3}|20\d{2}|2100)(?!\d)/gi;
+  /(?:公元前|前)\s*(\d{1,4})\s*年?\s*[-–—~～至到]\s*(?!公元\s*\d)(?:公元前|前)?\s*(\d{1,4})\s*年?(?![前后内间余多])|(?:公元前|前)\s*(\d{1,4})\s*年?(?![前后内间余多])|公元\s*(\d{1,4})\s*年?(?![前后内间余多])|(?:(?<![A-Za-z])(?:A\.?D\.?|C\.?E\.?)\s*(\d{1,4})(?!\d))|(?<!\d)(\d{1,4})\s*(?:[-–—~～]\s*(\d{1,4})\s*)?(B\.?C\.?E?\.?|C\.?E\.?|A\.?D\.?)(?![A-Za-z])|(?<!\d)(\d{3,4})\s*年(?![前后内间余多])|(?<!\d)(1\d{3}|20\d{2}|2100)(?!\d)/gi;
 
 export function extractChronoYears(text?: string, requireExplicitMarker = false): number[] {
   if (!text) return [];
@@ -49,57 +57,67 @@ export function extractChronoYears(text?: string, requireExplicitMarker = false)
   while ((match = CHRONO_DATE_TOKEN_RE.exec(normalized)) !== null) {
     const start = match.index;
     const end = start + match[0].length;
-    const prefix = normalized.slice(Math.max(0, start - 16), start);
+    const prefix = normalized.slice(Math.max(0, start - 20), start);
     const suffix = normalized.slice(end, Math.min(normalized.length, end + 16));
 
-    // Group 1: 公元前/前 X 年
-    if (match[1]) {
+    // Group 1 & 2: Chinese BCE range, e.g. "公元前221—206年", "前221–前206年"
+    if (match[1] && match[2]) {
+      if (!match[0].startsWith("公元前") && !match[0].includes("年")) continue;
+      if (hasNonDateUnitSuffix(suffix)) continue;
+      const v1 = Number(match[1]);
+      const v2 = Number(match[2]);
+      if (v1 >= 1 && v1 <= 9999) out.push(-v1);
+      if (v2 >= 1 && v2 <= 9999) out.push(-v2);
+      continue;
+    }
+    // Group 3: 公元前/前 X 年
+    if (match[3]) {
       // Bare "前X" without "公元前" must end with "年" to avoid matching prose like "前100名"
       if (!match[0].startsWith("公元前") && !match[0].endsWith("年")) continue;
-      if (NON_DATE_UNIT_RE.test(suffix)) continue;
-      const val = Number(match[1]);
+      if (hasNonDateUnitSuffix(suffix)) continue;
+      const val = Number(match[3]);
       if (val >= 1 && val <= 9999) out.push(-val);
       continue;
     }
-    // Group 2: 公元 X 年
-    if (match[2]) {
-      if (NON_DATE_UNIT_RE.test(suffix)) continue;
-      const val = Number(match[2]);
+    // Group 4: 公元 X 年
+    if (match[4]) {
+      if (hasNonDateUnitSuffix(suffix)) continue;
+      const val = Number(match[4]);
       if (val >= 1 && val <= 2100) out.push(val);
       continue;
     }
-    // Group 3: AD 476 / CE 476
-    if (match[3]) {
-      const val = Number(match[3]);
+    // Group 5: AD 476 / CE 476
+    if (match[5]) {
+      const val = Number(match[5]);
       if (val >= 1 && val <= 2100) out.push(val);
       continue;
     }
-    // Group 4 (+ optional Group 5) + Group 6: "221 BCE", "221-206 BCE", "476 CE", "49 BC"
-    if (match[4] && match[6]) {
-      const isBce = /^b/i.test(match[6]);
-      const v1 = Number(match[4]);
+    // Group 6 (+ optional Group 7) + Group 8: "221 BCE", "221-206 BCE", "476 CE", "49 BC"
+    if (match[6] && match[8]) {
+      const isBce = /^b/i.test(match[8]);
+      const v1 = Number(match[6]);
       if (v1 >= 1 && (isBce ? v1 <= 9999 : v1 <= 2100)) {
         out.push(isBce ? -v1 : v1);
       }
-      if (match[5]) {
-        const v2 = Number(match[5]);
+      if (match[7]) {
+        const v2 = Number(match[7]);
         if (v2 >= 1 && (isBce ? v2 <= 9999 : v2 <= 2100)) {
           out.push(isBce ? -v2 : v2);
         }
       }
       continue;
     }
-    // Group 7: "1865年" / "476年" (not preceded by 第 or followed by duration like 年前/年间)
-    if (match[7]) {
-      if (/第\s*$/.test(prefix) || NON_DATE_UNIT_RE.test(suffix)) continue;
-      const val = Number(match[7]);
+    // Group 9: "1865年" / "476年" (not preceded by 第/持续/长达 or followed by duration like 年前/年间)
+    if (match[9]) {
+      if (DURATION_YEAR_PREFIX_RE.test(prefix) || hasNonDateUnitSuffix(suffix)) continue;
+      const val = Number(match[9]);
       if (val >= 1 && val <= 2100) out.push(val);
       continue;
     }
-    // Group 8: bare 4-digit calendar year 1000..2100 (e.g. "1687", "1687–1905")
-    if (match[8] && !requireExplicitMarker) {
-      if (NON_DATE_PREFIX_RE.test(prefix) || NON_DATE_UNIT_RE.test(suffix)) continue;
-      const val = Number(match[8]);
+    // Group 10: bare 4-digit calendar year 1000..2100 (e.g. "1687", "1687–1905")
+    if (match[10] && !requireExplicitMarker) {
+      if (NON_DATE_PREFIX_RE.test(prefix) || hasNonDateUnitSuffix(suffix)) continue;
+      const val = Number(match[10]);
       if (val >= 1000 && val <= 2100) out.push(val);
     }
   }
@@ -264,7 +282,7 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
       <div className="ks-chrono-scroll">
         <div
           className="ks-chrono-scroll-inner"
-          style={!ctx.isPrintMode && axis.count >= 7 ? { minWidth: `${axis.count * 168}px` } : undefined}
+          style={!ctx.isPrintMode && axis.count >= 5 ? { minWidth: `${axis.count * 168}px` } : undefined}
         >
       {(axis.ticks.length >= 2 || axis.uneven) && (
         <div className="ks-chrono-axis-bar">
@@ -313,7 +331,9 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                 {lane.timeMarker ? (
                   <span className="ks-lane-time-marker">
                     <Clock size={10} aria-hidden="true" />
-                    <span>{lane.timeMarker}</span>
+                    <span>
+                      <InlineMathFormula text={lane.timeMarker} />
+                    </span>
                   </span>
                 ) : null}
               </header>

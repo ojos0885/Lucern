@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { GitFork } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FigurePickerPopover } from "./FigurePickerPopover";
-import { InlineMathFormula } from "./InlineMathFormula";
+import { InlineMathFormula, stripOuterMathDelimiters } from "./InlineMathFormula";
 import { FigureCropRenderer } from "./Schematics";
 import {
   ClozeTarget,
@@ -138,7 +138,7 @@ function DecisionNodeBlock({
   const condLines = node.conditionBadge?.lines?.length
     ? node.conditionBadge.lines
     : node.conditionBadge?.latex
-      ? [`$${node.conditionBadge.latex}$`]
+      ? [`$${stripOuterMathDelimiters(node.conditionBadge.latex)}$`]
       : [];
 
   return (

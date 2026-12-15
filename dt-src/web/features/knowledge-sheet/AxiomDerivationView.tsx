@@ -388,11 +388,18 @@ export function AxiomDerivationView({ page, ctx }: AxiomDerivationViewProps) {
 
   const positions = ["up_2", "up_1", "center", "down_1", "down_2"] as const;
   const sorted = [...page.nodes].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  const hasSlotContent = (slots?: SheetNode["slots"]) =>
+    Boolean(
+      slots &&
+        Object.values(slots).some(
+          (items) => Array.isArray(items) && items.length > 0,
+        ),
+    );
   const isBareContainer = (node: SheetNode) =>
     (node.tier === "root" || node.tier === "pillar") &&
     !node.axisPosition &&
     !node.formulas?.length &&
-    !node.slots &&
+    !hasSlotContent(node.slots) &&
     !node.redline &&
     !node.microExample;
   const containerNodes = sorted.filter(isBareContainer);

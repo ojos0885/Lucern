@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import KnowledgeSheetWorkbench from "@/features/knowledge-sheet/KnowledgeSheetWorkbench";
+import { InlineMathFormula } from "@/features/knowledge-sheet/InlineMathFormula";
 import {
   extractChronoYears,
   formatChronoYear,
@@ -84,6 +85,8 @@ function buildAllSubjectStressDeck(): KnowledgeSheetDeck {
         },
         nodes: [
           { id: "ax_root", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "微积分基本定理" },
+          // Bare container pillar with empty `slots: {}` must never force fallback to BraceTaxonomyView!
+          { id: "ax_pillar_empty", parentId: "ax_root", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "微积分双向推导", slots: {} },
           {
             id: "ax_up1",
             parentId: "ax_root",
@@ -162,7 +165,7 @@ function buildAllSubjectStressDeck(): KnowledgeSheetDeck {
           { id: "sp_nh3", parentId: "pw_root", orderIndex: 8, tier: "species", zoomLevel: "L3", title: "哈伯合成氨平衡", formulas: [{ id: "f_haber", latex: "\\ce{N2(g) + 3H2(g) <=> 2NH3(g)},\\ \\Delta H^\\circ = \\pu{-92.4 kJ/mol}", isCoreLaw: false }] },
         ],
         edges: [
-          { id: "e_fe_fe2", source: "sp_fe", target: "sp_fe2", kind: "transforms", conditionLabel: "稀酸 $\\ce{H+}$", clozeable: true },
+          { id: "e_fe_fe2", source: "sp_fe", target: "sp_fe2", kind: "transforms", conditionLabel: "非氧化性稀酸 $\\ce{H+}$", clozeable: true },
           // Intentionally test frontend defensive guard: even if legacy data had bidirectional=true on Cl2,
           // explicit opposite edge e_fe3_fe2 MUST suppress marker-start so Cl2 NEVER draws a double arrow!
           { id: "e_fe2_fe3_cl2", source: "sp_fe2", target: "sp_fe3", kind: "transforms", conditionLabel: "$\\ce{Cl2}$ 氧化", bidirectional: true },
@@ -176,7 +179,7 @@ function buildAllSubjectStressDeck(): KnowledgeSheetDeck {
           { id: "e_oh3_ox", source: "sp_oh3", target: "sp_oxide", kind: "transforms", conditionLabel: "受热分解 $\\Delta$" },
           { id: "e_ox_fe", source: "sp_oxide", target: "sp_fe", kind: "cross_link", conditionLabel: "$\\ce{CO}$ 高温还原" },
           // Self-loop stress test (dynamic equilibrium)
-          { id: "e_nh3_self", source: "sp_nh3", target: "sp_nh3", kind: "cross_link", conditionLabel: "动态平衡 $v_正 = v_逆$" },
+          { id: "e_nh3_self", source: "sp_nh3", target: "sp_nh3", kind: "cross_link", conditionLabel: "动态平衡 $v_{\\text{正}} = v_{\\text{逆}}$" },
         ],
       },
 
@@ -210,7 +213,7 @@ function buildAllSubjectStressDeck(): KnowledgeSheetDeck {
                 { key: "redline", label: "易错红线", isClozeTarget: true, isRedlineColumn: true },
               ],
               rows: [
-                { rowId: "r1", nodeId: "cm_qsort", itemLabel: "快速排序", zoomLevel: "L1", cells: { avg: "$O(n\\log n)$", best: "$O(n\\log n)$", worst: "$O(n^2)$", space: "$O(\\log n)$ 栈", stable: "不稳定", scene: "内存原地排序、L-1 cache 友好", redline: "有序输入选首元素作枢轴退化至 $O(n^2)$" }, cellTones: { worst: "high", stable: "low" } },
+                { rowId: "r1", nodeId: "cm_qsort", itemLabel: "快速排序", zoomLevel: "L1", cells: { avg: "$O(n\\log n)$", best: "$O(n\\log n)$", worst: "$O(n^2)$", space: "$O(\\log n)$ 栈（最坏 $O(n)$）", stable: "不稳定", scene: "内存原地排序、L-1 cache 友好", redline: "有序输入选首元素作枢轴退化至 $O(n^2)$" }, cellTones: { worst: "high", stable: "low" } },
                 { rowId: "r2", nodeId: "cm_msort", itemLabel: "归并排序", zoomLevel: "L1", cells: { avg: "$O(n\\log n)$", best: "$O(n\\log n)$", worst: "$O(n\\log n)$", space: "$O(n)$", stable: "稳定", scene: "链表排序与外部磁盘归并", redline: "需额外 $O(n)$ 辅助数组" }, cellTones: { stable: "neutral" } },
                 { rowId: "r3", itemLabel: "堆排序 Heapsort", zoomLevel: "L1", cells: { avg: "$O(n\\log n)$", best: "$O(n\\log n)$", worst: "$O(n\\log n)$", space: "$O(1)$", stable: "不稳定", scene: "Top-K 流式优先队列", redline: "建堆为 $O(n)$ 而非 $O(n\\log n)$" } },
                 { rowId: "r4", itemLabel: "Timsort", zoomLevel: "L2", cells: { avg: "$O(n\\log n)$", best: "$O(n)$", worst: "$O(n\\log n)$", space: "$O(n)$", stable: "稳定", scene: "Python / Java 对象排序默认引擎", redline: "依赖自然有序片段（runs）" } },
@@ -243,7 +246,7 @@ function buildAllSubjectStressDeck(): KnowledgeSheetDeck {
           { id: "d_pe", parentId: "d_ddimer", orderIndex: 6, tier: "concept", zoomLevel: "L2", title: "肺栓塞高危 → 肺动脉 CTA" },
           { id: "d_ad", parentId: "d_ddimer", orderIndex: 7, tier: "concept", zoomLevel: "L2", title: "撕裂样胸背痛 / 压差 > 20 mmHg → 主动脉 CTA" },
           { id: "d_low", parentId: "d_ddimer", orderIndex: 8, tier: "concept", zoomLevel: "L2", title: "低危胸壁/消化道病因门诊随访" },
-          { id: "d_law_entry", parentId: "dr_root", orderIndex: 9, tier: "decision", zoomLevel: "L1", title: "《民法典》第590条：不可抗力是否免责？", conditionBadge: { lines: ["发生于按期履行期间 vs 迟延履行后"] } },
+          { id: "d_law_entry", parentId: "dr_root", orderIndex: 9, tier: "decision", zoomLevel: "L1", title: "《民法典》第590条：不可抗力是否发生于迟延履行后？", conditionBadge: { lines: ["比较发生时间：按期履行期间 vs 迟延履行后"] } },
           { id: "d_law_no", parentId: "d_law_entry", orderIndex: 10, tier: "concept", zoomLevel: "L1", title: "迟延履行后发生：不免除违约责任", slots: { features: ["依据《民法典》第577条、第584条与第590条第2款"] } },
           { id: "d_law_yes", parentId: "d_law_entry", orderIndex: 11, tier: "concept", zoomLevel: "L1", title: "按期履行中发生且及时通知：部分或全部免责" },
         ],
@@ -255,8 +258,8 @@ function buildAllSubjectStressDeck(): KnowledgeSheetDeck {
           { id: "ed5", source: "d_ddimer", target: "d_pe", kind: "decision_branch", conditionLabel: "Wells 高分 / D-dimer 升" },
           { id: "ed6", source: "d_ddimer", target: "d_ad", kind: "decision_branch", conditionLabel: "撕裂痛 + 双臂压差" },
           { id: "ed7", source: "d_ddimer", target: "d_low", kind: "decision_no", conditionLabel: "低危可复现压痛" },
-          { id: "ed_l1", source: "d_law_entry", target: "d_law_no", kind: "decision_yes", conditionLabel: "迟延履行后发生" },
-          { id: "ed_l2", source: "d_law_entry", target: "d_law_yes", kind: "decision_no", conditionLabel: "未迟延且已通知" },
+          { id: "ed_l1", source: "d_law_entry", target: "d_law_no", kind: "decision_yes", conditionLabel: "是（迟延履行后发生）" },
+          { id: "ed_l2", source: "d_law_entry", target: "d_law_yes", kind: "decision_no", conditionLabel: "否（未迟延且已通知）" },
         ],
       },
 
@@ -400,9 +403,11 @@ describe("Knowledge Sheet Cross-Subject Stress & Scientific Accuracy", () => {
   });
 
   it("extracts BCE/CE historical dates accurately while rejecting cross-subject non-date numbers", () => {
-    // Valid BCE / CE dates
+    // Valid BCE / CE dates & Chinese BCE ranges
     expect(extractChronoYears("公元前221年 秦统一六国")).toEqual([-221]);
-    expect(extractChronoYears("前221年–前206年")).toEqual([-221, -206]);
+    expect(extractChronoYears("公元前221—206年 秦朝")).toEqual([-221, -206]);
+    expect(extractChronoYears("前221–前206年")).toEqual([-221, -206]);
+    expect(extractChronoYears("公元前202—公元8年 西汉")).toEqual([-202, 8]);
     expect(extractChronoYears("49 BCE Crossing the Rubicon")).toEqual([-49]);
     expect(extractChronoYears("221–206 BCE")).toEqual([-221, -206]);
     expect(extractChronoYears("476 CE Fall of Rome")).toEqual([476]);
@@ -410,15 +415,19 @@ describe("Knowledge Sheet Cross-Subject Stress & Scientific Accuracy", () => {
     expect(extractChronoYears("公元25年 东汉建立")).toEqual([25]);
     expect(extractChronoYears("１８６５年")).toEqual([1865]);
     expect(extractChronoYears("1687–1905")).toEqual([1687, 1905]);
+    // Real English historical titles/prose must NEVER be rejected by `ip`/`port` substrings or lowercase article `a`
+    expect(extractChronoYears("Dictatorship 1933 crisis")).toEqual([1933]);
+    expect(extractChronoYears("Report 1945 & In 1945 a new charter began")).toEqual([1945, 1945]);
 
     // Cross-subject non-date numbers MUST NEVER be misread as historical years
     expect(extractChronoYears("《民法典》第577条与第1079条")).toEqual([]);
-    expect(extractChronoYears("Physics: 273 K, 500 nm, 1013 hPa, 3000 K")).toEqual([]);
+    expect(extractChronoYears("Law: Article 1079, Section 1983, Clause 1001, Rule 1042")).toEqual([]);
+    expect(extractChronoYears("Physics: 273 K, 500 nm, 1013 hPa, 3000 K, 1000 eV, 1200 A")).toEqual([]);
     expect(extractChronoYears("Chemistry: 450 ℃, 200 atm, 1000 mL")).toEqual([]);
     expect(extractChronoYears("Biology/Med: 305 kJ, 500 mg, 1200 kcal, 2000 bp")).toEqual([]);
-    expect(extractChronoYears("CS: HTTP 404, TCP 1024, SHA-256, RFC 1918, port 8080")).toEqual([]);
-    expect(extractChronoYears("Economics: CPI 125, $1500, ¥2000, 1500元")).toEqual([]);
-    expect(extractChronoYears("长达300年间、200年前、1000余年、前100名")).toEqual([]);
+    expect(extractChronoYears("CS: HTTP 404, TCP 1024, SHA-256, RSA-2048, RFC 1918, port 8080, 1920x1080, 1080p, 1024-bit")).toEqual([]);
+    expect(extractChronoYears("Economics: CPI 125, $1500, ¥2000, 1500元, 1500 USD, 1200 CNY")).toEqual([]);
+    expect(extractChronoYears("长达300年间、200年前、1000余年、持续1000年、前100名")).toEqual([]);
 
     // BCE -> CE interval math has no year 0 (-1 to +1 is 1 year; +1 to +2 is 1 year -> equal intervals!)
     const mk = (id: string, subtitle: string): SheetNode => ({
@@ -615,5 +624,32 @@ describe("Knowledge Sheet Cross-Subject Stress & Scientific Accuracy", () => {
         expect(overlaps, `Nodes ${a.id} and ${b.id} overlap`).toBe(false);
       }
     }
+  });
+
+  it("renders scientific SI-unit and numeric-variable inline math without raw '$' leaks while preserving compact currency", () => {
+    const { container } = render(
+      <div>
+        <div data-testid="sci-units">
+          <InlineMathFormula text="波长 $500 nm$ 光子能量 $2.48 eV$，温度 $25 ℃$，压强 $200 atm$，焓变 $100 kJ$，系数 $2 x$ 与 $3 y$。" />
+        </div>
+        <div data-testid="econ-currency">
+          <InlineMathFormula text="价格区间 $10-$20，需求弹性 $E_d = -1.5$；价格从$15/hr涨到$20/hr，油价$80/桶，预算($10,$20)。" />
+        </div>
+      </div>,
+    );
+
+    expect(container.querySelectorAll(".katex-error").length).toBe(0);
+
+    const sciEl = screen.getByTestId("sci-units");
+    expect(sciEl.querySelectorAll(".katex").length).toBe(7);
+    expect(sciEl.textContent).not.toContain("$");
+
+    const econEl = screen.getByTestId("econ-currency");
+    expect(econEl.querySelectorAll(".katex").length).toBe(1);
+    expect(econEl.textContent).toContain("$10-$20");
+    expect(econEl.textContent).toContain("$15/hr");
+    expect(econEl.textContent).toContain("$20/hr");
+    expect(econEl.textContent).toContain("$80/桶");
+    expect(econEl.textContent).toContain("($10,$20)");
   });
 });

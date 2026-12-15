@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BraceSlot } from "./ElasticBrace";
 import { FigurePickerPopover } from "./FigurePickerPopover";
-import { InlineMathFormula } from "./InlineMathFormula";
+import { InlineMathFormula, stripOuterMathDelimiters } from "./InlineMathFormula";
 import { FigureCropRenderer } from "./Schematics";
 import {
   ClozeTarget,
@@ -211,7 +211,7 @@ function ConceptBranch({
   const condLines = concept.conditionBadge?.lines?.length
     ? concept.conditionBadge.lines
     : concept.conditionBadge?.latex
-      ? [`$${concept.conditionBadge.latex}$`]
+      ? [`$${stripOuterMathDelimiters(concept.conditionBadge.latex)}$`]
       : [];
   const jumpTarget = resolveOverviewJumpTarget(concept, ctx.knownPageIds);
 

@@ -3403,6 +3403,7 @@
   font-size: 12.8px;
   font-weight: 700;
   color: var(--ks-ink);
+  overflow-wrap: anywhere;
 }
 
 .ks-milestone-meta {

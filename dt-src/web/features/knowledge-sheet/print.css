@@ -283,7 +283,7 @@ body.ks-print-body {
   font-size: 12px;
   color: rgb(85 85 85);
   font-variant-numeric: tabular-nums;
-  width: var(--ks-design-width, 1330px);
+  width: 100%;
 }
 
 /* Isolate root layout sibling overlays on print route */
@@ -330,20 +330,16 @@ body.ks-print-body [data-ks-print-root] ~ * {
   }
 
   .ks-pathway-scroll,
+  .ks-matrix-scroll,
+  .ks-chrono-scroll,
+  .ks-decision-forest,
+  .ks-formula-flow,
+  .ks-core-law,
   .ks-lanes-container {
     overflow: visible !important;
   }
 
-  /* Allow full vertical scrolling on the dedicated screen print-preview route */
-html:has(body.ks-print-body),
-body.ks-print-body {
-  height: auto !important;
-  min-height: 100vh;
-  overflow-y: auto !important;
-  overflow-x: hidden;
-}
-
-.ks-print-route {
+  .ks-print-route {
     background: white !important;
     min-height: 0 !important;
   }

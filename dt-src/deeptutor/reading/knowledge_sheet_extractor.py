@@ -114,6 +114,7 @@ _CTRL_RECOVERY_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
         ),
         r"\\\\b\1",
     ),
+    (re.compile(r"\x08(m)(?=\s*\{)"), r"\\\\b\1"),
     (
         re.compile(
             r"\x0d(ho|ight|ightarrow|ightleftharpoons|angle|brace|ceil|floor|m|oman|ef|enewcommand|ule|aisebox)(?![A-Za-z])"
@@ -398,31 +399,54 @@ def classify_outline_entries(
 
 
 _UNIT_QUANTITY_RE = re.compile(
-    r"^-?\d+(?:\.\d+)?\s+(?:cm|mm|km|m|kg|g|mg|s|ms|h|min|K|N|J|W|V|A|Pa|kPa|Hz|mol|L|mL|bp|Ω)$",
+    r"^-?\d+(?:\.\d+)?\s+(?:"
+    r"nm|μm|um|mm|cm|dm|km|m|kg|g|mg|μg|ug|s|ms|μs|us|ns|h|hr|min|"
+    r"K|℃|°C|°F|°|N|J|kJ|MJ|cal|kcal|W|kW|MW|V|mV|kV|A|mA|μA|"
+    r"Pa|hPa|kPa|MPa|GPa|atm|bar|mmHg|Hz|kHz|MHz|GHz|mol|mmol|L|mL|μL|"
+    r"eV|keV|MeV|GeV|Ω|kΩ|MΩ|bp|kb|Mb|Gb|Da|kDa|dB|rpm|rad|sr|"
+    r"T|Wb|H|F|C|S|B|KB|MB|GB|TB|ATP"
+    r")$",
+)
+_UNIT_QUANTITY_CI_RE = re.compile(
+    r"^-?\d+(?:\.\d+)?\s+(?:cm|mm|km|kg|mg|ms|min|hr|kPa|MPa|GPa|hPa|Hz|kHz|MHz|GHz|mol|mmol|mL|bp|nm|um|μm|eV|keV|MeV|GeV|kJ|kcal|cal|atm|bar|mmHg|kWh|rpm|dB|rad)$",
     re.IGNORECASE,
 )
 _CURRENCY_PREFIX_NUM_RE = re.compile(
-    r"^\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:[万亿千百]|美元|美金|元|[kKmMbBtT](?![A-Za-z]))|/(?:hr|hour|mo|month|yr|year|day|unit|ton|barrel|share|股|小时|月|年|吨))?(?=\s|[.,;:!?\)\]]|[，。、；：！？）】]|$)"
+    r"^\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:[万亿千百]|美元|美金|元|[kKmMbBtT](?![A-Za-z]))|/(?:[A-Za-z]{1,6}|[\u4e00-\u9fff]{1,2}))?(?=\s|[.,;:!?\)\]\-–—~～]|[，。、；：！？）】\u4e00-\u9fff]|$)"
+)
+_STANDALONE_CURRENCY_MATH_CONT_RE = re.compile(
+    r"^\d+(?:\.\d+)?(?:\s*(?:[+\-*=<>^_]|\\[A-Za-z]+)|\s+/\s*\S|/\s*[\d(\\-])"
 )
 
 
-def _looks_like_currency_span(inner: str) -> bool:
-    """Mirror frontend InlineMathText currency guard so '$10,000 to $15,000' is never parsed as math."""
+def _looks_like_currency_span(inner: str, next_ch: str = "") -> bool:
+    """Distinguish currency prose ('$10-$20', '$15/hr涨到$20/hr', '$10,000 to $15,000') from numeric math."""
     trimmed = inner.strip()
     if not trimmed or not trimmed[0].isdigit():
         return False
-    if _UNIT_QUANTITY_RE.match(trimmed):
+    # Real LaTeX commands or scripts (`$2 \pi$`, `$10^{-3}$`, `$2 x_1$`) are always math
+    if re.search(r"[\\^_{}]", trimmed):
+        return False
+    # Scientific quantities (`$500 nm$`, `$2.48 eV$`, `$25 ℃$`, `$200 atm$`, `$100 kJ$`) are math
+    if not next_ch.isdigit() and (_UNIT_QUANTITY_RE.match(trimmed) or _UNIT_QUANTITY_CI_RE.match(trimmed)):
         return False
     if re.match(r"^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+$", trimmed):
         return False
     if re.match(r"^\d+(?:\.\d+)?\s*%$", trimmed):
         return False
-    if re.search(r"[\\^_{}=<>|\[\]±×÷·+\-*/]", trimmed):
-        if (
-            inner.endswith((" ", "\t"))
-            and not re.search(r"[\\^_{}]", trimmed)
-            and _CURRENCY_PREFIX_NUM_RE.match(trimmed)
+    # Explicit two-currency sequence `$<num>...$<num>` (e.g. `$10-$20`, `$10–$20`, `($10,$20)`, `$15/hr涨到$20/hr`, `$15/件，涨至 $20/件`)
+    if next_ch.isdigit():
+        if _CURRENCY_PREFIX_NUM_RE.match(trimmed) and (
+            not re.fullmatch(r"\d+(?:\.\d+)?", trimmed) or inner != trimmed
         ):
+            return True
+    # Single-letter implicit multiplication (`$2 x$`, `$3 y$`) is math, not currency
+    if re.fullmatch(r"\d+(?:\.\d+)?\s+[A-Za-z]", trimmed):
+        return False
+    if re.search(r"[\u4e00-\u9fff]", trimmed) and _CURRENCY_PREFIX_NUM_RE.match(trimmed):
+        return True
+    if re.search(r"[=<>|\[\]±×÷·+\-*/]", trimmed):
+        if inner.endswith((" ", "\t")) and _CURRENCY_PREFIX_NUM_RE.match(trimmed):
             return True
         return False
     return bool(re.search(r"\s|[\u4e00-\u9fff]", trimmed))
@@ -457,8 +481,8 @@ def _find_closing_inline_dollar(text: str, open_idx: int) -> int:
 def _find_math_spans(text: str) -> tuple[list[tuple[int, int]], int | None]:
     """Return closed ``$...$`` / ``$$...$$`` intervals ``[start, end)`` and any unclosed math offset.
 
-    Currency literals such as ``$15``, ``$15/hr``, or ``$10,000 to $15,000`` are ignored
-    rather than treated as LaTeX math spans or unclosed delimiters.
+    Currency literals such as ``$15``, ``$15/hr``, ``$80/桶``, ``$10-$20``, or
+    ``$10,000 to $15,000`` are ignored rather than treated as LaTeX math spans or unclosed delimiters.
     """
     spans: list[tuple[int, int]] = []
     n = len(text)
@@ -477,14 +501,16 @@ def _find_math_spans(text: str) -> tuple[list[tuple[int, int]], int | None]:
                 close_idx = _find_closing_inline_dollar(text, i)
                 if close_idx != -1:
                     inner = text[i + 1 : close_idx]
-                    if _looks_like_currency_span(inner):
+                    next_ch = text[close_idx + 1] if close_idx + 1 < n else ""
+                    if _looks_like_currency_span(inner, next_ch):
                         i += 1
                         continue
                     spans.append((i, close_idx + 1))
                     i = close_idx + 1
                     continue
-                # No closing '$' on this line: skip standalone currency amounts like "$15" or "$15/hr"
-                if _CURRENCY_PREFIX_NUM_RE.match(text[i + 1 :]):
+                # No closing '$' on this line: skip standalone currency amounts like "$15", "$15/hr", "$80/桶", "$0.15/kWh"
+                rem = text[i + 1 :]
+                if _CURRENCY_PREFIX_NUM_RE.match(rem) and not _STANDALONE_CURRENCY_MATH_CONT_RE.match(rem):
                     i += 1
                     continue
                 open_start = i
@@ -717,8 +743,18 @@ def _read_store_unit_text(store: ReadingStore, material_id: str, revision: int, 
 
 
 _SAFE_TYPE1_MASK_RE = re.compile(
-    r"(?<!\w)[¥£]\d+(?:,\d{3})*(?:\.\d+)?"
+    # Tight currency (¥100, £200, 人民币¥100万亿, 2024¥100, GDP¥100, Plan A ¥50)
+    r"[¥£]\d+(?:,\d{3})*(?:\.\d+)?"
+    # Spaced currency preceded by non-math context (价格 ¥ 100, 成本 £ 200), never `t ¥ 2`
+    r"|(?<![A-Za-z0-9)\]])(?<![A-Za-z0-9)\]]\s)[¥£]\s+\d+(?:,\d{3})*(?:\.\d+)?"
+    # Era tags (A D 476, B C 221)
     r"|(?<![A-Za-z])(?:A\s+D|B\s+C)\s+\d{1,4}(?!\d)"
+    # Unix dotfiles / filenames with slash (.git/, .env/, a.out/, config.d/)
+    r"|(?<![A-Za-z0-9])(?:[A-Za-z0-9_-]*\.[A-Za-z][A-Za-z0-9_-]{1,15})/+(?![A-Za-z0-9])"
+    # Bibliographic / page references (p. 12/, pp. 10-12/)
+    r"|(?<![A-Za-z])(?:p|pp|ch|sec|fig|vol|no)\.\s*\d+(?:\s*[-–]\s*\d+)?/"
+    # Spatial dimensions (2 D 3D)
+    r"|(?<![A-Za-z0-9])\d+\s+D\s+\d+[A-Za-z]\b"
 )
 
 
@@ -3687,6 +3723,165 @@ def compute_quote_match_score(quote: str, page_text: str) -> float:
     return round(max(best_seq, 0.9 * gram_cov), 4)
 
 
+_SYMPY_CLAUSE_SPLIT_RE = re.compile(r"(?:⇒|=>|→|\\Rightarrow|\\implies|[;；\n])")
+_SYMPY_BARE_IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+_SYMPY_NUM_LITERAL_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
+
+
+def _collect_micro_example_clauses(ex: Mapping[str, Any]) -> list[str]:
+    from deeptutor.reading.sheet_sympy_check import _split_top_level_commas
+
+    texts: list[str] = []
+    if ex.get("stem"):
+        texts.append(str(ex["stem"]))
+    for step in ex.get("solutionSteps") or ():
+        if step:
+            texts.append(str(step))
+    if ex.get("keyResultLatex"):
+        texts.append(str(ex["keyResultLatex"]))
+
+    clauses: list[str] = []
+    for text in texts:
+        cleaned = re.sub(r"\\[,;:! ]", " ", text).replace(r"\approx", "≈")
+        for raw_clause in _SYMPY_CLAUSE_SPLIT_RE.split(cleaned):
+            for sub in _split_top_level_commas(raw_clause):
+                s = sub.strip()
+                if s:
+                    clauses.append(s)
+    return clauses
+
+
+def _detect_reassigned_state_vars(clauses: Sequence[str]) -> set[str]:
+    """Detect variables reassigned across before/after states (Econ P=10->12, Phys v=0->20, Chem c=1->0.6, CS i=0, i=i+1)."""
+    from deeptutor.reading.sheet_sympy_check import (
+        _INEQUALITY_RE,
+        _strip_clause_prose,
+        normalize_latex_to_python_math,
+    )
+
+    numeric_vals: dict[str, set[str]] = {}
+    self_updates: set[str] = set()
+    for sub in clauses:
+        clause = _strip_clause_prose(sub)
+        if not clause or _INEQUALITY_RE.search(clause):
+            continue
+        parts = re.split(r"([=≈])", clause.replace("==", "="))
+        if len(parts) < 3:
+            continue
+        raw = parts[::2]
+        values = [normalize_latex_to_python_math(v) for v in raw]
+        if not all(values):
+            continue
+        lhs = values[0]
+        if not _SYMPY_BARE_IDENT_RE.fullmatch(lhs) or lhs == "pi":
+            continue
+        rhs_tail = values[-1]
+        if _SYMPY_NUM_LITERAL_RE.fullmatch(rhs_tail):
+            numeric_vals.setdefault(lhs, set()).add(str(float(rhs_tail)))
+        elif len(values) == 2 and re.search(rf"\b{re.escape(lhs)}\b", values[1]):
+            self_updates.add(lhs)
+
+    reassigned = {var for var, vals in numeric_vals.items() if len(vals) >= 2}
+    reassigned.update(var for var in self_updates if var in numeric_vals)
+    return reassigned
+
+
+def check_deck_sympy_safe(deck: dict[str, Any]) -> dict[str, Any]:
+    """Run ``check_deck_sympy`` while preventing cross-step state-variable reassignment false positives.
+
+    When a flagged ``microExample`` legitimately updates a state variable across steps
+    (e.g., Economics ``P = 10 -> P = 12``, Chemistry ``c = 1.0 -> c = 0.6``,
+    Physics ``v = 0 -> v = 20``, Medicine ``SBP = 160 -> SBP = 130``, CS ``i = 0, i = i + 1``),
+    each clause is re-verified independently so stale bindings never fabricate contradictions
+    while genuine arithmetic/algebraic errors in any step remain ``"flagged"``.
+    """
+    from deeptutor.reading.sheet_sympy_check import (
+        check_deck_sympy,
+        extract_equations_from_text,
+        run_sympy_batch,
+    )
+
+    summary = check_deck_sympy(deck)
+    flagged_ids = list(summary.get("sympyFlaggedIds") or [])
+    if not flagged_ids:
+        return summary
+
+    flagged_set = set(flagged_ids)
+    candidates: list[tuple[str, dict[str, Any], list[tuple[str, str]]]] = []
+    flat_pairs: list[tuple[str, str]] = []
+    pair_slices: list[tuple[int, int]] = []
+
+    for page in deck.get("pages") or []:
+        if not isinstance(page, dict):
+            continue
+        for node in page.get("nodes") or []:
+            if not isinstance(node, dict):
+                continue
+            nid = str(node.get("id") or "")
+            ex = node.get("microExample")
+            if not isinstance(ex, dict) or ex.get("sympyVerified") != "flagged":
+                continue
+            if nid and nid not in flagged_set:
+                continue
+            clauses = _collect_micro_example_clauses(ex)
+            reassigned_vars = _detect_reassigned_state_vars(clauses)
+            if not reassigned_vars:
+                continue
+            recheck_pairs: list[tuple[str, str]] = []
+            seen: set[tuple[str, str]] = set()
+            for cl in clauses:
+                for lhs, rhs in extract_equations_from_text(cl):
+                    rhs_clean = rhs.removeprefix("≈")
+                    if (
+                        lhs in reassigned_vars
+                        and re.search(rf"\b{re.escape(lhs)}\b", rhs_clean)
+                    ):
+                        # Imperative state update like `i = i + 1` in CS loops
+                        continue
+                    pair = (lhs, rhs)
+                    if pair not in seen:
+                        seen.add(pair)
+                        recheck_pairs.append(pair)
+            start = len(flat_pairs)
+            flat_pairs.extend(recheck_pairs)
+            end = len(flat_pairs)
+            candidates.append((nid, ex, recheck_pairs))
+            pair_slices.append((start, end))
+
+    if not candidates:
+        return summary
+
+    pair_statuses = run_sympy_batch(flat_pairs) if flat_pairs else []
+    checked_count = int(summary.get("sympyCheckedCount") or 0)
+
+    for (nid, ex, _pairs), (start, end) in zip(candidates, pair_slices):
+        slice_st = pair_statuses[start:end]
+        if "flagged" in slice_st:
+            # Real arithmetic/algebraic error inside an individual step — keep flagged!
+            continue
+        if nid in flagged_ids:
+            flagged_ids.remove(nid)
+        if "verified" in slice_st:
+            ex["sympyVerified"] = "verified"
+            # checked_count already counted this node when it was flagged
+        elif "skipped" in slice_st:
+            ex["sympyVerified"] = "skipped"
+            checked_count = max(0, checked_count - 1)
+        else:
+            ex["sympyVerified"] = "not_applicable"
+            checked_count = max(0, checked_count - 1)
+
+    vsum = deck.get("verificationSummary")
+    if isinstance(vsum, dict):
+        vsum["sympyCheckedCount"] = checked_count
+        vsum["sympyFlaggedIds"] = flagged_ids
+
+    return {
+        "sympyCheckedCount": checked_count,
+        "sympyFlaggedIds": flagged_ids,
+    }
+
+
 def apply_gate2_provenance(
     deck: dict[str, Any],
     stage0: Stage0Context,
@@ -5402,7 +5597,6 @@ async def extract_knowledge_sheet_deck(
 
     # Multi-source authority fusion BEFORE Gates 1-4 so injected formulas/anchors/examples are verified
     from deeptutor.reading.sheet_multisource import fuse_multisource_deck
-    from deeptutor.reading.sheet_sympy_check import check_deck_sympy
 
     await asyncio.to_thread(
         fuse_multisource_deck,
@@ -5490,7 +5684,7 @@ async def extract_knowledge_sheet_deck(
         "sympyCheckedCount": 0,
         "sympyFlaggedIds": [],
     }
-    sympy_summary = await asyncio.to_thread(check_deck_sympy, deck)
+    sympy_summary = await asyncio.to_thread(check_deck_sympy_safe, deck)
     deck = strip_fsrs_metrics(deck)
     from .sheet_budgeter import verify_budget
     verify_budget(deck["pages"])

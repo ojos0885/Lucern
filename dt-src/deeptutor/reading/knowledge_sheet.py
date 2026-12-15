@@ -1964,7 +1964,10 @@ def _validate_and_apply_branch_ops(
                 inverse_ops.append({"op": "upsert_node", "page_id": page_id, "node": prev_n})
             else:
                 if archetype == "axiom_derivation" and not new_n.get("axisPosition"):
-                    new_n["axisPosition"] = target_node.get("axisPosition") or "down_1"
+                    parent_pos = target_node.get("axisPosition")
+                    new_n["axisPosition"] = (
+                        "down_1" if (not parent_pos or parent_pos == "center") else parent_pos
+                    )
                 elif archetype == "chrono_causal_lane" and not new_n.get("laneId"):
                     lanes = (page.get("layoutConfig") or {}).get("lanes") or []
                     fallback_lane = (
@@ -1991,6 +1994,19 @@ def _validate_and_apply_branch_ops(
                 edges.append(new_e)
                 inverse_ops.append({"op": "delete_edge", "page_id": page_id, "edge_id": eid})
             applied_ops.append({"op": "upsert_edge", "page_id": page_id, "edge": new_e})
+
+    if archetype == "pathway_web":
+        directed_pairs = {
+            (str(e.get("source") or ""), str(e.get("target") or ""))
+            for e in edges
+            if e.get("kind") in {"transforms", "cross_link"}
+            and str(e.get("source") or "") != str(e.get("target") or "")
+        }
+        for e in edges:
+            src = str(e.get("source") or "")
+            tgt = str(e.get("target") or "")
+            if e.get("bidirectional") is True and src != tgt and (tgt, src) in directed_pairs:
+                e["bidirectional"] = False
 
     page["nodes"] = nodes
     page["edges"] = edges
@@ -2100,7 +2116,10 @@ def _synthesize_deterministic_branch_ops(
             ],
         }
         if archetype == "axiom_derivation":
-            child_node["axisPosition"] = target_node.get("axisPosition") or "down_1"
+            parent_pos = target_node.get("axisPosition")
+            child_node["axisPosition"] = (
+                "down_1" if (not parent_pos or parent_pos == "center") else parent_pos
+            )
         elif archetype == "chrono_causal_lane":
             lanes = (page.get("layoutConfig") or {}).get("lanes") or []
             fallback_lane = (
@@ -2368,9 +2387,9 @@ async def expand_branch_with_occ(
         isinstance(n, Mapping) and isinstance(n.get("microExample"), Mapping)
         for n in scoped_page.get("nodes") or ()
     ):
-        from deeptutor.reading.sheet_sympy_check import check_deck_sympy
+        from deeptutor.reading.knowledge_sheet_extractor import check_deck_sympy_safe
 
-        sympy_res = await asyncio.to_thread(check_deck_sympy, single_wrapper)
+        sympy_res = await asyncio.to_thread(check_deck_sympy_safe, single_wrapper)
         sympy_checked = int(sympy_res.get("sympyCheckedCount") or 0)
 
     verified_nodes_by_id = {

@@ -17,16 +17,20 @@ from typing import Any
 import pytest
 
 from deeptutor.reading import ReadingCatalogStore, ReadingStore, SourceKind
+from deeptutor.reading.knowledge_sheet import _validate_and_apply_branch_ops
 from deeptutor.reading.knowledge_sheet_extractor import (
     IncrementalNodeHarvester,
     _branch_curator_system_prompt,
     _finalize_archetype_page_fields,
+    _find_math_spans,
     _infer_subject_id,
     _normalize_sheet_node,
     _rebalance_page_for_budget,
+    recover_ascii_control_chars,
     _safe_repair_type1_math_text,
     _sanitize_pdf_excerpt_for_display,
     apply_gate1_katex,
+    check_deck_sympy_safe,
     extract_knowledge_sheet_deck,
     run_stage0_precheck,
     safe_truncate_text,
@@ -68,7 +72,7 @@ from deeptutor.services.storage.store_registry import SQLiteStoreRegistry
         # Computer Science: cache hierarchy, complexity, switch/case, protocols
         (
             "cs",
-            "系统与算法：L-1 cache 命中率高，插入排序最坏比较 O(N-1) 次，状态分支 Case 6 = true 返回 HTTP 404。",
+            "系统与算法：L-1 cache 命中率高，插入排序最好仅比较 N-1 次（树形边数 O(N-1)），状态分支 Case 6 = true 返回 HTTP 404。",
             ("L-1 cache", "O(N-1)", "Case 6 = true", "HTTP 404"),
         ),
         # Probability / Statistics: degrees of freedom & stochastic process
@@ -419,7 +423,7 @@ async def test_full_curriculum_9_subjects_all_6_archetypes_pipeline_and_real_kat
         base_units = [
             "1. 微积分基本定理：若 f 在 [a,b] 连续且 F'(x)=f(x)，则 ∫_a^b f(x)dx = F(b)-F(a)；推论含分部积分与换元积分。",
             "2. 电磁学与热力学：法拉第电磁感应定律 ∇×E = -∂B/∂t，真空光速 c = 1/√(μ0ε0)，卡诺效率 η_max = 1 - T_C/T_H。",
-            "3. 铁三角价态转化：Fe 与稀酸 H+ 生成 Fe2+，Fe2+ 被 Cl2 氧化为 Fe3+，Fe3+ 被 Fe 粉还原为 Fe2+，Fe3+ 与 SCN- 可逆络合生成 [Fe(SCN)]2+。",
+            "3. 铁三角价态转化：Fe 与非氧化性稀酸 H+ 生成 Fe2+，Fe2+ 被 Cl2 氧化为 Fe3+，Fe3+ 被 Fe 粉还原为 Fe2+，Fe3+ 与 SCN- 可逆络合生成 [Fe(SCN)]2+。",
             "4. 细胞呼吸与急性胸痛鉴别：葡萄糖经糖酵解生成丙酮酸净产 2 ATP；有氧经三羧酸循环与氧化磷酸化产约 30-32 ATP；ST段抬高怀疑 STEMI。",
             "5. 算法复杂度对照与操作系统状态机：快速排序平均 O(n log n) 最坏 O(n^2) 不稳定；归并排序 O(n log n) 稳定；堆排序 O(1) 额外空间。",
             "6. 宏观与金融：GDP 恒等式 Y = C + I + G + (X - M)，需求价格弹性 Ed，最低工资 $15/hr，CPI 篮子由 $10,000 升至 $15,000，GDP ¥100万亿。",
@@ -489,7 +493,7 @@ async def test_full_curriculum_9_subjects_all_6_archetypes_pipeline_and_real_kat
                         {"id": "ch4", "tier": "species", "title": r"$\ce{[Fe(SCN)]^{2+}}$", "formulas": [{"id": "f_scn", "latex": r"\ce{Fe^{3+} + SCN- <=> [Fe(SCN)]^{2+}}", "isCoreLaw": False}], "sourceAnchors": [{"materialId": mid, "locator": 7, "quote": "可逆络合生成 [Fe(SCN)]2+", "groundingType": "verbatim_source"}]},
                     ],
                     "edges": [
-                        {"source": "ch0", "target": "ch2", "kind": "transforms", "conditionLabel": "稀酸 $H^+$"},
+                        {"source": "ch0", "target": "ch2", "kind": "transforms", "conditionLabel": "非氧化性稀酸 $H^+$"},
                         # Intentionally pass buggy bidirectional=True here to verify backend Gate clears it automatically!
                         {"source": "ch2", "target": "ch3", "kind": "transforms", "conditionLabel": r"$\ce{Cl2}$ 氧化", "bidirectional": True},
                         {"source": "ch3", "target": "ch2", "kind": "cross_link", "conditionLabel": r"$\ce{Fe}$ 粉还原"},
@@ -540,13 +544,13 @@ async def test_full_curriculum_9_subjects_all_6_archetypes_pipeline_and_real_kat
             elif "违约免责路由" in prompt:
                 payload = {
                     "nodes": [
-                        {"id": "lw0", "tier": "decision", "title": "是否发生《民法典》第590条不可抗力？", "conditionBadge": {"lines": ["不能预见、不能避免且不能克服"]}, "sourceAnchors": [{"materialId": mid, "locator": 22, "quote": "第590条不可抗力免责", "groundingType": "verbatim_source"}]},
+                        {"id": "lw0", "tier": "decision", "title": "《民法典》第590条：不可抗力是否发生在迟延履行之后？", "conditionBadge": {"lines": ["不能预见、不能避免且不能克服"]}, "sourceAnchors": [{"materialId": mid, "locator": 22, "quote": "第590条不可抗力免责", "groundingType": "verbatim_source"}]},
                         {"id": "lw_y", "parentId": "lw0", "tier": "concept", "title": "迟延履行后发生：不免责", "slots": {"features": ["按《民法典》第577条继续承担违约责任"]}, "sourceAnchors": [{"materialId": mid, "locator": 22, "quote": "迟延履行后发生不免责", "groundingType": "verbatim_source"}]},
                         {"id": "lw_n", "parentId": "lw0", "tier": "concept", "title": "按期履行中发生：部分或全部免责", "slots": {"features": ["须及时通知对方并在合理期限提供证明"]}, "sourceAnchors": [{"materialId": mid, "locator": 22, "quote": "第590条不可抗力免责", "groundingType": "verbatim_source"}]},
                     ],
                     "edges": [
-                        {"source": "lw0", "target": "lw_y", "kind": "decision_yes", "conditionLabel": "迟延履行后发生"},
-                        {"source": "lw0", "target": "lw_n", "kind": "decision_no", "conditionLabel": "未迟延且已通知"},
+                        {"source": "lw0", "target": "lw_y", "kind": "decision_yes", "conditionLabel": "是（迟延履行后发生）"},
+                        {"source": "lw0", "target": "lw_n", "kind": "decision_no", "conditionLabel": "否（未迟延且已通知）"},
                     ],
                 }
             else:
@@ -627,7 +631,7 @@ def test_heavy_cross_subject_budget_rebalancing_a4_and_18_page_a3_stress() -> No
         ("h_chem", "pathway_web", "铁氮硫元素价态转化网", r"\ce{2Fe^{2+} + Cl2 -> 2Fe^{3+} + 2Cl-}"),
         ("h_bio", "pathway_web", "细胞呼吸与光合作用耦合网", r"\ce{C6H12O6 + 6O2 -> 6CO2 + 6H2O}"),
         ("med", "decision_router", "急性胸痛与呼吸困难分诊", ""),
-        ("cs", "contrast_matrix", "排序与图论算法复杂度", r"T(n) = O((V+E)\log V)"),
+        ("cs", "contrast_matrix", "排序与图论算法复杂度", r"T(V, E) = O((V+E)\log V)"),
         ("econ", "brace_taxonomy", "宏观IS-LM与金融期权定价", r"C(S,t) = S N(d_1) - K e^{-r(T-t)} N(d_2)"),
         ("history", "chrono_causal_lane", "中外宪政与帝国演进史", ""),
         ("law", "decision_router", "《民法典》合同效力与违约审查", ""),
@@ -697,13 +701,43 @@ def test_heavy_cross_subject_budget_rebalancing_a4_and_18_page_a3_stress() -> No
                 "pageId": pid,
                 "pageOrder": idx,
                 "title": f"{title}（第{idx + 1}讲）",
-                "primaryArchetype": "brace_taxonomy" if arch == "contrast_matrix" else arch,
+                "primaryArchetype": arch,
                 "aspectTarget": aspect_target,
                 "pageSpan": [idx + 1, idx + 1],
                 "nodes": nodes,
                 "edges": edges,
             }
-            if arch == "axiom_derivation":
+            if arch == "contrast_matrix":
+                cm_rows = [
+                    {
+                        "rowId": f"row_{n['id']}",
+                        "nodeId": n["id"],
+                        "itemLabel": n["title"],
+                        "zoomLevel": n.get("zoomLevel", "L1"),
+                        "cells": {
+                            "core": f"${latex}$" if latex else f"{subj} 核心规律",
+                            "bound": "关键前提与适用边界",
+                            "redline": "易错点辨析",
+                        },
+                    }
+                    for n in nodes
+                    if n.get("tier") == "concept"
+                ]
+                page_obj["contrastMatrix"] = {
+                    "groups": [
+                        {
+                            "groupId": f"grp_{pid}",
+                            "title": f"{title}多维对照",
+                            "columns": [
+                                {"key": "core", "label": "核心表达", "isClozeTarget": True},
+                                {"key": "bound", "label": "适用条件", "isClozeTarget": False},
+                                {"key": "redline", "label": "前提红线", "isClozeTarget": True, "isRedlineColumn": True},
+                            ],
+                            "rows": cm_rows,
+                        }
+                    ]
+                }
+            elif arch == "axiom_derivation":
                 page_obj["layoutConfig"] = {"direction": "BIDIRECTIONAL_Y", "centerAxiomNodeId": f"ks_s{idx + 1}_p0"}
             elif arch == "chrono_causal_lane":
                 page_obj["layoutConfig"] = {
@@ -744,6 +778,7 @@ def test_heavy_cross_subject_budget_rebalancing_a4_and_18_page_a3_stress() -> No
     )
     a4_surviving = {n["id"] for p in a4_final for n in p["nodes"]}
     assert not (a4_expected - a4_surviving), f"A4 rebalancer dropped cards: {a4_expected - a4_surviving}"
+    assert "contrast_matrix" in {p["primaryArchetype"] for p in a4_final}, "Expected real contrast_matrix pages in A4 budget stress"
 
     # Stress 2: 18 ultra-dense multi-subject pages in A3 poster mode (fits cleanly within 24 pages, zero dropped cards)
     a3_pages, a3_expected = _build_dense_pages(18, "a3_poster", cards_per_pillar=4)
@@ -795,3 +830,191 @@ def test_incremental_harvester_stress_with_40_multidiscipline_nodes_chunked_irre
         step_i += 1
     assert len(harvested) == 40
     assert [n["id"] for n in harvested] == [f"n_hv_{i}" for i in range(40)]
+
+
+# ---------------------------------------------------------------------------
+# 7. Adversarial Cross-Subject Regressions (Currency Ranges, SI Units,
+#    Type1 Shielding, SymPy State Reassignment & Branch Expansion Invariants)
+# ---------------------------------------------------------------------------
+
+
+def test_currency_ranges_and_scientific_unit_math_spans_zero_corruption() -> None:
+    """Compact currency ranges/units stay prose while SI-unit & numeric-variable inline math stay valid spans."""
+    span_cases = [
+        ("价格区间 $10-$20，需求弹性 $E_d = -1.5$", ["$E_d = -1.5$"], None),
+        ("价格从$15/hr涨到$20/hr", [], None),
+        ("售价 $15/件，涨至 $20/件", [], None),
+        ("油价 $80/桶 创年内新高", [], None),
+        ("电价 $0.15/kWh 同比上涨", [], None),
+        ("预算($10,$20)分配", [], None),
+        ("区间 $10–$20 与 $10~$20", [], None),
+        ("波长 $500 nm$ 光子能量 $2.48 eV$", ["$500 nm$", "$2.48 eV$"], None),
+        ("系数满足 $2 x$ 与 $3 y$", ["$2 x$", "$3 y$"], None),
+        ("温度 $25 ℃$ 压强 $200 atm$ 焓变 $100 kJ$", ["$25 ℃$", "$200 atm$", "$100 kJ$"], None),
+        ("单次工资 $15/hr 和坏公式 $x^2 + 1", [], 17),
+        ("坏公式 $2 + 3 = 5", [], 4),
+        ("坏公式 $2 / 3", [], 4),
+    ]
+    for text, expected_spans, expected_unclosed in span_cases:
+        spans, unclosed = _find_math_spans(text)
+        assert [text[s:e] for s, e in spans] == expected_spans, f"Wrong spans for: {text}"
+        assert unclosed == expected_unclosed, f"Wrong unclosed offset for: {text}"
+
+    deck: dict[str, Any] = {
+        "pages": [
+            {
+                "nodes": [
+                    {
+                        "id": "n_mix",
+                        "slots": {
+                            "features": [
+                                "售价 $15/件，涨至 $20/件；油价 $80/桶；电价 $0.15/kWh。",
+                                "波长 $500 nm$ 光子能量 $2.48 eV$，温度 $25 ℃$，压强 $200 atm$。",
+                            ]
+                        },
+                    }
+                ],
+                "edges": [],
+            }
+        ]
+    }
+    apply_gate1_katex(deck, use_node_katex=False)
+    feats = deck["pages"][0]["nodes"][0]["slots"]["features"]
+    assert feats[0] == "售价 $15/件，涨至 $20/件；油价 $80/桶；电价 $0.15/kWh。"
+    assert feats[1] == "波长 $500 nm$ 光子能量 $2.48 eV$，温度 $25 ℃$，压强 $200 atm$。"
+
+
+def test_type1_shielding_protects_tight_currency_cs_paths_citations_and_bm_recovery() -> None:
+    """Type1 shielding protects 2024¥100, 人民币¥100, ¥ 100, .git/, a.out/, p. 12/, 2 D 3D while keeping real repairs."""
+    mixed = "2024¥100 与人民币¥100万亿，价格 ¥ 100，目录 .git/ 与 a.out/，参见 p. 12/，空间 2 D 3D；函数 f .t/ D 3 - 2t 且 t ¥ 2 且 t £ 5。"
+    repaired, cnt = _safe_repair_type1_math_text(mixed)
+    assert cnt >= 4
+    for keep in ("2024¥100", "人民币¥100万亿", "¥ 100", ".git/", "a.out/", "p. 12/", "2 D 3D"):
+        assert keep in repaired, f"Corrupted token {keep}: {repaired}"
+    for fixed in ("f(t) = 3 - 2t", "t ≥ 2", "t ≤ 5"):
+        assert fixed in repaired, f"Missed Type1 fix {fixed}: {repaired}"
+
+    # Level-1 control recovery must also recover curated macro \bm{F} from corrupted \x08m{F}
+    recovered = recover_ascii_control_chars('{"latex": "\x08m{F} = m\x08m{a}"}')
+    assert r"\\bm{F}" in recovered and r"\\bm{a}" in recovered
+
+
+def test_sympy_safe_reassignment_across_all_subjects_and_keeps_real_errors_flagged() -> None:
+    """Before/after state updates in Econ/CS/Chem/Phys/Med must not false-flag while real arithmetic errors still flag."""
+    examples: dict[str, dict[str, Any]] = {
+        "econ_valid": {
+            "stem": "商品初始价格 $P = 10$，涨价后 $P = 12$，需求量由 $Q = 100$ 降至 $Q = 80$，求需求价格弹性。",
+            "solutionSteps": [
+                r"价格变动率 $\Delta P / P = (12 - 10) / 10 = 0.2$",
+                r"需求变动率 $\Delta Q / Q = (80 - 100) / 100 = -0.2$",
+                r"需求价格弹性 $E_d = -0.2 / 0.2 = -1$",
+            ],
+            "keyResultLatex": r"E_d = -1",
+        },
+        "econ_real_error": {
+            "stem": "商品初始价格 $P = 10$，涨价后 $P = 12$，求价格变动率。",
+            "solutionSteps": [r"价格变动率 $(12 - 10) / 10 = 0.5$"],
+            "keyResultLatex": r"0.5",
+        },
+        "cs_loop": {
+            "stem": "跟踪循环变量变化：初始 $i = 0$，每次迭代执行 $i = i + 1$，共 3 次。",
+            "solutionSteps": ["初始 $i = 0$", "第 1 轮后 $i = 1$", "第 2 轮后 $i = 2$", "第 3 轮后 $i = 3$"],
+            "keyResultLatex": r"i = 3",
+        },
+        "chem_eq": {
+            "stem": r"容器内初始浓度 $c = 1.0\text{ mol/L}$，达到化学平衡时 $c = 0.6\text{ mol/L}$，求转化率。",
+            "solutionSteps": [r"消耗浓度 $\Delta c = 1.0 - 0.6 = 0.4\text{ mol/L}$", r"转化率 $\alpha = 0.4 / 1.0 = 0.4$"],
+            "keyResultLatex": r"\alpha = 0.4",
+        },
+        "phys_vel": {
+            "stem": r"物体初速度 $v = 0\text{ m/s}$，加速度 $a = 5\text{ m/s}^2$，经 $t = 4\text{ s}$ 后速度为多少？",
+            "solutionSteps": [r"由 $v = v_0 + a t = 0 + 5 \times 4 = 20\text{ m/s}$"],
+            "keyResultLatex": r"v = 20\text{ m/s}",
+        },
+        "med_bp": {
+            "stem": r"患者入院血压 $SBP = 160\text{ mmHg}$，用药后降至 $SBP = 130\text{ mmHg}$，降幅多少？",
+            "solutionSteps": [r"降幅 $\Delta SBP = 160 - 130 = 30\text{ mmHg}$"],
+            "keyResultLatex": r"\Delta SBP = 30\text{ mmHg}",
+        },
+        "math_wrong_arith": {
+            "stem": "求 $2 + 2$。",
+            "solutionSteps": ["计算 $2 + 2 = 5$"],
+            "keyResultLatex": r"2 + 2 = 5",
+        },
+        "math_wrong_bound": {
+            "stem": "已知 $x = 2$，求 $x + 3$。",
+            "solutionSteps": ["代入得 $x + 3 = 6$"],
+            "keyResultLatex": r"6",
+        },
+    }
+    deck: dict[str, Any] = {
+        "pages": [
+            {
+                "pageId": "pg_sympy",
+                "nodes": [{"id": nid, "title": nid, "microExample": ex} for nid, ex in examples.items()],
+            }
+        ],
+        "verificationSummary": {},
+    }
+    res = check_deck_sympy_safe(deck)
+    by_id = {n["id"]: n["microExample"]["sympyVerified"] for n in deck["pages"][0]["nodes"]}
+    assert by_id["econ_valid"] == "verified"
+    assert by_id["chem_eq"] == "verified"
+    assert by_id["phys_vel"] == "verified"
+    assert by_id["med_bp"] == "verified"
+    assert by_id["cs_loop"] != "flagged"
+    assert set(res["sympyFlaggedIds"]) == {"econ_real_error", "math_wrong_arith", "math_wrong_bound"}
+    assert by_id["econ_real_error"] == "flagged"
+    assert by_id["math_wrong_arith"] == "flagged"
+    assert by_id["math_wrong_bound"] == "flagged"
+
+
+def test_branch_expand_protects_axiom_center_and_clears_pathway_contradictory_bidirectional() -> None:
+    """Expanding a center axiom must never duplicate axisPosition='center'; pathway expand clears contradictory bidirectional."""
+    ax_page: dict[str, Any] = {
+        "pageId": "pg_ax",
+        "primaryArchetype": "axiom_derivation",
+        "nodes": [
+            {"id": "ax_u", "tier": "law", "axisPosition": "up_1", "title": "前置"},
+            {"id": "ax_c", "tier": "axiom", "axisPosition": "center", "title": "牛顿-莱布尼茨公式"},
+            {"id": "ax_d", "tier": "corollary", "axisPosition": "down_1", "title": "分部积分"},
+        ],
+        "edges": [],
+    }
+    _validate_and_apply_branch_ops(
+        ax_page,
+        "ax_c",
+        [
+            {
+                "op": "upsert_node",
+                "node": {"id": "ax_new", "parentId": "ax_c", "tier": "corollary", "title": "换元积分法"},
+            }
+        ],
+    )
+    ax_nodes = {n["id"]: n for n in ax_page["nodes"]}
+    assert ax_nodes["ax_new"]["axisPosition"] == "down_1"
+    assert sum(1 for n in ax_page["nodes"] if n.get("axisPosition") == "center") == 1
+
+    pw_page: dict[str, Any] = {
+        "pageId": "pg_pw",
+        "primaryArchetype": "pathway_web",
+        "nodes": [
+            {"id": "fe2", "parentId": "root_pw", "tier": "species", "title": "Fe2+"},
+            {"id": "fe3", "parentId": "fe2", "tier": "species", "title": "Fe3+"},
+        ],
+        "edges": [
+            {"id": "e1", "source": "fe2", "target": "fe3", "kind": "transforms", "conditionLabel": "Cl2", "bidirectional": True},
+        ],
+    }
+    _validate_and_apply_branch_ops(
+        pw_page,
+        "fe2",
+        [
+            {
+                "op": "upsert_edge",
+                "edge": {"id": "e2", "source": "fe3", "target": "fe2", "kind": "cross_link", "conditionLabel": "Fe 粉还原"},
+            }
+        ],
+    )
+    e_by_id = {e["id"]: e for e in pw_page["edges"]}
+    assert e_by_id["e1"]["bidirectional"] is False
