@@ -9,6 +9,7 @@ import {
   formatSvgMathLabel,
   SVG_MATH_TEXT_STYLE,
   toneStyleTokens,
+  truncateMathSafeLabel,
 } from "../lib/exportSvgAsset";
 
 export interface VectorForceDiagramProps {
@@ -139,7 +140,7 @@ export function VectorForceDiagram({
                     style={SVG_MATH_TEXT_STYLE}
                     fill="var(--foreground-secondary)"
                   >
-                    <SvgMathTspans text={formatSvgMathLabel(ang.label).slice(0, 12)} />
+                    <SvgMathTspans text={truncateMathSafeLabel(formatSvgMathLabel(ang.label), 24)} />
                   </text>
                 ) : null}
               </g>
@@ -181,7 +182,7 @@ export function VectorForceDiagram({
                     style={SVG_MATH_TEXT_STYLE}
                     fill={tone.ink}
                   >
-                    <SvgMathTspans text={formatSvgMathLabel(vec.label).slice(0, 14)} />
+                    <SvgMathTspans text={truncateMathSafeLabel(formatSvgMathLabel(vec.label), 24)} />
                   </text>
                 ) : null}
               </g>

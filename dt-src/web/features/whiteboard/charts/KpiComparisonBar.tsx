@@ -10,6 +10,7 @@ import {
   formatSvgMathLabel,
   SVG_MATH_TEXT_STYLE,
   toneStyleTokens,
+  truncateMathSafeLabel,
 } from "../lib/exportSvgAsset";
 
 export interface KpiComparisonBarProps {
@@ -146,7 +147,7 @@ export function KpiComparisonBar({
                       style={SVG_MATH_TEXT_STYLE}
                       fill="var(--foreground)"
                     >
-                      <SvgMathTspans text={formatSvgMathLabel(s.name).slice(0, 14)} />
+                      <SvgMathTspans text={truncateMathSafeLabel(formatSvgMathLabel(s.name), 24)} />
                     </text>
                   </g>
                 );
@@ -201,7 +202,7 @@ export function KpiComparisonBar({
                       style={SVG_MATH_TEXT_STYLE}
                       fill="var(--foreground-secondary)"
                     >
-                      <SvgMathTspans text={formatSvgMathLabel(label).slice(0, 12)} />
+                      <SvgMathTspans text={truncateMathSafeLabel(formatSvgMathLabel(label), 24)} />
                     </text>
                   </g>
                 );
@@ -242,7 +243,7 @@ export function KpiComparisonBar({
                     style={SVG_MATH_TEXT_STYLE}
                     fill="var(--foreground-secondary)"
                   >
-                    <SvgMathTspans text={formatSvgMathLabel(bar.label).slice(0, 12)} />
+                    <SvgMathTspans text={truncateMathSafeLabel(formatSvgMathLabel(bar.label), 24)} />
                   </text>
                 </g>
               );
