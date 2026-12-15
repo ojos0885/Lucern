@@ -4,6 +4,25 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.2.7] — 2026-12-15
+
+### Panorama Knowledge Sheet Scope, Front-Matter Skip & Resume (`P0-A`, `P1-E`)
+- **Front-Matter Filtering & 4-Mode Scope Selector**: Automatically skips non-body front matter (preface, acknowledgments, table of contents, user guide, symbol list) when generating Panorama Knowledge Sheets; added a 4-mode scope selector (Current Chapter, Multi-Chapter Picker, Explicit Page Range, Full Body with opt-in front matter) so single-chapter sheets render high-density posters fast without burning budget on front matter (`knowledge_sheet_extractor.py`, `reading_knowledge_sheet.py`, `ScopeSelectorPanel.tsx`, `scopeUtils.ts`).
+- **Incremental Partial Resume & Typography/Layout Fixes**: Added "Resume unfinished branches" (`resume_partial=true`) for timed-out or reopened partial decks without regenerating completed branches; hardened math-safe clause truncation, prevented vertical sidebar header clipping, forced single-line citation badges, and matched `ExamCheatsheetModal` default reading materials to the active subject instead of the most recently opened unrelated book (`KnowledgeSheetWorkbench.tsx`, `knowledge-sheet.css`, `ExamCheatsheetModal.tsx`).
+
+### 10-Subject Offline Whiteboard Truth Audit, KaTeX Diagrams & Subtitle/TTS Split (`P0-B`)
+- **10-Subject STEM Truth Audit & `v1.2.7` R2 Pack Refresh**: Audited all 1,212 offline whiteboard decks across 10 subjects and updated 7 subject packs (`u_calc`, `u_linalg`, `u_prob`, `h_phys`, `h_chem`, `j_phys`, `j_chem`, published to `https://packs.lucern.cc` & `atlas-packs-v1.2.7`), including correcting Lagrange Mean Value Theorem vs. Rolle's Theorem endpoint hypotheses (`whiteboard_compiler.py`, `whiteboard_frames/*.jsonl.gz`, `atlas_catalog.json`, `asset_sync_manifest.json`).
+- **KaTeX Diagram Nodes, Subtitle vs. TTS Separation & `1440×900` Lab Polish**: Rendered mixed prose + LaTeX diagram nodes without slicing raw `$` / `\xi`, separated display subtitles (`narration_subtitle_zh`, rendered with KaTeX) from TTS speech strings (`spoken_narration_zh`), rendered CJK/Greek subscripts cleanly inside Kit labs (`k_割`), and resolved bottom clipping at `1440×900` (`CausalDependencyTree.tsx`, `WhiteboardSubtitleBar.tsx`, `kitLabHtml.ts`, `WhiteboardLectureStage.tsx`, `exportSvgAsset.ts`).
+
+### Turn-1 Reading Grounding, False-Positive Banner Fix & Layout / Updater Closure (`P0-C`, `P1-A`–`P1-E`)
+- **Newly Uploaded PDF Turn-1 Grounding & `quick_check` Preservation (`P1-A`)**: Added synchronous physical-page / chapter-span text fallback when a newly uploaded PDF is still indexing (suppressing contradictory mid-index KB `no_match` degradation), preserved interactive `lucern-card` quick-check blocks through review, and bypassed `feynman_invite` when a user explicitly asks for an interactive quiz (`reading/capability.py`, `agent_loop.py`, `answer_review.py`, `executor.py`, `request_preparer.py`, `microcard_gating.py`, `agentic_chat.yaml`).
+- **Viewport Page Whitelist & Clean Verification Copy (`P1-B`)**: Added active `reading_viewport.page` / `locator` to the allowed physical-page whitelist to eliminate false-positive grounding alerts on the open page (e.g., `p.61`), and sanitized internal auditor jargon and raw `[p.XX]` tokens into friendly localized notices (`answer_review.py`, `ChatMessageList.tsx`).
+- **Residual Cross-Subject M0 Closure (`P0-C`)**: Closed remaining `h_math` M0 leaks in `/learning/practice` Today's Review Act 1 (including auto-regenerating stale persisted `planned` plans) and excluded `M0` / `*.m0` modules from uninstalled atlas fallback knowledge maps while preserving legitimate `order=0` custom PDF chapters (`pacing.py`, `session_director.py`, `mastery_path.py`).
+- **Non-Overlapping Reader Controls, Header Subject Sync & Sticky Practice Rail (`P1-C`, `P1-D`, `P1-E`)**: Raised `↓ Back to latest` scroll threshold to `>160px` and docked it in-flow above the composer (`useChatAutoScroll.ts`, `ChatFollowPill.tsx`); moved `Open in new tab` out of the iframe overlay into the outer card / top bar (`InlineVisualCard.tsx`, `VisualizationViewer.tsx`); synced the global header subject selector when entering Mastery/Whiteboard, hot-mounting packs, or switching Practice subjects; made `/learning/practice` left subject rail sticky on scroll (`ReviewScopeTree.tsx`).
+- **Desktop Updater Hardening**: Auto-pruned expired `.exe` / `.tar.gz` / `.manifest.json` downloads before and after staging to prevent C: drive bloat (`app_update.py`), and surfaced explicit disk-space / permission (`disk_or_permission` / `ENOSPC`) and archive integrity (`integrity_failed`) messages in Settings -> About (`AboutSettingsSection.tsx`).
+
+---
+
 ## [v1.2.6] — 2026-12-15
 
 ### Interactive Visual Self-Heal & Tutor Pedagogy Anchoring
