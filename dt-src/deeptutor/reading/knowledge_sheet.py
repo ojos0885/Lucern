@@ -474,6 +474,112 @@ def delete_deck(
     return True
 
 
+PARTIAL_STATE_FILENAME = "partial_state.json"
+
+
+def save_partial_resume_state(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    state: Mapping[str, Any],
+    *,
+    workspace_id: str | None = None,
+) -> None:
+    """Persist sidecar plan + completed branch cache for incremental partial-deck resume."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+        assert_sheet_access(meta)
+        deck_dir = _deck_dir(store, mid, did)
+        deck_dir.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(
+            deck_dir / PARTIAL_STATE_FILENAME,
+            json.dumps(dict(state), ensure_ascii=False, indent=2),
+        )
+
+
+def load_partial_resume_state(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    *,
+    workspace_id: str | None = None,
+) -> dict[str, Any] | None:
+    """Load sidecar partial resume state under workspace/material ACL isolation."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    meta = get_deck_index(store, did, workspace_id=ws_id)
+    if meta is None or meta.get("primary_material_id") != mid:
+        return None
+    assert_sheet_access(meta)
+    state_path = _deck_dir(store, mid, did) / PARTIAL_STATE_FILENAME
+    if not state_path.is_file():
+        return None
+    try:
+        parsed = json.loads(state_path.read_text(encoding="utf-8"))
+        return parsed if isinstance(parsed, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def load_raw_ai_base_deck(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    *,
+    workspace_id: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Load immutable ai_base snapshot (without user_overrides or FSRS hydration) under ACL isolation."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            return None
+        assert_sheet_access(meta)
+        active_rev = max(1, int(meta.get("active_ai_rev") or 1))
+        ai_base_path = _deck_dir(store, mid, did) / f"ai_base.v{active_rev}.json"
+        if not ai_base_path.is_file():
+            return None
+        try:
+            raw_deck = json.loads(ai_base_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(raw_deck, dict):
+            return None
+        return raw_deck, meta
+
+
+def clear_partial_resume_state(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck_id: str,
+    *,
+    workspace_id: str | None = None,
+) -> None:
+    """Remove sidecar partial resume state once a deck reaches 'ready'."""
+    mid = store._validate_id(primary_material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is not None:
+            if meta.get("primary_material_id") != mid:
+                return
+            assert_sheet_access(meta)
+        state_path = _deck_dir(store, mid, did) / PARTIAL_STATE_FILENAME
+        try:
+            state_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def _compute_metrics_for_pages(
     pages: Sequence[int],
     telemetry: Mapping[str, Any],
@@ -1755,6 +1861,8 @@ def _validate_and_apply_branch_ops(
                 for k in ("slots", "formulas", "redline", "microExample", "figureCrop")
                 if k in node
             }
+            from deeptutor.reading.knowledge_sheet_extractor import safe_truncate_text
+
             slot_patch = op.get("slot_patch")
             if isinstance(slot_patch, Mapping):
                 if isinstance(slot_patch.get("slots"), Mapping):
@@ -1763,9 +1871,9 @@ def _validate_and_apply_branch_ops(
                         if isinstance(sv, list):
                             cur_list = list(merged_slots.get(sk) or [])
                             for item in sv:
-                                s_item = str(item or "").strip()
+                                s_item = safe_truncate_text(str(item or ""), 320)
                                 if s_item and s_item not in cur_list:
-                                    cur_list.append(s_item[:320])
+                                    cur_list.append(s_item)
                             merged_slots[sk] = cur_list[:8]
                     if merged_slots:
                         node["slots"] = merged_slots
@@ -1791,22 +1899,26 @@ def _validate_and_apply_branch_ops(
                 if isinstance(slot_patch.get("redline"), Mapping) and str(slot_patch["redline"].get("text") or "").strip():
                     rl = slot_patch["redline"]
                     node["redline"] = {
-                        "label": str(rl.get("label") or "前提红线")[:32],
-                        "text": str(rl["text"]).strip()[:280],
+                        "label": safe_truncate_text(str(rl.get("label") or "前提红线"), 32) or "前提红线",
+                        "text": safe_truncate_text(str(rl["text"]), 280),
                         "clozeable": bool(rl.get("clozeable", True)),
                     }
                     if rl.get("latex"):
                         node["redline"]["latex"] = str(rl["latex"])[:240]
                 if isinstance(slot_patch.get("microExample"), Mapping) and str(slot_patch["microExample"].get("stem") or "").strip():
                     ex = slot_patch["microExample"]
-                    steps = [str(s).strip()[:320] for s in (ex.get("solutionSteps") or []) if str(s or "").strip()][:6] or ["代入核心条件求解"]
+                    steps = [
+                        s
+                        for s in (safe_truncate_text(str(s), 320) for s in (ex.get("solutionSteps") or []) if str(s or "").strip())
+                        if s
+                    ][:6] or ["代入核心条件求解"]
                     ex_obj: dict[str, Any] = {
-                        "stem": str(ex["stem"]).strip()[:480],
+                        "stem": safe_truncate_text(str(ex["stem"]), 480),
                         "solutionSteps": steps,
                         "sympyVerified": "not_applicable",
                     }
                     if ex.get("title"):
-                        ex_obj["title"] = str(ex["title"]).strip()[:96]
+                        ex_obj["title"] = safe_truncate_text(str(ex["title"]), 96)
                     if ex.get("keyResultLatex"):
                         ex_obj["keyResultLatex"] = str(ex["keyResultLatex"]).strip()[:240]
                     node["microExample"] = ex_obj
@@ -1820,16 +1932,16 @@ def _validate_and_apply_branch_ops(
                         cr_nid = str(cr.get("nodeId") or "")
                         if cr_nid in row_by_nid and isinstance(cr.get("cells"), Mapping):
                             row_by_nid[cr_nid].setdefault("cells", {}).update(
-                                {str(k): str(v)[:360] for k, v in cr["cells"].items()}
+                                {str(k): safe_truncate_text(str(v), 360) for k, v in cr["cells"].items()}
                             )
                         elif len(rows) < 12 and isinstance(cr.get("cells"), Mapping):
                             rows.append(
                                 {
                                     "rowId": str(cr.get("rowId") or f"row_exp_{len(rows) + 1}")[:48],
                                     "nodeId": cr_nid,
-                                    "itemLabel": str(cr.get("itemLabel") or by_id[cr_nid]["title"])[:96],
+                                    "itemLabel": safe_truncate_text(str(cr.get("itemLabel") or by_id[cr_nid]["title"]), 96),
                                     "zoomLevel": str(cr.get("zoomLevel") or "L2"),
-                                    "cells": {str(k): str(v)[:360] for k, v in cr["cells"].items()},
+                                    "cells": {str(k): safe_truncate_text(str(v), 360) for k, v in cr["cells"].items()},
                                 }
                             )
 
@@ -1906,30 +2018,35 @@ def _synthesize_deterministic_branch_ops(
         if isinstance(a, Mapping) and isinstance(a.get("locator"), int)
     ]
     loc = locs[0] if locs else (int((page.get("pageSpan") or [1])[0]) or 1)
+    from deeptutor.reading.knowledge_sheet_extractor import safe_truncate_text
+
     excerpt = ""
     for src_mid in [material_id, *extra_source_ids]:
         try:
             txt = store.unit_text(src_mid, loc).strip()
             if txt:
-                excerpt = txt[:160]
+                excerpt = safe_truncate_text(txt, 160)
                 break
         except Exception:
             continue
     if not excerpt:
-        excerpt = instruction[:140]
+        excerpt = safe_truncate_text(instruction, 140)
 
+    safe_inst_120 = safe_truncate_text(instruction, 120)
+    safe_inst_80 = safe_truncate_text(instruction, 80)
+    safe_inst_64 = safe_truncate_text(instruction, 64)
     digest = hashlib.sha1(f"{target_id}|{instruction}|{time.time_ns()}".encode("utf-8")).hexdigest()[:8]
     child_id = f"ks_exp_{digest}"[:64]
     slot_patch: dict[str, Any] = {
         "slots": {
-            "specialCases": [f"{instruction[:120]}"],
+            "specialCases": [safe_inst_120],
         }
     }
     if include_examples and not target_node.get("microExample"):
         slot_patch["microExample"] = {
             "title": "扩写微例题",
-            "stem": f"结合「{target_node.get('title', '')}」与要求（{instruction[:80]}）分析临界条件。",
-            "solutionSteps": [f"依据原文 p.{loc}：{excerpt[:120]}"],
+            "stem": f"结合「{target_node.get('title', '')}」与要求（{safe_inst_80}）分析临界条件。",
+            "solutionSteps": [f"依据原文 p.{loc}：{safe_truncate_text(excerpt, 120)}"],
         }
 
     ops: list[dict[str, Any]] = [
@@ -1944,7 +2061,7 @@ def _synthesize_deterministic_branch_ops(
         ops[0]["contrast_rows"] = [
             {
                 "nodeId": target_id,
-                "cells": {"cond": instruction[:120]},
+                "cells": {"cond": safe_inst_120},
             }
         ]
     elif depth_delta >= 1:
@@ -1971,13 +2088,13 @@ def _synthesize_deterministic_branch_ops(
             "orderIndex": 0,
             "tier": child_tier,
             "zoomLevel": "L2",
-            "title": instruction[:64] or "拓展推论",
-            "slots": {"corollaries": [excerpt[:180]]},
+            "title": safe_inst_64 or "拓展推论",
+            "slots": {"corollaries": [safe_truncate_text(excerpt, 180)]},
             "sourceAnchors": [
                 {
                     "materialId": material_id,
                     "locator": loc,
-                    "quote": excerpt[:160],
+                    "quote": safe_truncate_text(excerpt, 160),
                     "groundingType": "verbatim_source" if excerpt else "ai_synthesis",
                 }
             ],

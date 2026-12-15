@@ -39,6 +39,7 @@ import {
   getMaterialConceptMap,
   type ConceptMapNode,
   type MaterialConceptMap,
+  type OutlineRow,
 } from "@/lib/reading-api";
 import {
   fetchUnifiedBilinks,
@@ -58,6 +59,8 @@ export interface ReadingConceptMapModalProps {
   materialId: string;
   materialTitle: string;
   currentLocator: number;
+  outline?: OutlineRow[];
+  unitCount?: number;
   initialViewMode?: "outline" | "tree" | "sheet";
   onJumpToLocator: SheetSourceJump;
   onClose: () => void;
@@ -75,6 +78,8 @@ export function ReadingConceptMapModal({
   materialId,
   materialTitle,
   currentLocator,
+  outline,
+  unitCount,
   initialViewMode = "tree",
   onJumpToLocator,
   onClose,
@@ -563,6 +568,9 @@ export function ReadingConceptMapModal({
             <LazyKnowledgeSheetWorkbench
               materialId={materialId}
               materialTitle={materialTitle}
+              currentLocator={currentLocator}
+              outline={outline}
+              unitCount={unitCount}
               examDate={examDate || undefined}
               onJumpToLocator={(locator, sourceId, bboxNorm) => {
                 onJumpToLocator(locator, sourceId ?? materialId, bboxNorm);

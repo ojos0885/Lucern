@@ -300,6 +300,7 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                   </div>
                   <div className="ks-pathway-node-actions">
                     <SourceAnchorChips
+                      compact
                       anchors={node.sourceAnchors}
                       onJumpToLocator={ctx.onJumpToLocator}
                     />

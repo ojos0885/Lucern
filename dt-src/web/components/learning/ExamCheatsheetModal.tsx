@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
@@ -25,6 +25,12 @@ import {
   type ExamCheatsheetResponse,
 } from "@/lib/closed-loop-api";
 import { outcomeRequest } from "@/lib/learning-outcomes-api";
+import {
+  getStoredKbSubject,
+  inferMaterialSubject,
+  normalizeSubjectId,
+  type MaterialSubjectId,
+} from "@/lib/material-subjects";
 import { listMaterials, type MaterialInfo } from "@/lib/reading-api";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { Dialog } from "@/shared/ui/Dialog";
@@ -34,6 +40,410 @@ const LazyKnowledgeSheetWorkbench = dynamic(
   () => import("@/features/knowledge-sheet/KnowledgeSheetWorkbench"),
   { ssr: false },
 );
+
+export interface CheatsheetMaterialMatchContext {
+  subjectId?: string | null;
+  courseFilter?: string | null;
+  pathId?: string | null;
+  title?: string | null;
+  sourceLabels?: readonly string[];
+  priorityKpIds?: readonly string[];
+}
+
+type DomainTag =
+  | MaterialSubjectId
+  | "cs_ml"
+  | "cs_core"
+  | "econ"
+  | "law"
+  | "med"
+  | "history"
+  | "english"
+  | "chinese"
+  | "politics"
+  | "geography";
+
+const CHEATSHEET_BOILERPLATE_RE =
+  /考前急救单|考前速查表|考前速查|急救单|速查表|知识挂图|全景挂图|复习讲义|复习指南|复习笔记|学习路径|课程讲义|讲义|教材|笔记|考纲|真题|错题本|exam|cheatsheet|cheat\s*sheet|cram|summary|review|guide|notes?|textbook|course|mastery|path|study|pdf|epub|docx?|pptx?|markdown|md/gi;
+
+const DOMAIN_FAMILY: Partial<Record<DomainTag, string>> = {
+  u_calc: "math",
+  u_linalg: "math",
+  u_prob: "math",
+  h_math: "math",
+  j_math: "math",
+  math_general: "math",
+  h_phys: "physics",
+  j_phys: "physics",
+  physics_general: "physics",
+  h_chem: "chemistry",
+  j_chem: "chemistry",
+  chemistry_general: "chemistry",
+  h_bio: "biology",
+  biology_general: "biology",
+  cs_ml: "cs",
+  cs_core: "cs",
+};
+
+const BROAD_SUBJECTS = new Set<DomainTag>([
+  "math_general",
+  "physics_general",
+  "chemistry_general",
+  "biology_general",
+]);
+
+const EMBEDDED_SUBJECT_ID_RE =
+  /(?:^|[^a-z0-9])(u_calc|u_linalg|u_prob|h_math|h_phys|h_chem|h_bio|j_math|j_phys|j_chem|math_general|physics_general|chemistry_general|biology_general)(?:$|[^a-z0-9])/i;
+
+function extractSubjectIdFromTokens(candidates: readonly (string | null | undefined)[]): DomainTag | null {
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const direct = normalizeSubjectId(raw);
+    if (direct && direct !== "general") return direct;
+    const m = EMBEDDED_SUBJECT_ID_RE.exec(raw);
+    if (m?.[1]) {
+      const normalized = normalizeSubjectId(m[1].toLowerCase());
+      if (normalized && normalized !== "general") return normalized;
+    }
+  }
+  return null;
+}
+
+function inferExtendedDomain(
+  text: string,
+  explicitSubject?: string | null,
+  extraSubjectHints: readonly (string | null | undefined)[] = [],
+): DomainTag | null {
+  const fromIds = extractSubjectIdFromTokens([explicitSubject, ...extraSubjectHints]);
+  if (fromIds) {
+    return fromIds;
+  }
+  const explicitLower = String(explicitSubject || "").trim().toLowerCase();
+  if (explicitLower === "cs") return "cs_core";
+  if (explicitLower === "econ" || explicitLower === "economics") return "econ";
+  if (explicitLower === "law") return "law";
+  if (explicitLower === "med" || explicitLower === "medicine") return "med";
+  if (explicitLower === "history") return "history";
+
+  const combined = `${explicitLower} ${text}`.trim();
+  if (!combined) return null;
+
+  if (/高等数学|高数|微积分|数学分析|常微分方程|复变函数|calculus|\bcalc\b/i.test(combined)) {
+    return "u_calc";
+  }
+  if (/线性代数|线代|矩阵论|高等代数|linear\s*algebra|\blinalg\b/i.test(combined)) {
+    return "u_linalg";
+  }
+  if (/概率论|数理统计|概率统计|概率与统计|概率论与统计|随机过程|probability|statistics|\bprob\b/i.test(combined)) {
+    return "u_prob";
+  }
+  if (
+    /机器学习|深度学习|统计学习|南瓜书|西瓜书|周志华|花书|模式识别|神经网络|machine\s*learning|deep\s*learning|\bml\b|\bai\b/i.test(
+      combined,
+    )
+  ) {
+    return "cs_ml";
+  }
+  if (
+    /数据结构|算法导论|操作系统|计算机网络|计算机组成|编译原理|数据库|408|computer\s*science|algorithms?|operating\s*system/i.test(
+      combined,
+    )
+  ) {
+    return "cs_core";
+  }
+  if (/宏观经济|微观经济|经济学|计量经济|金融学|economics?|econometrics/i.test(combined)) {
+    return "econ";
+  }
+  if (/法学|刑法|民法|宪法|行政法|法考|jurisprudence|\blaw\b/i.test(combined)) {
+    return "law";
+  }
+  if (/医学|解剖|生理学|病理|药理|临床|西医综合|anatomy|physiology|medicine/i.test(combined)) {
+    return "med";
+  }
+  if (/中国近代史|世界史|历史学|史纲/i.test(combined)) {
+    return "history";
+  }
+
+  const base = inferMaterialSubject(combined);
+  if (
+    base !== "general" &&
+    !(
+      (base === "h_math" || base === "j_math") &&
+      !/数学|math|algebra|geom|trig|函数|几何|代数|方程|不等式|三角|数列|解析几何|立体几何/i.test(
+        combined,
+      )
+    )
+  ) {
+    return base;
+  }
+
+  if (/历史|\bhistory\b/i.test(combined)) {
+    return "history";
+  }
+  if (/大学英语|高中英语|初中英语|考研英语|英语|四六级|雅思|托福|\benglish\b|\bielts\b|\btoefl\b/i.test(combined)) {
+    return "english";
+  }
+  if (/高中语文|初中语文|大学语文|语文|古诗词|文言文|现代文|chinese\s*literature/i.test(combined)) {
+    return "chinese";
+  }
+  if (/考研政治|思想政治|政治|马原|毛概|肖秀荣|思政|\bpolitics\b/i.test(combined)) {
+    return "politics";
+  }
+  if (/自然地理|人文地理|高中地理|初中地理|地理|\bgeography\b/i.test(combined)) {
+    return "geography";
+  }
+  return null;
+}
+
+const CHINESE_GENERIC_NOISE_RE =
+  /选择性必修[一二三四\d]*|必修[一二三四\d]*|选修[一二三四\d]*|人教[ABab]?版|苏教版|北师大版|沪教版|同济版|浙大版|研究生|大学生|本科生|新高考|专升本|[一二三四五六七八九十\d]+年级|年级|[上下]学期|[上下]册|第[一二三四五六七八九十\d]+[册卷篇部]|高[一二三中]|初[一二三中]|大[一二三四学]|本科|中学|小学|考研|高考|中考|竞赛|四六级|高等|基础|综合|专题|专项|核心|进阶|强化|冲刺|提高|入门|导论|概论|原理|实用|现代|经典|通用|普通|应用|理论|实验|教程|精讲|详解|习题|题库|全解|手册|大全|纲要|一页|考前|重点|难点|高频|易错|必考/g;
+
+const QUERY_TOKEN_STOPWORDS = new Set<string>([
+  "大学",
+  "本科",
+  "研究生",
+  "高中",
+  "初中",
+  "小学",
+  "中学",
+  "高一",
+  "高二",
+  "高三",
+  "初一",
+  "初二",
+  "初三",
+  "大一",
+  "大二",
+  "大三",
+  "大四",
+  "考研",
+  "高考",
+  "中考",
+  "竞赛",
+  "高等",
+  "基础",
+  "综合",
+  "专题",
+  "核心",
+  "必修",
+  "选修",
+  "进阶",
+  "强化",
+  "冲刺",
+  "提高",
+  "入门",
+  "导论",
+  "概论",
+  "原理",
+  "实用",
+  "现代",
+  "经典",
+  "通用",
+  "普通",
+  "应用",
+  "理论",
+  "实验",
+  "教程",
+  "精讲",
+  "详解",
+  "习题",
+  "题库",
+  "全解",
+  "手册",
+  "大全",
+  "纲要",
+  "一页",
+  "考前",
+  "重点",
+  "难点",
+  "高频",
+  "易错",
+  "必考",
+  "专项",
+  "university",
+  "college",
+  "high",
+  "school",
+  "junior",
+  "senior",
+  "intro",
+  "introduction",
+  "basic",
+  "basics",
+  "advanced",
+  "general",
+  "core",
+  "comprehensive",
+  "principles",
+  "fundamentals",
+  "essentials",
+  "applied",
+  "modern",
+  "elements",
+  "topics",
+  "honors",
+  "required",
+  "elective",
+  "prep",
+  "test",
+  "final",
+  "midterm",
+  "level",
+  "part",
+  "volume",
+  "vol",
+  "edition",
+  "ed",
+  "the",
+  "and",
+  "for",
+  "with",
+  "of",
+  "in",
+  "to",
+]);
+
+function extractQueryTokens(raw: string): string[] {
+  const cleaned = raw
+    .replace(CHEATSHEET_BOILERPLATE_RE, " ")
+    .replace(CHINESE_GENERIC_NOISE_RE, " ")
+    .replace(/[^\p{L}\p{N}\u4e00-\u9fff]+/gu, " ")
+    .trim()
+    .toLowerCase();
+  if (!cleaned) return [];
+  const tokens = new Set<string>();
+  for (const part of cleaned.split(/\s+/)) {
+    if (!part) continue;
+    if (/^[\u4e00-\u9fff]+$/.test(part)) {
+      if (part.length >= 2) {
+        if (!QUERY_TOKEN_STOPWORDS.has(part)) {
+          tokens.add(part);
+        }
+        if (part.length >= 4) {
+          for (let i = 0; i <= part.length - 2 && tokens.size < 16; i += 2) {
+            const gram = part.slice(i, i + 2);
+            if (!QUERY_TOKEN_STOPWORDS.has(gram)) {
+              tokens.add(gram);
+            }
+          }
+        }
+      }
+    } else if (part.length >= 2 && !QUERY_TOKEN_STOPWORDS.has(part)) {
+      tokens.add(part);
+    }
+  }
+  return Array.from(tokens);
+}
+
+/**
+ * Pick the most relevant uploaded material for the current exam cheatsheet
+ * (matching subject, courseFilter, pathId, title, and source labels).
+ * Falls back to `materials[0]` (most recently opened/updated) when no material matches.
+ */
+export function pickBestMaterialForCheatsheet(
+  materials: readonly MaterialInfo[],
+  context: CheatsheetMaterialMatchContext,
+): string {
+  if (materials.length === 0) return "";
+  if (materials.length === 1) return materials[0].material_id;
+
+  const queryText = [context.courseFilter, context.title, context.pathId]
+    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+    .join(" ");
+  const targetDomain = inferExtendedDomain(queryText, context.subjectId, [
+    context.courseFilter,
+    context.pathId,
+    ...(context.priorityKpIds ?? []),
+  ]);
+  const targetFamily = targetDomain ? DOMAIN_FAMILY[targetDomain] : undefined;
+
+  const cleanCourse = (context.courseFilter || "")
+    .replace(CHEATSHEET_BOILERPLATE_RE, "")
+    .trim()
+    .toLowerCase();
+  const cleanCourseSubstantive = cleanCourse
+    .replace(CHINESE_GENERIC_NOISE_RE, "")
+    .replace(/\s+/g, "")
+    .trim();
+  const queryTokens = extractQueryTokens(
+    [context.courseFilter || "", context.title || ""].join(" "),
+  );
+  const sourceLabels = (context.sourceLabels ?? [])
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => s.length >= 2);
+
+  let bestId = materials[0].material_id;
+  let bestScore = 0;
+
+  for (const mat of materials) {
+    const titleStr = String(mat.title || "").trim();
+    const filenameStr = String(mat.filename || "").trim();
+    const kbStr = String(mat.knowledge_base || "").trim();
+    const haystack = `${titleStr} ${filenameStr} ${kbStr}`.toLowerCase();
+    const storedOverride =
+      (kbStr ? getStoredKbSubject(kbStr) : null) ??
+      getStoredKbSubject(mat.material_id) ??
+      (titleStr ? getStoredKbSubject(titleStr) : null);
+    const matDomain =
+      storedOverride && storedOverride !== "general"
+        ? storedOverride
+        : inferExtendedDomain(`${titleStr} ${filenameStr} ${kbStr}`);
+    const matFamily = matDomain ? DOMAIN_FAMILY[matDomain] : undefined;
+
+    let score = 0;
+
+    if (targetDomain && matDomain) {
+      if (targetDomain === matDomain) {
+        score += 100;
+      } else if (targetFamily && matFamily && targetFamily === matFamily) {
+        score += BROAD_SUBJECTS.has(targetDomain) ? 45 : 15;
+      }
+    }
+
+    if (
+      cleanCourse.length >= 2 &&
+      cleanCourseSubstantive.length >= 2 &&
+      !QUERY_TOKEN_STOPWORDS.has(cleanCourse) &&
+      !QUERY_TOKEN_STOPWORDS.has(cleanCourseSubstantive) &&
+      haystack.includes(cleanCourse)
+    ) {
+      score += 80;
+    }
+
+    if (queryTokens.length > 0) {
+      let tokenBonus = 0;
+      for (const tok of queryTokens) {
+        if (haystack.includes(tok)) {
+          tokenBonus += tok.length >= 4 ? 28 : 18;
+          if (tokenBonus >= 60) {
+            tokenBonus = 60;
+            break;
+          }
+        }
+      }
+      score += tokenBonus;
+    }
+
+    if (sourceLabels.length > 0) {
+      const normalizedTitle = titleStr.toLowerCase();
+      if (
+        normalizedTitle.length >= 2 &&
+        sourceLabels.some(
+          (lbl) => lbl.includes(normalizedTitle) || normalizedTitle.includes(lbl),
+        )
+      ) {
+        score += 35;
+      }
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = mat.material_id;
+    }
+  }
+
+  return bestScore > 0 ? bestId : materials[0].material_id;
+}
 
 export function ExamCheatsheetModal({
   open,
@@ -98,6 +508,58 @@ export function ExamCheatsheetModal({
   const [materialsLoading, setMaterialsLoading] = useState(false);
   const [materials, setMaterials] = useState<MaterialInfo[]>([]);
   const [selectedMaterialId, setSelectedMaterialId] = useState("");
+  const [userPickedMaterial, setUserPickedMaterial] = useState(false);
+
+  const cheatsheetMatchContext = useMemo<CheatsheetMaterialMatchContext>(
+    () => ({
+      subjectId: sheet?.subject_id,
+      courseFilter,
+      pathId,
+      title: sheet?.title,
+      sourceLabels: (sheet?.formulas_and_mistakes ?? [])
+        .map((item) => item.source_label || "")
+        .filter(Boolean),
+      priorityKpIds: (sheet?.priority_kps ?? [])
+        .map((kp) => kp.kp_id || "")
+        .filter(Boolean),
+    }),
+    [
+      sheet?.subject_id,
+      sheet?.title,
+      sheet?.formulas_and_mistakes,
+      sheet?.priority_kps,
+      courseFilter,
+      pathId,
+    ],
+  );
+
+  const recommendedMaterialId = useMemo(
+    () => pickBestMaterialForCheatsheet(materials, cheatsheetMatchContext),
+    [materials, cheatsheetMatchContext],
+  );
+
+  useEffect(() => {
+    setUserPickedMaterial(false);
+    if (!open) {
+      setSheetUpgradeOpen(false);
+      setSheetFullscreen(false);
+      setMaterials([]);
+      setSelectedMaterialId("");
+    }
+  }, [open, pathId, courseFilter, sheet?.subject_id, sheet?.title]);
+
+  useEffect(() => {
+    if (!sheetUpgradeOpen || materials.length === 0 || userPickedMaterial) return;
+    if (recommendedMaterialId && selectedMaterialId !== recommendedMaterialId) {
+      setSelectedMaterialId(recommendedMaterialId);
+    }
+  }, [
+    sheetUpgradeOpen,
+    materials.length,
+    userPickedMaterial,
+    recommendedMaterialId,
+    selectedMaterialId,
+  ]);
 
   useEffect(() => {
     if (!open) return;
@@ -142,13 +604,21 @@ export function ExamCheatsheetModal({
 
   async function handleOpenSheetUpgrade() {
     setSheetUpgradeOpen(true);
-    if (materials.length > 0 || materialsLoading) return;
+    if (materials.length > 0) {
+      if (!userPickedMaterial && recommendedMaterialId) {
+        setSelectedMaterialId(recommendedMaterialId);
+      }
+      return;
+    }
+    if (materialsLoading) return;
     setMaterialsLoading(true);
     try {
       const items = await listMaterials();
       setMaterials(items);
-      if (items.length > 0 && !selectedMaterialId) {
-        setSelectedMaterialId(items[0].material_id);
+      if (items.length > 0) {
+        setSelectedMaterialId(
+          pickBestMaterialForCheatsheet(items, cheatsheetMatchContext),
+        );
       }
     } catch {
       setMaterials([]);
@@ -755,8 +1225,12 @@ export function ExamCheatsheetModal({
                   </label>
                   <select
                     id="ks-upgrade-material-select"
+                    data-testid="ks-upgrade-material-select"
                     value={selectedMaterialId}
-                    onChange={(e) => setSelectedMaterialId(e.target.value)}
+                    onChange={(e) => {
+                      setUserPickedMaterial(true);
+                      setSelectedMaterialId(e.target.value);
+                    }}
                     className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground"
                   >
                     {materials.map((m) => (
@@ -773,10 +1247,14 @@ export function ExamCheatsheetModal({
                   className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border"
                 >
                   <LazyKnowledgeSheetWorkbench
+                    key={selectedMaterialId}
                     materialId={selectedMaterialId}
                     materialTitle={
                       materials.find((m) => m.material_id === selectedMaterialId)?.title ||
                       sheet?.title
+                    }
+                    unitCount={
+                      materials.find((m) => m.material_id === selectedMaterialId)?.unit_count
                     }
                     isFullscreen={sheetFullscreen}
                     onToggleFullscreen={() => setSheetFullscreen((prev) => !prev)}

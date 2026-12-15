@@ -24,17 +24,24 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  Play,
   Printer,
   Redo2,
   RefreshCw,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Undo2,
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
-import { listMaterials, type MaterialInfo } from "@/lib/reading-api";
+import {
+  getMaterial,
+  listMaterials,
+  type MaterialInfo,
+  type OutlineRow,
+} from "@/lib/reading-api";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { AtlasOverviewBar } from "./AtlasOverviewBar";
@@ -42,6 +49,13 @@ import { BranchExpandPopover } from "./BranchExpandPopover";
 import { CramLensBar } from "./CramLensBar";
 import { KnowledgeSheetPageRenderer } from "./KnowledgeSheetPageRenderer";
 import { ManualCropModal } from "./ManualCropModal";
+import { ScopeSelectorPanel } from "./ScopeSelectorPanel";
+import {
+  classifyOutlineForScope,
+  findCurrentBodyChapter,
+  getSelectableChapters,
+  resolveDefaultScopeMode,
+} from "./scopeUtils";
 import {
   exportKnowledgeSheetPdfViaDesktop,
   getMaterialKnowledgeSheet,
@@ -60,6 +74,8 @@ import type {
   KnowledgeSheetDeck,
   KnowledgeSheetHeatmapSummary,
   KnowledgeSheetPage,
+  KnowledgeSheetScope,
+  KnowledgeSheetScopeMode,
   NodePatch,
   SaveSheetOutcomeResponse,
   SheetBudgetWarning,
@@ -75,6 +91,9 @@ export interface KnowledgeSheetWorkbenchProps {
   materialTitle?: string;
   initialDeck?: KnowledgeSheetDeck | null;
   initialDeckId?: string;
+  currentLocator?: number;
+  outline?: OutlineRow[];
+  unitCount?: number;
   examDate?: string | null;
   onJumpToLocator?: SheetSourceJump;
   isFullscreen?: boolean;
@@ -119,6 +138,18 @@ function mergeBranchNodes(
   const byId = new Map(existing.map((n) => [n.id, n]));
   for (const node of incoming) {
     byId.set(node.id, node);
+  }
+  return Array.from(byId.values());
+}
+
+function mergeBranchEdges(
+  existing: KnowledgeSheetPage["edges"],
+  incoming: KnowledgeSheetPage["edges"] | undefined,
+): KnowledgeSheetPage["edges"] {
+  if (!incoming?.length) return existing;
+  const byId = new Map(existing.map((e) => [e.id, e]));
+  for (const edge of incoming) {
+    byId.set(edge.id, edge);
   }
   return Array.from(byId.values());
 }
@@ -381,6 +412,9 @@ export default function KnowledgeSheetWorkbench({
   materialTitle,
   initialDeck = null,
   initialDeckId,
+  currentLocator,
+  outline,
+  unitCount,
   examDate,
   onJumpToLocator,
   isFullscreen,
@@ -432,6 +466,71 @@ export default function KnowledgeSheetWorkbench({
   });
   const [preferredArchetype, setPreferredArchetype] = useState<"auto" | ArchetypeId>("auto");
   const [infographicOpen, setInfographicOpen] = useState(false);
+
+  // Scope selector & partial-deck resume states
+  const [deckStatus, setDeckStatus] = useState<"ready" | "partial">("ready");
+  const [pendingBranches, setPendingBranches] = useState<number>(0);
+  const [fetchedOutline, setFetchedOutline] = useState<OutlineRow[]>([]);
+  const [fetchedUnitCount, setFetchedUnitCount] = useState<number>(0);
+  const [outlineLoadedFor, setOutlineLoadedFor] = useState<string>("");
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const scopePanel = useOverlayFocus<HTMLDivElement>(scopeOpen, () => setScopeOpen(false));
+  const [includeFrontMatter, setIncludeFrontMatter] = useState(false);
+  const [selectedChapterIds, setSelectedChapterIds] = useState<string[]>([]);
+  const [pageRangeStart, setPageRangeStart] = useState<number>(1);
+  const [pageRangeEnd, setPageRangeEnd] = useState<number>(() =>
+    Math.min(Math.max(1, unitCount ?? 20), 20),
+  );
+  const scopeTouchedRef = useRef(false);
+
+  const effectiveOutline = useMemo(
+    () => (Array.isArray(outline) ? outline : fetchedOutline),
+    [outline, fetchedOutline],
+  );
+  const effectiveUnitCount = useMemo(() => {
+    if (typeof unitCount === "number" && Number.isFinite(unitCount) && unitCount > 0) {
+      return Math.floor(unitCount);
+    }
+    if (fetchedUnitCount > 0) return fetchedUnitCount;
+    const maxOutlineLoc = effectiveOutline.reduce(
+      (acc, row) => Math.max(acc, Number(row?.locator) || 0),
+      0,
+    );
+    return Math.max(1, maxOutlineLoc);
+  }, [unitCount, fetchedUnitCount, effectiveOutline]);
+
+  const classifiedOutline = useMemo(
+    () => classifyOutlineForScope(effectiveOutline, effectiveUnitCount),
+    [effectiveOutline, effectiveUnitCount],
+  );
+  const bodyChapters = useMemo(
+    () => getSelectableChapters(classifiedOutline, false),
+    [classifiedOutline],
+  );
+  const allTopChapters = useMemo(
+    () => getSelectableChapters(classifiedOutline, true),
+    [classifiedOutline],
+  );
+  const selectableChapters = useMemo(
+    () => getSelectableChapters(classifiedOutline, includeFrontMatter),
+    [classifiedOutline, includeFrontMatter],
+  );
+  const frontMatterCount = useMemo(
+    () => allTopChapters.filter((ch) => ch.isFrontMatter).length,
+    [allTopChapters],
+  );
+  const currentChapter = useMemo(
+    () => findCurrentBodyChapter(classifiedOutline, currentLocator),
+    [classifiedOutline, currentLocator],
+  );
+
+  const [scopeMode, setScopeMode] = useState<KnowledgeSheetScopeMode>(() =>
+    resolveDefaultScopeMode(
+      effectiveUnitCount,
+      currentLocator,
+      bodyChapters.length,
+    ),
+  );
 
   const overrides = useSheetOverrides({
     materialId,
@@ -501,6 +600,8 @@ export default function KnowledgeSheetWorkbench({
     if (initialDeck) {
       syncFromServer(initialDeck, undefined, { preserveHistory: false });
       setHeatmapSummary(countDeckHeatmap(initialDeck));
+      setDeckStatus("ready");
+      setPendingBranches(0);
       setLoading(false);
       return;
     }
@@ -513,6 +614,8 @@ export default function KnowledgeSheetWorkbench({
     const ctrl = new AbortController();
     setLoading(true);
     setError("");
+    setDeckStatus("ready");
+    setPendingBranches(0);
 
     async function loadExisting() {
       try {
@@ -528,6 +631,8 @@ export default function KnowledgeSheetWorkbench({
         if (!alive) return;
         if (!targetDeckId) {
           syncFromServer(null, []);
+          setDeckStatus("ready");
+          setPendingBranches(0);
           setLoading(false);
           return;
         }
@@ -539,6 +644,8 @@ export default function KnowledgeSheetWorkbench({
         if (!alive) return;
         syncFromServer(res.deck, res.snapshots ?? []);
         setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
+        setDeckStatus(res.status === "partial" ? "partial" : "ready");
+        setPendingBranches(0);
         setActivePageIndex(0);
         onDeckLoaded?.(res.deck);
       } catch (err) {
@@ -556,10 +663,22 @@ export default function KnowledgeSheetWorkbench({
     };
   }, [initialDeck, initialDeckId, materialId, examDate, onDeckLoaded, syncFromServer]);
 
+  const prevMaterialIdRef = useRef(materialId);
+
   useEffect(() => {
     setStreaming(false);
     setStreamStageLabel("");
     setRetryDeckId("");
+    if (prevMaterialIdRef.current !== materialId) {
+      prevMaterialIdRef.current = materialId;
+      setScopeOpen(false);
+      setFetchedOutline([]);
+      setFetchedUnitCount(0);
+      setOutlineLoadedFor("");
+      setSelectedChapterIds([]);
+      setIncludeFrontMatter(false);
+      scopeTouchedRef.current = false;
+    }
     return () => {
       generation.current++;
       streamAbortRef.current?.abort();
@@ -568,6 +687,56 @@ export default function KnowledgeSheetWorkbench({
       }
     };
   }, [materialId, initialDeckId]);
+
+  // Hydrate TOC outline & page count lazily (never fires extra GET on mount when initialDeck is supplied)
+  useEffect(() => {
+    if (Array.isArray(outline) || !materialId) return;
+    if (initialDeck && !scopeOpen) return;
+    if (outlineLoadedFor === materialId) return;
+
+    let alive = true;
+    void getMaterial(materialId)
+      .then((detail) => {
+        if (!alive || !detail || typeof detail !== "object") return;
+        setOutlineLoadedFor(materialId);
+        if (Array.isArray(detail.outline)) {
+          setFetchedOutline(detail.outline);
+        }
+        if (typeof detail.unit_count === "number" && detail.unit_count > 0) {
+          setFetchedUnitCount(Math.floor(detail.unit_count));
+        }
+      })
+      .catch(() => {
+        if (alive) setOutlineLoadedFor(materialId);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [outline, materialId, initialDeck, scopeOpen, outlineLoadedFor]);
+
+  useEffect(() => {
+    if (scopeTouchedRef.current) return;
+    setScopeMode(
+      resolveDefaultScopeMode(
+        effectiveUnitCount,
+        currentLocator,
+        bodyChapters.length,
+      ),
+    );
+    if (currentChapter) {
+      setSelectedChapterIds([currentChapter.nodeId]);
+      setPageRangeStart(currentChapter.locator);
+      setPageRangeEnd(currentChapter.endLocator);
+    } else if (bodyChapters.length > 0) {
+      setSelectedChapterIds([bodyChapters[0].nodeId]);
+      setPageRangeStart(bodyChapters[0].locator);
+      setPageRangeEnd(bodyChapters[0].endLocator);
+    } else {
+      setPageRangeStart(1);
+      setPageRangeEnd(Math.min(effectiveUnitCount, 20));
+    }
+  }, [effectiveUnitCount, currentLocator, bodyChapters, currentChapter]);
 
   const handleToggleMultiSourceDrawer = useCallback(async () => {
     const nextOpen = !multiSourceOpen;
@@ -598,6 +767,12 @@ export default function KnowledgeSheetWorkbench({
       syncFromServer(res.deck, res.snapshots ?? []);
       setRetryDeckId("");
       setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
+      const isPartial = res.status === "partial";
+      setDeckStatus(isPartial ? "partial" : "ready");
+      if (!isPartial) {
+        setPendingBranches(0);
+        setError("");
+      }
       onDeckLoaded?.(res.deck);
     } catch {
       if (!active()) return;
@@ -620,9 +795,136 @@ export default function KnowledgeSheetWorkbench({
       if (generation.current === task) setStreaming(false);
     }
   };
+
+  const handleScopeModeChange = useCallback(
+    (nextMode: KnowledgeSheetScopeMode) => {
+      scopeTouchedRef.current = true;
+      setScopeMode(nextMode);
+      if (nextMode === "chapters" && selectedChapterIds.length === 0) {
+        const firstId = currentChapter?.nodeId ?? selectableChapters[0]?.nodeId;
+        if (firstId) setSelectedChapterIds([firstId]);
+      }
+    },
+    [selectedChapterIds.length, currentChapter, selectableChapters],
+  );
+
+  const handleToggleChapter = useCallback((nodeId: string) => {
+    scopeTouchedRef.current = true;
+    setSelectedChapterIds((prev) =>
+      prev.includes(nodeId) ? prev.filter((id) => id !== nodeId) : [...prev, nodeId],
+    );
+  }, []);
+
+  const handleIncludeFrontMatterChange = useCallback(
+    (checked: boolean) => {
+      scopeTouchedRef.current = true;
+      setIncludeFrontMatter(checked);
+      if (!checked) {
+        const fmIds = new Set(
+          classifiedOutline.filter((ch) => ch.isFrontMatter).map((ch) => ch.nodeId),
+        );
+        setSelectedChapterIds((prev) => prev.filter((id) => !fmIds.has(id)));
+      }
+    },
+    [classifiedOutline],
+  );
+
+  const buildScopePayload = useCallback((): {
+    scope?: KnowledgeSheetScope;
+    currentLocatorPayload?: number;
+  } => {
+    const validLocator =
+      typeof currentLocator === "number" &&
+      Number.isFinite(currentLocator) &&
+      currentLocator >= 1
+        ? Math.floor(currentLocator)
+        : undefined;
+
+    const hasKnownMetadata =
+      effectiveOutline.length > 0 ||
+      (typeof unitCount === "number" && unitCount > 0) ||
+      fetchedUnitCount > 0;
+
+    if (
+      !scopeTouchedRef.current &&
+      scopeMode === "full" &&
+      !includeFrontMatter &&
+      !hasKnownMetadata
+    ) {
+      return {
+        scope: subject ? { subject_id: subject } : undefined,
+        currentLocatorPayload: validLocator,
+      };
+    }
+
+    const base: KnowledgeSheetScope = {
+      mode: scopeMode,
+      ...(subject ? { subject_id: subject } : {}),
+    };
+
+    if (scopeMode === "current_chapter") {
+      base.include_front_matter = false;
+      if (validLocator !== undefined) {
+        base.current_locator = validLocator;
+      } else if (currentChapter) {
+        base.current_locator = currentChapter.locator;
+      }
+    } else if (scopeMode === "chapters") {
+      base.toc_node_ids = selectedChapterIds;
+      base.include_front_matter = includeFrontMatter;
+    } else if (scopeMode === "pages") {
+      const start = Math.max(1, Math.min(pageRangeStart, pageRangeEnd));
+      const end = Math.max(start, Math.max(pageRangeStart, pageRangeEnd));
+      base.page_range = [start, end];
+      base.include_front_matter = true;
+    } else {
+      base.include_front_matter = includeFrontMatter;
+    }
+
+    return {
+      scope: base,
+      currentLocatorPayload: validLocator,
+    };
+  }, [
+    currentLocator,
+    effectiveOutline.length,
+    unitCount,
+    fetchedUnitCount,
+    scopeMode,
+    includeFrontMatter,
+    subject,
+    currentChapter,
+    selectedChapterIds,
+    pageRangeStart,
+    pageRangeEnd,
+  ]);
+
   const handleGenerateStream = useCallback(
-    async (forceRebuild = false) => {
+    async (
+      optionsOrForceRebuild:
+        | boolean
+        | {
+            forceRebuild?: boolean;
+            resumePartial?: boolean;
+            rebuildDeckId?: string | null;
+          } = false,
+    ) => {
       if (!materialId || streaming) return;
+      const forceRebuild =
+        typeof optionsOrForceRebuild === "boolean"
+          ? optionsOrForceRebuild
+          : Boolean(optionsOrForceRebuild.forceRebuild);
+      const resumePartial =
+        typeof optionsOrForceRebuild === "object" &&
+        Boolean(optionsOrForceRebuild.resumePartial);
+      const explicitRebuildDeckId =
+        typeof optionsOrForceRebuild === "object" &&
+        "rebuildDeckId" in optionsOrForceRebuild
+          ? optionsOrForceRebuild.rebuildDeckId ?? null
+          : (forceRebuild || resumePartial) && (deck?.deckId || retryDeckId)
+            ? (deck?.deckId || retryDeckId)
+            : null;
+
       streamAbortRef.current?.abort();
       const ctrl = new AbortController();
       streamAbortRef.current = ctrl;
@@ -635,11 +937,16 @@ export default function KnowledgeSheetWorkbench({
       setStatusNotice("");
       setStreamProgress(null);
       setStreamStageLabel(
-        t("knowledgeSheet.streamingSkeleton", { defaultValue: "正在构建骨架…" }),
+        resumePartial
+          ? t("knowledgeSheet.streamingResuming", {
+              defaultValue: "正在续补未完成分支…",
+            })
+          : t("knowledgeSheet.streamingSkeleton", { defaultValue: "正在构建骨架…" }),
       );
 
       const wsId = activeWorkspaceId();
-      let latestDeckId = deck?.deckId ?? "";
+      let latestDeckId = explicitRebuildDeckId || deck?.deckId || "";
+      const hasExistingPages = Boolean(deck?.pages?.length);
 
       const extraSourcesPayload: ExtraSheetSource[] = Object.entries(selectedExtraSources).map(
         ([mid, role]) => ({
@@ -648,17 +955,21 @@ export default function KnowledgeSheetWorkbench({
         }),
       );
 
+      const { scope: scopePayload, currentLocatorPayload } = buildScopePayload();
+
       try {
         await streamKnowledgeSheet(
           materialId,
           {
             language: lang,
             exam_date: examDate ?? null,
-            force_rebuild: forceRebuild,
-            rebuild_deck_id: forceRebuild && deck?.deckId ? deck.deckId : null,
+            force_rebuild: resumePartial ? false : forceRebuild,
+            resume_partial: resumePartial ? true : undefined,
+            rebuild_deck_id: explicitRebuildDeckId,
             aspect_target: "a4_landscape",
             preferred_archetype: preferredArchetype,
-            scope: subject ? { mode: "full", subject_id: subject } : undefined,
+            scope: resumePartial ? undefined : scopePayload,
+            current_locator: currentLocatorPayload,
             extra_sources: extraSourcesPayload.length > 0 ? extraSourcesPayload : undefined,
             enable_figures: true,
           },
@@ -667,11 +978,20 @@ export default function KnowledgeSheetWorkbench({
               if (!active()) return;
               latestDeckId = skel.deck_id;
               setStreamStageLabel(
-                t("knowledgeSheet.streamingPlanning", {
-                  defaultValue: "骨架已就绪，正在规划分页…",
-                }),
+                resumePartial
+                  ? t("knowledgeSheet.streamingResuming", {
+                      defaultValue: "正在续补未完成分支…",
+                    })
+                  : t("knowledgeSheet.streamingPlanning", {
+                      defaultValue: "骨架已就绪，正在规划分页…",
+                    }),
               );
               if (skel.fsrs_heatmap) setHeatmapSummary(skel.fsrs_heatmap);
+              if (resumePartial && hasExistingPages) {
+                return;
+              }
+              setDeckStatus("ready");
+              setPendingBranches(0);
               syncFromServer(
                 {
                   schemaVersion: "1.0.0",
@@ -772,9 +1092,7 @@ export default function KnowledgeSheetWorkbench({
                 const pages = prev.pages.map((page) => {
                   if (page.pageId !== delta.page_id) return page;
                   const mergedNodes = mergeBranchNodes(page.nodes, delta.nodes);
-                  const mergedEdges = delta.edges?.length
-                    ? [...page.edges, ...delta.edges]
-                    : page.edges;
+                  const mergedEdges = mergeBranchEdges(page.edges, delta.edges);
                   return {
                     ...page,
                     nodes: mergedNodes,
@@ -806,6 +1124,16 @@ export default function KnowledgeSheetWorkbench({
             },
             onVerificationReport: report => {
               if (!active()) return;
+              const pendingCount =
+                typeof report.pending_branches === "number"
+                  ? report.pending_branches
+                  : typeof report.empty_branches === "number"
+                    ? report.empty_branches
+                    : 0;
+              if (pendingCount > 0) {
+                setPendingBranches(pendingCount);
+                setDeckStatus("partial");
+              }
               setStreamStageLabel(
                 t("knowledgeSheet.streamingVerifying", {
                   defaultValue: "正在读取最终稿…",
@@ -831,6 +1159,16 @@ export default function KnowledgeSheetWorkbench({
                   }),
               );
               const savedId = errEvt.deck_id || latestDeckId;
+              if (
+                errEvt.code === "partial_generation" ||
+                errEvt.code === "partial_saved" ||
+                errEvt.partial_deck_saved
+              ) {
+                setDeckStatus("partial");
+                if (typeof errEvt.pending_branches === "number" && errEvt.pending_branches > 0) {
+                  setPendingBranches(errEvt.pending_branches);
+                }
+              }
               if (errEvt.partial_deck_saved && savedId) {
                 setRetryDeckId(savedId);
                 void loadFinalDraft(savedId, task, ctrl);
@@ -856,11 +1194,12 @@ export default function KnowledgeSheetWorkbench({
       materialTitle,
       streaming,
       deck?.deckId,
+      deck?.pages?.length,
+      retryDeckId,
       lang,
       examDate,
-      onDeckLoaded,
-      subject,
       preferredArchetype,
+      buildScopePayload,
       loadFinalDraft,
       t,
       selectedExtraSources,
@@ -1016,6 +1355,9 @@ export default function KnowledgeSheetWorkbench({
       });
       syncFromServer(res.deck, res.snapshots ?? []);
       setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
+      const isPartial = res.status === "partial";
+      setDeckStatus(isPartial ? "partial" : "ready");
+      if (!isPartial) setPendingBranches(0);
       clearConflict();
       setLastBudgetWarning(null);
     } catch (err) {
@@ -1156,6 +1498,44 @@ export default function KnowledgeSheetWorkbench({
         return t("knowledgeSheet.archetypeChrono", { defaultValue: "时空因果泳道" });
     }
   };
+
+  const resumeTargetDeckId = deck?.deckId || retryDeckId;
+  const canResumePartial = Boolean(
+    materialId && deckStatus === "partial" && resumeTargetDeckId,
+  );
+
+  const scopeButtonLabel = useMemo(() => {
+    if (scopeMode === "current_chapter") {
+      return t("knowledgeSheet.scopeBtnCurrentChapter", {
+        defaultValue: "范围：当前章",
+      });
+    }
+    if (scopeMode === "chapters") {
+      return t("knowledgeSheet.scopeBtnChapters", {
+        count: selectedChapterIds.length,
+        defaultValue: `范围：已选 ${selectedChapterIds.length} 章`,
+      });
+    }
+    if (scopeMode === "pages") {
+      const start = Math.max(1, Math.min(pageRangeStart, pageRangeEnd));
+      const end = Math.max(start, Math.max(pageRangeStart, pageRangeEnd));
+      return t("knowledgeSheet.scopeBtnPages", {
+        start,
+        end,
+        defaultValue: `范围：p.${start}–${end}`,
+      });
+    }
+    return includeFrontMatter
+      ? t("knowledgeSheet.scopeBtnFullAll", { defaultValue: "范围：全书含前言" })
+      : t("knowledgeSheet.scopeBtnFullBody", { defaultValue: "范围：全书正文" });
+  }, [
+    scopeMode,
+    selectedChapterIds.length,
+    pageRangeStart,
+    pageRangeEnd,
+    includeFrontMatter,
+    t,
+  ]);
 
   const roleOptionLabel = (role: SourceRole): string => {
     switch (role) {
@@ -1320,6 +1700,19 @@ export default function KnowledgeSheetWorkbench({
           {materialId ? (
             <button
               type="button"
+              data-testid="ks-scope-toggle-btn"
+              className={`ks-pill-btn ${scopeOpen ? "is-active" : ""}`}
+              aria-expanded={scopeOpen}
+              onClick={() => setScopeOpen((prev) => !prev)}
+            >
+              <SlidersHorizontal size={13} aria-hidden="true" />
+              <span>{scopeButtonLabel}</span>
+            </button>
+          ) : null}
+
+          {materialId ? (
+            <button
+              type="button"
               data-testid="ks-multisource-toggle-btn"
               className={`ks-pill-btn ${multiSourceOpen ? "is-active" : ""}`}
               aria-expanded={multiSourceOpen}
@@ -1342,8 +1735,19 @@ export default function KnowledgeSheetWorkbench({
               type="button"
               data-testid="ks-generate-btn"
               className="ks-pill-btn"
-              disabled={streaming}
-              onClick={() => void handleGenerateStream(Boolean(deck))}
+              disabled={
+                streaming ||
+                (scopeMode === "chapters" &&
+                  selectedChapterIds.length === 0 &&
+                  selectableChapters.length > 0)
+              }
+              onClick={() =>
+                void handleGenerateStream({
+                  forceRebuild: Boolean(deck),
+                  rebuildDeckId:
+                    deck && !scopeTouchedRef.current ? deck.deckId : null,
+                })
+              }
             >
               {streaming ? (
                 <Loader2
@@ -1470,6 +1874,44 @@ export default function KnowledgeSheetWorkbench({
               </span>
             </span>
           ))}
+        </div>
+      ) : null}
+
+      {scopeOpen ? (
+        <div ref={scopePanel.root}>
+          <ScopeSelectorPanel
+            mode={scopeMode}
+            onModeChange={handleScopeModeChange}
+            chapters={allTopChapters}
+            selectableChapters={selectableChapters}
+            currentChapter={currentChapter}
+            currentLocator={currentLocator}
+            unitCount={effectiveUnitCount}
+            selectedChapterIds={selectedChapterIds}
+            onToggleChapter={handleToggleChapter}
+            pageStart={pageRangeStart}
+            pageEnd={pageRangeEnd}
+            onPageStartChange={(val) => {
+              scopeTouchedRef.current = true;
+              setPageRangeStart(val);
+            }}
+            onPageEndChange={(val) => {
+              scopeTouchedRef.current = true;
+              setPageRangeEnd(val);
+            }}
+            includeFrontMatter={includeFrontMatter}
+            onIncludeFrontMatterChange={handleIncludeFrontMatterChange}
+            frontMatterCount={frontMatterCount}
+            streaming={streaming}
+            hasDeck={Boolean(deck)}
+            onApplyGenerate={() => {
+              setScopeOpen(false);
+              void handleGenerateStream({
+                forceRebuild: true,
+                rebuildDeckId: scopeTouchedRef.current ? null : deck?.deckId ?? null,
+              });
+            }}
+          />
         </div>
       ) : null}
 
@@ -1709,7 +2151,10 @@ export default function KnowledgeSheetWorkbench({
         </div>
       ) : null}
 
-      {clozeMode !== "none" || statusNotice || (streaming && streamStageLabel) ? (
+      {clozeMode !== "none" ||
+      statusNotice ||
+      (streaming && streamStageLabel) ||
+      (canResumePartial && !error) ? (
         <div className="ks-status-strip is-visible" aria-live="polite">
           <div className="ks-status-left">
             {streaming && streamStageLabel ? (
@@ -1731,32 +2176,76 @@ export default function KnowledgeSheetWorkbench({
                 })}
               </span>
             ) : null}
+            {canResumePartial && !error ? (
+              <span className="ks-status-badge" data-testid="ks-partial-status-badge">
+                {pendingBranches > 0
+                  ? t("knowledgeSheet.partialDeckNoticeWithCount", {
+                      count: pendingBranches,
+                      defaultValue: `当前挂图尚有 ${pendingBranches} 个未完成分支，可增量补全。`,
+                    })
+                  : t("knowledgeSheet.partialDeckNotice", {
+                      defaultValue:
+                        "当前为阶段性挂图（存在未完成分支），可增量补全而无需重跑已完成内容。",
+                    })}
+              </span>
+            ) : null}
             {statusNotice ? <span className="ks-status-badge">{statusNotice}</span> : null}
           </div>
-          {clozeMode !== "none" ? (
+          {clozeMode !== "none" || (canResumePartial && !error) ? (
             <div className="ks-controls">
-              <button
-                type="button"
-                data-testid="ks-cloze-reset-btn"
-                className="ks-mini-action"
-                onClick={handleResetCloze}
-              >
-                <RotateCcw size={11} aria-hidden="true" />
-                <span>
-                  {t("knowledgeSheet.clozeResetBtn", { defaultValue: "全部重新遮蔽" })}
-                </span>
-              </button>
-              <button
-                type="button"
-                data-testid="ks-cloze-reveal-all-btn"
-                className="ks-mini-action"
-                onClick={handleRevealAllCloze}
-              >
-                <Eye size={11} aria-hidden="true" />
-                <span>
-                  {t("knowledgeSheet.clozeRevealAllBtn", { defaultValue: "全部揭晓核对" })}
-                </span>
-              </button>
+              {canResumePartial && !error ? (
+                <button
+                  type="button"
+                  data-testid="ks-resume-partial-btn"
+                  className="ks-pill-btn is-print"
+                  disabled={streaming}
+                  onClick={() =>
+                    void handleGenerateStream({
+                      forceRebuild: false,
+                      resumePartial: true,
+                      rebuildDeckId: resumeTargetDeckId,
+                    })
+                  }
+                >
+                  <Play size={12} aria-hidden="true" />
+                  <span>
+                    {pendingBranches > 0
+                      ? t("knowledgeSheet.resumePartialWithCount", {
+                          count: pendingBranches,
+                          defaultValue: `继续补全未完成分支（剩 ${pendingBranches} 支）`,
+                        })
+                      : t("knowledgeSheet.resumePartialBtn", {
+                          defaultValue: "继续补全未完成分支",
+                        })}
+                  </span>
+                </button>
+              ) : null}
+              {clozeMode !== "none" ? (
+                <>
+                  <button
+                    type="button"
+                    data-testid="ks-cloze-reset-btn"
+                    className="ks-mini-action"
+                    onClick={handleResetCloze}
+                  >
+                    <RotateCcw size={11} aria-hidden="true" />
+                    <span>
+                      {t("knowledgeSheet.clozeResetBtn", { defaultValue: "全部重新遮蔽" })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="ks-cloze-reveal-all-btn"
+                    className="ks-mini-action"
+                    onClick={handleRevealAllCloze}
+                  >
+                    <Eye size={11} aria-hidden="true" />
+                    <span>
+                      {t("knowledgeSheet.clozeRevealAllBtn", { defaultValue: "全部揭晓核对" })}
+                    </span>
+                  </button>
+                </>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -1764,14 +2253,52 @@ export default function KnowledgeSheetWorkbench({
 
       {error ? (
         <div role="alert" className="ks-error-banner" data-testid="ks-error-banner">
-          <AlertTriangle size={15} aria-hidden="true" />
-          <span>{error}</span>
-          {retryDeckId && (
-            <button type="button" className="ks-pill-btn" disabled={streaming}
-              data-testid="ks-retry-draft" onClick={() => void retryFinalDraft()}>
-              {t("knowledgeSheet.retryDraft", { defaultValue: "重新取稿" })}
-            </button>
-          )}
+          <div className="ks-error-banner-main">
+            <AlertTriangle size={15} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          {canResumePartial || retryDeckId ? (
+            <div className="ks-error-banner-actions">
+              {canResumePartial ? (
+                <button
+                  type="button"
+                  className="ks-pill-btn is-print"
+                  disabled={streaming}
+                  data-testid="ks-resume-partial-btn"
+                  onClick={() =>
+                    void handleGenerateStream({
+                      forceRebuild: false,
+                      resumePartial: true,
+                      rebuildDeckId: resumeTargetDeckId,
+                    })
+                  }
+                >
+                  <Play size={12} aria-hidden="true" />
+                  <span>
+                    {pendingBranches > 0
+                      ? t("knowledgeSheet.resumePartialWithCount", {
+                          count: pendingBranches,
+                          defaultValue: `继续补全未完成分支（剩 ${pendingBranches} 支）`,
+                        })
+                      : t("knowledgeSheet.resumePartialBtn", {
+                          defaultValue: "继续补全未完成分支",
+                        })}
+                  </span>
+                </button>
+              ) : null}
+              {retryDeckId ? (
+                <button
+                  type="button"
+                  className="ks-pill-btn"
+                  disabled={streaming}
+                  data-testid="ks-retry-draft"
+                  onClick={() => void retryFinalDraft()}
+                >
+                  {t("knowledgeSheet.retryDraft", { defaultValue: "重新取稿" })}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -1844,12 +2371,49 @@ export default function KnowledgeSheetWorkbench({
                   "一键将当前资料提炼为弹性大括号分类图、公理双向推导图或易混对照矩阵，支持挖空自测与 A4 矢量 PDF 打印。",
               })}
             </p>
+            {materialId && !scopeOpen ? (
+              <div className="ks-empty-scope-box">
+                <ScopeSelectorPanel
+                  mode={scopeMode}
+                  onModeChange={handleScopeModeChange}
+                  chapters={allTopChapters}
+                  selectableChapters={selectableChapters}
+                  currentChapter={currentChapter}
+                  currentLocator={currentLocator}
+                  unitCount={effectiveUnitCount}
+                  selectedChapterIds={selectedChapterIds}
+                  onToggleChapter={handleToggleChapter}
+                  pageStart={pageRangeStart}
+                  pageEnd={pageRangeEnd}
+                  onPageStartChange={(val) => {
+                    scopeTouchedRef.current = true;
+                    setPageRangeStart(val);
+                  }}
+                  onPageEndChange={(val) => {
+                    scopeTouchedRef.current = true;
+                    setPageRangeEnd(val);
+                  }}
+                  includeFrontMatter={includeFrontMatter}
+                  onIncludeFrontMatterChange={handleIncludeFrontMatterChange}
+                  frontMatterCount={frontMatterCount}
+                  streaming={streaming}
+                  hasDeck={false}
+                  showApplyButton={false}
+                  testId="ks-empty-scope-panel"
+                />
+              </div>
+            ) : null}
             {materialId ? (
               <button
                 type="button"
                 data-testid="ks-empty-generate-btn"
                 className="ks-pill-btn is-print"
-                disabled={streaming}
+                disabled={
+                  streaming ||
+                  (scopeMode === "chapters" &&
+                    selectedChapterIds.length === 0 &&
+                    selectableChapters.length > 0)
+                }
                 onClick={() => void handleGenerateStream(false)}
               >
                 <Sparkles size={14} aria-hidden="true" />

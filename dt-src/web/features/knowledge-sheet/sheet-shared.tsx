@@ -198,9 +198,11 @@ export function FsrsHeatChip({
 export function SourceAnchorChips({
   anchors,
   onJumpToLocator,
+  compact = false,
 }: {
   anchors?: SourceAnchor[];
   onJumpToLocator?: SheetSourceJump;
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   if (!anchors?.length) return null;
@@ -241,13 +243,17 @@ export function SourceAnchorChips({
           <Tooltip key={key} label={jumpLabel}>
             <button
               type="button"
-              className="ks-src-chip"
+              className={`ks-src-chip${matched ? " is-matched" : ""}${compact ? " is-compact" : ""}`}
               data-jump-page={locator}
               data-source-material={materialId}
+              data-compact-chip={compact ? "true" : undefined}
               aria-label={jumpLabel}
               onClick={() => onJumpToLocator?.(locator, materialId, bboxNorm)}
             >
-              {item === firstMatch && (
+              {compact && matched ? (
+                <Check size={10} className="ks-src-chip-check" aria-hidden="true" />
+              ) : null}
+              {!compact && item === firstMatch && (
                 <span>{t("knowledgeSheet.sourceMatched", { defaultValue: "原文位置已匹配" })} · </span>
               )}
               {books.length > 1 ? `${books.indexOf(materialId) + 1} · ` : ""}
@@ -605,7 +611,7 @@ export function InlineEditableText({
     setEditing(false);
     requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
   };
-  const editor = useOverlayFocus<HTMLInputElement>(editing, cancel);
+  const { root: editorRoot } = useOverlayFocus<HTMLInputElement>(editing, cancel);
 
   if (!editable) {
     return <>{children}</>;
@@ -623,7 +629,7 @@ export function InlineEditableText({
     return (
       <input
         type="text"
-        ref={editor.root}
+        ref={editorRoot}
         className={`ks-inline-edit-input ${className ?? ""}`}
         data-testid={testId ? `${testId}-input` : undefined}
         aria-label={ariaLabel}

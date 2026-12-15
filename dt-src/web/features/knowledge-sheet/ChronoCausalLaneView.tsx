@@ -290,6 +290,7 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                                     </InlineEditableText>
                                   </div>
                                   <SourceAnchorChips
+                                    compact
                                     anchors={node.sourceAnchors}
                                     onJumpToLocator={ctx.onJumpToLocator}
                                   />
