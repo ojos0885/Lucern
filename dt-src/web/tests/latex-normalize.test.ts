@@ -388,3 +388,23 @@ test("bare subscripts in mastery card options recover without breaking identifie
     assert.equal(hasMarkdownMath(literal), false, literal);
   }
 });
+
+test("abandoned $$ fences, open TeX groups, and multi-backtick code spans stay uncorrupted across passes", () => {
+  // #3336 + #3339: an escaped abandoned $$ line must not have bare subscripts wrapped inside it,
+  // while trailing prose below the blank line still recovers bare subscripts.
+  const abandonedWithSub = "$$\\frac{1}{2} + a_1\n\n后续 a_2";
+  const normalizedAbandoned = normalizeMathMarkup(abandonedWithSub);
+  assert.equal(normalizedAbandoned, "\\$\\$\\frac{1}{2} + a_1\n\n后续 $a_2$");
+  assert.equal(normalizeMathMarkup(normalizedAbandoned), normalizedAbandoned, "idempotent");
+
+  // #3332 + #3339: a bare subscript inside an open TeX script/command group must not split the group.
+  assert.equal(normalizeMathMarkup("x^{2 + a_1 + \\alpha}"), "x^{2 + a_1 + \\alpha}");
+  assert.equal(normalizeMathMarkup("x^{a_1 + \\alpha}"), "x^{a_1 + \\alpha}");
+  assert.equal(normalizeMathMarkup("B_{0.707} + C_1"), "$B_{0.707}$ + $C_1$");
+
+  // #3433: multi-backtick inline code spans containing backticks must survive intact.
+  const multiCode1 = "Use `` \\alpha `x` `` here";
+  assert.equal(normalizeMathMarkup(multiCode1), multiCode1);
+  const multiCode2 = "Use `` `$x + y$` `` here";
+  assert.equal(normalizeMathMarkup(multiCode2), multiCode2);
+});

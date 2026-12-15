@@ -1490,13 +1490,28 @@ export default function ChatWorkspace() {
      the wider predicate for the pin and the pause-only one for routing. */
   const awaitingUserCard = hasPendingUserCard(lastMessage?.events);
   const awaitingUserReply = hasPendingAskUser(lastMessage?.events);
-  const displayedKeyRef = useRef<string | null>(state.sessionKey);
-  useEffect(() => {
-    displayedKeyRef.current = state.sessionKey;
-    return () => {
-      displayedKeyRef.current = null;
+  const displayedSessionRef = useRef<{
+    key: string;
+    boundFromKey: string | null;
+  } | null>({
+    key: state.sessionKey,
+    boundFromKey: state.boundFromKey ?? null,
+  });
+  useIsomorphicLayoutEffect(() => {
+    displayedSessionRef.current = {
+      key: state.sessionKey,
+      boundFromKey: state.boundFromKey ?? null,
     };
-  }, [state.sessionKey]);
+    return () => {
+      displayedSessionRef.current = null;
+    };
+  }, [state.sessionKey, state.boundFromKey]);
+  const isDisplayedSession = useCallback((targetKey: string) => {
+    const current = displayedSessionRef.current;
+    return Boolean(
+      current && (current.key === targetKey || current.boundFromKey === targetKey),
+    );
+  }, []);
   useEffect(() => {
     if (!awaitingUserCard) return;
     shouldAutoScrollRef.current = true;
@@ -2483,7 +2498,7 @@ export default function ChatWorkspace() {
       const targetKey = state.sessionKey;
       const targetSessionId = state.sessionId ?? null;
       const restoreDraft = (draft: string) => {
-        if (displayedKeyRef.current === targetKey) {
+        if (isDisplayedSession(targetKey)) {
           prefillInputRef.current?.(draft);
         }
       };
@@ -2668,7 +2683,7 @@ export default function ChatWorkspace() {
           setUserEnabledTools(list);
           const allowed = new Set(activeCap.allowedTools);
           const synced = list.filter((tool) => allowed.has(tool as ToolName));
-          if (displayedKeyRef.current === targetKey) {
+          if (isDisplayedSession(targetKey)) {
             setTools(synced);
           }
           resolvedToolsOverride = synced;
@@ -2721,7 +2736,7 @@ export default function ChatWorkspace() {
         queueMessage(finalMessageContent, send, plainWords, targetKey);
       } else {
         sendMessage(...send);
-        if (displayedKeyRef.current === targetKey) setRetryingTurn(null);
+        if (isDisplayedSession(targetKey)) setRetryingTurn(null);
       }
       if (
         observedVisual &&
@@ -2730,7 +2745,7 @@ export default function ChatWorkspace() {
         clearObservedVisualState(observedVisual.visualId, targetSessionId);
       }
       // A different conversation may own the composer after an async save.
-      if (displayedKeyRef.current !== targetKey) return;
+      if (!isDisplayedSession(targetKey)) return;
       setKBs(retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy));
       if (!resourceReuse.policy.persona) setPersonaSelection("");
       setResourceSelection({skills: resourceReuse.policy.skills ? state.resourceSelection.skills : [], mcp: resourceReuse.policy.mcp ? state.resourceSelection.mcp : []});
@@ -2759,6 +2774,7 @@ export default function ChatWorkspace() {
       defaultBookDismissed,
       readingReferencesPayload,
       historyReferencesPayload,
+      isDisplayedSession,
       isQuizMode,
       isVisualizeMode,
       needsModelSetup,

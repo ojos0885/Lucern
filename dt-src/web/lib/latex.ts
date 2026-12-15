@@ -161,7 +161,7 @@ function normalizeEditorMdInlineMathInProse(content: string): string {
     // `\tag`, or `\label`, and never rewrite inline code spans like `` `$$foo$$` ``.
     const codeSpans: string[] = [];
     const maskedLine = line.includes("`")
-      ? line.replace(/(`+)([^`\n]+?)\1/g, (m) => {
+      ? line.replace(/(?<!`)(`+)(?!`)(?:(?!\1)[^\n])+?\1(?!`)/g, (m) => {
           const idx = codeSpans.push(m) - 1;
           return `\uE000EDCODE_${idx}\uE001`;
         })
@@ -197,45 +197,40 @@ function slugifyHeading(text: string): string {
 }
 
 function collectMarkdownHeadings(content: string): HeadingEntry[] {
-  const lines = content.split("\n");
   const headings: HeadingEntry[] = [];
-  let inFence = false;
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    const trimmed = line.trim();
+  mapMarkdownProse(content, (prose) => {
+    const lines = prose.split("\n");
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      const trimmed = line.trim();
 
-    if (/^```/.test(trimmed)) {
-      inFence = !inFence;
-      continue;
+      const atxMatch = /^(#{1,6})\s+(.+?)\s*$/.exec(line);
+      if (atxMatch) {
+        const text = atxMatch[2].replace(/\s+#+\s*$/, "").trim();
+        const slug = slugifyHeading(text);
+        if (slug) headings.push({ level: atxMatch[1].length, text, slug });
+        continue;
+      }
+
+      const next = lines[i + 1]?.trim();
+      if (!trimmed || !next) continue;
+
+      if (/^=+$/.test(next)) {
+        const slug = slugifyHeading(trimmed);
+        if (slug) headings.push({ level: 1, text: trimmed, slug });
+        i += 1;
+        continue;
+      }
+
+      if (/^-+$/.test(next)) {
+        const slug = slugifyHeading(trimmed);
+        if (slug) headings.push({ level: 2, text: trimmed, slug });
+        i += 1;
+      }
     }
-
-    if (inFence) continue;
-
-    const atxMatch = /^(#{1,6})\s+(.+?)\s*$/.exec(line);
-    if (atxMatch) {
-      const text = atxMatch[2].replace(/\s+#+\s*$/, "").trim();
-      const slug = slugifyHeading(text);
-      if (slug) headings.push({ level: atxMatch[1].length, text, slug });
-      continue;
-    }
-
-    const next = lines[i + 1]?.trim();
-    if (!trimmed || !next) continue;
-
-    if (/^=+$/.test(next)) {
-      const slug = slugifyHeading(trimmed);
-      if (slug) headings.push({ level: 1, text: trimmed, slug });
-      i += 1;
-      continue;
-    }
-
-    if (/^-+$/.test(next)) {
-      const slug = slugifyHeading(trimmed);
-      if (slug) headings.push({ level: 2, text: trimmed, slug });
-      i += 1;
-    }
-  }
+    return prose;
+  });
 
   return headings;
 }
@@ -253,12 +248,10 @@ function buildTableOfContents(headings: HeadingEntry[]): string {
 
 function injectEditorMdTableOfContents(content: string): string {
   const headings = collectMarkdownHeadings(content);
-  if (headings.length === 0) {
-    return content.replace(/^\[TOCM?\]\s*$/gim, "");
-  }
-
-  const toc = buildTableOfContents(headings);
-  return content.replace(/^\[TOCM?\]\s*$/gim, toc);
+  const replacement = headings.length === 0 ? "" : buildTableOfContents(headings);
+  return mapMarkdownProse(content, (prose) =>
+    prose.replace(/^\[TOCM?\]\s*$/gim, replacement),
+  );
 }
 
 export function convertFlowFenceToMermaid(source: string): string | null {
@@ -399,15 +392,23 @@ export function convertSequenceFenceToMermaid(source: string): string | null {
 }
 
 function convertEditorMdFences(content: string): string {
-  return content.replace(
-    /```(flow|seq|sequence)\s*\n([\s\S]*?)```/g,
-    (_match, lang: string, body: string) => {
+  return mapMarkdownProse(
+    content,
+    (prose) => prose,
+    (block) => {
+      const lines = block.split("\n");
+      if (lines.length < 2) return block;
+      const open = /^ {0,3}```(flow|seq|sequence)[ \t]*$/.exec(lines[0]);
+      if (!open || !/^ {0,3}```[ \t]*$/.test(lines[lines.length - 1])) {
+        return block;
+      }
+      const lang = open[1];
+      const body = lines.slice(1, -1).join("\n");
       const converted =
         lang === "flow"
           ? convertFlowFenceToMermaid(body)
           : convertSequenceFenceToMermaid(body);
-
-      if (!converted) return `\`\`\`${lang}\n${body}\`\`\``;
+      if (!converted) return block;
       return `\`\`\`mermaid\n${converted}\n\`\`\``;
     },
   );

@@ -145,7 +145,7 @@ const INLINE_CODE_SPAN_REGEX = /(?<!`)(`+)(?!`)(?:(?!\1)[^\n])+?\1(?!`)/g;
 // delimiters — so prose currency like "$5 and $10" is not swallowed, while real
 // inline math ($x = [1, 5, 9]$) is protected from citation linkification.
 const MATH_SPAN_REGEX =
-  /\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)\$(?!\s|\$)(?:\\.|[^$\n])+?(?<!\s)\$/g;
+  /\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)\$(?!\s|\$)(?:\\.|[^$\n])+?(?<!\s)\$/g;
 
 /** Look only at tags in prose. Literal examples inside code and math are inert. */
 export function hasAllowedHtmlTag(source: string): boolean {

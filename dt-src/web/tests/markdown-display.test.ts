@@ -579,4 +579,11 @@ test("comparison operators inside maths are not mistaken for HTML tags (#3337)",
 
   const inline = "用 $t<T$ 表示「还没到 T」。";
   assert.equal(normalizeMarkdownForDisplay(inline), inline);
+
+  // An unclosed `$$` must never let its second `$` pair with an adjacent `$a$`
+  // and shield raw HTML tags from escaping.
+  assert.equal(
+    escapeUnknownHtmlTagsForDisplay("foo $$x <Tag>$a$"),
+    "foo $$x `<Tag>`$a$",
+  );
 });

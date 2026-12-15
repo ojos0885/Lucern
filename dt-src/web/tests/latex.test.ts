@@ -306,3 +306,23 @@ test("seq fence: converts messages and notes", () => {
   assert.ok(result.includes("Student->>DeepTutor: Ask for help"));
   assert.ok(result.includes("Collect memory<br/>and context"));
 });
+
+test("processMarkdownContent preserves embedded flow/TOC examples inside long/tilde fences and multi-backtick inline code (#3433)", () => {
+  const flowInFourTicks = [
+    "````md",
+    "```flow",
+    "st=>start: Start",
+    "e=>end: End",
+    "st->e",
+    "```",
+    "[TOC]",
+    "````",
+  ].join("\n");
+  assert.equal(processMarkdownContent(flowInFourTicks), flowInFourTicks);
+
+  const tocInTilde = "~~~md\n# Title\n[TOC]\n~~~";
+  assert.equal(processMarkdownContent(tocInTilde), tocInTilde);
+
+  const multiTickMath = "Use `` `$$x$$` `` here";
+  assert.equal(processMarkdownContent(multiTickMath), multiTickMath);
+});

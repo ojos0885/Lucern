@@ -28,12 +28,13 @@ import { mapMarkdownProse } from "./markdown-fences";
 
 export { mapMarkdownProse };
 
-const INLINE_CODE_SPAN_RE = /(`+)([^`\n]+?)\1/g;
+const INLINE_CODE_SPAN_RE = /(?<!`)(`+)(?!`)((?:(?!\1)[^\n])+?)\1(?!`)/g;
 // `$$...$$` first so a display span is never split into two inline ones.
 // Escaped dollars (`\$`, written by `escapeStrayDollars`) are literal text,
-// not delimiters.
+// not delimiters; an unclosed `$$` must also never let its second `$` pair
+// with a later inline `$...$`.
 const MATH_SPAN_RE =
-  /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)\$(?!\s|\$)(?:\\.|[^$\n])+?(?<!\s)\$/g;
+  /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)(?<!(?<!\\)\$)\$(?!\s|\$)(?:\\.|[^$\n])+?(?<!\s)\$/g;
 const CJK_RE =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[，。、；：？！（）《》「」【】…—]/u;
 const LATEX_STRUCTURE_RE = /\\[a-zA-Z]+|[\^_]|\\\\/;
@@ -327,7 +328,7 @@ function looksLikePlainMathExpression(value: string): boolean {
 /** A code span whose contents are a formula, not code. */
 function backtickedLatex(inner: string, mathContext: boolean): string | null {
   const value = inner.trim();
-  if (!value || value.includes(MASK_PREFIX)) return null;
+  if (!value || value.includes(MASK_PREFIX) || value.includes("`")) return null;
 
   // The model wrapped an already-delimited formula in backticks.
   const displayWrapped = /^\$\$([\s\S]+)\$\$$/.exec(value);
@@ -919,7 +920,9 @@ const DISPLAY_FENCE_CLOSE_RE = /^ {0,3}\${2,}\s*$/;
  * fence and mask the line so bare-LaTeX passes do not re-wrap its fragments.
  */
 function maskUnclosedDisplayFences(text: string): Mask {
-  if (!text.includes("$$")) return { masked: text, restore: (value) => value };
+  if (!text.includes("$$") && !text.includes("\\$\\$")) {
+    return { masked: text, restore: (value) => value };
+  }
   const spans: string[] = [];
   const lines = text.split("\n");
   let changed = false;
@@ -1077,6 +1080,75 @@ function looksLikePathToken(value: string): boolean {
 }
 
 /**
+ * Collect interior `[openBrace + 1, closeBrace]` spans of TeX script/command
+ * brace groups (`x^{...}`, `x_{...}`, `\cmd{...}`, or `{...\cmd...}`) so bare
+ * script recovery never injects `$...$` inside an open brace group (#3332).
+ */
+function collectTexGroupInteriors(content: string): [number, number][] {
+  if (!content.includes("{")) return [];
+  const groups: [number, number][] = [];
+  let depth = 0;
+  let groupStart = -1;
+  let lastClosedTexGroupEnd = -1;
+  let escaped = false;
+  for (let i = 0; i < content.length; i += 1) {
+    const ch = content[i];
+    if (ch === "\n") {
+      if (depth > 0 && groupStart >= 0) groups.push([groupStart + 1, i]);
+      depth = 0;
+      groupStart = -1;
+      lastClosedTexGroupEnd = -1;
+      escaped = false;
+      continue;
+    }
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (ch === "{") {
+      if (depth > 0) {
+        depth += 1;
+        continue;
+      }
+      let p = i - 1;
+      while (p >= 0 && (content[p] === " " || content[p] === "\t")) p -= 1;
+      const precededByScriptOrChainedArg =
+        p >= 0 &&
+        (content[p] === "^" ||
+          content[p] === "_" ||
+          (content[p] === "}" && p + 1 === lastClosedTexGroupEnd));
+      let precededByCommand = false;
+      if (p >= 0 && /[A-Za-z]/.test(content[p])) {
+        let q = p;
+        while (q >= 0 && /[A-Za-z]/.test(content[q])) q -= 1;
+        precededByCommand = q >= 0 && content[q] === "\\";
+      }
+      if (precededByScriptOrChainedArg || precededByCommand) {
+        depth = 1;
+        groupStart = i;
+      }
+      continue;
+    }
+    if (ch === "}" && depth > 0) {
+      depth -= 1;
+      if (depth === 0 && groupStart >= 0) {
+        groups.push([groupStart + 1, i]);
+        lastClosedTexGroupEnd = i + 1;
+        groupStart = -1;
+      }
+    }
+  }
+  if (depth > 0 && groupStart >= 0) {
+    groups.push([groupStart + 1, content.length]);
+  }
+  return groups;
+}
+
+/**
  * Recover only single-letter scripted symbols; never rewrite Markdown code,
  * links, URLs or paths. Longer identifiers and unfinished scripts stay literal.
  * Routing uses this same transform so a recovered symbol always reaches KaTeX.
@@ -1109,6 +1181,7 @@ export function wrapBareScriptMath(content: string): string {
   for (const pattern of [
     MATH_SPAN_RE,
     /<code\b[^>]*>[\s\S]*?<\/code>|<pre\b[^>]*>[\s\S]*?<\/pre>|\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S+/gi,
+    /^ {0,3}\\\$\\\$(?!\s*$)(?!.*\$\$)[^\n]*/gm,
   ]) {
     for (const match of content.matchAll(pattern)) {
       protectedRanges.push([match.index, match.index + match[0].length]);
@@ -1120,6 +1193,7 @@ export function wrapBareScriptMath(content: string): string {
     }
   }
   protectedRanges.sort((a, b) => a[0] - b[0]);
+  const texGroupInteriors = collectTexGroupInteriors(content);
   // Only unpaired dollars in prose can start unfinished streaming math.
   // Code/links and complete math must not suppress later bare symbols.
   let proseIndex = 0;
@@ -1142,6 +1216,7 @@ export function wrapBareScriptMath(content: string): string {
   protectedRanges.sort((a, b) => a[0] - b[0]);
   proseIndex = 0;
   protectedIndex = 0;
+  let texGroupIndex = 0;
   return content.replace(
     scriptedSymbol,
     (symbol, offset: number) => {
@@ -1150,11 +1225,17 @@ export function wrapBareScriptMath(content: string): string {
       while (
         protectedIndex < protectedRanges.length && protectedRanges[protectedIndex][1] <= offset
       ) protectedIndex++;
+      while (
+        texGroupIndex < texGroupInteriors.length &&
+        texGroupInteriors[texGroupIndex][1] <= offset
+      ) texGroupIndex++;
       const range = prose[proseIndex];
       const protectedRange = protectedRanges[protectedIndex];
+      const texGroup = texGroupInteriors[texGroupIndex];
       if (
         !range || offset < range[0] || end > range[1] ||
-        (protectedRange && protectedRange[0] < end)
+        (protectedRange && protectedRange[0] < end) ||
+        (texGroup && texGroup[0] <= offset && offset < texGroup[1])
       ) return symbol;
       // `1-F_L(u)`: an uppercase symbol with a letter script, after a minus or
       // before an argument list, is maths. A lowercase symbol is usually an

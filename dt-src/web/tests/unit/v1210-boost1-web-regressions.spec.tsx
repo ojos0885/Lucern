@@ -42,6 +42,10 @@ describe("v1.2.10 Boost 1 Web Regressions", () => {
 
       // Mid-line unclosed $$ must keep ASCII exponent wrapping suppressed
       expect(normalizeMathMarkup("推导 $$x^2 + y")).toBe("推导 $$x^2 + y");
+      // Abandoned $$ fence line with bare subscript stays literal while trailing prose recovers
+      const abandonedSub = normalizeMathMarkup("$$\\frac{1}{2} + a_1\n\n后续 a_2");
+      expect(abandonedSub).toBe("\\$\\$\\frac{1}{2} + a_1\n\n后续 $a_2$");
+      expect(normalizeMathMarkup(abandonedSub)).toBe(abandonedSub);
       // Closed display blocks remain intact
       expect(normalizeMathMarkup("$$\n\\frac{1}{2}\n$$")).toBe("$$\n\\frac{1}{2}\n$$");
     });
@@ -52,6 +56,7 @@ describe("v1.2.10 Boost 1 Web Regressions", () => {
       expect(normalizeMathMarkup("x^{(\\tau)}")).toBe("x^{(\\tau)}");
       expect(normalizeMathMarkup("x^\\tau")).toBe("x^\\tau");
       expect(normalizeMathMarkup("x^{2\\tau}")).toBe("x^{2\\tau}");
+      expect(normalizeMathMarkup("x^{2 + a_1 + \\alpha}")).toBe("x^{2 + a_1 + \\alpha}");
       expect(
         normalizeMathMarkup("\\t p_x^{(\\tau)}=\\prod_j \\t p_x'^{(j)}"),
       ).toBe("\\t p_x^{(\\tau)}=$\\prod_j \\t p_x'^{(j)}$");
@@ -136,6 +141,11 @@ describe("v1.2.10 Boost 1 Web Regressions", () => {
       }
       const multiTick = "Literal `` `<input>` and `<foo>` `` stays intact.";
       expect(normalizeMarkdownForDisplay(multiTick)).toBe(multiTick);
+      expect(normalizeMathMarkup("Use `` \\alpha `x` `` here")).toBe("Use `` \\alpha `x` `` here");
+      expect(processMarkdownContent("Use `` `$$x$$` `` here")).toBe("Use `` `$$x$$` `` here");
+      const embeddedFlow = "````md\n```flow\nst=>start: Start\ne=>end: End\nst->e\n```\n[TOC]\n````";
+      expect(processMarkdownContent(embeddedFlow)).toBe(embeddedFlow);
+      expect(escapeUnknownHtmlTagsForDisplay("foo $$x <Tag>$a$")).toBe("foo $$x `<Tag>`$a$");
     });
 
     it("keeps strict inequalities inside single-line and multi-line math out of HTML escaping (#3337)", () => {
@@ -184,6 +194,24 @@ describe("v1.2.10 Boost 1 Web Regressions", () => {
       expect(
         sanitizeIframeHtml('<script>const s = " target=_top ";</script>'),
       ).toBe('<script>const s = " target=_top ";</script>');
+
+      // Quoted attributes containing `>` must never truncate tag stripping or corrupt head HTML
+      const gtAttrSrc = [
+        "<!doctype html><html><head>",
+        '<script data-x="1>2" src="https://cdn.example/katex.min.js"></script>',
+        '<link href="https://cdn.example/katex.min.css" title="1>0">',
+        '<meta name="color-scheme" title="a > b" content="dark">',
+        '<meta title="c > d" name="color-scheme" content="dark">',
+        "</head><body><main>ok</main></body></html>",
+      ].join("\n");
+      const gtInjected = injectKaTeX(gtAttrSrc, "<style data-dt-katex></style>");
+      expect(gtInjected).not.toMatch(/cdn\.example\/katex/i);
+      expect(gtInjected).not.toContain('0">');
+      const gtPrepared = prepareIframeHtml(gtAttrSrc);
+      const gtHead = gtPrepared.slice(0, gtPrepared.indexOf("<body>"));
+      expect(gtHead).not.toContain('b" content="dark">');
+      expect(gtHead).not.toContain('title="c > d"');
+      expect((gtHead.match(/name="color-scheme"/gi) ?? []).length).toBe(1);
     });
   });
 

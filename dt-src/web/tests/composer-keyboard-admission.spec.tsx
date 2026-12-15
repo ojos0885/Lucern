@@ -117,10 +117,22 @@ it("preserves the draft when a send is refused during preflight", () => {
   expect(input).toHaveValue("Explain limits");
 });
 
-it("refuses keyboard submission without losing the draft while inputDisabled is true", () => {
+it("refuses keyboard and button submission without losing the draft while inputDisabled is true", () => {
   const blockedSend = vi.fn();
   const { input } = composer({ inputDisabled: true, onSend: blockedSend });
   fireEvent.keyDown(input, { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
   expect(blockedSend).not.toHaveBeenCalled();
   expect(input).toHaveValue("Explain limits");
+});
+
+it("accepts rapid typing + Enter while streaming on a queuing surface without losing the message", () => {
+  const onSend = vi.fn();
+  const { input } = composer({ isStreaming: true, queueWhileStreaming: true, onSend });
+  // Clear, then type and submit in the same synchronous turn before any extra rerender
+  fireEvent.change(input, { target: { value: "" } });
+  fireEvent.change(input, { target: { value: "Follow-up immediately" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(onSend).toHaveBeenCalledExactlyOnceWith("Follow-up immediately");
+  expect(input).toHaveValue("");
 });

@@ -1745,7 +1745,7 @@ function ChatComposer({
             textareaRef={textareaRef}
             disabled={inputDisabled}
             isVisualizeMode={isVisualizeMode}
-            isStreaming={streamingBlocksSend}
+            isStreaming={isStreaming && !awaitingUserReply && !queueWhileStreaming}
             canSendEmpty={hasReferences}
             onSend={doSend}
             onInputChange={handleInputChange}

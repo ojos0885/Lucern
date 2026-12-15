@@ -396,3 +396,31 @@ test("sanitizeIframeHtml preserves attribute-like literals in scripts, text, sty
   ].join("\n");
   assert.equal(sanitizeIframeHtml(input), input);
 });
+
+test("injectKaTeX and injectThemeHead handle quoted attributes containing '>' without corrupting HTML", () => {
+  const katexHtml = [
+    "<!doctype html><html><head>",
+    '<script data-expr="x > y" src="https://cdn.example/katex.min.js"></script>',
+    '<link rel="stylesheet" href="https://cdn.example/katex.min.css" title="1 > 0">',
+    "</head><body><main>ok</main></body></html>",
+  ].join("\n");
+  const injected = injectKaTeX(katexHtml, "<style data-dt-katex></style>");
+  const head = injected.slice(0, injected.indexOf("<body>"));
+  assert.doesNotMatch(head, /cdn\.example\/katex/i);
+  assert.doesNotMatch(head, /0">/);
+  assert.ok(head.includes("<style data-dt-katex></style>"));
+
+  const metaHtml = [
+    "<!doctype html><html><head>",
+    '<meta name="color-scheme" title="a > b" content="dark">',
+    '<meta title="c > d" name="color-scheme" content="dark">',
+    '<meta title="e > f" name="viewport" content="width=device-width, initial-scale=1">',
+    "</head><body><main>ok</main></body></html>",
+  ].join("\n");
+  const prepared = prepareIframeHtml(metaHtml);
+  const preparedHead = prepared.slice(0, prepared.indexOf("<body>"));
+  assert.doesNotMatch(preparedHead, /b"\s+content="dark"/);
+  assert.doesNotMatch(preparedHead, /title="c > d"/);
+  assert.equal((preparedHead.match(/name="color-scheme"/gi) ?? []).length, 1);
+  assert.equal((preparedHead.match(/name="viewport"/gi) ?? []).length, 1);
+});
