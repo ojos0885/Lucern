@@ -20,6 +20,7 @@ import {
   buildVisiblePath,
   persistedBranchSelections,
   selectChildBranch,
+  spliceRemovedRows,
   tipMessageId,
 } from "@/lib/message-branches";
 import { nextOptimisticId } from "@/lib/optimistic-id";
@@ -142,6 +143,21 @@ export function ensureSelectedSession(state: ProviderState): SessionEntry {
     return state.sessions[state.selectedKey];
   }
   return createSessionEntry("draft");
+}
+
+/** An asynchronous send must never fall through to a different selected
+ *  conversation. A draft can acquire its server ID during preflight. */
+export function sendTargetKey(
+  state: ProviderState,
+  targetKey?: string,
+): string | null {
+  if (!targetKey) return state.selectedKey;
+  if (state.sessions[targetKey]) return targetKey;
+  return (
+    Object.values(state.sessions).find(
+      (session) => session.boundFromKey === targetKey,
+    )?.key ?? null
+  );
 }
 
 export function updateSessionQueue(
@@ -1134,24 +1150,8 @@ function reduce(state: ProviderState, action: Action): ProviderState {
     case "DELETE_TURN": {
       const session = state.sessions[action.key];
       if (!session) return state;
-      const idx = session.messages.findIndex((m) => m.id === action.messageId);
-      if (idx === -1) return state;
-      const msg = session.messages[idx];
-      const toRemove = new Set<number>();
-      toRemove.add(idx);
-      if (msg.role === "user") {
-        if (
-          idx + 1 < session.messages.length &&
-          session.messages[idx + 1].role === "assistant"
-        ) {
-          toRemove.add(idx + 1);
-        }
-      } else if (msg.role === "assistant") {
-        if (idx - 1 >= 0 && session.messages[idx - 1].role === "user") {
-          toRemove.add(idx - 1);
-        }
-      }
-      const nextMessages = session.messages.filter((_, i) => !toRemove.has(i));
+      const nextMessages = spliceRemovedRows(session.messages, action.deletedIds);
+      if (nextMessages === session.messages) return state;
       return {
         ...state,
         sessions: {
@@ -1159,8 +1159,7 @@ function reduce(state: ProviderState, action: Action): ProviderState {
           [action.key]: {
             ...session,
             messages: nextMessages,
-            isStreaming: false,
-            status: "idle",
+            status: session.isStreaming ? session.status : "idle",
             updatedAt: Date.now(),
           },
         },

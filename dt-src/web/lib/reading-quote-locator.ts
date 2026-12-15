@@ -471,17 +471,34 @@ function windowMatch(
  * skipping any that would intersect it; a nested highlight would otherwise
  * produce nested `<mark>` runs whose colours multiply into mud.
  */
+/**
+ * Lowercase without changing the UTF-16 length.
+ *
+ * Some letters expand under `toLowerCase()` — Turkish `İ` becomes `i` plus a
+ * combining dot. Because highlight offsets index the original text, an
+ * expansion would shift every later match by one and misalign the highlight.
+ */
+function foldCase(value: string): string {
+  let out = "";
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    const lower = char.toLowerCase();
+    out += lower.length === 1 ? lower : char;
+  }
+  return out;
+}
+
 export function segmentTextByQuotes<T extends { quote: string }>(
   text: string,
   marks: T[],
 ): Array<{ text: string; mark: T | null }> {
   if (!text) return [];
   const found: Array<{ start: number; end: number; mark: T }> = [];
-  const haystack = text.toLowerCase();
+  const haystack = foldCase(text);
 
   for (const mark of marks) {
-    const needle = (mark.quote || "").trim().toLowerCase();
-    if (needle.length < 2) continue;
+    const needle = foldCase((mark.quote || "").trim());
+    if (!needle) continue;
     let at = haystack.indexOf(needle);
     if (at < 0) {
       // Fall back to whitespace-collapsed matching for a quote that was copied

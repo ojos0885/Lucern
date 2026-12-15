@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  injectKaTeX,
   prepareIframeHtml,
   readHostIframeTheme,
   sanitizeIframeHtml,
@@ -350,4 +351,48 @@ test("sanitizeIframeHtml strips named-entity obfuscated data:text/html and CDN U
   assert.doesNotMatch(cleaned, /gstatic/i);
   assert.doesNotMatch(cleaned, /jsdelivr/i);
   assert.doesNotMatch(cleaned, /unpkg/i);
+});
+
+test("injectKaTeX and prepareIframeHtml mask script/style/comment/attr literals before stripping KaTeX or color-scheme tags (#3437)", () => {
+  const scriptLiteral =
+    'const sample = \'<script src="https://cdn.example/katex.min.js"><\\/script><link href="https://cdn.example/katex.min.css"><meta name="color-scheme" content="dark">\';';
+  const html = [
+    "<!doctype html><html><head>",
+    '<script src="https://cdn.example/katex.min.js"></script>',
+    '<link rel="stylesheet" href="https://cdn.example/katex.min.css">',
+    '<meta name="color-scheme" content="dark">',
+    "</head><body>",
+    `<script>${scriptLiteral}</script>`,
+    '<div title=\'<meta name="color-scheme" content="dark"><link href="https://cdn.example/katex.min.css">\'></div>',
+    '<!-- <meta name="color-scheme" content="dark"> -->',
+    "</body></html>",
+  ].join("\n");
+
+  const withKatex = injectKaTeX(html, "<style data-dt-katex></style>");
+  assert.ok(withKatex.includes(scriptLiteral));
+  assert.ok(withKatex.includes('title=\'<meta name="color-scheme" content="dark"><link href="https://cdn.example/katex.min.css">\''));
+  // Real top-level external KaTeX tags in <head> were stripped
+  assert.doesNotMatch(
+    withKatex.slice(0, withKatex.indexOf("<body>")),
+    /cdn\.example\/katex/i,
+  );
+
+  const prepared = prepareIframeHtml(html);
+  assert.ok(prepared.includes(scriptLiteral));
+  assert.ok(prepared.includes('<!-- <meta name="color-scheme" content="dark"> -->'));
+  assert.ok(prepared.includes('title=\'<meta name="color-scheme" content="dark"><link href="https://cdn.example/katex.min.css">\''));
+  assert.equal(
+    (prepared.slice(0, prepared.indexOf("<body>")).match(/name="color-scheme"/gi) ?? []).length,
+    1,
+  );
+});
+
+test("sanitizeIframeHtml preserves attribute-like literals in scripts, text, styles, and comments (#3437)", () => {
+  const input = [
+    '<script>const label = " target=_top ";</script>',
+    '<p title=" target=_parent "> target=_top </p>',
+    '<style>a::after {content:" target=_parent "}</style>',
+    '<!-- <a target="_top"> -->',
+  ].join("\n");
+  assert.equal(sanitizeIframeHtml(input), input);
 });

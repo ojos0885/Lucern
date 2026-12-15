@@ -8,15 +8,29 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { TurnNavigator } from "@/components/chat/home/TurnNavigator";
+import type { TurnNavigator as TurnNavigatorType } from "@/components/chat/home/TurnNavigator";
 import { ChatFollowPill } from "@/components/chat/home/ChatFollowPill";
-import SelectionActions from "@/features/chat/components/SelectionActions";
+import type SelectionActionsType from "@/features/chat/components/SelectionActions";
 
-type SelectionProps = ComponentProps<typeof SelectionActions>;
-type OutlineEntries = ComponentProps<typeof TurnNavigator>["entries"];
+const TurnNavigator = dynamic(
+  () =>
+    import("@/components/chat/home/TurnNavigator").then(
+      (mod) => mod.TurnNavigator,
+    ),
+  { ssr: false },
+);
+
+const SelectionActions = dynamic(
+  () => import("@/features/chat/components/SelectionActions"),
+  { ssr: false },
+);
+
+type SelectionProps = ComponentProps<typeof SelectionActionsType>;
+type OutlineEntries = ComponentProps<typeof TurnNavigatorType>["entries"];
 
 export interface ChatConversationPaneProps {
   messagesContainerRef: RefObject<HTMLDivElement | null>;
@@ -118,12 +132,14 @@ export function ChatConversationPane({
           onDismiss={onDismissPassage}
         />
       ) : null}
-      <TurnNavigator
-        entries={chatOutline}
-        scrollRootRef={messagesContainerRef}
-        onJump={onJumpToTurn}
-        onJumpToBottom={onJumpToBottom}
-      />
+      {chatOutline.length >= 3 ? (
+        <TurnNavigator
+          entries={chatOutline}
+          scrollRootRef={messagesContainerRef}
+          onJump={onJumpToTurn}
+          onJumpToBottom={onJumpToBottom}
+        />
+      ) : null}
     </div>
   );
 }

@@ -306,11 +306,50 @@ function findLastRegexIndex(haystack: string, re: RegExp): number {
   return lastIdx;
 }
 
+function stripMatchesOutsideLiterals(
+  html: string,
+  patterns: readonly RegExp[],
+): string {
+  const maskedAttrs = maskHtmlForTagSearch(html, false);
+  const maskedTags = maskHtmlForTagSearch(html, true);
+  const ranges: Array<{ start: number; end: number }> = [];
+  for (const re of patterns) {
+    const flags = re.flags.includes("g") ? re.flags : re.flags + "g";
+    const globalRe = new RegExp(re.source, flags);
+    const exactRe = new RegExp(`^(?:${re.source})$`, re.flags.replace(/g/g, ""));
+    let m: RegExpExecArray | null;
+    while ((m = globalRe.exec(maskedAttrs)) !== null) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (maskedTags[start] !== "<") continue;
+      if (!exactRe.test(html.slice(start, end))) continue;
+      ranges.push({ start, end });
+    }
+  }
+  if (!ranges.length) return html;
+  ranges.sort((a, b) => a.start - b.start || b.end - a.end);
+  let out = "";
+  let cursor = 0;
+  for (const { start, end } of ranges) {
+    if (start < cursor) continue;
+    out += html.slice(cursor, start);
+    cursor = end;
+  }
+  return out + html.slice(cursor);
+}
+
+const EXTERNAL_KATEX_TAG_PATTERNS: readonly RegExp[] = [
+  /<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*\/(?:katex|auto-render)(?:\.min)?\.js(?:[?#][^"']*)?\1[^>]*>\s*<\/script\s*>/gi,
+  /<link\b[^>]*\bhref\s*=\s*(["'])[^"']*\/katex(?:\.min)?\.css(?:[?#][^"']*)?\1[^>]*>/gi,
+];
+
+const COLOR_SCHEME_META_PATTERNS: readonly RegExp[] = [
+  /<meta\b[^>]*\bname\s*=\s*["']?color-scheme["']?[^>]*>/gi,
+];
+
 /** Install the local runtime in the document head, including in old authored widgets. */
 export function injectKaTeX(source: string, localHead: string): string {
-  const html = source
-    .replace(/<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*\/(?:katex|auto-render)(?:\.min)?\.js(?:[?#][^"']*)?\1[^>]*>\s*<\/script\s*>/gi, "")
-    .replace(/<link\b[^>]*\bhref\s*=\s*(["'])[^"']*\/katex(?:\.min)?\.css(?:[?#][^"']*)?\1[^>]*>/gi, "");
+  const html = stripMatchesOutsideLiterals(source, EXTERNAL_KATEX_TAG_PATTERNS);
   if (!localHead) return html;
   const math = localHead + "\n" + KATEX_INIT_SCRIPT;
   const masked = maskHtmlForTagSearch(html, true);
@@ -773,9 +812,16 @@ function injectThemeHead(
 ): string {
   const mode = theme.mode === "dark" ? "dark" : "light";
   const maskedForAttrs = maskHtmlForTagSearch(html, false);
-  const hasViewport = /<meta\b[^>]*\bname\s*=\s*["']?viewport["']?/i.test(maskedForAttrs);
+  const maskedForTags = maskHtmlForTagSearch(html, true);
+  let hasViewport = false;
+  for (const m of maskedForAttrs.matchAll(/<meta\b[^>]*\bname\s*=\s*["']?viewport["']?/gi)) {
+    if (maskedForTags[m.index] === "<") {
+      hasViewport = true;
+      break;
+    }
+  }
   const themeHead = buildIframeThemeHead(theme, kitMode, hasViewport);
-  let cleaned = html.replace(/<meta[^>]*name=["']?color-scheme["']?[^>]*>/gi, "");
+  let cleaned = stripMatchesOutsideLiterals(html, COLOR_SCHEME_META_PATTERNS);
   cleaned = setHtmlThemeModeAttr(cleaned, mode);
 
   const masked = maskHtmlForTagSearch(cleaned, true);

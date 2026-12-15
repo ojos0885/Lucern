@@ -554,3 +554,29 @@ test("appendWithEmphasisRepair leaves non-Chinese replies untouched", () => {
     "text**bold**",
   );
 });
+
+test("respects long, tilde, streaming fences and multi-backtick inline code (#3433)", () => {
+  for (const marker of ["````", "~~~"]) {
+    const lines = [marker + "md", "```js", "| a |", "|---|", "| 1 |", "<input>", "", "", "x[1]"];
+    for (const example of [lines, [...lines, marker]]) {
+      const source = example.join("\n");
+      assert.equal(normalizeMarkdownForDisplay(source), source);
+    }
+  }
+  const multiBacktick = "Use `` `<input>` and `<custom>` `` literally.";
+  assert.equal(normalizeMarkdownForDisplay(multiBacktick), multiBacktick);
+});
+
+test("comparison operators inside maths are not mistaken for HTML tags (#3337)", () => {
+  const display =
+    "$$h_{x+t}^{(j)}=\\lim_{h\\to 0}\\frac{P(t<T\\le t+h,\\ J=j\\mid T>t)}{h}$$";
+  assert.equal(normalizeMarkdownForDisplay(display), display);
+  assert.equal(escapeUnknownHtmlTagsForDisplay(display), display);
+
+  const multilineDisplay =
+    "$$\nP(t<T\\le t+h,\nJ=j\\mid T>t)\n$$";
+  assert.equal(normalizeMarkdownForDisplay(multilineDisplay), multilineDisplay);
+
+  const inline = "用 $t<T$ 表示「还没到 T」。";
+  assert.equal(normalizeMarkdownForDisplay(inline), inline);
+});

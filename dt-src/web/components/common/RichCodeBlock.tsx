@@ -7,7 +7,7 @@ import { detectRiskyCommand } from "@/features/pedagogy/model/risky-commands";
 import { useTranslation } from "react-i18next";
 import { copyText } from "@/lib/clipboard";
 import { IconButton } from "@/shared/ui/IconButton";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { PrismLight as SyntaxHighlighter } from "./rich-code-languages";
 
 import {
   getCodeBlockTheme,

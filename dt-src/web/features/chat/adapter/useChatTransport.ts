@@ -27,6 +27,7 @@ import {
   POST_DONE_DISCONNECT_DELAY_MS,
   POST_DONE_TITLE_REFRESH_MS,
   readUserInputIds,
+  sendTargetKey,
 } from "./reducer";
 import type {
   AdapterDispatch,
@@ -567,9 +568,10 @@ export function useChatTransport({ dispatch, refs }: UseChatTransportParams) {
             text?: string;
             answers?: Array<{ questionId: string; text: string }>;
           },
+      targetKey?: string,
     ): Promise<boolean> => {
       const currentState = stateRef.current;
-      const key = currentState.selectedKey;
+      const key = sendTargetKey(currentState, targetKey);
       if (!key) return false;
       const session = currentState.sessions[key];
       const turnId = session?.activeTurnId;

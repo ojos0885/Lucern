@@ -8,6 +8,7 @@ import {
   processLatexContent,
   processMarkdownContent,
 } from "../lib/latex";
+import { normalizeMarkdownForDisplay } from "../lib/markdown-display";
 
 // ---------------------------------------------------------------------------
 // hasMarkdownMath — shared Simple/Rich renderer routing
@@ -181,10 +182,31 @@ test("display math: fences already on their own lines are left alone", () => {
   assert.equal(processMarkdownContent(input).trim(), input);
 });
 
-test("display math: an unclosed $$ across a blank line is not rewritten", () => {
+test("display math: an unclosed $$ across a blank line cannot swallow the prose", () => {
+  // micromark runs an unclosed display block to the end of the document, so
+  // the fence is escaped instead: the operator line stays literal and the
+  // prose below it is not handed to KaTeX as one giant formula.
   const input = "$$x = 1\n\nprice is 5$ tomorrow";
   const result = processMarkdownContent(input);
-  assert.ok(result.includes("$$x = 1"));
+  assert.ok(result.includes("\\$\\$x = 1"), result);
+  assert.ok(result.includes("price is 5$ tomorrow"), result);
+});
+
+test("a strict inequality inside display math survives the display pipeline", () => {
+  const raw = String.raw`$$h_{x+t}^{(j)}=\lim_{h\to 0}\frac{P(t<T\le t+h,\ J=j\mid T>t)}{h}$$`;
+  const result = processMarkdownContent(normalizeMarkdownForDisplay(raw));
+  assert.ok(result.includes(String.raw`P(t<T\le t+h,\ J=j\mid T>t)`), result);
+  assert.equal(result.match(/\$/g)?.length, 4, result);
+});
+
+test("respects long, tilde and streaming code fences with embedded examples", () => {
+  for (const marker of ["````", "~~~"]) {
+    const lines = [marker + "md", "```js", "| a |", "|---|", "| 1 |", "<input>", "", "", "x[1]"];
+    for (const example of [lines, [...lines, marker]]) {
+      const source = example.join("\n");
+      assert.equal(convertLatexDelimiters(source), source);
+    }
+  }
 });
 
 // ---------------------------------------------------------------------------
