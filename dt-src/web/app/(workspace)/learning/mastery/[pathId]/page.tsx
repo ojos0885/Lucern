@@ -1498,8 +1498,19 @@ export default function MasteryTopicPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {availableEditions.length > 0 ? (
-                <div className="inline-flex min-h-9 min-w-0 max-w-full items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
+              {availableEditions.length > 0 ? (() => {
+                const activeEditionId =
+                  selectedEditionId || availableEditions[0]?.edition_id || "";
+                const activeEdition = availableEditions.find(
+                  (ed) => ed.edition_id === activeEditionId,
+                );
+                const activeEditionTitle = activeEdition
+                  ? zh
+                    ? activeEdition.edition_name_zh
+                    : activeEdition.edition_name_en || activeEdition.edition_name_zh
+                  : undefined;
+                return (
+                <div className="inline-flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] pl-2 pr-1 text-[12.5px] font-medium text-[var(--foreground)] transition-colors focus-within:border-[var(--primary)]">
                   <button
                     type="button"
                     data-testid="mastery-edition-open-btn"
@@ -1515,17 +1526,14 @@ export default function MasteryTopicPage() {
                   <select
                     data-testid="mastery-edition-switcher"
                     aria-label={t("Choose textbook")}
-                    value={
-                      selectedEditionId ||
-                      availableEditions[0]?.edition_id ||
-                      ""
-                    }
+                    title={activeEditionTitle}
+                    value={activeEditionId}
                     onChange={(event) =>
                       handleSelectEdition(event.target.value, {
                         openOutline: true,
                       })
                     }
-                    className="min-w-0 max-w-[200px] cursor-pointer bg-[var(--card)] pr-1 text-[12.5px] font-medium text-[var(--foreground)] focus:outline-none"
+                    className="h-full min-w-0 max-w-[260px] cursor-pointer truncate whitespace-nowrap bg-transparent pl-0.5 pr-7 text-[12.5px] font-medium text-[var(--foreground)] focus:outline-none sm:max-w-[320px]"
                   >
                     {availableEditions.map((ed) => (
                       <option
@@ -1540,7 +1548,8 @@ export default function MasteryTopicPage() {
                     ))}
                   </select>
                 </div>
-              ) : atlasSubjectId && editionError ? (
+                );
+              })() : atlasSubjectId && editionError ? (
                 <button
                   type="button"
                   data-testid="mastery-edition-toolbar-retry"

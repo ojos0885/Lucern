@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ReviewTrail } from '@/components/space/learning/ReviewTrail'
 import type { ReviewStrategy, TopicReview } from '@/lib/learning-api'
@@ -79,6 +79,9 @@ function renderTrail(overrides: Partial<Parameters<typeof ReviewTrail>[0]> = {})
 }
 
 describe('ReviewTrail strategies (#1908)', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+  })
   it('shows the default empty state before a custom strategy exists', () => {
     renderTrail()
 
@@ -135,5 +138,31 @@ describe('ReviewTrail strategies (#1908)', () => {
     expect(strategySelect).not.toHaveTextContent('Science Subjects')
     expect(screen.getByText(/93% recall/)).toBeInTheDocument()
     expect(screen.getByRole('option', { name: '93%' })).toBeInTheDocument()
+  })
+
+  it('allows collapsing and expanding the review plan with persisted preference', () => {
+    const { unmount } = renderTrail()
+
+    expect(screen.getByText('Higher targets schedule reviews sooner.')).toBeInTheDocument()
+    const toggleBtn = screen.getByTestId('review-plan-collapse-btn')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
+
+    fireEvent.click(toggleBtn)
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('Higher targets schedule reviews sooner.')).not.toBeInTheDocument()
+    expect(screen.getByText(/Default · 90%/)).toBeInTheDocument()
+    expect(screen.getByText('1 due')).toBeInTheDocument()
+
+    // Remounting preserves collapsed preference
+    unmount()
+    renderTrail()
+    const restoredBtn = screen.getByTestId('review-plan-collapse-btn')
+    expect(restoredBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('Higher targets schedule reviews sooner.')).not.toBeInTheDocument()
+
+    // Clicking again restores the body
+    fireEvent.click(restoredBtn)
+    expect(restoredBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Higher targets schedule reviews sooner.')).toBeInTheDocument()
   })
 })
