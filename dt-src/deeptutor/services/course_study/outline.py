@@ -68,6 +68,13 @@ def _current_outline(
     )
 
 
+def current_outline_for_playbook(
+    store: StudyStore, records: StudyRecords, settings: StudySettings
+) -> StudyOutline:
+    """Expose the current access-checked course syllabus for chapter-weight alignment."""
+    return _current_outline(store, records, settings)
+
+
 def view(store: StudyStore, *, overview: bool = False) -> CourseStudyView:
     with store.transaction() as records:
         version, settings = records.settings()

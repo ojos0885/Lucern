@@ -23,7 +23,7 @@ import {
   type Task,
 } from './progress'
 import StudyDialog from './StudyDialog'
-import ChapterAdjustment from './ChapterAdjustment'
+import ChapterAdjustment, { type NaturalPlanApply } from './ChapterAdjustment'
 
 type Props = {
   scope: Scope
@@ -48,6 +48,7 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const { budget, plan } = data
   const [chapterRequest, setChapterRequest] = useState('')
+  const [naturalDirective, setNaturalDirective] = useState<string>('')
   const pending = Boolean(chapterRequest.trim())
   const [minutes, setMinutes] = useState(String(budget.minutes ?? 30))
   const [date, setDate] = useState(budget.exam_on ?? '')
@@ -77,10 +78,28 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
     selectedTasks(data)
       .map(x => x.identity)
       .join('/')
-  const changed = edited || budgetChanged
+  const changed = edited || budgetChanged || Boolean(naturalDirective)
   const changeList = selection.length > 0 && (!plan.plan_id || edited || plan.needs_review)
   const canSave =
-    valid && (!selection.length ? !rows.length && budgetChanged : changeList || budgetChanged)
+    valid &&
+    (!selection.length
+      ? !rows.length && (budgetChanged || Boolean(naturalDirective))
+      : changeList || budgetChanged || Boolean(naturalDirective))
+
+  function applyNaturalDraft(patch: NaturalPlanApply) {
+    setRows(patch.ordered)
+    setChecked(patch.nextChecked)
+    setNaturalDirective(patch.instruction)
+    if (patch.dailyMinutes != null) {
+      setMinutes(String(patch.dailyMinutes))
+    }
+    if (patch.daysLimit != null) {
+      const target = new Date()
+      target.setDate(target.getDate() + patch.daysLimit)
+      const iso = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`
+      setDate(iso)
+    }
+  }
   function move(from: number, to: number) {
     if (to < 0 || to >= rows.length) return
     const next = [...rows]
@@ -101,6 +120,17 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
           request_id: key,
           base_version: data.budget_version,
           budget: { minutes: amount, exam_on: date || null },
+        })
+        setPartial(true)
+      }
+      if (naturalDirective) {
+        await updateProgress(scope, {
+          request_id: randomUuid(),
+          base_version: data.plan_adjustment_version ?? 0,
+          plan_adjustment: {
+            instruction: naturalDirective,
+            language: i18n.language.startsWith('zh') ? 'zh' : 'en',
+          },
         })
         setPartial(true)
       }
@@ -250,11 +280,13 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
           {rows.length > 0 && (
             <ChapterAdjustment
               selected={selection}
+              allRows={rows}
               origins={origins}
               files={files}
               today={proposed}
               estimateAfter={next => estimate(next, valid ? amount : 0)}
               apply={setChecked}
+              applyNatural={applyNaturalDraft}
               text={chapterRequest}
               setText={setChapterRequest}
             />

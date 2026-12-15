@@ -64,6 +64,18 @@ _SPLIT_POINTS = re.compile(
     r"[\[(（]\s*(\d{1,4})\s*(?:pts?\.?|points?|marks?|分)\s*[:：]\s*(\d{1,4}(?:\s*[,，、+]\s*\d{1,4})+)\s*[\])）]",
     re.I,
 )
+_SECTION_EACH_POINTS = re.compile(
+    r"(?:每(?:小)?题|each\s+(?:part|question))\s*(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)",
+    re.I,
+)
+_BRACKET_POINTS = re.compile(
+    r"[\[(（【]\s*(?:本题(?:共)?|共)?\s*(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)\s*[\])）】]",
+    re.I,
+)
+_EXPLICIT_CHAPTER_TAG = re.compile(
+    r"(?:第\s*[一二三四五六七八九十\d]{1,3}\s*章|chapter\s+\d{1,3})",
+    re.I,
+)
 _END = re.compile(
     r"^(?:mit opencourseware|terms of use|end of (?:the )?(?:exam|paper)|参考答案|答案与解析|"
     r"评分标准|参考解答|仅供教师(?:核对|参考)|教师(?:用卷|版答案)|"
@@ -144,7 +156,26 @@ class _Open:
         if len(prompt) > 16_000 or len(self.regions) > 48:
             raise StudyError("paper_needs_split")
         # Never assign the heading's marks to its child parts.
-        points = next((p for line in self.rows[:2] if (p := _extract_explicit_points(line))), None)
+        points = next(
+            (
+                p
+                for line in self.rows[:2]
+                if (
+                    p := _extract_explicit_points(line)
+                    or (
+                        float(m.group(1))
+                        if (m := _BRACKET_POINTS.search(line))
+                        else None
+                    )
+                )
+            ),
+            None,
+        )
+        chapter_tags = [
+            " ".join(m.group(0).split())
+            for m in _EXPLICIT_CHAPTER_TAG.finditer("\n".join(self.rows[:2]))
+        ]
+        dedup_concepts = list(dict.fromkeys(chapter_tags))[:4]
         return PaperItem(
             item_id=self.item_id,
             parent_id=self.parent_id,
@@ -152,6 +183,7 @@ class _Open:
             prompt=prompt,
             regions=self.regions,
             marks=points if points and points <= 1000 else None,
+            concepts=dedup_concepts,
             needs_figure=bool(_FIGURE.search(normalized(prompt))),
             method=classify(prompt, language),
         )
@@ -189,6 +221,14 @@ def _assign_points(items: list[PaperItem]) -> None:
         if part.parent_id:
             groups.setdefault(part.parent_id, []).append(part)
     for part in items:
+        each_match = _SECTION_EACH_POINTS.search(part.prompt[:200])
+        if each_match:
+            each_val = float(each_match.group(1))
+            children = groups.get(part.item_id, [])
+            if 0 < each_val <= 1000 and children and all(c.marks is None for c in children):
+                if part.marks is None or abs(each_val * len(children) - part.marks) <= 1e-6:
+                    for child in children:
+                        child.marks = each_val
         printed = _SPLIT_POINTS.search(part.prompt[:180])
         if not printed:
             continue

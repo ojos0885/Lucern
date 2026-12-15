@@ -250,14 +250,34 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
             "the explanation in English."
         )
     )
-    payload = json.dumps(
-        {
-            "question": request.question,
-            "step": request.step,
-            "passages": [{"number": i, "text": c.quote} for i, c in enumerate(result.matches, 1)],
-        },
-        ensure_ascii=False,
+    four_step_suffix = (
+        (
+            "\n风格要求（极速破题导师）：explanation 严格使用极简「核心原理 + 四个步骤」结构输出：\n"
+            "【核心原理】一句话点破底层逻辑。\n"
+            "步骤 1：...\n步骤 2：...\n步骤 3：...\n步骤 4：...\n"
+            "每步不超过两行，直接给出考场动作与关键公式。"
+        )
+        if request.response_style == "four_step" and request.language == "zh"
+        else (
+            "\nStyle (rapid exam tutor): Format explanation strictly as concise Core Principle + 4 Steps:\n"
+            "Core Principle: one sentence.\n"
+            "Step 1: ...\nStep 2: ...\nStep 3: ...\nStep 4: ...\n"
+            "Keep each step crisp and exam-actionable."
+        )
+        if request.response_style == "four_step"
+        else ""
     )
+    system = system + four_step_suffix
+    payload_data: dict[str, object] = {
+        "question": request.question,
+        "step": request.step,
+        "passages": [{"number": i, "text": c.quote} for i, c in enumerate(result.matches, 1)],
+    }
+    if request.playbook_excerpt:
+        payload_data["playbook_excerpt"] = request.playbook_excerpt
+    if request.knowledge_point:
+        payload_data["knowledge_point"] = request.knowledge_point
+    payload = json.dumps(payload_data, ensure_ascii=False)
     operation = None
     try:
         with operation_usage_scope(

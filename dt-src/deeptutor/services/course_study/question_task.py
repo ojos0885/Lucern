@@ -187,6 +187,18 @@ _TOPICS = (
     ("probability", r"概率|\bprobability\b|\bp\s*\([^()]+\)", "计算概率", "Probability"),
     ("confidence", r"置信区间|\bconfidence interval", "估计区间", "Interval estimation"),
     (
+        "estimation",
+        r"极大似然|矩估计|\bmaximum likelihood\b|\bmle\b|\bmethod of moments\b",
+        "参数点估计",
+        "Point estimation",
+    ),
+    (
+        "clt",
+        r"中心极限|大数定律|正态近似|\bcentral limit\b|\blaw of large numbers\b",
+        "大数定律与中心极限定理",
+        "Limit theorems",
+    ),
+    (
         "rref",
         r"行最简|简化行阶梯|\brref|\b(?:reduced )?row echelon",
         "最简行阶梯形",
@@ -217,6 +229,18 @@ _TOPICS = (
         "Function value",
     ),
     ("laplace", r"拉普拉斯|\blaplace transform", "拉普拉斯变换", "Laplace transform"),
+    (
+        "convolution",
+        r"卷积|\bconvolution\b",
+        "卷积计算",
+        "Convolution",
+    ),
+    (
+        "fourier_series",
+        r"傅里叶级数|\bfourier series\b",
+        "傅里叶级数",
+        "Fourier series",
+    ),
     (
         "poles",
         r"零极点|极点|零点.{0,6}极点|\bpoles?\b.{0,24}\bzeros?\b|\bzeros?\b.{0,24}\bpoles?\b",

@@ -93,6 +93,14 @@ def check_excerpt(
     return manifest
 
 
+def source_display_title(manifest: MaterialManifest) -> str:
+    """Prefer meaningful document titles; fall back to filename when PDF metadata is generic 'untitled'."""
+    raw = (manifest.title or "").strip()
+    if raw and raw.lower() not in {"untitled", "document", "none"}:
+        return raw
+    return (manifest.filename or raw or "").strip()
+
+
 def describe_source(store: StudyStore, link: StudyLink) -> StudyMaterial:
     try:
         manifest = inspect_source(store, link.material_id)
@@ -103,7 +111,7 @@ def describe_source(store: StudyStore, link: StudyLink) -> StudyMaterial:
         )
     return StudyMaterial(
         **link.model_dump(),
-        title=manifest.title or manifest.filename,
+        title=source_display_title(manifest),
         unit=manifest.unit,
         unit_count=manifest.unit_count,
         format=manifest.render_mode,

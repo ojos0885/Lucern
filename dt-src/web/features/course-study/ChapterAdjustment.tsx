@@ -3,31 +3,48 @@
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'lucide-react'
-import { parseOmission, previewOmission } from './chapters'
+import {
+  parseNaturalPlanCommand,
+  parseOmission,
+  previewNaturalPlan,
+  previewOmission,
+} from './chapters'
 import { sourceId, type Task } from './progress'
 import { questionLabel } from './attempts'
 import type { Origin } from './papers'
+
+export type NaturalPlanApply = {
+  instruction: string
+  nextChecked: Set<string>
+  ordered: Task[]
+  daysLimit?: number
+  dailyMinutes?: number
+}
 
 type Props = {
   text: string
   setText: (value: string) => void
   selected: readonly Task[]
+  allRows?: readonly Task[]
   origins: ReadonlyMap<string, Origin>
   files: ReadonlyMap<string, string>
   today: ReadonlySet<string>
   estimateAfter: (rows: readonly Task[]) => ReadonlySet<string>
   apply: (next: Set<string>) => void
+  applyNatural?: (patch: NaturalPlanApply) => void
 }
 
 export default function ChapterAdjustment({
   text,
   setText,
   selected,
+  allRows,
   origins,
   files,
   today,
   estimateAfter,
   apply,
+  applyNatural,
 }: Props) {
   const { t } = useTranslation()
   const hint = useId()
@@ -35,8 +52,12 @@ export default function ChapterAdjustment({
   const [draft, setDraft] = useState<string>()
   const parsed = draft && parseOmission(draft)
   const preview = parsed && previewOmission(parsed, selected, origins)
+  const natural = !parsed && draft && applyNatural ? parseNaturalPlanCommand(draft) : undefined
+  const naturalPreview =
+    natural && previewNaturalPlan(natural, allRows?.length ? allRows : selected, origins)
   const after = preview && estimateAfter(preview.next)
   const valid = !!preview && preview.removed.size > 0 && preview.next.length > 0
+  const naturalValid = Boolean(natural && naturalPreview)
 
   function reset() {
     setDraft(undefined)
@@ -75,10 +96,10 @@ export default function ChapterAdjustment({
         <input
           type="text"
           className="study-field min-w-0 flex-1"
-          maxLength={120}
+          maxLength={320}
           aria-label={t('study.chapterInput')}
           aria-describedby={hint}
-          placeholder={t('study.chapterExample')}
+          placeholder={t('v130Playbook.nlPlaceholder')}
           value={text}
           onChange={e => {
             setText(e.target.value)
@@ -96,7 +117,38 @@ export default function ChapterAdjustment({
       )}
       {draft && (
         <div className="study-margin pb-2" data-chapter-preview="">
-          {!preview || !parsed || !after ? (
+          {natural && naturalPreview ? (
+            <>
+              <p role="status" className="font-medium">
+                {t('v130Playbook.nlPreviewHeading')}
+              </p>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {(natural.skippedChapters.length > 0 || natural.skippedKeywords.length > 0) && (
+                  <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                    {t('v130Playbook.status.skipped')}:{' '}
+                    {[
+                      ...natural.skippedChapters.map(n => `Ch.${n}`),
+                      ...natural.skippedKeywords,
+                    ].join(' · ')}
+                  </span>
+                )}
+                {(natural.boostedChapters.length > 0 || natural.boostedKeywords.length > 0) && (
+                  <span className="rounded-md bg-info-surface px-2 py-0.5 text-xs text-info-foreground">
+                    {t('v130Playbook.status.focus')}:{' '}
+                    {[
+                      ...natural.boostedChapters.map(n => `Ch.${n}`),
+                      ...natural.boostedKeywords,
+                    ].join(' · ')}
+                  </span>
+                )}
+                {natural.daysLimit != null && (
+                  <span className="rounded-md bg-warning-surface px-2 py-0.5 text-xs text-warning-foreground">
+                    {t('v130Playbook.nlDaysBudget', { days: natural.daysLimit })}
+                  </span>
+                )}
+              </div>
+            </>
+          ) : !preview || !parsed || !after ? (
             <p role="status">{t('study.chapterUnknown')}</p>
           ) : (
             <>
@@ -158,6 +210,24 @@ export default function ChapterAdjustment({
             <button type="button" className="study-action" onClick={reset}>
               {t('Cancel')}
             </button>
+            {natural && naturalPreview && naturalValid && applyNatural && (
+              <button
+                type="button"
+                className="study-action font-medium text-primary"
+                onClick={() => {
+                  applyNatural({
+                    instruction: natural.instruction,
+                    nextChecked: naturalPreview.nextChecked,
+                    ordered: naturalPreview.ordered,
+                    daysLimit: natural.daysLimit,
+                    dailyMinutes: natural.dailyMinutes,
+                  })
+                  reset()
+                }}
+              >
+                {t('v130Playbook.nlApplyToDraft')}
+              </button>
+            )}
             {preview && valid && (
               <button
                 type="button"

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from datetime import time as clock
 import time
 
@@ -13,8 +13,15 @@ from .access import check_source, require_study_aids
 from .attempt_models import AttemptSource
 from .attempt_record import AttemptRecord
 from .models import StudyModel
-from .paper_models import PaperIndex, PaperOrigin
+from .outline import current_outline_for_playbook
+from .paper_models import PaperEdition, PaperIndex, PaperOrigin
 from .papers import study_papers
+from .playbook import grade_recognition_submission, parse_natural_plan_adjustment
+from .playbook_models import (
+    PlanAdjustmentState,
+    RecognitionDrillReceipt,
+    RecognitionStats,
+)
 from .progress_models import (
     ConfirmCourseReviewPlan,
     CourseProgressUpdateReceipt,
@@ -148,6 +155,7 @@ def _today(
     minutes: int,
     *,
     now: float | None = None,
+    adjustment_order: list[AttemptSource] | None = None,
 ) -> int:
     # Priority proposes an order. An explicit, confirmed choice overrides it.
     # Skip an oversized task instead of hiding later short reviews.
@@ -156,7 +164,21 @@ def _today(
         task.in_plan = _key(task.source) in selected
     rescue_now = float(now) if now is not None else time.time()
     rescued, rescue_active = prioritize_overdue_rescue_tasks(tasks, now=rescue_now)
-    if rescue_active and not plan.plan_id:
+    adj_rank = (
+        {_key(item): i for i, item in enumerate(adjustment_order)}
+        if adjustment_order and not plan.plan_id
+        else None
+    )
+    if adj_rank is not None:
+        tasks.sort(
+            key=lambda t: (
+                0 if _key(t.source) in adj_rank else 1,
+                adj_rank.get(_key(t.source), len(adj_rank)),
+                _PRIORITY[t.reason],
+                t.due_at or 0,
+            )
+        )
+    elif rescue_active and not plan.plan_id:
         tasks[:] = rescued
     else:
         tasks.sort(
@@ -171,10 +193,27 @@ def _today(
     for task in tasks:
         if task.reason == "waiting" or (plan.plan_id and not task.in_plan):
             continue
+        if adj_rank is not None and _key(task.source) not in adj_rank:
+            continue
         if used + task.minutes <= minutes:
             used += task.minutes
             task.today = True
     return used
+
+
+def _active_adjustment(records: StudyRecords) -> PlanAdjustmentState | None:
+    adj = records.get("plan-adjustment", PlanAdjustmentState)
+    return adj if adj and adj.instruction else None
+
+
+def _paper_editions(records: StudyRecords, index: PaperIndex) -> dict[str, PaperEdition]:
+    editions: dict[str, PaperEdition] = {}
+    for paper in index.papers:
+        if paper.available and paper.version:
+            edition = records.get("paper", PaperEdition, paper.material_id)
+            if edition and edition.revision == paper.revision:
+                editions[paper.material_id] = edition
+    return editions
 
 
 def _view(
@@ -182,7 +221,7 @@ def _view(
 ) -> CourseStudyProgress:
     require_study_aids(records)
     now = time.time()
-    index = study_papers(store, records)
+    index = study_papers(store, records, include_playbook=False)
     allowed, defaults, catalog_key = _catalog(index)
     plan = _plan(records, allowed)
     for entry in plan.order:
@@ -218,7 +257,14 @@ def _view(
                 _reference(row), identity, group, now=now, scheduler=scheduler, exam_at=exam_at
             )
         )
-    used = _today(tasks, plan, budget.minutes, now=now)
+    adjustment = _active_adjustment(records)
+    adjustment_order = (
+        [s for s in adjustment.reordered_task_sources if _key(s) in allowed]
+        if adjustment and not plan.plan_id and adjustment.reordered_task_sources
+        else None
+    )
+    used = _today(tasks, plan, budget.minutes, now=now, adjustment_order=adjustment_order or None)
+    stats = records.get("recognition-stats", RecognitionStats)
     return CourseStudyProgress(
         catalog_key=catalog_key,
         budget=budget,
@@ -235,6 +281,9 @@ def _view(
         days_left=days_left,
         server_time=now,
         path_schedule=linked,
+        plan_adjustment=adjustment,
+        plan_adjustment_version=_version(records, "plan-adjustment"),
+        recognition_stats=stats,
     )
 
 
@@ -244,10 +293,38 @@ def progress(store: StudyStore, *, offset: int = 0, limit: int = 30) -> CourseSt
 
 
 def save_progress(store: StudyStore, body: UpdateCourseProgress) -> CourseProgressUpdateReceipt:
+    if body.plan_adjustment and body.plan_adjustment.preview_only:
+        with store.transaction() as records:
+            require_study_aids(records)
+            _, settings = records.settings()
+            index = study_papers(store, records, include_playbook=False)
+            editions = _paper_editions(records, index)
+            outline = current_outline_for_playbook(store, records, settings)
+            budget = records.get("budget", CourseReviewBudget) or CourseReviewBudget()
+            days_left = (
+                (budget.exam_on - date.fromtimestamp(time.time())).days if budget.exam_on else None
+            )
+            parsed = parse_natural_plan_adjustment(
+                body=body.plan_adjustment,
+                course_title=store.course.name,
+                papers=index.papers,
+                editions=editions,
+                outline=outline,
+                default_daily_minutes=budget.minutes,
+                days_left=days_left,
+            )
+            return CourseProgressUpdateReceipt(
+                version=_version(records, "plan-adjustment"),
+                saved_at=time.time(),
+                plan_adjustment=parsed,
+            )
+
     with store.transaction(write=True) as records:
         require_study_aids(records)
         replay = bool(records.receipt("progress", body, body.request_id))
         recall = None
+        plan_adj: PlanAdjustmentState | None = None
+        rec_receipt: RecognitionDrillReceipt | None = None
         if body.recall:
             recall = record_recall(
                 store, records, body.recall, body.base_version, body.request_id, replay=replay
@@ -260,10 +337,74 @@ def save_progress(store: StudyStore, body: UpdateCourseProgress) -> CourseProgre
             elif body.budget:
                 check_version(body.base_version, _version(records, "budget"))
                 records.put("budget", body.budget)
+            elif body.plan_adjustment:
+                check_version(body.base_version, _version(records, "plan-adjustment"))
+                if body.plan_adjustment.reset:
+                    plan_adj = PlanAdjustmentState(
+                        instruction="",
+                        summary="",
+                        updated_at=time.time(),
+                    )
+                    records.put("plan-adjustment", plan_adj)
+                else:
+                    _, settings = records.settings()
+                    index = study_papers(store, records, include_playbook=False)
+                    editions = _paper_editions(records, index)
+                    outline = current_outline_for_playbook(store, records, settings)
+                    budget = records.get("budget", CourseReviewBudget) or CourseReviewBudget()
+                    days_left = (
+                        (budget.exam_on - date.fromtimestamp(time.time())).days
+                        if budget.exam_on
+                        else None
+                    )
+                    plan_adj = parse_natural_plan_adjustment(
+                        body=body.plan_adjustment,
+                        course_title=store.course.name,
+                        papers=index.papers,
+                        editions=editions,
+                        outline=outline,
+                        default_daily_minutes=budget.minutes,
+                        days_left=days_left,
+                    )
+                    records.put("plan-adjustment", plan_adj)
+                    if plan_adj.days_limit is not None or plan_adj.daily_minutes is not None:
+                        next_budget = CourseReviewBudget(
+                            minutes=plan_adj.daily_minutes
+                            if plan_adj.daily_minutes is not None
+                            else budget.minutes,
+                            exam_on=(date.today() + timedelta(days=plan_adj.days_limit))
+                            if plan_adj.days_limit is not None
+                            else budget.exam_on,
+                        )
+                        records.put("budget", next_budget)
+            elif body.recognition:
+                _, settings = records.settings()
+                index = study_papers(store, records, include_playbook=False)
+                editions = _paper_editions(records, index)
+                outline = current_outline_for_playbook(store, records, settings)
+                stats = records.get("recognition-stats", RecognitionStats) or RecognitionStats()
+                rec_receipt, next_stats = grade_recognition_submission(
+                    submission=body.recognition,
+                    papers=index.papers,
+                    editions=editions,
+                    outline=outline,
+                    stats=stats,
+                )
+                records.put("recognition-stats", next_stats)
+                records.put("recognition-receipt", rec_receipt, body.request_id)
             records.record("progress", body, body.request_id)
+        else:
+            if body.plan_adjustment:
+                plan_adj = records.get("plan-adjustment", PlanAdjustmentState)
+            elif body.recognition:
+                rec_receipt = records.get("recognition-receipt", RecognitionDrillReceipt, body.request_id)
         receipt = records.row("receipt.progress", body.request_id)
         return CourseProgressUpdateReceipt(
-            version=body.base_version + 1, saved_at=receipt["modified"], recall=recall
+            version=body.base_version + 1,
+            saved_at=receipt["modified"],
+            recall=recall,
+            plan_adjustment=plan_adj,
+            recognition=rec_receipt,
         )
 
 

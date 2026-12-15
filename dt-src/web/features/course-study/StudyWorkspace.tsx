@@ -24,6 +24,7 @@ import "./study.css";
 
 const PracticeRoom = dynamic(() => import("./PracticeRoom"), { ssr: false });
 const ExamRoom = dynamic(() => import("./ExamRoom"), { ssr: false });
+const ExamPlaybookRoom = dynamic(() => import("./ExamPlaybookRoom"), { ssr: false });
 
 const CourseMaterials = dynamic(() => import("./CourseMaterials"), { ssr: false });
 const CourseOutline = dynamic(() => import("./CourseOutline"), { ssr: false });
@@ -151,7 +152,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   function changeMode(value: Mode) {
     if (value === mode) return;
     if (dirty) return setDiscard("reading");
-    if (value === "exam") room.current?.pause();
+    if (value !== "reading") room.current?.pause();
     setMode(value);
   }
   const planned = mode === "reading" && !view?.materials.length && !view?.outline.held && view?.outline.lessons?.length
@@ -179,7 +180,11 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
         </Link>
         {view && !locked && <>
           <SegmentedChoice<Mode> label={t("study.purpose")} value={mode} onChange={changeMode}
-            options={[{ value: "reading", label: t("study.reading") }, { value: "exam", label: t("study.exam") }]} />
+            options={[
+              { value: "reading", label: t("study.reading") },
+              { value: "playbook", label: t("v130Playbook.modeTab") },
+              { value: "exam", label: t("study.exam") },
+            ]} />
           <div className="ml-auto flex flex-wrap items-center gap-1">
             <button type="button" className="study-action" disabled={dirty} onClick={showMaterials}>
               <Files size={16} aria-hidden />{t("study.materials")}
@@ -231,8 +236,11 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
           onLesson={setLesson} onLink={item=>{setPendingLink(item);setDialog("outline");}}
           compact={compact} marginOpen={marginOpen} openMargin={openMargin} closeMargin={closeMargin}
           onNote={addNote} onRefresh={refresh} active={mode === "reading" && !attempt} />}
+        {mode === "playbook" && !attempt && <ExamPlaybookRoom key={`playbook-${view.version}`}
+          scope={scope} view={view} progress={progress} questions={questions}
+          onStart={openPractice} onOpenExam={() => changeMode("exam")} />}
         {mode === "exam" && !attempt && <ExamRoom onStart={openPractice} key={view.version} {...{ scope, view, progress }}
-          onManage={showMaterials} onBusy={setDirty} />}
+          onManage={showMaterials} onBusy={setDirty} onOpenPlaybook={() => changeMode("playbook")} />}
         </>
       ))}
       {discard && dirty && <StudyDialog title={t("study.action.discard")} onClose={() => setDiscard(null)}

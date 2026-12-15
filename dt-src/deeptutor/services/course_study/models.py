@@ -84,6 +84,15 @@ class StudyConsultation(StudyModel):
     language: StudyLanguage = "zh"
     question_id: StudyKey | None = None
     step: str = Field(default="", max_length=400)
+    response_style: Literal["default", "four_step"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    playbook_excerpt: str | None = Field(
+        default=None, max_length=2000, exclude_if=lambda v: v is None
+    )
+    knowledge_point: str | None = Field(
+        default=None, max_length=160, exclude_if=lambda v: v is None
+    )
 
 
 StudyStop = Literal[

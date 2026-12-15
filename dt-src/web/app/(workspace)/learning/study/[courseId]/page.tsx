@@ -21,12 +21,14 @@ export default function CourseStudyPage() {
   const owner = useRecoveryPrincipal();
   const query = useSearchParams();
   const resume = query.get("resume") ?? "";
+  const rawMode = query.get("mode");
+  const startMode = rawMode === "exam" ? "exam" : rawMode === "playbook" ? "playbook" : "reading";
   return (
     <StudyWorkspace
       key={JSON.stringify([owner, workspaceId, courseId, resume])}
       resume={/^[a-zA-Z0-9_.-]{1,120}$/.test(resume) ? resume : undefined}
       workspaceId={workspaceId} courseId={courseId}
-      startMode={query.get("mode") === "exam" ? "exam" : "reading"}
+      startMode={startMode}
     />
   );
 }

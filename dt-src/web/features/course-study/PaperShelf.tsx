@@ -3,7 +3,7 @@
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { questionLabel } from './attempts'
-import { ChevronRight, FilePlus2, FileSearch, PanelsLeftRight } from 'lucide-react'
+import { ChevronRight, Compass, FilePlus2, FileSearch, PanelsLeftRight } from 'lucide-react'
 import { methodGroups } from './partRules'
 import type { Count, Index, Origin } from './papers'
 
@@ -16,6 +16,7 @@ type Props = {
   onOpen: (file: Count, item?: string) => void
   onCompare: (parts: PickOrigin[]) => void
   onPractice?: (item: PickOrigin) => void
+  onOpenPlaybook?: () => void
 }
 
 function PaperRow({
@@ -193,6 +194,7 @@ export default function PaperShelf({
   onOpen,
   onCompare,
   onPractice,
+  onOpenPlaybook,
 }: Props) {
   const { t } = useTranslation()
   const methods = useMemo(() => methodGroups(index), [index])
@@ -224,10 +226,16 @@ export default function PaperShelf({
   return (
     <div className="study-scroll flex-1" data-paper-shelf="">
       <div className="mx-auto max-w-6xl px-6 py-5">
-        <header className="mb-3">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="study-heading">
             {t(methods.length ? 'study.methods' : 'study.inspectFirst')}
           </h2>
+          {onOpenPlaybook && (index.playbook?.chapters?.length ?? 0) > 0 && (
+            <button type="button" className="study-primary" onClick={onOpenPlaybook}>
+              <Compass size={16} aria-hidden />
+              {t('v130Playbook.openPlaybook')}
+            </button>
+          )}
         </header>
         {review}
         <div className="study-shelf" data-indexed={methods.length > 0}>

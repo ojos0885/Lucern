@@ -1,0 +1,235 @@
+/* Three-pane Exam Playbook workbench: original paper | handbook | 4-step tutor.
+   Built strictly on Lucern semantic tokens and container queries. */
+
+.dt-study .playbook-shell {
+  container: playbook / inline-size;
+  background: var(--background);
+}
+
+.dt-study .playbook-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: clamp(19.5rem, 31%, 29rem) minmax(0, 1.35fr) clamp(18.5rem, 26%, 24.5rem);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.dt-study .playbook-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dt-study .playbook-pane-paper {
+  border-inline-end: 1px solid var(--border);
+  background: var(--background);
+}
+
+.dt-study .playbook-pane-handbook {
+  background: var(--background);
+  position: relative;
+}
+
+.dt-study .playbook-pane-tutor {
+  border-inline-start: 1px solid var(--border);
+  background: var(--card);
+}
+
+.dt-study .playbook-pane-switcher {
+  display: none;
+}
+
+.dt-study .playbook-pane-switcher .study-tab[aria-selected="true"] {
+  color: var(--foreground);
+  border-block-end-color: var(--primary);
+  font-weight: var(--dt-weight-title-3);
+}
+
+/* Medium widths: show 2 columns (paper + handbook, or handbook + tutor) */
+@container playbook (width < 72rem) {
+  .dt-study .playbook-grid {
+    grid-template-columns: minmax(0, 1fr) clamp(19rem, 42%, 26rem);
+  }
+  .dt-study .playbook-pane-switcher {
+    display: flex;
+  }
+  .dt-study .playbook-grid[data-active-pane="handbook"] .playbook-pane-tutor,
+  .dt-study .playbook-grid[data-active-pane="paper"] .playbook-pane-tutor {
+    display: none;
+  }
+  .dt-study .playbook-grid[data-active-pane="tutor"] .playbook-pane-paper {
+    display: none;
+  }
+}
+
+/* Narrow widths: single focused column with top tab switcher, zero clipping */
+@container playbook (width < 52rem) {
+  .dt-study .playbook-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dt-study .playbook-pane-paper,
+  .dt-study .playbook-pane-tutor {
+    border-inline: none;
+  }
+  .dt-study .playbook-grid[data-active-pane="paper"] .playbook-pane-handbook,
+  .dt-study .playbook-grid[data-active-pane="paper"] .playbook-pane-tutor,
+  .dt-study .playbook-grid[data-active-pane="handbook"] .playbook-pane-paper,
+  .dt-study .playbook-grid[data-active-pane="handbook"] .playbook-pane-tutor,
+  .dt-study .playbook-grid[data-active-pane="tutor"] .playbook-pane-paper,
+  .dt-study .playbook-grid[data-active-pane="tutor"] .playbook-pane-handbook {
+    display: none;
+  }
+}
+
+.dt-study .playbook-weight-track {
+  height: 0.5rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--dt-radius-full);
+  background: var(--muted);
+}
+
+.dt-study .playbook-weight-fill {
+  height: 100%;
+  border-radius: var(--dt-radius-full);
+  background: var(--primary);
+  transition: width var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.dt-study .playbook-weight-fill[data-status="skipped"] {
+  background: var(--muted-foreground);
+  opacity: 0.45;
+}
+
+.dt-study .playbook-highlight-frame {
+  position: absolute;
+  z-index: 12;
+  pointer-events: none;
+  border: 2px solid var(--primary);
+  border-radius: var(--dt-radius-sm);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+/* Responsive "See X -> Do Y" recognition table (Modern Web Guidance pattern) */
+.dt-study .playbook-table-region {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--dt-radius-lg);
+  background: var(--card);
+}
+
+.dt-study .playbook-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--dt-text-body-sm);
+  line-height: 1.6;
+}
+
+.dt-study .playbook-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: var(--dt-weight-title-3);
+  text-align: start;
+  padding: var(--dt-space-sm) var(--dt-space-md);
+  border-block-end: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.dt-study .playbook-table tbody th,
+.dt-study .playbook-table tbody td {
+  padding: var(--dt-space-md);
+  border-block-end: 1px solid var(--border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.dt-study .playbook-table tbody tr:last-child th,
+.dt-study .playbook-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.dt-study .playbook-table tbody th {
+  text-align: start;
+  font-weight: var(--dt-weight-title-3);
+  color: var(--foreground);
+}
+
+.dt-study .playbook-math-safe {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.dt-study .playbook-math-safe .katex {
+  text-autospace: no-autospace;
+}
+
+@container (width < 34rem) {
+  .dt-study .playbook-table,
+  .dt-study .playbook-table thead,
+  .dt-study .playbook-table tbody,
+  .dt-study .playbook-table tr,
+  .dt-study .playbook-table th,
+  .dt-study .playbook-table td {
+    display: block;
+  }
+
+  .dt-study .playbook-table thead {
+    display: none;
+  }
+
+  .dt-study .playbook-table tbody tr {
+    border-block-end: 1px solid var(--border);
+    padding: var(--dt-space-sm);
+  }
+
+  .dt-study .playbook-table tbody th,
+  .dt-study .playbook-table tbody td {
+    border-block-end: none;
+    padding: var(--dt-space-xs) var(--dt-space-sm);
+  }
+
+  .dt-study .playbook-table tbody td[data-col-label]::before {
+    content: attr(data-col-label);
+    display: block;
+    font-size: var(--dt-text-caption);
+    font-weight: var(--dt-weight-title-3);
+    color: var(--muted-foreground);
+    margin-block-end: var(--dt-space-2xs);
+  }
+}
+
+.dt-study .playbook-timer-track {
+  height: 0.375rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--dt-radius-full);
+  background: var(--muted);
+}
+
+.dt-study .playbook-timer-fill {
+  height: 100%;
+  border-radius: var(--dt-radius-full);
+  background: var(--primary);
+  transition: width var(--dt-duration-micro) linear;
+}
+
+.dt-study .playbook-timer-fill[data-overtime="true"] {
+  background: var(--destructive);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-study .playbook-weight-fill,
+  .dt-study .playbook-timer-fill {
+    transition: none;
+  }
+}

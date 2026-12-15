@@ -763,7 +763,9 @@ export interface Paths {
   readonly "/api/courses/{course_id}/study/papers": {
     readonly get: {
       readonly parameters: {
-        readonly query?: never;
+        readonly query?: {
+          readonly language?: "zh" | "en";
+        };
         readonly header?: {
           readonly Authorization?: string | null;
         };
