@@ -9,6 +9,8 @@ import { FormulaAnatomyHost } from "./FormulaAnatomyHost";
 
 interface DiscoveredFormulaSlot {
   host: HTMLElement;
+  target: HTMLElement;
+  inToolbar: boolean;
   tex: string;
 }
 
@@ -66,12 +68,24 @@ export function MarkdownFormulaTriggerBridge({
         if (node.closest(INTERACTIVE_ANCESTOR_SELECTOR)) continue;
         const tex = readTexFromDisplayHost(node);
         if (!tex) continue;
-        next.push({ host: node, tex });
+        const toolbar = node.querySelector<HTMLElement>(":scope > .dt-math-copy-control");
+        next.push({
+          host: node,
+          target: toolbar ?? node,
+          inToolbar: Boolean(toolbar),
+          tex,
+        });
       }
       setSlots((prev) => {
         if (
           prev.length === next.length &&
-          prev.every((p, idx) => p.host === next[idx].host && p.tex === next[idx].tex)
+          prev.every(
+            (p, idx) =>
+              p.host === next[idx].host &&
+              p.target === next[idx].target &&
+              p.inToolbar === next[idx].inToolbar &&
+              p.tex === next[idx].tex,
+          )
         ) {
           return prev;
         }
@@ -99,7 +113,9 @@ export function MarkdownFormulaTriggerBridge({
   }, [enabled, isStreaming, contextText]);
 
   const visibleSlots =
-    enabled && !isStreaming ? slots.filter((slot) => slot.host.isConnected) : [];
+    enabled && !isStreaming
+      ? slots.filter((slot) => slot.host.isConnected && slot.target.isConnected)
+      : [];
 
   return (
     <>
@@ -122,12 +138,14 @@ export function MarkdownFormulaTriggerBridge({
                 source: "markdown_block",
               });
             }}
-            className="absolute right-1.5 top-1 z-10 inline-flex min-h-[26px] items-center gap-1 rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:border-[var(--primary)] hover:bg-[var(--accent)] group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:min-h-[36px] max-sm:opacity-100"
+            className={`${
+              slot.inToolbar ? "" : "absolute right-1.5 top-1 z-10 "
+            }inline-flex min-h-[26px] items-center gap-1 rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:border-[var(--primary)] hover:bg-[var(--accent)] group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:min-h-[36px] max-sm:opacity-100`}
           >
             <Atom size={12} aria-hidden="true" />
             <span>{t("v130Formula.dissectShort")}</span>
           </button>,
-          slot.host,
+          slot.target,
         ),
       )}
       <FormulaAnatomyHost />

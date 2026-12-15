@@ -570,3 +570,48 @@ async def test_llm_json_latex_escape_repair_and_429_does_not_poison_cache(tmp_pa
         assert r_recovered.source_mode == "llm_enriched"
         assert r_recovered.cache_hit is False
         assert r_recovered.title == "牛顿第二定律"
+
+
+def test_sympy_derivative_with_nested_parens_and_greek_subscripts():
+    # Derivative of trig function with nested parentheses MUST verify as true identity (not flagged!)
+    ver_ok, _ = verify_formula_with_sympy(r"\frac{d}{dx}(\sin x) = \cos x", locale="zh")
+    assert ver_ok.sympy_verified is True
+    assert ver_ok.status == "verified"
+    assert any(c.kind == "identity" and c.passed for c in ver_ok.checks)
+
+    # Wrong derivative sign MUST be flagged as contradiction
+    ver_bad, _ = verify_formula_with_sympy(r"\frac{d}{dx}(\sin x) = -\cos x", locale="zh")
+    assert ver_bad.sympy_verified is False
+    assert ver_bad.status == "flagged"
+
+    # Greek subscript on RHS (\varepsilon_0) MUST parse cleanly on partial-side equations
+    ver_maxwell, _ = verify_formula_with_sympy(r"\nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0}", locale="zh")
+    assert ver_maxwell.status == "partial"
+    assert ver_maxwell.sympy_verified is False
+    assert "ρ" in ver_maxwell.parsed_symbols
+    assert "ε_0" in ver_maxwell.parsed_symbols
+
+
+def test_extract_json_handles_trailing_commas_literal_newlines_and_plain_title():
+    from deeptutor.services.formula_anatomy.service import _clean_plain_title, _extract_json_object
+
+    messy = '{\n  "title": "$E = mc^2$ 质能方程",\n  "essence": "line1\nline2",\n}'
+    parsed = _extract_json_object(messy)
+    assert parsed is not None
+    assert _clean_plain_title(parsed["title"]) == "E = mc^2 质能方程"
+    assert "$" not in _clean_plain_title(parsed["title"])
+    assert "line2" in parsed["essence"]
+
+    # Real-world LLM defect: premature outer `}` before `,"symbols":`
+    premature_close = (
+        '{"title":"贝叶斯定理","essence":"更新后验概率","quadrant2_content":"面积比例",'
+        '"quadrant2_boundary":"需分母非零","preconditions_and_counterexample":"P(B)>0"},'
+        '"symbols":[{"token_latex":"P(A|B)","display_name":"后验","intuition":"信念","dimension_or_scope":"[0,1]","common_misconception":"颠倒"}],'
+        '"derivation_steps":[{"title":"定义","latex":"P(A|B)=\\\\frac{P(B|A)P(A)}{P(B)}","explanation":"条件概率","is_key_transform":true,"hint":"移项"}]}'
+    )
+    repaired = _extract_json_object(premature_close)
+    assert repaired is not None
+    assert repaired["title"] == "贝叶斯定理"
+    assert repaired["quadrant2_content"] == "面积比例"
+    assert len(repaired["symbols"]) == 1
+    assert len(repaired["derivation_steps"]) == 1

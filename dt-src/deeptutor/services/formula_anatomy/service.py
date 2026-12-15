@@ -58,7 +58,7 @@ logger = logging.getLogger(__name__)
 _CACHE_MAX_ENTRIES = 256
 _CACHE_TTL_SECONDS = 1800.0
 _LLM_TIMEOUT_SECONDS = 16.0
-_LLM_MAX_TOKENS = 1100
+_LLM_MAX_TOKENS = 2000
 
 _CACHE_LOCK = threading.RLock()
 _RESPONSE_CACHE: OrderedDict[tuple[str, str, str, str, int, str, bool], tuple[float, FormulaAnatomyResponse]] = OrderedDict()
@@ -371,15 +371,15 @@ def _build_offline_analogy_quadrant(
 
 _UNESCAPED_LATEX_CMD_RE = re.compile(
     r"(?<!\\)\\(?="
-    r"(?:frac|forall|flat|fcolorbox"
-    r"|beta|begin|bar|binom|boldsymbol|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|bot|bullet"
-    r"|nabla|nu|neq|ne|neg|norm|ni|not|nwarrow"
+    r"(?:frac|forall|flat|fbox|fcolorbox"
+    r"|beta|begin|bar|binom|boldsymbol|bf|bm|boxed|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|bot|bullet"
+    r"|nabla|nu|neq|ne|neg|norm|ni|not|notin|nwarrow"
     r"|rho|right|rightarrow|Rightarrow|rangle|rceil|rfloor|rm"
     r"|theta|tau|times|text|textcolor|tilde|tan|tanh|tfrac|to|top|triangle|triangleleft|triangleright"
     r"|underline|uparrow|Uparrow|upsilon|updownarrow"
     r")(?![A-Za-z])"
     r"|"
-    r"(?:frac|tfrac|dfrac|text|textbf|textit|textrm|tilde|times|theta|tau|nabla|neq|beta|begin|bar|binom|boldsymbol|rho|right|rightarrow|mathbb|mathrm|mathbf|mathcal)"
+    r"(?:frac|tfrac|dfrac|text|textbf|textit|textrm|tilde|times|theta|tau|nabla|neq|beta|begin|bar|binom|boldsymbol|boxed|rho|right|rightarrow|mathbb|mathrm|mathbf|mathcal)"
     r")"
 )
 
@@ -441,6 +441,32 @@ def _repair_json_latex_escapes(snippet: str) -> str:
     return "".join(out)
 
 
+def _repair_premature_close_brace(snippet: str) -> str | None:
+    """Repair an LLM accidentally closing the outer JSON object early before `,"key":`."""
+    cur = snippet
+    changed = False
+    for _ in range(2):
+        try:
+            loaded = json.loads(cur, strict=False)
+            if isinstance(loaded, dict):
+                return cur if changed else None
+            return None
+        except json.JSONDecodeError as exc:
+            pos = exc.pos
+            if (
+                "Extra data" in exc.msg
+                and pos > 0
+                and pos < len(cur)
+                and cur[pos - 1] == "}"
+                and cur[pos:].lstrip().startswith(",")
+            ):
+                cur = cur[: pos - 1] + cur[pos:]
+                changed = True
+                continue
+            return None
+    return None
+
+
 def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
     text = str(raw_text or "").strip()
     if not text:
@@ -455,12 +481,27 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
         return None
     snippet = text[start : end + 1]
     repaired = _repair_json_latex_escapes(snippet)
-    for candidate in (repaired, snippet):
+    trailing_comma_re = re.compile(r",(\s*[}\]])")
+    base_candidates = (
+        repaired,
+        snippet,
+        trailing_comma_re.sub(r"\1", repaired),
+        trailing_comma_re.sub(r"\1", snippet),
+    )
+    for candidate in base_candidates:
         try:
-            loaded = json.loads(candidate)
+            loaded = json.loads(candidate, strict=False)
             if isinstance(loaded, dict):
                 return loaded
         except json.JSONDecodeError:
+            fixed = _repair_premature_close_brace(candidate)
+            if fixed is not None:
+                try:
+                    loaded = json.loads(fixed, strict=False)
+                    if isinstance(loaded, dict):
+                        return loaded
+                except json.JSONDecodeError:
+                    continue
             continue
     return None
 
@@ -470,76 +511,78 @@ def _build_llm_prompts(
     normalized_latex: str,
     context: str,
     symbols: list[FormulaSymbolItem],
-    verification: FormulaSympyVerification,
     gate: AnalogyGateDecision,
     analogy_directive: str,
     locale: Literal["zh", "en"],
 ) -> tuple[str, str]:
     is_zh = locale == "zh"
     lang_label = "Simplified Chinese (简体中文)" if is_zh else "English"
-    token_list = [s.token_latex for s in symbols]
+    token_list = [s.token_latex for s in symbols[:8]]
     analogy_mode_rule = (
-        f"Quadrant 2 MUST use mode='analogy' following this exact Analogy Bridge directive:\n{analogy_directive}\n"
-        "You MUST include an explicit `breakdown_boundary` sentence stating where the analogy fails."
+        f"quadrant2_content MUST be a familiar-domain analogy following this Analogy Bridge directive:\n{analogy_directive}\n"
+        "Set quadrant2_boundary to 1 crisp sentence stating where the analogy fails."
         if gate.enabled and analogy_directive
         else (
-            "Quadrant 2 MUST use mode='geometric_intuition' (pure geometric/visual intuition). "
-            "STRICTLY FORBIDDEN to use everyday/domain analogies; set domain_label=''."
+            "quadrant2_content MUST be pure geometric/visual intuition (STRICTLY FORBIDDEN to use everyday/domain analogies). "
+            "Set quadrant2_boundary to 1 crisp sentence stating its geometric/formal limitation."
         )
     )
 
     system_prompt = (
-        "You are an expert interactive STEM textbook author creating a crisp, rigorous Formula Anatomy Card.\n"
-        f"Output Language: {lang_label}.\n"
-        "Return ONLY one valid JSON object (no markdown commentary outside JSON). "
-        "Remember to double-escape LaTeX backslashes inside JSON strings (e.g. `\\\\nabla`, `\\\\frac{a}{b}`).\n"
-        "Wrap any inline math inside prose fields in `$...$` (never leave bare raw LaTeX commands outside `$...$`).\n"
-        "NEVER fabricate SymPy verification claims contrary to the provided SymPy result.\n"
-        f"{analogy_mode_rule}"
+        "You are a concise STEM textbook author creating an interactive Formula Anatomy Card.\n"
+        f"Language: {lang_label}.\n"
+        "Output ONLY one compact single-line minified JSON object (no markdown fences, no pretty indentation).\n"
+        "Rules:\n"
+        "- Double-escape LaTeX backslashes in JSON strings (e.g. `\\\\frac{a}{b}`, `\\\\nabla`).\n"
+        "- `title` MUST be plain text with NO `$` or LaTeX (<=18 chars).\n"
+        "- Wrap inline math in prose fields with balanced `$...$` (never emit bare raw LaTeX outside `$...$` or unmatched `$`).\n"
+        "- Keep every field ultra-crisp & high-signal (1 sentence each; never claim SymPy verification status in prose, as deterministic SymPy checks render separately).\n"
+        "- Evaluate mathematical validity honestly if the equation is false or conditional.\n"
+        f"- {analogy_mode_rule}"
     )
 
     schema_hint = {
-        "title": "Concise formula name (<= 30 chars)",
-        "essence": "1-2 sentences stating what this formula computes or constrains",
-        "quadrant2": {
-            "mode": "analogy" if gate.enabled else "geometric_intuition",
-            "content": "Familiar-domain structural analogy OR geometric/visual mental picture",
-            "breakdown_boundary": "Explicit 1-sentence breakdown boundary / limitation",
-        },
-        "preconditions_and_counterexample": "Exact conditions required + 1 concrete boundary counterexample when violated",
+        "title": "Plain-text name (no $, <=18 chars)",
+        "essence": "1 crisp sentence (<=55 chars zh / <=25 words en)",
+        "quadrant2_content": "1-2 crisp sentences (<=85 chars zh / <=35 words en)",
+        "quadrant2_boundary": "1 sentence limitation (<=50 chars zh / <=22 words en)",
+        "preconditions_and_counterexample": "Conditions + 1 concrete counterexample (<=90 chars zh / <=35 words en)",
         "symbols": [
             {
-                "token_latex": "exact token from provided token_list",
-                "display_name": "short name",
-                "intuition": "physical/geometric intuition",
-                "dimension_or_scope": "dimension/units or mathematical scope",
-                "common_misconception": "most frequent student misconception",
+                "token_latex": "exact token from token_list",
+                "display_name": "short plain/math name (<=12 chars)",
+                "intuition": "crisp intuition (<=30 chars zh / <=14 words en)",
+                "dimension_or_scope": "units or scope (<=22 chars zh / <=10 words en)",
+                "common_misconception": "key pitfall (<=30 chars zh / <=14 words en)",
             }
         ],
         "derivation_steps": [
             {
-                "title": "step heading",
+                "title": "short step heading (<=14 chars)",
                 "latex": "pure LaTeX without outer $$",
-                "explanation": "why this step holds",
+                "explanation": "1 crisp sentence (<=45 chars zh / <=18 words en)",
                 "is_key_transform": True,
-                "hint": "short hint for self-derive masked practice",
+                "hint": "short mask hint (<=24 chars zh / <=10 words en)",
             }
         ],
     }
 
+    ctx_block = f"\nContext: {context[:500]}" if context else ""
     user_prompt = (
-        f"Formula LaTeX:\n{normalized_latex}\n\n"
-        f"Surrounding context (optional):\n{(context or 'None')[:800]}\n\n"
-        f"Token list to annotate (keep exact `token_latex` strings):\n{json.dumps(token_list, ensure_ascii=False)}\n\n"
-        f"Deterministic SymPy verification truth:\n"
-        f"- sympy_verified: {verification.sympy_verified}\n"
-        f"- status: {verification.status}\n"
-        f"- summary: {verification.summary}\n"
-        f"- simplified_form: {verification.simplified_form}\n\n"
-        "Provide 3 to 5 clear derivation_steps with at least 1-2 marked `is_key_transform: true`.\n"
-        f"JSON schema to return:\n{json.dumps(schema_hint, ensure_ascii=False)}"
+        f"Formula: {normalized_latex}{ctx_block}\n"
+        f"Tokens (keep exact token_latex): {json.dumps(token_list, ensure_ascii=False, separators=(',', ':'))}\n"
+        "Give exactly 3 concise derivation_steps (mark 1-2 with is_key_transform:true).\n"
+        f"Schema: {json.dumps(schema_hint, ensure_ascii=False, separators=(',', ':'))}"
     )
     return system_prompt, user_prompt
+
+
+def _clean_plain_title(raw_title: str) -> str:
+    """Ensure Dialog plain-text title never displays raw `$` math delimiters."""
+    s = str(raw_title or "").strip()
+    if "$" in s:
+        s = re.sub(r"\$\$?([^$]+?)\$\$?", r"\1", s).replace("$", "").strip()
+    return s[:150]
 
 
 def _merge_llm_payload(
@@ -554,7 +597,7 @@ def _merge_llm_payload(
     gate: AnalogyGateDecision,
     locale: Literal["zh", "en"],
 ) -> tuple[str, FormulaQuadrants, list[FormulaSymbolItem], list[FormulaDerivationStep]]:
-    title = str(parsed.get("title") or "").strip()[:150] or offline_title
+    title = _clean_plain_title(str(parsed.get("title") or "")) or offline_title
     essence = str(parsed.get("essence") or "").strip()[:580] or offline_essence
     precond = (
         str(parsed.get("preconditions_and_counterexample") or "").strip()[:780]
@@ -562,10 +605,14 @@ def _merge_llm_payload(
     )
 
     # Quadrant 2 — ALWAYS enforce the deterministic analogy gate mode!
+    # Accept both flat (`quadrant2_content` / `quadrant2_boundary`) and legacy nested `quadrant2`.
     raw_q2 = parsed.get("quadrant2") if isinstance(parsed.get("quadrant2"), dict) else {}
-    q2_content = str(raw_q2.get("content") or "").strip()[:780] or offline_analogy.content
+    q2_content = (
+        str(parsed.get("quadrant2_content") or raw_q2.get("content") or "").strip()[:780]
+        or offline_analogy.content
+    )
     q2_boundary = (
-        str(raw_q2.get("breakdown_boundary") or "").strip()[:380]
+        str(parsed.get("quadrant2_boundary") or raw_q2.get("breakdown_boundary") or "").strip()[:380]
         or offline_analogy.breakdown_boundary
     )
     if gate.enabled and gate.primary_domain:
@@ -655,7 +702,6 @@ async def _invoke_llm_enrichment(
     normalized_latex: str,
     context: str,
     symbols: list[FormulaSymbolItem],
-    verification: FormulaSympyVerification,
     gate: AnalogyGateDecision,
     analogy_directive: str,
     locale: Literal["zh", "en"],
@@ -667,7 +713,6 @@ async def _invoke_llm_enrichment(
         normalized_latex=normalized_latex,
         context=context,
         symbols=symbols,
-        verification=verification,
         gate=gate,
         analogy_directive=analogy_directive,
         locale=locale,
@@ -680,6 +725,7 @@ async def _invoke_llm_enrichment(
                 max_retries=0,
                 temperature=0.2,
                 max_tokens=_LLM_MAX_TOKENS,
+                response_format={"type": "json_object"},
             ),
             timeout=_LLM_TIMEOUT_SECONDS,
         )
@@ -694,6 +740,11 @@ async def _invoke_llm_enrichment(
 
     parsed = _extract_json_object(raw)
     if parsed is None:
+        logger.warning(
+            "Formula anatomy LLM JSON parse failed (len=%d, head=%r)",
+            len(raw or ""),
+            (raw or "")[:160],
+        )
         return None, "llm_parse_fallback"
     return parsed, ""
 
@@ -749,7 +800,8 @@ async def analyze_formula_anatomy(
     # 3. Deterministic zero-LLM symbol tokenization
     base_symbols = extract_formula_tokens(normalized, locale=req.locale)
 
-    # 4. Run isolated SymPy verification & 0-LLM cross-page origin scan concurrently
+    # 4. Run isolated SymPy verification, 0-LLM cross-page origin scan, AND (when configured)
+    #    bounded LLM semantic enrichment CONCURRENTLY so subprocess startup never adds serial latency.
     sympy_task = asyncio.to_thread(verify_formula_with_sympy, normalized, locale=req.locale)
     origins_task = asyncio.to_thread(
         locate_formula_origins_in_material,
@@ -758,10 +810,33 @@ async def analyze_formula_anatomy(
         current_page=req.current_page,
         reading_root=reading_root,
     )
-    (verification, offline_steps), cross_page_origins = await asyncio.gather(
-        sympy_task,
-        origins_task,
-    )
+
+    llm_parsed: dict[str, Any] | None = None
+    fail_reason = ""
+    if llm_configured:
+        analogy_directive = (
+            build_analogy_bridge_directive(gate=gate, language=req.locale)
+            if gate.enabled
+            else ""
+        )
+        llm_task = _invoke_llm_enrichment(
+            normalized_latex=normalized,
+            context=req.context,
+            symbols=base_symbols,
+            gate=gate,
+            analogy_directive=analogy_directive,
+            locale=req.locale,
+        )
+        (verification, offline_steps), cross_page_origins, (llm_parsed, fail_reason) = await asyncio.gather(
+            sympy_task,
+            origins_task,
+            llm_task,
+        )
+    else:
+        (verification, offline_steps), cross_page_origins = await asyncio.gather(
+            sympy_task,
+            origins_task,
+        )
 
     offline_title, offline_essence, offline_geom, offline_precond = _classify_formula_offline_semantics(
         normalized,
@@ -788,45 +863,30 @@ async def analyze_formula_anatomy(
         cross_page_origins=cross_page_origins,
     )
 
-    # 5. Optional real-LLM semantic enrichment (graceful degradation on no key / 429 / error)
+    # 5. Merge optional real-LLM semantic enrichment (graceful degradation on no key / 429 / error)
     if not llm_configured:
         degraded_reason = "no_llm_configured"
-    else:
-        analogy_directive = (
-            build_analogy_bridge_directive(gate=gate, language=req.locale)
-            if gate.enabled
-            else ""
-        )
-        llm_parsed, fail_reason = await _invoke_llm_enrichment(
-            normalized_latex=normalized,
-            context=req.context,
-            symbols=base_symbols,
-            verification=verification,
+    elif llm_parsed is not None:
+        merged_title, merged_q, merged_syms, merged_steps = _merge_llm_payload(
+            llm_parsed,
+            offline_title=offline_title,
+            offline_essence=offline_essence,
+            offline_analogy=offline_analogy,
+            offline_preconditions=offline_precond,
+            base_symbols=base_symbols,
+            offline_steps=offline_steps,
             gate=gate,
-            analogy_directive=analogy_directive,
             locale=req.locale,
         )
-        if llm_parsed is not None:
-            merged_title, merged_q, merged_syms, merged_steps = _merge_llm_payload(
-                llm_parsed,
-                offline_title=offline_title,
-                offline_essence=offline_essence,
-                offline_analogy=offline_analogy,
-                offline_preconditions=offline_precond,
-                base_symbols=base_symbols,
-                offline_steps=offline_steps,
-                gate=gate,
-                locale=req.locale,
-            )
-            source_mode = "llm_enriched"
-            final_title = merged_title
-            final_symbols = merged_syms
-            final_steps = merged_steps
-            final_quadrants = merged_q.model_copy(
-                update={"cross_page_origins": cross_page_origins}
-            )
-        else:
-            degraded_reason = fail_reason or "llm_error_fallback"
+        source_mode = "llm_enriched"
+        final_title = merged_title
+        final_symbols = merged_syms
+        final_steps = merged_steps
+        final_quadrants = merged_q.model_copy(
+            update={"cross_page_origins": cross_page_origins}
+        )
+    else:
+        degraded_reason = fail_reason or "llm_error_fallback"
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     response = FormulaAnatomyResponse(

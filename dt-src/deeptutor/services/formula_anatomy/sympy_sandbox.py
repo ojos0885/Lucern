@@ -489,15 +489,70 @@ def _try_expand_definite_integral(expr: str) -> str:
     return f"integrate(({body}), ({var}, ({lo}), ({hi})))"
 
 
+def _read_balanced_delim(text: str, pos: int, open_ch: str, close_ch: str) -> tuple[str, int] | None:
+    n = len(text)
+    while pos < n and text[pos].isspace():
+        pos += 1
+    if pos >= n or text[pos] != open_ch:
+        return None
+    depth = 0
+    start = pos + 1
+    i = pos
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            i += 2
+            continue
+        if ch == open_ch:
+            depth += 1
+        elif ch == close_ch:
+            depth -= 1
+            if depth == 0:
+                return text[start:i], i + 1
+        i += 1
+    return None
+
+
+def _expand_derivative_operators(s: str) -> str:
+    """Expand `\\frac{d}{dx}(...)`, `\\frac{d}{dx}[...]`, or leading `\\frac{d}{dx} expr` into `diff((expr), x)`."""
+    out = s
+    deriv_re = re.compile(r"\\(?:d|t)?frac\s*\{\s*d\s*\}\s*\{\s*d\s*([A-Za-z])\s*\}")
+    for _ in range(8):
+        m = deriv_re.search(out)
+        if not m:
+            break
+        var = m.group(1)
+        pos = m.end()
+        while pos < len(out) and out[pos].isspace():
+            pos += 1
+        body: str | None = None
+        end_p = pos
+        if pos < len(out) and out[pos] == "(":
+            res = _read_balanced_delim(out, pos, "(", ")")
+            if res is not None:
+                body, end_p = res
+        elif pos < len(out) and out[pos] == "[":
+            res = _read_balanced_delim(out, pos, "[", "]")
+            if res is not None:
+                body, end_p = res
+        elif pos < len(out) and out[pos] == "{":
+            res = _read_braced(out, pos)
+            if res is not None:
+                body, end_p = res
+        elif m.start() == 0 and pos < len(out):
+            body = out[pos:].strip()
+            end_p = len(out)
+        if not body or not body.strip():
+            break
+        out = out[: m.start()] + f" diff(({body}), {var}) " + out[end_p:]
+    return out
+
+
 def _expand_latex_frac_sqrt_calculus(s: str) -> str:
     out = s
 
-    # Expand \frac{d}{dx}(...) or \frac{d}{dx} ... -> diff(..., x)
-    out = re.sub(
-        r"\\(?:d|t)?frac\s*\{\s*d\s*\}\s*\{\s*d\s*([A-Za-z])\s*\}\s*\(([^()]+)\)",
-        r"diff((\2), \1)",
-        out,
-    )
+    # Expand \frac{d}{dx}(...) / \frac{d}{dx}[...] / leading \frac{d}{dx} ... -> diff(..., x)
+    out = _expand_derivative_operators(out)
 
     # Expand simple definite integral \int_{a}^{b} body \, dx -> integrate(body, (x, a, b))
     out = _try_expand_definite_integral(out)
@@ -605,6 +660,9 @@ def latex_side_to_python(segment: str) -> str:
     # Map Greek letters & \infty
     for cmd, ascii_name in _GREEK_TO_ASCII.items():
         s = re.sub(re.escape(cmd) + r"(?![A-Za-z])", f" {ascii_name} ", s)
+
+    # Re-attach subscripts separated by Greek/token padding (e.g. `\varepsilon_0` -> `varepsilon_0`)
+    s = re.sub(r"\b([A-Za-z]+)\s+(_(?:\{[A-Za-z0-9]+\}|[A-Za-z0-9]+))", r"\1\2", s)
 
     # Convert e^{...} -> exp(...) (including after coefficients like `2e^x` or `2e^0`)
     for _ in range(8):
@@ -814,6 +872,12 @@ def pretty_symbol_text(sym):
         return "μ"
     if name == "theta":
         return "θ"
+    if name == "rho":
+        return "ρ"
+    if name in ("varepsilon", "epsilon"):
+        return "ε"
+    if name.startswith("varepsilon_"):
+        return "ε_" + name[len("varepsilon_"):]
     if name == "H_resp":
         return "H(jω)"
     if name == "f_x":

@@ -13,6 +13,7 @@ import {
 } from "@/features/formula-anatomy/model/events";
 import { extractFormulaFromSelection } from "@/features/formula-anatomy/model/formula-detect";
 import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import { MarkdownFormulaTriggerBridge } from "@/features/formula-anatomy/components/MarkdownFormulaTriggerBridge";
 import { READER_FAST_FOLLOWUP_EVENT } from "@/lib/reading-fast-ask";
 import * as formulaClient from "@/features/formula-anatomy/transport/formula-anatomy-client";
 import type { FormulaAnatomyResponse } from "@/features/formula-anatomy/transport/formula-anatomy-client";
@@ -737,5 +738,26 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     expect(extractFormulaFromSelection("https://example.com/docs?page=2&lang=zh")).toBeNull();
     expect(extractFormulaFromSelection('<div class="card">hello</div>')).toBeNull();
     expect(extractFormulaFromSelection("公式 2.3（牛顿第二定律）：F = ma")).toBe("F = ma");
+  });
+
+  it("portals Markdown formula trigger directly inside .dt-math-copy-control toolbar to avoid overlap", async () => {
+    render(
+      <div>
+        <div className="md-renderer">
+          <span className="dt-math-display group relative block max-w-full" data-tex={String.raw`E = m c^2`}>
+            <span className="katex-display">E = mc^2</span>
+            <span className="dt-math-copy-control inline-flex items-center gap-1" data-testid="existing-math-toolbar">
+              <button type="button">Copy LaTeX</button>
+            </span>
+          </span>
+        </div>
+        <MarkdownFormulaTriggerBridge enabled isStreaming={false} contextText="Einstein mass-energy" />
+      </div>,
+    );
+
+    const trigger = await screen.findByTestId("formula-anatomy-md-trigger");
+    const toolbar = screen.getByTestId("existing-math-toolbar");
+    expect(toolbar.contains(trigger)).toBe(true);
+    expect(trigger.className).not.toContain("absolute");
   });
 });
