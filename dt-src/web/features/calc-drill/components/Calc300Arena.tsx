@@ -206,6 +206,8 @@ function formatStudentMisconceptionLabel(
   }
 }
 
+const LEVEL_PAGE_SIZE = 30;
+
 export function Calc300Arena({
   initialLevel = null,
   initialTrack = "M1",
@@ -224,6 +226,10 @@ export function Calc300Arena({
   const [curriculumError, setCurriculumError] = useState<string | null>(null);
 
   const [activeDomainId, setActiveDomainId] = useState<string>("ALL");
+  const [levelWindowState, setLevelWindowState] = useState<{
+    key: string;
+    limit: number;
+  }>({ key: "", limit: LEVEL_PAGE_SIZE });
   const [selectedLevelNo, setSelectedLevelNo] = useState<number | null>(
     typeof initialLevel === "number" && Number.isFinite(initialLevel)
       ? initialLevel
@@ -358,6 +364,27 @@ export function Calc300Arena({
       curriculum.domains.find((d) => d.domain_id === activeDomainId)?.levels ?? []
     );
   }, [activeDomainId, allTrackLevels, curriculum]);
+
+  const levelWindowKey = `${track}:${activeDomainId}`;
+  const effectiveLevelLimit =
+    levelWindowState.key === levelWindowKey
+      ? levelWindowState.limit
+      : LEVEL_PAGE_SIZE;
+
+  const displayedLevels = useMemo<CalcLevelSummary[]>(() => {
+    if (visibleLevels.length <= effectiveLevelLimit) return visibleLevels;
+    const sliced = visibleLevels.slice(0, effectiveLevelLimit);
+    if (
+      selectedLevelNo !== null &&
+      !sliced.some((lv) => lv.level_no === selectedLevelNo)
+    ) {
+      const selectedItem = visibleLevels.find(
+        (lv) => lv.level_no === selectedLevelNo,
+      );
+      if (selectedItem) return [...sliced, selectedItem];
+    }
+    return sliced;
+  }, [visibleLevels, effectiveLevelLimit, selectedLevelNo]);
 
   const currentLevelMeta = useMemo<CalcLevelSummary | null>(() => {
     if (selectedLevelNo === null) return null;
@@ -660,7 +687,7 @@ export function Calc300Arena({
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-1.5">
-              {visibleLevels.map((lv) => {
+              {displayedLevels.map((lv) => {
                 const selected = lv.level_no === selectedLevelNo;
                 const statusColor =
                   lv.status === "mastered"
@@ -711,6 +738,24 @@ export function Calc300Arena({
                   </button>
                 );
               })}
+              {visibleLevels.length > displayedLevels.length ? (
+                <button
+                  type="button"
+                  data-testid="calc300-load-more-levels"
+                  onClick={() =>
+                    setLevelWindowState({
+                      key: levelWindowKey,
+                      limit: effectiveLevelLimit + LEVEL_PAGE_SIZE,
+                    })
+                  }
+                  className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-medium tabular-nums text-[var(--muted-foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+                >
+                  <span>{t("Load more")}</span>
+                  <span>
+                    ({displayedLevels.length}/{visibleLevels.length})
+                  </span>
+                </button>
+              ) : null}
             </div>
           )}
         </div>

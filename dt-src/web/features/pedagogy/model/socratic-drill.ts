@@ -61,11 +61,26 @@ export interface DrillAnswerResponse {
 
 export interface DrillOptInMemoryRequest {
   item_ids: string[];
+  practice_today_variant?: boolean;
+}
+
+export interface DrillSameDayVariant {
+  variant_id?: string;
+  entry_id?: number;
+  question: string;
+  hint?: string;
+  answer?: string;
+  solution?: string;
+  explanation?: string;
+  verified_by?: string;
+  due_immediately?: boolean;
 }
 
 export interface DrillOptInMemoryResponse {
   committed_count: number;
   entry_ids: number[];
+  immediate_practice_ready?: boolean;
+  same_day_variant?: DrillSameDayVariant | null;
 }
 
 export const OPEN_SOCRATIC_DRILL_EVENT = "lucern:open-socratic-drill";

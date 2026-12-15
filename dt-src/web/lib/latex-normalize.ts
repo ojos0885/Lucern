@@ -973,9 +973,51 @@ function normalizeProse(text: string, mathContext: boolean, placeholders?: MathP
   const afterLatex = math.restore(wrapBareLatex(math.masked));
   const mathAfterLatex = maskSpans(afterLatex, MATH_SPAN_RE, "MATHB");
   result = mathAfterLatex.restore(wrapBareAsciiMath(mathAfterLatex.masked));
+  if (placeholders) {
+    result = maskStreamingUnclosedMathInProse(result, placeholders);
+  }
   result = escapeStrayDollars(result, placeholders);
 
   return code.restore(result);
+}
+
+function maskStreamingUnclosedMathInProse(
+  prose: string,
+  placeholders: MathPlaceholders,
+): string {
+  let out = prose;
+  const lastOpenBracket = out.lastIndexOf("\\[");
+  if (lastOpenBracket !== -1) {
+    const afterBracket = out.slice(lastOpenBracket + 2);
+    if (!afterBracket.includes("\\]")) {
+      out = out.slice(0, lastOpenBracket) + placeholders.display;
+    }
+  }
+  const lastOpenParen = out.lastIndexOf("\\(");
+  if (lastOpenParen !== -1) {
+    const afterParen = out.slice(lastOpenParen + 2);
+    if (!afterParen.includes("\\)") && !afterParen.includes("\n")) {
+      out = out.slice(0, lastOpenParen) + placeholders.inline;
+    }
+  }
+  return out;
+}
+
+/**
+ * Mask an incomplete trailing `\(...` or `\[...` span during active streaming
+ * so raw TeX delimiters never flicker before the closing delimiter arrives.
+ */
+export function maskStreamingUnclosedMath(
+  content: string,
+  placeholders: MathPlaceholders = { inline: "…", display: "\n\n…\n\n" },
+): string {
+  if (!content || (!content.includes("\\(") && !content.includes("\\["))) {
+    return content;
+  }
+  return mapMarkdownProse(content, (prose) => {
+    const code = maskSpans(prose, INLINE_CODE_SPAN_RE, "CODE");
+    return code.restore(maskStreamingUnclosedMathInProse(code.masked, placeholders));
+  });
 }
 
 /**

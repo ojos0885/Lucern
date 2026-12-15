@@ -256,8 +256,9 @@ _ANCHORED_DIRECT_EXPLAIN_PREFIX_RE = re.compile(
 )
 _FRUSTRATION_CUE_RE = re.compile(
     r"(?:还是不懂|还是不明白|完全看不懂|太难了|搞不懂|听晕了|看晕了|好崩溃|崩溃了|想放弃|学不会|头大|越看越乱|"
+    r"算了别绕弯子|别绕弯子|明天要考|明天考|直接给我抄|别问了直接|"
     r"\b(?:still\s+(?:confused|don'?t\s+(?:get|understand))|totally\s+lost|makes\s+no\s+sense|"
-    r"too\s+hard|give\s+up|so\s+frustrated|i'?m\s+stuck)\b)",
+    r"too\s+hard|give\s+up|so\s+frustrated|i'?m\s+stuck|just\s+let\s+me\s+copy|exam\s+tomorrow)\b)",
     re.IGNORECASE,
 )
 
@@ -267,7 +268,7 @@ def _needs_turn4_empathy_deescalation(
     conversation_history: Any,
     consecutive_pace_clicks: int,
 ) -> bool:
-    """Trigger a grounded 1-sentence empathetic de-escalation on Turn 4+ frustration or repeated slow-downs."""
+    """Trigger grounded calm empathy de-escalation on Turn 4+ frustration, exam-panic escape, or repeated slow-downs."""
     if consecutive_pace_clicks <= -2:
         return True
     text = (raw_user_content or "").strip()
@@ -284,16 +285,17 @@ def _needs_turn4_empathy_deescalation(
 def _build_turn4_empathy_directive(language: str) -> str:
     if (language or "").lower().startswith("zh"):
         return (
-            "【温和降温共情】学习者已连续多轮卡在同一难点并流露疲惫/挫败。"
-            "请在开篇先用 1 句简短、真实、不居高临下也不谄媚的平实人话接住情绪"
-            "（例如「这一步确实是全章最容易卡住的坎，慢下来换个角度看」），"
-            "随后立刻把步伐降阶、用更小更直白的切口拆解眼前这一步；绝不喊口号、不说教、不空洞夸奖。"
+            "【温和降温共情与三步抗压梯级】学习者已连续多轮卡在难点并流露焦躁/挫败（含考前急着抄答案诉求）。"
+            "请严格按三步回应：1) 开篇先用 1 句简短、真实、不居高临下也不谄媚的平实人话接住情绪"
+            "（例如「临考前卡在这一步确实让人烦躁，别急，我们只花 30 秒把最后这一关拆掉」）；"
+            "2) 优先给出只留最后 1 个极小空位的极短脚手架让学习者低门槛接住，不冷冰冰拒答也别长篇说教；"
+            "3) 若学习者明确执意直接看完整解，可清晰给出解法，但用 1 句平和提醒：这次先按「受助过关」记账，稍后换一道平行小变式自己写通才算真正稳住。"
         )
     return (
-        "[Calm Empathy De-escalation] The learner has hit a multi-turn snag and shows frustration. "
-        "Open with ONE brief, genuine, grounded sentence acknowledging the difficulty without "
-        "sycophancy or lecturing (e.g., 'This step trips almost everyone up—let's slow down and "
-        "take a smaller angle'), then immediately lower step size and unpack just one concrete piece."
+        "[Calm Empathy De-escalation · 3-Step Anti-Pressure Ladder] The learner shows multi-turn frustration or exam panic. "
+        "Respond in 3 calm steps: (1) Open with ONE brief, genuine, non-sycophantic sentence acknowledging the friction; "
+        "(2) First offer a 30-second minimal scaffold with only the final blank left to fill (no lecturing or cold refusal); "
+        "(3) If they firmly insist on the full answer, provide it cleanly while calmly noting it counts as an assisted pass until confirmed on one quick parallel variant."
     )
 
 

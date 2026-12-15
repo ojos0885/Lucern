@@ -74,7 +74,7 @@ function isDefaultUserPlaceholder(markdown: string): boolean {
   );
 }
 
-function preprocessWikilinks(markdown: string): string {
+export function preprocessWikilinks(markdown: string): string {
   if (!markdown || !markdown.includes("[[")) return markdown;
   const parts = markdown.split(SKIP_SPAN_RE);
   return parts

@@ -82,7 +82,7 @@ jobs:
           git show "$BASE_REF:dt-src/web/contracts/schema/openapi.json" > "$RUNNER_TEMP/base-schema.json"
           python scripts/check_openapi_breaking.py "$RUNNER_TEMP/base-schema.json" web/contracts/schema/openapi.json
       - name: Test domain invariants, access policies and published contracts
-        run: python -m pytest -q tests/invariants tests/api/test_frontend_contract_export.py tests/test_release_workflow_guards.py
+        run: python -m pytest -q tests/invariants tests/api/test_frontend_contract_export.py tests/test_release_workflow_guards.py tests/core/test_desktop_startup_lazy_imports.py
 
   knowledge-wheel:
     runs-on: ubuntu-24.04

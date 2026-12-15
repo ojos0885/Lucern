@@ -79,28 +79,12 @@ def test_zh_and_en_learning_prompts_have_full_key_and_placeholder_parity() -> No
         assert zh_ph == en_ph, f"Placeholder mismatch on {key}: zh={zh_ph} vs en={en_ph}"
 
 
-def test_socratic_tutor_and_aligned_prompts_enforce_five_disciplines_without_zone_a_pollution() -> None:
-    zh_socratic = prompt_text("zh", "socratic_tutor.system")
-    en_socratic = prompt_text("en", "socratic_tutor.system")
+def test_aligned_prompts_enforce_disciplines_and_dead_socratic_tutor_removed() -> None:
+    # Legacy harsh `socratic_tutor` prompt was unused in production and removed in v1.2.9.
+    assert prompt_text("zh", "socratic_tutor.system") == ""
+    assert prompt_text("en", "socratic_tutor.system") == ""
 
-    assert zh_socratic and en_socratic
-    assert set(_PLACEHOLDER_RE.findall(zh_socratic)) == set()
-    assert set(_PLACEHOLDER_RE.findall(en_socratic)) == set()
-
-    # 5 anti-fake-understanding disciplines present in both locales
-    for marker in ("善意脑补", "停止", "5 类高认知问法", "魔鬼代言人", "无提示回忆", "换用新角度"):
-        assert marker in zh_socratic
-    for marker in (
-        "charitable",
-        "stop immediately",
-        "5 high-cognitive question types",
-        "Devil's advocate",
-        "unprompted recall",
-        "different angle",
-    ):
-        assert marker in en_socratic
-
-    # Aligned existing prompts preserve formatting & schemas
+    # Aligned active prompts preserve formatting & schemas
     assert '{"passed": true/false' in prompt_text("zh", "feynman.system")
     assert '{"passed": true/false' in prompt_text("en", "feynman.system")
     assert "善意脑补" in prompt_text("zh", "feynman.system")

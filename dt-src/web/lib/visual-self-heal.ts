@@ -9,6 +9,7 @@
  */
 
 import { apiRequest } from "@/shared/api/typed-client";
+import { readDataSaverMode } from "@/shared/storage/data-saver";
 
 export const MAX_AUTO_REPAIRS = 1;
 export const VISUAL_REPAIR_FRAME_ID = "__lucern_visual_repair__";
@@ -76,6 +77,7 @@ export function canAttemptAutoRepair(
   visualKey: string,
   maxAutoRepairs: number = MAX_AUTO_REPAIRS,
 ): boolean {
+  if (readDataSaverMode()) return false;
   const cap = Math.min(MAX_AUTO_REPAIRS, Math.max(0, Math.floor(maxAutoRepairs)));
   return getAutoRepairAttempts(visualKey) < cap;
 }
@@ -110,6 +112,7 @@ export function runVisualRepairOnce(
   maxAutoRepairs: number,
   runner: () => Promise<VisualRepairResult>,
 ): Promise<VisualRepairResult> | null {
+  if (readDataSaverMode()) return null;
   const cap = Math.min(MAX_AUTO_REPAIRS, Math.max(0, Math.floor(maxAutoRepairs)));
   if (cap <= 0) return null;
 

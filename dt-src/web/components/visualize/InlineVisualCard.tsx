@@ -134,6 +134,7 @@ export function InlineVisualCard({
             onPinToCanvas={handlePinToCanvas}
             hidePinAction
             hideOpenInNewTab
+            frameless
             openInNewTabRef={openInNewTabRef}
           />
         </div>
