@@ -329,12 +329,16 @@ export function FormulaFlow({
           <span className="ks-formula-item" data-formula-id={f.id}>
             {f.label ? (
               <span className="ks-formula-label">
-                {f.label}
+                <InlineMathFormula text={f.label} />
                 {": "}
               </span>
             ) : null}
             <PureTexFormula latex={f.latex} />
-            {f.note ? <span className="ks-cell-note">{f.note}</span> : null}
+            {f.note ? (
+              <span className="ks-cell-note">
+                <InlineMathFormula text={f.note} />
+              </span>
+            ) : null}
           </span>
         );
 
@@ -546,10 +550,14 @@ export function MicroExampleCard({
       <div className="ks-micro-example-body">
         <div className="ks-micro-example-title">
           <span>
-            {example.title ||
-              t("knowledgeSheet.microExampleDefaultTitle", {
-                defaultValue: "典型微例题",
-              })}
+            <InlineMathFormula
+              text={
+                example.title ||
+                t("knowledgeSheet.microExampleDefaultTitle", {
+                  defaultValue: "典型微例题",
+                })
+              }
+            />
           </span>
           {typeof example.fromMistakeEntryId === "number" ? (
             <span className="ks-role-pill is-mistakes">
@@ -1000,7 +1008,7 @@ export function FooterModuleBox({
         <div className="ks-brace-node ks-depth-2" data-brace-group="" data-brace-level="2">
           <div className="ks-brace-label-col ks-footer-label-col">
             <div className="ks-concept-title ks-footer-title-serif">
-              {footer.title}
+              <InlineMathFormula text={footer.title} />
             </div>
           </div>
           <BraceSlot level={2} />
@@ -1014,7 +1022,9 @@ export function FooterModuleBox({
 
   return (
     <section className="ks-footer-module" data-min-zoom={minZoom}>
-      <div className="ks-footer-header-title">{footer.title}</div>
+      <div className="ks-footer-header-title">
+        <InlineMathFormula text={footer.title} />
+      </div>
       {grid}
     </section>
   );

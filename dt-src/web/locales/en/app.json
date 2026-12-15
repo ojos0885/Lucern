@@ -8162,6 +8162,7 @@
   "knowledgeSheet.sympyVerified": "SymPy Verified",
   "knowledgeSheet.timeNotToScale": "Intervals are not to scale",
   "knowledgeSheet.timeStep": "Step {{n}}",
+  "knowledgeSheet.yearBce": "{{year}} BCE",
   "knowledgeSheet.toolbarAria": "Knowledge Sheet Workbench Controls",
   "knowledgeSheet.undoTooltip": "Undo last edit",
   "knowledgeSheet.unpinMistakeAction": "Unpin mistake",

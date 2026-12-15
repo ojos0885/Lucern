@@ -62,7 +62,7 @@ function compareNodes(a: SheetNode, b: SheetNode): number {
 // All estimates are unscaled CSS pixels. Replace them with border-box sizes once
 // the font and the actual KaTeX, cloze, note and figure contents have settled.
 function textWidth(value = "") {
-  const text = value.replace(/\\(?:mathrm|text|left|right|frac|dfrac|mathbf)/g, "")
+  const text = value.replace(/\\(?:mathrm|text|left|right|frac|dfrac|mathbf|ce|pu|operatorname)/g, "")
     .replace(/\\[a-zA-Z]+/g, "M").replace(/[{}$^_]/g, "");
   return Array.from(text).reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 15 : 8), 0);
 }

@@ -8162,6 +8162,7 @@
   "knowledgeSheet.sympyVerified": "SymPy 验算通过",
   "knowledgeSheet.timeNotToScale": "时间间隔非等距",
   "knowledgeSheet.timeStep": "阶段 {{n}}",
+  "knowledgeSheet.yearBce": "公元前{{year}}年",
   "knowledgeSheet.toolbarAria": "全景知识挂图控制台",
   "knowledgeSheet.undoTooltip": "撤销上一次编辑",
   "knowledgeSheet.unpinMistakeAction": "取消钉入错题",

@@ -74,9 +74,16 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
         {groups.map((grp) => (
           <section key={grp.groupId} className="ks-matrix-group">
             <div className="ks-matrix-section-head">
-              <h3>{grp.title}</h3>
-              {grp.subtitle ? <span>{grp.subtitle}</span> : null}
+              <h3>
+                <InlineMathFormula text={grp.title} />
+              </h3>
+              {grp.subtitle ? (
+                <span>
+                  <InlineMathFormula text={grp.subtitle} />
+                </span>
+              ) : null}
             </div>
+            <div className="ks-matrix-scroll">
             <table className="ks-matrix-table">
               <thead>
                 <tr>
@@ -86,7 +93,9 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                     })}
                   </th>
                   {grp.columns.map((col) => (
-                    <th key={col.key}>{col.label}</th>
+                    <th key={col.key}>
+                      <InlineMathFormula text={col.label} />
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -302,6 +311,7 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                 })}
               </tbody>
             </table>
+            </div>
           </section>
         ))}
       </div>

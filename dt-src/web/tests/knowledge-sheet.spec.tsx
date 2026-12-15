@@ -1334,7 +1334,7 @@ describe("Knowledge Sheet Engine V3", () => {
           ],
           edges: [
             { id: "ep1", source: "sp_fe", target: "sp_fe2", kind: "transforms", conditionLabel: "$H^+$", clozeable: true },
-            { id: "ep2", source: "sp_fe2", target: "sp_fe3", kind: "transforms", conditionLabel: "$Cl_2$", bidirectional: true },
+            { id: "ep2", source: "sp_fe2", target: "sp_fe3", kind: "transforms", conditionLabel: "$Cl_2$", bidirectional: false },
             { id: "ep3", source: "sp_fe3", target: "sp_fe2", kind: "cross_link", conditionLabel: "$Fe$ 还原" },
           ],
         },
@@ -1394,6 +1394,9 @@ describe("Knowledge Sheet Engine V3", () => {
     expect(screen.getByTestId("ks-archetype-pathway-web")).toBeInTheDocument();
     expect(container.querySelectorAll(".ks-pathway-edge-path").length).toBe(3);
     expect(container.querySelectorAll(".ks-pathway-edge-path.is-dashed").length).toBeGreaterThanOrEqual(1);
+    // One-way Cl2 oxidation must NEVER render a double-headed arrow (marker-start)
+    expect(container.querySelector('[data-route="ep2"]')?.getAttribute("marker-start")).toBeNull();
+    expect(container.querySelector('[data-route="ep2"]')?.getAttribute("marker-end")).toBeTruthy();
     expect(screen.getByTestId("ks-sympy-badge-sp_fe2")).toHaveAttribute("data-sympy-status", "flagged");
     expect(container.textContent).toContain("笔记锚点");
     expect(container.textContent).not.toMatch(/\$[^$]+\$/);

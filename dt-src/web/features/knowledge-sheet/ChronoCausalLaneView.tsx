@@ -32,12 +32,95 @@ export interface ChronoCausalLaneViewProps {
   ctx: SheetInteractionContext;
 }
 
-function years(text?: string): number[] {
-  const matches = text?.normalize("NFKC").matchAll(/(?:公元前\s*)?(?<!\d)\d{3,4}(?!\d)(?:\s*(?:年|BCE?))?/gi);
-  return Array.from(matches ?? [], ([raw]) => {
-    const value = Number(raw.match(/\d+/)?.[0]);
-    return /公元前|BC/i.test(raw) ? -value : value;
-  });
+const NON_DATE_PREFIX_RE =
+  /(?:第|p\.|pp\.|no\.|sec\.|art\.|§|\$|¥|£|€|#|http|https|tcp|udp|rfc|ieee|iso|sha-?|aes-?|utf-?|ip|port|端口|编号|代码|cpi|gdp|bmi)\s*$/i;
+const NON_DATE_UNIT_RE =
+  /^\s*(?:kJ|J|kcal|cal|mg|kg|g|μg|ug|mL|L|nm|μm|um|mm|cm|km|m(?!\w)|Hz|kHz|MHz|GHz|Pa|hPa|kPa|MPa|atm|bar|K(?!\w)|℃|°C|°F|V(?!\w)|mV|kV|A(?!\w)|mA|Ω|kΩ|W(?!\w)|kW|MW|ms|μs|ns|s(?!\w)|min|hr|KB|MB|GB|TB|px|pt|em|%|‰|mmHg|mol|mmol|bp|kb|Mb|Da|kDa|条|款|项|章|节|页|元|美元|万|亿|人|次|个|位|bits?|bytes?|fps|rpm|dpi|dB|年前|年后|年来|年内|年间|余年|多年)(?![A-Za-z0-9])/i;
+
+const CHRONO_DATE_TOKEN_RE =
+  /(?:公元前|前)\s*(\d{1,4})\s*年?(?![前后内间余多])|公元\s*(\d{1,4})\s*年?(?![前后内间余多])|(?:(?<![A-Za-z])(?:A\.?D\.?|C\.?E\.?)\s*(\d{1,4})(?!\d))|(?<!\d)(\d{1,4})\s*(?:[-–—~～]\s*(\d{1,4})\s*)?(B\.?C\.?E?\.?|C\.?E\.?|A\.?D\.?)(?![A-Za-z])|(?<!\d)(\d{3,4})\s*年(?![前后内间余多])|(?<!\d)(1\d{3}|20\d{2}|2100)(?!\d)/gi;
+
+export function extractChronoYears(text?: string, requireExplicitMarker = false): number[] {
+  if (!text) return [];
+  const normalized = text.normalize("NFKC");
+  const out: number[] = [];
+  CHRONO_DATE_TOKEN_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = CHRONO_DATE_TOKEN_RE.exec(normalized)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    const prefix = normalized.slice(Math.max(0, start - 16), start);
+    const suffix = normalized.slice(end, Math.min(normalized.length, end + 16));
+
+    // Group 1: 公元前/前 X 年
+    if (match[1]) {
+      // Bare "前X" without "公元前" must end with "年" to avoid matching prose like "前100名"
+      if (!match[0].startsWith("公元前") && !match[0].endsWith("年")) continue;
+      if (NON_DATE_UNIT_RE.test(suffix)) continue;
+      const val = Number(match[1]);
+      if (val >= 1 && val <= 9999) out.push(-val);
+      continue;
+    }
+    // Group 2: 公元 X 年
+    if (match[2]) {
+      if (NON_DATE_UNIT_RE.test(suffix)) continue;
+      const val = Number(match[2]);
+      if (val >= 1 && val <= 2100) out.push(val);
+      continue;
+    }
+    // Group 3: AD 476 / CE 476
+    if (match[3]) {
+      const val = Number(match[3]);
+      if (val >= 1 && val <= 2100) out.push(val);
+      continue;
+    }
+    // Group 4 (+ optional Group 5) + Group 6: "221 BCE", "221-206 BCE", "476 CE", "49 BC"
+    if (match[4] && match[6]) {
+      const isBce = /^b/i.test(match[6]);
+      const v1 = Number(match[4]);
+      if (v1 >= 1 && (isBce ? v1 <= 9999 : v1 <= 2100)) {
+        out.push(isBce ? -v1 : v1);
+      }
+      if (match[5]) {
+        const v2 = Number(match[5]);
+        if (v2 >= 1 && (isBce ? v2 <= 9999 : v2 <= 2100)) {
+          out.push(isBce ? -v2 : v2);
+        }
+      }
+      continue;
+    }
+    // Group 7: "1865年" / "476年" (not preceded by 第 or followed by duration like 年前/年间)
+    if (match[7]) {
+      if (/第\s*$/.test(prefix) || NON_DATE_UNIT_RE.test(suffix)) continue;
+      const val = Number(match[7]);
+      if (val >= 1 && val <= 2100) out.push(val);
+      continue;
+    }
+    // Group 8: bare 4-digit calendar year 1000..2100 (e.g. "1687", "1687–1905")
+    if (match[8] && !requireExplicitMarker) {
+      if (NON_DATE_PREFIX_RE.test(prefix) || NON_DATE_UNIT_RE.test(suffix)) continue;
+      const val = Number(match[8]);
+      if (val >= 1000 && val <= 2100) out.push(val);
+    }
+  }
+  return out;
+}
+
+function yearSpan(from: number, to: number): number {
+  return from < 0 && to > 0 ? to - from - 1 : to - from;
+}
+
+export function formatChronoYear(
+  year: number,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): string {
+  if (year < 0) {
+    return t("knowledgeSheet.yearBce", {
+      year: Math.abs(year),
+      defaultValue: `公元前${Math.abs(year)}年`,
+    });
+  }
+  return String(year);
 }
 
 // Explicit milestone dates take precedence. A lane range dates its endpoints
@@ -48,12 +131,13 @@ export function timelineColumns(lanes: ChronoLaneConfig[], groups: Map<string, S
   const ordered = new Set<number>();
   let steps = 1;
   for (const lane of lanes) {
-    const markers = years(lane.timeMarker);
+    const markers = extractChronoYears(lane.timeMarker);
     const events = groups.get(lane.laneId) ?? [];
     steps = Math.max(steps, events.length);
     events.forEach((node, i) => {
-      const titleYear = node.title.match(/^(?:公元前\s*)?\d{3,4}\s*年|(?:^|\s)\d{3,4}(?=年)/)?.[0];
-      const explicit = years(node.subtitle)[0] ?? years(titleYear)[0];
+      const explicit =
+        extractChronoYears(node.subtitle)[0] ??
+        extractChronoYears(node.title, true)[0];
       const date = explicit ?? (markers.length === 1 ? markers[0] :
         markers.length === events.length ? markers[i] :
         i === 0 ? markers[0] : i === events.length - 1 ? markers.at(-1) : undefined);
@@ -64,7 +148,7 @@ export function timelineColumns(lanes: ChronoLaneConfig[], groups: Map<string, S
     });
   }
   const ticks = [...ordered].sort((a, b) => a - b);
-  const intervals = ticks.slice(1).map((tick, i) => tick - ticks[i]);
+  const intervals = ticks.slice(1).map((tick, i) => yearSpan(ticks[i], tick));
   const count = ticks.length || steps;
   for (const events of groups.values()) {
     events.forEach((event, i) => {
@@ -177,6 +261,11 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
         </div>
       ) : null}
 
+      <div className="ks-chrono-scroll">
+        <div
+          className="ks-chrono-scroll-inner"
+          style={!ctx.isPrintMode && axis.count >= 7 ? { minWidth: `${axis.count * 168}px` } : undefined}
+        >
       {(axis.ticks.length >= 2 || axis.uneven) && (
         <div className="ks-chrono-axis-bar">
           {axis.uneven ? (
@@ -194,7 +283,7 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
               {axis.ticks.map((tick) => (
                 <div key={tick} className="ks-chrono-axis-tick">
                   <span className="ks-chrono-axis-dot" />
-                  <span className="ks-chrono-axis-year">{tick}</span>
+                  <span className="ks-chrono-axis-year">{formatChronoYear(tick, t)}</span>
                 </div>
               ))}
             </div>
@@ -248,7 +337,7 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                     >
                       {sharedDate !== undefined ? (
                         <div className="ks-event-time ks-epoch-shared-time">
-                          {sharedDate}
+                          {formatChronoYear(sharedDate, t)}
                         </div>
                       ) : null}
                       {events.map(node => {
@@ -285,7 +374,9 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                           <div key={node.id} className="ks-milestone-step">
                             {sharedDate === undefined ? (
                               <div className="ks-event-time">
-                                {date ?? t("knowledgeSheet.timeStep", { n: idx + 1 })}
+                                {date !== undefined
+                                  ? formatChronoYear(date, t)
+                                  : t("knowledgeSheet.timeStep", { n: idx + 1 })}
                               </div>
                             ) : null}
                             {isCramCollapsed ? (
@@ -448,6 +539,8 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
             </section>
           );
         })}
+      </div>
+        </div>
       </div>
 
       {page.footerModule ? (

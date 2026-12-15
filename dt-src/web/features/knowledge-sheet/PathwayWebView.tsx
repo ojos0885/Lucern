@@ -84,6 +84,7 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
   const markerEndId = `ks-pw-arrow-${safeUid}`;
   const markerBackEndId = `ks-pw-arrow-back-${safeUid}`;
   const markerStartId = `ks-pw-arrow-rev-${safeUid}`;
+  const markerBackStartId = `ks-pw-arrow-back-rev-${safeUid}`;
 
   const direction = page.layoutConfig?.direction === "TB" ? "TB" : "LR";
   const { canvas, sizes } = useGraphMeasurements(page);
@@ -106,6 +107,16 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
       edgeById: eMap,
     };
   }, [page.nodes, page.edges, direction, ctx.userOverrides, sizes]);
+
+  const directedPairs = useMemo(() => {
+    const pairs = new Set<string>();
+    for (const le of layout.edges) {
+      if (le.source !== le.target) {
+        pairs.add(`${le.source}::${le.target}`);
+      }
+    }
+    return pairs;
+  }, [layout.edges]);
 
   const canvasStyle = {
     width: `${layout.width}px`,
@@ -188,13 +199,27 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
               >
                 <path d="M 7 1 L 0 4 L 7 7 z" fill="var(--ks-svg-stroke)" />
               </marker>
+              <marker
+                id={markerBackStartId}
+                markerWidth="8"
+                markerHeight="8"
+                refX="1"
+                refY="4"
+                orient="auto"
+                markerUnits="strokeWidth"
+              >
+                <path d="M 7 1 L 0 4 L 7 7 z" fill="var(--ks-svg-accent)" />
+              </marker>
             </defs>
 
             {layout.edges.map((le) => {
               const rawEdge = edgeById.get(le.id);
               const isDashed =
                 le.isBackEdge || rawEdge?.kind === "cross_link";
-              const isBi = Boolean(rawEdge?.bidirectional);
+              const hasExplicitReverse =
+                le.source !== le.target &&
+                directedPairs.has(`${le.target}::${le.source}`);
+              const isBi = Boolean(rawEdge?.bidirectional) && !hasExplicitReverse;
               return (
                 <path
                   data-route={le.id}
@@ -208,7 +233,11 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                   strokeWidth={le.isBackEdge ? 2.1 : 1.75}
                   strokeDasharray={isDashed ? "7 4.5" : undefined}
                   markerEnd={`url(#${isDashed ? markerBackEndId : markerEndId})`}
-                  markerStart={isBi ? `url(#${markerStartId})` : undefined}
+                  markerStart={
+                    isBi
+                      ? `url(#${isDashed ? markerBackStartId : markerStartId})`
+                      : undefined
+                  }
                 />
               );
             })}

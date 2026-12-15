@@ -446,16 +446,28 @@ export function DecisionRouterView({ page, ctx }: DecisionRouterViewProps) {
       ) : null}
 
       <div className="ks-decision-forest">
-        {entryNodes.map((entry) => (
-          <DecisionNodeBlock
-            key={entry.id}
-            pageId={page.pageId}
-            node={entry}
-            outgoingBySource={outgoingBySource}
-            ctx={ctx}
-            ancestors={new Set()}
-          />
-        ))}
+        {entryNodes.map((entry) => {
+          const leaves = measureSubtreeLeaves(entry.id, outgoingBySource, new Set());
+          return (
+            <div
+              key={entry.id}
+              className="ks-decision-tree-wrap"
+              style={
+                !ctx.isPrintMode && leaves >= 4
+                  ? { minWidth: `${Math.min(1800, leaves * 245)}px` }
+                  : undefined
+              }
+            >
+              <DecisionNodeBlock
+                pageId={page.pageId}
+                node={entry}
+                outgoingBySource={outgoingBySource}
+                ctx={ctx}
+                ancestors={new Set()}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {page.footerModule ? (

@@ -18,7 +18,6 @@ from typing import Any, Awaitable, Callable, Mapping, Sequence
 
 from deeptutor.reading.concept_map import _collect_page_learning_telemetry, _parse_exam_target
 from deeptutor.reading.formula_repair import (
-    _has_unbalanced_latex_dollars,
     _has_unclosed_latex_env,
     repair_type1_math_text,
     sniff_formula_anomalies,
@@ -56,6 +55,8 @@ FALLBACK_NO_OUTLINE_MAX_BRANCHES = 20
 _SCHEMA_PATH = Path(__file__).resolve().parent / "schemas" / "knowledge_sheet.schema.json"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _KATEX_DIR = _REPO_ROOT / "web" / "node_modules" / "katex"
+_KATEX_MHCHEM_PATH = _KATEX_DIR / "dist" / "contrib" / "mhchem.js"
+_LATEX_SPEC_PATH = _REPO_ROOT / "shared" / "academic-latex-spec.json"
 
 VALID_ARCHETYPES = (
     "brace_taxonomy",
@@ -138,7 +139,6 @@ _UNICODE_MATH_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("－", "-"),
 )
 
-_INLINE_MATH_RE = re.compile(r"\$([^$\n]+)\$")
 _NORM_STRIP_RE = re.compile(r"[\s\u3000,，。.;；:：!！?？'\"`“”‘’()（）\[\]【】{}<>《》\-—_·•|\\/$]+")
 
 
@@ -397,29 +397,99 @@ def classify_outline_entries(
     return entries
 
 
+_UNIT_QUANTITY_RE = re.compile(
+    r"^-?\d+(?:\.\d+)?\s+(?:cm|mm|km|m|kg|g|mg|s|ms|h|min|K|N|J|W|V|A|Pa|kPa|Hz|mol|L|mL|bp|Ω)$",
+    re.IGNORECASE,
+)
+_CURRENCY_PREFIX_NUM_RE = re.compile(
+    r"^\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:[万亿千百]|美元|美金|元|[kKmMbBtT](?![A-Za-z]))|/(?:hr|hour|mo|month|yr|year|day|unit|ton|barrel|share|股|小时|月|年|吨))?(?=\s|[.,;:!?\)\]]|[，。、；：！？）】]|$)"
+)
+
+
+def _looks_like_currency_span(inner: str) -> bool:
+    """Mirror frontend InlineMathText currency guard so '$10,000 to $15,000' is never parsed as math."""
+    trimmed = inner.strip()
+    if not trimmed or not trimmed[0].isdigit():
+        return False
+    if _UNIT_QUANTITY_RE.match(trimmed):
+        return False
+    if re.match(r"^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+$", trimmed):
+        return False
+    if re.match(r"^\d+(?:\.\d+)?\s*%$", trimmed):
+        return False
+    if re.search(r"[\\^_{}=<>|\[\]±×÷·+\-*/]", trimmed):
+        if (
+            inner.endswith((" ", "\t"))
+            and not re.search(r"[\\^_{}]", trimmed)
+            and _CURRENCY_PREFIX_NUM_RE.match(trimmed)
+        ):
+            return True
+        return False
+    return bool(re.search(r"\s|[\u4e00-\u9fff]", trimmed))
+
+
+def _is_unescaped_dollar(text: str, idx: int) -> bool:
+    if idx < 0 or idx >= len(text) or text[idx] != "$":
+        return False
+    bs = 0
+    k = idx - 1
+    while k >= 0 and text[k] == "\\":
+        bs += 1
+        k -= 1
+    return bs % 2 == 0
+
+
+def _find_closing_inline_dollar(text: str, open_idx: int) -> int:
+    """Find next unescaped single '$' on the same line after *open_idx*, or -1."""
+    n = len(text)
+    j = open_idx + 1
+    while j < n and text[j] != "\n":
+        if _is_unescaped_dollar(text, j):
+            # Skip `$$` display delimiters while scanning for single-dollar closure
+            if j + 1 < n and text[j + 1] == "$":
+                j += 2
+                continue
+            return j
+        j += 1
+    return -1
+
+
 def _find_math_spans(text: str) -> tuple[list[tuple[int, int]], int | None]:
-    """Return closed ``$...$`` / ``$$...$$`` intervals ``[start, end)`` and any unclosed opening offset."""
+    """Return closed ``$...$`` / ``$$...$$`` intervals ``[start, end)`` and any unclosed math offset.
+
+    Currency literals such as ``$15``, ``$15/hr``, or ``$10,000 to $15,000`` are ignored
+    rather than treated as LaTeX math spans or unclosed delimiters.
+    """
     spans: list[tuple[int, int]] = []
     n = len(text)
     i = 0
     open_start: int | None = None
     open_delim = ""
     while i < n:
-        if text[i] == "$":
-            bs = 0
-            k = i - 1
-            while k >= 0 and text[k] == "\\":
-                bs += 1
-                k -= 1
-            if bs % 2 == 1:
-                i += 1
-                continue
+        if text[i] == "$" and _is_unescaped_dollar(text, i):
             is_double = i + 1 < n and text[i + 1] == "$"
-            delim = "$$" if is_double else "$"
             if open_start is None:
+                if is_double:
+                    open_start = i
+                    open_delim = "$$"
+                    i += 2
+                    continue
+                close_idx = _find_closing_inline_dollar(text, i)
+                if close_idx != -1:
+                    inner = text[i + 1 : close_idx]
+                    if _looks_like_currency_span(inner):
+                        i += 1
+                        continue
+                    spans.append((i, close_idx + 1))
+                    i = close_idx + 1
+                    continue
+                # No closing '$' on this line: skip standalone currency amounts like "$15" or "$15/hr"
+                if _CURRENCY_PREFIX_NUM_RE.match(text[i + 1 :]):
+                    i += 1
+                    continue
                 open_start = i
-                open_delim = delim
-                i += len(delim)
+                open_delim = "$"
+                i += 1
                 continue
             if open_delim == "$$":
                 if is_double:
@@ -430,7 +500,6 @@ def _find_math_spans(text: str) -> tuple[list[tuple[int, int]], int | None]:
                     continue
                 i += 1
                 continue
-            # Single-dollar inline math closed by single '$'
             spans.append((open_start, i + 1))
             open_start = None
             open_delim = ""
@@ -647,6 +716,32 @@ def _read_store_unit_text(store: ReadingStore, material_id: str, revision: int, 
             return ""
 
 
+_SAFE_TYPE1_MASK_RE = re.compile(
+    r"(?<!\w)[¥£]\d+(?:,\d{3})*(?:\.\d+)?"
+    r"|(?<![A-Za-z])(?:A\s+D|B\s+C)\s+\d{1,4}(?!\d)"
+)
+
+
+def _safe_repair_type1_math_text(text: str) -> tuple[str, int]:
+    """Repair Computer Modern Type1 shifts while shielding currency (¥100, £200) and era tags (A D 476, B C 221)."""
+    raw = str(text or "")
+    if not raw.strip():
+        return raw, 0
+    saved: list[str] = []
+
+    def _mask(match: re.Match[str]) -> str:
+        idx = len(saved)
+        saved.append(match.group(0))
+        return f"\x02KSKEEP{idx}\x03"
+
+    masked = _SAFE_TYPE1_MASK_RE.sub(_mask, raw)
+    repaired, count = repair_type1_math_text(masked)
+    if saved:
+        for idx, orig in enumerate(saved):
+            repaired = repaired.replace(f"\x02KSKEEP{idx}\x03", orig)
+    return repaired, count
+
+
 def ensure_stage0_page(
     stage0: Stage0Context,
     store: ReadingStore | None,
@@ -658,7 +753,7 @@ def ensure_stage0_page(
     if store is None or loc < 1 or loc > stage0.unit_count:
         return "", ""
     raw_txt = _read_store_unit_text(store, stage0.material_id, stage0.material_revision, loc)
-    repaired_txt, _ = repair_type1_math_text(raw_txt or "")
+    repaired_txt, _ = _safe_repair_type1_math_text(raw_txt or "")
     stage0.unit_texts[loc] = repaired_txt
     rep = sniff_formula_anomalies(repaired_txt)
     if rep.corrupted:
@@ -926,19 +1021,46 @@ def _compress_page_context(
 
 
 _SUBJECT_TERMS = {
-    "h_phys": ("物理", "运动学", "牛顿", "动量", "加速度", "电路", "力学", "physics", "kinematics", "one dimensional motion"),
-    "u_calc": ("微积分", "导数", "极限", "calculus", "derivatives"),
-    "u_linalg": ("线性代数", "特征值", "linear algebra"),
-    "u_prob": ("概率", "随机变量", "正态分布", "probability"),
+    "h_phys": (
+        "物理", "运动学", "牛顿", "动量", "加速度", "电路", "力学", "电磁学", "热力学", "光学", "量子",
+        "physics", "kinematics", "one dimensional motion", "mechanics", "electromagnetism", "thermodynamics", "optics",
+    ),
+    "u_calc": ("微积分", "导数", "极限", "积分", "微分", "级数", "calculus", "derivatives", "integrals", "differential equations"),
+    "u_linalg": ("线性代数", "特征值", "矩阵", "向量空间", "行列式", "linear algebra", "eigenvalues", "matrices"),
+    "u_prob": ("概率", "随机变量", "正态分布", "数理统计", "贝叶斯", "马尔可夫", "probability", "statistics", "stochastic", "bayes"),
     "h_math": ("函数", "几何", "数学", "math", "mathematics", "algebra"),
-    "h_chem": ("化学", "摩尔", "chemistry"),
-    "h_bio": ("生物学", "细胞", "遗传", "biology"),
-    "cs": ("算法", "数据结构", "计算机", "编程", "computer science", "python", "programming", "algorithms"),
-    "econ": ("经济学", "economics", "microeconomics", "macroeconomics"),
-    "history": ("历史", "history"),
-    "law": ("法学", "法律", "law"),
-    "med": ("医学", "medicine", "anatomy"),
-    "general": ("伦理学", "心理学", "ethics", "psychology", "philosophy"),
+    "h_chem": (
+        "化学", "摩尔", "无机化学", "有机化学", "氧化还原", "化学平衡", "元素周期",
+        "chemistry", "organic chemistry", "inorganic chemistry", "stoichiometry", "electrochemistry",
+    ),
+    "h_bio": (
+        "生物学", "细胞", "遗传", "分子生物学", "生理学", "生态学", "基因", "代谢", "光合作用", "细胞呼吸",
+        "biology", "genetics", "molecular biology", "physiology", "biochemistry",
+    ),
+    "cs": (
+        "算法", "数据结构", "计算机", "编程", "操作系统", "计算机网络", "数据库", "编译原理", "分布式",
+        "computer science", "python", "programming", "algorithms", "operating systems", "databases", "networking", "data structures",
+    ),
+    "econ": (
+        "经济学", "宏观经济学", "微观经济学", "金融学", "财政", "货币政策", "计量经济学",
+        "economics", "microeconomics", "macroeconomics", "finance", "econometrics", "monetary policy",
+    ),
+    "history": (
+        "历史", "世界史", "中国史", "近代史", "古代史", "文明史",
+        "history", "world history", "ancient history", "modern history", "historiography",
+    ),
+    "law": (
+        "法学", "法律", "民法", "刑法", "宪法", "行政法", "商法", "诉讼法", "法理",
+        "law", "constitutional law", "civil law", "criminal law", "jurisprudence", "contract law",
+    ),
+    "med": (
+        "医学", "临床医学", "药理学", "病理学", "解剖学", "免疫学", "内科学",
+        "medicine", "anatomy", "pharmacology", "pathology", "immunology", "clinical medicine",
+    ),
+    "general": (
+        "伦理学", "心理学", "文学", "语言学", "哲学", "社会学", "政治学",
+        "ethics", "psychology", "philosophy", "literature", "linguistics", "sociology", "political science",
+    ),
 }
 
 
@@ -1060,7 +1182,7 @@ def run_stage0_precheck(
     started = time.perf_counter()
     for loc in preload_locs:
         raw_txt = _read_store_unit_text(store, mid, manifest.revision, loc)
-        repaired_txt, _ = repair_type1_math_text(raw_txt or "")
+        repaired_txt, _ = _safe_repair_type1_math_text(raw_txt or "")
         unit_texts[loc] = repaired_txt
         pages_loaded.add(loc)
         rep = sniff_formula_anomalies(repaired_txt)
@@ -2336,12 +2458,14 @@ def _branch_curator_system_prompt(branch_title: str, archetype: str = "brace_tax
     elif archetype == "pathway_web":
         arch_hint = (
             "7. 【反应/转化网络原型】物质或状态节点设 tier=\"species\"；"
-            "边 kind 优先使用 \"transforms\" / \"cross_link\"（可设 bidirectional），条件/催化剂填 conditionLabel。\n"
+            "边 kind 优先使用 \"transforms\" / \"cross_link\"，条件/催化剂/触发事件填 conditionLabel。"
+            "严禁在单向反应或已存在反向边（target→source）时设 bidirectional=true；"
+            "仅在同一条件下真正可逆平衡（如 ⇌）且无独立反向边时才设 bidirectional=true。\n"
         )
     elif archetype == "chrono_causal_lane":
         arch_hint = (
             "7. 【时序因果泳道原型】里程碑节点设 tier=\"milestone\" 并填写 laneId（如 \"lane_1\"）；"
-            "因果推进边设 kind=\"causal_next\"，跨泳道联动设 \"cross_link\"。\n"
+            "因果推进边设 kind=\"causal_next\"，跨泳道联动设 \"cross_link\"；历史纪年须准确标注公元前/公元（BCE/CE）。\n"
         )
     elif archetype == "axiom_derivation":
         arch_hint = (
@@ -2352,7 +2476,7 @@ def _branch_curator_system_prompt(branch_title: str, archetype: str = "brace_tax
         "必须遵守铁律：\n"
         "1. 【高密度、无空凑】每条要点限 28 字内；将要点填入嵌套对象 slots（键限于 features/laws/corollaries/specialCases/applications），仅填写原文确实包含的键，不强行凑齐 5 键。\n"
         "2. 【核心判据与前提红线】conditionBadge 为对象 {\"lines\":[\"简短判据\"]}；redline 为对象 {\"label\":\"前提红线\",\"text\":\"最易丢分条件\"}。\n"
-        "3. 【LaTeX 安全格式】formulas 中 latex 使用纯 KaTeX 语法（不含外层 $ 符），JSON 字符串内所有反斜杠双写（如 \"\\\\frac{1}{2}at^2\"、\"\\\\det(tI-A)=0\"、\"\\\\neq\"），无公式用 []，严禁编造。\n"
+        "3. 【全学科科学准确与符号安全】严守学科事实准确（化学配平与电荷/价态守恒、物理量纲与矢量方向、生物机理、算法复杂度、经济货币与弹性、历史纪年、法条编号与要件）；无公式的文史/法政/语言学科 formulas 必须为空 []，严禁编造。formulas 中 latex 使用纯 KaTeX 语法（不含外层 $ 符，化学可用 \\\\ce{...}），JSON 内反斜杠双写（如 \"\\\\frac{1}{2}at^2\"、\"\\\\det(tI-A)=0\"、\"\\\\neq\"）。\n"
         "4. 【母公式克制】仅对本支最核心的 1~2 条底层规律标记 isCoreLaw: true，其余标记 false。\n"
         "5. 【严格溯源】sourceAnchors 中 locator 为原文真实整数页码，quote 为该页真实短摘录，groundingType 为 \"verbatim_source\"；若属归纳补充，设 groundingType=\"ai_synthesis\" 且 locator=null，绝不编造页码。\n"
         "6. 【紧凑合法 JSON】仅输出 1 个紧凑 JSON 对象（总节点数 2~5 个），严格遵循以下字段形状：\n"
@@ -2550,7 +2674,7 @@ def _normalize_sheet_node(
         steps = [safe_truncate_text(str(s), 320) for s in (ex.get("solutionSteps") or []) if str(s or "").strip()][:6]
         steps = [s for s in steps if s]
         if not steps:
-            steps = ["结合核心公式代入求解"]
+            steps = ["结合核心要点逐步推导"]
         ex_obj: dict[str, Any] = {
             "stem": safe_truncate_text(str(ex["stem"]), 480),
             "solutionSteps": steps,
@@ -2656,19 +2780,33 @@ async def _stream_branch_llm(
 
 _FALLBACK_GARBLED_GLYPH_RE = re.compile(r"[\ufffd\ue000-\uf8ff\x00-\x08\x0b\x0c\x0e-\x1f□]+")
 # Computer Modern / Latin Modern PDF extraction renders ≠ as standalone "6=" or U+2044 "⁄=".
-# Never match a digit before 6 so genuine equations like "1 + 4 + 16 = 21" are never corrupted.
+# Guard against multi-letter words ("Article 6 = ..."), digits ("16 = 21"), and chemical/circuit tokens ("C6=O", "R6=10Ω").
 _FALLBACK_CM_NEQ_SPACED_RE = re.compile(
-    r"([A-Za-zλμνξαβγθ\)\]])\s+6\s*\n?\s*=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
+    r"(?<![A-Za-z0-9])([A-Za-zλμνξαβγθ]|\)|\])\s+6\s*\n?\s*=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
 )
 _FALLBACK_CM_NEQ_TIGHT_RE = re.compile(
-    r"([A-Za-zλμνξαβγθ\)\]])6=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
+    r"([λμνξαβγθ\)\]])6=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
 )
 _FALLBACK_FRAC_NEQ_RE = re.compile(r"\u2044\s*=")
-_FALLBACK_CM_SUM_RE = re.compile(r"(?<![A-Za-z])P\s*([ijkmn])\s+([A-Za-zλμν][A-Za-z0-9_]*)")
-_FALLBACK_LM_BIGSUM_RE = re.compile(r"(?<![A-Za-z])X\s+([ijk])\s+([λμν]|[a-z][ijk0-9]|\()")
-_FALLBACK_LM_BIGPROD_RE = re.compile(r"(?<![A-Za-z])Y\s+([ijk])\s+([λμν]|[a-z][ijk0-9]|\()")
-# Only convert uppercase matrix/operator or λ inverse (A−1, A− 1, P −1AP, λ−1) — never lowercase n−1 / t−1 / t^{n-1} or spaced A − 1.
-_FALLBACK_INV_POW_RE = re.compile(r"(?<![A-Za-z0-9{])([A-Zλ])(?:−\s*1|\s+−1|-1)(?![0-9}])")
+# Match Computer Modern ∑_i artifacts (e.g., "Pi aii", "P i λi", "P k a_k") without corrupting
+# cross-discipline English prose ("Pn junction", "Pi is", "Pk value", "Pm concentration", "Pi bond").
+_FALLBACK_CM_SUM_RE = re.compile(
+    r"(?<![A-Za-z])P\s*([ijkmn])\s+"
+    r"(?!(?:in|on|an|un|am|em|im|om|ok|is|it|if|of|or|to|by|at|as|be|do|go|no|so|up|we|us|he|me|my|"
+    r"the|and|for|not|but|are|was|has|can|all|one|two)\b)"
+    r"([λμνξαβγθσρϕφψω][A-Za-z0-9_]*|[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9]+|[A-Za-z]{1,2}(?:\1|[0-9])(?![A-Za-z])|\([^()\n]{2,}[+\-*/=^_])"
+)
+_FALLBACK_LM_BIGSUM_RE = re.compile(
+    r"(?<![A-Za-z])X\s+([ijk])\s+([λμν]|[a-z][ijk0-9]|\((?=[^()\n]{2,}[+\-*/=^_]))"
+)
+_FALLBACK_LM_BIGPROD_RE = re.compile(
+    r"(?<![A-Za-z])Y\s+([ijk])\s+([λμν]|[a-z][ijk0-9]|\((?=[^()\n]{2,}[+\-*/=^_]))"
+)
+# Only convert Unicode minus U+2212 uppercase operator/λ inverses (A−1, A− 1, P −1AP, λ−1) —
+# never ASCII hyphen "-1" (C-1, H-1 NMR, L-1 cache, O(N-1), G-1 phase, T-1 MRI, M-1) or quantity counts ("N−1 个").
+_FALLBACK_INV_POW_RE = re.compile(
+    r"(?<![A-Za-z0-9{])([A-Zλ])(?:−\s*1|\s+−1)(?![0-9}]|\s*(?:[个项次步条组位页年天]|(?:trials?|steps?|items?|nodes?|elements?)\b))"
+)
 # Split on Chinese full-width sentence terminators even without trailing space; ASCII .!? still require whitespace.
 _FALLBACK_SENT_SPLIT_RE = re.compile(r"(?<=[。！？])\s*|(?<=[.!?])\s+|\n{2,}")
 
@@ -2678,7 +2816,7 @@ def _sanitize_pdf_excerpt_for_display(text: str) -> str:
     raw = str(text or "")
     if not raw.strip():
         return ""
-    repaired, _ = repair_type1_math_text(raw)
+    repaired, _ = _safe_repair_type1_math_text(raw)
     cleaned = _FALLBACK_GARBLED_GLYPH_RE.sub(" ", repaired)
     cleaned = _FALLBACK_FRAC_NEQ_RE.sub(" ≠ ", cleaned)
     cleaned = _FALLBACK_CM_NEQ_SPACED_RE.sub(r"\1 ≠ \2", cleaned)
@@ -3324,22 +3462,49 @@ def _structural_katex_check(expr: str) -> bool:
 
 
 def validate_katex_batch(expressions: Sequence[str]) -> list[bool] | None:
-    """Validate expressions via Node + web/node_modules/katex if available; None if Node/katex unavailable."""
+    """Validate expressions via Node + web/node_modules/katex (with mhchem + academic macros) if available."""
     if not expressions or not _KATEX_DIR.is_dir():
         return None
     script = (
-        "const katex = require(process.argv[1]);\n"
         "const fs = require('fs');\n"
+        "const katex = require(process.argv[1]);\n"
+        "if (process.argv[2] && fs.existsSync(process.argv[2])) {\n"
+        "  require(process.argv[2]);\n"
+        "}\n"
+        "let baseMacros = {};\n"
+        "if (process.argv[3] && fs.existsSync(process.argv[3])) {\n"
+        "  try {\n"
+        "    const spec = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));\n"
+        "    if (spec && spec.katex_macros && typeof spec.katex_macros === 'object') {\n"
+        "      baseMacros = spec.katex_macros;\n"
+        "    }\n"
+        "  } catch (_) {}\n"
+        "}\n"
         "const input = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
         "const out = input.map(expr => {\n"
-        "  try { katex.renderToString(String(expr), { throwOnError: true, strict: 'ignore' }); return true; }\n"
-        "  catch (e) { return false; }\n"
+        "  try {\n"
+        "    katex.renderToString(String(expr), {\n"
+        "      throwOnError: true,\n"
+        "      strict: 'ignore',\n"
+        "      macros: { ...baseMacros },\n"
+        "    });\n"
+        "    return true;\n"
+        "  } catch (e) {\n"
+        "    return false;\n"
+        "  }\n"
         "});\n"
         "process.stdout.write(JSON.stringify(out));\n"
     )
     try:
         proc = subprocess.run(
-            ["node", "-e", script, str(_KATEX_DIR)],
+            [
+                "node",
+                "-e",
+                script,
+                str(_KATEX_DIR),
+                str(_KATEX_MHCHEM_PATH),
+                str(_LATEX_SPEC_PATH),
+            ],
             input=json.dumps(list(expressions), ensure_ascii=False),
             text=True,
             encoding="utf-8",
@@ -3365,21 +3530,31 @@ def apply_gate1_katex(deck: dict[str, Any], *, use_node_katex: bool = True) -> d
         nonlocal auto_fixed_count
         if "$" not in text:
             return text
-        if _has_unbalanced_latex_dollars(text):
-            # Strip trailing stray unclosed '$' to prevent KaTeX crash
-            last_idx = text.rfind("$")
-            if last_idx >= 0:
-                text = text[:last_idx] + text[last_idx + 1 :]
-                auto_fixed_count += 1
+        spans, unclosed = _find_math_spans(text)
+        if unclosed is not None:
+            # Strip ONLY the genuine stray unclosed math delimiter (never currency like "$15").
+            delim_len = 2 if text[unclosed : unclosed + 2] == "$$" else 1
+            text = text[:unclosed] + text[unclosed + delim_len :]
+            auto_fixed_count += 1
+            spans, _ = _find_math_spans(text)
+        if not spans:
+            return text
 
-        def _repl(match: re.Match[str]) -> str:
-            nonlocal auto_fixed_count
-            inner, changed = micro_fix_latex(match.group(1))
+        out_parts: list[str] = []
+        cursor = 0
+        for s, e in spans:
+            out_parts.append(text[cursor:s])
+            seg = text[s:e]
+            delim = "$$" if seg.startswith("$$") and seg.endswith("$$") and len(seg) >= 4 else "$"
+            dlen = len(delim)
+            inner_raw = seg[dlen:-dlen]
+            inner_fixed, changed = micro_fix_latex(inner_raw)
             if changed:
                 auto_fixed_count += 1
-            return f"${inner}$"
-
-        return _INLINE_MATH_RE.sub(_repl, text)
+            out_parts.append(f"{delim}{inner_fixed}{delim}")
+            cursor = e
+        out_parts.append(text[cursor:])
+        return "".join(out_parts)
 
     for page in deck.get("pages") or []:
         for node in page.get("nodes") or []:
@@ -3878,7 +4053,20 @@ def _finalize_archetype_page_fields(
                 and str(e.get("target") or "") in species_ids
             ):
                 e["kind"] = "transforms"
+        # Prevent scientifically contradictory double-headed arrows when an explicit reverse edge (target -> source) exists.
+        directed_pairs = {
+            (str(e.get("source") or ""), str(e.get("target") or ""))
+            for e in edges
+            if e.get("kind") in {"transforms", "cross_link"}
+            and str(e.get("source") or "") != str(e.get("target") or "")
+        }
+        for e in edges:
+            src = str(e.get("source") or "")
+            tgt = str(e.get("target") or "")
+            if e.get("bidirectional") is True and src != tgt and (tgt, src) in directed_pairs:
+                e["bidirectional"] = False
         if not any(e.get("kind") in {"transforms", "cross_link"} for e in edges) and len(species_nodes) >= 2:
+            fallback_edge_label = "反应转化" if stage0.subject_id in {"j_chem", "h_chem"} else "状态转化"
             for idx in range(len(species_nodes) - 1):
                 edges.append(
                     {
@@ -3886,7 +4074,7 @@ def _finalize_archetype_page_fields(
                         "source": str(species_nodes[idx]["id"]),
                         "target": str(species_nodes[idx + 1]["id"]),
                         "kind": "transforms",
-                        "conditionLabel": "反应转化",
+                        "conditionLabel": fallback_edge_label,
                     }
                 )
     elif arch == "chrono_causal_lane":

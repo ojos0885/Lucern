@@ -82,7 +82,9 @@ function NestedLawItem({
               ctx.onInlineEdit?.(node.id, { titleOverride: nextVal })
             }
           >
-            <span className="ks-slot-head">{node.title}</span>
+            <span className="ks-slot-head">
+              <InlineMathFormula text={node.title} />
+            </span>
           </InlineEditableText>
         </div>
         <BraceSlot level={3} />
@@ -119,7 +121,9 @@ function NestedLeafRow({
   if (!hasFormulas && slotTexts.length === 0 && !node.redline) {
     return (
       <div className="ks-slot-row" data-min-zoom={node.zoomLevel} data-node-id={node.id}>
-        <span className="ks-slot-tag">{`${node.title || fallbackTag || ""}`}</span>
+        <span className="ks-slot-tag">
+          <InlineMathFormula text={node.title || fallbackTag || ""} />
+        </span>
         <div className="ks-slot-content">
           {node.subtitle ? <InlineMathFormula text={publicSubtitle(node.subtitle)} /> : null}
         </div>
@@ -129,7 +133,9 @@ function NestedLeafRow({
 
   return (
     <div className="ks-slot-row" data-min-zoom={node.zoomLevel} data-node-id={node.id}>
-      <span className="ks-slot-tag">{`${node.title}：`}</span>
+      <span className="ks-slot-tag">
+        <InlineMathFormula text={`${node.title}：`} />
+      </span>
       <div className="ks-slot-content">
         {hasFormulas ? <FormulaFlow formulas={node.formulas!} ctx={ctx} /> : null}
         {slotTexts.map((txt, idx) => (
@@ -231,7 +237,9 @@ function ConceptBranch({
                 ctx.onInlineEdit?.(concept.id, { titleOverride: nextVal })
               }
             >
-              <span>{concept.title}</span>
+              <span>
+                <InlineMathFormula text={concept.title} />
+              </span>
             </InlineEditableText>
             {anchorsOnFallback && !concept.formulas?.length ? (
               <div className="ks-concept-anchor-row">
@@ -244,7 +252,9 @@ function ConceptBranch({
             ) : null}
           </div>
           {concept.subtitle ? (
-            <div className="ks-concept-sub">{publicSubtitle(concept.subtitle)}</div>
+            <div className="ks-concept-sub">
+              <InlineMathFormula text={publicSubtitle(concept.subtitle)} />
+            </div>
           ) : null}
           {condLines.length > 0 ? (
             <div className="ks-condition-badge">
@@ -461,7 +471,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
         <article key={entry.id} className="ks-index-entry" data-node-id={entry.id}>
           <header>
             <strong><InlineMathFormula text={entry.title} /></strong>
-            <span>{publicSubtitle(entry.subtitle)}</span>
+            <span><InlineMathFormula text={publicSubtitle(entry.subtitle)} /></span>
           </header>
           {summary && !compact ? <p><InlineMathFormula text={summary} /></p> : null}
           {entry.formulas?.length ? <FormulaFlow formulas={entry.formulas} ctx={ctx} /> : null}
@@ -480,7 +490,12 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
             if (!children.length) return renderEntry(pillar);
             return (
               <section key={pillar.id} data-node-id={pillar.id}>
-                <h3>{pillar.title} <small>{publicSubtitle(pillar.subtitle)}</small></h3>
+                <h3>
+                  <InlineMathFormula text={pillar.title} />{" "}
+                  <small>
+                    <InlineMathFormula text={publicSubtitle(pillar.subtitle)} />
+                  </small>
+                </h3>
                 {pillar.formulas?.length ? <FormulaFlow formulas={pillar.formulas} ctx={ctx} /> : null}
                 {children.map(renderEntry)}
               </section>
@@ -500,9 +515,13 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
           data-testid="ks-brace-empty-state"
           data-node-id={rootNode?.id}
         >
-          <div className="ks-brace-empty-title">{rootTitle}</div>
+          <div className="ks-brace-empty-title">
+            <InlineMathFormula text={rootTitle} />
+          </div>
           {page.coreThesis ? (
-            <p className="ks-brace-empty-thesis">{page.coreThesis}</p>
+            <p className="ks-brace-empty-thesis">
+              <InlineMathFormula text={page.coreThesis} />
+            </p>
           ) : null}
           <p className="ks-brace-empty-hint">
             {ctx.isStreaming
@@ -543,7 +562,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
               data-node-id={rootNode?.id}
               title={rootTitle}
             >
-              {spineRootTitle}
+              <InlineMathFormula text={spineRootTitle} />
             </div>
           </div>
         </div>
@@ -578,7 +597,9 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                           ctx.onInlineEdit?.(pillar.id, { titleOverride: nextVal })
                         }
                       >
-                        <span>{pillar.title}</span>
+                        <span>
+                          <InlineMathFormula text={pillar.title} />
+                        </span>
                       </InlineEditableText>
                     </div>
                     <NodeCoCreationActions pageId={page.pageId} node={pillar} ctx={ctx} />
@@ -620,7 +641,9 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                         <div className="ks-atlas-jump-row">
                           <div className="ks-atlas-jump-meta">
                             {pillar.subtitle ? (
-                              <span className="ks-concept-sub">{publicSubtitle(pillar.subtitle)}</span>
+                              <span className="ks-concept-sub">
+                                <InlineMathFormula text={publicSubtitle(pillar.subtitle)} />
+                              </span>
                             ) : null}
                             {!pillar.slots && pillar.sourceAnchors?.length ? (
                               <SourceAnchorChips
@@ -652,14 +675,17 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                     ) : (
                       <div className="ks-slot-row">
                         <span className="ks-slot-content ks-skeleton-hint">
-                          {publicSubtitle(pillar.subtitle) ||
-                            (ctx.isStreaming
-                              ? t("knowledgeSheet.branchPending", {
-                                  defaultValue: "正在梳理该知识分支…",
-                                })
-                              : t("knowledgeSheet.branchEmptyIdle", {
-                                  defaultValue: "该知识分支暂未生成内容，可点击上方按钮重新生成或补全。",
-                                }))}
+                          {publicSubtitle(pillar.subtitle) ? (
+                            <InlineMathFormula text={publicSubtitle(pillar.subtitle)} />
+                          ) : ctx.isStreaming ? (
+                            t("knowledgeSheet.branchPending", {
+                              defaultValue: "正在梳理该知识分支…",
+                            })
+                          ) : (
+                            t("knowledgeSheet.branchEmptyIdle", {
+                              defaultValue: "该知识分支暂未生成内容，可点击上方按钮重新生成或补全。",
+                            })
+                          )}
                         </span>
                       </div>
                     )}

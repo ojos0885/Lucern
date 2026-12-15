@@ -223,6 +223,11 @@ body.ks-print-body {
 }
 
 .ks-print-theme .ks-pathway-scroll,
+.ks-print-theme .ks-matrix-scroll,
+.ks-print-theme .ks-chrono-scroll,
+.ks-print-theme .ks-decision-forest,
+.ks-print-theme .ks-formula-flow,
+.ks-print-theme .ks-core-law,
 .ks-print-theme .ks-lanes-container {
   overflow: visible;
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Compass } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { InlineMathFormula } from "./InlineMathFormula";
 import { publicSheetTitle } from "./sheet-shared";
 import type { KnowledgeSheetDeck, KnowledgeSheetPage } from "./types";
 
@@ -131,7 +132,7 @@ export function AtlasOverviewBar({
                 className="ks-atlas-tab-title"
                 title={publicSheetTitle(p.title)}
               >
-                {publicSheetTitle(p.title)}
+                <InlineMathFormula text={publicSheetTitle(p.title)} />
               </span>
               {spanLabel ? (
                 <span className="ks-atlas-tab-span">{spanLabel}</span>

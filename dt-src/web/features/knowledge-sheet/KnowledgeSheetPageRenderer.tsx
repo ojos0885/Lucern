@@ -178,9 +178,13 @@ export function KnowledgeSheetPageRenderer({
       <header className="ks-sheet-header">
         <div className="ks-sheet-title-col">
           <div className="ks-sheet-title-group">
-            <h2 className="ks-sheet-title">{displayPageTitle}</h2>
+            <h2 className="ks-sheet-title">
+              <InlineMathFormula text={displayPageTitle} />
+            </h2>
             {displayDeckSubtitle ? (
-              <span className="ks-sheet-subtitle">{displayDeckSubtitle}</span>
+              <span className="ks-sheet-subtitle">
+                <InlineMathFormula text={displayDeckSubtitle} />
+              </span>
             ) : null}
           </div>
           {displayCoreThesis ? (
