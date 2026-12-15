@@ -36,7 +36,7 @@ from .playbook_models import (
     SopWorkedExample,
     SubmitRecognitionDrill,
 )
-from .question_task import normalized, read_task
+from .question_task import normalized
 from .store import StudyError, digest
 
 # Strip internal KC IDs, storage item IDs, or developer tokens from any learner-visible text.
