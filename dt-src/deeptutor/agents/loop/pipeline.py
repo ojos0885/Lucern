@@ -2147,19 +2147,25 @@ class AgenticLoopPipeline:
         # yields. Executor-side state is not visible to clients that only read
         # the event stream, so announce the pause here: without it such clients
         # see no events at all and cannot tell a pending question from a hang.
-        await stream.emit(
-            StreamEvent(
-                type=StreamEventType.WAIT_FOR_INPUT,
-                source=self.event_source,
-                stage=self.event_stage,
-                content=_format_ask_user_prompt(ask_user),
-                metadata={
-                    "ask_user": ask_user,
-                    "tool_call_id": dispatch.pause_tool_call_id,
-                },
+        async def _emit_wait_for_input() -> None:
+            await stream.emit(
+                StreamEvent(
+                    type=StreamEventType.WAIT_FOR_INPUT,
+                    source=self.event_source,
+                    stage=self.event_stage,
+                    content=_format_ask_user_prompt(ask_user),
+                    metadata={
+                        "ask_user": ask_user,
+                        "tool_call_id": dispatch.pause_tool_call_id,
+                    },
+                )
             )
-        )
-        raw_reply = await waiter()
+
+        if getattr(waiter, "_supports_on_ready", False):
+            raw_reply = await waiter(on_ready=_emit_wait_for_input)
+        else:
+            await _emit_wait_for_input()
+            raw_reply = await waiter()
         if raw_reply is None:
             return False
         reply_text, answers = _normalise_user_reply(raw_reply)

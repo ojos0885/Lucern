@@ -180,3 +180,13 @@ def test_crlf_escape_is_preserved_and_literal_rn_is_not_mistaken_for_crlf() -> N
 
     literal_rn = r'{"q": "foo\rnbar", "bad": "a"b"}'
     assert repair_tool_arguments(literal_rn)["q"] == r"foo\rnbar"
+
+
+def test_mixed_valid_escaped_frac_and_unescaped_theta_does_not_double_escape() -> None:
+    mixed = r'{"a": "\\frac{1}{2}", "b": "\theta", "c": "$\to$ and $\ne$"}'
+
+    assert load_tool_arguments(mixed) == {
+        "a": r"\frac{1}{2}",
+        "b": r"\theta",
+        "c": r"$\to$ and $\ne$",
+    }

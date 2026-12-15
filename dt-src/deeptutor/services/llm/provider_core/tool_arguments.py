@@ -137,14 +137,10 @@ def loads_strict_preserving_latex(text: str) -> Any:
     if "\\" in text:
         sanitized = sanitize_latex_json_escapes(text)
         if sanitized != text:
-            candidate = preserve_latex_escapes(text) if _LATEX_HINT.search(text) else sanitized
             try:
-                return json.loads(candidate)
+                return json.loads(sanitized)
             except (TypeError, ValueError, RecursionError):
-                try:
-                    return json.loads(sanitized)
-                except (TypeError, ValueError, RecursionError):
-                    pass
+                pass
     return parsed
 
 

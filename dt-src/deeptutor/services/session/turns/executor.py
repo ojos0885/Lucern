@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 import contextlib
 from contextvars import Token
 import functools
@@ -730,41 +730,52 @@ class TurnExecutor:
         inbox = TurnInbox()
         self._inboxes[turn_id] = inbox
 
-        async def _wait_for_user_reply() -> dict[str, Any] | None:
-            # Publish the pause so a turn that wants the same mastery path can
-            # tell "busy generating" apart from "parked, learner walked away".
-            entered_waiting = await self.store.transition_turn(
-                execution.turn_id,
-                "waiting_input",
-                expected_status="running",
-                fencing_token=(
-                    execution.lease.fencing_token if execution.lease is not None else None
-                ),
-            )
-            if not entered_waiting:
-                execution.lease_lost = self.coordinator is not None
-                raise asyncio.CancelledError
+        async def _wait_for_user_reply(
+            on_ready: Callable[[], Awaitable[None]] | None = None,
+        ) -> dict[str, Any] | None:
+            # Mark awaiting synchronously before the first await so a reply
+            # triggered by WAIT_FOR_INPUT or waiting_input cannot race ahead
+            # of the flag and get misclassified as a dead waiter.
             execution.awaiting_user_reply = True
+            entered_waiting = False
             try:
+                # Publish the pause so a turn that wants the same mastery path can
+                # tell "busy generating" apart from "parked, learner walked away".
+                entered_waiting = await self.store.transition_turn(
+                    execution.turn_id,
+                    "waiting_input",
+                    expected_status="running",
+                    fencing_token=(
+                        execution.lease.fencing_token if execution.lease is not None else None
+                    ),
+                )
+                if not entered_waiting:
+                    execution.lease_lost = self.coordinator is not None
+                    raise asyncio.CancelledError
+                if on_ready is not None:
+                    await on_ready()
                 return await reply_queue.get()
             finally:
                 execution.awaiting_user_reply = False
-                # Restore the active execution state before the loop resumes or
-                # the outer cancellation handler performs its terminal CAS.
-                # A stale fencing token is rejected by the repository.
-                with contextlib.suppress(Exception):
-                    await asyncio.shield(
-                        self.store.transition_turn(
-                            execution.turn_id,
-                            "running",
-                            expected_status="waiting_input",
-                            fencing_token=(
-                                execution.lease.fencing_token
-                                if execution.lease is not None
-                                else None
-                            ),
+                if entered_waiting:
+                    # Restore the active execution state before the loop resumes or
+                    # the outer cancellation handler performs its terminal CAS.
+                    # A stale fencing token is rejected by the repository.
+                    with contextlib.suppress(Exception):
+                        await asyncio.shield(
+                            self.store.transition_turn(
+                                execution.turn_id,
+                                "running",
+                                expected_status="waiting_input",
+                                fencing_token=(
+                                    execution.lease.fencing_token
+                                    if execution.lease is not None
+                                    else None
+                                ),
+                            )
                         )
-                    )
+
+        _wait_for_user_reply._supports_on_ready = True  # type: ignore[attr-defined]
 
         # What this conversation narrowed its reach to. Entered before the turn
         # body so prompt building, the deferred tool view and ``read_skill``
