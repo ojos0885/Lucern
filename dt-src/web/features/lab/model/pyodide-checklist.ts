@@ -40,18 +40,24 @@ export function buildPyodideChecklist(params: {
 
   const titles = zh
     ? {
-        probe: isLocal ? "探测本地离线 /pyodide/ 资产" : "校验安全镜像源",
-        runtime: isLocal ? "从本地隔离桥加载 Pyodide WASM" : "拉取 Pyodide WASM 运行时",
-        packages: `加载科学计算包 (${packages.join(", ") || "stdlib"})`,
-        execute: "在隔离 Worker 中执行脚本",
+        probe: "准备本机演算环境",
+        runtime: isLocal ? "加载本机数学引擎" : "获取数学计算引擎",
+        packages:
+          packages.length > 0
+            ? `加载科学计算工具包 (${packages.join(", ")})`
+            : "加载标准数学工具包",
+        execute: "正在本机安全验算",
         stop: "停止",
         retry: "重试",
       }
     : {
-        probe: isLocal ? "Probe local offline /pyodide/ assets" : "Verify allowlisted mirror",
-        runtime: isLocal ? "Load Pyodide WASM via offline bridge" : "Fetch Pyodide WASM runtime",
-        packages: `Load scientific packages (${packages.join(", ") || "stdlib"})`,
-        execute: "Execute script in isolated Worker",
+        probe: "Preparing local math environment",
+        runtime: isLocal ? "Loading local math runtime" : "Loading math runtime",
+        packages:
+          packages.length > 0
+            ? `Loading scientific packages (${packages.join(", ")})`
+            : "Loading standard math packages",
+        execute: "Running calculation locally",
         stop: "Stop",
         retry: "Retry",
       };
@@ -104,6 +110,10 @@ export function buildPyodideChecklist(params: {
       title: titles.runtime,
       status: runtimeStepStatus,
       reason: stage === "error" || stage === "paused" ? errorMessage || event.detail : undefined,
+      technicalDetail:
+        stage === "error" || stage === "paused"
+          ? `${isLocal ? "local /pyodide/ WASM" : "allowlisted mirror"}${event.detail ? ` — ${event.detail}` : ""}`
+          : undefined,
       actions:
         runtimeStepStatus === "in_progress"
           ? [{ kind: "cancel_job", label: titles.stop }]

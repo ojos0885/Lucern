@@ -18,6 +18,7 @@ import {
   resolvePetMood,
   subscribeComposerPet,
   writeComposerPetPosition,
+  type ComposerPetActivityPhase,
 } from "@/lib/composer-pet";
 import styles from "./ComposerPet.module.css";
 
@@ -38,6 +39,13 @@ export interface ComposerPetProps {
   busy: boolean;
   /** The composer has a draft. */
   typing: boolean;
+  /** Optional semantic activity from the live turn checklist. */
+  activityPhase?: ComposerPetActivityPhase;
+}
+
+function isLateNightHour(date: Date = new Date()): boolean {
+  const hour = date.getHours();
+  return hour >= 0 && hour < 5;
 }
 
 /**
@@ -45,7 +53,11 @@ export interface ComposerPetProps {
  * feedback that never takes focus from the input: click for a pat, or drag
  * it sideways along the edge to a new perch (remembered in this browser).
  */
-export const ComposerPet = memo(function ComposerPet({ busy, typing }: ComposerPetProps) {
+export const ComposerPet = memo(function ComposerPet({
+  busy,
+  typing,
+  activityPhase,
+}: ComposerPetProps) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const glowId = useId().replace(/:/g, "");
@@ -56,8 +68,15 @@ export const ComposerPet = memo(function ComposerPet({ busy, typing }: ComposerP
   const [petted, setPetted] = useState(false);
   const [petStart, setPetStart] = useState(0);
   const [sleepy, setSleepy] = useState(false);
+  const [lateNight, setLateNight] = useState(() => isLateNightHour());
   // A drag ends with a click event on the same button; that one is not a pat.
   const suppressClickRef = useRef(false);
+
+  useEffect(() => {
+    const syncHour = () => setLateNight(isLateNightHour());
+    const timer = window.setInterval(syncHour, 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Frame clock. Paused while the tab is hidden and frozen for reduced motion.
   useEffect(() => {
@@ -83,12 +102,13 @@ export const ComposerPet = memo(function ComposerPet({ busy, typing }: ComposerP
     };
   }, [reducedMotion]);
 
-  // A finished turn earns a short celebration. Derived while rendering (the
-  // "previous prop" pattern) so the owl flips the same frame busy drops.
+  // A finished turn earns a short celebration (never when the turn failed or
+  // was interrupted). Derived while rendering (the "previous prop" pattern) so
+  // the owl flips the same frame busy drops.
   const [prevBusy, setPrevBusy] = useState(busy);
   if (prevBusy !== busy) {
     setPrevBusy(busy);
-    setJustFinished(prevBusy && !busy);
+    setJustFinished(prevBusy && !busy && activityPhase !== "interrupted");
   }
   useEffect(() => {
     if (!justFinished) return;
@@ -240,17 +260,42 @@ export const ComposerPet = memo(function ComposerPet({ busy, typing }: ComposerP
     [],
   );
 
-  const mood = resolvePetMood({ carried, landing, petted, busy, justFinished, typing, hovered, sleepy });
+  const mood = resolvePetMood({
+    carried,
+    landing,
+    petted,
+    busy,
+    justFinished,
+    typing,
+    hovered,
+    sleepy,
+    activityPhase,
+  });
   const moodStart = mood === "land" ? landStart : petStart;
-  const frame = useMemo(() => buildPetFrame(mood, tick, moodStart), [mood, tick, moodStart]);
+  const frame = useMemo(
+    () => buildPetFrame(mood, tick, moodStart, { lateNight }),
+    [mood, tick, moodStart, lateNight],
+  );
 
   const label = t("Pat the study owl");
+  const tooltipLabel =
+    mood === "reading"
+      ? t("composerPet.tooltip.reading", { defaultValue: "Reading along with you · Click to pat" })
+      : mood === "drawing"
+        ? t("composerPet.tooltip.drawing", { defaultValue: "Sketching the visual · Click to pat" })
+        : mood === "verifying"
+          ? t("composerPet.tooltip.verifying", { defaultValue: "Checking formulas & pages · Click to pat" })
+          : mood === "interrupted"
+            ? t("composerPet.tooltip.interrupted", { defaultValue: "Lamp is still lit — retry anytime" })
+            : mood === "idle" && lateNight
+              ? t("composerPet.tooltip.lateNight", { defaultValue: "Late-night lantern lit · Click to pat, drag to move" })
+              : t("Click to pat, drag to move");
   return (
     <Tooltip
       as="div"
       anchorTarget="child"
       className={styles.perchHost}
-      label={t("Click to pat, drag to move")}
+      label={tooltipLabel}
       side="top"
       suppressed={carried}
     >

@@ -19,6 +19,8 @@ export interface TaskStepItem {
   status: TaskStepStatus;
   /** Optional short tabular readout such as "1.4s" or "8/14". */
   detail?: string;
+  /** Optional calm secondary whisper (e.g. honest long-wait reassurance). */
+  subtitle?: string;
   retryable?: boolean;
   approvalToken?: string;
   traceGroupId?: string;
@@ -38,6 +40,7 @@ function StepStatusGlyph({ status }: { status: TaskStepStatus }) {
           fill="none"
         >
           <path
+            className="dt-step-check-path"
             d="M3.5 8.5L6.5 11.4L12.5 5"
             stroke="currentColor"
             strokeWidth="1.65"
@@ -201,6 +204,8 @@ export interface StepChecklistProps {
   collapsible?: boolean;
   /** Compact density for tight surfaces like sidebars or KB log rails. */
   compact?: boolean;
+  /** Render a single live step as a streamlined 1-line breathing bar (no 1/1 nesting). */
+  singleStepInline?: boolean;
   /** Optional per-step expandable detail / trace renderer (progressive disclosure). */
   renderStepDetail?: (step: TaskStepItem) => ReactNode;
   onRetryStep?: (step: TaskStepItem) => void;
@@ -231,6 +236,7 @@ export function StepChecklist({
   defaultCollapsed = false,
   collapsible = false,
   compact = false,
+  singleStepInline = false,
   renderStepDetail,
   onRetryStep,
   onApproveStep,
@@ -289,6 +295,59 @@ export function StepChecklist({
         ? t("Completed")
         : "";
 
+  // Streamlined single-step live mode: avoids redundant "Processing · 1/1" header + 1-row nesting
+  // and eliminates the stacked double-dot visual noise while keeping SR status intact.
+  if (singleStepInline && steps.length === 1 && !failedStep) {
+    const only = steps[0];
+    const isActive = only.status === "in_progress";
+    const titleContent =
+      isActive && shimmerActive ? (
+        <span className="dt-step-shimmer" data-text={only.title}>
+          {only.title}
+        </span>
+      ) : (
+        only.title
+      );
+    return (
+      <div
+        data-testid={dataTestId ?? "step-checklist"}
+        data-expanded="false"
+        data-single-step="true"
+        className={`dt-step-checklist dt-step-checklist--single-step ${className}`}
+      >
+        <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {srAnnouncement}
+        </span>
+        <div
+          className={`flex min-h-8 min-w-0 items-center gap-2.5 ${
+            compact ? "px-3 py-1.5" : "px-3.5 py-2"
+          }`}
+        >
+          <StepStatusGlyph status={only.status} />
+          <span
+            className={`min-w-0 flex-1 truncate ${
+              compact ? "text-[12.5px]" : "text-[13px]"
+            } font-medium leading-[1.4] ${
+              isActive ? "text-[var(--foreground)]" : "text-[var(--muted-foreground)]"
+            }`}
+          >
+            {titleContent}
+          </span>
+          {only.detail ? (
+            <span className="shrink-0 text-xs tabular-nums text-[var(--muted-foreground)] opacity-80">
+              {only.detail}
+            </span>
+          ) : null}
+        </div>
+        {only.subtitle ? (
+          <p className="dt-step-subtitle px-9 pb-2 text-xs leading-[1.45] text-[var(--muted-foreground)]">
+            {only.subtitle}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
   const rootSurfaceClass = collapsible
     ? isExpanded
       ? "dt-step-checklist--collapsible dt-step-checklist--expanded"
@@ -315,14 +374,7 @@ export function StepChecklist({
             isExpanded ? "px-3 pt-2 pb-1" : "px-2.5 py-1.5"
           }`}
         >
-          {suppressExpandedActivePulse ? (
-            <span
-              aria-hidden="true"
-              className="inline-flex h-5 w-4 shrink-0 items-center justify-center"
-            >
-              <span className="dt-step-dot--summary" />
-            </span>
-          ) : (
+          {suppressExpandedActivePulse ? null : (
             <StepStatusGlyph status={headerStatus} />
           )}
           <span
@@ -465,6 +517,11 @@ export function StepChecklist({
                     </span>
                   ) : null}
                 </div>
+                {step.subtitle && isActive ? (
+                  <p className="dt-step-subtitle ml-6 text-xs leading-[1.45] text-[var(--muted-foreground)]">
+                    {step.subtitle}
+                  </p>
+                ) : null}
                 {stepDetailOpen ? (
                   <div className="ml-6 border-l border-dt-line/60 pl-2.5 text-xs text-[var(--muted-foreground)]">
                     {detailNode}

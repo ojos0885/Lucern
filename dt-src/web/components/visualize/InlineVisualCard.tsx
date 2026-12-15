@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import dynamic from "next/dynamic";
-import { ExternalLink, Loader2, PanelRightOpen, Sparkles } from "lucide-react";
+import { ExternalLink, PanelRightOpen, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Tooltip from "@/shared/ui/Tooltip";
 import type { VisualizeResult } from "@/lib/visualize-types";
@@ -52,11 +52,10 @@ export function InlineVisualCard({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <Loader2
-              size={14}
-              strokeWidth={1.8}
-              className="shrink-0 animate-spin text-[var(--primary)] motion-reduce:animate-none"
-            />
+            <span className="dt-step-pulse shrink-0" aria-hidden="true">
+              <span className="dt-step-pulse__halo" />
+              <span className="dt-step-pulse__core" />
+            </span>
             <span className="truncate text-xs font-medium text-[var(--foreground)]">
               {data.title || t("inlineVisual.buildingTitle")}
             </span>
@@ -69,6 +68,9 @@ export function InlineVisualCard({
         </div>
         <p className="mt-2 text-xs text-[var(--muted-foreground)]">
           {activeStatus}
+        </p>
+        <p className="mt-1 text-xs leading-[1.45] text-[var(--muted-foreground)] opacity-85">
+          {t("inlineVisual.keepReadingHint")}
         </p>
         {data.loadingMessages.length > 1 ? (
           <ul className="mt-2 space-y-1 text-xs text-[var(--muted-foreground)]">

@@ -39,12 +39,6 @@ export default function KbTaskLogs({
       aria-label={t("Process Logs")}
       className="shrink-0 space-y-2 border-b border-[var(--border)] px-6 py-3"
     >
-      <ProcessLogs
-        logs={logs}
-        executing={executing}
-        title={t("Process Logs")}
-        emptyMessage={t("Waiting for output...")}
-      />
       {phaseSteps ? (
         <div data-kb-phases="">
           <StepChecklist
@@ -82,11 +76,11 @@ export default function KbTaskLogs({
             className="h-1.5 flex-1 overflow-hidden rounded-full bg-border/70"
           >
             {percent !== undefined && <div
-              className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-300 ease-out motion-reduce:transition-none"
               style={{ width: `${percent}%` }}
             />}
           </div>
-          <span className="text-[11px] text-[var(--muted-foreground)]">
+          <span className="text-[11px] tabular-nums text-[var(--muted-foreground)]">
             {percent === undefined ? t("Phase progress is indeterminate.") : `${t("Current phase")}: ${percent}%`}
           </span>
         </div>
@@ -107,6 +101,25 @@ export default function KbTaskLogs({
           {task.error}
         </p>
       )}
+      {(logs.length > 0 || executing) ? (
+        <details
+          open={Boolean(task?.error) || !phaseSteps}
+          data-kb-raw-logs=""
+          className="text-xs text-[var(--muted-foreground)]"
+        >
+          <summary className="cursor-pointer select-none py-0.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            {t("checklist.action.viewTechnicalDetails")}
+          </summary>
+          <div className="mt-1.5">
+            <ProcessLogs
+              logs={logs}
+              executing={executing}
+              title={t("Process Logs")}
+              emptyMessage={t("Waiting for output...")}
+            />
+          </div>
+        </details>
+      ) : null}
     </section>
   );
 }

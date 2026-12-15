@@ -8,50 +8,67 @@ import type { StreamEvent } from "@/features/chat/model/protocol";
 import {
   buildChecklistFromTurn,
   buildStageSteps,
+  deriveTurnPetActivity,
+  formatGentleDuration,
   formatStepDuration,
   labelForStage,
+  resolveLongWaitHint,
   type StageStep,
 } from "./step-checklist-selector";
 
-export { buildStageSteps, type StageStep };
+export { buildStageSteps, deriveTurnPetActivity, type StageStep };
 
 /**
  * The turn's declarative task checklist & stage bar.
  *
  * Renders the unified `<StepChecklist />`:
- * - While live & expanded: concise status overview (`Processing · N/M`) with zero
+ * - Single live step: streamlined 1-line breathing bar (no redundant "1/1" nesting,
+ *   no stopwatch flicker in the first 3s, honest long-wait whisper after 10s);
+ * - Multi-step live & expanded: concise status overview (`Processing · N/M`) with zero
  *   header/row-1 duplication of active step icon, title, or live timer;
- * - While live & collapsed: refined single-line status bar (breathing terracotta
- *   dot + shimmering active step title + tabular-nums duration);
- * - Once settled: folds cleanly into a 1-line summary bar (`Completed · N steps · Xs`)
- *   that expands back into the full step checklist on demand; interrupted turns
- *   stay visibly marked at the exact failing step with a single-step retry CTA.
+ * - Auto-yields once answer text is streaming and retires cleanly as soon as the
+ *   learner starts composing the next turn (interrupted runs stay pinned for retry).
  */
 export function TurnStageBar({
   steps,
   events,
   streaming,
   failed,
+  hasStreamingContent = false,
+  composerHasDraft = false,
+  inReadingWorkspace = false,
   onRetryStep,
 }: {
   steps: StageStep[];
   events?: StreamEvent[];
   streaming: boolean;
   failed: boolean;
+  hasStreamingContent?: boolean;
+  composerHasDraft?: boolean;
+  inReadingWorkspace?: boolean;
   onRetryStep?: (step: TaskStepItem) => void;
 }) {
   const { t, i18n } = useTranslation();
   const zh = (i18n.language || "").toLowerCase().startsWith("zh");
   const [now, setNow] = useState(() => Date.now());
+  const [tabHidden, setTabHidden] = useState(false);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVis = () => setTabHidden(Boolean(document.hidden));
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   const hasOpenStep = streaming && steps.some((step) => step.endedAt === null);
   useEffect(() => {
-    if (!hasOpenStep) return;
+    if (!hasOpenStep || tabHidden) return;
     const timer = window.setInterval(() => setNow(Date.now()), 500);
     return () => window.clearInterval(timer);
-  }, [hasOpenStep]);
+  }, [hasOpenStep, tabHidden]);
 
-  const checklistSteps = useMemo(
+  const rawChecklistSteps = useMemo(
     () =>
       buildChecklistFromTurn({
         events,
@@ -60,8 +77,9 @@ export function TurnStageBar({
         failed,
         zh,
         nowMs: now,
+        hasStreamingContent,
       }),
-    [events, steps, streaming, failed, zh, now],
+    [events, steps, streaming, failed, zh, now, hasStreamingContent],
   );
 
   const wallMs = useMemo(() => {
@@ -71,9 +89,59 @@ export function TurnStageBar({
     return Math.max(0, settledAt - steps[0].startedAt);
   }, [steps, now]);
 
+  const activeStageElapsedMs = useMemo(() => {
+    const open = steps.find((step) => step.endedAt === null);
+    if (!open) return wallMs;
+    return Math.max(0, now - open.startedAt);
+  }, [steps, now, wallMs]);
+
+  const activePetPhase = useMemo(
+    () => deriveTurnPetActivity({ events, stageSteps: steps, streaming, failed }),
+    [events, steps, streaming, failed],
+  );
+
+  const singleLiveStep =
+    streaming &&
+    rawChecklistSteps.length === 1 &&
+    rawChecklistSteps[0].status !== "failed";
+
+  const checklistSteps = useMemo(() => {
+    if (!rawChecklistSteps.length) return rawChecklistSteps;
+    const longWaitHint = streaming
+      ? resolveLongWaitHint({
+          phase: activePetPhase,
+          elapsedMs: activeStageElapsedMs,
+          zh,
+          inReadingWorkspace,
+        })
+      : null;
+
+    return rawChecklistSteps.map((item) => {
+      if (item.status !== "in_progress") return item;
+      const gentleDetail = singleLiveStep
+        ? formatGentleDuration(activeStageElapsedMs, {
+            hideUnderMs: 3000,
+            wholeSeconds: true,
+          }) || undefined
+        : item.detail;
+      return {
+        ...item,
+        detail: gentleDetail,
+        subtitle: longWaitHint ?? item.subtitle,
+      };
+    });
+  }, [
+    rawChecklistSteps,
+    streaming,
+    activePetPhase,
+    activeStageElapsedMs,
+    zh,
+    inReadingWorkspace,
+    singleLiveStep,
+  ]);
+
   if (!checklistSteps.length) return null;
 
-  const summaryDuration = formatStepDuration(wallMs);
   const doneCount = checklistSteps.filter((s) => s.status === "done").length;
   const activeIndex = checklistSteps.findIndex(
     (s) => s.status === "in_progress" || s.status === "waiting_approval",
@@ -82,8 +150,14 @@ export function TurnStageBar({
   const failedStep = checklistSteps.find((s) => s.status === "failed");
   const interrupted = !streaming && (failed || Boolean(failedStep));
 
+  // Once the learner starts composing their next message after a successful turn,
+  // retire the settled summary strip gracefully to keep the desk clear.
+  if (!streaming && !interrupted && composerHasDraft) return null;
+
+  const summaryDuration = formatStepDuration(wallMs);
   const openStage = steps.find((step) => step.endedAt === null);
-  const openLabel = activeStep?.title || (openStage ? labelForStage(openStage.name, zh) : "");
+  const openLabel =
+    activeStep?.title || (openStage ? labelForStage(openStage.name, zh) : "");
   const currentStepNum =
     activeIndex >= 0
       ? activeIndex + 1
@@ -92,7 +166,9 @@ export function TurnStageBar({
   const summaryLabel = streaming
     ? openLabel || t("Working…")
     : interrupted
-      ? [t("Interrupted"), failedStep?.title || openLabel].filter(Boolean).join(" · ")
+      ? [t("Interrupted"), failedStep?.title || openLabel]
+          .filter(Boolean)
+          .join(" · ")
       : [
           t("Completed"),
           t("{{count}} steps", { count: checklistSteps.length }),
@@ -104,13 +180,22 @@ export function TurnStageBar({
       ? t("Interrupted")
       : undefined;
 
+  // When text has started flowing and all earlier tools are already settled,
+  // yield focus back to the prose by defaulting multi-step view to collapsed.
+  const onlyFinalWritingActive =
+    streaming &&
+    hasStreamingContent &&
+    checklistSteps.length > 1 &&
+    activeIndex === checklistSteps.length - 1;
+
   return (
     <div data-turn-stages="true" className="mx-auto w-full max-w-[960px] px-6 pb-1.5">
       <StepChecklist
-        key={streaming ? "live" : interrupted ? "failed" : "settled"}
+        key={streaming ? (onlyFinalWritingActive ? "writing" : "live") : interrupted ? "failed" : "settled"}
         steps={checklistSteps}
-        collapsible
-        defaultCollapsed={!streaming && !interrupted}
+        collapsible={!singleLiveStep}
+        singleStepInline={singleLiveStep}
+        defaultCollapsed={(!streaming && !interrupted) || onlyFinalWritingActive}
         compact
         summaryLabel={summaryLabel}
         expandedSummaryLabel={expandedSummaryLabel}

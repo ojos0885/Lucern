@@ -9,10 +9,22 @@
 
 import { browserStorage } from "@/shared/storage";
 
+export type ComposerPetActivityPhase =
+  | "idle"
+  | "reading"
+  | "thinking"
+  | "drawing"
+  | "verifying"
+  | "interrupted";
+
 export type ComposerPetMood =
   | "idle"
   | "curious"
   | "thinking"
+  | "reading"
+  | "drawing"
+  | "verifying"
+  | "interrupted"
   | "done"
   | "sleep"
   | "love"
@@ -47,7 +59,7 @@ const BASE = [
   ".....ff..ff.....",
 ];
 
-type EyeSet = "open" | "blink" | "happy" | "sleep" | "up" | "wide";
+type EyeSet = "open" | "blink" | "happy" | "sleep" | "up" | "down" | "wide";
 
 const EYES: Record<EyeSet, Record<number, string>> = {
   open: {},
@@ -55,6 +67,7 @@ const EYES: Record<EyeSet, Record<number, string>> = {
   happy: { 5: ".occkccbbcckcco.", 6: ".ockckcyyckckco." },
   sleep: { 5: ".ockckcbbckckco.", 6: ".occkccyycckcco." },
   up: { 4: ".obcwkcbbcwkcbo.", 5: ".occkkcbbckkcco.", 6: ".occcccyyccccco." },
+  down: { 5: ".occcccbbccccco.", 6: ".occwkcyyckwcco.", 7: ".obpkkbyybkkpbo." },
   // Startled while being carried: eyes three cells tall, glint on top.
   wide: { 4: ".obcwkcbbcwkcbo.", 5: ".occkkcbbckkcco.", 6: ".occkkcyyckkcco." },
 };
@@ -169,7 +182,12 @@ function owlGrid(eyes: EyeSet): string[] {
  * `moodStart` is the tick the current mood began, so one-shot effects
  * (the heart float) start from their first frame.
  */
-export function buildPetFrame(mood: ComposerPetMood, t: number, moodStart = 0): PetFrame {
+export function buildPetFrame(
+  mood: ComposerPetMood,
+  t: number,
+  moodStart = 0,
+  options?: { lateNight?: boolean },
+): PetFrame {
   const runs: PetRun[] = [];
   const fx: PetRun[] = [];
   let eyes: EyeSet = "open";
@@ -181,6 +199,10 @@ export function buildPetFrame(mood: ComposerPetMood, t: number, moodStart = 0): 
 
   if (mood === "idle") {
     eyes = blink ? "blink" : "open";
+    if (options?.lateNight) {
+      lit = true;
+      glow = 0.34 + 0.06 * Math.sin(t * 0.25);
+    }
   } else if (mood === "curious") {
     eyes = blink ? "blink" : "open";
     pushGrid(fx, GLYPHS.q, 17, Math.floor(t / 5) % 2, PALETTE);
@@ -190,6 +212,31 @@ export function buildPetFrame(mood: ComposerPetMood, t: number, moodStart = 0): 
     glow = 0.55 + 0.22 * Math.sin(t * 0.9) + 0.08 * Math.sin(t * 2.3);
     const dots = Math.floor(t / 4) % 4;
     for (let i = 0; i < dots; i += 1) fx.push({ x: 8 + i * 2, y: 4, w: 1, fill: null, opacity: 1 });
+  } else if (mood === "reading") {
+    eyes = blink ? "blink" : "down";
+    lit = true;
+    glow = 0.68 + 0.12 * Math.sin(t * 0.5);
+    const glintX = 19 + (Math.floor(t / 6) % 2);
+    fx.push({ x: glintX, y: 12, w: 1, fill: PALETTE.A, opacity: 0.85 });
+    fx.push({ x: glintX + 1, y: 11, w: 1, fill: PALETTE.a, opacity: 0.6 });
+  } else if (mood === "drawing") {
+    eyes = blink ? "blink" : "open";
+    lit = true;
+    glow = 0.62 + 0.16 * Math.sin(t * 0.8);
+    const leftSpark = Math.floor(t / 5) % 2 === 0;
+    pushGrid(fx, GLYPHS.sparkS, leftSpark ? 1 : 19, leftSpark ? 5 : 2, PALETTE, 0.9);
+  } else if (mood === "verifying") {
+    eyes = blink ? "blink" : "open";
+    lit = true;
+    glow = 0.72;
+    if (Math.floor(t / 6) % 2 === 0) {
+      pushGrid(fx, GLYPHS.sparkS, 20, 4, PALETTE, 0.75);
+    }
+  } else if (mood === "interrupted") {
+    eyes = blink ? "blink" : "open";
+    lit = true;
+    glow = 0.42;
+    pushGrid(fx, GLYPHS.q, 17, Math.floor(t / 8) % 2, PALETTE, 0.9);
   } else if (mood === "done") {
     eyes = "happy";
     lit = true;
@@ -271,13 +318,24 @@ export function resolvePetMood(input: {
   typing: boolean;
   hovered: boolean;
   sleepy: boolean;
+  activityPhase?: ComposerPetActivityPhase;
 }): ComposerPetMood {
   if (input.carried) return "carried";
   if (input.landing) return "land";
   if (input.petted) return "love";
-  if (input.busy) return "thinking";
+  if (input.busy) {
+    if (
+      input.activityPhase === "reading" ||
+      input.activityPhase === "drawing" ||
+      input.activityPhase === "verifying"
+    ) {
+      return input.activityPhase;
+    }
+    return "thinking";
+  }
   if (input.justFinished) return "done";
   if (input.typing || input.hovered) return "curious";
+  if (input.activityPhase === "interrupted") return "interrupted";
   if (input.sleepy) return "sleep";
   return "idle";
 }

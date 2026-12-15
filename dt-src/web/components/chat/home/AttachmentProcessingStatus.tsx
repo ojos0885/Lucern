@@ -1,9 +1,9 @@
 "use client";
 
 import {
+  BookOpen,
   CheckCircle2,
   FileText,
-  LoaderCircle,
   TriangleAlert,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -38,13 +38,34 @@ function phaseLabel(
 
 function PhaseIcon({ phase }: { phase: AttachmentProcessingPhase }) {
   if (phase === "completed") {
-    return <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />;
+    return (
+      <CheckCircle2
+        data-phase-icon="completed"
+        className="h-3.5 w-3.5 text-green-600"
+      />
+    );
   }
-  if (phase === "failed" || phase === "fallback") {
-    return <TriangleAlert className="h-3.5 w-3.5 text-amber-600" />;
+  if (phase === "fallback") {
+    return (
+      <BookOpen
+        data-phase-icon="fallback"
+        className="h-3.5 w-3.5 text-[var(--primary)]"
+      />
+    );
+  }
+  if (phase === "failed") {
+    return (
+      <TriangleAlert
+        data-phase-icon="failed"
+        className="h-3.5 w-3.5 text-amber-600"
+      />
+    );
   }
   return (
-    <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[var(--primary)]" />
+    <span data-phase-icon="active" className="dt-step-pulse">
+      <span className="dt-step-pulse__halo" />
+      <span className="dt-step-pulse__core" />
+    </span>
   );
 }
 
@@ -70,7 +91,7 @@ export default function AttachmentProcessingStatus({
         return (
           <div key={item.attachmentId} className="text-[11px]">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="shrink-0" aria-hidden="true">
+              <span className="inline-flex shrink-0 items-center" aria-hidden="true">
                 <PhaseIcon phase={item.phase} />
               </span>
               <FileText
@@ -87,7 +108,9 @@ export default function AttachmentProcessingStatus({
             {hasDetails ? (
               <details className="ml-9 mt-1 text-[var(--muted-foreground)]">
                 <summary className="cursor-pointer select-none">
-                  {t("Failure details")}
+                  {item.phase === "failed"
+                    ? t("Failure details")
+                    : t("checklist.action.viewTechnicalDetails")}
                 </summary>
                 <p className="mt-1 break-words">{item.detail}</p>
               </details>
