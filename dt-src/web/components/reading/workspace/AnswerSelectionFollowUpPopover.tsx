@@ -50,7 +50,15 @@ export function AnswerSelectionFollowUpPopover({
       if (!ancestorEl || !container.contains(ancestorEl)) return;
       if (
         ancestorEl.closest(
-          "input, textarea, button, [data-answer-selection-popover], [data-user-message]",
+          'input, textarea, button, [data-answer-selection-popover], [data-user-message], [data-chat-message-role="user"]',
+        )
+      ) {
+        return;
+      }
+      // Restrict Entry #3 strictly to AI answer prose (FastAskThread or ChatMessageList assistant messages).
+      if (
+        !ancestorEl.closest(
+          '[data-ai-answer-body], [data-chat-message-role="assistant"], [data-chat-final-answer], [data-chat-answer-text]',
         )
       ) {
         return;
@@ -79,13 +87,20 @@ export function AnswerSelectionFollowUpPopover({
       }
     };
 
+    const onScroll = () => {
+      setSelectionState(null);
+      setExpanded(false);
+    };
+
     container.addEventListener("mouseup", inspectSelection);
     container.addEventListener("keyup", inspectSelection);
+    container.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown);
     return () => {
       container.removeEventListener("mouseup", inspectSelection);
       container.removeEventListener("keyup", inspectSelection);
+      container.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown);
     };

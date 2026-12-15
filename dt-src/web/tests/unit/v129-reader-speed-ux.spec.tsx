@@ -18,7 +18,9 @@ import {
   type FastAskTurn,
 } from "@/lib/reading-fast-ask";
 import {
+  focusAmberAnchor,
   loadAmberAnchors,
+  usePageAmberAnchors,
   type AmberAnchorItem,
 } from "@/lib/reading-amber-anchors";
 import {
@@ -701,5 +703,205 @@ describe("v1.2.9 Reader Speed UX 4-Piece Suite", () => {
 
     fireEvent.click(screen.getByTestId("hook-switch-deep"));
     await waitFor(() => expect(abortedSignals[0].aborted).toBe(true));
+  });
+
+  it("9. Regression: capsule math normalizer handles \\(...\\), backticks, one-sided spaces, and bare Greek macros without leaking raw LaTeX", () => {
+    const cases = [
+      "导数斜率 \\(f'(\\xi)\\)",
+      "特征值 `$ \\lambda $`",
+      "斜率 $ f'(\\xi)$ 与 $g'(\\xi) $",
+      "对角矩阵 \\Lambda 与实数集 \\mathbb{R}",
+      "特征方程 \\[\\det(A-\\lambda I)=0\\]",
+    ];
+    for (const raw of cases) {
+      const normalized = normalizeConceptCapsuleMath(raw);
+      expect(normalized).not.toContain("\\(");
+      expect(normalized).not.toContain("\\[");
+      expect(normalized).not.toContain("`");
+      const { container, unmount } = render(
+        <FastAskThread
+          turns={[
+            {
+              id: "t-math",
+              question: "q",
+              locator: 1,
+              answer: "a",
+              streaming: false,
+              prereqConcepts: [{ id: "pm", label: raw, question: "q" }],
+              status: "ok",
+              selfRating: null,
+            },
+          ]}
+          onAskPrereq={vi.fn()}
+          onUpgrade={vi.fn()}
+          onRate={vi.fn()}
+          onRephrase={vi.fn()}
+          onCancel={vi.fn()}
+          onClear={vi.fn()}
+        />,
+      );
+      const prereq = container.querySelector('[data-testid="fast-ask-prereq-pm"]');
+      expect(prereq?.textContent).not.toContain("$");
+      expect(prereq?.textContent).not.toContain("\\(");
+      expect(prereq?.querySelectorAll(".katex").length).toBeGreaterThanOrEqual(1);
+      unmount();
+    }
+  });
+
+  it("10. Regression: AnswerSelectionFollowUpPopover ignores user messages, works on assistant messages, and dismisses on scroll", () => {
+    const onFollowUp = vi.fn();
+    function ScopedHarness() {
+      const ref = useRef<HTMLDivElement | null>(null);
+      return (
+        <div>
+          <div ref={ref} data-testid="scroll-host" data-chat-scroll-root="true">
+            <div data-chat-message-role="user">
+              <p data-testid="user-prose">用户自己问的问题文本</p>
+            </div>
+            <div data-chat-message-role="assistant">
+              <p data-testid="assistant-prose">拉格朗日中值定理保证内部切线平行割线</p>
+            </div>
+          </div>
+          <AnswerSelectionFollowUpPopover
+            containerRef={ref}
+            onSubmitFollowUp={onFollowUp}
+          />
+        </div>
+      );
+    }
+
+    render(<ScopedHarness />);
+    const selectNode = (el: HTMLElement) => {
+      const range = document.createRange();
+      range.setStart(el.firstChild!, 0);
+      range.setEnd(el.firstChild!, 6);
+      range.getBoundingClientRect = () => ({
+        left: 200,
+        top: 200,
+        right: 300,
+        bottom: 220,
+        width: 100,
+        height: 20,
+        x: 200,
+        y: 200,
+        toJSON: () => ({}),
+      });
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      fireEvent.mouseUp(el);
+    };
+
+    // Selecting user message MUST NOT open Entry #3 popover
+    selectNode(screen.getByTestId("user-prose"));
+    expect(screen.queryByTestId("answer-selection-followup-popover")).toBeNull();
+
+    // Selecting ChatMessageList assistant message opens popover
+    selectNode(screen.getByTestId("assistant-prose"));
+    expect(screen.getByTestId("answer-selection-followup-popover")).toBeTruthy();
+
+    // Scrolling the container dismisses the fixed popover cleanly
+    fireEvent.scroll(screen.getByTestId("scroll-host"));
+    expect(screen.queryByTestId("answer-selection-followup-popover")).toBeNull();
+  });
+
+  it("11. Regression: rateTurn toggle-off clears localStorage, trailing SSE error frame triggers onError, and cross-page amber pulse survives virtualized mount", async () => {
+    const encoder = new TextEncoder();
+    let callIdx = 0;
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => {
+      callIdx += 1;
+      const body =
+        callIdx === 1
+          ? 'event: done\ndata: {"answer":"回答1","prereq_concepts":[],"spoiler_guarded":false,"spoiler_notice":"","status":"ok","copyable_prompt":"","latency_ms":5,"source":"llm","jump_anchor_id":null,"core_memory_card_text":""}\n\n'
+          : 'event: error\ndata: {"message":"上游流中断"}'; // deliberately no trailing \n\n
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(encoder.encode(body));
+          controller.close();
+        },
+      });
+      return Promise.resolve(
+        new Response(stream, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        }),
+      );
+    });
+
+    function RateAndErrorHarness() {
+      const api = useReadingFastAsk({
+        materialId: "mat-reg",
+        parentSessionId: null,
+        language: "zh",
+        sampleKind: null,
+        fallbackErrorText: "fallback-err",
+      });
+      return (
+        <div>
+          <span data-testid="reg-status-0">{api.turns[0]?.status ?? ""}</span>
+          <span data-testid="reg-rating-0">{api.turns[0]?.selfRating ?? "none"}</span>
+          <span data-testid="reg-status-1">{api.turns[1]?.status ?? ""}</span>
+          <span data-testid="reg-err-1">{api.turns[1]?.errorMessage ?? ""}</span>
+          <button
+            type="button"
+            data-testid="reg-ask"
+            onClick={() => void api.submitFastAsk({ question: "测试", locator: 1 })}
+          >
+            ask
+          </button>
+          <button
+            type="button"
+            data-testid="reg-rate-understood"
+            onClick={() => {
+              if (api.turns[0]) api.rateTurn(api.turns[0].id, "understood");
+            }}
+          >
+            rate
+          </button>
+        </div>
+      );
+    }
+
+    render(<RateAndErrorHarness />);
+    fireEvent.click(screen.getByTestId("reg-ask"));
+    await waitFor(() => expect(screen.getByTestId("reg-status-0").textContent).toBe("ok"));
+
+    // Toggle understood ON -> persisted
+    fireEvent.click(screen.getByTestId("reg-rate-understood"));
+    expect(screen.getByTestId("reg-rating-0").textContent).toBe("understood");
+    expect(Object.values(readLocalSelfRatings("mat-reg"))).toEqual(["understood"]);
+
+    // Toggle understood OFF -> MUST be removed from localStorage
+    fireEvent.click(screen.getByTestId("reg-rate-understood"));
+    expect(screen.getByTestId("reg-rating-0").textContent).toBe("none");
+    expect(readLocalSelfRatings("mat-reg")).toEqual({});
+
+    // Trailing SSE error frame without \n\n MUST trigger error status
+    fireEvent.click(screen.getByTestId("reg-ask"));
+    await waitFor(() => expect(screen.getByTestId("reg-status-1").textContent).toBe("error"));
+    expect(screen.getByTestId("reg-err-1").textContent).toBe("上游流中断");
+
+    cleanup();
+
+    // Cross-page virtualized amber pulse: focusAmberAnchor BEFORE target PdfPage mounts
+    const targetAnchor: AmberAnchorItem = {
+      anchorId: "amber-cross-page",
+      materialId: "mat-virt",
+      locator: 3,
+      rects: [[0.1, 0.2, 0.9, 0.3]],
+      quote: "p3 quote",
+      question: "p3 q",
+      source: "hook",
+      createdAt: Date.now(),
+    };
+    focusAmberAnchor(targetAnchor);
+
+    function LateMountedPage3() {
+      const { pulsingAnchorId } = usePageAmberAnchors("mat-virt", 3);
+      return <span data-testid="late-pulse">{pulsingAnchorId ?? "none"}</span>;
+    }
+
+    render(<LateMountedPage3 />);
+    expect(screen.getByTestId("late-pulse").textContent).toBe("amber-cross-page");
   });
 });

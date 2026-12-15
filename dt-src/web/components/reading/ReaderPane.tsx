@@ -1629,7 +1629,11 @@ export function ReaderPane({
 
   useEffect(() => {
     const onFocusAnchor = (event: Event) => {
-      const target = (event as CustomEvent<{ anchor?: AmberAnchorItem }>).detail?.anchor;
+      const detail = (
+        event as CustomEvent<{ anchor?: AmberAnchorItem; skipReaderJump?: boolean }>
+      ).detail;
+      if (detail?.skipReaderJump) return;
+      const target = detail?.anchor;
       if (!target || !material || target.materialId !== material.material_id) return;
       if (target.locator < 1 || target.locator > material.unit_count) return;
       const firstRect = target.rects?.[0];

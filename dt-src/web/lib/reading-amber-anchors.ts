@@ -74,11 +74,28 @@ export function removeAmberAnchor(materialId: string, anchorId: string): void {
   }
 }
 
-export function focusAmberAnchor(anchor: Pick<AmberAnchorItem, "anchorId" | "materialId" | "locator" | "rects" | "quote">): void {
+const AMBER_PULSE_DURATION_MS = 1500;
+let pendingAmberPulse: {
+  anchorId: string;
+  materialId: string;
+  locator: number;
+  expiresAt: number;
+} | null = null;
+
+export function focusAmberAnchor(
+  anchor: Pick<AmberAnchorItem, "anchorId" | "materialId" | "locator" | "rects" | "quote">,
+  options?: { skipReaderJump?: boolean },
+): void {
+  pendingAmberPulse = {
+    anchorId: anchor.anchorId,
+    materialId: anchor.materialId,
+    locator: anchor.locator,
+    expiresAt: Date.now() + AMBER_PULSE_DURATION_MS,
+  };
   if (typeof window === "undefined") return;
   window.dispatchEvent(
     new CustomEvent(READER_FOCUS_AMBER_ANCHOR_EVENT, {
-      detail: { anchor },
+      detail: { anchor, skipReaderJump: Boolean(options?.skipReaderJump) },
     }),
   );
 }
@@ -117,15 +134,30 @@ export function usePageAmberAnchors(
       }
     };
     let pulseTimer: number | null = null;
+    const triggerPulse = (anchorId: string, durationMs: number) => {
+      setPulsingAnchorId(anchorId);
+      if (pulseTimer !== null) window.clearTimeout(pulseTimer);
+      pulseTimer = window.setTimeout(() => {
+        setPulsingAnchorId((cur) => (cur === anchorId ? null : cur));
+      }, Math.max(200, durationMs));
+    };
+    if (
+      pendingAmberPulse &&
+      pendingAmberPulse.materialId === materialId &&
+      pendingAmberPulse.locator === locator
+    ) {
+      const remaining = pendingAmberPulse.expiresAt - Date.now();
+      if (remaining > 0) {
+        triggerPulse(pendingAmberPulse.anchorId, remaining);
+      } else {
+        pendingAmberPulse = null;
+      }
+    }
     const onFocus = (event: Event) => {
       const detail = (event as CustomEvent<{ anchor?: AmberAnchorItem }>).detail;
       const target = detail?.anchor;
       if (!target || target.materialId !== materialId || target.locator !== locator) return;
-      setPulsingAnchorId(target.anchorId);
-      if (pulseTimer !== null) window.clearTimeout(pulseTimer);
-      pulseTimer = window.setTimeout(() => {
-        setPulsingAnchorId((cur) => (cur === target.anchorId ? null : cur));
-      }, 1500);
+      triggerPulse(target.anchorId, AMBER_PULSE_DURATION_MS);
     };
     window.addEventListener(AMBER_ANCHORS_CHANGED_EVENT, onChanged);
     window.addEventListener("storage", onStorage);

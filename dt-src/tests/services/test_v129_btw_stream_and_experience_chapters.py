@@ -305,3 +305,123 @@ async def test_open_experience_chapters_install_native_pdf_hooks_and_clean_remov
     )
     assert cleaned["removed_materials"] == 2
     assert cleaned["removed_questions"] == 6
+
+
+@pytest.mark.asyncio
+async def test_btw_stream_forwards_clean_base64_str_for_openai_and_anthropic_vision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression: image_base64 must pass raw base64 str (not bytes) into llm.factory._apply_inline_image_data."""
+    from deeptutor.services.llm.factory import _apply_inline_image_data
+
+    sample_png_b64 = (
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    )
+    seen_kwargs: dict[str, Any] = {}
+
+    async def fake_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        seen_kwargs.update(kwargs)
+        yield "这张公式截图标注了拉格朗日中值定理的割线斜率。"
+
+    monkeypatch.setattr(btw_service, "stream", fake_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    _ = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="解释框选公式",
+            image_base64=f"data:image/jpeg;base64,{sample_png_b64}",
+            image_mime_type="image/png",
+            language="zh",
+        )
+    ]
+
+    assert isinstance(seen_kwargs["image_data"], str)
+    assert seen_kwargs["image_data"] == sample_png_b64
+    assert seen_kwargs["image_mime_type"] == "image/jpeg"
+
+    openai_msgs = _apply_inline_image_data(
+        [{"role": "user", "content": "explain"}],
+        binding="openai",
+        model="gpt-4o",
+        image_data=seen_kwargs["image_data"],
+        image_mime_type=seen_kwargs["image_mime_type"],
+    )
+    url = openai_msgs[0]["content"][1]["image_url"]["url"]
+    assert url == f"data:image/jpeg;base64,{sample_png_b64}"
+    assert "b'" not in url and 'b"' not in url
+
+    anthropic_msgs = _apply_inline_image_data(
+        [{"role": "user", "content": "explain"}],
+        binding="anthropic",
+        model="claude-3-7-sonnet",
+        image_data=seen_kwargs["image_data"],
+        image_mime_type=seen_kwargs["image_mime_type"],
+    )
+    serialized = json.dumps(anthropic_msgs)
+    assert sample_png_b64 in serialized
+
+
+def test_parse_prereq_concepts_preserves_pipes_inside_math_and_normalizes_delimiters() -> None:
+    """Regression: pipes inside $P(A|B)$ and $|x|$ must never be split into broken fragments."""
+    raw = r"条件概率 $P(A|B)$ | 绝对值 $|x|$ | 切线斜率 `\(f'(\xi)\)`"
+    items = btw_service._parse_prereq_concepts(
+        raw,
+        question="test",
+        context_excerpt=None,
+        page_excerpt="",
+        language="zh",
+    )
+    labels = [item["label"] for item in items]
+    assert labels == [
+        r"条件概率 $P(A|B)$",
+        r"绝对值 $|x|$",
+        r"切线斜率 $f'(\xi)$",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_btw_stream_llm_config_error_offline_fallback_applies_spoiler_firewall(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression: LLMConfigError offline experience fallback must still run _apply_spoiler_firewall."""
+    called = False
+
+    def spy_firewall(answer: str, **kwargs: Any) -> tuple[str, bool, str]:
+        nonlocal called
+        called = True
+        return ("受保护提示：请先检查端点连续性与内部可导性。", True, "防剧透已生效")
+
+    async def broken_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        if False:
+            yield ""
+        raise LLMConfigError("no key")
+
+    monkeypatch.setattr(btw_service, "stream", broken_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+    monkeypatch.setattr(btw_service, "_apply_spoiler_firewall", spy_firewall)
+
+    events = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="为什么拉格朗日中值定理必须闭区间连续？",
+            language="zh",
+        )
+    ]
+    done = [ev["data"] for ev in events if ev["event"] == "done"][0]
+    assert called is True
+    assert done["spoiler_guarded"] is True
+    assert done["spoiler_notice"] == "防剧透已生效"
+    assert "受保护提示" in done["answer"]
+
+
+def test_experience_chapter_pdfs_have_no_dropped_combining_diacritics() -> None:
+    """Regression: generated zh/en experience PDFs must not rely on U+0304 combining macron dropped by Helvetica."""
+    for pid, spec in samples.OPEN_EXPERIENCE_CHAPTERS.items():
+        for zh in (True, False):
+            pdf_bytes, prepared, _ = samples._render_experience_chapter_pdf(spec, zh=zh)
+            assert pdf_bytes.startswith(b"%PDF-")
+            assert len(prepared.extraction.units) == 3
+            for unit in prepared.extraction.units:
+                assert "\u0304" not in unit, f"{pid} zh={zh} still contains U+0304 combining macron"
+

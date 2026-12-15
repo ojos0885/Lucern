@@ -27,25 +27,38 @@ import type {
 
 export type FastAskUpgradeAction = "derivation" | "visual" | "quiz";
 
+const CAPSULE_BARE_LATEX_RE =
+  /\\(?:xi|Xi|lambda|Lambda|sigma|Sigma|alpha|beta|gamma|Gamma|delta|Delta|theta|Theta|mu|pi|Pi|phi|Phi|psi|Psi|omega|Omega|epsilon|varepsilon|rho|tau|det|sqrt|frac|sum|int|lim|log|exp|sin|cos|tan|operatorname|mathbb|mathcal|mathbf|mathrm|text|bar|hat|vec|tilde|cdot|times|mid|in|notin|subset|forall|exists|partial|nabla|approx|sim|le|leq|ge|geq|neq|to|rightarrow|infty)\b/;
+
 /**
  * Normalize inline math delimiters in prerequisite concept capsules so KaTeX
- * always renders symbols cleanly and raw `$f(\xi)$` strings never leak to the UI.
+ * always renders symbols cleanly and raw `$f(\xi)$` / `\(f(\xi)\)` strings never leak to the UI.
  */
 export function normalizeConceptCapsuleMath(raw: string): string {
   let text = String(raw || "").trim();
   if (!text) return "";
-  // Tighten spaced dollar delimiters (`$ f(\xi) $` -> `$f(\xi)$`) so InlineMathText matches them.
-  text = text.replace(/\$\s+([^$\n]+?)\s+\$/g, (_m, inner: string) => `$${inner.trim()}$`);
+  // Unwrap markdown backticks around math tokens (e.g. `` `$f'(\xi)$` `` -> `$f'(\xi)$`)
+  // so InlineMathText does not treat them as literal inline code spans.
+  text = text.replace(/`\s*(\$\$?[^`\n]+?\$\$?|\\\([^`\n]+?\\\)|\\\[[^`\n]+?\\\])\s*`/g, "$1");
+  // Convert \(...\) and \[...\] and $$...$$ into compact inline $...$ inside capsules.
+  text = text.replace(/\\\(([\s\S]+?)\\\)/g, (_m, inner: string) => `$${inner.trim()}$`);
+  text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_m, inner: string) => `$${inner.trim()}$`);
+  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_m, inner: string) => `$${inner.trim()}$`);
+  // Tighten single-sided or double-sided spaces inside single-dollar delimiters (`$ f(\xi)$`, `$f(\xi) $`, `$ f(\xi) $`).
+  text = text.replace(/(?<!\\)\$\s*([^$\n]+?)\s*(?<!\\)\$/g, (_m, inner: string) => {
+    const trimmed = inner.trim();
+    return trimmed ? `$${trimmed}$` : "";
+  });
   // If raw LaTeX command exists without $ delimiters, wrap the math expression safely.
-  if (!text.includes("$") && /\\(?:xi|lambda|sigma|alpha|beta|gamma|delta|theta|mu|pi|det|sqrt|frac|sum|int|operatorname|bar|hat|cdot|times|le|ge|neq|to|infty)\b/.test(text)) {
+  if (!text.includes("$") && CAPSULE_BARE_LATEX_RE.test(text)) {
     text = text.replace(
-      /((?:\\?[A-Za-z0-9_^{}()[\]=+\-*/.,|]+(?:\s*(?:=|≤|≥|<|>|\+|-)\s*\\?[A-Za-z0-9_^{}()[\]=+\-*/.,|]+)*)*\\[A-Za-z]+(?:\{[^}]*\})*(?:[A-Za-z0-9_^{}()[\]=+\-*/.,|]*)*)/g,
+      /((?:\\?[A-Za-z0-9_^{}()[\]=+\-*/.,|']+(?:\s*(?:=|≤|≥|<|>|\+|-)\s*\\?[A-Za-z0-9_^{}()[\]=+\-*/.,|']+)*)*\\[A-Za-z]+(?:\{[^}]*\})*(?:[A-Za-z0-9_^{}()[\]=+\-*/.,|']*)*)/g,
       (match) => `$${match.trim()}$`,
     );
   }
   // Remove any leftover unbalanced `$` to guarantee zero raw LaTeX dollar leaks.
   if ((text.match(/(?<!\\)\$/g) ?? []).length % 2 === 1) {
-    text = text.replace(/\$/g, "");
+    text = text.replace(/(?<!\\)\$/g, "");
   }
   return text;
 }
@@ -106,7 +119,7 @@ export function FastAskThread({
             className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 text-xs"
           >
             {/* Question header + clickable warm amber anchor */}
-            <div className="space-y-1.5">
+            <div data-user-message="true" className="space-y-1.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-[var(--foreground)]">
                   <InlineMathText text={turn.question} />

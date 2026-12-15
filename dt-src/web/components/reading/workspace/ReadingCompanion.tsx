@@ -309,6 +309,20 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     sampleKind ? getRecentSampleFormulaSnip() : null,
   );
 
+  const prevMaterialTabIdRef = useRef<string | undefined>(material?.material_id);
+  useEffect(() => {
+    const nextMid = material?.material_id;
+    if (prevMaterialTabIdRef.current !== nextMid) {
+      prevMaterialTabIdRef.current = nextMid;
+      userToggledTabRef.current = false;
+      if (isExperienceChapter) {
+        setCompanionTab("chat");
+      } else if (isLegacySample) {
+        setCompanionTab("brief");
+      }
+    }
+  }, [isExperienceChapter, isLegacySample, material?.material_id]);
+
   // Land immediately on the Progressive Guide when opening a Sample Pack (or Zero-Key Brief when no model is configured).
   useEffect(() => {
     if (!material || isVideo || hasConfiguredModel !== false) return;
@@ -316,11 +330,12 @@ export const ReadingCompanion = memo(function ReadingCompanion({
       !sampleKind &&
       !selection?.quote &&
       state.messages.length === 0 &&
+      fastTurns.length === 0 &&
       !userToggledTabRef.current
     ) {
       setCompanionTab("brief");
     }
-  }, [hasConfiguredModel, isVideo, material, sampleKind, selection?.quote, state.messages.length]);
+  }, [fastTurns.length, hasConfiguredModel, isVideo, material, sampleKind, selection?.quote, state.messages.length]);
 
   useEffect(() => {
     if (!sampleKind || hasConfiguredModel !== false) return;
@@ -353,7 +368,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   }, [activeLocator]);
 
   useEffect(() => {
-    if (!sampleKind) return;
+    if (!isLegacySample) return;
     const onSampleSnip = (event: Event) => {
       const detail = (event as CustomEvent<SampleSnipDemoPayload>).detail;
       if (!detail) return;
@@ -364,7 +379,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     };
     window.addEventListener(SAMPLE_FORMULA_SNIP_EVENT, onSampleSnip);
     return () => window.removeEventListener(SAMPLE_FORMULA_SNIP_EVENT, onSampleSnip);
-  }, [hasConfiguredModel, sampleKind]);
+  }, [hasConfiguredModel, isLegacySample]);
   const [dismissedSectionKeys, setDismissedSectionKeys] = useState<Set<string>>(() => new Set());
   const [turnsOpen, setTurnsOpen] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -527,7 +542,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
 
   const handleJumpToAmberAnchor = useCallback(
     (anchor: FastAskAnchorRef) => {
-      focusAmberAnchor(anchor);
+      focusAmberAnchor(anchor, { skipReaderJump: Boolean(onJumpToLocator) });
       const firstRect = anchor.rects?.[0];
       onJumpToLocator?.(
         anchor.locator,
@@ -547,13 +562,13 @@ export const ReadingCompanion = memo(function ReadingCompanion({
       const prompt = lang === "zh" ? hook.promptZh : hook.promptEn;
       const quote = lang === "zh" ? hook.highlightQuoteZh : hook.highlightQuoteEn;
       const anchorId = createAmberAnchorId();
-      const defaultBand: [number, number, number, number] = [0.08, 0.22, 0.92, 0.34];
+      const targetRect = lang === "zh" ? hook.highlightRectZh : hook.highlightRectEn;
       const anchor: FastAskAnchorRef | null = material?.material_id
         ? {
             anchorId,
             materialId: material.material_id,
             locator: hook.locator,
-            rects: [defaultBand],
+            rects: [targetRect],
             quote,
           }
         : null;
@@ -564,9 +579,13 @@ export const ReadingCompanion = memo(function ReadingCompanion({
           source: "hook",
           createdAt: Date.now(),
         });
-        focusAmberAnchor(anchor);
+        focusAmberAnchor(anchor, { skipReaderJump: Boolean(onJumpToLocator) });
       }
-      onJumpToLocator?.(hook.locator, quote);
+      onJumpToLocator?.(
+        hook.locator,
+        quote,
+        [targetRect[0] * 1000, targetRect[1] * 1000, targetRect[2] * 1000, targetRect[3] * 1000],
+      );
       void submitFastAsk({
         question: prompt,
         contextExcerpt: quote,
@@ -690,6 +709,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   const { ref: composerBoxRef, height: composerHeight } =
     useMeasuredHeight<HTMLDivElement>();
   const lastMessage = state.messages[state.messages.length - 1];
+  const lastFastTurn = fastTurns[fastTurns.length - 1];
   const {
     containerRef: messagesContainerRef,
     endRef: messagesEndRef,
@@ -698,11 +718,11 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     scrollToBottom,
     handleScroll: handleMessagesScroll,
   } = useChatAutoScroll({
-    hasMessages: state.messages.length > 0,
-    isStreaming: state.isStreaming,
+    hasMessages: state.messages.length > 0 || fastTurns.length > 0,
+    isStreaming: state.isStreaming || isFastStreaming,
     composerHeight,
-    messageCount: state.messages.length,
-    lastMessageContent: lastMessage?.content,
+    messageCount: state.messages.length + fastTurns.length,
+    lastMessageContent: lastFastTurn ? lastFastTurn.answer : lastMessage?.content,
     lastEventCount: lastMessage?.events?.length,
   });
 
@@ -713,11 +733,11 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   // Arming the pin at the start of every turn is right on its own terms too —
   // asking a question is the clearest possible "show me the answer".
   useEffect(() => {
-    if (!state.isStreaming) return;
+    if (!state.isStreaming && !isFastStreaming) return;
     shouldAutoScrollRef.current = true;
     const container = messagesContainerRef.current;
     if (container) container.scrollTop = container.scrollHeight;
-  }, [messagesContainerRef, shouldAutoScrollRef, state.isStreaming]);
+  }, [isFastStreaming, messagesContainerRef, shouldAutoScrollRef, state.isStreaming]);
 
   const handleUpgradeFastTurn = useCallback(
     (action: FastAskUpgradeAction, turn: FastAskTurn) => {
@@ -731,6 +751,16 @@ export const ReadingCompanion = memo(function ReadingCompanion({
         locator: turn.locator,
         selection: turn.contextExcerpt ?? "",
       });
+      const snipAttachments = turn.imageBase64
+        ? [
+            {
+              type: "image" as const,
+              filename: `page-${turn.locator}-snip.png`,
+              base64: turn.imageBase64,
+              mime_type: turn.imageMimeType ?? "image/png",
+            },
+          ]
+        : undefined;
       if (action === "quiz") {
         const prompt = t("readingSpeed.fastAsk.upgradeQuizPrompt", {
           page: turn.locator,
@@ -738,7 +768,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
         });
         sendMessage(
           prompt,
-          undefined,
+          snipAttachments,
           { ...PAGE_QUIZ_CONFIG, search_scope: searchScopePayload },
           undefined,
           linkedSessionIds,
@@ -751,7 +781,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
         });
         sendMessage(
           prompt,
-          undefined,
+          snipAttachments,
           { search_scope: searchScopePayload },
           undefined,
           linkedSessionIds,
@@ -764,7 +794,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
         });
         sendMessage(
           prompt,
-          undefined,
+          snipAttachments,
           { search_scope: searchScopePayload },
           undefined,
           linkedSessionIds,

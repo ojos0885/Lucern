@@ -573,10 +573,10 @@ OPEN_EXPERIENCE_CHAPTERS: dict[str, dict[str, Any]] = {
                 "概率论体验章节 · 中心极限定理（第 2 页）\n\n"
                 "2. 严格定理与 σ / √n 的来历\n"
                 "设 X1, X2, ..., Xn 独立同分布（i.i.d.），期望为 μ，有限方差为 σ^2 > 0。"
-                "令样本均值 X̄_n = (X1 + ... + Xn) / n。独立相加使总方差为 n σ^2，除以 n 后均值方差为 σ^2 / n，"
+                "令样本均值 M_n = (X1 + ... + Xn) / n。独立相加使总方差为 n σ^2，除以 n 后均值方差为 σ^2 / n，"
                 "开方后标准误差按 σ / √n 收缩。\n\n"
                 "标准化随机变量：\n"
-                "    Z_n = (X̄_n - μ) / (σ / √n)  -->  N(0, 1)  (n -> ∞)\n"
+                "    Z_n = (M_n - μ) / (σ / √n)  -->  N(0, 1)  (n -> ∞)\n"
                 "这意味着：想让抽样误差缩小一半，样本量 n 必须扩大到原来的 4 倍。"
             ),
             (
@@ -605,8 +605,8 @@ OPEN_EXPERIENCE_CHAPTERS: dict[str, dict[str, Any]] = {
                 "Let X1, ..., Xn be i.i.d. with mean μ and finite variance σ^2 > 0. "
                 "Because independent variances add to n σ^2, dividing the sum by n gives sample-mean variance σ^2 / n, "
                 "so the standard error shrinks at σ / √n.\n\n"
-                "The standardized mean converges in distribution to the standard normal:\n"
-                "    Z_n = (X̄_n - μ) / (σ / √n)  -->  N(0, 1)  (as n -> ∞)\n"
+                "The standardized mean M_n = (X1 + ... + Xn) / n converges in distribution to the standard normal:\n"
+                "    Z_n = (M_n - μ) / (σ / √n)  -->  N(0, 1)  (as n -> ∞)\n"
                 "Halving estimation uncertainty therefore requires quadrupling the sample size."
             ),
             (

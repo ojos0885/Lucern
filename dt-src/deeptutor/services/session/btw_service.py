@@ -1579,12 +1579,14 @@ class _FastStreamSplitter:
 
     _THINK_OPEN = "<think>"
     _THINK_CLOSE = "</think>"
+    _PREREQ_LOWER = _PREREQ_MARKER.lower()
 
     def __init__(self) -> None:
         self._in_think = False
         self._think_buf = ""
         self._in_prereq = False
         self._prereq_carry = ""
+        self._emitted_visible = False
         self.prereq_raw = ""
 
     def _strip_think(self, chunk: str, *, final: bool = False) -> str:
@@ -1592,8 +1594,9 @@ class _FastStreamSplitter:
         self._think_buf = ""
         out: list[str] = []
         while text:
+            lower = text.lower()
             if self._in_think:
-                end_idx = text.find(self._THINK_CLOSE)
+                end_idx = lower.find(self._THINK_CLOSE)
                 if end_idx >= 0:
                     text = text[end_idx + len(self._THINK_CLOSE) :]
                     self._in_think = False
@@ -1602,7 +1605,7 @@ class _FastStreamSplitter:
                     keep = len(self._THINK_CLOSE) - 1
                     self._think_buf = text[-keep:] if len(text) > keep else text
                 break
-            start_idx = text.find(self._THINK_OPEN)
+            start_idx = lower.find(self._THINK_OPEN)
             if start_idx >= 0:
                 if start_idx > 0:
                     out.append(text[:start_idx])
@@ -1614,7 +1617,7 @@ class _FastStreamSplitter:
                 tail_hold = 0
                 max_check = min(len(text), len(self._THINK_OPEN) - 1)
                 for k in range(max_check, 0, -1):
-                    if self._THINK_OPEN.startswith(text[-k:]):
+                    if self._THINK_OPEN.startswith(lower[-k:]):
                         tail_hold = k
                         break
                 if tail_hold:
@@ -1627,6 +1630,17 @@ class _FastStreamSplitter:
             break
         return "".join(out)
 
+    def _emit_visible(self, text: str) -> str:
+        if not text:
+            return ""
+        if not self._emitted_visible:
+            stripped = text.lstrip(" \t\r\n")
+            if not stripped:
+                return ""
+            self._emitted_visible = True
+            return stripped
+        return text
+
     def feed(self, chunk: str) -> str:
         clean = self._strip_think(chunk, final=False)
         if not clean:
@@ -1636,22 +1650,23 @@ class _FastStreamSplitter:
             return ""
         combined = self._prereq_carry + clean
         self._prereq_carry = ""
-        marker_idx = combined.find(_PREREQ_MARKER)
+        combined_lower = combined.lower()
+        marker_idx = combined_lower.find(self._PREREQ_LOWER)
         if marker_idx >= 0:
             self._in_prereq = True
             self.prereq_raw += combined[marker_idx + len(_PREREQ_MARKER) :]
-            return combined[:marker_idx]
+            return self._emit_visible(combined[:marker_idx])
         # Hold only a trailing prefix that could still complete "[[PREREQ]]".
         tail_hold = 0
         max_check = min(len(combined), len(_PREREQ_MARKER) - 1)
         for k in range(max_check, 0, -1):
-            if _PREREQ_MARKER.startswith(combined[-k:]):
+            if self._PREREQ_LOWER.startswith(combined_lower[-k:]):
                 tail_hold = k
                 break
         if tail_hold:
             self._prereq_carry = combined[-tail_hold:]
-            return combined[:-tail_hold]
-        return combined
+            return self._emit_visible(combined[:-tail_hold])
+        return self._emit_visible(combined)
 
     def flush(self) -> str:
         tail = self._strip_think("", final=True)
@@ -1660,23 +1675,87 @@ class _FastStreamSplitter:
             return ""
         combined = self._prereq_carry + tail
         self._prereq_carry = ""
-        marker_idx = combined.find(_PREREQ_MARKER)
+        marker_idx = combined.lower().find(self._PREREQ_LOWER)
         if marker_idx >= 0:
             self._in_prereq = True
             self.prereq_raw += combined[marker_idx + len(_PREREQ_MARKER) :]
-            return combined[:marker_idx]
-        return combined
+            return self._emit_visible(combined[:marker_idx])
+        return self._emit_visible(combined)
+
+
+def _split_prereq_candidates(raw: str) -> list[str]:
+    """Split prereq items on | / ｜ / ; / ； / newline WITHOUT splitting inside math ($...$, \\(...\\))."""
+    parts: list[str] = []
+    buf: list[str] = []
+    in_dollar = False
+    in_double_dollar = False
+    in_paren_math = False
+    i = 0
+    n = len(raw)
+    while i < n:
+        ch = raw[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = raw[i + 1]
+            if not in_dollar and not in_double_dollar and nxt == "(":
+                in_paren_math = True
+                buf.append(ch)
+                buf.append(nxt)
+                i += 2
+                continue
+            if in_paren_math and nxt == ")":
+                in_paren_math = False
+                buf.append(ch)
+                buf.append(nxt)
+                i += 2
+                continue
+            buf.append(ch)
+            buf.append(nxt)
+            i += 2
+            continue
+        if not in_paren_math and ch == "$":
+            if not in_dollar and i + 1 < n and raw[i + 1] == "$":
+                in_double_dollar = not in_double_dollar
+                buf.append("$$")
+                i += 2
+                continue
+            if not in_double_dollar:
+                in_dollar = not in_dollar
+                buf.append(ch)
+                i += 1
+                continue
+        if not in_dollar and not in_double_dollar and not in_paren_math and ch in ("|", "｜", "\n", ";", "；"):
+            token = "".join(buf).strip()
+            if token:
+                parts.append(token)
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
 
 
 def _sanitize_prereq_label(raw: str) -> str:
     label = re.sub(r"^\s*(?:[-*•·]|\d+[.)、])\s*", "", str(raw or "").strip())
     label = re.sub(r"\s+", " ", label).strip(" \t\r\n.,;。；，：:")
-    # Strip outer markdown emphasis without touching math expressions.
+    # Strip outer markdown bold/backtick wrappers without touching inner math.
     if label.startswith("**") and label.endswith("**") and len(label) > 4:
         label = label[2:-2].strip()
+    label = re.sub(r"`\s*(\$[^`\n]+\$|\\\([^`\n]+\\\))\s*`", r"\1", label)
+    if label.startswith("`") and label.endswith("`") and len(label) > 2:
+        label = label[1:-1].strip()
+    # Normalize \(...\) and \[...\] inline math delimiters into $...$ for capsules.
+    label = re.sub(r"\\\((.+?)\\\)", lambda m: f"${m.group(1).strip()}$", label)
+    label = re.sub(r"\\\[(.+?)\\\]", lambda m: f"${m.group(1).strip()}$", label)
+    label = re.sub(r"\$\$(.+?)\$\$", lambda m: f"${m.group(1).strip()}$", label)
+    label = re.sub(r"(?<!\\)\$\s*([^$\n]+?)\s*(?<!\\)\$", lambda m: f"${m.group(1).strip()}$", label)
     # Prevent unbalanced $ delimiters from leaking into concept capsules.
-    if label.count("$") % 2 == 1:
-        label = label.replace("$", "")
+    unescaped_dollars = re.findall(r"(?<!\\)\$", label)
+    if len(unescaped_dollars) % 2 == 1:
+        label = re.sub(r"(?<!\\)\$", "", label)
     return label[:80].strip()
 
 
@@ -1776,7 +1855,7 @@ def _parse_prereq_concepts(
             except ValueError:
                 pass
         if not candidates:
-            candidates = re.split(r"\s*(?:\||｜|\n|；|;)\s*", cleaned_raw)
+            candidates = _split_prereq_candidates(cleaned_raw)
         for cand in candidates:
             lbl = _sanitize_prereq_label(cand)
             key = lbl.lower()
@@ -1951,6 +2030,46 @@ def _match_offline_experience_fast_reply(
         return (answer, prereqs)
 
     return None
+
+
+_DATA_URL_IMAGE_RE = re.compile(
+    r"^data:(image/(?:png|jpeg|webp));base64,(.*)$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _normalize_inline_image_base64(
+    image_base64: str | None,
+    fallback_mime: str = "image/png",
+) -> tuple[str, str] | None:
+    """Validate & normalize an optional base64 image payload into a clean ASCII base64 str.
+
+    ``deeptutor.services.llm.factory.stream`` passes ``image_data`` straight into
+    ``prepare_multimodal_messages(..., base64=image_data)``, which requires a raw
+    base64 string (NOT decoded ``bytes``) for both OpenAI data URLs and Anthropic
+    JSON source blocks.
+    """
+    raw = str(image_base64 or "").strip()
+    if not raw:
+        return None
+    mime = fallback_mime or "image/png"
+    data_url_match = _DATA_URL_IMAGE_RE.match(raw)
+    if data_url_match:
+        mime = data_url_match.group(1).lower()
+        raw = data_url_match.group(2)
+    elif "," in raw and raw.lower().startswith("data:"):
+        raw = raw.split(",", 1)[1]
+    clean_b64 = re.sub(r"\s+", "", raw)
+    if not clean_b64:
+        return None
+    try:
+        decoded = base64.b64decode(clean_b64, validate=True)
+    except Exception:
+        logger.debug("Skipping invalid image_base64 on /btw/stream", exc_info=True)
+        return None
+    if not decoded:
+        return None
+    return (clean_b64, mime)
 
 
 async def stream_btw_question(
@@ -2160,12 +2279,9 @@ async def stream_btw_question(
     if effort_override is not None:
         stream_kwargs["reasoning_effort"] = effort_override
     if image_base64:
-        try:
-            raw_b64 = image_base64.split(",", 1)[1] if "," in image_base64 else image_base64
-            stream_kwargs["image_data"] = base64.b64decode(raw_b64, validate=False)
-            stream_kwargs["image_mime_type"] = image_mime_type
-        except Exception:
-            logger.debug("Skipping invalid image_base64 on /btw/stream", exc_info=True)
+        normalized_img = _normalize_inline_image_base64(image_base64, image_mime_type)
+        if normalized_img is not None:
+            stream_kwargs["image_data"], stream_kwargs["image_mime_type"] = normalized_img
 
     splitter = _FastStreamSplitter()
     answer_parts: list[str] = []
@@ -2253,14 +2369,22 @@ async def stream_btw_question(
         elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
         if offline_hit is not None:
             offline_answer, offline_prereqs = offline_hit
-            yield {"event": "delta", "data": {"text": offline_answer}}
+            safe_answer, spoiler_guarded, spoiler_notice = _apply_spoiler_firewall(
+                offline_answer,
+                question=clean_question,
+                language=language,
+                page_num=page_num,
+                guard_ctx=guard_ctx,
+                guidance_mode=guidance_mode,
+            )
+            yield {"event": "delta", "data": {"text": safe_answer}}
             yield {
                 "event": "done",
                 "data": {
-                    "answer": offline_answer,
+                    "answer": safe_answer,
                     "prereq_concepts": offline_prereqs,
-                    "spoiler_guarded": False,
-                    "spoiler_notice": "",
+                    "spoiler_guarded": spoiler_guarded,
+                    "spoiler_notice": spoiler_notice,
                     "status": "ok",
                     "copyable_prompt": "",
                     "latency_ms": elapsed_ms,

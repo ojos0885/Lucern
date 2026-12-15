@@ -42,6 +42,7 @@ import { READER_ASK_EVENT } from "./reading-actions-context";
 import { READER_CLEAR_FLASH_EVENT } from "@/lib/reading-reader-action";
 import {
   detectSampleMaterialKind,
+  isExperienceChapterKind,
   publishSampleFormulaSnip,
 } from "./workspace/sample-material-helpers";
 import { Button } from "@/shared/ui/Button";
@@ -196,7 +197,8 @@ export function PdfSnipActions({
   const handleQuickFollowUp = (prompt: string) => {
     if (!capture) return;
     const base64 = extractBase64FromDataUrl(capture.dataUrl);
-    if (detectSampleMaterialKind(undefined, materialTitle)) {
+    const detectedSample = detectSampleMaterialKind(undefined, materialTitle);
+    if (detectedSample && !isExperienceChapterKind(detectedSample)) {
       publishSampleFormulaSnip({
         locator: capture.locator,
         imageDataUrl: capture.dataUrl,
@@ -234,7 +236,8 @@ export function PdfSnipActions({
   const handleAskCompanion = () => {
     if (!capture) return;
     const base64 = extractBase64FromDataUrl(capture.dataUrl);
-    if (detectSampleMaterialKind(undefined, materialTitle)) {
+    const detectedSample = detectSampleMaterialKind(undefined, materialTitle);
+    if (detectedSample && !isExperienceChapterKind(detectedSample)) {
       publishSampleFormulaSnip({
         locator: capture.locator,
         imageDataUrl: capture.dataUrl,

@@ -19,6 +19,8 @@ export interface ExperienceQuickHook {
   locator: number;
   highlightQuoteZh: string;
   highlightQuoteEn: string;
+  highlightRectZh: [number, number, number, number];
+  highlightRectEn: [number, number, number, number];
   fallbackAnswerZh: string;
   fallbackAnswerEn: string;
   prereqsZh: Array<{ id: string; label: string; question: string }>;
@@ -70,6 +72,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 2,
       highlightQuoteZh: "在闭区间 [a, b] 上连续，在开区间 (a, b) 内可导",
       highlightQuoteEn: "continuous on the closed interval [a, b] and differentiable on the open interval (a, b)",
+      highlightRectZh: [0.09, 0.162, 0.91, 0.232],
+      highlightRectEn: [0.09, 0.191, 0.91, 0.261],
       fallbackAnswerZh:
         "闭区间 $[a,b]$ 连续是为了锁死两端、避免端点跳变，保证最值与割线斜率成立；开区间 $(a,b)$ 可导则确保内部处处有平滑切线，至于端点是否可导不影响内部中值点 $\\xi$ [p.2]。直观理解：平均车速 120 km/h 且一路不断线不折角，途中必有一瞬瞬时车速正好 120。",
       fallbackAnswerEn:
@@ -93,6 +97,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 2,
       highlightQuoteZh: "构造辅助函数 g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)",
       highlightQuoteEn: "auxiliary function g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)",
+      highlightRectZh: [0.09, 0.387, 0.91, 0.502],
+      highlightRectEn: [0.09, 0.393, 0.91, 0.463],
       fallbackAnswerZh:
         "辅助函数 $g(x)=f(x)-f(a)-\\frac{f(b)-f(a)}{b-a}(x-a)$ 就是把原曲线减去两端割线，得到每个点到割线的「竖直高度差」[p.2]。两端高度差自然为 $0$，立刻套用罗尔定理，在高度差极值点处 $g'(\\xi)=0$，切线恰好平行割线。",
       fallbackAnswerEn:
@@ -116,6 +122,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 3,
       highlightQuoteZh: "f(x) = |x| 在 x = 0 处存在尖点",
       highlightQuoteEn: "f(x) = |x| has a sharp cusp at x = 0",
+      highlightRectZh: [0.09, 0.162, 0.91, 0.255],
+      highlightRectEn: [0.09, 0.191, 0.91, 0.261],
       fallbackAnswerZh:
         "最经典反例是 $f(x)=|x|$ 在 $[-1,1]$ 上：端点连线斜率为 $0$，但它在 $x=0$ 处有尖点不可导，其余位置导数不是 $-1$ 就是 $+1$，找不到任何 $f'(\\xi)=0$ [p.3]。直观上，尖角让斜率瞬间跳变，直接跨过了平均斜率。",
       fallbackAnswerEn:
@@ -141,6 +149,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 1,
       highlightQuoteZh: "唯独特征向量留在原本的直线上，只发生纯粹伸缩",
       highlightQuoteEn: "eigenvectors stay on their span and only stretch or flip",
+      highlightRectZh: [0.09, 0.162, 0.91, 0.232],
+      highlightRectEn: [0.09, 0.191, 0.91, 0.261],
       fallbackAnswerZh:
         "矩阵 $A$ 作用在大多数向量上会同时旋转和拉伸，唯有落在变换「主轴」上的非零特征向量 $v$ 满足 $Av=\\lambda v$，变换后仍留在原直线，只按 $\\lambda$ 缩放或反向 [p.1]。换用这些不变轴当坐标系，复杂矩阵立刻变成各轴独立放缩的对角阵。",
       fallbackAnswerEn:
@@ -164,6 +174,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 2,
       highlightQuoteZh: "特征方程 det(A - λI) = 0",
       highlightQuoteEn: "characteristic equation det(A - λI) = 0",
+      highlightRectZh: [0.09, 0.162, 0.91, 0.255],
+      highlightRectEn: [0.09, 0.191, 0.91, 0.261],
       fallbackAnswerZh:
         "把 $Av=\\lambda v$ 写成 $(A-\\lambda I)v=0$ 后，我们在找能把非零向量 $v$ 压成零的 $\\lambda$ [p.2]。只有当矩阵 $A-\\lambda I$ 不可逆、把空间体积压扁为 $0$ 时才存在非零解，而体积缩放倍率正是行列式，所以必然要求 $\\det(A-\\lambda I)=0$。",
       fallbackAnswerEn:
@@ -187,6 +199,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 3,
       highlightQuoteZh: "剪切矩阵无法凑齐 n 个线性无关的特征向量",
       highlightQuoteEn: "shear matrix lacks a full basis of linearly independent eigenvectors",
+      highlightRectZh: [0.09, 0.246, 0.91, 0.339],
+      highlightRectEn: [0.09, 0.252, 0.91, 0.345],
       fallbackAnswerZh:
         "典型反例是二维剪切矩阵 $A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$：二重特征值 $\\lambda=1$ 只对应一维特征向量 $e_1=(1,0)^T$，凑不齐 $2$ 个线性无关的特征向量来拼出可逆阵 $P$ [p.3]。直观上，剪切斜推无法拆解成两条纯拉伸主轴。",
       fallbackAnswerEn:
@@ -212,6 +226,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 1,
       highlightQuoteZh: "大量独立样本的均值直方图都会神奇地收敛到正态钟形曲线",
       highlightQuoteEn: "the histogram of their sample means converges to a bell curve",
+      highlightRectZh: [0.09, 0.246, 0.91, 0.294],
+      highlightRectEn: [0.09, 0.275, 0.91, 0.323],
       fallbackAnswerZh:
         "即使单个样本完全平坦（掷骰子）或严重偏态，把 $n$ 个独立抽样求平均时，偏大与偏小的涨落有海量组合互相抵消；而要凑出极端高/低的均值，必须几乎所有样本同向偏离，概率微乎其微 [p.1]。钟形曲线本质是「独立随机波动组合抵消」的必然统计形态。",
       fallbackAnswerEn:
@@ -235,6 +251,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 2,
       highlightQuoteZh: "标准误差按 σ / √n 收缩",
       highlightQuoteEn: "standard error shrinks at σ / √n",
+      highlightRectZh: [0.09, 0.162, 0.91, 0.277],
+      highlightRectEn: [0.09, 0.191, 0.91, 0.261],
       fallbackAnswerZh:
         "$n$ 个独立变量相加，方差线性叠加为 $n\\sigma^2$；求均值要除以 $n$，方差随之除以 $n^2$ 变成 $\\frac{\\sigma^2}{n}$ [p.2]。再开方得到标准误差 $\\frac{\\sigma}{\\sqrt{n}}$。直观结论：想把抽样误差砍半，样本量必须翻 $4$ 倍。",
       fallbackAnswerEn:
@@ -258,6 +276,8 @@ export const EXPERIENCE_CHAPTER_HOOKS: Record<
       locator: 3,
       highlightQuoteZh: "柯西分布具有无穷方差",
       highlightQuoteEn: "Cauchy distribution has infinite variance",
+      highlightRectZh: [0.09, 0.246, 0.91, 0.294],
+      highlightRectEn: [0.09, 0.252, 0.91, 0.323],
       fallbackAnswerZh:
         "两大失效场景：一是厚尾无穷方差（如柯西分布），单次极端离群值就能掀翻整批平均；二是样本强相关，误差同向波动无法抵消 [p.3]。只有当「没有单个极端点能垄断总和」时，平均才会磨出正态钟形。",
       fallbackAnswerEn:

@@ -34,6 +34,8 @@ export interface FastAskTurn {
   errorMessage?: string;
   selfRating: FastAskSelfRating;
   anchor?: FastAskAnchorRef | null;
+  imageBase64?: string;
+  imageMimeType?: "image/png" | "image/jpeg" | "image/webp";
   imagePreviewDataUrl?: string;
 }
 
@@ -194,10 +196,18 @@ export async function streamFastAsk(
   };
   if (ws) headers["X-Workspace-Id"] = ws;
 
+  const boundedPayload: FastAskStreamPayload = {
+    ...payload,
+    question: payload.question.trim().slice(0, 1000),
+    context_excerpt: payload.context_excerpt
+      ? payload.context_excerpt.trim().slice(0, 3000)
+      : payload.context_excerpt,
+  };
+
   const response = await apiFetch(apiUrl("/api/chat/btw/stream"), {
     method: "POST",
     headers,
-    body: JSON.stringify(payload),
+    body: JSON.stringify(boundedPayload),
     signal: callbacks.signal,
     skipAuthRedirect: true,
   });
@@ -243,14 +253,25 @@ export async function streamFastAsk(
         }
       }
     }
+    buffer += decoder.decode(new Uint8Array(), { stream: false });
     if (buffer.trim()) {
       const parsed = parseSseFrame(buffer);
-      if (parsed && parsed.event === "done") {
-        receivedDone = true;
-        callbacks.onDone?.(parsed.data as FastAskStreamDone);
-      } else if (parsed && parsed.event === "delta") {
+      if (parsed) {
         const data = parsed.data as Record<string, unknown>;
-        if (typeof data.text === "string" && data.text) callbacks.onDelta?.(data.text);
+        if (parsed.event === "meta") {
+          callbacks.onMeta?.(data as unknown as FastAskStreamMeta);
+        } else if (parsed.event === "done") {
+          receivedDone = true;
+          callbacks.onDone?.(data as unknown as FastAskStreamDone);
+        } else if (parsed.event === "delta") {
+          if (typeof data.text === "string" && data.text) callbacks.onDelta?.(data.text);
+        } else if (parsed.event === "error") {
+          receivedDone = true;
+          callbacks.onError?.(
+            typeof data.message === "string" ? data.message : "Stream error",
+            typeof data.copyable_prompt === "string" ? data.copyable_prompt : undefined,
+          );
+        }
       }
     }
     if (!receivedDone && !callbacks.signal?.aborted) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   getServerReadingAskGear,
   readLocalSelfRatings,
@@ -106,14 +106,17 @@ export function useReadingFastAsk({
     isStreaming: false,
   }));
 
-  const turns =
-    scopedState.materialId === currentMaterialId ? scopedState.turns : [];
+  const turns = useMemo(
+    () => (scopedState.materialId === currentMaterialId ? scopedState.turns : []),
+    [currentMaterialId, scopedState.materialId, scopedState.turns],
+  );
   const isStreaming =
     scopedState.materialId === currentMaterialId ? scopedState.isStreaming : false;
 
   const abortRef = useRef<AbortController | null>(null);
   const requestSeqRef = useRef(0);
   const activeMaterialRef = useRef<string>(currentMaterialId);
+  const turnsRef = useRef<FastAskTurn[]>(turns);
 
   const cancelFastAsk = useCallback(() => {
     requestSeqRef.current += 1;
@@ -145,7 +148,11 @@ export function useReadingFastAsk({
     [cancelFastAsk, gear, writeGear],
   );
 
-  // Sync external AbortController when materialId or gear changes (zero setState inside effect).
+  useEffect(() => {
+    turnsRef.current = turns;
+  }, [turns]);
+
+  // Sync external AbortController when materialId changes (zero setState inside effect).
   useEffect(() => {
     const prevMid = activeMaterialRef.current;
     activeMaterialRef.current = currentMaterialId;
@@ -176,7 +183,8 @@ export function useReadingFastAsk({
         abortRef.current = null;
       }
       const seq = ++requestSeqRef.current;
-      const targetMaterialId = activeMaterialRef.current;
+      const targetMaterialId = currentMaterialId;
+      activeMaterialRef.current = targetMaterialId;
       const controller = new AbortController();
       abortRef.current = controller;
 
@@ -195,13 +203,23 @@ export function useReadingFastAsk({
         status: "streaming",
         selfRating: persistedRatings[turnId] ?? null,
         anchor: opts.anchor ?? null,
+        imageBase64: opts.imageBase64,
+        imageMimeType: opts.imageMimeType,
         imagePreviewDataUrl: opts.imagePreviewDataUrl,
       };
 
       setScopedState((prev) => {
         const baseTurns =
           prev.materialId === targetMaterialId
-            ? prev.turns.map((item) => (item.streaming ? { ...item, streaming: false } : item))
+            ? prev.turns.map((item) =>
+                item.streaming
+                  ? {
+                      ...item,
+                      streaming: false,
+                      status: item.answer ? ("ok" as const) : ("error" as const),
+                    }
+                  : item,
+              )
             : [];
         return {
           materialId: targetMaterialId,
@@ -336,26 +354,26 @@ export function useReadingFastAsk({
         );
       }
     },
-    [fallbackErrorText, language, parentSessionId, sampleKind],
+    [currentMaterialId, fallbackErrorText, language, parentSessionId, sampleKind],
   );
 
   const rateTurn = useCallback(
     (turnId: string, rating: FastAskSelfRating) => {
       const targetMid = activeMaterialRef.current;
-      let resolvedNext: FastAskSelfRating = rating;
+      const existingTurn = turnsRef.current.find((item) => item.id === turnId);
+      const nextRating: FastAskSelfRating =
+        existingTurn && existingTurn.selfRating === rating ? null : rating;
       setScopedState((prev) => {
         if (prev.materialId !== targetMid) return prev;
         return {
           ...prev,
-          turns: prev.turns.map((item) => {
-            if (item.id !== turnId) return item;
-            resolvedNext = item.selfRating === rating ? null : rating;
-            return { ...item, selfRating: resolvedNext };
-          }),
+          turns: prev.turns.map((item) =>
+            item.id === turnId ? { ...item, selfRating: nextRating } : item,
+          ),
         };
       });
       if (targetMid) {
-        writeLocalSelfRating(targetMid, turnId, resolvedNext);
+        writeLocalSelfRating(targetMid, turnId, nextRating);
       }
     },
     [],
