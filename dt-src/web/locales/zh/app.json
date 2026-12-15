@@ -13632,7 +13632,7 @@
   "v130Formula.heroRegionAria": "交互公式与符号高亮区",
   "v130Formula.jumpedToPage": "已跳转至第 {{page}} 页",
   "v130Formula.jumpPageBadge": "跳至 p.{{page}}",
-  "v130Formula.llmEnrichedBadge": "SymPy 验真 + AI · {{ms}} ms",
+  "v130Formula.llmEnrichedBadge": "SymPy + AI · {{ms}} ms",
   "v130Formula.loadingLabel": "正在运行 SymPy 验算与公式解剖…",
   "v130Formula.manualEntryHint": "未能自动识别出选区内的 LaTeX，请粘贴或输入公式直接运行 SymPy 解剖。",
   "v130Formula.manualInputPlaceholder": "例如：\\nabla f = \\lambda \\nabla g",

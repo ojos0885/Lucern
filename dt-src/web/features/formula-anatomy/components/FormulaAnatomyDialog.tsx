@@ -56,15 +56,18 @@ const PLAYBACK_SPEEDS = [0.75, 1, 1.5] as const;
 type PlaybackSpeed = (typeof PLAYBACK_SPEEDS)[number];
 const BASE_STEP_INTERVAL_MS = 2800;
 
-function resolveHighlightPalette(): FormulaHighlightPalette {
-  if (typeof document !== "undefined") {
-    const root = document.documentElement;
-    const isDark =
-      root.classList.contains("dark") ||
-      root.getAttribute("data-theme") === "dark";
-    if (isDark) {
-      return { border: "#e08b4f", bg: "#3a2515", ink: "#ffd5b0" };
-    }
+function isDocumentDark(): boolean {
+  if (typeof document === "undefined") return false;
+  const root = document.documentElement;
+  return (
+    root.classList.contains("dark") ||
+    root.getAttribute("data-theme") === "dark"
+  );
+}
+
+function resolveHighlightPalette(isDark: boolean): FormulaHighlightPalette {
+  if (isDark) {
+    return { border: "#e08b4f", bg: "#3a2515", ink: "#ffd5b0" };
   }
   return { border: "#a84b18", bg: "#fce7d2", ink: "#7c320d" };
 }
@@ -72,13 +75,14 @@ function resolveHighlightPalette(): FormulaHighlightPalette {
 function renderHeroFormulaHtml(
   normalizedLatex: string,
   activeSymbol: FormulaSymbolItem | null,
+  isDark: boolean,
 ): { html: string; highlightedLatex: string; highlightApplied: boolean } {
   const cleanBase = normalizeChemLatexInMath(normalizeExtendedLatex(normalizedLatex));
   if (!cleanBase) {
     return { html: "", highlightedLatex: "", highlightApplied: false };
   }
   if (activeSymbol && activeSymbol.match_spans.length > 0) {
-    const palette = resolveHighlightPalette();
+    const palette = resolveHighlightPalette(isDark);
     const candidate = buildHighlightedHeroLatex(
       normalizedLatex,
       activeSymbol.match_spans,
@@ -213,9 +217,24 @@ export function FormulaAnatomyDialog({
       : Boolean(request?.explicitPureMath);
   const bypassSeq = bypassState.forReq === request ? bypassState.seq : 0;
 
+  const [isDarkTheme, setIsDarkTheme] = useState<boolean>(() => isDocumentDark());
+  useEffect(() => {
+    if (!open || typeof document === "undefined") return;
+    const syncTheme = () => setIsDarkTheme(isDocumentDark());
+    syncTheme();
+    if (typeof MutationObserver === "undefined") return;
+    const obs = new MutationObserver(syncTheme);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    });
+    return () => obs.disconnect();
+  }, [open]);
+
+  const workspaceId = activeWorkspaceId() || "";
   const queryKey =
     open && activeLatex
-      ? `${locale}::${pureMathOverride ? "1" : "0"}::${request?.materialId || ""}::${request?.currentPage || 0}::${request?.materialKind || "general"}::${bypassSeq}::${activeLatex}`
+      ? `${locale}::${pureMathOverride ? "1" : "0"}::${workspaceId}::${request?.materialId || ""}::${request?.currentPage || 0}::${request?.materialKind || "general"}::${bypassSeq}::${activeLatex}`
       : "";
 
   // Synchronous < 5ms local cache hydration during render so reopening a cached card
@@ -227,6 +246,8 @@ export function FormulaAnatomyDialog({
       locale,
       explicitPureMath: pureMathOverride,
       materialId: request?.materialId,
+      currentPage: request?.currentPage,
+      workspaceId: workspaceId || undefined,
     });
     if (!hit) return null;
     return { key: queryKey, response: hit.response, elapsedMs: hit.elapsedMs };
@@ -238,6 +259,8 @@ export function FormulaAnatomyDialog({
     locale,
     pureMathOverride,
     request?.materialId,
+    request?.currentPage,
+    workspaceId,
   ]);
 
   const [fetchedState, setFetchedState] = useState<{
@@ -371,9 +394,9 @@ export function FormulaAnatomyDialog({
         material_kind: reqMaterialKind,
         explicit_pure_math: pureMathOverride,
         bypass_cache: reqBypass,
-        workspace_id: activeWorkspaceId() || null,
+        workspace_id: workspaceId || null,
       },
-      activeWorkspaceId(),
+      workspaceId || undefined,
       controller.signal,
     )
       .then((res) => {
@@ -387,6 +410,8 @@ export function FormulaAnatomyDialog({
         writeCachedFormulaAnatomy(res, {
           explicitPureMath: pureMathOverride,
           materialId: reqMaterialId || undefined,
+          currentPage: reqPage || undefined,
+          workspaceId: workspaceId || undefined,
         });
         setFetchedState({ key: queryKey, response: res, elapsedMs: elapsed });
       })
@@ -413,6 +438,7 @@ export function FormulaAnatomyDialog({
     bypassSeq,
     locale,
     pureMathOverride,
+    workspaceId,
     request?.context,
     request?.materialId,
     request?.currentPage,
@@ -443,9 +469,9 @@ export function FormulaAnatomyDialog({
   const heroRender = useMemo(
     () =>
       data
-        ? renderHeroFormulaHtml(data.normalized_latex, activeSymbol)
+        ? renderHeroFormulaHtml(data.normalized_latex, activeSymbol, isDarkTheme)
         : { html: "", highlightedLatex: "", highlightApplied: false },
-    [data, activeSymbol],
+    [data, activeSymbol, isDarkTheme],
   );
 
   const isStepMasked = useCallback(

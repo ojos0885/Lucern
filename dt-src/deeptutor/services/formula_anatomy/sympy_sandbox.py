@@ -154,6 +154,7 @@ _SI_DIM_VECTORS: dict[str, tuple[int, int, int, int, int]] = {
 }
 
 _DIM_NAMES = ("M", "L", "T", "I", "Θ")
+_DIM_MISMATCH: tuple[int, int, int, int, int] = (999, 999, 999, 999, 999)
 
 
 def _format_dim_vector(vec: tuple[int, int, int, int, int]) -> str:
@@ -179,17 +180,19 @@ def _infer_ast_dim(node: ast.AST) -> tuple[int, int, int, int, int] | None:
     if isinstance(node, ast.BinOp):
         left = _infer_ast_dim(node.left)
         right = _infer_ast_dim(node.right)
+        if left == _DIM_MISMATCH or right == _DIM_MISMATCH:
+            return _DIM_MISMATCH
         if left is None or right is None:
             return None
         if isinstance(node.op, (ast.Add, ast.Sub)):
-            return left if left == right else None
+            return left if left == right else _DIM_MISMATCH
         if isinstance(node.op, ast.Mult):
             return tuple(a + b for a, b in zip(left, right))  # type: ignore[return-value]
         if isinstance(node.op, ast.Div):
             return tuple(a - b for a, b in zip(left, right))  # type: ignore[return-value]
         if isinstance(node.op, ast.Pow):
             if right != (0, 0, 0, 0, 0):
-                return None
+                return _DIM_MISMATCH
             if isinstance(node.right, ast.Constant) and isinstance(node.right.value, int):
                 n = int(node.right.value)
                 return tuple(a * n for a in left)  # type: ignore[return-value]
@@ -213,19 +216,50 @@ def _check_si_dimensional_consistency(
     rhs_names = {n.id for n in ast.walk(rt) if isinstance(n, ast.Name)}
     all_names = lhs_names | rhs_names
 
-    # Special case: transfer function H(j*omega) = 1 / (1 + j*omega*R*C) => denominator has dimensionless omega*R*C
+    # Special case: transfer function H(j*omega) = ... => RHS must be dimensionally consistent & dimensionless
     if lhs_py == "H_resp":
         dim_r = _infer_ast_dim(rt)
+        if dim_r == _DIM_MISMATCH:
+            return SympyCheckDetail(
+                kind="dimensional",
+                passed=False,
+                label="量纲一致性检验" if locale == "zh" else "Dimensional Consistency",
+                detail=(
+                    "量纲不匹配：传递函数右端存在不同量纲的项直接相加减（请检查是否遗漏时间常数或电容/电感项）。"
+                    if locale == "zh"
+                    else "Dimensional mismatch: transfer function RHS adds/subtracts terms with incompatible SI dimensions."
+                ),
+            )
         if dim_r == (0, 0, 0, 0, 0):
+            if {"omega", "R", "C"}.issubset(rhs_names):
+                detail = (
+                    "ω·R·C 量纲为 T⁻¹·Ω·F = 1（无量纲），传递函数量纲完全一致。"
+                    if locale == "zh"
+                    else "ω·R·C has dimension T⁻¹·Ω·F = 1 (dimensionless); transfer function is dimensionally consistent."
+                )
+            elif {"omega", "L", "R"}.issubset(rhs_names):
+                detail = (
+                    "ω·L/R 量纲为 T⁻¹·H/Ω = 1（无量纲），传递函数量纲完全一致。"
+                    if locale == "zh"
+                    else "ω·L/R has dimension T⁻¹·H/Ω = 1 (dimensionless); transfer function is dimensionally consistent."
+                )
+            elif {"omega", "tau"}.issubset(rhs_names):
+                detail = (
+                    "ω·τ 量纲为 T⁻¹·T = 1（无量纲），传递函数量纲完全一致。"
+                    if locale == "zh"
+                    else "ω·τ has dimension T⁻¹·T = 1 (dimensionless); transfer function is dimensionally consistent."
+                )
+            else:
+                detail = (
+                    "传递函数右端各项均为无量纲，SI 量纲完全一致。"
+                    if locale == "zh"
+                    else "All terms on the transfer function RHS are dimensionless; SI dimensions are consistent."
+                )
             return SympyCheckDetail(
                 kind="dimensional",
                 passed=True,
                 label="量纲一致性检验" if locale == "zh" else "Dimensional Consistency",
-                detail=(
-                    "ω·R·C 量纲为 T⁻¹·Ω·F = 1（无量纲），传递函数量纲完全一致。"
-                    if locale == "zh"
-                    else "ω·R·C has dimension T⁻¹·Ω·F = 1 (dimensionless); transfer function is dimensionally consistent."
-                ),
+                detail=detail,
             )
         return None
 
@@ -246,6 +280,17 @@ def _check_si_dimensional_consistency(
 
     dim_l = _infer_ast_dim(lt)
     dim_r = _infer_ast_dim(rt)
+    if dim_l == _DIM_MISMATCH or dim_r == _DIM_MISMATCH:
+        return SympyCheckDetail(
+            kind="dimensional",
+            passed=False,
+            label="量纲一致性检验" if locale == "zh" else "Dimensional Consistency",
+            detail=(
+                "量纲不匹配：公式同侧存在不同 SI 量纲的项直接相加减（或有量纲指数）。"
+                if locale == "zh"
+                else "Dimensional mismatch: terms with incompatible SI dimensions are added/subtracted (or raised to a dimensional exponent)."
+            ),
+        )
     if dim_l is None or dim_r is None:
         return None
     if dim_l == (0, 0, 0, 0, 0) and dim_r == (0, 0, 0, 0, 0):
@@ -514,14 +559,25 @@ def _read_balanced_delim(text: str, pos: int, open_ch: str, close_ch: str) -> tu
 
 
 def _expand_derivative_operators(s: str) -> str:
-    """Expand `\\frac{d}{dx}(...)`, `\\frac{d}{dx}[...]`, or leading `\\frac{d}{dx} expr` into `diff((expr), x)`."""
+    """Expand `\\frac{d}{dx}(...)`, `\\frac{d^n}{dx^n}(...)`, `[...]`, or leading `\\frac{d}{dx} expr` into `diff((expr), x[, n])`."""
     out = s
-    deriv_re = re.compile(r"\\(?:d|t)?frac\s*\{\s*d\s*\}\s*\{\s*d\s*([A-Za-z])\s*\}")
+    deriv_re = re.compile(
+        r"\\(?:d|t)?frac\s*\{\s*d(?:\s*\^\s*(?:\{\s*(\d+)\s*\}|(\d+)))?\s*\}\s*\{\s*d\s*([A-Za-z])(?:\s*\^\s*(?:\{\s*(\d+)\s*\}|(\d+)))?\s*\}"
+    )
     for _ in range(8):
         m = deriv_re.search(out)
         if not m:
             break
-        var = m.group(1)
+        order_num = m.group(1) or m.group(2)
+        order_den = m.group(4) or m.group(5)
+        if order_num and order_den and order_num != order_den:
+            break
+        if (order_num and not order_den) or (order_den and not order_num):
+            break
+        order = int(order_num) if order_num else 1
+        if not (1 <= order <= 6):
+            break
+        var = m.group(3)
         pos = m.end()
         while pos < len(out) and out[pos].isspace():
             pos += 1
@@ -544,7 +600,8 @@ def _expand_derivative_operators(s: str) -> str:
             end_p = len(out)
         if not body or not body.strip():
             break
-        out = out[: m.start()] + f" diff(({body}), {var}) " + out[end_p:]
+        call = f"diff(({body}), {var})" if order == 1 else f"diff(({body}), {var}, {order})"
+        out = out[: m.start()] + f" {call} " + out[end_p:]
     return out
 
 
@@ -664,15 +721,24 @@ def latex_side_to_python(segment: str) -> str:
     # Re-attach subscripts separated by Greek/token padding (e.g. `\varepsilon_0` -> `varepsilon_0`)
     s = re.sub(r"\b([A-Za-z]+)\s+(_(?:\{[A-Za-z0-9]+\}|[A-Za-z0-9]+))", r"\1\2", s)
 
-    # Convert e^{...} -> exp(...) (including after coefficients like `2e^x` or `2e^0`)
+    # Convert e^{...} or unbraced e^-x / e^x -> exp(...) (including after coefficients like `2e^x` or `2e^0`)
     for _ in range(8):
         m = re.search(r"(?<![A-Za-z_])e\s*\^\s*", s)
         if not m:
             break
-        arg = _read_braced(s, m.end())
-        if arg is None:
-            break
-        body, end_p = arg
+        pos = m.end()
+        if pos < len(s) and s[pos] in ("+", "-") and pos + 1 < len(s) and s[pos + 1] != "{":
+            sign = s[pos]
+            arg = _read_braced(s, pos + 1)
+            if arg is None:
+                break
+            body_inner, end_p = arg
+            body = f"{sign}{body_inner}"
+        else:
+            arg = _read_braced(s, pos)
+            if arg is None:
+                break
+            body, end_p = arg
         prefix = "*" if (m.start() > 0 and s[m.start() - 1].isdigit()) else ""
         s = s[: m.start()] + f"{prefix}exp({body})" + s[end_p:]
 
@@ -860,22 +926,34 @@ def pretty_symbol_latex(sym):
 
 def pretty_symbol_text(sym):
     name = str(sym)
-    if name == "lam":
-        return "λ"
-    if name == "Lam":
-        return "Λ"
-    if name == "omega":
-        return "ω"
-    if name == "sigma":
-        return "σ"
-    if name == "mu":
-        return "μ"
-    if name == "theta":
-        return "θ"
-    if name == "rho":
-        return "ρ"
-    if name in ("varepsilon", "epsilon"):
-        return "ε"
+    greek_map = {
+        "lam": "λ",
+        "Lam": "Λ",
+        "omega": "ω",
+        "Omega": "Ω",
+        "sigma": "σ",
+        "Sigma": "Σ",
+        "mu": "μ",
+        "theta": "θ",
+        "Theta": "Θ",
+        "rho": "ρ",
+        "tau": "τ",
+        "alpha": "α",
+        "beta": "β",
+        "gamma": "γ",
+        "Gamma": "Γ",
+        "delta": "δ",
+        "Delta": "Δ",
+        "phi": "φ",
+        "Phi": "Φ",
+        "psi": "ψ",
+        "Psi": "Ψ",
+        "pi": "π",
+        "varepsilon": "ε",
+        "epsilon": "ε",
+    }
+    if name in greek_map:
+        return greek_map[name]
     if name.startswith("varepsilon_"):
         return "ε_" + name[len("varepsilon_"):]
     if name == "H_resp":
@@ -929,14 +1007,28 @@ try:
         out["parsed_symbols"] = syms
         diff_expr = sympy.simplify(sympy.trigsimp(l_sym - r_sym))
         out["simplified_latex"] = sympy.latex(sympy.simplify(r_sym), symbol_names=sym_names)
+        has_calculus_op = any(op in lhs_str or op in rhs_str for op in ("diff(", "integrate("))
+        all_syms = l_sym.free_symbols | r_sym.free_symbols
+        is_lhs_def = (
+            isinstance(l_sym, sympy.Symbol)
+            and l_sym not in r_sym.free_symbols
+            and "diff(" not in lhs_str
+            and "integrate(" not in lhs_str
+        )
         if diff_expr == 0 or diff_expr.is_zero is True:
             out["identity_verified"] = True
             out["ok"] = True
-        elif not diff_expr.free_symbols and diff_expr.is_zero is False:
-            # LHS - RHS simplified to a nonzero constant (e.g. sin^2(x)+cos^2(x) = 2 or 1+1 = 3)
+        elif (
+            (not diff_expr.free_symbols and diff_expr.is_zero is False)
+            or (diff_expr.is_positive is True)
+            or (diff_expr.is_negative is True)
+            or (has_calculus_op and not is_lhs_def)
+        ):
+            # Proven impossible over R (e.g. x^2 = -1, x^2+y^2 = -1, sin^2+cos^2 = 2)
+            # or a non-definition calculus identity claim (diff/integrate) whose LHS - RHS != 0.
             out["identity_contradicted"] = True
             out["ok"] = True
-        elif isinstance(l_sym, sympy.Symbol) and l_sym not in r_sym.free_symbols:
+        elif is_lhs_def:
             out["is_definition"] = True
             out["ok"] = True
         elif not l_sym.free_symbols and not r_sym.free_symbols:
@@ -944,11 +1036,12 @@ try:
             out["identity_contradicted"] = True
             out["ok"] = True
         else:
-            # Multi-point numerical check when both sides share all symbols:
-            # require 3 independent non-integer probe tuples so conditional equations
-            # like x^2 = 2x (which happens to match at x = 2) are NEVER misclassified as identities!
-            if l_sym.free_symbols and l_sym.free_symbols == r_sym.free_symbols:
-                ordered_syms = sorted(l_sym.free_symbols, key=str)
+            # Multi-point numerical check when both sides share all symbols OR the equation
+            # involves a single variable (e.g. sin(x) = 2, x^2 = 2x, 2x+1 = 0):
+            # require 3 independent non-integer probe tuples so conditional/impossible
+            # equations are NEVER misclassified as identities!
+            if all_syms and (l_sym.free_symbols == r_sym.free_symbols or len(all_syms) == 1):
+                ordered_syms = sorted(all_syms, key=str)
                 probe_bases = (
                     sympy.Rational(7, 11),
                     sympy.Rational(17, 13),

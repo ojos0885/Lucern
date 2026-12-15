@@ -615,3 +615,100 @@ def test_extract_json_handles_trailing_commas_literal_newlines_and_plain_title()
     assert repaired["quadrant2_content"] == "面积比例"
     assert len(repaired["symbols"]) == 1
     assert len(repaired["derivation_steps"]) == 1
+
+
+def test_sympy_flags_false_calculus_impossible_equations_and_broken_transfer_dims():
+    # 1. False / impossible equations with single variable or real-domain impossibility MUST be flagged
+    for bad in (
+        r"x^2 = -1",
+        r"\sin(x) = 2",
+        r"\frac{d}{dx}(x^2) = 0",
+        r"\frac{d}{dx}(\sin x) = 1",
+        r"\int_0^1 x^2 \, dx = x",
+        r"x^2 + y^2 = -1",
+        r"\frac{d^2}{dx^2}(\sin x) = \sin x",
+    ):
+        ver, _ = verify_formula_with_sympy(bad, locale="zh")
+        assert ver.sympy_verified is False, f"False equation was not flagged: {bad}"
+        assert ver.status == "flagged", f"Expected flagged for {bad}, got {ver.status}"
+
+    # 2. Higher-order derivative & unbraced negative exponent verify cleanly; definition with RHS derivative stays valid
+    ver_d2, _ = verify_formula_with_sympy(r"\frac{d^2}{dx^2}(\sin x) = -\sin x", locale="en")
+    assert ver_d2.sympy_verified is True
+    assert ver_d2.status == "verified"
+    assert "d" not in ver_d2.parsed_symbols
+
+    ver_negexp, _ = verify_formula_with_sympy(r"e^-x = \frac{1}{e^x}", locale="en")
+    assert ver_negexp.sympy_verified is True
+    assert ver_negexp.status == "verified"
+
+    ver_def_deriv, _ = verify_formula_with_sympy(r"y = \frac{d}{dx}(\sin x)", locale="en")
+    assert ver_def_deriv.sympy_verified is True
+    assert ver_def_deriv.status == "verified"
+
+    # 3. Non-RC transfer functions MUST report accurate dimensions (never hardcoded ω·R·C)
+    ver_rl, _ = verify_formula_with_sympy(r"H(j\omega) = \frac{1}{1 + j\omega L / R}", locale="zh")
+    assert ver_rl.sympy_verified is True
+    dim_rl = next(c for c in ver_rl.checks if c.kind == "dimensional")
+    assert dim_rl.passed is True
+    assert "ω·R·C" not in dim_rl.detail
+    assert "L/R" in dim_rl.detail
+
+    ver_tau, _ = verify_formula_with_sympy(r"H(j\omega) = \frac{1}{1 + j\omega \tau}", locale="zh")
+    assert ver_tau.sympy_verified is True
+    assert "τ" in ver_tau.parsed_symbols
+    dim_tau = next(c for c in ver_tau.checks if c.kind == "dimensional")
+    assert dim_tau.passed is True
+    assert "ω·R·C" not in dim_tau.detail
+    assert "ω·τ" in dim_tau.detail
+
+    # 4. Dimensionally broken sums (1 + jωR or mc^2 + mc) MUST be flagged!
+    for broken_dim in (
+        r"H(j\omega) = \frac{1}{1 + j\omega R}",
+        r"E = m c^2 + m c",
+    ):
+        ver_bd, _ = verify_formula_with_sympy(broken_dim, locale="zh")
+        assert ver_bd.sympy_verified is False, f"Broken dimension was not flagged: {broken_dim}"
+        assert ver_bd.status == "flagged"
+        assert any(c.kind == "dimensional" and not c.passed for c in ver_bd.checks)
+
+
+def test_json_escape_set_ops_plain_title_prose_sanitizer_and_fast_reasoning_effort():
+    from deeptutor.services.formula_anatomy.service import (
+        _clean_plain_title,
+        _extract_json_object,
+        _resolve_fast_reasoning_effort,
+        _sanitize_prose_math,
+    )
+    from deeptutor.services.llm.config import LLMConfig, reset_scoped_llm_config, set_scoped_llm_config
+
+    for cmd in (r"\bigcup", r"\bigcap", r"\backslash", r"\because", r"\bmod", r"\natural", r"\nexists", r"\nearrow", r"\therefore"):
+        raw = '{"title": "Test", "essence": "Set $A ' + cmd + ' B$"}'
+        parsed = _extract_json_object(raw)
+        assert parsed is not None and cmd in parsed["essence"], f"Corrupted LaTeX escape for {cmd}"
+
+    assert _clean_plain_title(r"高斯散度定理 \nabla \cdot \mathbf{E}") == "高斯散度定理 ∇ · E"
+    assert "\\" not in _clean_plain_title(r"高斯散度定理 \nabla \cdot \mathbf{E}")
+
+    sanitized = _sanitize_prose_math(
+        r"复指数 e^{-jωt} 与负载 R_{L} 且 $x^2$ 保留，snake_case 不变，alters H(j\omega) and j\omega C，孤立 $ 清理"
+    )
+    assert "$e^{-jωt}$" in sanitized
+    assert "$R_{L}$" in sanitized
+    assert "$x^2$" in sanitized
+    assert "$H(j\\omega)$" in sanitized
+    assert "$j\\omega C$" in sanitized
+    assert "snake_case" in sanitized
+    assert sanitized.count("$") % 2 == 0
+
+    for binding, model, expected in (
+        ("openai", "deepseek-ai/DeepSeek-V4.1-Flash", "minimal"),
+        ("siliconflow", "deepseek-ai/DeepSeek-V4.1-Flash", "minimal"),
+        ("gemini", "gemini-2.5-flash", "none"),
+        ("openai", "gpt-4o", None),
+    ):
+        tok = set_scoped_llm_config(LLMConfig(binding=binding, model=model, api_key="test-key", base_url="http://127.0.0.1:9999/v1"))
+        try:
+            assert _resolve_fast_reasoning_effort() == expected
+        finally:
+            reset_scoped_llm_config(tok)

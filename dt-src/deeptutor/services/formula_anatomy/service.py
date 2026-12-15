@@ -371,11 +371,12 @@ def _build_offline_analogy_quadrant(
 
 _UNESCAPED_LATEX_CMD_RE = re.compile(
     r"(?<!\\)\\(?="
-    r"(?:frac|forall|flat|fbox|fcolorbox"
+    r"(?:frac|forall|flat|fbox|fcolorbox|frown|footnotesize"
     r"|beta|begin|bar|binom|boldsymbol|bf|bm|boxed|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|bot|bullet"
-    r"|nabla|nu|neq|ne|neg|norm|ni|not|notin|nwarrow"
-    r"|rho|right|rightarrow|Rightarrow|rangle|rceil|rfloor|rm"
-    r"|theta|tau|times|text|textcolor|tilde|tan|tanh|tfrac|to|top|triangle|triangleleft|triangleright"
+    r"|bigcup|bigcap|bigoplus|bigotimes|bigwedge|bigvee|bigsqcup|backslash|because|bmod|bowtie"
+    r"|nabla|nu|neq|ne|neg|norm|ni|not|notin|nwarrow|nearrow|natural|nexists|nleq|ngeq|nmid|nparallel"
+    r"|rho|right|rightarrow|Rightarrow|rangle|rceil|rfloor|rm|Re|rVert|rvert|rbrace|rbrack"
+    r"|theta|tau|times|text|textcolor|tilde|tan|tanh|tfrac|to|top|triangle|triangledown|triangleleft|triangleright|therefore|thicksim|textstyle"
     r"|underline|uparrow|Uparrow|upsilon|updownarrow"
     r")(?![A-Za-z])"
     r"|"
@@ -577,12 +578,146 @@ def _build_llm_prompts(
     return system_prompt, user_prompt
 
 
+_TITLE_LATEX_UNICODE: tuple[tuple[str, str], ...] = (
+    (r"\nabla", "∇"),
+    (r"\partial", "∂"),
+    (r"\cdot", "·"),
+    (r"\times", "×"),
+    (r"\infty", "∞"),
+    (r"\int", "∫"),
+    (r"\sum", "Σ"),
+    (r"\alpha", "α"),
+    (r"\beta", "β"),
+    (r"\gamma", "γ"),
+    (r"\delta", "δ"),
+    (r"\varepsilon", "ε"),
+    (r"\epsilon", "ε"),
+    (r"\theta", "θ"),
+    (r"\lambda", "λ"),
+    (r"\mu", "μ"),
+    (r"\pi", "π"),
+    (r"\rho", "ρ"),
+    (r"\sigma", "σ"),
+    (r"\tau", "τ"),
+    (r"\phi", "φ"),
+    (r"\omega", "ω"),
+    (r"\Delta", "Δ"),
+    (r"\Omega", "Ω"),
+)
+
+_PROSE_MATH_SPAN_RE = re.compile(r"\$\$[\s\S]+?\$\$|(?<!\\)\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$|`[^`\n]+`")
+_BARE_SCRIPT_EXPR_RE = re.compile(
+    r"(?<![A-Za-z0-9_\\$`])"
+    r"([A-Za-zα-ωΑ-Ω])"
+    r"((?:[\^_]\{[^{}\n$]{1,36}\})+)"
+)
+_BARE_LATEX_CALL_RE = re.compile(
+    r"(?<![A-Za-z0-9_\\$`])"
+    r"([A-Za-z]'?\([^()\n$]{0,24}\\[A-Za-z]+[^()\n$]{0,24}\))"
+)
+_BARE_LATEX_INLINE_RE = re.compile(
+    r"(?<![A-Za-z0-9_\\$`])"
+    r"((?:[0-9]{1,3}|[A-Za-z])?\\(?:frac|dfrac|tfrac|sqrt|nabla|partial|int|sum|prod|omega|sigma|lambda|mu|rho|varepsilon|epsilon|theta|pi|alpha|beta|gamma|delta|tau|phi|cdot|times|mathbf|mathbb|vec|det|sin|cos|tan|exp|ln|log|infty|le|ge|leq|geq|neq|approx|to|rightarrow|parallel)"
+    r"(?:(?:\{[^{}\n$]{1,32}\}|\([^{}\n$]{1,24}\)|[\^_](?:\{[^{}\n$]{1,24}\}|[A-Za-z0-9]))*)"
+    r"(?:\s+[A-Z](?![a-z]))*)"
+)
+
+
 def _clean_plain_title(raw_title: str) -> str:
-    """Ensure Dialog plain-text title never displays raw `$` math delimiters."""
+    """Ensure Dialog plain-text title never displays raw `$` delimiters or raw TeX commands."""
     s = str(raw_title or "").strip()
     if "$" in s:
         s = re.sub(r"\$\$?([^$]+?)\$\$?", r"\1", s).replace("$", "").strip()
+    if "\\" in s:
+        s = re.sub(
+            r"\\(?:mathbf|mathrm|mathit|mathbb|vec|boldsymbol|hat|bar|tilde|text)\{([^{}]+)\}",
+            r"\1",
+            s,
+        )
+        for cmd, uni in _TITLE_LATEX_UNICODE:
+            s = re.sub(re.escape(cmd) + r"(?![A-Za-z])", uni, s)
+        s = re.sub(r"\\[,;:! ]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
     return s[:150]
+
+
+def _sanitize_prose_math(text: str, max_len: int = 580) -> str:
+    """Conservatively wrap unwrapped bare superscript/subscript/LaTeX fragments in `$...$`
+    and guard against stray unmatched `$` in LLM prose fields without ever splitting `$...$`."""
+    s = str(text or "").strip()
+    if not s:
+        return ""
+    if len(s) > max_len:
+        # Trim before math wrapping, avoiding cutting in the middle of an open `$...$`
+        cut = s[:max_len]
+        if len(re.findall(r"(?<!\\)\$", cut)) % 2 == 1:
+            last_dollar = cut.rfind("$")
+            if last_dollar > 0:
+                cut = cut[:last_dollar]
+        s = cut.rstrip()
+
+    # Preserve already-delimited math spans and inline code spans untouched
+    masks: list[str] = []
+
+    def _mask(m: re.Match[str]) -> str:
+        idx = len(masks)
+        masks.append(m.group(0))
+        return f"\uE010M{idx}\uE011"
+
+    work = _PROSE_MATH_SPAN_RE.sub(_mask, s)
+
+    # Wrap bare braced scripts like `e^{-jωt}`, `x^{2}`, `R_{L}` outside math spans
+    if "^" in work or "_" in work:
+        work = _BARE_SCRIPT_EXPR_RE.sub(lambda m: f"${m.group(1)}{m.group(2)}$", work)
+        work = _PROSE_MATH_SPAN_RE.sub(_mask, work)
+
+    # Wrap bare standalone LaTeX calls/commands outside math spans (e.g. `H(j\omega)`, `j\omega C`, `\mathbb{R}`)
+    if "\\" in work:
+        work = _BARE_LATEX_CALL_RE.sub(lambda m: f"${m.group(1)}$", work)
+        work = _PROSE_MATH_SPAN_RE.sub(_mask, work)
+        work = _BARE_LATEX_INLINE_RE.sub(lambda m: f"${m.group(1)}$", work)
+        work = _PROSE_MATH_SPAN_RE.sub(_mask, work)
+
+    # Strip any remaining stray unmatched `$` outside masked valid math spans
+    if "$" in work:
+        work = re.sub(r"(?<!\\)\$", "", work)
+
+    if masks:
+        work = re.sub(r"\uE010M(\d+)\uE011", lambda m: masks[int(m.group(1))], work)
+    work = work.strip()
+    if len(work) > max_len:
+        cut = work[:max_len]
+        if len(re.findall(r"(?<!\\)\$", cut)) % 2 == 1:
+            last_dollar = cut.rfind("$")
+            if last_dollar > 0:
+                cut = cut[:last_dollar]
+        work = cut.rstrip()
+    return work
+
+
+def _resolve_fast_reasoning_effort() -> str | None:
+    """Pick the lowest supported non-thinking reasoning effort for the active LLM,
+    preventing reasoning models (e.g. DeepSeek-V4.1-Flash) from burning 15s+ in private CoT."""
+    try:
+        from deeptutor.services.llm.config import get_llm_config
+        from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
+
+        cfg = get_llm_config()
+        provider = str(
+            getattr(cfg, "provider_name", None) or getattr(cfg, "binding", None) or ""
+        ).strip().lower()
+        model = str(getattr(cfg, "model", None) or "").strip()
+        if not provider or not model:
+            return None
+        supported = supported_reasoning_efforts(provider, model)
+        if not supported:
+            return None
+        for candidate in ("none", "minimal", "low"):
+            if candidate in supported:
+                return candidate
+    except Exception:  # noqa: BLE001
+        return None
+    return None
 
 
 def _merge_llm_payload(
@@ -598,9 +733,9 @@ def _merge_llm_payload(
     locale: Literal["zh", "en"],
 ) -> tuple[str, FormulaQuadrants, list[FormulaSymbolItem], list[FormulaDerivationStep]]:
     title = _clean_plain_title(str(parsed.get("title") or "")) or offline_title
-    essence = str(parsed.get("essence") or "").strip()[:580] or offline_essence
+    essence = _sanitize_prose_math(str(parsed.get("essence") or ""), 580) or offline_essence
     precond = (
-        str(parsed.get("preconditions_and_counterexample") or "").strip()[:780]
+        _sanitize_prose_math(str(parsed.get("preconditions_and_counterexample") or ""), 780)
         or offline_preconditions
     )
 
@@ -608,11 +743,11 @@ def _merge_llm_payload(
     # Accept both flat (`quadrant2_content` / `quadrant2_boundary`) and legacy nested `quadrant2`.
     raw_q2 = parsed.get("quadrant2") if isinstance(parsed.get("quadrant2"), dict) else {}
     q2_content = (
-        str(parsed.get("quadrant2_content") or raw_q2.get("content") or "").strip()[:780]
+        _sanitize_prose_math(str(parsed.get("quadrant2_content") or raw_q2.get("content") or ""), 780)
         or offline_analogy.content
     )
     q2_boundary = (
-        str(parsed.get("quadrant2_boundary") or raw_q2.get("breakdown_boundary") or "").strip()[:380]
+        _sanitize_prose_math(str(parsed.get("quadrant2_boundary") or raw_q2.get("breakdown_boundary") or ""), 380)
         or offline_analogy.breakdown_boundary
     )
     if gate.enabled and gate.primary_domain:
@@ -650,11 +785,11 @@ def _merge_llm_payload(
             merged_symbols.append(
                 base.model_copy(
                     update={
-                        "display_name": str(hit.get("display_name") or "").strip()[:115] or base.display_name,
-                        "intuition": str(hit.get("intuition") or "").strip()[:580] or base.intuition,
-                        "dimension_or_scope": str(hit.get("dimension_or_scope") or "").strip()[:310]
+                        "display_name": _sanitize_prose_math(str(hit.get("display_name") or ""), 115) or base.display_name,
+                        "intuition": _sanitize_prose_math(str(hit.get("intuition") or ""), 580) or base.intuition,
+                        "dimension_or_scope": _sanitize_prose_math(str(hit.get("dimension_or_scope") or ""), 310)
                         or base.dimension_or_scope,
-                        "common_misconception": str(hit.get("common_misconception") or "").strip()[:390]
+                        "common_misconception": _sanitize_prose_math(str(hit.get("common_misconception") or ""), 390)
                         or base.common_misconception,
                     }
                 )
@@ -669,8 +804,8 @@ def _merge_llm_payload(
             if not isinstance(raw_step, dict):
                 continue
             step_latex = normalize_formula_latex(str(raw_step.get("latex") or ""))
-            step_title = str(raw_step.get("title") or "").strip()[:135]
-            step_expl = str(raw_step.get("explanation") or "").strip()[:580]
+            step_title = _sanitize_prose_math(str(raw_step.get("title") or ""), 135)
+            step_expl = _sanitize_prose_math(str(raw_step.get("explanation") or ""), 580)
             if not step_latex or not step_title:
                 continue
             merged_steps.append(
@@ -680,7 +815,7 @@ def _merge_llm_payload(
                     latex=step_latex[:580],
                     explanation=step_expl or step_title,
                     is_key_transform=bool(raw_step.get("is_key_transform", idx >= 2)),
-                    hint=str(raw_step.get("hint") or "").strip()[:230],
+                    hint=_sanitize_prose_math(str(raw_step.get("hint") or ""), 230),
                 )
             )
     if not merged_steps:
@@ -718,15 +853,19 @@ async def _invoke_llm_enrichment(
         locale=locale,
     )
     try:
+        call_kwargs: dict[str, Any] = {
+            "prompt": user_prompt,
+            "system_prompt": system_prompt,
+            "max_retries": 0,
+            "temperature": 0.2,
+            "max_tokens": _LLM_MAX_TOKENS,
+            "response_format": {"type": "json_object"},
+        }
+        fast_effort = _resolve_fast_reasoning_effort()
+        if fast_effort is not None:
+            call_kwargs["reasoning_effort"] = fast_effort
         raw = await asyncio.wait_for(
-            complete(
-                prompt=user_prompt,
-                system_prompt=system_prompt,
-                max_retries=0,
-                temperature=0.2,
-                max_tokens=_LLM_MAX_TOKENS,
-                response_format={"type": "json_object"},
-            ),
+            complete(**call_kwargs),
             timeout=_LLM_TIMEOUT_SECONDS,
         )
     except asyncio.TimeoutError:
