@@ -12,13 +12,14 @@ import { attachedDiagnosticsOrigin, exportDesktopDiagnostics } from './diagnosti
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
 import { privateDirectory, privateFile } from './private-paths.mjs';
-import { withoutVaultEnv } from './vault-kek.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { spawn } from 'node:child_process';
 import { appendFile, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { existsSync, mkdirSync, watch } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
+import { attachContextMenu } from './context-menu.mjs';
 import { attachCloseChoices } from './window-lifecycle.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
@@ -110,7 +111,12 @@ function helper(operation, signal) {
     const flags = ['--services', '--startup-page'].includes(operation) ? ['-S'] : [];
     const child = spawn(python, ['-E', '-s', ...flags, '-B', '-X', 'utf8', path.join(desktop, 'desktop_launch.py'), operation], {
       cwd: desktop, windowsHide: true, signal, stdio: [ownsServices ? 'pipe' : 'ignore', 'pipe', 'pipe'],
-      env: { ...withoutVaultEnv(process.env), DEEPTUTOR_HOME: home, PYTHONIOENCODING: 'utf-8', DEEPTUTOR_DESKTOP_WARM_AFTER_HOME: '1', DEEPTUTOR_DESKTOP_NATIVE_ENTRY: '1', DEEPTUTOR_DESKTOP_PARENT_PIPE: '1' },
+      env: buildIsolatedPythonEnv(process.env, {
+        DEEPTUTOR_HOME: home,
+        DEEPTUTOR_DESKTOP_WARM_AFTER_HOME: '1',
+        DEEPTUTOR_DESKTOP_NATIVE_ENTRY: '1',
+        DEEPTUTOR_DESKTOP_PARENT_PIPE: '1',
+      }),
     });
     if (ownsServices) child.stdin?.on?.('error', () => {});
     const timer = setTimeout(() => {
@@ -662,6 +668,12 @@ if (!app.requestSingleInstanceLock()) {
       webPreferences: { backgroundThrottling: false, contextIsolation: true, nodeIntegration: false, sandbox: true, preload: fileURLToPath(new URL('./learning-browser-preload.cjs', import.meta.url)) },
     });
     setupHandoff.attachWebContents(window.webContents);
+    attachContextMenu(window.webContents, {
+      Menu,
+      clipboard,
+      getWindow: () => window,
+      getLanguage: () => language,
+    });
     window.on('focus', () => {
       if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
         window.webContents.send('desktop:window-focus');
@@ -669,7 +681,14 @@ if (!app.requestSingleInstanceLock()) {
     });
     attachWindowBoundsPersistence(window, boundsFile, { shouldPersist: () => handoffDone });
     const desktopSession = session.defaultSession;
-    const learningBrowserControl = attachLearningBrowser(window,()=>window.webContents);
+    const learningBrowserControl = attachLearningBrowser(window, () => window.webContents, {
+      onWebContents: (wc) => attachContextMenu(wc, {
+        Menu,
+        clipboard,
+        getWindow: () => window,
+        getLanguage: () => language,
+      }),
+    });
     powerMonitor.on('suspend', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
     powerMonitor.on('lock-screen', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
     powerMonitor.on('resume', () => { try { learningBrowserControl?.onPowerResume?.(); } catch {} sendAttachedPowerEvent('resume'); });
@@ -684,6 +703,12 @@ if (!app.requestSingleInstanceLock()) {
     });
     protectLearningLinks(window.webContents, { parent: window, icon, openOutside: openExternalHttps, isLocal: url =>
       allowed(url) || url === pathToFileURL(splash).href || [...allowedOrigins].some(origin => url.startsWith('blob:' + origin + '/')),
+      onChildContents: (childContents, childWindow) => attachContextMenu(childContents, {
+        Menu,
+        clipboard,
+        getWindow: () => childWindow ?? window,
+        getLanguage: () => language,
+      }),
     });
     choices = attachCloseChoices(window, {
       icon,

@@ -9,7 +9,7 @@ export function openExternalHttps(url) {
 }
 
 /** Open selected lessons inside the reader and other HTTPS links in the system browser. */
-export function protectLearningLinks(contents, { parent, icon, isLocal, openOutside }) {
+export function protectLearningLinks(contents, { parent, icon, isLocal, openOutside, onChildContents }) {
   const outside = url => {
     if (!externalHttpsUrl(url)) return;
     const owner=contents.getURL();
@@ -34,5 +34,8 @@ export function protectLearningLinks(contents, { parent, icon, isLocal, openOuts
     outside(url);
     return { action: 'deny' };
   });
-  contents.on('did-create-window', child => protectLearningLinks(child.webContents, { parent, icon, isLocal, openOutside }));
+  contents.on('did-create-window', child => {
+    onChildContents?.(child.webContents, child);
+    protectLearningLinks(child.webContents, { parent, icon, isLocal, openOutside, onChildContents });
+  });
 }

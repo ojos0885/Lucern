@@ -3,14 +3,12 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes, scrypt } fro
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { privateDirectory, privateFile } from './private-paths.mjs';
+import { buildIsolatedPythonEnv, withoutVaultEnv } from './python-env.mjs';
+
+export { withoutVaultEnv };
 
 const derive = promisify(scrypt);
 const kdf = Object.freeze({ alg: 'scrypt', n: 32768, r: 8, p: 1 });
-
-export function withoutVaultEnv(base) {
-  return Object.fromEntries(Object.entries(base).filter(([key]) =>
-    !/^(?:(?:LUCERN|DEEPTUTOR)_VAULT(?:_|$)|LUCERN_ALLOW_INSECURE_PLAINTEXT_VAULT$|DEEPTUTOR_DESKTOP_INSTANCE$)/i.test(key)));
-}
 
 export function vaultKeyId(key) {
   return createHash('sha256').update('lucern-kek-id:v1:').update(key).digest('hex').slice(0, 8);
@@ -80,8 +78,11 @@ export function envelopeHelper(config, file) {
   return (command, request) => new Promise((resolve, reject) => {
     const child = spawn(config.pythonPath, ['-m', 'deeptutor.utils.secrets_vault', command, '--path', file], {
       cwd: config.sourcePath, windowsHide: true, shell: false, stdio: ['pipe', 'pipe', 'ignore'],
-      env: { ...withoutVaultEnv(process.env), PYTHONHOME: undefined, PYTHONPATH: config.sourcePath,
-        PYTHONUTF8: '1', DEEPTUTOR_HOME: config.runtimeHome, DEEPTUTOR_DATA_DIR: path.join(config.runtimeHome, 'data') },
+      env: buildIsolatedPythonEnv(process.env, {
+        PYTHONPATH: config.sourcePath,
+        DEEPTUTOR_HOME: config.runtimeHome,
+        DEEPTUTOR_DATA_DIR: path.join(config.runtimeHome, 'data'),
+      }),
     });
     const parts = [];
     let size = 0;

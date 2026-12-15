@@ -287,7 +287,7 @@ export function sampledSeconds(best) {
 }
 
 /** Only the app-owned learning route can operate this sandboxed, account-specific view. */
-export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
+export function attachLearningBrowser(window, getOwner, { header = 0, onWebContents } = {}) {
   let view, account, rect, shown = false, hiddenSince = 0, suspendTimer, statsTimer, generation = 0, proxyAuth, opening = Promise.resolve();
   let routeKey, requestedURL = '', failedURL = '';
   let resourceGuardLevel = 'NORMAL';
@@ -1168,6 +1168,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
       view.setVisible(false);
       window.contentView.addChildView(view);
       const wc = view.webContents;
+      onWebContents?.(wc);
       wc.setUserAgent(cleanChromeUserAgent(wc.getUserAgent()));
       wc.on('will-attach-webview', (event) => event.preventDefault());
       wc.on('before-input-event', (event, input) => handleShortcutInput(wc, event, input));

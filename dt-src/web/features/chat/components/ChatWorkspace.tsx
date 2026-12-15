@@ -115,7 +115,10 @@ import {
   MAX_STREAMING_MATERIAL_BYTES,
   promptForKbPresetAction,
 } from "@/lib/kb-chat-handoff";
-import { buildStageSteps } from "@/features/chat/stages/step-checklist-selector";
+import {
+  buildStageSteps,
+  deriveTurnPetActivity,
+} from "@/features/chat/stages/step-checklist-selector";
 const TurnStageBar = dynamic(
   () => import("@/features/chat/stages/TurnStageBar").then((m) => m.TurnStageBar),
   {
@@ -1020,6 +1023,7 @@ export default function ChatWorkspace() {
   useSetupSync(state.messages);
   const hasMessages = state.messages.length > 0;
   const composerPetEnabled = useComposerPetEnabled();
+  const [composerHasDraft, setComposerHasDraft] = useState(false);
   // Opening an offline course is enough to leave first-run mode. Explicit
   // setup and attempts to ask the model still open the full wizard.
   const returningStudent = useHasStudyHistory(requestedWorkspaceId ?? "");
@@ -1067,6 +1071,26 @@ export default function ChatWorkspace() {
         ),
       ),
     [activeTurnEvents],
+  );
+  const hasStreamingContent = useMemo(() => {
+    if (!state.isStreaming) return false;
+    const last = state.messages[state.messages.length - 1];
+    return Boolean(
+      last &&
+        last.role === "assistant" &&
+        typeof last.content === "string" &&
+        last.content.trim().length > 0,
+    );
+  }, [state.isStreaming, state.messages]);
+  const petActivityPhase = useMemo(
+    () =>
+      deriveTurnPetActivity({
+        events: activeTurnEvents,
+        stageSteps,
+        streaming: state.isStreaming,
+        failed: state.lastTurnFailed,
+      }),
+    [activeTurnEvents, stageSteps, state.isStreaming, state.lastTurnFailed],
   );
   // Returning from a citation (`?focus=<messageId>&focusPage=<n>`) lands on the
   // message the citation came from and rings the card that started it. The
@@ -3318,6 +3342,9 @@ export default function ChatWorkspace() {
                   events={activeTurnEvents}
                   streaming={state.isStreaming}
                   failed={state.lastTurnFailed}
+                  hasStreamingContent={hasStreamingContent}
+                  composerHasDraft={composerHasDraft}
+                  inReadingWorkspace={selectedReadingReferences.length > 0}
                   onRetryStep={() => handleResendMessage()}
                 />
               ) : null}
@@ -3546,6 +3573,8 @@ export default function ChatWorkspace() {
                 inputPlaceholder={askHint || undefined}
                 inputPlaceholderCompletion={askHint}
                 pet={composerPetEnabled}
+                petActivityPhase={petActivityPhase}
+                onHasContentChange={setComposerHasDraft}
               />
               )}
               {!hasMessages && !sessionLoading && !sessionLoadFailed ? (

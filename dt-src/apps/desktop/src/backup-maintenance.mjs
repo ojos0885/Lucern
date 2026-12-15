@@ -1,5 +1,6 @@
 import { inspectUpgradeBackup, sealFullSnapshot, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
 export { recoverCoreStateV2Backup, recoverUpgradeBackup, snapshotIdentity } from './upgrade-rollback.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { execFile } from 'node:child_process';
 import { cp, mkdir, readdir, readFile, rename, rm, rmdir, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -67,6 +68,7 @@ export async function checkpointSqliteDatabases(
     const { stdout } = await execFileFn(pythonPath, ['-c', script, ...databases], {
       timeout: timeoutMs,
       windowsHide: true,
+      env: buildIsolatedPythonEnv(process.env),
     });
     const parsed = JSON.parse(stdout);
     if (!Number.isInteger(parsed.checkpointed) || !Array.isArray(parsed.errors)) {
@@ -225,12 +227,9 @@ async function createSnapshot({
       '--now', String(now),
       ...(minFreeBytes !== undefined ? ['--min-free-bytes', String(minFreeBytes)] : []),
     ];
-    const env = {
-      ...process.env,
+    const env = buildIsolatedPythonEnv(process.env, {
       PYTHONPATH: sourcePath,
-      PYTHONNOUSERSITE: '1',
-      PYTHONUTF8: '1',
-    };
+    });
     const { stdout } = await execFileFn(pythonPath, args, {
       timeout: 120000,
       windowsHide: true,

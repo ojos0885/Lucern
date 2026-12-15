@@ -134,6 +134,7 @@ import type { ContextTreeItem } from "./ContextReferenceTree";
 const SelectedResources = dynamic(() => import("./SelectedResources"), { ssr: false });
 import TextbookEntry from "./TextbookEntry";
 const ComposerPet = dynamic(() => import("./ComposerPet"), { ssr: false });
+import type { ComposerPetActivityPhase } from "@/lib/composer-pet";
 import { knowledgeBaseRef } from "@/lib/knowledge-helpers";
 import { listKnowledgeBases } from "@/features/knowledge/api/catalog";
 import { ComposerInput, type ComposerInputHandle } from "./ComposerInput";
@@ -359,6 +360,8 @@ function ChatComposer({
   docked = false,
   trayEnd,
   pet = false,
+  petActivityPhase,
+  onHasContentChange,
 }: {
   onOpenCommands?: () => void;
   taskSessionId?: string | null;
@@ -592,6 +595,10 @@ function ChatComposer({
   trayEnd?: ReactNode;
   /** Perch the pixel study owl on the composer's top edge (main chat only). */
   pet?: boolean;
+  /** Semantic live stage mirrored by the study owl's lantern and mood. */
+  petActivityPhase?: ComposerPetActivityPhase;
+  /** Fires only when the composer flips between empty and non-empty draft. */
+  onHasContentChange?: (hasContent: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
   // Empty-state shortcut: opens the *existing* knowledge picker (the same panel
@@ -688,6 +695,9 @@ function ChatComposer({
   const { value: pageCustomization } = usePageCustomization();
   const controls = customizable ? pageCustomization.chat.controls : undefined;
   const [hasContent, setHasContent] = useState(false);
+  useEffect(() => {
+    onHasContentChange?.(hasContent);
+  }, [hasContent, onHasContentChange]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const restoreFocusOnReturnRef = useRef(false);
   const inputHandleRef = useRef<ComposerInputHandle>(null);
@@ -1633,7 +1643,11 @@ function ChatComposer({
       <div className="relative">
         {showPet ? (
           <div className="absolute right-0 top-0 hidden w-48 lg:block">
-            <ComposerPet busy={isStreaming && !awaitingUserReply} typing={hasContent} />
+            <ComposerPet
+              busy={isStreaming && !awaitingUserReply}
+              typing={hasContent}
+              activityPhase={petActivityPhase}
+            />
           </div>
         ) : null}
         <div

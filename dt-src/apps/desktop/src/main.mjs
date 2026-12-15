@@ -8,6 +8,7 @@ import { createRedactingWriter, redactText, registerLogSecret } from './log-reda
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
 import { privateDirectory, privateFile } from './private-paths.mjs';
 import { DesktopVault, envelopeHelper, vaultIpcGate, withoutVaultEnv } from './vault-kek.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { app, clipboard, crashReporter, safeStorage, BrowserWindow, WebContentsView, Menu, ipcMain, shell, dialog, session, nativeTheme, powerMonitor, screen } from 'electron';
 import { execFile, fork, spawn } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync, watch, writeFileSync } from 'node:fs';
@@ -30,6 +31,7 @@ import {
 } from './bundles.mjs';
 import { afterDesktopContentPaint } from './content-ready.mjs';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
+import { attachContextMenu } from './context-menu.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, resolveDesktopUserRoot, targetId } from './platform.mjs';
 import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
@@ -364,6 +366,12 @@ function createContent(url) {
   // The separate Windows splash covers the window while the compositor paints this view.
   view.setVisible?.(Boolean(splashWindow && !handoffDone));
   const content = view.webContents;
+  attachContextMenu(content, {
+    Menu,
+    clipboard,
+    getWindow: () => window,
+    getLanguage: () => ui.language,
+  });
   setupHandoff?.attachWebContents(content);
   content.on('will-navigate', (event, targetUrl) => {
     if (targetUrl === shellURL || targetUrl.startsWith('file://')) {
@@ -374,6 +382,12 @@ function createContent(url) {
     parent: window, icon: WINDOWS ? path.join(sourceDirectory, '../assets/icon.ico') : undefined,
     isLocal: target => target.startsWith(origin + '/') || target.startsWith('blob:' + origin + '/'),
     openOutside: openExternalHttps,
+    onChildContents: (childContents, childWindow) => attachContextMenu(childContents, {
+      Menu,
+      clipboard,
+      getWindow: () => childWindow ?? window,
+      getLanguage: () => ui.language,
+    }),
   });
   const rendererOwner = worker;
   content.on('render-process-gone', (_event, details) => {
@@ -723,7 +737,7 @@ async function runStartupSqlitePreflight(installed) {
         timeout: 30000,
         windowsHide: true,
         maxBuffer: 4 * 1024 * 1024,
-        env: { ...withoutVaultEnv(process.env), PYTHONPATH: sourcePath, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' },
+        env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }),
       },
     );
     const { validatePreflightReport } = await import('./runtime.mjs');
@@ -767,7 +781,7 @@ async function resolveSafeModePreflight(installed, report) {
         const { stdout } = await execFileAsync(
           pythonPath,
           ['-X', 'utf8', '-m', 'deeptutor.services.diagnostics.sqlite_preflight', '--home', runtimeHome, '--apply-recovery', incidentDir, bestTier.path],
-          { timeout: 30000, windowsHide: true, env: { ...withoutVaultEnv(process.env), PYTHONPATH: sourcePath, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' } },
+          { timeout: 30000, windowsHide: true, env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }) },
         );
         const result = JSON.parse(stdout);
         if (result.applied !== true || result.original_path !== incident.original_path) {
@@ -1397,7 +1411,15 @@ if (singleInstanceAction === 'exit-immediately') {
     content.send('desktop:nav-history', command === 'browser-backward' ? 'back' : 'forward');
   });
   layout = attachContentLayout(window, () => view, HEADER_HEIGHT);
-  learningBrowserControl = attachLearningBrowser(window,()=>view?.webContents,{header:HEADER_HEIGHT});
+  learningBrowserControl = attachLearningBrowser(window, () => view?.webContents, {
+    header: HEADER_HEIGHT,
+    onWebContents: (wc) => attachContextMenu(wc, {
+      Menu,
+      clipboard,
+      getWindow: () => window,
+      getLanguage: () => ui.language,
+    }),
+  });
   if (WINDOWS) {
     closeChoices = attachCloseChoices(window, {
       icon: path.join(sourceDirectory, '../assets/icon.ico'), label: t,
