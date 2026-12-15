@@ -856,6 +856,8 @@ export default function ChatWorkspace() {
   // separate from `sessionLoading` so the overlay can tell "still
   // arriving" apart from "never arrived".
   const [sessionLoadFailed, setSessionLoadFailed] = useState(false);
+  const sendInFlightRef = useRef(false);
+  const [sendPreflight, setSendPreflight] = useState(false);
   const loadAbortRef = useRef<AbortController | null>(null);
   // Bridge ref: ``ChatComposer`` writes a prefill function into this on
   // mount; ``ChatMessageList`` reads it via ``handlePrefillComposer`` so an
@@ -1488,10 +1490,28 @@ export default function ChatWorkspace() {
      the wider predicate for the pin and the pause-only one for routing. */
   const awaitingUserCard = hasPendingUserCard(lastMessage?.events);
   const awaitingUserReply = hasPendingAskUser(lastMessage?.events);
-  // Read inside ``handleSend`` without adding a dependency that would rebuild
-  // the callback (and so the composer) on every streamed event.
-  const awaitingUserReplyRef = useRef(awaitingUserReply);
-  awaitingUserReplyRef.current = awaitingUserReply;
+  const displayedSessionRef = useRef<{
+    key: string;
+    boundFromKey: string | null;
+  } | null>({
+    key: state.sessionKey,
+    boundFromKey: state.boundFromKey ?? null,
+  });
+  useIsomorphicLayoutEffect(() => {
+    displayedSessionRef.current = {
+      key: state.sessionKey,
+      boundFromKey: state.boundFromKey ?? null,
+    };
+    return () => {
+      displayedSessionRef.current = null;
+    };
+  }, [state.sessionKey, state.boundFromKey]);
+  const isDisplayedSession = useCallback((targetKey: string) => {
+    const current = displayedSessionRef.current;
+    return Boolean(
+      current && (current.key === targetKey || current.boundFromKey === targetKey),
+    );
+  }, []);
   useEffect(() => {
     if (!awaitingUserCard) return;
     shouldAutoScrollRef.current = true;
@@ -2470,11 +2490,18 @@ export default function ChatWorkspace() {
     [state.sessionKey],
   );
 
-  const handleSend = useCallback(
+  const prepareSend = useCallback(
     async (
       content: string,
       sendOptions?: { pedagogyTurn?: PedagogyTurnClientConfig | null },
     ) => {
+      const targetKey = state.sessionKey;
+      const targetSessionId = state.sessionId ?? null;
+      const restoreDraft = (draft: string) => {
+        if (isDisplayedSession(targetKey)) {
+          prefillInputRef.current?.(draft);
+        }
+      };
       const btwMatch = content.trim().match(/^\/btw(?:\s+([\s\S]*))?$/i);
       if (btwMatch) {
         openBtw({ initialQuestion: (btwMatch[1] ?? "").trim() });
@@ -2483,23 +2510,23 @@ export default function ChatWorkspace() {
       // An existing session saves its selector before the next turn starts.
       // The composer may be used immediately after changing the dropdown.
       if (!(await waitForReplyLanguageSave(
-        replyLanguageSaveRef.current?.key === state.sessionKey
+        replyLanguageSaveRef.current?.key === targetKey
           ? replyLanguageSaveRef.current.pending
           : null,
         content,
-        (draft) => prefillInputRef.current?.(draft),
+        restoreDraft,
       ))) return;
       // A turn paused on a question: what the user typed is their answer, not
       // a new message. Routing it here means the card is one way to answer,
       // not the only one — and a card that never rendered no longer strands
       // the learner with a turn they can only cancel.
-      if (awaitingUserReplyRef.current) {
+      if (awaitingUserReply) {
         if (!content.trim()) return;
         try {
-          if (await submitUserReply({ text: content })) return;
+          if (await submitUserReply({ text: content }, targetKey)) return;
         } catch {
           notify(t(COMMAND_CONFIRMATION_FAILED), { tone: "error" });
-          prefillInputRef.current?.(content);
+          restoreDraft(content);
           return;
         }
         // Refused: the turn that asked is gone. Do NOT stop here. The
@@ -2524,7 +2551,7 @@ export default function ChatWorkspace() {
 
       if (needsModelSetup) {
         setWizardReopenSignal((n) => n + 1);
-        prefillInputRef.current?.(content);
+        restoreDraft(content);
         notify(t("wizard.title"), { tone: "info" });
         return;
       }
@@ -2642,7 +2669,7 @@ export default function ChatWorkspace() {
         (attachments.some((a) => a.type === "image")
           ? t("Please analyze the attached image(s).")
           : "");
-      const observedVisual = getObservedVisualState(state.sessionId ?? null);
+      const observedVisual = getObservedVisualState(targetSessionId);
       const finalMessageContent = observedVisual
         ? attachObservedVisualStateToPrompt(messageContent, observedVisual)
         : messageContent;
@@ -2656,7 +2683,9 @@ export default function ChatWorkspace() {
           setUserEnabledTools(list);
           const allowed = new Set(activeCap.allowedTools);
           const synced = list.filter((tool) => allowed.has(tool as ToolName));
-          setTools(synced);
+          if (isDisplayedSession(targetKey)) {
+            setTools(synced);
+          }
           resolvedToolsOverride = synced;
         } catch {
           // Keep current state.enabledTools if settings endpoint is unavailable.
@@ -2669,6 +2698,7 @@ export default function ChatWorkspace() {
         notebookReferencesPayload,
         historyReferencesPayload,
         {
+          targetKey,
           bookReferences: bookReferencesPayload,
           readingReferences: readingReferencesPayload,
           ...(retrying && !state.isStreaming
@@ -2703,17 +2733,19 @@ export default function ChatWorkspace() {
           !isVisualizeMode &&
           !selectedPartner &&
           !selectedPartnerGroup;
-        queueMessage(finalMessageContent, send, plainWords);
+        queueMessage(finalMessageContent, send, plainWords, targetKey);
       } else {
         sendMessage(...send);
-        setRetryingTurn(null);
+        if (isDisplayedSession(targetKey)) setRetryingTurn(null);
       }
       if (
         observedVisual &&
         shouldConsumeObservedVisualState(messageContent, finalMessageContent)
       ) {
-        clearObservedVisualState(observedVisual.visualId, state.sessionId ?? null);
+        clearObservedVisualState(observedVisual.visualId, targetSessionId);
       }
+      // A different conversation may own the composer after an async save.
+      if (!isDisplayedSession(targetKey)) return;
       setKBs(retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy));
       if (!resourceReuse.policy.persona) setPersonaSelection("");
       setResourceSelection({skills: resourceReuse.policy.skills ? state.resourceSelection.skills : [], mcp: resourceReuse.policy.mcp ? state.resourceSelection.mcp : []});
@@ -2733,13 +2765,16 @@ export default function ChatWorkspace() {
       if (!resourceReuse.policy.memory) setSelectedMemoryFiles([]);
     },
     [
-      draftTaskIds, state.sessionId, resourceReuse, state.knowledgeBases, state.resourceSelection, agentNameSet, setKBs, setPersonaSelection, setResourceSelection,
+      awaitingUserReply,
+      activeCap.allowedTools,
+      draftTaskIds, state.sessionId, resourceReuse, state.knowledgeBases, state.resourceSelection, agentNameSet, setKBs, setPersonaSelection, setResourceSelection, setTools, userEnabledTools,
       attachments,
       bookReferencesPayload,
       courseId,
       defaultBookDismissed,
       readingReferencesPayload,
       historyReferencesPayload,
+      isDisplayedSession,
       isQuizMode,
       isVisualizeMode,
       needsModelSetup,
@@ -2775,6 +2810,24 @@ export default function ChatWorkspace() {
       t,
       visualizeConfig,
     ],
+  );
+
+  const handleSend = useCallback(
+    (
+      content: string,
+      sendOptions?: { pedagogyTurn?: PedagogyTurnClientConfig | null },
+    ) => {
+      if (sessionLoading || sessionLoadFailed || sendInFlightRef.current) {
+        return false;
+      }
+      sendInFlightRef.current = true;
+      setSendPreflight(true);
+      return prepareSend(content, sendOptions).finally(() => {
+        sendInFlightRef.current = false;
+        setSendPreflight(false);
+      });
+    },
+    [prepareSend, sessionLoading, sessionLoadFailed],
   );
 
   // Answering a mastery card starts the next turn rather than resuming a
@@ -3406,6 +3459,7 @@ export default function ChatWorkspace() {
               <ChatComposer
                 onOpenCommands={() => triggerStudioPalette("open")}
                 customizable
+                inputDisabled={sessionLoading || sessionLoadFailed || sendPreflight}
                 composerRef={composerRef}
                 capMenuRef={capMenuRef}
                 capBtnRef={capBtnRef}

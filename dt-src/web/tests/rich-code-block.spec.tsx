@@ -206,4 +206,17 @@ describe("RichCodeBlock preferences", () => {
       /<span[^>]*style="[^"]*display:\s*flex[^"]*"/,
     );
   });
+
+  it("renders an unregistered language as readable plain code", async () => {
+    setCodeBlockPreferences({
+      theme: "oneDark",
+      showLineNumbers: false,
+      wrapLongLines: false,
+    });
+    const { container } = renderCodeBlock("++[>++<-]", "brainfuck");
+    await waitFor(() => {
+      expect(container.querySelector(".md-code-block")).not.toBeNull();
+      expect(container.textContent).toContain("++[>++<-]");
+    });
+  });
 });

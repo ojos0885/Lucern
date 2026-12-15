@@ -350,6 +350,7 @@ function ChatComposer({
   openTextbookRef,
   onReady,
   queueWhileStreaming = false,
+  inputDisabled = false,
   inputFooter,
   inputPlaceholder,
   inputPlaceholderCompletion,
@@ -508,10 +509,11 @@ function ChatComposer({
   createTarget?: string | null;
   onCreateTargetChange?: (value: string | null) => void;
   onToggleMemoryFile: (file: SpaceMemoryFile) => void;
+  /** Return false to reject a synchronous duplicate without losing its draft. */
   onSend: (
     content: string,
     options?: { pedagogyTurn?: PedagogyTurnClientConfig | null },
-  ) => void;
+  ) => void | boolean | Promise<unknown>;
   onOpenSideQuest?: () => void;
   onRemoveAttachment: (index: number) => void;
   onPreviewAttachment?: (index: number) => void;
@@ -554,6 +556,8 @@ function ChatComposer({
   onReady?: () => void;
   /** Let a message be sent while a turn runs; the surface queues it. */
   queueWhileStreaming?: boolean;
+  /** Block admission while the target session is loading or failed to load. */
+  inputDisabled?: boolean;
   /** Shown just above the input, under any attachments (the queue). */
   inputFooter?: ReactNode;
   /** Override the composer placeholder (e.g. quiz follow-up). */
@@ -1113,18 +1117,19 @@ function ChatComposer({
     (content: string) => {
       // Keyboard and button submissions share the same admission checks.
       // A refused submission must leave the draft in the input.
-      if (isStreaming && !awaitingUserReply) return false;
+      if (inputDisabled) return false;
+      // A surface that queues accepts a message mid-turn.
+      if (isStreaming && !awaitingUserReply && !queueWhileStreaming) return false;
       if (capabilityNeedsConfig && !capabilityConfigConfirmed) {
         onRequestConfigConfirm();
         return false;
       }
       const location = draftLocationRef.current ?? currentWorkspaceDraftLocation();
       const activeLens = pendingLens;
-      if (activeLens) {
-        onSend(content, { pedagogyTurn: { cognitive_lens: activeLens } });
-      } else {
-        onSend(content);
-      }
+      const sendResult = activeLens
+        ? onSend(content, { pedagogyTurn: { cognitive_lens: activeLens } })
+        : onSend(content);
+      if (sendResult === false) return false;
       if (activeLens) setPendingLens(null);
       // The turn runtime owns rejected/failed submissions. Clear only the
       // hydrated composer draft, after any older autosave finishes.
@@ -1152,7 +1157,8 @@ function ChatComposer({
       return true;
     },
     [awaitingUserReply, capabilityConfigConfirmed, capabilityNeedsConfig,
-      cancelDraftSave, enqueueDraftWrite, focusTextarea, isStreaming, onRequestConfigConfirm, onSend, pendingLens, saveWorkspaceDraft],
+      cancelDraftSave, enqueueDraftWrite, focusTextarea, inputDisabled, isStreaming,
+      onRequestConfigConfirm, onSend, pendingLens, queueWhileStreaming, saveWorkspaceDraft],
   );
 
   // The post-login toast offers "Resend" for a message that was typed while the
@@ -1208,7 +1214,8 @@ function ChatComposer({
   // mid-turn is sent (queued) and Stop moves to a button of its own.
   const queuing = Boolean(queueWhileStreaming) && isStreaming && !awaitingUserReply;
   const streamingBlocksSend = isStreaming && !awaitingUserReply && !(queuing && hasIntent);
-  const canSend = hasIntent && !streamingBlocksSend && !isConfigBlocked;
+  const canSend =
+    hasIntent && !streamingBlocksSend && !isConfigBlocked && !inputDisabled;
 
   // `blocked` only exists once there is intent: without it the button stays
   // `idle` so an empty composer doesn't present a live send affordance. That
@@ -1216,7 +1223,7 @@ function ChatComposer({
   // the `blocked` state can stay clickable and surface the config card.
   const sendState: SendState = streamingBlocksSend
     ? "streaming"
-    : !hasIntent
+    : !hasIntent || inputDisabled
       ? "idle"
       : isConfigBlocked
         ? "blocked"
@@ -1413,6 +1420,7 @@ function ChatComposer({
         }
       : undefined;
   const handleManualSend = useCallback(() => {
+    if (inputDisabled) return;
     if (isConfigBlocked) {
       // Don't silently fail — surface the config card so the user knows
       // they need to confirm settings first.
@@ -1422,7 +1430,7 @@ function ChatComposer({
     if (!canSend) return;
     const content = inputHandleRef.current?.getValue() || "";
     doSend(content);
-  }, [canSend, doSend, isConfigBlocked, onRequestConfigConfirm]);
+  }, [canSend, doSend, inputDisabled, isConfigBlocked, onRequestConfigConfirm]);
 
   // One button, so one handler: mid-turn the same control cancels — except
   // while the turn is waiting on the user, where sending IS how it continues.
@@ -1725,7 +1733,7 @@ function ChatComposer({
           {!hasContent && attachments.some((a) => !isQuoteAttachment(a)) ? (
             <BareDropActionChips
               attachments={attachments.filter((a) => !isQuoteAttachment(a))}
-              disabled={streamingBlocksSend}
+              disabled={streamingBlocksSend || inputDisabled}
               onTriggerPrompt={(prompt) => {
                 doSend(prompt);
               }}
@@ -1735,8 +1743,9 @@ function ChatComposer({
           <ComposerInput
             ref={inputHandleRef}
             textareaRef={textareaRef}
+            disabled={inputDisabled}
             isVisualizeMode={isVisualizeMode}
-            isStreaming={streamingBlocksSend}
+            isStreaming={isStreaming && !awaitingUserReply && !queueWhileStreaming}
             canSendEmpty={hasReferences}
             onSend={doSend}
             onInputChange={handleInputChange}

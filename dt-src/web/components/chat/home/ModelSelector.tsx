@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, Bot, Check, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLingerExpand } from "@/hooks/use-linger-expand";
@@ -14,6 +14,33 @@ import {
   sameLLMSelection,
   type LLMOption,
 } from "@/lib/llm-options";
+
+/** Widest the dropdown may grow, and the gap it keeps from the viewport. */
+const MENU_MAX_WIDTH = 280;
+const MENU_VIEWPORT_MARGIN = 8;
+
+/**
+ * Horizontal offset that keeps a right-aligned dropdown inside the viewport.
+ *
+ * The menu is anchored to the trigger's right edge. When the trigger sits near
+ * the middle of a narrow/split-screen viewport, that puts most of the 280px
+ * panel past the left edge, clipping row labels. Shifting the panel back by
+ * this offset keeps both edges on screen without moving the trigger.
+ */
+export function menuViewportOffset(
+  triggerRight: number,
+  viewportWidth: number,
+  menuWidth = MENU_MAX_WIDTH,
+  margin = MENU_VIEWPORT_MARGIN,
+): number {
+  const width = Math.min(menuWidth, viewportWidth - margin * 2);
+  if (width <= 0) return 0;
+  const rightAlignedLeft = triggerRight - width;
+  const minLeft = margin;
+  const maxLeft = Math.max(minLeft, viewportWidth - width - margin);
+  const clampedLeft = Math.min(Math.max(rightAlignedLeft, minLeft), maxLeft);
+  return Math.round(clampedLeft - rightAlignedLeft);
+}
 
 function formatContextWindow(value?: number) {
   if (!value) return "";
@@ -139,6 +166,7 @@ export default function ModelSelector({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [menuOffset, setMenuOffset] = useState(0);
   const {
     expanded,
     linger,
@@ -160,6 +188,28 @@ export default function ModelSelector({
     setOpen(false);
     linger();
   });
+
+  // Keep the right-aligned panel on screen on narrow / split-screen layouts:
+  // when the trigger sits near the left or middle of the viewport, 280px to
+  // its left crosses the viewport edge and clips row labels.
+  const syncMenuOffset = useCallback(() => {
+    const root = rootRef.current;
+    if (!root || typeof window === "undefined") return;
+    setMenuOffset(
+      menuViewportOffset(root.getBoundingClientRect().right, window.innerWidth),
+    );
+  }, []);
+
+  const openMenu = useCallback(() => {
+    syncMenuOffset();
+    setOpen(true);
+  }, [syncMenuOffset]);
+
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", syncMenuOffset);
+    return () => window.removeEventListener("resize", syncMenuOffset);
+  }, [open, syncMenuOffset]);
 
   const defaultLabel = systemDefaultLabel || t("System default");
   const defaultDetail =
@@ -196,7 +246,11 @@ export default function ModelSelector({
               onRefresh?.();
               return;
             }
-            setOpen((current) => !current);
+            if (open) {
+              setOpen(false);
+            } else {
+              openMenu();
+            }
           }}
           aria-label={canRefresh ? t("Refresh models") : t("Select model")}
           aria-expanded={open}
@@ -226,6 +280,8 @@ export default function ModelSelector({
 
       {open && !disabled && (
         <div
+          data-testid="model-selector-menu"
+          style={menuOffset ? { transform: `translateX(${menuOffset}px)` } : undefined}
           className={`absolute right-0 z-50 ${menuPlacementClass} w-[min(280px,calc(100vw-32px))] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--popover)] shadow-lg`}
         >
           {helperText ? (
