@@ -30,6 +30,7 @@ import {
 } from './bundles.mjs';
 import { afterDesktopContentPaint } from './content-ready.mjs';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
+import { attachContextMenu } from './context-menu.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, resolveDesktopUserRoot, targetId } from './platform.mjs';
 import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
@@ -364,6 +365,12 @@ function createContent(url) {
   // The separate Windows splash covers the window while the compositor paints this view.
   view.setVisible?.(Boolean(splashWindow && !handoffDone));
   const content = view.webContents;
+  attachContextMenu(content, {
+    Menu,
+    clipboard,
+    getWindow: () => window,
+    getLanguage: () => ui.language,
+  });
   setupHandoff?.attachWebContents(content);
   content.on('will-navigate', (event, targetUrl) => {
     if (targetUrl === shellURL || targetUrl.startsWith('file://')) {
@@ -374,6 +381,12 @@ function createContent(url) {
     parent: window, icon: WINDOWS ? path.join(sourceDirectory, '../assets/icon.ico') : undefined,
     isLocal: target => target.startsWith(origin + '/') || target.startsWith('blob:' + origin + '/'),
     openOutside: openExternalHttps,
+    onChildContents: (childContents, childWindow) => attachContextMenu(childContents, {
+      Menu,
+      clipboard,
+      getWindow: () => childWindow ?? window,
+      getLanguage: () => ui.language,
+    }),
   });
   const rendererOwner = worker;
   content.on('render-process-gone', (_event, details) => {
@@ -1397,7 +1410,15 @@ if (singleInstanceAction === 'exit-immediately') {
     content.send('desktop:nav-history', command === 'browser-backward' ? 'back' : 'forward');
   });
   layout = attachContentLayout(window, () => view, HEADER_HEIGHT);
-  learningBrowserControl = attachLearningBrowser(window,()=>view?.webContents,{header:HEADER_HEIGHT});
+  learningBrowserControl = attachLearningBrowser(window, () => view?.webContents, {
+    header: HEADER_HEIGHT,
+    onWebContents: (wc) => attachContextMenu(wc, {
+      Menu,
+      clipboard,
+      getWindow: () => window,
+      getLanguage: () => ui.language,
+    }),
+  });
   if (WINDOWS) {
     closeChoices = attachCloseChoices(window, {
       icon: path.join(sourceDirectory, '../assets/icon.ico'), label: t,

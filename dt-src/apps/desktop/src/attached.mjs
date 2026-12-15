@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, watch } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
+import { attachContextMenu } from './context-menu.mjs';
 import { attachCloseChoices } from './window-lifecycle.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
@@ -662,6 +663,12 @@ if (!app.requestSingleInstanceLock()) {
       webPreferences: { backgroundThrottling: false, contextIsolation: true, nodeIntegration: false, sandbox: true, preload: fileURLToPath(new URL('./learning-browser-preload.cjs', import.meta.url)) },
     });
     setupHandoff.attachWebContents(window.webContents);
+    attachContextMenu(window.webContents, {
+      Menu,
+      clipboard,
+      getWindow: () => window,
+      getLanguage: () => language,
+    });
     window.on('focus', () => {
       if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
         window.webContents.send('desktop:window-focus');
@@ -669,7 +676,14 @@ if (!app.requestSingleInstanceLock()) {
     });
     attachWindowBoundsPersistence(window, boundsFile, { shouldPersist: () => handoffDone });
     const desktopSession = session.defaultSession;
-    const learningBrowserControl = attachLearningBrowser(window,()=>window.webContents);
+    const learningBrowserControl = attachLearningBrowser(window, () => window.webContents, {
+      onWebContents: (wc) => attachContextMenu(wc, {
+        Menu,
+        clipboard,
+        getWindow: () => window,
+        getLanguage: () => language,
+      }),
+    });
     powerMonitor.on('suspend', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
     powerMonitor.on('lock-screen', () => { try { learningBrowserControl?.onPowerSuspend?.(); } catch {} sendAttachedPowerEvent('suspend'); });
     powerMonitor.on('resume', () => { try { learningBrowserControl?.onPowerResume?.(); } catch {} sendAttachedPowerEvent('resume'); });
@@ -684,6 +698,12 @@ if (!app.requestSingleInstanceLock()) {
     });
     protectLearningLinks(window.webContents, { parent: window, icon, openOutside: openExternalHttps, isLocal: url =>
       allowed(url) || url === pathToFileURL(splash).href || [...allowedOrigins].some(origin => url.startsWith('blob:' + origin + '/')),
+      onChildContents: (childContents, childWindow) => attachContextMenu(childContents, {
+        Menu,
+        clipboard,
+        getWindow: () => childWindow ?? window,
+        getLanguage: () => language,
+      }),
     });
     choices = attachCloseChoices(window, {
       icon,
