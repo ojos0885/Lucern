@@ -1942,7 +1942,12 @@ class LearningService:
         ]
 
     @staticmethod
-    def _validate_group_answers(pending: PendingQuestion, answers: Any) -> dict[str, str]:
+    def _validate_group_answers(
+        pending: PendingQuestion,
+        answers: Any,
+        *,
+        allow_semantic_choice: bool = False,
+    ) -> dict[str, str]:
         ids = {question.question_id for question in pending.questions}
         if (
             not isinstance(answers, dict)
@@ -1956,7 +1961,10 @@ class LearningService:
             raise MasteryInteractionError(
                 "Supply at least one actual answer using its exact group question_id"
             )
-        from deeptutor.learning.pending import resolve_choice_submission
+        from deeptutor.learning.pending import (
+            can_semantically_judge_choice,
+            resolve_choice_submission,
+        )
 
         for question in pending.questions:
             if (
@@ -1966,14 +1974,34 @@ class LearningService:
                     answers[question.question_id], question.choice_map
                 )
             ):
+                if allow_semantic_choice and (
+                    can_semantically_judge_choice(
+                        answers[question.question_id], question.choice_map
+                    )
+                    or (
+                        question.choice_map
+                        and not resolve_choice_submission(
+                            question.expected_answer, question.choice_map
+                        )
+                    )
+                ):
+                    continue
                 raise MasteryInteractionError(
                     "Choose one unambiguous option for each choice question"
                 )
         return {key: value.strip() for key, value in answers.items()}
 
-    def _merge_group_answers(self, interaction: MasteryInteraction, answers: Any) -> dict[str, str]:
+    def _merge_group_answers(
+        self,
+        interaction: MasteryInteraction,
+        answers: Any,
+        *,
+        allow_semantic_choice: bool = False,
+    ) -> dict[str, str]:
         submitted = self._validate_group_answers(
-            interaction.question, interaction.answers if answers is None else answers
+            interaction.question,
+            interaction.answers if answers is None else answers,
+            allow_semantic_choice=allow_semantic_choice,
         )
         revisable = {
             row["question_id"]
@@ -2030,7 +2058,9 @@ class LearningService:
         from deeptutor.learning.policy import resolve_active_objective
 
         pending = interaction.question
-        submitted = self._merge_group_answers(interaction, answers)
+        submitted = self._merge_group_answers(
+            interaction, answers, allow_semantic_choice=bool(verdicts)
+        )
         if any(resolve_active_objective(tx.progress, q.knowledge_point_id)[0] is None for q in pending.questions):
             raise MasteryInteractionError("An objective changed; refresh the question group")
         from deeptutor.learning.lesson_evidence import LessonUnavailable
@@ -4566,7 +4596,9 @@ class LearningService:
         state = semantic.fingerprint(interaction.model_dump())
         pending = interaction.question
         answers = (
-            self._merge_group_answers(interaction, kwargs.get("answers"))
+            self._merge_group_answers(
+                interaction, kwargs.get("answers"), allow_semantic_choice=True
+            )
             if pending.questions
             else {
                 pending.question_id: interaction.user_answer
@@ -4577,7 +4609,10 @@ class LearningService:
         if not pending.questions and pending.question_type == "choice":
             from deeptutor.learning.pending import is_readable_choice_answer
 
-            if not is_readable_choice_answer(answers[pending.question_id], pending.choice_map):
+            if (
+                not is_readable_choice_answer(answers[pending.question_id], pending.choice_map)
+                and kwargs.get("answer")
+            ):
                 answers[pending.question_id] = kwargs.get("answer", "")
         verdicts, items, objectives, source_updates = {}, [], {}, {}
         try:

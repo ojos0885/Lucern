@@ -508,3 +508,46 @@ test('signed staging rejects traversal, escaping links, special files and change
   await assert.rejects(stageRuntimeUpdate(options), error => stagingErrorCode(error) === 'shell_incompatible');
   assert.equal(stagingErrorCode({ code: 'ENOSPC' }), 'disk_or_permission');
 });
+
+test('corrupted installed.json is isolated without weakening signature verification', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern-corrupt-installed-'));
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
+  const source = path.join(root, 'source');
+  const seed = path.join(root, 'seed');
+  const userRoot = path.join(root, 'user');
+  await mkdir(seed, { recursive: true });
+  const layout = runtimeLayout();
+  for (const relative of [layout.python, layout.node, 'core/deeptutor_cli/main.py', 'web/server.js']) {
+    const file = path.join(source, relative);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, 'verified runtime');
+  }
+  execFileSync(systemTar(), ['-czf', '../seed/core.tar.gz', '.'], { cwd: source });
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const manifest = {
+    formatVersion: 1, protocolVersion: 1, platform: process.platform, arch: process.arch,
+    runtimeId: 'test-corrupt', archive: 'core.tar.gz', sha256: await sha256(path.join(seed, 'core.tar.gz')),
+  };
+  manifest.signature = sign(null, Buffer.from(canonicalManifest(manifest)), privateKey).toString('base64');
+  const manifestFile = path.join(seed, 'runtime.json');
+  await writeFile(manifestFile, JSON.stringify(manifest));
+
+  const installed = await installBundle(manifestFile, userRoot, publicKey);
+  const installedJson = path.join(installed.destination, 'installed.json');
+
+  // 1. Corrupt installed.json with in-place load (no external archive) fails closed cleanly.
+  await writeFile(installedJson, '{truncated-json');
+  await assert.rejects(
+    installBundle(installedJson, userRoot, publicKey, () => {}, manifest),
+    error => error.code === 'runtime_corrupted',
+  );
+
+  // 2. Corrupt installed.json with valid external signed archive quarantines broken dir and reinstalls.
+  const repaired = await installBundle(manifestFile, userRoot, publicKey);
+  assert.deepEqual(repaired.manifest, manifest);
+  assert.equal(await readFile(path.join(repaired.destination, layout.python), 'utf8'), 'verified runtime');
+
+  // 3. Valid JSON with mismatched signature is still rejected (never quarantined away).
+  await writeFile(installedJson, JSON.stringify({ ...manifest, signature: 'tampered-sig' }));
+  await assert.rejects(installBundle(manifestFile, userRoot, publicKey), /different core/i);
+});

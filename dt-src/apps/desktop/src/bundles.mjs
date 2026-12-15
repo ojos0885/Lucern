@@ -172,19 +172,46 @@ async function installVerified(manifest, manifestFile, root, progress) {
     return null;
   });
   if (existing !== null) {
-    const saved = JSON.parse(existing);
-    if (saved.signature !== manifest.signature || canonicalManifest(saved) !== canonicalManifest(manifest)) {
-      throw new Error('A different core is already installed under this runtime ID; use a new runtime ID');
+    let saved = null;
+    try {
+      const parsed = JSON.parse(existing);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+    } catch {
+      saved = null;
     }
-    let digests = manifest.criticalFiles;
-    if (!digests) {
-      // Older signed manifests only bind the archive. Never trust a writable hash cache.
-      const handle = await open(path.join(destination, '.verified.tar.gz'), 'r');
-      try { digests = await inspectArchive(handle, manifest.sha256, null, criticalPaths()); }
-      finally { await handle.close(); }
+    if (saved === null) {
+      // Corrupted or truncated installed.json cannot prove which core is on disk.
+      // When installing from an external signed archive, quarantine the broken
+      // directory aside under the runtime lease and perform a fresh verified
+      // reinstall; otherwise fail closed with a structured error.
+      const manifestDir = path.resolve(path.dirname(manifestFile));
+      const destResolved = path.resolve(destination);
+      const archivePath = manifest.archive ? path.join(manifestDir, manifest.archive) : '';
+      const hasExternalArchive =
+        manifestDir !== destResolved &&
+        Boolean(archivePath) &&
+        await lstat(archivePath).then(info => info.isFile(), () => false);
+      if (!hasExternalArchive) {
+        const error = new Error('Installed runtime metadata is corrupted; reinstall or use a new runtime ID');
+        error.code = 'runtime_corrupted';
+        throw error;
+      }
+      const quarantine = path.join(parent, `.corrupt-${manifest.runtimeId}-${randomUUID().slice(0, 8)}`);
+      await rename(destination, quarantine);
+    } else {
+      if (saved.signature !== manifest.signature || canonicalManifest(saved) !== canonicalManifest(manifest)) {
+        throw new Error('A different core is already installed under this runtime ID; use a new runtime ID');
+      }
+      let digests = manifest.criticalFiles;
+      if (!digests) {
+        // Older signed manifests only bind the archive. Never trust a writable hash cache.
+        const handle = await open(path.join(destination, '.verified.tar.gz'), 'r');
+        try { digests = await inspectArchive(handle, manifest.sha256, null, criticalPaths()); }
+        finally { await handle.close(); }
+      }
+      await verifyRuntimeFiles(destination, digests);
+      return { manifest, destination };
     }
-    await verifyRuntimeFiles(destination, digests);
-    return { manifest, destination };
   }
   progress('verifying');
   await mkdir(parent, { recursive: true, mode: 0o700 });

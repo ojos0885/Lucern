@@ -169,3 +169,11 @@ def test_models_prefix_does_not_change_other_vendor_verdicts() -> None:
     assert supports_vision("custom", "openai/gpt-3.5-turbo") is False
     # The bare id keeps resolving exactly as before.
     assert supports_vision("custom", "gemini-2.5-flash") is True
+
+
+def test_minimax_vision_models_recognized_on_minimax_binding() -> None:
+    for model in ("MiniMax-M3", "MiniMax-M3.1-Flash", "MiniMax-M4"):
+        assert supports_vision("minimax", model) is True
+    assert supports_vision("minimax", "MiniMax-M2.7") is False
+    assert supports_vision("minimax", "MiniMax-M4-text-only") is False
+    assert supports_vision("custom", "MiniMax-M4") is False

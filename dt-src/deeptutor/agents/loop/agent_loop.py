@@ -109,6 +109,7 @@ from deeptutor.services.llm.stream_progress import (
     DEFAULT_STREAM_IDLE_TIMEOUT_S,
     DEFAULT_STREAM_OPEN_TIMEOUT_S,
     StreamProgressBudget,
+    effective_stream_base_timeouts,
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
@@ -995,9 +996,12 @@ class AgentLoop:
         prepare = getattr(self.pipeline, "prepare_model_request", None)
         lesson_messages = await prepare(self.context, self.stream, messages) if prepare else []
         request_messages = with_transient_model_messages(messages, self._transient_model_messages)
-        # Current tool pixels take precedence over cached lesson pages. Neither
-        # belongs in the durable dialogue; the hook runs again on forced finish.
-        if lesson_messages and not has_image_parts(self._transient_model_messages):
+        # Keep lesson pages even when a tool returns images: Mastery anchors
+        # them right after the lesson packet so prompt-cache prefixes stay
+        # intact, lesson and tool images carry separate budgets, and
+        # deduplicate_user_images folds any overlap. Neither belongs in the
+        # durable dialogue; the hook runs again on forced finish.
+        if lesson_messages:
             request_messages = [*request_messages, *lesson_messages]
         project = getattr(self.pipeline, "project_model_request", None)
         if project is not None:
@@ -1483,9 +1487,13 @@ class AgentLoop:
                     or getattr(getattr(self.pipeline, "llm_config", None), "reasoning_effort", None)
                 ),
             )
-            open_timeout_s, idle_timeout_s = resolve_stream_timeouts(
+            base_open_s, base_idle_s = effective_stream_base_timeouts(
                 _STREAM_OPEN_TIMEOUT_SECONDS,
                 _STREAM_IDLE_TIMEOUT_SECONDS,
+            )
+            open_timeout_s, idle_timeout_s = resolve_stream_timeouts(
+                base_open_s,
+                base_idle_s,
                 reasoning_effort=effective_effort,
             )
             progress = StreamProgressBudget(open_timeout_s, idle_timeout_s)

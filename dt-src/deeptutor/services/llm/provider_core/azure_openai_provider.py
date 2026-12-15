@@ -30,6 +30,7 @@ from deeptutor.services.llm.provider_core.response_recovery import (
     guarded_responses,
     responses_owner,
 )
+from deeptutor.services.llm.stream_timeout import get_stream_idle_timeout_seconds
 
 _ENDPOINT_SUFFIXES = (
     "/chat/completions",
@@ -225,6 +226,7 @@ class AzureOpenAIProvider(LLMProvider):
         )
         body.update(adapt_chat_kwargs_to_responses(extra_kwargs))
         body["stream"] = True
+        idle_timeout_s = get_stream_idle_timeout_seconds()
         apply_gpt6_request_policy(body, model or self.default_model, responses=True)
         # The SDK exposes retrieve even on stateless endpoints. Never turn on
         # storage just to enable recovery, or create a replacement operation.
@@ -272,6 +274,7 @@ class AzureOpenAIProvider(LLMProvider):
                         progress=progress,
                         retrieve=retrieve,
                         owner=lambda: responses_owner(self._client),
+                        idle_s=idle_timeout_s,
                     ),
                     emit_text,
                     on_reasoning_delta=emit_reasoning,

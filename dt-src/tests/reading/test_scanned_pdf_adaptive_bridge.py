@@ -331,8 +331,8 @@ async def test_adaptive_vision_prefers_scoped_turn_llm_and_suppresses_ocr_thinki
         assert client.config.model == "models/gemini-4-neon"
         assert vision_bridge.primary_llm_supports_vision() is True
 
-        # Gemini 4 OCR should lower xhigh reasoning effort to low
-        assert scanned_page_bridge._ocr_no_thinking_kwargs(client) == {"reasoning_effort": "low"}
+        # Gemini 4 OCR lowers xhigh reasoning effort to its medium floor (never low)
+        assert scanned_page_bridge._ocr_no_thinking_kwargs(client) == {"reasoning_effort": "medium"}
     finally:
         reset_scoped_llm_config(tok)
 

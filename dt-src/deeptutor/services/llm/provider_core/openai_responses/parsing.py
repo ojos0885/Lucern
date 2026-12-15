@@ -8,11 +8,14 @@ import json
 from typing import Any, AsyncGenerator
 
 import httpx
-import json_repair
 from loguru import logger
 
 from deeptutor.services.llm.exceptions import LLMOperationPaused
 from deeptutor.services.llm.provider_core.base import LLMResponse, ToolCallRequest
+from deeptutor.services.llm.provider_core.tool_arguments import (
+    loads_strict_preserving_latex,
+    repair_tool_arguments,
+)
 from deeptutor.services.llm.types import complete_tool_arguments
 from deeptutor.services.llm.usage_frame import usage_breakdown
 
@@ -197,9 +200,9 @@ class _ToolCallBuffer:
         final = _wire_arguments(value)
         # Some gateways omit output_item.done.arguments after sending
         # complete deltas or arguments.done. Never replace them with {}.
-        if not final:
+        if not final.strip():
             return
-        if self.arguments and not _matches_arguments(self.arguments, final):
+        if self.arguments.strip() and not _matches_arguments(self.arguments, final):
             raise LLMOperationPaused("Responses tool argument conflict")
         self.arguments = final
 
@@ -292,7 +295,9 @@ class _ToolCallBuffers:
                     ToolCallRequest(
                         id=f"{buf.call_id}|{buf.item_id or self.PLACEHOLDER_ITEM_ID}",
                         name=buf.name,
-                        arguments={},
+                        arguments=_parse_tool_arguments(buf.arguments, buf.name)
+                        if buf.arguments.strip()
+                        else {},
                         arguments_complete=False,
                     )
                 )
@@ -323,26 +328,27 @@ def _looks_truncated(arguments: Any) -> bool:
 def _parse_tool_arguments(arguments: Any, tool_name: str) -> dict[str, Any]:
     """Parse function arguments consistently across all response modes.
 
-    Strict JSON first, then ``json_repair``. A model writing prose into an
-    argument routinely leaves an unescaped quote in it (an option described
-    as ``路径名"1"``), which strict parsing rejects and repair recovers
-    losslessly — expected, and logged at debug.
+    Strict JSON first, then LaTeX-safe ``json_repair``. A model writing prose
+    into an argument routinely leaves an unescaped quote in it (an option
+    described as ``路径名"1"``), which strict parsing rejects and repair
+    recovers losslessly — expected, and logged at debug. Repair keeps the LaTeX
+    a maths prompt carries: ``\\begin``/``\\frac`` are literal backslashes to
+    the model, and decoding them as JSON escapes leaves matrices and fractions
+    unrenderable on the answer card (see ``tool_arguments``).
 
     Truncated arguments are retained for diagnostics and history. The caller
     separately checks completeness before allowing any action in this batch.
     """
+    if not isinstance(arguments, str):
+        return _as_arguments_dict(arguments)
     try:
-        return _as_arguments_dict(
-            json.loads(arguments) if isinstance(arguments, str) else arguments
-        )
+        return _as_arguments_dict(loads_strict_preserving_latex(arguments))
     except Exception:
         pass
-    repaired: Any = arguments
-    if isinstance(arguments, str):
-        try:
-            repaired = json_repair.loads(arguments)
-        except Exception:
-            repaired = None
+    try:
+        repaired: Any = repair_tool_arguments(arguments)
+    except Exception:
+        repaired = None
     if not isinstance(repaired, dict):
         logger.warning(
             "Could not parse tool call arguments for '{}': {}",

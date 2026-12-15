@@ -45,7 +45,7 @@ import { inspectClipboardKey, confirmClipboardKey } from './clipboard-key.mjs';
 import { createSafeUpgradeBackup, recoverUpgradeBackup, snapshotIdentity } from './backup-maintenance.mjs';
 import { CrashLoopBreaker, isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
 import { runDesktopDiskGc } from './disk-gc.mjs';
-import { adjustViewZoom, reloadViewSafely } from './view-zoom.mjs';
+import { adjustViewZoom, createContentZoom, reloadViewSafely } from './view-zoom.mjs';
 import {
   attachWindowBoundsPersistence,
   loadWindowBounds,
@@ -106,6 +106,9 @@ const runtimeHome = path.join(userRoot, 'workspace');
 const markStartup = startupMetrics(runtimeHome, 'bundled');
 const logPath = path.join(userRoot, 'logs/runtime.log');
 const activeFile = path.join(userRoot, 'active.json');
+const zoomFile = path.join(userRoot, 'content-zoom.json');
+let contentZoom;
+let zoomWrite = Promise.resolve();
 let restartReserved = false;
 const stagingFile = path.join(userRoot, STAGING_RUNTIME_FILE);
 const transactionFile = path.join(userRoot, 'upgrade.json');
@@ -366,6 +369,7 @@ function createContent(url) {
   // The separate Windows splash covers the window while the compositor paints this view.
   view.setVisible?.(Boolean(splashWindow && !handoffDone));
   const content = view.webContents;
+  if (WINDOWS) contentZoom?.attach(content);
   attachContextMenu(content, {
     Menu,
     clipboard,
@@ -461,6 +465,9 @@ async function openContent(url, runtimeId = worker?.runtimeId, signal) {
       },
     }), signal);
     check();
+    if (WINDOWS && !content.isDestroyed()) {
+      void content.setVisualZoomLevelLimits?.(1, 1)?.catch?.(() => {});
+    }
     owner.send({ type: 'content-ready' });
     void markStartup('paint').catch(() => {});
     return check;
@@ -1254,7 +1261,10 @@ if (singleInstanceAction === 'exit-immediately') {
     safetyExit.unref?.();
     void (async () => {
       try {
-        await Promise.resolve(session.fromPartition('persist:deeptutor').flushStorageData()).catch(() => {});
+        await Promise.all([
+          zoomWrite,
+          Promise.resolve(session.fromPartition('persist:deeptutor').flushStorageData()).catch(() => {}),
+        ]);
         if (window && !window.isDestroyed()) {
           window.destroy();
           window = undefined;
@@ -1272,6 +1282,12 @@ if (singleInstanceAction === 'exit-immediately') {
   // at module scope or the packaged application deadlocks before its first window.
   app.whenReady().then(async () => {
     void markStartup('ready').catch(() => {});
+  if (WINDOWS) {
+    const savedZoom = await readJSON(zoomFile).catch(() => null);
+    contentZoom = createContentZoom(savedZoom?.factor, factor => {
+      zoomWrite = zoomWrite.then(() => writeJSON(zoomFile, { factor })).catch(() => {});
+    });
+  }
   ui = readInterfaceSync();
   if (ui.themeSource) nativeTheme.themeSource = ui.themeSource;
   let splashLoad;
@@ -1397,6 +1413,8 @@ if (singleInstanceAction === 'exit-immediately') {
   if (WINDOWS) {
     window.setMenuBarVisibility(false);
     window.removeMenu?.();
+    window.webContents.setZoomMode?.('disabled');
+    window.webContents.setZoomFactor?.(1);
   }
   if (!WINDOWS && restoredBounds.maximized) window.maximize();
   attachWindowBoundsPersistence(window, windowBoundsFile, { shouldPersist: () => handoffDone });

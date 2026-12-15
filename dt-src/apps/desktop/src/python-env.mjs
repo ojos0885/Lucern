@@ -54,6 +54,7 @@ export function buildIsolatedPythonEnv(baseEnv = process.env, overrides = {}) {
     NO_PROXY: noProxy,
     no_proxy: noProxy,
     PYTHONNOUSERSITE: '1',
+    PYTHONSAFEPATH: '1',
     PYTHONUTF8: '1',
     PYTHONIOENCODING: 'utf-8',
     PYTHONDONTWRITEBYTECODE: '1',

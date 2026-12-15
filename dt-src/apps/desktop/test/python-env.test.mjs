@@ -31,6 +31,7 @@ test('buildIsolatedPythonEnv enforces PYTHONNOUSERSITE, UTF-8, loopback NO_PROXY
   });
 
   assert.equal(env.PYTHONNOUSERSITE, '1');
+  assert.equal(env.PYTHONSAFEPATH, '1');
   assert.equal(env.PYTHONUTF8, '1');
   assert.equal(env.PYTHONIOENCODING, 'utf-8');
   assert.equal(env.PYTHONDONTWRITEBYTECODE, '1');
