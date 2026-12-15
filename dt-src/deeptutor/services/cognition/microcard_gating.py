@@ -83,8 +83,10 @@ _MISCONCEPTION_CUE_RE = re.compile(
 _EXPLICIT_QUICK_CHECK_RE = re.compile(
     r"(?:随堂(?:验真|小测|测验|测试|练习|选择题|小题|检验|抽查|考|题)|"
     r"自测(?:小题|选择题|题)|考考我|测测我|"
-    r"(?:出|附|附带|配|给|来|留)\s*(?:一|两|几|\d+)?\s*(?:道|个|题).{0,12}(?:题|小题|选择题|判断题|验真题|测试题|练习题|自测题|测验|小测|验真)|"
+    r"(?:做|刷)\s*(?:一|两|几|\d+)?\s*(?:道|个)\s*(?:同类|练习|自测|验真|小)题|"
+    r"(?:出|附|附带|配|给|来|留|加)\s*(?:一|两|几|\d+)?\s*(?:道|个|题).{0,12}(?:题|小题|选择题|判断题|验真题|测试题|练习题|自测题|测验|小测|验真|检验)|"
     r"\b(?:quick[- ]?check|quiz\s+(?:me|question)|test\s+me|pop\s+quiz|multiple[- ]choice\s+question|"
+    r"(?:give|add|include|append)\s+(?:me\s+)?(?:a|one|an)?\s*(?:quick|short|mini)?\s*quiz|"
     r"self[- ]check(?:\s+question)?|self[- ]test|practice\s+question|check\s+question|check\s+my\s+understanding)\b)",
     re.IGNORECASE,
 )
@@ -326,7 +328,11 @@ def resolve_microcards_gate(
         meta.get("strict_textbook")
         or str(meta.get("explanation_move") or "").strip() == "strict_textbook"
     )
-    if is_strict_textbook or (meta.get("is_page_lookup_stage1") and not explicit_quiz):
+    is_brief_page_lookup = bool(
+        meta.get("is_page_lookup_stage1")
+        or context.extension("reading").get("brief_page_answer")
+    )
+    if is_strict_textbook or (is_brief_page_lookup and not explicit_quiz):
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_strict_lookup")
     if meta.get("pedagogy_stage") == "feynman_invite":
         return MicrocardGateDecision(enabled=False, tier=tier, reason="disabled_feynman_invite")

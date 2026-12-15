@@ -1648,11 +1648,13 @@ export const AssistantMessage = memo(function AssistantMessage({
                 ),
               )
             : [];
-        const formatPageList = (pages: number[]): string =>
-          pages
+        const formatPageList = (pages: number[]): string => {
+          const shown = pages
             .slice(0, 6)
             .map((page) => t("groundingReview.pageLabel", { page }))
             .join(pageSep);
+          return pages.length > 6 ? `${shown}${isZh ? "等" : ", ..."}` : shown;
+        };
         const rawSummary = String(correction.summary || "").trim();
         const allowedPages = parsePositivePages(correction.allowed_pages);
         const allowedSet = new Set(allowedPages);
@@ -1666,12 +1668,12 @@ export const AssistantMessage = memo(function AssistantMessage({
               .filter(Boolean)
           : [];
         const hasInternalAuditorJargon =
-          /应判为不通过|判为不通过|不通过|未获允许|审核未通过|核验不通过|未通过核验|未通过审核|核验失败|审核失败|判为失败|非法页码|合法页码|严格核验重答|白名单|允许(?:页码)?列表|allowed_pages|invalid_pages|illegal_page_citation|hard\s+violation|should\s+fail|must\s+fail|unpermitted|disallowed|unallowed|failed\s+audit|audit\s+failed|fail\s+verification|verification\s+failed|not\s+in\s+allowed|out[- ]of[- ]bounds\s+page|tier[012]/i.test(
+          /应判为不通过|判为不通过|不通过|未获允许|未获授权|审核未通过|核验不通过|未通过核验|未通过审核|核验失败|审核失败|判为失败|非法页码|合法页码|严格核验重答|白名单|允许(?:页码)?列表|allowed_pages|invalid_pages|illegal_page_citation|hard\s+violation|should\s+fail|must\s+fail|unpermitted|disallowed|unallowed|failed\s+audit|audit\s+failed|fail\s+verification|verification\s+failed|not\s+in\s+allowed|out[- ]of[- ]bounds\s+page|tier[012]/i.test(
             rawSummary,
           );
         const pageBracketRe =
-          /`?[\[【]pp?\.?\s*(\d+(?:\s*[-–—~～]\s*\d+)?(?:\s*[、,，]\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~～]\s*\d+)?)*)[\]】]`?/gi;
-        const sourceOrdinalRe = /`?[\[【](S\d+(?:\s*[,，、]\s*S?\d+)*)[\]】]`?/gi;
+          /`?[\[【]pp?\.?\s*(\d+(?:\s*[-–—~～]\s*\d+)?(?:\s*[、,，;；]\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~～]\s*\d+)?)*)[\]】]`?/gi;
+        const sourceOrdinalRe = /`?[\[【](S\d+(?:\s*[,，、;；]\s*S?\d+)*)[\]】]`?/gi;
         const invalidPages = parsePositivePages(correction.invalid_pages);
         const canInferInvalidFromText =
           invalidPages.length === 0 &&
@@ -1681,7 +1683,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         if (canInferInvalidFromText) {
           for (const m of rawSummary.matchAll(pageBracketRe)) {
             const spec = m[1] || "";
-            for (const part of spec.split(/[,，、]/)) {
+            for (const part of spec.split(/[,，、;；]/)) {
               const trimmed = part.trim().replace(/^pp?\.?\s*/i, "").trim();
               const rangeMatch = /^(\d+)\s*[-–—~～]\s*(\d+)$/.exec(trimmed);
               if (rangeMatch) {
@@ -1703,7 +1705,7 @@ export const AssistantMessage = memo(function AssistantMessage({
           text
             .replace(pageBracketRe, (_m, spec: string) =>
               spec
-                .split(/[,，、]/)
+                .split(/[,，、;；]/)
                 .map((part) =>
                   part
                     .trim()

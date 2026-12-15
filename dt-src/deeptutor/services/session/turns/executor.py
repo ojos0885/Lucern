@@ -86,6 +86,29 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+
+def _positive_non_bool_int(value: Any) -> int:
+    if isinstance(value, bool):
+        return 0
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return parsed if parsed > 0 else 0
+
+
+def _normalize_reading_viewport(value: Any) -> dict[str, Any]:
+    """Normalize ``reading_viewport`` while accepting legacy ``page`` and rejecting ``bool``."""
+    if not isinstance(value, dict):
+        return {}
+    locator = _positive_non_bool_int(value.get("locator")) or _positive_non_bool_int(
+        value.get("page")
+    )
+    sanitized = {k: v for k, v in value.items() if k not in {"locator", "page"}}
+    if locator > 0:
+        sanitized["locator"] = locator
+    return _reading_viewport(sanitized)
+
 _VAGUE_STUDY_GOAL_RE = re.compile(
     r"(?:我要|我想|准备|打算|计划|帮我)?\s*(?:备考|准备考|考|学|自学|入门|复习|冲刺|系统学)\s*"
     r"(?:考研|数学[一二三]|高数|高等数学|线代|线性代数|概率论|英语[一二]|政治|408|公考|国考|省考|行测|申论|法考|教资|雅思|托福|GRE|GMAT|微积分|物理|化学|算法|数据结构|机器学习|深度学习|Python|C\+\+|编程|[A-Za-z\u4e00-\u9fff]{2,14})"
@@ -862,6 +885,9 @@ class TurnExecutor:
                 followup_question_context
                 and str(followup_question_context.get("atlas_kc_id") or "").strip()
             ):
+                from deeptutor.services.cognition.microcard_gating import (
+                    has_explicit_quick_check_request,
+                )
                 from .fast_path import is_fast_path_eligible, try_entry3_offline_fast_path
 
                 _early_ped_raw = (
@@ -877,7 +903,7 @@ class TurnExecutor:
                     and str(kb)
                     != str((payload.get("_inherited_knowledge_base") or {}).get("name") or "")
                 ]
-                if is_fast_path_eligible(
+                if not has_explicit_quick_check_request(raw_user_content) and is_fast_path_eligible(
                     capability_name=capability_name,
                     workspace_mode=workspace_mode,
                     strict_answer_review=strict_answer_review,
@@ -898,7 +924,7 @@ class TurnExecutor:
                     followup_question_context=followup_question_context,
                     side_chat_context=raw_side_chat_context,
                     reading_material_id=str(material_id or ""),
-                    reading_viewport=_reading_viewport(payload.get("reading_viewport")),
+                    reading_viewport=_normalize_reading_viewport(payload.get("reading_viewport")),
                     viewport_has_render=False,
                     user_query=raw_user_content,
                 ):
@@ -1134,7 +1160,7 @@ class TurnExecutor:
                 local_has_user_attachments = bool(local_records)
                 local_viewport_has_render = False
                 if workspace_mode == "immersive_reading":
-                    vp_parsed = _reading_viewport(payload.get("reading_viewport"))
+                    vp_parsed = _normalize_reading_viewport(payload.get("reading_viewport"))
                     include_page_render = (
                         _should_render_viewport_page(
                             material_id,
@@ -2105,7 +2131,7 @@ class TurnExecutor:
                     solve_reference_solution,
                 )
 
-                vp = _reading_viewport(payload.get("reading_viewport"))
+                vp = _normalize_reading_viewport(payload.get("reading_viewport"))
                 active_locator = int(
                     (vp.get("locator") or vp.get("page") or 1)
                     if isinstance(vp, dict)
@@ -2527,7 +2553,7 @@ class TurnExecutor:
                     workspace_context = await asyncio.to_thread(
                         _reading_action_context,
                         _reading_material_id(payload.get("reading_material_id")),
-                        _reading_viewport(payload.get("reading_viewport")),
+                        _normalize_reading_viewport(payload.get("reading_viewport")),
                         raw_user_content,
                     )
                 elif workspace_mode == WORKSPACE_MODE_MASTERY:
@@ -2628,7 +2654,7 @@ class TurnExecutor:
                     followup_question_context=followup_question_context,
                     side_chat_context=side_chat_context,
                     reading_material_id=_active_reading_mid,
-                    reading_viewport=_reading_viewport(payload.get("reading_viewport")),
+                    reading_viewport=_normalize_reading_viewport(payload.get("reading_viewport")),
                     viewport_has_render=bool(_viewport_has_render),
                     user_query=raw_user_content,
                 )
@@ -2656,7 +2682,7 @@ class TurnExecutor:
                     followup_question_context=followup_question_context,
                     side_chat_context=side_chat_context,
                     reading_material_id=_reading_material_id(payload.get("reading_material_id")),
-                    reading_viewport=_reading_viewport(payload.get("reading_viewport")),
+                    reading_viewport=_normalize_reading_viewport(payload.get("reading_viewport")),
                     conversation_history=conversation_history,
                     topic_mastery_level=topic_mastery_signal.level,
                     effective_band=interaction_policy.effective_band,
@@ -2884,7 +2910,7 @@ class TurnExecutor:
                         payload.get("reading_workspace_id")
                     ),
                     "immersive_reading_mode": workspace_mode == WORKSPACE_MODE_READING,
-                    "reading_viewport": _reading_viewport(payload.get("reading_viewport")),
+                    "reading_viewport": _normalize_reading_viewport(payload.get("reading_viewport")),
                     "book_context": book_context,
                     "book_context_warnings": book_context_result.warnings,
                     "question_bank_context": question_bank_context,
@@ -3021,7 +3047,11 @@ class TurnExecutor:
                                 _turn_source_locators += 1
                     elif event.type == StreamEventType.TOOL_RESULT:
                         _tm = (event.metadata or {}).get("tool_metadata")
-                        if isinstance(_tm, dict) and isinstance(_tm.get("locators"), list):
+                        if (
+                            isinstance(_tm, dict)
+                            and isinstance(_tm.get("locators"), list)
+                            and not _tm.get("scanned_pdf_no_text_layer")
+                        ):
                             _tm_mat = str(_tm.get("material_id") or active_mat_id or "")
                             for _loc in _tm["locators"]:
                                 if isinstance(_loc, int) and not isinstance(_loc, bool) and _loc >= 1:
@@ -3645,7 +3675,7 @@ class TurnExecutor:
                             finalize_turn_tutor_guard,
                         )
 
-                        _vp_post = _reading_viewport(payload.get("reading_viewport"))
+                        _vp_post = _normalize_reading_viewport(payload.get("reading_viewport"))
                         _loc_post = int(
                             (_vp_post.get("locator") or _vp_post.get("page") or 0)
                             if isinstance(_vp_post, dict)

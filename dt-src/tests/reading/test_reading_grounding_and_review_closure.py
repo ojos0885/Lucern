@@ -2019,4 +2019,393 @@ def test_p1b_normalize_emitted_sources_revision_backfill_and_timed_media_guard()
         assert "locator" not in media_src
 
 
+@pytest.mark.asyncio
+async def test_p1b_real_read_and_search_material_video_sources_never_get_pdf_fields(
+    isolated_env: Path,
+) -> None:
+    """Real ReadMaterialTool / SearchMaterialTool sources omit ``render_mode`` on individual
+    source dicts. ``_normalize_emitted_sources`` MUST still detect video/audio materials via
+    ``render_modes`` cache or ``ReadingStore`` fallback so timed media never receives PDF
+    ``doc_id`` / ``physical_page`` / ``locator`` citation pills while still backfilling ``revision``.
+    """
+    from deeptutor.agents.loop.agent_loop import _normalize_emitted_sources
+    from deeptutor.capabilities.reading.tools import (
+        MATERIAL_KWARG,
+        ReadMaterialTool,
+        SearchMaterialTool,
+    )
+
+    video_id = "f1e2d3c4b5a69788"
+    ReadingStore().ingest_units(
+        video_id,
+        filename="eigen_lecture.vtt",
+        units=[
+            "00:00 Welcome to eigenvalues and diagonalization.",
+            "01:15 Geometric multiplicity versus algebraic multiplicity.",
+        ],
+        unit="segment",
+        title="Eigen Lecture",
+        mime="text/vtt",
+        extractor="youtube-captions",
+        render_mode="video",
+    )
+
+    read_res = await ReadMaterialTool().execute(**{MATERIAL_KWARG: video_id, "locators": "1"})
+    search_res = await SearchMaterialTool().execute(
+        **{MATERIAL_KWARG: video_id, "query": "eigenvalues"}
+    )
+    assert read_res.sources and "render_mode" not in read_res.sources[0]
+    assert search_res.sources and "render_mode" not in search_res.sources[0]
+
+    # 1. ReadingStore fallback path (render_modes=None)
+    norm_read = _normalize_emitted_sources(read_res.sources)
+    norm_search = _normalize_emitted_sources(search_res.sources)
+    for normalized in (norm_read, norm_search):
+        assert len(normalized) == 1
+        src = normalized[0]
+        assert src["revision"] == 1
+        assert "doc_id" not in src
+        assert "source_document_id" not in src
+        assert "source_digest" not in src
+        assert "physical_page" not in src
+        assert "locator" not in src
+
+    # 2. Explicit render_modes mapping path (e.g. harvested by pipeline._dispatch_tool_calls)
+    norm_cached = _normalize_emitted_sources(
+        [
+            {
+                "type": "reading",
+                "material_id": "virtual-audio-id",
+                "material_revision": 7,
+                "title": "podcast.vtt",
+                "page": 3,
+            }
+        ],
+        render_modes={"virtual-audio-id": "audio"},
+    )
+    assert norm_cached[0]["revision"] == 7
+    assert "doc_id" not in norm_cached[0]
+    assert "physical_page" not in norm_cached[0]
+
+
+@pytest.mark.asyncio
+async def test_p1a_turn_runtime_preserves_legacy_viewport_page_and_rejects_bool_and_empty_scan_probe(
+    isolated_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """End-to-end TurnRuntimeManager check:
+    1. ``reading_viewport={'page': 61}`` survives TurnRequestPreparer + TurnExecutor into
+       ``context.metadata['reading_viewport'] == {'locator': 61}`` and grounds p.61.
+    2. ``reading_viewport={'page': True}`` is rejected (never coerced to locator 1).
+    3. ``TOOL_RESULT`` with ``scanned_pdf_no_text_layer=True`` does NOT inflate
+       ``trust_posture_meta`` into ``grounded``.
+    """
+    material_id = "5566778899aabbcc"
+    _ingest_textbook(
+        material_id,
+        filename="linalg_legacy_vp.pdf",
+        title="线性代数复习讲义",
+        total_pages=80,
+        overrides={61: "PDF 物理第 61 页：特征值与特征向量的定义及几何重数。"},
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.config.runtime_settings.load_system_settings",
+        lambda: {"capability_routing_enabled": False},
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            binding="openai",
+            model="gpt-5.4",
+            provider_name="openai",
+            api_key="test-key",
+            base_url="https://api.example.com/v1",
+            api_version=None,
+            context_window=128000,
+        ),
+    )
+
+    captured_contexts: list[UnifiedContext] = []
+    client = _ScriptedClient(
+        [
+            [
+                _llm_chunk(
+                    content="根据当前页 [p.61]，特征值满足特征方程且几何重数不超过代数重数。",
+                    finish_reason="stop",
+                )
+            ]
+        ]
+    )
+    pipeline = _make_pipeline(monkeypatch, _MinimalRegistry(), client, language="zh")
+
+    class _CapturingOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            captured_contexts.append(context)
+            bus = StreamBus()
+            events, consumer = await _collect_bus(bus)
+            try:
+                result = await pipeline.run(context, bus)
+            finally:
+                await bus.close()
+                await consumer
+            for ev in events:
+                yield ev
+            yield StreamEvent(
+                type=StreamEventType.DONE,
+                source=context.active_capability,
+                metadata=result.get("metadata") if isinstance(result, dict) else {},
+            )
+
+    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", _CapturingOrchestrator)
+    runtime = TurnRuntimeManager(SQLiteSessionStore(isolated_env / "legacy_vp_e2e.db"))
+    monkeypatch.setattr(runtime, "_maybe_generate_session_title", AsyncMock())
+
+    # 1. Legacy reading_viewport={"page": 61} survives end-to-end.
+    _session, turn = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": "请解释当前页的特征值定义",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_material_id": material_id,
+            "reading_viewport": {"page": 61},
+            "knowledge_bases": [],
+            "tools": [],
+            "language": "zh",
+            "pedagogy_turn": {"feynman_action": "skip_direct"},
+        }
+    )
+    wire_events = [ev async for ev in runtime.subscribe_turn(turn["id"], after_seq=0)]
+    assert (await runtime.store.get_turn(turn["id"]))["status"] == "completed"
+    assert captured_contexts[0].metadata.get("reading_viewport") == {"locator": 61}
+    prompt_text = "\n".join(str(m.get("content") or "") for m in client.calls[0]["messages"])
+    assert '<page locator="61">' in prompt_text
+    done_ev = [ev for ev in wire_events if ev.get("type") == "done"][-1]
+    assert (done_ev.get("metadata") or {}).get("trust_posture_meta", {}).get("posture") == "grounded"
+
+    # 2. reading_viewport={"page": True} is rejected safely and never becomes locator 1.
+    class _ScanEmptyOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            captured_contexts.append(context)
+            yield StreamEvent(
+                type=StreamEventType.TOOL_RESULT,
+                content="",
+                source="immersive_reading",
+                metadata={
+                    "tool": "read_material",
+                    "tool_metadata": {
+                        "material_id": material_id,
+                        "locators": [1],
+                        "scanned_pdf_no_text_layer": True,
+                    },
+                },
+            )
+            yield StreamEvent(
+                type=StreamEventType.CONTENT,
+                content="该扫描页暂未提取到文字。",
+                source="chat",
+                metadata={"call_kind": "llm_final_response"},
+            )
+            yield StreamEvent(type=StreamEventType.DONE, source="chat", metadata={})
+
+    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", _ScanEmptyOrchestrator)
+    _s2, turn2 = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": "讲解这页扫描图",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_material_id": material_id,
+            "reading_viewport": {"page": True},
+            "knowledge_bases": [],
+            "tools": [],
+            "language": "zh",
+            "pedagogy_turn": {"feynman_action": "skip_direct"},
+        }
+    )
+    wire_events2 = [ev async for ev in runtime.subscribe_turn(turn2["id"], after_seq=0)]
+    assert captured_contexts[1].metadata.get("reading_viewport") == {}
+    done_ev2 = [ev for ev in wire_events2 if ev.get("type") == "done"][-1]
+    posture2 = (done_ev2.get("metadata") or {}).get("trust_posture_meta") or {}
+    assert posture2.get("locator_count") == 0
+    assert posture2.get("posture") != "grounded"
+
+
+@pytest.mark.asyncio
+async def test_p1a_compound_chapter_section_priority_colon_headings_and_empty_scan_redirect(
+    isolated_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify:
+    1. Compound mentions like '第 6 章 6.2 对偶问题' / '第五章 5.2 相似对角化' resolve the narrower
+       section span FIRST instead of letting the parent chapter crowd out the 5-page sync budget.
+    2. If the subsection is missing from outline, parent chapter still serves as fallback;
+       unrelated chapters ('对比第二章和 6.2') still resolve both.
+    3. Colon-delimited headings ('五：特征值与相似', '5: Eigenvalues') match.
+    4. When both viewport AND mentioned Chinese chapter opening page are empty/scanned,
+       ``sync_grounded_material`` stays unset so ``scanned_redirect`` still surfaces.
+    """
+    from deeptutor.capabilities.reading.capability import (
+        SYNC_MAX_PAGES,
+        _extract_mentioned_section_pages,
+    )
+
+    material_id = "2468135790abcdef"
+    manifest = _ingest_textbook(
+        material_id,
+        filename="pumpkin_ch6.pdf",
+        title="南瓜书",
+        total_pages=80,
+        overrides={
+            10: "第二章 模型评估与选择。",
+            58: "第 6 章 支持向量机导论。",
+            62: "6.2 对偶问题：拉格朗日乘子法。",
+            63: "6.2 对偶问题推导第二页。",
+            64: "6.2 强对偶与 Slater 条件。",
+            65: "6.2 KKT 互补松弛条件。",
+            66: "6.2 对偶问题的两个核心优势。",
+        },
+        outline=[
+            OutlineEntry(locator=10, title="第二章 模型评估与选择", level=1),
+            OutlineEntry(locator=50, title="五：特征值与相似", level=1),
+            OutlineEntry(locator=54, title="5.2 相似对角化", level=2),
+            OutlineEntry(locator=58, title="第 6 章 支持向量机", level=1),
+            OutlineEntry(locator=62, title="6.2 对偶问题", level=2),
+            OutlineEntry(locator=67, title="6.3 核函数", level=2),
+        ],
+    )
+    store = ReadingStore()
+
+    # 1. Narrower section 6.2 wins over parent chapter 6 so pages 62-65 are all extracted.
+    pages_ch6_s62 = _extract_mentioned_section_pages(
+        store,
+        manifest,
+        "请结合第 6 章 6.2 对偶问题推导 KKT 条件",
+        viewport_locator=62,
+        limit=SYNC_MAX_PAGES,
+        expand_span=True,
+    )
+    assert pages_ch6_s62 == [62, 63, 64, 65]
+
+    # 2. Missing subsection 6.9 falls back to chapter 6; distinct chapter 2 + 6.2 keeps both.
+    pages_fallback = _extract_mentioned_section_pages(
+        store,
+        manifest,
+        "请讲解第 6 章 6.9 拓展内容",
+        limit=SYNC_MAX_PAGES,
+        expand_span=True,
+    )
+    assert pages_fallback[0] == 58
+    pages_cross = _extract_mentioned_section_pages(
+        store,
+        manifest,
+        "对比第二章和 6.2 对偶问题",
+        limit=SYNC_MAX_PAGES,
+        expand_span=True,
+    )
+    assert 62 in pages_cross and 10 in pages_cross
+
+    # 3. Colon-delimited Chinese chapter heading matches 第五章 / Chapter 5.
+    assert _extract_mentioned_section_pages(store, manifest, "讲解第五章") == [50]
+    assert _extract_mentioned_section_pages(store, manifest, "Explain Chapter 5") == [50]
+
+    # 4. Empty/scanned viewport (p.10) + empty/scanned Chinese chapter (p.50..53) leaves sync_grounded_material unset.
+    scan_id = "9988776655443322"
+    scan_manifest = _ingest_textbook(
+        scan_id,
+        filename="scanned_book.pdf",
+        title="扫描教材",
+        total_pages=60,
+        overrides={},
+        outline=[OutlineEntry(locator=50, title="第五章 特征值", level=1)],
+    )
+    assert scan_manifest.unit_count == 60
+    scan_units_dir = store._dir(scan_id) / "units"
+    for empty_p in (10, 50, 51, 52, 53):
+        (scan_units_dir / f"{empty_p:04d}.txt").write_text("", encoding="utf-8")
+    cap = ReadingCapability()
+    scan_ctx = UnifiedContext(
+        session_id="s-empty-scan",
+        user_message="请讲解第五章的核心定理",
+        knowledge_bases=["kb-scan"],
+        language="zh",
+        metadata={
+            MODE_KEY: True,
+            MATERIAL_ID_KEY: scan_id,
+            VIEWPORT_KEY: {"locator": 10},
+            "inherited_knowledge_base": {
+                "name": "kb-scan",
+                "source": "reading_material",
+                "material_id": scan_id,
+            },
+            "explicit_knowledge_bases": [],
+        },
+    )
+    await cap.pre_loop(scan_ctx, StreamBus())
+    assert not scan_ctx.extension("reading").get("sync_grounded_material")
+
+    pipe_scan = _make_pipeline(
+        monkeypatch,
+        _MinimalRegistry(
+            rag_metadata={
+                "content": "",
+                "evidence_status": "scanned_redirect",
+                "scanned_redirect": {"toc_status": "absent"},
+            },
+            rag_sources=[],
+        ),
+        _ScriptedClient([]),
+        language="zh",
+    )
+    seed_scan = await pipe_scan._retrieve_kb_seed_block(scan_ctx, StreamBus())
+    assert "扫描教材文字稀少" in seed_scan
+
+
+def test_p1b_clipped_evidence_1based_header_semicolon_sanitize_and_quick_check_phrases() -> None:
+    """Verify:
+    1. ``sync_turn_evidence_ledger`` extracts physical page from clipped ``source_context.py``
+       headers (``PDF物理页 / PDF physical page (1-based): 61``) without trailing ``[End evidence]``.
+    2. Semicolon-separated ``[p.61; p.62]`` is sanitized cleanly.
+    3. ``has_explicit_quick_check_request`` covers ``做一道同类题`` / ``最后加一道小题`` /
+       ``Give me a quick quiz`` while staying False on solve-my-problem prompts, and
+       ``resolve_microcards_gate`` honors ``brief_page_answer``.
+    """
+    ctx = UnifiedContext(
+        session_id="s-clipped-ev",
+        user_message="解释特征值定义",
+        language="zh",
+    )
+    clipped_seed = (
+        "[Knowledge Base Context]\n"
+        "[Source 1]\n"
+        "[Evidence abcdef0123456789abcdef01]\n"
+        "来源 / Source: 'linalg.pdf'\n"
+        "PDF物理页 / PDF physical page (1-based): 61\n"
+        "Physical page is separate from any printed page number in the passage.\n"
+        "...[truncated]"
+    )
+    sync_turn_evidence_ledger(ctx, messages=[{"role": "user", "content": clipped_seed}])
+    assert 61 in get_evidence_ledger(ctx).all_allowed_pages()
+
+    sanitized_zh = format_grounding_review_summary(
+        "请核对 [p.61; p.62] 处的公式条件。", language="zh"
+    )
+    assert "[p." not in sanitized_zh and "第 61 页、第 62 页" in sanitized_zh
+
+    for q in ("做一道同类题", "最后加一道小题", "Give me a quick quiz"):
+        assert has_explicit_quick_check_request(q) is True
+    for non_quiz in ("帮我解一道题：求极限", "这道题怎么做？", "讲一下例 5.6 这道题"):
+        assert has_explicit_quick_check_request(non_quiz) is False
+
+    brief_ctx = UnifiedContext(
+        session_id="s-brief-ext",
+        user_message="这一页对特征值的定义是什么？",
+        active_capability="chat",
+        metadata={"_model_tier": "frontier"},
+    )
+    brief_ctx.extension("reading")["brief_page_answer"] = True
+    assert resolve_microcards_gate(brief_ctx).enabled is False
+
+
+
 

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ensureLanguage, initI18n } from "@/i18n/init";
 import { ChatMessageList } from "@/features/chat/messages";
-import { toCitations } from "@/lib/citation-sources";
+import { hasRagNoMatch, toCitations } from "@/lib/citation-sources";
 import type { StreamEvent } from "@/features/chat/model/protocol";
 
 function observationEvent(metadata: Record<string, unknown>): StreamEvent {
@@ -272,5 +272,110 @@ describe("groundingReview callout sanitization and reading sources projection", 
     expect(calloutBody.textContent).not.toContain("allowed_pages");
     expect(calloutBody.textContent).not.toContain("白名单");
     expect(calloutBody.textContent).not.toContain("核验失败");
+  });
+
+  it("rewrites 未获授权 jargon, sanitizes semicolon [p.61; p.62], and appends ellipsis when >6 pages", () => {
+    render(
+      <ChatMessageList
+        messages={[
+          { id: 1, role: "user", content: "核对多页引用" },
+          {
+            id: 2,
+            role: "assistant",
+            content: "正文。",
+            parentMessageId: 1,
+            events: [
+              observationEvent({
+                trace_kind: "grounding_correction",
+                severity: "danger",
+                summary: "存在未获授权的页码引用 [p.71; p.72]。",
+                invalid_pages: [71, 72, 73, 74, 75, 76, 77],
+                allowed_pages: [61],
+              }),
+            ],
+          },
+        ]}
+        isStreaming={false}
+        onCopyAssistantMessage={async () => undefined}
+        onRegenerateMessage={() => undefined}
+      />,
+    );
+
+    const calloutBody = screen.getByText(/第 71 页.*第 76 页等.*第 61 页/);
+    expect(calloutBody).toBeInTheDocument();
+    expect(calloutBody.textContent).not.toContain("[p.");
+    expect(calloutBody.textContent).not.toContain("未获授权");
+  });
+
+  it("suppresses rag no_match and renders clickable citation pills with revision when reading sources arrive in the same turn", () => {
+    const materialId = "abcd9876ef543210";
+    const turnEvents: StreamEvent[] = [
+      {
+        type: "sources",
+        content: "",
+        source: "immersive_reading",
+        stage: "exploring",
+        timestamp: 1,
+        metadata: {
+          trace_kind: "sources",
+          sources: [
+            {
+              type: "reading",
+              material_id: materialId,
+              material_revision: 4,
+              revision: 4,
+              doc_id: materialId,
+              source_document_id: materialId,
+              source_digest: materialId,
+              document_key: "pumpkin_mid_index.pdf",
+              title: "南瓜书",
+              locator: 62,
+              physical_page: 62,
+              page: 62,
+              content: "第 62 页：拉格朗日对偶函数定义与支持向量机原问题约束。",
+            },
+          ],
+        },
+      },
+      {
+        type: "tool_result",
+        content: "",
+        source: "chat",
+        stage: "retrieval",
+        timestamp: 2,
+        metadata: {
+          tool: "rag",
+          evidence_status: "no_match",
+          tool_metadata: { evidence_status: "no_match" },
+        },
+      },
+    ];
+
+    expect(hasRagNoMatch(turnEvents)).toBe(false);
+    const citations = toCitations(turnEvents);
+    expect(citations).toHaveLength(1);
+    expect(citations[0].revision).toBe(4);
+    expect(citations[0].readerPage).toBe(62);
+
+    render(
+      <ChatMessageList
+        messages={[
+          { id: 1, role: "user", content: "讲解拉格朗日对偶" },
+          {
+            id: 2,
+            role: "assistant",
+            content: "见第 62 页 [p.62]，拉格朗日对偶将约束引入目标函数。",
+            parentMessageId: 1,
+            events: turnEvents,
+          },
+        ]}
+        isStreaming={false}
+        onCopyAssistantMessage={async () => undefined}
+        onRegenerateMessage={() => undefined}
+      />,
+    );
+
+    expect(screen.getByText("南瓜书")).toBeInTheDocument();
+    expect(screen.queryByText(/未命中原文逐字片段/)).not.toBeInTheDocument();
   });
 });

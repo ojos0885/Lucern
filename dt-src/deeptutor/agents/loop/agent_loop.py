@@ -411,8 +411,12 @@ class AgentLoop:
             self.context.runtime.provider_response_state = outcome.provider_response_state
 
         if state.sources:
+            render_modes = self.context.extension("reading").get("material_render_modes")
             await self.stream.sources(
-                _normalize_emitted_sources(state.sources),
+                _normalize_emitted_sources(
+                    state.sources,
+                    render_modes=render_modes if isinstance(render_modes, dict) else None,
+                ),
                 source=self.source,
                 stage=self.stage,
                 metadata={"trace_kind": "sources"},
@@ -2170,13 +2174,47 @@ async def _single_chunk_stream(response: Any) -> Any:
     )
 
 
-def _normalize_emitted_sources(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _normalize_emitted_sources(
+    sources: list[dict[str, Any]],
+    *,
+    render_modes: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
     """Backfill citation identity/revision/physical-page fields on reading tool sources."""
     normalized: list[dict[str, Any]] = []
+    known_modes: dict[str, str] = {
+        str(k).strip(): str(v or "").strip().lower()
+        for k, v in (render_modes or {}).items()
+        if str(k).strip()
+    }
+    store_lookup_cache: dict[str, str] = {}
+
+    def _resolve_render_mode(raw: dict[str, Any], mat_id: str) -> str:
+        explicit = str(raw.get("render_mode") or "").strip().lower()
+        if explicit:
+            return explicit
+        if not mat_id:
+            return ""
+        if mat_id in known_modes:
+            return known_modes[mat_id]
+        if raw.get("type") != "reading":
+            return ""
+        if mat_id not in store_lookup_cache:
+            try:
+                from deeptutor.reading import ReadingStore
+
+                manifest = ReadingStore().manifest(mat_id)
+                store_lookup_cache[mat_id] = str(
+                    getattr(manifest, "render_mode", "") or ""
+                ).strip().lower()
+            except Exception:
+                store_lookup_cache[mat_id] = ""
+        return store_lookup_cache[mat_id]
+
     for raw in sources:
         if not isinstance(raw, dict):
             continue
-        render_mode = str(raw.get("render_mode") or "").strip().lower()
+        mat_id = str(raw.get("material_id") or "").strip()
+        render_mode = _resolve_render_mode(raw, mat_id)
         if render_mode in {"video", "audio"}:
             if (
                 ("revision" not in raw or raw.get("revision") is None)
@@ -2188,7 +2226,6 @@ def _normalize_emitted_sources(sources: list[dict[str, Any]]) -> list[dict[str, 
             else:
                 normalized.append(raw)
             continue
-        mat_id = str(raw.get("material_id") or "").strip()
         if mat_id and (
             raw.get("type") == "reading"
             or (not raw.get("doc_id") and not raw.get("source_document_id"))

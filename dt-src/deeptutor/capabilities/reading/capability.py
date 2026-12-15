@@ -593,6 +593,10 @@ class ReadingCapability:
                                 content += "\n\n" + finish.strip()
                     if metadata.get("locators") and page_snippets:
                         reading["sync_grounded_material"] = material_id
+                    if manifest_info.get("render_mode"):
+                        reading.setdefault("material_render_modes", {})[material_id] = str(
+                            manifest_info.get("render_mode") or ""
+                        ).strip().lower()
                     _record_evidence_ledger(
                         context,
                         material_id=material_id,
@@ -671,6 +675,10 @@ class ReadingCapability:
                 )
                 if not scoped_xml:
                     return None
+                if manifest_info.get("render_mode"):
+                    reading.setdefault("material_render_modes", {})[material_id] = str(
+                        manifest_info.get("render_mode") or ""
+                    ).strip().lower()
                 if (
                     scoped_locators
                     and scoped_snippets
@@ -712,6 +720,10 @@ class ReadingCapability:
             reading["prefetched_pdf"] = material_id
         elif high_confidence and injected_locators:
             reading["prefetched_pdf"] = material_id
+        if manifest_info.get("render_mode"):
+            reading.setdefault("material_render_modes", {})[material_id] = str(
+                manifest_info.get("render_mode") or ""
+            ).strip().lower()
         if (
             (short_body or one_hop_pages_xml)
             and injected_locators
@@ -1451,8 +1463,17 @@ def _extract_mentioned_section_pages(
 
     lo_bound = max(1, page_window[0]) if page_window is not None else 1
     hi_bound = min(manifest.unit_count, page_window[1]) if page_window is not None else manifest.unit_count
+    # Resolve narrower section mentions (e.g. ``6.2``) before coarser chapter mentions
+    # (e.g. ``第 6 章``) so a phrase like ``第 6 章 6.2 对偶问题`` grounds section 6.2's
+    # full span instead of letting chapter 6's opening pages crowd out the page budget.
+    ordered_tokens = [t for t in tokens if t[0] == "section"] + [
+        t for t in tokens if t[0] == "chapter"
+    ]
+    matched_section_chapters: set[str] = set()
     found: list[int] = []
-    for kind, num in tokens:
+    for kind, num in ordered_tokens:
+        if kind == "chapter" and num in matched_section_chapters:
+            continue
         escaped_num = re.escape(num)
         if kind == "section":
             pat = re.compile(
@@ -1465,7 +1486,7 @@ def _extract_mentioned_section_pages(
             pat = re.compile(
                 rf"(?:第\s*(?:{chap_alts})\s*章"
                 rf"|\b(?:chapter\s+|ch\.\s*|ch\s+){escaped_num}\b"
-                rf"|^\s*(?:{chap_alts})(?:[\s、.]|$)(?!\d))",
+                rf"|^\s*(?:{chap_alts})(?:[\s、.:：]|$)(?!\d))",
                 re.IGNORECASE,
             )
         indexed_matches = [
@@ -1475,6 +1496,10 @@ def _extract_mentioned_section_pages(
         ]
         if not indexed_matches:
             continue
+        if kind == "section":
+            parent_chap = num.split(".", 1)[0]
+            if parent_chap.isdigit():
+                matched_section_chapters.add(parent_chap)
         chosen_idx, chosen_entry = (
             min(indexed_matches, key=lambda pair: abs(pair[1].locator - viewport_locator))
             if viewport_locator > 0

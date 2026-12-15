@@ -228,12 +228,12 @@ _INTERNAL_AUDITOR_JARGON_RE = re.compile(
 )
 _RAW_PAGE_BRACKET_RE = re.compile(
     r"`?[\[【]pp?\.?\s*"
-    r"(\d+(?:\s*[-–—~～]\s*\d+)?(?:\s*[、,，]\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~～]\s*\d+)?)*)"
+    r"(\d+(?:\s*[-–—~～]\s*\d+)?(?:\s*[、,，;；]\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~～]\s*\d+)?)*)"
     r"[\]】]`?",
     re.IGNORECASE,
 )
 _RAW_SOURCE_ORDINAL_RE = re.compile(
-    r"`?[\[【](S\d+(?:\s*[,，、]\s*S?\d+)*)[\]】]`?",
+    r"`?[\[【](S\d+(?:\s*[,，、;；]\s*S?\d+)*)[\]】]`?",
     re.IGNORECASE,
 )
 _INJECTED_PAGE_TAG_RE = re.compile(r'<page\s+locator="(\d+)"')
@@ -242,7 +242,8 @@ _RENDERED_PAGE_HEADER_RE = re.compile(
     re.IGNORECASE,
 )
 _EVIDENCE_PHYSICAL_PAGE_RE = re.compile(
-    r"(?:PDF\s*物理页|PDF\s+physical\s+page)\s*[:：]?\s*(\d+)",
+    r"(?:PDF\s*物理(?:页|第)|PDF\s+physical\s+page|physical\s+PDF\s+page)"
+    r"(?:\s*\(1-based\))?\s*[:：]?\s*(\d+)",
     re.IGNORECASE,
 )
 
@@ -287,7 +288,7 @@ def extract_physical_page_from_source(source: dict[str, Any]) -> int | None:
 
 def _expand_pages_from_text_spec(raw: str, *, max_span: int = 40) -> list[int]:
     pages: list[int] = []
-    for chunk in re.split(r"[,，、]", str(raw or "")):
+    for chunk in re.split(r"[,，、;；]", str(raw or "")):
         piece = re.sub(r"^pp?\.?\s*", "", chunk.strip(), flags=re.IGNORECASE).strip()
         if not piece:
             continue
@@ -579,7 +580,7 @@ def sanitize_grounding_review_summary(text: str, *, language: str = "zh") -> str
         return ""
 
     def _replace_page_bracket(match: re.Match[str]) -> str:
-        raw_parts = re.split(r"[,，、]", match.group(1) or "")
+        raw_parts = re.split(r"[,，、;；]", match.group(1) or "")
         parts: list[str] = []
         for item in raw_parts:
             cleaned_part = re.sub(r"^pp?\.?\s*", "", item.strip(), flags=re.IGNORECASE)

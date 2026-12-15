@@ -1980,7 +1980,7 @@ class AgenticLoopPipeline:
                 requested=len(tool_calls),
                 limit=MAX_PARALLEL_TOOL_CALLS,
             )
-        return await dispatch_tool_calls(
+        outcome = await dispatch_tool_calls(
             tool_calls=tool_calls,
             context=context,
             stream=stream,
@@ -2003,6 +2003,16 @@ class AgenticLoopPipeline:
             tool_error_message_factory=tool_error_message_factory(self._t),
             trace_id_prefix=f"{self.event_source}-loop",
         )
+        for tool_meta in (outcome.tool_metadata_by_id or {}).values():
+            if not isinstance(tool_meta, dict):
+                continue
+            mat_id = str(tool_meta.get("material_id") or "").strip()
+            render_mode = str(tool_meta.get("render_mode") or "").strip().lower()
+            if mat_id and render_mode:
+                context.extension("reading").setdefault("material_render_modes", {})[
+                    mat_id
+                ] = render_mode
+        return outcome
 
     async def _notify_pause_hooks(
         self,
@@ -2478,7 +2488,7 @@ class AgenticLoopPipeline:
         if not isinstance(inherited, dict):
             return False
         if (
-            inherited.get("source") != "reading_material"
+            inherited.get("source") not in {"reading_material", "workspace_default"}
             or str(inherited.get("material_id") or "").strip() != sync_mat
         ):
             return False
