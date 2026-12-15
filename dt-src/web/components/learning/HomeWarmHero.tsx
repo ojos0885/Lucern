@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { FileText, MessageSquareText, Presentation } from "lucide-react";
+import { ArrowRight, Compass, FileText, MessageSquareText, Presentation, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   SUBJECT_COVER_TOKEN_MAP,
@@ -156,6 +156,65 @@ export function HomeWarmHero({
               {t("b2b.hero.openCheatsheet", { defaultValue: "考前 1 页速查表" })}
             </span>
           </button>
+        </div>
+
+        <div
+          data-testid="home-hero-track-split"
+          className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+        >
+          <Link
+            href={scopedUrl("/learning/mastery")}
+            data-testid="home-hero-track-systematic"
+            className="group flex items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 transition-colors hover:border-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)]">
+                <Compass size={14} aria-hidden="true" />
+                <span>
+                  {t("v130Home.trackSystematicTitle", {
+                    defaultValue: "系统学 · 10 科先修图谱",
+                  })}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[12px] leading-[1.45] text-[var(--muted-foreground)]">
+                {t("v130Home.trackSystematicDesc", {
+                  defaultValue: "按教材章节与跨科先修桥扎实建构，适合日常跟课与彻底吃透",
+                })}
+              </p>
+            </div>
+            <ArrowRight
+              size={14}
+              aria-hidden="true"
+              className="mt-0.5 shrink-0 text-[var(--muted-foreground)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
+            />
+          </Link>
+
+          <Link
+            href={scopedUrl("/learning/study")}
+            data-testid="home-hero-track-cram"
+            className="group flex items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 transition-colors hover:border-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)]">
+                <Zap size={14} aria-hidden="true" />
+                <span>
+                  {t("v130Home.trackCramTitle", {
+                    defaultValue: "考前速通 · 真题破题与冲刺课",
+                  })}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[12px] leading-[1.45] text-[var(--muted-foreground)]">
+                {t("v130Home.trackCramDesc", {
+                  defaultValue: "导入历年真题与讲义，直出高频考点权重与考场起手破题手册",
+                })}
+              </p>
+            </div>
+            <ArrowRight
+              size={14}
+              aria-hidden="true"
+              className="mt-0.5 shrink-0 text-[var(--muted-foreground)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
+            />
+          </Link>
         </div>
 
         <div className="mt-4">

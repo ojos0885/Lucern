@@ -185,6 +185,19 @@ class PlanRemediationPathTool(_EduGraphTool):
                 raw_state = None
         if raw_state is not None and not isinstance(raw_state, dict):
             raw_state = None
+        if isinstance(raw_state, dict) and isinstance(raw_state.get("evidence_events"), list):
+            from deeptutor.learning.mastery import project_learner_mastery_from_evidence
+
+            projected = project_learner_mastery_from_evidence(raw_state["evidence_events"])
+            merged_by_kc = dict(raw_state.get("mastery_by_kc") or {})
+            for kc_id, row in projected.items():
+                score = float(row.get("mastery_score") or 0.0)
+                if kc_id in merged_by_kc:
+                    if int(row.get("grounded_issue_hits") or 0) > 0:
+                        merged_by_kc[kc_id] = min(float(merged_by_kc[kc_id]), score)
+                else:
+                    merged_by_kc[kc_id] = score
+            raw_state = {**raw_state, "mastery_by_kc": merged_by_kc}
         raw_hops = kwargs.get("max_hops", 3)
         try:
             max_hops = int(raw_hops) if raw_hops is not None else 3

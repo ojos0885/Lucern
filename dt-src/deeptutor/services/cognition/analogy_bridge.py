@@ -47,6 +47,11 @@ from deeptutor.services.settings.cognitive_profile import (
     sanitize_custom_domain,
 )
 
+from .analogy_golden_skeletons import (
+    format_golden_skeleton_hint,
+    get_golden_skeleton,
+    match_golden_skeleton,
+)
 from .topic_mastery import TopicMasteryLevel
 
 ConceptSuitability = Literal["structural", "axiomatic", "procedural", "general"]
@@ -245,6 +250,7 @@ class AnalogyGateDecision(BaseModel):
     custom_domain: str = ""
     allow_analogy_substitute_definition: bool = False
     max_analogy_sentences: int = Field(default=0, ge=0, le=3)
+    matched_skeleton_id: str = ""
 
 
 def classify_concept_suitability(user_text: str) -> ConceptSuitability:
@@ -257,7 +263,7 @@ def classify_concept_suitability(user_text: str) -> ConceptSuitability:
         return "axiomatic"
     if _PROCEDURAL_ONLY_RE.search(window) and not _STRUCTURAL_CONCEPT_RE.search(window):
         return "procedural"
-    if _STRUCTURAL_CONCEPT_RE.search(window):
+    if _STRUCTURAL_CONCEPT_RE.search(window) or match_golden_skeleton(window) is not None:
         return "structural"
     return "general"
 
@@ -469,6 +475,9 @@ def resolve_analogy_gate(
         return _silent("telemetry_pure_math_backoff")
 
     # Axiomatic concepts: strictly max 1 sentence motivation icebreaker; never replace definition
+    matched_skeleton = match_golden_skeleton(text_str) if text_str else None
+    matched_skeleton_id = matched_skeleton.concept_id if matched_skeleton is not None else ""
+
     if concept == "axiomatic":
         if is_struggling or explicit_intuition or strength == "frequent":
             return AnalogyGateDecision(
@@ -481,6 +490,7 @@ def resolve_analogy_gate(
                 custom_domain=safe_custom,
                 allow_analogy_substitute_definition=False,
                 max_analogy_sentences=1,
+                matched_skeleton_id="",
             )
         return _silent("intermediate_axiomatic_fade")
 
@@ -496,6 +506,7 @@ def resolve_analogy_gate(
             custom_domain=safe_custom,
             allow_analogy_substitute_definition=False,
             max_analogy_sentences=3,
+            matched_skeleton_id=matched_skeleton_id,
         )
 
     # Intermediate under `auto` -> light structural hint, ready to fade out
@@ -509,6 +520,7 @@ def resolve_analogy_gate(
         custom_domain=safe_custom,
         allow_analogy_substitute_definition=False,
         max_analogy_sentences=2 if concept == "structural" else 1,
+        matched_skeleton_id=matched_skeleton_id,
     )
 
 
@@ -595,6 +607,20 @@ def build_analogy_bridge_directive(
     multi_pick_zh = "（双领域择结构最贴合的1个，勿强拼）" if len(decision.selected_domains) > 1 else ""
     multi_pick_en = " (pick whichever 1 fits the structure best; never mash both)" if len(decision.selected_domains) > 1 else ""
 
+    skeleton_suffix = ""
+    if decision.scaffolding_level in ("active", "light_hint"):
+        skeleton = (
+            get_golden_skeleton(decision.matched_skeleton_id)
+            if decision.matched_skeleton_id
+            else match_golden_skeleton(user_text)
+        )
+        if skeleton is not None:
+            skeleton_suffix = "\n" + format_golden_skeleton_hint(
+                skeleton,
+                selected_domains=decision.selected_domains,
+                language=language,
+            )
+
     if zh:
         if decision.scaffolding_level == "icebreaker_only":
             return (
@@ -609,12 +635,14 @@ def build_analogy_bridge_directive(
                 f"DOMAIN: {domain_desc}{multi_pick_zh}\n"
                 "RULE: 中等掌握度仅作1句轻度结构提示（纯代数步骤则略过）；"
                 "只映射关系结构（变量/算子/约束），禁强行尬聊，类比后1句显式指出类比失效边界并迅速回归本学科表达。"
+                f"{skeleton_suffix}"
             )
         return (
             f"[ANALOGY_BRIDGE: active | concept={decision.concept_suitability}]\n"
             f"DOMAIN: {domain_desc}{multi_pick_zh}\n"
             "RULE: 按结构映射理论，只映射关系结构（变量/算子/约束），严禁表层贴标签式强行比喻；"
             "类比后必须用1句显式指出类比失效边界（与严格数学不同之处），再自然落回正式定义与公式。"
+            f"{skeleton_suffix}"
         )
 
     if decision.scaffolding_level == "icebreaker_only":
@@ -630,12 +658,14 @@ def build_analogy_bridge_directive(
             f"DOMAIN: {domain_desc}{multi_pick_en}\n"
             "RULE: Intermediate mastery — offer at most 1 brief structural anchor if helpful (skip on routine algebra); "
             "map relational structure (variables/operators/constraints) only, state 1 explicit breakdown-boundary sentence, and keep focus on formal reasoning."
+            f"{skeleton_suffix}"
         )
     return (
         f"[ANALOGY_BRIDGE: active | concept={decision.concept_suitability}]\n"
         f"DOMAIN: {domain_desc}{multi_pick_en}\n"
         "RULE: Gentner structure-mapping — map ONLY relational structure (variables/operators/constraints), never shallow label-slapping; "
         "always follow with 1 crisp sentence stating the breakdown boundary (where the analogy diverges from strict math), then anchor cleanly to formal notation."
+        f"{skeleton_suffix}"
     )
 
 
