@@ -1,6 +1,7 @@
 "use client";
 
 import Tooltip from "@/shared/ui/Tooltip";
+import { browserStorage } from "@/shared/storage";
 import {
   AlertCircle,
   ArrowRight,
@@ -236,14 +237,9 @@ export function ReviewTrail({
   onStartReview: (objectiveId: string, name: string) => void;
 }) {
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return window.localStorage.getItem(REVIEW_PLAN_COLLAPSED_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const [collapsed, setCollapsed] = useState<boolean>(
+    () => browserStorage.readRaw("local", REVIEW_PLAN_COLLAPSED_KEY) === "1",
+  );
   const [expanded, setExpanded] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
 
@@ -251,14 +247,7 @@ export function ReviewTrail({
     setCollapsed((prev) => {
       const next = !prev;
       if (next) setEditorOpen(false);
-      try {
-        window.localStorage.setItem(
-          REVIEW_PLAN_COLLAPSED_KEY,
-          next ? "1" : "0",
-        );
-      } catch {
-        // Ignore storage restrictions.
-      }
+      browserStorage.writeRaw("local", REVIEW_PLAN_COLLAPSED_KEY, next ? "1" : "0");
       return next;
     });
   };
