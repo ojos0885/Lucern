@@ -12,6 +12,8 @@ Invariants:
 from __future__ import annotations
 
 import asyncio
+import base64
+from collections.abc import AsyncGenerator
 from contextlib import closing
 from dataclasses import dataclass
 from functools import lru_cache
@@ -35,7 +37,7 @@ from deeptutor.reading.store import (
     MaterialManifest,
 )
 from deeptutor.services.hint_context import transcript_excerpt
-from deeptutor.services.llm import LLMConfigError, complete
+from deeptutor.services.llm import LLMConfigError, complete, stream
 from deeptutor.services.path_service import get_path_service
 from deeptutor.services.practice.spoiler_calibrator import score_spoiler_probability
 from deeptutor.services.practice.step_scaffold_runtime import (
@@ -78,8 +80,15 @@ _LOCATOR_RE = re.compile(
 )
 
 _ORIGINAL_COMPLETE = complete
+_ORIGINAL_STREAM = stream
 _ORIGINAL_DETECT_LEAKAGE = detect_runtime_answer_leakage
 _ORIGINAL_SCORE_SPOILER = score_spoiler_probability
+
+_PREREQ_MARKER = "[[PREREQ]]"
+_FAST_STREAM_MAX_TOKENS = 380
+_FAST_STREAM_TIMEOUT_SEC = 14.5
+_FAST_STREAM_COALESCE_CHARS = 8
+_FAST_STREAM_COALESCE_SEC = 0.02
 
 
 def _has_configured_llm() -> bool:
@@ -1563,3 +1572,752 @@ async def answer_btw_question(
             "jump_anchor_id": resolved_jump_anchor,
             "core_memory_card_text": core_card_text,
         }
+
+
+class _FastStreamSplitter:
+    """Incrementally strip <think>...</think> blocks and split trailing [[PREREQ]] metadata."""
+
+    _THINK_OPEN = "<think>"
+    _THINK_CLOSE = "</think>"
+
+    def __init__(self) -> None:
+        self._in_think = False
+        self._think_buf = ""
+        self._in_prereq = False
+        self._prereq_carry = ""
+        self.prereq_raw = ""
+
+    def _strip_think(self, chunk: str, *, final: bool = False) -> str:
+        text = self._think_buf + chunk
+        self._think_buf = ""
+        out: list[str] = []
+        while text:
+            if self._in_think:
+                end_idx = text.find(self._THINK_CLOSE)
+                if end_idx >= 0:
+                    text = text[end_idx + len(self._THINK_CLOSE) :]
+                    self._in_think = False
+                    continue
+                if not final:
+                    keep = len(self._THINK_CLOSE) - 1
+                    self._think_buf = text[-keep:] if len(text) > keep else text
+                break
+            start_idx = text.find(self._THINK_OPEN)
+            if start_idx >= 0:
+                if start_idx > 0:
+                    out.append(text[:start_idx])
+                text = text[start_idx + len(self._THINK_OPEN) :]
+                self._in_think = True
+                continue
+            if not final:
+                # Hold a possible partial "<think" prefix at the tail of the chunk.
+                tail_hold = 0
+                max_check = min(len(text), len(self._THINK_OPEN) - 1)
+                for k in range(max_check, 0, -1):
+                    if self._THINK_OPEN.startswith(text[-k:]):
+                        tail_hold = k
+                        break
+                if tail_hold:
+                    out.append(text[:-tail_hold])
+                    self._think_buf = text[-tail_hold:]
+                else:
+                    out.append(text)
+            else:
+                out.append(text)
+            break
+        return "".join(out)
+
+    def feed(self, chunk: str) -> str:
+        clean = self._strip_think(chunk, final=False)
+        if not clean:
+            return ""
+        if self._in_prereq:
+            self.prereq_raw += clean
+            return ""
+        combined = self._prereq_carry + clean
+        self._prereq_carry = ""
+        marker_idx = combined.find(_PREREQ_MARKER)
+        if marker_idx >= 0:
+            self._in_prereq = True
+            self.prereq_raw += combined[marker_idx + len(_PREREQ_MARKER) :]
+            return combined[:marker_idx]
+        # Hold only a trailing prefix that could still complete "[[PREREQ]]".
+        tail_hold = 0
+        max_check = min(len(combined), len(_PREREQ_MARKER) - 1)
+        for k in range(max_check, 0, -1):
+            if _PREREQ_MARKER.startswith(combined[-k:]):
+                tail_hold = k
+                break
+        if tail_hold:
+            self._prereq_carry = combined[-tail_hold:]
+            return combined[:-tail_hold]
+        return combined
+
+    def flush(self) -> str:
+        tail = self._strip_think("", final=True)
+        if self._in_prereq:
+            self.prereq_raw += tail
+            return ""
+        combined = self._prereq_carry + tail
+        self._prereq_carry = ""
+        marker_idx = combined.find(_PREREQ_MARKER)
+        if marker_idx >= 0:
+            self._in_prereq = True
+            self.prereq_raw += combined[marker_idx + len(_PREREQ_MARKER) :]
+            return combined[:marker_idx]
+        return combined
+
+
+def _sanitize_prereq_label(raw: str) -> str:
+    label = re.sub(r"^\s*(?:[-*•·]|\d+[.)、])\s*", "", str(raw or "").strip())
+    label = re.sub(r"\s+", " ", label).strip(" \t\r\n.,;。；，：:")
+    # Strip outer markdown emphasis without touching math expressions.
+    if label.startswith("**") and label.endswith("**") and len(label) > 4:
+        label = label[2:-2].strip()
+    # Prevent unbalanced $ delimiters from leaking into concept capsules.
+    if label.count("$") % 2 == 1:
+        label = label.replace("$", "")
+    return label[:80].strip()
+
+
+def _make_prereq_item(idx: int, label: str, language: Literal["zh", "en"]) -> dict[str, str]:
+    clean = _sanitize_prereq_label(label)
+    question = (
+        f"请用大白话快速讲清前置概念「{clean}」，以及它和当前内容的直接联系。"
+        if language == "zh"
+        else f"Briefly explain the prerequisite concept '{clean}' in plain intuition and how it connects here."
+    )
+    return {
+        "id": f"prereq-{idx}",
+        "label": clean,
+        "question": question,
+    }
+
+
+def _synthesize_fallback_prereqs(
+    *,
+    question: str,
+    context_excerpt: str | None,
+    page_excerpt: str,
+    language: Literal["zh", "en"],
+) -> list[dict[str, str]]:
+    haystack = " ".join(
+        part for part in (question, context_excerpt or "", page_excerpt or "") if part
+    ).lower()
+
+    if any(k in haystack for k in ("拉格朗日", "中值定理", "lagrange", "mean value", "罗尔", "rolle", "闭区间连续")):
+        labels = (
+            ("罗尔定理", r"闭区间连续性与最值定理", r"导数与切线斜率 $f'(\xi)$")
+            if language == "zh"
+            else ("Rolle's theorem", "Extreme value theorem on $[a,b]$", r"Tangent slope $f'(\xi)$")
+        )
+    elif any(k in haystack for k in ("特征值", "特征向量", "对角化", "eigen", "diagonaliz", "det(a")):
+        labels = (
+            ("线性变换与不变方向", r"特征方程 $\det(A-\lambda I)=0$", r"相似矩阵 $P\Lambda P^{-1}$")
+            if language == "zh"
+            else ("Invariant directions of $Av$", r"Characteristic equation $\det(A-\lambda I)=0$", r"Similarity $P\Lambda P^{-1}$")
+        )
+    elif any(k in haystack for k in ("中心极限定理", "central limit", "标准正态", "方差", "样本均值", "√n", "sqrt")):
+        labels = (
+            ("独立同分布 (i.i.d.)", r"样本均值方差 $\sigma^2/n$", r"标准化 $Z_n$ 与正态分布")
+            if language == "zh"
+            else ("i.i.d. random variables", r"Sample-mean variance $\sigma^2/n$", r"Standardization $Z_n$")
+        )
+    elif any(k in haystack for k in ("贝叶斯", "bayes", "基率", "条件概率")):
+        labels = (
+            ("先验概率与基率", r"条件概率 $P(A\mid B)$", "全概率公式")
+            if language == "zh"
+            else ("Prior base rate", r"Conditional probability $P(A\mid B)$", "Law of total probability")
+        )
+    elif any(k in haystack for k in ("混杂", "因果", "do(", "confounder", "causal")):
+        labels = (
+            ("相关与因果的区别", "混杂变量 $Z$", r"干预算子 $\operatorname{do}(X)$")
+            if language == "zh"
+            else ("Correlation vs. causation", "Confounder $Z$", r"Intervention $\operatorname{do}(X)$")
+        )
+    elif any(k in haystack for k in ("边际", "沉没成本", "marginal", "sunk cost")):
+        labels = (
+            ("沉没成本与固定成本", "边际收益 $MR$ 与边际成本 $MC$", "增量决策思维")
+            if language == "zh"
+            else ("Sunk vs. fixed costs", "$MR$ vs. $MC$", "Incremental profit")
+        )
+    else:
+        labels = (
+            ("核心定义与前提条件", "几何/物理直觉", "常见反例与适用边界")
+            if language == "zh"
+            else ("Core definition & hypotheses", "Geometric intuition", "Boundary & counterexample")
+        )
+    return [_make_prereq_item(i + 1, lbl, language) for i, lbl in enumerate(labels)]
+
+
+def _parse_prereq_concepts(
+    raw_marker_text: str,
+    *,
+    question: str,
+    context_excerpt: str | None,
+    page_excerpt: str,
+    language: Literal["zh", "en"],
+) -> list[dict[str, str]]:
+    items: list[dict[str, str]] = []
+    seen: set[str] = set()
+    cleaned_raw = str(raw_marker_text or "").strip()
+    if cleaned_raw:
+        # Handle either pipe-delimited text or JSON list if the model emitted JSON.
+        candidates: list[str] = []
+        if cleaned_raw.startswith("["):
+            try:
+                parsed = json.loads(cleaned_raw)
+                if isinstance(parsed, list):
+                    for entry in parsed:
+                        if isinstance(entry, str):
+                            candidates.append(entry)
+                        elif isinstance(entry, dict) and entry.get("label"):
+                            candidates.append(str(entry["label"]))
+            except ValueError:
+                pass
+        if not candidates:
+            candidates = re.split(r"\s*(?:\||｜|\n|；|;)\s*", cleaned_raw)
+        for cand in candidates:
+            lbl = _sanitize_prereq_label(cand)
+            key = lbl.lower()
+            if not lbl or len(lbl) < 2 or key in seen:
+                continue
+            seen.add(key)
+            items.append(_make_prereq_item(len(items) + 1, lbl, language))
+            if len(items) >= 3:
+                break
+
+    if len(items) < 2:
+        for fallback in _synthesize_fallback_prereqs(
+            question=question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            language=language,
+        ):
+            key = fallback["label"].lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append(
+                {
+                    "id": f"prereq-{len(items) + 1}",
+                    "label": fallback["label"],
+                    "question": fallback["question"],
+                }
+            )
+            if len(items) >= 3:
+                break
+    return items[:3]
+
+
+def _build_fast_stream_system_prompt(
+    *,
+    language: Literal["zh", "en"],
+    page_num: int | None,
+    guard_active: bool,
+    has_step_anchor: bool = False,
+    analogy_directive: str | None = None,
+) -> str:
+    clean_analogy = " ".join(str(analogy_directive or "").split())[:500].strip()
+    if language == "en":
+        parts = [
+            "Ultra-fast reading intuition tutor (zero history write). Reply directly to the sticking point in 80-140 words: crisp core intuition + 1 concrete takeaway sentence. Use KaTeX ($...$) for math.",
+        ]
+        if page_num is not None:
+            parts.append(f" Cite [p.{page_num}] when referencing the open page.")
+        if clean_analogy:
+            parts.append(f" Analogy directive: {clean_analogy}")
+        if has_step_anchor:
+            parts.append(" Stay focused on the anchored step or equation.")
+        if guard_active:
+            parts.append(
+                " [ANTI-SPOILER] Unpassed practice step: NEVER reveal numeric/option/final answers; explain concepts only."
+            )
+        parts.append(
+            f" End on a new line with exactly: {_PREREQ_MARKER} Concept 1 | Concept 2 | Concept 3 (2-3 short prerequisite concepts, KaTeX allowed)."
+        )
+        return "".join(parts)
+
+    parts = [
+        "你是阅读器「快速直觉」旁问助教（不写主历史、不改掌握度）。正文严格精炼在 150-250 字：直奔卡点核心 + 1 句一针见血的直观理解，数学符号用规范 KaTeX（$...$）。",
+    ]
+    if page_num is not None:
+        parts.append(f"涉及当前页时自然标注 [p.{page_num}]。")
+    if clean_analogy:
+        parts.append(f"类比指引：{clean_analogy}")
+    if has_step_anchor:
+        parts.append("紧扣锚定步骤或公式回答。")
+    if guard_active:
+        parts.append("【防剧透】学生正处未通过练习步，严禁给出具体答案、选项或数值，只讲概念直觉。")
+    parts.append(
+        f"最后另起一行严格输出：{_PREREQ_MARKER} 前置概念1 | 前置概念2 | 前置概念3（给出 2-3 枚精短前置概念，可含行内 KaTeX）。"
+    )
+    return "".join(parts)
+
+
+def _match_offline_experience_fast_reply(
+    *,
+    question: str,
+    context_excerpt: str | None,
+    page_excerpt: str,
+    page_num: int | None,
+    language: Literal["zh", "en"],
+) -> tuple[str, list[dict[str, str]]] | None:
+    """Deterministic zero-key fast-intuition replies for flagship open experience chapters."""
+    haystack = " ".join(
+        part for part in (question, context_excerpt or "", page_excerpt or "") if part
+    ).lower()
+    p_tag = f" [p.{page_num}]" if page_num is not None else ""
+
+    if any(k in haystack for k in ("拉格朗日", "中值定理", "lagrange", "mean value", "闭区间连续", "辅助函数")):
+        if any(k in haystack for k in ("反例", "失效", "尖点", "counterexample", "fail")):
+            answer = (
+                f"最经典的反例是 $f(x)=|x|$ 在 $[-1,1]$ 上：它在闭区间连续，但在 $x=0$ 处出现尖点不可导。两端点连线斜率为 $0$，可左右导数分别是 $-1$ 和 $+1$，全程找不到导数为 $0$ 的点{p_tag}。直观理解：只要曲线有「折断」或「尖角」，切线斜率就可能跳过平均斜率。"
+                if language == "zh"
+                else f"Classic counterexample: $f(x)=|x|$ on $[-1,1]$ is continuous everywhere yet lacks a derivative at the cusp $x=0$. The secant slope is $0$, while $f'(x)$ jumps from $-1$ to $+1${p_tag}. Intuition: a sharp corner lets the tangent slope skip right over the average slope."
+            )
+        elif any(k in haystack for k in ("辅助函数", "g(x)", "auxiliary", "construct")):
+            answer = (
+                f"辅助函数 $g(x)=f(x)-f(a)-\\frac{{f(b)-f(a)}}{{b-a}}(x-a)$ 的本质，就是把原曲线减去两端点连成的割线，算出每个点的「竖直高度差」{p_tag}。这样两端高度差自动归零，问题瞬间退化成水平版的罗尔定理——高度差取极值处，切线必然平行于割线。"
+                if language == "zh"
+                else f"The auxiliary function $g(x)=f(x)-f(a)-\\frac{{f(b)-f(a)}}{{b-a}}(x-a)$ simply measures the vertical gap between the curve and its secant line{p_tag}. Because the gap vanishes at both ends, Rolle's theorem immediately gives a point where the gap is stationary—making the tangent parallel to the secant."
+            )
+        else:
+            answer = (
+                f"闭区间 $[a,b]$ 连续是为了「锁死两端、不能瞬移」，保证割线斜率与极值都真实存在；开区间 $(a,b)$ 可导则是让内部处处有平滑切线，至于端点本身是否可导并不影响内部中值点 $\\xi${p_tag}。直观理解：从起点到终点平均时速 120 km/h，只要一路不断线且没有瞬时折角，途中必有一刻瞬时速度正好 120。"
+                if language == "zh"
+                else f"Continuity on $[a,b]$ prevents teleporting jumps at the endpoints, while differentiability on $(a,b)$ guarantees a smooth tangent everywhere inside—endpoint derivatives are never needed for an interior point $\\xi${p_tag}. Intuition: averaging 120 km/h without teleporting or sharp kinks guarantees an instant where your speedometer hits 120."
+            )
+        prereqs = _synthesize_fallback_prereqs(
+            question=question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            language=language,
+        )
+        return (answer, prereqs)
+
+    if any(k in haystack for k in ("特征值", "特征向量", "对角化", "eigen", "diagonaliz", "det(a")):
+        if any(k in haystack for k in ("det", "特征方程", "行列式", "characteristic")):
+            answer = (
+                f"把 $Av=\\lambda v$ 移项成 $(A-\\lambda I)v=0$ 后，我们在找「非零向量 $v$ 被压成零」的特殊 $\\lambda${p_tag}。只有当矩阵 $A-\\lambda I$ 不可逆、把空间压扁降维时才有非零解，而降维的精确代数判据正是行列式 $\\det(A-\\lambda I)=0$。直观理解：特征值就是让 $A-\\lambda I$ 刚好发生坍缩的临界刻度。"
+                if language == "zh"
+                else f"Rewriting $Av=\\lambda v$ as $(A-\\lambda I)v=0$ asks for a nonzero vector crushed to zero{p_tag}. That happens only when $A-\\lambda I$ is singular (collapses volume), which is exactly $\\det(A-\\lambda I)=0$. Intuition: eigenvalues are the critical shifts where $A-\\lambda I$ flattens space."
+            )
+        elif any(k in haystack for k in ("不能对角化", "反例", "defective", "shear", "cannot be diagonalized")):
+            answer = (
+                f"典型反例是剪切矩阵 $A=\\begin{{pmatrix}}1&1\\\\0&1\\end{{pmatrix}}$：它的特征值 $\\lambda=1$ 有两重代数重数，但线性无关的特征向量只有 $e_1=(1,0)^T$ 这一条方向，凑不齐 2 个基向量组成可逆矩阵 $P${p_tag}。直观理解：对角化本质是换到「纯拉伸坐标系」，剪切把空间往一侧斜推，找不到足够的纯拉伸轴。"
+                if language == "zh"
+                else f"A classic non-diagonalizable example is the shear matrix $A=\\begin{{pmatrix}}1&1\\\\0&1\\end{{pmatrix}}$: $\\lambda=1$ has algebraic multiplicity 2, yet only one independent eigenvector direction $(1,0)^T$, so no invertible basis $P$ exists{p_tag}. Intuition: diagonalizing means switching to pure-stretch axes, and a shear lacks enough of them."
+            )
+        else:
+            answer = (
+                f"矩阵 $A$ 作用在普通向量上会同时旋转和缩放，唯独特征向量 $v$ 落在变换的「主轴」上，变换后仍留在原直线，只按特征值 $\\lambda$ 伸缩或反向{p_tag}。直观理解：如果换用特征向量当坐标轴，复杂矩阵瞬间退化成各轴独立放缩的对角阵 $\\Lambda$，算 $A^{{100}}$ 只需对角线各自求 100 次方。"
+                if language == "zh"
+                else f"While a matrix $A$ rotates and shears most vectors, an eigenvector $v$ lies on an invariant axis and only scales by $\\lambda$ ($Av=\\lambda v$){p_tag}. Intuition: viewing $A$ in its eigenvector basis decouples every axis into pure scaling $\\Lambda$, turning $A^{{100}}$ into simple scalar powers."
+            )
+        prereqs = _synthesize_fallback_prereqs(
+            question=question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            language=language,
+        )
+        return (answer, prereqs)
+
+    if any(k in haystack for k in ("中心极限定理", "central limit", "√n", "sqrt(n)", "样本均值", "钟形")):
+        if any(k in haystack for k in ("√n", "sqrt", "分母", "denominator")):
+            answer = (
+                f"$n$ 个独立同分布样本相加时，总方差线性累加为 $n\\sigma^2$，所以样本均值 $\\bar X_n=\\frac{{1}}{{n}}\\sum X_i$ 的方差被 $n^2$ 缩小成 $\\frac{{\\sigma^2}}{{n}}${p_tag}。开平方得到标准差 $\\frac{{\\sigma}}{{\\sqrt{{n}}}}$，这就是分母 $\\sqrt{{n}}$ 的由来。直观理解：想把估计误差减半，样本量必须翻 4 倍。"
+                if language == "zh"
+                else f"Summing $n$ i.i.d. draws adds variances linearly to $n\\sigma^2$, so dividing by $n$ shrinks the sample-mean variance to $\\sigma^2/n${p_tag}. Taking the square root gives standard error $\\sigma/\\sqrt{{n}}$. Intuition: halving uncertainty requires four times as many samples."
+            )
+        elif any(k in haystack for k in ("失效", "fail", "柯西", "cauchy", "厚尾")):
+            answer = (
+                f"中心极限定理依赖两个地基：独立（或弱相关）与有限方差 $\\sigma^2<\\infty$。若数据服从方差无穷的厚尾柯西分布，单次极端离群值就能掀翻所有样本的平均；若样本强正相关，误差也无法相互抵消{p_tag}。直观理解：只有在「没有单个巨无霸能垄断总和」时，大数平均才会磨出钟形曲线。"
+                if language == "zh"
+                else f"CLT requires independence (or weak dependence) and finite variance $\\sigma^2<\\infty$. Heavy-tailed distributions like Cauchy have infinite variance where a single extreme outlier dominates the mean, and strongly correlated draws fail to cancel{p_tag}. Intuition: the bell curve emerges only when no single draw can hijack the sum."
+            )
+        else:
+            answer = (
+                f"单个样本可以歪斜甚至离散（比如掷骰子），但把 $n$ 个独立样本求均值时，偏大和偏小的波动有极大概率彼此抵消，凑出极端均值却需要所有样本同时偏同一侧（组合方式极少）{p_tag}。直观理解：正态钟形不是原始数据的形状，而是「大量独立微小误差互相抵消后，中间方案最多、极端方案最少」的必然统计形态。"
+                if language == "zh"
+                else f"Even if one draw is skewed or uniform (like a die), averaging $n$ independent draws lets positive and negative fluctuations cancel, while extreme averages require rare all-same-side alignments{p_tag}. Intuition: the bell curve reflects combinatorics—far more ways to cancel near the center than to stack at the tails."
+            )
+        prereqs = _synthesize_fallback_prereqs(
+            question=question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            language=language,
+        )
+        return (answer, prereqs)
+
+    return None
+
+
+async def stream_btw_question(
+    *,
+    question: str,
+    context_excerpt: str | None = None,
+    parent_session_id: str | None = None,
+    material_id: str | None = None,
+    locator: str | int | None = None,
+    step_scaffold_session_id: str | None = None,
+    frame_id: str | None = None,
+    step_index: int | None = None,
+    derivation_anchor: str | None = None,
+    anchor_excerpt: str | None = None,
+    analogy_directive: str | None = None,
+    image_base64: str | None = None,
+    image_mime_type: Literal["image/png", "image/jpeg", "image/webp"] = "image/png",
+    language: Literal["zh", "en"] = "zh",
+    chat_db_path: Path | None = None,
+    learning_db_path: Path | None = None,
+    reading_root: Path | None = None,
+    scaffold_runtime: StepScaffoldRuntime | None = None,
+    memory_db_path: Path | None = None,
+) -> AsyncGenerator[dict[str, Any], None]:
+    """True-streaming zero-pollution fast-intuition /btw generator (SSE events: meta, delta, done, error).
+
+    Invariants:
+    - Zero DB writes, zero main-session history mutation, zero FSRS updates.
+    - Direct zero-tool streaming call via deeptutor.services.llm.stream(..., tools=None, max_retries=0).
+    - Never lowers reasoning_effort below medium.
+    - Cancellation-safe: closes upstream LLM stream cleanly on client disconnect / CancelledError.
+    """
+    started = time.perf_counter()
+    clean_question = str(question or "").strip()
+    if not clean_question:
+        raise ValueError("question must not be empty")
+
+    clean_frame_id = str(frame_id or "").strip() or None
+    norm_step_index = _normalize_step_index(step_index)
+    step_anchor_section, step_jump_anchor = _format_step_branch_context(
+        step_index=norm_step_index,
+        derivation_anchor=derivation_anchor,
+        anchor_excerpt=anchor_excerpt,
+        language=language,
+    )
+    has_step_anchor = bool(step_anchor_section)
+    resolved_jump_anchor = clean_frame_id or step_jump_anchor
+
+    history_summary = _read_parent_session_summary(
+        parent_session_id,
+        chat_db_path=chat_db_path,
+    )
+    page_excerpt, page_num = _read_material_page_context(
+        material_id,
+        locator,
+        reading_root=reading_root,
+    )
+    core_card_text = _read_core_memory_card_text_readonly(
+        language=language,
+        memory_db_path=memory_db_path,
+    )
+    session_pair = _load_step_scaffold_session_and_spec(
+        step_scaffold_session_id,
+        learning_db_path=learning_db_path,
+        scaffold_runtime=scaffold_runtime,
+    )
+    from deeptutor.services.settings.interface_settings import resolve_effective_guidance_mode
+
+    surface: Literal["chat", "practice"] = "practice" if step_scaffold_session_id else "chat"
+    guidance_mode = resolve_effective_guidance_mode(surface)
+    guard_ctx = (
+        _build_guard_context_from_state(
+            session_pair[0],
+            cached_spec=session_pair[1],
+            target_step_index=norm_step_index,
+            has_step_anchor=has_step_anchor,
+        )
+        if session_pair is not None
+        else None
+    )
+    guard_active = bool(guard_ctx and guard_ctx.active) and guidance_mode != "direct_walkthrough"
+
+    yield {
+        "event": "meta",
+        "data": {
+            "locator": page_num,
+            "jump_anchor_id": resolved_jump_anchor,
+            "mode": "fast_intuition",
+            "analogy_applied": bool(str(analogy_directive or "").strip()),
+        },
+    }
+
+    copyable_prompt = _build_copyable_prompt(
+        question=clean_question,
+        context_excerpt=context_excerpt,
+        page_excerpt=page_excerpt,
+        page_num=page_num,
+        history_summary=history_summary,
+        guard_active=guard_active,
+        language=language,
+        step_anchor_section=step_anchor_section,
+    )
+
+    is_unconfigured_real_llm = (stream is _ORIGINAL_STREAM) and (not _has_configured_llm())
+    if is_unconfigured_real_llm:
+        offline_hit = _match_offline_experience_fast_reply(
+            question=clean_question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            page_num=page_num,
+            language=language,
+        )
+        if offline_hit is not None:
+            offline_answer, offline_prereqs = offline_hit
+            safe_answer, spoiler_guarded, spoiler_notice = _apply_spoiler_firewall(
+                offline_answer,
+                question=clean_question,
+                language=language,
+                page_num=page_num,
+                guard_ctx=guard_ctx,
+                guidance_mode=guidance_mode,
+            )
+            step = 24
+            for i in range(0, len(safe_answer), step):
+                yield {"event": "delta", "data": {"text": safe_answer[i : i + step]}}
+                await asyncio.sleep(0)
+            elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+            yield {
+                "event": "done",
+                "data": {
+                    "answer": safe_answer,
+                    "prereq_concepts": offline_prereqs,
+                    "spoiler_guarded": spoiler_guarded,
+                    "spoiler_notice": spoiler_notice,
+                    "status": "ok",
+                    "copyable_prompt": "",
+                    "latency_ms": elapsed_ms,
+                    "source": "prebaked_offline",
+                    "jump_anchor_id": resolved_jump_anchor,
+                    "core_memory_card_text": core_card_text,
+                },
+            }
+            return
+
+        fallback_answer = (
+            "No active AI model is configured yet. Copy the spoiler-safe prompt below or connect a model in Settings."
+            if language == "en"
+            else "当前尚未配置可用的大模型，你可以前往设置接入模型，或直接复制下方提示词到外部 AI 继续提问。"
+        )
+        prereqs = _synthesize_fallback_prereqs(
+            question=clean_question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            language=language,
+        )
+        yield {"event": "delta", "data": {"text": fallback_answer}}
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        yield {
+            "event": "done",
+            "data": {
+                "answer": fallback_answer,
+                "prereq_concepts": prereqs,
+                "spoiler_guarded": False,
+                "spoiler_notice": "",
+                "status": "no_llm_configured",
+                "copyable_prompt": copyable_prompt,
+                "latency_ms": elapsed_ms,
+                "source": "fallback",
+                "jump_anchor_id": resolved_jump_anchor,
+                "core_memory_card_text": core_card_text,
+            },
+        }
+        return
+
+    system_prompt = _build_fast_stream_system_prompt(
+        language=language,
+        page_num=page_num,
+        guard_active=guard_active,
+        has_step_anchor=has_step_anchor,
+        analogy_directive=analogy_directive,
+    )
+    user_prompt = _build_user_prompt(
+        question=clean_question,
+        context_excerpt=context_excerpt,
+        history_summary=history_summary,
+        page_excerpt=page_excerpt,
+        page_num=page_num,
+        language=language,
+        core_memory_card_text=core_card_text,
+        step_anchor_section=step_anchor_section,
+    )
+
+    eff_max_tokens, eff_timeout, effort_override, _ = _resolve_btw_generation_budget(
+        base_max_tokens=_FAST_STREAM_MAX_TOKENS,
+        reasoning_max_tokens=_REASONING_BTW_MAX_TOKENS,
+        base_timeout=_FAST_STREAM_TIMEOUT_SEC,
+        reasoning_timeout=_REASONING_BTW_TIMEOUT_SEC,
+    )
+    stream_kwargs: dict[str, Any] = {
+        "tools": None,
+        "max_tokens": eff_max_tokens,
+        "max_retries": 0,
+        "temperature": _TEMPERATURE,
+        "stream_coalesce_chars": _FAST_STREAM_COALESCE_CHARS,
+        "stream_coalesce_seconds": _FAST_STREAM_COALESCE_SEC,
+    }
+    if effort_override is not None:
+        stream_kwargs["reasoning_effort"] = effort_override
+    if image_base64:
+        try:
+            raw_b64 = image_base64.split(",", 1)[1] if "," in image_base64 else image_base64
+            stream_kwargs["image_data"] = base64.b64decode(raw_b64, validate=False)
+            stream_kwargs["image_mime_type"] = image_mime_type
+        except Exception:
+            logger.debug("Skipping invalid image_base64 on /btw/stream", exc_info=True)
+
+    splitter = _FastStreamSplitter()
+    answer_parts: list[str] = []
+    llm_gen: Any = None
+    try:
+        llm_gen = stream(
+            prompt=user_prompt,
+            system_prompt=system_prompt,
+            **stream_kwargs,
+        )
+        deadline = time.perf_counter() + eff_timeout
+        ait = llm_gen.__aiter__()
+        while True:
+            remaining = deadline - time.perf_counter()
+            if remaining <= 0:
+                raise asyncio.TimeoutError("Fast /btw stream exceeded timeout budget")
+            try:
+                raw_chunk = await asyncio.wait_for(ait.__anext__(), timeout=remaining)
+            except StopAsyncIteration:
+                break
+            text_chunk = str(raw_chunk or "")
+            if not text_chunk:
+                continue
+            visible = splitter.feed(text_chunk)
+            if visible:
+                answer_parts.append(visible)
+                if not guard_active:
+                    yield {"event": "delta", "data": {"text": visible}}
+
+        trailing = splitter.flush()
+        if trailing:
+            answer_parts.append(trailing)
+            if not guard_active:
+                yield {"event": "delta", "data": {"text": trailing}}
+
+        full_answer = "".join(answer_parts).strip()
+        if not full_answer:
+            raise RuntimeError("Empty LLM stream response for /btw/stream")
+
+        safe_answer, spoiler_guarded, spoiler_notice = _apply_spoiler_firewall(
+            full_answer,
+            question=clean_question,
+            language=language,
+            page_num=page_num,
+            guard_ctx=guard_ctx,
+            guidance_mode=guidance_mode,
+        )
+        if guard_active:
+            yield {"event": "delta", "data": {"text": safe_answer}}
+
+        prereqs = _parse_prereq_concepts(
+            splitter.prereq_raw,
+            question=clean_question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            language=language,
+        )
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        yield {
+            "event": "done",
+            "data": {
+                "answer": safe_answer,
+                "prereq_concepts": prereqs,
+                "spoiler_guarded": spoiler_guarded,
+                "spoiler_notice": spoiler_notice,
+                "status": "ok",
+                "copyable_prompt": "",
+                "latency_ms": elapsed_ms,
+                "source": "llm",
+                "jump_anchor_id": resolved_jump_anchor,
+                "core_memory_card_text": core_card_text,
+            },
+        }
+    except asyncio.CancelledError:
+        logger.debug("Cancelled /btw/stream cleanly")
+        raise
+    except (LLMConfigError, PermissionError):
+        offline_hit = _match_offline_experience_fast_reply(
+            question=clean_question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            page_num=page_num,
+            language=language,
+        )
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        if offline_hit is not None:
+            offline_answer, offline_prereqs = offline_hit
+            yield {"event": "delta", "data": {"text": offline_answer}}
+            yield {
+                "event": "done",
+                "data": {
+                    "answer": offline_answer,
+                    "prereq_concepts": offline_prereqs,
+                    "spoiler_guarded": False,
+                    "spoiler_notice": "",
+                    "status": "ok",
+                    "copyable_prompt": "",
+                    "latency_ms": elapsed_ms,
+                    "source": "prebaked_offline",
+                    "jump_anchor_id": resolved_jump_anchor,
+                    "core_memory_card_text": core_card_text,
+                },
+            }
+            return
+        fallback_answer = (
+            "No active AI model is configured yet. Copy the spoiler-safe prompt below or connect a model in Settings."
+            if language == "en"
+            else "当前尚未配置可用的大模型，你可以前往设置接入模型，或直接复制下方提示词到外部 AI 继续提问。"
+        )
+        prereqs = _synthesize_fallback_prereqs(
+            question=clean_question,
+            context_excerpt=context_excerpt,
+            page_excerpt=page_excerpt,
+            language=language,
+        )
+        yield {"event": "delta", "data": {"text": fallback_answer}}
+        yield {
+            "event": "done",
+            "data": {
+                "answer": fallback_answer,
+                "prereq_concepts": prereqs,
+                "spoiler_guarded": False,
+                "spoiler_notice": "",
+                "status": "no_llm_configured",
+                "copyable_prompt": copyable_prompt,
+                "latency_ms": elapsed_ms,
+                "source": "fallback",
+                "jump_anchor_id": resolved_jump_anchor,
+                "core_memory_card_text": core_card_text,
+            },
+        }
+    except Exception as exc:
+        logger.warning("Ephemeral /btw/stream request failed: %s", exc)
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        err_msg = (
+            "Could not complete the quick intuition stream just now. Please retry or switch to Deep Derivation."
+            if language == "en"
+            else "快速直觉流式响应暂时未能完成，请重试或切换「深度推导」。"
+        )
+        yield {
+            "event": "error",
+            "data": {
+                "message": err_msg,
+                "status": "error",
+                "copyable_prompt": copyable_prompt,
+                "latency_ms": elapsed_ms,
+                "jump_anchor_id": resolved_jump_anchor,
+            },
+        }
+    finally:
+        if llm_gen is not None and hasattr(llm_gen, "aclose"):
+            try:
+                await llm_gen.aclose()
+            except Exception:
+                logger.debug("Ignoring error while closing /btw/stream generator", exc_info=True)

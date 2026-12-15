@@ -1,6 +1,7 @@
 "use client";
 
 import type { AnnotationItem, NormalisedRect } from "@/lib/reading-api";
+import type { AmberAnchorItem } from "@/lib/reading-amber-anchors";
 import type { ReaderTheme } from "@/lib/reading-display-preferences";
 import { useTranslation } from "react-i18next";
 import Tooltip from "@/shared/ui/Tooltip";
@@ -20,6 +21,8 @@ function ink(color: string): string {
 
 export interface AnnotationLayerProps {
   annotations: AnnotationItem[];
+  amberAnchors?: AmberAnchorItem[];
+  pulsingAmberAnchorId?: string | null;
   highlightedAnnotationId?: string | null;
   flashRects?: NormalisedRect[];
   /** Matching pass that produced `flashRects`; surfaced as a data attribute. */
@@ -27,6 +30,7 @@ export interface AnnotationLayerProps {
   readerTheme?: ReaderTheme;
   resonant?: boolean;
   onAnnotationClick?: (annotation: AnnotationItem) => void;
+  onAmberAnchorClick?: (anchor: AmberAnchorItem) => void;
 }
 
 /**
@@ -44,12 +48,15 @@ export interface AnnotationLayerProps {
  */
 export function AnnotationLayer({
   annotations,
+  amberAnchors = [],
+  pulsingAmberAnchorId = null,
   highlightedAnnotationId,
   flashRects,
   flashMode,
   readerTheme = "auto",
   resonant = false,
   onAnnotationClick,
+  onAmberAnchorClick,
 }: AnnotationLayerProps) {
   const { t } = useTranslation();
   const blendClass =
@@ -124,6 +131,54 @@ export function AnnotationLayer({
                     />
                   )}
                 </button>
+              </Tooltip>
+            </span>
+          );
+        }),
+      )}
+      {amberAnchors.map((anchor) =>
+        anchor.rects.map((rect, index) => {
+          const [x0, y0, x1, y1] = rect;
+          const isPulsing = anchor.anchorId === pulsingAmberAnchorId;
+          const label =
+            anchor.question ||
+            anchor.quote ||
+            t("readingSpeed.anchor.tooltip", { page: anchor.locator });
+          return (
+            <span
+              key={`amber-${anchor.anchorId}-${index}`}
+              data-amber-anchor={anchor.anchorId}
+              data-amber-pulsing={isPulsing ? "true" : undefined}
+              className={[
+                "pointer-events-auto absolute rounded-[2px] transition-opacity duration-[var(--dt-duration-medium)] motion-reduce:transition-none",
+                blendClass,
+                isPulsing ? "animate-pulse motion-reduce:animate-none" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              style={{
+                left: `${x0 * 100}%`,
+                top: `${y0 * 100}%`,
+                width: `${Math.max(0, x1 - x0) * 100}%`,
+                height: `${Math.max(0, y1 - y0) * 100}%`,
+                background: isPulsing
+                  ? "color-mix(in srgb, var(--warning) 42%, transparent)"
+                  : "color-mix(in srgb, var(--warning) 24%, transparent)",
+                borderBottom:
+                  "1.5px solid color-mix(in srgb, var(--dt-bridge-ochre) 65%, transparent)",
+                boxShadow: isPulsing
+                  ? "0 0 0 2px color-mix(in srgb, var(--warning) 55%, transparent)"
+                  : undefined,
+              }}
+            >
+              <Tooltip label={label}>
+                <button
+                  type="button"
+                  data-testid={`amber-anchor-mark-${anchor.anchorId}`}
+                  aria-label={label}
+                  onClick={() => onAmberAnchorClick?.(anchor)}
+                  className="block h-full w-full cursor-pointer"
+                />
               </Tooltip>
             </span>
           );

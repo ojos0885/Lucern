@@ -20,16 +20,12 @@
  * grown to a third of it.
  */
 
-import { ChatFollowPill } from "@/components/chat/home/ChatFollowPill";
 import { isTopOverlay, registerOverlay } from "@/shared/ui/overlay-stack";
 import { useMenuPopover } from "@/shared/ui/useMenuPopover";
 import dynamic from "next/dynamic";
 import {
   BookmarkPlus,
-  CheckCircle2,
-  Cpu,
   Download,
-  KeyRound,
   Link2,
   ListOrdered,
   PanelRight,
@@ -82,8 +78,31 @@ import {
   SAMPLE_FORMULA_SNIP_EVENT,
   detectSampleMaterialKind,
   getRecentSampleFormulaSnip,
+  isExperienceChapterKind,
+  type ExperienceQuickHook,
   type SampleSnipDemoPayload,
 } from "./sample-material-helpers";
+import {
+  READER_FAST_FOLLOWUP_EVENT,
+  type FastAskAnchorRef,
+  type FastAskFollowUpDetail,
+  type FastAskTurn,
+  type PrereqConcept,
+} from "@/lib/reading-fast-ask";
+import {
+  createAmberAnchorId,
+  focusAmberAnchor,
+  saveAmberAnchor,
+} from "@/lib/reading-amber-anchors";
+import {
+  PAGE_QUIZ_CAPABILITY,
+  PAGE_QUIZ_CONFIG,
+} from "@/lib/reading-passage-prompts";
+import { AnswerSelectionFollowUpPopover } from "./AnswerSelectionFollowUpPopover";
+import { CompanionFooterSlot } from "./CompanionFooterSlot";
+import { ExperienceQuickHooksCard } from "./ExperienceQuickHooksCard";
+import { FastAskThread, type FastAskUpgradeAction } from "./FastAskThread";
+import { useReadingFastAsk } from "./useReadingFastAsk";
 import {
   SAMPLE_DEMO_ASK_EVENT,
   useHasConfiguredModel,
@@ -232,11 +251,14 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   scopePageRange?: SearchScopeRange | null;
   /** The sheet's own header, with the companion's controls. */
   head?: React.ReactNode;
-  onJumpToLocator?: (locator: number) => void;
+  onJumpToLocator?: (locator: number, quote?: string, bbox?: number[]) => void;
   onJumpToCitation?: JumpToCitationHandler;
   onAddMaterial?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang: "zh" | "en" = (i18n?.language || "zh").toLowerCase().startsWith("en")
+    ? "en"
+    : "zh";
   const tabId = useId();
   const isVideo=material?.source_kind==="youtube" || material?.render_mode==="video";
   const {
@@ -257,9 +279,27 @@ export const ReadingCompanion = memo(function ReadingCompanion({
 
   const readingActions = useReadingActions();
   const sampleKind = detectSampleMaterialKind(material?.filename, material?.title);
+  const isExperienceChapter = isExperienceChapterKind(sampleKind);
+  const isLegacySample = Boolean(sampleKind && !isExperienceChapter);
   const [companionTab, setCompanionTab] = useState<"chat" | "brief">(() =>
-    sampleKind ? "brief" : "chat",
+    isLegacySample ? "brief" : "chat",
   );
+  const {
+    gear: askGear,
+    setGear: setAskGear,
+    turns: fastTurns,
+    isStreaming: isFastStreaming,
+    submitFastAsk,
+    cancelFastAsk,
+    rateTurn: rateFastTurn,
+    clearTurns: clearFastTurns,
+  } = useReadingFastAsk({
+    materialId: material?.material_id,
+    parentSessionId: state.sessionId ?? routeSessionId,
+    language: lang,
+    sampleKind,
+    fallbackErrorText: t("readingSpeed.fastAsk.errorFallback"),
+  });
   const userToggledTabRef = useRef(false);
   const [autoTriggerBrief, setAutoTriggerBrief] = useState(false);
   const [drillRange, setDrillRange] = useState<{ pageFrom: number; pageTo: number } | null>(null);
@@ -293,13 +333,13 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   }, [hasConfiguredModel, sampleKind]);
 
   useEffect(() => {
-    if (!material || isVideo || !sampleKind || state.messages.length > 0 || userToggledTabRef.current) {
+    if (!material || isVideo || !isLegacySample || state.messages.length > 0 || userToggledTabRef.current) {
       return;
     }
     if (!selection?.quote || hasConfiguredModel !== true) {
       setCompanionTab("brief");
     }
-  }, [hasConfiguredModel, isVideo, material, sampleKind, selection?.quote, state.messages.length]);
+  }, [hasConfiguredModel, isLegacySample, isVideo, material, selection?.quote, state.messages.length]);
 
   useEffect(() => {
     const onOpenDrill = (event: Event) => {
@@ -403,7 +443,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     const onReaderAsk = (event: Event) => {
       const detail = (event as CustomEvent<{ quote?: string; attachments?: unknown[] }>).detail;
       const isZeroKeySampleSnip = Boolean(
-        sampleKind &&
+        isLegacySample &&
           hasConfiguredModel !== true &&
           (detail?.attachments?.length || /^\[p\.\d+\]$/.test(String(detail?.quote || "").trim())),
       );
@@ -415,7 +455,183 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     };
     window.addEventListener(READER_ASK_EVENT, onReaderAsk);
     return () => window.removeEventListener(READER_ASK_EVENT, onReaderAsk);
-  }, [hasConfiguredModel, sampleKind]);
+  }, [hasConfiguredModel, isLegacySample]);
+
+  useEffect(() => {
+    const onFastFollowUp = (event: Event) => {
+      const detail = (event as CustomEvent<FastAskFollowUpDetail>).detail;
+      if (!detail?.question?.trim()) return;
+      userToggledTabRef.current = true;
+      setCompanionTab("chat");
+      const targetLocator = Math.max(1, Math.floor(detail.locator || currentPage));
+      const anchor: FastAskAnchorRef | null =
+        detail.anchorId && material?.material_id && detail.rects?.length
+          ? {
+              anchorId: detail.anchorId,
+              materialId: material.material_id,
+              locator: targetLocator,
+              rects: detail.rects,
+              quote: detail.quote ?? "",
+            }
+          : null;
+
+      if (askGear === "fast" || detail.forceFast) {
+        void submitFastAsk({
+          question: detail.question,
+          contextExcerpt: detail.quote,
+          locator: targetLocator,
+          anchor,
+          imageBase64: detail.imageBase64,
+          imageMimeType: detail.imageMimeType,
+          imagePreviewDataUrl: detail.imageDataUrl,
+        });
+        return;
+      }
+
+      setReadingViewport({ locator: targetLocator, selection: detail.quote ?? "" });
+      const scopeKind = readSearchScope();
+      sendMessage(
+        detail.question,
+        detail.imageBase64
+          ? [
+              {
+                type: "image",
+                filename: `page-${targetLocator}-snip.png`,
+                base64: detail.imageBase64,
+                mime_type: detail.imageMimeType ?? "image/png",
+              },
+            ]
+          : undefined,
+        {
+          search_scope: buildSearchScopePayload(
+            scopeKind,
+            scopeKind === "section" ? scopePageRange : null,
+          ),
+        },
+        undefined,
+        linkedSessionIds,
+      );
+      window.setTimeout(() => setReadingViewport({ selection: "" }), 0);
+    };
+    window.addEventListener(READER_FAST_FOLLOWUP_EVENT, onFastFollowUp);
+    return () => window.removeEventListener(READER_FAST_FOLLOWUP_EVENT, onFastFollowUp);
+  }, [
+    askGear,
+    currentPage,
+    linkedSessionIds,
+    material?.material_id,
+    scopePageRange,
+    sendMessage,
+    submitFastAsk,
+  ]);
+
+  const handleJumpToAmberAnchor = useCallback(
+    (anchor: FastAskAnchorRef) => {
+      focusAmberAnchor(anchor);
+      const firstRect = anchor.rects?.[0];
+      onJumpToLocator?.(
+        anchor.locator,
+        anchor.quote || undefined,
+        firstRect
+          ? [firstRect[0] * 1000, firstRect[1] * 1000, firstRect[2] * 1000, firstRect[3] * 1000]
+          : undefined,
+      );
+    },
+    [onJumpToLocator],
+  );
+
+  const handleTriggerExperienceHook = useCallback(
+    (hook: ExperienceQuickHook) => {
+      userToggledTabRef.current = true;
+      setCompanionTab("chat");
+      const prompt = lang === "zh" ? hook.promptZh : hook.promptEn;
+      const quote = lang === "zh" ? hook.highlightQuoteZh : hook.highlightQuoteEn;
+      const anchorId = createAmberAnchorId();
+      const defaultBand: [number, number, number, number] = [0.08, 0.22, 0.92, 0.34];
+      const anchor: FastAskAnchorRef | null = material?.material_id
+        ? {
+            anchorId,
+            materialId: material.material_id,
+            locator: hook.locator,
+            rects: [defaultBand],
+            quote,
+          }
+        : null;
+      if (anchor) {
+        saveAmberAnchor({
+          ...anchor,
+          question: prompt,
+          source: "hook",
+          createdAt: Date.now(),
+        });
+        focusAmberAnchor(anchor);
+      }
+      onJumpToLocator?.(hook.locator, quote);
+      void submitFastAsk({
+        question: prompt,
+        contextExcerpt: quote,
+        locator: hook.locator,
+        anchor,
+      });
+    },
+    [lang, material?.material_id, onJumpToLocator, submitFastAsk],
+  );
+
+  const handleAskPrereqConcept = useCallback(
+    (concept: PrereqConcept, turn: FastAskTurn) => {
+      void submitFastAsk({
+        question: concept.question,
+        contextExcerpt: turn.contextExcerpt,
+        locator: turn.locator,
+        anchor: turn.anchor ?? null,
+      });
+    },
+    [submitFastAsk],
+  );
+
+  const handleRephraseFastTurn = useCallback(
+    (turn: FastAskTurn) => {
+      const prompt = t("readingSpeed.fastAsk.rephrasePrompt", {
+        question: turn.question,
+      });
+      void submitFastAsk({
+        question: prompt,
+        contextExcerpt: turn.contextExcerpt,
+        locator: turn.locator,
+        anchor: turn.anchor ?? null,
+      });
+    },
+    [submitFastAsk, t],
+  );
+
+  const handleAnswerSelectionFollowUp = useCallback(
+    (quote: string, prompt: string) => {
+      if (askGear === "fast") {
+        void submitFastAsk({
+          question: prompt,
+          contextExcerpt: quote,
+          locator: currentPage,
+        });
+        return;
+      }
+      setReadingViewport({ locator: currentPage, selection: quote });
+      const scopeKind = readSearchScope();
+      sendMessage(
+        prompt,
+        undefined,
+        {
+          search_scope: buildSearchScopePayload(
+            scopeKind,
+            scopeKind === "section" ? scopePageRange : null,
+          ),
+        },
+        undefined,
+        linkedSessionIds,
+      );
+      window.setTimeout(() => setReadingViewport({ selection: "" }), 0);
+    },
+    [askGear, currentPage, linkedSessionIds, scopePageRange, sendMessage, submitFastAsk],
+  );
 
   // Attachment cards were rendered without a click handler here, so a
   // generated file or image in the transcript simply did nothing when
@@ -502,6 +718,70 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     const container = messagesContainerRef.current;
     if (container) container.scrollTop = container.scrollHeight;
   }, [messagesContainerRef, shouldAutoScrollRef, state.isStreaming]);
+
+  const handleUpgradeFastTurn = useCallback(
+    (action: FastAskUpgradeAction, turn: FastAskTurn) => {
+      if (state.isStreaming) return;
+      const scopeKind = readSearchScope();
+      const searchScopePayload = buildSearchScopePayload(
+        scopeKind,
+        scopeKind === "section" ? scopePageRange : null,
+      );
+      setReadingViewport({
+        locator: turn.locator,
+        selection: turn.contextExcerpt ?? "",
+      });
+      if (action === "quiz") {
+        const prompt = t("readingSpeed.fastAsk.upgradeQuizPrompt", {
+          page: turn.locator,
+          question: turn.question,
+        });
+        sendMessage(
+          prompt,
+          undefined,
+          { ...PAGE_QUIZ_CONFIG, search_scope: searchScopePayload },
+          undefined,
+          linkedSessionIds,
+          { capability: PAGE_QUIZ_CAPABILITY },
+        );
+      } else if (action === "visual") {
+        const prompt = t("readingSpeed.fastAsk.upgradeVisualPrompt", {
+          page: turn.locator,
+          question: turn.question,
+        });
+        sendMessage(
+          prompt,
+          undefined,
+          { search_scope: searchScopePayload },
+          undefined,
+          linkedSessionIds,
+          { capability: "visualize" },
+        );
+      } else {
+        const prompt = t("readingSpeed.fastAsk.upgradeDerivationPrompt", {
+          page: turn.locator,
+          question: turn.question,
+        });
+        sendMessage(
+          prompt,
+          undefined,
+          { search_scope: searchScopePayload },
+          undefined,
+          linkedSessionIds,
+        );
+      }
+      shouldAutoScrollRef.current = true;
+      window.setTimeout(() => setReadingViewport({ selection: "" }), 0);
+    },
+    [
+      linkedSessionIds,
+      scopePageRange,
+      sendMessage,
+      shouldAutoScrollRef,
+      state.isStreaming,
+      t,
+    ],
+  );
 
   /* ── Going back through a long conversation ──────────────────────────
      Same model as /chat's turn rail, different presentation: that rail
@@ -774,6 +1054,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             snipDemo={sampleSnipDemo}
             onClearSnipDemo={() => setSampleSnipDemo(null)}
             onJumpToLocator={onJumpToLocator}
+            onTriggerHook={isExperienceChapter ? handleTriggerExperienceHook : undefined}
             onConnectModel={hasConfiguredModel === false ? () => setConnectModalTab("apikey") : undefined}
           />
         ) : (
@@ -812,9 +1093,9 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             />
           </div>
         )
-      ) : material && !isVideo && sampleKind && hasConfiguredModel === false ? (
+      ) : material && !isVideo && isLegacySample && hasConfiguredModel === false ? (
         <SampleDemoChatView
-          kind={sampleKind}
+          kind={sampleKind as "stem" | "humanities" | "business"}
           materialId={material.material_id}
           materialTitle={material.title || material.filename}
           currentPage={currentPage}
@@ -929,11 +1210,18 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                 }}
                 showModeBadge={false}
               />
-            ) : hasCards ? null : (
+            ) : hasCards || fastTurns.length > 0 ? null : (
               isVideo ? (
                 <p className="px-2 pt-4 text-sm leading-6 text-[var(--muted-foreground)]">
                   {t("video_chat_intro")}
                 </p>
+              ) : isExperienceChapter && sampleKind ? (
+                <div className="space-y-3 py-2">
+                  <ExperienceQuickHooksCard
+                    kind={sampleKind}
+                    onTriggerHook={handleTriggerExperienceHook}
+                  />
+                </div>
               ) : (
                 <CompanionWelcome
                   hasMaterial={Boolean(material)}
@@ -952,10 +1240,31 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               sessionId={state.sessionId}
               onFollowUp={followUpCard}
             />
+            <FastAskThread
+              turns={fastTurns}
+              onAskPrereq={handleAskPrereqConcept}
+              onUpgrade={handleUpgradeFastTurn}
+              onRate={rateFastTurn}
+              onRephrase={handleRephraseFastTurn}
+              onCancel={cancelFastAsk}
+              onClear={clearFastTurns}
+              onJumpToAnchor={handleJumpToAmberAnchor}
+            />
+            {isExperienceChapter && sampleKind && fastTurns.length > 0 && (
+              <div className="pt-1">
+                <ExperienceQuickHooksCard
+                  kind={sampleKind}
+                  compact
+                  onTriggerHook={handleTriggerExperienceHook}
+                />
+              </div>
+            )}
             <div ref={messagesEndRef} className="h-px" />
           </div>
-          {isScrolledAway && <ChatFollowPill isStreaming={state.isStreaming}
-            onJumpToBottom={() => scrollToBottom("auto")} />}
+          <AnswerSelectionFollowUpPopover
+            containerRef={messagesContainerRef}
+            onSubmitFollowUp={handleAnswerSelectionFollowUp}
+          />
           </div>
 
           <div
@@ -963,97 +1272,32 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             data-reading-composer=""
             className="shrink-0 pt-1"
           >
-            {showSectionEndCheckpoint && scopePageRange && (
-              <div
-                data-testid="reading-section-end-checkpoint"
-                className="mx-3 mb-1.5 flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/[0.06] px-2.5 py-1.5 text-xs"
-              >
-                <div className="min-w-0 flex-1">
-                  <p
-                    title={t("closedLoop.readingSectionEndPrompt", {
-                      start: scopePageRange.pageFrom,
-                      end: scopePageRange.pageTo,
-                    })}
-                    className="truncate font-medium text-foreground"
-                  >
-                    {t("closedLoop.readingSectionEndPrompt", {
-                      start: scopePageRange.pageFrom,
-                      end: scopePageRange.pageTo,
-                    })}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    data-testid="reading-section-end-checkpoint-btn"
-                    onClick={() => {
-                      setDrillRange({
-                        pageFrom: scopePageRange.pageFrom,
-                        pageTo: scopePageRange.pageTo,
-                      });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-92"
-                  >
-                    <CheckCircle2 size={12} aria-hidden="true" />
-                    <span>{t("closedLoop.readingSectionEndAction")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="reading-section-end-checkpoint-dismiss"
-                    aria-label={t("Close")}
-                    onClick={() => {
-                      setDismissedSectionKeys((prev) => {
-                        const next = new Set(prev);
-                        next.add(sectionCheckpointKey);
-                        return next;
-                      });
-                    }}
-                    className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                  >
-                    <X size={13} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            )}
-            {!isVideo && !sampleKind && hasConfiguredModel === false && (
-              <div
-                data-testid="reading-no-model-banner"
-                className="mx-4 mb-2 space-y-2 rounded-xl border border-primary/25 bg-primary/[0.06] px-3 py-2.5 text-xs"
-              >
-                <div className="font-semibold text-[var(--foreground)]">
-                  {t("sampleDemo.ownPdfNoModelTitle")}
-                </div>
-                <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-                  {t("sampleDemo.ownPdfNoModelDesc")}
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setConnectModalTab("apikey")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-xs font-semibold text-[var(--primary-foreground)] transition hover:opacity-95"
-                  >
-                    <KeyRound size={11} aria-hidden="true" />
-                    <span>{t("sampleDemo.mountRealModelBtn")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConnectModalTab("local")}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--muted)]"
-                  >
-                    <Cpu size={11} aria-hidden="true" />
-                    <span>{t("r89.wizard.tabLocal")}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-            {!!linkedSessionIds.length && (
-              <div className="mx-4 mb-2 flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
-                <Link2 size={11} />
-                {t("Using {{count}} linked conversations as context", {
-                  count: linkedSessionIds.length,
-                })}
-              </div>
-            )}
+            <CompanionFooterSlot
+              sessionKey={state.sessionId ?? null}
+              isScrolledAway={Boolean(isScrolledAway)}
+              isStreaming={state.isStreaming || isFastStreaming}
+              onJumpToBottom={() => scrollToBottom("auto")}
+              showSectionEndCheckpoint={showSectionEndCheckpoint}
+              scopePageRange={scopePageRange}
+              onStartCheckpointDrill={() => {
+                if (!scopePageRange) return;
+                setDrillRange({
+                  pageFrom: scopePageRange.pageFrom,
+                  pageTo: scopePageRange.pageTo,
+                });
+              }}
+              onDismissCheckpoint={() => {
+                setDismissedSectionKeys((prev) => {
+                  const next = new Set(prev);
+                  next.add(sectionCheckpointKey);
+                  return next;
+                });
+              }}
+              showNoModelBanner={Boolean(!isVideo && !sampleKind && hasConfiguredModel === false)}
+              onConnectApiKey={() => setConnectModalTab("apikey")}
+              onConnectLocal={() => setConnectModalTab("local")}
+              linkedSessionCount={linkedSessionIds.length}
+            />
             {isVideo ? <VideoStudyComposer key={material?.material_id} linked={linkedSessionIds} clear={onClearSelection} prefill={prefillInputRef} selection={selection} onRemoveSelection={onClearSelection}/> : <ReadingComposer
               placeholder={askHint || t("Ask about this material…")}
               placeholderCompletion={askHint}
@@ -1067,6 +1311,19 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               prefillInputRef={prefillInputRef}
               scopePageRange={scopePageRange}
               material={material}
+              activeLocator={currentPage}
+              askGear={askGear}
+              onAskGearChange={setAskGear}
+              isFastStreaming={isFastStreaming}
+              onCancelFastAsk={cancelFastAsk}
+              onSubmitFastAsk={({ question, quote, locator }) => {
+                void submitFastAsk({
+                  question,
+                  contextExcerpt: quote,
+                  locator,
+                });
+              }}
+              hideObservedVisualChip
             />}
           </div>
         </>

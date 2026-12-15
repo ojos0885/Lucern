@@ -19,10 +19,16 @@ import {
   SAMPLE_FORMULA_SNIP_EVENT,
   detectSampleMaterialKind,
   getRecentSampleFormulaSnip,
+  isExperienceChapterKind,
   publishSampleFormulaSnip,
+  type ExperienceChapterKind,
+  type ExperienceQuickHook,
+  type LegacySampleKind,
   type SampleKind,
   type SampleSnipDemoPayload,
 } from "./sample-material-helpers";
+import { ExperienceQuickHooksCard } from "./ExperienceQuickHooksCard";
+import { dispatchReadingFastFollowUp } from "@/lib/reading-fast-ask";
 
 export {
   SAMPLE_ENABLE_SNIP_EVENT,
@@ -44,9 +50,33 @@ const MASTER_FORMULAS: Record<SampleKind, string> = {
   stem: "P(D \\mid +) = \\frac{P(+ \\mid D)\\,P(D)}{P(+ \\mid D)\\,P(D) + P(+ \\mid \\neg D)\\,P(\\neg D)}",
   humanities: "P(Y \\mid \\operatorname{do}(X)) = \\sum_{z} P(Y \\mid X, Z = z)\\,P(Z = z)",
   business: "\\Delta \\Pi = (MR - MC) \\cdot \\Delta Q - \\Delta FC > 0",
+  calculus_mvt: "f(b) - f(a) = f'(\\xi)(b - a), \\quad \\xi \\in (a, b)",
+  linalg_eigen: "A\\mathbf{v} = \\lambda\\mathbf{v}, \\quad A = P\\Lambda P^{-1}",
+  prob_clt: "Z_n = \\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}} \\xrightarrow{d} \\mathcal{N}(0, 1)",
 };
 
-const SYMBOL_BREAKDOWNS: Record<SampleKind, readonly SymbolBreakdownRow[]> = {
+const EXPERIENCE_CHAPTER_META: Record<
+  ExperienceChapterKind,
+  { tagKey: string; titleKey: string; summaryKey: string }
+> = {
+  calculus_mvt: {
+    tagKey: "readingSpeed.experience.calcTag",
+    titleKey: "readingSpeed.experience.calcTitle",
+    summaryKey: "readingSpeed.experience.calcSummary",
+  },
+  linalg_eigen: {
+    tagKey: "readingSpeed.experience.linalgTag",
+    titleKey: "readingSpeed.experience.linalgTitle",
+    summaryKey: "readingSpeed.experience.linalgSummary",
+  },
+  prob_clt: {
+    tagKey: "readingSpeed.experience.probTag",
+    titleKey: "readingSpeed.experience.probTitle",
+    summaryKey: "readingSpeed.experience.probSummary",
+  },
+};
+
+const SYMBOL_BREAKDOWNS: Record<LegacySampleKind, readonly SymbolBreakdownRow[]> = {
   stem: [
     { id: "posterior", latex: "P(D \\mid +)", meaningKey: "sampleShowcase.breakdown.stem.r1" },
     { id: "sensitivity", latex: "P(+ \\mid D)", meaningKey: "sampleShowcase.breakdown.stem.r2" },
@@ -80,6 +110,7 @@ export function SampleExperienceShowcase({
   snipDemo,
   onClearSnipDemo,
   onJumpToLocator,
+  onTriggerHook,
   onConnectModel,
 }: {
   kind: SampleKind;
@@ -87,7 +118,8 @@ export function SampleExperienceShowcase({
   unitCount: number;
   snipDemo?: SampleSnipDemoPayload | null;
   onClearSnipDemo?: () => void;
-  onJumpToLocator?: (locator: number) => void;
+  onJumpToLocator?: (locator: number, quote?: string) => void;
+  onTriggerHook?: (hook: ExperienceQuickHook) => void;
   onConnectModel?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -113,12 +145,101 @@ export function SampleExperienceShowcase({
     window.dispatchEvent(new CustomEvent(SAMPLE_ENABLE_SNIP_EVENT));
   };
 
-  const rows = SYMBOL_BREAKDOWNS[kind];
   const stepItems = [
     { page: 1, label: t("sampleShowcase.step1Label") },
     { page: 2, label: t("sampleShowcase.step2Label") },
     { page: 3, label: t("sampleShowcase.step3Label") },
   ];
+
+  if (isExperienceChapterKind(kind)) {
+    const meta = EXPERIENCE_CHAPTER_META[kind];
+    const isZh = (i18n?.language || "zh").toLowerCase().startsWith("zh");
+    const handleHook = (hook: ExperienceQuickHook) => {
+      if (onTriggerHook) {
+        onTriggerHook(hook);
+        return;
+      }
+      const prompt = isZh ? hook.promptZh : hook.promptEn;
+      const quote = isZh ? hook.highlightQuoteZh : hook.highlightQuoteEn;
+      onJumpToLocator?.(hook.locator, quote);
+      dispatchReadingFastFollowUp({
+        question: prompt,
+        quote,
+        locator: hook.locator,
+        source: "hook",
+        forceFast: true,
+      });
+    };
+
+    return (
+      <div
+        data-testid="sample-experience-showcase"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 text-xs [scrollbar-gutter:stable]"
+      >
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--primary)]">
+            <Sparkles size={12} aria-hidden="true" />
+            <span>{t(meta.tagKey)}</span>
+            <span>·</span>
+            <span>{t("readingSpeed.experience.badge")}</span>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-[var(--foreground)]">
+              {t(meta.titleKey)}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]">
+              {t(meta.summaryKey)}
+            </p>
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-center text-[var(--foreground)]">
+            <div
+              className="[&_.katex-display]:!my-0 [&_.katex]:text-xs"
+              dangerouslySetInnerHTML={{
+                __html: renderKatexTex(MASTER_FORMULAS[kind], true),
+              }}
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-1.5" role="tablist" aria-label={t("sampleShowcase.tabLabel")}>
+            {stepItems.map((step) => {
+              const active = clampedPage === step.page;
+              return (
+                <button
+                  key={step.page}
+                  type="button"
+                  onClick={() => onJumpToLocator?.(step.page)}
+                  className={`flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
+                    active
+                      ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)]"
+                      : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  <span className="tabular-nums">{step.page}.</span>
+                  <span className="truncate">{step.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <ExperienceQuickHooksCard kind={kind} onTriggerHook={handleHook} />
+
+        {onConnectModel && (
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+            <button
+              type="button"
+              onClick={onConnectModel}
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            >
+              <KeyRound size={13} aria-hidden="true" />
+              <span>{t("sampleShowcase.connectAiBtn")}</span>
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const rows = SYMBOL_BREAKDOWNS[kind];
 
   return (
     <div

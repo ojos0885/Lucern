@@ -1,0 +1,307 @@
+"""Tests for v1.2.9 Reader Speed UX backend:
+- POST /api/chat/btw/stream (true SSE streaming, prereq concepts, zero-tool lightweight path,
+  analogy_directive slot, cancellation safety, offline fallback, zero DB/FSRS mutation)
+- 3 flagship open experience chapters (Lagrange MVT, Eigenvalues & Diagonalization, CLT)
+  with pre-embedded click-to-ask hooks and native 3-page HD PDF ingestion.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+import sqlite3
+from typing import Any
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+
+from deeptutor.api.routers.btw import router as btw_router
+from deeptutor.reading import ReadingCatalogStore, ReadingStore
+from deeptutor.services.llm import LLMConfigError
+from deeptutor.services.practice import sample_packs as samples
+from deeptutor.services.session import btw_service
+from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+
+
+def _parse_sse(raw_text: str) -> list[tuple[str, dict[str, Any]]]:
+    events: list[tuple[str, dict[str, Any]]] = []
+    for block in raw_text.strip().split("\n\n"):
+        if not block.strip():
+            continue
+        event_name = "message"
+        data_lines: list[str] = []
+        for line in block.splitlines():
+            if line.startswith("event:"):
+                event_name = line.split(":", 1)[1].strip()
+            elif line.startswith("data:"):
+                data_lines.append(line.split(":", 1)[1].strip())
+        if data_lines:
+            events.append((event_name, json.loads("\n".join(data_lines))))
+    return events
+
+
+def test_btw_stream_endpoint_emits_true_deltas_strips_think_and_parses_prereqs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured_kwargs: dict[str, Any] = {}
+
+    async def fake_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        captured_kwargs["prompt"] = prompt
+        captured_kwargs["system_prompt"] = system_prompt
+        captured_kwargs["kwargs"] = kwargs
+        chunks = [
+            "<thi",
+            "nk>internal scratchpad</thi",
+            "nk>闭区间 $[a,b]$ 连续保证端点不跳变，",
+            "开区间 $(a,b)$ 可导保证内部有平滑切线 [p.2]。",
+            "\n[[PRE",
+            "REQ]] 罗尔定理 | 导数斜率 $f'(\\xi)$ | 最值定理",
+        ]
+        for ch in chunks:
+            await asyncio.sleep(0)
+            yield ch
+
+    monkeypatch.setattr(btw_service, "stream", fake_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    app = FastAPI()
+    app.include_router(btw_router, prefix="/api/chat")
+    client = TestClient(app)
+
+    resp = client.post(
+        "/api/chat/btw/stream",
+        json={
+            "question": "为什么必须闭区间连续、开区间可导？",
+            "context_excerpt": "拉格朗日中值定理",
+            "locator": "2",
+            "analogy_directive": "用高速公路区间测速做类比",
+            "language": "zh",
+        },
+    )
+    assert resp.status_code == 200
+    assert "text/event-stream" in resp.headers["content-type"]
+
+    events = _parse_sse(resp.text)
+    names = [name for name, _ in events]
+    assert names[0] == "meta"
+    assert names[-1] == "done"
+    delta_events = [data["text"] for name, data in events if name == "delta"]
+    assert len(delta_events) >= 2
+    joined_delta = "".join(delta_events)
+    assert "<think>" not in joined_delta
+    assert "internal scratchpad" not in joined_delta
+    assert "[[PREREQ]]" not in joined_delta
+    assert "闭区间 $[a,b]$ 连续" in joined_delta
+
+    meta = events[0][1]
+    assert meta["locator"] == 2
+    assert meta["mode"] == "fast_intuition"
+    assert meta["analogy_applied"] is True
+
+    done = events[-1][1]
+    assert done["status"] == "ok"
+    assert done["source"] == "llm"
+    assert 2 <= len(done["prereq_concepts"]) <= 3
+    labels = [c["label"] for c in done["prereq_concepts"]]
+    assert "罗尔定理" in labels
+    assert any("f'(\\xi)" in lbl for lbl in labels)
+
+    # Zero-tool lightweight routing & analogy directive injection
+    assert captured_kwargs["kwargs"]["tools"] is None
+    assert captured_kwargs["kwargs"]["max_retries"] == 0
+    assert "高速公路区间测速" in captured_kwargs["system_prompt"]
+
+
+@pytest.mark.asyncio
+async def test_btw_stream_synthesizes_prereqs_when_llm_omits_marker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def fake_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        yield "特征向量在矩阵变换下保持原直线方向不变，只发生倍率 $\\lambda$ 的伸缩。"
+
+    monkeypatch.setattr(btw_service, "stream", fake_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    events = []
+    async for ev in btw_service.stream_btw_question(
+        question="特征向量在几何上为什么不拐弯？",
+        language="zh",
+    ):
+        events.append(ev)
+
+    done = [ev["data"] for ev in events if ev["event"] == "done"][0]
+    assert done["status"] == "ok"
+    assert 2 <= len(done["prereq_concepts"]) <= 3
+    assert all(c["id"] and c["label"] and c["question"] for c in done["prereq_concepts"])
+
+
+@pytest.mark.asyncio
+async def test_btw_stream_cancellation_closes_upstream_generator_cleanly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    closed = False
+
+    async def slow_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        nonlocal closed
+        try:
+            yield "第一段"
+            await asyncio.sleep(5)
+            yield "不会到达"
+        finally:
+            closed = True
+
+    monkeypatch.setattr(btw_service, "stream", slow_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    gen = btw_service.stream_btw_question(question="测试取消安全性", language="zh")
+    first = await gen.__anext__()
+    assert first["event"] == "meta"
+    second = await gen.__anext__()
+    assert second["event"] == "delta"
+    await gen.aclose()
+    assert closed is True
+
+
+@pytest.mark.asyncio
+async def test_btw_stream_offline_experience_fallback_and_generic_no_llm(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Force unconfigured LLM path using the real stream sentinel
+    monkeypatch.setattr(btw_service, "stream", btw_service._ORIGINAL_STREAM)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: False)
+
+    # 1. Experience chapter question -> instant prebaked_offline answer + 3 prereqs
+    exp_events = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="为什么必须闭区间连续、开区间可导？",
+            context_excerpt="拉格朗日中值定理",
+            locator="2",
+            language="zh",
+        )
+    ]
+    exp_done = [ev["data"] for ev in exp_events if ev["event"] == "done"][0]
+    assert exp_done["status"] == "ok"
+    assert exp_done["source"] == "prebaked_offline"
+    assert "闭区间" in exp_done["answer"]
+    assert len(exp_done["prereq_concepts"]) == 3
+
+    # 2. Generic unconfigured question -> graceful no_llm_configured fallback with copyable_prompt
+    gen_events = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="Explain quantum chromodynamics confinement in one paragraph",
+            language="en",
+            chat_db_path=tmp_path / "missing.db",
+            learning_db_path=tmp_path / "missing_mastery.db",
+        )
+    ]
+    gen_done = [ev["data"] for ev in gen_events if ev["event"] == "done"][0]
+    assert gen_done["status"] == "no_llm_configured"
+    assert gen_done["source"] == "fallback"
+    assert gen_done["copyable_prompt"]
+    assert not (tmp_path / "missing.db").exists()
+    assert not (tmp_path / "missing_mastery.db").exists()
+
+
+@pytest.mark.asyncio
+async def test_btw_stream_handles_llm_config_error_and_never_lowers_reasoning_effort(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen_kwargs: dict[str, Any] = {}
+
+    class _FakeCfg:
+        model = "deepseek-r1"
+        provider_name = "deepseek"
+        binding = "deepseek"
+        effective_url = None
+        base_url = None
+        reasoning_effort = "low"
+
+    async def fake_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        seen_kwargs.update(kwargs)
+        yield "直观结论：中心极限定理来自独立误差的组合抵消。"
+
+    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: _FakeCfg())
+    monkeypatch.setattr(btw_service, "stream", fake_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    _ = [ev async for ev in btw_service.stream_btw_question(question="为什么会出现钟形曲线？", language="zh")]
+    assert seen_kwargs.get("reasoning_effort") == "medium"
+
+    # Also verify LLMConfigError fallback mid-call
+    async def broken_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        if False:
+            yield ""
+        raise LLMConfigError("missing api key")
+
+    monkeypatch.setattr(btw_service, "stream", broken_stream)
+    err_events = [
+        ev async for ev in btw_service.stream_btw_question(question="任意普通问题", language="zh")
+    ]
+    err_done = [ev["data"] for ev in err_events if ev["event"] == "done"][0]
+    assert err_done["status"] == "no_llm_configured"
+    assert err_done["copyable_prompt"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("pack_id", samples.OPEN_EXPERIENCE_CHAPTER_IDS)
+async def test_open_experience_chapters_install_native_pdf_hooks_and_clean_removal(
+    tmp_path: Path, pack_id: str
+) -> None:
+    db_path = tmp_path / "experience.db"
+    SQLiteSessionStore(db_path)
+    reading_root = tmp_path / "reading"
+    catalog = ReadingCatalogStore(reading_root)
+    store = ReadingStore(reading_root)
+
+    status_zh = samples.get_sample_packs_status(
+        db_path, reading_store=store, catalog=catalog, language="zh"
+    )
+    meta = next(p for p in status_zh["packs"] if p["pack_id"] == pack_id)
+    assert meta["experience_chapter"] is True
+    assert meta["page_count"] == 3
+    assert len(meta["quick_hooks"]) == 3
+    assert all(h["label"] and h["prompt"] and h["locator"] in (1, 2, 3) for h in meta["quick_hooks"])
+
+    zh_res = await samples.install_sample_pack(
+        pack_id, db_path=db_path, reading_store=store, catalog=catalog, language="zh"
+    )
+    en_res = await samples.install_sample_pack(
+        pack_id, db_path=db_path, reading_store=store, catalog=catalog, language="en"
+    )
+    assert zh_res["material_id"] != en_res["material_id"]
+    assert len(zh_res["quick_hooks"]) == 3
+    assert len(en_res["quick_hooks"]) == 3
+
+    for res in (zh_res, en_res):
+        mat_id = res["material_id"]
+        manifest = store.manifest(mat_id)
+        assert manifest.render_mode == "pdf"
+        assert manifest.has_raw_view is True
+        assert manifest.unit_count == 3
+        assert len(store.outline(mat_id)) == 3
+        (ann,) = store.annotations(mat_id)
+        assert ann.locator == 1
+        assert ann.quote in store.unit_text(mat_id, 1)
+
+        with sqlite3.connect(db_path) as conn:
+            q_rows = conn.execute(
+                "SELECT question_id, section_title FROM notebook_entries WHERE material_id=? ORDER BY section_title",
+                (mat_id,),
+            ).fetchall()
+        assert [row[1] for row in q_rows] == ["p.1", "p.2", "p.3"]
+
+    # Idempotent reopen returns identical descriptor
+    zh_again = await samples.install_sample_pack(
+        pack_id, db_path=db_path, reading_store=store, catalog=catalog, language="zh"
+    )
+    assert zh_again == zh_res
+
+    cleaned = samples.remove_sample_packs(
+        db_path=db_path, reading_store=store, catalog=catalog, pack_id=pack_id
+    )
+    assert cleaned["removed_materials"] == 2
+    assert cleaned["removed_questions"] == 6

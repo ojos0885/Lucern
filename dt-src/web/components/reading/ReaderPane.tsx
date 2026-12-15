@@ -114,6 +114,13 @@ import {
   type ReadingActionEntry,
 } from "./reading-actions-context";
 import {
+  READER_FOCUS_AMBER_ANCHOR_EVENT,
+  createAmberAnchorId,
+  saveAmberAnchor,
+  type AmberAnchorItem,
+} from "@/lib/reading-amber-anchors";
+import { dispatchReadingFastFollowUp } from "@/lib/reading-fast-ask";
+import {
   useWorkspaceMenuSection,
   type WorkspaceMenuItem,
 } from "./workspace-menu-context";
@@ -370,6 +377,7 @@ export function ReaderPane({
     material &&
       (material.filename?.startsWith("Lucern_Sample_") ||
         material.title?.startsWith("【体验包】") ||
+        material.title?.startsWith("【体验章节】") ||
         material.title?.startsWith("[Sample]")),
   );
   const reportedSample = useRef("");
@@ -1586,6 +1594,67 @@ export function ReaderPane({
   // what re-anchors them on the page.
   const selectionText = selection ? selection.text || selection.quote : "";
 
+  const quickFollowUpSelection = useCallback(
+    (prompt: string) => {
+      if (!selection || !material) return;
+      const cleanPrompt = prompt.trim();
+      if (!cleanPrompt) return;
+      const anchorId = createAmberAnchorId();
+      const rects = selection.rects ?? [];
+      if (rects.length > 0) {
+        saveAmberAnchor({
+          anchorId,
+          materialId: material.material_id,
+          locator: selection.locator,
+          rects,
+          quote: selectionText,
+          question: cleanPrompt,
+          source: "text",
+          createdAt: Date.now(),
+        });
+      }
+      dispatchReadingFastFollowUp({
+        question: cleanPrompt,
+        quote: selectionText,
+        locator: selection.locator,
+        rects,
+        source: "text",
+        anchorId: rects.length > 0 ? anchorId : undefined,
+      });
+      clearSelection();
+      window.getSelection()?.removeAllRanges();
+    },
+    [selection, selectionText, material, clearSelection],
+  );
+
+  useEffect(() => {
+    const onFocusAnchor = (event: Event) => {
+      const target = (event as CustomEvent<{ anchor?: AmberAnchorItem }>).detail?.anchor;
+      if (!target || !material || target.materialId !== material.material_id) return;
+      if (target.locator < 1 || target.locator > material.unit_count) return;
+      const firstRect = target.rects?.[0];
+      requestJump({
+        locator: target.locator,
+        quote: target.quote || undefined,
+        ...(firstRect
+          ? {
+              bbox: [
+                firstRect[0] * 1000,
+                firstRect[1] * 1000,
+                firstRect[2] * 1000,
+                firstRect[3] * 1000,
+              ],
+              bboxSpace: "normalised" as const,
+              preferBbox: true,
+              scrollAlign: "upper_third" as const,
+            }
+          : {}),
+      });
+    };
+    window.addEventListener(READER_FOCUS_AMBER_ANCHOR_EVENT, onFocusAnchor);
+    return () => window.removeEventListener(READER_FOCUS_AMBER_ANCHOR_EVENT, onFocusAnchor);
+  }, [material, requestJump]);
+
   const askAboutSelection = useCallback(
     (prompt?: string) => {
       if (!selection || !material) return;
@@ -2108,28 +2177,6 @@ export function ReaderPane({
                   active={snipMode}
                   className="hidden md:inline-flex"
                   onClick={() => setSnipMode((current) => !current)}
-                />
-                <HeaderButton
-                  icon={Highlighter}
-                  testId="reader-locked-highlight-btn"
-                  label={studioCopy(
-                    lockedHighlight ? "locked_highlight_on" : "locked_highlight_off",
-                  )}
-                  active={lockedHighlight}
-                  className="hidden md:inline-flex"
-                  onClick={toggleLockedHighlight}
-                />
-                <HeaderButton
-                  icon={hideEmbeddedAnnotations ? EyeOff : Eye}
-                  testId="reader-hide-pdf-annotations-btn"
-                  label={
-                    hideEmbeddedAnnotations
-                      ? t("reader.showEmbeddedAnnotations")
-                      : t("reader.hideEmbeddedAnnotations")
-                  }
-                  active={hideEmbeddedAnnotations}
-                  className="hidden md:inline-flex"
-                  onClick={toggleHideEmbeddedAnnotations}
                 />
                 <FeatureSpotlight
                   id="reader_area_snip"
@@ -2815,6 +2862,7 @@ export function ReaderPane({
           onMakeFlashcard={(color) => makeFlashcardFromSelection(color)}
           onSelectLens={askWithLens}
           onAsk={() => askAboutSelection()}
+          onQuickFollowUp={quickFollowUpSelection}
           aiActions={aiActions}
           // Closes the popover WITHOUT dropping the selection, so the
           // toolbar's selection-gated actions stay reachable.

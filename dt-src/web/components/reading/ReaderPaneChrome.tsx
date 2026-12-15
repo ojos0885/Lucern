@@ -8,6 +8,8 @@ import Tooltip from "@/shared/ui/Tooltip";
 export function HeaderButton({
   icon: Icon,
   label,
+  shortLabel,
+  shortLabelClassName = "hidden lg:inline",
   onClick,
   active,
   spinning,
@@ -21,6 +23,9 @@ export function HeaderButton({
 }: {
   icon: typeof FileText;
   label: string;
+  /** Optional restrained 2-char short text label (gracefully collapses to icon-only on narrow screens). */
+  shortLabel?: string;
+  shortLabelClassName?: string;
   onClick: () => void;
   active?: boolean;
   spinning?: boolean;
@@ -45,7 +50,9 @@ export function HeaderButton({
         aria-expanded={menu ? active : undefined}
         disabled={spinning || disabled}
         onClick={onClick}
-        className={`relative h-7 w-7 shrink-0 items-center justify-center rounded-lg transition disabled:cursor-default ${
+        className={`relative h-7 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-default ${
+          shortLabel ? "gap-1 px-1.5 lg:px-2" : "w-7"
+        } ${
           className || "inline-flex"
         } ${
           active
@@ -53,12 +60,17 @@ export function HeaderButton({
             : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-35 disabled:hover:bg-transparent"
         }`}
       >
-        <Icon size={14} className={spinning ? "animate-spin" : undefined} />
+        <Icon size={14} className={spinning ? "animate-spin motion-reduce:animate-none" : undefined} />
+        {shortLabel ? (
+          <span className={`${shortLabelClassName} whitespace-nowrap text-xs font-medium leading-none`}>
+            {shortLabel}
+          </span>
+        ) : null}
         {badgeDot && (
           <span
             data-testid={badgeTestId}
             aria-hidden="true"
-            className="pointer-events-none absolute right-1 top-1 size-1.5 rounded-full bg-amber-500"
+            className="pointer-events-none absolute right-1 top-1 size-1.5 rounded-full bg-[var(--warning)]"
           />
         )}
       </button>
@@ -118,6 +130,61 @@ export function MenuToolButton({
         ) : null}
       </span>
     </button>
+  );
+}
+
+export function ChromeToolButton({
+  icon: Icon,
+  label,
+  shortLabel,
+  onClick,
+  active,
+  disabled,
+  spinning,
+  ariaExpanded,
+  ariaPressed,
+  testId,
+  className = "",
+}: {
+  icon: typeof FileText;
+  label: string;
+  shortLabel: string;
+  onClick: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  spinning?: boolean;
+  ariaExpanded?: boolean;
+  ariaPressed?: boolean;
+  testId?: string;
+  className?: string;
+}) {
+  return (
+    <Tooltip label={label}>
+      <button
+        type="button"
+        data-liquid-control="icon"
+        data-testid={testId}
+        disabled={disabled}
+        onClick={onClick}
+        aria-label={label}
+        aria-expanded={ariaExpanded}
+        aria-pressed={ariaPressed}
+        className={`inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 lg:px-2 pointer-coarse:min-h-11 ${
+          active
+            ? "bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]"
+            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        } ${className}`}
+      >
+        <Icon
+          size={14}
+          aria-hidden="true"
+          className={spinning ? "animate-spin motion-reduce:animate-none" : "shrink-0"}
+        />
+        <span className="hidden whitespace-nowrap leading-none lg:inline">
+          {shortLabel}
+        </span>
+      </button>
+    </Tooltip>
   );
 }
 

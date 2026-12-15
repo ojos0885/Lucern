@@ -25,6 +25,7 @@ import { pdfPageCache } from "@/lib/pdf-worker-pages";
 import { canvasPixelRatio } from "@/lib/reading-zoom";
 import { fetchPageOcrBlocks } from "@/features/reading-patches/transport/ocr-blocks-client";
 import type { AnnotationItem } from "@/lib/reading-api";
+import { usePageAmberAnchors } from "@/lib/reading-amber-anchors";
 import type { ReaderTheme } from "@/lib/reading-display-preferences";
 import { AnnotationLayer } from "./AnnotationLayer";
 
@@ -116,6 +117,10 @@ export const PdfPage = memo(function PdfPage({
   const virtualized = retain !== undefined;
   const retained = active || Boolean(retain);
   const { t } = useTranslation();
+  const { anchors: pageAmberAnchors, pulsingAnchorId } = usePageAmberAnchors(
+    materialId,
+    locator,
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scratchRef = useRef<HTMLCanvasElement | null>(null);
   const previewRef = useRef<ImageData | null>(null);
@@ -760,6 +765,8 @@ export const PdfPage = memo(function PdfPage({
         />
         <AnnotationLayer
           annotations={pageAnnotations}
+          amberAnchors={pageAmberAnchors}
+          pulsingAmberAnchorId={pulsingAnchorId}
           highlightedAnnotationId={highlightedAnnotationId}
           flashRects={flashRects}
           flashMode={flashMode}

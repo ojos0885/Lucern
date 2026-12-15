@@ -58,6 +58,8 @@ import {
   type SearchScopeRange,
 } from "@/lib/search-scope";
 import Tooltip from "@/shared/ui/Tooltip";
+import type { ReadingAskGear } from "@/lib/reading-fast-ask";
+import { useReadingAskGear } from "./useReadingFastAsk";
 
 const COMPOSER_STORAGE_CHANGED = "dt:reading-composer-storage-changed";
 
@@ -83,6 +85,13 @@ export function ReadingComposer({
   prefillInputRef,
   scopePageRange,
   material,
+  activeLocator = 1,
+  askGear: controlledAskGear,
+  onAskGearChange,
+  isFastStreaming = false,
+  onCancelFastAsk,
+  onSubmitFastAsk,
+  hideObservedVisualChip = false,
 }: {
   placeholder: string;
   /** Offered question the composer lets the learner take with Tab. */
@@ -108,6 +117,21 @@ export function ReadingComposer({
    * learner is looking at instead of falling back to the no-textbook guard.
    */
   material?: ReadingLibraryMaterial | null;
+  /** Current page locator for grounding fast-intuition questions. */
+  activeLocator?: number;
+  /** Optional controlled gear state ("fast" default | "deep"). */
+  askGear?: ReadingAskGear;
+  onAskGearChange?: (gear: ReadingAskGear) => void;
+  /** True while /api/chat/btw/stream is actively streaming. */
+  isFastStreaming?: boolean;
+  onCancelFastAsk?: () => void;
+  onSubmitFastAsk?: (payload: {
+    question: string;
+    quote?: string;
+    locator: number;
+  }) => void;
+  /** Suppresses duplicate ObservedVisualStateChip when companion owns exclusive footer slot. */
+  hideObservedVisualChip?: boolean;
 }) {
   const {
     state,
@@ -125,6 +149,15 @@ export function ReadingComposer({
   const resourceCatalog = useComposerResources(state.workspaceId, workspaces);
   const { capabilities, activeCapabilityValue, selectCapability } =
     useWorkspaceChatActions();
+  const { gear: storedGear, setGear: setStoredGear } = useReadingAskGear();
+  const askGear: ReadingAskGear = controlledAskGear ?? storedGear;
+  const handleAskGearChange = useCallback(
+    (next: ReadingAskGear) => {
+      setStoredGear(next);
+      onAskGearChange?.(next);
+    },
+    [onAskGearChange, setStoredGear],
+  );
   const { t } = useTranslation();
   const fallbackInputRef = useRef<((text: string) => void) | null>(null);
   const replyInputRef = prefillInputRef ?? fallbackInputRef;
@@ -233,6 +266,23 @@ export function ReadingComposer({
   const handleSubmit = useCallback(
     (submission: StandaloneComposerSubmission) => {
       const sendAsNewMessage = () => {
+        if (
+          askGear === "fast" &&
+          onSubmitFastAsk &&
+          submission.content.trim() &&
+          !submission.attachments.length &&
+          !submission.pedagogyTurn
+        ) {
+          const targetLocator = selection?.locator ?? activeLocator ?? 1;
+          onSubmitFastAsk({
+            question: submission.content.trim(),
+            quote: selection?.quote,
+            locator: targetLocator,
+          });
+          onSent();
+          window.setTimeout(() => setReadingViewport({ selection: "" }), 0);
+          return;
+        }
         if (selection) {
           setReadingViewport({
             locator: selection.locator,
@@ -316,9 +366,12 @@ export function ReadingComposer({
       sendAsNewMessage();
     },
     [
+      activeLocator,
+      askGear,
       awaitingUserReply,
       linkedSessionIds,
       onSent,
+      onSubmitFastAsk,
       selection,
       sendMessage,
       submitUserReply,
@@ -331,6 +384,12 @@ export function ReadingComposer({
     ],
   );
 
+  const effectiveStreaming = askGear === "fast" && isFastStreaming ? true : state.isStreaming;
+  const effectiveCancel =
+    askGear === "fast" && isFastStreaming && onCancelFastAsk
+      ? onCancelFastAsk
+      : cancelStreamingTurn;
+
   return (
     <>
     {state.isStreaming && (
@@ -341,6 +400,35 @@ export function ReadingComposer({
         onAbandonAndResend={abandonAndResendStream}
       />
     )}
+    <div className="mx-3 mb-1 flex items-center justify-between gap-2">
+      <div
+        role="radiogroup"
+        data-testid="reading-ask-gear-switch"
+        aria-label={t("readingSpeed.gear.groupAria")}
+        className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs"
+      >
+        {(["fast", "deep"] as const).map((mode) => {
+          const active = askGear === mode;
+          return (
+            <button
+              key={mode}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              data-testid={`reading-gear-${mode}`}
+              onClick={() => handleAskGearChange(mode)}
+              className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
+                active
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              {t(mode === "fast" ? "readingSpeed.gear.fast" : "readingSpeed.gear.deep")}
+            </button>
+          );
+        })}
+      </div>
+    </div>
     <StandaloneComposer
       docked
       capabilities={capabilities}
@@ -349,7 +437,7 @@ export function ReadingComposer({
       showCapabilityChip
       hasMessages={state.messages.length > 0}
       hideTextbookEntry={Boolean(material)}
-      isStreaming={state.isStreaming}
+      isStreaming={effectiveStreaming}
       awaitingUserReply={awaitingUserReply}
       selectedKnowledgeBases={state.knowledgeBases}
       onKnowledgeBasesChange={setKBs}
@@ -369,7 +457,7 @@ export function ReadingComposer({
       resourceSelection={state.resourceSelection}
       onResourceSelectionChange={setResourceSelection}
       onSubmit={handleSubmit}
-      onCancelStreaming={cancelStreamingTurn}
+      onCancelStreaming={effectiveCancel}
       onTriggerBtw={(question) => triggerBtw(question)}
       trayEnd={
         <button
@@ -385,19 +473,25 @@ export function ReadingComposer({
           </span>
         </button>
       }
-      inputPlaceholder={placeholder}
-      inputPlaceholderCompletion={placeholderCompletion}
+      inputPlaceholder={
+        askGear === "fast"
+          ? t("readingSpeed.gear.fastPlaceholder")
+          : placeholder
+      }
+      inputPlaceholderCompletion={askGear === "fast" ? undefined : placeholderCompletion}
       scopeSelector={
         <ScopeSelector
           value={searchScope}
           onChange={handleSearchScopeChange}
           pageRange={scopePageRange}
-          disabled={state.isStreaming}
+          disabled={effectiveStreaming}
         />
       }
       inputHeader={
         <>
-          <ObservedVisualStateChip sessionKey={state.sessionId ?? null} />
+          {!hideObservedVisualChip && (
+            <ObservedVisualStateChip sessionKey={state.sessionId ?? null} />
+          )}
           {selection ? (
             <QuotedPassage
               quote={selection.quote}
