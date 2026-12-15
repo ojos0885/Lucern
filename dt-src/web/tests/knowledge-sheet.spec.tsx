@@ -21,6 +21,7 @@ import {
   SourceAnchorChips,
   SympyVerifiedBadge,
   distillRootSpineTitle,
+  isLatinDominantText,
   isRedundantRootTitle,
   publicSheetTitle,
 } from "@/features/knowledge-sheet/sheet-shared";
@@ -3442,5 +3443,181 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
       container.querySelectorAll('[data-node-id="c2"] .ks-slot-tag'),
     ).map((el) => el.textContent?.trim());
     expect(c2Tags).toEqual(["公式：", "规律："]);
+  });
+
+  it("handles English root spine distillation, latin horizontal root, quiet cloze state, fullscreen class, print Page 0 dedup, and chrono axis ruler", () => {
+    // 1. Bilingual root spine distillation
+    expect(
+      distillRootSpineTitle(
+        "Chapter 5: Eigenvalues & Diagonalization",
+        "Chapter 5: Eigenvalues & Diagonalization",
+      ),
+    ).toBe("Eigenvalues & Diagonalization");
+    expect(
+      distillRootSpineTitle(
+        "Eigenvalues & Spectrum: Polynomials, Multiplicities & Mapping",
+        "Eigenvalues & Spectrum: Polynomials, Multiplicities & Mapping",
+      ),
+    ).toBe("Eigenvalues & Spectrum");
+    expect(isLatinDominantText("Eigenvalues & Spectrum")).toBe(true);
+    expect(isLatinDominantText("特征值与谱")).toBe(false);
+
+    // 2. English deck renders horizontal latin root, suppresses redundant deck.subtitle when coreThesis exists,
+    //    marks data-cloze-active in Cloze mode, consolidates Cram+Cloze into a single status strip, and marks fullscreen
+    const enDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_en_polish",
+      title: "Chapter 5: Eigenvalues",
+      subtitle: "Linear Algebra · 5th Edition",
+      subjectId: "u_linalg",
+      language: "en",
+      sources: [{ materialId: "rm_en", title: "LADR", role: "textbook" }],
+      atlasOverviewPageId: "pg_en_0",
+      pages: [
+        {
+          pageId: "pg_en_0",
+          pageOrder: 0,
+          title: "Chapter 5 Overview",
+          coreThesis: "Overview of eigenvalues and spectral decomposition.",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 74],
+          nodes: [
+            { id: "r0", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "Chapter 5: Eigenvalues & Diagonalization" },
+            {
+              id: "ks_ov_jump_pg_en_1",
+              parentId: "r0",
+              orderIndex: 0,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "Eigenvalues & Spectrum",
+              formulas: [{ id: "f0", latex: "Ax = \\lambda x", isCoreLaw: true, katexVerified: true }],
+              fsrsMetrics: { heatTier: "critical", avgRetrievability: 0.4, mistakeCount: 2 },
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_en_1",
+          pageOrder: 1,
+          title: "Eigenvalues & Spectrum: Polynomials & Multiplicities",
+          coreThesis: "Schur triangularization proves trace and determinant identities.",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 64],
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "Eigenvalues & Spectrum: Polynomials & Multiplicities" },
+            { id: "p1", parentId: "r1", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "Characteristic Polynomial" },
+            {
+              id: "c1",
+              parentId: "p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "Eigenspaces",
+              formulas: [{ id: "f1", latex: "Ax = \\lambda x", isCoreLaw: true, katexVerified: true }],
+              fsrsMetrics: { heatTier: "critical", avgRetrievability: 0.42, mistakeCount: 2 },
+            },
+            {
+              id: "c2",
+              parentId: "p1",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "Trace Identity",
+              formulas: [{ id: "f2", latex: "\\operatorname{tr}(A) = \\sum \\lambda_i", isCoreLaw: true, katexVerified: true }],
+              fsrsMetrics: { heatTier: "mastered", avgRetrievability: 0.95, mistakeCount: 0 },
+            },
+          ],
+          edges: [],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_en"
+        initialDeck={enDeck}
+        isFullscreen
+        onToggleFullscreen={() => {}}
+      />,
+    );
+
+    // Fullscreen class on root workbench
+    expect(container.querySelector(".ks-workbench.is-fullscreen")).not.toBeNull();
+    // Deck subtitle suppressed when page coreThesis is present
+    expect(container.querySelector(".ks-sheet-subtitle")).toBeNull();
+    // Latin root marker & distilled chapter title
+    const depth0 = container.querySelector(".ks-depth-0");
+    expect(depth0?.getAttribute("data-root-script")).toBe("latin");
+    expect(container.querySelector(".ks-root-title-v")?.textContent).toBe("Eigenvalues & Diagonalization");
+
+    // Switch to Page 1 and enable BOTH Cram + Cloze: single status strip holds both without duplicating bars
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_en_1"));
+    fireEvent.click(screen.getByTestId("ks-cram-toggle-btn"));
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "all" } });
+    expect(container.querySelector(".ks-sheet-inner")?.getAttribute("data-cloze-active")).toBe("true");
+    const statusStrips = container.querySelectorAll(".ks-status-strip.is-visible");
+    expect(statusStrips.length).toBe(1);
+    expect(statusStrips[0].querySelector('[data-testid="ks-cram-summary"]')).not.toBeNull();
+    expect(statusStrips[0].querySelector('[data-testid="ks-cloze-status"]')).not.toBeNull();
+
+    cleanup();
+
+    // 3. Print mode Page 0 does NOT duplicate coreThesis in ks-print-index
+    const { container: printContainer } = render(
+      <KnowledgeSheetPageRenderer
+        deck={enDeck}
+        page={enDeck.pages[0]}
+        pageIndex={0}
+        totalPages={2}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={() => {}}
+        isPrintMode
+      />,
+    );
+    const thesisMatches = (printContainer.textContent ?? "").match(
+      /Overview of eigenvalues and spectral decomposition\./g,
+    );
+    expect(thesisMatches?.length).toBe(1);
+
+    cleanup();
+
+    // 4. ChronoCausalLaneView renders global axis ruler and deduplicates shared same-year epoch header
+    const v3Deck = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          process.cwd(),
+          "../tests/fixtures/knowledge_sheet/golden_deck_v3.json",
+        ),
+        "utf8",
+      ),
+    ) as KnowledgeSheetDeck;
+    const chronoPage = v3Deck.pages.find((p) => p.primaryArchetype === "chrono_causal_lane")!;
+    const { container: chronoContainer } = render(
+      <KnowledgeSheetPageRenderer
+        deck={v3Deck}
+        page={chronoPage}
+        pageIndex={6}
+        totalPages={7}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={() => {}}
+      />,
+    );
+    const axisTicks = Array.from(chronoContainer.querySelectorAll(".ks-chrono-axis-year")).map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(axisTicks).toEqual(["1687", "1865", "1905"]);
+    // Lane 1 has two 1687 events sharing ONE epoch header (so "1687" appears once in lane 1 track, not twice)
+    const lane1 = chronoContainer.querySelector('[data-lane-id="lane_classic"]')!;
+    const lane1Headers = Array.from(lane1.querySelectorAll(".ks-event-time")).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(lane1Headers).toEqual(["1687"]);
   });
 });

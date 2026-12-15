@@ -56,6 +56,24 @@ interface OutgoingBranch {
   target: SheetNode;
 }
 
+function measureSubtreeLeaves(
+  nodeId: string,
+  outgoingBySource: Map<string, OutgoingBranch[]>,
+  visited: ReadonlySet<string>,
+): number {
+  const children = (outgoingBySource.get(nodeId) ?? []).filter(
+    (b) => !visited.has(b.target.id),
+  );
+  if (children.length === 0) return 1;
+  const nextVisited = new Set(visited);
+  nextVisited.add(nodeId);
+  let total = 0;
+  for (const child of children) {
+    total += measureSubtreeLeaves(child.target.id, outgoingBySource, nextVisited);
+  }
+  return Math.max(1, total);
+}
+
 function DecisionNodeBlock({
   pageId,
   node,
@@ -268,7 +286,19 @@ function DecisionNodeBlock({
         <div
           className="ks-decision-children"
           data-branch-count={branches.length}
-          style={{ gridTemplateColumns: `repeat(${branches.length}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: branches
+              .map(({ target }) => {
+                const leaves = measureSubtreeLeaves(
+                  target.id,
+                  outgoingBySource,
+                  nextAncestors,
+                );
+                const weight = Math.min(2.1, 1 + (leaves - 1) * 0.55);
+                return `minmax(0, ${weight.toFixed(2)}fr)`;
+              })
+              .join(" "),
+          }}
         >
           <span className="ks-decision-trunk" aria-hidden="true" />
           {branches.map(({ edge, target }) => (

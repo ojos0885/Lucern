@@ -82,6 +82,7 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
   const rawUid = useId();
   const safeUid = rawUid.replace(/[^A-Za-z0-9_-]/g, "");
   const markerEndId = `ks-pw-arrow-${safeUid}`;
+  const markerBackEndId = `ks-pw-arrow-back-${safeUid}`;
   const markerStartId = `ks-pw-arrow-rev-${safeUid}`;
 
   const direction = page.layoutConfig?.direction === "TB" ? "TB" : "LR";
@@ -166,6 +167,17 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                 <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--ks-svg-stroke)" />
               </marker>
               <marker
+                id={markerBackEndId}
+                markerWidth="8"
+                markerHeight="8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerUnits="strokeWidth"
+              >
+                <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--ks-svg-accent)" />
+              </marker>
+              <marker
                 id={markerStartId}
                 markerWidth="8"
                 markerHeight="8"
@@ -174,7 +186,7 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                 orient="auto"
                 markerUnits="strokeWidth"
               >
-                <path d="M 7 1 L 0 4 L 7 7 z" fill="var(--ks-svg-accent)" />
+                <path d="M 7 1 L 0 4 L 7 7 z" fill="var(--ks-svg-stroke)" />
               </marker>
             </defs>
 
@@ -193,9 +205,9 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                     le.isBackEdge ? "is-back-edge" : ""
                   }`}
                   stroke={isDashed ? "var(--ks-svg-accent)" : "var(--ks-svg-stroke)"}
-                  strokeWidth={le.isBackEdge ? 2.4 : 1.9}
-                  strokeDasharray={isDashed ? "8 5" : undefined}
-                  markerEnd={`url(#${markerEndId})`}
+                  strokeWidth={le.isBackEdge ? 2.1 : 1.75}
+                  strokeDasharray={isDashed ? "7 4.5" : undefined}
+                  markerEnd={`url(#${isDashed ? markerBackEndId : markerEndId})`}
                   markerStart={isBi ? `url(#${markerStartId})` : undefined}
                 />
               );

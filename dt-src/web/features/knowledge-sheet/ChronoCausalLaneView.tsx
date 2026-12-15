@@ -73,7 +73,7 @@ export function timelineColumns(lanes: ChronoLaneConfig[], groups: Map<string, S
         1 + Math.round(i * (count - 1) / Math.max(1, events.length - 1)));
     });
   }
-  return { dates, positions, count, uneven: new Set(intervals).size > 1 };
+  return { dates, positions, count, ticks, uneven: new Set(intervals).size > 1 };
 }
 export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
   const { t } = useTranslation();
@@ -177,8 +177,30 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
         </div>
       ) : null}
 
-      {axis.uneven && <div className="ks-time-scale"><Clock size={14} aria-hidden="true" />
-        {t("knowledgeSheet.timeNotToScale")}</div>}
+      {(axis.ticks.length >= 2 || axis.uneven) && (
+        <div className="ks-chrono-axis-bar">
+          {axis.uneven ? (
+            <div className="ks-time-scale">
+              <Clock size={12} aria-hidden="true" />
+              <span>{t("knowledgeSheet.timeNotToScale")}</span>
+            </div>
+          ) : null}
+          {axis.ticks.length >= 2 ? (
+            <div
+              className="ks-chrono-axis-ruler"
+              style={{ gridTemplateColumns: `repeat(${axis.count}, minmax(0, 1fr))` }}
+              aria-hidden="true"
+            >
+              {axis.ticks.map((tick) => (
+                <div key={tick} className="ks-chrono-axis-tick">
+                  <span className="ks-chrono-axis-dot" />
+                  <span className="ks-chrono-axis-year">{tick}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      )}
       <div className={`ks-lanes-container ${isTB ? "is-tb" : "is-lr"}`}>
         {lanes.map((lane) => {
           const milestones = (nodesByLane.get(lane.laneId) ?? []).filter(n => !ctx.userOverrides?.nodes?.[n.id]?.hidden);
@@ -211,9 +233,24 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                 {columns.map((column, groupIndex) => {
                   const events = groups.get(column)!;
                   const span = (columns[groupIndex + 1] ?? axis.count + 1) - column;
+                  const sharedDate =
+                    events.length > 1 &&
+                    axis.dates.get(events[0].id) !== undefined &&
+                    events.every((ev) => axis.dates.get(ev.id) === axis.dates.get(events[0].id))
+                      ? axis.dates.get(events[0].id)
+                      : undefined;
                   return (
-                    <div key={column} className="ks-epoch" data-time-column={column}
-                      style={{ gridColumn: `${column} / span ${span}` }}>
+                    <div
+                      key={column}
+                      className={`ks-epoch${sharedDate !== undefined ? " has-shared-time" : ""}`}
+                      data-time-column={column}
+                      style={{ gridColumn: `${column} / span ${span}` }}
+                    >
+                      {sharedDate !== undefined ? (
+                        <div className="ks-event-time ks-epoch-shared-time">
+                          {sharedDate}
+                        </div>
+                      ) : null}
                       {events.map(node => {
                         const idx = milestones.indexOf(node);
 
@@ -246,9 +283,11 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                         const date = axis.dates.get(node.id);
                         return (
                           <div key={node.id} className="ks-milestone-step">
-                            <div className="ks-event-time">
-                              {date ?? t("knowledgeSheet.timeStep", { n: idx + 1 })}
-                            </div>
+                            {sharedDate === undefined ? (
+                              <div className="ks-event-time">
+                                {date ?? t("knowledgeSheet.timeStep", { n: idx + 1 })}
+                              </div>
+                            ) : null}
                             {isCramCollapsed ? (
                               <div
                                 className="ks-milestone-card ks-is-cram-collapsed"

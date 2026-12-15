@@ -15,6 +15,7 @@ import { FormulaFlow } from "./sheet-shared";
 import { InlineMathFormula } from "./InlineMathFormula";
 import { missingSheetContent } from "./contentCoverage";
 import {
+  isRedundantRootTitle,
   publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
@@ -157,13 +158,14 @@ export function KnowledgeSheetPageRenderer({
               : t("knowledgeSheet.archetypeBrace", { defaultValue: "弹性大括号全景" });
 
   const displayPageTitle = publicSheetTitle(page.title || deck.title);
-  const displayDeckSubtitle =
-    deck.subtitle &&
-    publicSheetTitle(deck.subtitle) !== displayPageTitle &&
-    deck.subtitle.trim() !== (page.coreThesis ?? "").trim()
-      ? deck.subtitle.trim()
-      : "";
   const displayCoreThesis = (page.coreThesis ?? "").trim();
+  const rawDeckSubtitle = (deck.subtitle ?? "").trim();
+  const displayDeckSubtitle =
+    rawDeckSubtitle &&
+    !displayCoreThesis &&
+    !isRedundantRootTitle(rawDeckSubtitle, displayPageTitle)
+      ? rawDeckSubtitle
+      : "";
 
   return (
     <div
@@ -171,6 +173,7 @@ export function KnowledgeSheetPageRenderer({
       className="ks-sheet-inner ks-sheet"
       data-zoom={zoomLevel}
       data-page-id={page.pageId}
+      data-cloze-active={clozeMode !== "none" ? "true" : undefined}
     >
       <header className="ks-sheet-header">
         <div className="ks-sheet-title-col">

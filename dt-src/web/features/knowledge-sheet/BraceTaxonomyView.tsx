@@ -23,6 +23,7 @@ import {
   SmallMultiplesRows,
   SourceAnchorChips,
   distillRootSpineTitle,
+  isLatinDominantText,
   publicSheetTitle,
   publicSubtitle,
   resolveOverviewJumpTarget,
@@ -446,6 +447,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
 
   const rootTitle = publicSheetTitle(rootNode?.title || page.title);
   const spineRootTitle = distillRootSpineTitle(rootTitle, page.title);
+  const isLatinRoot = isLatinDominantText(spineRootTitle);
   if (ctx.isPrintMode && ctx.overviewPages && !ctx.cramActive) {
     const topics = ctx.overviewPages;
     const compact = page.nodes.length > 14;
@@ -467,11 +469,11 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
       );
     };
     return (
-      <div className={`ks-print-index${compact ? " is-compact" : ""}`} data-testid="ks-archetype-brace-taxonomy">
-        <header data-node-id={rootNode?.id}>
-          <strong>{rootTitle}</strong>
-          {page.coreThesis ? <InlineMathFormula text={page.coreThesis} /> : null}
-        </header>
+      <div
+        className={`ks-print-index${compact ? " is-compact" : ""}`}
+        data-testid="ks-archetype-brace-taxonomy"
+        data-node-id={rootNode?.id}
+      >
         <div className="ks-index-groups">
           {pillars.map(pillar => {
             const children = childrenMap.get(pillar.id) ?? [];
@@ -532,6 +534,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
         className={`ks-brace-node ks-depth-0${isCompactRoot ? " is-compact-root" : ""}`}
         data-brace-group=""
         data-brace-level="1"
+        data-root-script={isLatinRoot ? "latin" : "cjk"}
       >
         <div className="ks-brace-label-col">
           <div className="ks-root-spine">

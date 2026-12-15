@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Compass } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { publicSheetTitle } from "./sheet-shared";
@@ -30,15 +31,59 @@ export function AtlasOverviewBar({
   onSelectPage,
 }: AtlasOverviewBarProps) {
   const { t } = useTranslation();
+  const navRef = useRef<HTMLElement>(null);
+  const [scrollFade, setScrollFade] = useState<{ left: boolean; right: boolean }>({
+    left: false,
+    right: false,
+  });
   const pages = deck.pages ?? [];
+
+  const updateScrollFade = useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setScrollFade((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right },
+    );
+  }, []);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    updateScrollFade();
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateScrollFade);
+      ro.observe(el);
+    }
+    return () => {
+      ro?.disconnect();
+    };
+  }, [pages.length, updateScrollFade]);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const activeBtn = el.querySelector<HTMLElement>(".ks-atlas-tab.is-active");
+    if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+      activeBtn.scrollIntoView({ inline: "nearest", block: "nearest" });
+    }
+    updateScrollFade();
+  }, [activePageIndex, updateScrollFade]);
+
   if (pages.length <= 1 && !deck.atlasOverviewPageId) {
     return null;
   }
 
   return (
     <nav
+      ref={navRef}
       className="ks-atlas-bar"
       data-testid="ks-atlas-overview-bar"
+      data-fade-left={scrollFade.left ? "true" : undefined}
+      data-fade-right={scrollFade.right ? "true" : undefined}
+      onScroll={updateScrollFade}
       aria-label={t("knowledgeSheet.pageSwitchAria", {
         defaultValue: "切换挂图分页",
       })}

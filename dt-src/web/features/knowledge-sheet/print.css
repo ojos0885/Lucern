@@ -1,5 +1,14 @@
 /* Pure-White High-Sharpness Print Theme & Multi-Page Atlas Print Rules */
 
+/* Allow full vertical scrolling on the dedicated screen print-preview route */
+html:has(body.ks-print-body),
+body.ks-print-body {
+  height: auto !important;
+  min-height: 100vh;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+
 .ks-print-route {
   min-height: 100vh;
   background: rgb(59 55 51);
@@ -320,7 +329,16 @@ body.ks-print-body [data-ks-print-root] ~ * {
     overflow: visible !important;
   }
 
-  .ks-print-route {
+  /* Allow full vertical scrolling on the dedicated screen print-preview route */
+html:has(body.ks-print-body),
+body.ks-print-body {
+  height: auto !important;
+  min-height: 100vh;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+
+.ks-print-route {
     background: white !important;
     min-height: 0 !important;
   }
@@ -413,7 +431,15 @@ body.ks-print-body [data-ks-print-root] ~ * {
   stroke: var(--ks-ink);
   stroke-width: 2;
 }
+.ks-print-theme .ks-pathway-svg marker path {
+  fill: var(--ks-ink);
+}
+.ks-print-theme .ks-pathway-key span:first-child,
+.ks-print-theme .ks-pathway-key span:last-child {
+  color: var(--ks-ink);
+}
 .ks-print-theme .ks-pathway-edge-path.is-back-edge {
+  stroke: var(--ks-ink);
   stroke-width: 2.6;
   stroke-dasharray: 9 5;
 }
@@ -492,7 +518,8 @@ body.ks-print-body [data-ks-print-root] ~ * {
 .ks-print-theme .ks-decision-forest { overflow: visible; }
 .ks-print-theme .ks-sheet .ks-fsrs-chip,
 .ks-print-theme .ks-cloze-target.is-masked::after { font-size: 14px; }
-.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col { width: 152px; }
+.ks-print-theme .ks-sheet .ks-depth-1 > .ks-brace-label-col { width: 148px; min-width: 132px; }
+.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col { width: 172px; min-width: 156px; }
 .ks-print-theme .ks-decision-root-title,
 .ks-print-theme .ks-chrono-root-title,
 .ks-print-theme .ks-pathway-root-title { font-size: 17px; }

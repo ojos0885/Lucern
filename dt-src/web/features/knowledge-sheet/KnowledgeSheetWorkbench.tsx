@@ -17,6 +17,7 @@ import {
 } from "react";
 import {
   AlertTriangle,
+  BookmarkPlus,
   Eye,
   History,
   Image as ImageIcon,
@@ -46,7 +47,7 @@ import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { AtlasOverviewBar } from "./AtlasOverviewBar";
 import { BranchExpandPopover } from "./BranchExpandPopover";
-import { CramLensBar } from "./CramLensBar";
+import { CramLensBar, computeCramStats } from "./CramLensBar";
 import { KnowledgeSheetPageRenderer } from "./KnowledgeSheetPageRenderer";
 import { ManualCropModal } from "./ManualCropModal";
 import { ScopeSelectorPanel } from "./ScopeSelectorPanel";
@@ -1729,6 +1730,14 @@ export default function KnowledgeSheetWorkbench({
     [heatmapSummary, deck],
   );
 
+  const cramStats = useMemo(
+    () => (deck ? computeCramStats(deck, effectiveHeatmap) : { criticalCount: 0, masteredIds: [] }),
+    [deck, effectiveHeatmap],
+  );
+  const cramCollapsedCount = cramActive
+    ? cramStats.masteredIds.filter((id) => !expandedMasteredIds.has(id)).length
+    : 0;
+
   const infographicPrefill = useMemo(
     () => (deck ? buildInfographicPrefill(deck, activePage, effectiveHeatmap) : null),
     [deck, activePage, effectiveHeatmap],
@@ -1819,7 +1828,11 @@ export default function KnowledgeSheetWorkbench({
   };
 
   return (
-    <div className="ks-workbench" data-testid="knowledge-sheet-workbench">
+    <div
+      className={`ks-workbench${isFullscreen ? " is-fullscreen" : ""}`}
+      data-testid="knowledge-sheet-workbench"
+      data-fullscreen={isFullscreen ? "true" : undefined}
+    >
       <div
         className="ks-toolbar"
         role="toolbar"
@@ -2165,6 +2178,7 @@ export default function KnowledgeSheetWorkbench({
             heatmapSummary={effectiveHeatmap}
             lastStagedResult={lastStagedResult}
             lastOutcomeResult={lastOutcomeResult}
+            compactRail
           />
         </div>
       ) : null}
@@ -2426,11 +2440,17 @@ export default function KnowledgeSheetWorkbench({
         </div>
       ) : null}
 
-      {clozeMode !== "none" ||
+      {cramActive ||
+      clozeMode !== "none" ||
+      lastStagedResult ||
+      lastOutcomeResult ||
       statusNotice ||
       (streaming && streamStageLabel) ||
       (canResumePartial && !error) ? (
-        <div className="ks-status-strip is-visible" aria-live="polite">
+        <div
+          className={`ks-status-strip is-visible${cramActive ? " is-cram-active" : ""}`}
+          aria-live="polite"
+        >
           <div className="ks-status-left">
             {streaming && streamStageLabel ? (
               <span className="ks-status-badge" data-testid="ks-stream-stage-badge">
@@ -2440,6 +2460,15 @@ export default function KnowledgeSheetWorkbench({
                   aria-hidden="true"
                 />
                 <span>{streamStageLabel}</span>
+              </span>
+            ) : null}
+            {cramActive ? (
+              <span className="ks-cram-summary" data-testid="ks-cram-summary">
+                {t("knowledgeSheet.cramSummaryText", {
+                  critical: cramStats.criticalCount,
+                  collapsed: cramCollapsedCount,
+                  defaultValue: `聚焦 ${cramStats.criticalCount} 个高危枝 · 已折叠 ${cramCollapsedCount} 个稳固枝`,
+                })}
               </span>
             ) : null}
             {clozeMode !== "none" ? (
@@ -2472,10 +2501,63 @@ export default function KnowledgeSheetWorkbench({
                     })}
               </span>
             ) : null}
+            {lastStagedResult ? (
+              <span
+                className="ks-cram-feedback-inline"
+                data-testid="ks-staged-feedback"
+                role="status"
+              >
+                <Layers size={12} aria-hidden="true" />
+                <span>
+                  {t("knowledgeSheet.stagedCardsResult", {
+                    created: lastStagedResult.created_count,
+                    dedup: lastStagedResult.deduplicated_count,
+                    defaultValue: `已推送 ${lastStagedResult.created_count} 张闪卡至复习收件箱（去重 ${lastStagedResult.deduplicated_count}）`,
+                  })}
+                </span>
+                {lastStagedResult.over_daily_soft_cap && lastStagedResult.advisory ? (
+                  <span className="ks-cram-advisory">{lastStagedResult.advisory}</span>
+                ) : null}
+              </span>
+            ) : null}
+            {lastOutcomeResult ? (
+              <span
+                className="ks-cram-feedback-inline is-outcome"
+                data-testid="ks-outcome-feedback"
+                role="status"
+              >
+                <BookmarkPlus size={12} aria-hidden="true" />
+                <span>
+                  {t("knowledgeSheet.savedOutcomeResult", {
+                    title: lastOutcomeResult.title,
+                    links: lastOutcomeResult.links_indexed,
+                    defaultValue: `已保存到学习成果「${lastOutcomeResult.title}」并索引 ${lastOutcomeResult.links_indexed} 条双向链接`,
+                  })}
+                </span>
+              </span>
+            ) : null}
             {statusNotice ? <span className="ks-status-badge">{statusNotice}</span> : null}
           </div>
-          {clozeMode !== "none" || (canResumePartial && !error) ? (
+          {(cramActive && expandedMasteredIds.size > 0) ||
+          clozeMode !== "none" ||
+          (canResumePartial && !error) ? (
             <div className="ks-controls">
+              {cramActive && expandedMasteredIds.size > 0 ? (
+                <button
+                  type="button"
+                  className="ks-mini-action"
+                  data-testid="ks-cram-collapse-all-btn"
+                  onClick={() => {
+                    for (const id of Array.from(expandedMasteredIds)) {
+                      handleToggleMasteredNode(id);
+                    }
+                  }}
+                >
+                  {t("knowledgeSheet.cramCollapseExpanded", {
+                    defaultValue: "收起已展开稳固枝",
+                  })}
+                </button>
+              ) : null}
               {canResumePartial && !error ? (
                 <button
                   type="button"

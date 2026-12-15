@@ -762,7 +762,7 @@ export function NodeCoCreationActions({
   ) : null;
 
   return (
-    <span className="ks-node-actions">
+    <span className={`ks-node-actions${hasPinned ? " has-pinned" : ""}`}>
       {hasPinned ? pinAction : null}
       {expandAction}
       {hasPinned ? null : pinAction}
@@ -1045,26 +1045,72 @@ export function isRedundantRootTitle(rootTitle?: string, pageTitle?: string): bo
   return shorter.length >= 3 && hits / shorter.length >= 0.78;
 }
 
+const CHAPTER_PREFIX_ZH_RE =
+  /^第[一二三四五六七八九十百\d]+[章单元节讲篇]\s*(?:[：:·•—–-]\s*)?/u;
+const CHAPTER_PREFIX_EN_RE =
+  /^(?:Chapter|Unit|Section|Part|Module|Ch\.?)\s+[IVX\d]+\s*(?:[：:·•—–-]\s*)?/i;
+
+export function isLatinDominantText(text?: string): boolean {
+  const clean = (text ?? "").trim();
+  if (!clean) return false;
+  return /[A-Za-z]/.test(clean) && !/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(clean);
+}
+
 export function distillRootSpineTitle(rootTitle: string, pageTitle?: string): string {
   const cleanRoot = publicSheetTitle(rootTitle);
   const cleanPage = publicSheetTitle(pageTitle);
   if (!cleanRoot) return cleanPage;
-  // Already concise (<= 11 chars): preserve verbatim
-  if (cleanRoot.length <= 11) return cleanRoot;
+
+  const isLatin = isLatinDominantText(cleanRoot);
+
+  // Strip structural chapter/unit prefixes when substantive topic text follows
+  const stripped = cleanRoot
+    .replace(CHAPTER_PREFIX_ZH_RE, "")
+    .replace(CHAPTER_PREFIX_EN_RE, "")
+    .trim();
+  const base = stripped.length >= 2 ? stripped : cleanRoot;
+
+  if (isLatin) {
+    if (base.length <= 36) return base;
+    const colonIdx = base.search(/[：:]/);
+    if (colonIdx >= 3 && colonIdx <= 34) {
+      const stem = base.slice(0, colonIdx).trim();
+      if (stem.length >= 3) return stem;
+    }
+    const dotParts = base.split(/\s*[·•—–]\s*/).map((s) => s.trim()).filter(Boolean);
+    if (dotParts.length >= 2) {
+      const candidate =
+        dotParts[0].length >= 3 && dotParts[0].length <= 34
+          ? dotParts[0]
+          : dotParts[dotParts.length - 1];
+      if (candidate.length >= 3 && candidate.length <= 34) return candidate;
+    }
+    // Truncate cleanly on a word boundary without trailing conjunctions/punctuation
+    const clipped = base.slice(0, 34);
+    const lastSpace = clipped.lastIndexOf(" ");
+    const cleanCut = (lastSpace >= 12 ? clipped.slice(0, lastSpace) : clipped)
+      .replace(/[\s&,:/;–—-]+$/, "")
+      .trim();
+    return `${cleanCut}…`;
+  }
+
+  // Already concise CJK (<= 11 chars): preserve verbatim
+  if (base.length <= 11) return base;
   // When repeating a compound page title ("核心主题：展开细节..."), show the concise stem on the vertical spine
-  const colonIdx = cleanRoot.search(/[：:]/);
+  const colonIdx = base.search(/[：:]/);
   if (colonIdx >= 2 && colonIdx <= 12) {
-    const stem = cleanRoot.slice(0, colonIdx).replace(/^第[一二三四五六七八九十\d]+[章单元节讲篇]\s*/, "").trim();
+    const stem = base.slice(0, colonIdx).trim();
     if (stem.length >= 2) return stem;
   }
-  const dotParts = cleanRoot.split(/\s*[·•—–]\s*/).map((s) => s.trim()).filter(Boolean);
+  const dotParts = base.split(/\s*[·•—–]\s*/).map((s) => s.trim()).filter(Boolean);
   if (dotParts.length >= 2) {
-    const candidate = dotParts[dotParts.length - 1].length <= 10 && dotParts[dotParts.length - 1].length >= 2
-      ? dotParts[dotParts.length - 1]
-      : dotParts[0];
+    const candidate =
+      dotParts[dotParts.length - 1].length <= 10 && dotParts[dotParts.length - 1].length >= 2
+        ? dotParts[dotParts.length - 1]
+        : dotParts[0];
     if (candidate.length >= 2 && candidate.length <= 12) return candidate;
   }
-  return cleanRoot;
+  return base;
 }
 
 export function publicSubtitle(text?: string): string {
