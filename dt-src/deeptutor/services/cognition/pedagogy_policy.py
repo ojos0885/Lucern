@@ -30,6 +30,7 @@ from deeptutor.services.settings.cognitive_profile import (
     WorkspaceLearningOverride,
     WorldviewPreset,
     resolve_effective_learning_profile,
+    scrub_prompt_injection_text,
 )
 
 from .analogy_bridge import (
@@ -361,7 +362,9 @@ def _format_worldview_xml(
     elif normalized_presets:
         preset_norm = normalized_presets[0]
 
-    custom_clean = _sanitize_untrusted_text(custom_domain, max_len=max_custom_chars)
+    custom_clean = _sanitize_untrusted_text(
+        scrub_prompt_injection_text(custom_domain), max_len=max_custom_chars
+    )
     if preset_norm == "none" and not custom_clean:
         return ""
     payload_obj: dict[str, Any] = {"preset": preset_norm}
@@ -413,9 +416,9 @@ def compile_snapshot_base(
     preferred_name: str = "",
     use_name_in_tutor: bool = True,
     study_goal: str = "",
-    max_tokens: int = 360,
+    max_tokens: int = 340,
 ) -> str:
-    """Compile Zone B ``pedagogy_policy_base`` DSL + bounded untrusted worldview & identity JSON (<=360 tokens)."""
+    """Compile Zone B ``pedagogy_policy_base`` DSL + bounded untrusted worldview & identity JSON (<=340 tokens)."""
     zh = str(language or "en").lower().startswith("zh")
     key = _band_template_key(effective_band, effective_sub_band)
     base_map = _SNAPSHOT_BASE_ZH if zh else _SNAPSHOT_BASE_EN
@@ -735,6 +738,14 @@ def compile_interaction_policy(
         or ctx.explicit_pure_math
         or _non_scaffold_move
         or effective_band == "research_pro"
+        or analogy_gate.silence_reason
+        in {
+            "explicit_pure_math",
+            "procedural_concept",
+            "scene_page_lookup",
+            "scene_strict_textbook",
+            "telemetry_pure_math_backoff",
+        }
     )
     require_analogy_with_boundary = bool(
         not _analogy_hard_silenced

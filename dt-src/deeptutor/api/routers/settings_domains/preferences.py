@@ -1001,19 +1001,20 @@ def _save_learning_profile_update(payload: LearningProfileUpdate) -> dict[str, A
         if analogy_feedback is not None:
             record_analogy_feedback(analogy_feedback)
     else:
+        allowed_workspace_keys = {
+            "cognitive_band",
+            "sub_band",
+            "ui_surface_preset",
+            "pedagogy_rhythm",
+        }
+        has_workspace_patch = any(key in patch for key in allowed_workspace_keys)
         if clear:
             clear_workspace_learning_override()
-        else:
+        elif has_workspace_patch or analogy_feedback is None:
             try:
                 current = get_workspace_learning_override().model_dump(mode="json")
             except Exception:
                 current = WorkspaceLearningOverride().model_dump(mode="json")
-            allowed_workspace_keys = {
-                "cognitive_band",
-                "sub_band",
-                "ui_surface_preset",
-                "pedagogy_rhythm",
-            }
             for key in allowed_workspace_keys:
                 if key in patch:
                     current[key] = patch[key]
@@ -1024,6 +1025,9 @@ def _save_learning_profile_update(payload: LearningProfileUpdate) -> dict[str, A
             ):
                 current["sub_band"] = "default"
             save_workspace_learning_override(WorkspaceLearningOverride.model_validate(current))
+        if analogy_feedback is not None:
+            # Analogy worldview & telemetry are account-scoped and surfaced in `effective`.
+            record_analogy_feedback(analogy_feedback)
 
     return _load_learning_profile_bundle(payload.scope)
 

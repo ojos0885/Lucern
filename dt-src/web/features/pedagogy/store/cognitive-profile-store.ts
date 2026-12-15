@@ -38,6 +38,8 @@ interface StoreSnapshot {
 interface StoreEntry {
   snapshot: StoreSnapshot;
   inFlight: Promise<void> | null;
+  mutationSeq: number;
+  inFlightMutations: number;
 }
 
 const DEFAULT_SNAPSHOT: StoreSnapshot = Object.freeze({
@@ -63,6 +65,8 @@ function getOrCreateEntry(key: string): StoreEntry {
     entry = {
       snapshot: DEFAULT_SNAPSHOT,
       inFlight: null,
+      mutationSeq: 0,
+      inFlightMutations: 0,
     };
     storeEntries.set(key, entry);
   }
@@ -166,9 +170,18 @@ export async function refreshLearningProfile(
     return entry.inFlight;
   }
 
+  const seqAtStart = entry.mutationSeq;
   patchEntry(key, { loading: true, error: null });
   const request = fetchLearningProfile("effective", workspaceId)
     .then((response) => {
+      const currentEntry = getOrCreateEntry(key);
+      if (
+        currentEntry.mutationSeq !== seqAtStart ||
+        currentEntry.inFlightMutations > 0
+      ) {
+        patchEntry(key, { loading: false, attempted: true });
+        return;
+      }
       const nextSummary = summaryFromResponse(response);
       patchEntry(key, {
         data: response,
@@ -180,6 +193,14 @@ export async function refreshLearningProfile(
       syncLocalMirrorFromProfile(nextSummary.preferred_name, nextSummary.local_avatar);
     })
     .catch((err) => {
+      const currentEntry = getOrCreateEntry(key);
+      if (
+        currentEntry.mutationSeq !== seqAtStart ||
+        currentEntry.inFlightMutations > 0
+      ) {
+        patchEntry(key, { loading: false, attempted: true });
+        return;
+      }
       patchEntry(key, {
         loading: false,
         error:
@@ -206,13 +227,23 @@ async function mutateLearningProfile(
   workspaceId?: string,
 ): Promise<LearningProfileResponse | null> {
   const key = scopeKeyFor(workspaceId);
+  const entry = getOrCreateEntry(key);
+  entry.mutationSeq += 1;
+  entry.inFlightMutations += 1;
+  const mySeq = entry.mutationSeq;
   patchEntry(key, { saving: true, error: null });
   try {
     const response = await saveLearningProfile({ ...patch, scope }, workspaceId);
+    entry.inFlightMutations = Math.max(0, entry.inFlightMutations - 1);
+    const stillSaving = entry.inFlightMutations > 0;
+    if (mySeq !== entry.mutationSeq) {
+      patchEntry(key, { saving: stillSaving });
+      return response;
+    }
     patchEntry(key, {
       data: response,
       summary: summaryFromResponse(response),
-      saving: false,
+      saving: stillSaving,
       error: null,
       attempted: true,
     });
@@ -229,8 +260,14 @@ async function mutateLearningProfile(
     emit();
     return response;
   } catch (err) {
+    entry.inFlightMutations = Math.max(0, entry.inFlightMutations - 1);
+    const stillSaving = entry.inFlightMutations > 0;
+    if (mySeq !== entry.mutationSeq) {
+      patchEntry(key, { saving: stillSaving });
+      return null;
+    }
     patchEntry(key, {
-      saving: false,
+      saving: stillSaving,
       error: err instanceof Error ? err.message : "Failed to save learning profile.",
     });
     return null;

@@ -174,20 +174,18 @@ export function CognitiveBandOnboardingStrip({
 
   if (persistedDomainKey !== prevPersistedDomainKey) {
     setPrevPersistedDomainKey(persistedDomainKey);
-    if (persistedDomainKey) {
-      const synced = persistedDomainKey.split(",") as WorldviewPreset[];
-      setSelectedDomains(synced);
-      if (previewDomain === null) {
-        setPreviewDomain(synced.find(isPrimaryWorldviewPreset) ?? null);
-      }
+    const synced = persistedDomainKey
+      ? (persistedDomainKey.split(",") as WorldviewPreset[])
+      : [];
+    setSelectedDomains(synced);
+    if (previewDomain === null && synced.length > 0) {
+      setPreviewDomain(synced.find(isPrimaryWorldviewPreset) ?? null);
     }
   }
 
   if (persistedCustomDomain !== prevPersistedCustomDomain) {
     setPrevPersistedCustomDomain(persistedCustomDomain);
-    if (persistedCustomDomain) {
-      setCustomDomainDraft(persistedCustomDomain);
-    }
+    setCustomDomainDraft(persistedCustomDomain);
   }
 
   const handleToggleOnboardingDomain = useCallback(
@@ -527,11 +525,28 @@ export function CognitiveBandOnboardingStrip({
     return undefined;
   }, [nameDraft]);
 
+  const pendingWorldviewIfDirty = useCallback(() => {
+    if (!selectedDomains.includes("custom")) return undefined;
+    const trimmed = customDomainDraft.trim().slice(0, MAX_CUSTOM_DOMAIN_LENGTH);
+    if (trimmed === persistedCustomDomain) return undefined;
+    return buildWorldviewPayload(
+      selectedDomains,
+      trimmed,
+      persistedAnalogyStrength,
+    );
+  }, [
+    customDomainDraft,
+    persistedAnalogyStrength,
+    persistedCustomDomain,
+    selectedDomains,
+  ]);
+
   const handleSelectBand = useCallback(
     async (band: CognitiveBand) => {
       const idx = BAND_OPTIONS.findIndex((item) => item.band === band);
       if (idx >= 0) setRovingIndex(idx);
       const preferredNamePatch = persistPreferredNameIfSet();
+      const worldviewPatch = pendingWorldviewIfDirty();
 
       if (band === "foundational") {
         const nextSub: CognitiveSubBand =
@@ -546,6 +561,7 @@ export function CognitiveBandOnboardingStrip({
             cognitive_band: "foundational",
             sub_band: nextSub,
             ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+            ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
           });
           void prefetchBandPacks("foundational", nextSub);
         } catch {
@@ -561,6 +577,7 @@ export function CognitiveBandOnboardingStrip({
         cognitive_band: band,
         sub_band: "default",
         ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+        ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
       });
       if (!res) return;
       void prefetchBandPacks(band, "default");
@@ -574,6 +591,7 @@ export function CognitiveBandOnboardingStrip({
       activeSubBand,
       collapseOnComplete,
       compact,
+      pendingWorldviewIfDirty,
       persistPreferredNameIfSet,
       prefetchBandPacks,
       scheduleCollapse,
@@ -586,11 +604,13 @@ export function CognitiveBandOnboardingStrip({
       setPendingBand("foundational");
       setPendingSubBand(subBand);
       const preferredNamePatch = persistPreferredNameIfSet();
+      const worldviewPatch = pendingWorldviewIfDirty();
       const res = await updateAccount({
         initialized: true,
         cognitive_band: "foundational",
         sub_band: subBand,
         ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+        ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
       });
       if (!res) return;
       void prefetchBandPacks("foundational", subBand);
@@ -603,6 +623,7 @@ export function CognitiveBandOnboardingStrip({
     [
       collapseOnComplete,
       compact,
+      pendingWorldviewIfDirty,
       persistPreferredNameIfSet,
       prefetchBandPacks,
       scheduleCollapse,
@@ -614,15 +635,22 @@ export function CognitiveBandOnboardingStrip({
     setPendingBand(null);
     setPendingSubBand("default");
     const preferredNamePatch = persistPreferredNameIfSet();
+    const worldviewPatch = pendingWorldviewIfDirty();
     const res = await updateAccount({
       initialized: true,
       cognitive_band: null,
       sub_band: "default",
       ...(preferredNamePatch ? { preferred_name: preferredNamePatch } : {}),
+      ...(worldviewPatch ? { learning_worldview: worldviewPatch } : {}),
     });
     if (!res) return;
     scheduleCollapse("skipped", null);
-  }, [persistPreferredNameIfSet, scheduleCollapse, updateAccount]);
+  }, [
+    pendingWorldviewIfDirty,
+    persistPreferredNameIfSet,
+    scheduleCollapse,
+    updateAccount,
+  ]);
 
   const handleRadioKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {

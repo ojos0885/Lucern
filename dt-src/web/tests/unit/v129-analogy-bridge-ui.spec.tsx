@@ -449,4 +449,66 @@ describe("v1.2.9 Cognitive Analogy Bridge UI", () => {
       screen.getByTestId("analogy-feedback-pure_math"),
     ).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("/profile surfaces backend validation errors, supports radiogroup arrow keys, and lets users recover after a rejected custom domain", async () => {
+    mocks.updateAccount.mockResolvedValue(null);
+    mocks.profileState.error = "custom_domain must not contain angle brackets";
+    render(<ProfilePage />);
+    await screen.findByTestId("profile-learning-prefs");
+
+    expect(screen.getByTestId("profile-analogy-error")).toHaveTextContent(
+      "custom_domain must not contain angle brackets",
+    );
+
+    // Arrow key navigation moves radiogroup selection cleanly: auto -> frequent -> off
+    const autoRadio = screen.getByTestId("profile-analogy-strength-auto");
+    autoRadio.focus();
+    fireEvent.keyDown(autoRadio, { key: "ArrowRight" });
+    expect(
+      screen.getByTestId("profile-analogy-strength-frequent"),
+    ).toHaveAttribute("aria-checked", "true");
+
+    // Select custom, submit bad value, then clear back to "" and blur -> must still submit recovery payload
+    fireEvent.click(screen.getByTestId("profile-analogy-domain-pill-custom"));
+    const input = screen.getByTestId("profile-analogy-custom-domain-input");
+    fireEvent.change(input, { target: { value: "<bad>" } });
+    fireEvent.blur(input);
+    const callsAfterBad = mocks.updateAccount.mock.calls.length;
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.blur(input);
+    expect(mocks.updateAccount.mock.calls.length).toBe(callsAfterBad + 1);
+    expect(mocks.updateAccount).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        learning_worldview: expect.objectContaining({
+          custom_domain: "",
+        }),
+      }),
+    );
+
+    mocks.profileState.error = null;
+  });
+
+  it("CognitiveBandOnboardingStrip flushes unsaved custom domain draft when clicking a band card directly", async () => {
+    mocks.updateAccount.mockResolvedValue(makeProfileData({}));
+    render(<CognitiveBandOnboardingStrip />);
+
+    fireEvent.click(screen.getByTestId("onboarding-analogy-domain-custom"));
+    const customInput = screen.getByTestId("onboarding-analogy-custom-input");
+    // Type without blurring, then click band card immediately
+    fireEvent.change(customInput, { target: { value: "手冲咖啡" } });
+    fireEvent.click(screen.getByTestId("cognitive-band-card-undergrad_exam"));
+
+    await waitFor(() =>
+      expect(mocks.updateAccount).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          initialized: true,
+          cognitive_band: "undergrad_exam",
+          learning_worldview: expect.objectContaining({
+            presets: ["custom"],
+            custom_domain: "手冲咖啡",
+          }),
+        }),
+      ),
+    );
+  });
 });

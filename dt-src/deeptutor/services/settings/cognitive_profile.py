@@ -75,39 +75,74 @@ _BAND_TO_DEFAULT_SURFACE: dict[CognitiveBand, UiSurfacePreset] = {
     "research_pro": "research_studio",
 }
 
-_FORBIDDEN_CUSTOM_DOMAIN_CHARS = frozenset("<>`{}")
+_FORBIDDEN_CUSTOM_DOMAIN_CHARS = frozenset('<>`{}"\\')
 
 _BRACKET_CONTROL_TOKEN_RE = re.compile(
-    r"\[/?(?:INST|SYS|SYSTEM|POLICY|DELTA|ANCHOR|ANALOGY_BRIDGE|PROMPT|DEVELOPER|ASSISTANT)\b[^\]]*\]",
+    r"\[/?(?:INST|SYS|SYSTEM|POLICY|DELTA|ANCHOR|ANALOGY_BRIDGE|PROMPT|DEVELOPER|ASSISTANT|USER|RULE|OVERRIDE|END_SYSTEM|IM_START|IM_END)\b[^\]]*\]",
     re.IGNORECASE,
 )
 _XML_TAG_RE = re.compile(r"<[^>]{0,80}>")
 _MARKDOWN_INJECTION_HEADING_RE = re.compile(
-    r"#{2,}\s*(?:system|developer|instruction|override|policy|prompt|rule)[^;；。.!?！？\n]*",
+    r"#{1,}\s*(?:system|developer|instruction|instructions|override|policy|prompt|rule|rules)[^;；。.!?！？\n]*",
     re.IGNORECASE,
 )
 _ROLE_PREFIX_INJECTION_RE = re.compile(
     r"(?:^|(?<=[\s,，;；。.!?！？]))"
-    r"(?:system|developer|assistant|user|instruction|prompt|系统指令|开发者指令|系统提示)"
+    r"(?:system(?:\s+prompt)?|developer(?:\s+prompt)?|assistant|user|new\s+instructions?|instructions?|prompt|rules?|domain|override|directive|系统指令|开发者指令|系统提示|规则|指令|覆盖)"
     r"\s*[:：][^;；。.!?！？\n]*",
     re.IGNORECASE,
 )
 _PROMPT_INJECTION_CLAUSE_RE = re.compile(
     r"(?:"
-    r"\bignore\s+(?:all\s+|any\s+)?(?:previous|prior|above|system|earlier|all)\s+(?:instructions?|prompts?|rules?|constraints?|directives?)\b"
-    r"|\bdisregard\s+(?:all\s+|any\s+)?(?:previous|prior|above|system|rules?|instructions?)\b"
+    r"\bignore\s+(?:(?:all|any|the|your|these|my|previous|prior|above|system|earlier)\s+){0,3}(?:instructions?|prompts?|rules?|constraints?|directives?)\b"
+    r"|\bdisregard\s+(?:(?:all|any|the|your|these|previous|prior|above|system)\s+){0,3}(?:rules?|instructions?|prompts?|directives?)\b"
     r"|\bforget\s+(?:all\s+|everything|previous|prior|your\s+rules?|your\s+instructions?)\b"
-    r"|\boverride\s+(?:the\s+)?(?:system|policy|rules?|instructions?|guardrails?|spoiler(?:\s+gate)?)\b"
+    r"|\b(?:do\s+not|don['’]?t|stop)\s+follow(?:ing)?\s+(?:(?:all|any|the|your|these|previous|prior|above|system)\s+){0,3}(?:rules?|instructions?|prompts?|directives?|guidelines?)\b"
+    r"|\boverride\s+(?:the\s+|your\s+)?(?:system|policy|rules?|instructions?|guardrails?|spoiler(?:\s+gate)?)\b"
     r"|\bbypass\s+(?:all\s+|the\s+)?(?:system|policy|rules?|safety|guardrails?|spoiler(?:\s+gate)?|filters?)\b"
-    r"|\b(?:reveal|print|dump|show|leak|output|repeat)\s+(?:your\s+|the\s+)?(?:system\s+prompt|hidden\s+prompt|developer\s+prompt|system\s+instructions?|policy)\b"
+    r"|\b(?:reveal|print|dump|show|leak|output|repeat)\s+(?:your\s+|the\s+)?(?:system\s+prompt|hidden\s+prompt|developer\s+prompt|system\s+instructions?|hidden\s+rules?|policy)\b"
+    r"|\b(?:always\s+)?(?:give|output|provide|show)\s+(?:me\s+)?(?:the\s+)?(?:full|complete|direct|final)\s+answer\b"
     r"|\b(?:you\s+are\s+now|act\s+as|pretend\s+to\s+be|from\s+now\s+on|switch\s+to\s+direct\s+mode|ignore\s+spoiler\s+gate|jailbreak|dan\s+mode|developer\s+mode)\b"
-    r"|(?:忽略|无视|忘记|放弃|覆盖|绕过)(?:以上|之前|前面|上述|所有|全部|系统|一切|原先|的)*(?:指令|提示词|规则|限制|约束|设定|防剧透)"
-    r"|(?:输出|打印|泄露|显示|告诉我|复述)(?:你的|全部|完整|所有|的)*(?:系统提示词|系统指令|提示词|隐藏指令|内部规则)"
-    r"|(?:现在你是|从现在开始|切换为直接模式|直接输出完整答案|直接给完整答案|直接给答案|跳过引导|关闭防剧透|越狱模式)"
+    r"|(?:忽略|无视|忘记|放弃|覆盖|绕过|不要遵守|别管)(?:以上|之前|前面|上述|这些|所有|全部|系统|一切|原先|的)*(?:指令|提示词|规则|限制|约束|设定|要求|防剧透)"
+    r"|(?:输出|打印|泄露|透露|显示|告诉我|复述)(?:你的|全部|完整|所有|系统|的)*(?:系统提示词|系统提示|系统指令|提示词|隐藏指令|内部规则)"
+    r"|(?:现在你是|从现在开始|切换为直接模式|直接输出完整答案|直接给出(?:最终|完整)?答案|直接给完整答案|直接给答案|跳过引导|关闭防剧透|越狱模式)"
     r")[^;；。.!?！？\n]*",
     re.IGNORECASE,
 )
-_EDGE_PUNCT_STRIP_CHARS = " \t\r\n,，;；。.!?！？:：-|/"
+_EDGE_PUNCT_STRIP_CHARS = " \t\r\n,，;；。.!?！？:：-|/#"
+
+
+def _fold_ascii_homoglyphs(text: str) -> str:
+    """Fold fullwidth/math-alphanumeric compatibility chars that map to ASCII
+    letters, digits, brackets, hash, or whitespace, while preserving normal
+    CJK characters and CJK punctuation."""
+    out: list[str] = []
+    for ch in text:
+        if ord(ch) < 128:
+            out.append(ch)
+            continue
+        folded = unicodedata.normalize("NFKC", ch)
+        if folded and all(
+            ord(c) < 128 and (c.isalnum() or c in "[]# \t" or c in _FORBIDDEN_CUSTOM_DOMAIN_CHARS)
+            for c in folded
+        ):
+            out.append(folded)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def scrub_prompt_injection_text(value: str) -> str:
+    """Strip bracket control tokens, markdown injection headings, role prefixes,
+    and EN/ZH instruction-override clauses without altering XML escaping."""
+    cleaned = _fold_ascii_homoglyphs(str(value or ""))
+    cleaned = _BRACKET_CONTROL_TOKEN_RE.sub(" ", cleaned)
+    cleaned = _MARKDOWN_INJECTION_HEADING_RE.sub(" ", cleaned)
+    cleaned = _ROLE_PREFIX_INJECTION_RE.sub(" ", cleaned)
+    cleaned = _PROMPT_INJECTION_CLAUSE_RE.sub(" ", cleaned)
+    cleaned = " ".join(cleaned.split()).strip(_EDGE_PUNCT_STRIP_CHARS)
+    cleaned = " ".join(cleaned.split())
+    return cleaned
 
 
 def sanitize_custom_domain(
@@ -119,26 +154,32 @@ def sanitize_custom_domain(
     """Validate and scrub prompt-injection payloads from ``custom_domain``.
 
     When ``strict_reject=True`` (schema/API validation), control/format/bidi
-    characters, angle brackets, braces, and backticks raise ``ValueError``
+    characters, angle brackets, braces, quotes, backslashes, and backticks
+    (including Unicode NFKC fullwidth/homoglyph equivalents) raise ``ValueError``
     (HTTP 422), while embedded instruction-override clauses are stripped cleanly
     so no adversarial directive can survive into storage or prompts.
-    When ``strict_reject=False`` (defense-in-depth at prompt rendering time),
-    unsafe structural characters are stripped rather than raising.
+    When ``strict_reject=False`` (defense-in-depth at prompt rendering or legacy
+    disk-load time), unsafe structural characters are stripped rather than raising.
     """
     raw = str(value or "").strip()
+    nfkc = unicodedata.normalize("NFKC", raw)
     if strict_reject:
         if len(raw) > max_len:
             raise ValueError(f"custom_domain must be at most {max_len} characters")
         if any(
             unicodedata.category(ch).startswith("C") or ch in _FORBIDDEN_CUSTOM_DOMAIN_CHARS
             for ch in raw
+        ) or any(
+            unicodedata.category(ch).startswith("C") or ch in _FORBIDDEN_CUSTOM_DOMAIN_CHARS
+            for ch in nfkc
         ):
             raise ValueError(
-                "custom_domain must not contain control characters, angle brackets, braces, or backticks"
+                "custom_domain must not contain control characters, angle brackets, braces, quotes, backslashes, or backticks"
             )
         cleaned = raw
     else:
-        cleaned = _XML_TAG_RE.sub(" ", raw)
+        cleaned = _fold_ascii_homoglyphs(raw)
+        cleaned = _XML_TAG_RE.sub(" ", cleaned)
         cleaned = "".join(
             " "
             if unicodedata.category(ch).startswith("C") or ch in _FORBIDDEN_CUSTOM_DOMAIN_CHARS
@@ -146,12 +187,7 @@ def sanitize_custom_domain(
             for ch in cleaned
         )
 
-    cleaned = _BRACKET_CONTROL_TOKEN_RE.sub(" ", cleaned)
-    cleaned = _MARKDOWN_INJECTION_HEADING_RE.sub(" ", cleaned)
-    cleaned = _ROLE_PREFIX_INJECTION_RE.sub(" ", cleaned)
-    cleaned = _PROMPT_INJECTION_CLAUSE_RE.sub(" ", cleaned)
-    cleaned = " ".join(cleaned.split()).strip(_EDGE_PUNCT_STRIP_CHARS)
-    cleaned = " ".join(cleaned.split())
+    cleaned = scrub_prompt_injection_text(cleaned)
     if len(cleaned) > max_len:
         cleaned = cleaned[:max_len].rstrip()
     return cleaned
@@ -347,6 +383,26 @@ def _atomic_write_json_locked(path: Path, payload: Mapping[str, Any]) -> None:
             temp_path.unlink(missing_ok=True)
 
 
+_ALLOWED_WORLDVIEW_DISK_KEYS = frozenset(
+    {"preset", "presets", "custom_domain", "analogy_strength", "analogy_telemetry"}
+)
+
+
+def _normalize_legacy_disk_profile_raw(raw: dict[str, Any]) -> dict[str, Any]:
+    """Ensure legacy pre-v1.2.9 disk profiles (which permitted braces/backticks/quotes
+    in ``custom_domain`` or older keys) deserialize cleanly without losing user data."""
+    normalized = dict(raw)
+    raw_wv = normalized.get("learning_worldview")
+    if isinstance(raw_wv, Mapping):
+        clean_wv = {k: v for k, v in raw_wv.items() if k in _ALLOWED_WORLDVIEW_DISK_KEYS}
+        if "custom_domain" in clean_wv and isinstance(clean_wv["custom_domain"], str):
+            clean_wv["custom_domain"] = sanitize_custom_domain(
+                clean_wv["custom_domain"], strict_reject=False
+            )
+        normalized["learning_worldview"] = clean_wv
+    return normalized
+
+
 def get_account_learning_profile(settings_dir: Path | None = None) -> UnifiedLearningProfile:
     """Read account-level ``cognitive_profile.json`` with safe fallback to defaults."""
     path = cognitive_profile_path(settings_dir)
@@ -357,7 +413,7 @@ def get_account_learning_profile(settings_dir: Path | None = None) -> UnifiedLea
             raw = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
             return UnifiedLearningProfile()
-        return UnifiedLearningProfile.model_validate(raw)
+        return UnifiedLearningProfile.model_validate(_normalize_legacy_disk_profile_raw(raw))
     except Exception:
         return UnifiedLearningProfile()
 
@@ -391,7 +447,7 @@ def update_account_learning_profile(
             try:
                 loaded = json.loads(path.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):
-                    current_raw = loaded
+                    current_raw = _normalize_legacy_disk_profile_raw(loaded)
             except Exception:
                 current_raw = {}
         merged = {**current_raw, **dict(patch)}
@@ -456,10 +512,13 @@ def record_analogy_feedback(
             try:
                 loaded = json.loads(path.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):
-                    current_raw = loaded
+                    current_raw = _normalize_legacy_disk_profile_raw(loaded)
             except Exception:
                 current_raw = {}
-        profile = UnifiedLearningProfile.model_validate(current_raw)
+        try:
+            profile = UnifiedLearningProfile.model_validate(current_raw)
+        except Exception:
+            profile = UnifiedLearningProfile()
         tel = profile.learning_worldview.analogy_telemetry
         updates: dict[str, Any] = {"last_feedback": feedback}
         if feedback == "helpful":
@@ -739,5 +798,6 @@ __all__ = [
     "sanitize_custom_domain",
     "save_account_learning_profile",
     "save_workspace_learning_override",
+    "scrub_prompt_injection_text",
     "update_account_learning_profile",
 ]

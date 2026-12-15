@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import {
   Camera,
   Check,
@@ -93,6 +93,8 @@ export function AnalogyDomainWorkbench({
   const [prevPresetKey, setPrevPresetKey] = useState(persistedPresetKey);
   const [customDraft, setCustomDraft] = useState(persistedCustom);
   const [prevCustom, setPrevCustom] = useState(persistedCustom);
+  const [lastSubmittedCustom, setLastSubmittedCustom] =
+    useState(persistedCustom);
   const [strength, setStrength] = useState<AnalogyStrength>(persistedStrength);
   const [prevStrength, setPrevStrength] =
     useState<AnalogyStrength>(persistedStrength);
@@ -102,6 +104,7 @@ export function AnalogyDomainWorkbench({
       const firstPrimary = persistedPresets.find(isPrimaryWorldviewPreset);
       return firstPrimary ?? null;
     });
+  const strengthRadioRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   if (persistedPresetKey !== prevPresetKey) {
     setPrevPresetKey(persistedPresetKey);
@@ -120,6 +123,7 @@ export function AnalogyDomainWorkbench({
   if (persistedCustom !== prevCustom) {
     setPrevCustom(persistedCustom);
     setCustomDraft(persistedCustom);
+    setLastSubmittedCustom(persistedCustom);
   }
 
   if (persistedStrength !== prevStrength) {
@@ -161,7 +165,8 @@ export function AnalogyDomainWorkbench({
     const trimmed = raw.trim().slice(0, MAX_CUSTOM_DOMAIN_LENGTH);
     setCustomDraft(trimmed);
     if (!hasCustomSelected) return;
-    if (trimmed === persistedCustom) return;
+    if (trimmed === persistedCustom && trimmed === lastSubmittedCustom) return;
+    setLastSubmittedCustom(trimmed);
     onChangeWorldview?.(
       buildWorldviewPayload(selectedPresets, trimmed, strength),
     );
@@ -173,6 +178,30 @@ export function AnalogyDomainWorkbench({
     onChangeWorldview?.(
       buildWorldviewPayload(selectedPresets, customDraft, nextStrength),
     );
+  };
+
+  const handleStrengthKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    if (disabled) return;
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % ANALOGY_STRENGTH_OPTIONS.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex =
+        (index - 1 + ANALOGY_STRENGTH_OPTIONS.length) %
+        ANALOGY_STRENGTH_OPTIONS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = ANALOGY_STRENGTH_OPTIONS.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const targetOption = ANALOGY_STRENGTH_OPTIONS[nextIndex];
+    strengthRadioRefs.current[nextIndex]?.focus();
+    handleStrengthChange(targetOption.value);
   };
 
   const activePreviewSpec = previewPreset
@@ -380,17 +409,22 @@ export function AnalogyDomainWorkbench({
             data-testid={`${testIdPrefix}-strength-group`}
             className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-1"
           >
-            {ANALOGY_STRENGTH_OPTIONS.map((opt) => {
+            {ANALOGY_STRENGTH_OPTIONS.map((opt, index) => {
               const active = strength === opt.value;
               return (
                 <button
                   key={opt.value}
+                  ref={(el) => {
+                    strengthRadioRefs.current[index] = el;
+                  }}
                   type="button"
                   role="radio"
                   aria-checked={active}
+                  tabIndex={active ? 0 : -1}
                   disabled={disabled}
                   data-testid={`${testIdPrefix}-strength-${opt.value}`}
                   onClick={() => handleStrengthChange(opt.value)}
+                  onKeyDown={(event) => handleStrengthKeyDown(event, index)}
                   className={`inline-flex min-h-7 items-center whitespace-nowrap rounded-lg px-2.5 py-1 text-xs transition-[background-color,color,border-color] duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:opacity-50 [@media(pointer:coarse)]:min-h-[36px] ${
                     active
                       ? "bg-[var(--card)] font-medium text-[var(--foreground)] shadow-sm"

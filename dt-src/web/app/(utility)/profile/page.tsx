@@ -1184,6 +1184,15 @@ export default function ProfilePage() {
                       });
                     }}
                   />
+                  {cognitive?.error ? (
+                    <p
+                      role="alert"
+                      data-testid="profile-analogy-error"
+                      className="mt-2 rounded-lg border border-[var(--destructive)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--danger-text)]"
+                    >
+                      {cognitive.error}
+                    </p>
+                  ) : null}
                 </div>
 
                 {/* Explanation Rhythm */}
