@@ -8,7 +8,7 @@ import path from 'node:path';
 import { maintenanceRequest } from './backup-host.mjs';
 import { CrashLoopBreaker } from './crash-breaker.mjs';
 import { registerLogSecret } from './log-redactor.mjs';
-import { withoutVaultEnv } from './vault-kek.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { validateConfig } from './config.mjs';
 import { ProcessGroup, availablePort, closeProbeAgent, waitReady, waitForExit, probe } from './processes.mjs';
 import { WINDOWS, runtimePath } from './platform.mjs';
@@ -92,17 +92,6 @@ function settlementStatus(port, instance) {
     req.on('error', () => resolve(null));
     req.end();
   });
-}
-
-function mergeLoopbackNoProxy(existing) {
-  const entries = String(existing || '')
-    .split(',')
-    .map(item => item.trim())
-    .filter(Boolean);
-  for (const host of ['127.0.0.1', 'localhost', '::1']) {
-    if (!entries.some(item => item.toLowerCase() === host)) entries.push(host);
-  }
-  return entries.join(',');
 }
 
 export function resolveBundledFrontendNodeOptions(existing = '') {
@@ -219,19 +208,10 @@ export class SourceRuntime extends EventEmitter {
       const url = `http://127.0.0.1:${frontendPort}`;
       const instance = randomUUID();
       registerLogSecret(instance);
-      const noProxy = mergeLoopbackNoProxy(process.env.NO_PROXY || process.env.no_proxy);
-      const env = {
-        ...withoutVaultEnv(process.env),
-        NO_PROXY: noProxy,
-        no_proxy: noProxy,
+      const env = buildIsolatedPythonEnv(process.env, {
         PATH: runtimePath(config.nodePath, config.pythonPath),
         PYTHONPATH: config.sourcePath,
         PYTHONUNBUFFERED: '1',
-        PYTHONDONTWRITEBYTECODE: '1',
-        // Windows pipes otherwise use the legacy code page. Initialization
-        // prints the data path, which can contain names outside that encoding.
-        PYTHONUTF8: '1',
-        PYTHONIOENCODING: 'utf-8',
         DEEPTUTOR_HOME: config.runtimeHome,
         DEEPTUTOR_SUPERVISOR_PID: String(process.pid),
         DEEPTUTOR_DESKTOP_LAZY_ROUTERS: process.env.DEEPTUTOR_DESKTOP_LAZY_ROUTERS ?? '1',
@@ -242,11 +222,10 @@ export class SourceRuntime extends EventEmitter {
               MALLOC_TRIM_THRESHOLD_: process.env.MALLOC_TRIM_THRESHOLD_ ?? '131072',
             }
           : {}),
-      };
+      });
       // A source adapter never hands environment mutation to the core's updater.
       delete env.DEEPTUTOR_LAUNCHER_PID;
       delete env.ELECTRON_RUN_AS_NODE;
-      delete env.PYTHONHOME;
       delete env.DEEPTUTOR_PREFLIGHT_DONE;
       const startupZipPresent = config.mode === 'bundled'
         ? await access(path.join(config.sourcePath, 'deeptutor', '_desktop_startup.zip')).then(() => true, () => false)

@@ -12,6 +12,15 @@ $sentinel = Join-Path $install 'keep-user-file.dll'
 Set-Content $sentinel 'unrelated user file'
 $oldPath = $env:PATH
 $oldHome = $env:OPEN_DEEPTUTOR_TEST_HOME
+$oldHttpProxy = $env:HTTP_PROXY
+$oldHttpsProxy = $env:HTTPS_PROXY
+$oldAllProxy = $env:ALL_PROXY
+$oldNoProxy = $env:NO_PROXY
+$oldNoProxyLower = $env:no_proxy
+$oldPythonUserBase = $env:PYTHONUSERBASE
+$oldPythonStartup = $env:PYTHONSTARTUP
+$oldVirtualEnv = $env:VIRTUAL_ENV
+$oldCondaPrefix = $env:CONDA_PREFIX
 $appProcess = $null
 $log = Join-Path $userRoot 'logs/runtime.log'
 try {
@@ -52,10 +61,43 @@ try {
             throw "Installer did not include the complete $name"
         }
     }
+    # Hostile cross-env matrix:
+    # 1) Poisoned PYTHONUSERBASE + PYTHONSTARTUP + VIRTUAL_ENV / CONDA_PREFIX
+    #    simulating a student machine with conflicting Python 3.12 / Conda packages.
+    # 2) Dead system HTTP/HTTPS/ALL proxy with cleared NO_PROXY to verify Electron,
+    #    Next.js, and FastAPI always bypass proxies for 127.0.0.1/localhost/::1.
+    $poisonBase = Join-Path $root 'poisoned userbase'
+    $poisonDirs = @(
+        (Join-Path $poisonBase 'Python312\site-packages'),
+        (Join-Path $poisonBase 'Lib\site-packages')
+    )
+    foreach ($pdir in $poisonDirs) {
+        New-Item -ItemType Directory -Path $pdir -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $pdir 'pydantic.py') -Value 'raise RuntimeError("POISONED_USER_SITE_PYDANTIC")' -Encoding UTF8
+        Set-Content -LiteralPath (Join-Path $pdir 'sympy.py') -Value 'raise RuntimeError("POISONED_USER_SITE_SYMPY")' -Encoding UTF8
+    }
+    $poisonStartup = Join-Path $poisonBase 'poisoned_startup.py'
+    Set-Content -LiteralPath $poisonStartup -Value 'raise RuntimeError("POISONED_PYTHONSTARTUP")' -Encoding UTF8
+
     $env:OPEN_DEEPTUTOR_TEST_HOME = $userRoot
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem"
-    Write-Host 'Starting the installed app with no developer tools on PATH...'
+    $env:HTTP_PROXY = 'http://127.0.0.1:9'
+    $env:HTTPS_PROXY = 'http://127.0.0.1:9'
+    $env:ALL_PROXY = 'http://127.0.0.1:9'
+    Remove-Item Env:NO_PROXY, Env:no_proxy -ErrorAction SilentlyContinue
+    $env:PYTHONUSERBASE = $poisonBase
+    $env:PYTHONSTARTUP = $poisonStartup
+    $env:VIRTUAL_ENV = $poisonBase
+    $env:CONDA_PREFIX = $poisonBase
+    Write-Host 'Starting the installed app with no developer tools on PATH, dead proxy, and poisoned PYTHONUSERBASE...'
     $appProcess = Start-Process $exe -PassThru
+    # Restore PowerShell host proxy env immediately after spawn so Invoke-WebRequest probes
+    # hit loopback directly while the already-spawned Lucern process tree retains the dead proxy.
+    if ($null -eq $oldHttpProxy) { Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue } else { $env:HTTP_PROXY = $oldHttpProxy }
+    if ($null -eq $oldHttpsProxy) { Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue } else { $env:HTTPS_PROXY = $oldHttpsProxy }
+    if ($null -eq $oldAllProxy) { Remove-Item Env:ALL_PROXY -ErrorAction SilentlyContinue } else { $env:ALL_PROXY = $oldAllProxy }
+    if ($null -eq $oldNoProxy) { Remove-Item Env:NO_PROXY -ErrorAction SilentlyContinue } else { $env:NO_PROXY = $oldNoProxy }
+    if ($null -eq $oldNoProxyLower) { Remove-Item Env:no_proxy -ErrorAction SilentlyContinue } else { $env:no_proxy = $oldNoProxyLower }
     $deadline = (Get-Date).AddMinutes(10)
     $backend = $null
     $frontend = $null
@@ -78,6 +120,45 @@ try {
         if ((Get-Date) -gt $deadline) { throw "Installed app did not become ready. Runtime log:`n$text" }
         Start-Sleep -Seconds 2
     } while ($true)
+
+    # Hostile-env #3: Verify SymPy offline verification works through both FastAPI and
+    # the Next.js loopback proxy (proving dead HTTP_PROXY & poisoned user-site were isolated),
+    # and run a bundled-Python pure_math_sandbox subprocess under the Chinese+space path.
+    Write-Host 'Verifying SymPy API under Chinese+space path, dead proxy, and poisoned user-site...'
+    $eqPayload = '{"expr_a":"sin(x)**2 + cos(x)**2","expr_b":"1"}'
+    $directEq = Invoke-WebRequest "$backend/api/lab/verify-equation" -Method Post -ContentType 'application/json' -Body $eqPayload -TimeoutSec 20 -UseBasicParsing
+    $directEqJson = $directEq.Content | ConvertFrom-Json
+    if ($directEq.StatusCode -ne 200 -or $directEqJson.equivalent -ne $true) {
+        throw "Direct /api/lab/verify-equation failed under hostile env: $($directEq.Content)"
+    }
+    $proxiedEq = Invoke-WebRequest "$frontend/api/lab/verify-equation" -Method Post -ContentType 'application/json' -Body $eqPayload -TimeoutSec 20 -UseBasicParsing
+    $proxiedEqJson = $proxiedEq.Content | ConvertFrom-Json
+    if ($proxiedEq.StatusCode -ne 200 -or $proxiedEqJson.equivalent -ne $true) {
+        throw "Frontend-proxied /api/lab/verify-equation failed under dead HTTP_PROXY: $($proxiedEq.Content)"
+    }
+    $bundledPy = Get-ChildItem -Path (Join-Path $userRoot 'runtimes') -Recurse -Filter 'python.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($bundledPy) {
+        $runtimeDir = Split-Path -Parent (Split-Path -Parent $bundledPy.FullName)
+        $srcDir = Join-Path $runtimeDir 'app'
+        if (Test-Path -LiteralPath $srcDir) {
+            $oldPyPath = $env:PYTHONPATH
+            $oldNoUserSite = $env:PYTHONNOUSERSITE
+            $oldPyUtf8 = $env:PYTHONUTF8
+            try {
+                $env:PYTHONPATH = $srcDir
+                $env:PYTHONNOUSERSITE = '1'
+                $env:PYTHONUTF8 = '1'
+                $sandboxOut = & $bundledPy.FullName -c "from deeptutor.core.pure_math_sandbox import run_pure_math_python; r = run_pure_math_python('import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.integrate(x**2, (x, 0, 3)))'); assert r.exit_code == 0 and '9' in r.stdout, r; print('PURE_MATH_OK')" 2>&1
+                if ($LASTEXITCODE -ne 0 -or ($sandboxOut -join "`n") -notmatch 'PURE_MATH_OK') {
+                    throw "pure_math_sandbox failed under Chinese+space path: $($sandboxOut -join "`n")"
+                }
+            } finally {
+                if ($null -eq $oldPyPath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue } else { $env:PYTHONPATH = $oldPyPath }
+                if ($null -eq $oldNoUserSite) { Remove-Item Env:PYTHONNOUSERSITE -ErrorAction SilentlyContinue } else { $env:PYTHONNOUSERSITE = $oldNoUserSite }
+                if ($null -eq $oldPyUtf8) { Remove-Item Env:PYTHONUTF8 -ErrorAction SilentlyContinue } else { $env:PYTHONUTF8 = $oldPyUtf8 }
+            }
+        }
+    }
 
     # ADR-A2 C-10: Overwrite-install while app is running must trigger --quit-if-running cleanly.
     Write-Host 'UI and API are ready. Verifying --quit-if-running overwrite upgrade and clean shutdown...'
@@ -119,5 +200,14 @@ try {
     }
     $env:PATH = $oldPath
     $env:OPEN_DEEPTUTOR_TEST_HOME = $oldHome
+    if ($null -eq $oldHttpProxy) { Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue } else { $env:HTTP_PROXY = $oldHttpProxy }
+    if ($null -eq $oldHttpsProxy) { Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue } else { $env:HTTPS_PROXY = $oldHttpsProxy }
+    if ($null -eq $oldAllProxy) { Remove-Item Env:ALL_PROXY -ErrorAction SilentlyContinue } else { $env:ALL_PROXY = $oldAllProxy }
+    if ($null -eq $oldNoProxy) { Remove-Item Env:NO_PROXY -ErrorAction SilentlyContinue } else { $env:NO_PROXY = $oldNoProxy }
+    if ($null -eq $oldNoProxyLower) { Remove-Item Env:no_proxy -ErrorAction SilentlyContinue } else { $env:no_proxy = $oldNoProxyLower }
+    if ($null -eq $oldPythonUserBase) { Remove-Item Env:PYTHONUSERBASE -ErrorAction SilentlyContinue } else { $env:PYTHONUSERBASE = $oldPythonUserBase }
+    if ($null -eq $oldPythonStartup) { Remove-Item Env:PYTHONSTARTUP -ErrorAction SilentlyContinue } else { $env:PYTHONSTARTUP = $oldPythonStartup }
+    if ($null -eq $oldVirtualEnv) { Remove-Item Env:VIRTUAL_ENV -ErrorAction SilentlyContinue } else { $env:VIRTUAL_ENV = $oldVirtualEnv }
+    if ($null -eq $oldCondaPrefix) { Remove-Item Env:CONDA_PREFIX -ErrorAction SilentlyContinue } else { $env:CONDA_PREFIX = $oldCondaPrefix }
     if (Test-Path $log) { Copy-Item $log "$desktop/.local/windows-x64/installed-app.log" -Force }
 }

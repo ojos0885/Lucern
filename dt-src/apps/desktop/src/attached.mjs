@@ -12,7 +12,7 @@ import { attachedDiagnosticsOrigin, exportDesktopDiagnostics } from './diagnosti
 import { createRedactingWriter, redactText, registerLogSecret } from './log-redactor.mjs';
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
 import { privateDirectory, privateFile } from './private-paths.mjs';
-import { withoutVaultEnv } from './vault-kek.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { spawn } from 'node:child_process';
 import { appendFile, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { existsSync, mkdirSync, watch } from 'node:fs';
@@ -111,7 +111,12 @@ function helper(operation, signal) {
     const flags = ['--services', '--startup-page'].includes(operation) ? ['-S'] : [];
     const child = spawn(python, ['-E', '-s', ...flags, '-B', '-X', 'utf8', path.join(desktop, 'desktop_launch.py'), operation], {
       cwd: desktop, windowsHide: true, signal, stdio: [ownsServices ? 'pipe' : 'ignore', 'pipe', 'pipe'],
-      env: { ...withoutVaultEnv(process.env), DEEPTUTOR_HOME: home, PYTHONIOENCODING: 'utf-8', DEEPTUTOR_DESKTOP_WARM_AFTER_HOME: '1', DEEPTUTOR_DESKTOP_NATIVE_ENTRY: '1', DEEPTUTOR_DESKTOP_PARENT_PIPE: '1' },
+      env: buildIsolatedPythonEnv(process.env, {
+        DEEPTUTOR_HOME: home,
+        DEEPTUTOR_DESKTOP_WARM_AFTER_HOME: '1',
+        DEEPTUTOR_DESKTOP_NATIVE_ENTRY: '1',
+        DEEPTUTOR_DESKTOP_PARENT_PIPE: '1',
+      }),
     });
     if (ownsServices) child.stdin?.on?.('error', () => {});
     const timer = setTimeout(() => {

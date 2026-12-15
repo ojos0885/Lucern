@@ -1,4 +1,4 @@
-import { withoutVaultEnv } from './vault-kek.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -30,7 +30,7 @@ export function startWindowsBrandSplash(python, icon, onPaint, launch = spawn, o
     : resolveBrandSplashPolicy().maxDurationMs;
   const helper = fileURLToPath(new URL('./win-brand-splash.py', import.meta.url));
   const child = launch(python, ['-I', '-S', '-B', helper, icon], {
-    env: withoutVaultEnv(process.env), windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
+    env: buildIsolatedPythonEnv(process.env), windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
   });
   const close = () => {
     if (closed) return;

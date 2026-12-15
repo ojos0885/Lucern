@@ -8,6 +8,7 @@ import { createRedactingWriter, redactText, registerLogSecret } from './log-reda
 import { createSetupHandoffBridge, registerLucernProtocolClient } from './deep-link-handoff.mjs';
 import { privateDirectory, privateFile } from './private-paths.mjs';
 import { DesktopVault, envelopeHelper, vaultIpcGate, withoutVaultEnv } from './vault-kek.mjs';
+import { buildIsolatedPythonEnv } from './python-env.mjs';
 import { app, clipboard, crashReporter, safeStorage, BrowserWindow, WebContentsView, Menu, ipcMain, shell, dialog, session, nativeTheme, powerMonitor, screen } from 'electron';
 import { execFile, fork, spawn } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync, watch, writeFileSync } from 'node:fs';
@@ -736,7 +737,7 @@ async function runStartupSqlitePreflight(installed) {
         timeout: 30000,
         windowsHide: true,
         maxBuffer: 4 * 1024 * 1024,
-        env: { ...withoutVaultEnv(process.env), PYTHONPATH: sourcePath, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' },
+        env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }),
       },
     );
     const { validatePreflightReport } = await import('./runtime.mjs');
@@ -780,7 +781,7 @@ async function resolveSafeModePreflight(installed, report) {
         const { stdout } = await execFileAsync(
           pythonPath,
           ['-X', 'utf8', '-m', 'deeptutor.services.diagnostics.sqlite_preflight', '--home', runtimeHome, '--apply-recovery', incidentDir, bestTier.path],
-          { timeout: 30000, windowsHide: true, env: { ...withoutVaultEnv(process.env), PYTHONPATH: sourcePath, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' } },
+          { timeout: 30000, windowsHide: true, env: buildIsolatedPythonEnv(process.env, { PYTHONPATH: sourcePath }) },
         );
         const result = JSON.parse(stdout);
         if (result.applied !== true || result.original_path !== incident.original_path) {
