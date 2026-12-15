@@ -653,7 +653,7 @@ export default function ExamPlaybookRoom({
                                     <InlineMathText text={rule.see_cue} />
                                   </div>
                                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                    <span className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-normal text-secondary-foreground tabular-nums">
+                                    <span className="whitespace-nowrap rounded-md bg-secondary px-1.5 py-0.5 text-xs font-normal text-secondary-foreground tabular-nums">
                                       ×{rule.frequency ?? 1}
                                       {marksTotal > 0
                                         ? ` · ${t('v130Playbook.marksUnit', { marks: marksTotal })}`
@@ -668,7 +668,7 @@ export default function ExamPlaybookRoom({
                                           `${rule.pattern_name} | ${rule.see_cue} -> ${rule.do_action}`,
                                           activeChapter.title,
                                           first
-                                            ? `${first.paper_title} · ${questionLabel(first.number, t)} · p.${first.page}`
+                                            ? `${first.paper_title} · ${questionLabel(first.number, t)} · ${t('study.page', { n: first.page })}`
                                             : activeAnchorLabel,
                                           first
                                         )
@@ -756,7 +756,7 @@ export default function ExamPlaybookRoom({
                                 sendQuoteToTutor(
                                   `${sop.pattern_name}: ${sop.core_principle}`,
                                   activeChapter.title,
-                                  `${ex.anchor.paper_title} · ${questionLabel(ex.anchor.number, t)} · p.${ex.anchor.page}`,
+                                  `${ex.anchor.paper_title} · ${questionLabel(ex.anchor.number, t)} · ${t('study.page', { n: ex.anchor.page })}`,
                                   ex.anchor
                                 )
                               }

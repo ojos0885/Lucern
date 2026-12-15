@@ -79,16 +79,27 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
   function quotePlaybook(context: QuestionContext, quote: PlaybookQuote | null, sourceOverride?: Selection) {
     const { key, responseStyle } = context;
     if (active.current.has(key)) return;
-    const currentStyle = pages[key]?.responseStyle ?? responseStyle;
-    const isFourStep = currentStyle === "four_step";
-    patch(key, {
-      anchor: sourceOverride ?? context.initial,
-      location: context.location,
-      playbookQuote: quote,
-      ...(sourceOverride ? { sources: [sourceOverride] } : {}),
-      ...(quote && isFourStep ? { explain: true, responseStyle: "four_step" } : {}),
-      error: "",
-      retry: undefined,
+    setPages(prev => {
+      const existing = prev[key];
+      const currentStyle = existing?.responseStyle ?? responseStyle;
+      const isFourStep = currentStyle === "four_step";
+      return {
+        ...prev,
+        [key]: {
+          ...existing,
+          anchor: sourceOverride ?? context.initial,
+          location: context.location,
+          playbookQuote: quote,
+          ...(sourceOverride ? { sources: [sourceOverride] } : {}),
+          ...(quote && isFourStep
+            ? { explain: true, responseStyle: "four_step" }
+            : !isFourStep && sourceOverride
+              ? { explain: false }
+              : {}),
+          error: "",
+          retry: undefined,
+        },
+      };
     });
   }
 

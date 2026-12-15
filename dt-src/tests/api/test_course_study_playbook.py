@@ -781,5 +781,79 @@ def test_multi_section_exam_preserves_marks_boundaries_and_supplement_closure():
     assert "Section III" not in en_items[4].prompt
     assert en_items[4].regions[0].box[3] < 0.70
 
+    # 4. English subparts with marks prefix or arbitrary verbs (Part 1 (5 pts):, Part 1: Use..., Part A: Check...)
+    #    must stay attached as children and never clobber the enclosing section's per-question marks.
+    subpart_doc = [
+        (
+            1,
+            [
+                Row("Part I: Calculations (20 pts each)", 0.08, 0.05),
+                Row("1. Consider a causal LTI system.", 0.16, 0.05),
+                Row("Part 1 (5 pts): Express H(s) in partial fractions.", 0.28, 0.05),
+                Row("Part 2 (15 pts): Invert H(s) to find h(t).", 0.40, 0.05),
+                Row("2. Consider a continuous random variable X.", 0.52, 0.05),
+                Row("Part A: Use the PDF to compute E[X].", 0.62, 0.05),
+                Row("Part B: Check whether X and Y are independent.", 0.72, 0.05),
+                Row("Part II: Laplace Transforms", 0.84, 0.05),
+                Row("3. Find the ROC of X(s).", 0.90, 0.05),
+            ],
+        )
+    ]
+    sub_items = segment_rows(subpart_doc, "subparts-en", "en")
+    assert [(it.number, it.parent_id is not None, it.marks) for it in sub_items] == [
+        ("1", False, 20.0),
+        ("1", True, 5.0),
+        ("2", True, 15.0),
+        ("2", False, 20.0),
+        ("A", True, None),
+        ("B", True, None),
+        ("3", False, None),
+    ]
+    assert "Part II" not in sub_items[5].prompt
+    assert sub_items[5].regions[0].box[3] < 0.84
+
+    # 5. Wrapped prose starting with "Section A has ..." must never close or truncate the open question.
+    prose_doc = [
+        (
+            1,
+            [
+                Row("1. A class is split into two sections.", 0.10, 0.05),
+                Row("Section A has 30 students and Section B has 25 students.", 0.20, 0.05),
+                Row("Section A (morning class) meets at 8am. Find P(A).", 0.30, 0.05),
+                Row("2. Next problem.", 0.55, 0.05),
+            ],
+        )
+    ]
+    prose_items = segment_rows(prose_doc, "prose-sec", "en")
+    assert [it.number for it in prose_items] == ["1", "2"]
+    assert "Section A has 30 students" in prose_items[0].prompt
+    assert "Find P(A)." in prose_items[0].prompt
+
+    # 6. Chinese '每小题各 N 分' + centered multi-line section header & marks line
+    centered_cn_doc = [
+        (
+            1,
+            [
+                Row("一、填空题（本大题共 2 小题，每小题各 5 分，共 10 分）", 0.08, 0.05),
+                Row("1. 求极限。", 0.18, 0.05),
+                Row("2. 求导数。", 0.28, 0.05),
+                Row("二、计算题", 0.42, 0.42),
+                Row("（每小题 15 分，共 30 分）", 0.46, 0.45),
+                Row("3. 求拉普拉斯变换。", 0.56, 0.05),
+                Row("4. 求傅里叶变换。", 0.72, 0.05),
+            ],
+        )
+    ]
+    cn_items = segment_rows(centered_cn_doc, "centered-cn", "zh")
+    assert [(it.number, it.marks) for it in cn_items] == [
+        ("1", 5.0),
+        ("2", 5.0),
+        ("3", 15.0),
+        ("4", 15.0),
+    ]
+    assert "二、计算题" not in cn_items[1].prompt
+    assert cn_items[1].regions[0].box[3] < 0.42
+
+
 
 

@@ -920,6 +920,37 @@ describe('v1.3.0 Exam Playbook workbench', () => {
     expect(withModelCheckbox().checked).toBe(false)
     fireEvent.click(screen.getByTestId('mock-pdf-select'))
     expect(withModelCheckbox().checked).toBe(false)
+
+    // In Standard Mode, manually enabling withModel then quoting a playbook rule with a source override resets explain: false
+    // and emits a localized study.page citation label rather than hardcoded "p.2"
+    fireEvent.click(withModelCheckbox())
+    expect(withModelCheckbox().checked).toBe(true)
+    const ruleQuoteBtn = document.querySelector(
+      '[data-recognition-rule="rule_lap1"] button'
+    ) as HTMLButtonElement
+    fireEvent.click(ruleQuoteBtn)
+    expect(withModelCheckbox().checked).toBe(false)
+    const capsules = document.querySelector('[data-tutor-capsules]') as HTMLElement
+    expect(capsules.textContent).toContain('study.page:{"n":2}')
+    expect(capsules.textContent).not.toContain('p.2')
+  })
+
+  it('omits marksUnit in StepZeroDrill when item.marks is 0 or null', () => {
+    const zeroMarkItem = {
+      ...(mockIndex.playbook!.triage_deck![0]!),
+      drill_id: 'drill_zero',
+      marks: 0,
+    }
+    render(
+      <StepZeroDrill
+        scope={scope}
+        deck={[zeroMarkItem]}
+        onBack={vi.fn()}
+        onJumpPaper={vi.fn()}
+        onLaunchPractice={vi.fn()}
+      />
+    )
+    expect(screen.queryByText(/v130Playbook\.marksUnit/)).toBeNull()
   })
 
   it('keeps standard reading AskPane resetting explain: false on scope changes', () => {

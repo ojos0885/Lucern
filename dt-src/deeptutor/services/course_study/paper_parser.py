@@ -64,29 +64,49 @@ _SPLIT_POINTS = re.compile(
     r"[\[(（]\s*(\d{1,4})\s*(?:pts?\.?|points?|marks?|分)\s*[:：]\s*(\d{1,4}(?:\s*[,，、+]\s*\d{1,4})+)\s*[\])）]",
     re.I,
 )
-_CN_SECTION_BANNER = re.compile(r"^[一二三四五六七八九十]+\s*[、.．]")
-_EN_SECTION_BANNER = re.compile(
-    r"^(?i:section)\s+(?:[IVX]+|\d+|[A-Z])"
-    r"(?:\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$"
-    r"|\s+(?!(?i:of|in|on|is|was|are|were|shows|gives|describes|below|above)\b))"
+_CN_SECTION_BANNER = re.compile(
+    r"^(?:[一二三四五六七八九十]+\s*[、.．]|第\s*[一二三四五六七八九十\d]+\s*部分(?:\s|[:：—–\-（(]|$))"
 )
-_EN_PART_SECTION_BANNER = re.compile(
-    r"^(?i:part)\s+(?:[IVX]+|\d+|[A-Z])"
-    r"(?:\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$"
-    r"|\s+(?=(?i:multiple|single|true|false|fill|short|long|free|essay|proofs?\b|problems?\b|calculation|comput|coding|programming|algorithm|case|open|written)))"
-    r"(?P<rest>.*)$"
+_EN_SECTION_HEAD = re.compile(
+    r"^(?i:section)\s+(?P<label>[IVX]+|\d+|[A-Z])"
+    r"(?P<sep>\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$|\s+)(?P<rest>.*)$"
 )
-_EN_IMPERATIVE_SUBPART = re.compile(
-    r"^(?:prove|show|verify|demonstrate|compute|calculate|evaluate|find|solve|determine|"
-    r"derive|explain|describe|analyze|analyse|design|implement|write|construct|give|"
-    r"sketch|plot|draw|state|let|suppose|assume|given|consider|what|which|why|how)\b",
+_EN_PART_HEAD = re.compile(
+    r"^(?i:part)\s+(?P<label>[IVX]+|\d+|[A-Z])"
+    r"(?P<sep>\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$|\s+)(?P<rest>.*)$"
+)
+_SECTION_CATEGORY_RE = re.compile(
+    r"\b(?:multiple[- ]choice|single[- ]choice|true\s*/\s*false|true\s+or\s+false|"
+    r"fill[- ]in(?:\s+the\s+blanks?)?|short[- ]answers?|long[- ]answers?|free[- ]response|"
+    r"problem[- ]solving|calculations?|computations?|proofs?|essays?|coding|programming|"
+    r"algorithms?|case\s+stud(?:y|ies)|open[- ]ended|written|definitions?|conceptual|"
+    r"theory|applied|problems?|questions?|exercises?)\b",
     re.I,
 )
+_TRAILING_META_PAREN_RE = re.compile(
+    r"\s*(?:\([^()]*\)|\[[^\[\]]*\])\s*$"
+)
+_SECTION_TOTAL_META_RE = re.compile(
+    r"\b(?:total|questions?|problems?|items?|parts?)\b|共\s*\d",
+    re.I,
+)
+_TITLE_CONNECTORS = frozenset(
+    {"of", "and", "or", "to", "in", "on", "for", "with", "the", "a", "an", "by", "from", "&", "-", "–", "—", "/"}
+)
+_SHORT_PROMPT_STARTERS = frozenset(
+    {
+        "use", "apply", "prove", "show", "verify", "compute", "calculate", "evaluate",
+        "find", "solve", "determine", "derive", "explain", "describe", "check", "compare",
+        "express", "sketch", "plot", "draw", "state", "let", "suppose", "assume", "given",
+        "consider", "what", "which", "why", "how", "integrate", "differentiate", "simplify",
+        "expand", "convert", "transform", "estimate", "bound", "justify", "discuss", "identify",
+    }
+)
 _SECTION_EACH_POINTS = re.compile(
-    r"(?:每(?:小)?题|each\s+(?:part|question|problem|item)(?:\s+(?:is\s+)?worth)?)\s*"
+    r"(?:每(?:小)?题(?:各|均为?|为)?|each\s+(?:part|question|problem|item)(?:\s+(?:is\s+)?worth)?)\s*"
     r"(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)"
     r"|(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)\s*"
-    r"(?:each|per\s+(?:part|question|problem|item))",
+    r"(?:each|(?:per\s+|/\s*)(?:小?题|part|question|problem|item))",
     re.I,
 )
 _BRACKET_POINTS = re.compile(
@@ -161,7 +181,8 @@ def _pages(
 
 
 def _extract_section_each_points(text: str) -> float | None:
-    match = _SECTION_EACH_POINTS.search(text)
+    norm = unicodedata.normalize("NFKC", text)
+    match = _SECTION_EACH_POINTS.search(norm)
     if not match:
         return None
     raw = match.group(1) or match.group(2)
@@ -169,18 +190,75 @@ def _extract_section_each_points(text: str) -> float | None:
     return val if 0 < val <= 1000 else None
 
 
-def _is_section_banner(text: str, *, has_open: bool) -> bool:
-    if _CN_SECTION_BANNER.match(text) or _EN_SECTION_BANNER.match(text):
+def _is_title_case_heading(title: str) -> bool:
+    words = [w.strip(",:;/()[]") for w in title.split() if w.strip(",:;/()[]")]
+    if not words or len(words) > 8:
+        return False
+    for idx, word in enumerate(words):
+        if idx > 0 and word.lower() in _TITLE_CONNECTORS:
+            continue
+        if not (word[0].isupper() or word[0].isdigit()):
+            return False
+    return True
+
+
+def _looks_like_heading_title(rest: str, *, allow_topic_title: bool) -> bool:
+    trimmed = rest.strip()
+    if not trimmed:
+        return allow_topic_title
+    had_paren = trimmed.startswith("(")
+    title = _TRAILING_META_PAREN_RE.sub("", trimmed).strip(" :：—–-")
+    if not title:
+        # Pure parenthetical metadata such as "(30 points total)" or "(4 questions)"
+        return allow_topic_title or bool(_SECTION_TOTAL_META_RE.search(trimmed))
+    if had_paren:
+        # Parenthetical prefix followed by more text (e.g. "(5 pts): Express H(s)..."
+        # or "(morning class) has 30 students.") is a subpart/prose, not a section heading.
+        return False
+    if title[-1] in ".?!:;" or re.search(r"[=$\\\[\]]|[A-Za-z]\([A-Za-z0-9,+\-\s]+\)", title):
+        return False
+    words = title.split()
+    if len(words) > 8:
+        return False
+    first_word = re.sub(r"[^A-Za-z]", "", words[0]).lower()
+    if first_word in _SHORT_PROMPT_STARTERS:
+        return False
+    if _SECTION_CATEGORY_RE.search(title) and _is_title_case_heading(title):
         return True
-    part_match = _EN_PART_SECTION_BANNER.match(text)
+    return allow_topic_title and _is_title_case_heading(title)
+
+
+def _is_section_banner(text: str, *, has_open: bool) -> bool:
+    norm = unicodedata.normalize("NFKC", text).strip()
+    if _CN_SECTION_BANNER.match(norm):
+        return True
+    sec_match = _EN_SECTION_HEAD.match(norm)
+    if sec_match:
+        if _extract_section_each_points(norm) is not None:
+            return True
+        sep = sec_match.group("sep")
+        rest = sec_match.group("rest").strip()
+        if not rest:
+            return True
+        if any(ch in sep for ch in ":：—–-."):
+            return not (has_open and re.search(r"[=$\\]", rest))
+        return _looks_like_heading_title(rest, allow_topic_title=True)
+    part_match = _EN_PART_HEAD.match(norm)
     if not part_match:
         return False
-    if _extract_section_each_points(text) is not None:
+    if _extract_section_each_points(norm) is not None:
         return True
+    sep = part_match.group("sep")
+    label = part_match.group("label")
     rest = part_match.group("rest").strip()
-    if has_open and _EN_IMPERATIVE_SUBPART.match(rest):
-        return False
-    return True
+    if not has_open:
+        if not rest or any(ch in sep for ch in ":：—–-."):
+            return True
+        return _looks_like_heading_title(rest, allow_topic_title=True)
+    # Inside an open question, only treat `Part <ID>` as a section banner when it
+    # has section-level structure rather than a subpart prompt or single-item marks.
+    is_later_roman = bool(re.fullmatch(r"[IVX]+", label)) and label != "I"
+    return _looks_like_heading_title(rest, allow_topic_title=is_later_roman)
 
 
 @dataclass
@@ -353,7 +431,7 @@ def segment_rows(
             header = _HEAD.match(text) if line.left < 0.4 else None
             if (
                 not header
-                and line.left < 0.4
+                and line.left < 0.65
                 and _is_section_banner(text, has_open=current is not None)
             ):
                 if current:
@@ -365,7 +443,7 @@ def segment_rows(
                 page_has_content = False
                 section_each_marks = _extract_section_each_points(text)
                 continue
-            if current is None and not header and line.left < 0.4:
+            if current is None and not header:
                 each_val = _extract_section_each_points(text)
                 if each_val is not None:
                     section_each_marks = each_val
