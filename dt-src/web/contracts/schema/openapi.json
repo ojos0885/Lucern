@@ -24189,6 +24189,187 @@
         "title": "FormulaAnatomyCardSpec",
         "type": "object"
       },
+      "FormulaAnatomyRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `POST /api/formula-anatomy/analyze`.",
+        "properties": {
+          "bypass_cache": {
+            "default": false,
+            "title": "Bypass Cache",
+            "type": "boolean"
+          },
+          "context": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Context",
+            "type": "string"
+          },
+          "current_page": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Page"
+          },
+          "explicit_pure_math": {
+            "default": false,
+            "title": "Explicit Pure Math",
+            "type": "boolean"
+          },
+          "latex": {
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Latex",
+            "type": "string"
+          },
+          "locale": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
+          "material_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Id"
+          },
+          "material_kind": {
+            "default": "general",
+            "enum": [
+              "general",
+              "paper"
+            ],
+            "title": "Material Kind",
+            "type": "string"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Id"
+          }
+        },
+        "required": [
+          "latex"
+        ],
+        "title": "FormulaAnatomyRequest",
+        "type": "object"
+      },
+      "FormulaAnatomyResponse": {
+        "additionalProperties": false,
+        "description": "Complete interactive Formula Anatomy Card response.",
+        "properties": {
+          "cache_hit": {
+            "default": false,
+            "title": "Cache Hit",
+            "type": "boolean"
+          },
+          "degraded_reason": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Degraded Reason",
+            "type": "string"
+          },
+          "derivation_steps": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaDerivationStep"
+            },
+            "title": "Derivation Steps",
+            "type": "array"
+          },
+          "domain_signature": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Domain Signature",
+            "type": "string"
+          },
+          "latency_ms": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "locale": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
+          "normalized_latex": {
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Normalized Latex",
+            "type": "string"
+          },
+          "quadrants": {
+            "$ref": "#/components/schemas/FormulaQuadrants"
+          },
+          "source_mode": {
+            "default": "sympy_offline",
+            "enum": [
+              "llm_enriched",
+              "sympy_offline"
+            ],
+            "title": "Source Mode",
+            "type": "string"
+          },
+          "symbols": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaSymbolItem"
+            },
+            "title": "Symbols",
+            "type": "array"
+          },
+          "sympy_verified": {
+            "default": false,
+            "title": "Sympy Verified",
+            "type": "boolean"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/FormulaSympyVerification"
+          }
+        },
+        "required": [
+          "normalized_latex",
+          "domain_signature",
+          "title",
+          "verification",
+          "quadrants"
+        ],
+        "title": "FormulaAnatomyResponse",
+        "type": "object"
+      },
       "FormulaAnatomySymbolItem": {
         "additionalProperties": false,
         "properties": {
@@ -24253,6 +24434,104 @@
         "title": "FormulaAnatomyTopTrap",
         "type": "object"
       },
+      "FormulaCrossPageOrigin": {
+        "additionalProperties": false,
+        "description": "Quadrant 4: zero-LLM cross-page first appearance locator in a PDF/reading material.",
+        "properties": {
+          "first_page": {
+            "minimum": 1.0,
+            "title": "First Page",
+            "type": "integer"
+          },
+          "occurrences": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Occurrences",
+            "type": "array"
+          },
+          "plain_symbol": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Plain Symbol",
+            "type": "string"
+          },
+          "snippet": {
+            "default": "",
+            "maxLength": 320,
+            "title": "Snippet",
+            "type": "string"
+          },
+          "source": {
+            "default": "regex_scan",
+            "enum": [
+              "glossary",
+              "regex_scan"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "symbol_latex": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Symbol Latex",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol_latex",
+          "plain_symbol",
+          "first_page"
+        ],
+        "title": "FormulaCrossPageOrigin",
+        "type": "object"
+      },
+      "FormulaDerivationStep": {
+        "additionalProperties": false,
+        "description": "One step in the interactive derivation player & self-derive mask.",
+        "properties": {
+          "explanation": {
+            "maxLength": 600,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "hint": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Hint",
+            "type": "string"
+          },
+          "is_key_transform": {
+            "default": false,
+            "title": "Is Key Transform",
+            "type": "boolean"
+          },
+          "latex": {
+            "maxLength": 600,
+            "title": "Latex",
+            "type": "string"
+          },
+          "step_index": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Step Index",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 140,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_index",
+          "title",
+          "latex",
+          "explanation"
+        ],
+        "title": "FormulaDerivationStep",
+        "type": "object"
+      },
       "FormulaHealPageRequest": {
         "properties": {
           "apply_to_store": {
@@ -24296,6 +24575,231 @@
           }
         },
         "title": "FormulaHealPageRequest",
+        "type": "object"
+      },
+      "FormulaQuadrantAnalogy": {
+        "additionalProperties": false,
+        "description": "Quadrant 2: either familiar-domain structural analogy (with breakdown boundary) or geometric intuition.",
+        "properties": {
+          "analogy_gate_reason": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Analogy Gate Reason",
+            "type": "string"
+          },
+          "breakdown_boundary": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Breakdown Boundary",
+            "type": "string"
+          },
+          "content": {
+            "maxLength": 800,
+            "title": "Content",
+            "type": "string"
+          },
+          "domain_label": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Domain Label",
+            "type": "string"
+          },
+          "mode": {
+            "default": "geometric_intuition",
+            "enum": [
+              "analogy",
+              "geometric_intuition"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "FormulaQuadrantAnalogy",
+        "type": "object"
+      },
+      "FormulaQuadrants": {
+        "additionalProperties": false,
+        "description": "Four-quadrant structural breakdown of the formula.",
+        "properties": {
+          "analogy_or_intuition": {
+            "$ref": "#/components/schemas/FormulaQuadrantAnalogy"
+          },
+          "cross_page_origins": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaCrossPageOrigin"
+            },
+            "title": "Cross Page Origins",
+            "type": "array"
+          },
+          "essence": {
+            "maxLength": 600,
+            "title": "Essence",
+            "type": "string"
+          },
+          "preconditions_and_counterexample": {
+            "maxLength": 800,
+            "title": "Preconditions And Counterexample",
+            "type": "string"
+          }
+        },
+        "required": [
+          "essence",
+          "analogy_or_intuition",
+          "preconditions_and_counterexample"
+        ],
+        "title": "FormulaQuadrants",
+        "type": "object"
+      },
+      "FormulaSpan": {
+        "additionalProperties": false,
+        "description": "Exact character span `[start, end)` inside `normalized_latex`.",
+        "properties": {
+          "end": {
+            "minimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "FormulaSpan",
+        "type": "object"
+      },
+      "FormulaSymbolItem": {
+        "additionalProperties": false,
+        "description": "One interactive clickable symbol/operator token inside a formula.",
+        "properties": {
+          "common_misconception": {
+            "maxLength": 400,
+            "title": "Common Misconception",
+            "type": "string"
+          },
+          "dimension_or_scope": {
+            "maxLength": 320,
+            "title": "Dimension Or Scope",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "intuition": {
+            "maxLength": 600,
+            "title": "Intuition",
+            "type": "string"
+          },
+          "match_spans": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaSpan"
+            },
+            "title": "Match Spans",
+            "type": "array"
+          },
+          "role": {
+            "default": "variable",
+            "enum": [
+              "operator",
+              "variable",
+              "parameter",
+              "constant",
+              "function",
+              "bound",
+              "relation"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "token_latex": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Token Latex",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "token_latex",
+          "display_name",
+          "intuition",
+          "dimension_or_scope",
+          "common_misconception"
+        ],
+        "title": "FormulaSymbolItem",
+        "type": "object"
+      },
+      "FormulaSympyVerification": {
+        "additionalProperties": false,
+        "description": "Summary of deterministic SymPy sandbox verification.",
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/SympyCheckDetail"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "elapsed_ms": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Elapsed Ms",
+            "type": "number"
+          },
+          "parsed_symbols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parsed Symbols",
+            "type": "array"
+          },
+          "simplified_form": {
+            "default": "",
+            "maxLength": 320,
+            "title": "Simplified Form",
+            "type": "string"
+          },
+          "status": {
+            "default": "unparseable",
+            "enum": [
+              "verified",
+              "partial",
+              "flagged",
+              "unparseable",
+              "degraded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Summary",
+            "type": "string"
+          },
+          "sympy_verified": {
+            "default": false,
+            "title": "Sympy Verified",
+            "type": "boolean"
+          }
+        },
+        "title": "FormulaSympyVerification",
         "type": "object"
       },
       "FreeDailyRequestObservation": {
@@ -81995,6 +82499,45 @@
         "title": "SymbolLookupRequest",
         "type": "object"
       },
+      "SympyCheckDetail": {
+        "additionalProperties": false,
+        "description": "Single deterministic SymPy check result.",
+        "properties": {
+          "detail": {
+            "maxLength": 320,
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "identity",
+              "numerical_probe",
+              "dimensional",
+              "parse",
+              "simplify"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 120,
+            "title": "Label",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "passed",
+          "label",
+          "detail"
+        ],
+        "title": "SympyCheckDetail",
+        "type": "object"
+      },
       "SyncConfigsFromMetadataResponse": {
         "additionalProperties": true,
         "properties": {
@@ -103483,6 +104026,83 @@
           "focus-ledger"
         ],
         "x-contract-surface": "browser"
+      }
+    },
+    "/api/formula-anatomy/analyze": {
+      "post": {
+        "description": "Analyze a formula with isolated SymPy verification and optional LLM semantic enrichment.",
+        "operationId": "analyze_formula_anatomy",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormulaAnatomyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaAnatomyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dissect a single LaTeX formula with SymPy verification, symbol anatomy, and 0-LLM cross-page origin lookup",
+        "tags": [
+          "formula-anatomy"
+        ],
+        "x-contract-surface": "internal"
       }
     },
     "/api/imports/chat-history": {

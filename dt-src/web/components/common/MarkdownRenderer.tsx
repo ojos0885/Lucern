@@ -8,6 +8,7 @@ import { hasAllowedHtmlTag, STREAMING_MATH_PLACEHOLDER } from "@/lib/markdown-di
 import { markdownRootClasses } from "./MarkdownTypography";
 import type { MarkdownRendererProps } from "./markdown-renderer-types";
 import { preloadRichMarkdownRenderer } from "./preload-rich-markdown";
+import { MarkdownFormulaTriggerBridge } from "@/features/formula-anatomy/components/MarkdownFormulaTriggerBridge";
 
 export type { MarkdownRendererProps } from "./markdown-renderer-types";
 export { preloadRichMarkdownRenderer };
@@ -103,12 +104,19 @@ function MarkdownRenderer({
 
   return (
     <FallbackProps.Provider value={baseProps}>
-    <RichMarkdownRenderer
-      {...baseProps}
-      enableCode={resolvedEnableCode}
-      enableMermaid={resolvedEnableMermaid}
-      allowHtml={resolvedAllowHtml}
-    />
+      <RichMarkdownRenderer
+        {...baseProps}
+        enableCode={resolvedEnableCode}
+        enableMermaid={resolvedEnableMermaid}
+        allowHtml={resolvedAllowHtml}
+      />
+      {resolvedEnableMath ? (
+        <MarkdownFormulaTriggerBridge
+          enabled={resolvedEnableMath}
+          isStreaming={Boolean(isStreaming)}
+          contextText={content}
+        />
+      ) : null}
     </FallbackProps.Provider>
   );
 }
