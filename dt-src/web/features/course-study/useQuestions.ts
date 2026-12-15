@@ -57,10 +57,22 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
   function selectPassage(context: QuestionContext, selected: Selection) {
     const { key } = context;
     if (active.current.has(key)) return;
-    const old = pages[key]?.sources ?? [];
-    patch(key, {
-      anchor: context.initial, location: context.location, sources: [selected, ...old.filter(item => item.material_id !== selected.material_id)].slice(0, 8),
-      error: "", explain: false, retry: undefined,
+    setPages(prev => {
+      const existing = prev[key];
+      const old = existing?.sources ?? [];
+      const activeStyle = existing?.responseStyle ?? context.responseStyle;
+      return {
+        ...prev,
+        [key]: {
+          ...existing,
+          anchor: context.initial,
+          location: context.location,
+          sources: [selected, ...old.filter(item => item.material_id !== selected.material_id)].slice(0, 8),
+          error: "",
+          explain: activeStyle === "four_step",
+          retry: undefined,
+        },
+      };
     });
   }
 

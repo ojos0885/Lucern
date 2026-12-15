@@ -13706,5 +13706,6 @@
   "v130Playbook.drillRetry": "Try Again",
   "v130Playbook.drillPracticeWithGuide": "Practice with Guided Hints",
   "v130Playbook.nlNoMatch": "No matching chapters or schedule changes found; check chapter numbers or keywords.",
-  "v130Playbook.drillSubmitError": "Failed to grade recognition, please retry"
+  "v130Playbook.drillSubmitError": "Failed to grade recognition, please retry",
+  "v130Playbook.marksUnit": "{{marks}} pts"
 }

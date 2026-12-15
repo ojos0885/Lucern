@@ -696,3 +696,90 @@ def test_blind_stem_strips_chapter_spoilers_non_catalog_distractors_and_cn_secti
         checkpoint_and_close_sqlite_pool(tmp_path)
 
 
+def test_multi_section_exam_preserves_marks_boundaries_and_supplement_closure():
+    # 1. Multi-section Chinese exam: 5 pts/Q -> 15 pts/Q -> un-itemized section
+    page1_rows = [
+        Row("一、填空题（每小题 5 分）", 0.08, 0.05),
+        Row("1. 求周期信号 x(t)=cos(2πt) 的最小正周期。", 0.16, 0.05),
+        Row("2. 求信号 e^{-t}u(t) 的能量。", 0.26, 0.05),
+        Row("二、计算题（每小题 15 分）", 0.40, 0.05),
+        Row("3. 求系统函数 H(s) 与收敛域 ROC。", 0.48, 0.05),
+        Row("4. 求离散系统 H(z) 及单位冲激响应 h[n]。", 0.62, 0.05),
+        Row("三、证明题（共 20 分）", 0.78, 0.05),
+        Row("5. 证明因果 LTI 系统稳定的充要条件是极点均位于左半平面。", 0.86, 0.05),
+    ]
+    items = segment_rows([(1, page1_rows)], "multi-sec-zh", "zh")
+    assert [it.number for it in items] == ["1", "2", "3", "4", "5"]
+    assert [it.marks for it in items] == [5.0, 5.0, 15.0, 15.0, None]
+
+    # Section banners must NOT pollute the previous question's prompt or bounding box
+    assert "二、计算题" not in items[1].prompt
+    assert items[1].regions[0].box[3] < 0.40
+    assert "三、证明题" not in items[3].prompt
+    assert items[3].regions[0].box[3] < 0.78
+    assert "三、证明题" not in items[4].prompt
+
+    # 2. Supplement page closing an open question still preserves its section marks
+    supp_doc = [
+        (
+            1,
+            [
+                Row("一、简答题（每小题 8 分）", 0.10, 0.05),
+                Row("1. 简述奈奎斯特采样定理。", 0.20, 0.05),
+                Row("2. 简述混叠产生的条件。", 0.50, 0.05),
+            ],
+        ),
+        (
+            2,
+            [
+                Row("附录：正态分布表", 0.10, 0.05),
+                Row("z = 1.96 -> 0.975", 0.20, 0.05),
+            ],
+        ),
+    ]
+    supp_items = segment_rows(supp_doc, "supp-sec", "zh")
+    assert [it.number for it in supp_items] == ["1", "2"]
+    assert [it.marks for it in supp_items] == [8.0, 8.0]
+    assert [r.page for r in supp_items[1].regions] == [1]
+
+    # 3. English multi-section exam with imperative Part 1 subpart & cross-page section banner
+    en_doc = [
+        (
+            1,
+            [
+                Row("Part I: Multiple Choice (5 pts each)", 0.10, 0.05),
+                Row("1. Which signal is periodic?", 0.20, 0.05),
+                Row("2. Which system is causal? [7 points]", 0.45, 0.05),
+            ],
+        ),
+        (
+            2,
+            [
+                Row("Part II: Calculations (15 points per question)", 0.10, 0.05),
+                Row("3. Consider a causal LTI system.", 0.20, 0.05),
+                Row("Part 1: Prove that the system is BIBO stable.", 0.35, 0.05),
+                Row("Part 2: Compute the impulse response h(t).", 0.50, 0.05),
+                Row("Section III: Free Response", 0.70, 0.05),
+                Row("4. Discuss sampling and reconstruction.", 0.80, 0.05),
+            ],
+        ),
+    ]
+    en_items = segment_rows(en_doc, "multi-sec-en", "en")
+    by_num = [(it.number, it.parent_id is not None, it.marks) for it in en_items]
+    assert by_num == [
+        ("1", False, 5.0),
+        ("2", False, 7.0),
+        ("3", False, 15.0),
+        ("1", True, None),
+        ("2", True, None),
+        ("4", False, None),
+    ]
+    # Q2 must stay on page 1 only (not pull in page 2's Part II banner)
+    assert [r.page for r in en_items[1].regions] == [1]
+    assert "Part II" not in en_items[1].prompt
+    # Part 2 subpart ends before Section III banner
+    assert "Section III" not in en_items[4].prompt
+    assert en_items[4].regions[0].box[3] < 0.70
+
+
+

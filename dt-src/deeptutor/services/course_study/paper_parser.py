@@ -64,12 +64,29 @@ _SPLIT_POINTS = re.compile(
     r"[\[(（]\s*(\d{1,4})\s*(?:pts?\.?|points?|marks?|分)\s*[:：]\s*(\d{1,4}(?:\s*[,，、+]\s*\d{1,4})+)\s*[\])）]",
     re.I,
 )
-_SECTION_BANNER = re.compile(
-    r"^(?:[一二三四五六七八九十]+[、.．]|(?:section|part)\s+[IVX\d]+[:.\s—-])",
+_CN_SECTION_BANNER = re.compile(r"^[一二三四五六七八九十]+\s*[、.．]")
+_EN_SECTION_BANNER = re.compile(
+    r"^(?i:section)\s+(?:[IVX]+|\d+|[A-Z])"
+    r"(?:\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$"
+    r"|\s+(?!(?i:of|in|on|is|was|are|were|shows|gives|describes|below|above)\b))"
+)
+_EN_PART_SECTION_BANNER = re.compile(
+    r"^(?i:part)\s+(?:[IVX]+|\d+|[A-Z])"
+    r"(?:\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$"
+    r"|\s+(?=(?i:multiple|single|true|false|fill|short|long|free|essay|proofs?\b|problems?\b|calculation|comput|coding|programming|algorithm|case|open|written)))"
+    r"(?P<rest>.*)$"
+)
+_EN_IMPERATIVE_SUBPART = re.compile(
+    r"^(?:prove|show|verify|demonstrate|compute|calculate|evaluate|find|solve|determine|"
+    r"derive|explain|describe|analyze|analyse|design|implement|write|construct|give|"
+    r"sketch|plot|draw|state|let|suppose|assume|given|consider|what|which|why|how)\b",
     re.I,
 )
 _SECTION_EACH_POINTS = re.compile(
-    r"(?:每(?:小)?题|each\s+(?:part|question))\s*(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)",
+    r"(?:每(?:小)?题|each\s+(?:part|question|problem|item)(?:\s+(?:is\s+)?worth)?)\s*"
+    r"(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)"
+    r"|(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)\s*"
+    r"(?:each|per\s+(?:part|question|problem|item))",
     re.I,
 )
 _BRACKET_POINTS = re.compile(
@@ -143,6 +160,29 @@ def _pages(
             )
 
 
+def _extract_section_each_points(text: str) -> float | None:
+    match = _SECTION_EACH_POINTS.search(text)
+    if not match:
+        return None
+    raw = match.group(1) or match.group(2)
+    val = float(raw)
+    return val if 0 < val <= 1000 else None
+
+
+def _is_section_banner(text: str, *, has_open: bool) -> bool:
+    if _CN_SECTION_BANNER.match(text) or _EN_SECTION_BANNER.match(text):
+        return True
+    part_match = _EN_PART_SECTION_BANNER.match(text)
+    if not part_match:
+        return False
+    if _extract_section_each_points(text) is not None:
+        return True
+    rest = part_match.group("rest").strip()
+    if has_open and _EN_IMPERATIVE_SUBPART.match(rest):
+        return False
+    return True
+
+
 @dataclass
 class _Open:
     item_id: str
@@ -150,6 +190,7 @@ class _Open:
     number: str
     rows: list[str] = field(default_factory=list)
     regions: list[PaperRegion] = field(default_factory=list)
+    section_marks: float | None = None
 
     def span(self, page: int, start: float, end: float):
         if end > start:
@@ -175,6 +216,9 @@ class _Open:
             ),
             None,
         )
+        marks = points if points and points <= 1000 else None
+        if marks is None and self.parent_id is None and self.section_marks is not None:
+            marks = self.section_marks
         chapter_tags = [
             " ".join(m.group(0).split())
             for m in _EXPLICIT_CHAPTER_TAG.finditer("\n".join(self.rows[:2]))
@@ -186,7 +230,7 @@ class _Open:
             number=self.number,
             prompt=prompt,
             regions=self.regions,
-            marks=points if points and points <= 1000 else None,
+            marks=marks,
             concepts=dedup_concepts,
             needs_figure=bool(_FIGURE.search(normalized(prompt))),
             method=classify(prompt, language),
@@ -225,11 +269,10 @@ def _assign_points(items: list[PaperItem]) -> None:
         if part.parent_id:
             groups.setdefault(part.parent_id, []).append(part)
     for part in items:
-        each_match = _SECTION_EACH_POINTS.search(part.prompt[:200])
-        if each_match:
-            each_val = float(each_match.group(1))
+        each_val = _extract_section_each_points(part.prompt[:200])
+        if each_val is not None:
             children = groups.get(part.item_id, [])
-            if 0 < each_val <= 1000 and children and all(c.marks is None for c in children):
+            if children and all(c.marks is None for c in children):
                 if part.marks is None or abs(each_val * len(children) - part.marks) <= 1e-6:
                     for child in children:
                         child.marks = each_val
@@ -294,6 +337,7 @@ def segment_rows(
                 if current and current.regions:
                     output.append(current.finish(language))
                 current = root = parent_id = None
+                page_has_content = False
                 single_ok = False
                 break
             carry = _CARRY.fullmatch(text)
@@ -307,13 +351,24 @@ def segment_rows(
                         single_start = max(0.0, line.top - 0.005)
                     single.rows.append(line.text)
             header = _HEAD.match(text) if line.left < 0.4 else None
-            if not header and line.left < 0.4 and _SECTION_BANNER.match(text):
-                sec_each = _SECTION_EACH_POINTS.search(text)
-                if sec_each:
-                    val = float(sec_each.group(1))
-                    section_each_marks = val if 0 < val <= 1000 else None
-                else:
-                    section_each_marks = None
+            if (
+                not header
+                and line.left < 0.4
+                and _is_section_banner(text, has_open=current is not None)
+            ):
+                if current:
+                    if page_has_content:
+                        current.span(page, start, max(0.0, line.top - 0.005))
+                    if current.regions:
+                        output.append(current.finish(language))
+                current = root = parent_id = None
+                page_has_content = False
+                section_each_marks = _extract_section_each_points(text)
+                continue
+            if current is None and not header and line.left < 0.4:
+                each_val = _extract_section_each_points(text)
+                if each_val is not None:
+                    section_each_marks = each_val
             if (
                 header
                 and not page_has_content
@@ -338,17 +393,15 @@ def segment_rows(
                     if page_has_content:
                         current.span(page, start, max(0.0, line.top - 0.005))
                     if current.regions:
-                        finished = current.finish(language)
-                        if (
-                            finished.parent_id is None
-                            and finished.marks is None
-                            and section_each_marks is not None
-                        ):
-                            finished.marks = section_each_marks
-                        output.append(finished)
+                        output.append(current.finish(language))
                 number = next(value for value in marker.groups() if value)
                 item_id = "item_" + digest([fingerprint, page, len(output), number])[:24]
-                current = _Open(item_id, parent_id if part else None, number)
+                current = _Open(
+                    item_id,
+                    parent_id if part else None,
+                    number,
+                    section_marks=None if part else section_each_marks,
+                )
                 if header:
                     parent_id = item_id
                     root = current
@@ -370,10 +423,7 @@ def segment_rows(
         if len(text) <= 6000 and read_task(text, language).requests:
             current = single
     if current and current.regions:
-        finished = current.finish(language)
-        if finished.parent_id is None and finished.marks is None and section_each_marks is not None:
-            finished.marks = section_each_marks
-        output.append(finished)
+        output.append(current.finish(language))
     _nested_parts(output)
     _assign_points(output)
     for j, item in enumerate(output):

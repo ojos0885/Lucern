@@ -13706,5 +13706,6 @@
   "v130Playbook.drillRetry": "再判一次",
   "v130Playbook.drillPracticeWithGuide": "带提示进入引导实操",
   "v130Playbook.nlNoMatch": "当前指令未匹配到可调整的章节或日程变化，请核对章节号或关键词。",
-  "v130Playbook.drillSubmitError": "提交判分失败，请重试"
+  "v130Playbook.drillSubmitError": "提交判分失败，请重试",
+  "v130Playbook.marksUnit": "{{marks}} 分"
 }

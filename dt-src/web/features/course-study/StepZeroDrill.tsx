@@ -235,7 +235,9 @@ export default function StepZeroDrill({
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-medium text-muted-foreground">
                 {item.anchor.paper_title} · {questionLabel(item.anchor.number, t)}
-                {item.marks != null ? ` · ${item.marks}` : ''}
+                {item.marks != null
+                  ? ` · ${t('v130Playbook.marksUnit', { marks: item.marks })}`
+                  : ''}
               </span>
               <button
                 type="button"

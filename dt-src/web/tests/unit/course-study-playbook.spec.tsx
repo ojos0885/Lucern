@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Material, Scope, StudyView } from '@/features/course-study/api'
+import AskPane from '@/features/course-study/AskPane'
+import type { Material, Scope, Selection as StudySelection, StudyView } from '@/features/course-study/api'
 import type { Guide, Target } from '@/features/course-study/attempts'
 import { parseNaturalPlanCommand, previewNaturalPlan } from '@/features/course-study/chapters'
 import ChapterWeightBoard from '@/features/course-study/ChapterWeightBoard'
+import { selection } from '@/features/course-study/core'
 import ExamPlaybookRoom from '@/features/course-study/ExamPlaybookRoom'
 import type { Index, PlaybookAnchor } from '@/features/course-study/papers'
 import PracticeResult from '@/features/course-study/PracticeResult'
@@ -11,7 +13,7 @@ import { findOrigins, type Progress } from '@/features/course-study/progress'
 import ReviewPlan from '@/features/course-study/ReviewPlan'
 import StepZeroDrill from '@/features/course-study/StepZeroDrill'
 import type { Practice } from '@/features/course-study/useAttempt'
-import { useQuestions } from '@/features/course-study/useQuestions'
+import { readingContext, useQuestions } from '@/features/course-study/useQuestions'
 
 const api = vi.hoisted(() => vi.fn())
 vi.mock('@/shared/api/typed-client', () => ({ apiRequest: api }))
@@ -35,11 +37,13 @@ vi.mock('@/features/course-study/SourceReader', () => ({
     titleBar,
     jump,
     pageOverlay,
+    onSelect,
   }: {
     file: Material
     titleBar?: React.ReactNode
     jump: { locator: number; nonce: number }
     pageOverlay?: (page: number) => React.ReactNode
+    onSelect?: (sel: StudySelection) => void
   }) => (
     <div
       data-testid="mock-source-reader"
@@ -48,6 +52,20 @@ vi.mock('@/features/course-study/SourceReader', () => ({
       data-nonce={jump.nonce}
     >
       {titleBar}
+      <button
+        type="button"
+        data-testid="mock-pdf-select"
+        onClick={() =>
+          onSelect?.({
+            material_id: file.material_id,
+            revision: file.revision,
+            locator: jump.locator,
+            quote: '从原卷选中的题干片段',
+          })
+        }
+      >
+        select-pdf
+      </button>
       <div data-testid="mock-page-overlay">{pageOverlay?.(jump.locator)}</div>
     </div>
   ),
@@ -564,6 +582,10 @@ describe('v1.3.0 Exam Playbook workbench', () => {
 
     await waitFor(() => expect(screen.getByText('v130Playbook.recognitionHeading')).toBeTruthy())
 
+    // Recognition rule marks badge uses localized marksUnit instead of bare integer
+    const ruleRow = document.querySelector('[data-recognition-rule="rule_lap1"]') as HTMLElement
+    expect(ruleRow.textContent).toContain('×2 · v130Playbook.marksUnit:{"marks":32}')
+
     // Initial left reader shows paper24 p.2 with highlighted box for item_lap1
     const reader = screen.getByTestId('mock-source-reader')
     expect(reader.getAttribute('data-material')).toBe('paper24')
@@ -696,6 +718,9 @@ describe('v1.3.0 Exam Playbook workbench', () => {
         onLaunchPractice={onLaunchPractice}
       />
     )
+
+    // Step-0 drill stem header uses localized marksUnit instead of bare integer
+    expect(screen.getByText(/v130Playbook\.marksUnit:\{"marks":32\}/)).toBeTruthy()
 
     fireEvent.click(document.querySelector('[data-drill-option="opt_ok"]') as HTMLButtonElement)
     await waitFor(() => expect(screen.getByText('v130Playbook.drillCorrectFast')).toBeTruthy())
@@ -832,5 +857,94 @@ describe('v1.3.0 Exam Playbook workbench', () => {
       fireEvent.click(screen.getByRole('button', { name: /演练此变式/ }))
     })
     expect(onAgain).toHaveBeenCalledWith('independent', 'sibling')
+  })
+
+  it('preserves explain: true in four_step tutor on left-pane PDF quote and scope toggles, while standard reading mode still resets explain: false', async () => {
+    api.mockResolvedValueOnce(mockIndex)
+    render(<PlaybookHarness />)
+    await waitFor(() => expect(screen.getByText('v130Playbook.recognitionHeading')).toBeTruthy())
+
+    const withModelCheckbox = () =>
+      screen.getByRole('checkbox', { name: 'study.withModel' }) as HTMLInputElement
+
+    // Playbook four_step tutor starts with explain enabled
+    expect(withModelCheckbox().checked).toBe(true)
+
+    // Selecting text in the left PDF pane keeps explain: true
+    fireEvent.click(screen.getByTestId('mock-pdf-select'))
+    expect(screen.getByText('从原卷选中的题干片段')).toBeTruthy()
+    expect(withModelCheckbox().checked).toBe(true)
+
+    // Toggling scope (adding another paper & removing PDF quote) keeps explain: true in four_step mode
+    fireEvent.click(screen.getByRole('button', { name: /study\.queryScope/ }))
+    const paper23Checkbox = screen.getByRole('checkbox', {
+      name: /信号与系统 2023 真题/,
+    }) as HTMLInputElement
+    fireEvent.click(paper23Checkbox)
+    expect(paper23Checkbox.checked).toBe(true)
+    expect(withModelCheckbox().checked).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'study.removePassage' }))
+    expect(withModelCheckbox().checked).toBe(true)
+
+    // Submitting a question sends explain: true + response_style: 'four_step'
+    api.mockResolvedValueOnce({
+      lookup_id: 'lk-2',
+      searched: [],
+      matches: [],
+      citations: [],
+      status: 'explained',
+      explanation: '【核心原理】四步法保持开启。',
+      usage: [],
+      metering_complete: true,
+    })
+    fireEvent.change(screen.getByRole('textbox', { name: 'study.ask' }), {
+      target: { value: '请解释这段原卷题干' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'study.explain' }))
+    await waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        'post',
+        '/api/courses/{course_id}/study/consult',
+        expect.objectContaining({
+          body: expect.objectContaining({
+            explain: true,
+            response_style: 'four_step',
+          }),
+        })
+      )
+    )
+
+    // Switching playbook tutor to Standard Mode disables explain and keeps it false on subsequent PDF quote / scope toggle
+    fireEvent.click(screen.getByRole('button', { name: 'v130Playbook.tutorModeStandard' }))
+    expect(withModelCheckbox().checked).toBe(false)
+    fireEvent.click(screen.getByTestId('mock-pdf-select'))
+    expect(withModelCheckbox().checked).toBe(false)
+  })
+
+  it('keeps standard reading AskPane resetting explain: false on scope changes', () => {
+    function ReadingAskHarness() {
+      const questions = useQuestions(scope, vi.fn())
+      const anchor = selection(paper2024, 1)
+      const ctx = questions.forContext(readingContext(anchor))
+      return (
+        <AskPane
+          anchor={anchor}
+          materials={[paper2024, paper2023]}
+          questions={ctx}
+          onJump={vi.fn()}
+        />
+      )
+    }
+
+    render(<ReadingAskHarness />)
+    const modelBox = screen.getByRole('checkbox', { name: 'study.withModel' }) as HTMLInputElement
+    expect(modelBox.checked).toBe(false)
+    fireEvent.click(modelBox)
+    expect(modelBox.checked).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: /study\.queryScope/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /信号与系统 2023 真题/ }))
+    expect(modelBox.checked).toBe(false)
   })
 })

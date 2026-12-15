@@ -655,7 +655,9 @@ export default function ExamPlaybookRoom({
                                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                                     <span className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-normal text-secondary-foreground tabular-nums">
                                       ×{rule.frequency ?? 1}
-                                      {marksTotal > 0 ? ` · ${marksTotal}` : ''}
+                                      {marksTotal > 0
+                                        ? ` · ${t('v130Playbook.marksUnit', { marks: marksTotal })}`
+                                        : ''}
                                     </span>
                                     <button
                                       type="button"

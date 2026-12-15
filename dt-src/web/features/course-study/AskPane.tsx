@@ -22,15 +22,16 @@ type AskProps = ReferenceProps & {
   anchorLabel?: string;
 };
 
-function ScopePicker({ materials, anchor, questions, contextLabel }: Omit<AskProps, "onJump">) {
+function ScopePicker({ materials, anchor, questions, contextLabel, tutorMode }: Omit<AskProps, "onJump">) {
   const { t } = useTranslation();
   const { sources, patch, entry } = questions;
   const [open, setOpen] = useState(false);
   const chosen = sources.find(row => row.material_id === anchor.material_id);
   const active = materials.find(row => row.material_id === anchor.material_id);
   const current = active && anchor.locator && sourceTitle(t, active, anchor.locator);
+  const activeStyle = entry.responseStyle ?? tutorMode ?? "default";
   const update = (next: readonly Selection[]) => patch({
-    sources: next, retry: undefined, explain: false, error: "",
+    sources: next, retry: undefined, explain: activeStyle === "four_step", error: "",
   });
   const hasQuote = !!chosen?.quote;
   return (
