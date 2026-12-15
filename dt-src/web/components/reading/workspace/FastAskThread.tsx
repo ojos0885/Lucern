@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnalogyFeedbackAction } from "@/features/pedagogy/model/types";
 import type {
@@ -38,6 +38,7 @@ export function FastAskThread({
   workspaceId,
   materialId,
   enableDrillTree,
+  onHasNodesChange,
 }: {
   turns: FastAskTurn[];
   onAskPrereq: (concept: PrereqConcept, turn: FastAskTurn) => void;
@@ -54,6 +55,7 @@ export function FastAskThread({
   workspaceId?: string;
   materialId?: string;
   enableDrillTree?: boolean;
+  onHasNodesChange?: (hasNodes: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
   const language: "zh" | "en" = (i18n?.language || "zh").toLowerCase().startsWith("en")
@@ -97,9 +99,27 @@ export function FastAskThread({
 
   const rootNodes = useMemo(() => getRootNodes(allNodes), [allNodes]);
   const hasDrillBranches = useMemo(() => allNodes.some((n) => n.depth > 0), [allNodes]);
+  const maxTreeDepth = useMemo(
+    () => allNodes.reduce((acc, n) => Math.max(acc, n.depth), 0),
+    [allNodes],
+  );
+  const advisoryDepth =
+    maxTreeDepth >= 3
+      ? Math.max(
+          maxTreeDepth,
+          lastBudget?.depth_advisory_triggered && lastBudget.depth <= maxTreeDepth
+            ? lastBudget.depth
+            : maxTreeDepth,
+        )
+      : null;
   const drillInteractive = scope.active || hasDrillBranches;
+  const hasNodes = allNodes.length > 0;
 
-  if (!allNodes.length) return null;
+  useEffect(() => {
+    onHasNodesChange?.(hasNodes);
+  }, [hasNodes, onHasNodesChange]);
+
+  if (!hasNodes) return null;
 
   const handleClickPrereq = (concept: PrereqConcept, node: DrillTreeNode) => {
     if (drillInteractive || !node.backing_turn) {
@@ -153,12 +173,12 @@ export function FastAskThread({
         onClear={handleClearAll}
       />
 
-      {lastBudget?.depth_advisory_triggered && lastBudget.depth_advisory_note && (
+      {advisoryDepth !== null && (
         <div
           data-testid="drill-tree-depth-advisory"
           className="rounded-lg border border-[var(--dt-bridge-ochre)] bg-[var(--dt-bridge-ochre-wash)] px-2.5 py-1.5 text-xs text-[var(--warning-foreground)]"
         >
-          {t("v130DrillTree.depthAdvisory", { level: lastBudget.depth })}
+          {t("v130DrillTree.depthAdvisory", { level: advisoryDepth })}
         </div>
       )}
 

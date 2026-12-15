@@ -17,6 +17,7 @@ import {
   parsePageNumber,
   type DrillSelectionBranchDetail,
 } from "@/features/drill-tree";
+import { safeMathSlice } from "@/shared/ui/InlineMathText";
 
 interface AnswerSelectionState {
   quote: string;
@@ -34,10 +35,28 @@ function extractSelectionQuote(range: Range, fallbackText: string): string {
     const tex = texAnnotation?.textContent?.trim();
     if (tex) return `$${tex}$`;
   }
-  // Handle mixed prose + KaTeX selections cleanly without duplicating MathML and HTML glyphs
+  // Handle mixed prose + KaTeX selections cleanly (including drags starting or ending
+  // partially inside a .katex span) without duplicating MathML and HTML glyphs.
   if (typeof document !== "undefined" && typeof range.cloneContents === "function") {
     try {
-      const frag = range.cloneContents();
+      let workingRange = range;
+      const startEl =
+        range.startContainer instanceof Element
+          ? range.startContainer
+          : range.startContainer.parentElement;
+      const endEl =
+        range.endContainer instanceof Element
+          ? range.endContainer
+          : range.endContainer.parentElement;
+      const startKatex = startEl?.closest(".katex");
+      const endKatex = endEl?.closest(".katex");
+      if ((startKatex || endKatex) && typeof range.cloneRange === "function") {
+        const expanded = range.cloneRange();
+        if (startKatex) expanded.setStartBefore(startKatex);
+        if (endKatex) expanded.setEndAfter(endKatex);
+        workingRange = expanded;
+      }
+      const frag = workingRange.cloneContents();
       const katexNodes = frag.querySelectorAll(".katex");
       if (katexNodes.length > 0) {
         katexNodes.forEach((node) => {
@@ -205,7 +224,7 @@ export function AnswerSelectionFollowUpPopover({
       anchorQuote: quote,
       pageNumber: selectionState.pageNumber,
       actionKind,
-      question: t(promptKey, { quote: quote.slice(0, 120) }),
+      question: t(promptKey, { quote: safeMathSlice(quote, 120) }),
     };
     setSelectionState(null);
     setExpanded(false);

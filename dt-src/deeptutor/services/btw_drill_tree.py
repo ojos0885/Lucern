@@ -40,13 +40,18 @@ DEFAULT_PER_ANCESTOR_CHARS = 260
 MIN_PREREQ_COUNT = 2
 MAX_PREREQ_COUNT = 4
 
-_DRILL_STREAM_MAX_TOKENS = 360
+_DRILL_STREAM_MAX_TOKENS = 420
 _DRILL_STREAM_TIMEOUT_SEC = 14.5
 _DRILL_REASONING_MAX_TOKENS = 4096
 _DRILL_REASONING_TIMEOUT_SEC = 45.0
 _DRILL_TEMPERATURE = 0.35
-_DRILL_COALESCE_CHARS = 8
-_DRILL_COALESCE_SEC = 0.02
+_DRILL_COALESCE_CHARS = 1
+_DRILL_COALESCE_SEC = 0.0
+_HIGH_OR_MED_EFFORTS = frozenset({"medium", "high", "xhigh", "max", "adaptive"})
+_HYBRID_FAST_TOGGLE_MODEL_RE = re.compile(
+    r"(?:deepseek-v4(?:\.\d+)?-flash|qwen3(?![-_]?embedding)(?!.*think))",
+    re.IGNORECASE,
+)
 
 _ORIGINAL_STREAM = stream
 _PROVISIONAL_SESSION_PREFIX = "reading-drill:"
@@ -153,6 +158,7 @@ class AncestorContextResult:
     max_total_chars: int
     depth_advisory_triggered: bool
     depth_advisory_note: str
+    ancestor_questions: tuple[str, ...] = ()
 
     def to_budget_dict(self) -> dict[str, Any]:
         return {
@@ -216,9 +222,13 @@ def _classify_currency_dollar(
     # Immediately closed (or space-padded) numeric token like `$0$`, `$1$`, `$3.14$`, `$0 $` is inline math.
     if re.match(r"^\s*\$", tail):
         return "no"
-    # While streaming, if digits (and optional trailing digits/dots/commas/spaces) reach end of chunk,
-    # hold back so `$0` + `$` or `$100` + ` + 2x$` is never prematurely emitted as bare currency.
-    if streaming and (not tail or re.fullmatch(r"[\d,.\s]+", tail)):
+    # While streaming, if digits (and optional trailing digits/dots/commas/spaces, or a short unit token
+    # like ` mph`) reach end of chunk, hold back so `$0$`, `$1, 2$`, `$30 mph$` are never emitted as bare currency.
+    if streaming and (
+        not tail
+        or re.fullmatch(r"[\d,.\s]+", tail)
+        or re.fullmatch(r"\s+[A-Za-z]{1,6}", tail)
+    ):
         return "pending"
     # Digit immediately followed by a math variable/operator (e.g. `$2x$`, `$10^2$`, `$3+1$`) is math.
     if tail and re.match(r"^[A-Za-z\\^_{}=<>±×÷·+\-*/()\[\]]", tail):
@@ -226,7 +236,10 @@ def _classify_currency_dollar(
     # Whitespace followed by a math operator while streaming (e.g. `$100` + ` + `) -> enter math mode.
     if streaming and tail and re.match(r"^\s+[\\^_{}=<>±×÷·+\-*/]", tail):
         return "no"
-    # If there is another closing $ on the same line containing math operators, it's math.
+    # If there is another closing $ on the same line:
+    # - math operators inside -> definitely math
+    # - compact ASCII/numeric span (e.g. `$30 mph$`, `$1, 2$`) whose closing $ is at a real
+    #   closing boundary (not opening another `$9.99` or `$x^2$`) -> math
     line_end = tail.find("\n")
     same_line = tail if line_end == -1 else tail[:line_end]
     next_dollar = same_line.find("$")
@@ -234,6 +247,12 @@ def _classify_currency_dollar(
         inner = m.group(1) + same_line[:next_dollar]
         if re.search(r"[\\^_{}=<>±×÷·+\-*/]", inner):
             return "no"
+        after_close = same_line[next_dollar + 1 :]
+        if len(inner) <= 24 and re.fullmatch(r"[\dA-Za-z,.\s;:]+", inner):
+            if streaming and not after_close:
+                return "pending"
+            if not after_close or re.match(r"^[\s\u4e00-\u9fff.,;:!?，。；：！？)）\]】」》]", after_close):
+                return "no"
     return "yes"
 
 
@@ -428,8 +447,8 @@ class MathSafeStreamBuffer:
     complete formula atomically. Preserves fenced & inline code spans verbatim.
     """
 
-    _MAX_INLINE_HOLD = 180
-    _MAX_DISPLAY_HOLD = 420
+    _MAX_INLINE_HOLD = 360
+    _MAX_DISPLAY_HOLD = 600
 
     def __init__(self) -> None:
         self._splitter = btw_service._FastStreamSplitter()
@@ -659,6 +678,16 @@ class MathSafeStreamBuffer:
 
         return "".join(out)
 
+    def filter_visible(self, text: str) -> str:
+        """Filter already-split visible prose/math chunks without re-running _FastStreamSplitter."""
+        if not text:
+            return ""
+        return self._process(text, final=False)
+
+    def flush_visible(self) -> str:
+        """Flush buffered visible text directly without calling _FastStreamSplitter.flush()."""
+        return self._process("", final=True)
+
     def feed(self, chunk: str) -> str:
         visible = self._splitter.feed(chunk)
         if not visible:
@@ -842,7 +871,7 @@ def extract_prereq_concepts(
             return True
         return False
 
-    def _try_add(raw_label: str, *, allow_self: bool = False) -> None:
+    def _try_add(raw_label: str, *, allow_self: bool = False, from_prose: bool = False) -> None:
         if len(collected) >= cap:
             return
         clean = btw_service._sanitize_prereq_label(raw_label)
@@ -857,6 +886,14 @@ def extract_prereq_concepts(
         # Skip raw sentence fragments with terminal sentence punctuation
         if re.search(r"[。！？!?]", clean):
             return
+        if from_prose:
+            plain_no_math = re.sub(r"\$[^$]*\$", "", clean).strip()
+            # Reject prose-extracted multi-clause quotes/sentences (e.g. 「两侧差商符号相反、极限必须… 」)
+            if re.search(r"[，,、；;：:]", plain_no_math):
+                return
+            cjk_count = len(re.findall(r"[\u4e00-\u9fff]", plain_no_math))
+            if cjk_count > 12 or len(plain_no_math) > 28:
+                return
         key = _normalize_compare_key(clean)
         if not key or key in seen_keys:
             return
@@ -904,11 +941,11 @@ def extract_prereq_concepts(
     # 3. 0-LLM lightweight term extraction from sanitized answer text (**bold**, 「term」, Proper Terms)
     if len(collected) < cap and safe_answer:
         for m in _BOLD_TERM_RE.finditer(safe_answer):
-            _try_add(m.group(1))
+            _try_add(m.group(1), from_prose=True)
         for m in _CJK_QUOTE_TERM_RE.finditer(safe_answer):
-            _try_add(m.group(1))
+            _try_add(m.group(1), from_prose=True)
         for m in _EN_ACRONYM_TERM_RE.finditer(safe_answer):
-            _try_add(m.group(1))
+            _try_add(m.group(1), from_prose=True)
 
     # 4. Ensure at least MIN_PREREQ_COUNT pills with clean domain-neutral fallbacks
     if len(collected) < MIN_PREREQ_COUNT:
@@ -1763,6 +1800,7 @@ def assemble_ancestor_context(
         max_total_chars=budget,
         depth_advisory_triggered=advisory_triggered,
         depth_advisory_note=advisory_note,
+        ancestor_questions=tuple(a.question for a in chain),
     )
 
 
@@ -1881,6 +1919,57 @@ class _InFlightDrillStream:
 _INFLIGHT_DRILL_STREAMS: dict[str, _InFlightDrillStream] = {}
 
 
+def _resolve_fast_stream_generation_budget(
+    *,
+    base_max_tokens: int,
+    reasoning_max_tokens: int,
+    base_timeout: float,
+    reasoning_timeout: float,
+) -> tuple[int, float, str | None, bool]:
+    """Resolve low-TTFT streaming budget for interactive drill-tree turns.
+
+    For hybrid binary thinking-toggle flash models (e.g. DeepSeek-V4.1-Flash,
+    non-thinking-only Qwen3) when the user did not explicitly pin an elevated
+    reasoning effort, use the native thinking-off switch (``"none"``, never
+    ``"low"``) so short interactive reading explanations stream immediately
+    instead of stalling 5-9s in hidden reasoning. Mandatory reasoning models
+    (Gemini 4, DeepSeek-R1/Reasoner/V4-Pro, GLM-5.3/5.4, o1/o3/o4) keep full
+    ``>= medium`` headroom via :func:`btw_service._resolve_btw_generation_budget`.
+    """
+    try:
+        from deeptutor.services.llm.config import get_llm_config
+        from deeptutor.services.llm.reasoning_params import is_forced_thinking_model
+
+        cfg = get_llm_config()
+        model_name = str(getattr(cfg, "model", "") or "").strip()
+        cfg_effort = str(getattr(cfg, "reasoning_effort", "") or "").strip().lower()
+        if (
+            model_name
+            and _HYBRID_FAST_TOGGLE_MODEL_RE.search(model_name)
+            and not is_forced_thinking_model(model_name)
+            and cfg_effort not in _HIGH_OR_MED_EFFORTS
+        ):
+            return (base_max_tokens, base_timeout, "none", False)
+    except Exception:
+        pass
+    return btw_service._resolve_btw_generation_budget(
+        base_max_tokens=base_max_tokens,
+        reasoning_max_tokens=reasoning_max_tokens,
+        base_timeout=base_timeout,
+        reasoning_timeout=reasoning_timeout,
+    )
+
+
+def _resolve_drill_generation_budget() -> tuple[int, float, str | None, bool]:
+    """Resolve fast-streaming drill budget with hybrid-flash thinking-off support."""
+    return _resolve_fast_stream_generation_budget(
+        base_max_tokens=_DRILL_STREAM_MAX_TOKENS,
+        reasoning_max_tokens=_DRILL_REASONING_MAX_TOKENS,
+        base_timeout=_DRILL_STREAM_TIMEOUT_SEC,
+        reasoning_timeout=_DRILL_REASONING_TIMEOUT_SEC,
+    )
+
+
 async def stream_drill_node(
     *,
     session_id: str,
@@ -1896,6 +1985,7 @@ async def stream_drill_node(
     idempotency_key: str | None = None,
     allow_duplicate: bool = False,
     max_ancestor_chars: int = DEFAULT_ANCESTOR_BUDGET_CHARS,
+    precomputed_ancestor_ctx: AncestorContextResult | None = None,
     db_path: Path | str | None = None,
     reading_root: Path | None = None,
 ) -> AsyncGenerator[dict[str, Any], None]:
@@ -1913,14 +2003,18 @@ async def stream_drill_node(
     if not clean_q:
         raise ValueError("question must not be empty")
 
-    # Assemble bounded ancestor chain BEFORE inserting node
-    ancestor_ctx = assemble_ancestor_context(
-        parent_id=clean_parent,
-        session_id=clean_sid,
-        workspace_id=clean_ws,
-        language=language,
-        max_total_chars=max_ancestor_chars,
-        db_path=db_path,
+    # Reuse router-validated ancestor chain when supplied, avoiding redundant SQLite round-trips
+    ancestor_ctx = (
+        precomputed_ancestor_ctx
+        if precomputed_ancestor_ctx is not None
+        else assemble_ancestor_context(
+            parent_id=clean_parent,
+            session_id=clean_sid,
+            workspace_id=clean_ws,
+            language=language,
+            max_total_chars=max_ancestor_chars,
+            db_path=db_path,
+        )
     )
 
     # Atomic idempotent creation (or reuse if concurrent/duplicate click already created it)
@@ -2023,12 +2117,18 @@ async def stream_drill_node(
         return evt
 
     try:
-        ancestor_chain_nodes = (
-            get_ancestor_chain(clean_parent, session_id=clean_sid, workspace_id=clean_ws, db_path=db_path)
-            if clean_parent
-            else []
+        ancestor_questions = (
+            ancestor_ctx.ancestor_questions
+            if ancestor_ctx.ancestor_questions
+            else tuple(
+                a.question
+                for a in (
+                    get_ancestor_chain(clean_parent, session_id=clean_sid, workspace_id=clean_ws, db_path=db_path)
+                    if clean_parent
+                    else []
+                )
+            )
         )
-        ancestor_questions = tuple(a.question for a in ancestor_chain_nodes)
 
         system_prompt = _build_drill_system_prompt(language)
         user_prompt = _build_drill_user_prompt(
@@ -2143,12 +2243,7 @@ async def stream_drill_node(
             )
             return
 
-        eff_max_tokens, eff_timeout, effort_override, _ = btw_service._resolve_btw_generation_budget(
-            base_max_tokens=_DRILL_STREAM_MAX_TOKENS,
-            reasoning_max_tokens=_DRILL_REASONING_MAX_TOKENS,
-            base_timeout=_DRILL_STREAM_TIMEOUT_SEC,
-            reasoning_timeout=_DRILL_REASONING_TIMEOUT_SEC,
-        )
+        eff_max_tokens, eff_timeout, effort_override, _ = _resolve_drill_generation_budget()
         stream_kwargs: dict[str, Any] = {
             "tools": None,
             "max_tokens": eff_max_tokens,
@@ -2237,14 +2332,24 @@ async def stream_drill_node(
                     },
                 }
             )
-        except asyncio.CancelledError:
+        except (asyncio.CancelledError, GeneratorExit):
             partial = balance_math_delimiters("".join(answer_parts).strip())
             if partial:
+                prereqs = extract_prereq_concepts(
+                    answer_markdown=partial,
+                    question=clean_q,
+                    anchor_quote=clean_anchor,
+                    llm_raw_prereqs=math_buf.prereq_raw,
+                    ancestor_questions=ancestor_questions,
+                    language=language,
+                )
                 updated = update_drill_node(
                     node.node_id,
                     answer_markdown=partial,
+                    prereq_concepts=prereqs,
                     status="ok",
                     source="llm",
+                    page_number=final_page,
                     db_path=db_path,
                 ) or node
                 _emit_terminal(
@@ -2252,7 +2357,7 @@ async def stream_drill_node(
                         "event": "done",
                         "data": {
                             "node": updated.to_dict(),
-                            "prereq_concepts": [c.to_dict() for c in updated.prereq_concepts],
+                            "prereq_concepts": [c.to_dict() for c in prereqs],
                             "latency_ms": max(0, int((time.perf_counter() - started) * 1000)),
                             "ttft_ms": ttft_ms if ttft_ms is not None else 0,
                             "status": "ok",
@@ -2413,14 +2518,52 @@ def _yaml_quote(value: str) -> str:
     return f'"{escaped}"'
 
 
+def _latex_to_readable_wikilink(raw: str) -> str:
+    """Convert a pure-LaTeX formula label into a clean, readable Obsidian/Logseq wikilink title."""
+    s = sanitize_no_absolute_paths(str(raw or "")).replace("$", "")
+    # Unwrap \frac{num}{den} cleanly before stripping braces
+    for _ in range(3):
+        nxt = re.sub(r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}", r"(\1)÷(\2)", s)
+        if nxt == s:
+            break
+        s = nxt
+    replacements = (
+        (r"\\(?:rightarrow|to)\b", "→"),
+        (r"\\(?:leq|le)\b", "≤"),
+        (r"\\(?:geq|ge)\b", "≥"),
+        (r"\\neq\b", "≠"),
+        (r"\\approx\b", "≈"),
+        (r"\\infty\b", "∞"),
+        (r"\\cdot\b", "·"),
+        (r"\\times\b", "×"),
+        (r"\\pm\b", "±"),
+        (r"\\xi\b", "ξ"),
+        (r"\\lambda\b", "λ"),
+        (r"\\sigma\b", "σ"),
+        (r"\\alpha\b", "α"),
+        (r"\\beta\b", "β"),
+        (r"\\delta\b", "δ"),
+        (r"\\theta\b", "θ"),
+        (r"\\pi\b", "π"),
+        (r"\\lim\b", "lim"),
+        (r"\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}", r"\1"),
+    )
+    for pat, rep in replacements:
+        s = re.sub(pat, rep, s)
+    s = re.sub(r"\\([A-Za-z]+)", r" \1 ", s)
+    s = re.sub(r"_\{([^{}]+)\}", r"(\1) ", s)
+    s = re.sub(r"[\\{}]", " ", s)
+    return s
+
+
 def _to_wikilink_title(raw_label: str) -> str:
     """Convert a concept label (which may contain inline math) into a valid Obsidian/Logseq wikilink target."""
     label = sanitize_no_absolute_paths(str(raw_label or ""))
     # Remove math delimiters and wikilink-breaking chars while preserving clean concept wording
     label = re.sub(r"\$[^$]*\$", "", label).strip()
     if not label:
-        # Pure formula concept: strip only delimiters and forbidden Obsidian filename chars
-        label = re.sub(r"[$\\{}]", "", str(raw_label or "")).strip()
+        # Pure formula concept: convert common LaTeX tokens to readable symbols
+        label = _latex_to_readable_wikilink(raw_label)
     label = re.sub(r"[\[\]|#^:/\\<>\"?*]+", " ", label)
     label = " ".join(label.split()).strip(" ·-_,，。；;:")
     return label[:60]
@@ -2625,9 +2768,19 @@ def export_drill_tree_markdown(
                     body_lines.append(para)
                 else:
                     para_lines = para.splitlines()
-                    body_lines.append(f"{child_indent}- {para_lines[0]}")
-                    for cont in para_lines[1:]:
-                        body_lines.append(f"{child_indent}  {cont}")
+                    first_bullet = re.match(r"^[-*]\s+(.*)$", para_lines[0])
+                    if first_bullet:
+                        body_lines.append(f"{child_indent}- {first_bullet.group(1)}")
+                        for cont in para_lines[1:]:
+                            sub_bullet = re.match(r"^[-*]\s+(.*)$", cont)
+                            if sub_bullet:
+                                body_lines.append(f"{child_indent}- {sub_bullet.group(1)}")
+                            else:
+                                body_lines.append(f"{child_indent}  {cont}")
+                    else:
+                        body_lines.append(f"{child_indent}- {para_lines[0]}")
+                        for cont in para_lines[1:]:
+                            body_lines.append(f"{child_indent}  {cont}")
 
         node_links = [
             f"[[{w}]]"

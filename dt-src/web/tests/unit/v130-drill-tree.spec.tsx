@@ -17,6 +17,7 @@ import {
   DRILL_FORMULA_STEP_EVENT,
   buildClientFallbackMarkdown,
   countUnclosedMathDelimiters,
+  formatBreadcrumbMathPreview,
   resolveNodePrereqConcepts,
   sanitizeStreamingMathDisplay,
   type DrillTreeNode,
@@ -1121,5 +1122,304 @@ describe("v1.3.0 Boost #2: In-Place Drill-Down Tree & Bidirectional Export", () 
       cleanup();
       window.history.replaceState({}, "", originalUrl);
     }
+  });
+
+  it("10. Regression: depth advisory hydrates on reload & clears on L3 delete, rapid double-click coalesces, partial KaTeX selection & math-safe slice, currency vs math, and single bullets", async () => {
+    // 1. Numeric-started inline math ($30 mph$, $1, 2$) vs currency ($10 to $20)
+    expect(countUnclosedMathDelimiters("平均速度是 $30 mph$。")).toBe(0);
+    expect(countUnclosedMathDelimiters("区间端点为 $1, 2$ 两点。")).toBe(0);
+    expect(countUnclosedMathDelimiters("花费 $10 到 $20 元。")).toBe(0);
+    expect(sanitizeStreamingMathDisplay("平均速度是 $30 mph$。", false).displayText).toBe("平均速度是 $30 mph$。");
+    expect(sanitizeStreamingMathDisplay("区间端点为 $1, 2$ 两点。", false).displayText).toBe("区间端点为 $1, 2$ 两点。");
+    expect(sanitizeStreamingMathDisplay("平均速度是 $30 mph", true).hasPendingMath).toBe(true);
+
+    // 2. Fallback markdown exporter avoids double "- - " for bullet-started child answers
+    const r0 = makePersistedNode({ node_id: "r_b0", parent_id: null, depth: 0, question: "主问题 $f'(c)=0$", answer_markdown: "根回答" });
+    const c1 = makePersistedNode({ node_id: "c_b1", parent_id: "r_b0", depth: 1, question: "子问题", answer_markdown: "- 要点一\n- 要点二" });
+    const fb = buildClientFallbackMarkdown({ nodes: [r0, c1], sessionId: "s-b", workspaceId: "w-b", language: "zh" });
+    expect(fb.markdown).not.toContain("- - ");
+    expect(fb.markdown).toContain("    - 要点一");
+    expect(fb.markdown).toContain("    - 要点二");
+
+    // 3. Partial drag starting INSIDE a .katex span expands cleanly without MathML duplication,
+    //    and >120-char quote with inline math crossing index 120 never creates bare '$' in question
+    const onDrillBranch = vi.fn();
+    function PartialKatexHarness() {
+      const ref = useRef<HTMLDivElement | null>(null);
+      return (
+        <div>
+          <div ref={ref}>
+            <div data-ai-answer-body="true" data-drill-node-id="dn_pk_1" data-drill-page-number="3">
+              <p data-testid="partial-katex-p">
+                <span
+                  className="katex"
+                  data-testid="partial-katex-span"
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="katex-mathml"><math><semantics><annotation encoding="application/x-tex">f(a)=f(b)</annotation></semantics></math></span><span class="katex-html"><span class="mord">f(a)=f(b)</span></span>',
+                  }}
+                />
+                {" 是一段刻意拉长用来跨越一百二十字符边界的严谨微积分证明说明文本以便验证公式安全截断不会把结尾的斜率公式 "}
+                <span
+                  className="katex"
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="katex-mathml"><math><semantics><annotation encoding="application/x-tex">\\frac{f(b)-f(a)}{b-a}</annotation></semantics></math></span><span class="katex-html">frac</span>',
+                  }}
+                />
+                {" 从中间劈开"}
+              </p>
+            </div>
+          </div>
+          <AnswerSelectionFollowUpPopover
+            containerRef={ref}
+            onSubmitFollowUp={vi.fn()}
+            onDrillBranch={onDrillBranch}
+          />
+        </div>
+      );
+    }
+
+    render(<PartialKatexHarness />);
+    const pEl = screen.getByTestId("partial-katex-p");
+    const katexSpan = screen.getByTestId("partial-katex-span");
+    const innerTextNode = katexSpan.querySelector(".mord")!.firstChild!;
+    const range = document.createRange();
+    range.setStart(innerTextNode, 2); // Start INSIDE .katex!
+    range.setEnd(pEl.lastChild!, (pEl.lastChild!.textContent || "").length);
+    range.getBoundingClientRect = () => ({
+      left: 200,
+      top: 180,
+      right: 340,
+      bottom: 200,
+      width: 140,
+      height: 20,
+      x: 200,
+      y: 180,
+      toJSON: () => ({}),
+    });
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    fireEvent.mouseUp(pEl);
+    fireEvent.click(screen.getByTestId("answer-selection-drill-branch"));
+    expect(onDrillBranch).toHaveBeenCalledTimes(1);
+    const branchDetail = onDrillBranch.mock.calls[0][0];
+    expect(branchDetail.anchorQuote.startsWith("$f(a)=f(b)$")).toBe(true);
+    expect(countUnclosedMathDelimiters(branchDetail.question)).toBe(0);
+    cleanup();
+
+    // 4. Reload hydration of depth-3 tree restores depth advisory banner AND deleting L3 clears it;
+    //    rapid double-click on a prereq pill coalesces to 1 stream request while awaiting root upsert
+    const d0 = makePersistedNode({ node_id: "h_d0", parent_id: null, depth: 0, action_kind: "root", question: "Q0", answer_markdown: "A0" });
+    const d1 = makePersistedNode({ node_id: "h_d1", parent_id: "h_d0", depth: 1, question: "Q1", answer_markdown: "A1" });
+    const d2 = makePersistedNode({ node_id: "h_d2", parent_id: "h_d1", depth: 2, question: "Q2", answer_markdown: "A2" });
+    const d3 = makePersistedNode({ node_id: "h_d3", parent_id: "h_d2", depth: 3, question: "Q3", answer_markdown: "A3" });
+    let streamCalls = 0;
+    let releaseStream!: () => void;
+    const streamGate = new Promise<void>((res) => {
+      releaseStream = res;
+    });
+
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      const method = (init?.method || "GET").toUpperCase();
+      if (method === "DELETE" && url.includes("/api/chat/btw/drill-tree/nodes/")) {
+        return Promise.resolve(new Response(JSON.stringify({ deleted_count: 1 }), { status: 200 }));
+      }
+      if (url.includes("/api/chat/btw/drill-tree/stream")) {
+        streamCalls += 1;
+        const encoder = new TextEncoder();
+        const stream = new ReadableStream<Uint8Array>({
+          async start(controller) {
+            controller.enqueue(
+              encoder.encode(
+                `event: meta\ndata: ${JSON.stringify({
+                  node_id: "dn_coalesced",
+                  parent_id: "h_d2",
+                  depth: 3,
+                  session_id: "sess-r2",
+                  workspace_id: "ws-r2",
+                  page_number: 2,
+                  anchor_quote: "费马引理",
+                  action_kind: "prereq",
+                  question: "讲讲费马引理",
+                  reused: false,
+                })}\n\n`,
+              ),
+            );
+            await streamGate;
+            controller.enqueue(encoder.encode(`event: delta\ndata: ${JSON.stringify({ node_id: "dn_coalesced", text: "唯一回答" })}\n\n`));
+            controller.enqueue(
+              encoder.encode(
+                `event: done\ndata: ${JSON.stringify({
+                  node: makePersistedNode({ node_id: "dn_coalesced", parent_id: "h_d2", depth: 3, question: "讲讲费马引理", answer_markdown: "唯一回答" }),
+                  prereq_concepts: d2.prereq_concepts,
+                  latency_ms: 10,
+                  ttft_ms: 5,
+                  status: "ok",
+                  source: "llm",
+                  copyable_prompt: "",
+                })}\n\n`,
+              ),
+            );
+            controller.close();
+          },
+        });
+        return Promise.resolve(new Response(stream, { status: 200, headers: { "Content-Type": "text/event-stream" } }));
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ session_id: "sess-r2", workspace_id: "ws-r2", nodes: [d0, d1, d2, d3], roots: [], total_count: 4, max_depth: 3 }),
+          { status: 200 },
+        ),
+      );
+    });
+
+    const onHasNodesChange = vi.fn();
+    render(
+      <FastAskThread
+        turns={[]}
+        sessionId="sess-r2"
+        workspaceId="ws-r2"
+        enableDrillTree={true}
+        onHasNodesChange={onHasNodesChange}
+        onAskPrereq={vi.fn()}
+        onUpgrade={vi.fn()}
+        onRate={vi.fn()}
+        onRephrase={vi.fn()}
+        onCancel={vi.fn()}
+        onClear={vi.fn()}
+      />,
+    );
+
+    // Hydrated L3 tree MUST display depth advisory banner AND notify onHasNodesChange(true)
+    const advisory = await screen.findByTestId("drill-tree-depth-advisory");
+    expect(advisory.textContent).toContain("3");
+    expect(onHasNodesChange).toHaveBeenCalledWith(true);
+
+    // Deleting L3 MUST clear the depth advisory banner cleanly
+    fireEvent.click(screen.getByTestId("drill-delete-node-h_d3"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("drill-tree-depth-advisory")).toBeNull();
+    });
+
+    // Rapid double-click on the same prereq pill fires ONLY 1 stream request
+    const pill = screen.getByTestId("drill-prereq-h_d2-c1");
+    fireEvent.click(pill);
+    fireEvent.click(pill);
+    releaseStream();
+    const coalescedCard = await screen.findByTestId("drill-node-dn_coalesced");
+    expect(coalescedCard).toBeTruthy();
+    expect(streamCalls).toBe(1);
+    await waitFor(() => {
+      expect(screen.getByTestId("drill-answer-text-dn_coalesced").textContent).toBe("唯一回答");
+    });
+  });
+
+  it("11. Breadcrumb math previews flatten tall \\dfrac/\\frac/matrices cleanly without vertical clipping in Tree and Timeline views", async () => {
+    // Pure formatter edge cases
+    expect(
+      formatBreadcrumbMathPreview("请围绕「$\\dfrac{f(b)-f(a)}{b-a} = f'(\\xi)$」展开"),
+    ).toBe("请围绕「$(f(b)-f(a))/(b-a) = f'(\\xi)$」展开");
+    expect(formatBreadcrumbMathPreview("连分式 $\\frac{1}{1+\\frac{1}{x}}$")).toBe(
+      "连分式 $1/(1+1/x)$",
+    );
+    expect(formatBreadcrumbMathPreview("三角 $\\sin\\frac{x}{2}$ 与 $\\frac{1}{\\pi}x$")).toBe(
+      "三角 $\\sin x/2$ 与 $1/\\pi x$",
+    );
+    expect(
+      formatBreadcrumbMathPreview("$\\left\\lvert \\dfrac{f(b)-f(a)}{b-a} \\right\\rvert$"),
+    ).toBe("$\\lvert (f(b)-f(a))/(b-a) \\rvert$");
+    expect(
+      formatBreadcrumbMathPreview("矩阵 $\\begin{pmatrix}1 & 1 \\\\ 0 & 1\\end{pmatrix}$"),
+    ).toBe("矩阵 $(1, 1; 0, 1)$");
+    expect(
+      formatBreadcrumbMathPreview("$\\displaystyle \\lim\\limits_{x\\to 0} \\frac{\\sin x}{x}$"),
+    ).toBe("$\\lim\\nolimits_{x\\to 0} (\\sin x)/x$");
+    expect(formatBreadcrumbMathPreview("命令 `echo $HOME` 与 $\\tfrac{1}{2}$")).toBe(
+      "命令 `echo $HOME` 与 $1/2$",
+    );
+    expect(
+      countUnclosedMathDelimiters(
+        formatBreadcrumbMathPreview("未闭合 $\\dfrac{f(b)-f(a)}{b-a}"),
+      ),
+    ).toBe(0);
+
+    // DOM verification across Tree & Timeline breadcrumbs
+    const l0Turn = makeRootTurn({
+      id: "turn-frac-root",
+      question: "为什么 $\\dfrac{f(b)-f(a)}{b-a} = f'(\\xi)$ 成立？",
+    });
+    const l1 = makePersistedNode({
+      node_id: "dn_frac_l1",
+      parent_id: "turn-frac-root",
+      depth: 1,
+      question: "请解释差商 $$\\frac{f(x)-f(c)}{x-c}$$ 的几何含义",
+      answer_markdown: "割线斜率。",
+    });
+    const l2 = makePersistedNode({
+      node_id: "dn_frac_l2",
+      parent_id: "dn_frac_l1",
+      depth: 2,
+      question: "举个尖点反例",
+      answer_markdown: "函数 $f(x)=|x|$ 在 $x=0$ 不可导。",
+    });
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          session_id: "sess-frac-bc",
+          workspace_id: "ws-frac-bc",
+          nodes: [l1, l2],
+          roots: [],
+          total_count: 2,
+          max_depth: 2,
+        }),
+        { status: 200 },
+      ),
+    );
+
+    render(
+      <FastAskThread
+        turns={[l0Turn]}
+        sessionId="sess-frac-bc"
+        workspaceId="ws-frac-bc"
+        enableDrillTree={true}
+        onAskPrereq={vi.fn()}
+        onUpgrade={vi.fn()}
+        onRate={vi.fn()}
+        onRephrase={vi.fn()}
+        onCancel={vi.fn()}
+        onClear={vi.fn()}
+      />,
+    );
+
+    await screen.findByTestId("drill-node-dn_frac_l2");
+
+    const l2Breadcrumb = screen.getByTestId("drill-node-breadcrumb-dn_frac_l2");
+    const jumpBtns = l2Breadcrumb.querySelectorAll("button");
+    expect(jumpBtns.length).toBe(2);
+    for (const btn of Array.from(jumpBtns)) {
+      // KaTeX renders cleanly with zero stacked .mfrac fractions and zero errors / bare '$'
+      expect(btn.querySelector(".katex")).toBeTruthy();
+      expect(btn.querySelector(".mfrac")).toBeNull();
+      expect(btn.querySelector(".katex-error")).toBeNull();
+      expect(btn.textContent || "").not.toContain("$");
+      // Vertical breathing room lives inside the truncated inner label span (not outer button truncate)
+      expect(btn.className).not.toContain("truncate");
+      const labelSpan = btn.querySelector("span.truncate");
+      expect(labelSpan).toBeTruthy();
+      expect(labelSpan?.className).toContain("leading-5");
+      expect(labelSpan?.className).toContain("py-0.5");
+    }
+
+    // Switch to Timeline view and verify parent link also flattens \frac without .mfrac clipping
+    fireEvent.click(screen.getByTestId("drill-tree-view-toggle"));
+    const timelineParentBtn = await screen.findByTestId("drill-timeline-parent-dn_frac_l2");
+    expect(timelineParentBtn.querySelector(".katex")).toBeTruthy();
+    expect(timelineParentBtn.querySelector(".mfrac")).toBeNull();
+    expect(timelineParentBtn.querySelector(".katex-error")).toBeNull();
+    expect(timelineParentBtn.textContent || "").not.toContain("$");
   });
 });

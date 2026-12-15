@@ -1,5 +1,5 @@
 const CAPSULE_BARE_LATEX_RE =
-  /\\(?:xi|Xi|lambda|Lambda|sigma|Sigma|alpha|beta|gamma|Gamma|delta|Delta|theta|Theta|mu|pi|Pi|phi|Phi|psi|Psi|omega|Omega|epsilon|varepsilon|rho|tau|det|sqrt|frac|sum|int|lim|log|exp|sin|cos|tan|operatorname|mathbb|mathcal|mathbf|mathrm|text|bar|hat|vec|tilde|cdot|times|mid|in|notin|subset|forall|exists|partial|nabla|approx|sim|le|leq|ge|geq|neq|to|rightarrow|infty)\b/;
+  /\\(?:xi|Xi|lambda|Lambda|sigma|Sigma|alpha|beta|gamma|Gamma|delta|Delta|theta|Theta|mu|pi|Pi|phi|Phi|psi|Psi|omega|Omega|epsilon|varepsilon|rho|tau|det|sqrt|frac|dfrac|tfrac|cfrac|binom|dbinom|tbinom|displaystyle|overset|underset|stackrel|sum|int|lim|log|exp|sin|cos|tan|operatorname|mathbb|mathcal|mathbf|mathrm|text|bar|hat|vec|tilde|cdot|times|mid|in|notin|subset|forall|exists|partial|nabla|approx|sim|le|leq|ge|geq|neq|to|rightarrow|infty)\b/;
 
 function hasOddPrecedingBackslashes(text: string, idx: number): boolean {
   let count = 0;
@@ -21,8 +21,13 @@ function classifyCurrencyDollar(
   const tail = after.slice(numMatch[0].length);
   // Immediately closed (or space-padded) numeric token like `$0$`, `$1$`, `$3.14$`, `$0 $` is inline math.
   if (/^\s*\$/.test(tail)) return "no";
-  // Mid-stream: hold `$0` / `$100` at chunk edge until next token disambiguates math vs currency.
-  if (isStreaming && (!tail || /^[\d,.\s]+$/.test(tail))) return "pending";
+  // Mid-stream: hold `$0` / `$100` / `$1, 2` / `$30 mph` at chunk edge until disambiguated.
+  if (
+    isStreaming &&
+    (!tail || /^[\d,.\s]+$/.test(tail) || /^\s+[A-Za-z]{1,6}$/.test(tail))
+  ) {
+    return "pending";
+  }
   // Digit immediately followed by variable/math operator (`$2x$`, `$10^2$`, `$3+1$`) is math.
   if (tail && /^[A-Za-z\\^_{}=<>±×÷·+\-*/()[\]]/.test(tail)) return "no";
   // Whitespace followed by math operator while streaming (`$100` + ` + `) is math.
@@ -33,6 +38,13 @@ function classifyCurrencyDollar(
   if (nextDollar >= 0) {
     const inner = numMatch[1] + sameLine.slice(0, nextDollar);
     if (/[\\^_{}=<>±×÷·+\-*/]/.test(inner)) return "no";
+    const afterClose = sameLine.slice(nextDollar + 1);
+    if (inner.length <= 24 && /^[\dA-Za-z,.\s;:]+$/.test(inner)) {
+      if (isStreaming && !afterClose) return "pending";
+      if (!afterClose || /^[\s\u4e00-\u9fff.,;:!?，。；：！？)）\]】」》]/.test(afterClose)) {
+        return "no";
+      }
+    }
   }
   return "yes";
 }
@@ -69,6 +81,284 @@ export function normalizeConceptCapsuleMath(raw: string): string {
     text = text.replace(/(?<!\\)\$/g, "");
   }
   return text;
+}
+
+function readTexGroup(
+  tex: string,
+  startIdx: number,
+): { content: string; nextIdx: number } | null {
+  let i = startIdx;
+  while (i < tex.length && /\s/.test(tex[i])) i += 1;
+  if (i >= tex.length) return null;
+
+  if (tex[i] === "{") {
+    let depth = 1;
+    let j = i + 1;
+    while (j < tex.length && depth > 0) {
+      if (tex[j] === "\\" && j + 1 < tex.length) {
+        j += 2;
+        continue;
+      }
+      if (tex[j] === "{") depth += 1;
+      else if (tex[j] === "}") depth -= 1;
+      j += 1;
+    }
+    if (depth !== 0) return null;
+    return { content: tex.slice(i + 1, j - 1), nextIdx: j };
+  }
+
+  if (tex[i] === "\\") {
+    const cmdMatch = /^\\(?:[A-Za-z]+|.)/.exec(tex.slice(i));
+    if (!cmdMatch) return null;
+    return { content: cmdMatch[0], nextIdx: i + cmdMatch[0].length };
+  }
+
+  return { content: tex[i], nextIdx: i + 1 };
+}
+
+function isWrappedInOuterDelimiters(expr: string): boolean {
+  const s = expr.trim();
+  if (s.length < 2) return false;
+  const open = s[0];
+  const close = open === "(" ? ")" : open === "[" ? "]" : "";
+  if (!close || s[s.length - 1] !== close) return false;
+  let depth = 0;
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] === "\\" && i + 1 < s.length) {
+      i += 1;
+      continue;
+    }
+    if (s[i] === open) depth += 1;
+    else if (s[i] === close) depth -= 1;
+    if (depth === 0 && i < s.length - 1) return false;
+  }
+  return depth === 0;
+}
+
+function needsFractionParens(expr: string, position: "num" | "den"): boolean {
+  const s = expr.trim();
+  if (!s || isWrappedInOuterDelimiters(s)) return false;
+
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let braceDepth = 0;
+  let sawTopLevelBackslash = false;
+
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (ch === "\\" && i + 1 < s.length) {
+      const cmdMatch = /^\\[A-Za-z]+/.exec(s.slice(i));
+      const cmd = cmdMatch?.[0] ?? "";
+      if (parenDepth === 0 && bracketDepth === 0 && braceDepth === 0) {
+        if (
+          cmd === "\\pm" ||
+          cmd === "\\mp" ||
+          cmd === "\\cdot" ||
+          cmd === "\\times" ||
+          cmd === "\\div"
+        ) {
+          return true;
+        }
+        if (position === "den" && i > 0) {
+          sawTopLevelBackslash = true;
+        }
+      }
+      i += cmd ? cmd.length - 1 : 1;
+      continue;
+    }
+
+    if (ch === "(") parenDepth += 1;
+    else if (ch === ")" && parenDepth > 0) parenDepth -= 1;
+    else if (ch === "[") bracketDepth += 1;
+    else if (ch === "]" && bracketDepth > 0) bracketDepth -= 1;
+    else if (ch === "{") braceDepth += 1;
+    else if (ch === "}" && braceDepth > 0) braceDepth -= 1;
+    else if (parenDepth === 0 && bracketDepth === 0 && braceDepth === 0) {
+      if (ch === "+" || ch === "=" || ch === "<" || ch === ">" || ch === "," || ch === ";" || ch === "/") {
+        return true;
+      }
+      if (ch === "-" && (position === "den" || i > 0)) {
+        return true;
+      }
+      if (/\s/.test(ch)) {
+        return true;
+      }
+    }
+  }
+
+  return sawTopLevelBackslash;
+}
+
+function flattenTallTexForBreadcrumb(tex: string, depth = 0): string {
+  if (!tex || depth > 8) return tex;
+
+  // 1. Flatten multi-row matrices/cases/aligned blocks into compact single-line notation.
+  let s = tex.replace(
+    /\\begin\s*\{((?:[pbBvV]|small)?matrix|cases|aligned|array)\}(?:\{[^}]*\})?([\s\S]*?)\\end\s*\{\1\}/g,
+    (_m, env: string, body: string) => {
+      const rows = body
+        .split(/\\\\(?:\s*\[[^\]]*\])?/)
+        .map((row) =>
+          row
+            .split(/(?<!\\)&/)
+            .map((cell) => flattenTallTexForBreadcrumb(cell.trim(), depth + 1))
+            .filter(Boolean)
+            .join(", "),
+        )
+        .filter(Boolean);
+      const joined = rows.join("; ");
+      if (env === "pmatrix") return `(${joined})`;
+      if (env === "vmatrix") return `|${joined}|`;
+      if (env === "Vmatrix") return `\\|${joined}\\|`;
+      if (env === "cases") return `\\{${joined}\\}`;
+      return `[${joined}]`;
+    },
+  );
+
+  // 2. Remove display-forcing / auto-scaling height macros that cause vertical clipping.
+  // Note: TeX control words end before any non-letter (`(?![A-Za-z])`), NOT `\b`,
+  // because `\limits_{x\to 0}` is immediately followed by `_` (a JS `\w` char).
+  s = s
+    .replace(/\\(?:displaystyle|textstyle|scriptstyle|scriptscriptstyle)(?![A-Za-z])\s*/g, "")
+    .replace(/\\limits(?![A-Za-z])/g, "\\nolimits")
+    .replace(/\\(?:left|right|middle)\s*\./g, "")
+    .replace(
+      /\\(?:left|right|middle|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|biggl|biggr|Biggl|Biggr)(?![A-Za-z])\s*(?=[()[\]|/\\])/g,
+      "",
+    )
+    .replace(/\\over(?![A-Za-z])/g, "/");
+
+  // 3. Flatten stacked fractions (\dfrac, \frac, \tfrac, \cfrac), binomials, and overset/underset.
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    if (s[i] !== "\\") {
+      out += s[i];
+      i += 1;
+      continue;
+    }
+
+    const macroMatch = /^\\([A-Za-z]+)/.exec(s.slice(i));
+    if (!macroMatch) {
+      out += s.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+
+    const macro = macroMatch[1];
+    let cursor = i + macroMatch[0].length;
+
+    if (macro === "frac" || macro === "dfrac" || macro === "tfrac" || macro === "cfrac") {
+      if (macro === "cfrac") {
+        const optMatch = /^\s*\[[^\]]*\]/.exec(s.slice(cursor));
+        if (optMatch) cursor += optMatch[0].length;
+      }
+      const numGroup = readTexGroup(s, cursor);
+      const denGroup = numGroup ? readTexGroup(s, numGroup.nextIdx) : null;
+      if (numGroup && denGroup) {
+        const flatNum = flattenTallTexForBreadcrumb(numGroup.content, depth + 1).trim();
+        const flatDen = flattenTallTexForBreadcrumb(denGroup.content, depth + 1).trim();
+        const wrappedNum = needsFractionParens(flatNum, "num") ? `(${flatNum})` : flatNum;
+        const wrappedDen = needsFractionParens(flatDen, "den") ? `(${flatDen})` : flatDen;
+        const replacement = `${wrappedNum}/${wrappedDen}`;
+        const needsLeadingSpace =
+          (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(replacement)) ||
+          (/\d$/.test(out) && /^\d/.test(replacement));
+        const nextChar = s[denGroup.nextIdx] ?? "";
+        const needsTrailingSpace =
+          /\\[A-Za-z]+$/.test(replacement) && /^[A-Za-z]/.test(nextChar);
+        out += `${needsLeadingSpace ? " " : ""}${replacement}${needsTrailingSpace ? " " : ""}`;
+        i = denGroup.nextIdx;
+        continue;
+      }
+    } else if (macro === "binom" || macro === "dbinom" || macro === "tbinom") {
+      const nGroup = readTexGroup(s, cursor);
+      const kGroup = nGroup ? readTexGroup(s, nGroup.nextIdx) : null;
+      if (nGroup && kGroup) {
+        const flatN = flattenTallTexForBreadcrumb(nGroup.content, depth + 1).trim();
+        const flatK = flattenTallTexForBreadcrumb(kGroup.content, depth + 1).trim();
+        out += `\\mathrm{C}(${flatN},${flatK})`;
+        i = kGroup.nextIdx;
+        continue;
+      }
+    } else if (macro === "overset" || macro === "stackrel" || macro === "underset") {
+      const annGroup = readTexGroup(s, cursor);
+      const baseGroup = annGroup ? readTexGroup(s, annGroup.nextIdx) : null;
+      if (annGroup && baseGroup) {
+        const flatAnn = flattenTallTexForBreadcrumb(annGroup.content, depth + 1).trim();
+        const flatBase = flattenTallTexForBreadcrumb(baseGroup.content, depth + 1).trim();
+        const op = macro === "underset" ? "_" : "^";
+        out += `{${flatBase}}${op}{${flatAnn}}`;
+        i = baseGroup.nextIdx;
+        continue;
+      }
+    }
+
+    out += macroMatch[0];
+    i = cursor;
+  }
+
+  return out.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Format an ancestor question for compact single-line breadcrumb pills so tall TeX
+ * constructs (`\dfrac`, `\frac`, `\tfrac`, `\displaystyle`, matrices, etc.) render as
+ * crisp inline KaTeX without vertical clipping inside truncated breadcrumb buttons.
+ */
+export function formatBreadcrumbMathPreview(raw: string): string {
+  const singleLine = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!singleLine) return "";
+
+  const codeSlots: string[] = [];
+  const masked = singleLine.replace(/`[^`\n]+`/g, (match) => {
+    const idx = codeSlots.push(match) - 1;
+    return `\uE020BC_${idx}\uE021`;
+  });
+
+  const normalized = normalizeConceptCapsuleMath(masked);
+  let out = "";
+  let i = 0;
+
+  while (i < normalized.length) {
+    if (normalized[i] !== "$" || hasOddPrecedingBackslashes(normalized, i)) {
+      out += normalized[i];
+      i += 1;
+      continue;
+    }
+    if (isCurrencyDollar(normalized, i)) {
+      out += "$";
+      i += 1;
+      continue;
+    }
+
+    let close = -1;
+    for (let j = i + 1; j < normalized.length; j += 1) {
+      if (normalized[j] === "\\" && j + 1 < normalized.length) {
+        j += 1;
+        continue;
+      }
+      if (normalized[j] === "$") {
+        close = j;
+        break;
+      }
+    }
+    if (close === -1) {
+      out += normalized.slice(i + 1);
+      break;
+    }
+
+    const inner = normalized.slice(i + 1, close);
+    const compact = flattenTallTexForBreadcrumb(inner);
+    if (compact) {
+      out += `$${compact}$`;
+    }
+    i = close + 1;
+  }
+
+  return codeSlots.length > 0
+    ? out.replace(/\uE020BC_(\d+)\uE021/g, (_m, idx) => codeSlots[Number(idx)] ?? "")
+    : out;
 }
 
 /**

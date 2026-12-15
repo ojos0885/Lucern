@@ -33,6 +33,7 @@ import type {
 } from "@/lib/reading-fast-ask";
 import type { DrillActionKind, DrillTreeNode } from "../model/types";
 import {
+  formatBreadcrumbMathPreview,
   normalizeConceptCapsuleMath,
   sanitizeStreamingMathDisplay,
 } from "../model/math-stream-guard";
@@ -206,34 +207,38 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
             className="flex flex-wrap items-center gap-1 text-xs text-[var(--muted-foreground)]"
           >
             {mode === "tree" ? (
-              ancestors.map((anc, idx) => (
-                <span key={anc.node_id} className="inline-flex min-w-0 items-center gap-1">
-                  {idx > 0 && <ChevronRight size={10} aria-hidden="true" className="shrink-0" />}
-                  <button
-                    type="button"
-                    data-testid={`drill-breadcrumb-jump-${anc.node_id}`}
-                    onClick={() => onFocusNode(anc.node_id)}
-                    className="inline-flex max-w-[140px] items-center gap-1 truncate rounded px-1 py-0.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-                  >
-                    <CornerUpLeft size={10} aria-hidden="true" className="shrink-0" />
-                    <span className="truncate">
-                      <InlineMathText text={normalizeConceptCapsuleMath(anc.question)} />
-                    </span>
-                  </button>
-                </span>
-              ))
+              ancestors.map((anc, idx) => {
+                const preview = formatBreadcrumbMathPreview(anc.question);
+                return (
+                  <span key={anc.node_id} className="inline-flex min-w-0 items-center gap-1">
+                    {idx > 0 && <ChevronRight size={10} aria-hidden="true" className="shrink-0" />}
+                    <button
+                      type="button"
+                      data-testid={`drill-breadcrumb-jump-${anc.node_id}`}
+                      onClick={() => onFocusNode(anc.node_id)}
+                      className="inline-flex min-w-0 max-w-[140px] items-center gap-1 rounded px-1 text-xs leading-5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                    >
+                      <CornerUpLeft size={10} aria-hidden="true" className="shrink-0" />
+                      <span className="min-w-0 truncate py-0.5 leading-5">
+                        <InlineMathText inlineDisplayMath text={preview} />
+                      </span>
+                    </button>
+                  </span>
+                );
+              })
             ) : parentNode ? (
               <button
                 type="button"
                 data-testid={`drill-timeline-parent-${node.node_id}`}
                 onClick={() => onFocusNode(parentNode.node_id)}
-                className="inline-flex max-w-full items-center gap-1 truncate rounded bg-[var(--secondary)] px-1.5 py-0.5 text-xs text-[var(--foreground-secondary)] transition-colors hover:text-[var(--primary)]"
+                className="inline-flex min-w-0 max-w-full items-center gap-1 rounded bg-[var(--secondary)] px-1.5 text-xs leading-5 text-[var(--foreground-secondary)] transition-colors hover:text-[var(--primary)]"
               >
                 <CornerUpLeft size={10} aria-hidden="true" className="shrink-0" />
-                <span className="truncate">
+                <span className="min-w-0 truncate py-0.5 leading-5">
                   <InlineMathText
+                    inlineDisplayMath
                     text={t("v130DrillTree.replyToParent", {
-                      parent: safeMathSlice(normalizeConceptCapsuleMath(parentNode.question), 40),
+                      parent: safeMathSlice(formatBreadcrumbMathPreview(parentNode.question), 40),
                     })}
                   />
                 </span>
@@ -339,7 +344,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
           {node.anchor_quote && (
             <div
               data-testid={`drill-anchor-quote-${node.node_id}`}
-              className="line-clamp-2 rounded-md border-l-2 border-[var(--dt-bridge-ochre)] bg-[var(--dt-bridge-ochre-wash)] px-2 py-1 text-xs text-[var(--foreground-secondary)]"
+              className="line-clamp-2 rounded-md border-l-2 border-[var(--dt-bridge-ochre)] bg-[var(--dt-bridge-ochre-wash)] px-2 py-1.5 text-xs leading-6 text-[var(--foreground-secondary)]"
             >
               “<InlineMathText text={normalizeConceptCapsuleMath(node.anchor_quote)} />”
             </div>

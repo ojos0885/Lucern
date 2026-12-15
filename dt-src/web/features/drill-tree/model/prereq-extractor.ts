@@ -152,13 +152,24 @@ export function resolveNodePrereqConcepts(opts: {
     return false;
   };
 
-  const tryPush = (label: string, explicit?: PrereqConcept, allowSelf = false) => {
+  const tryPush = (
+    label: string,
+    explicit?: PrereqConcept,
+    allowSelf = false,
+    fromProse = false,
+  ) => {
     if (out.length >= cap) return;
     const clean = normalizeConceptCapsuleMath(label);
     if (!clean || clean.length < 2 || clean.length > 64) return;
     if (GENERIC_STOPWORDS.has(clean.toLowerCase())) return;
     if (!/[A-Za-z\u4e00-\u9fff]/.test(clean)) return;
     if (/[。！？!?]/.test(clean)) return;
+    if (fromProse) {
+      const plainNoMath = clean.replace(/\$[^$]*\$/g, "").trim();
+      if (/[，,、；;：:]/.test(plainNoMath)) return;
+      const cjkCount = (plainNoMath.match(/[\u4e00-\u9fff]/g) ?? []).length;
+      if (cjkCount > 12 || plainNoMath.length > 28) return;
+    }
     const key = compareKey(clean);
     if (!key || seen.has(key)) return;
     if (!explicit && !allowSelf && isSelfTopic(key)) return;
@@ -189,10 +200,10 @@ export function resolveNodePrereqConcepts(opts: {
 
   if (out.length < MIN_PILLS && opts.answerMarkdown) {
     for (const m of opts.answerMarkdown.matchAll(/\*\*([^*\n]{2,36})\*\*/g)) {
-      tryPush(m[1]);
+      tryPush(m[1], undefined, false, true);
     }
     for (const m of opts.answerMarkdown.matchAll(/[「《]([^」》\n]{2,26})[」》]/g)) {
-      tryPush(m[1]);
+      tryPush(m[1], undefined, false, true);
     }
   }
 

@@ -1,5 +1,6 @@
 import type { FastAskTurn } from "@/lib/reading-fast-ask";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
+import { safeMathSlice } from "@/shared/ui/InlineMathText";
 import type {
   DrillActionKind,
   DrillFormulaStepDetail,
@@ -244,9 +245,37 @@ function sanitizeNoAbsolutePaths(text: string): string {
     );
 }
 
+function latexToReadableWikilink(raw: string): string {
+  let s = sanitizeNoAbsolutePaths(raw).replace(/\$/g, "");
+  for (let i = 0; i < 3; i += 1) {
+    const nxt = s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "($1)÷($2)");
+    if (nxt === s) break;
+    s = nxt;
+  }
+  s = s
+    .replace(/\\(?:rightarrow|to)\b/g, "→")
+    .replace(/\\(?:leq|le)\b/g, "≤")
+    .replace(/\\(?:geq|ge)\b/g, "≥")
+    .replace(/\\neq\b/g, "≠")
+    .replace(/\\approx\b/g, "≈")
+    .replace(/\\infty\b/g, "∞")
+    .replace(/\\cdot\b/g, "·")
+    .replace(/\\times\b/g, "×")
+    .replace(/\\pm\b/g, "±")
+    .replace(/\\xi\b/g, "ξ")
+    .replace(/\\lambda\b/g, "λ")
+    .replace(/\\sigma\b/g, "σ")
+    .replace(/\\lim\b/g, "lim")
+    .replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, "$1")
+    .replace(/\\([A-Za-z]+)/g, " $1 ")
+    .replace(/_\{([^{}]+)\}/g, "($1) ")
+    .replace(/[\\{}]/g, " ");
+  return s;
+}
+
 function toWikilinkName(raw: string): string {
   let clean = sanitizeNoAbsolutePaths(raw).replace(/\$[^$]*\$/g, "").trim();
-  if (!clean) clean = raw.replace(/[$\\{}]/g, "").trim();
+  if (!clean) clean = latexToReadableWikilink(raw);
   return clean
     .replace(/[[\]|#^:/\\<>"?*]+/g, " ")
     .replace(/\s+/g, " ")
@@ -310,7 +339,7 @@ export function buildClientFallbackMarkdown(opts: {
 
   const primary = roots[0];
   const safePrimaryTitle = primary
-    ? sanitizeStreamingMathDisplay(primary.question.slice(0, 48), false).displayText
+    ? sanitizeStreamingMathDisplay(safeMathSlice(primary.question, 48), false).displayText
     : "";
   const resolvedTitle = sanitizeNoAbsolutePaths(
     opts.title?.trim() ||
@@ -380,9 +409,22 @@ export function buildClientFallbackMarkdown(opts: {
           lines.push("", para);
         } else {
           const paraLines = para.split(/\r?\n/);
-          lines.push(`${childIndent}- ${paraLines[0]}`);
-          for (const cont of paraLines.slice(1)) {
-            lines.push(`${childIndent}  ${cont}`);
+          const firstBullet = /^[-*]\s+(.*)$/.exec(paraLines[0]);
+          if (firstBullet) {
+            lines.push(`${childIndent}- ${firstBullet[1]}`);
+            for (const cont of paraLines.slice(1)) {
+              const subBullet = /^[-*]\s+(.*)$/.exec(cont);
+              if (subBullet) {
+                lines.push(`${childIndent}- ${subBullet[1]}`);
+              } else {
+                lines.push(`${childIndent}  ${cont}`);
+              }
+            }
+          } else {
+            lines.push(`${childIndent}- ${paraLines[0]}`);
+            for (const cont of paraLines.slice(1)) {
+              lines.push(`${childIndent}  ${cont}`);
+            }
           }
         }
       }

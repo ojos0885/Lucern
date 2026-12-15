@@ -870,3 +870,246 @@ def test_advisory_note_preservation_prereq_no_self_loop_and_hardened_export(tmp_
     assert "kek.json" not in exported.markdown
     assert "      - 子要点 1" in exported.markdown
     assert "      - 子要点 2" in exported.markdown
+
+
+def test_drill_generation_budget_and_prose_clause_prereq_hygiene(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Hybrid fast thinking-toggle models disable hidden thinking for low-TTFT drills;
+    mandatory reasoning models keep >= medium headroom; prose-extracted clauses are rejected."""
+    from types import SimpleNamespace
+
+    # 1. Hybrid flash model with default effort -> native thinking-off ("none", never "low")
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            model="deepseek-ai/DeepSeek-V4.1-Flash",
+            provider_name="openai",
+            binding="openai",
+            effective_url="https://api.example.invalid/v1",
+            base_url="https://api.example.invalid/v1",
+            reasoning_effort=None,
+        ),
+    )
+    max_tok, timeout_s, effort, is_r = drill_svc._resolve_drill_generation_budget()
+    assert effort == "none"
+    assert max_tok == drill_svc._DRILL_STREAM_MAX_TOKENS
+    assert timeout_s == drill_svc._DRILL_STREAM_TIMEOUT_SEC
+    assert is_r is False
+
+    # 2. Explicit elevated user reasoning effort on hybrid flash is respected (>= medium)
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            model="deepseek-ai/DeepSeek-V4.1-Flash",
+            provider_name="openai",
+            binding="openai",
+            effective_url="https://api.example.invalid/v1",
+            base_url="https://api.example.invalid/v1",
+            reasoning_effort="high",
+        ),
+    )
+    max_tok_h, timeout_h, effort_h, is_r_h = drill_svc._resolve_drill_generation_budget()
+    assert is_r_h is True
+    assert max_tok_h >= drill_svc._DRILL_REASONING_MAX_TOKENS
+    assert timeout_h >= drill_svc._DRILL_REASONING_TIMEOUT_SEC
+    assert effort_h is None  # preserves user's configured "high"
+
+    # 3. Mandatory reasoning model (Gemini 4 / DeepSeek-R1) retains >= medium floor and headroom
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            model="gemini-4-flash",
+            provider_name="gemini",
+            binding="gemini",
+            effective_url=None,
+            base_url=None,
+            reasoning_effort="low",
+        ),
+    )
+    max_tok_g, timeout_g, effort_g, is_r_g = drill_svc._resolve_drill_generation_budget()
+    assert is_r_g is True
+    assert effort_g == "medium"
+    assert max_tok_g >= drill_svc._DRILL_REASONING_MAX_TOKENS
+    assert timeout_g >= drill_svc._DRILL_REASONING_TIMEOUT_SEC
+
+    # 4. Quoted prose clauses with punctuation/excess length must NOT leak into prereq pills
+    pills = drill_svc.extract_prereq_concepts(
+        question="为什么在尖点处费马引理失效？",
+        answer_markdown=(
+            "它靠「两侧差商符号相反、极限必须同时等于同一个数」逼出 $f'(c)=0$，"
+            "并且涉及**单侧导数**与「左右极限」。"
+        ),
+        language="zh",
+    )
+    labels = [p.label for p in pills]
+    assert all("两侧差商符号相反" not in lbl for lbl in labels)
+    assert "单侧导数" in labels or "左右极限" in labels
+
+
+@pytest.mark.asyncio
+async def test_disconnect_generator_exit_math_currency_l0_guard_and_clean_bullets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Regression: aclose() GeneratorExit persists partial answer + prereqs (never stuck streaming),
+    $30 mph$/$1, 2$ stay balanced math while $10 to $20 stays currency, L0 /btw/stream router wraps
+    deltas with MathSafeStreamBuffer while drill-tree uses hybrid-flash thinking-off, and
+    bullet-started child answers never emit '- - '."""
+    from types import SimpleNamespace
+    from deeptutor.services.session import btw_service
+
+    db = tmp_path / "r2_regressions.sqlite3"
+
+    # 1. GeneratorExit via gen.aclose() (exact btw.py disconnect path) with partial answer
+    async def slow_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        yield "罗尔定理要求函数在 $[a,b]$ 上连续，"
+        await asyncio.sleep(5)
+        yield "后续未到达内容。"
+
+    monkeypatch.setattr(drill_svc, "stream", slow_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    gen = drill_svc.stream_drill_node(
+        session_id="sess-close",
+        workspace_id="ws-close",
+        question="为什么需要闭区间连续？",
+        db_path=db,
+    )
+    meta_evt = await gen.__anext__()
+    delta_evt = await gen.__anext__()
+    node_id = meta_evt["data"]["node_id"]
+    assert "罗尔定理" in delta_evt["data"]["text"]
+    await gen.aclose()
+
+    persisted = drill_svc.get_drill_node(node_id, db_path=db)
+    assert persisted is not None
+    assert persisted.status == "ok"
+    assert "罗尔定理" in persisted.answer_markdown
+    assert len(persisted.prereq_concepts) >= 2
+
+    # 1b. GeneratorExit before any delta marks node as error (never stuck streaming)
+    async def hang_before_delta(prompt: str, system_prompt: str = "", **kwargs: Any):
+        if False:
+            yield ""
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(drill_svc, "stream", hang_before_delta)
+    gen_empty = drill_svc.stream_drill_node(
+        session_id="sess-close",
+        workspace_id="ws-close",
+        question="未吐字前取消",
+        allow_duplicate=True,
+        db_path=db,
+    )
+    meta_empty = await gen_empty.__anext__()
+    empty_id = meta_empty["data"]["node_id"]
+    task_next = asyncio.create_task(gen_empty.__anext__())
+    await asyncio.sleep(0.02)
+    task_next.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task_next
+    await gen_empty.aclose()
+    persisted_empty = drill_svc.get_drill_node(empty_id, db_path=db)
+    assert persisted_empty is not None
+    assert persisted_empty.status == "error"
+
+    # 2. Numeric-started math ($30 mph$, $1, 2$) vs genuine currency ($10 to $20)
+    for math_sample in ("平均速度是 $30 mph$。", "区间端点为 $1, 2$ 两点。"):
+        assert drill_svc.count_unclosed_math_delimiters(math_sample) == 0
+        assert drill_svc.balance_math_delimiters(math_sample) == math_sample
+        buf = drill_svc.MathSafeStreamBuffer()
+        streamed = "".join(buf.feed(ch) for ch in math_sample) + buf.flush()
+        assert streamed == math_sample
+        assert drill_svc.count_unclosed_math_delimiters(streamed) == 0
+
+    for currency_sample in ("花费 $10 到 $20 元。", "Price is $10 to $20 today."):
+        assert drill_svc.count_unclosed_math_delimiters(currency_sample) == 0
+        assert drill_svc.balance_math_delimiters(currency_sample) == currency_sample
+        buf = drill_svc.MathSafeStreamBuffer()
+        streamed = "".join(buf.feed(ch) for ch in currency_sample) + buf.flush()
+        assert streamed == currency_sample
+
+    # 3. L0 /btw/stream router wraps SSE deltas with MathSafeStreamBuffer (0 bare '$' mid-stream)
+    #    AND drill-tree stream_drill_node uses hybrid-flash thinking-off ("none") + 0 bare '$' mid-stream.
+    async def fake_l0_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        for ch in ("斜率 $f'(", "c)=0$ 成立。", "\n[[PREREQ]] 罗尔定理 | 导数"):
+            yield ch
+
+    monkeypatch.setattr(btw_service, "stream", fake_l0_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+    app_l0 = FastAPI()
+    app_l0.include_router(btw_router, prefix="/api/chat")
+    client_l0 = TestClient(app_l0)
+    resp_l0 = client_l0.post(
+        "/api/chat/btw/stream",
+        json={"question": "解释中值定理", "language": "zh"},
+    )
+    assert resp_l0.status_code == 200
+    l0_events = _parse_sse(resp_l0.text)
+    l0_deltas = [data["text"] for name, data in l0_events if name == "delta"]
+    assert l0_deltas
+    for d in l0_deltas:
+        assert drill_svc.count_unclosed_math_delimiters(d) == 0, f"Bare $ leaked in /btw/stream delta: {d!r}"
+    assert "$f'(c)=0$" in "".join(l0_deltas)
+    l0_done = [data for name, data in l0_events if name == "done"][-1]
+    assert drill_svc.count_unclosed_math_delimiters(l0_done["answer"]) == 0
+
+    seen_drill_kwargs: dict[str, Any] = {}
+
+    async def fake_hybrid_drill_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        seen_drill_kwargs.update(kwargs)
+        for ch in ("切线 $f'(", "\\xi)=0$ 成立。", "\n[[PREREQ]] 罗尔定理 | 导数"):
+            yield ch
+
+    monkeypatch.setattr(drill_svc, "stream", fake_hybrid_drill_stream)
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            model="deepseek-ai/DeepSeek-V4.1-Flash",
+            provider_name="openai",
+            binding="openai",
+            effective_url="https://api.example.invalid/v1",
+            base_url="https://api.example.invalid/v1",
+            reasoning_effort=None,
+        ),
+    )
+    drill_deltas: list[str] = []
+    async for ev in drill_svc.stream_drill_node(
+        session_id="sess-hybrid",
+        workspace_id="ws-hybrid",
+        question="解释中值定理",
+        language="zh",
+        db_path=db,
+    ):
+        if ev["event"] == "delta":
+            drill_deltas.append(ev["data"]["text"])
+            assert drill_svc.count_unclosed_math_delimiters(ev["data"]["text"]) == 0
+    assert seen_drill_kwargs.get("reasoning_effort") == "none"
+    assert "$f'(\\xi)=0$" in "".join(drill_deltas)
+
+    # 4. Bullet-started child answer exports cleanly without double '- - '
+    r0, _ = drill_svc.create_drill_node(
+        session_id="sess-bullet",
+        question="Root",
+        answer_markdown="Root answer",
+        action_kind="root",
+        db_path=db,
+    )
+    drill_svc.create_drill_node(
+        session_id="sess-bullet",
+        parent_id=r0.node_id,
+        question="Child",
+        answer_markdown="- 要点一\n- 要点二",
+        db_path=db,
+    )
+    exp = drill_svc.export_drill_tree_markdown(session_id="sess-bullet", db_path=db)
+    assert "- - " not in exp.markdown
+    assert "    - 要点一" in exp.markdown
+    assert "    - 要点二" in exp.markdown
+
+    # 5. Pure-LaTeX prereq labels convert to readable wikilinks (no garbled 'lim_xto' / 'fracf')
+    lim_wiki = drill_svc._to_wikilink_title(r"$\lim_{x\to c}f(x)=L$")
+    assert "xto" not in lim_wiki and "lim" in lim_wiki and "→" in lim_wiki
+    frac_wiki = drill_svc._to_wikilink_title(r"$\frac{f(b)-f(a)}{b-a}$")
+    assert "frac" not in frac_wiki and "÷" in frac_wiki

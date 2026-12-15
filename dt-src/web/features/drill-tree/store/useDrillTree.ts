@@ -232,6 +232,8 @@ export function useDrillTree(options: UseDrillTreeOptions) {
   }>({ kind: "idle" });
 
   const syncedTurnIdsRef = useRef<Set<string>>(new Set());
+  const syncPromiseByTurnRef = useRef<Map<string, Promise<void>>>(new Map());
+  const inFlightNaturalKeysRef = useRef<Map<string, string>>(new Map());
   const abortByNodeRef = useRef<Map<string, AbortController>>(new Map());
   const activeSessionRef = useRef<{ sessionId: string; workspaceId: string }>({
     sessionId: scope.sessionId,
@@ -276,6 +278,8 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         for (const ctrl of abortByNodeRef.current.values()) ctrl.abort();
         abortByNodeRef.current.clear();
         syncedTurnIdsRef.current.clear();
+        syncPromiseByTurnRef.current.clear();
+        inFlightNaturalKeysRef.current.clear();
       }
     }
   }, [drillNodes, language, scope.active, scope.materialId, scope.sessionId, scope.workspaceId]);
@@ -332,9 +336,8 @@ export function useDrillTree(options: UseDrillTreeOptions) {
     if (!scope.active || !scope.sessionId) return;
     for (const turn of turns) {
       if (turn.streaming || turn.status !== "ok" || !turn.answer.trim()) continue;
-      if (syncedTurnIdsRef.current.has(turn.id)) continue;
-      syncedTurnIdsRef.current.add(turn.id);
-      void upsertDrillNode({
+      if (syncedTurnIdsRef.current.has(turn.id) || syncPromiseByTurnRef.current.has(turn.id)) continue;
+      const syncPromise = upsertDrillNode({
         sessionId: scope.sessionId,
         workspaceId: scope.workspaceId,
         materialId: turn.anchor?.materialId || scope.materialId,
@@ -350,9 +353,19 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         source: turn.source ?? "llm",
         idempotencyKey: `fast-turn:${turn.id}`,
         language,
-      }).catch(() => {
-        syncedTurnIdsRef.current.delete(turn.id);
-      });
+      })
+        .then(() => {
+          syncedTurnIdsRef.current.add(turn.id);
+        })
+        .catch(() => {
+          syncedTurnIdsRef.current.delete(turn.id);
+        })
+        .finally(() => {
+          if (syncPromiseByTurnRef.current.get(turn.id) === syncPromise) {
+            syncPromiseByTurnRef.current.delete(turn.id);
+          }
+        });
+      syncPromiseByTurnRef.current.set(turn.id, syncPromise);
     }
   }, [language, scope.active, scope.materialId, scope.sessionId, scope.workspaceId, turns]);
 
@@ -506,10 +519,27 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         ? allNodesRef.current.find((n) => n.node_id === input.parentId) ?? null
         : null;
 
+      const trimmedAnchor = (input.anchorQuote ?? "").trim();
+      const naturalKey = !input.allowDuplicate
+        ? `${effectiveSessionId}::${parentNode ? parentNode.node_id : ""}::${input.actionKind}::${cleanQuestion}::${trimmedAnchor}`
+        : null;
+      if (naturalKey) {
+        const existingInFlightId = inFlightNaturalKeysRef.current.get(naturalKey);
+        if (existingInFlightId) {
+          focusNode(existingInFlightId);
+          return;
+        }
+      }
+
       // Ensure backing FastAskTurn parent exists in SQLite before streaming its child
-      if (parentNode && parentNode.backing_turn && !syncedTurnIdsRef.current.has(parentNode.node_id)) {
-        try {
-          await upsertDrillNode({
+      // (awaiting any in-flight background sync from the mirror effect so we never race with 404).
+      if (parentNode && parentNode.backing_turn) {
+        const inFlightSync = syncPromiseByTurnRef.current.get(parentNode.node_id);
+        if (inFlightSync) {
+          await inFlightSync;
+        }
+        if (!syncedTurnIdsRef.current.has(parentNode.node_id)) {
+          const syncPromise = upsertDrillNode({
             sessionId: effectiveSessionId,
             workspaceId: effectiveWorkspaceId,
             materialId: parentNode.material_id || effectiveMaterialId,
@@ -525,10 +555,29 @@ export function useDrillTree(options: UseDrillTreeOptions) {
             source: parentNode.source,
             idempotencyKey: `fast-turn:${parentNode.node_id}`,
             language,
-          });
-          syncedTurnIdsRef.current.add(parentNode.node_id);
-        } catch {
-          // Proceed cleanly; stream call will report accurate error if backend is unavailable.
+          })
+            .then(() => {
+              syncedTurnIdsRef.current.add(parentNode.node_id);
+            })
+            .catch(() => {
+              // Proceed cleanly; stream call will report accurate error if backend is unavailable.
+            })
+            .finally(() => {
+              if (syncPromiseByTurnRef.current.get(parentNode.node_id) === syncPromise) {
+                syncPromiseByTurnRef.current.delete(parentNode.node_id);
+              }
+            });
+          syncPromiseByTurnRef.current.set(parentNode.node_id, syncPromise);
+          await syncPromise;
+        }
+      }
+
+      // Re-check in-flight dedupe after awaiting root sync (covers double-clicks during initial sync)
+      if (naturalKey) {
+        const existingInFlightId = inFlightNaturalKeysRef.current.get(naturalKey);
+        if (existingInFlightId) {
+          focusNode(existingInFlightId);
+          return;
         }
       }
 
@@ -536,6 +585,9 @@ export function useDrillTree(options: UseDrillTreeOptions) {
       const tempId = `dn_tmp_${Date.now().toString(36)}_${seq}`;
       const depth = parentNode ? parentNode.depth + 1 : 0;
       const nowIso = new Date().toISOString();
+      if (naturalKey) {
+        inFlightNaturalKeysRef.current.set(naturalKey, tempId);
+      }
 
       const optimistic: DrillTreeNode = {
         node_id: tempId,
@@ -543,7 +595,7 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         session_id: effectiveSessionId,
         workspace_id: effectiveWorkspaceId,
         material_id: parentNode?.material_id || effectiveMaterialId,
-        anchor_quote: (input.anchorQuote ?? "").trim(),
+        anchor_quote: trimmedAnchor,
         page_number: input.pageNumber ?? parentNode?.page_number ?? null,
         question: cleanQuestion,
         answer_markdown: "",
@@ -577,6 +629,7 @@ export function useDrillTree(options: UseDrillTreeOptions) {
       abortByNodeRef.current.set(tempId, controller);
       let currentId = tempId;
       let skipReplayDeltas = false;
+      let coalescedToExistingStream = false;
 
       const patchNode = (
         targetId: string,
@@ -619,8 +672,36 @@ export function useDrillTree(options: UseDrillTreeOptions) {
               const serverId = meta.node_id || currentId;
               const oldId = currentId;
               if (serverId !== oldId) {
+                const existingOwner = abortByNodeRef.current.get(serverId);
+                if (meta.reused && existingOwner && existingOwner !== controller) {
+                  // Another live local stream already owns serverId: drop this redundant card
+                  // without overwriting the active AbortController or doubling live deltas.
+                  coalescedToExistingStream = true;
+                  skipReplayDeltas = true;
+                  if (abortByNodeRef.current.get(oldId) === controller) {
+                    abortByNodeRef.current.delete(oldId);
+                  }
+                  setScopedState((prev) => {
+                    const matchesActive =
+                      prev.sessionId === scopedSessionKey ||
+                      isProvisionalRebind(scopedSessionKey, effectiveWorkspaceId, prev.sessionId, prev.workspaceId);
+                    if (!matchesActive) return prev;
+                    return {
+                      ...prev,
+                      nodes: prev.nodes.filter((n) => n.node_id !== oldId),
+                      focusedNodeId: prev.focusedNodeId === oldId ? serverId : prev.focusedNodeId,
+                    };
+                  });
+                  controller.abort();
+                  return;
+                }
                 currentId = serverId;
-                abortByNodeRef.current.delete(oldId);
+                if (naturalKey && inFlightNaturalKeysRef.current.get(naturalKey) === oldId) {
+                  inFlightNaturalKeysRef.current.set(naturalKey, serverId);
+                }
+                if (abortByNodeRef.current.get(oldId) === controller) {
+                  abortByNodeRef.current.delete(oldId);
+                }
                 abortByNodeRef.current.set(serverId, controller);
               }
               const existingComplete =
@@ -689,8 +770,10 @@ export function useDrillTree(options: UseDrillTreeOptions) {
               }));
             },
             onDone: (done) => {
-              if (controller.signal.aborted) return;
-              abortByNodeRef.current.delete(currentId);
+              if (controller.signal.aborted || coalescedToExistingStream) return;
+              if (abortByNodeRef.current.get(currentId) === controller) {
+                abortByNodeRef.current.delete(currentId);
+              }
               patchNode(
                 currentId,
                 (item) => ({
@@ -711,8 +794,10 @@ export function useDrillTree(options: UseDrillTreeOptions) {
               );
             },
             onError: (message, copyablePrompt) => {
-              if (controller.signal.aborted) return;
-              abortByNodeRef.current.delete(currentId);
+              if (controller.signal.aborted || coalescedToExistingStream) return;
+              if (abortByNodeRef.current.get(currentId) === controller) {
+                abortByNodeRef.current.delete(currentId);
+              }
               patchNode(currentId, (item) => ({
                 ...item,
                 streaming: false,
@@ -724,7 +809,12 @@ export function useDrillTree(options: UseDrillTreeOptions) {
           },
         );
       } catch (err) {
-        abortByNodeRef.current.delete(currentId);
+        if (abortByNodeRef.current.get(currentId) === controller) {
+          abortByNodeRef.current.delete(currentId);
+        }
+        if (coalescedToExistingStream) {
+          return;
+        }
         if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
           patchNode(currentId, (item) => ({
             ...item,
@@ -748,9 +838,17 @@ export function useDrillTree(options: UseDrillTreeOptions) {
           rate_limited: isRateLimited,
           error_message: friendlyMsg,
         }));
+      } finally {
+        if (naturalKey) {
+          const tracked = inFlightNaturalKeysRef.current.get(naturalKey);
+          if (tracked === tempId || tracked === currentId) {
+            inFlightNaturalKeysRef.current.delete(naturalKey);
+          }
+        }
       }
     },
     [
+      focusNode,
       genericErrorMessage,
       language,
       networkErrorMessage,
@@ -853,11 +951,6 @@ export function useDrillTree(options: UseDrillTreeOptions) {
 
   const deleteSubtree = useCallback(
     (nodeId: string) => {
-      const ctrl = abortByNodeRef.current.get(nodeId);
-      if (ctrl) {
-        ctrl.abort();
-        abortByNodeRef.current.delete(nodeId);
-      }
       const toRemove = new Set<string>([nodeId]);
       let grew = true;
       while (grew) {
@@ -867,6 +960,13 @@ export function useDrillTree(options: UseDrillTreeOptions) {
             toRemove.add(n.node_id);
             grew = true;
           }
+        }
+      }
+      for (const remId of toRemove) {
+        const ctrl = abortByNodeRef.current.get(remId);
+        if (ctrl) {
+          ctrl.abort();
+          abortByNodeRef.current.delete(remId);
         }
       }
       const sid = scope.sessionId;
@@ -891,6 +991,8 @@ export function useDrillTree(options: UseDrillTreeOptions) {
     for (const ctrl of abortByNodeRef.current.values()) ctrl.abort();
     abortByNodeRef.current.clear();
     syncedTurnIdsRef.current.clear();
+    syncPromiseByTurnRef.current.clear();
+    inFlightNaturalKeysRef.current.clear();
     setScopedState(createEmptyScopedState(scope.sessionId, scope.workspaceId));
     if (scope.active && scope.sessionId) {
       void clearDrillTreeSession({
@@ -913,7 +1015,10 @@ export function useDrillTree(options: UseDrillTreeOptions) {
 
       try {
         if (scope.active && scope.sessionId) {
-          // Ensure any completed FastAskTurn roots have been persisted before server export/save
+          // Wait for any in-flight root mirror upserts, then persist any remaining completed roots
+          if (syncPromiseByTurnRef.current.size > 0) {
+            await Promise.allSettled(Array.from(syncPromiseByTurnRef.current.values()));
+          }
           const unsyncedRoots = turns.filter(
             (t) => !t.streaming && t.status === "ok" && t.answer.trim() && !syncedTurnIdsRef.current.has(t.id),
           );

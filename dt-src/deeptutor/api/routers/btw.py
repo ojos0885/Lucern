@@ -94,6 +94,7 @@ def _format_sse_event(event_name: str, data: dict[str, Any]) -> str:
 )
 async def stream_btw(payload: BtwStreamRequest, request: Request) -> StreamingResponse:
     """True-streaming SSE endpoint for fast-intuition reading side-questions (meta/delta/done/error)."""
+    from deeptutor.services.btw_drill_tree import MathSafeStreamBuffer, balance_math_delimiters
     from deeptutor.services.session.btw_service import stream_btw_question
 
     async def event_stream() -> AsyncGenerator[str, None]:
@@ -113,13 +114,31 @@ async def stream_btw(payload: BtwStreamRequest, request: Request) -> StreamingRe
             image_mime_type=payload.image_mime_type,
             language=payload.language,
         )
+        math_guard = MathSafeStreamBuffer()
         try:
             async for item in gen:
                 if await request.is_disconnected():
                     break
                 event_name = str(item.get("event") or "delta")
-                data = item.get("data")
-                yield _format_sse_event(event_name, data if isinstance(data, dict) else {})
+                raw_data = item.get("data")
+                data = dict(raw_data) if isinstance(raw_data, dict) else {}
+                if event_name == "delta":
+                    raw_text = str(data.get("text") or "")
+                    if not raw_text:
+                        continue
+                    safe_text = math_guard.filter_visible(raw_text)
+                    if not safe_text:
+                        continue
+                    data["text"] = safe_text
+                    yield _format_sse_event("delta", data)
+                    continue
+                if event_name in ("done", "error"):
+                    tail = math_guard.flush_visible()
+                    if tail:
+                        yield _format_sse_event("delta", {"text": tail})
+                    if event_name == "done" and isinstance(data.get("answer"), str):
+                        data["answer"] = balance_math_delimiters(data["answer"])
+                yield _format_sse_event(event_name, data)
         finally:
             await gen.aclose()
 
@@ -395,7 +414,7 @@ async def stream_btw_drill_node(
     resolved_ws = _resolve_workspace_id(payload.workspace_id, request)
     # Validate parent & depth synchronously before starting SSE response so HTTP 400/404 is accurate.
     try:
-        assemble_ancestor_context(
+        ancestor_ctx = assemble_ancestor_context(
             parent_id=payload.parent_id,
             session_id=payload.session_id,
             workspace_id=resolved_ws,
@@ -420,6 +439,7 @@ async def stream_btw_drill_node(
             language=payload.language,
             idempotency_key=payload.idempotency_key,
             allow_duplicate=payload.allow_duplicate,
+            precomputed_ancestor_ctx=ancestor_ctx,
         )
         try:
             async for item in gen:
