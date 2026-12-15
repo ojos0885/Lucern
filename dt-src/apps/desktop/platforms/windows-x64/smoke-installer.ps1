@@ -136,9 +136,15 @@ try {
     if ($proxiedEq.StatusCode -ne 200 -or $proxiedEqJson.equivalent -ne $true) {
         throw "Frontend-proxied /api/lab/verify-equation failed under dead HTTP_PROXY: $($proxiedEq.Content)"
     }
-    $bundledPy = Get-ChildItem -Path (Join-Path $userRoot 'runtimes') -Recurse -Filter 'python.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $runtimeSearchRoots = @(
+        (Join-Path $install 'resources\runtime'),
+        (Join-Path $userRoot 'runtimes')
+    ) | Where-Object { Test-Path -LiteralPath $_ }
+    $bundledPy = $runtimeSearchRoots | ForEach-Object {
+        Get-ChildItem -Path $_ -Recurse -Filter 'python.exe' -ErrorAction SilentlyContinue
+    } | Select-Object -First 1
     if (-not $bundledPy) {
-        throw "Bundled python.exe not found under $(Join-Path $userRoot 'runtimes')"
+        throw "Bundled python.exe not found under $(Join-Path $install 'resources\runtime') or $(Join-Path $userRoot 'runtimes')"
     }
     $runtimeDir = Split-Path -Parent (Split-Path -Parent $bundledPy.FullName)
     $srcDir = Join-Path $runtimeDir 'core'
