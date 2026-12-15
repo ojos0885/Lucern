@@ -24,6 +24,7 @@ import "./study.css";
 
 const PracticeRoom = dynamic(() => import("./PracticeRoom"), { ssr: false });
 const ExamRoom = dynamic(() => import("./ExamRoom"), { ssr: false });
+const ExamPlaybookRoom = dynamic(() => import("./ExamPlaybookRoom"), { ssr: false });
 
 const CourseMaterials = dynamic(() => import("./CourseMaterials"), { ssr: false });
 const CourseOutline = dynamic(() => import("./CourseOutline"), { ssr: false });
@@ -44,8 +45,9 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const [dialog, setDialog] = useState<"materials" | "outline" | null>(null);
   const [dirty, setDirty] = useState(false);
   const router = useRouter();
-  const [discard, setDiscard] = useState<"reading" | "course" | null>(null);
+  const [discard, setDiscard] = useState<Mode | "course" | null>(null);
   const [mode, setMode] = useState<Mode>(startMode);
+  const returnModeRef = useRef<Mode>(startMode === "playbook" ? "playbook" : "exam");
   const [lesson, setLesson] = useState<Lesson | null>();
   const [pendingLink, setPendingLink] = useState<Lesson>();
   const [margin, setMargin] = useState<boolean | null>(null);
@@ -131,17 +133,19 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const locked = view?.strict || !!attempt;
   function openPractice(next: Target) {
     questions.stopAll();
+    returnModeRef.current = mode === "playbook" ? "playbook" : "exam";
     if(active) setView(prev => prev && ({...prev, active_attempt_id: null}));
     setTarget(next);
   }
   function returnToPapers() {
     questions.stopAll();
     setTarget(undefined);
-    setMode("exam");
+    const backMode = returnModeRef.current;
+    setMode(backMode);
     if (resume) {
       const url = new URL(window.location.href);
       url.searchParams.delete("resume");
-      url.searchParams.set("mode","exam");
+      url.searchParams.set("mode", backMode);
       window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
     }
     if(!view?.materials.length)setView(undefined);
@@ -150,8 +154,8 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const courseUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
   function changeMode(value: Mode) {
     if (value === mode) return;
-    if (dirty) return setDiscard("reading");
-    if (value === "exam") room.current?.pause();
+    if (dirty) return setDiscard(value);
+    if (value !== "reading") room.current?.pause();
     setMode(value);
   }
   const planned = mode === "reading" && !view?.materials.length && !view?.outline.held && view?.outline.lessons?.length
@@ -179,7 +183,11 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
         </Link>
         {view && !locked && <>
           <SegmentedChoice<Mode> label={t("study.purpose")} value={mode} onChange={changeMode}
-            options={[{ value: "reading", label: t("study.reading") }, { value: "exam", label: t("study.exam") }]} />
+            options={[
+              { value: "reading", label: t("study.reading") },
+              { value: "playbook", label: t("v130Playbook.modeTab") },
+              { value: "exam", label: t("study.exam") },
+            ]} />
           <div className="ml-auto flex flex-wrap items-center gap-1">
             <button type="button" className="study-action" disabled={dirty} onClick={showMaterials}>
               <Files size={16} aria-hidden />{t("study.materials")}
@@ -231,18 +239,22 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
           onLesson={setLesson} onLink={item=>{setPendingLink(item);setDialog("outline");}}
           compact={compact} marginOpen={marginOpen} openMargin={openMargin} closeMargin={closeMargin}
           onNote={addNote} onRefresh={refresh} active={mode === "reading" && !attempt} />}
+        {mode === "playbook" && !attempt && <ExamPlaybookRoom key={`playbook-${view.version}`}
+          scope={scope} view={view} progress={progress} questions={questions}
+          onStart={openPractice} onOpenExam={() => changeMode("exam")} />}
         {mode === "exam" && !attempt && <ExamRoom onStart={openPractice} key={view.version} {...{ scope, view, progress }}
-          onManage={showMaterials} onBusy={setDirty} />}
+          onManage={showMaterials} onBusy={setDirty} onOpenPlaybook={() => changeMode("playbook")} />}
         </>
       ))}
       {discard && dirty && <StudyDialog title={t("study.action.discard")} onClose={() => setDiscard(null)}
         footer={<>
           <button type="button" className="study-action" onClick={() => setDiscard(null)}>{t("study.keepReviewing")}</button>
           <button type="button" className="study-primary" onClick={() => {
+            const nextTarget = discard;
             setDiscard(null);
             setDirty(false);
-            if (discard === "course") router.push(courseUrl);
-            else setMode("reading");
+            if (nextTarget === "course") router.push(courseUrl);
+            else if (nextTarget) setMode(nextTarget);
           }}>{t("study.action.discard")}</button>
         </>}>
         <p>{t("study.policy.discard")}</p>

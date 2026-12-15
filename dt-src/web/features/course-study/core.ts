@@ -57,6 +57,7 @@ export function studyError(error: unknown, fallback = "study.failed") {
     case "lookup_interrupted": return "study.interrupted";
     case "lookup_pending": return "study.pending";
     case "source_changed": return "study.changed";
+    case "plan_instruction_unrecognized": case "plan_instruction_empty": return "v130Playbook.nlError";
     case "course_not_found": return "Course not found";
   }
   if (error.status === 403) return "study.denied";

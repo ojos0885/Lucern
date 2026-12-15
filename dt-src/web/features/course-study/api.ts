@@ -10,7 +10,7 @@ export type Citation = Schema["StudyCitation"];
 export type Lesson = Schema["StudyLesson"];
 export type Note = Schema["StudyNote"];
 export type Scope = { courseId: string; workspaceId: string };
-export type Mode = "reading" | "exam";
+export type Mode = "reading" | "playbook" | "exam";
 
 export function courseParams({ courseId, workspaceId }: Scope) {
   return { workspaceId, path: { course_id: courseId } };

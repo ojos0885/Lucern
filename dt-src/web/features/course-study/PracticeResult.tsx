@@ -3,15 +3,37 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, CheckCheck, ClipboardList } from 'lucide-react'
+import ExamVariantPreviewCard, {
+  type ExamVariantDiscipline,
+} from '@/components/learning/ExamVariantPreviewCard'
 import { InlineMathText } from '@/shared/ui/InlineMathText'
 import { SegmentedChoice } from '@/shared/ui/SegmentedChoice'
-import type { Decision, Guide } from './attempts'
+import type { Decision, Guide, Start } from './attempts'
 import type { Practice } from './useAttempt'
 
-type Props = { practice: Practice; guide: Guide; onFocus: (index: number) => void }
+type Props = {
+  practice: Practice
+  guide: Guide
+  onFocus: (index: number) => void
+  onAgain?: (mode: Start['mode'], variant: Start['variant']) => void
+}
 
-export default function PracticeResult({ practice, guide, onFocus }: Props) {
-  const { t } = useTranslation()
+function inferVariantDiscipline(method: string, prompt: string): ExamVariantDiscipline {
+  const text = `${method} ${prompt}`.toLowerCase()
+  if (/(?:电路|力学|电场|磁场|波动|光学|热力学|newton|circuit|force|wave|voltage)/.test(text)) {
+    return 'physics'
+  }
+  if (/(?:化学|离子|反应|摩尔|酸碱|mole|reagent|stoich)/.test(text)) {
+    return 'chemistry'
+  }
+  if (/(?:细胞|基因|代谢|酶|光合|cell|enzyme|dna|biology)/.test(text)) {
+    return 'biology'
+  }
+  return 'math'
+}
+
+export default function PracticeResult({ practice, guide, onFocus, onAgain }: Props) {
+  const { t, i18n } = useTranslation()
   const { view, work, send, busy, error } = practice
   const result = view.result
   const [decision, setDecision] = useState<Decision | undefined>(result?.decision ?? undefined)
@@ -53,6 +75,30 @@ export default function PracticeResult({ practice, guide, onFocus }: Props) {
         </button>
       )}
       <p className="study-meta mt-2">{result.scope}</p>
+      {(result.status === 'verified' ||
+        (result.status !== 'revise' && result.decision === 'understood')) && (
+        <ExamVariantPreviewCard
+          className="mt-4"
+          topic={guide.method}
+          discipline={inferVariantDiscipline(guide.method, view.question.prompt)}
+          language={i18n?.language}
+          defaultExpanded
+          onTryVariant={
+            onAgain
+              ? variant => {
+                  const targetVariant: Start['variant'] =
+                    variant.question_type === 'inverse_design' &&
+                    guide.variants.includes('reverse')
+                      ? 'reverse'
+                      : guide.variants.includes('sibling')
+                        ? 'sibling'
+                        : view.variant
+                  onAgain('independent', targetVariant)
+                }
+              : undefined
+          }
+        />
+      )}
       <details className="study-margin mt-2">
         <summary className="min-h-11 cursor-pointer py-3 font-medium">
           {t('study.originalWork')}

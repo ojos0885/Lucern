@@ -17,6 +17,7 @@ from .access import (
     read_unit,
     require_link,
     require_study_aids,
+    source_display_title,
 )
 from .models import (
     SaveStudyNote,
@@ -100,7 +101,12 @@ def _terms(question: str) -> list[str]:
 
 
 def _find(
-    store: StudyStore, settings: StudySettings, source: StudySelection, question: str
+    store: StudyStore,
+    settings: StudySettings,
+    source: StudySelection,
+    question: str,
+    *,
+    focus_hint: str = "",
 ) -> StudyCitation | None:
     manifest = check_excerpt(store, settings, source)
     link = require_link(settings, source)
@@ -122,8 +128,10 @@ def _find(
             raise StudyError("selection_not_found", 409)
     else:
         if source.locator:
+            page_terms = [*terms, *(_terms(focus_hint) if focus_hint else [])]
             offset = next(
-                (m.start() for term in terms if (m := re.search(re.escape(term), text, re.I))), 0
+                (m.start() for term in page_terms if (m := re.search(re.escape(term), text, re.I))),
+                0,
             )
         start = max(0, offset - 210)
         passage = text[start : start + 750]
@@ -134,7 +142,7 @@ def _find(
     return StudyCitation(
         material_id=source.material_id,
         revision=source.revision,
-        title=manifest.title or manifest.filename,
+        title=source_display_title(manifest),
         role=link.role,
         locator=locator,
         quote=quote,
@@ -176,10 +184,13 @@ def _prepare(
 def _find_all(
     store: StudyStore, settings: StudySettings, request: StudyConsultation
 ) -> list[StudyCitation]:
+    focus_hint = " ".join(
+        part for part in (request.knowledge_point or "", (request.playbook_excerpt or "")[:240]) if part
+    )
     return [
         item
         for source in request.sources
-        if (item := _find(store, settings, source, request.question))
+        if (item := _find(store, settings, source, request.question, focus_hint=focus_hint))
     ]
 
 
@@ -250,14 +261,38 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
             "the explanation in English."
         )
     )
-    payload = json.dumps(
-        {
-            "question": request.question,
-            "step": request.step,
-            "passages": [{"number": i, "text": c.quote} for i, c in enumerate(result.matches, 1)],
-        },
-        ensure_ascii=False,
+    four_step_suffix = (
+        (
+            "\n风格要求（极速破题导师）：explanation 严格使用极简「核心原理 + 四个步骤」结构输出：\n"
+            "【核心原理】一句话点破底层逻辑。\n"
+            "步骤 1：...\n步骤 2：...\n步骤 3：...\n步骤 4：...\n"
+            "每步不超过两行，直接给出考场动作与关键公式。"
+            "若输入包含 playbook_excerpt，请结合 passages 原题与 playbook_excerpt 给出该题型的四步拆解，"
+            "且 evidence 仍必须从 passages 中逐字复制支持句。"
+        )
+        if request.response_style == "four_step" and request.language == "zh"
+        else (
+            "\nStyle (rapid exam tutor): Format explanation strictly as concise Core Principle + 4 Steps:\n"
+            "Core Principle: one sentence.\n"
+            "Step 1: ...\nStep 2: ...\nStep 3: ...\nStep 4: ...\n"
+            "Keep each step crisp and exam-actionable. "
+            "When playbook_excerpt is provided, explain that playbook cue grounded in passages, "
+            "while keeping evidence[].quote copied verbatim from passages."
+        )
+        if request.response_style == "four_step"
+        else ""
     )
+    system = system + four_step_suffix
+    payload_data: dict[str, object] = {
+        "question": request.question,
+        "step": request.step,
+        "passages": [{"number": i, "text": c.quote} for i, c in enumerate(result.matches, 1)],
+    }
+    if request.playbook_excerpt:
+        payload_data["playbook_excerpt"] = request.playbook_excerpt
+    if request.knowledge_point:
+        payload_data["knowledge_point"] = request.knowledge_point
+    payload = json.dumps(payload_data, ensure_ascii=False)
     operation = None
     try:
         with operation_usage_scope(
@@ -265,7 +300,11 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
         ) as operation:
             raw = await asyncio.wait_for(
                 complete(
-                    payload, system_prompt=system, max_retries=0, max_tokens=850, temperature=0.1
+                    payload,
+                    system_prompt=system,
+                    max_retries=0,
+                    max_tokens=1100 if request.response_style == "four_step" else 850,
+                    temperature=0.1,
                 ),
                 timeout=55,
             )

@@ -413,6 +413,75 @@
         "title": "AddWorkspaceMaterialResponseWorkspaceTabsItem",
         "type": "object"
       },
+      "AdjustedChapterPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated_days": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Allocated Days",
+            "type": "number"
+          },
+          "allocated_minutes": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Allocated Minutes",
+            "type": "integer"
+          },
+          "chapter_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "chapter_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mark_share": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Mark Share",
+            "type": "number"
+          },
+          "status": {
+            "default": "normal",
+            "enum": [
+              "focus",
+              "normal",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "weight_multiplier": {
+            "default": 1.0,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Weight Multiplier",
+            "type": "number"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "label"
+        ],
+        "title": "AdjustedChapterPlan",
+        "type": "object"
+      },
       "AdminBatchDeleteRequest": {
         "description": "Usernames for an admin-initiated batch deletion.",
         "properties": {
@@ -10057,6 +10126,110 @@
         "title": "ChapterImport",
         "type": "object"
       },
+      "ChapterScoreWeight": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated_days": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Allocated Days",
+            "type": "number"
+          },
+          "allocated_minutes": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Allocated Minutes",
+            "type": "integer"
+          },
+          "chapter_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "chapter_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mark_share": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Mark Share",
+            "type": "number"
+          },
+          "mother_questions": {
+            "items": {
+              "$ref": "#/components/schemas/MotherQuestionSummary"
+            },
+            "title": "Mother Questions",
+            "type": "array"
+          },
+          "paper_occurrences": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Paper Occurrences",
+            "type": "integer"
+          },
+          "priority": {
+            "default": "medium",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "question_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Question Count",
+            "type": "integer"
+          },
+          "status": {
+            "default": "normal",
+            "enum": [
+              "focus",
+              "normal",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total_marks": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Total Marks",
+            "type": "number"
+          },
+          "weight_multiplier": {
+            "default": 1.0,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Weight Multiplier",
+            "type": "number"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "label"
+        ],
+        "title": "ChapterScoreWeight",
+        "type": "object"
+      },
       "ChatAttachmentSettingsUpdate": {
         "description": "Chat attachment policy (size caps + extraction budgets).\n\nBounds mirror the normalization clamps in\n``runtime_settings.CHAT_ATTACHMENT_*_RANGE`` so the API rejects loudly\nwhat the file layer would silently clamp.",
         "properties": {
@@ -12684,10 +12857,30 @@
       "CourseProgressUpdateReceipt": {
         "additionalProperties": false,
         "properties": {
+          "plan_adjustment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanAdjustmentState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "recall": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ReadingRecall"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recognition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecognitionDrillReceipt"
               },
               {
                 "type": "null"
@@ -13072,6 +13265,21 @@
           "plan": {
             "$ref": "#/components/schemas/CourseReviewPlan"
           },
+          "plan_adjustment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanAdjustmentState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan_adjustment_version": {
+            "default": 0,
+            "title": "Plan Adjustment Version",
+            "type": "integer"
+          },
           "read_at": {
             "anyOf": [
               {
@@ -13096,6 +13304,16 @@
           "reading_version": {
             "title": "Reading Version",
             "type": "integer"
+          },
+          "recognition_stats": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecognitionStats"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "server_time": {
             "title": "Server Time",
@@ -20746,6 +20964,72 @@
         "title": "ExamCheatsheetPayload",
         "type": "object"
       },
+      "ExamDiagnosticReport": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustment_note": {
+            "default": "",
+            "title": "Adjustment Note",
+            "type": "string"
+          },
+          "daily_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Minutes"
+          },
+          "days_budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Budget"
+          },
+          "priority_summary": {
+            "title": "Priority Summary",
+            "type": "string"
+          },
+          "scored_question_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Scored Question Count",
+            "type": "integer"
+          },
+          "top_focus_chapters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Focus Chapters",
+            "type": "array"
+          },
+          "total_scored_marks": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Total Scored Marks",
+            "type": "number"
+          },
+          "unscored_question_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Unscored Question Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "priority_summary"
+        ],
+        "title": "ExamDiagnosticReport",
+        "type": "object"
+      },
       "ExamEvidencePdfAnchor": {
         "additionalProperties": true,
         "properties": {
@@ -21360,6 +21644,46 @@
           "updated_at"
         ],
         "title": "ExamParseJobStatusResponse",
+        "type": "object"
+      },
+      "ExamPlaybook": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/PlaybookChapter"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "total_marks": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Total Marks",
+            "type": "number"
+          },
+          "triage_deck": {
+            "items": {
+              "$ref": "#/components/schemas/RecognitionDrillItem"
+            },
+            "title": "Triage Deck",
+            "type": "array"
+          }
+        },
+        "required": [
+          "course_title"
+        ],
+        "title": "ExamPlaybook",
         "type": "object"
       },
       "ExamRoiInjectRequest": {
@@ -55956,6 +56280,115 @@
         "title": "ModuleOverviewNode",
         "type": "object"
       },
+      "MotherQuestionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Frequency",
+            "type": "integer"
+          },
+          "item_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "marks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks"
+          },
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "page": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "paper_title": {
+            "title": "Paper Title",
+            "type": "string"
+          },
+          "prompt_excerpt": {
+            "default": "",
+            "title": "Prompt Excerpt",
+            "type": "string"
+          },
+          "region_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Box"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "item_id",
+          "material_id",
+          "revision",
+          "paper_title",
+          "number",
+          "page",
+          "method"
+        ],
+        "title": "MotherQuestionSummary",
+        "type": "object"
+      },
       "MoveFilePayload": {
         "properties": {
           "dest_folder": {
@@ -59653,9 +60086,26 @@
       "PaperIndex": {
         "additionalProperties": false,
         "properties": {
+          "chapter_weights": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterScoreWeight"
+            },
+            "title": "Chapter Weights",
+            "type": "array"
+          },
           "dated_count": {
             "title": "Dated Count",
             "type": "integer"
+          },
+          "diagnostic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamDiagnosticReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "held_count": {
             "title": "Held Count",
@@ -59671,6 +60121,16 @@
             },
             "title": "Papers",
             "type": "array"
+          },
+          "playbook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamPlaybook"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "ready_count": {
             "title": "Ready Count",
@@ -59907,9 +60367,30 @@
             "title": "Page",
             "type": "integer"
           },
+          "prompt_excerpt": {
+            "default": "",
+            "title": "Prompt Excerpt",
+            "type": "string"
+          },
           "ready": {
             "title": "Ready",
             "type": "boolean"
+          },
+          "region_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Box"
           },
           "result_items": {
             "items": {
@@ -61588,6 +62069,316 @@
           "tasks_per_hour_max"
         ],
         "title": "Plan",
+        "type": "object"
+      },
+      "PlanAdjustmentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "preview_only": {
+            "default": false,
+            "title": "Preview Only",
+            "type": "boolean"
+          },
+          "reset": {
+            "default": false,
+            "title": "Reset",
+            "type": "boolean"
+          }
+        },
+        "title": "PlanAdjustmentInput",
+        "type": "object"
+      },
+      "PlanAdjustmentState": {
+        "additionalProperties": false,
+        "properties": {
+          "boosted_chapters": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Boosted Chapters",
+            "type": "array"
+          },
+          "boosted_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Boosted Keywords",
+            "type": "array"
+          },
+          "chapter_plan": {
+            "items": {
+              "$ref": "#/components/schemas/AdjustedChapterPlan"
+            },
+            "title": "Chapter Plan",
+            "type": "array"
+          },
+          "daily_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Minutes"
+          },
+          "days_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Limit"
+          },
+          "instruction": {
+            "title": "Instruction",
+            "type": "string"
+          },
+          "reordered_task_sources": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptSource"
+            },
+            "title": "Reordered Task Sources",
+            "type": "array"
+          },
+          "skipped_chapters": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Skipped Chapters",
+            "type": "array"
+          },
+          "skipped_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped Keywords",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "instruction",
+          "summary",
+          "updated_at"
+        ],
+        "title": "PlanAdjustmentState",
+        "type": "object"
+      },
+      "PlaybookAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "marks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks"
+          },
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "page": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "paper_title": {
+            "title": "Paper Title",
+            "type": "string"
+          },
+          "prompt_excerpt": {
+            "default": "",
+            "title": "Prompt Excerpt",
+            "type": "string"
+          },
+          "region_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Box"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "version": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "material_id",
+          "revision",
+          "item_id",
+          "paper_title",
+          "number",
+          "page"
+        ],
+        "title": "PlaybookAnchor",
+        "type": "object"
+      },
+      "PlaybookChapter": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated_minutes": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Allocated Minutes",
+            "type": "integer"
+          },
+          "chapter_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "chapter_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Number"
+          },
+          "mark_share": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Mark Share",
+            "type": "number"
+          },
+          "priority": {
+            "default": "medium",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "question_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Question Count",
+            "type": "integer"
+          },
+          "recognition_rules": {
+            "items": {
+              "$ref": "#/components/schemas/RecognitionRule"
+            },
+            "title": "Recognition Rules",
+            "type": "array"
+          },
+          "sop_templates": {
+            "items": {
+              "$ref": "#/components/schemas/SopTemplate"
+            },
+            "title": "Sop Templates",
+            "type": "array"
+          },
+          "status": {
+            "default": "normal",
+            "enum": [
+              "focus",
+              "normal",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_marks": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Total Marks",
+            "type": "number"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "title"
+        ],
+        "title": "PlaybookChapter",
         "type": "object"
       },
       "PocketCaptureIn": {
@@ -68599,6 +69390,285 @@
           }
         },
         "title": "ReadingViewport",
+        "type": "object"
+      },
+      "RecognitionDrillItem": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/PlaybookAnchor"
+          },
+          "chapter_label": {
+            "title": "Chapter Label",
+            "type": "string"
+          },
+          "correct_first_move": {
+            "title": "Correct First Move",
+            "type": "string"
+          },
+          "correct_pattern": {
+            "title": "Correct Pattern",
+            "type": "string"
+          },
+          "cue_highlight": {
+            "title": "Cue Highlight",
+            "type": "string"
+          },
+          "drill_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Drill Id",
+            "type": "string"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "marks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/RecognitionDrillOption"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Options",
+            "type": "array"
+          },
+          "recommended_seconds": {
+            "default": 3,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Recommended Seconds",
+            "type": "integer"
+          },
+          "stem_preview": {
+            "title": "Stem Preview",
+            "type": "string"
+          },
+          "weight_score": {
+            "default": 1.0,
+            "minimum": 0.0,
+            "title": "Weight Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "drill_id",
+          "anchor",
+          "chapter_label",
+          "stem_preview",
+          "correct_pattern",
+          "correct_first_move",
+          "cue_highlight",
+          "options",
+          "explanation"
+        ],
+        "title": "RecognitionDrillItem",
+        "type": "object"
+      },
+      "RecognitionDrillOption": {
+        "additionalProperties": false,
+        "properties": {
+          "distractor_reason": {
+            "default": "",
+            "title": "Distractor Reason",
+            "type": "string"
+          },
+          "first_move": {
+            "title": "First Move",
+            "type": "string"
+          },
+          "is_correct": {
+            "default": false,
+            "title": "Is Correct",
+            "type": "boolean"
+          },
+          "option_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Option Id",
+            "type": "string"
+          },
+          "pattern_name": {
+            "title": "Pattern Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "option_id",
+          "pattern_name",
+          "first_move"
+        ],
+        "title": "RecognitionDrillOption",
+        "type": "object"
+      },
+      "RecognitionDrillReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "boolean"
+          },
+          "cue_highlight": {
+            "title": "Cue Highlight",
+            "type": "string"
+          },
+          "drill_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Drill Id",
+            "type": "string"
+          },
+          "expected_first_move": {
+            "title": "Expected First Move",
+            "type": "string"
+          },
+          "expected_pattern": {
+            "title": "Expected Pattern",
+            "type": "string"
+          },
+          "feedback_reason": {
+            "title": "Feedback Reason",
+            "type": "string"
+          },
+          "ready_for_practice": {
+            "title": "Ready For Practice",
+            "type": "boolean"
+          },
+          "streak": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Streak",
+            "type": "integer"
+          },
+          "total_checked": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Checked",
+            "type": "integer"
+          },
+          "total_correct": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Correct",
+            "type": "integer"
+          },
+          "within_target": {
+            "title": "Within Target",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "drill_id",
+          "correct",
+          "within_target",
+          "expected_pattern",
+          "expected_first_move",
+          "cue_highlight",
+          "feedback_reason",
+          "ready_for_practice"
+        ],
+        "title": "RecognitionDrillReceipt",
+        "type": "object"
+      },
+      "RecognitionRule": {
+        "additionalProperties": false,
+        "properties": {
+          "anchors": {
+            "items": {
+              "$ref": "#/components/schemas/PlaybookAnchor"
+            },
+            "title": "Anchors",
+            "type": "array"
+          },
+          "do_action": {
+            "title": "Do Action",
+            "type": "string"
+          },
+          "frequency": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Frequency",
+            "type": "integer"
+          },
+          "marks_total": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Marks Total",
+            "type": "number"
+          },
+          "pattern_name": {
+            "title": "Pattern Name",
+            "type": "string"
+          },
+          "pitfall": {
+            "title": "Pitfall",
+            "type": "string"
+          },
+          "rule_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "see_cue": {
+            "title": "See Cue",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "pattern_name",
+          "see_cue",
+          "do_action",
+          "pitfall"
+        ],
+        "title": "RecognitionRule",
+        "type": "object"
+      },
+      "RecognitionStats": {
+        "additionalProperties": false,
+        "properties": {
+          "fast_correct": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Fast Correct",
+            "type": "integer"
+          },
+          "streak": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Streak",
+            "type": "integer"
+          },
+          "total_checked": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Checked",
+            "type": "integer"
+          },
+          "total_correct": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Correct",
+            "type": "integer"
+          }
+        },
+        "title": "RecognitionStats",
         "type": "object"
       },
       "RecommendationResourceBudget": {
@@ -76610,6 +77680,116 @@
         "title": "SocraticDrillPublicViewResponse",
         "type": "object"
       },
+      "SopStep": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "checkpoint": {
+            "default": "",
+            "title": "Checkpoint",
+            "type": "string"
+          },
+          "formula_hint": {
+            "default": "",
+            "title": "Formula Hint",
+            "type": "string"
+          },
+          "step_number": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Step Number",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_number",
+          "title",
+          "action"
+        ],
+        "title": "SopStep",
+        "type": "object"
+      },
+      "SopTemplate": {
+        "additionalProperties": false,
+        "properties": {
+          "core_principle": {
+            "title": "Core Principle",
+            "type": "string"
+          },
+          "pattern_name": {
+            "title": "Pattern Name",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SopStep"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Steps",
+            "type": "array"
+          },
+          "template_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Template Id",
+            "type": "string"
+          },
+          "worked_example": {
+            "$ref": "#/components/schemas/SopWorkedExample"
+          }
+        },
+        "required": [
+          "template_id",
+          "pattern_name",
+          "core_principle",
+          "steps",
+          "worked_example"
+        ],
+        "title": "SopTemplate",
+        "type": "object"
+      },
+      "SopWorkedExample": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/PlaybookAnchor"
+          },
+          "key_takeaway": {
+            "title": "Key Takeaway",
+            "type": "string"
+          },
+          "question_stem": {
+            "title": "Question Stem",
+            "type": "string"
+          },
+          "step_walkthrough": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Step Walkthrough",
+            "type": "array"
+          }
+        },
+        "required": [
+          "anchor",
+          "question_stem",
+          "step_walkthrough",
+          "key_takeaway"
+        ],
+        "title": "SopWorkedExample",
+        "type": "object"
+      },
       "SourceSelection": {
         "properties": {
           "locator": {
@@ -80261,6 +81441,18 @@
             "title": "Explain",
             "type": "boolean"
           },
+          "knowledge_point": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Point"
+          },
           "language": {
             "default": "zh",
             "enum": [
@@ -80269,6 +81461,18 @@
             ],
             "title": "Language",
             "type": "string"
+          },
+          "playbook_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Playbook Excerpt"
           },
           "question": {
             "maxLength": 1000,
@@ -80296,6 +81500,21 @@
             "pattern": "^[a-zA-Z0-9_.-]+$",
             "title": "Request Id",
             "type": "string"
+          },
+          "response_style": {
+            "anyOf": [
+              {
+                "enum": [
+                  "default",
+                  "four_step"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Style"
           },
           "sources": {
             "items": {
@@ -82021,6 +83240,56 @@
           "updated_at"
         ],
         "title": "SubmitQuizAnswersResponseReward",
+        "type": "object"
+      },
+      "SubmitRecognitionDrill": {
+        "additionalProperties": false,
+        "properties": {
+          "drill_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Drill Id",
+            "type": "string"
+          },
+          "elapsed_ms": {
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Elapsed Ms",
+            "type": "integer"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "selected_first_move": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Selected First Move",
+            "type": "string"
+          },
+          "selected_pattern": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Selected Pattern",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AttemptSource"
+          }
+        },
+        "required": [
+          "drill_id",
+          "source",
+          "selected_pattern",
+          "elapsed_ms"
+        ],
+        "title": "SubmitRecognitionDrill",
         "type": "object"
       },
       "SubmitStudyAttempt": {
@@ -88010,6 +89279,16 @@
               }
             ]
           },
+          "plan_adjustment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanAdjustmentInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reading": {
             "anyOf": [
               {
@@ -88024,6 +89303,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SaveReadingRecall"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recognition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubmitRecognitionDrill"
               },
               {
                 "type": "null"
@@ -101650,6 +102939,20 @@
             "required": true,
             "schema": {
               "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "zh",
+              "enum": [
+                "zh",
+                "en"
+              ],
+              "title": "Language",
               "type": "string"
             }
           },

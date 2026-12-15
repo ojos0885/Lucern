@@ -15,6 +15,7 @@ from .models import (
     StudySelection,
     StudySource,
 )
+from .playbook_models import ChapterScoreWeight, ExamDiagnosticReport, ExamPlaybook
 
 Coord = Annotated[float, Field(ge=0, le=1)]
 PartLabel = Annotated[str, Field(min_length=1, max_length=60)]
@@ -108,6 +109,8 @@ class PaperOrigin(StudySource):
     issues: list[str]
     result_items: list[StudyKey] = Field(default_factory=list)
     marks: float | None = None
+    prompt_excerpt: str = ""
+    region_box: list[float] | None = Field(default=None, min_length=4, max_length=4)
 
 
 class PaperCount(StudySource):
@@ -130,3 +133,6 @@ class PaperIndex(StudyModel):
     ready_count: int
     unique_count: int
     held_count: int
+    chapter_weights: list[ChapterScoreWeight] = Field(default_factory=list)
+    diagnostic: ExamDiagnosticReport | None = None
+    playbook: ExamPlaybook | None = None

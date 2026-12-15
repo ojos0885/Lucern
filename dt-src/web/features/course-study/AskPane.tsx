@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookmarkPlus, Check, ChevronDown, Search, Send, Square, X } from "lucide-react";
+import { BookmarkPlus, Check, ChevronDown, Quote, Search, Send, Sparkles, Square, Tag, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageExcerpt } from "@/components/reading/workspace/ReaderMargin";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
@@ -17,17 +17,21 @@ type AskProps = ReferenceProps & {
   contextLabel?: string;
   lessonTitle?:string;
   guidance?: { step?: string; reason?: string; tab: GuideTab };
+  tutorMode?: "default" | "four_step";
+  knowledgePoint?: string;
+  anchorLabel?: string;
 };
 
-function ScopePicker({ materials, anchor, questions, contextLabel }: Omit<AskProps, "onJump">) {
+function ScopePicker({ materials, anchor, questions, contextLabel, tutorMode }: Omit<AskProps, "onJump">) {
   const { t } = useTranslation();
   const { sources, patch, entry } = questions;
   const [open, setOpen] = useState(false);
   const chosen = sources.find(row => row.material_id === anchor.material_id);
   const active = materials.find(row => row.material_id === anchor.material_id);
   const current = active && anchor.locator && sourceTitle(t, active, anchor.locator);
+  const activeStyle = entry.responseStyle ?? tutorMode ?? "default";
   const update = (next: readonly Selection[]) => patch({
-    sources: next, retry: undefined, explain: false, error: "",
+    sources: next, retry: undefined, explain: activeStyle === "four_step", error: "",
   });
   const hasQuote = !!chosen?.quote;
   return (
@@ -133,24 +137,100 @@ function Result({ questions, materials, onJump }: Pick<AskProps, "questions" | "
 
 export default function AskPane(props: AskProps) {
   const { t, i18n } = useTranslation();
-  const { questions, materials, anchor, onReturn, guidance } = props;
+  const { questions, materials, anchor, onReturn, guidance, tutorMode, knowledgePoint, anchorLabel } = props;
   const { sources, entry, patch } = questions;
   const canSend = !!entry.text?.trim() && !entry.pending && sources.length > 0 && !entry.saving && !entry.note?.trim();
   const lang = i18n.language.startsWith("zh") ? "zh" : "en";
   const box = useRef<HTMLTextAreaElement>(null);
   const chosen = sources.find(row => row.material_id === anchor.material_id);
   const quote = chosen?.quote;
+  const playbookQuote = entry.playbookQuote;
+  const activeStyle = entry.responseStyle ?? tutorMode ?? "default";
+  const isPlaybookTutor = tutorMode === "four_step";
+  const explainOn = entry.explain ?? (isPlaybookTutor && activeStyle === "four_step");
   const attached = chosen?.revision === anchor.revision && (!chosen.locator || chosen.locator === anchor.locator) && !quote;
   const starters = guidance?.tab === "figure" ? ["study.starterLab"] :
     guidance?.tab === "short" ? ["study.starterCompact"] : ["study.starterWhy", "study.starterVerify"];
+  const playbookStarters = [
+    "v130Playbook.tutorQuickSteps",
+    "v130Playbook.tutorQuickWhy",
+    "v130Playbook.tutorQuickPitfall",
+  ] as const;
   useEffect(() => {
-    if (quote) box.current?.focus({ preventScroll: true });
-  }, [quote]);
+    if (quote || playbookQuote?.text) box.current?.focus({ preventScroll: true });
+  }, [quote, playbookQuote?.text]);
 
   return (
     <div className={props.guidance ? "study-margin flex flex-auto flex-col" : "study-margin flex min-h-full flex-col"}>
+      {isPlaybookTutor && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-border py-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <Sparkles size={14} aria-hidden />
+            {t(activeStyle === "four_step" ? "v130Playbook.tutorModeFourStep" : "v130Playbook.tutorModeStandard")}
+          </span>
+          <button
+            type="button"
+            className="study-action text-xs"
+            disabled={!!entry.pending}
+            onClick={() => {
+              const nextStyle = activeStyle === "four_step" ? "default" : "four_step";
+              patch({
+                responseStyle: nextStyle,
+                explain: nextStyle === "four_step",
+                retry: undefined,
+              });
+            }}
+          >
+            {t(activeStyle === "four_step" ? "v130Playbook.tutorModeStandard" : "v130Playbook.tutorModeFourStep")}
+          </button>
+        </div>
+      )}
       <ScopePicker {...props} />
-      {!entry.reply && !quote && !props.contextLabel && anchor.locator && sources.some(row =>
+      {playbookQuote?.text && (
+        <div
+          data-playbook-quote=""
+          className="mb-3 rounded-lg border border-primary/40 bg-info-surface p-3"
+        >
+          <div className="flex items-start gap-2">
+            <Quote size={14} className="mt-1 shrink-0 text-info-foreground" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-info-foreground">
+                {t("v130Playbook.tutorQuotedFrom")}
+              </p>
+              <p className="mt-1 line-clamp-4 text-sm text-foreground">
+                <InlineMathText text={playbookQuote.text} />
+              </p>
+            </div>
+            <button
+              type="button"
+              className="study-tool shrink-0"
+              disabled={!!entry.pending}
+              aria-label={t("v130Playbook.tutorClearQuote")}
+              onClick={() => questions.quotePlaybook(null)}
+            >
+              <X size={15} aria-hidden />
+            </button>
+          </div>
+        </div>
+      )}
+      {isPlaybookTutor && !entry.pending && !entry.text && (
+        <div className="mb-2.5 flex flex-col items-start gap-0.5">
+          {playbookStarters.map(key => (
+            <button
+              key={key}
+              type="button"
+              className="study-action min-h-9 py-1 text-left text-xs text-primary"
+              onClick={() => {
+                patch({ text: t(key), explain: true, responseStyle: "four_step", retry: undefined, error: "" });
+                box.current?.focus();
+              }}
+            >
+              {t(key)}
+            </button>
+          ))}
+        </div>
+      )}
+      {!entry.reply && !quote && !playbookQuote?.text && !isPlaybookTutor && !props.contextLabel && anchor.locator && sources.some(row =>
         row.material_id === anchor.material_id && row.locator === anchor.locator) && (
         <div className="mb-6 mt-4">
           <PageExcerpt key={sourceKey(anchor)} materialId={anchor.material_id} page={anchor.locator}
@@ -206,7 +286,7 @@ export default function AskPane(props: AskProps) {
           className="study-field w-full resize-y" />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
           <label className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input type="checkbox" className="study-check" checked={!!entry.explain} disabled={!!entry.pending}
+            <input type="checkbox" className="study-check" checked={explainOn} disabled={!!entry.pending}
               onChange={e => patch({ explain: e.target.checked, retry: undefined })} />
             {t("study.withModel")}
           </label>
@@ -216,20 +296,43 @@ export default function AskPane(props: AskProps) {
             </button>
           ) : (
             <button key="send" type="submit" className={canSend ? "study-primary" : "study-action"} disabled={!canSend}>
-              {entry.explain ? <Send size={16} aria-hidden /> : <Search size={16} aria-hidden />}
-              {t(entry.explain ? "study.explain" : "study.find")}
+              {explainOn ? <Send size={16} aria-hidden /> : <Search size={16} aria-hidden />}
+              {t(explainOn ? "study.explain" : "study.find")}
             </button>
           )}
         </div>
         <p className="study-meta mt-2" role="status">
           {t(entry.pending ? "study.looking" : entry.note?.trim() ? "study.noteFirst" : !sources.length ?
-            "study.chooseSource" : entry.explain ? "study.modelPolicy" : "study.localOnly")}
+            "study.chooseSource" : explainOn ? "study.modelPolicy" : "study.localOnly")}
         </p>
         {entry.error && <div role="alert" className="mt-3 text-destructive">
           {t(entry.error)}
           {entry.retry && <button type="button" className="study-action" disabled={!!entry.pending}
             onClick={() => void questions.ask(lang, true)}>{t("study.recoverRequest")}</button>}
         </div>}
+        {(knowledgePoint || playbookQuote?.knowledgePoint || anchorLabel || playbookQuote?.anchorLabel) && (
+          <div
+            data-tutor-capsules=""
+            className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-2.5"
+          >
+            {(playbookQuote?.knowledgePoint || knowledgePoint) && (
+              <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
+                <Tag size={12} className="shrink-0" aria-hidden />
+                <span className="truncate">
+                  {t("v130Playbook.tutorFooterKc")}: {playbookQuote?.knowledgePoint || knowledgePoint}
+                </span>
+              </span>
+            )}
+            {(playbookQuote?.anchorLabel || anchorLabel) && (
+              <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-info-surface px-2.5 py-1 text-xs font-medium text-info-foreground">
+                <Quote size={12} className="shrink-0" aria-hidden />
+                <span className="truncate">
+                  {t("v130Playbook.tutorFooterCite")}: {playbookQuote?.anchorLabel || anchorLabel}
+                </span>
+              </span>
+            )}
+          </div>
+        )}
       </form>
     </div>
   );
