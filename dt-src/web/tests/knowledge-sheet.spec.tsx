@@ -17,7 +17,14 @@ import { timelineColumns } from "@/features/knowledge-sheet/ChronoCausalLaneView
 import { figureCaption, FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
 import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
 import { computePathwaySugiyamaLayout } from "@/features/knowledge-sheet/pathwayLayout";
-import { SourceAnchorChips, SympyVerifiedBadge } from "@/features/knowledge-sheet/sheet-shared";
+import {
+  SourceAnchorChips,
+  SympyVerifiedBadge,
+  distillRootSpineTitle,
+  isLatinDominantText,
+  isRedundantRootTitle,
+  publicSheetTitle,
+} from "@/features/knowledge-sheet/sheet-shared";
 import { AtlasOverviewBar } from "@/features/knowledge-sheet/AtlasOverviewBar";
 import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
 import {
@@ -1327,7 +1334,7 @@ describe("Knowledge Sheet Engine V3", () => {
           ],
           edges: [
             { id: "ep1", source: "sp_fe", target: "sp_fe2", kind: "transforms", conditionLabel: "$H^+$", clozeable: true },
-            { id: "ep2", source: "sp_fe2", target: "sp_fe3", kind: "transforms", conditionLabel: "$Cl_2$", bidirectional: true },
+            { id: "ep2", source: "sp_fe2", target: "sp_fe3", kind: "transforms", conditionLabel: "$Cl_2$", bidirectional: false },
             { id: "ep3", source: "sp_fe3", target: "sp_fe2", kind: "cross_link", conditionLabel: "$Fe$ 还原" },
           ],
         },
@@ -1387,6 +1394,9 @@ describe("Knowledge Sheet Engine V3", () => {
     expect(screen.getByTestId("ks-archetype-pathway-web")).toBeInTheDocument();
     expect(container.querySelectorAll(".ks-pathway-edge-path").length).toBe(3);
     expect(container.querySelectorAll(".ks-pathway-edge-path.is-dashed").length).toBeGreaterThanOrEqual(1);
+    // One-way Cl2 oxidation must NEVER render a double-headed arrow (marker-start)
+    expect(container.querySelector('[data-route="ep2"]')?.getAttribute("marker-start")).toBeNull();
+    expect(container.querySelector('[data-route="ep2"]')?.getAttribute("marker-end")).toBeTruthy();
     expect(screen.getByTestId("ks-sympy-badge-sp_fe2")).toHaveAttribute("data-sympy-status", "flagged");
     expect(container.textContent).toContain("笔记锚点");
     expect(container.textContent).not.toMatch(/\$[^$]+\$/);
@@ -3017,5 +3027,600 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     );
     expect(cssText).toMatch(/\.ks-src-chip\s*\{[^}]*white-space:\s*nowrap/);
     expect(cssText).toMatch(/\.ks-root-title-v\s*\{[^}]*white-space:\s*normal/);
+  });
+
+  it("never shows stale resume button after verification_report + partial_deck_saved=false and offers clean rebuild with null deck_id", async () => {
+    const streamBodies: Array<Record<string, unknown>> = [];
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/stream")) {
+        const body = JSON.parse(String(init?.body || "{}"));
+        streamBodies.push(body);
+        if (streamBodies.length === 1) {
+          // Exact v1.2.7 failure sequence: skeleton(unsaved ID) -> budget_plan -> verification_report(empty=8) -> error(partial_deck_saved=false)
+          const sse = [
+            `event: skeleton\ndata: ${JSON.stringify({
+              deck_id: "ksd_unsaved_temp_01",
+              revision: 1,
+              pages: [GOLDEN_DECK.pages[0]],
+            })}\n\n`,
+            `event: budget_plan\ndata: ${JSON.stringify({
+              pages: [
+                {
+                  page_id: "pg_61",
+                  root_id: "ks_pg_61_r_realroot",
+                  title: "特征值与谱",
+                  primaryArchetype: "brace_taxonomy",
+                  page_span: [61, 62],
+                  branch_plan: [],
+                },
+              ],
+            })}\n\n`,
+            `event: verification_report\ndata: ${JSON.stringify({
+              empty_branches: 8,
+              pending_branches: 8,
+              katex_fixed_count: 0,
+              katex_failed_ids: [],
+              downgraded_anchors: 0,
+              sympy_verified_count: 0,
+            })}\n\n`,
+            `event: error\ndata: ${JSON.stringify({
+              code: "generation_timeout",
+              message: "生成超时：模型响应过慢或达到时间预算上限。",
+              recoverable: true,
+              partial_deck_saved: false,
+            })}\n\n`,
+          ].join("");
+          return new Response(sse, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+        }
+        return new Response(
+          `event: done\ndata: ${JSON.stringify({ deck_id: "ksd_recovered_02", ai_base_rev: 1, elapsed_ms: 50 })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        );
+      }
+      if (url.includes("/knowledge-sheets/ksd_recovered_02")) {
+        return new Response(
+          JSON.stringify({ deck: { ...GOLDEN_DECK, deckId: "ksd_recovered_02" }, status: "ready", snapshots: [] }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/knowledge-sheets")) {
+        return new Response(JSON.stringify({ items: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ outline: [], unit_count: 140 }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<KnowledgeSheetWorkbench materialId="rm_linalg_404_guard" />);
+    const genBtn = await screen.findByTestId("ks-generate-btn");
+    fireEvent.click(genBtn);
+
+    expect(await screen.findByText(/生成超时/)).toBeInTheDocument();
+    // Must NEVER display resume-partial button for an unsaved deck_id!
+    expect(screen.queryByTestId("ks-resume-partial-btn")).toBeNull();
+    // Instead displays a clean "重新生成" recovery button in the error banner
+    const errorRebuildBtn = screen.getByTestId("ks-error-rebuild-btn");
+    expect(errorRebuildBtn).toHaveTextContent("重新生成");
+
+    fireEvent.click(errorRebuildBtn);
+    await waitFor(() => expect(streamBodies).toHaveLength(2));
+    expect(streamBodies[1]).toMatchObject({
+      force_rebuild: true,
+      rebuild_deck_id: null,
+    });
+    expect(streamBodies[1].resume_partial).toBeUndefined();
+  });
+
+  it("disables/degrades cloze self-test gracefully when 0 clozeable targets exist and never blanks the canvas", () => {
+    const plainFallbackDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_no_cloze_01",
+      title: "纯文本无公式挂图",
+      subjectId: "general",
+      language: "zh",
+      sources: [{ materialId: "rm_plain", role: "textbook", title: "讲义", unitCount: 2 }],
+      pages: [
+        {
+          pageId: "pg_plain",
+          pageOrder: 0,
+          title: "纯要点页",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [1, 2],
+          nodes: [
+            { id: "n_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "纯要点页" },
+            { id: "n_p1", parentId: "n_r", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "核心概念组" },
+            {
+              id: "n_c1",
+              parentId: "n_p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "特征多项式说明",
+              slots: { features: ["该节点仅含普通文字说明，不含可挖空公式或红线。"] },
+            },
+          ],
+          edges: [
+            { id: "e1", source: "n_r", target: "n_p1", kind: "brace_child" },
+            { id: "e2", source: "n_p1", target: "n_c1", kind: "brace_child" },
+          ],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_plain" initialDeck={plainFallbackDeck} />,
+    );
+
+    const select = screen.getByTestId("ks-cloze-select") as HTMLSelectElement;
+    const allOption = select.querySelector('option[value="all"]') as HTMLOptionElement;
+    const formulaOption = select.querySelector('option[value="formulas"]') as HTMLOptionElement;
+    const redlineOption = select.querySelector('option[value="redlines"]') as HTMLOptionElement;
+    expect(allOption.disabled).toBe(true);
+    expect(formulaOption.disabled).toBe(true);
+    expect(redlineOption.disabled).toBe(true);
+
+    // Even if programmatically triggered, refuses broken "0 / 0" state, displays notice, and keeps content visible
+    fireEvent.change(select, { target: { value: "all" } });
+    expect(select.value).toBe("none");
+    expect(screen.queryByTestId("ks-cloze-status")).toBeNull();
+    expect(container.textContent).toContain("当前页暂无可挖空条目");
+    expect(container.textContent).toContain("该节点仅含普通文字说明，不含可挖空公式或红线。");
+
+    // Single-pillar sheet uses compact horizontal root layout instead of tall vertical spine
+    expect(container.querySelector(".ks-depth-0.is-compact-root")).not.toBeNull();
+  });
+
+  it("renders clean empty brace state, deduplicates repeated supplement slots, and keeps toolbar wrapping without horizontal clip", () => {
+    const emptyBraceDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_empty_brace_01",
+      title: "空分支挂图",
+      subjectId: "u_linalg",
+      language: "zh",
+      sources: [{ materialId: "rm_empty", role: "textbook", title: "线代", unitCount: 2 }],
+      pages: [
+        {
+          pageId: "pg_empty",
+          pageOrder: 0,
+          title: "特征值与谱：多项式、迹行列式与重数关系",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 61],
+          nodes: [
+            { id: "root_only", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征值与谱：多项式、迹行列式与重数关系" },
+          ],
+          edges: [],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetPageRenderer
+        deck={emptyBraceDeck}
+        page={emptyBraceDeck.pages[0]}
+        pageIndex={0}
+        totalPages={1}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={vi.fn()}
+        materialId="rm_empty"
+      />,
+    );
+
+    // Empty brace renders clean horizontal empty state instead of vertical spine colliding with bottom,
+    // and shows idle empty copy (not active streaming progress) when isStreaming is false
+    const emptyState = screen.getByTestId("ks-brace-empty-state");
+    expect(emptyState).toBeInTheDocument();
+    expect(emptyState.textContent).toContain("暂未生成内容");
+    expect(container.querySelector(".ks-root-title-v")).toBeNull();
+
+    // CSS guard for 1440x900 modal: toolbar wraps gracefully with overflow-x: visible (no right-edge clipping of "全屏工作台")
+    const cssText = fs.readFileSync(
+      path.resolve(process.cwd(), "features/knowledge-sheet/knowledge-sheet.css"),
+      "utf8",
+    );
+    expect(cssText).toMatch(/\.ks-toolbar\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(cssText).toMatch(/\.ks-toolbar\s*\{[^}]*overflow-x:\s*visible/);
+    expect(cssText).toMatch(/\.ks-depth-0\.is-compact-root\s+\.ks-root-title-v/);
+  });
+
+  it("never shows 0/0 Cloze on Page 0 Overview (with cross_link conditionLabel edges) or formula-less Contrast Matrix, and uses compact root on sparse 2-pillar overview", () => {
+    const overviewAndMatrixDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_overview_cloze_01",
+      title: "线性代数挂图",
+      subjectId: "u_linalg",
+      language: "zh",
+      sources: [{ materialId: "rm_ov", role: "textbook", title: "线代", unitCount: 140 }],
+      atlasOverviewPageId: "pg_atlas_overview",
+      pages: [
+        {
+          pageId: "pg_atlas_overview",
+          pageOrder: 0,
+          title: "特征值与谱 · 总纲鸟瞰",
+          coreThesis: "全篇专题导览总纲",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 62],
+          nodes: [
+            { id: "ov_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征值与谱 · 总纲鸟瞰" },
+            {
+              id: "ks_ov_jump_pg_1",
+              parentId: "ov_r",
+              orderIndex: 0,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "特征多项式",
+              subtitle: "第 2 页 · p.61-61",
+              formulas: [{ id: "ov_f0", latex: "\\det(tI-A)=0", isCoreLaw: true, clozeable: false, katexVerified: true }],
+            },
+            {
+              id: "ks_ov_jump_pg_2",
+              parentId: "ov_r",
+              orderIndex: 1,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "对照矩阵页",
+              subtitle: "第 3 页 · p.62-62",
+            },
+          ],
+          edges: [
+            { id: "e_ov_0", source: "ov_r", target: "ks_ov_jump_pg_1", kind: "brace_child" },
+            { id: "e_ov_1", source: "ov_r", target: "ks_ov_jump_pg_2", kind: "brace_child" },
+            // Real synthesize_overview_page emits cross_link edges with conditionLabel — BraceTaxonomyView never renders these!
+            { id: "e_ov_link_0", source: "ks_ov_jump_pg_1", target: "ks_ov_jump_pg_2", kind: "cross_link", conditionLabel: "第 3 页" },
+          ],
+        },
+        {
+          pageId: "pg_1",
+          pageOrder: 1,
+          title: "特征多项式页",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 61],
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征多项式页" },
+            { id: "p1", parentId: "r1", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "谱恒等式" },
+            {
+              id: "c1",
+              parentId: "p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "迹与行列式",
+              formulas: [{ id: "f1", latex: "\\operatorname{tr} A = \\sum \\lambda_i", isCoreLaw: true, katexVerified: true }],
+            },
+          ],
+          edges: [
+            { id: "e1", source: "r1", target: "p1", kind: "brace_child" },
+            { id: "e2", source: "p1", target: "c1", kind: "brace_child" },
+          ],
+        },
+        {
+          pageId: "pg_2",
+          pageOrder: 2,
+          title: "无公式对照矩阵",
+          primaryArchetype: "contrast_matrix",
+          aspectTarget: "a4_landscape",
+          pageSpan: [62, 62],
+          nodes: [
+            { id: "r2", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "无公式对照矩阵" },
+            { id: "cm_n1", parentId: "r2", orderIndex: 0, tier: "concept", zoomLevel: "L1", title: "一般方阵" },
+            { id: "cm_n2", parentId: "r2", orderIndex: 1, tier: "concept", zoomLevel: "L1", title: "实对称矩阵" },
+          ],
+          edges: [],
+          contrastMatrix: {
+            groups: [
+              {
+                groupId: "g1",
+                title: "性质对比",
+                columns: [
+                  { key: "diag", label: "可对角化条件", isClozeTarget: true },
+                  { key: "note", label: "备注" }, // isClozeTarget omitted => NOT clozeable in ContrastMatrixView
+                ],
+                rows: [
+                  { rowId: "rw1", nodeId: "cm_n1", itemLabel: "一般方阵", cells: { diag: "几何重数等于代数重数", note: "未必正交" } },
+                  { rowId: "rw2", nodeId: "cm_n2", itemLabel: "实对称矩阵", cells: { diag: "恒可正交对角化", note: "特征值全实" } },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_ov" initialDeck={overviewAndMatrixDeck} />,
+    );
+
+    // 1) Page 0 Overview: ALL cloze options must be disabled (cross_link edges are NOT rendered by BraceTaxonomyView)
+    const select = screen.getByTestId("ks-cloze-select") as HTMLSelectElement;
+    expect((select.querySelector('option[value="formulas"]') as HTMLOptionElement).disabled).toBe(true);
+    expect((select.querySelector('option[value="redlines"]') as HTMLOptionElement).disabled).toBe(true);
+    expect((select.querySelector('option[value="all"]') as HTMLOptionElement).disabled).toBe(true);
+    // Sparse 2-pillar overview with 0 nested concept cards uses compact horizontal root
+    expect(container.querySelector(".ks-depth-0.is-compact-root")).not.toBeNull();
+
+    // 2) Enable Cloze on Page 1 (has 1 formula) -> shows 0 / 1, then switch back to Page 0 -> degrades to empty notice, NEVER "0 / 0"!
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_1"));
+    fireEvent.change(select, { target: { value: "all" } });
+    expect(screen.getByTestId("ks-cloze-status").textContent).toContain("0 / 1");
+
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_atlas_overview"));
+    expect(screen.queryByTestId("ks-cloze-status")).toBeNull();
+    expect(screen.getByTestId("ks-cloze-empty-notice")).toBeInTheDocument();
+
+    // 3) Switch to Contrast Matrix page (no formula column, 1 clozeable non-formula column with 2 rows):
+    //    "formulas" option must be disabled, while "redlines" / "all" work with 2 real cloze targets
+    fireEvent.change(select, { target: { value: "none" } });
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_2"));
+    expect((select.querySelector('option[value="formulas"]') as HTMLOptionElement).disabled).toBe(true);
+    expect((select.querySelector('option[value="redlines"]') as HTMLOptionElement).disabled).toBe(false);
+    expect((select.querySelector('option[value="all"]') as HTMLOptionElement).disabled).toBe(false);
+    fireEvent.change(select, { target: { value: "all" } });
+    expect(screen.getByTestId("ks-cloze-status").textContent).toContain("0 / 2");
+  });
+
+  it("sanitizes legacy fallback diagnostic suffixes, distills long vertical root titles, and avoids consecutive duplicate slot tags", () => {
+    expect(publicSheetTitle("特征值与谱 · 缺少双向推导依据，按分类树展示")).toBe("特征值与谱");
+    expect(publicSheetTitle("矩阵对比 · 缺少可比较字段，按分类树展示")).toBe("矩阵对比");
+    expect(distillRootSpineTitle("特征值与谱：特征多项式、重数与谱映射", "特征值与谱：特征多项式、重数与谱映射")).toBe("特征值与谱");
+    expect(distillRootSpineTitle("运动的性质分类", "运动的性质分类")).toBe("运动的性质分类");
+    expect(isRedundantRootTitle("铁三角转化网", "铁三角价态转化路径网")).toBe(true);
+    expect(isRedundantRootTitle("物理学时空与场论演进", "物理学时空与场论演进泳道")).toBe(true);
+    expect(isRedundantRootTitle("牛顿定律与能量", "电磁感应综述")).toBe(false);
+
+    // Single-child connector aligns to anchorY
+    const alignedPath = buildSingleConnectorPath(100, 1, 24);
+    expect(alignedPath).toContain("24.5");
+
+    const linalgDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_title_hygiene",
+      title: "线性代数",
+      subjectId: "u_linalg",
+      language: "zh",
+      sources: [{ materialId: "rm_la", title: "线代讲义", role: "textbook" }],
+      pages: [
+        {
+          pageId: "pg_la_1",
+          pageOrder: 0,
+          title: "特征值与谱：特征多项式与重数 · 缺少双向推导依据，按分类树展示",
+          coreThesis: "按代数重数计入全部特征值",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 62],
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征值与谱：特征多项式与重数 · 缺少双向推导依据，按分类树展示" },
+            { id: "p1", parentId: "r1", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "特征多项式与重数" },
+            {
+              id: "c1",
+              parentId: "p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "特征值与特征空间",
+              formulas: [{ id: "f1", latex: "Ax = \\lambda x", isCoreLaw: true, katexVerified: true }],
+              slots: { laws: ["三角矩阵直接读对角元"] },
+            },
+            {
+              id: "c2",
+              parentId: "p1",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "特征向量线性无关",
+              formulas: [{ id: "f2", latex: "\\lambda_1 \\neq \\lambda_2", isCoreLaw: false, katexVerified: true }],
+              slots: { laws: ["不同特征值对应特征向量线性无关"] },
+            },
+          ],
+          edges: [],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_la" initialDeck={linalgDeck} />,
+    );
+
+    // Diagnostic fallback suffix must NOT appear anywhere in visible text
+    expect(container.textContent).not.toContain("缺少双向推导依据");
+    expect(container.textContent).not.toContain("按分类树展示");
+    // Root vertical spine is distilled rather than repeating the full compound title verbatim
+    expect(container.querySelector(".ks-root-title-v")?.textContent).toBe("特征值与谱");
+    // Horizontal thesis dek renders inside sheet header, NOT cramped vertical box
+    expect(container.querySelector(".ks-sheet-thesis")?.textContent).toContain("按代数重数计入全部特征值");
+    expect(container.querySelector(".ks-root-thesis-v")).toBeNull();
+    // Formulas and laws use distinct labels (never consecutive duplicate "规律：")
+    const c1Tags = Array.from(
+      container.querySelectorAll('[data-node-id="c1"] .ks-slot-tag'),
+    ).map((el) => el.textContent?.trim());
+    expect(c1Tags).toEqual(["母式：", "规律："]);
+    const c2Tags = Array.from(
+      container.querySelectorAll('[data-node-id="c2"] .ks-slot-tag'),
+    ).map((el) => el.textContent?.trim());
+    expect(c2Tags).toEqual(["公式：", "规律："]);
+  });
+
+  it("handles English root spine distillation, latin horizontal root, quiet cloze state, fullscreen class, print Page 0 dedup, and chrono axis ruler", () => {
+    // 1. Bilingual root spine distillation
+    expect(
+      distillRootSpineTitle(
+        "Chapter 5: Eigenvalues & Diagonalization",
+        "Chapter 5: Eigenvalues & Diagonalization",
+      ),
+    ).toBe("Eigenvalues & Diagonalization");
+    expect(
+      distillRootSpineTitle(
+        "Eigenvalues & Spectrum: Polynomials, Multiplicities & Mapping",
+        "Eigenvalues & Spectrum: Polynomials, Multiplicities & Mapping",
+      ),
+    ).toBe("Eigenvalues & Spectrum");
+    expect(isLatinDominantText("Eigenvalues & Spectrum")).toBe(true);
+    expect(isLatinDominantText("特征值与谱")).toBe(false);
+
+    // 2. English deck renders horizontal latin root, suppresses redundant deck.subtitle when coreThesis exists,
+    //    marks data-cloze-active in Cloze mode, consolidates Cram+Cloze into a single status strip, and marks fullscreen
+    const enDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_en_polish",
+      title: "Chapter 5: Eigenvalues",
+      subtitle: "Linear Algebra · 5th Edition",
+      subjectId: "u_linalg",
+      language: "en",
+      sources: [{ materialId: "rm_en", title: "LADR", role: "textbook" }],
+      atlasOverviewPageId: "pg_en_0",
+      pages: [
+        {
+          pageId: "pg_en_0",
+          pageOrder: 0,
+          title: "Chapter 5 Overview",
+          coreThesis: "Overview of eigenvalues and spectral decomposition.",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 74],
+          nodes: [
+            { id: "r0", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "Chapter 5: Eigenvalues & Diagonalization" },
+            {
+              id: "ks_ov_jump_pg_en_1",
+              parentId: "r0",
+              orderIndex: 0,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "Eigenvalues & Spectrum",
+              formulas: [{ id: "f0", latex: "Ax = \\lambda x", isCoreLaw: true, katexVerified: true }],
+              fsrsMetrics: { heatTier: "critical", avgRetrievability: 0.4, mistakeCount: 2 },
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_en_1",
+          pageOrder: 1,
+          title: "Eigenvalues & Spectrum: Polynomials & Multiplicities",
+          coreThesis: "Schur triangularization proves trace and determinant identities.",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 64],
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "Eigenvalues & Spectrum: Polynomials & Multiplicities" },
+            { id: "p1", parentId: "r1", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "Characteristic Polynomial" },
+            {
+              id: "c1",
+              parentId: "p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "Eigenspaces",
+              formulas: [{ id: "f1", latex: "Ax = \\lambda x", isCoreLaw: true, katexVerified: true }],
+              fsrsMetrics: { heatTier: "critical", avgRetrievability: 0.42, mistakeCount: 2 },
+            },
+            {
+              id: "c2",
+              parentId: "p1",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "Trace Identity",
+              formulas: [{ id: "f2", latex: "\\operatorname{tr}(A) = \\sum \\lambda_i", isCoreLaw: true, katexVerified: true }],
+              fsrsMetrics: { heatTier: "mastered", avgRetrievability: 0.95, mistakeCount: 0 },
+            },
+          ],
+          edges: [],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_en"
+        initialDeck={enDeck}
+        isFullscreen
+        onToggleFullscreen={() => {}}
+      />,
+    );
+
+    // Fullscreen class on root workbench
+    expect(container.querySelector(".ks-workbench.is-fullscreen")).not.toBeNull();
+    // Deck subtitle suppressed when page coreThesis is present
+    expect(container.querySelector(".ks-sheet-subtitle")).toBeNull();
+    // Latin root marker & distilled chapter title
+    const depth0 = container.querySelector(".ks-depth-0");
+    expect(depth0?.getAttribute("data-root-script")).toBe("latin");
+    expect(container.querySelector(".ks-root-title-v")?.textContent).toBe("Eigenvalues & Diagonalization");
+
+    // Switch to Page 1 and enable BOTH Cram + Cloze: single status strip holds both without duplicating bars
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_en_1"));
+    fireEvent.click(screen.getByTestId("ks-cram-toggle-btn"));
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "all" } });
+    expect(container.querySelector(".ks-sheet-inner")?.getAttribute("data-cloze-active")).toBe("true");
+    const statusStrips = container.querySelectorAll(".ks-status-strip.is-visible");
+    expect(statusStrips.length).toBe(1);
+    expect(statusStrips[0].querySelector('[data-testid="ks-cram-summary"]')).not.toBeNull();
+    expect(statusStrips[0].querySelector('[data-testid="ks-cloze-status"]')).not.toBeNull();
+
+    cleanup();
+
+    // 3. Print mode Page 0 does NOT duplicate coreThesis in ks-print-index
+    const { container: printContainer } = render(
+      <KnowledgeSheetPageRenderer
+        deck={enDeck}
+        page={enDeck.pages[0]}
+        pageIndex={0}
+        totalPages={2}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={() => {}}
+        isPrintMode
+      />,
+    );
+    const thesisMatches = (printContainer.textContent ?? "").match(
+      /Overview of eigenvalues and spectral decomposition\./g,
+    );
+    expect(thesisMatches?.length).toBe(1);
+
+    cleanup();
+
+    // 4. ChronoCausalLaneView renders global axis ruler and deduplicates shared same-year epoch header
+    const v3Deck = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          process.cwd(),
+          "../tests/fixtures/knowledge_sheet/golden_deck_v3.json",
+        ),
+        "utf8",
+      ),
+    ) as KnowledgeSheetDeck;
+    const chronoPage = v3Deck.pages.find((p) => p.primaryArchetype === "chrono_causal_lane")!;
+    const { container: chronoContainer } = render(
+      <KnowledgeSheetPageRenderer
+        deck={v3Deck}
+        page={chronoPage}
+        pageIndex={6}
+        totalPages={7}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={() => {}}
+      />,
+    );
+    const axisTicks = Array.from(chronoContainer.querySelectorAll(".ks-chrono-axis-year")).map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(axisTicks).toEqual(["1687", "1865", "1905"]);
+    // Lane 1 has two 1687 events sharing ONE epoch header (so "1687" appears once in lane 1 track, not twice)
+    const lane1 = chronoContainer.querySelector('[data-lane-id="lane_classic"]')!;
+    const lane1Headers = Array.from(lane1.querySelectorAll(".ks-event-time")).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(lane1Headers).toEqual(["1687"]);
   });
 });

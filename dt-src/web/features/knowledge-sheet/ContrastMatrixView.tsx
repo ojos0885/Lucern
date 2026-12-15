@@ -15,6 +15,7 @@ import {
   ProtectedAiSuggestionPill,
   SourceAnchorChips,
   SourceLocatorChip,
+  publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { CellTone, KnowledgeSheetPage } from "./types";
@@ -44,20 +45,45 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
   const groups = page.contrastMatrix?.groups ?? [];
   const nodeById = new Map(page.nodes.map((n) => [n.id, n]));
 
+  const rootNodes = page.nodes.filter((n) => n.tier === "root");
+  const primaryRoot = rootNodes[0] ?? null;
+  const showRootCaption = groups.length === 0;
+
   return (
-    <div className="ks-archetype-matrix" data-testid="ks-archetype-contrast-matrix">
-      {page.nodes.filter(n => n.tier === "root").map(root => (
-        <div key={root.id} data-node-id={root.id} className="ks-matrix-section-head">
-          <InlineMathFormula text={root.title} />
-        </div>
-      ))}
+    <div
+      className="ks-archetype-matrix"
+      data-testid="ks-archetype-contrast-matrix"
+      data-node-id={primaryRoot?.id}
+    >
+      {rootNodes.map((root) => {
+        const cleanRootTitle = publicSheetTitle(root.title);
+        if (!showRootCaption || !cleanRootTitle) {
+          return root.id === primaryRoot?.id ? null : (
+            <span key={root.id} data-node-id={root.id} className="sr-only">
+              {cleanRootTitle}
+            </span>
+          );
+        }
+        return (
+          <div key={root.id} data-node-id={root.id} className="ks-matrix-root-caption">
+            <InlineMathFormula text={cleanRootTitle} />
+          </div>
+        );
+      })}
       <div className="ks-matrix-stack">
         {groups.map((grp) => (
           <section key={grp.groupId} className="ks-matrix-group">
             <div className="ks-matrix-section-head">
-              <h3>{grp.title}</h3>
-              {grp.subtitle ? <span>{grp.subtitle}</span> : null}
+              <h3>
+                <InlineMathFormula text={grp.title} />
+              </h3>
+              {grp.subtitle ? (
+                <span>
+                  <InlineMathFormula text={grp.subtitle} />
+                </span>
+              ) : null}
             </div>
+            <div className="ks-matrix-scroll">
             <table className="ks-matrix-table">
               <thead>
                 <tr>
@@ -67,7 +93,9 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                     })}
                   </th>
                   {grp.columns.map((col) => (
-                    <th key={col.key}>{col.label}</th>
+                    <th key={col.key}>
+                      <InlineMathFormula text={col.label} />
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -283,6 +311,7 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                 })}
               </tbody>
             </table>
+            </div>
           </section>
         ))}
       </div>

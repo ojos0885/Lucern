@@ -71,10 +71,14 @@ export function buildElasticBracePath(
 export function buildSingleConnectorPath(
   height: number,
   level: BraceLevel | number,
+  anchorY?: number,
 ): string {
   const spec = getBraceSpec(level);
   const W = spec.width;
   const H = Math.max(18, Number.isFinite(height) ? height : 18);
-  const y = Math.round(H / 2) + 0.5;
+  const rawY =
+    typeof anchorY === "number" && Number.isFinite(anchorY) ? anchorY : H / 2;
+  const clampedY = Math.max(4, Math.min(H - 4, rawY));
+  const y = Math.round(clampedY) + 0.5;
   return `M 2.0 ${y} L ${(W - 3.0).toFixed(1)} ${y}`;
 }

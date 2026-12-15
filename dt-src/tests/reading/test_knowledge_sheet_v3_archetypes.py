@@ -47,7 +47,7 @@ def _seed_v3_material(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         filename="v3_archetypes.txt",
         units=[
             "判断受力状态决定采用牛顿定律或动量守恒：若系统合外力为零，则动量守恒；否则分析能量变化。",
-            "铁三角转化网：Fe 与 H+ 反应生成 Fe2+，Fe2+ 被 Cl2 氧化为 Fe3+，Fe3+ 可被 Fe 还原为 Fe2+。",
+            "铁三角转化网：Fe 与 H+ 反应生成 Fe2+，Fe2+ 被 Cl2 氧化为 Fe3+，Fe3+ 可被 Fe 还原为 Fe2+，Fe3+ 与 SCN- 发生可逆络合平衡生成 [Fe(SCN)]2+。",
             "科学演进史：1687 年牛顿建立经典力学体系，1905 年爱因斯坦提出狭义相对论突破绝对时空。",
         ],
         unit="page",
@@ -193,11 +193,13 @@ async def test_extract_and_expand_decision_pathway_chrono_with_semantic_edge_pre
                             {"id": "sp0", "tier": "species", "title": "Fe", "sourceAnchors": [{"materialId": mid, "locator": 2, "quote": "Fe 与 H+ 反应", "groundingType": "verbatim_source"}]},
                             {"id": "sp2", "parentId": "sp0", "tier": "species", "title": "Fe2+", "sourceAnchors": [{"materialId": mid, "locator": 2, "quote": "生成 Fe2+", "groundingType": "verbatim_source"}]},
                             {"id": "sp3", "parentId": "sp2", "tier": "species", "title": "Fe3+", "sourceAnchors": [{"materialId": mid, "locator": 2, "quote": "氧化为 Fe3+", "groundingType": "verbatim_source"}]},
+                            {"id": "sp4", "parentId": "sp3", "tier": "species", "title": "[Fe(SCN)]2+", "sourceAnchors": [{"materialId": mid, "locator": 2, "quote": "可逆络合平衡生成 [Fe(SCN)]2+", "groundingType": "verbatim_source"}]},
                         ],
                         "edges": [
                             {"source": "sp0", "target": "sp2", "kind": "transforms", "conditionLabel": "H+", "clozeable": True},
-                            {"source": "sp2", "target": "sp3", "kind": "transforms", "conditionLabel": "Cl2", "bidirectional": True},
+                            {"source": "sp2", "target": "sp3", "kind": "transforms", "conditionLabel": "Cl2", "bidirectional": False},
                             {"source": "sp3", "target": "sp2", "kind": "cross_link", "conditionLabel": "Fe 还原"},
+                            {"source": "sp3", "target": "sp4", "kind": "transforms", "conditionLabel": "SCN- 可逆络合", "bidirectional": True},
                         ],
                     },
                     ensure_ascii=False,
@@ -241,7 +243,15 @@ async def test_extract_and_expand_decision_pathway_chrono_with_semantic_edge_pre
 
         pw_page = pages_by_id["pg_pw"]
         assert pw_page["layoutConfig"]["elkAlgorithm"] == "layered"
-        assert any(e["kind"] == "transforms" and e.get("bidirectional") is True for e in pw_page["edges"])
+        # One-way Cl2 oxidation must NOT be bidirectional, while reversible SCN- complexation IS bidirectional
+        cl2_edges = [e for e in pw_page["edges"] if "Cl2" in str(e.get("conditionLabel") or "")]
+        assert cl2_edges and all(not e.get("bidirectional") for e in cl2_edges)
+        assert any(
+            e["kind"] == "transforms"
+            and e.get("bidirectional") is True
+            and "SCN" in str(e.get("conditionLabel") or "")
+            for e in pw_page["edges"]
+        )
 
         ch_page = pages_by_id["pg_ch"]
         assert len(ch_page["layoutConfig"]["lanes"]) >= 1

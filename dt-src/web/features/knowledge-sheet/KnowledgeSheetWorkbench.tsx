@@ -17,6 +17,7 @@ import {
 } from "react";
 import {
   AlertTriangle,
+  BookmarkPlus,
   Eye,
   History,
   Image as ImageIcon,
@@ -46,7 +47,7 @@ import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { AtlasOverviewBar } from "./AtlasOverviewBar";
 import { BranchExpandPopover } from "./BranchExpandPopover";
-import { CramLensBar } from "./CramLensBar";
+import { CramLensBar, computeCramStats } from "./CramLensBar";
 import { KnowledgeSheetPageRenderer } from "./KnowledgeSheetPageRenderer";
 import { ManualCropModal } from "./ManualCropModal";
 import { ScopeSelectorPanel } from "./ScopeSelectorPanel";
@@ -83,6 +84,7 @@ import type {
   SourceRole,
   StageSheetCardItem,
   StageSheetCardsResponse,
+  UserOverridesLayer,
   ZoomLevel,
 } from "./types";
 
@@ -131,11 +133,247 @@ function isVisibleUnderZoom(
   return true;
 }
 
+function countAvailableClozeTargets(
+  page: KnowledgeSheetPage | null,
+  zoomLevel: ZoomLevel,
+  cramActive: boolean,
+  expandedMasteredIds: ReadonlySet<string>,
+  userOverrides?: UserOverridesLayer,
+): { formulas: number; redlines: number; all: number } {
+  if (!page) return { formulas: 0, redlines: 0, all: 0 };
+  const activeRank = ZOOM_RANK[zoomLevel];
+  const hiddenMap = userOverrides?.nodes;
+  let formulas = 0;
+  let redlines = 0;
+
+  const isNodeVisible = (node: SheetNode, skipCram = false): boolean => {
+    if (hiddenMap?.[node.id]?.hidden) return false;
+    if (ZOOM_RANK[node.zoomLevel] > activeRank) return false;
+    if (
+      !skipCram &&
+      cramActive &&
+      node.fsrsMetrics?.heatTier === "mastered" &&
+      !expandedMasteredIds.has(node.id)
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  const countNodeFormulas = (node: SheetNode): number => {
+    let n = 0;
+    for (const f of node.formulas ?? []) {
+      if (f.clozeable !== false) n += 1;
+    }
+    return n;
+  };
+
+  const hasClozeableCondition = (node: SheetNode): boolean =>
+    Boolean(
+      node.conditionBadge &&
+        node.conditionBadge.clozeable !== false &&
+        ((node.conditionBadge.lines?.length ?? 0) > 0 || Boolean(node.conditionBadge.latex)),
+    );
+
+  const hasClozeableRedline = (node: SheetNode, minZoom: ZoomLevel = "L2"): boolean =>
+    Boolean(
+      node.redline?.text &&
+        node.redline.clozeable !== false &&
+        ZOOM_RANK[minZoom] <= activeRank,
+    );
+
+  const arch = page.primaryArchetype;
+
+  // 1. Contrast Matrix: only contrastMatrix.groups rows are rendered (never page.nodes/page.edges directly)
+  if (arch === "contrast_matrix") {
+    const nodeById = new Map(page.nodes.map((n) => [n.id, n]));
+    for (const grp of page.contrastMatrix?.groups ?? []) {
+      for (const row of grp.rows) {
+        if (row.nodeId && hiddenMap?.[row.nodeId]?.hidden) continue;
+        const rowZoom = row.zoomLevel ?? "L1";
+        if (ZOOM_RANK[rowZoom] > activeRank) continue;
+        const linked = row.nodeId ? nodeById.get(row.nodeId) : undefined;
+        const heat = linked?.fsrsMetrics?.heatTier ?? row.heatTier;
+        const cramKey = row.nodeId || row.rowId;
+        if (cramActive && heat === "mastered" && !expandedMasteredIds.has(cramKey)) continue;
+        for (const col of grp.columns) {
+          const cellText =
+            col.isRedlineColumn && linked?.redline?.text
+              ? linked.redline.text
+              : row.cells[col.key] ?? "";
+          const isFormulaCol = col.key === "formula" || /formula|expr/i.test(col.key);
+          if (
+            isFormulaCol &&
+            linked?.formulas?.length &&
+            linked.formulas.every((f) => cellText.includes(f.latex))
+          ) {
+            formulas += countNodeFormulas(linked);
+            continue;
+          }
+          // ContrastMatrixView requires truthy col.isClozeTarget and uses "formula" only for formula columns
+          if (!col.isClozeTarget || !cellText.trim()) continue;
+          if (isFormulaCol) formulas += 1;
+          else redlines += 1;
+        }
+      }
+    }
+    return { formulas, redlines, all: formulas + redlines };
+  }
+
+  // 2. Brace Taxonomy (incl. Page 0 Atlas Overview): mirrors BraceTaxonomyView tree traversal; never counts page.edges
+  if (arch === "brace_taxonomy") {
+    const childrenMap = new Map<string, SheetNode[]>();
+    for (const n of page.nodes) {
+      if (n.parentId) {
+        const list = childrenMap.get(n.parentId) ?? [];
+        list.push(n);
+        childrenMap.set(n.parentId, list);
+      }
+    }
+    const root = page.nodes.find((n) => n.tier === "root") ?? null;
+    const nodeIds = new Set(page.nodes.map((n) => n.id));
+    let rawPillars = root
+      ? childrenMap.get(root.id) ?? []
+      : page.nodes.filter((n) => n.tier === "pillar" || !n.parentId);
+    if (rawPillars.length === 0) {
+      const orphanPillars = page.nodes.filter(
+        (n) =>
+          n.id !== root?.id &&
+          (n.tier === "pillar" || (n.parentId != null && !nodeIds.has(n.parentId))),
+      );
+      if (orphanPillars.length > 0) {
+        const directPillars = orphanPillars.filter((n) => n.tier === "pillar");
+        rawPillars = directPillars.length > 0 ? directPillars : orphanPillars;
+      }
+    }
+    const pillars = rawPillars.filter((n) => n.id !== root?.id);
+    const visited = new Set<string>();
+    if (root) visited.add(root.id);
+
+    const visitNested = (node: SheetNode) => {
+      if (visited.has(node.id)) return;
+      visited.add(node.id);
+      if (!isNodeVisible(node)) return;
+      formulas += countNodeFormulas(node);
+      if (hasClozeableRedline(node, node.zoomLevel)) redlines += 1;
+      for (const ch of childrenMap.get(node.id) ?? []) {
+        visitNested(ch);
+      }
+    };
+
+    for (const pillar of pillars) {
+      visited.add(pillar.id);
+      if (hiddenMap?.[pillar.id]?.hidden || ZOOM_RANK[pillar.zoomLevel] > activeRank) continue;
+      const concepts = childrenMap.get(pillar.id) ?? [];
+      if (concepts.length === 0) {
+        // Overview jump pillars render only pillar.formulas (if clozeable !== false)
+        formulas += countNodeFormulas(pillar);
+        continue;
+      }
+      for (const concept of concepts) {
+        visited.add(concept.id);
+        if (!isNodeVisible(concept)) continue;
+        formulas += countNodeFormulas(concept);
+        if (hasClozeableCondition(concept)) redlines += 1;
+        if (hasClozeableRedline(concept, "L2")) redlines += 1;
+        for (const ch of childrenMap.get(concept.id) ?? []) {
+          visitNested(ch);
+        }
+      }
+    }
+
+    // Supplement section (only at L3 when not in cram mode) renders FormulaFlow only
+    if (zoomLevel === "L3" && !cramActive) {
+      for (const node of page.nodes) {
+        if (node.tier === "root" || visited.has(node.id) || hiddenMap?.[node.id]?.hidden) continue;
+        formulas += countNodeFormulas(node);
+      }
+    }
+    return { formulas, redlines, all: formulas + redlines };
+  }
+
+  // 3. Axiom Derivation: center axiom is never cram-collapsed; conditionBadge is not rendered; derives_* edges are clozed
+  if (arch === "axiom_derivation") {
+    for (const node of page.nodes) {
+      if (node.tier === "root") continue;
+      const isCenter =
+        node.axisPosition === "center" || node.id === page.layoutConfig?.centerAxiomNodeId;
+      if (!isNodeVisible(node, isCenter)) continue;
+      formulas += countNodeFormulas(node);
+      if (hasClozeableRedline(node, "L2")) redlines += 1;
+    }
+    for (const edge of page.edges ?? []) {
+      if (edge.clozeable === false) continue;
+      if (
+        (edge.kind === "derives_up" || edge.kind === "derives_down") &&
+        (edge.conditionLabel || edge.conditionLatex)
+      ) {
+        redlines += 1;
+      }
+    }
+    return { formulas, redlines, all: formulas + redlines };
+  }
+
+  // 4. Decision Router: renders conditionBadge + formulas + redline + decision_* edge capsules
+  if (arch === "decision_router") {
+    const visibleIds = new Set<string>();
+    for (const node of page.nodes) {
+      if (node.tier === "root" || !isNodeVisible(node)) continue;
+      visibleIds.add(node.id);
+      formulas += countNodeFormulas(node);
+      if (hasClozeableCondition(node)) redlines += 1;
+      if (hasClozeableRedline(node, "L2")) redlines += 1;
+    }
+    for (const edge of page.edges ?? []) {
+      if (edge.clozeable === false) continue;
+      if (
+        (edge.kind === "decision_yes" ||
+          edge.kind === "decision_no" ||
+          edge.kind === "decision_branch") &&
+        visibleIds.has(edge.source) &&
+        visibleIds.has(edge.target)
+      ) {
+        redlines += 1;
+      }
+    }
+    return { formulas, redlines, all: formulas + redlines };
+  }
+
+  // 5. Pathway Web & Chrono-Causal Lane: formulas + redline + labeled edge capsules (no conditionBadge)
+  for (const node of page.nodes) {
+    if (node.tier === "root" || !isNodeVisible(node)) continue;
+    formulas += countNodeFormulas(node);
+    if (hasClozeableRedline(node, "L2")) redlines += 1;
+  }
+  for (const edge of page.edges ?? []) {
+    if (edge.clozeable === false) continue;
+    if (edge.conditionLabel || edge.conditionLatex) {
+      redlines += 1;
+    }
+  }
+  return { formulas, redlines, all: formulas + redlines };
+}
+
 function mergeBranchNodes(
   existing: SheetNode[],
   incoming: SheetNode[],
 ): SheetNode[] {
   const byId = new Map(existing.map((n) => [n.id, n]));
+  // If the page currently only holds a synthetic `skel_*` root while incoming streamed
+  // pillars reference the backend's real deterministic root_id, re-key the synthetic root
+  // so streamed branches attach cleanly inside the brace tree instead of falling into supplement.
+  const incomingPillarParent = incoming.find(
+    (n) => n.tier === "pillar" && typeof n.parentId === "string" && n.parentId.length > 0,
+  )?.parentId;
+  if (incomingPillarParent && !byId.has(incomingPillarParent)) {
+    const syntheticRoot = Array.from(byId.values()).find(
+      (n) => n.tier === "root" && n.id.startsWith("skel_"),
+    );
+    if (syntheticRoot) {
+      byId.delete(syntheticRoot.id);
+      byId.set(incomingPillarParent, { ...syntheticRoot, id: incomingPillarParent });
+    }
+  }
   for (const node of incoming) {
     byId.set(node.id, node);
   }
@@ -469,6 +707,7 @@ export default function KnowledgeSheetWorkbench({
 
   // Scope selector & partial-deck resume states
   const [deckStatus, setDeckStatus] = useState<"ready" | "partial">("ready");
+  const [persistedDeckId, setPersistedDeckId] = useState<string>(() => initialDeck?.deckId ?? "");
   const [pendingBranches, setPendingBranches] = useState<number>(0);
   const [fetchedOutline, setFetchedOutline] = useState<OutlineRow[]>([]);
   const [fetchedUnitCount, setFetchedUnitCount] = useState<number>(0);
@@ -592,7 +831,7 @@ export default function KnowledgeSheetWorkbench({
     setClozeCounts({ revealed, total: targets.length });
   }, [clozeMode, zoomLevel]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     recomputeClozeCounts();
   }, [recomputeClozeCounts, deck, activePageIndex, zoomLevel, revealedClozeIds, cramActive, expandedMasteredIds]);
 
@@ -601,11 +840,13 @@ export default function KnowledgeSheetWorkbench({
       syncFromServer(initialDeck, undefined, { preserveHistory: false });
       setHeatmapSummary(countDeckHeatmap(initialDeck));
       setDeckStatus("ready");
+      setPersistedDeckId(initialDeck.deckId);
       setPendingBranches(0);
       setLoading(false);
       return;
     }
     if (!materialId) {
+      setPersistedDeckId("");
       setLoading(false);
       return;
     }
@@ -615,6 +856,7 @@ export default function KnowledgeSheetWorkbench({
     setLoading(true);
     setError("");
     setDeckStatus("ready");
+    setPersistedDeckId("");
     setPendingBranches(0);
 
     async function loadExisting() {
@@ -632,6 +874,7 @@ export default function KnowledgeSheetWorkbench({
         if (!targetDeckId) {
           syncFromServer(null, []);
           setDeckStatus("ready");
+          setPersistedDeckId("");
           setPendingBranches(0);
           setLoading(false);
           return;
@@ -645,6 +888,7 @@ export default function KnowledgeSheetWorkbench({
         syncFromServer(res.deck, res.snapshots ?? []);
         setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
         setDeckStatus(res.status === "partial" ? "partial" : "ready");
+        setPersistedDeckId(res.deck.deckId);
         setPendingBranches(0);
         setActivePageIndex(0);
         onDeckLoaded?.(res.deck);
@@ -766,6 +1010,7 @@ export default function KnowledgeSheetWorkbench({
       if (!res.deck || res.deck.deckId !== id) throw new Error("Invalid draft");
       syncFromServer(res.deck, res.snapshots ?? []);
       setRetryDeckId("");
+      setPersistedDeckId(res.deck.deckId);
       setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
       const isPartial = res.status === "partial";
       setDeckStatus(isPartial ? "partial" : "ready");
@@ -921,8 +1166,8 @@ export default function KnowledgeSheetWorkbench({
         typeof optionsOrForceRebuild === "object" &&
         "rebuildDeckId" in optionsOrForceRebuild
           ? optionsOrForceRebuild.rebuildDeckId ?? null
-          : (forceRebuild || resumePartial) && (deck?.deckId || retryDeckId)
-            ? (deck?.deckId || retryDeckId)
+          : (forceRebuild || resumePartial) && (persistedDeckId || retryDeckId)
+            ? (persistedDeckId || retryDeckId)
             : null;
 
       streamAbortRef.current?.abort();
@@ -989,6 +1234,9 @@ export default function KnowledgeSheetWorkbench({
               if (skel.fsrs_heatmap) setHeatmapSummary(skel.fsrs_heatmap);
               if (resumePartial && hasExistingPages) {
                 return;
+              }
+              if (!resumePartial && skel.deck_id !== persistedDeckId) {
+                setPersistedDeckId("");
               }
               setDeckStatus("ready");
               setPendingBranches(0);
@@ -1061,7 +1309,7 @@ export default function KnowledgeSheetWorkbench({
                     pageSpan: bp.page_span,
                     nodes: [
                       {
-                        id: `skel_${bp.page_id}`,
+                        id: bp.root_id || `skel_${bp.page_id}`,
                         parentId: null,
                         orderIndex: 0,
                         tier: "root",
@@ -1124,6 +1372,8 @@ export default function KnowledgeSheetWorkbench({
             },
             onVerificationReport: report => {
               if (!active()) return;
+              // Record pending count for informational display only; never mark deckStatus="partial"
+              // until the backend confirms persistence via onError(partial_deck_saved=true) or GET.
               const pendingCount =
                 typeof report.pending_branches === "number"
                   ? report.pending_branches
@@ -1132,7 +1382,6 @@ export default function KnowledgeSheetWorkbench({
                     : 0;
               if (pendingCount > 0) {
                 setPendingBranches(pendingCount);
-                setDeckStatus("partial");
               }
               setStreamStageLabel(
                 t("knowledgeSheet.streamingVerifying", {
@@ -1148,7 +1397,9 @@ export default function KnowledgeSheetWorkbench({
             },
             onDone: async doneEvt => {
               if (!active()) return;
-              await loadFinalDraft(doneEvt.deck_id || latestDeckId, task, ctrl);
+              const finalId = doneEvt.deck_id || latestDeckId;
+              if (finalId) setPersistedDeckId(finalId);
+              await loadFinalDraft(finalId, task, ctrl);
             },
             onError: errEvt => {
               if (!active()) return;
@@ -1159,19 +1410,21 @@ export default function KnowledgeSheetWorkbench({
                   }),
               );
               const savedId = errEvt.deck_id || latestDeckId;
-              if (
-                errEvt.code === "partial_generation" ||
-                errEvt.code === "partial_saved" ||
-                errEvt.partial_deck_saved
-              ) {
+              const isSavedPartial = Boolean(errEvt.partial_deck_saved && savedId);
+              if (isSavedPartial) {
+                setPersistedDeckId(savedId);
                 setDeckStatus("partial");
                 if (typeof errEvt.pending_branches === "number" && errEvt.pending_branches > 0) {
                   setPendingBranches(errEvt.pending_branches);
                 }
-              }
-              if (errEvt.partial_deck_saved && savedId) {
                 setRetryDeckId(savedId);
                 void loadFinalDraft(savedId, task, ctrl);
+              } else {
+                // Unsaved failure (partial_deck_saved === false): never expose a stale resume button
+                // carrying an unpersisted deck_id that would 404 on click.
+                setDeckStatus("ready");
+                setPendingBranches(0);
+                setRetryDeckId("");
               }
             },
           },
@@ -1195,6 +1448,7 @@ export default function KnowledgeSheetWorkbench({
       streaming,
       deck?.deckId,
       deck?.pages?.length,
+      persistedDeckId,
       retryDeckId,
       lang,
       examDate,
@@ -1354,6 +1608,7 @@ export default function KnowledgeSheetWorkbench({
         workspaceId: activeWorkspaceId(),
       });
       syncFromServer(res.deck, res.snapshots ?? []);
+      setPersistedDeckId(res.deck.deckId);
       setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
       const isPartial = res.status === "partial";
       setDeckStatus(isPartial ? "partial" : "ready");
@@ -1475,6 +1730,14 @@ export default function KnowledgeSheetWorkbench({
     [heatmapSummary, deck],
   );
 
+  const cramStats = useMemo(
+    () => (deck ? computeCramStats(deck, effectiveHeatmap) : { criticalCount: 0, masteredIds: [] }),
+    [deck, effectiveHeatmap],
+  );
+  const cramCollapsedCount = cramActive
+    ? cramStats.masteredIds.filter((id) => !expandedMasteredIds.has(id)).length
+    : 0;
+
   const infographicPrefill = useMemo(
     () => (deck ? buildInfographicPrefill(deck, activePage, effectiveHeatmap) : null),
     [deck, activePage, effectiveHeatmap],
@@ -1499,7 +1762,21 @@ export default function KnowledgeSheetWorkbench({
     }
   };
 
-  const resumeTargetDeckId = deck?.deckId || retryDeckId;
+  const availableCloze = useMemo(
+    () =>
+      countAvailableClozeTargets(
+        activePage,
+        zoomLevel,
+        cramActive,
+        expandedMasteredIds,
+        deck?.userOverrides,
+      ),
+    [activePage, zoomLevel, cramActive, expandedMasteredIds, deck?.userOverrides],
+  );
+  // Gate status badge and reset/reveal buttons strictly on live rendered DOM targets so "0 / 0" can never appear
+  const hasLiveClozeTargets = clozeCounts.total > 0;
+
+  const resumeTargetDeckId = deckStatus === "partial" ? (persistedDeckId || retryDeckId) : "";
   const canResumePartial = Boolean(
     materialId && deckStatus === "partial" && resumeTargetDeckId,
   );
@@ -1551,7 +1828,11 @@ export default function KnowledgeSheetWorkbench({
   };
 
   return (
-    <div className="ks-workbench" data-testid="knowledge-sheet-workbench">
+    <div
+      className={`ks-workbench${isFullscreen ? " is-fullscreen" : ""}`}
+      data-testid="knowledge-sheet-workbench"
+      data-fullscreen={isFullscreen ? "true" : undefined}
+    >
       <div
         className="ks-toolbar"
         role="toolbar"
@@ -1591,22 +1872,48 @@ export default function KnowledgeSheetWorkbench({
             aria-label={t("knowledgeSheet.clozeSelectAria", {
               defaultValue: "一键挖空自测模式",
             })}
+            title={
+              deck && availableCloze.all === 0
+                ? t("knowledgeSheet.clozeEmptyNotice", {
+                    defaultValue: "当前页暂无可挖空条目（公式或前提红线），已保留完整原文展示。",
+                  })
+                : undefined
+            }
             value={clozeMode}
             onChange={(e) => {
-              setClozeMode(e.target.value as ClozeMode);
+              const nextMode = e.target.value as ClozeMode;
+              if (nextMode !== "none") {
+                const countForNext =
+                  nextMode === "formulas"
+                    ? availableCloze.formulas
+                    : nextMode === "redlines"
+                      ? availableCloze.redlines
+                      : availableCloze.all;
+                if (countForNext === 0) {
+                  setClozeMode("none");
+                  setRevealedClozeIds(new Set());
+                  setStatusNotice(
+                    t("knowledgeSheet.clozeEmptyNotice", {
+                      defaultValue: "当前页暂无可挖空条目（公式或前提红线），已保留完整原文展示。",
+                    }),
+                  );
+                  return;
+                }
+              }
+              setClozeMode(nextMode);
               setRevealedClozeIds(new Set());
             }}
           >
             <option value="none">
               {t("knowledgeSheet.clozeNone", { defaultValue: "挖空自测：关闭" })}
             </option>
-            <option value="formulas">
+            <option value="formulas" disabled={Boolean(deck && availableCloze.formulas === 0)}>
               {t("knowledgeSheet.clozeFormulas", { defaultValue: "挖空：遮核心公式" })}
             </option>
-            <option value="redlines">
+            <option value="redlines" disabled={Boolean(deck && availableCloze.redlines === 0)}>
               {t("knowledgeSheet.clozeRedlines", { defaultValue: "挖空：遮前提/判据" })}
             </option>
-            <option value="all">
+            <option value="all" disabled={Boolean(deck && availableCloze.all === 0)}>
               {t("knowledgeSheet.clozeAll", { defaultValue: "挖空：全自测模式" })}
             </option>
           </select>
@@ -1745,7 +2052,7 @@ export default function KnowledgeSheetWorkbench({
                 void handleGenerateStream({
                   forceRebuild: Boolean(deck),
                   rebuildDeckId:
-                    deck && !scopeTouchedRef.current ? deck.deckId : null,
+                    persistedDeckId && !scopeTouchedRef.current ? persistedDeckId : null,
                 })
               }
             >
@@ -1817,63 +2124,62 @@ export default function KnowledgeSheetWorkbench({
           ) : null}
 
           {onToggleFullscreen ? (
-            <button
-              type="button"
-              data-testid="ks-fullscreen-btn"
-              className="ks-pill-btn"
-              aria-label={
+            <Tooltip
+              label={
                 isFullscreen
                   ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
                   : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })
               }
-              onClick={onToggleFullscreen}
             >
-              {isFullscreen ? (
-                <Minimize2 size={13} aria-hidden="true" />
-              ) : (
-                <Maximize2 size={13} aria-hidden="true" />
-              )}
-              <span>
-                {isFullscreen
-                  ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
-                  : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })}
-              </span>
-            </button>
+              <button
+                type="button"
+                data-testid="ks-fullscreen-btn"
+                className="ks-pill-btn ks-fullscreen-btn"
+                aria-label={
+                  isFullscreen
+                    ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
+                    : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })
+                }
+                onClick={onToggleFullscreen}
+              >
+                {isFullscreen ? (
+                  <Minimize2 size={13} aria-hidden="true" />
+                ) : (
+                  <Maximize2 size={13} aria-hidden="true" />
+                )}
+                <span className="ks-fullscreen-label">
+                  {isFullscreen
+                    ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
+                    : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })}
+                </span>
+              </button>
+            </Tooltip>
           ) : null}
         </div>
       </div>
 
       {deck ? (
-        <AtlasOverviewBar
-          deck={deck}
-          activePageIndex={safePageIndex}
-          onSelectPage={setActivePageIndex}
-        />
-      ) : null}
-
-      {deck && deck.sources.length > 0 ? (
-        <div
-          className="ks-source-roles-strip"
-          data-testid="ks-source-role-badges"
-        >
-          <span className="ks-source-roles-label">
-            {t("knowledgeSheet.sourceRolesLabel", { defaultValue: "权威来源：" })}
-          </span>
-          {deck.sources.map((src, sIdx) => (
-            <span
-              key={`${src.materialId}-${src.role}-${sIdx}`}
-              className={`ks-role-pill is-${src.role}`}
-              data-source-role={src.role}
-            >
-              <span>{roleOptionLabel(src.role)}</span>
-              <span>{src.title || src.materialId}</span>
-              <span className="ks-role-weight">
-                {typeof src.authorityWeight === "number"
-                  ? src.authorityWeight.toFixed(2).replace(/\.00$/, ".0")
-                  : SOURCE_ROLE_WEIGHTS[src.role]}
-              </span>
-            </span>
-          ))}
+        <div className="ks-nav-cram-rail">
+          <AtlasOverviewBar
+            deck={deck}
+            activePageIndex={safePageIndex}
+            onSelectPage={setActivePageIndex}
+          />
+          <CramLensBar
+            deck={deck}
+            cramActive={cramActive}
+            onToggleCram={() => setCramActive((prev) => !prev)}
+            expandedMasteredIds={expandedMasteredIds}
+            onToggleMasteredNode={handleToggleMasteredNode}
+            onStageCriticalCards={handleStageCriticalCards}
+            stagingBusy={stagingBusy}
+            onSaveToOutcomes={handleSaveToOutcomes}
+            savingOutcome={savingOutcome}
+            heatmapSummary={effectiveHeatmap}
+            lastStagedResult={lastStagedResult}
+            lastOutcomeResult={lastOutcomeResult}
+            compactRail
+          />
         </div>
       ) : null}
 
@@ -1908,7 +2214,7 @@ export default function KnowledgeSheetWorkbench({
               setScopeOpen(false);
               void handleGenerateStream({
                 forceRebuild: true,
-                rebuildDeckId: scopeTouchedRef.current ? null : deck?.deckId ?? null,
+                rebuildDeckId: scopeTouchedRef.current ? null : persistedDeckId || null,
               });
             }}
           />
@@ -2042,23 +2348,6 @@ export default function KnowledgeSheetWorkbench({
         </section>
       ) : null}
 
-      {deck ? (
-        <CramLensBar
-          deck={deck}
-          cramActive={cramActive}
-          onToggleCram={() => setCramActive((prev) => !prev)}
-          expandedMasteredIds={expandedMasteredIds}
-          onToggleMasteredNode={handleToggleMasteredNode}
-          onStageCriticalCards={handleStageCriticalCards}
-          stagingBusy={stagingBusy}
-          onSaveToOutcomes={handleSaveToOutcomes}
-          savingOutcome={savingOutcome}
-          heatmapSummary={effectiveHeatmap}
-          lastStagedResult={lastStagedResult}
-          lastOutcomeResult={lastOutcomeResult}
-        />
-      ) : null}
-
       {detachedOverrides.length > 0 && nonRootNodes.length > 0 ? (
         <div
           className="ks-detached-banner"
@@ -2151,11 +2440,17 @@ export default function KnowledgeSheetWorkbench({
         </div>
       ) : null}
 
-      {clozeMode !== "none" ||
+      {cramActive ||
+      clozeMode !== "none" ||
+      lastStagedResult ||
+      lastOutcomeResult ||
       statusNotice ||
       (streaming && streamStageLabel) ||
       (canResumePartial && !error) ? (
-        <div className="ks-status-strip is-visible" aria-live="polite">
+        <div
+          className={`ks-status-strip is-visible${cramActive ? " is-cram-active" : ""}`}
+          aria-live="polite"
+        >
           <div className="ks-status-left">
             {streaming && streamStageLabel ? (
               <span className="ks-status-badge" data-testid="ks-stream-stage-badge">
@@ -2167,14 +2462,31 @@ export default function KnowledgeSheetWorkbench({
                 <span>{streamStageLabel}</span>
               </span>
             ) : null}
-            {clozeMode !== "none" ? (
-              <span className="ks-status-badge" data-testid="ks-cloze-status">
-                {t("knowledgeSheet.clozeStatusText", {
-                  revealed: clozeCounts.revealed,
-                  total: clozeCounts.total,
-                  defaultValue: `挖空自测进行中：已揭晓 ${clozeCounts.revealed} / ${clozeCounts.total}`,
+            {cramActive ? (
+              <span className="ks-cram-summary" data-testid="ks-cram-summary">
+                {t("knowledgeSheet.cramSummaryText", {
+                  critical: cramStats.criticalCount,
+                  collapsed: cramCollapsedCount,
+                  defaultValue: `聚焦 ${cramStats.criticalCount} 个高危枝 · 已折叠 ${cramCollapsedCount} 个稳固枝`,
                 })}
               </span>
+            ) : null}
+            {clozeMode !== "none" ? (
+              hasLiveClozeTargets ? (
+                <span className="ks-status-badge" data-testid="ks-cloze-status">
+                  {t("knowledgeSheet.clozeStatusText", {
+                    revealed: clozeCounts.revealed,
+                    total: clozeCounts.total,
+                    defaultValue: `挖空自测进行中：已揭晓 ${clozeCounts.revealed} / ${clozeCounts.total}`,
+                  })}
+                </span>
+              ) : (
+                <span className="ks-status-badge" data-testid="ks-cloze-empty-notice">
+                  {t("knowledgeSheet.clozeEmptyNotice", {
+                    defaultValue: "当前页暂无可挖空条目（公式或前提红线），已保留完整原文展示。",
+                  })}
+                </span>
+              )
             ) : null}
             {canResumePartial && !error ? (
               <span className="ks-status-badge" data-testid="ks-partial-status-badge">
@@ -2189,10 +2501,63 @@ export default function KnowledgeSheetWorkbench({
                     })}
               </span>
             ) : null}
+            {lastStagedResult ? (
+              <span
+                className="ks-cram-feedback-inline"
+                data-testid="ks-staged-feedback"
+                role="status"
+              >
+                <Layers size={12} aria-hidden="true" />
+                <span>
+                  {t("knowledgeSheet.stagedCardsResult", {
+                    created: lastStagedResult.created_count,
+                    dedup: lastStagedResult.deduplicated_count,
+                    defaultValue: `已推送 ${lastStagedResult.created_count} 张闪卡至复习收件箱（去重 ${lastStagedResult.deduplicated_count}）`,
+                  })}
+                </span>
+                {lastStagedResult.over_daily_soft_cap && lastStagedResult.advisory ? (
+                  <span className="ks-cram-advisory">{lastStagedResult.advisory}</span>
+                ) : null}
+              </span>
+            ) : null}
+            {lastOutcomeResult ? (
+              <span
+                className="ks-cram-feedback-inline is-outcome"
+                data-testid="ks-outcome-feedback"
+                role="status"
+              >
+                <BookmarkPlus size={12} aria-hidden="true" />
+                <span>
+                  {t("knowledgeSheet.savedOutcomeResult", {
+                    title: lastOutcomeResult.title,
+                    links: lastOutcomeResult.links_indexed,
+                    defaultValue: `已保存到学习成果「${lastOutcomeResult.title}」并索引 ${lastOutcomeResult.links_indexed} 条双向链接`,
+                  })}
+                </span>
+              </span>
+            ) : null}
             {statusNotice ? <span className="ks-status-badge">{statusNotice}</span> : null}
           </div>
-          {clozeMode !== "none" || (canResumePartial && !error) ? (
+          {(cramActive && expandedMasteredIds.size > 0) ||
+          clozeMode !== "none" ||
+          (canResumePartial && !error) ? (
             <div className="ks-controls">
+              {cramActive && expandedMasteredIds.size > 0 ? (
+                <button
+                  type="button"
+                  className="ks-mini-action"
+                  data-testid="ks-cram-collapse-all-btn"
+                  onClick={() => {
+                    for (const id of Array.from(expandedMasteredIds)) {
+                      handleToggleMasteredNode(id);
+                    }
+                  }}
+                >
+                  {t("knowledgeSheet.cramCollapseExpanded", {
+                    defaultValue: "收起已展开稳固枝",
+                  })}
+                </button>
+              ) : null}
               {canResumePartial && !error ? (
                 <button
                   type="button"
@@ -2220,7 +2585,7 @@ export default function KnowledgeSheetWorkbench({
                   </span>
                 </button>
               ) : null}
-              {clozeMode !== "none" ? (
+              {clozeMode !== "none" && hasLiveClozeTargets ? (
                 <>
                   <button
                     type="button"
@@ -2257,7 +2622,7 @@ export default function KnowledgeSheetWorkbench({
             <AlertTriangle size={15} aria-hidden="true" />
             <span>{error}</span>
           </div>
-          {canResumePartial || retryDeckId ? (
+          {canResumePartial || retryDeckId || materialId ? (
             <div className="ks-error-banner-actions">
               {canResumePartial ? (
                 <button
@@ -2297,6 +2662,26 @@ export default function KnowledgeSheetWorkbench({
                   {t("knowledgeSheet.retryDraft", { defaultValue: "重新取稿" })}
                 </button>
               ) : null}
+              {!canResumePartial && !retryDeckId && materialId ? (
+                <button
+                  type="button"
+                  className="ks-pill-btn is-print"
+                  disabled={streaming}
+                  data-testid="ks-error-rebuild-btn"
+                  onClick={() =>
+                    void handleGenerateStream({
+                      forceRebuild: true,
+                      rebuildDeckId:
+                        persistedDeckId && !scopeTouchedRef.current ? persistedDeckId : null,
+                    })
+                  }
+                >
+                  <RefreshCw size={12} aria-hidden="true" />
+                  <span>
+                    {t("knowledgeSheet.rebuildBtn", { defaultValue: "重新生成" })}
+                  </span>
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -2315,49 +2700,77 @@ export default function KnowledgeSheetWorkbench({
             </span>
           </div>
         ) : activePage && deck ? (
-          <section
-            className={`ks-sheet-stage ${
-              atlasHighlightedPageId === activePage.pageId ? "is-atlas-highlighted" : ""
-            }`}
-            data-zoom={zoomLevel}
-            data-active-page={activePage.pageId}
-            data-atlas-highlighted={
-              atlasHighlightedPageId === activePage.pageId ? "true" : undefined
-            }
-            data-cram-active={cramActive ? "true" : undefined}
-          >
-            <KnowledgeSheetPageRenderer
-              deck={deck}
-              page={activePage}
-              pageIndex={safePageIndex}
-              totalPages={pages.length}
-              zoomLevel={zoomLevel}
-              clozeMode={clozeMode}
-              revealedClozeIds={revealedClozeIds}
-              onToggleCloze={handleToggleCloze}
-              onJumpToLocator={onJumpToLocator}
-              onJumpToPage={handleJumpToPage}
-              knownPageIds={knownPageIds}
-              materialId={materialId}
-              cramActive={cramActive}
-              expandedMasteredIds={expandedMasteredIds}
-              onToggleMasteredNode={handleToggleMasteredNode}
-              onInlineEdit={handleInlineEdit}
-              onOpenBranchExpand={(pageId, node) => {
-                clearConflict();
-                setLastBudgetWarning(null);
-                setExpandTarget({ pageId, node });
-              }}
-              onSelectFigure={handleSelectFigure}
-              onOpenManualCrop={(nodeId, loc) =>
-                setCropTarget({ nodeId, locator: loc })
+          <>
+            <section
+              className={`ks-sheet-stage ${
+                atlasHighlightedPageId === activePage.pageId ? "is-atlas-highlighted" : ""
+              }${isFullscreen ? " is-fullscreen" : ""}`}
+              data-zoom={zoomLevel}
+              data-active-page={activePage.pageId}
+              data-atlas-highlighted={
+                atlasHighlightedPageId === activePage.pageId ? "true" : undefined
               }
-              onPinMistake={handlePinMistake}
-              protectedSuggestions={protectedSuggestions}
-              onAdoptAiSuggestion={(nid) => void adoptProtectedSuggestion(nid)}
-              onDismissAiSuggestion={dismissProtectedSuggestion}
-            />
-          </section>
+              data-cram-active={cramActive ? "true" : undefined}
+            >
+              <KnowledgeSheetPageRenderer
+                deck={deck}
+                page={activePage}
+                pageIndex={safePageIndex}
+                totalPages={pages.length}
+                zoomLevel={zoomLevel}
+                clozeMode={clozeMode}
+                isStreaming={streaming}
+                revealedClozeIds={revealedClozeIds}
+                onToggleCloze={handleToggleCloze}
+                onJumpToLocator={onJumpToLocator}
+                onJumpToPage={handleJumpToPage}
+                knownPageIds={knownPageIds}
+                materialId={materialId}
+                cramActive={cramActive}
+                expandedMasteredIds={expandedMasteredIds}
+                onToggleMasteredNode={handleToggleMasteredNode}
+                onInlineEdit={handleInlineEdit}
+                onOpenBranchExpand={(pageId, node) => {
+                  clearConflict();
+                  setLastBudgetWarning(null);
+                  setExpandTarget({ pageId, node });
+                }}
+                onSelectFigure={handleSelectFigure}
+                onOpenManualCrop={(nodeId, loc) =>
+                  setCropTarget({ nodeId, locator: loc })
+                }
+                onPinMistake={handlePinMistake}
+                protectedSuggestions={protectedSuggestions}
+                onAdoptAiSuggestion={(nid) => void adoptProtectedSuggestion(nid)}
+                onDismissAiSuggestion={dismissProtectedSuggestion}
+              />
+            </section>
+            {deck.sources.length > 0 ? (
+              <div
+                className="ks-source-roles-strip"
+                data-testid="ks-source-role-badges"
+              >
+                <span className="ks-source-roles-label">
+                  {t("knowledgeSheet.sourceRolesLabel", { defaultValue: "权威来源：" })}
+                </span>
+                {deck.sources.map((src, sIdx) => (
+                  <span
+                    key={`${src.materialId}-${src.role}-${sIdx}`}
+                    className={`ks-role-pill is-${src.role}`}
+                    data-source-role={src.role}
+                  >
+                    <span>{roleOptionLabel(src.role)}</span>
+                    <span>{src.title || src.materialId}</span>
+                    <span className="ks-role-weight">
+                      {typeof src.authorityWeight === "number"
+                        ? src.authorityWeight.toFixed(2).replace(/\.00$/, ".0")
+                        : SOURCE_ROLE_WEIGHTS[src.role]}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="ks-empty-state" data-testid="ks-empty-state">
             <p className="ks-empty-title">

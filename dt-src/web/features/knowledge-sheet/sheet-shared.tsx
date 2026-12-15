@@ -45,6 +45,7 @@ import type {
 export interface SheetInteractionContext {
   materialId?: string;
   isPrintMode?: boolean;
+  isStreaming?: boolean;
   clozeMode: ClozeMode;
   revealedClozeIds: ReadonlySet<string>;
   onToggleCloze: (id: string) => void;
@@ -328,12 +329,16 @@ export function FormulaFlow({
           <span className="ks-formula-item" data-formula-id={f.id}>
             {f.label ? (
               <span className="ks-formula-label">
-                {f.label}
+                <InlineMathFormula text={f.label} />
                 {": "}
               </span>
             ) : null}
             <PureTexFormula latex={f.latex} />
-            {f.note ? <span className="ks-cell-note">{f.note}</span> : null}
+            {f.note ? (
+              <span className="ks-cell-note">
+                <InlineMathFormula text={f.note} />
+              </span>
+            ) : null}
           </span>
         );
 
@@ -434,6 +439,7 @@ export function SmallMultiplesRows({
   slots,
   ctx,
   trailingAnchors,
+  compactAnchors = false,
   includeLaws = true,
   includeCorollaries = true,
   includeApplications = true,
@@ -441,6 +447,7 @@ export function SmallMultiplesRows({
   slots?: SmallMultiplesSlots;
   ctx: SheetInteractionContext;
   trailingAnchors?: SourceAnchor[];
+  compactAnchors?: boolean;
   includeLaws?: boolean;
   includeCorollaries?: boolean;
   includeApplications?: boolean;
@@ -507,6 +514,7 @@ export function SmallMultiplesRows({
                 <InlineMathFormula text={item} />
                 {idx === 0 && itemIdx === 0 && trailingAnchors?.length ? (
                   <SourceAnchorChips
+                    compact={compactAnchors}
                     anchors={trailingAnchors}
                     onJumpToLocator={ctx.onJumpToLocator}
                   />
@@ -542,10 +550,14 @@ export function MicroExampleCard({
       <div className="ks-micro-example-body">
         <div className="ks-micro-example-title">
           <span>
-            {example.title ||
-              t("knowledgeSheet.microExampleDefaultTitle", {
-                defaultValue: "典型微例题",
-              })}
+            <InlineMathFormula
+              text={
+                example.title ||
+                t("knowledgeSheet.microExampleDefaultTitle", {
+                  defaultValue: "典型微例题",
+                })
+              }
+            />
           </span>
           {typeof example.fromMistakeEntryId === "number" ? (
             <span className="ks-role-pill is-mistakes">
@@ -701,60 +713,67 @@ export function NodeCoCreationActions({
 
   if (!ctx.onOpenBranchExpand && !showPin) return null;
 
+  const expandAction = ctx.onOpenBranchExpand ? (
+    <Tooltip
+      key="expand"
+      label={t("knowledgeSheet.expandBranchAction", {
+        defaultValue: "只扩写这一支",
+      })}
+    >
+      <button
+        type="button"
+        className="ks-node-action-btn"
+        data-testid={`ks-expand-trigger-${node.id}`}
+        aria-label={t("knowledgeSheet.expandBranchAction", {
+          defaultValue: "只扩写这一支",
+        })}
+        onClick={(e) => {
+          e.stopPropagation();
+          ctx.onOpenBranchExpand?.(pageId, node);
+        }}
+      >
+        <GitBranchPlus size={11} aria-hidden="true" />
+      </button>
+    </Tooltip>
+  ) : null;
+
+  const pinAction = showPin ? (
+    <Tooltip
+      key="pin"
+      label={
+        hasPinned
+          ? t("knowledgeSheet.unpinMistakeAction", { defaultValue: "取消钉入错题" })
+          : t("knowledgeSheet.pinMistakeAction", { defaultValue: "钉入高危错题" })
+      }
+    >
+      <button
+        type="button"
+        className={`ks-node-action-btn ${hasPinned ? "is-pinned" : ""}`}
+        data-testid={`ks-pin-mistake-${node.id}`}
+        aria-pressed={hasPinned}
+        aria-label={
+          hasPinned
+            ? t("knowledgeSheet.unpinMistakeAction", { defaultValue: "取消钉入错题" })
+            : t("knowledgeSheet.pinMistakeAction", { defaultValue: "钉入高危错题" })
+        }
+        onClick={(e) => {
+          e.stopPropagation();
+          const nextIds = hasPinned
+            ? []
+            : [node.microExample?.fromMistakeEntryId ?? 1];
+          ctx.onPinMistake?.(node.id, nextIds);
+        }}
+      >
+        <Pin size={11} aria-hidden="true" />
+      </button>
+    </Tooltip>
+  ) : null;
+
   return (
-    <span className="ks-node-actions">
-      {ctx.onOpenBranchExpand ? (
-        <Tooltip
-          label={t("knowledgeSheet.expandBranchAction", {
-            defaultValue: "只扩写这一支",
-          })}
-        >
-          <button
-            type="button"
-            className="ks-node-action-btn"
-            data-testid={`ks-expand-trigger-${node.id}`}
-            aria-label={t("knowledgeSheet.expandBranchAction", {
-              defaultValue: "只扩写这一支",
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              ctx.onOpenBranchExpand?.(pageId, node);
-            }}
-          >
-            <GitBranchPlus size={11} aria-hidden="true" />
-          </button>
-        </Tooltip>
-      ) : null}
-      {showPin ? (
-        <Tooltip
-          label={
-            hasPinned
-              ? t("knowledgeSheet.unpinMistakeAction", { defaultValue: "取消钉入错题" })
-              : t("knowledgeSheet.pinMistakeAction", { defaultValue: "钉入高危错题" })
-          }
-        >
-          <button
-            type="button"
-            className={`ks-node-action-btn ${hasPinned ? "is-pinned" : ""}`}
-            data-testid={`ks-pin-mistake-${node.id}`}
-            aria-pressed={hasPinned}
-            aria-label={
-              hasPinned
-                ? t("knowledgeSheet.unpinMistakeAction", { defaultValue: "取消钉入错题" })
-                : t("knowledgeSheet.pinMistakeAction", { defaultValue: "钉入高危错题" })
-            }
-            onClick={(e) => {
-              e.stopPropagation();
-              const nextIds = hasPinned
-                ? []
-                : [node.microExample?.fromMistakeEntryId ?? 1];
-              ctx.onPinMistake?.(node.id, nextIds);
-            }}
-          >
-            <Pin size={11} aria-hidden="true" />
-          </button>
-        </Tooltip>
-      ) : null}
+    <span className={`ks-node-actions${hasPinned ? " has-pinned" : ""}`}>
+      {hasPinned ? pinAction : null}
+      {expandAction}
+      {hasPinned ? null : pinAction}
     </span>
   );
 }
@@ -989,7 +1008,7 @@ export function FooterModuleBox({
         <div className="ks-brace-node ks-depth-2" data-brace-group="" data-brace-level="2">
           <div className="ks-brace-label-col ks-footer-label-col">
             <div className="ks-concept-title ks-footer-title-serif">
-              {footer.title}
+              <InlineMathFormula text={footer.title} />
             </div>
           </div>
           <BraceSlot level={2} />
@@ -1003,10 +1022,105 @@ export function FooterModuleBox({
 
   return (
     <section className="ks-footer-module" data-min-zoom={minZoom}>
-      <div className="ks-footer-header-title">{footer.title}</div>
+      <div className="ks-footer-header-title">
+        <InlineMathFormula text={footer.title} />
+      </div>
       {grid}
     </section>
   );
+}
+
+const DIAGNOSTIC_TITLE_SUFFIX_RE =
+  /\s*[·•]\s*(?:缺少双向推导依据|缺少可比较字段|缺少完整双向关系)[，,、\s]*按分类树展示\s*$/u;
+
+export function publicSheetTitle(text?: string): string {
+  const raw = (text ?? "").trim();
+  if (!raw) return "";
+  const cleaned = raw.replace(DIAGNOSTIC_TITLE_SUFFIX_RE, "").trim();
+  return cleaned || raw;
+}
+
+export function isRedundantRootTitle(rootTitle?: string, pageTitle?: string): boolean {
+  const r = publicSheetTitle(rootTitle).replace(/[\s·•：:—–-]+/g, "");
+  const p = publicSheetTitle(pageTitle).replace(/[\s·•：:—–-]+/g, "");
+  if (!r || !p) return true;
+  if (r === p || p.includes(r) || r.includes(p)) return true;
+  // Subsequence/character-overlap guard for minor variants like "铁三角转化网" vs "铁三角价态转化路径网"
+  const shorter = r.length <= p.length ? r : p;
+  const longer = r.length <= p.length ? p : r;
+  let hits = 0;
+  for (const ch of shorter) {
+    if (longer.includes(ch)) hits += 1;
+  }
+  return shorter.length >= 3 && hits / shorter.length >= 0.78;
+}
+
+const CHAPTER_PREFIX_ZH_RE =
+  /^第[一二三四五六七八九十百\d]+[章单元节讲篇]\s*(?:[：:·•—–-]\s*)?/u;
+const CHAPTER_PREFIX_EN_RE =
+  /^(?:Chapter|Unit|Section|Part|Module|Ch\.?)\s+[IVX\d]+\s*(?:[：:·•—–-]\s*)?/i;
+
+export function isLatinDominantText(text?: string): boolean {
+  const clean = (text ?? "").trim();
+  if (!clean) return false;
+  return /[A-Za-z]/.test(clean) && !/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(clean);
+}
+
+export function distillRootSpineTitle(rootTitle: string, pageTitle?: string): string {
+  const cleanRoot = publicSheetTitle(rootTitle);
+  const cleanPage = publicSheetTitle(pageTitle);
+  if (!cleanRoot) return cleanPage;
+
+  const isLatin = isLatinDominantText(cleanRoot);
+
+  // Strip structural chapter/unit prefixes when substantive topic text follows
+  const stripped = cleanRoot
+    .replace(CHAPTER_PREFIX_ZH_RE, "")
+    .replace(CHAPTER_PREFIX_EN_RE, "")
+    .trim();
+  const base = stripped.length >= 2 ? stripped : cleanRoot;
+
+  if (isLatin) {
+    if (base.length <= 36) return base;
+    const colonIdx = base.search(/[：:]/);
+    if (colonIdx >= 3 && colonIdx <= 34) {
+      const stem = base.slice(0, colonIdx).trim();
+      if (stem.length >= 3) return stem;
+    }
+    const dotParts = base.split(/\s*[·•—–]\s*/).map((s) => s.trim()).filter(Boolean);
+    if (dotParts.length >= 2) {
+      const candidate =
+        dotParts[0].length >= 3 && dotParts[0].length <= 34
+          ? dotParts[0]
+          : dotParts[dotParts.length - 1];
+      if (candidate.length >= 3 && candidate.length <= 34) return candidate;
+    }
+    // Truncate cleanly on a word boundary without trailing conjunctions/punctuation
+    const clipped = base.slice(0, 34);
+    const lastSpace = clipped.lastIndexOf(" ");
+    const cleanCut = (lastSpace >= 12 ? clipped.slice(0, lastSpace) : clipped)
+      .replace(/[\s&,:/;–—-]+$/, "")
+      .trim();
+    return `${cleanCut}…`;
+  }
+
+  // Already concise CJK (<= 11 chars): preserve verbatim
+  if (base.length <= 11) return base;
+  // When repeating a compound page title ("核心主题：展开细节..."), show the concise stem on the vertical spine
+  const colonIdx = base.search(/[：:]/);
+  if (colonIdx >= 2 && colonIdx <= 12) {
+    const stem = base.slice(0, colonIdx).trim();
+    if (stem.length >= 2) return stem;
+  }
+  const dotParts = base.split(/\s*[·•—–]\s*/).map((s) => s.trim()).filter(Boolean);
+  if (dotParts.length >= 2) {
+    const candidate =
+      dotParts[dotParts.length - 1].length <= 10 && dotParts[dotParts.length - 1].length >= 2
+        ? dotParts[dotParts.length - 1]
+        : dotParts[0];
+    if (candidate.length >= 2 && candidate.length <= 12) return candidate;
+  }
+  return base;
 }
 
 export function publicSubtitle(text?: string): string {

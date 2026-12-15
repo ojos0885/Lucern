@@ -1616,4 +1616,184 @@ def test_legacy_partial_resume_without_sidecar_is_not_hijacked_by_current_locato
     assert "第四章 向量组的线性相关性" in joined_prompts
 
 
+def test_resume_partial_and_rebuild_never_404_on_unsaved_deck_id_and_budget_plan_exposes_root_id(
+    reading_env, monkeypatch
+) -> None:
+    """Unsaved/missing rebuild_deck_id in resume_partial/force_rebuild must never 404, and budget_plan exposes root_id."""
+    client: TestClient = reading_env["client"]
+    mid: str = reading_env["material_id"]
+
+    async def ok_arch(prompt: str, **kwargs) -> str:
+        return json.dumps(
+            {
+                "atlasSplit": False,
+                "pages": [
+                    {
+                        "pageId": "pg_ok",
+                        "title": "力学精要",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [1, 3],
+                        "branches": [
+                            {"branchId": "b1", "title": "直线运动", "pageSpan": [1, 2], "subConcepts": ["匀速直线运动"]}
+                        ],
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        )
+
+    async def ok_stream(prompt: str, **kwargs):
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": "n1",
+                        "tier": "concept",
+                        "title": "匀速直线运动",
+                        "sourceAnchors": [
+                            {"materialId": mid, "locator": 1, "quote": "匀速直线运动", "groundingType": "verbatim_source"}
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", ok_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", ok_stream)
+
+    # 1) Calling resume_partial with a nonexistent (unsaved) deck_id must fall back cleanly with HTTP 200 (never 404!)
+    resp_resume = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"resume_partial": True, "rebuild_deck_id": "ksd_unsaved_404_id", "enable_figures": False},
+    )
+    assert resp_resume.status_code == 200, resp_resume.text
+    events = _parse_sse_lines(resp_resume.text)
+    assert any(name == "done" for name, _ in events)
+
+    # budget_plan page root_id must match streamed branch_delta pillar parentId so branches render live in brace tree
+    bp = next(payload for name, payload in events if name == "budget_plan")
+    root_id = bp["pages"][0].get("root_id")
+    assert isinstance(root_id, str) and root_id.startswith("ks_")
+    delta = next(payload for name, payload in events if name == "branch_delta" and payload.get("status") == "complete")
+    pillar = next(n for n in delta["nodes"] if n["tier"] == "pillar")
+    assert pillar["parentId"] == root_id
+
+    # 2) Calling force_rebuild with a nonexistent deck_id also recovers cleanly with HTTP 200
+    resp_rebuild = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"force_rebuild": True, "rebuild_deck_id": "ksd_deleted_id_002", "enable_figures": False},
+    )
+    assert resp_rebuild.status_code == 200, resp_rebuild.text
+    assert any(name == "done" for name, _ in _parse_sse_lines(resp_rebuild.text))
+
+
+def test_resume_partial_missing_deck_id_does_not_hijack_different_scope_partial_deck(
+    reading_env, monkeypatch
+) -> None:
+    """Missing rebuild_deck_id with an explicit page_range must not hijack an older partial deck from another chapter."""
+    from deeptutor.reading import knowledge_sheet as ks_store
+
+    store: ReadingStore = reading_env["store"]
+    client: TestClient = reading_env["client"]
+    mid = _seed_140p_linalg_book_in_env(reading_env)
+
+    # Seed an older saved partial deck for Chapter 1 (p.11..26) with its own scope_hash
+    ch1_deck_id = "ksd_ch1_old_partial"
+    ch1_deck = {
+        "schemaVersion": "1.0.0",
+        "deckId": ch1_deck_id,
+        "title": "第一章 行列式",
+        "subjectId": "u_linalg",
+        "language": "zh",
+        "aiBaseRev": 1,
+        "materialRevision": 1,
+        "sources": [{"materialId": mid, "title": "线性代数复习讲义", "role": "textbook", "unitCount": 140}],
+        "atlasOverviewPageId": None,
+        "pages": [
+            {
+                "pageId": "pg_ch1",
+                "pageOrder": 0,
+                "title": "第一章 行列式",
+                "primaryArchetype": "brace_taxonomy",
+                "aspectTarget": "a4_landscape",
+                "pageSpan": [11, 26],
+                "nodes": [
+                    {"id": "ks_pg_ch1_r_00000001", "parentId": None, "orderIndex": 0, "tier": "root", "zoomLevel": "L1", "title": "第一章 行列式"},
+                    {"id": "ks_pg_ch1_p_00000002", "parentId": "ks_pg_ch1_r_00000001", "orderIndex": 0, "tier": "pillar", "zoomLevel": "L1", "title": "行列式定义"},
+                    {"id": "ks_pg_ch1_c_00000003", "parentId": "ks_pg_ch1_p_00000002", "orderIndex": 0, "tier": "concept", "zoomLevel": "L1", "title": "逆序数"},
+                ],
+                "edges": [
+                    {"id": "e1", "source": "ks_pg_ch1_r_00000001", "target": "ks_pg_ch1_p_00000002", "kind": "brace_child"},
+                    {"id": "e2", "source": "ks_pg_ch1_p_00000002", "target": "ks_pg_ch1_c_00000003", "kind": "brace_child"},
+                ],
+            }
+        ],
+        "userOverrides": {"version": 1, "nodes": {}, "detachedOverrides": []},
+    }
+    ks_store.save_deck(store, mid, ch1_deck, workspace_id="default", status="partial", scope_hash="scope_ch1_only")
+
+    seen_arch_prompts: list[str] = []
+
+    async def ok_arch(prompt: str, **kwargs) -> str:
+        seen_arch_prompts.append(prompt)
+        return json.dumps(
+            {
+                "atlasSplit": False,
+                "pages": [
+                    {
+                        "pageId": "pg_p61",
+                        "title": "特征值与谱",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [61, 62],
+                        "branches": [
+                            {"branchId": "b1", "title": "特征多项式", "pageSpan": [61, 62], "subConcepts": ["特征值"]}
+                        ],
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        )
+
+    async def ok_stream(prompt: str, **kwargs):
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": "n_p61",
+                        "tier": "concept",
+                        "title": "特征值定义",
+                        "sourceAnchors": [
+                            {"materialId": mid, "locator": 61, "quote": "线性代数核心定理", "groundingType": "verbatim_source"}
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", ok_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", ok_stream)
+
+    # Request resume_partial with an unsaved deck_id for p.61-62 -> must NOT 404 AND must NOT resume Chapter 1!
+    resp = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={
+            "resume_partial": True,
+            "rebuild_deck_id": "ksd_unsaved_p61_62",
+            "scope": {"mode": "pages", "page_range": [61, 62]},
+            "enable_figures": False,
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    events = _parse_sse_lines(resp.text)
+    done_evt = next(payload for name, payload in events if name == "done")
+    assert done_evt["deck_id"] != ch1_deck_id
+    assert seen_arch_prompts and "scope: 61..62" in seen_arch_prompts[0]
+
+
+
+
 

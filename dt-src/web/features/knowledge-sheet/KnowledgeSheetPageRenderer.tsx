@@ -14,7 +14,11 @@ import { PathwayWebView } from "./PathwayWebView";
 import { FormulaFlow } from "./sheet-shared";
 import { InlineMathFormula } from "./InlineMathFormula";
 import { missingSheetContent } from "./contentCoverage";
-import type { SheetInteractionContext } from "./sheet-shared";
+import {
+  isRedundantRootTitle,
+  publicSheetTitle,
+  type SheetInteractionContext,
+} from "./sheet-shared";
 import type { ProtectedAiSuggestion } from "./useSheetOverrides";
 import type {
   ClozeMode,
@@ -41,6 +45,7 @@ export interface KnowledgeSheetPageRendererProps {
   getScale?: () => number;
   onSettled?: () => void;
   isPrintMode?: boolean;
+  isStreaming?: boolean;
   materialId?: string;
   cramActive?: boolean;
   expandedMasteredIds?: ReadonlySet<string>;
@@ -70,6 +75,7 @@ export function KnowledgeSheetPageRenderer({
   getScale,
   onSettled,
   isPrintMode = false,
+  isStreaming = false,
   materialId,
   cramActive = false,
   expandedMasteredIds,
@@ -89,8 +95,9 @@ export function KnowledgeSheetPageRenderer({
   useLayoutEffect(() => {
     const root = innerRef.current;
     if (!root) return;
-    const missing = zoomLevel === "L3" && !cramActive && clozeMode === "none"
+    const missing = zoomLevel === "L3" && !cramActive
       ? missingSheetContent(root, page, true) : [];
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- DOM coverage check requires layout measurement via innerRef
     setSupplement(missing);
   }, [page, zoomLevel, clozeMode, cramActive]);
 
@@ -116,6 +123,7 @@ export function KnowledgeSheetPageRenderer({
   const ctx: SheetInteractionContext = {
     materialId: materialId || deck.sources?.[0]?.materialId,
     isPrintMode,
+    isStreaming,
     clozeMode,
     revealedClozeIds,
     onToggleCloze,
@@ -150,24 +158,46 @@ export function KnowledgeSheetPageRenderer({
               ? t("knowledgeSheet.archetypeChrono", { defaultValue: "时空因果泳道" })
               : t("knowledgeSheet.archetypeBrace", { defaultValue: "弹性大括号全景" });
 
+  const displayPageTitle = publicSheetTitle(page.title || deck.title);
+  const displayCoreThesis = (page.coreThesis ?? "").trim();
+  const rawDeckSubtitle = (deck.subtitle ?? "").trim();
+  const displayDeckSubtitle =
+    rawDeckSubtitle &&
+    !displayCoreThesis &&
+    !isRedundantRootTitle(rawDeckSubtitle, displayPageTitle)
+      ? rawDeckSubtitle
+      : "";
+
   return (
     <div
       ref={innerRef}
       className="ks-sheet-inner ks-sheet"
       data-zoom={zoomLevel}
       data-page-id={page.pageId}
+      data-cloze-active={clozeMode !== "none" ? "true" : undefined}
     >
-      <div className="ks-sheet-header">
-        <div className="ks-sheet-title-group">
-          <h2 className="ks-sheet-title">{page.title || deck.title}</h2>
-          {deck.subtitle ? (
-            <span className="ks-sheet-subtitle">{deck.subtitle}</span>
+      <header className="ks-sheet-header">
+        <div className="ks-sheet-title-col">
+          <div className="ks-sheet-title-group">
+            <h2 className="ks-sheet-title">
+              <InlineMathFormula text={displayPageTitle} />
+            </h2>
+            {displayDeckSubtitle ? (
+              <span className="ks-sheet-subtitle">
+                <InlineMathFormula text={displayDeckSubtitle} />
+              </span>
+            ) : null}
+          </div>
+          {displayCoreThesis ? (
+            <p className="ks-sheet-thesis">
+              <InlineMathFormula text={displayCoreThesis} />
+            </p>
           ) : null}
         </div>
         <div className="ks-sheet-meta">
           <span className="ks-subject-tag">{archetypeLabel}</span>
           {page.pageSpan && page.pageSpan.length === 2 ? (
-            <span>
+            <span className="ks-sheet-span">
               {t("knowledgeSheet.pageSpanBadge", {
                 start: page.pageSpan[0],
                 end: page.pageSpan[1],
@@ -175,9 +205,9 @@ export function KnowledgeSheetPageRenderer({
               })}
             </span>
           ) : null}
-          <span>{`${pageIndex + 1}/${totalPages}`}</span>
+          <span className="ks-sheet-page-num">{`${pageIndex + 1}/${totalPages}`}</span>
         </div>
-      </div>
+      </header>
 
       {page.primaryArchetype === "axiom_derivation" ? (
         <AxiomDerivationView page={page} ctx={ctx} />
@@ -192,19 +222,43 @@ export function KnowledgeSheetPageRenderer({
       ) : (
         <BraceTaxonomyView page={page} ctx={ctx} />
       )}
-      {supplement.length > 0 && (
-        <section data-ks-supplement="">
-          <h3 className="text-xs">{t("knowledgeSheet.additionalItems", { defaultValue: "补充条目" })}</h3>
-          {supplement.map(node => (
-            <div key={node.id} data-node-id={node.id}>
-              <InlineMathFormula text={node.title} />
-              <FormulaFlow formulas={node.formulas ?? []} ctx={ctx} />
-              {node.slots && Object.values(node.slots).flat().map((text, index) =>
-                <InlineMathFormula key={index} text={text} />)}
+      {supplement.length > 0 && (() => {
+        const seenSlotTexts = new Set<string>();
+        return (
+          <section className="ks-supplement-section" data-ks-supplement="">
+            <h3 className="ks-supplement-heading">{t("knowledgeSheet.additionalItems", { defaultValue: "补充条目" })}</h3>
+            <div className="ks-supplement-list">
+              {supplement.map((node) => {
+                const rawTexts = node.slots ? Object.values(node.slots).flat() : [];
+                const uniqueTexts = rawTexts.filter((txt) => {
+                  const norm = txt.replace(/\s+/g, "").toLowerCase();
+                  if (!norm) return false;
+                  if (norm.length >= 24 && seenSlotTexts.has(norm)) return false;
+                  if (norm.length >= 24) seenSlotTexts.add(norm);
+                  return true;
+                });
+                return (
+                  <div key={node.id} className="ks-supplement-item" data-node-id={node.id}>
+                    <div className="ks-supplement-item-title">
+                      <InlineMathFormula text={node.title} />
+                    </div>
+                    {node.formulas?.length ? <FormulaFlow formulas={node.formulas} ctx={ctx} /> : null}
+                    {uniqueTexts.length > 0 ? (
+                      <div className="ks-supplement-item-body">
+                        {uniqueTexts.map((text, index) => (
+                          <div key={index} className="ks-supplement-item-line">
+                            <InlineMathFormula text={text} />
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </section>
-      )}
+          </section>
+        );
+      })()}
     </div>
   );
 }

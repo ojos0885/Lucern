@@ -10,6 +10,35 @@ import type {
   StageSheetCardsResponse,
 } from "./types";
 
+export function computeCramStats(
+  deck: KnowledgeSheetDeck,
+  heatmapSummary?: KnowledgeSheetHeatmapSummary | null,
+): { criticalCount: number; masteredIds: string[] } {
+  let critical = 0;
+  const mastered: string[] = [];
+  for (const page of deck.pages) {
+    for (const node of page.nodes) {
+      if (node.tier === "root") continue;
+      const tier = node.fsrsMetrics?.heatTier;
+      if (tier === "critical") critical += 1;
+      else if (tier === "mastered") mastered.push(node.id);
+    }
+    for (const grp of page.contrastMatrix?.groups ?? []) {
+      for (const row of grp.rows) {
+        if (row.heatTier === "critical") critical += 1;
+        else if (row.heatTier === "mastered") {
+          const key = row.nodeId || row.rowId;
+          if (!mastered.includes(key)) mastered.push(key);
+        }
+      }
+    }
+  }
+  return {
+    criticalCount: heatmapSummary?.critical_nodes ?? critical,
+    masteredIds: mastered,
+  };
+}
+
 export interface CramLensBarProps {
   deck: KnowledgeSheetDeck;
   cramActive: boolean;
@@ -23,6 +52,7 @@ export interface CramLensBarProps {
   heatmapSummary?: KnowledgeSheetHeatmapSummary | null;
   lastStagedResult?: StageSheetCardsResponse | null;
   lastOutcomeResult?: SaveSheetOutcomeResponse | null;
+  compactRail?: boolean;
 }
 
 export function CramLensBar({
@@ -38,34 +68,14 @@ export function CramLensBar({
   heatmapSummary,
   lastStagedResult,
   lastOutcomeResult,
+  compactRail = false,
 }: CramLensBarProps) {
   const { t } = useTranslation();
 
-  const { criticalCount, masteredIds } = useMemo(() => {
-    let critical = 0;
-    const mastered: string[] = [];
-    for (const page of deck.pages) {
-      for (const node of page.nodes) {
-        if (node.tier === "root") continue;
-        const tier = node.fsrsMetrics?.heatTier;
-        if (tier === "critical") critical += 1;
-        else if (tier === "mastered") mastered.push(node.id);
-      }
-      for (const grp of page.contrastMatrix?.groups ?? []) {
-        for (const row of grp.rows) {
-          if (row.heatTier === "critical") critical += 1;
-          else if (row.heatTier === "mastered") {
-            const key = row.nodeId || row.rowId;
-            if (!mastered.includes(key)) mastered.push(key);
-          }
-        }
-      }
-    }
-    return {
-      criticalCount: heatmapSummary?.critical_nodes ?? critical,
-      masteredIds: mastered,
-    };
-  }, [deck.pages, heatmapSummary]);
+  const { criticalCount, masteredIds } = useMemo(
+    () => computeCramStats(deck, heatmapSummary),
+    [deck, heatmapSummary],
+  );
 
   const collapsedCount = cramActive
     ? masteredIds.filter((id) => !expandedMasteredIds.has(id)).length
@@ -73,7 +83,7 @@ export function CramLensBar({
 
   return (
     <div
-      className={`ks-cram-bar ${cramActive ? "is-active" : ""}`}
+      className={`ks-cram-bar ${cramActive ? "is-active" : ""}${compactRail ? " is-compact-rail" : ""}`}
       data-testid="ks-cram-lens-bar"
     >
       <div className="ks-cram-bar-left">
@@ -92,7 +102,7 @@ export function CramLensBar({
           </span>
         </button>
 
-        {cramActive ? (
+        {!compactRail && cramActive ? (
           <span className="ks-cram-summary" data-testid="ks-cram-summary">
             {t("knowledgeSheet.cramSummaryText", {
               critical: criticalCount,
@@ -102,7 +112,7 @@ export function CramLensBar({
           </span>
         ) : null}
 
-        {cramActive && expandedMasteredIds.size > 0 ? (
+        {!compactRail && cramActive && expandedMasteredIds.size > 0 ? (
           <button
             type="button"
             className="ks-mini-action"
@@ -169,7 +179,7 @@ export function CramLensBar({
         </button>
       </div>
 
-      {lastStagedResult ? (
+      {!compactRail && lastStagedResult ? (
         <div
           className="ks-cram-feedback"
           data-testid="ks-staged-feedback"
@@ -189,7 +199,7 @@ export function CramLensBar({
         </div>
       ) : null}
 
-      {lastOutcomeResult ? (
+      {!compactRail && lastOutcomeResult ? (
         <div
           className="ks-cram-feedback is-outcome"
           data-testid="ks-outcome-feedback"

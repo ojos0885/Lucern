@@ -1,5 +1,14 @@
 /* Pure-White High-Sharpness Print Theme & Multi-Page Atlas Print Rules */
 
+/* Allow full vertical scrolling on the dedicated screen print-preview route */
+html:has(body.ks-print-body),
+body.ks-print-body {
+  height: auto !important;
+  min-height: 100vh;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+
 .ks-print-route {
   min-height: 100vh;
   background: rgb(59 55 51);
@@ -214,6 +223,11 @@
 }
 
 .ks-print-theme .ks-pathway-scroll,
+.ks-print-theme .ks-matrix-scroll,
+.ks-print-theme .ks-chrono-scroll,
+.ks-print-theme .ks-decision-forest,
+.ks-print-theme .ks-formula-flow,
+.ks-print-theme .ks-core-law,
 .ks-print-theme .ks-lanes-container {
   overflow: visible;
 }
@@ -269,7 +283,7 @@
   font-size: 12px;
   color: rgb(85 85 85);
   font-variant-numeric: tabular-nums;
-  width: var(--ks-design-width, 1330px);
+  width: 100%;
 }
 
 /* Isolate root layout sibling overlays on print route */
@@ -297,6 +311,7 @@ body.ks-print-body [data-ks-print-root] ~ * {
 
   .ks-print-preview-bar,
   .ks-toolbar,
+  .ks-nav-cram-rail,
   .ks-atlas-bar,
   .ks-source-roles-strip,
   .ks-multisource-panel,
@@ -315,6 +330,11 @@ body.ks-print-body [data-ks-print-root] ~ * {
   }
 
   .ks-pathway-scroll,
+  .ks-matrix-scroll,
+  .ks-chrono-scroll,
+  .ks-decision-forest,
+  .ks-formula-flow,
+  .ks-core-law,
   .ks-lanes-container {
     overflow: visible !important;
   }
@@ -412,7 +432,15 @@ body.ks-print-body [data-ks-print-root] ~ * {
   stroke: var(--ks-ink);
   stroke-width: 2;
 }
+.ks-print-theme .ks-pathway-svg marker path {
+  fill: var(--ks-ink);
+}
+.ks-print-theme .ks-pathway-key span:first-child,
+.ks-print-theme .ks-pathway-key span:last-child {
+  color: var(--ks-ink);
+}
 .ks-print-theme .ks-pathway-edge-path.is-back-edge {
+  stroke: var(--ks-ink);
   stroke-width: 2.6;
   stroke-dasharray: 9 5;
 }
@@ -425,7 +453,7 @@ body.ks-print-body [data-ks-print-root] ~ * {
 }
 .ks-print-theme .ks-sheet-title { font-size: 24px; }
 .ks-print-theme .ks-sheet :is(
-  .ks-sheet-subtitle, .ks-sheet-meta, .ks-subject-tag, .ks-root-title-v, .ks-root-thesis-v,
+  .ks-sheet-subtitle, .ks-sheet-thesis, .ks-sheet-meta, .ks-subject-tag, .ks-root-title-v, .ks-root-thesis-v,
   .ks-slot-head, .ks-slot-tag, .ks-slot-content, .ks-condition-badge, .ks-concept-sub,
   .ks-formula-label, .ks-formula-fallback, .ks-redline-pill, .ks-redline-tag, .ks-fig-caption,
   .ks-footer-header-title, .ks-footer-grid, .ks-rail-label, .ks-tier-pill, .ks-tier-center-row,
@@ -491,16 +519,21 @@ body.ks-print-body [data-ks-print-root] ~ * {
 .ks-print-theme .ks-decision-forest { overflow: visible; }
 .ks-print-theme .ks-sheet .ks-fsrs-chip,
 .ks-print-theme .ks-cloze-target.is-masked::after { font-size: 14px; }
-.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col { width: 152px; }
+.ks-print-theme .ks-sheet .ks-depth-1 > .ks-brace-label-col { width: 148px; min-width: 132px; }
+.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col { width: 172px; min-width: 156px; }
 .ks-print-theme .ks-decision-root-title,
 .ks-print-theme .ks-chrono-root-title,
 .ks-print-theme .ks-pathway-root-title { font-size: 17px; }
 .ks-print-theme .ks-decision-card, .ks-print-theme .ks-decision-outcome-card { padding: 15px 18px; }
 .ks-print-theme .ks-pathway-node { box-shadow: none; gap: 8px; padding-block: 14px; }
 .ks-print-theme .ks-pathway-node .ks-formula-item { white-space: nowrap; }
+.ks-print-theme .ks-archetype-chrono { max-width: 100%; }
 .ks-print-theme .ks-lane-track { padding: 20px; }
+.ks-print-theme .ks-lane-track.is-dense-track { padding: 14px 16px; gap: 12px 10px; }
 .ks-print-theme .ks-milestone-card { padding: 16px; gap: 8px; }
+.ks-print-theme .ks-lane-track.is-dense-track .ks-milestone-card { padding: 11px 13px; gap: 6px; }
 .ks-print-theme .ks-milestone-step { gap: 12px; }
+.ks-print-theme .ks-lane-track.is-dense-track .ks-milestone-step { gap: 8px; }
 .ks-print-theme .ks-sheet[data-spacious] .ks-sheet-header { margin-bottom: 28px; }
 .ks-sheet[data-spacious] .ks-axiom-tier { padding-block: 22px; }
 .ks-sheet[data-spacious] .ks-tier-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }

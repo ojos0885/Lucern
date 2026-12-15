@@ -198,7 +198,9 @@ function AxiomTierBlock({
                 ctx.onInlineEdit?.(node.id, { titleOverride: nextVal })
               }
             >
-              <span>{node.title}</span>
+              <span>
+                <InlineMathFormula text={node.title} />
+              </span>
             </InlineEditableText>
             {centerFormula ? (
               <>
@@ -224,6 +226,7 @@ function AxiomTierBlock({
           </span>
           <FsrsHeatChip metrics={node.fsrsMetrics} />
           <SourceAnchorChips
+            compact
             anchors={node.sourceAnchors}
             onJumpToLocator={ctx.onJumpToLocator}
           />
@@ -281,11 +284,14 @@ function AxiomTierBlock({
               ctx.onInlineEdit?.(node.id, { titleOverride: nextVal })
             }
           >
-            <span>{node.title}</span>
+            <span>
+              <InlineMathFormula text={node.title} />
+            </span>
           </InlineEditableText>
         </span>
         <FsrsHeatChip metrics={node.fsrsMetrics} />
         <SourceAnchorChips
+          compact
           anchors={node.sourceAnchors}
           onJumpToLocator={ctx.onJumpToLocator}
         />
@@ -382,16 +388,34 @@ export function AxiomDerivationView({ page, ctx }: AxiomDerivationViewProps) {
 
   const positions = ["up_2", "up_1", "center", "down_1", "down_2"] as const;
   const sorted = [...page.nodes].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  const hasSlotContent = (slots?: SheetNode["slots"]) =>
+    Boolean(
+      slots &&
+        Object.values(slots).some(
+          (items) => Array.isArray(items) && items.length > 0,
+        ),
+    );
+  const isBareContainer = (node: SheetNode) =>
+    (node.tier === "root" || node.tier === "pillar") &&
+    !node.axisPosition &&
+    !node.formulas?.length &&
+    !hasSlotContent(node.slots) &&
+    !node.redline &&
+    !node.microExample;
+  const containerNodes = sorted.filter(isBareContainer);
+  const contentNodes = sorted.filter((node) => !isBareContainer(node));
   const groups = positions.map(role => ({
-    role, nodes: sorted.filter(node => node.axisPosition === role),
+    role, nodes: contentNodes.filter(node => node.axisPosition === role),
   }));
-  const complete = groups.flatMap(group => group.nodes).length === sorted.length;
+  const complete =
+    contentNodes.length > 0 &&
+    groups.flatMap(group => group.nodes).length === contentNodes.length;
   if (!complete || groups[2].nodes.length !== 1 ||
-      !sorted.some(node => node.axisPosition?.startsWith("up_")) ||
-      !sorted.some(node => node.axisPosition?.startsWith("down_"))) {
+      !contentNodes.some(node => node.axisPosition?.startsWith("up_")) ||
+      !contentNodes.some(node => node.axisPosition?.startsWith("down_"))) {
     return (
       <>
-        <p role="status" className="text-xs" data-testid="ks-axis-fallback">
+        <p role="status" className="ks-axis-fallback-note" data-testid="ks-axis-fallback">
           {t("knowledgeSheet.axisFallback", { defaultValue: "缺少完整双向关系，按分类树展示" })}
         </p>
         <BraceTaxonomyView page={page} ctx={ctx} />
@@ -402,8 +426,18 @@ export function AxiomDerivationView({ page, ctx }: AxiomDerivationViewProps) {
     t("knowledgeSheet.premises", { defaultValue: "前置关系" });
   const downLabel = page.layoutConfig?.downwardAxisLabel ||
     t("knowledgeSheet.consequences", { defaultValue: "推论" });
+  const primaryContainer = containerNodes[0] ?? null;
   return (
-    <div className="ks-archetype-axiom" data-testid="ks-archetype-axiom-derivation">
+    <div
+      className="ks-archetype-axiom"
+      data-testid="ks-archetype-axiom-derivation"
+      data-node-id={primaryContainer?.id}
+    >
+      {containerNodes.slice(1).map((cn) => (
+        <span key={cn.id} data-node-id={cn.id} className="sr-only">
+          {cn.title}
+        </span>
+      ))}
       <div className="ks-axiom-layout" data-axiom-layout="">
         <div className="ks-axiom-main">
           {groups.map(({ role, nodes }) => nodes.map(node => {

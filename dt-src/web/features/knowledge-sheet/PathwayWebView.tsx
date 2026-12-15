@@ -21,6 +21,8 @@ import {
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  isRedundantRootTitle,
+  publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { KnowledgeSheetPage, SheetEdge, SheetNode } from "./types";
@@ -80,7 +82,9 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
   const rawUid = useId();
   const safeUid = rawUid.replace(/[^A-Za-z0-9_-]/g, "");
   const markerEndId = `ks-pw-arrow-${safeUid}`;
+  const markerBackEndId = `ks-pw-arrow-back-${safeUid}`;
   const markerStartId = `ks-pw-arrow-rev-${safeUid}`;
+  const markerBackStartId = `ks-pw-arrow-back-rev-${safeUid}`;
 
   const direction = page.layoutConfig?.direction === "TB" ? "TB" : "LR";
   const { canvas, sizes } = useGraphMeasurements(page);
@@ -104,26 +108,39 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
     };
   }, [page.nodes, page.edges, direction, ctx.userOverrides, sizes]);
 
+  const directedPairs = useMemo(() => {
+    const pairs = new Set<string>();
+    for (const le of layout.edges) {
+      if (le.source !== le.target) {
+        pairs.add(`${le.source}::${le.target}`);
+      }
+    }
+    return pairs;
+  }, [layout.edges]);
+
   const canvasStyle = {
     width: `${layout.width}px`,
     height: `${layout.height}px`,
   } as CSSProperties;
 
+  const showRootBar = Boolean(
+    rootNode && !isRedundantRootTitle(rootNode.title, page.title),
+  );
+
   return (
-    <div className="ks-archetype-pathway" data-testid="ks-archetype-pathway-web">
-      {rootNode ? (
+    <div
+      className="ks-archetype-pathway"
+      data-testid="ks-archetype-pathway-web"
+      data-node-id={!showRootBar ? rootNode?.id : undefined}
+    >
+      {showRootBar && rootNode ? (
         <div className="ks-pathway-root-bar" data-node-id={rootNode.id}>
           <span className="ks-pathway-root-badge">
             {t("knowledgeSheet.pathwayWebTag", { defaultValue: "转化路径网" })}
           </span>
           <span className="ks-pathway-root-title">
-            <InlineMathFormula text={rootNode.title} />
+            <InlineMathFormula text={publicSheetTitle(rootNode.title)} />
           </span>
-          {page.coreThesis ? (
-            <span className="ks-pathway-root-thesis">
-              <InlineMathFormula text={page.coreThesis} />
-            </span>
-          ) : null}
         </div>
       ) : null}
       <div className="ks-pathway-key">
@@ -161,7 +178,29 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                 <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--ks-svg-stroke)" />
               </marker>
               <marker
+                id={markerBackEndId}
+                markerWidth="8"
+                markerHeight="8"
+                refX="7"
+                refY="4"
+                orient="auto"
+                markerUnits="strokeWidth"
+              >
+                <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--ks-svg-accent)" />
+              </marker>
+              <marker
                 id={markerStartId}
+                markerWidth="8"
+                markerHeight="8"
+                refX="1"
+                refY="4"
+                orient="auto"
+                markerUnits="strokeWidth"
+              >
+                <path d="M 7 1 L 0 4 L 7 7 z" fill="var(--ks-svg-stroke)" />
+              </marker>
+              <marker
+                id={markerBackStartId}
                 markerWidth="8"
                 markerHeight="8"
                 refX="1"
@@ -177,7 +216,10 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
               const rawEdge = edgeById.get(le.id);
               const isDashed =
                 le.isBackEdge || rawEdge?.kind === "cross_link";
-              const isBi = Boolean(rawEdge?.bidirectional);
+              const hasExplicitReverse =
+                le.source !== le.target &&
+                directedPairs.has(`${le.target}::${le.source}`);
+              const isBi = Boolean(rawEdge?.bidirectional) && !hasExplicitReverse;
               return (
                 <path
                   data-route={le.id}
@@ -188,10 +230,14 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                     le.isBackEdge ? "is-back-edge" : ""
                   }`}
                   stroke={isDashed ? "var(--ks-svg-accent)" : "var(--ks-svg-stroke)"}
-                  strokeWidth={le.isBackEdge ? 2.4 : 1.9}
-                  strokeDasharray={isDashed ? "8 5" : undefined}
-                  markerEnd={`url(#${markerEndId})`}
-                  markerStart={isBi ? `url(#${markerStartId})` : undefined}
+                  strokeWidth={le.isBackEdge ? 2.1 : 1.75}
+                  strokeDasharray={isDashed ? "7 4.5" : undefined}
+                  markerEnd={`url(#${isDashed ? markerBackEndId : markerEndId})`}
+                  markerStart={
+                    isBi
+                      ? `url(#${isDashed ? markerBackStartId : markerStartId})`
+                      : undefined
+                  }
                 />
               );
             })}

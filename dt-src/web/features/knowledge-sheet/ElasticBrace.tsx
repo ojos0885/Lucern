@@ -99,6 +99,11 @@ export function measureAndDrawAllBraces(
     const visibleChildren = Array.from(childrenBox.children).filter(
       (child) => isVisibleInLayout(child),
     );
+    if (visibleChildren.length === 0) {
+      slot.textContent = "";
+      slot.dataset.braceHeight = "0";
+      continue;
+    }
 
     let anchorY = h / 2;
     if (labelCol) {
@@ -116,17 +121,21 @@ export function measureAndDrawAllBraces(
     ) {
       const textCol = visibleChildren[0].querySelector(".ks-branch-text-col");
       if (textCol) {
-        const visRows = Array.from(textCol.children).filter((row) =>
-          isVisibleInLayout(row),
+        const visRows = Array.from(textCol.children).filter(
+          (row) =>
+            isVisibleInLayout(row) && !row.classList.contains("ks-add-note-btn"),
         );
         effectiveItemCount = visRows.length;
       }
     }
     if (
       effectiveItemCount === 1 &&
-      visibleChildren[0].classList.contains("ks-footer-grid")
+      (visibleChildren[0].classList.contains("ks-footer-grid") ||
+        visibleChildren[0].classList.contains("ks-atlas-overview-pillar-body"))
     ) {
-      effectiveItemCount = visibleChildren[0].children.length;
+      effectiveItemCount = Array.from(visibleChildren[0].children).filter((row) =>
+        isVisibleInLayout(row),
+      ).length;
     }
 
     bracePlans.push({
@@ -193,7 +202,7 @@ export function measureAndDrawAllBraces(
     maxDelta = Math.max(maxDelta, Math.abs(hInt - prevH));
 
     const pathD = plan.single
-      ? buildSingleConnectorPath(plan.h, plan.level)
+      ? buildSingleConnectorPath(plan.h, plan.level, plan.anchorY)
       : buildElasticBracePath(plan.h, plan.level, "left", plan.anchorY);
 
     plan.slot.style.width = `${spec.width}px`;

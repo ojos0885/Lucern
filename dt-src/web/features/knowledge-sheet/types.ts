@@ -628,6 +628,7 @@ export interface SseStageEvent {
 
 export interface SseBudgetPlanPage {
   page_id: string;
+  root_id?: string;
   title: string;
   primaryArchetype: ArchetypeId;
   page_span?: [number, number];

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { GitFork } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FigurePickerPopover } from "./FigurePickerPopover";
-import { InlineMathFormula } from "./InlineMathFormula";
+import { InlineMathFormula, stripOuterMathDelimiters } from "./InlineMathFormula";
 import { FigureCropRenderer } from "./Schematics";
 import {
   ClozeTarget,
@@ -22,6 +22,8 @@ import {
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  isRedundantRootTitle,
+  publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { KnowledgeSheetPage, SheetEdge, SheetNode } from "./types";
@@ -52,6 +54,24 @@ function defaultEdgeFallbackLabel(
 interface OutgoingBranch {
   edge: SheetEdge;
   target: SheetNode;
+}
+
+function measureSubtreeLeaves(
+  nodeId: string,
+  outgoingBySource: Map<string, OutgoingBranch[]>,
+  visited: ReadonlySet<string>,
+): number {
+  const children = (outgoingBySource.get(nodeId) ?? []).filter(
+    (b) => !visited.has(b.target.id),
+  );
+  if (children.length === 0) return 1;
+  const nextVisited = new Set(visited);
+  nextVisited.add(nodeId);
+  let total = 0;
+  for (const child of children) {
+    total += measureSubtreeLeaves(child.target.id, outgoingBySource, nextVisited);
+  }
+  return Math.max(1, total);
 }
 
 function DecisionNodeBlock({
@@ -118,7 +138,7 @@ function DecisionNodeBlock({
   const condLines = node.conditionBadge?.lines?.length
     ? node.conditionBadge.lines
     : node.conditionBadge?.latex
-      ? [`$${node.conditionBadge.latex}$`]
+      ? [`$${stripOuterMathDelimiters(node.conditionBadge.latex)}$`]
       : [];
 
   return (
@@ -160,6 +180,7 @@ function DecisionNodeBlock({
           <div className="ks-decision-head-meta">
             <FsrsHeatChip metrics={node.fsrsMetrics} />
             <SourceAnchorChips
+              compact
               anchors={node.sourceAnchors}
               onJumpToLocator={ctx.onJumpToLocator}
             />
@@ -265,7 +286,19 @@ function DecisionNodeBlock({
         <div
           className="ks-decision-children"
           data-branch-count={branches.length}
-          style={{ gridTemplateColumns: `repeat(${branches.length}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: branches
+              .map(({ target }) => {
+                const leaves = measureSubtreeLeaves(
+                  target.id,
+                  outgoingBySource,
+                  nextAncestors,
+                );
+                const weight = Math.min(2.1, 1 + (leaves - 1) * 0.55);
+                return `minmax(0, ${weight.toFixed(2)}fr)`;
+              })
+              .join(" "),
+          }}
         >
           <span className="ks-decision-trunk" aria-hidden="true" />
           {branches.map(({ edge, target }) => (
@@ -391,38 +424,50 @@ export function DecisionRouterView({ page, ctx }: DecisionRouterViewProps) {
     };
   }, [page.nodes, page.edges]);
 
+  const showRootBanner = Boolean(
+    rootNode && !isRedundantRootTitle(rootNode.title, page.title),
+  );
+
   return (
     <div
       className={`ks-archetype-decision ${isLR ? "is-lr" : "is-tb"}`}
       data-testid="ks-archetype-decision-router"
+      data-node-id={!showRootBanner ? rootNode?.id : undefined}
     >
-      {rootNode ? (
+      {showRootBanner && rootNode ? (
         <div className="ks-decision-root-banner" data-node-id={rootNode.id}>
           <span className="ks-decision-root-tag">
             {t("knowledgeSheet.decisionRouterTag", { defaultValue: "审题决策树" })}
           </span>
           <span className="ks-decision-root-title">
-            <InlineMathFormula text={rootNode.title} />
+            <InlineMathFormula text={publicSheetTitle(rootNode.title)} />
           </span>
-          {page.coreThesis ? (
-            <span className="ks-decision-root-thesis">
-              <InlineMathFormula text={page.coreThesis} />
-            </span>
-          ) : null}
         </div>
       ) : null}
 
       <div className="ks-decision-forest">
-        {entryNodes.map((entry) => (
-          <DecisionNodeBlock
-            key={entry.id}
-            pageId={page.pageId}
-            node={entry}
-            outgoingBySource={outgoingBySource}
-            ctx={ctx}
-            ancestors={new Set()}
-          />
-        ))}
+        {entryNodes.map((entry) => {
+          const leaves = measureSubtreeLeaves(entry.id, outgoingBySource, new Set());
+          return (
+            <div
+              key={entry.id}
+              className="ks-decision-tree-wrap"
+              style={
+                !ctx.isPrintMode && leaves >= 4
+                  ? { minWidth: `${Math.min(1800, leaves * 245)}px` }
+                  : undefined
+              }
+            >
+              <DecisionNodeBlock
+                pageId={page.pageId}
+                node={entry}
+                outgoingBySource={outgoingBySource}
+                ctx={ctx}
+                ancestors={new Set()}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {page.footerModule ? (
