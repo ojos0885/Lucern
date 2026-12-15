@@ -157,6 +157,111 @@ function inferExtendedDomain(
   return base !== "general" ? base : null;
 }
 
+const QUERY_TOKEN_STOPWORDS = new Set<string>([
+  "大学",
+  "本科",
+  "研究生",
+  "高中",
+  "初中",
+  "小学",
+  "中学",
+  "高一",
+  "高二",
+  "高三",
+  "初一",
+  "初二",
+  "初三",
+  "大一",
+  "大二",
+  "大三",
+  "大四",
+  "考研",
+  "高考",
+  "中考",
+  "竞赛",
+  "高等",
+  "基础",
+  "综合",
+  "专题",
+  "核心",
+  "必修",
+  "选修",
+  "进阶",
+  "强化",
+  "冲刺",
+  "提高",
+  "入门",
+  "导论",
+  "概论",
+  "原理",
+  "实用",
+  "现代",
+  "经典",
+  "通用",
+  "普通",
+  "应用",
+  "理论",
+  "实验",
+  "教程",
+  "精讲",
+  "详解",
+  "习题",
+  "题库",
+  "全解",
+  "手册",
+  "大全",
+  "纲要",
+  "一页",
+  "考前",
+  "重点",
+  "难点",
+  "高频",
+  "易错",
+  "必考",
+  "专项",
+  "university",
+  "college",
+  "high",
+  "school",
+  "junior",
+  "senior",
+  "intro",
+  "introduction",
+  "basic",
+  "basics",
+  "advanced",
+  "general",
+  "core",
+  "comprehensive",
+  "principles",
+  "fundamentals",
+  "essentials",
+  "applied",
+  "modern",
+  "elements",
+  "topics",
+  "honors",
+  "required",
+  "elective",
+  "prep",
+  "test",
+  "final",
+  "midterm",
+  "level",
+  "part",
+  "volume",
+  "vol",
+  "edition",
+  "ed",
+  "the",
+  "and",
+  "for",
+  "with",
+  "of",
+  "in",
+  "to",
+]);
+
 function extractQueryTokens(raw: string): string[] {
   const cleaned = raw
     .replace(CHEATSHEET_BOILERPLATE_RE, " ")
@@ -169,14 +274,19 @@ function extractQueryTokens(raw: string): string[] {
     if (!part) continue;
     if (/^[\u4e00-\u9fff]+$/.test(part)) {
       if (part.length >= 2) {
-        tokens.add(part);
+        if (!QUERY_TOKEN_STOPWORDS.has(part)) {
+          tokens.add(part);
+        }
         if (part.length >= 4) {
           for (let i = 0; i <= part.length - 2 && tokens.size < 16; i += 2) {
-            tokens.add(part.slice(i, i + 2));
+            const gram = part.slice(i, i + 2);
+            if (!QUERY_TOKEN_STOPWORDS.has(gram)) {
+              tokens.add(gram);
+            }
           }
         }
       }
-    } else if (part.length >= 2) {
+    } else if (part.length >= 2 && !QUERY_TOKEN_STOPWORDS.has(part)) {
       tokens.add(part);
     }
   }
@@ -244,7 +354,11 @@ export function pickBestMaterialForCheatsheet(
       }
     }
 
-    if (cleanCourse.length >= 2 && haystack.includes(cleanCourse)) {
+    if (
+      cleanCourse.length >= 2 &&
+      !QUERY_TOKEN_STOPWORDS.has(cleanCourse) &&
+      haystack.includes(cleanCourse)
+    ) {
       score += 80;
     }
 

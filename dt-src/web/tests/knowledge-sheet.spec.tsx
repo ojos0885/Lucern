@@ -2392,7 +2392,19 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect(isFrontMatterTitle("符号表")).toBe(true);
     expect(isFrontMatterTitle("符号约定")).toBe(true);
     expect(isFrontMatterTitle("Table of Contents")).toBe(true);
+    expect(isFrontMatterTitle("线性代数考研与竞赛复习册 · 前言")).toBe(true);
+    expect(isFrontMatterTitle("线性代数考研与竞赛复习册 · 致谢")).toBe(true);
+    expect(isFrontMatterTitle("线性代数考研与竞赛复习册 · 目录")).toBe(true);
+    expect(isFrontMatterTitle("篇1·前言")).toBe(true);
+    expect(isFrontMatterTitle("前言与致谢")).toBe(true);
+    expect(isFrontMatterTitle("Linear Algebra Review: Preface")).toBe(true);
+    expect(isFrontMatterTitle("Linear Algebra - Acknowledgments")).toBe(true);
+    expect(isFrontMatterTitle("Preface and Acknowledgments")).toBe(true);
     expect(isFrontMatterTitle("第一章 行列式")).toBe(false);
+    expect(isFrontMatterTitle("第一章 行列式 · 排列与逆序")).toBe(false);
+    expect(isFrontMatterTitle("排列与逆序")).toBe(false);
+    expect(isFrontMatterTitle("序列极限")).toBe(false);
+    expect(isFrontMatterTitle("File-Contents")).toBe(false);
     expect(isFrontMatterTitle("第0章 预备知识")).toBe(false);
     expect(isFrontMatterTitle("时间序列分析")).toBe(false);
     expect(isFrontMatterTitle("符号积分")).toBe(false);
@@ -2668,6 +2680,54 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
         title: "中国近代史考前急救单",
       }),
     ).toBe("rm_pumpkin");
+
+    // School-level & generic 2-char stopwords (高中/大学/考研/基础/综合/核心/专题/必修) must NOT hijack fallback
+    const mixedLevelMaterials: MaterialInfo[] = [
+      makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin_book.pdf", 220),
+      makeMaterial("rm_u_eng", "大学英语四六级核心教程", "college_english.pdf", 180),
+      makeMaterial("rm_h_math", "高中数学必修一专题精讲", "high_school_math.pdf", 160),
+      makeMaterial("rm_ky_pol", "考研政治综合冲刺笔记", "kaoyan_politics.pdf", 120),
+    ];
+    expect(
+      pickBestMaterialForCheatsheet(mixedLevelMaterials, {
+        title: "高中化学考前急救单",
+      }),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(mixedLevelMaterials, {
+        title: "大学化学考前急救单",
+      }),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(mixedLevelMaterials, {
+        courseFilter: "考研化学",
+        title: "考前急救单",
+      }),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "Pumpkin Book ML", "pumpkin.pdf", 220),
+          makeMaterial("rm_hs_math", "High School Math Core", "hs_math.pdf", 160),
+          makeMaterial("rm_uni_eng", "University English Guide", "uni_eng.pdf", 180),
+        ],
+        {
+          title: "High School Chemistry Exam Cheatsheet",
+        },
+      ),
+    ).toBe("rm_pumpkin");
+    // When a matching chemistry textbook IS uploaded alongside 大学英语 / 高中数学, pick chemistry cleanly
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          ...mixedLevelMaterials,
+          makeMaterial("rm_chem", "无机化学原理", "inorganic_chem.pdf", 240),
+        ],
+        {
+          title: "大学化学考前急救单",
+        },
+      ),
+    ).toBe("rm_chem");
 
     // Full ExamCheatsheetModal integration check + refresh on reopen after new textbook upload
     vi.spyOn(closedLoopApi, "generateExamCheatsheet").mockResolvedValue({

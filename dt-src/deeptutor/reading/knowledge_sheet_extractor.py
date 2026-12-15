@@ -264,7 +264,7 @@ _EN_FRONT_MATTER_EXACT_RE = re.compile(
     r"(?:brief\s+|detailed\s+|short\s+)?table\s+of\s+contents|(?:brief\s+|detailed\s+)?contents|"
     r"(?:list\s+of\s+|common\s+|mathematical\s+|summary\s+of\s+|glossary\s+of\s+|table\s+of\s+)?(?:notations?|symbols|abbreviations|nomenclature)"
     r"(?:\s+(?:and|&)\s+(?:notations?|symbols|abbreviations|conventions))?|"
-    r"list\s+of\s+(?:figures|tables)|"
+    r"list\s+of\s+(?:figures|tables)(?:\s+(?:and|&)\s+(?:figures|tables))?|"
     r"copyright(?:\s+page|\s+notice)?|title\s+page|cover(?:\s+page)?|dedication|"
     r"about\s+the\s+authors?|how\s+to\s+(?:use|read)\s+this\s+(?:book|guide|manual)(?:\b.*)?|"
     r"reading\s+(?:guide|roadmap|plan)(?:\b.*)?|study\s+guide|conventions|"
@@ -272,18 +272,19 @@ _EN_FRONT_MATTER_EXACT_RE = re.compile(
     re.IGNORECASE,
 )
 
+_FRONT_MATTER_SEP_RE = re.compile(
+    r"\s*(?:[·•:：—–/|]|\s+-\s*|\s*-\s+|(?<![A-Za-z])-(?![A-Za-z]))\s*"
+)
+_FRONT_MATTER_CONJ_RE = re.compile(
+    r"\s*(?:,\s*(?:(?:and|&)\s+)?|\s+(?:and|&)\s+|\s*&\s*|与|和|及|、)\s*",
+    re.IGNORECASE,
+)
 
-def is_front_matter_title(title: str) -> bool:
-    """Deterministically classify non-body front-matter headings (preface, TOC, notation, etc.)."""
-    raw = str(title or "").strip()
-    if not raw:
-        return False
-    # Strip trailing edition/split tags such as "(第2版)" or "(1/2)"
-    cleaned = _TRAILING_PAREN_NOTE_RE.sub("", raw).strip()
-    cleaned = cleaned.strip("·•-*# \t")
+
+def _is_front_matter_atom(seg: str) -> bool:
+    cleaned = _TRAILING_PAREN_NOTE_RE.sub("", seg).strip().strip("·•-*# \t")
     if not cleaned:
         return False
-    # Explicit numbered body chapters (第1章 / Chapter 1 / 1.1 ...) are body content.
     if _EXPLICIT_BODY_CHAPTER_RE.match(cleaned):
         return False
     # Unwrap "第0章 ..." / "Chapter 0: ..." so "第0章 前言" is caught while "第0章 预备知识" stays body.
@@ -299,7 +300,33 @@ def is_front_matter_title(title: str) -> bool:
         or _ZH_FRONT_MATTER_PHRASE_RE.search(compact)
     ):
         return True
-    if _EN_FRONT_MATTER_EXACT_RE.match(candidate_en):
+    return bool(_EN_FRONT_MATTER_EXACT_RE.match(candidate_en))
+
+
+def _is_front_matter_segment(seg: str) -> bool:
+    if _is_front_matter_atom(seg):
+        return True
+    parts = [p.strip() for p in _FRONT_MATTER_CONJ_RE.split(seg) if p.strip()]
+    return len(parts) >= 2 and all(_is_front_matter_atom(p) for p in parts)
+
+
+def is_front_matter_title(title: str) -> bool:
+    """Deterministically classify non-body front-matter headings (preface, TOC, notation, etc.)."""
+    raw = str(title or "").strip()
+    if not raw:
+        return False
+    # Strip trailing edition/split tags such as "(第2版)" or "(1/2)"
+    cleaned = _TRAILING_PAREN_NOTE_RE.sub("", raw).strip()
+    cleaned = cleaned.strip("·•-*# \t")
+    if not cleaned:
+        return False
+    # Explicit numbered body chapters (第1章 / Chapter 1 / 1.1 ...) are body content.
+    if _EXPLICIT_BODY_CHAPTER_RE.match(cleaned):
+        return False
+    if _is_front_matter_segment(cleaned):
+        return True
+    segments = [s.strip() for s in _FRONT_MATTER_SEP_RE.split(cleaned) if s.strip()]
+    if len(segments) >= 2 and _is_front_matter_segment(segments[-1]):
         return True
     return False
 
@@ -325,7 +352,7 @@ def classify_outline_entries(
             raw_loc = getattr(entry, "locator", 1)
             raw_node_id = getattr(entry, "node_id", "")
 
-        title = str(raw_title or f"Section {idx + 1}").strip()[:120]
+        title = safe_truncate_text(str(raw_title or f"Section {idx + 1}"), 120) or f"Section {idx + 1}"
         level = max(1, min(4, int(raw_level or 1)))
         loc = max(1, min(u_max, int(raw_loc or 1)))
         node_id = str(raw_node_id or f"toc_{idx + 1}").strip()
@@ -460,22 +487,58 @@ def safe_truncate_text(text: str, max_len: int) -> str:
         if out:
             return out
 
-    # 3. Fallback to clause boundary (comma/colon/semicolon/space) outside math spans within [35%, 100%]
+    # 3a. Fallback to clause punctuation boundary (comma/colon/semicolon/dash) strictly before whitespace
     min_clause = max(12, int(max_len * 0.35))
     best_clause = -1
     for i in range(len(cand) - 1, min_clause - 1, -1):
         ch = cand[i]
-        if ch in "，、：,:;；—– \t":
+        if ch in "，、：,:;；—–":
             if _splits_math(i):
+                continue
+            if ch in ",:" and i > 0 and i + 1 < len(s) and cand[i - 1].isdigit() and s[i + 1].isdigit():
                 continue
             # Keep balanced parentheses / brackets before cutting
             prefix = cand[:i]
-            if prefix.count("(") > prefix.count(")") or prefix.count("（") > prefix.count("）"):
+            if (
+                prefix.count("(") > prefix.count(")")
+                or prefix.count("（") > prefix.count("）")
+                or prefix.count("【") > prefix.count("】")
+            ):
                 continue
             best_clause = i
             break
     if best_clause >= min_clause:
         out = cand[:best_clause].rstrip("，、：,:;；—– \t([（【《“\"\\")
+        if out and _find_math_spans(out)[1] is None:
+            return out
+
+    # 3b. Only if no clause punctuation exists in the window, fall back to whitespace boundary outside math spans
+    if (
+        len(cand) == max_len
+        and len(cand) < len(s)
+        and s[len(cand)] in " \t\n"
+        and not _splits_math(len(cand))
+    ):
+        out = cand.rstrip("，、：,:;；—– \t([（【《“\"\\")
+        if out and _find_math_spans(out)[1] is None:
+            return out
+    best_space = -1
+    for i in range(len(cand) - 1, min_clause - 1, -1):
+        ch = cand[i]
+        if ch in " \t":
+            if _splits_math(i):
+                continue
+            prefix = cand[:i]
+            if (
+                prefix.count("(") > prefix.count(")")
+                or prefix.count("（") > prefix.count("）")
+                or prefix.count("【") > prefix.count("】")
+            ):
+                continue
+            best_space = i
+            break
+    if best_space >= min_clause:
+        out = cand[:best_space].rstrip("，、：,:;；—– \t([（【《“\"\\")
         if out and _find_math_spans(out)[1] is None:
             return out
 
@@ -497,6 +560,31 @@ def safe_truncate_text(text: str, max_len: int) -> str:
     return cand.strip()
 
 
+def _select_top_outline_entries(
+    entries: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    """Pick top-level outline entries dynamically by min level, promoting a lone parent when >=2 children exist."""
+    cur: list[dict[str, Any]] = [dict(e) for e in entries]
+    while cur:
+        min_level = min(int(e.get("level") or 1) for e in cur)
+        top = [e for e in cur if int(e.get("level") or 1) == min_level]
+        if len(top) != 1:
+            return top
+        deeper = [e for e in cur if int(e.get("level") or 1) > min_level]
+        if not deeper:
+            return top
+        next_level = min(int(e.get("level") or 1) for e in deeper)
+        children = [e for e in deeper if int(e.get("level") or 1) == next_level]
+        if len(children) >= 2:
+            return children
+        further = [e for e in deeper if int(e.get("level") or 1) > next_level]
+        if len(further) >= 2:
+            cur = deeper
+            continue
+        return top
+    return []
+
+
 def _select_fast_preload_locators(
     target_locs: Sequence[int],
     outline_dicts: Sequence[Mapping[str, Any]],
@@ -512,7 +600,7 @@ def _select_fast_preload_locators(
     for i in range(16):
         chosen.add(target_locs[int(i * step)])
     # Also include first 5 top-level outline start pages for skeleton pillars
-    top_outline = [e for e in outline_dicts if int(e.get("level") or 1) == 1] or list(outline_dicts)
+    top_outline = _select_top_outline_entries(outline_dicts) or list(outline_dicts)
     for entry in top_outline[:5]:
         loc = int(entry.get("locator") or target_locs[0])
         if target_locs[0] <= loc <= target_locs[-1]:
@@ -868,8 +956,9 @@ def run_stage0_precheck(
         filtered_outline.append(entry)
 
     if len(filtered_outline) > 60:
-        l12 = [e for e in filtered_outline if int(e.get("level") or 1) <= 2]
-        pool = l12 if len(l12) >= 6 else filtered_outline
+        min_lvl = min(int(e.get("level") or 1) for e in filtered_outline)
+        top_two = [e for e in filtered_outline if int(e.get("level") or 1) <= min_lvl + 1]
+        pool = top_two if len(top_two) >= 6 else filtered_outline
         if len(pool) > 120:
             step = len(pool) / 120.0
             sampled_outline = [pool[int(i * step)] for i in range(120)]
@@ -940,7 +1029,7 @@ def run_stage0_precheck(
                 blocks = None
         compressed_pages[loc] = _compress_page_context(repaired_txt, layout_blocks=blocks)
 
-    title = (manifest.title or manifest.filename or mid).strip()[:160]
+    title = safe_truncate_text(manifest.title or manifest.filename or mid, 160) or mid
     sample_body = " ".join(compressed_pages.get(loc, "") for loc in preload_locs[:3])
     subject_id = _infer_subject_id(
         title, sample_body, outline=" ".join(item["title"] for item in outline_dicts),
@@ -1006,15 +1095,16 @@ def build_skeleton_payload(
     root_id = make_node_id(page_id, "root", "root", stage0.title, stage0.target_locators[0])
 
     # Choose 2..5 L1 pillars from outline or evenly sampled target_locators.
-    # When scoped to a single top-level chapter that has >=2 subsections, promote those subsections.
+    # Dynamically resolve top outline level (handles document-root wrapped PDFs where top level is L2+)
+    # and promote subsections when scoped to a single parent chapter.
     l1_entries: list[tuple[str, int]] = []
-    top_outline = [e for e in stage0.outline if int(e.get("level") or 1) == 1]
-    if len(top_outline) == 1:
-        sub_l2 = [e for e in stage0.outline if int(e.get("level") or 1) == 2]
-        if len(sub_l2) >= 2:
-            top_outline = sub_l2
-    if not top_outline:
-        top_outline = stage0.outline
+    pool_outline = [
+        e
+        for e in stage0.outline
+        if stage0.include_front_matter
+        or not (e.get("is_front_matter") or is_front_matter_title(str(e.get("title") or "")))
+    ]
+    top_outline = _select_top_outline_entries(pool_outline)
     if top_outline:
         for entry in top_outline[:5]:
             l1_entries.append((str(entry["title"]), int(entry["locator"])))
@@ -1025,9 +1115,12 @@ def build_skeleton_payload(
         zh = stage0.language.lower().startswith("zh")
         for loc in sampled:
             txt = (stage0.compressed_pages.get(loc) or "").splitlines()
-            heading = txt[0][:36] if txt else (f"第 {loc} 页要点" if zh else f"Page {loc}")
+            fallback_heading = f"第 {loc} 页要点" if zh else f"Page {loc}"
+            heading = (safe_truncate_text(txt[0], 36) if txt else "") or fallback_heading
             l1_entries.append((heading, loc))
 
+    root_title = safe_truncate_text(stage0.title, 140) or stage0.title[:140]
+    page_title = safe_truncate_text(stage0.title, 120) or stage0.title[:120]
     nodes: list[dict[str, Any]] = [
         {
             "id": root_id,
@@ -1035,7 +1128,7 @@ def build_skeleton_payload(
             "orderIndex": 0,
             "tier": "root",
             "zoomLevel": "L1",
-            "title": stage0.title[:140],
+            "title": root_title,
         }
     ]
     edges: list[dict[str, Any]] = []
@@ -1043,6 +1136,8 @@ def build_skeleton_payload(
     from deeptutor.reading.knowledge_sheet import _compute_metrics_for_pages, summarize_deck_heatmap
 
     for idx, (ptitle, loc) in enumerate(l1_entries):
+        safe_ptitle = safe_truncate_text(ptitle, 140) or ptitle[:140]
+        safe_quote = safe_truncate_text(ptitle, 160) or ptitle[:160]
         pid = make_node_id(page_id, "pillar", root_id, ptitle, loc)
         fsrs = _compute_metrics_for_pages([loc], telemetry, exam_active=exam_ts is not None)
         nodes.append(
@@ -1052,12 +1147,12 @@ def build_skeleton_payload(
                 "orderIndex": idx,
                 "tier": "pillar",
                 "zoomLevel": "L1",
-                "title": ptitle[:140],
+                "title": safe_ptitle,
                 "sourceAnchors": [
                     {
                         "materialId": stage0.material_id,
                         "locator": loc,
-                        "quote": ptitle[:160],
+                        "quote": safe_quote,
                         "groundingType": "verbatim_source",
                         "matchScore": 0.9,
                     }
@@ -1133,7 +1228,7 @@ def build_skeleton_payload(
     page: dict[str, Any] = {
         "pageId": page_id,
         "pageOrder": 0,
-        "title": stage0.title[:120],
+        "title": page_title,
         "primaryArchetype": archetype,
         "aspectTarget": aspect_target if aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"} else DEFAULT_ASPECT_TARGET,
         "pageSpan": [stage0.target_locators[0], stage0.target_locators[-1]],
@@ -1156,7 +1251,7 @@ def build_skeleton_payload(
             "groups": [
                 {
                     "groupId": "grp_skel",
-                    "title": stage0.title[:120],
+                    "title": page_title,
                     "columns": [
                         {"key": "cond", "label": "核心条件"},
                         {"key": "note", "label": "要点"},
@@ -1164,7 +1259,7 @@ def build_skeleton_payload(
                     "rows": [
                         {
                             "rowId": f"r_skel_{idx}",
-                            "itemLabel": ptitle[:96],
+                            "itemLabel": safe_truncate_text(ptitle, 96) or ptitle[:96],
                             "cells": {"cond": "待提炼", "note": f"p.{loc}"},
                             "sourceLocator": loc,
                         }
@@ -1269,13 +1364,9 @@ def _fallback_architect_plan(
         for e in stage0.outline
         if stage0.include_front_matter or not (e.get("is_front_matter") or is_front_matter_title(str(e.get("title") or "")))
     ]
-    top_entries = [e for e in pool_outline if int(e.get("level") or 1) == 1]
-    # Single-chapter scope: promote L2 sections into branches so the chapter gets 2..5 rich pillars
-    if len(top_entries) == 1:
-        l2_entries = [e for e in pool_outline if int(e.get("level") or 1) == 2]
-        entries = l2_entries if len(l2_entries) >= 2 else top_entries
-    else:
-        entries = top_entries or pool_outline
+    # Dynamically select top-level outline entries (supporting document-root wrapped PDFs where top level is L2+)
+    # and promote subsections in single-chapter scope without mixing chapter headers with their children.
+    entries = _select_top_outline_entries(pool_outline)
 
     resolved_chapter_title = str(stage0.resolved_scope.get("resolved_title") or "").strip()
     page_base_title = (
@@ -1985,7 +2076,7 @@ def _normalize_sheet_node(
             "locator": loc_val,
             "groundingType": gtype,
         }
-        quote = str(a.get("quote") or "").strip()[:160]
+        quote = safe_truncate_text(str(a.get("quote") or ""), 160)
         if quote:
             anchor_obj["quote"] = quote
         if isinstance(a.get("matchScore"), (int, float)):
@@ -1999,7 +2090,7 @@ def _normalize_sheet_node(
             {
                 "materialId": material_id,
                 "locator": default_locator,
-                "quote": title[:160],
+                "quote": safe_truncate_text(title, 160) or title[:160],
                 "groundingType": "verbatim_source",
             }
         )
@@ -2076,7 +2167,9 @@ def _normalize_sheet_node(
                 "katexVerified": bool(rf.get("katexVerified", False)),
             }
             if rf.get("label"):
-                f_obj["label"] = str(rf["label"]).strip()[:64]
+                f_lbl = safe_truncate_text(str(rf["label"]), 64)
+                if f_lbl:
+                    f_obj["label"] = f_lbl
             if rf.get("clozeMaskLatex"):
                 f_obj["clozeMaskLatex"] = str(rf["clozeMaskLatex"]).strip()[:480]
             if rf.get("note"):
@@ -2088,7 +2181,7 @@ def _normalize_sheet_node(
     rl = raw.get("redline")
     if isinstance(rl, Mapping) and str(rl.get("text") or "").strip():
         rl_obj: dict[str, Any] = {
-            "label": (str(rl.get("label") or "前提红线").strip()[:32] or "前提红线"),
+            "label": safe_truncate_text(str(rl.get("label") or "前提红线"), 32) or "前提红线",
             "text": safe_truncate_text(str(rl["text"]), 280),
             "clozeable": bool(rl.get("clozeable", True)),
         }
@@ -2218,18 +2311,19 @@ async def curate_single_branch(
     sub_concepts = [str(s) for s in (branch_plan.get("subConcepts") or []) if str(s).strip()]
 
     pillar_id = make_node_id(page_id, "pillar", root_id, b_title, default_loc)
+    safe_b_title = safe_truncate_text(b_title, 140) or b_title[:140]
     pillar_node: dict[str, Any] = {
         "id": pillar_id,
         "parentId": root_id,
         "orderIndex": branch_index,
         "tier": "pillar",
         "zoomLevel": "L1",
-        "title": b_title[:140],
+        "title": safe_b_title,
         "sourceAnchors": [
             {
                 "materialId": stage0.material_id,
                 "locator": default_loc,
-                "quote": b_title[:160],
+                "quote": safe_truncate_text(b_title, 160) or b_title[:160],
                 "groundingType": "verbatim_source",
             }
         ],
@@ -2505,7 +2599,9 @@ async def curate_single_branch(
                     "kind": kind,
                 }
                 if re_edge.get("conditionLabel"):
-                    edge_obj["conditionLabel"] = str(re_edge["conditionLabel"])[:120]
+                    cond_lbl = safe_truncate_text(str(re_edge["conditionLabel"]), 120)
+                    if cond_lbl:
+                        edge_obj["conditionLabel"] = cond_lbl
                 if re_edge.get("conditionLatex"):
                     edge_obj["conditionLatex"] = str(re_edge["conditionLatex"])[:180]
                 if "bidirectional" in re_edge:
@@ -3058,7 +3154,8 @@ def _finalize_archetype_page_fields(
 
     def taxonomy(reason: str) -> None:
         page.update(primaryArchetype="brace_taxonomy", layoutConfig={"direction": "LR", "maxDepth": 4})
-        page["title"] = f"{page['title'][:92]} · {reason}"
+        base_title = safe_truncate_text(str(page["title"]), 92) or str(page["title"])[:92]
+        page["title"] = f"{base_title} · {reason}"
         page.pop("contrastMatrix", None)
 
     if arch == "axiom_derivation":
@@ -3094,7 +3191,8 @@ def _finalize_archetype_page_fields(
                     continue
                 if not cells or any(len(v) > 360 for v in cells.values()):
                     break
-                row = {"rowId": f"row_{idx}", "nodeId": n["id"], "itemLabel": n["title"][:96],
+                item_label = safe_truncate_text(str(n["title"]), 96) or str(n["title"])[:96]
+                row = {"rowId": f"row_{idx}", "nodeId": n["id"], "itemLabel": item_label,
                        "zoomLevel": n.get("zoomLevel", "L1"), "cells": cells}
                 loc = next((a["locator"] for a in n.get("sourceAnchors") or []
                             if isinstance(a.get("locator"), int)), None)
@@ -3110,8 +3208,9 @@ def _finalize_archetype_page_fields(
                         keys = {key for row in part for key in row["cells"]}
                         if len(keys) < 2:
                             break
+                        grp_title = safe_truncate_text(str(page["title"]), 100) or str(page["title"])[:100]
                         groups.append({
-                            "groupId": f"grp_{i}", "title": f"{page['title'][:100]} ({i+1}/{count})",
+                            "groupId": f"grp_{i}", "title": f"{grp_title} ({i+1}/{count})",
                             "columns": [{"key": key, "label": label, "isClozeTarget": True,
                                          "isRedlineColumn": key == "redline"}
                                         for key, label in labels.items() if key in keys],
@@ -3201,13 +3300,15 @@ def _finalize_archetype_page_fields(
             if not isinstance(ln, Mapping):
                 continue
             lid = str(ln.get("laneId") or f"lane_{idx + 1}").strip()[:32]
-            lbl = str(ln.get("label") or f"演进阶段 {idx + 1}").strip()[:64]
+            lbl = safe_truncate_text(str(ln.get("label") or f"演进阶段 {idx + 1}"), 64)
             if not lid or not lbl or lid in seen_lane_ids:
                 continue
             seen_lane_ids.add(lid)
             lane_obj: dict[str, Any] = {"laneId": lid, "label": lbl}
             if ln.get("timeMarker"):
-                lane_obj["timeMarker"] = str(ln["timeMarker"]).strip()[:48]
+                tm = safe_truncate_text(str(ln["timeMarker"]), 48)
+                if tm:
+                    lane_obj["timeMarker"] = tm
             clean_lanes.append(lane_obj)
 
         non_root = [n for n in nodes if n.get("tier") != "root"]
@@ -3228,7 +3329,7 @@ def _finalize_archetype_page_fields(
                     clean_lanes.append(
                         {
                             "laneId": lid,
-                            "label": str(p.get("title") or f"脉络 {idx + 1}")[:64],
+                            "label": safe_truncate_text(str(p.get("title") or f"脉络 {idx + 1}"), 64) or f"脉络 {idx + 1}",
                             "timeMarker": f"阶段 {idx + 1}",
                         }
                     )
@@ -3237,7 +3338,7 @@ def _finalize_archetype_page_fields(
                 clean_lanes.append(
                     {
                         "laneId": "lane_1",
-                        "label": str(page.get("title") or "演进主线")[:64],
+                        "label": safe_truncate_text(str(page.get("title") or "演进主线"), 64) or "演进主线",
                         "timeMarker": f"p.{p_span[0]}-{p_span[1]}"[:48],
                     }
                 )
@@ -3370,7 +3471,7 @@ def build_legacy_resume_state(
 
     for p_idx, page in enumerate(existing_pages):
         p_id = str(page.get("pageId") or f"pg_prev_{p_idx + 1}")
-        p_title = str(page.get("title") or stage0.title)[:120]
+        p_title = safe_truncate_text(str(page.get("title") or stage0.title), 120) or safe_truncate_text(stage0.title, 120)
         p_arch = str(page.get("primaryArchetype") or "brace_taxonomy")
         span = page.get("pageSpan")
         p_span = (
@@ -3433,13 +3534,17 @@ def build_legacy_resume_state(
             has_real_content = bool(descendants) and any(
                 not _is_fallback_stub_node(n, stage0) for n in descendants
             )
-            b_title = str(pillar.get("title") or f"分支 {b_idx + 1}")[:80]
+            b_title = safe_truncate_text(str(pillar.get("title") or f"分支 {b_idx + 1}"), 80) or f"分支 {b_idx + 1}"
             b_start = max(p_span[0], min(p_span[1], pillar_locs[b_idx]))
             b_end = p_span[1]
             if b_idx + 1 < len(pillar_locs) and pillar_locs[b_idx + 1] > b_start:
                 b_end = max(b_start, min(p_span[1], pillar_locs[b_idx + 1] - 1))
             b_span = [b_start, b_end]
-            sub_concepts = [str(n.get("title") or "")[:80] for n in descendants[:4] if n.get("title")] or [b_title]
+            sub_concepts = [
+                s
+                for s in (safe_truncate_text(str(n.get("title") or ""), 80) for n in descendants[:4] if n.get("title"))
+                if s
+            ] or [b_title]
             p_branches.append(
                 {
                     "branchId": b_id,
@@ -3743,7 +3848,7 @@ async def extract_knowledge_sheet_deck(
             "orderIndex": 0,
             "tier": "root",
             "zoomLevel": "L1",
-            "title": p_title[:140],
+            "title": safe_truncate_text(p_title, 140) or p_title[:140],
         }
 
         completed_results: dict[int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]] = {}

@@ -19,7 +19,12 @@ const ZH_FRONT_MATTER_PHRASE_RE =
   /(?:使用说明|使用指南|阅读指南|阅读说明|阅读路线|阅读建议|复习路线|备考指南|卷种说明|致读者|写给读者|给读者的话|出版者的话|编辑推荐|体例说明|编写说明|出版说明|版权页|版权声明|图书在版编目|作者简介|内容简介|内容提要|符号表|符号说明|常用符号|符号约定|符号与记号|记号表|记号说明|记号约定|记号与符号|缩略语|缩写表|封面|扉页|勘误表)/;
 
 const EN_FRONT_MATTER_EXACT_RE =
-  /^(?:(?:[ivxlcdm]+|0)\.?\s+)?(?:(?:(?:author'?s|translator'?s|editor'?s|publisher'?s|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|new|revised)\s+(?:edition\s+)?)?(?:preface(?:\b.*)?|foreword(?:\b.*)?|prologue(?:\b.*)?)|acknowledg?ments?(?:\b.*)?|(?:brief\s+|detailed\s+|short\s+)?table\s+of\s+contents|(?:brief\s+|detailed\s+)?contents|(?:list\s+of\s+|common\s+|mathematical\s+|summary\s+of\s+|glossary\s+of\s+|table\s+of\s+)?(?:notations?|symbols|abbreviations|nomenclature)(?:\s+(?:and|&)\s+(?:notations?|symbols|abbreviations|conventions))?|list\s+of\s+(?:figures|tables)|copyright(?:\s+page|\s+notice)?|title\s+page|cover(?:\s+page)?|dedication|about\s+the\s+authors?|how\s+to\s+(?:use|read)\s+this\s+(?:book|guide|manual)(?:\b.*)?|reading\s+(?:guide|roadmap|plan)(?:\b.*)?|study\s+guide|conventions|front\s*matter|errata)$/i;
+  /^(?:(?:[ivxlcdm]+|0)\.?\s+)?(?:(?:(?:author'?s|translator'?s|editor'?s|publisher'?s|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|new|revised)\s+(?:edition\s+)?)?(?:preface(?:\b.*)?|foreword(?:\b.*)?|prologue(?:\b.*)?)|acknowledg?ments?(?:\b.*)?|(?:brief\s+|detailed\s+|short\s+)?table\s+of\s+contents|(?:brief\s+|detailed\s+)?contents|(?:list\s+of\s+|common\s+|mathematical\s+|summary\s+of\s+|glossary\s+of\s+|table\s+of\s+)?(?:notations?|symbols|abbreviations|nomenclature)(?:\s+(?:and|&)\s+(?:notations?|symbols|abbreviations|conventions))?|list\s+of\s+(?:figures|tables)(?:\s+(?:and|&)\s+(?:figures|tables))?|copyright(?:\s+page|\s+notice)?|title\s+page|cover(?:\s+page)?|dedication|about\s+the\s+authors?|how\s+to\s+(?:use|read)\s+this\s+(?:book|guide|manual)(?:\b.*)?|reading\s+(?:guide|roadmap|plan)(?:\b.*)?|study\s+guide|conventions|front\s*matter|errata)$/i;
+
+const FRONT_MATTER_SEP_RE =
+  /\s*(?:[·•:：—–/|]|\s+-\s*|\s*-\s+|(?<![A-Za-z])-(?![A-Za-z]))\s*/;
+const FRONT_MATTER_CONJ_RE =
+  /\s*(?:,\s*(?:(?:and|&)\s+)?|\s+(?:and|&)\s+|\s*&\s*|与|和|及|、)\s*/i;
 
 export interface ClassifiedOutlineChapter {
   nodeId: string;
@@ -31,10 +36,8 @@ export interface ClassifiedOutlineChapter {
   isFrontMatter: boolean;
 }
 
-export function isFrontMatterTitle(title: string): boolean {
-  const raw = String(title || "").trim();
-  if (!raw) return false;
-  const cleaned = raw
+function isFrontMatterAtom(seg: string): boolean {
+  const cleaned = seg
     .replace(TRAILING_PAREN_NOTE_RE, "")
     .trim()
     .replace(/^[·•\-*#\s]+|[·•\-*#\s]+$/g, "");
@@ -57,6 +60,36 @@ export function isFrontMatterTitle(title: string): boolean {
     return true;
   }
   return EN_FRONT_MATTER_EXACT_RE.test(candidateEn);
+}
+
+function isFrontMatterSegment(seg: string): boolean {
+  if (isFrontMatterAtom(seg)) return true;
+  const parts = seg
+    .split(FRONT_MATTER_CONJ_RE)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return parts.length >= 2 && parts.every((part) => isFrontMatterAtom(part));
+}
+
+export function isFrontMatterTitle(title: string): boolean {
+  const raw = String(title || "").trim();
+  if (!raw) return false;
+  const cleaned = raw
+    .replace(TRAILING_PAREN_NOTE_RE, "")
+    .trim()
+    .replace(/^[·•\-*#\s]+|[·•\-*#\s]+$/g, "");
+  if (!cleaned) return false;
+  if (EXPLICIT_BODY_CHAPTER_RE.test(cleaned)) return false;
+  if (isFrontMatterSegment(cleaned)) return true;
+
+  const segments = cleaned
+    .split(FRONT_MATTER_SEP_RE)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (segments.length >= 2 && isFrontMatterSegment(segments[segments.length - 1])) {
+    return true;
+  }
+  return false;
 }
 
 export function classifyOutlineForScope(

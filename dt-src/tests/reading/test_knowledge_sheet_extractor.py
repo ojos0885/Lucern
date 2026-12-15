@@ -766,3 +766,303 @@ def test_resolve_effective_scope_unwraps_single_document_root_title_wrapper() ->
     assert (locs_cur[0], locs_cur[-1]) == (59, 74)
     assert res_cur.get("resolved_title") == "第四章 向量组"
 
+
+def test_front_matter_classifier_handles_prefixed_and_compound_titles(tmp_path: Path) -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _normalize_architect_plan,
+        is_front_matter_title,
+        run_stage0_precheck,
+    )
+
+    prefixed_and_compound = [
+        "线性代数考研与竞赛复习册 · 前言",
+        "线性代数考研与竞赛复习册 · 致谢",
+        "线性代数考研与竞赛复习册 · 目录",
+        "线性代数考研与竞赛复习册 · 前言 · 前言 (1/2)",
+        "线性代数考研与竞赛复习册 · 符号表",
+        "篇1·前言",
+        "前言与致谢",
+        "前言、致谢与凡例",
+        "线性代数复习册 — 前言与致谢",
+        "Linear Algebra Review: Preface",
+        "Linear Algebra - Acknowledgments",
+        "Linear Algebra / Table of Contents",
+        "Linear Algebra | Notation",
+        "Preface and Acknowledgments",
+        "Table of Contents and List of Figures",
+        "Preface, Acknowledgments, and Notation",
+    ]
+    for title in prefixed_and_compound:
+        assert is_front_matter_title(title) is True, f"expected front-matter: {title}"
+
+    body_headings = [
+        "第一章 行列式 · 排列与逆序",
+        "排列与逆序",
+        "序列极限",
+        "高等数学 · 序列极限",
+        "高等数学 · 符号积分",
+        "线性代数复习册 · 第一章 行列式",
+        "Chapter 1: Preface to Matrix Algebra",
+        "File-Contents",
+        "数据结构 · 目录树与B+树索引",
+        "操作系统：文件系统与目录",
+    ]
+    for title in body_headings:
+        assert is_front_matter_title(title) is False, f"false-positive front-matter: {title}"
+
+    # Verify _normalize_architect_plan blocks book-prefixed & compound front-matter pages/branches
+    store, _, mid = _seed_140p_linalg_with_frontmatter(tmp_path)
+    ctx_full = run_stage0_precheck(store, mid, scope={"mode": "full"}, eager_all_pages=False)
+    hallucinated = {
+        "pages": [
+            {
+                "pageId": "pg_prefixed_fm1",
+                "title": "线性代数考研与竞赛复习册 · 前言",
+                "pageSpan": [1, 3],
+                "branches": [
+                    {"branchId": "b1", "title": "篇1·前言", "pageSpan": [1, 3], "subConcepts": ["背景"]},
+                ],
+            },
+            {
+                "pageId": "pg_prefixed_fm2",
+                "title": "Linear Algebra Review: Preface",
+                "pageSpan": [3, 5],
+                "branches": [
+                    {"branchId": "b2", "title": "Linear Algebra - Acknowledgments", "pageSpan": [3, 5], "subConcepts": ["致谢"]},
+                ],
+            },
+            {
+                "pageId": "pg_body_mixed",
+                "title": "第一章 行列式 · 排列与逆序",
+                "pageSpan": [11, 26],
+                "branches": [
+                    {"branchId": "b_bad", "title": "线性代数考研与竞赛复习册 · 目录", "pageSpan": [11, 12], "subConcepts": ["目录"]},
+                    {"branchId": "b_bad2", "title": "前言与致谢", "pageSpan": [11, 12], "subConcepts": ["致谢"]},
+                    {"branchId": "b_ok", "title": "排列与逆序", "pageSpan": [11, 18], "subConcepts": ["逆序数"]},
+                ],
+            },
+        ]
+    }
+    norm = _normalize_architect_plan(hallucinated, ctx_full, preferred_archetype="auto")
+    assert len(norm["pages"]) == 1
+    assert norm["pages"][0]["title"] == "第一章 行列式 · 排列与逆序"
+    assert [b["title"] for b in norm["pages"][0]["branches"]] == ["排列与逆序"]
+
+
+def test_document_root_wrapped_outline_preserves_hierarchy_in_skeleton_and_fallback(tmp_path: Path) -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _fallback_architect_plan,
+        _select_fast_preload_locators,
+        build_skeleton_payload,
+        run_stage0_precheck,
+    )
+
+    store = ReadingStore(tmp_path / "reading_wrapped")
+    mid = "11a1914099990001"
+    units = [
+        f"第 {p} 页 线性代数核心定理与计算：矩阵秩与线性方程组解空间结构。"
+        for p in range(1, 141)
+    ]
+    outline = [
+        OutlineEntry(locator=1, title="线性代数考研与竞赛复习册", level=1),
+        OutlineEntry(locator=3, title="前言", level=2),
+        OutlineEntry(locator=4, title="致谢", level=2),
+        OutlineEntry(locator=5, title="目录", level=2),
+        OutlineEntry(locator=11, title="第一章 行列式", level=2),
+        OutlineEntry(locator=12, title="1.1 行列式定义", level=3),
+        OutlineEntry(locator=18, title="1.2 展开定理", level=3),
+        OutlineEntry(locator=24, title="1.3 克莱姆法则", level=3),
+        OutlineEntry(locator=31, title="第二章 矩阵", level=2),
+        OutlineEntry(locator=32, title="2.1 矩阵运算", level=3),
+        OutlineEntry(locator=42, title="2.2 初等变换", level=3),
+        OutlineEntry(locator=55, title="第三章 向量组", level=2),
+        OutlineEntry(locator=56, title="3.1 线性相关性", level=3),
+        OutlineEntry(locator=68, title="3.2 基变换", level=3),
+        OutlineEntry(locator=81, title="第四章 特征值与二次型", level=2),
+        OutlineEntry(locator=82, title="4.1 特征值与特征向量", level=3),
+        OutlineEntry(locator=100, title="4.2 实对称矩阵与二次型", level=3),
+    ]
+    store.ingest_units(
+        mid,
+        filename="线性代数考研与竞赛复习册.pdf",
+        units=units,
+        unit="page",
+        title="线性代数考研与竞赛复习册",
+        outline=outline,
+    )
+    db_path = tmp_path / "wrapped_sessions.db"
+    db_path.write_bytes(b"")
+
+    # 1) Full-book mode: stage0.outline has min_level == 2 (no L1). Skeleton & fallback must stay at L2 chapters,
+    #    never flattening L2 + L3 into sibling branches.
+    ctx_full = run_stage0_precheck(store, mid, scope={"mode": "full"}, eager_all_pages=False)
+    assert all(e["level"] >= 2 for e in ctx_full.outline)
+    skel_full = build_skeleton_payload(ctx_full, deck_id="ksd_wrap_full", db_path=db_path)
+    skel_pillars = [n["title"] for n in skel_full["pages"][0]["nodes"] if n["tier"] == "pillar"]
+    assert skel_pillars == [
+        "第一章 行列式",
+        "第二章 矩阵",
+        "第三章 向量组",
+        "第四章 特征值与二次型",
+    ]
+    fb_full = _fallback_architect_plan(ctx_full, preferred_archetype="brace_taxonomy")
+    assert len(fb_full["pages"]) == 1
+    assert [b["title"] for b in fb_full["pages"][0]["branches"]] == [
+        "第一章 行列式",
+        "第二章 矩阵",
+        "第三章 向量组",
+        "第四章 特征值与二次型",
+    ]
+    assert "1.1 行列式定义" in fb_full["pages"][0]["branches"][0]["subConcepts"]
+    assert "2.1 矩阵运算" in fb_full["pages"][0]["branches"][1]["subConcepts"]
+
+    preload = _select_fast_preload_locators(ctx_full.target_locators, ctx_full.outline)
+    assert {11, 31, 55, 81}.issubset(set(preload))
+
+    # 2) Single-chapter mode (current_locator=15 -> Chapter 1 p.11..30):
+    #    Must promote cleanly to L3 sections without keeping a degenerate 1-page L2 Chapter 1 header branch.
+    ctx_ch1 = run_stage0_precheck(
+        store,
+        mid,
+        scope={"mode": "full"},
+        current_locator=15,
+        explicit_scope=False,
+        eager_all_pages=False,
+    )
+    assert (ctx_ch1.target_locators[0], ctx_ch1.target_locators[-1]) == (11, 30)
+    skel_ch1 = build_skeleton_payload(ctx_ch1, deck_id="ksd_wrap_ch1", db_path=db_path)
+    ch1_pillars = [n["title"] for n in skel_ch1["pages"][0]["nodes"] if n["tier"] == "pillar"]
+    assert ch1_pillars == ["1.1 行列式定义", "1.2 展开定理", "1.3 克莱姆法则"]
+
+    fb_ch1 = _fallback_architect_plan(ctx_ch1, preferred_archetype="brace_taxonomy")
+    assert len(fb_ch1["pages"]) == 1
+    assert [b["title"] for b in fb_ch1["pages"][0]["branches"]] == [
+        "1.1 行列式定义",
+        "1.2 展开定理",
+        "1.3 克莱姆法则",
+    ]
+    assert all(b["pageSpan"][1] > b["pageSpan"][0] for b in fb_ch1["pages"][0]["branches"])
+
+
+def test_safe_truncate_prefers_clause_punctuation_over_spaces_and_protects_display_fields(tmp_path: Path) -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        Stage0Context,
+        _finalize_archetype_page_fields,
+        build_skeleton_payload,
+        curate_single_branch,
+        safe_truncate_text,
+    )
+
+    # Chinese PDF paragraph containing stray spaces around numbers/variables and no period in window:
+    # Must cut at the Chinese comma BEFORE "数学一还要求 n", never at the space after "n".
+    pdf_clause = (
+        "各卷线性代数 在卷面中均约占 20%，不能据此保证某一具体题型每年出现，"
+        "数学一还要求 n 维向量空间的基变换与坐标变换公式"
+    )
+    cut = safe_truncate_text(pdf_clause, 46)
+    assert cut == "各卷线性代数 在卷面中均约占 20%，不能据此保证某一具体题型每年出现"
+    assert "数学一还要求" not in cut
+
+    # When no clause punctuation exists in the window, fall back cleanly to whitespace boundary (English prose).
+    en_prose = "Every real symmetric matrix admits an orthogonal diagonalization over real numbers"
+    assert safe_truncate_text(en_prose, 48) == "Every real symmetric matrix admits an orthogonal"
+    assert safe_truncate_text(en_prose, 52) == "Every real symmetric matrix admits an orthogonal"
+
+    # Numeric comma (1,000) must not be treated as a clause break.
+    num_text = "实验共采集样本 1,000 组并完成线性回归分析模型评估与交叉验证"
+    num_cut = safe_truncate_text(num_text, 20)
+    assert "1,000" in num_cut
+
+    # Skeleton without outline uses safe_truncate_text instead of hard txt[0][:36]
+    stage0 = Stage0Context(
+        material_id="rm_trunc_display",
+        title="线性代数核心精讲",
+        subject_id="u_linalg",
+        language="zh",
+        unit_count=1,
+        material_revision=1,
+        source_sha256="a" * 16,
+        outline=[],
+        target_locators=[1],
+        unit_texts={1: pdf_clause},
+        compressed_pages={1: "各卷线性代数 在卷面中均约占 20%，数学一还要求 n 维向量空间基变换与坐标变换公式"},
+        anomalies={},
+        is_pdf=False,
+        raw_path=None,
+    )
+    db_path = tmp_path / "trunc_display.db"
+    db_path.write_bytes(b"")
+    skel = build_skeleton_payload(stage0, deck_id="ksd_trunc_01", db_path=db_path)
+    pillar_title = skel["pages"][0]["nodes"][1]["title"]
+    assert pillar_title == "各卷线性代数 在卷面中均约占 20%"
+    assert "数学一还要求 n" not in pillar_title
+
+    # _finalize_archetype_page_fields uses safe_truncate_text for contrast_matrix itemLabel
+    long_node_title = (
+        "正交对角化判据：任意实对称矩阵必存在正交矩阵使之对角化，不同特征值对应特征向量正交，"
+        "并且满足 $Q^T A Q = \\Lambda$ 成立条件"
+    )
+    cm_page = {
+        "pageId": "pg_cm",
+        "title": "矩阵对角化对比",
+        "primaryArchetype": "contrast_matrix",
+        "nodes": [
+            {"id": "n_r", "tier": "root", "title": "矩阵对角化"},
+            {
+                "id": "n_1",
+                "tier": "concept",
+                "title": long_node_title,
+                "slots": {"features": ["实对称矩阵"], "laws": ["特征值全为实数"]},
+            },
+            {
+                "id": "n_2",
+                "tier": "concept",
+                "title": "一般方阵可对角化条件",
+                "slots": {"features": ["n个线性无关特征向量"], "laws": ["几何重数等于代数重数"]},
+            },
+        ],
+        "edges": [],
+    }
+    _finalize_archetype_page_fields(cm_page, stage0=stage0)
+    item_label = cm_page["contrastMatrix"]["groups"][0]["rows"][0]["itemLabel"]
+    assert len(item_label) <= 96
+    assert item_label.count("$") % 2 == 0
+    assert not item_label.endswith("并且满足 $Q^T")
+
+    # Edge conditionLabel in curate_single_branch uses safe_truncate_text (never unclosed math or mid-clause cut)
+    long_cond = (
+        "当系数矩阵满秩且行列式非零时，线性方程组存在唯一解，"
+        "同时满足克拉默法则公式 $x_j = \\frac{D_j}{D}$ 且对于任意常数项向量均成立且在数值计算中需要注意条件数稳定性"
+    )
+
+    async def _run_branch_check() -> list[dict]:
+        async def fake_stream(prompt: str, **kwargs):
+            yield json.dumps(
+                {
+                    "nodes": [
+                        {"id": "a", "tier": "decision", "title": "行列式非零", "slots": {"features": ["满秩"]}},
+                        {"id": "b", "tier": "concept", "title": "唯一解", "slots": {"features": ["克拉默法则"]}},
+                    ],
+                    "edges": [{"source": "a", "target": "b", "kind": "decision_yes", "conditionLabel": long_cond}],
+                },
+                ensure_ascii=False,
+            )
+
+        _, _, edges_out, _ = await curate_single_branch(
+            stage0,
+            page_id="pg_edge",
+            root_id="ks_pg_edge_r_1",
+            branch_plan={"branchId": "b1", "title": "方程组", "pageSpan": [1, 1], "subConcepts": ["唯一解"]},
+            branch_index=0,
+            archetype="decision_router",
+            semaphore=asyncio.Semaphore(1),
+            llm_stream=fake_stream,
+        )
+        return edges_out
+
+    edges_out = asyncio.run(_run_branch_check())
+    cond_edge = next(e for e in edges_out if e.get("kind") == "decision_yes")
+    assert len(cond_edge["conditionLabel"]) <= 120
+    assert cond_edge["conditionLabel"].count("$") % 2 == 0
+
+
