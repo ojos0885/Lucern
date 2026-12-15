@@ -1066,3 +1066,183 @@ def test_safe_truncate_prefers_clause_punctuation_over_spaces_and_protects_displ
     assert cond_edge["conditionLabel"].count("$") % 2 == 0
 
 
+def test_front_matter_multi_segment_split_numbers_and_embedded_body_guards() -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import is_front_matter_title
+
+    # Multi-segment real screenshot formats, split-number pagination without parens, and 0.1 English prefix
+    for fm_title in (
+        "线性代数考研与竞赛复习册 · 前言 · 总纲鸟瞰",
+        "线性代数考研与竞赛复习册 · 前言：本书结构",
+        "线性代数考研与竞赛复习册 · 目录 1/2",
+        "线性代数考研与竞赛复习册 · 前言 1/2",
+        "线性代数考研与竞赛复习册 · 致谢 2/2",
+        "目录 1/2",
+        "0.1 Preface",
+        "Linear Algebra Review - Preface: Notes to Instructors",
+        "Linear Algebra Review · Preface 1/2",
+        "Linear Algebra / Preface",
+        "篇1·前言·第1部分",
+        "前言/致谢",
+    ):
+        assert is_front_matter_title(fm_title) is True, f"Expected front-matter: {fm_title}"
+
+    # Must NEVER false-positive on embedded numbered body chapters or compound CS terms like 文件/目录
+    for body_title in (
+        "文件/目录",
+        "线性代数复习册 · 第一章 行列式 · 序",
+        "Linear Algebra · Chapter 1: Preface",
+        "线性代数复习册 · 排列与逆序",
+    ):
+        assert is_front_matter_title(body_title) is False, f"Expected body title: {body_title}"
+
+
+def test_body_container_unwrapping_and_large_root_wrapped_outline_preserves_all_chapters(
+    tmp_path: Path,
+) -> None:
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _fallback_architect_plan,
+        resolve_effective_scope,
+        run_stage0_precheck,
+        run_stage1_architect,
+    )
+
+    # 1) L1 Front-Matter + L1 Body Container ("正文") wrapping L2 chapters must unwrap to L2 chapters
+    container_outline = [
+        OutlineEntry(locator=1, title="前言", level=1),
+        OutlineEntry(locator=4, title="目录", level=1),
+        OutlineEntry(locator=11, title="正文", level=1),
+        OutlineEntry(locator=11, title="第一章 行列式", level=2),
+        OutlineEntry(locator=12, title="1.1 定义", level=3),
+        OutlineEntry(locator=20, title="1.2 性质", level=3),
+        OutlineEntry(locator=31, title="第二章 矩阵", level=2),
+        OutlineEntry(locator=61, title="第三章 向量组", level=2),
+    ]
+    locs, resolved, _, skipped = resolve_effective_scope(
+        140,
+        container_outline,
+        {"mode": "full"},
+        current_locator=64,
+        explicit_scope=False,
+    )
+    assert skipped == 2
+    assert resolved["resolved_title"] == "第三章 向量组"
+    assert (locs[0], locs[-1]) == (61, 140)
+
+    # 2) Root-wrapped book with NO front-matter and >120 entries (1 L1 + 4 L2 + 160 L3):
+    #    Both Stage 0 (120-entry cap) and Stage 1 Architect (60-entry prompt cap) must preserve ALL 4 L2 chapters.
+    store = ReadingStore(tmp_path / "reading_big_root")
+    mid = "b190000114000001"
+    units = [f"第 {p} 页 矩阵与线性变换定理及证明推导过程。" for p in range(1, 161)]
+    big_outline = [OutlineEntry(locator=1, title="线性代数复习讲义", level=1)]
+    for ch_i, sp in enumerate([1, 41, 81, 121], start=1):
+        big_outline.append(OutlineEntry(locator=sp, title=f"第{ch_i}章 章节{ch_i}", level=2))
+        for s_i in range(40):
+            big_outline.append(
+                OutlineEntry(locator=min(160, sp + s_i), title=f"{ch_i}.{s_i + 1} 小节", level=3)
+            )
+    store.ingest_units(
+        mid,
+        filename="线性代数复习讲义.pdf",
+        units=units,
+        unit="page",
+        title="线性代数复习讲义",
+        outline=big_outline,
+    )
+
+    stage0 = run_stage0_precheck(
+        store,
+        mid,
+        scope={"mode": "full"},
+        explicit_scope=True,
+        eager_all_pages=False,
+    )
+    l2_titles_stage0 = [e["title"] for e in stage0.outline if e["level"] == 2]
+    assert l2_titles_stage0 == ["第1章 章节1", "第2章 章节2", "第3章 章节3", "第4章 章节4"]
+    assert all(e["level"] >= 2 for e in stage0.outline)
+
+    fb = _fallback_architect_plan(stage0, preferred_archetype="brace_taxonomy")
+    assert [b["title"] for b in fb["pages"][0]["branches"]] == [
+        "第1章 章节1",
+        "第2章 章节2",
+        "第3章 章节3",
+        "第4章 章节4",
+    ]
+
+    captured_prompt: list[str] = []
+
+    async def capture_architect(prompt: str, **kwargs) -> str:
+        captured_prompt.append(prompt)
+        return "{}"
+
+    asyncio.run(run_stage1_architect(stage0, llm_complete=capture_architect))
+    assert captured_prompt
+    for ch_i in range(1, 5):
+        assert f"第{ch_i}章 章节{ch_i}" in captured_prompt[0]
+
+
+def test_safe_truncate_handles_post_math_clauses_quotes_abbrevs_ellipsis_and_branch_expand(
+    tmp_path: Path,
+) -> None:
+    from deeptutor.reading.knowledge_sheet import _synthesize_deterministic_branch_ops
+    from deeptutor.reading.knowledge_sheet_extractor import safe_truncate_text
+
+    # Trimming an unclosed math span must still allow cutting at the earlier clause boundary
+    assert (
+        safe_truncate_text(r"设矩阵 $A$ 可逆，且满足 $A^{-1} B A = \Lambda$ 相似对角化条件", 30)
+        == "设矩阵 $A$ 可逆"
+    )
+    assert (
+        safe_truncate_text(r"特征值满足特征方程，其中 $A x = \lambda x$ 且非零向量 $x \neq 0$ 为特征向量", 20)
+        == "特征值满足特征方程"
+    )
+    # Never cut inside Chinese quotes / book titles / corner brackets
+    assert (
+        safe_truncate_text("在矩阵对角化理论的核心证明中，作者重点讲解了“特征值分解、正交对角化与二次型标准形”", 36)
+        == "在矩阵对角化理论的核心证明中"
+    )
+    assert (
+        safe_truncate_text("在矩阵分析的参考书中，重点推荐《线性代数、矩阵分析与数值计算》第五章", 28)
+        == "在矩阵分析的参考书中"
+    )
+    assert (
+        safe_truncate_text("当满足实对称条件时，可参考「实对称矩阵、特征值全正」以完成分解", 24)
+        == "当满足实对称条件时"
+    )
+    # Never cut inside parens, abbreviations (e.g.), ellipsis (...), or numbered notes (注 2.)
+    assert (
+        safe_truncate_text("Every symmetric matrix (e.g. orthogonal projection) has real eigenvalues", 42)
+        == "Every symmetric matrix"
+    )
+    assert (
+        safe_truncate_text("对于向量组 a_1, a_2, ..., a_k 线性无关且满足正交条件，因此可以正交化", 25)
+        == "对于向量组 a_1, a_2"
+    )
+    assert (
+        safe_truncate_text("先验证矩阵 $A$ 是否对称，参考注 2. 随后再计算特征多项式并求根", 28)
+        == "先验证矩阵 $A$ 是否对称"
+    )
+
+    # Deterministic branch expansion must use safe_truncate_text rather than raw slicing mid-math
+    store = ReadingStore(tmp_path / "reading_expand_safe")
+    mid = "e1a2b3c4d5e6f701"
+    long_page = (
+        "正交对角化判据：任意实对称矩阵必存在正交矩阵使之对角化，不同特征值对应的特征向量两两正交，"
+        "并且满足 $Q^T A Q = \\Lambda$ 恒等式，特征值均为实数且代数重数等于几何重数，可进一步推出二次型标准形。"
+    )
+    store.ingest_units(mid, filename="linalg.pdf", units=[long_page], unit="page", title="线性代数")
+    ops = _synthesize_deterministic_branch_ops(
+        store,
+        mid,
+        {"pageId": "pg_1", "primaryArchetype": "brace_taxonomy", "pageSpan": [1, 1]},
+        {"id": "n_target", "title": "实对称矩阵", "sourceAnchors": [{"locator": 1}]},
+        instruction="请补充正交对角化临界条件与 $Q^T A Q = \\Lambda$ 的推导细节，并结合特征向量正交性说明几何重数与代数重数的等价判据",
+        extra_source_ids=(),
+        include_examples=True,
+        depth_delta=1,
+    )
+    child_node = next(op["node"] for op in ops if op["op"] == "upsert_node")
+    assert child_node["title"].count("$") % 2 == 0
+    assert child_node["slots"]["corollaries"][0].count("$") % 2 == 0
+
+
+

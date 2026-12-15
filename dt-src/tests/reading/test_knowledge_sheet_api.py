@@ -1522,3 +1522,98 @@ def test_resume_partial_preserves_saved_scope_and_invalidates_stale_material_rev
     assert arch_calls == arch_before + 1  # Stale partial state was ignored; Architect re-planned cleanly
 
 
+def test_legacy_partial_resume_without_sidecar_is_not_hijacked_by_current_locator(
+    reading_env, monkeypatch
+) -> None:
+    """Resuming a pre-v1.2.7 partial deck (no partial_state.json) must not narrow scope to reader current_locator."""
+    from deeptutor.reading import knowledge_sheet as ks_store
+
+    store: ReadingStore = reading_env["store"]
+    client: TestClient = reading_env["client"]
+    mid = _seed_140p_linalg_book_in_env(reading_env)
+
+    legacy_deck_id = "ksd_legacy_full_01"
+    legacy_deck = {
+        "schemaVersion": "1.0.0",
+        "deckId": legacy_deck_id,
+        "title": "线性代数复习讲义",
+        "subjectId": "u_linalg",
+        "language": "zh",
+        "aiBaseRev": 1,
+        "materialRevision": 1,
+        "sources": [{"materialId": mid, "title": "线性代数复习讲义", "role": "textbook", "unitCount": 140}],
+        "atlasOverviewPageId": None,
+        "pages": [
+            {
+                "pageId": "pg_ch1",
+                "pageOrder": 0,
+                "title": "第一章 行列式",
+                "primaryArchetype": "brace_taxonomy",
+                "aspectTarget": "a4_landscape",
+                "pageSpan": [11, 26],
+                "nodes": [
+                    {"id": "ks_pg_ch1_r_00000001", "parentId": None, "orderIndex": 0, "tier": "root", "zoomLevel": "L1", "title": "第一章 行列式"},
+                    {"id": "ks_pg_ch1_p_00000002", "parentId": "ks_pg_ch1_r_00000001", "orderIndex": 0, "tier": "pillar", "zoomLevel": "L1", "title": "行列式定义"},
+                    {
+                        "id": "ks_pg_ch1_c_00000003",
+                        "parentId": "ks_pg_ch1_p_00000002",
+                        "orderIndex": 0,
+                        "tier": "concept",
+                        "zoomLevel": "L1",
+                        "title": "逆序数",
+                        "formulas": [{"id": "f1", "latex": "\\det(A)", "isCoreLaw": True}],
+                        "sourceAnchors": [{"materialId": mid, "locator": 12, "quote": "线性代数核心定理", "groundingType": "verbatim_source"}],
+                    },
+                ],
+                "edges": [
+                    {"id": "e_1", "source": "ks_pg_ch1_r_00000001", "target": "ks_pg_ch1_p_00000002", "kind": "brace_child"},
+                    {"id": "e_2", "source": "ks_pg_ch1_p_00000002", "target": "ks_pg_ch1_c_00000003", "kind": "brace_child"},
+                ],
+            }
+        ],
+        "userOverrides": {"version": 1, "nodes": {}, "detachedOverrides": []},
+    }
+    ks_store.save_deck(store, mid, legacy_deck, workspace_id="default", status="partial")
+
+    seen_prompts: list[str] = []
+
+    async def ok_stream(prompt: str, **kwargs):
+        seen_prompts.append(prompt)
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": f"n_leg_{len(seen_prompts)}",
+                        "tier": "concept",
+                        "title": f"补全要点 {len(seen_prompts)}",
+                        "sourceAnchors": [
+                            {"materialId": mid, "locator": 30, "quote": "线性代数核心定理", "groundingType": "verbatim_source"}
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.stream", ok_stream)
+
+    # Reader happens to be at p.64 (Chapter 4), but resuming legacy full-book deck must uncover Chapter 2, 3, 4, 5 — not ONLY Chapter 4!
+    resp = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={
+            "resume_partial": True,
+            "rebuild_deck_id": legacy_deck_id,
+            "current_locator": 64,
+            "enable_figures": False,
+        },
+    )
+    assert resp.status_code == 200
+    assert "done" in [e[0] for e in _parse_sse_lines(resp.text)]
+    joined_prompts = "\n".join(seen_prompts)
+    assert "第二章 矩阵及其运算" in joined_prompts
+    assert "第三章 矩阵的秩与方程组" in joined_prompts
+    assert "第四章 向量组的线性相关性" in joined_prompts
+
+
+

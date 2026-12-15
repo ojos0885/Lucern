@@ -329,8 +329,8 @@ async def _run_flight(
                     language=payload.language,
                     extra_sources=[s.model_dump() for s in payload.extra_sources],
                     eager_all_pages=False,
-                    current_locator=current_locator,
-                    explicit_scope=explicit_scope,
+                    current_locator=current_locator if explicit_scope else None,
+                    explicit_scope=True,
                 )
                 effective_resume_state = build_legacy_resume_state(
                     legacy_resume_deck,

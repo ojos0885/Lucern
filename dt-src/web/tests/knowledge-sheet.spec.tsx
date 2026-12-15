@@ -2400,11 +2400,24 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect(isFrontMatterTitle("Linear Algebra Review: Preface")).toBe(true);
     expect(isFrontMatterTitle("Linear Algebra - Acknowledgments")).toBe(true);
     expect(isFrontMatterTitle("Preface and Acknowledgments")).toBe(true);
+    expect(isFrontMatterTitle("线性代数考研与竞赛复习册 · 前言 · 总纲鸟瞰")).toBe(true);
+    expect(isFrontMatterTitle("线性代数考研与竞赛复习册 · 前言：本书结构")).toBe(true);
+    expect(isFrontMatterTitle("线性代数考研与竞赛复习册 · 目录 1/2")).toBe(true);
+    expect(isFrontMatterTitle("线性代数考研与竞赛复习册 · 前言 1/2")).toBe(true);
+    expect(isFrontMatterTitle("目录 1/2")).toBe(true);
+    expect(isFrontMatterTitle("0.1 Preface")).toBe(true);
+    expect(isFrontMatterTitle("Linear Algebra Review - Preface: Notes to Instructors")).toBe(true);
+    expect(isFrontMatterTitle("Linear Algebra / Preface")).toBe(true);
+    expect(isFrontMatterTitle("篇1·前言·第1部分")).toBe(true);
+    expect(isFrontMatterTitle("前言/致谢")).toBe(true);
     expect(isFrontMatterTitle("第一章 行列式")).toBe(false);
     expect(isFrontMatterTitle("第一章 行列式 · 排列与逆序")).toBe(false);
     expect(isFrontMatterTitle("排列与逆序")).toBe(false);
     expect(isFrontMatterTitle("序列极限")).toBe(false);
     expect(isFrontMatterTitle("File-Contents")).toBe(false);
+    expect(isFrontMatterTitle("文件/目录")).toBe(false);
+    expect(isFrontMatterTitle("线性代数复习册 · 第一章 行列式 · 序")).toBe(false);
+    expect(isFrontMatterTitle("Linear Algebra · Chapter 1: Preface")).toBe(false);
     expect(isFrontMatterTitle("第0章 预备知识")).toBe(false);
     expect(isFrontMatterTitle("时间序列分析")).toBe(false);
     expect(isFrontMatterTitle("符号积分")).toBe(false);
@@ -2436,6 +2449,21 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect(wrappedChAt64?.title).toBe("第四章 向量组的线性相关性");
     expect(wrappedChAt64?.locator).toBe(59);
     expect(wrappedChAt64?.endLocator).toBe(74);
+
+    // L1 front-matter siblings + lone L1 body container ("正文") wrapping L2 chapters unwraps cleanly
+    const containerOutline: OutlineRow[] = [
+      { locator: 1, title: "前言", level: 1, synthesised: false },
+      { locator: 4, title: "目录", level: 1, synthesised: false },
+      { locator: 11, title: "正文", level: 1, synthesised: false },
+      { locator: 11, title: "第一章 行列式", level: 2, synthesised: false },
+      { locator: 31, title: "第二章 矩阵", level: 2, synthesised: false },
+      { locator: 61, title: "第三章 向量组", level: 2, synthesised: false },
+    ];
+    const containerClassified = classifyOutlineForScope(containerOutline, 140);
+    const containerChAt64 = findCurrentBodyChapter(containerClassified, 64);
+    expect(containerChAt64?.title).toBe("第三章 向量组");
+    expect(containerChAt64?.locator).toBe(61);
+    expect(containerChAt64?.endLocator).toBe(140);
   });
 
   it("renders restrained scope selector with 4 modes and sends exact scope payloads to /stream", async () => {
@@ -2627,6 +2655,27 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect(resumeBtnInBanner).toHaveTextContent("剩 3 支");
     const banner = screen.getByTestId("ks-error-banner");
     expect(banner.querySelector(".ks-error-banner-main")).not.toBeNull();
+
+    // Starting a brand-new generation whose skeleton replaces the partial deck and then fails hard (non-partial)
+    // must clear stale partial state instead of showing the old deck's "剩 3 支" resume button.
+    fetchMock.mockImplementationOnce(async () =>
+      new Response(
+        `event: skeleton\ndata: ${JSON.stringify({
+          deck_id: "ksd_brand_new_02",
+          revision: 1,
+          pages: [GOLDEN_DECK.pages[0]],
+        })}\n\nevent: error\ndata: ${JSON.stringify({
+          code: "no_usable_output",
+          message: "模型配置不可用",
+          recoverable: true,
+          partial_deck_saved: false,
+        })}\n\n`,
+        { status: 200, headers: { "Content-Type": "text/event-stream" } },
+      ),
+    );
+    fireEvent.click(screen.getByTestId("ks-generate-btn"));
+    expect(await screen.findByText("模型配置不可用")).toBeInTheDocument();
+    expect(screen.queryByTestId("ks-resume-partial-btn")).toBeNull();
   });
 
   it("P1-E: ExamCheatsheetModal smartly defaults selectedMaterialId to matching subject textbook instead of most recently opened", async () => {
@@ -2728,6 +2777,103 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
         },
       ),
     ).toBe("rm_chem");
+
+    // Non-STEM grade/curriculum prefixes (高一/初三/必修一/研究生/年级/人教版/新高考) must never misclassify as math or hijack fallback
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_h_math", "高中数学必修一", "hs_math.pdf", 160),
+        ],
+        { title: "高中历史必修一考前急救单" },
+      ),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_h_math", "高中数学", "hs_math.pdf", 160),
+        ],
+        { title: "高一语文考前急救单" },
+      ),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_j_math", "初中数学", "js_math.pdf", 160),
+        ],
+        { title: "初三语文考前急救单" },
+      ),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_h_eng", "高一英语必修一", "hs_eng.pdf", 160),
+        ],
+        { title: "高中数学考前急救单" },
+      ),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_g_math", "研究生数学分析", "grad_math.pdf", 200),
+          makeMaterial("rm_8_eng", "八年级英语上册", "g8_eng.pdf", 120),
+          makeMaterial("rm_rj_cn", "人教版语文", "rj_cn.pdf", 120),
+        ],
+        { title: "研究生化学考前急救单" },
+      ),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_8_eng", "八年级英语上册", "g8_eng.pdf", 120),
+        ],
+        { title: "高三年级化学考前急救单" },
+      ),
+    ).toBe("rm_pumpkin");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_rj_cn", "人教版语文", "rj_cn.pdf", 120),
+        ],
+        { title: "人教版化学考前急救单" },
+      ),
+    ).toBe("rm_pumpkin");
+    // Odd-length generic prefix (新高考) must still extract core subject cleanly, and STEM English editions stay STEM
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_hist", "中国历史纲要", "history.pdf", 150),
+        ],
+        { title: "新高考历史考前急救单" },
+      ),
+    ).toBe("rm_hist");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_phys_en", "Physics (English Edition)", "phys_en.pdf", 200),
+          makeMaterial("rm_eng", "University English Reading", "uni_eng.pdf", 180),
+        ],
+        { title: "高中物理考前急救单" },
+      ),
+    ).toBe("rm_phys_en");
+    expect(
+      pickBestMaterialForCheatsheet(
+        [
+          makeMaterial("rm_pumpkin", "南瓜书（机器学习公式详解）", "pumpkin.pdf", 220),
+          makeMaterial("rm_phys_en", "Physics (English Edition)", "phys_en.pdf", 200),
+          makeMaterial("rm_eng", "University English Reading", "uni_eng.pdf", 180),
+        ],
+        { title: "University English Exam Cheatsheet" },
+      ),
+    ).toBe("rm_eng");
 
     // Full ExamCheatsheetModal integration check + refresh on reopen after new textbook upload
     vi.spyOn(closedLoopApi, "generateExamCheatsheet").mockResolvedValue({

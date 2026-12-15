@@ -50,7 +50,18 @@ export interface CheatsheetMaterialMatchContext {
   priorityKpIds?: readonly string[];
 }
 
-type DomainTag = MaterialSubjectId | "cs_ml" | "cs_core" | "econ" | "law" | "med" | "history";
+type DomainTag =
+  | MaterialSubjectId
+  | "cs_ml"
+  | "cs_core"
+  | "econ"
+  | "law"
+  | "med"
+  | "history"
+  | "english"
+  | "chinese"
+  | "politics"
+  | "geography";
 
 const CHEATSHEET_BOILERPLATE_RE =
   /考前急救单|考前速查表|考前速查|急救单|速查表|知识挂图|全景挂图|复习讲义|复习指南|复习笔记|学习路径|课程讲义|讲义|教材|笔记|考纲|真题|错题本|exam|cheatsheet|cheat\s*sheet|cram|summary|review|guide|notes?|textbook|course|mastery|path|study|pdf|epub|docx?|pptx?|markdown|md/gi;
@@ -149,13 +160,43 @@ function inferExtendedDomain(
   if (/医学|解剖|生理学|病理|药理|临床|西医综合|anatomy|physiology|medicine/i.test(combined)) {
     return "med";
   }
-  if (/中国近代史|世界史|历史学|史纲|history/i.test(combined)) {
+  if (/中国近代史|世界史|历史学|史纲/i.test(combined)) {
     return "history";
   }
 
   const base = inferMaterialSubject(combined);
-  return base !== "general" ? base : null;
+  if (
+    base !== "general" &&
+    !(
+      (base === "h_math" || base === "j_math") &&
+      !/数学|math|algebra|geom|trig|函数|几何|代数|方程|不等式|三角|数列|解析几何|立体几何/i.test(
+        combined,
+      )
+    )
+  ) {
+    return base;
+  }
+
+  if (/历史|\bhistory\b/i.test(combined)) {
+    return "history";
+  }
+  if (/大学英语|高中英语|初中英语|考研英语|英语|四六级|雅思|托福|\benglish\b|\bielts\b|\btoefl\b/i.test(combined)) {
+    return "english";
+  }
+  if (/高中语文|初中语文|大学语文|语文|古诗词|文言文|现代文|chinese\s*literature/i.test(combined)) {
+    return "chinese";
+  }
+  if (/考研政治|思想政治|政治|马原|毛概|肖秀荣|思政|\bpolitics\b/i.test(combined)) {
+    return "politics";
+  }
+  if (/自然地理|人文地理|高中地理|初中地理|地理|\bgeography\b/i.test(combined)) {
+    return "geography";
+  }
+  return null;
 }
+
+const CHINESE_GENERIC_NOISE_RE =
+  /选择性必修[一二三四\d]*|必修[一二三四\d]*|选修[一二三四\d]*|人教[ABab]?版|苏教版|北师大版|沪教版|同济版|浙大版|研究生|大学生|本科生|新高考|专升本|[一二三四五六七八九十\d]+年级|年级|[上下]学期|[上下]册|第[一二三四五六七八九十\d]+[册卷篇部]|高[一二三中]|初[一二三中]|大[一二三四学]|本科|中学|小学|考研|高考|中考|竞赛|四六级|高等|基础|综合|专题|专项|核心|进阶|强化|冲刺|提高|入门|导论|概论|原理|实用|现代|经典|通用|普通|应用|理论|实验|教程|精讲|详解|习题|题库|全解|手册|大全|纲要|一页|考前|重点|难点|高频|易错|必考/g;
 
 const QUERY_TOKEN_STOPWORDS = new Set<string>([
   "大学",
@@ -265,6 +306,7 @@ const QUERY_TOKEN_STOPWORDS = new Set<string>([
 function extractQueryTokens(raw: string): string[] {
   const cleaned = raw
     .replace(CHEATSHEET_BOILERPLATE_RE, " ")
+    .replace(CHINESE_GENERIC_NOISE_RE, " ")
     .replace(/[^\p{L}\p{N}\u4e00-\u9fff]+/gu, " ")
     .trim()
     .toLowerCase();
@@ -319,6 +361,10 @@ export function pickBestMaterialForCheatsheet(
     .replace(CHEATSHEET_BOILERPLATE_RE, "")
     .trim()
     .toLowerCase();
+  const cleanCourseSubstantive = cleanCourse
+    .replace(CHINESE_GENERIC_NOISE_RE, "")
+    .replace(/\s+/g, "")
+    .trim();
   const queryTokens = extractQueryTokens(
     [context.courseFilter || "", context.title || ""].join(" "),
   );
@@ -356,7 +402,9 @@ export function pickBestMaterialForCheatsheet(
 
     if (
       cleanCourse.length >= 2 &&
+      cleanCourseSubstantive.length >= 2 &&
       !QUERY_TOKEN_STOPWORDS.has(cleanCourse) &&
+      !QUERY_TOKEN_STOPWORDS.has(cleanCourseSubstantive) &&
       haystack.includes(cleanCourse)
     ) {
       score += 80;

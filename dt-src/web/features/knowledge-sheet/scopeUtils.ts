@@ -9,7 +9,7 @@ const EXPLICIT_BODY_CHAPTER_RE =
 const ZERO_CHAPTER_PREFIX_RE =
   /^(?:第\s*0\s*[章篇讲单元课回节]|(?:chapter|unit|part|lecture|lesson|module)\s+0(?:\b|[.:：]))[\s:：·\-—]*/i;
 
-const TRAILING_PAREN_NOTE_RE = /(?:\s*[（(][^()（）]{1,24}[）)])+$/;
+const TRAILING_PAREN_NOTE_RE = /(?:\s*[（(][^()（）]{1,24}[）)]|\s+\d+\s*\/\s*\d+)+$/;
 const LEADING_DECOR_RE = /^[\s·•\-—_*#0-9.、]+/;
 
 const ZH_FRONT_MATTER_EXACT_RE =
@@ -19,12 +19,12 @@ const ZH_FRONT_MATTER_PHRASE_RE =
   /(?:使用说明|使用指南|阅读指南|阅读说明|阅读路线|阅读建议|复习路线|备考指南|卷种说明|致读者|写给读者|给读者的话|出版者的话|编辑推荐|体例说明|编写说明|出版说明|版权页|版权声明|图书在版编目|作者简介|内容简介|内容提要|符号表|符号说明|常用符号|符号约定|符号与记号|记号表|记号说明|记号约定|记号与符号|缩略语|缩写表|封面|扉页|勘误表)/;
 
 const EN_FRONT_MATTER_EXACT_RE =
-  /^(?:(?:[ivxlcdm]+|0)\.?\s+)?(?:(?:(?:author'?s|translator'?s|editor'?s|publisher'?s|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|new|revised)\s+(?:edition\s+)?)?(?:preface(?:\b.*)?|foreword(?:\b.*)?|prologue(?:\b.*)?)|acknowledg?ments?(?:\b.*)?|(?:brief\s+|detailed\s+|short\s+)?table\s+of\s+contents|(?:brief\s+|detailed\s+)?contents|(?:list\s+of\s+|common\s+|mathematical\s+|summary\s+of\s+|glossary\s+of\s+|table\s+of\s+)?(?:notations?|symbols|abbreviations|nomenclature)(?:\s+(?:and|&)\s+(?:notations?|symbols|abbreviations|conventions))?|list\s+of\s+(?:figures|tables)(?:\s+(?:and|&)\s+(?:figures|tables))?|copyright(?:\s+page|\s+notice)?|title\s+page|cover(?:\s+page)?|dedication|about\s+the\s+authors?|how\s+to\s+(?:use|read)\s+this\s+(?:book|guide|manual)(?:\b.*)?|reading\s+(?:guide|roadmap|plan)(?:\b.*)?|study\s+guide|conventions|front\s*matter|errata)$/i;
+  /^(?:(?:[ivxlcdm]+|0(?:\.\d+)*)\.?\s+)?(?:(?:(?:author'?s|translator'?s|editor'?s|publisher'?s|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|new|revised)\s+(?:edition\s+)?)?(?:preface(?:\b.*)?|foreword(?:\b.*)?|prologue(?:\b.*)?)|acknowledg?ments?(?:\b.*)?|(?:brief\s+|detailed\s+|short\s+)?table\s+of\s+contents|(?:brief\s+|detailed\s+)?contents|(?:list\s+of\s+|common\s+|mathematical\s+|summary\s+of\s+|glossary\s+of\s+|table\s+of\s+)?(?:notations?|symbols|abbreviations|nomenclature)(?:\s+(?:and|&)\s+(?:notations?|symbols|abbreviations|conventions))?|list\s+of\s+(?:figures|tables)(?:\s+(?:and|&)\s+(?:figures|tables))?|copyright(?:\s+page|\s+notice)?|title\s+page|cover(?:\s+page)?|dedication|about\s+the\s+authors?|how\s+to\s+(?:use|read)\s+this\s+(?:book|guide|manual)(?:\b.*)?|reading\s+(?:guide|roadmap|plan)(?:\b.*)?|study\s+guide|conventions|front\s*matter|errata)$/i;
 
 const FRONT_MATTER_SEP_RE =
-  /\s*(?:[·•:：—–/|]|\s+-\s*|\s*-\s+|(?<![A-Za-z])-(?![A-Za-z]))\s*/;
+  /\s*(?:[·•:：—–|]|\s+\/\s*|\s*\/\s+|\s+-\s*|\s*-\s+|(?<![A-Za-z])-(?![A-Za-z]))\s*/;
 const FRONT_MATTER_CONJ_RE =
-  /\s*(?:,\s*(?:(?:and|&)\s+)?|\s+(?:and|&)\s+|\s*&\s*|与|和|及|、)\s*/i;
+  /\s*(?:,\s*(?:(?:and|&)\s+)?|\s+(?:and|&)\s+|\s*&\s*|(?<!\d)\/(?!\d)|与|和|及|、)\s*/i;
 
 export interface ClassifiedOutlineChapter {
   nodeId: string;
@@ -80,13 +80,14 @@ export function isFrontMatterTitle(title: string): boolean {
     .replace(/^[·•\-*#\s]+|[·•\-*#\s]+$/g, "");
   if (!cleaned) return false;
   if (EXPLICIT_BODY_CHAPTER_RE.test(cleaned)) return false;
-  if (isFrontMatterSegment(cleaned)) return true;
 
   const segments = cleaned
     .split(FRONT_MATTER_SEP_RE)
     .map((s) => s.trim())
     .filter(Boolean);
-  if (segments.length >= 2 && isFrontMatterSegment(segments[segments.length - 1])) {
+  if (segments.some((seg) => EXPLICIT_BODY_CHAPTER_RE.test(seg))) return false;
+  if (isFrontMatterSegment(cleaned)) return true;
+  if (segments.length >= 2 && segments.slice(1).some((seg) => isFrontMatterSegment(seg))) {
     return true;
   }
   return false;
@@ -148,20 +149,24 @@ export function classifyOutlineForScope(
 function unwrapDocumentRootOutline(
   classified: readonly ClassifiedOutlineChapter[],
 ): readonly ClassifiedOutlineChapter[] {
-  if (classified.length < 3) return classified;
-  const minLevel = Math.min(...classified.map((entry) => entry.level));
-  const topAll = classified.filter((entry) => entry.level === minLevel);
-  if (
-    topAll.length === 1 &&
-    !topAll[0].isFrontMatter &&
-    !EXPLICIT_BODY_CHAPTER_RE.test(topAll[0].title.trim())
-  ) {
-    const deeper = classified.filter((entry) => entry.level > minLevel);
-    if (deeper.length >= 2) {
-      return deeper;
+  let cur = classified;
+  while (cur.length >= 3) {
+    const minLevel = Math.min(...cur.map((entry) => entry.level));
+    const topAll = cur.filter((entry) => entry.level === minLevel);
+    if (
+      topAll.length === 1 &&
+      !topAll[0].isFrontMatter &&
+      !EXPLICIT_BODY_CHAPTER_RE.test(topAll[0].title.trim())
+    ) {
+      const deeper = cur.filter((entry) => entry.level > minLevel);
+      if (deeper.length >= 2) {
+        cur = deeper;
+        continue;
+      }
     }
+    break;
   }
-  return classified;
+  return cur;
 }
 
 export function getSelectableChapters(
@@ -169,9 +174,12 @@ export function getSelectableChapters(
   includeFrontMatter: boolean,
 ): ClassifiedOutlineChapter[] {
   const effective = unwrapDocumentRootOutline(classified);
-  const filtered = includeFrontMatter
+  const rawFiltered = includeFrontMatter
     ? effective
     : effective.filter((entry) => !entry.isFrontMatter);
+  const filtered = includeFrontMatter
+    ? rawFiltered
+    : unwrapDocumentRootOutline(rawFiltered);
   if (filtered.length === 0) return [];
   const minLevel = Math.min(...filtered.map((entry) => entry.level));
   const top = filtered.filter((entry) => entry.level === minLevel);

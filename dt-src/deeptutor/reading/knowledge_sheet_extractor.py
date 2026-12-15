@@ -239,7 +239,7 @@ _ZERO_CHAPTER_PREFIX_RE = re.compile(
     re.IGNORECASE,
 )
 
-_TRAILING_PAREN_NOTE_RE = re.compile(r"(?:\s*[（(][^()（）]{1,24}[）)])+$")
+_TRAILING_PAREN_NOTE_RE = re.compile(r"(?:\s*[（(][^()（）]{1,24}[）)]|\s+\d+\s*/\s*\d+)+$")
 _LEADING_DECOR_RE = re.compile(r"^[\s·•\-—_*#0-9.、]+")
 
 _ZH_FRONT_MATTER_EXACT_RE = re.compile(
@@ -257,7 +257,7 @@ _ZH_FRONT_MATTER_PHRASE_RE = re.compile(
 )
 
 _EN_FRONT_MATTER_EXACT_RE = re.compile(
-    r"^(?:(?:[ivxlcdm]+|0)\.?\s+)?"
+    r"^(?:(?:[ivxlcdm]+|0(?:\.\d+)*)\.?\s+)?"
     r"(?:(?:(?:author'?s|translator'?s|editor'?s|publisher'?s|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)|new|revised)\s+(?:edition\s+)?)?"
     r"(?:preface(?:\b.*)?|foreword(?:\b.*)?|prologue(?:\b.*)?)|"
     r"acknowledg?ments?(?:\b.*)?|"
@@ -273,10 +273,10 @@ _EN_FRONT_MATTER_EXACT_RE = re.compile(
 )
 
 _FRONT_MATTER_SEP_RE = re.compile(
-    r"\s*(?:[·•:：—–/|]|\s+-\s*|\s*-\s+|(?<![A-Za-z])-(?![A-Za-z]))\s*"
+    r"\s*(?:[·•:：—–|]|\s+/\s*|\s*/\s+|\s+-\s*|\s*-\s+|(?<![A-Za-z])-(?![A-Za-z]))\s*"
 )
 _FRONT_MATTER_CONJ_RE = re.compile(
-    r"\s*(?:,\s*(?:(?:and|&)\s+)?|\s+(?:and|&)\s+|\s*&\s*|与|和|及|、)\s*",
+    r"\s*(?:,\s*(?:(?:and|&)\s+)?|\s+(?:and|&)\s+|\s*&\s*|(?<!\d)/(?!\d)|与|和|及|、)\s*",
     re.IGNORECASE,
 )
 
@@ -315,7 +315,7 @@ def is_front_matter_title(title: str) -> bool:
     raw = str(title or "").strip()
     if not raw:
         return False
-    # Strip trailing edition/split tags such as "(第2版)" or "(1/2)"
+    # Strip trailing edition/split tags such as "(第2版)", "(1/2)", or "1/2"
     cleaned = _TRAILING_PAREN_NOTE_RE.sub("", raw).strip()
     cleaned = cleaned.strip("·•-*# \t")
     if not cleaned:
@@ -323,10 +323,12 @@ def is_front_matter_title(title: str) -> bool:
     # Explicit numbered body chapters (第1章 / Chapter 1 / 1.1 ...) are body content.
     if _EXPLICIT_BODY_CHAPTER_RE.match(cleaned):
         return False
+    segments = [s.strip() for s in _FRONT_MATTER_SEP_RE.split(cleaned) if s.strip()]
+    if any(_EXPLICIT_BODY_CHAPTER_RE.match(seg) for seg in segments):
+        return False
     if _is_front_matter_segment(cleaned):
         return True
-    segments = [s.strip() for s in _FRONT_MATTER_SEP_RE.split(cleaned) if s.strip()]
-    if len(segments) >= 2 and _is_front_matter_segment(segments[-1]):
+    if len(segments) >= 2 and any(_is_front_matter_segment(seg) for seg in segments[1:]):
         return True
     return False
 
@@ -435,6 +437,29 @@ def _find_math_spans(text: str) -> tuple[list[tuple[int, int]], int | None]:
     return spans, open_start
 
 
+_PAIRED_DELIMITERS: tuple[tuple[str, str], ...] = (
+    ("(", ")"),
+    ("（", "）"),
+    ("[", "]"),
+    ("【", "】"),
+    ("《", "》"),
+    ("“", "”"),
+    ("‘", "’"),
+    ("「", "」"),
+    ("『", "』"),
+)
+_ABBREV_BEFORE_DOT_RE = re.compile(
+    r"(?:^|[^A-Za-z])(?:e\.g|i\.e|vs|etc|eq|fig|thm|def|prop|cor|sec|ch|no|dr|prof|mr|mrs|ms|st|p|pp)$",
+    re.IGNORECASE,
+)
+_ENUM_NUM_BEFORE_DOT_RE = re.compile(r"(?:^|[\s(（注例图式题])\d{1,2}$")
+_DANGLING_TRIM_CHARS = "，、：,:;；—– \t([（【《“‘「『\"\\"
+
+
+def _has_unclosed_delimiters(prefix: str) -> bool:
+    return any(prefix.count(op) > prefix.count(cl) for op, cl in _PAIRED_DELIMITERS)
+
+
 def safe_truncate_text(text: str, max_len: int) -> str:
     """Truncate text cleanly at sentence/clause boundaries without breaking Chinese phrases or $...$/$$...$$ math."""
     s = re.sub(r"[ \t]+", " ", str(text or "").strip())
@@ -444,12 +469,14 @@ def safe_truncate_text(text: str, max_len: int) -> str:
         return s
 
     cand = s[:max_len]
+    trimmed_math = False
     # 1. Never cut inside an unclosed inline $...$ or display $$...$$ LaTeX span
     math_spans, unclosed_at = _find_math_spans(cand)
     if unclosed_at is not None:
         if unclosed_at > 0:
-            cand = cand[:unclosed_at].rstrip("，、：,:;；—– \t([（【《“\"\\")
+            cand = cand[:unclosed_at].rstrip(_DANGLING_TRIM_CHARS)
             math_spans, _ = _find_math_spans(cand)
+            trimmed_math = True
         else:
             # The text starts with a math span longer than max_len; strip raw delimiters so no stray '$' leaks
             plain = cand.replace("$$", "").replace("$", "").strip()
@@ -462,22 +489,30 @@ def safe_truncate_text(text: str, max_len: int) -> str:
     def _splits_math(cut_end: int) -> bool:
         return any(a < cut_end < b for a, b in math_spans)
 
-    # 2. Prefer cutting at a complete sentence boundary within [42%, 100%] of max_len
-    min_sent = max(16, int(max_len * 0.42))
+    eff_len = len(cand) if trimmed_math else max_len
+
+    # 2. Prefer cutting at a complete sentence boundary within [42%, 100%] of effective window
+    min_sent = max(8 if trimmed_math else 16, int(eff_len * 0.42))
     best_sent = -1
     for i in range(len(cand) - 1, min_sent - 1, -1):
         ch = cand[i]
         keep_end = i + 1 if ch in "。！？.!?" else i
-        if _splits_math(keep_end):
+        if _splits_math(keep_end) or _has_unclosed_delimiters(cand[:keep_end]):
             continue
         if ch in "。！？；\n":
             best_sent = i
             break
         if ch in ".!?;":
-            # Avoid decimals (3.14), section numbers (C.1), or page markers (p.7)
+            # Avoid decimals (3.14), section numbers (C.1), ellipsis (...), abbreviations (e.g., p.7), or numbered notes (注 2.)
             nxt = s[i + 1] if i + 1 < len(s) else ""
             prv = cand[i - 1] if i > 0 else ""
-            if ch == "." and (nxt.isalnum() or (prv.lower() == "p" and (i == 1 or not cand[i - 2].isalnum()))):
+            if ch == "." and (
+                nxt.isalnum()
+                or prv == "."
+                or nxt == "."
+                or _ABBREV_BEFORE_DOT_RE.search(cand[:i])
+                or _ENUM_NUM_BEFORE_DOT_RE.search(cand[:i])
+            ):
                 continue
             best_sent = i
             break
@@ -488,7 +523,7 @@ def safe_truncate_text(text: str, max_len: int) -> str:
             return out
 
     # 3a. Fallback to clause punctuation boundary (comma/colon/semicolon/dash) strictly before whitespace
-    min_clause = max(12, int(max_len * 0.35))
+    min_clause = max(6, int(eff_len * 0.35))
     best_clause = -1
     for i in range(len(cand) - 1, min_clause - 1, -1):
         ch = cand[i]
@@ -497,48 +532,39 @@ def safe_truncate_text(text: str, max_len: int) -> str:
                 continue
             if ch in ",:" and i > 0 and i + 1 < len(s) and cand[i - 1].isdigit() and s[i + 1].isdigit():
                 continue
-            # Keep balanced parentheses / brackets before cutting
-            prefix = cand[:i]
-            if (
-                prefix.count("(") > prefix.count(")")
-                or prefix.count("（") > prefix.count("）")
-                or prefix.count("【") > prefix.count("】")
-            ):
+            if ch in ",，、" and cand[:i].rstrip().endswith(("...", "…")):
+                continue
+            if _has_unclosed_delimiters(cand[:i]):
                 continue
             best_clause = i
             break
     if best_clause >= min_clause:
-        out = cand[:best_clause].rstrip("，、：,:;；—– \t([（【《“\"\\")
+        out = cand[:best_clause].rstrip(_DANGLING_TRIM_CHARS)
         if out and _find_math_spans(out)[1] is None:
             return out
 
     # 3b. Only if no clause punctuation exists in the window, fall back to whitespace boundary outside math spans
+    min_space = max(12, int(max_len * 0.35))
     if (
         len(cand) == max_len
         and len(cand) < len(s)
         and s[len(cand)] in " \t\n"
         and not _splits_math(len(cand))
+        and not _has_unclosed_delimiters(cand)
     ):
-        out = cand.rstrip("，、：,:;；—– \t([（【《“\"\\")
+        out = cand.rstrip(_DANGLING_TRIM_CHARS)
         if out and _find_math_spans(out)[1] is None:
             return out
     best_space = -1
-    for i in range(len(cand) - 1, min_clause - 1, -1):
+    for i in range(len(cand) - 1, min_space - 1, -1):
         ch = cand[i]
         if ch in " \t":
-            if _splits_math(i):
-                continue
-            prefix = cand[:i]
-            if (
-                prefix.count("(") > prefix.count(")")
-                or prefix.count("（") > prefix.count("）")
-                or prefix.count("【") > prefix.count("】")
-            ):
+            if _splits_math(i) or _has_unclosed_delimiters(cand[:i]):
                 continue
             best_space = i
             break
-    if best_space >= min_clause:
-        out = cand[:best_space].rstrip("，、：,:;；—– \t([（【《“\"\\")
+    if best_space >= min_space:
+        out = cand[:best_space].rstrip(_DANGLING_TRIM_CHARS)
         if out and _find_math_spans(out)[1] is None:
             return out
 
@@ -551,10 +577,10 @@ def safe_truncate_text(text: str, max_len: int) -> str:
         and s[len(cand)].isalnum()
         and not _splits_math(len(cand))
     ):
-        trimmed = re.sub(r"[A-Za-z0-9_]+$", "", cand).rstrip(" \t([（【《“\"\\")
-        if len(trimmed) >= max(8, int(max_len * 0.4)) and _find_math_spans(trimmed)[1] is None:
+        trimmed = re.sub(r"[A-Za-z0-9_]+$", "", cand).rstrip(" \t([（【《“‘「『\"\\")
+        if len(trimmed) >= max(8, int(eff_len * 0.4)) and _find_math_spans(trimmed)[1] is None:
             return trimmed
-    cleaned_out = cand.rstrip("，、：,:;；—– \t([（【《“\"\\")
+    cleaned_out = cand.rstrip(_DANGLING_TRIM_CHARS)
     if cleaned_out and _find_math_spans(cleaned_out)[1] is None:
         return cleaned_out
     return cand.strip()
@@ -641,20 +667,45 @@ def ensure_stage0_page(
 
 
 def _unwrap_document_root_outline(entries: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Unwrap a single non-numbered document-root book-title bookmark wrapping >=2 child sections."""
-    if len(entries) < 3:
+    """Iteratively unwrap a lone non-numbered document-root/container bookmark wrapping >=2 child sections."""
+    cur = list(entries)
+    while len(cur) >= 3:
+        min_level = min(int(e["level"]) for e in cur)
+        top_all = [e for e in cur if int(e["level"]) == min_level]
+        if (
+            len(top_all) == 1
+            and not top_all[0].get("is_front_matter")
+            and not _EXPLICIT_BODY_CHAPTER_RE.match(str(top_all[0].get("title") or "").strip())
+        ):
+            deeper = [e for e in cur if int(e["level"]) > min_level]
+            if len(deeper) >= 2:
+                cur = deeper
+                continue
+        break
+    return cur
+
+
+def _sample_outline_preserving_top(
+    entries: Sequence[dict[str, Any]],
+    cap: int,
+) -> list[dict[str, Any]]:
+    """Sample outline entries down to *cap* while preserving top-level chapter headings before deeper sections."""
+    if len(entries) <= cap:
         return list(entries)
-    min_level = min(int(e["level"]) for e in entries)
-    top_all = [e for e in entries if int(e["level"]) == min_level]
-    if (
-        len(top_all) == 1
-        and not top_all[0]["is_front_matter"]
-        and not _EXPLICIT_BODY_CHAPTER_RE.match(str(top_all[0].get("title") or "").strip())
-    ):
-        deeper = [e for e in entries if int(e["level"]) > min_level]
-        if len(deeper) >= 2:
-            return deeper
-    return list(entries)
+    levels = sorted({int(e.get("level") or 1) for e in entries})
+    chosen_set: set[int] = set()
+    for lvl in levels:
+        remaining = cap - len(chosen_set)
+        if remaining <= 0:
+            break
+        lvl_indices = [i for i, e in enumerate(entries) if int(e.get("level") or 1) == lvl]
+        if len(lvl_indices) <= remaining:
+            chosen_set.update(lvl_indices)
+        else:
+            step = len(lvl_indices) / float(remaining)
+            for k in range(remaining):
+                chosen_set.add(lvl_indices[int(k * step)])
+    return [entries[i] for i in sorted(chosen_set)]
 
 
 def resolve_effective_scope(
@@ -669,7 +720,7 @@ def resolve_effective_scope(
     u_max = max(1, int(unit_count or 1))
     entries = classify_outline_entries(outline, u_max)
     effective_entries = _unwrap_document_root_outline(entries)
-    body_entries = [e for e in effective_entries if not e["is_front_matter"]]
+    body_entries = _unwrap_document_root_outline([e for e in effective_entries if not e["is_front_matter"]])
     front_matter_entries = [e for e in effective_entries if e["is_front_matter"]]
 
     min_body_level = min((e["level"] for e in body_entries), default=1)
@@ -945,25 +996,19 @@ def run_stage0_precheck(
     include_fm = bool(resolved_scope.get("include_front_matter", False))
     target_loc_set = set(target_locs)
 
-    # For 200+ page textbooks (>60 outline entries), prioritize L1/L2 headings evenly across the full span
+    # Unwrap any document-root / single-container wrapper before sampling so chapter headings stay top-level
     filtered_outline: list[dict[str, Any]] = []
-    for entry in classified_outline:
+    for entry in _unwrap_document_root_outline(classified_outline):
         if not include_fm and entry["is_front_matter"]:
             continue
         loc = entry["locator"]
         if target_loc_set and loc not in target_loc_set:
             continue
         filtered_outline.append(entry)
+    filtered_outline = _unwrap_document_root_outline(filtered_outline)
 
     if len(filtered_outline) > 60:
-        min_lvl = min(int(e.get("level") or 1) for e in filtered_outline)
-        top_two = [e for e in filtered_outline if int(e.get("level") or 1) <= min_lvl + 1]
-        pool = top_two if len(top_two) >= 6 else filtered_outline
-        if len(pool) > 120:
-            step = len(pool) / 120.0
-            sampled_outline = [pool[int(i * step)] for i in range(120)]
-        else:
-            sampled_outline = pool[:120]
+        sampled_outline = _sample_outline_preserving_top(filtered_outline, 120)
     else:
         sampled_outline = filtered_outline[:60]
 
@@ -1722,11 +1767,7 @@ async def run_stage1_architect(
     from deeptutor.services.llm import complete as default_complete
 
     caller = llm_complete or default_complete
-    if len(stage0.outline) > 60:
-        step_o = len(stage0.outline) / 60.0
-        sampled_out = [stage0.outline[int(i * step_o)] for i in range(60)]
-    else:
-        sampled_out = stage0.outline
+    sampled_out = _sample_outline_preserving_top(stage0.outline, 60)
     outline_lines = "\n".join(
         f"- [p.{e['locator']}] (L{e['level']}) {e['title']}"
         for e in sampled_out

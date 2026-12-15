@@ -725,11 +725,11 @@ export default function KnowledgeSheetWorkbench({
       ),
     );
     if (currentChapter) {
-      setSelectedChapterIds((prev) => (prev.length > 0 ? prev : [currentChapter.nodeId]));
+      setSelectedChapterIds([currentChapter.nodeId]);
       setPageRangeStart(currentChapter.locator);
       setPageRangeEnd(currentChapter.endLocator);
     } else if (bodyChapters.length > 0) {
-      setSelectedChapterIds((prev) => (prev.length > 0 ? prev : [bodyChapters[0].nodeId]));
+      setSelectedChapterIds([bodyChapters[0].nodeId]);
       setPageRangeStart(bodyChapters[0].locator);
       setPageRangeEnd(bodyChapters[0].endLocator);
     } else {
@@ -990,6 +990,8 @@ export default function KnowledgeSheetWorkbench({
               if (resumePartial && hasExistingPages) {
                 return;
               }
+              setDeckStatus("ready");
+              setPendingBranches(0);
               syncFromServer(
                 {
                   schemaVersion: "1.0.0",
