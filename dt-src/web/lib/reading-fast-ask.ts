@@ -30,6 +30,7 @@ export interface FastAskTurn {
   prereqConcepts: PrereqConcept[];
   status: "streaming" | "ok" | "no_llm_configured" | "error";
   source?: "llm" | "prebaked_offline" | "fallback";
+  analogyApplied?: boolean;
   copyablePrompt?: string;
   errorMessage?: string;
   selfRating: FastAskSelfRating;

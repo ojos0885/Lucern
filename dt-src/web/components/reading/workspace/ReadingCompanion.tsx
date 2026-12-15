@@ -111,6 +111,7 @@ import {
   OPEN_SOCRATIC_DRILL_EVENT,
   type OpenSocraticDrillDetail,
 } from "@/features/pedagogy/model/socratic-drill";
+import { updateAccountLearningProfile } from "@/features/pedagogy/store/cognitive-profile-store";
 
 const SocraticDrillDrawer = dynamic(
   () => import("@/features/pedagogy/components/SocraticDrillDrawer").then((module) => module.SocraticDrillDrawer),
@@ -1279,6 +1280,28 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               onCancel={cancelFastAsk}
               onClear={clearFastTurns}
               onJumpToAnchor={handleJumpToAmberAnchor}
+              onAnalogyFeedback={(action) => {
+                void updateAccountLearningProfile({ analogy_feedback: action });
+              }}
+              onSwapAnalogy={(turn) => {
+                void submitFastAsk({
+                  question: t("cognitive.lensAnalogyPrompt"),
+                  contextExcerpt: turn.contextExcerpt ?? turn.question,
+                  locator: turn.locator,
+                  anchor: turn.anchor ?? null,
+                });
+              }}
+              onSwitchPureMath={(turn) => {
+                void submitFastAsk({
+                  question: t("phase4_ui.chips.strictTextbookPrompt", {
+                    defaultValue:
+                      "请去掉通俗类比，仅按教材严谨定义、前提条件、核心公式与页码依据给出简明推导。",
+                  }),
+                  contextExcerpt: turn.contextExcerpt ?? turn.question,
+                  locator: turn.locator,
+                  anchor: turn.anchor ?? null,
+                });
+              }}
             />
             {isExperienceChapter && sampleKind && fastTurns.length > 0 && (
               <div className="pt-1">

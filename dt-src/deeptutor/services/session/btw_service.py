@@ -328,6 +328,75 @@ def _read_material_page_context(
         return ("", page_num)
 
 
+def _read_material_kind_readonly(
+    material_id: str | None,
+    *,
+    reading_root: Path | None = None,
+) -> Literal["general", "paper"]:
+    """Read material_kind ('general' | 'paper') strictly read-only from manifest.json."""
+    raw_mid = str(material_id or "").strip().lower()
+    if not raw_mid or not _MATERIAL_ID_RE.match(raw_mid):
+        return "general"
+    root = Path(reading_root) if reading_root is not None else get_path_service().get_reading_dir()
+    if not root.is_dir():
+        return "general"
+    try:
+        content_id = raw_mid
+        catalog_db = root / "_catalog.sqlite3"
+        if catalog_db.is_file():
+            with closing(_connect_readonly(catalog_db)) as conn:
+                row = conn.execute(
+                    "SELECT content_id FROM reading_materials WHERE material_id = ?",
+                    (raw_mid,),
+                ).fetchone()
+                if row is not None and row["content_id"]:
+                    content_id = str(row["content_id"]).strip().lower()
+        manifest_path = root / content_id / MANIFEST_NAME
+        if manifest_path.is_file():
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and str(data.get("material_kind") or "") == "paper":
+                return "paper"
+    except Exception:
+        logger.debug("Read-only material_kind lookup failed for %s", raw_mid, exc_info=True)
+    return "general"
+
+
+def _resolve_btw_analogy_directive(
+    *,
+    explicit_analogy_directive: str | None,
+    question: str,
+    material_id: str | None,
+    language: Literal["zh", "en"],
+    reading_root: Path | None = None,
+) -> str | None:
+    """Resolve optional caller-supplied or Cognitive Analogy Bridge directive read-only."""
+    manual = " ".join(str(explicit_analogy_directive or "").split()).strip()
+    if manual:
+        return manual
+    try:
+        from deeptutor.services.cognition.analogy_bridge import (
+            build_analogy_bridge_directive,
+        )
+        from deeptutor.services.settings.cognitive_profile import (
+            DEFAULT_COGNITIVE_BAND,
+            get_account_learning_profile,
+        )
+
+        acc = get_account_learning_profile()
+        material_kind = _read_material_kind_readonly(material_id, reading_root=reading_root)
+        compiled = build_analogy_bridge_directive(
+            worldview=acc.learning_worldview,
+            user_text=question,
+            effective_band=acc.cognitive_band or DEFAULT_COGNITIVE_BAND,
+            material_kind=material_kind,
+            language=language,
+        )
+        return compiled.strip() or None
+    except Exception:
+        logger.debug("Failed to compile analogy bridge directive for /btw", exc_info=True)
+        return None
+
+
 def _resolve_learning_db_path(learning_db_path: Path | None) -> Path | None:
     if learning_db_path is not None:
         candidate = Path(learning_db_path)
@@ -2152,13 +2221,22 @@ async def stream_btw_question(
     )
     guard_active = bool(guard_ctx and guard_ctx.active) and guidance_mode != "direct_walkthrough"
 
+    resolved_analogy_directive = _resolve_btw_analogy_directive(
+        explicit_analogy_directive=analogy_directive,
+        question=clean_question,
+        material_id=material_id,
+        language=language,
+        reading_root=reading_root,
+    )
+    is_unconfigured_real_llm = (stream is _ORIGINAL_STREAM) and (not _has_configured_llm())
+
     yield {
         "event": "meta",
         "data": {
             "locator": page_num,
             "jump_anchor_id": resolved_jump_anchor,
             "mode": "fast_intuition",
-            "analogy_applied": bool(str(analogy_directive or "").strip()),
+            "analogy_applied": bool(resolved_analogy_directive) and (not is_unconfigured_real_llm),
         },
     }
 
@@ -2173,7 +2251,6 @@ async def stream_btw_question(
         step_anchor_section=step_anchor_section,
     )
 
-    is_unconfigured_real_llm = (stream is _ORIGINAL_STREAM) and (not _has_configured_llm())
     if is_unconfigured_real_llm:
         offline_hit = _match_offline_experience_fast_reply(
             question=clean_question,
@@ -2249,7 +2326,7 @@ async def stream_btw_question(
         page_num=page_num,
         guard_active=guard_active,
         has_step_anchor=has_step_anchor,
-        analogy_directive=analogy_directive,
+        analogy_directive=resolved_analogy_directive,
     )
     user_prompt = _build_user_prompt(
         question=clean_question,

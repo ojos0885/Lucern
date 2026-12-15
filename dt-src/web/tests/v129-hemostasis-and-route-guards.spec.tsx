@@ -10,6 +10,7 @@ import { Calc300Arena } from "@/features/calc-drill/components/Calc300Arena";
 import * as calcDrillApi from "@/features/calc-drill/transport/calc-drill-api";
 import { SocraticDrillDrawer } from "@/features/pedagogy/components/SocraticDrillDrawer";
 import * as socraticDrillApi from "@/features/pedagogy/transport/socratic-drill-api";
+import { FastAskThread } from "@/components/reading/workspace/FastAskThread";
 import { WikiPageDrawerView } from "@/features/wiki/components/WikiPageDrawerView";
 import * as wikiClient from "@/features/wiki/transport/wiki-client";
 import { processMarkdownContent } from "@/lib/latex";
@@ -287,5 +288,60 @@ describe("v1.2.9 P0 hemostasis & global architecture guards", () => {
     expect(screen.getByTestId("socratic-drill-variant-answer").textContent).toContain(
       "方差恢复为 1",
     );
+  });
+
+  it("renders AnalogyFeedbackStrip inside FastAskThread only when analogyApplied is true", () => {
+    const onFeedback = vi.fn();
+    const onSwap = vi.fn();
+    const onPureMath = vi.fn();
+
+    const baseTurn = {
+      id: "fast-1",
+      question: "为什么特征向量方向不变？",
+      locator: 2,
+      answer: "矩阵在特征向量方向上只做伸缩。",
+      streaming: false,
+      prereqConcepts: [],
+      status: "ok" as const,
+      selfRating: null,
+      analogyApplied: false,
+    };
+
+    const { rerender } = render(
+      <FastAskThread
+        turns={[baseTurn]}
+        onAskPrereq={vi.fn()}
+        onUpgrade={vi.fn()}
+        onRate={vi.fn()}
+        onRephrase={vi.fn()}
+        onCancel={vi.fn()}
+        onClear={vi.fn()}
+        onAnalogyFeedback={onFeedback}
+        onSwapAnalogy={onSwap}
+        onSwitchPureMath={onPureMath}
+      />,
+    );
+    expect(screen.queryByTestId("analogy-feedback-strip")).toBeNull();
+
+    rerender(
+      <FastAskThread
+        turns={[{ ...baseTurn, analogyApplied: true }]}
+        onAskPrereq={vi.fn()}
+        onUpgrade={vi.fn()}
+        onRate={vi.fn()}
+        onRephrase={vi.fn()}
+        onCancel={vi.fn()}
+        onClear={vi.fn()}
+        onAnalogyFeedback={onFeedback}
+        onSwapAnalogy={onSwap}
+        onSwitchPureMath={onPureMath}
+      />,
+    );
+    expect(screen.getByTestId("analogy-feedback-strip")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("analogy-feedback-swap"));
+    expect(onFeedback).toHaveBeenCalledWith("swap", expect.objectContaining({ id: "fast-1" }));
+    expect(onSwap).toHaveBeenCalledWith(expect.objectContaining({ id: "fast-1" }));
+    fireEvent.click(screen.getByTestId("analogy-feedback-pure_math"));
+    expect(onPureMath).toHaveBeenCalledWith(expect.objectContaining({ id: "fast-1" }));
   });
 });

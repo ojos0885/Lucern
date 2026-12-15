@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { AnalogyFeedbackStrip } from "@/features/pedagogy/components/AnalogyFeedbackStrip";
+import type { AnalogyFeedbackAction } from "@/features/pedagogy/model/types";
 import { copyText } from "@/lib/clipboard";
 import type {
   FastAskAnchorRef,
@@ -72,6 +74,9 @@ export function FastAskThread({
   onCancel,
   onClear,
   onJumpToAnchor,
+  onAnalogyFeedback,
+  onSwapAnalogy,
+  onSwitchPureMath,
 }: {
   turns: FastAskTurn[];
   onAskPrereq: (concept: PrereqConcept, turn: FastAskTurn) => void;
@@ -81,6 +86,9 @@ export function FastAskThread({
   onCancel: () => void;
   onClear: () => void;
   onJumpToAnchor?: (anchor: FastAskAnchorRef) => void;
+  onAnalogyFeedback?: (action: AnalogyFeedbackAction, turn: FastAskTurn) => void;
+  onSwapAnalogy?: (turn: FastAskTurn) => void;
+  onSwitchPureMath?: (turn: FastAskTurn) => void;
 }) {
   const { t } = useTranslation();
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -261,6 +269,15 @@ export function FastAskThread({
                     );
                   })}
                 </div>
+                {/* Cognitive Analogy Bridge lightweight feedback strip */}
+                {turn.analogyApplied && (
+                  <AnalogyFeedbackStrip
+                    compact
+                    onFeedback={(action) => onAnalogyFeedback?.(action, turn)}
+                    onSwapAnalogy={() => onSwapAnalogy?.(turn)}
+                    onSwitchPureMath={() => onSwitchPureMath?.(turn)}
+                  />
+                )}
               </div>
             )}
 
@@ -375,6 +392,15 @@ export function FastAskThread({
                       </button>
                     </div>
                   </div>
+                )}
+                {/* Cognitive Analogy Bridge lightweight feedback strip */}
+                {turn.analogyApplied && (
+                  <AnalogyFeedbackStrip
+                    compact
+                    onFeedback={(action) => onAnalogyFeedback?.(action, turn)}
+                    onSwapAnalogy={() => onSwapAnalogy?.(turn)}
+                    onSwitchPureMath={() => onSwitchPureMath?.(turn)}
+                  />
                 )}
               </div>
             )}

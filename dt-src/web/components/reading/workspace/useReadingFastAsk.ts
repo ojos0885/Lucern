@@ -262,6 +262,15 @@ export function useReadingFastAsk({
           },
           {
             signal: controller.signal,
+            onMeta: (meta) => {
+              if (isStale()) return;
+              if (typeof meta?.analogy_applied === "boolean") {
+                updateTurn((item) => ({
+                  ...item,
+                  analogyApplied: meta.analogy_applied,
+                }));
+              }
+            },
             onDelta: (chunk) => {
               if (isStale()) return;
               updateTurn((item) => ({ ...item, answer: item.answer + chunk }));

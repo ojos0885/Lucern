@@ -425,3 +425,78 @@ def test_experience_chapter_pdfs_have_no_dropped_combining_diacritics() -> None:
             for unit in prepared.extraction.units:
                 assert "\u0304" not in unit, f"{pid} zh={zh} still contains U+0304 combining macron"
 
+
+@pytest.mark.asyncio
+async def test_btw_stream_integrates_analogy_bridge_and_respects_scene_silence(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Cross-Boost integration: /btw/stream auto-compiles Analogy Bridge when configured and stays 0-char silent on paper / page_lookup."""
+    from deeptutor.services.settings import cognitive_profile as cp
+
+    profile = cp.UnifiedLearningProfile(
+        initialized=True,
+        cognitive_band="undergrad_exam",
+        learning_worldview=cp.LearningWorldviewPrefs(
+            presets=["game_systems"],
+            analogy_strength="auto",
+        ),
+    )
+    monkeypatch.setattr(cp, "get_account_learning_profile", lambda: profile)
+
+    reading_root = tmp_path / "reading"
+    paper_id = "abcdef123456"
+    paper_dir = reading_root / paper_id
+    paper_dir.mkdir(parents=True)
+    (paper_dir / "manifest.json").write_text(
+        json.dumps({"material_id": paper_id, "material_kind": "paper"}),
+        encoding="utf-8",
+    )
+
+    seen_prompts: list[str] = []
+
+    async def fake_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        seen_prompts.append(system_prompt)
+        yield "直观解释完成。"
+
+    monkeypatch.setattr(btw_service, "stream", fake_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    # 1. Structural question without paper/lookup -> analogy bridge enabled
+    events_active = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="特征值和特征向量的本质直觉是什么？",
+            language="zh",
+            reading_root=reading_root,
+        )
+    ]
+    assert events_active[0]["data"]["analogy_applied"] is True
+    assert "ANALOGY_BRIDGE" in seen_prompts[-1]
+
+    # 2. Same user + page_lookup -> strict scene silence
+    events_lookup = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="特征值这个定义在书上第几页？",
+            language="zh",
+            reading_root=reading_root,
+        )
+    ]
+    assert events_lookup[0]["data"]["analogy_applied"] is False
+    assert "ANALOGY_BRIDGE" not in seen_prompts[-1]
+
+    # 3. Same user + material_kind == "paper" -> strict scene silence
+    events_paper = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="为什么注意力矩阵里特征值分布会集中？",
+            material_id=paper_id,
+            language="zh",
+            reading_root=reading_root,
+        )
+    ]
+    assert events_paper[0]["data"]["analogy_applied"] is False
+    assert "ANALOGY_BRIDGE" not in seen_prompts[-1]
+
+

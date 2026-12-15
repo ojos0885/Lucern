@@ -7075,6 +7075,189 @@
         "title": "BtwStepBranchRequest",
         "type": "object"
       },
+      "BtwStreamRequest": {
+        "additionalProperties": false,
+        "description": "Input payload for true-streaming fast-intuition /api/chat/btw/stream.",
+        "properties": {
+          "analogy_directive": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional analogy directive reserved for upstream analogy module integration.",
+            "title": "Analogy Directive"
+          },
+          "anchor_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional focused excerpt of the anchored derivation step or equation.",
+            "title": "Anchor Excerpt"
+          },
+          "context_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 3000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional read-only excerpt from the current learning view or selection.",
+            "title": "Context Excerpt"
+          },
+          "derivation_anchor": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional derivation step label or equation anchor.",
+            "title": "Derivation Anchor"
+          },
+          "frame_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional active whiteboard frame ID for anchor jump-back.",
+            "title": "Frame Id"
+          },
+          "image_base64": {
+            "anyOf": [
+              {
+                "maxLength": 4500000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional base64-encoded image snip for formula/diagram fast-intuition ask.",
+            "title": "Image Base64"
+          },
+          "image_mime_type": {
+            "default": "image/png",
+            "description": "MIME type for image_base64 when supplied.",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "title": "Image Mime Type",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "description": "Preferred reply language.",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').",
+            "title": "Locator"
+          },
+          "material_id": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional reading material ID for read-only page context lookup.",
+            "title": "Material Id"
+          },
+          "parent_session_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional parent chat session ID for read-only last-4-turns context.",
+            "title": "Parent Session Id"
+          },
+          "question": {
+            "description": "Side-question asked by the learner without mutating active session state.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "step_index": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional 1-based derivation step index being branched.",
+            "title": "Step Index"
+          },
+          "step_scaffold_session_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.",
+            "title": "Step Scaffold Session Id"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "BtwStreamRequest",
+        "type": "object"
+      },
       "BudgetRecord": {
         "additionalProperties": false,
         "properties": {
@@ -72287,6 +72470,9 @@
               "stem_math",
               "humanities_reading",
               "exam_cert",
+              "calculus_lagrange_mvt",
+              "linalg_eigen_diag",
+              "prob_clt",
               "bergtrom-cell-biology-ch6-7",
               "favero-stats",
               "kuttler-linalg-ch1-3",
@@ -98672,6 +98858,83 @@
           }
         },
         "summary": "Ask a zero-pollution ephemeral side-question",
+        "tags": [
+          "conversation"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/chat/btw/stream": {
+      "post": {
+        "description": "True-streaming SSE endpoint for fast-intuition reading side-questions (meta/delta/done/error).",
+        "operationId": "stream_chat_btw",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BtwStreamRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream a zero-pollution fast-intuition side-question over SSE",
         "tags": [
           "conversation"
         ],

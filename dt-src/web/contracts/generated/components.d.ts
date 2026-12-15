@@ -3465,6 +3465,86 @@ export interface components {
        */
       readonly step_scaffold_session_id?: string | null;
     };
+    /**
+     * BtwStreamRequest
+     * @description Input payload for true-streaming fast-intuition /api/chat/btw/stream.
+     */
+    readonly BtwStreamRequest: {
+      /**
+       * Analogy Directive
+       * @description Optional analogy directive reserved for upstream analogy module integration.
+       */
+      readonly analogy_directive?: string | null;
+      /**
+       * Anchor Excerpt
+       * @description Optional focused excerpt of the anchored derivation step or equation.
+       */
+      readonly anchor_excerpt?: string | null;
+      /**
+       * Context Excerpt
+       * @description Optional read-only excerpt from the current learning view or selection.
+       */
+      readonly context_excerpt?: string | null;
+      /**
+       * Derivation Anchor
+       * @description Optional derivation step label or equation anchor.
+       */
+      readonly derivation_anchor?: string | null;
+      /**
+       * Frame Id
+       * @description Optional active whiteboard frame ID for anchor jump-back.
+       */
+      readonly frame_id?: string | null;
+      /**
+       * Image Base64
+       * @description Optional base64-encoded image snip for formula/diagram fast-intuition ask.
+       */
+      readonly image_base64?: string | null;
+      /**
+       * Image Mime Type
+       * @description MIME type for image_base64 when supplied.
+       * @default image/png
+       * @enum {string}
+       */
+      readonly image_mime_type?: "image/png" | "image/jpeg" | "image/webp";
+      /**
+       * Language
+       * @description Preferred reply language.
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Locator
+       * @description Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').
+       */
+      readonly locator?: string | null;
+      /**
+       * Material Id
+       * @description Optional reading material ID for read-only page context lookup.
+       */
+      readonly material_id?: string | null;
+      /**
+       * Parent Session Id
+       * @description Optional parent chat session ID for read-only last-4-turns context.
+       */
+      readonly parent_session_id?: string | null;
+      /**
+       * Question
+       * @description Side-question asked by the learner without mutating active session state.
+       */
+      readonly question: string;
+      /**
+       * Step Index
+       * @description Optional 1-based derivation step index being branched.
+       */
+      readonly step_index?: number | null;
+      /**
+       * Step Scaffold Session Id
+       * @description Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.
+       */
+      readonly step_scaffold_session_id?: string | null;
+    };
     /** BudgetRecord */
     readonly BudgetRecord: {
       /** Amount */
@@ -31055,6 +31135,9 @@ export interface components {
         | "stem_math"
         | "humanities_reading"
         | "exam_cert"
+        | "calculus_lagrange_mvt"
+        | "linalg_eigen_diag"
+        | "prob_clt"
         | "bergtrom-cell-biology-ch6-7"
         | "favero-stats"
         | "kuttler-linalg-ch1-3"
@@ -41497,6 +41580,8 @@ export type SchemaBtwResponse = components["schemas"]["BtwResponse"];
 
 export type SchemaBtwStepBranchRequest =
   components["schemas"]["BtwStepBranchRequest"];
+
+export type SchemaBtwStreamRequest = components["schemas"]["BtwStreamRequest"];
 
 export type SchemaBudgetRecord = components["schemas"]["BudgetRecord"];
 
