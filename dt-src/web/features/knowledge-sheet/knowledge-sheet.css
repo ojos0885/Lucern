@@ -58,12 +58,12 @@
   top: 0;
   z-index: 20;
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  overflow-x: visible;
   align-items: center;
   justify-content: space-between;
-  gap: 7px 10px;
-  padding: 8px 14px;
+  gap: 6px 8px;
+  padding: 7px 12px;
   background: color-mix(in srgb, var(--background) 94%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
@@ -71,10 +71,11 @@
 
 .ks-controls {
   display: flex;
-  flex: none;
-  flex-wrap: nowrap;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .ks-seg-group {
@@ -120,8 +121,8 @@
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
+  gap: 4px;
+  padding: 4.5px 8.5px;
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--card);
@@ -131,6 +132,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition:
     border-color var(--dt-duration-micro) ease,
     color var(--dt-duration-micro) ease;
@@ -158,7 +160,7 @@
 }
 
 .ks-select {
-  padding: 4.5px 10px;
+  padding: 4px 8px;
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--card);
@@ -179,14 +181,15 @@
 .ks-heatmap-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
+  gap: 5px;
+  padding: 3.5px 8px;
   border-radius: 999px;
   background: var(--card);
   border: 1px solid var(--border);
   color: var(--foreground-secondary);
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -486,6 +489,29 @@
   gap: 8px;
 }
 
+.ks-depth-0.is-compact-root > .ks-brace-label-col {
+  width: 128px;
+  min-width: 96px;
+  max-width: 156px;
+  padding-right: 8px;
+}
+
+.ks-depth-0.is-compact-root .ks-root-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.ks-depth-0.is-compact-root .ks-root-title-v,
+.ks-depth-0.is-compact-root .ks-root-thesis-v {
+  writing-mode: horizontal-tb;
+  letter-spacing: 0.02em;
+  max-height: none;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .ks-root-spine {
   display: inline-grid;
   grid-auto-flow: column;
@@ -499,12 +525,12 @@
 .ks-root-title-v {
   writing-mode: vertical-rl;
   font-family: var(--dt-font-serif);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   color: var(--ks-ink);
-  line-height: 1.28;
-  max-height: 280px;
+  line-height: 1.3;
+  max-height: 440px;
   text-align: start;
   white-space: normal;
   overflow-wrap: break-word;
@@ -521,11 +547,43 @@
   background: var(--ks-cond-bg);
   padding: 8px 6px;
   border-radius: 4px;
-  max-height: 280px;
+  max-height: 400px;
   text-align: start;
   white-space: normal;
   overflow-wrap: break-word;
   box-sizing: border-box;
+}
+
+.ks-brace-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  border: 1px dashed var(--ks-hairline-strong);
+  background: var(--secondary);
+}
+
+.ks-brace-empty-title {
+  font-family: var(--dt-font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ks-ink);
+  line-height: 1.4;
+}
+
+.ks-brace-empty-thesis {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ks-ink-2);
+  line-height: 1.5;
+}
+
+.ks-brace-empty-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ks-ink-muted);
 }
 
 .ks-depth-1 > .ks-brace-label-col {
@@ -2999,4 +3057,55 @@
   padding: 0;
   border-bottom: 0;
   background: transparent;
+}
+
+.ks-supplement-section {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--ks-hairline-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ks-supplement-heading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ks-ink-muted);
+}
+
+.ks-supplement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ks-supplement-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ks-hairline);
+  background: var(--secondary);
+}
+
+.ks-supplement-item-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ks-ink);
+}
+
+.ks-supplement-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--ks-ink-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ks-supplement-item-line {
+  margin: 0;
 }

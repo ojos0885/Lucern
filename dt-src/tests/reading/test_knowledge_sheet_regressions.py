@@ -44,3 +44,352 @@ def test_ctrl_recovery_preserves_subscript_and_digit_tex_commands(
     deck = {"pages": [{"pageId": "pg_1", "nodes": nodes, "edges": []}]}
     report = apply_gate1_katex(deck, use_node_katex=False)
     assert report["katexFailedIds"] == []
+
+
+def test_small_scope_architect_prompt_and_normalizer_prevent_overfragmentation(tmp_path) -> None:
+    """2-page slices must stay 1 page with <=2-3 cohesive branches instead of exploding into 2 pages x 4 = 8 branches."""
+    from deeptutor.reading import ReadingCatalogStore, ReadingStore, SourceKind
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _architect_system_prompt,
+        _normalize_architect_plan,
+        run_stage0_precheck,
+    )
+    from deeptutor.reading.models import OutlineEntry
+
+    root = tmp_path / "reading_2p"
+    mid = "rm_2a0000000001"
+    ReadingCatalogStore(root).upsert_material(
+        content_id="2a00000000000001",
+        material_id=mid,
+        filename="linalg.txt",
+        title="线性代数复习讲义",
+        source_kind=SourceKind.FILE,
+        status="ready",
+    )
+    store = ReadingStore(root)
+    units = [f"第 {p} 页 特征值与相似矩阵核心定理与公式。" for p in range(1, 80)]
+    store.ingest_units(
+        mid,
+        filename="linalg.txt",
+        units=units,
+        unit="page",
+        title="线性代数复习讲义",
+        outline=[OutlineEntry(locator=61, title="第5章 特征值与相似", level=1)],
+    )
+
+    s0_2p = run_stage0_precheck(store, mid, scope={"mode": "pages", "page_range": [61, 62]}, explicit_scope=True)
+    prompt_2p = _architect_system_prompt(80, scope_min=61, scope_max=62, target_page_count=2)
+    assert "atlasSplit=false" in prompt_2p
+    assert "1~2" in prompt_2p
+
+    # Reproduce exact v1.2.7 LLM Architect over-split: 2 pages x 4 = 8 branches on p.61-62
+    oversplit_2p = {
+        "atlasSplit": True,
+        "pages": [
+            {
+                "pageId": "pg_61",
+                "title": "特征值与谱",
+                "primaryArchetype": "brace_taxonomy",
+                "pageSpan": [61, 61],
+                "branches": [
+                    {"branchId": f"b1_{i}", "title": f"p61分支{i}", "pageSpan": [61, 61], "subConcepts": [f"子概念A{i}"]}
+                    for i in range(1, 5)
+                ],
+            },
+            {
+                "pageId": "pg_62",
+                "title": "特征向量演算",
+                "primaryArchetype": "brace_taxonomy",
+                "pageSpan": [62, 62],
+                "branches": [
+                    {"branchId": f"b2_{i}", "title": f"p62分支{i}", "pageSpan": [62, 62], "subConcepts": [f"子概念B{i}"]}
+                    for i in range(1, 5)
+                ],
+            },
+        ],
+    }
+    norm_2p = _normalize_architect_plan(oversplit_2p, s0_2p)
+    assert norm_2p["atlasSplit"] is False
+    assert len(norm_2p["pages"]) == 1
+    assert norm_2p["pages"][0]["pageSpan"] == [61, 62]
+    assert 1 <= len(norm_2p["pages"][0]["branches"]) <= 2
+
+    # 14-page chapter over-split (3 pages x 4 = 12 branches) consolidates cleanly to <=2 pages & <=6 branches
+    s0_ch = run_stage0_precheck(store, mid, scope={"mode": "pages", "page_range": [61, 74]}, explicit_scope=True)
+    oversplit_ch = {
+        "atlasSplit": True,
+        "pages": [
+            {
+                "pageId": f"pg_ch_{p}",
+                "title": f"第五章专题{p}",
+                "primaryArchetype": "brace_taxonomy",
+                "pageSpan": [61 + p * 4, min(74, 64 + p * 4)],
+                "branches": [
+                    {"branchId": f"bc_{p}_{i}", "title": f"小节{p}.{i}", "pageSpan": [61 + p * 4, min(74, 64 + p * 4)], "subConcepts": [f"要点{p}.{i}"]}
+                    for i in range(1, 5)
+                ],
+            }
+            for p in range(3)
+        ],
+    }
+    norm_ch = _normalize_architect_plan(oversplit_ch, s0_ch)
+    assert len(norm_ch["pages"]) <= 2
+    assert sum(len(p["branches"]) for p in norm_ch["pages"]) <= 6
+
+
+def test_deepseek_real_output_shape_flattening_and_edge_aliases_survive_parsing() -> None:
+    """Real reasoning models may emit string conditionBadge/redline, top-level slot arrays, and from/to/type edges."""
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        IncrementalNodeHarvester,
+        _normalize_sheet_node,
+    )
+
+    real_deepseek_stream = (
+        "<think>Let me derive the characteristic polynomial carefully...\n"
+        'Even if think mentions "nodes": [{"id":"fake"}] it must be ignored.\n'
+        "</think>\n"
+        "以下是提取结果：\n```json\n"
+        '{"nodes":['
+        '{"id":"n1","title":"常数项连接行列式与谱","description":"令t=0比较常数项",'
+        '"conditionBadge":"常数项t=0比较","redline":"常数项是(-1)^n det A，勿漏(-1)^n。",'
+        '"features":["常数项含(-1)^n","对应χ_A(0)"],"laws":["det A=∏λ_i"],"applications":["由谱求行列式"],'
+        '"formulas":[{"id":"f1","latex":"\\\\chi_A(0)=(-1)^n\\\\det A","isCoreLaw":true}],'
+        '"sourceAnchors":[{"locator":61,"quote":"常数比较","groundingType":"source"}]},'
+        '{"id":"n2","title":"无公式归纳节点","formulas":null,"slots":null,"sourceAnchors":null}'
+        '],"edges":[{"from":"n1","to":"n2","type":"derives"}]}\n```'
+    )
+
+    harvester = IncrementalNodeHarvester()
+    harvested = []
+    for i in range(0, len(real_deepseek_stream), 23):
+        harvested.extend(harvester.feed(real_deepseek_stream[i : i + 23]))
+    assert [n["id"] for n in harvested] == ["n1", "n2"]
+
+    l3_nodes, l3_edges = parse_branch_response_level3(real_deepseek_stream, already_harvested=harvested)
+    assert [n["id"] for n in l3_nodes] == ["n1", "n2"]
+    assert len(l3_edges) == 1
+    assert l3_edges[0]["source"] == "n1"
+    assert l3_edges[0]["target"] == "n2"
+    assert l3_edges[0]["kind"] == "derives_down"
+
+    norm = _normalize_sheet_node(
+        l3_nodes[0],
+        page_slug="pg_1",
+        default_parent_id="ks_pg_1_p_00000001",
+        material_id="rm_linalg",
+        default_locator=61,
+        order_index=0,
+        unit_count=140,
+        archetype="brace_taxonomy",
+    )
+    assert norm["subtitle"] == "令t=0比较常数项"
+    assert norm["conditionBadge"]["lines"] == ["常数项t=0比较"]
+    assert norm["redline"]["text"] == "常数项是(-1)^n det A，勿漏(-1)^n。"
+    assert norm["slots"]["features"] == ["常数项含(-1)^n", "对应χ_A(0)"]
+    assert norm["slots"]["laws"] == ["det A=∏λ_i"]
+    assert norm["slots"]["applications"] == ["由谱求行列式"]
+    assert norm["sourceAnchors"][0]["groundingType"] == "verbatim_source"
+
+
+@pytest.mark.asyncio
+async def test_fallback_synthesis_cleans_garbled_math_and_never_duplicates_excerpt(tmp_path) -> None:
+    """Failed branches must clean PUA/CM math glitches, cut cleanly at sentences, and never repeat one raw excerpt 6x."""
+    import asyncio
+    from deeptutor.reading import ReadingCatalogStore, ReadingStore, SourceKind
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        GenerationBudget,
+        _is_fallback_stub_node,
+        curate_single_branch,
+        run_stage0_precheck,
+    )
+
+    root = tmp_path / "reading_fb"
+    mid = "rm_fb0000000001"
+    ReadingCatalogStore(root).upsert_material(
+        content_id="fb00000000000001",
+        material_id=mid,
+        filename="linalg_fb.txt",
+        title="线性代数讲义",
+        source_kind=SourceKind.FILE,
+        status="ready",
+    )
+    store = ReadingStore(root)
+    garbled_p1 = (
+        "第五章 特征值与相似：寻找合适的基。\n"
+        "在 det(tI - A) 中，t^(n-1) 项系数为 - Pi aii = - tr A。\n"
+        "若 A 可逆，则 λ 6\n= 0，左乘 A− 1 得逆矩阵特征值。\n"
+        "特征值意味着 ker(A - λI) 含非零向量，故 gλ ≥ 1。\n"
+        "题目 求 A = \uf8eb\uf8ec\uf8ed 2 1 0 3 \uf8f6\uf8f7\uf8f8 的特征值。□"
+    )
+    store.ingest_units(mid, filename="linalg_fb.txt", units=[garbled_p1], unit="page", title="线性代数讲义")
+    stage0 = run_stage0_precheck(store, mid)
+
+    async def empty_stream(*args, **kwargs):
+        yield "{}"
+
+    _, children, _, stats = await curate_single_branch(
+        stage0,
+        page_id="pg_1",
+        root_id="ks_pg_1_r_00000001",
+        branch_plan={
+            "branchId": "b_1",
+            "title": "特征多项式与谱",
+            "pageSpan": [1, 1],
+            "subConcepts": [
+                "特征方程与迹",
+                "可逆矩阵非零特征值",
+                "几何重数下界",
+                "代数重数与几何重数",
+                "块三角化证明",
+                "常数项与行列式",
+            ],
+        },
+        branch_index=0,
+        archetype="brace_taxonomy",
+        semaphore=asyncio.Semaphore(2),
+        budget=GenerationBudget(max_calls=4, seconds=10),
+        llm_stream=empty_stream,
+    )
+    assert stats["empty"] == 1
+    assert len(children) == 6
+
+    feature_texts = [c["slots"]["features"][0] for c in children]
+    # Strict uniqueness: never paste the same raw excerpt 6 times!
+    assert len(set(feature_texts)) == len(feature_texts), f"Duplicate fallback texts: {feature_texts}"
+    joined = "\n".join(feature_texts)
+    assert "\uf8eb" not in joined and "\uf8f8" not in joined and "□" not in joined
+    assert "6=" not in joined and "6\n=" not in joined
+    assert "Pi aii" not in joined
+    # Every fallback node must still be detected as a stub for legacy partial resume
+    assert all(_is_fallback_stub_node(c, stage0) for c in children)
+
+
+def test_gate4_rebalancer_handles_dense_non_brace_and_nested_pillar_without_crash() -> None:
+    """Gate 4 rebalancer must recover overflowing axiom_derivation / nested brace pages cleanly without dropping formulas."""
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _rebalance_page_for_budget,
+        validate_deck_schema,
+    )
+    from deeptutor.reading.sheet_budgeter import budget_and_split_pages, verify_budget
+
+    def _dense_card(nid: str, parent: str, idx: int, title: str, latex: str) -> dict:
+        return {
+            "id": nid,
+            "parentId": parent,
+            "orderIndex": idx,
+            "tier": "concept",
+            "zoomLevel": "L2",
+            "title": title,
+            "conditionBadge": {"lines": ["仅限方阵与特征多项式"]},
+            "formulas": [
+                {"id": f"f_{nid}_1", "latex": latex, "isCoreLaw": True, "hasTallFraction": True, "clozeable": True, "katexVerified": True},
+                {"id": f"f_{nid}_2", "latex": r"\det(\lambda I - A) = \prod_{i=1}^{n}(\lambda - \lambda_i)", "isCoreLaw": False, "hasTallFraction": True, "clozeable": False, "katexVerified": True},
+            ],
+            "slots": {
+                "features": [f"{title}的关键特征要点一，包含详细推导与几何意义说明", f"{title}的关键特征要点二，阐述基变换下的不变性"],
+                "laws": [f"{title}核心法则：结合迹、行列式与重数不等式进行判定"],
+                "corollaries": [f"{title}重要推论：实对称矩阵必可正交对角化"],
+                "applications": [f"{title}应用：快速求解高次幂矩阵与二次型标准形"],
+            },
+            "redline": {"label": "易错", "text": f"{title}切忌遗漏非零向量前提。"},
+            "microExample": {
+                "stem": f"验证 {title}",
+                "solutionSteps": ["写出特征方程", "解特征值", "求基础解系", "检验线性无关性"],
+                "keyResultLatex": r"P^{-1}AP = \Lambda",
+            },
+            "sourceAnchors": [
+                {"materialId": "rm_0000000000000001", "locator": 61 + idx, "quote": title, "groundingType": "verbatim_source"}
+            ],
+        }
+
+    # Case A: axiom_derivation where pillar 2 alone overflows A4 print zoom even after splitting along root children
+    ax_nodes = [
+        {"id": "ks_ax_root", "parentId": None, "orderIndex": 0, "tier": "root", "zoomLevel": "L1", "title": "特征值与特征向量"},
+        {"id": "ks_ax_p1", "parentId": "ks_ax_root", "orderIndex": 0, "tier": "axiom", "zoomLevel": "L1", "axisPosition": "center", "title": "特征方程核心公理"},
+        {"id": "ks_ax_p2", "parentId": "ks_ax_root", "orderIndex": 1, "tier": "pillar", "zoomLevel": "L1", "title": "相似对角化与谱性质"},
+        *[_dense_card(f"ks_ax_c{i}", "ks_ax_p2", i, f"对角化定理{i + 1}", rf"P^{{-1}} A P = \operatorname{{diag}}(\lambda_1, \dots, \lambda_{i + 2})") for i in range(5)],
+    ]
+    ax_edges = [
+        {"id": "e_r_p1", "source": "ks_ax_root", "target": "ks_ax_p1", "kind": "brace_child"},
+        {"id": "e_r_p2", "source": "ks_ax_root", "target": "ks_ax_p2", "kind": "brace_child"},
+        *[{"id": f"e_p2_c{i}", "source": "ks_ax_p2", "target": f"ks_ax_c{i}", "kind": "derives_down"} for i in range(5)],
+    ]
+    ax_page = {
+        "pageId": "pg_1",
+        "pageOrder": 0,
+        "title": "特征值与相似对角化",
+        "primaryArchetype": "axiom_derivation",
+        "aspectTarget": "a4_landscape",
+        "pageSpan": [61, 68],
+        "layoutConfig": {"direction": "BIDIRECTIONAL_Y", "centerAxiomNodeId": "ks_ax_p1"},
+        "nodes": ax_nodes,
+        "edges": ax_edges,
+    }
+    with pytest.raises(ValueError):
+        budget_and_split_pages([ax_page], synthesize_overview=False)
+
+    rebalanced_ax = _rebalance_page_for_budget(ax_page)
+    final_ax, ov_ax, _ = budget_and_split_pages(rebalanced_ax, synthesize_overview=True)
+    verify_budget(final_ax)
+    # Every single dense card must survive rebalancing with its core formulas intact
+    kept_ids = {n["id"] for p in final_ax for n in p["nodes"]}
+    for i in range(5):
+        assert f"ks_ax_c{i}" in kept_ids
+
+    # Case B: brace_taxonomy where pillar has only 1 L2 child whose 5 dense L3 children push height >> 1042px
+    chain_nodes = [
+        {"id": "ks_ch_root", "parentId": None, "orderIndex": 0, "tier": "root", "zoomLevel": "L1", "title": "实对称矩阵谱定理"},
+        {"id": "ks_ch_p1", "parentId": "ks_ch_root", "orderIndex": 0, "tier": "pillar", "zoomLevel": "L1", "title": "正交对角化链"},
+        _dense_card("ks_ch_c0", "ks_ch_p1", 0, "主枢纽：实对称谱分解", r"\lambda = \bar{\lambda}"),
+        _dense_card("ks_ch_c1", "ks_ch_c0", 0, "步骤一：不同特征值正交", r"x_1^T x_2 = 0"),
+        _dense_card("ks_ch_c2", "ks_ch_c0", 1, "步骤二：施密特正交化", r"\beta_k = \alpha_k - \sum \frac{\langle \alpha_k, \beta_j \rangle}{\langle \beta_j, \beta_j \rangle}\beta_j"),
+        _dense_card("ks_ch_c3", "ks_ch_c0", 2, "步骤三：构造正交矩阵Q", r"Q^T A Q = \Lambda"),
+        _dense_card("ks_ch_c4", "ks_ch_c0", 3, "步骤四：谱分解展开", r"A = \sum_{i=1}^n \lambda_i q_i q_i^T"),
+        _dense_card("ks_ch_c5", "ks_ch_c0", 4, "步骤五：二次型正交化简", r"x^T A x = \sum_{i=1}^n \lambda_i y_i^2"),
+    ]
+    chain_edges = [
+        {"id": "e_ch_r", "source": "ks_ch_root", "target": "ks_ch_p1", "kind": "brace_child"},
+        {"id": "e_ch_0", "source": "ks_ch_p1", "target": "ks_ch_c0", "kind": "brace_child"},
+        *[{"id": f"e_ch_{i}", "source": "ks_ch_c0", "target": f"ks_ch_c{i}", "kind": "brace_child"} for i in range(1, 6)],
+    ]
+    chain_page = {
+        "pageId": "pg_chain",
+        "pageOrder": 0,
+        "title": "实对称矩阵谱定理",
+        "primaryArchetype": "brace_taxonomy",
+        "aspectTarget": "a4_landscape",
+        "pageSpan": [69, 74],
+        "layoutConfig": {"direction": "LR", "rootOrientation": "vertical_rl", "maxDepth": 4},
+        "nodes": chain_nodes,
+        "edges": chain_edges,
+        "footerModule": {
+            "kind": "method_summary",
+            "title": "速记口诀",
+            "items": [
+                {"index": 1, "text": "实对称必可正交对角化"},
+                {"index": 2, "text": "重根需正交化"},
+                {"index": 3, "text": "最后单位化"},
+            ],
+        },
+    }
+    with pytest.raises(ValueError):
+        budget_and_split_pages([chain_page], synthesize_overview=False)
+
+    rebalanced_chain = _rebalance_page_for_budget(chain_page)
+    final_chain, ov_chain, _ = budget_and_split_pages(rebalanced_chain, synthesize_overview=True)
+    verify_budget(final_chain)
+    deck = {
+        "schemaVersion": "1.0.0",
+        "deckId": "ksd_rebalance_test",
+        "title": "线性代数第五章",
+        "subjectId": "u_linalg",
+        "language": "zh",
+        "sources": [{"materialId": "rm_0000000000000001", "role": "textbook"}],
+        "atlasOverviewPageId": ov_chain,
+        "pages": final_chain,
+        "userOverrides": {"version": 1, "nodes": {}, "detachedOverrides": []},
+    }
+    validate_deck_schema(deck)
+    kept_chain_ids = {n["id"] for p in final_chain for n in p["nodes"]}
+    for i in range(6):
+        assert f"ks_ch_c{i}" in kept_chain_ids

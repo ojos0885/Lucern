@@ -314,6 +314,7 @@ async def _run_flight(
 ) -> None:
     started = time.perf_counter()
     partial_saved = False
+    saved_deck_id: str | None = None
     try:
         async def _on_event(ev: str, data: dict[str, Any]) -> None:
             await flight.publish(ev, data)
@@ -400,7 +401,6 @@ async def _run_flight(
                 scope_hash=scope_hash,
             )
             if status == "partial":
-                partial_saved = True
                 if partial_state_out:
                     await asyncio.to_thread(
                         save_partial_resume_state,
@@ -410,6 +410,8 @@ async def _run_flight(
                         partial_state_out,
                         workspace_id=workspace_id,
                     )
+                partial_saved = True
+                saved_deck_id = str(meta["deck_id"])
                 if not flight.cancel_event.is_set():
                     zh = str(payload.language or "zh").lower().startswith("zh")
                     report_dict = _report if isinstance(_report, dict) else {}
@@ -422,7 +424,7 @@ async def _run_flight(
                             else "Some branches timed out or failed. A usable partial draft has been saved — review it or resume missing branches."
                         ),
                         "partial_deck_saved": True,
-                        "deck_id": meta["deck_id"],
+                        "deck_id": saved_deck_id,
                         "pending_branches": int(report_dict.get("pending_branches") or 0),
                         "completed_branches": int(report_dict.get("completed_branches") or 0),
                     })
@@ -464,15 +466,15 @@ async def _run_flight(
                 if zh
                 else "Knowledge sheet generation failed. Please retry."
             )
-        await flight.publish(
-            "error",
-            {
-                "code": err_code,
-                "message": err_msg,
-                "recoverable": True,
-                "partial_deck_saved": partial_saved,
-            },
-        )
+        err_payload: dict[str, Any] = {
+            "code": err_code,
+            "message": err_msg,
+            "recoverable": True,
+            "partial_deck_saved": partial_saved,
+        }
+        if partial_saved and saved_deck_id:
+            err_payload["deck_id"] = saved_deck_id
+        await flight.publish("error", err_payload)
     finally:
         await flight.finish()
         async with _INFLIGHT_LOCK:
@@ -541,36 +543,28 @@ async def stream_knowledge_sheet_endpoint(
     rebuild_target_id: str | None = None
     resume_state: dict[str, Any] | None = None
     legacy_resume_deck: dict[str, Any] | None = None
-    if payload.rebuild_deck_id:
-        try:
-            rebuild_did = validate_deck_id(payload.rebuild_deck_id)
-            existing_meta = await asyncio.to_thread(
-                get_deck_index, store, rebuild_did, workspace_id=workspace_id
+
+    async def _load_resume_artifacts(target_did: str, meta_row: dict[str, Any]) -> None:
+        nonlocal scope_hash, resume_state, legacy_resume_deck
+        if meta_row.get("scope_hash"):
+            scope_hash = str(meta_row["scope_hash"])
+        if int(meta_row.get("material_revision") or current_material_rev) == current_material_rev:
+            loaded_state = await asyncio.to_thread(
+                load_partial_resume_state, store, mid, target_did, workspace_id=workspace_id
             )
-            if existing_meta is None or existing_meta.get("primary_material_id") != mid:
-                raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
-            assert_sheet_access(existing_meta)
-            rebuild_target_id = rebuild_did
-            if payload.resume_partial:
-                if existing_meta.get("scope_hash"):
-                    scope_hash = str(existing_meta["scope_hash"])
-                if int(existing_meta.get("material_revision") or current_material_rev) == current_material_rev:
-                    loaded_state = await asyncio.to_thread(
-                        load_partial_resume_state, store, mid, rebuild_did, workspace_id=workspace_id
-                    )
-                    if loaded_state is not None:
-                        saved_rev = loaded_state.get("material_revision")
-                        if saved_rev is None or int(saved_rev) == current_material_rev:
-                            resume_state = loaded_state
-                    if resume_state is None:
-                        raw_loaded = await asyncio.to_thread(
-                            load_raw_ai_base_deck, store, mid, rebuild_did, workspace_id=workspace_id
-                        )
-                        if raw_loaded is not None:
-                            legacy_resume_deck = raw_loaded[0]
-        except Exception as exc:
-            raise _map_error(exc) from exc
-    elif payload.resume_partial:
+            if loaded_state is not None:
+                saved_rev = loaded_state.get("material_revision")
+                if saved_rev is None or int(saved_rev) == current_material_rev:
+                    resume_state = loaded_state
+            if resume_state is None:
+                raw_loaded = await asyncio.to_thread(
+                    load_raw_ai_base_deck, store, mid, target_did, workspace_id=workspace_id
+                )
+                if raw_loaded is not None:
+                    legacy_resume_deck = raw_loaded[0]
+
+    async def _fallback_latest_partial() -> None:
+        nonlocal rebuild_target_id
         try:
             prior_decks = await asyncio.to_thread(
                 list_material_decks, store, mid, workspace_id=workspace_id, limit=20
@@ -578,25 +572,47 @@ async def stream_knowledge_sheet_endpoint(
             for pm in prior_decks:
                 if pm.get("status") == "partial" and pm.get("deck_id"):
                     rebuild_target_id = str(pm["deck_id"])
-                    if pm.get("scope_hash"):
-                        scope_hash = str(pm["scope_hash"])
-                    if int(pm.get("material_revision") or current_material_rev) == current_material_rev:
-                        loaded_state = await asyncio.to_thread(
-                            load_partial_resume_state, store, mid, rebuild_target_id, workspace_id=workspace_id
-                        )
-                        if loaded_state is not None:
-                            saved_rev = loaded_state.get("material_revision")
-                            if saved_rev is None or int(saved_rev) == current_material_rev:
-                                resume_state = loaded_state
-                        if resume_state is None:
-                            raw_loaded = await asyncio.to_thread(
-                                load_raw_ai_base_deck, store, mid, rebuild_target_id, workspace_id=workspace_id
-                            )
-                            if raw_loaded is not None:
-                                legacy_resume_deck = raw_loaded[0]
+                    await _load_resume_artifacts(rebuild_target_id, pm)
                     break
         except Exception:
             rebuild_target_id = None
+
+    if payload.rebuild_deck_id:
+        try:
+            rebuild_did = validate_deck_id(payload.rebuild_deck_id)
+            existing_meta = await asyncio.to_thread(
+                get_deck_index, store, rebuild_did, workspace_id=workspace_id
+            )
+            if existing_meta is not None:
+                if existing_meta.get("primary_material_id") != mid:
+                    raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
+                assert_sheet_access(existing_meta)
+                rebuild_target_id = rebuild_did
+                if payload.resume_partial:
+                    await _load_resume_artifacts(rebuild_did, existing_meta)
+            elif payload.resume_partial:
+                # Defensive fallback: if client sent an unsaved/stale deck_id (e.g. from a failed
+                # stream), fall back to the latest saved partial deck or a clean fresh generation
+                # instead of throwing HTTP 404 in the user's normal retry flow.
+                logger.warning(
+                    "resume_partial requested missing deck %s for material %s; falling back cleanly",
+                    rebuild_did,
+                    mid,
+                )
+                await _fallback_latest_partial()
+            elif payload.force_rebuild:
+                logger.warning(
+                    "force_rebuild requested missing deck %s for material %s; starting fresh rebuild",
+                    rebuild_did,
+                    mid,
+                )
+                rebuild_target_id = None
+            else:
+                raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
+        except Exception as exc:
+            raise _map_error(exc) from exc
+    elif payload.resume_partial:
+        await _fallback_latest_partial()
     elif payload.force_rebuild:
         try:
             prior_decks = await asyncio.to_thread(
@@ -622,7 +638,7 @@ async def stream_knowledge_sheet_endpoint(
         workspace_id,
         mid,
         scope_hash,
-        rebuild_target_id or payload.rebuild_deck_id or "",
+        rebuild_target_id or "",
         "resume" if payload.resume_partial else "",
     )
 

@@ -89,7 +89,7 @@ export function KnowledgeSheetPageRenderer({
   useLayoutEffect(() => {
     const root = innerRef.current;
     if (!root) return;
-    const missing = zoomLevel === "L3" && !cramActive && clozeMode === "none"
+    const missing = zoomLevel === "L3" && !cramActive
       ? missingSheetContent(root, page, true) : [];
     setSupplement(missing);
   }, [page, zoomLevel, clozeMode, cramActive]);
@@ -192,19 +192,43 @@ export function KnowledgeSheetPageRenderer({
       ) : (
         <BraceTaxonomyView page={page} ctx={ctx} />
       )}
-      {supplement.length > 0 && (
-        <section data-ks-supplement="">
-          <h3 className="text-xs">{t("knowledgeSheet.additionalItems", { defaultValue: "补充条目" })}</h3>
-          {supplement.map(node => (
-            <div key={node.id} data-node-id={node.id}>
-              <InlineMathFormula text={node.title} />
-              <FormulaFlow formulas={node.formulas ?? []} ctx={ctx} />
-              {node.slots && Object.values(node.slots).flat().map((text, index) =>
-                <InlineMathFormula key={index} text={text} />)}
+      {supplement.length > 0 && (() => {
+        const seenSlotTexts = new Set<string>();
+        return (
+          <section className="ks-supplement-section" data-ks-supplement="">
+            <h3 className="ks-supplement-heading">{t("knowledgeSheet.additionalItems", { defaultValue: "补充条目" })}</h3>
+            <div className="ks-supplement-list">
+              {supplement.map((node) => {
+                const rawTexts = node.slots ? Object.values(node.slots).flat() : [];
+                const uniqueTexts = rawTexts.filter((txt) => {
+                  const norm = txt.replace(/\s+/g, "").toLowerCase();
+                  if (!norm) return false;
+                  if (norm.length >= 24 && seenSlotTexts.has(norm)) return false;
+                  if (norm.length >= 24) seenSlotTexts.add(norm);
+                  return true;
+                });
+                return (
+                  <div key={node.id} className="ks-supplement-item" data-node-id={node.id}>
+                    <div className="ks-supplement-item-title">
+                      <InlineMathFormula text={node.title} />
+                    </div>
+                    {node.formulas?.length ? <FormulaFlow formulas={node.formulas} ctx={ctx} /> : null}
+                    {uniqueTexts.length > 0 ? (
+                      <div className="ks-supplement-item-body">
+                        {uniqueTexts.map((text, index) => (
+                          <div key={index} className="ks-supplement-item-line">
+                            <InlineMathFormula text={text} />
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </section>
-      )}
+          </section>
+        );
+      })()}
     </div>
   );
 }

@@ -416,9 +416,22 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
   const { rootNode, pillars, childrenMap } = useMemo(() => {
     const map = buildChildrenIndex(page.nodes);
     const root = page.nodes.find((n) => n.tier === "root") ?? null;
-    const rawPillars = root
+    const nodeIds = new Set(page.nodes.map((n) => n.id));
+    let rawPillars = root
       ? map.get(root.id) ?? []
       : page.nodes.filter((n) => n.tier === "pillar" || !n.parentId);
+    // Recover streamed pillars whose parentId points to a real root_id not yet synced onto the synthetic skeleton root
+    if (rawPillars.length === 0) {
+      const orphanPillars = page.nodes.filter(
+        (n) =>
+          n.id !== root?.id &&
+          (n.tier === "pillar" || (n.parentId != null && !nodeIds.has(n.parentId))),
+      );
+      if (orphanPillars.length > 0) {
+        const directPillars = orphanPillars.filter((n) => n.tier === "pillar");
+        rawPillars = directPillars.length > 0 ? directPillars : orphanPillars;
+      }
+    }
     const sortedPillars = sortNodes(rawPillars.filter((n) => n.id !== root?.id));
     return { rootNode: root, pillars: sortedPillars, childrenMap: map };
   }, [page.nodes]);
@@ -468,9 +481,40 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
     );
   }
 
+  if (pillars.length === 0) {
+    return (
+      <div className="ks-archetype-brace" data-testid="ks-archetype-brace-taxonomy">
+        <div
+          className="ks-brace-empty-state"
+          data-testid="ks-brace-empty-state"
+          data-node-id={rootNode?.id}
+        >
+          <div className="ks-brace-empty-title">{rootTitle}</div>
+          {page.coreThesis ? (
+            <p className="ks-brace-empty-thesis">{page.coreThesis}</p>
+          ) : null}
+          <p className="ks-brace-empty-hint">
+            {t("knowledgeSheet.branchPending", {
+              defaultValue: "正在梳理该知识分支…",
+            })}
+          </p>
+        </div>
+        {page.footerModule ? (
+          <FooterModuleBox footer={page.footerModule} minZoom="L3" withBrace />
+        ) : null}
+      </div>
+    );
+  }
+
+  const isCompactRoot = pillars.length === 1;
+
   return (
     <div className="ks-archetype-brace" data-testid="ks-archetype-brace-taxonomy">
-      <div className="ks-brace-node ks-depth-0" data-brace-group="" data-brace-level="1">
+      <div
+        className={`ks-brace-node ks-depth-0${isCompactRoot ? " is-compact-root" : ""}`}
+        data-brace-group=""
+        data-brace-level="1"
+      >
         <div className="ks-brace-label-col">
           <div className="ks-root-spine">
             <div className="ks-root-title-v" data-node-id={rootNode?.id}>{rootTitle}</div>

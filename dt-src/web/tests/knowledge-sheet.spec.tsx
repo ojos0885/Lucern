@@ -3018,4 +3018,200 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect(cssText).toMatch(/\.ks-src-chip\s*\{[^}]*white-space:\s*nowrap/);
     expect(cssText).toMatch(/\.ks-root-title-v\s*\{[^}]*white-space:\s*normal/);
   });
+
+  it("never shows stale resume button after verification_report + partial_deck_saved=false and offers clean rebuild with null deck_id", async () => {
+    const streamBodies: Array<Record<string, unknown>> = [];
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/stream")) {
+        const body = JSON.parse(String(init?.body || "{}"));
+        streamBodies.push(body);
+        if (streamBodies.length === 1) {
+          // Exact v1.2.7 failure sequence: skeleton(unsaved ID) -> budget_plan -> verification_report(empty=8) -> error(partial_deck_saved=false)
+          const sse = [
+            `event: skeleton\ndata: ${JSON.stringify({
+              deck_id: "ksd_unsaved_temp_01",
+              revision: 1,
+              pages: [GOLDEN_DECK.pages[0]],
+            })}\n\n`,
+            `event: budget_plan\ndata: ${JSON.stringify({
+              pages: [
+                {
+                  page_id: "pg_61",
+                  root_id: "ks_pg_61_r_realroot",
+                  title: "特征值与谱",
+                  primaryArchetype: "brace_taxonomy",
+                  page_span: [61, 62],
+                  branch_plan: [],
+                },
+              ],
+            })}\n\n`,
+            `event: verification_report\ndata: ${JSON.stringify({
+              empty_branches: 8,
+              pending_branches: 8,
+              katex_fixed_count: 0,
+              katex_failed_ids: [],
+              downgraded_anchors: 0,
+              sympy_verified_count: 0,
+            })}\n\n`,
+            `event: error\ndata: ${JSON.stringify({
+              code: "generation_timeout",
+              message: "生成超时：模型响应过慢或达到时间预算上限。",
+              recoverable: true,
+              partial_deck_saved: false,
+            })}\n\n`,
+          ].join("");
+          return new Response(sse, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+        }
+        return new Response(
+          `event: done\ndata: ${JSON.stringify({ deck_id: "ksd_recovered_02", ai_base_rev: 1, elapsed_ms: 50 })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        );
+      }
+      if (url.includes("/knowledge-sheets/ksd_recovered_02")) {
+        return new Response(
+          JSON.stringify({ deck: { ...GOLDEN_DECK, deckId: "ksd_recovered_02" }, status: "ready", snapshots: [] }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/knowledge-sheets")) {
+        return new Response(JSON.stringify({ items: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ outline: [], unit_count: 140 }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<KnowledgeSheetWorkbench materialId="rm_linalg_404_guard" />);
+    const genBtn = await screen.findByTestId("ks-generate-btn");
+    fireEvent.click(genBtn);
+
+    expect(await screen.findByText(/生成超时/)).toBeInTheDocument();
+    // Must NEVER display resume-partial button for an unsaved deck_id!
+    expect(screen.queryByTestId("ks-resume-partial-btn")).toBeNull();
+    // Instead displays a clean "重新生成" recovery button in the error banner
+    const errorRebuildBtn = screen.getByTestId("ks-error-rebuild-btn");
+    expect(errorRebuildBtn).toHaveTextContent("重新生成");
+
+    fireEvent.click(errorRebuildBtn);
+    await waitFor(() => expect(streamBodies).toHaveLength(2));
+    expect(streamBodies[1]).toMatchObject({
+      force_rebuild: true,
+      rebuild_deck_id: null,
+    });
+    expect(streamBodies[1].resume_partial).toBeUndefined();
+  });
+
+  it("disables/degrades cloze self-test gracefully when 0 clozeable targets exist and never blanks the canvas", () => {
+    const plainFallbackDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_no_cloze_01",
+      title: "纯文本无公式挂图",
+      subjectId: "general",
+      language: "zh",
+      sources: [{ materialId: "rm_plain", role: "textbook", title: "讲义", unitCount: 2 }],
+      pages: [
+        {
+          pageId: "pg_plain",
+          pageOrder: 0,
+          title: "纯要点页",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [1, 2],
+          nodes: [
+            { id: "n_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "纯要点页" },
+            { id: "n_p1", parentId: "n_r", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "核心概念组" },
+            {
+              id: "n_c1",
+              parentId: "n_p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "特征多项式说明",
+              slots: { features: ["该节点仅含普通文字说明，不含可挖空公式或红线。"] },
+            },
+          ],
+          edges: [
+            { id: "e1", source: "n_r", target: "n_p1", kind: "brace_child" },
+            { id: "e2", source: "n_p1", target: "n_c1", kind: "brace_child" },
+          ],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_plain" initialDeck={plainFallbackDeck} />,
+    );
+
+    const select = screen.getByTestId("ks-cloze-select") as HTMLSelectElement;
+    const allOption = select.querySelector('option[value="all"]') as HTMLOptionElement;
+    const formulaOption = select.querySelector('option[value="formulas"]') as HTMLOptionElement;
+    const redlineOption = select.querySelector('option[value="redlines"]') as HTMLOptionElement;
+    expect(allOption.disabled).toBe(true);
+    expect(formulaOption.disabled).toBe(true);
+    expect(redlineOption.disabled).toBe(true);
+
+    // Even if programmatically triggered, refuses broken "0 / 0" state, displays notice, and keeps content visible
+    fireEvent.change(select, { target: { value: "all" } });
+    expect(select.value).toBe("none");
+    expect(screen.queryByTestId("ks-cloze-status")).toBeNull();
+    expect(container.textContent).toContain("当前页暂无可挖空条目");
+    expect(container.textContent).toContain("该节点仅含普通文字说明，不含可挖空公式或红线。");
+
+    // Single-pillar sheet uses compact horizontal root layout instead of tall vertical spine
+    expect(container.querySelector(".ks-depth-0.is-compact-root")).not.toBeNull();
+  });
+
+  it("renders clean empty brace state, deduplicates repeated supplement slots, and keeps toolbar wrapping without horizontal clip", () => {
+    const emptyBraceDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_empty_brace_01",
+      title: "空分支挂图",
+      subjectId: "u_linalg",
+      language: "zh",
+      sources: [{ materialId: "rm_empty", role: "textbook", title: "线代", unitCount: 2 }],
+      pages: [
+        {
+          pageId: "pg_empty",
+          pageOrder: 0,
+          title: "特征值与谱：多项式、迹行列式与重数关系",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 61],
+          nodes: [
+            { id: "root_only", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征值与谱：多项式、迹行列式与重数关系" },
+          ],
+          edges: [],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetPageRenderer
+        deck={emptyBraceDeck}
+        page={emptyBraceDeck.pages[0]}
+        pageIndex={0}
+        totalPages={1}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={vi.fn()}
+        materialId="rm_empty"
+      />,
+    );
+
+    // Empty brace renders clean horizontal empty state instead of vertical spine colliding with bottom
+    expect(screen.getByTestId("ks-brace-empty-state")).toBeInTheDocument();
+    expect(container.querySelector(".ks-root-title-v")).toBeNull();
+
+    // CSS guard for 1440x900 modal: toolbar wraps gracefully with overflow-x: visible (no right-edge clipping of "全屏工作台")
+    const cssText = fs.readFileSync(
+      path.resolve(process.cwd(), "features/knowledge-sheet/knowledge-sheet.css"),
+      "utf8",
+    );
+    expect(cssText).toMatch(/\.ks-toolbar\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(cssText).toMatch(/\.ks-toolbar\s*\{[^}]*overflow-x:\s*visible/);
+    expect(cssText).toMatch(/\.ks-depth-0\.is-compact-root\s+\.ks-root-title-v/);
+  });
 });

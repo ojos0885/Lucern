@@ -7917,6 +7917,7 @@
   "knowledgeSheet.chronoLaneTag": "Chrono-Causal Lanes",
   "knowledgeSheet.closeLabel": "Close",
   "knowledgeSheet.clozeAll": "Cloze: All",
+  "knowledgeSheet.clozeEmptyNotice": "No clozeable formulas or redlines on this page; keeping full text visible.",
   "knowledgeSheet.clozeFormulas": "Cloze: Formulas",
   "knowledgeSheet.clozeHintCell": "Click to recall {{label}}",
   "knowledgeSheet.clozeHintCondition": "Click to recall condition",

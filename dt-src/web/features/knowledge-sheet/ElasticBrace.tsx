@@ -99,6 +99,11 @@ export function measureAndDrawAllBraces(
     const visibleChildren = Array.from(childrenBox.children).filter(
       (child) => isVisibleInLayout(child),
     );
+    if (visibleChildren.length === 0) {
+      slot.textContent = "";
+      slot.dataset.braceHeight = "0";
+      continue;
+    }
 
     let anchorY = h / 2;
     if (labelCol) {

@@ -83,6 +83,7 @@ import type {
   SourceRole,
   StageSheetCardItem,
   StageSheetCardsResponse,
+  UserOverridesLayer,
   ZoomLevel,
 } from "./types";
 
@@ -131,11 +132,111 @@ function isVisibleUnderZoom(
   return true;
 }
 
+function countAvailableClozeTargets(
+  page: KnowledgeSheetPage | null,
+  zoomLevel: ZoomLevel,
+  cramActive: boolean,
+  expandedMasteredIds: ReadonlySet<string>,
+  userOverrides?: UserOverridesLayer,
+): { formulas: number; redlines: number; all: number } {
+  if (!page) return { formulas: 0, redlines: 0, all: 0 };
+  const activeRank = ZOOM_RANK[zoomLevel];
+  const hiddenMap = userOverrides?.nodes;
+  let formulas = 0;
+  let redlines = 0;
+
+  const isNodeVisible = (node: SheetNode): boolean => {
+    if (hiddenMap?.[node.id]?.hidden) return false;
+    if (ZOOM_RANK[node.zoomLevel] > activeRank) return false;
+    if (
+      cramActive &&
+      node.fsrsMetrics?.heatTier === "mastered" &&
+      !expandedMasteredIds.has(node.id)
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  if (page.primaryArchetype === "contrast_matrix") {
+    const nodeById = new Map(page.nodes.map((n) => [n.id, n]));
+    for (const grp of page.contrastMatrix?.groups ?? []) {
+      for (const row of grp.rows) {
+        if (row.nodeId && hiddenMap?.[row.nodeId]?.hidden) continue;
+        const rowZoom = row.zoomLevel ?? "L1";
+        if (ZOOM_RANK[rowZoom] > activeRank) continue;
+        const linked = row.nodeId ? nodeById.get(row.nodeId) : undefined;
+        const heat = linked?.fsrsMetrics?.heatTier ?? row.heatTier;
+        const cramKey = row.nodeId || row.rowId;
+        if (cramActive && heat === "mastered" && !expandedMasteredIds.has(cramKey)) continue;
+        for (const col of grp.columns) {
+          if (col.isClozeTarget === false) continue;
+          const val = row.cells[col.key];
+          if (!val || !val.trim()) continue;
+          if (col.isRedlineColumn) redlines += 1;
+          else formulas += 1;
+        }
+      }
+    }
+  }
+
+  for (const node of page.nodes) {
+    if (node.tier === "root" || !isNodeVisible(node)) continue;
+    for (const f of node.formulas ?? []) {
+      if (f.clozeable !== false) formulas += 1;
+    }
+    if (
+      page.primaryArchetype === "axiom_derivation" &&
+      (node.axisPosition === "center" || node.id === page.layoutConfig?.centerAxiomNodeId) &&
+      !(node.formulas?.length)
+    ) {
+      formulas += 1;
+    }
+    if (node.redline?.text && node.redline.clozeable !== false) {
+      const redlineMinZoom = node.tier === "law" || node.tier === "corollary" ? node.zoomLevel : "L2";
+      if (ZOOM_RANK[redlineMinZoom] <= activeRank) {
+        redlines += 1;
+      }
+    }
+    if (
+      node.conditionBadge &&
+      node.conditionBadge.clozeable !== false &&
+      ((node.conditionBadge.lines?.length ?? 0) > 0 || Boolean(node.conditionBadge.latex))
+    ) {
+      redlines += 1;
+    }
+  }
+
+  for (const edge of page.edges ?? []) {
+    if (edge.clozeable === false) continue;
+    if (edge.conditionLabel || edge.conditionLatex) {
+      redlines += 1;
+    }
+  }
+
+  return { formulas, redlines, all: formulas + redlines };
+}
+
 function mergeBranchNodes(
   existing: SheetNode[],
   incoming: SheetNode[],
 ): SheetNode[] {
   const byId = new Map(existing.map((n) => [n.id, n]));
+  // If the page currently only holds a synthetic `skel_*` root while incoming streamed
+  // pillars reference the backend's real deterministic root_id, re-key the synthetic root
+  // so streamed branches attach cleanly inside the brace tree instead of falling into supplement.
+  const incomingPillarParent = incoming.find(
+    (n) => n.tier === "pillar" && typeof n.parentId === "string" && n.parentId.length > 0,
+  )?.parentId;
+  if (incomingPillarParent && !byId.has(incomingPillarParent)) {
+    const syntheticRoot = Array.from(byId.values()).find(
+      (n) => n.tier === "root" && n.id.startsWith("skel_"),
+    );
+    if (syntheticRoot) {
+      byId.delete(syntheticRoot.id);
+      byId.set(incomingPillarParent, { ...syntheticRoot, id: incomingPillarParent });
+    }
+  }
   for (const node of incoming) {
     byId.set(node.id, node);
   }
@@ -469,6 +570,7 @@ export default function KnowledgeSheetWorkbench({
 
   // Scope selector & partial-deck resume states
   const [deckStatus, setDeckStatus] = useState<"ready" | "partial">("ready");
+  const [persistedDeckId, setPersistedDeckId] = useState<string>(() => initialDeck?.deckId ?? "");
   const [pendingBranches, setPendingBranches] = useState<number>(0);
   const [fetchedOutline, setFetchedOutline] = useState<OutlineRow[]>([]);
   const [fetchedUnitCount, setFetchedUnitCount] = useState<number>(0);
@@ -601,11 +703,13 @@ export default function KnowledgeSheetWorkbench({
       syncFromServer(initialDeck, undefined, { preserveHistory: false });
       setHeatmapSummary(countDeckHeatmap(initialDeck));
       setDeckStatus("ready");
+      setPersistedDeckId(initialDeck.deckId);
       setPendingBranches(0);
       setLoading(false);
       return;
     }
     if (!materialId) {
+      setPersistedDeckId("");
       setLoading(false);
       return;
     }
@@ -615,6 +719,7 @@ export default function KnowledgeSheetWorkbench({
     setLoading(true);
     setError("");
     setDeckStatus("ready");
+    setPersistedDeckId("");
     setPendingBranches(0);
 
     async function loadExisting() {
@@ -632,6 +737,7 @@ export default function KnowledgeSheetWorkbench({
         if (!targetDeckId) {
           syncFromServer(null, []);
           setDeckStatus("ready");
+          setPersistedDeckId("");
           setPendingBranches(0);
           setLoading(false);
           return;
@@ -645,6 +751,7 @@ export default function KnowledgeSheetWorkbench({
         syncFromServer(res.deck, res.snapshots ?? []);
         setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
         setDeckStatus(res.status === "partial" ? "partial" : "ready");
+        setPersistedDeckId(res.deck.deckId);
         setPendingBranches(0);
         setActivePageIndex(0);
         onDeckLoaded?.(res.deck);
@@ -766,6 +873,7 @@ export default function KnowledgeSheetWorkbench({
       if (!res.deck || res.deck.deckId !== id) throw new Error("Invalid draft");
       syncFromServer(res.deck, res.snapshots ?? []);
       setRetryDeckId("");
+      setPersistedDeckId(res.deck.deckId);
       setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
       const isPartial = res.status === "partial";
       setDeckStatus(isPartial ? "partial" : "ready");
@@ -921,8 +1029,8 @@ export default function KnowledgeSheetWorkbench({
         typeof optionsOrForceRebuild === "object" &&
         "rebuildDeckId" in optionsOrForceRebuild
           ? optionsOrForceRebuild.rebuildDeckId ?? null
-          : (forceRebuild || resumePartial) && (deck?.deckId || retryDeckId)
-            ? (deck?.deckId || retryDeckId)
+          : (forceRebuild || resumePartial) && (persistedDeckId || retryDeckId)
+            ? (persistedDeckId || retryDeckId)
             : null;
 
       streamAbortRef.current?.abort();
@@ -1061,7 +1169,7 @@ export default function KnowledgeSheetWorkbench({
                     pageSpan: bp.page_span,
                     nodes: [
                       {
-                        id: `skel_${bp.page_id}`,
+                        id: bp.root_id || `skel_${bp.page_id}`,
                         parentId: null,
                         orderIndex: 0,
                         tier: "root",
@@ -1124,6 +1232,8 @@ export default function KnowledgeSheetWorkbench({
             },
             onVerificationReport: report => {
               if (!active()) return;
+              // Record pending count for informational display only; never mark deckStatus="partial"
+              // until the backend confirms persistence via onError(partial_deck_saved=true) or GET.
               const pendingCount =
                 typeof report.pending_branches === "number"
                   ? report.pending_branches
@@ -1132,7 +1242,6 @@ export default function KnowledgeSheetWorkbench({
                     : 0;
               if (pendingCount > 0) {
                 setPendingBranches(pendingCount);
-                setDeckStatus("partial");
               }
               setStreamStageLabel(
                 t("knowledgeSheet.streamingVerifying", {
@@ -1148,7 +1257,9 @@ export default function KnowledgeSheetWorkbench({
             },
             onDone: async doneEvt => {
               if (!active()) return;
-              await loadFinalDraft(doneEvt.deck_id || latestDeckId, task, ctrl);
+              const finalId = doneEvt.deck_id || latestDeckId;
+              if (finalId) setPersistedDeckId(finalId);
+              await loadFinalDraft(finalId, task, ctrl);
             },
             onError: errEvt => {
               if (!active()) return;
@@ -1159,19 +1270,21 @@ export default function KnowledgeSheetWorkbench({
                   }),
               );
               const savedId = errEvt.deck_id || latestDeckId;
-              if (
-                errEvt.code === "partial_generation" ||
-                errEvt.code === "partial_saved" ||
-                errEvt.partial_deck_saved
-              ) {
+              const isSavedPartial = Boolean(errEvt.partial_deck_saved && savedId);
+              if (isSavedPartial) {
+                setPersistedDeckId(savedId);
                 setDeckStatus("partial");
                 if (typeof errEvt.pending_branches === "number" && errEvt.pending_branches > 0) {
                   setPendingBranches(errEvt.pending_branches);
                 }
-              }
-              if (errEvt.partial_deck_saved && savedId) {
                 setRetryDeckId(savedId);
                 void loadFinalDraft(savedId, task, ctrl);
+              } else {
+                // Unsaved failure (partial_deck_saved === false): never expose a stale resume button
+                // carrying an unpersisted deck_id that would 404 on click.
+                setDeckStatus("ready");
+                setPendingBranches(0);
+                setRetryDeckId("");
               }
             },
           },
@@ -1195,6 +1308,7 @@ export default function KnowledgeSheetWorkbench({
       streaming,
       deck?.deckId,
       deck?.pages?.length,
+      persistedDeckId,
       retryDeckId,
       lang,
       examDate,
@@ -1354,6 +1468,7 @@ export default function KnowledgeSheetWorkbench({
         workspaceId: activeWorkspaceId(),
       });
       syncFromServer(res.deck, res.snapshots ?? []);
+      setPersistedDeckId(res.deck.deckId);
       setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
       const isPartial = res.status === "partial";
       setDeckStatus(isPartial ? "partial" : "ready");
@@ -1499,7 +1614,28 @@ export default function KnowledgeSheetWorkbench({
     }
   };
 
-  const resumeTargetDeckId = deck?.deckId || retryDeckId;
+  const availableCloze = useMemo(
+    () =>
+      countAvailableClozeTargets(
+        activePage,
+        zoomLevel,
+        cramActive,
+        expandedMasteredIds,
+        deck?.userOverrides,
+      ),
+    [activePage, zoomLevel, cramActive, expandedMasteredIds, deck?.userOverrides],
+  );
+  const availableForCurrentClozeMode =
+    clozeMode === "formulas"
+      ? availableCloze.formulas
+      : clozeMode === "redlines"
+        ? availableCloze.redlines
+        : clozeMode === "all"
+          ? availableCloze.all
+          : 0;
+  const effectiveClozeTotal = Math.max(clozeCounts.total, availableForCurrentClozeMode);
+
+  const resumeTargetDeckId = deckStatus === "partial" ? (persistedDeckId || retryDeckId) : "";
   const canResumePartial = Boolean(
     materialId && deckStatus === "partial" && resumeTargetDeckId,
   );
@@ -1591,22 +1727,48 @@ export default function KnowledgeSheetWorkbench({
             aria-label={t("knowledgeSheet.clozeSelectAria", {
               defaultValue: "一键挖空自测模式",
             })}
+            title={
+              deck && availableCloze.all === 0
+                ? t("knowledgeSheet.clozeEmptyNotice", {
+                    defaultValue: "当前页暂无可挖空条目（公式或前提红线），已保留完整原文展示。",
+                  })
+                : undefined
+            }
             value={clozeMode}
             onChange={(e) => {
-              setClozeMode(e.target.value as ClozeMode);
+              const nextMode = e.target.value as ClozeMode;
+              if (nextMode !== "none") {
+                const countForNext =
+                  nextMode === "formulas"
+                    ? availableCloze.formulas
+                    : nextMode === "redlines"
+                      ? availableCloze.redlines
+                      : availableCloze.all;
+                if (countForNext === 0) {
+                  setClozeMode("none");
+                  setRevealedClozeIds(new Set());
+                  setStatusNotice(
+                    t("knowledgeSheet.clozeEmptyNotice", {
+                      defaultValue: "当前页暂无可挖空条目（公式或前提红线），已保留完整原文展示。",
+                    }),
+                  );
+                  return;
+                }
+              }
+              setClozeMode(nextMode);
               setRevealedClozeIds(new Set());
             }}
           >
             <option value="none">
               {t("knowledgeSheet.clozeNone", { defaultValue: "挖空自测：关闭" })}
             </option>
-            <option value="formulas">
+            <option value="formulas" disabled={Boolean(deck && availableCloze.formulas === 0)}>
               {t("knowledgeSheet.clozeFormulas", { defaultValue: "挖空：遮核心公式" })}
             </option>
-            <option value="redlines">
+            <option value="redlines" disabled={Boolean(deck && availableCloze.redlines === 0)}>
               {t("knowledgeSheet.clozeRedlines", { defaultValue: "挖空：遮前提/判据" })}
             </option>
-            <option value="all">
+            <option value="all" disabled={Boolean(deck && availableCloze.all === 0)}>
               {t("knowledgeSheet.clozeAll", { defaultValue: "挖空：全自测模式" })}
             </option>
           </select>
@@ -1745,7 +1907,7 @@ export default function KnowledgeSheetWorkbench({
                 void handleGenerateStream({
                   forceRebuild: Boolean(deck),
                   rebuildDeckId:
-                    deck && !scopeTouchedRef.current ? deck.deckId : null,
+                    persistedDeckId && !scopeTouchedRef.current ? persistedDeckId : null,
                 })
               }
             >
@@ -1908,7 +2070,7 @@ export default function KnowledgeSheetWorkbench({
               setScopeOpen(false);
               void handleGenerateStream({
                 forceRebuild: true,
-                rebuildDeckId: scopeTouchedRef.current ? null : deck?.deckId ?? null,
+                rebuildDeckId: scopeTouchedRef.current ? null : persistedDeckId || null,
               });
             }}
           />
@@ -2168,13 +2330,21 @@ export default function KnowledgeSheetWorkbench({
               </span>
             ) : null}
             {clozeMode !== "none" ? (
-              <span className="ks-status-badge" data-testid="ks-cloze-status">
-                {t("knowledgeSheet.clozeStatusText", {
-                  revealed: clozeCounts.revealed,
-                  total: clozeCounts.total,
-                  defaultValue: `挖空自测进行中：已揭晓 ${clozeCounts.revealed} / ${clozeCounts.total}`,
-                })}
-              </span>
+              effectiveClozeTotal > 0 ? (
+                <span className="ks-status-badge" data-testid="ks-cloze-status">
+                  {t("knowledgeSheet.clozeStatusText", {
+                    revealed: clozeCounts.revealed,
+                    total: clozeCounts.total,
+                    defaultValue: `挖空自测进行中：已揭晓 ${clozeCounts.revealed} / ${clozeCounts.total}`,
+                  })}
+                </span>
+              ) : (
+                <span className="ks-status-badge" data-testid="ks-cloze-empty-notice">
+                  {t("knowledgeSheet.clozeEmptyNotice", {
+                    defaultValue: "当前页暂无可挖空条目（公式或前提红线），已保留完整原文展示。",
+                  })}
+                </span>
+              )
             ) : null}
             {canResumePartial && !error ? (
               <span className="ks-status-badge" data-testid="ks-partial-status-badge">
@@ -2220,7 +2390,7 @@ export default function KnowledgeSheetWorkbench({
                   </span>
                 </button>
               ) : null}
-              {clozeMode !== "none" ? (
+              {clozeMode !== "none" && effectiveClozeTotal > 0 ? (
                 <>
                   <button
                     type="button"
@@ -2257,7 +2427,7 @@ export default function KnowledgeSheetWorkbench({
             <AlertTriangle size={15} aria-hidden="true" />
             <span>{error}</span>
           </div>
-          {canResumePartial || retryDeckId ? (
+          {canResumePartial || retryDeckId || materialId ? (
             <div className="ks-error-banner-actions">
               {canResumePartial ? (
                 <button
@@ -2295,6 +2465,25 @@ export default function KnowledgeSheetWorkbench({
                   onClick={() => void retryFinalDraft()}
                 >
                   {t("knowledgeSheet.retryDraft", { defaultValue: "重新取稿" })}
+                </button>
+              ) : null}
+              {!canResumePartial && !retryDeckId && materialId ? (
+                <button
+                  type="button"
+                  className="ks-pill-btn is-print"
+                  disabled={streaming}
+                  data-testid="ks-error-rebuild-btn"
+                  onClick={() =>
+                    void handleGenerateStream({
+                      forceRebuild: true,
+                      rebuildDeckId: persistedDeckId || null,
+                    })
+                  }
+                >
+                  <RefreshCw size={12} aria-hidden="true" />
+                  <span>
+                    {t("knowledgeSheet.rebuildBtn", { defaultValue: "重新生成" })}
+                  </span>
                 </button>
               ) : null}
             </div>

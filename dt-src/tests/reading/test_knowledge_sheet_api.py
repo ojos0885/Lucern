@@ -1616,4 +1616,78 @@ def test_legacy_partial_resume_without_sidecar_is_not_hijacked_by_current_locato
     assert "第四章 向量组的线性相关性" in joined_prompts
 
 
+def test_resume_partial_and_rebuild_never_404_on_unsaved_deck_id_and_budget_plan_exposes_root_id(
+    reading_env, monkeypatch
+) -> None:
+    """Unsaved/missing rebuild_deck_id in resume_partial/force_rebuild must never 404, and budget_plan exposes root_id."""
+    client: TestClient = reading_env["client"]
+    mid: str = reading_env["material_id"]
+
+    async def ok_arch(prompt: str, **kwargs) -> str:
+        return json.dumps(
+            {
+                "atlasSplit": False,
+                "pages": [
+                    {
+                        "pageId": "pg_ok",
+                        "title": "力学精要",
+                        "primaryArchetype": "brace_taxonomy",
+                        "pageSpan": [1, 3],
+                        "branches": [
+                            {"branchId": "b1", "title": "直线运动", "pageSpan": [1, 2], "subConcepts": ["匀速直线运动"]}
+                        ],
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        )
+
+    async def ok_stream(prompt: str, **kwargs):
+        yield json.dumps(
+            {
+                "nodes": [
+                    {
+                        "id": "n1",
+                        "tier": "concept",
+                        "title": "匀速直线运动",
+                        "sourceAnchors": [
+                            {"materialId": mid, "locator": 1, "quote": "匀速直线运动", "groundingType": "verbatim_source"}
+                        ],
+                    }
+                ],
+                "edges": [],
+            },
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", ok_arch)
+    monkeypatch.setattr("deeptutor.services.llm.stream", ok_stream)
+
+    # 1) Calling resume_partial with a nonexistent (unsaved) deck_id must fall back cleanly with HTTP 200 (never 404!)
+    resp_resume = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"resume_partial": True, "rebuild_deck_id": "ksd_unsaved_404_id", "enable_figures": False},
+    )
+    assert resp_resume.status_code == 200, resp_resume.text
+    events = _parse_sse_lines(resp_resume.text)
+    assert any(name == "done" for name, _ in events)
+
+    # budget_plan page root_id must match streamed branch_delta pillar parentId so branches render live in brace tree
+    bp = next(payload for name, payload in events if name == "budget_plan")
+    root_id = bp["pages"][0].get("root_id")
+    assert isinstance(root_id, str) and root_id.startswith("ks_")
+    delta = next(payload for name, payload in events if name == "branch_delta" and payload.get("status") == "complete")
+    pillar = next(n for n in delta["nodes"] if n["tier"] == "pillar")
+    assert pillar["parentId"] == root_id
+
+    # 2) Calling force_rebuild with a nonexistent deck_id also recovers cleanly with HTTP 200
+    resp_rebuild = client.post(
+        f"/api/reading/materials/{mid}/knowledge-sheets/stream",
+        json={"force_rebuild": True, "rebuild_deck_id": "ksd_deleted_id_002", "enable_figures": False},
+    )
+    assert resp_rebuild.status_code == 200, resp_rebuild.text
+    assert any(name == "done" for name, _ in _parse_sse_lines(resp_rebuild.text))
+
+
+
 

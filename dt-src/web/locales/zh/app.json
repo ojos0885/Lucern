@@ -7917,6 +7917,7 @@
   "knowledgeSheet.chronoLaneTag": "时空因果泳道",
   "knowledgeSheet.closeLabel": "关闭",
   "knowledgeSheet.clozeAll": "挖空：全自测模式",
+  "knowledgeSheet.clozeEmptyNotice": "当前页暂无可挖空条目（公式或前提红线），已保留完整原文展示。",
   "knowledgeSheet.clozeFormulas": "挖空：遮核心公式",
   "knowledgeSheet.clozeHintCell": "点击回忆{{label}}",
   "knowledgeSheet.clozeHintCondition": "点击回忆判据",
