@@ -905,7 +905,9 @@ async def test_p0_5_compound_request_skips_feynman_and_skip_direct_anchors_prior
     )
     assert d_simple.stage == "feynman_invite"
 
-    # 2. feynman_invite warm-up fast-path: strips heavy tools, KB seed, inline visuals, & _locate
+    # 2. feynman_invite warm-up fast-path: keeps canonical tool list for KV prompt-cache
+    # parity across Turn 1 -> Turn 2 (loop_host forces tool_choice="none") while still
+    # skipping KB seed, inline visuals, and full-book _locate.
     pipeline = AgenticChatPipeline(language="zh")
     fi_ctx = UnifiedContext(
         session_id="fi_fast",
@@ -918,7 +920,18 @@ async def test_p0_5_compound_request_skips_feynman_and_skip_direct_anchors_prior
             "reading_viewport": {"locator": 55},
         },
     )
-    assert pipeline._compose_enabled_tools(fi_ctx) == []
+    direct_ctx = UnifiedContext(
+        session_id="fi_fast",
+        user_message="请直接讲解：为什么拉格朗日中值定理一定存在切线平行于割线？",
+        knowledge_bases=["calc_book"],
+        enabled_tools=["rag", "read_material", "search_material", "show_inline_visual"],
+        metadata={
+            "pedagogy_stage": "direct",
+            "reading_material_id": "mat_calc_01",
+            "reading_viewport": {"locator": 55},
+        },
+    )
+    assert pipeline._compose_enabled_tools(fi_ctx) == pipeline._compose_enabled_tools(direct_ctx)
     seed_out = await pipeline._retrieve_kb_seed_block(fi_ctx, StreamBus())
     assert seed_out == ""
     assert fi_ctx.extension("kb_lookup").get("skipped_reason") == "feynman_invite_fastpath"
@@ -1023,6 +1036,9 @@ async def test_p0_5_compound_request_skips_feynman_and_skip_direct_anchors_prior
 
     assert len(captured_contexts) == 1
     assert captured_contexts[0].metadata["pedagogy_stage"] == "feynman_invite"
+    snapshot1 = str(captured_contexts[0].metadata.get("turn_pedagogy_snapshot") or "")
+    assert "lucern-card" in snapshot1
+    assert "不要替学习者列举现成选项或帮他猜测答案" in snapshot1
 
     # Turn 2: user clicks '直接讲' sending bare '请直接讲解。' with feynman_action=skip_direct
     _sess2, turn2 = await runtime.start_turn(
@@ -1048,6 +1064,8 @@ async def test_p0_5_compound_request_skips_feynman_and_skip_direct_anchors_prior
     snapshot2 = str(ctx2.metadata.get("turn_pedagogy_snapshot") or "")
     assert "直接讲解主题锚定" in snapshot2
     assert "拉格朗日中值定理" in snapshot2
+    assert "严禁假定学习者猜测" in snapshot2
+    assert "绝不是学习者的观点" in snapshot2
 
     # Downstream RAG seed & ReadingCapability.pre_loop both search origin_q instead of '请直接讲解。'
     assert _resolve_followup_seed_query("请直接讲解。", ctx2) == origin_q
@@ -1150,3 +1168,116 @@ def test_p0_5_compound_variants_microcard_anchoring_and_feynman_image_notice(
     prefix = ReadingCapability().pre_loop_seed(ctx_feynman_vp)
     assert "locator 55" in prefix
     assert "attached to this message" not in prefix
+
+
+def test_feynman_turn1_to_turn2_kv_cache_prefix_parity_and_tool_choice_none() -> None:
+    """Turn 1 feynman_invite -> Turn 2 direct skip keeps exact KV prefix (tools + system + snapshots)
+    while AgentLoopHost forces tool_choice='none' on Turn 1.
+    """
+    import asyncio
+    from types import SimpleNamespace
+    from deeptutor.agents.loop.loop_host import AgentLoopHost
+    from deeptutor.core.context import TurnRuntimeContext
+    from deeptutor.services.llm.request_cache import compare_requests, fingerprint_request
+
+    pipeline = AgenticChatPipeline(language="zh")
+    pipeline.binding = "openai"
+    pipeline.model = "deepseek-ai/DeepSeek-V4.1-Flash"
+
+    t1_ctx = UnifiedContext(
+        session_id="kv_parity_s1",
+        user_message="怎么理解大数定律",
+        knowledge_bases=["prob_textbook"],
+        enabled_tools=[],
+        metadata={
+            "pedagogy_stage": "feynman_invite",
+            "reading_material_id": "mat_prob_01",
+            "reading_viewport": {"locator": 129},
+        },
+    )
+    t1_tools = pipeline._compose_enabled_tools(t1_ctx)
+    t1_msgs = pipeline._build_loop_messages(context=t1_ctx, enabled_tools=t1_tools)
+    t1_schemas = pipeline._build_llm_tool_schemas(t1_tools, t1_ctx)
+
+    # Turn 2: learner clicks "直接讲" without ever providing a guess
+    t2_history = list(t1_msgs[1:]) + [
+        {
+            "role": "assistant",
+            "content": "大数定律讲的是重复试验下频率与平均值的稳定趋势。你觉得它背后依赖的核心条件是什么？",
+        }
+    ]
+    t2_ctx = UnifiedContext(
+        session_id="kv_parity_s1",
+        user_message="请直接讲解：怎么理解大数定律",
+        knowledge_bases=["prob_textbook"],
+        enabled_tools=[],
+        metadata={
+            "pedagogy_stage": "direct",
+            "feynman_skipped": True,
+            "feynman_origin_question": "怎么理解大数定律",
+            "reading_material_id": "mat_prob_01",
+            "reading_viewport": {"locator": 129},
+        },
+        runtime=TurnRuntimeContext(model_history=t2_history),
+    )
+    t2_tools = pipeline._compose_enabled_tools(t2_ctx)
+    t2_msgs = pipeline._build_loop_messages(context=t2_ctx, enabled_tools=t2_tools)
+    t2_schemas = pipeline._build_llm_tool_schemas(t2_tools, t2_ctx)
+
+    assert t1_tools == t2_tools and len(t1_tools) > 0
+    assert t1_msgs[0] == t2_msgs[0]
+    route = f"{pipeline.binding}:{pipeline.model}"
+    fp1 = fingerprint_request(t1_msgs, t1_schemas, route)
+    fp2 = fingerprint_request(t2_msgs, t2_schemas, route)
+    assert fp1["tools"] == fp2["tools"]
+    assert fp1["tool_schema_hashes"] == fp2["tool_schema_hashes"]
+    report = compare_requests(fp1, fp2)
+    assert report["first_change"] == "append", report
+    assert report["shared_prefix_messages"] == len(t1_msgs)
+
+    # AgentLoopHost.call_model forces tool_choice="none" on feynman_invite turns, leaves direct turns None
+    captured_choices: list[object] = []
+
+    async def fake_call_llm(**kwargs):
+        captured_choices.append(kwargs.get("tool_choice"))
+        return SimpleNamespace(
+            requested_max_tokens=1024,
+            finish_reason="stop",
+            content="ok",
+            text="ok",
+            visible_text="ok",
+            reasoning_text="",
+            reasoning_tokens=0,
+            output_tokens=10,
+            tool_arguments_complete=True,
+            tool_calls=[],
+        )
+
+    async def _noop_inbox() -> None:
+        return None
+
+    for ctx in (t1_ctx, t2_ctx):
+        fake_loop = SimpleNamespace(
+            tool_schemas=t1_schemas,
+            _answer_review=False,
+            _call_llm=fake_call_llm,
+            _clean=lambda s: s,
+        )
+        host = AgentLoopHost.__new__(AgentLoopHost)
+        host.pipeline = pipeline
+        host.loop = fake_loop
+        host.context = ctx
+        host.messages = list(t1_msgs)
+        host.recovery_schemas = None
+        host.recovery_tools = None
+        host.round_max_tokens = 1024
+        host.next_round_max_tokens = None
+        host.next_round_reasoning_effort = None
+        host._r1_pending_local_slot = False
+        host.state = SimpleNamespace(reasoning_budget_recoveries=0)
+        host.result = None
+        host.read_inbox = _noop_inbox
+        asyncio.run(host.call_round(settling=False, first=True))
+
+    assert captured_choices == ["none", None]
+

@@ -184,7 +184,11 @@ def estimate_node_self_height(node: Mapping[str, Any]) -> float:
     h_redline = 26.0 if node.get("redline") else 0.0
     h_example = 78.0 if node.get("microExample") else 0.0
 
-    h_text = h_title + h_cond + h_forms + h_slots + h_redline + h_example
+    # Brace/card layouts place title+conditionBadge on the left column and
+    # formulas+slots+redline+microExample on the right column side-by-side.
+    h_left = h_title + h_cond
+    h_right = h_forms + h_slots + h_redline + h_example
+    h_text = (max(h_left, h_right) + 8.0) if h_right > 0.0 else h_left
 
     if node.get("figureCrop"):
         h_fig = 120.0
@@ -1455,6 +1459,7 @@ def _repack_brace_pages(
     brace_pages: Sequence[Mapping[str, Any]],
     *,
     target_max_pages: int,
+    id_prefix: str = "pg_atlas_c",
 ) -> list[dict[str, Any]]:
     """Repack contiguous brace_taxonomy pages at pillar granularity to fit <= target_max_pages with zoom >= 0.65."""
     if len(brace_pages) <= target_max_pages or not brace_pages:
@@ -1549,13 +1554,14 @@ def _repack_brace_pages(
         return [copy.deepcopy(dict(p)) for p in brace_pages]
 
     repacked: list[dict[str, Any]] = []
+    safe_prefix = re.sub(r"[^A-Za-z0-9_-]", "_", id_prefix)[:32] or "pg_atlas_c"
     for s_idx, (s, e) in enumerate(slices):
         group = pillar_units[s:e]
         src_p = group[0]["source_page"]
-        new_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"pg_atlas_c{s_idx + 1}")[:48]
+        new_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{safe_prefix}{s_idx + 1}")[:48]
         p_titles = [u["title"] for u in group if u["title"]]
         new_title = (" · ".join(p_titles) or str(src_p.get("title") or f"专题 {s_idx + 1}"))[:120]
-        root_id = f"ks_rk_{s_idx + 1}_r_0000"[:64]
+        root_id = f"ks_rk_{safe_prefix}_{s_idx + 1}_r"[:64]
 
         new_nodes: list[dict[str, Any]] = [
             {
@@ -1655,6 +1661,81 @@ def verify_budget(pages: Sequence[dict[str, Any]]) -> None:
             raise ValueError(f"{p['pageId']}: {BUDGET_ERROR}")
         metrics["splitTriggered"] |= bool((p.get("budgetMetrics") or {}).get("splitTriggered"))
         p["budgetMetrics"] = metrics
+def _is_repackable_brace_page(page: Mapping[str, Any]) -> bool:
+    return (
+        page.get("primaryArchetype") == "brace_taxonomy"
+        and not page.get("footerModule")
+        and not any(
+            n.get("tier") == "root" and n.get("formulas")
+            for n in (page.get("nodes") or ())
+            if isinstance(n, Mapping)
+        )
+    )
+
+
+def _repack_contiguous_brace_runs(
+    work: list[dict[str, Any]],
+    *,
+    max_pages: int,
+) -> list[dict[str, Any]]:
+    """Repack each contiguous run of >=2 brace_taxonomy pages even in mixed-archetype decks."""
+    if len(work) <= max_pages:
+        return work
+
+    # Identify contiguous runs of repackable brace_taxonomy pages
+    runs: list[tuple[int, int]] = []
+    idx = 0
+    n = len(work)
+    while idx < n:
+        if _is_repackable_brace_page(work[idx]):
+            end = idx + 1
+            while end < n and _is_repackable_brace_page(work[end]):
+                end += 1
+            if end - idx >= 2:
+                runs.append((idx, end))
+            idx = end
+        else:
+            idx += 1
+
+    if not runs:
+        return work
+
+    excess = len(work) - max_pages
+    total_reducible = sum((e - s - 1) for s, e in runs)
+    if total_reducible <= 0:
+        return work
+
+    rebuilt: list[dict[str, Any]] = []
+    cursor = 0
+    remaining_excess = excess
+    for r_idx, (s, e) in enumerate(runs):
+        if cursor < s:
+            rebuilt.extend(work[cursor:s])
+        run_pages = work[s:e]
+        run_len = len(run_pages)
+        if remaining_excess > 0:
+            rem_reducible = sum((re_e - re_s - 1) for re_s, re_e in runs[r_idx:])
+            share = math.ceil(remaining_excess * (run_len - 1) / max(1, rem_reducible))
+            target_len = max(1, run_len - min(run_len - 1, share))
+            repacked = _repack_brace_pages(
+                run_pages,
+                target_max_pages=target_len,
+                id_prefix=f"pg_atlas_r{r_idx + 1}_c",
+            )
+            if len(repacked) < run_len and all(_fits(p, p["budgetMetrics"]) for p in repacked):
+                rebuilt.extend(repacked)
+                remaining_excess = max(0, remaining_excess - (run_len - len(repacked)))
+            else:
+                rebuilt.extend(run_pages)
+        else:
+            rebuilt.extend(run_pages)
+        cursor = e
+
+    if cursor < n:
+        rebuilt.extend(work[cursor:])
+    return rebuilt
+
+
 def _compact_pages_to_limit(
     pages: list[dict[str, Any]],
     *,
@@ -1665,14 +1746,22 @@ def _compact_pages_to_limit(
     if len(work) <= max_pages:
         return work
 
-    # First pass: repack contiguous brace_taxonomy runs at pillar granularity if pairwise merging is tight
-    if all(p.get("primaryArchetype") == "brace_taxonomy" and not p.get("footerModule")
-           and not any(n.get("tier") == "root" and n.get("formulas") for n in p["nodes"]) for p in work):
+    # First pass: repack contiguous brace_taxonomy runs at pillar granularity
+    # (works both for pure brace decks and mixed-archetype full textbooks).
+    if all(_is_repackable_brace_page(p) for p in work):
         if sum(len(_get_l1_pillars(p)[1]) for p in work) > 5 * max_pages:
             raise ValueError(BUDGET_ERROR)
         repacked = _repack_brace_pages(work, target_max_pages=max_pages)
         if len(repacked) <= len(work) and all(_fits(p, p["budgetMetrics"]) for p in repacked):
             work = repacked
+    else:
+        for _ in range(2):
+            if len(work) <= max_pages:
+                break
+            next_work = _repack_contiguous_brace_runs(work, max_pages=max_pages)
+            if len(next_work) >= len(work):
+                break
+            work = next_work
 
     step = 0
     while len(work) > max_pages and len(work) >= 2:
@@ -1736,12 +1825,11 @@ def budget_and_split_pages(
         spec = get_aspect_spec(page.get("aspectTarget"))
         if len(topic_input_pages) > 1:
             # In multi-page decks, do not split pages that already fit cleanly within zoom/overflow/Cowan bounds
-            # solely because of aspectRatio or whitespaceRatio heuristics.
+            # solely because of aspectRatio, whitespaceRatio, or leafSlotCount heuristics.
             needs_overflow_split = (
                 metrics["overflowRatio"] > 1.12
                 or zoom < 0.65
                 or metrics["maxBranchFanOut"] > 5
-                or metrics["leafSlotCount"] > spec.max_leaf_slots
                 or (
                     archetype not in {"brace_taxonomy", "axiom_derivation", "contrast_matrix"}
                     and len(page.get("nodes") or ()) > 25
@@ -1753,7 +1841,10 @@ def budget_and_split_pages(
         needs_overflow_split |= not _fits(page, metrics)
         if archetype == "contrast_matrix":
             groups = page.get("contrastMatrix", {}).get("groups", [])
-            needs_overflow_split |= len(groups) > 1 or any(len(g["rows"]) > 5 for g in groups)
+            if len(topic_input_pages) == 1:
+                needs_overflow_split |= len(groups) > 1 or any(len(g["rows"]) > 5 for g in groups)
+            else:
+                needs_overflow_split |= len(groups) > 4 or any(len(g["rows"]) > 12 for g in groups)
         if not needs_overflow_split:
             result_pages.append(page)
             continue
@@ -1824,9 +1915,24 @@ def budget_and_split_pages(
             min_pages=min_pages,
         )
 
-        # Two portions of one pillar cannot be recombined into the same page.
+        # Two portions of the SAME oversized pillar cannot be recombined onto
+        # the same page, while unrelated non-oversized sibling pillars may stay grouped.
         if has_oversized:
-            slices = [(i, i + 1) for i in range(len(expanded_units))]
+            refined: list[tuple[int, int]] = []
+            for s, e in slices:
+                cur_s = s
+                seen_pids: set[str] = set()
+                for idx in range(s, e):
+                    pid = str(expanded_units[idx]["pillar"].get("id") or "")
+                    if pid and pid in seen_pids:
+                        refined.append((cur_s, idx))
+                        cur_s = idx
+                        seen_pids = {pid}
+                    elif pid:
+                        seen_pids.add(pid)
+                if cur_s < e:
+                    refined.append((cur_s, e))
+            slices = refined
         if len(slices) <= 1 and not has_oversized:
             result_pages.append(page)
             continue

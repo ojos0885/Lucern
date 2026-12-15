@@ -1114,6 +1114,7 @@ class AgenticLoopPipeline:
             return
         try:
             from deeptutor.services.cognition.microcard_gating import (
+                MicrocardGateDecision,
                 build_microcards_runtime_hint,
                 resolve_microcards_gate,
             )
@@ -1129,6 +1130,32 @@ class AgenticLoopPipeline:
                 meta["teaching_microcards_prompt"] = build_microcards_runtime_hint(
                     self.language, decision
                 )
+            elif decision.reason == "disabled_feynman_invite":
+                # Keep the canonical runtime microcards prefix block on Turn 1
+                # whenever Turn 2 (`direct`) would mount it, so Turn 1 -> Turn 2
+                # hits the KV prompt cache instead of appending a new block after
+                # Turn 1 history. Zone-C `feynman_invite` still forbids cards on Turn 1.
+                probe_meta = dict(meta)
+                probe_meta["pedagogy_stage"] = "direct"
+                probe_ctx = UnifiedContext(
+                    session_id=context.session_id,
+                    user_message=context.user_message,
+                    knowledge_bases=list(context.knowledge_bases or ()),
+                    enabled_tools=list(context.enabled_tools or ()),
+                    active_capability=context.active_capability,
+                    language=context.language,
+                    metadata=probe_meta,
+                )
+                probe_decision = resolve_microcards_gate(
+                    probe_ctx,
+                    binding=str(getattr(self, "binding", "") or ""),
+                    model=str(getattr(self, "model", "") or ""),
+                    base_url=getattr(self, "base_url", None),
+                )
+                if probe_decision.enabled:
+                    meta["teaching_microcards_prompt"] = build_microcards_runtime_hint(
+                        self.language, probe_decision
+                    )
         except Exception:
             logger.debug("microcards gate failed; keeping plain prose", exc_info=True)
 
@@ -1484,7 +1511,32 @@ class AgenticLoopPipeline:
             )
             if isinstance(context.metadata, dict):
                 context.metadata["_inline_visual_gate"] = decision.to_metadata()
-            return decision.enabled
+            if decision.enabled:
+                return True
+            if decision.reason == "disabled_feynman_invite":
+                # Keep `visualize_guide` + `show_inline_visual` in the canonical
+                # tool schema list on Turn 1 whenever Turn 2 (`direct`) would mount
+                # them, preserving KV prompt-cache prefix parity across Turn 1 -> Turn 2
+                # while `loop_host` enforces `tool_choice="none"` on Turn 1.
+                probe_meta = dict(context.metadata or {})
+                probe_meta["pedagogy_stage"] = "direct"
+                probe_ctx = UnifiedContext(
+                    session_id=context.session_id,
+                    user_message=context.user_message,
+                    knowledge_bases=list(context.knowledge_bases or ()),
+                    enabled_tools=list(context.enabled_tools or ()),
+                    active_capability=context.active_capability,
+                    language=context.language,
+                    metadata=probe_meta,
+                )
+                probe_decision = resolve_inline_visuals_gate(
+                    probe_ctx,
+                    binding=str(getattr(self, "binding", "") or ""),
+                    model=str(getattr(self, "model", "") or ""),
+                    base_url=getattr(self, "base_url", None),
+                )
+                return probe_decision.enabled
+            return False
         except Exception:
             logger.debug("inline visuals gate failed; disabling", exc_info=True)
             return False
@@ -1509,11 +1561,11 @@ class AgenticLoopPipeline:
         # (saves ~2,000 tool tokens/turn & prevents educational workflow hijacking).
         if (context.metadata or {}).get("companion_strip_tools"):
             return []
-        # P0-5: A feynman_invite turn is strictly a 1-2 paragraph intuition warm-up;
-        # stripping heavy RAG/reading/visual tools prevents multi-round tool calls
-        # and ~3,000 schema tokens without lowering reasoning intensity.
-        if str((context.metadata or {}).get("pedagogy_stage") or "").strip() == "feynman_invite":
-            return []
+        # Note: Keep the canonical tool list intact on `feynman_invite` turns so
+        # Turn 1 and Turn 2 share the exact same `(system + tools + runtime_ctx)`
+        # KV prompt-cache prefix; `loop_host` enforces `tool_choice="none"` on
+        # `feynman_invite` turns so zero tool calls execute while cache hit rate
+        # stays high (~75-92% instead of collapsing to ~11%).
 
         selection_tutor = bool((context.metadata or {}).get("selection_tutor_context"))
         withhold_local_tools = (

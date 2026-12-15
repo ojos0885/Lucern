@@ -200,7 +200,9 @@ function SheetPrintContent() {
       fail(t("knowledgeSheet.invalidPrintSelection", { defaultValue: "所选节点或分页不属于当前稿，请刷新后重试。" }));
       return;
     }
-    if (filteredPages.length > 24) { fail(tooDense); return; }
+    // Allow a full 24-page textbook atlas to bisect dense pages into up to 64 print sheets.
+    const MAX_PRINT_SHEETS = 64;
+    if (filteredPages.length > MAX_PRINT_SHEETS) { fail(tooDense); return; }
     let cancelled = false;
 
     async function measureAndSettle() {
@@ -255,6 +257,7 @@ function SheetPrintContent() {
 
       const nextZooms: Record<string, number> = {};
       const low = new Set<string>();
+      const lowZooms: Record<string, number> = {};
 
       for (const page of filteredPages) {
         const frame = frameRefs.current.get(page.pageId);
@@ -287,17 +290,33 @@ function SheetPrintContent() {
           budget.hPaper / natH,
         );
         const z = Math.floor(computed * 10000) / 10000;
-        if (z < 0.65) low.add(page.pageId);
-        else nextZooms[page.pageId] = z;
+        if (z < 0.65) {
+          low.add(page.pageId);
+          lowZooms[page.pageId] = z;
+        } else {
+          nextZooms[page.pageId] = z;
+        }
       }
 
       if (cancelled) return;
       if (low.size) {
         const used = new Set(filteredPages.map(p => p.pageId));
         const next = filteredPages.flatMap(p => low.has(p.pageId) ? partitionPrintPage(p, used) : [p]);
-        if (next.length === filteredPages.length || next.length > 24) { fail(tooDense); return; }
-        setPartition(next);
-        return;
+        if (next.length > filteredPages.length && next.length <= MAX_PRINT_SHEETS) {
+          setPartition(next);
+          return;
+        }
+        // If every remaining low-zoom page is indivisible yet still readable (>= 45%),
+        // gracefully fit it on the sheet instead of aborting the entire PDF export.
+        const MIN_FALLBACK_ZOOM = 0.45;
+        const unreadable = [...low].some(pid => (lowZooms[pid] ?? 0) < MIN_FALLBACK_ZOOM);
+        if (unreadable || next.length > MAX_PRINT_SHEETS) {
+          fail(tooDense);
+          return;
+        }
+        for (const pid of low) {
+          nextZooms[pid] = Math.max(MIN_FALLBACK_ZOOM, lowZooms[pid] ?? MIN_FALLBACK_ZOOM);
+        }
       }
       setPageZooms(nextZooms);
       setReady(true);

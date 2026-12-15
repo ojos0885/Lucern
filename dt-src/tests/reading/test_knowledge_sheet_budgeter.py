@@ -610,3 +610,95 @@ def test_overview_uses_print_numbers_and_separate_navigation_ids():
             assert jumps[0]["subtitle"] == label + " · p.1-2"
             assert jumps[-1]["id"] == f"ks_ov_jump_pg_unit_{size - 1}"
             assert all("pg_" not in e.get("conditionLabel", "") for e in overview["edges"])
+
+
+def test_mixed_14_chapter_full_textbook_repacks_without_page_id_collisions_or_drops() -> None:
+    """14-chapter mixed-archetype textbook (brace runs + contrast_matrix + pathway_web) fits <= 24 on A3 with unique IDs."""
+    pages = []
+    for ch in range(14):
+        pid = f"pg_ch_{ch + 1}"
+        r_id = f"r_{pid}"
+        if ch in (5, 8):
+            nodes = [{"id": r_id, "parentId": None, "orderIndex": 0, "tier": "root", "zoomLevel": "L1", "title": f"第{ch + 1}章 对照"}]
+            rows = []
+            for r_i in range(9):
+                nid = f"cm_{ch}_{r_i}"
+                nodes.append({"id": nid, "parentId": r_id, "orderIndex": r_i, "tier": "concept", "zoomLevel": "L1", "title": f"条目{r_i + 1}"})
+                rows.append({"rowId": f"row_{r_i}", "nodeId": nid, "itemLabel": f"条目{r_i + 1}", "cells": {"k": "判据", "v": "结论"}})
+            pages.append({
+                "pageId": pid,
+                "pageOrder": ch,
+                "title": f"第{ch + 1}章 统计对照",
+                "primaryArchetype": "contrast_matrix",
+                "aspectTarget": "a3_poster",
+                "pageSpan": [ch * 25 + 1, (ch + 1) * 25],
+                "nodes": nodes,
+                "edges": [],
+                "contrastMatrix": {
+                    "groups": [{
+                        "groupId": f"grp_{ch}",
+                        "title": "分布对比",
+                        "columns": [{"key": "k", "label": "条件"}, {"key": "v", "label": "结论"}],
+                        "rows": rows,
+                    }]
+                },
+            })
+        elif ch == 12:
+            nodes = [{"id": r_id, "parentId": None, "orderIndex": 0, "tier": "root", "zoomLevel": "L1", "title": "马尔可夫链"}]
+            edges = []
+            for s_i in range(8):
+                nid = f"pw_{s_i}"
+                nodes.append({
+                    "id": nid,
+                    "parentId": r_id,
+                    "orderIndex": s_i,
+                    "tier": "species",
+                    "zoomLevel": "L1",
+                    "title": f"状态{s_i + 1}",
+                    "slots": {"features": ["性质1", "性质2", "性质3"], "laws": ["转移律"], "applications": ["应用"]},
+                })
+                if s_i > 0:
+                    edges.append({"id": f"e_pw_{s_i}", "source": f"pw_{s_i - 1}", "target": nid, "kind": "transforms"})
+            pages.append({
+                "pageId": pid,
+                "pageOrder": ch,
+                "title": "马尔可夫链",
+                "primaryArchetype": "pathway_web",
+                "aspectTarget": "a3_poster",
+                "pageSpan": [301, 325],
+                "layoutConfig": {"direction": "LR", "elkAlgorithm": "layered"},
+                "nodes": nodes,
+                "edges": edges,
+            })
+        else:
+            nodes = [{"id": r_id, "parentId": None, "orderIndex": 0, "tier": "root", "zoomLevel": "L1", "title": f"第{ch + 1}章"}]
+            edges = []
+            for b_i in range(3):
+                pn, pe = _make_dense_pillar(ch * 10 + b_i, r_id, num_concepts=3, with_example=False)
+                nodes.extend(pn)
+                edges.extend(pe)
+            pages.append({
+                "pageId": pid,
+                "pageOrder": ch,
+                "title": f"第{ch + 1}章 核心概念",
+                "primaryArchetype": "brace_taxonomy",
+                "aspectTarget": "a3_poster",
+                "pageSpan": [ch * 25 + 1, (ch + 1) * 25],
+                "nodes": nodes,
+                "edges": edges,
+            })
+
+    final_pages, ov_id, _ = budget_and_split_pages(pages, synthesize_overview=True)
+    assert ov_id == ATLAS_OVERVIEW_PAGE_ID
+    assert 2 <= len(final_pages) <= 24
+    page_ids = [p["pageId"] for p in final_pages]
+    assert len(page_ids) == len(set(page_ids)), f"Duplicate pageIds: {page_ids}"
+    # Contrast matrix and pathway_web pages that already fit must NOT be needlessly shattered
+    assert any(p["pageId"] == "pg_ch_6" and p["primaryArchetype"] == "contrast_matrix" for p in final_pages)
+    assert any(p["pageId"] == "pg_ch_9" and p["primaryArchetype"] == "contrast_matrix" for p in final_pages)
+    assert any(p["pageId"] == "pg_ch_13" and p["primaryArchetype"] == "pathway_web" for p in final_pages)
+    # Chapter 14 must survive
+    assert any((p.get("pageSpan") or [0, 0])[1] >= 350 for p in final_pages[1:])
+    for p in final_pages:
+        assert estimate_print_zoom(p) >= 0.65
+

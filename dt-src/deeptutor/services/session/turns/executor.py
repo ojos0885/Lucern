@@ -2385,9 +2385,9 @@ class TurnExecutor:
                     turn_pedagogy_parts.append(interaction_policy.prompt_block.turn_delta)
                 if fsm_decision.stage == "feynman_invite":
                     turn_pedagogy_parts.append(
-                        "本轮是费曼热身开场，只做一次简短自然的对话（全文约 120–260 字，1–2 个短段）：给 1 句轻量的直觉线索或画面感引子，提出 1 个轻松具体的问题请学习者先说说自己的第一直觉，并顺带轻说一句「想让我直接讲也随时说」。问完即止、把说话空间留给学习者；本轮严禁在提问后继续展开完整推导、分节讲解、例题或坑点清单（此热身边界优先于默认详讲节奏）。"
+                        "本轮是费曼热身开场，只做一次简短自然的对话（全文约 120–260 字，1–2 个短段）：给 1 句轻量的直觉线索或画面感引子，提出 1 个轻松开放的小问题请学习者先说说自己的第一直觉（不要替学习者列举现成选项或帮他猜测答案），并顺带轻说一句「想让我直接讲也随时说」。问完即止、把说话空间留给学习者；本轮严禁调用任何工具、严禁输出 `lucern-card` 微卡片、严禁在提问后继续展开完整推导、分节讲解、例题或坑点清单（此热身边界优先于默认详讲节奏）。"
                         if turn_lang.startswith("zh")
-                        else "This turn is a brief conversational warm-up (~60–130 words, 1–2 short paragraphs): offer one light intuition clue or mental picture, ask one relaxed question inviting the learner's first guess, and mention casually they can say 'explain directly' anytime. Stop right after the question and leave room for their reply—do NOT follow up in the same turn with a full derivation, multi-section lecture, worked examples, or pitfall list (this warm-up boundary overrides default full-explanation pacing)."
+                        else "This turn is a brief conversational warm-up (~60–130 words, 1–2 short paragraphs): offer one light intuition clue or mental picture, ask one relaxed open question inviting the learner's first guess (do NOT put words or candidate guesses in the learner's mouth), and mention casually they can say 'explain directly' anytime. Stop right after the question and leave room for their reply—do NOT call tools, do NOT emit `lucern-card` microcards, and do NOT follow up with a full derivation, multi-section lecture, worked examples, or pitfall list (this warm-up boundary overrides default full-explanation pacing)."
                     )
                 elif fsm_decision.stage == "feynman_diagnose":
                     turn_pedagogy_parts.append(
@@ -2483,11 +2483,26 @@ class TurnExecutor:
                     )
                 if _should_inject_explanation_route and explanation_route.prompt_block:
                     turn_pedagogy_parts.append(explanation_route.prompt_block)
+                _is_direct_skip_turn = bool(
+                    fsm_decision.stage == "direct"
+                    and (
+                        fsm_decision.feynman_skipped
+                        or feynman_action == "skip_direct"
+                        or bool(feynman_origin_question)
+                        or bool(_ANCHORED_DIRECT_EXPLAIN_PREFIX_RE.match((raw_user_content or "").strip()))
+                    )
+                )
                 if fsm_decision.stage == "direct" and feynman_origin_question:
                     turn_pedagogy_parts.append(
                         f"【直接讲解主题锚定】学习者跳过了费曼热身，要求直接回答其上一轮原问题：「{feynman_origin_question[:320]}」。请严格围绕该原问题展开完整讲解，并逐一兑现其中提出的具体要求（如结合教材原文、配可交互图解、出随堂验真小题等）；切勿因本轮消息简短而跑题去讲当前页上的其他无关例题或小节。"
                         if turn_lang.startswith("zh")
                         else f"[Direct-Explanation Topic Anchor] The learner skipped the warm-up and requested a direct answer to their previous question: \"{feynman_origin_question[:320]}\". Answer that exact original question thoroughly and fulfill every explicit request in it (such as textbook grounding, an interactive visual, or a quick check); do NOT drift to unrelated examples or sections on the same page."
+                    )
+                if _is_direct_skip_turn:
+                    turn_pedagogy_parts.append(
+                        "【严禁假定学习者猜测】学习者本轮直接要求讲解，并未提交任何猜测、直觉回答或解题尝试。上一轮助手热身提问中提到的比喻、现象或设问（例如「是不是……」「互相抵消」等）均属于助手自己抛出的引子，绝不是学习者的观点！严禁写「你上一轮猜的……」「你刚才说……」「按你的直觉……」或评判学习者从未发表过的猜测；请直接从概念本身自然展开讲解。"
+                        if turn_lang.startswith("zh")
+                        else "[No Assumed Learner Guess] The learner requested a direct explanation and did NOT submit any guess, intuition, or attempt. Any examples, metaphors, or rhetorical options mentioned in the assistant's previous warm-up message came solely from the assistant—NEVER attribute them to the learner! Do NOT write phrases like 'your guess from last turn', 'as you guessed', or critique an unstated guess; explain the concept directly on its own terms."
                     )
                 if fsm_decision.stage != "feynman_invite":
                     stem_guardrail = build_stem_accuracy_guardrail(anchored_user_query, turn_lang)

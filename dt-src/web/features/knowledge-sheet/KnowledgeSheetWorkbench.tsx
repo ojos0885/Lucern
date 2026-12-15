@@ -1667,6 +1667,9 @@ export default function KnowledgeSheetWorkbench({
     if (!deck || exportingPdf) return;
     const wsId = activeWorkspaceId();
     const expandedList = Array.from(expandedMasteredIds).slice(0, 64);
+    const exportPageSize: "A4" | "A3" = pages.some((p) => p.aspectTarget === "a3_poster")
+      ? "A3"
+      : "A4";
 
     if (hasDesktopSheetPdfExporter()) {
       setExportingPdf(true);
@@ -1677,7 +1680,7 @@ export default function KnowledgeSheetWorkbench({
           materialId,
           workspaceId: wsId,
           pageIds: pages.map((p) => p.pageId),
-          pageSize: "A4",
+          pageSize: exportPageSize,
           landscape: true,
           zoomLevel,
           clozeMode,
@@ -1692,10 +1695,13 @@ export default function KnowledgeSheetWorkbench({
             }),
           );
         } else if (res && !res.ok && res.error) {
-          setError(res.error);
+          setError(
+            String(res.error).replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, ""),
+          );
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        const raw = err instanceof Error ? err.message : String(err);
+        setError(raw.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, ""));
       } finally {
         setExportingPdf(false);
       }
@@ -1706,7 +1712,7 @@ export default function KnowledgeSheetWorkbench({
       materialId,
       zoom: zoomLevel,
       cloze: clozeMode,
-      paper: "A4",
+      paper: exportPageSize,
       landscape: "1",
     });
     if (cramActive) {
@@ -1954,6 +1960,7 @@ export default function KnowledgeSheetWorkbench({
                   onClick={() => void undo()}
                 >
                   <Undo2 size={13} aria-hidden="true" />
+                  <span>{t("knowledgeSheet.undoLabel", { defaultValue: "撤销" })}</span>
                 </button>
               </Tooltip>
               <Tooltip
@@ -1968,6 +1975,7 @@ export default function KnowledgeSheetWorkbench({
                   onClick={() => void redo()}
                 >
                   <Redo2 size={13} aria-hidden="true" />
+                  <span>{t("knowledgeSheet.redoLabel", { defaultValue: "重做" })}</span>
                 </button>
               </Tooltip>
             </div>
@@ -2700,7 +2708,7 @@ export default function KnowledgeSheetWorkbench({
             </span>
           </div>
         ) : activePage && deck ? (
-          <>
+          <div className="ks-stage-center-frame">
             <section
               className={`ks-sheet-stage ${
                 atlasHighlightedPageId === activePage.pageId ? "is-atlas-highlighted" : ""
@@ -2770,7 +2778,7 @@ export default function KnowledgeSheetWorkbench({
                 ))}
               </div>
             ) : null}
-          </>
+          </div>
         ) : (
           <div className="ks-empty-state" data-testid="ks-empty-state">
             <p className="ks-empty-title">

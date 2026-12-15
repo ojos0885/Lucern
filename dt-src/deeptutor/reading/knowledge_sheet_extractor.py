@@ -5618,27 +5618,66 @@ async def extract_knowledge_sheet_deck(
 
     # Gate 4: Page Budgeter & Cowan 4+-1 DP + Schema validation
     budget_trimmed = False
+    original_candidates = [copy.deepcopy(pg) for pg in deck["pages"]]
     candidate_pages = list(deck["pages"])
     try:
         final_pages, overview_id, _split_triggered = budget_and_split_pages(
             candidate_pages, synthesize_overview=True
         )
     except ValueError:
-        rebalanced_pages: list[dict[str, Any]] = []
+        # Tier 2: try lossless rebalancing on the original aspectTarget first
+        # (fixes single-chapter structural overflows without changing paper size).
+        rebalanced_orig: list[dict[str, Any]] = []
         for pg in candidate_pages:
-            rebalanced_pages.extend(_rebalance_page_for_budget(pg))
-        candidate_pages = rebalanced_pages
-        while True:
+            rebalanced_orig.extend(_rebalance_page_for_budget(pg))
+        try:
+            final_pages, overview_id, _split_triggered = budget_and_split_pages(
+                rebalanced_orig, synthesize_overview=True
+            )
+        except ValueError:
+            # Tier 3: for dense multi-chapter full-book decks that exceed 24 A4 pages,
+            # auto-upgrade a4_landscape -> a3_poster BEFORE ever dropping chapters.
+            has_a4 = any(
+                str(pg.get("aspectTarget") or DEFAULT_ASPECT_TARGET) == "a4_landscape"
+                for pg in original_candidates
+            )
+            a3_candidates = (
+                [
+                    {**copy.deepcopy(pg), "aspectTarget": "a3_poster"}
+                    if str(pg.get("aspectTarget") or DEFAULT_ASPECT_TARGET) == "a4_landscape"
+                    else copy.deepcopy(pg)
+                    for pg in original_candidates
+                ]
+                if has_a4
+                else []
+            )
             try:
+                if not a3_candidates:
+                    raise ValueError("non-a4 deck")
                 final_pages, overview_id, _split_triggered = budget_and_split_pages(
-                    candidate_pages, synthesize_overview=True
+                    a3_candidates, synthesize_overview=True
                 )
-                break
             except ValueError:
-                if len(candidate_pages) <= 1:
-                    raise
-                candidate_pages.pop()
-                budget_trimmed = True
+                # Tier 3b: rebalance upgraded A3 pages (or original pages if already A3)
+                # before last-resort trimming.
+                rebalance_source = a3_candidates if a3_candidates else rebalanced_orig
+                fallback_pages: list[dict[str, Any]] = []
+                if a3_candidates:
+                    for pg in rebalance_source:
+                        fallback_pages.extend(_rebalance_page_for_budget(pg))
+                else:
+                    fallback_pages = rebalance_source
+                while True:
+                    try:
+                        final_pages, overview_id, _split_triggered = budget_and_split_pages(
+                            fallback_pages, synthesize_overview=True
+                        )
+                        break
+                    except ValueError:
+                        if len(fallback_pages) <= 1:
+                            raise
+                        fallback_pages.pop()
+                        budget_trimmed = True
     deck["pages"] = final_pages
     deck["atlasOverviewPageId"] = overview_id
 
@@ -5673,7 +5712,10 @@ async def extract_knowledge_sheet_deck(
                 cancel_event=cancel_event,
             )
         except asyncio.CancelledError:
-            partial_aborted = True
+            if cancel_event is not None and cancel_event.is_set():
+                partial_aborted = True
+            else:
+                logger.warning("Figure locator cancelled/timed out for %s (%s)", mid, deck_id)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Figure locator failed or timed out for %s (%s): %s", mid, deck_id, exc)
 
@@ -5696,6 +5738,7 @@ async def extract_knowledge_sheet_deck(
     )
     verification_report = {
         **generation,
+        "budget_trimmed": bool(budget_trimmed),
         "katex_fixed_count": katex_summary["katexAutoFixed"],
         "katex_failed_ids": katex_summary["katexFailedIds"],
         "downgraded_anchors": prov_summary["downgradedToSynthesisCount"],
@@ -5709,7 +5752,16 @@ async def extract_knowledge_sheet_deck(
         "estimated_prompt_tokens": max(1, branch_token_stats["prompt_chars"] // 4),
         "estimated_completion_tokens": max(0, branch_token_stats["completion_chars"] // 4),
     }
-    incomplete = partial_aborted or budget_trimmed or empty_branches or bool(pending_branch_list) or budget.failures or budget.exhausted
+    # Only mark status="partial" when there are genuinely incomplete/unresumed branches
+    # or an actual abort/failure — never trap a 100%-completed deck (pending=0, empty=0)
+    # in an un-resumable "continue unfinished branches" loop purely due to page-cap trimming.
+    incomplete = (
+        partial_aborted
+        or bool(empty_branches)
+        or bool(pending_branch_list)
+        or bool(budget.failures)
+        or bool(budget.exhausted)
+    )
     status = "partial" if incomplete else "ready"
     if partial_state_out is not None and status == "partial":
         partial_state_out.clear()

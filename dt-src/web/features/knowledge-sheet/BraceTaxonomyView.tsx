@@ -24,6 +24,7 @@ import {
   SourceAnchorChips,
   distillRootSpineTitle,
   isLatinDominantText,
+  isRedundantRootTitle,
   publicSheetTitle,
   publicSubtitle,
   resolveOverviewJumpTarget,
@@ -546,6 +547,75 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
   );
   const isCompactRoot =
     pillars.length === 1 || (pillars.length <= 2 && totalDescendants === 0);
+
+  // Collapse redundant duplicate "Topic — Topic" single-pillar tier so the
+  // spine connects directly to its concept branches without repeating the title.
+  const solePillar = pillars.length === 1 ? pillars[0] : null;
+  const solePillarConcepts = solePillar ? (childrenMap.get(solePillar.id) ?? []) : [];
+  const collapseRedundantSolePillar = Boolean(
+    solePillar &&
+      solePillarConcepts.length > 0 &&
+      isRedundantRootTitle(solePillar.title, spineRootTitle),
+  );
+
+  if (collapseRedundantSolePillar && solePillar) {
+    return (
+      <div className="ks-archetype-brace" data-testid="ks-archetype-brace-taxonomy">
+        <div
+          className="ks-brace-node ks-depth-0 is-compact-root is-collapsed-sole-pillar"
+          data-brace-group=""
+          data-brace-level="1"
+          data-root-script={isLatinRoot ? "latin" : "cjk"}
+          data-node-id={solePillar.id}
+        >
+          <div className="ks-brace-label-col">
+            <div className="ks-root-spine">
+              <div
+                className="ks-root-title-v"
+                data-node-id={rootNode?.id}
+                title={rootTitle}
+              >
+                <InlineEditableText
+                  value={solePillar.title}
+                  editable={Boolean(ctx.onInlineEdit)}
+                  testId={`ks-edit-title-${solePillar.id}`}
+                  ariaLabel={t("knowledgeSheet.editTitleAria", {
+                    defaultValue: "双击编辑节点标题",
+                  })}
+                  onCommit={(nextVal) =>
+                    ctx.onInlineEdit?.(solePillar.id, { titleOverride: nextVal })
+                  }
+                >
+                  <span>
+                    <InlineMathFormula text={solePillar.title} />
+                  </span>
+                </InlineEditableText>
+              </div>
+            </div>
+            <NodeCoCreationActions pageId={page.pageId} node={solePillar} ctx={ctx} />
+          </div>
+
+          <BraceSlot level={1} />
+
+          <div className="ks-brace-children ks-children-l2" data-brace-children="">
+            {solePillarConcepts.map((concept) => (
+              <ConceptBranch
+                key={concept.id}
+                pageId={page.pageId}
+                concept={concept}
+                childrenMap={childrenMap}
+                ctx={ctx}
+              />
+            ))}
+          </div>
+        </div>
+
+        {page.footerModule ? (
+          <FooterModuleBox footer={page.footerModule} minZoom="L3" withBrace />
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="ks-archetype-brace" data-testid="ks-archetype-brace-taxonomy">

@@ -704,7 +704,7 @@ export function NodeCoCreationActions({
   ctx: SheetInteractionContext;
 }) {
   const { t } = useTranslation();
-  if (node.tier === "root") return null;
+  if (node.tier === "root" || ctx.isPrintMode) return null;
 
   const isCritical = node.fsrsMetrics?.heatTier === "critical";
   const pinnedIds = node.pinnedMistakeIds ?? [];

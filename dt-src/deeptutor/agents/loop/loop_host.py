@@ -368,7 +368,12 @@ class AgentLoopHost:
                 self.loop._answer_review
                 or self.pipeline._capability_buffers_visible_output(self.context)
             ),
-            "tool_choice": self.pipeline.initial_tool_choice if first else None,
+            "tool_choice": (
+                "none"
+                if str((self.context.metadata or {}).get("pedagogy_stage") or "").strip()
+                == "feynman_invite"
+                else (self.pipeline.initial_tool_choice if first else None)
+            ),
         }
         if effort_override is not None:
             call_kwargs["reasoning_effort_override"] = effort_override

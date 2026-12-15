@@ -26,6 +26,7 @@ import {
   publicSheetTitle,
 } from "@/features/knowledge-sheet/sheet-shared";
 import { AtlasOverviewBar } from "@/features/knowledge-sheet/AtlasOverviewBar";
+import { partitionPrintPage } from "@/features/knowledge-sheet/printPartition";
 import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
 import {
   applyOverridesToDeck,
@@ -3622,5 +3623,253 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
       el.textContent?.trim(),
     );
     expect(lane1Headers).toEqual(["1687"]);
+  });
+});
+
+describe("v1.2.8 real-machine fixes: Atlas scroll, sole-pillar collapse, Undo/Redo labels, A3 & contrast_matrix PDF print", () => {
+  it("AtlasOverviewBar exposes horizontal scroll buttons and translates vertical wheel to horizontal scroll", () => {
+    const manyPages = Array.from({ length: 12 }, (_, idx) => ({
+      ...GOLDEN_DECK.pages[0],
+      pageId: `pg_scroll_${idx + 1}`,
+      pageOrder: idx,
+      title: `第${idx + 1}章 概率论专题 ${idx + 1}`,
+      pageSpan: [idx * 10 + 1, (idx + 1) * 10] as [number, number],
+    }));
+    const onSelect = vi.fn();
+    const { container } = render(
+      <AtlasOverviewBar
+        deck={{ ...GOLDEN_DECK, pages: manyPages }}
+        activePageIndex={0}
+        onSelectPage={onSelect}
+      />,
+    );
+
+    const rail = container.querySelector(".ks-atlas-bar") as HTMLElement;
+    expect(rail).not.toBeNull();
+    // Simulate overflow so scroll buttons appear
+    Object.defineProperty(rail, "scrollWidth", { value: 1600, configurable: true });
+    Object.defineProperty(rail, "clientWidth", { value: 400, configurable: true });
+    Object.defineProperty(rail, "scrollLeft", { value: 120, writable: true, configurable: true });
+    const scrollByMock = vi.fn((opts?: ScrollToOptions | number) => {
+      if (typeof opts === "object" && opts && typeof opts.left === "number") {
+        rail.scrollLeft += opts.left;
+      }
+    });
+    rail.scrollBy = scrollByMock as typeof rail.scrollBy;
+
+    fireEvent.scroll(rail);
+    const leftBtn = screen.getByTestId("ks-atlas-scroll-left");
+    const rightBtn = screen.getByTestId("ks-atlas-scroll-right");
+    expect(leftBtn).toBeInTheDocument();
+    expect(rightBtn).toBeInTheDocument();
+
+    fireEvent.click(rightBtn);
+    expect(rail.scrollBy).toHaveBeenCalled();
+
+    const prevLeft = rail.scrollLeft;
+    fireEvent.wheel(rail, { deltaY: 80, deltaX: 0 });
+    expect(rail.scrollLeft).toBe(prevLeft + 80);
+  });
+
+  it("BraceTaxonomyView collapses redundant single-pillar duplicate root title into one spine while preserving actions", () => {
+    const singlePillarPage: KnowledgeSheetDeck["pages"][number] = {
+      ...GOLDEN_DECK.pages[0],
+      pageId: "pg_sole_pillar",
+      title: "参数估计 · 点估计与最大似然估计",
+      nodes: [
+        {
+          id: "r_sole",
+          parentId: null,
+          orderIndex: 0,
+          tier: "root",
+          zoomLevel: "L1",
+          title: "参数估计 · 点估计与最大似然估计",
+        },
+        {
+          id: "p_sole",
+          parentId: "r_sole",
+          orderIndex: 0,
+          tier: "pillar",
+          zoomLevel: "L1",
+          title: "点估计与最大似然估计",
+        },
+        {
+          id: "c_sole_1",
+          parentId: "p_sole",
+          orderIndex: 0,
+          tier: "concept",
+          zoomLevel: "L1",
+          title: "矩估计",
+          conditionBadge: { lines: ["总体矩存在且参数可识别"] },
+          slots: { laws: ["样本矩依概率收敛于总体矩"] },
+        },
+        {
+          id: "c_sole_2",
+          parentId: "p_sole",
+          orderIndex: 1,
+          tier: "concept",
+          zoomLevel: "L1",
+          title: "最大似然估计",
+          conditionBadge: { lines: ["似然函数可微"] },
+          slots: { laws: ["不变性"] },
+        },
+      ],
+      edges: [
+        { id: "e_rp", source: "r_sole", target: "p_sole", kind: "brace_child" },
+        { id: "e_pc1", source: "p_sole", target: "c_sole_1", kind: "brace_child" },
+        { id: "e_pc2", source: "p_sole", target: "c_sole_2", kind: "brace_child" },
+      ],
+    };
+
+    const { container } = render(
+      <KnowledgeSheetPageRenderer
+        deck={{ ...GOLDEN_DECK, pages: [singlePillarPage] }}
+        page={singlePillarPage}
+        pageIndex={0}
+        totalPages={1}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={() => {}}
+        onOpenBranchExpand={vi.fn()}
+      />,
+    );
+
+    const depth0 = container.querySelector(".ks-depth-0.is-collapsed-sole-pillar");
+    expect(depth0).not.toBeNull();
+    // Title must NOT be duplicated side-by-side in both root spine and a redundant middle pillar
+    const occurrences = (depth0?.textContent ?? "").match(/点估计与最大似然估计/g) ?? [];
+    expect(occurrences.length).toBe(1);
+    // Expand action on the collapsed pillar remains accessible
+    expect(container.querySelector('[data-testid="ks-expand-trigger-p_sole"]')).not.toBeNull();
+  });
+
+  it("partitionPrintPage cleanly bisects dense contrast_matrix pages without losing rows", () => {
+    const matrixPage: KnowledgeSheetDeck["pages"][number] = {
+      ...GOLDEN_DECK.pages[0],
+      pageId: "pg_cm_big",
+      primaryArchetype: "contrast_matrix",
+      nodes: [
+        { id: "r_cm", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "常见分布" },
+        ...Array.from({ length: 8 }, (_, i) => ({
+          id: `cm_n_${i}`,
+          parentId: "r_cm",
+          orderIndex: i,
+          tier: "concept" as const,
+          zoomLevel: "L1" as const,
+          title: `分布 ${i + 1}`,
+        })),
+      ],
+      edges: [],
+      contrastMatrix: {
+        groups: [
+          {
+            groupId: "g_dist",
+            title: "离散与连续分布",
+            columns: [
+              { key: "pmf", label: "分布律" },
+              { key: "ev", label: "期望方差" },
+            ],
+            rows: Array.from({ length: 8 }, (_, i) => ({
+              rowId: `row_${i}`,
+              nodeId: `cm_n_${i}`,
+              itemLabel: `分布 ${i + 1}`,
+              cells: { pmf: `P_${i}`, ev: `E_${i}` },
+            })),
+          },
+        ],
+      },
+    };
+
+    const parts = partitionPrintPage(matrixPage, new Set(["pg_cm_big"]));
+    expect(parts).not.toBeNull();
+    expect(parts?.length).toBe(2);
+    const allRowIds = (parts ?? []).flatMap((p) =>
+      (p.contrastMatrix?.groups ?? []).flatMap((g) => g.rows.map((r) => r.rowId)),
+    );
+    expect(allRowIds).toEqual(Array.from({ length: 8 }, (_, i) => `row_${i}`));
+    expect(parts?.[0].pageId).not.toBe(parts?.[1].pageId);
+  });
+
+  it("renders explicit Undo/Redo labels and exports A3 pageSize when deck pages use a3_poster", async () => {
+    const a3Deck: KnowledgeSheetDeck = {
+      ...GOLDEN_DECK,
+      deckId: "ksd_a3_export_01",
+      pages: GOLDEN_DECK.pages.map((p) => ({ ...p, aspectTarget: "a3_poster" as const })),
+    };
+    const exportMock = vi.fn().mockResolvedValue({
+      ok: false,
+      error: "Error invoking remote method 'desktop:export-knowledge-sheet-pdf': Error: 导出被用户取消",
+    });
+    const prevBridge = (window as unknown as { deeptutorDesktop?: Record<string, unknown> }).deeptutorDesktop;
+    (window as unknown as { deeptutorDesktop?: Record<string, unknown> }).deeptutorDesktop = {
+      exportKnowledgeSheetPdf: exportMock,
+    };
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes(`/knowledge-sheets/${a3Deck.deckId}`)) {
+        return new Response(JSON.stringify({ deck: a3Deck, status: "ready", snapshots: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.includes("/knowledge-sheets")) {
+        return new Response(
+          JSON.stringify({
+            items: [
+              {
+                deck_id: a3Deck.deckId,
+                title: a3Deck.title,
+                status: "ready",
+                ai_base_rev: 1,
+                page_count: a3Deck.pages.length,
+                material_revision: 1,
+                updated_at: "2026-12-15T10:00:00Z",
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    try {
+      render(
+        <KnowledgeSheetWorkbench
+          materialId="rm_a3_export_test"
+          materialTitle={a3Deck.title}
+          onJumpToLocator={vi.fn()}
+        />,
+      );
+
+      const undoBtn = await screen.findByTestId("ks-undo-btn");
+      const redoBtn = await screen.findByTestId("ks-redo-btn");
+      expect(undoBtn.textContent).toContain("撤销");
+      expect(redoBtn.textContent).toContain("重做");
+
+      const exportBtn = screen.getByTestId("ks-export-pdf-btn");
+      fireEvent.click(exportBtn);
+
+      await waitFor(() => expect(exportMock).toHaveBeenCalledTimes(1));
+      expect(exportMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          deckId: a3Deck.deckId,
+          pageSize: "A3",
+          landscape: true,
+        }),
+      );
+      // Electron IPC prefix must be stripped in user-facing error banner
+      await waitFor(() => {
+        expect(screen.getByText("导出被用户取消")).toBeInTheDocument();
+        expect(screen.queryByText(/Error invoking remote method/i)).toBeNull();
+      });
+    } finally {
+      (window as unknown as { deeptutorDesktop?: Record<string, unknown> }).deeptutorDesktop = prevBridge;
+    }
   });
 });
