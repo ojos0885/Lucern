@@ -8130,6 +8130,7 @@
   "knowledgeSheet.slotCoreFormula": "Core:",
   "knowledgeSheet.slotCorollaries": "Corollaries:",
   "knowledgeSheet.slotFeatures": "Features:",
+  "knowledgeSheet.slotFormula": "Formula:",
   "knowledgeSheet.slotLaws": "Laws:",
   "knowledgeSheet.slotSpecialCases": "Special:",
   "knowledgeSheet.snapshotPlaceholder": "Snapshots ({{count}})",

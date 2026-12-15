@@ -15,6 +15,7 @@ import {
   ProtectedAiSuggestionPill,
   SourceAnchorChips,
   SourceLocatorChip,
+  publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { CellTone, KnowledgeSheetPage } from "./types";
@@ -44,13 +45,31 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
   const groups = page.contrastMatrix?.groups ?? [];
   const nodeById = new Map(page.nodes.map((n) => [n.id, n]));
 
+  const rootNodes = page.nodes.filter((n) => n.tier === "root");
+  const primaryRoot = rootNodes[0] ?? null;
+  const showRootCaption = groups.length === 0;
+
   return (
-    <div className="ks-archetype-matrix" data-testid="ks-archetype-contrast-matrix">
-      {page.nodes.filter(n => n.tier === "root").map(root => (
-        <div key={root.id} data-node-id={root.id} className="ks-matrix-section-head">
-          <InlineMathFormula text={root.title} />
-        </div>
-      ))}
+    <div
+      className="ks-archetype-matrix"
+      data-testid="ks-archetype-contrast-matrix"
+      data-node-id={primaryRoot?.id}
+    >
+      {rootNodes.map((root) => {
+        const cleanRootTitle = publicSheetTitle(root.title);
+        if (!showRootCaption || !cleanRootTitle) {
+          return root.id === primaryRoot?.id ? null : (
+            <span key={root.id} data-node-id={root.id} className="sr-only">
+              {cleanRootTitle}
+            </span>
+          );
+        }
+        return (
+          <div key={root.id} data-node-id={root.id} className="ks-matrix-root-caption">
+            <InlineMathFormula text={cleanRootTitle} />
+          </div>
+        );
+      })}
       <div className="ks-matrix-stack">
         {groups.map((grp) => (
           <section key={grp.groupId} className="ks-matrix-group">

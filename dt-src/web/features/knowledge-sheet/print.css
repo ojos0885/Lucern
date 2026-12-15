@@ -297,6 +297,7 @@ body.ks-print-body [data-ks-print-root] ~ * {
 
   .ks-print-preview-bar,
   .ks-toolbar,
+  .ks-nav-cram-rail,
   .ks-atlas-bar,
   .ks-source-roles-strip,
   .ks-multisource-panel,
@@ -425,7 +426,7 @@ body.ks-print-body [data-ks-print-root] ~ * {
 }
 .ks-print-theme .ks-sheet-title { font-size: 24px; }
 .ks-print-theme .ks-sheet :is(
-  .ks-sheet-subtitle, .ks-sheet-meta, .ks-subject-tag, .ks-root-title-v, .ks-root-thesis-v,
+  .ks-sheet-subtitle, .ks-sheet-thesis, .ks-sheet-meta, .ks-subject-tag, .ks-root-title-v, .ks-root-thesis-v,
   .ks-slot-head, .ks-slot-tag, .ks-slot-content, .ks-condition-badge, .ks-concept-sub,
   .ks-formula-label, .ks-formula-fallback, .ks-redline-pill, .ks-redline-tag, .ks-fig-caption,
   .ks-footer-header-title, .ks-footer-grid, .ks-rail-label, .ks-tier-pill, .ks-tier-center-row,

@@ -8130,6 +8130,7 @@
   "knowledgeSheet.slotCoreFormula": "母式：",
   "knowledgeSheet.slotCorollaries": "推论：",
   "knowledgeSheet.slotFeatures": "特点：",
+  "knowledgeSheet.slotFormula": "公式：",
   "knowledgeSheet.slotLaws": "规律：",
   "knowledgeSheet.slotSpecialCases": "特例：",
   "knowledgeSheet.snapshotPlaceholder": "快照回滚 ({{count}})",

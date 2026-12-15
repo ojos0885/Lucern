@@ -3745,10 +3745,15 @@ def _finalize_archetype_page_fields(
     nodes = [n for n in (page.get("nodes") or []) if isinstance(n, dict)]
     edges = [e for e in (page.get("edges") or []) if isinstance(e, dict)]
 
-    def taxonomy(reason: str) -> None:
+    def taxonomy(_reason: str) -> None:
         page.update(primaryArchetype="brace_taxonomy", layoutConfig={"direction": "LR", "maxDepth": 4})
-        base_title = safe_truncate_text(str(page["title"]), 92) or str(page["title"])[:92]
-        page["title"] = f"{base_title} · {reason}"
+        raw_title = str(page.get("title") or "").strip()
+        cleaned_title = re.sub(
+            r"\s*[·•]\s*(?:缺少双向推导依据|缺少可比较字段|缺少完整双向关系)[，,、\s]*按分类树展示\s*$",
+            "",
+            raw_title,
+        ).strip() or raw_title
+        page["title"] = safe_truncate_text(cleaned_title, 120) or cleaned_title[:120]
         page.pop("contrastMatrix", None)
 
     if arch == "axiom_derivation":

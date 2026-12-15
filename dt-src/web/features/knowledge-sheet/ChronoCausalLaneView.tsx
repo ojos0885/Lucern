@@ -21,6 +21,8 @@ import {
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  isRedundantRootTitle,
+  publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { ChronoLaneConfig, KnowledgeSheetPage, SheetEdge, SheetNode } from "./types";
@@ -151,12 +153,17 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
   }, [page.nodes, page.edges, page.layoutConfig?.lanes, t]);
   const axis = useMemo(() => timelineColumns(lanes, nodesByLane), [lanes, nodesByLane]);
 
+  const showRootBar = Boolean(
+    rootNode && !isRedundantRootTitle(rootNode.title, page.title),
+  );
+
   return (
     <div
       className={`ks-archetype-chrono ${isTB ? "is-tb" : "is-lr"}`}
       data-testid="ks-archetype-chrono-causal-lane"
+      data-node-id={!showRootBar ? rootNode?.id : undefined}
     >
-      {rootNode ? (
+      {showRootBar && rootNode ? (
         <div className="ks-chrono-root-bar" data-node-id={rootNode.id}>
           <span className="ks-chrono-root-badge">
             <Clock size={11} aria-hidden="true" />
@@ -165,13 +172,8 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
             </span>
           </span>
           <span className="ks-chrono-root-title">
-            <InlineMathFormula text={rootNode.title} />
+            <InlineMathFormula text={publicSheetTitle(rootNode.title)} />
           </span>
-          {page.coreThesis ? (
-            <span className="ks-chrono-root-thesis">
-              <InlineMathFormula text={page.coreThesis} />
-            </span>
-          ) : null}
         </div>
       ) : null}
 

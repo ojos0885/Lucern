@@ -224,6 +224,7 @@ function AxiomTierBlock({
           </span>
           <FsrsHeatChip metrics={node.fsrsMetrics} />
           <SourceAnchorChips
+            compact
             anchors={node.sourceAnchors}
             onJumpToLocator={ctx.onJumpToLocator}
           />
@@ -286,6 +287,7 @@ function AxiomTierBlock({
         </span>
         <FsrsHeatChip metrics={node.fsrsMetrics} />
         <SourceAnchorChips
+          compact
           anchors={node.sourceAnchors}
           onJumpToLocator={ctx.onJumpToLocator}
         />
@@ -391,7 +393,7 @@ export function AxiomDerivationView({ page, ctx }: AxiomDerivationViewProps) {
       !sorted.some(node => node.axisPosition?.startsWith("down_"))) {
     return (
       <>
-        <p role="status" className="text-xs" data-testid="ks-axis-fallback">
+        <p role="status" className="ks-axis-fallback-note" data-testid="ks-axis-fallback">
           {t("knowledgeSheet.axisFallback", { defaultValue: "缺少完整双向关系，按分类树展示" })}
         </p>
         <BraceTaxonomyView page={page} ctx={ctx} />

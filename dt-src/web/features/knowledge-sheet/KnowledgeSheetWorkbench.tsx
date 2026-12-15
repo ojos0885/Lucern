@@ -2111,63 +2111,61 @@ export default function KnowledgeSheetWorkbench({
           ) : null}
 
           {onToggleFullscreen ? (
-            <button
-              type="button"
-              data-testid="ks-fullscreen-btn"
-              className="ks-pill-btn"
-              aria-label={
+            <Tooltip
+              label={
                 isFullscreen
                   ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
                   : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })
               }
-              onClick={onToggleFullscreen}
             >
-              {isFullscreen ? (
-                <Minimize2 size={13} aria-hidden="true" />
-              ) : (
-                <Maximize2 size={13} aria-hidden="true" />
-              )}
-              <span>
-                {isFullscreen
-                  ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
-                  : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })}
-              </span>
-            </button>
+              <button
+                type="button"
+                data-testid="ks-fullscreen-btn"
+                className="ks-pill-btn ks-fullscreen-btn"
+                aria-label={
+                  isFullscreen
+                    ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
+                    : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })
+                }
+                onClick={onToggleFullscreen}
+              >
+                {isFullscreen ? (
+                  <Minimize2 size={13} aria-hidden="true" />
+                ) : (
+                  <Maximize2 size={13} aria-hidden="true" />
+                )}
+                <span className="ks-fullscreen-label">
+                  {isFullscreen
+                    ? t("knowledgeSheet.exitFullscreen", { defaultValue: "退出全屏" })
+                    : t("knowledgeSheet.enterFullscreen", { defaultValue: "全屏工作台" })}
+                </span>
+              </button>
+            </Tooltip>
           ) : null}
         </div>
       </div>
 
       {deck ? (
-        <AtlasOverviewBar
-          deck={deck}
-          activePageIndex={safePageIndex}
-          onSelectPage={setActivePageIndex}
-        />
-      ) : null}
-
-      {deck && deck.sources.length > 0 ? (
-        <div
-          className="ks-source-roles-strip"
-          data-testid="ks-source-role-badges"
-        >
-          <span className="ks-source-roles-label">
-            {t("knowledgeSheet.sourceRolesLabel", { defaultValue: "权威来源：" })}
-          </span>
-          {deck.sources.map((src, sIdx) => (
-            <span
-              key={`${src.materialId}-${src.role}-${sIdx}`}
-              className={`ks-role-pill is-${src.role}`}
-              data-source-role={src.role}
-            >
-              <span>{roleOptionLabel(src.role)}</span>
-              <span>{src.title || src.materialId}</span>
-              <span className="ks-role-weight">
-                {typeof src.authorityWeight === "number"
-                  ? src.authorityWeight.toFixed(2).replace(/\.00$/, ".0")
-                  : SOURCE_ROLE_WEIGHTS[src.role]}
-              </span>
-            </span>
-          ))}
+        <div className="ks-nav-cram-rail">
+          <AtlasOverviewBar
+            deck={deck}
+            activePageIndex={safePageIndex}
+            onSelectPage={setActivePageIndex}
+          />
+          <CramLensBar
+            deck={deck}
+            cramActive={cramActive}
+            onToggleCram={() => setCramActive((prev) => !prev)}
+            expandedMasteredIds={expandedMasteredIds}
+            onToggleMasteredNode={handleToggleMasteredNode}
+            onStageCriticalCards={handleStageCriticalCards}
+            stagingBusy={stagingBusy}
+            onSaveToOutcomes={handleSaveToOutcomes}
+            savingOutcome={savingOutcome}
+            heatmapSummary={effectiveHeatmap}
+            lastStagedResult={lastStagedResult}
+            lastOutcomeResult={lastOutcomeResult}
+          />
         </div>
       ) : null}
 
@@ -2334,23 +2332,6 @@ export default function KnowledgeSheetWorkbench({
             )}
           </div>
         </section>
-      ) : null}
-
-      {deck ? (
-        <CramLensBar
-          deck={deck}
-          cramActive={cramActive}
-          onToggleCram={() => setCramActive((prev) => !prev)}
-          expandedMasteredIds={expandedMasteredIds}
-          onToggleMasteredNode={handleToggleMasteredNode}
-          onStageCriticalCards={handleStageCriticalCards}
-          stagingBusy={stagingBusy}
-          onSaveToOutcomes={handleSaveToOutcomes}
-          savingOutcome={savingOutcome}
-          heatmapSummary={effectiveHeatmap}
-          lastStagedResult={lastStagedResult}
-          lastOutcomeResult={lastOutcomeResult}
-        />
       ) : null}
 
       {detachedOverrides.length > 0 && nonRootNodes.length > 0 ? (
@@ -2637,50 +2618,77 @@ export default function KnowledgeSheetWorkbench({
             </span>
           </div>
         ) : activePage && deck ? (
-          <section
-            className={`ks-sheet-stage ${
-              atlasHighlightedPageId === activePage.pageId ? "is-atlas-highlighted" : ""
-            }`}
-            data-zoom={zoomLevel}
-            data-active-page={activePage.pageId}
-            data-atlas-highlighted={
-              atlasHighlightedPageId === activePage.pageId ? "true" : undefined
-            }
-            data-cram-active={cramActive ? "true" : undefined}
-          >
-            <KnowledgeSheetPageRenderer
-              deck={deck}
-              page={activePage}
-              pageIndex={safePageIndex}
-              totalPages={pages.length}
-              zoomLevel={zoomLevel}
-              clozeMode={clozeMode}
-              isStreaming={streaming}
-              revealedClozeIds={revealedClozeIds}
-              onToggleCloze={handleToggleCloze}
-              onJumpToLocator={onJumpToLocator}
-              onJumpToPage={handleJumpToPage}
-              knownPageIds={knownPageIds}
-              materialId={materialId}
-              cramActive={cramActive}
-              expandedMasteredIds={expandedMasteredIds}
-              onToggleMasteredNode={handleToggleMasteredNode}
-              onInlineEdit={handleInlineEdit}
-              onOpenBranchExpand={(pageId, node) => {
-                clearConflict();
-                setLastBudgetWarning(null);
-                setExpandTarget({ pageId, node });
-              }}
-              onSelectFigure={handleSelectFigure}
-              onOpenManualCrop={(nodeId, loc) =>
-                setCropTarget({ nodeId, locator: loc })
+          <>
+            <section
+              className={`ks-sheet-stage ${
+                atlasHighlightedPageId === activePage.pageId ? "is-atlas-highlighted" : ""
+              }${isFullscreen ? " is-fullscreen" : ""}`}
+              data-zoom={zoomLevel}
+              data-active-page={activePage.pageId}
+              data-atlas-highlighted={
+                atlasHighlightedPageId === activePage.pageId ? "true" : undefined
               }
-              onPinMistake={handlePinMistake}
-              protectedSuggestions={protectedSuggestions}
-              onAdoptAiSuggestion={(nid) => void adoptProtectedSuggestion(nid)}
-              onDismissAiSuggestion={dismissProtectedSuggestion}
-            />
-          </section>
+              data-cram-active={cramActive ? "true" : undefined}
+            >
+              <KnowledgeSheetPageRenderer
+                deck={deck}
+                page={activePage}
+                pageIndex={safePageIndex}
+                totalPages={pages.length}
+                zoomLevel={zoomLevel}
+                clozeMode={clozeMode}
+                isStreaming={streaming}
+                revealedClozeIds={revealedClozeIds}
+                onToggleCloze={handleToggleCloze}
+                onJumpToLocator={onJumpToLocator}
+                onJumpToPage={handleJumpToPage}
+                knownPageIds={knownPageIds}
+                materialId={materialId}
+                cramActive={cramActive}
+                expandedMasteredIds={expandedMasteredIds}
+                onToggleMasteredNode={handleToggleMasteredNode}
+                onInlineEdit={handleInlineEdit}
+                onOpenBranchExpand={(pageId, node) => {
+                  clearConflict();
+                  setLastBudgetWarning(null);
+                  setExpandTarget({ pageId, node });
+                }}
+                onSelectFigure={handleSelectFigure}
+                onOpenManualCrop={(nodeId, loc) =>
+                  setCropTarget({ nodeId, locator: loc })
+                }
+                onPinMistake={handlePinMistake}
+                protectedSuggestions={protectedSuggestions}
+                onAdoptAiSuggestion={(nid) => void adoptProtectedSuggestion(nid)}
+                onDismissAiSuggestion={dismissProtectedSuggestion}
+              />
+            </section>
+            {deck.sources.length > 0 ? (
+              <div
+                className="ks-source-roles-strip"
+                data-testid="ks-source-role-badges"
+              >
+                <span className="ks-source-roles-label">
+                  {t("knowledgeSheet.sourceRolesLabel", { defaultValue: "权威来源：" })}
+                </span>
+                {deck.sources.map((src, sIdx) => (
+                  <span
+                    key={`${src.materialId}-${src.role}-${sIdx}`}
+                    className={`ks-role-pill is-${src.role}`}
+                    data-source-role={src.role}
+                  >
+                    <span>{roleOptionLabel(src.role)}</span>
+                    <span>{src.title || src.materialId}</span>
+                    <span className="ks-role-weight">
+                      {typeof src.authorityWeight === "number"
+                        ? src.authorityWeight.toFixed(2).replace(/\.00$/, ".0")
+                        : SOURCE_ROLE_WEIGHTS[src.role]}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="ks-empty-state" data-testid="ks-empty-state">
             <p className="ks-empty-title">

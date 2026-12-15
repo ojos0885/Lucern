@@ -2,6 +2,7 @@
 
 import { Compass } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { publicSheetTitle } from "./sheet-shared";
 import type { KnowledgeSheetDeck, KnowledgeSheetPage } from "./types";
 
 function countPageCriticalNodes(page: KnowledgeSheetPage): number {
@@ -81,7 +82,12 @@ export function AtlasOverviewBar({
               ) : (
                 <span className="ks-atlas-tab-num">{`${idx}.`}</span>
               )}
-              <span className="ks-atlas-tab-title">{p.title}</span>
+              <span
+                className="ks-atlas-tab-title"
+                title={publicSheetTitle(p.title)}
+              >
+                {publicSheetTitle(p.title)}
+              </span>
               {spanLabel ? (
                 <span className="ks-atlas-tab-span">{spanLabel}</span>
               ) : null}

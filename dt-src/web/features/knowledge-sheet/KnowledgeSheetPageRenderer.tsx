@@ -14,7 +14,10 @@ import { PathwayWebView } from "./PathwayWebView";
 import { FormulaFlow } from "./sheet-shared";
 import { InlineMathFormula } from "./InlineMathFormula";
 import { missingSheetContent } from "./contentCoverage";
-import type { SheetInteractionContext } from "./sheet-shared";
+import {
+  publicSheetTitle,
+  type SheetInteractionContext,
+} from "./sheet-shared";
 import type { ProtectedAiSuggestion } from "./useSheetOverrides";
 import type {
   ClozeMode,
@@ -153,6 +156,15 @@ export function KnowledgeSheetPageRenderer({
               ? t("knowledgeSheet.archetypeChrono", { defaultValue: "时空因果泳道" })
               : t("knowledgeSheet.archetypeBrace", { defaultValue: "弹性大括号全景" });
 
+  const displayPageTitle = publicSheetTitle(page.title || deck.title);
+  const displayDeckSubtitle =
+    deck.subtitle &&
+    publicSheetTitle(deck.subtitle) !== displayPageTitle &&
+    deck.subtitle.trim() !== (page.coreThesis ?? "").trim()
+      ? deck.subtitle.trim()
+      : "";
+  const displayCoreThesis = (page.coreThesis ?? "").trim();
+
   return (
     <div
       ref={innerRef}
@@ -160,17 +172,24 @@ export function KnowledgeSheetPageRenderer({
       data-zoom={zoomLevel}
       data-page-id={page.pageId}
     >
-      <div className="ks-sheet-header">
-        <div className="ks-sheet-title-group">
-          <h2 className="ks-sheet-title">{page.title || deck.title}</h2>
-          {deck.subtitle ? (
-            <span className="ks-sheet-subtitle">{deck.subtitle}</span>
+      <header className="ks-sheet-header">
+        <div className="ks-sheet-title-col">
+          <div className="ks-sheet-title-group">
+            <h2 className="ks-sheet-title">{displayPageTitle}</h2>
+            {displayDeckSubtitle ? (
+              <span className="ks-sheet-subtitle">{displayDeckSubtitle}</span>
+            ) : null}
+          </div>
+          {displayCoreThesis ? (
+            <p className="ks-sheet-thesis">
+              <InlineMathFormula text={displayCoreThesis} />
+            </p>
           ) : null}
         </div>
         <div className="ks-sheet-meta">
           <span className="ks-subject-tag">{archetypeLabel}</span>
           {page.pageSpan && page.pageSpan.length === 2 ? (
-            <span>
+            <span className="ks-sheet-span">
               {t("knowledgeSheet.pageSpanBadge", {
                 start: page.pageSpan[0],
                 end: page.pageSpan[1],
@@ -178,9 +197,9 @@ export function KnowledgeSheetPageRenderer({
               })}
             </span>
           ) : null}
-          <span>{`${pageIndex + 1}/${totalPages}`}</span>
+          <span className="ks-sheet-page-num">{`${pageIndex + 1}/${totalPages}`}</span>
         </div>
-      </div>
+      </header>
 
       {page.primaryArchetype === "axiom_derivation" ? (
         <AxiomDerivationView page={page} ctx={ctx} />

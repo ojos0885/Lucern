@@ -21,6 +21,8 @@ import {
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  isRedundantRootTitle,
+  publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { KnowledgeSheetPage, SheetEdge, SheetNode } from "./types";
@@ -109,21 +111,24 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
     height: `${layout.height}px`,
   } as CSSProperties;
 
+  const showRootBar = Boolean(
+    rootNode && !isRedundantRootTitle(rootNode.title, page.title),
+  );
+
   return (
-    <div className="ks-archetype-pathway" data-testid="ks-archetype-pathway-web">
-      {rootNode ? (
+    <div
+      className="ks-archetype-pathway"
+      data-testid="ks-archetype-pathway-web"
+      data-node-id={!showRootBar ? rootNode?.id : undefined}
+    >
+      {showRootBar && rootNode ? (
         <div className="ks-pathway-root-bar" data-node-id={rootNode.id}>
           <span className="ks-pathway-root-badge">
             {t("knowledgeSheet.pathwayWebTag", { defaultValue: "转化路径网" })}
           </span>
           <span className="ks-pathway-root-title">
-            <InlineMathFormula text={rootNode.title} />
+            <InlineMathFormula text={publicSheetTitle(rootNode.title)} />
           </span>
-          {page.coreThesis ? (
-            <span className="ks-pathway-root-thesis">
-              <InlineMathFormula text={page.coreThesis} />
-            </span>
-          ) : null}
         </div>
       ) : null}
       <div className="ks-pathway-key">

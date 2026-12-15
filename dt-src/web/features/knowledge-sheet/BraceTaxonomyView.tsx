@@ -22,6 +22,8 @@ import {
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  distillRootSpineTitle,
+  publicSheetTitle,
   publicSubtitle,
   resolveOverviewJumpTarget,
   type SheetInteractionContext,
@@ -296,6 +298,7 @@ function ConceptBranch({
                   slots={{ features: concept.slots.features }}
                   ctx={ctx}
                   trailingAnchors={anchorsOnFeatures}
+                  compactAnchors
                 />
               ) : null}
 
@@ -313,16 +316,21 @@ function ConceptBranch({
               {concept.formulas?.length ? (
                 <div className="ks-slot-row" data-min-zoom="L1">
                   <span className="ks-slot-tag">
-                    {t("knowledgeSheet.slotLaws", { defaultValue: "规律：" })}
+                    {concept.formulas.some((f) => f.isCoreLaw)
+                      ? t("knowledgeSheet.slotCoreFormula", { defaultValue: "母式：" })
+                      : t("knowledgeSheet.slotFormula", { defaultValue: "公式：" })}
                   </span>
                   <div className="ks-slot-content">
-                    <FormulaFlow formulas={concept.formulas} ctx={ctx} />
-                    {anchorsOnFallback ? (
-                      <SourceAnchorChips
-                        anchors={anchorsOnFallback}
-                        onJumpToLocator={ctx.onJumpToLocator}
-                      />
-                    ) : null}
+                    <div className="ks-formula-row-inline">
+                      <FormulaFlow formulas={concept.formulas} ctx={ctx} />
+                      {anchorsOnFallback ? (
+                        <SourceAnchorChips
+                          compact
+                          anchors={anchorsOnFallback}
+                          onJumpToLocator={ctx.onJumpToLocator}
+                        />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               ) : null}
@@ -436,7 +444,8 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
     return { rootNode: root, pillars: sortedPillars, childrenMap: map };
   }, [page.nodes]);
 
-  const rootTitle = rootNode?.title || page.title;
+  const rootTitle = publicSheetTitle(rootNode?.title || page.title);
+  const spineRootTitle = distillRootSpineTitle(rootTitle, page.title);
   if (ctx.isPrintMode && ctx.overviewPages && !ctx.cramActive) {
     const topics = ctx.overviewPages;
     const compact = page.nodes.length > 14;
@@ -526,10 +535,13 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
       >
         <div className="ks-brace-label-col">
           <div className="ks-root-spine">
-            <div className="ks-root-title-v" data-node-id={rootNode?.id}>{rootTitle}</div>
-            {page.coreThesis ? (
-              <div className="ks-root-thesis-v">{page.coreThesis}</div>
-            ) : null}
+            <div
+              className="ks-root-title-v"
+              data-node-id={rootNode?.id}
+              title={rootTitle}
+            >
+              {spineRootTitle}
+            </div>
           </div>
         </div>
 
@@ -599,18 +611,22 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                             slots={pillar.slots}
                             ctx={ctx}
                             trailingAnchors={pillar.sourceAnchors}
+                            compactAnchors
                           />
                         ) : null}
                         <div className="ks-atlas-jump-row">
-                          {pillar.subtitle ? (
-                            <span className="ks-concept-sub">{publicSubtitle(pillar.subtitle)}</span>
-                          ) : null}
-                          {!pillar.slots && pillar.sourceAnchors?.length ? (
-                            <SourceAnchorChips
-                              anchors={pillar.sourceAnchors}
-                              onJumpToLocator={ctx.onJumpToLocator}
-                            />
-                          ) : null}
+                          <div className="ks-atlas-jump-meta">
+                            {pillar.subtitle ? (
+                              <span className="ks-concept-sub">{publicSubtitle(pillar.subtitle)}</span>
+                            ) : null}
+                            {!pillar.slots && pillar.sourceAnchors?.length ? (
+                              <SourceAnchorChips
+                                compact
+                                anchors={pillar.sourceAnchors}
+                                onJumpToLocator={ctx.onJumpToLocator}
+                              />
+                            ) : null}
+                          </div>
                           <button
                             type="button"
                             className="ks-atlas-jump-btn"

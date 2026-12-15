@@ -22,6 +22,8 @@ import {
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  isRedundantRootTitle,
+  publicSheetTitle,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { KnowledgeSheetPage, SheetEdge, SheetNode } from "./types";
@@ -160,6 +162,7 @@ function DecisionNodeBlock({
           <div className="ks-decision-head-meta">
             <FsrsHeatChip metrics={node.fsrsMetrics} />
             <SourceAnchorChips
+              compact
               anchors={node.sourceAnchors}
               onJumpToLocator={ctx.onJumpToLocator}
             />
@@ -391,24 +394,24 @@ export function DecisionRouterView({ page, ctx }: DecisionRouterViewProps) {
     };
   }, [page.nodes, page.edges]);
 
+  const showRootBanner = Boolean(
+    rootNode && !isRedundantRootTitle(rootNode.title, page.title),
+  );
+
   return (
     <div
       className={`ks-archetype-decision ${isLR ? "is-lr" : "is-tb"}`}
       data-testid="ks-archetype-decision-router"
+      data-node-id={!showRootBanner ? rootNode?.id : undefined}
     >
-      {rootNode ? (
+      {showRootBanner && rootNode ? (
         <div className="ks-decision-root-banner" data-node-id={rootNode.id}>
           <span className="ks-decision-root-tag">
             {t("knowledgeSheet.decisionRouterTag", { defaultValue: "审题决策树" })}
           </span>
           <span className="ks-decision-root-title">
-            <InlineMathFormula text={rootNode.title} />
+            <InlineMathFormula text={publicSheetTitle(rootNode.title)} />
           </span>
-          {page.coreThesis ? (
-            <span className="ks-decision-root-thesis">
-              <InlineMathFormula text={page.coreThesis} />
-            </span>
-          ) : null}
         </div>
       ) : null}
 

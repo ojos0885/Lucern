@@ -557,3 +557,39 @@ async def test_branch_recovers_from_reasoning_token_ceiling_exhaustion(tmp_path)
     assert children[0]["title"] == "实对称谱定理"
 
 
+def test_archetype_fallback_preserves_clean_user_facing_title():
+    from deeptutor.reading.knowledge_sheet_extractor import _finalize_archetype_page_fields
+
+    axiom_page = {
+        "pageId": "pg_1",
+        "title": "特征值与相似对角化",
+        "primaryArchetype": "axiom_derivation",
+        "nodes": [
+            {"id": "r1", "tier": "root", "title": "特征值与相似对角化"},
+            {"id": "c1", "tier": "concept", "title": "特征多项式", "axisPosition": "center"},
+        ],
+        "edges": [],
+    }
+    _finalize_archetype_page_fields(axiom_page, stage0=None)
+    assert axiom_page["primaryArchetype"] == "brace_taxonomy"
+    assert axiom_page["title"] == "特征值与相似对角化"
+    assert "按分类树展示" not in axiom_page["title"]
+    assert "缺少双向推导依据" not in axiom_page["title"]
+
+    matrix_page = {
+        "pageId": "pg_2",
+        "title": "实对称矩阵与正交变换 · 缺少可比较字段，按分类树展示",
+        "primaryArchetype": "contrast_matrix",
+        "nodes": [
+            {"id": "r2", "tier": "root", "title": "实对称矩阵与正交变换"},
+            {"id": "c2", "tier": "concept", "title": "唯一项"},
+        ],
+        "edges": [],
+    }
+    _finalize_archetype_page_fields(matrix_page, stage0=None)
+    assert matrix_page["primaryArchetype"] == "brace_taxonomy"
+    assert matrix_page["title"] == "实对称矩阵与正交变换"
+    assert "按分类树展示" not in matrix_page["title"]
+
+
+

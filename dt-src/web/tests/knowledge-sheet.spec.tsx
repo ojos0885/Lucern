@@ -17,7 +17,13 @@ import { timelineColumns } from "@/features/knowledge-sheet/ChronoCausalLaneView
 import { figureCaption, FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
 import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
 import { computePathwaySugiyamaLayout } from "@/features/knowledge-sheet/pathwayLayout";
-import { SourceAnchorChips, SympyVerifiedBadge } from "@/features/knowledge-sheet/sheet-shared";
+import {
+  SourceAnchorChips,
+  SympyVerifiedBadge,
+  distillRootSpineTitle,
+  isRedundantRootTitle,
+  publicSheetTitle,
+} from "@/features/knowledge-sheet/sheet-shared";
 import { AtlasOverviewBar } from "@/features/knowledge-sheet/AtlasOverviewBar";
 import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
 import {
@@ -3354,5 +3360,87 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect((select.querySelector('option[value="all"]') as HTMLOptionElement).disabled).toBe(false);
     fireEvent.change(select, { target: { value: "all" } });
     expect(screen.getByTestId("ks-cloze-status").textContent).toContain("0 / 2");
+  });
+
+  it("sanitizes legacy fallback diagnostic suffixes, distills long vertical root titles, and avoids consecutive duplicate slot tags", () => {
+    expect(publicSheetTitle("特征值与谱 · 缺少双向推导依据，按分类树展示")).toBe("特征值与谱");
+    expect(publicSheetTitle("矩阵对比 · 缺少可比较字段，按分类树展示")).toBe("矩阵对比");
+    expect(distillRootSpineTitle("特征值与谱：特征多项式、重数与谱映射", "特征值与谱：特征多项式、重数与谱映射")).toBe("特征值与谱");
+    expect(distillRootSpineTitle("运动的性质分类", "运动的性质分类")).toBe("运动的性质分类");
+    expect(isRedundantRootTitle("铁三角转化网", "铁三角价态转化路径网")).toBe(true);
+    expect(isRedundantRootTitle("物理学时空与场论演进", "物理学时空与场论演进泳道")).toBe(true);
+    expect(isRedundantRootTitle("牛顿定律与能量", "电磁感应综述")).toBe(false);
+
+    // Single-child connector aligns to anchorY
+    const alignedPath = buildSingleConnectorPath(100, 1, 24);
+    expect(alignedPath).toContain("24.5");
+
+    const linalgDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_title_hygiene",
+      title: "线性代数",
+      subjectId: "u_linalg",
+      language: "zh",
+      sources: [{ materialId: "rm_la", title: "线代讲义", role: "textbook" }],
+      pages: [
+        {
+          pageId: "pg_la_1",
+          pageOrder: 0,
+          title: "特征值与谱：特征多项式与重数 · 缺少双向推导依据，按分类树展示",
+          coreThesis: "按代数重数计入全部特征值",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 62],
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征值与谱：特征多项式与重数 · 缺少双向推导依据，按分类树展示" },
+            { id: "p1", parentId: "r1", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "特征多项式与重数" },
+            {
+              id: "c1",
+              parentId: "p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "特征值与特征空间",
+              formulas: [{ id: "f1", latex: "Ax = \\lambda x", isCoreLaw: true, katexVerified: true }],
+              slots: { laws: ["三角矩阵直接读对角元"] },
+            },
+            {
+              id: "c2",
+              parentId: "p1",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "特征向量线性无关",
+              formulas: [{ id: "f2", latex: "\\lambda_1 \\neq \\lambda_2", isCoreLaw: false, katexVerified: true }],
+              slots: { laws: ["不同特征值对应特征向量线性无关"] },
+            },
+          ],
+          edges: [],
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_la" initialDeck={linalgDeck} />,
+    );
+
+    // Diagnostic fallback suffix must NOT appear anywhere in visible text
+    expect(container.textContent).not.toContain("缺少双向推导依据");
+    expect(container.textContent).not.toContain("按分类树展示");
+    // Root vertical spine is distilled rather than repeating the full compound title verbatim
+    expect(container.querySelector(".ks-root-title-v")?.textContent).toBe("特征值与谱");
+    // Horizontal thesis dek renders inside sheet header, NOT cramped vertical box
+    expect(container.querySelector(".ks-sheet-thesis")?.textContent).toContain("按代数重数计入全部特征值");
+    expect(container.querySelector(".ks-root-thesis-v")).toBeNull();
+    // Formulas and laws use distinct labels (never consecutive duplicate "规律：")
+    const c1Tags = Array.from(
+      container.querySelectorAll('[data-node-id="c1"] .ks-slot-tag'),
+    ).map((el) => el.textContent?.trim());
+    expect(c1Tags).toEqual(["母式：", "规律："]);
+    const c2Tags = Array.from(
+      container.querySelectorAll('[data-node-id="c2"] .ks-slot-tag'),
+    ).map((el) => el.textContent?.trim());
+    expect(c2Tags).toEqual(["公式：", "规律："]);
   });
 });
