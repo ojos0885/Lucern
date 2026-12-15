@@ -864,6 +864,53 @@
         "title": "AdminResourcesResponseToolsItem",
         "type": "object"
       },
+      "AnalogyPreferenceTelemetry": {
+        "additionalProperties": false,
+        "description": "Lightweight preference counters to adapt unsolicited analogy frequency.",
+        "properties": {
+          "consecutive_pure_math": {
+            "default": 0,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Consecutive Pure Math",
+            "type": "integer"
+          },
+          "helpful_count": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Helpful Count",
+            "type": "integer"
+          },
+          "last_feedback": {
+            "default": "none",
+            "enum": [
+              "none",
+              "helpful",
+              "swap",
+              "pure_math"
+            ],
+            "title": "Last Feedback",
+            "type": "string"
+          },
+          "pure_math_count": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Pure Math Count",
+            "type": "integer"
+          },
+          "swap_count": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Swap Count",
+            "type": "integer"
+          }
+        },
+        "title": "AnalogyPreferenceTelemetry",
+        "type": "object"
+      },
       "AnalyzeExamTriageEndpointResponse": {
         "additionalProperties": true,
         "properties": {
@@ -44602,6 +44649,22 @@
       "LearningProfileUpdate": {
         "additionalProperties": false,
         "properties": {
+          "analogy_feedback": {
+            "anyOf": [
+              {
+                "enum": [
+                  "helpful",
+                  "swap",
+                  "pure_math"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analogy Feedback"
+          },
           "auto_adapt_mastery": {
             "default": true,
             "title": "Auto Adapt Mastery",
@@ -44721,6 +44784,19 @@
       "LearningWorldviewPrefs": {
         "additionalProperties": false,
         "properties": {
+          "analogy_strength": {
+            "default": "auto",
+            "enum": [
+              "off",
+              "auto",
+              "frequent"
+            ],
+            "title": "Analogy Strength",
+            "type": "string"
+          },
+          "analogy_telemetry": {
+            "$ref": "#/components/schemas/AnalogyPreferenceTelemetry"
+          },
           "custom_domain": {
             "default": "",
             "maxLength": 60,
@@ -44731,15 +44807,41 @@
             "default": "none",
             "enum": [
               "none",
-              "cafe_ops",
               "game_systems",
-              "clinical_triage",
-              "logistics_supply",
+              "music_acoustics",
+              "sports_tactics",
+              "photography_visual",
               "software_architecture",
-              "custom"
+              "cooking_everyday",
+              "finance_strategy",
+              "custom",
+              "cafe_ops",
+              "clinical_triage",
+              "logistics_supply"
             ],
             "title": "Preset",
             "type": "string"
+          },
+          "presets": {
+            "items": {
+              "enum": [
+                "none",
+                "game_systems",
+                "music_acoustics",
+                "sports_tactics",
+                "photography_visual",
+                "software_architecture",
+                "cooking_everyday",
+                "finance_strategy",
+                "custom",
+                "cafe_ops",
+                "clinical_triage",
+                "logistics_supply"
+              ],
+              "type": "string"
+            },
+            "title": "Presets",
+            "type": "array"
           }
         },
         "title": "LearningWorldviewPrefs",
@@ -84588,6 +84690,11 @@
         "additionalProperties": false,
         "description": "Turn-level pedagogy metadata emitted in DONE.metadata and persisted on assistant rows.",
         "properties": {
+          "analogy_bridge_enabled": {
+            "default": false,
+            "title": "Analogy Bridge Enabled",
+            "type": "boolean"
+          },
           "effective_band": {
             "default": "undergrad_exam",
             "enum": [

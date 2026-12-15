@@ -12,6 +12,7 @@ import { ensureLanguage, initI18n } from "@/i18n/init";
 import { AnalogyFeedbackStrip } from "@/features/pedagogy/components/AnalogyFeedbackStrip";
 import { CognitiveBandOnboardingStrip } from "@/features/pedagogy/components/CognitiveBandOnboardingStrip";
 import { LearningProfileSettingsSection } from "@/features/pedagogy/components/LearningProfileSettingsSection";
+import { TurnPostActionBar } from "@/features/chat/messages/TurnPostActionBar";
 import ProfilePage from "@/app/(utility)/profile/page";
 import type {
   AnalogyFeedbackAction,
@@ -509,6 +510,79 @@ describe("v1.2.9 Cognitive Analogy Bridge UI", () => {
           }),
         }),
       ),
+    );
+  });
+
+  it("TurnPostActionBar mounts AnalogyFeedbackStrip only when analogy_bridge_enabled is true and dispatches telemetry + followups", () => {
+    const onPedagogyAction = vi.fn();
+    const baseMeta = {
+      stage: "direct" as const,
+      feynman_skippable: false,
+      feynman_skipped: false,
+      one_bite_step_index: 0,
+      one_bite_estimated_total: null,
+      one_bite_has_more: false,
+      one_bite_overflow: false,
+      next_bite_label: "",
+      suppress_micro_check_bar: false,
+      effective_band: "undergrad_exam" as const,
+      effective_sub_band: "default" as const,
+      topic_mastery_level: "intermediate" as const,
+      is_cross_domain: false,
+      pace_delta: 0,
+      suggest_default_update: false,
+      suggested_direction: null,
+      analogy_bridge_enabled: false,
+    };
+
+    const { rerender } = render(
+      <TurnPostActionBar
+        assistantAnswer={"梯度指向函数增长最快的方向。".repeat(8)}
+        isLastAssistant
+        turnPedagogyMeta={baseMeta}
+        onPedagogyAction={onPedagogyAction}
+      />,
+    );
+    expect(screen.queryByTestId("analogy-feedback-strip")).toBeNull();
+
+    rerender(
+      <TurnPostActionBar
+        assistantAnswer={"梯度指向函数增长最快的方向。".repeat(8)}
+        isLastAssistant
+        turnPedagogyMeta={{ ...baseMeta, analogy_bridge_enabled: true }}
+        onPedagogyAction={onPedagogyAction}
+      />,
+    );
+    expect(screen.getByTestId("analogy-feedback-strip")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("analogy-feedback-helpful"));
+    expect(mocks.updateAccount).toHaveBeenCalledWith({
+      analogy_feedback: "helpful",
+    });
+
+    fireEvent.click(screen.getByTestId("analogy-feedback-swap"));
+    expect(mocks.updateAccount).toHaveBeenCalledWith({
+      analogy_feedback: "swap",
+    });
+    expect(onPedagogyAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        pedagogyTurn: expect.objectContaining({
+          cognitive_lens: "analogy",
+          explanation_move: "plain_analogy",
+        }),
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId("analogy-feedback-pure_math"));
+    expect(mocks.updateAccount).toHaveBeenCalledWith({
+      analogy_feedback: "pure_math",
+    });
+    expect(onPedagogyAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        pedagogyTurn: expect.objectContaining({
+          explanation_move: "strict_textbook",
+        }),
+      }),
     );
   });
 });

@@ -1932,6 +1932,11 @@
       "additionalProperties": false,
       "description": "Turn-level pedagogy metadata emitted in DONE.metadata and persisted on assistant rows.",
       "properties": {
+        "analogy_bridge_enabled": {
+          "default": false,
+          "title": "Analogy Bridge Enabled",
+          "type": "boolean"
+        },
         "effective_band": {
           "default": "undergrad_exam",
           "enum": [

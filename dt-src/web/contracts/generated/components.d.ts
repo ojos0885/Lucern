@@ -391,6 +391,38 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /**
+     * AnalogyPreferenceTelemetry
+     * @description Lightweight preference counters to adapt unsolicited analogy frequency.
+     */
+    readonly AnalogyPreferenceTelemetry: {
+      /**
+       * Consecutive Pure Math
+       * @default 0
+       */
+      readonly consecutive_pure_math?: number;
+      /**
+       * Helpful Count
+       * @default 0
+       */
+      readonly helpful_count?: number;
+      /**
+       * Last Feedback
+       * @default none
+       * @enum {string}
+       */
+      readonly last_feedback?: "none" | "helpful" | "swap" | "pure_math";
+      /**
+       * Pure Math Count
+       * @default 0
+       */
+      readonly pure_math_count?: number;
+      /**
+       * Swap Count
+       * @default 0
+       */
+      readonly swap_count?: number;
+    };
     /** AnalyzeExamTriageEndpointResponse */
     readonly AnalyzeExamTriageEndpointResponse: {
       /** Actions */
@@ -8689,6 +8721,15 @@ export interface components {
       readonly committed_count: number;
       /** Entry Ids */
       readonly entry_ids: readonly number[];
+      /**
+       * Immediate Practice Ready
+       * @default false
+       */
+      readonly immediate_practice_ready?: boolean;
+      /** Same Day Variant */
+      readonly same_day_variant?: {
+        readonly [key: string]: components["schemas"]["JsonValue"];
+      } | null;
     } & {
       readonly [key: string]: unknown;
     };
@@ -8696,6 +8737,11 @@ export interface components {
     readonly DrillOptInMemoryRequest: {
       /** Item Ids */
       readonly item_ids: readonly string[];
+      /**
+       * Practice Today Variant
+       * @default false
+       */
+      readonly practice_today_variant?: boolean;
     };
     /** DuplicateCheckRequest */
     readonly DuplicateCheckRequest: {
@@ -14803,14 +14849,36 @@ export interface components {
       readonly backlog_alert: boolean;
       /** Backlog Pool Count */
       readonly backlog_pool_count: number;
+      /**
+       * Comeback Gap Detected
+       * @default false
+       */
+      readonly comeback_gap_detected?: boolean;
       /** Completed */
       readonly completed: boolean;
       /** Completed Via */
       readonly completed_via: string;
       /** Daily Budget */
       readonly daily_budget: number;
+      /** Days Since Last Review */
+      readonly days_since_last_review?: number | null;
+      /**
+       * Desired Retention
+       * @default 0.9
+       */
+      readonly desired_retention?: number;
       /** Due Today Count */
       readonly due_today_count: number;
+      /**
+       * Frozen Count
+       * @default 0
+       */
+      readonly frozen_count?: number;
+      /**
+       * Maintenance Mode
+       * @default standard
+       */
+      readonly maintenance_mode?: string;
       /** Min Cards */
       readonly min_cards: number;
       /** Overdue Count */
@@ -18216,12 +18284,19 @@ export interface components {
     };
     /** KnowledgeSheetScopeRequest */
     readonly KnowledgeSheetScopeRequest: {
+      /** Current Locator */
+      readonly current_locator?: number | null;
+      /**
+       * Include Front Matter
+       * @default false
+       */
+      readonly include_front_matter?: boolean;
       /**
        * Mode
        * @default full
        * @enum {string}
        */
-      readonly mode?: "full" | "pages" | "chapters";
+      readonly mode?: "full" | "pages" | "chapters" | "current_chapter";
       /** Page Range */
       readonly page_range?: readonly [number, number] | null;
       /** Subject Id */
@@ -18818,6 +18893,8 @@ export interface components {
     };
     /** LearningProfileUpdate */
     readonly LearningProfileUpdate: {
+      /** Analogy Feedback */
+      readonly analogy_feedback?: ("helpful" | "swap" | "pure_math") | null;
       /**
        * Auto Adapt Mastery
        * @default true
@@ -18888,6 +18965,13 @@ export interface components {
     /** LearningWorldviewPrefs */
     readonly LearningWorldviewPrefs: {
       /**
+       * Analogy Strength
+       * @default auto
+       * @enum {string}
+       */
+      readonly analogy_strength?: "off" | "auto" | "frequent";
+      readonly analogy_telemetry?: components["schemas"]["AnalogyPreferenceTelemetry"];
+      /**
        * Custom Domain
        * @default
        */
@@ -18899,12 +18983,32 @@ export interface components {
        */
       readonly preset?:
         | "none"
-        | "cafe_ops"
         | "game_systems"
+        | "music_acoustics"
+        | "sports_tactics"
+        | "photography_visual"
+        | "software_architecture"
+        | "cooking_everyday"
+        | "finance_strategy"
+        | "custom"
+        | "cafe_ops"
+        | "clinical_triage"
+        | "logistics_supply";
+      /** Presets */
+      readonly presets?: readonly (
+        | "none"
+        | "game_systems"
+        | "music_acoustics"
+        | "sports_tactics"
+        | "photography_visual"
+        | "software_architecture"
+        | "cooking_everyday"
+        | "finance_strategy"
+        | "custom"
+        | "cafe_ops"
         | "clinical_triage"
         | "logistics_supply"
-        | "software_architecture"
-        | "custom";
+      )[];
     };
     /** LeaveStudyAttempt */
     readonly LeaveStudyAttempt: {
@@ -21690,6 +21794,25 @@ export interface components {
       readonly total_est_minutes?: number;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** MaintenanceModeRequest */
+    readonly MaintenanceModeRequest: {
+      /**
+       * All Workspaces
+       * @default false
+       */
+      readonly all_workspaces?: boolean;
+      /**
+       * Mode
+       * @default post_exam
+       * @enum {string}
+       */
+      readonly mode?: "standard" | "post_exam" | "frozen";
+      /**
+       * Timezone
+       * @default Asia/Shanghai
+       */
+      readonly timezone?: string;
     };
     /** ManagedUpdateRequest */
     readonly ManagedUpdateRequest: {
@@ -31711,6 +31834,19 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** SetMaintenanceModeEndpointResponse */
+    readonly SetMaintenanceModeEndpointResponse: {
+      /** Affected Cards */
+      readonly affected_cards: number;
+      /** Desired Retention */
+      readonly desired_retention: number;
+      /** Mode */
+      readonly mode: string;
+      /** Ok */
+      readonly ok: boolean;
+    } & {
+      readonly [key: string]: unknown;
+    };
     /** SetMaterialTargetResponse */
     readonly SetMaterialTargetResponse: {
       /** Exam Date */
@@ -33778,6 +33914,8 @@ export interface components {
        * @enum {string}
        */
       readonly aspect_target?: "a4_landscape" | "a3_poster" | "infinite_canvas";
+      /** Current Locator */
+      readonly current_locator?: number | null;
       /**
        * Enable Figures
        * @default true
@@ -33812,6 +33950,11 @@ export interface components {
         | "chrono_causal_lane";
       /** Rebuild Deck Id */
       readonly rebuild_deck_id?: string | null;
+      /**
+       * Resume Partial
+       * @default false
+       */
+      readonly resume_partial?: boolean;
       readonly scope?: components["schemas"]["KnowledgeSheetScopeRequest"];
     };
     /** StructureQuestionRequest */
@@ -36298,6 +36441,11 @@ export interface components {
      * @description Turn-level pedagogy metadata emitted in DONE.metadata and persisted on assistant rows.
      */
     readonly TurnPedagogyMeta: {
+      /**
+       * Analogy Bridge Enabled
+       * @default false
+       */
+      readonly analogy_bridge_enabled?: boolean;
       /**
        * Effective Band
        * @default undergrad_exam
@@ -39608,6 +39756,11 @@ export interface components {
       /** Spoken Narration Zh */
       readonly spoken_narration_zh: string;
       /**
+       * Subtitle Zh
+       * @default
+       */
+      readonly subtitle_zh?: string;
+      /**
        * Tts Fallback Mode
        * @default silent_timer
        * @enum {string}
@@ -40983,6 +41136,9 @@ export type SchemaAdminResourcesResponseSkillsItem =
 
 export type SchemaAdminResourcesResponseToolsItem =
   components["schemas"]["AdminResourcesResponseToolsItem"];
+
+export type SchemaAnalogyPreferenceTelemetry =
+  components["schemas"]["AnalogyPreferenceTelemetry"];
 
 export type SchemaAnalyzeExamTriageEndpointResponse =
   components["schemas"]["AnalyzeExamTriageEndpointResponse"];
@@ -44188,6 +44344,9 @@ export type SchemaM0MicroPatchItem = components["schemas"]["M0MicroPatchItem"];
 export type SchemaM0MicroPatchPackResponse =
   components["schemas"]["M0MicroPatchPackResponse"];
 
+export type SchemaMaintenanceModeRequest =
+  components["schemas"]["MaintenanceModeRequest"];
+
 export type SchemaManagedUpdateRequest =
   components["schemas"]["ManagedUpdateRequest"];
 
@@ -45422,6 +45581,9 @@ export type SchemaSetLearnerOverrideResponseMapModulesItem =
 
 export type SchemaSetLearnerOverrideResponseMapModulesItemKnowledgePointsItem =
   components["schemas"]["SetLearnerOverrideResponseMapModulesItemKnowledgePointsItem"];
+
+export type SchemaSetMaintenanceModeEndpointResponse =
+  components["schemas"]["SetMaintenanceModeEndpointResponse"];
 
 export type SchemaSetMaterialTargetResponse =
   components["schemas"]["SetMaterialTargetResponse"];

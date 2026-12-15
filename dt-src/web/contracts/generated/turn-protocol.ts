@@ -310,6 +310,7 @@ export type EvidenceBasis = string;
 export type LocatorCount = number;
 export type Posture =
   "grounded" | "exploration" | "general_pedagogy" | "verification_conflict";
+export type AnalogyBridgeEnabled = boolean;
 export type EffectiveBand = "foundational" | "undergrad_exam" | "research_pro";
 export type EffectiveSubBand = "junior_high" | "senior_high" | "default";
 export type FeynmanSkippable = boolean;
@@ -816,6 +817,7 @@ export interface TrustPostureMeta {
  * via the `definition` "TurnPedagogyMeta".
  */
 export interface TurnPedagogyMeta {
+  analogy_bridge_enabled?: AnalogyBridgeEnabled;
   effective_band?: EffectiveBand;
   effective_sub_band?: EffectiveSubBand;
   feynman_skippable?: FeynmanSkippable;

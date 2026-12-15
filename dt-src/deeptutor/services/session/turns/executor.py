@@ -2090,6 +2090,7 @@ class TurnExecutor:
                 explicit_pedagogy_mode=configured_pedagogy_mode,  # type: ignore[arg-type]
                 explanation_move=effective_explanation_move,
                 guardian_locked_band=guardian_locked_band,  # type: ignore[arg-type]
+                user_text=anchored_user_query,
             )
             interaction_policy = compile_interaction_policy(
                 profile=effective_profile,
@@ -2141,6 +2142,7 @@ class TurnExecutor:
                     or material_kind == "paper"
                     or is_page_lookup_stage1
                 ),
+                analogy_bridge_enabled=interaction_policy.analogy_bridge_enabled,
             )
             from deeptutor.services.session.turns.trust_posture import (
                 compute_trust_posture,
@@ -2326,6 +2328,7 @@ class TurnExecutor:
                     pace_delta=interaction_policy.pace_delta,
                     suggest_default_update=interaction_policy.suggest_default_update,
                     suggested_direction=suggested_direction,  # type: ignore[arg-type]
+                    analogy_bridge_enabled=interaction_policy.analogy_bridge_enabled,
                 )
 
                 _effective_pedagogy_for_guard = str(_guard_controls["effective_pedagogy_for_guard"])
