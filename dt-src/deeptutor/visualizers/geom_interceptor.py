@@ -19,16 +19,32 @@ import math
 import re
 from typing import Any, Final
 
+from deeptutor.learning.atlas.kit_v2.geom_aesthetic_linter import (
+    AestheticLintReport,
+    lint_svg_aesthetics,
+)
 from deeptutor.learning.atlas.kit_v2.geom_html_host import render_geom_scene_html
 from deeptutor.learning.atlas.kit_v2.geom_motherboards import (
+    EXTENDED_MOTHERBOARD_IDS,
     LIST_MOTHERBOARD_IDS,
     instantiate_motherboard,
+    resolve_physics_primitive_id,
+)
+from deeptutor.learning.atlas.kit_v2.geom_physics_primitives import (
+    build_physics_diagram_html,
+    render_physics_primitive_svg,
 )
 from deeptutor.learning.atlas.kit_v2.geom_schema import validate_geom_scene
 from deeptutor.learning.atlas.kit_v2.geom_solver import (
     SolvedScene,
     solve_scene,
     verify_scene_invariants,
+)
+from deeptutor.learning.atlas.kit_v2.geom_spatial3d import render_spatial3d_enhanced_svg
+from deeptutor.learning.atlas.kit_v2.geom_sympy_verifier import (
+    SymPyVerificationResult,
+    verify_and_repair_geom_scene,
+    verify_and_repair_physics_spec,
 )
 from deeptutor.learning.atlas.kit_v2.svg_compiler import compile_scene_to_svg
 from deeptutor.utils.json_parser import parse_json_response, strip_thinking_blocks
@@ -51,7 +67,7 @@ _RAW_BLOCKS_RE: Final[re.Pattern[str]] = re.compile(
     r"<(script|style)\b[^>]*>[\s\S]*?</\1>", re.IGNORECASE
 )
 _GEOM_KEY_HINT_RE: Final[re.Pattern[str]] = re.compile(
-    r'"(?:schema_version|geom_template_id|motherboard_id)"'
+    r'"(?:schema_version|geom_template_id|motherboard_id|physics_primitive)"'
 )
 
 _HONEST_CSS: Final[str] = (
@@ -77,12 +93,27 @@ _HONEST_CSS: Final[str] = (
 
 @dataclass(frozen=True, slots=True)
 class GeomInterceptResult:
-    """Outcome of checking/compiling a ``lucern.geom.v1`` or motherboard JSON payload."""
+    """Outcome of checking/compiling a ``lucern.geom.v1``, ``lucern.physics.v1``, or motherboard JSON payload."""
 
     intercepted: bool
     report: Any = None
     motherboard_id: str | None = None
     honest_degradation: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class VerifiedDiagramOutput:
+    """Result of full closed-loop compilation: SymPy verify -> SVG compile -> Aesthetic lint."""
+
+    ok: bool
+    svg: str = ""
+    html: str = ""
+    readouts: tuple[dict[str, Any], ...] = ()
+    motherboard_id: str | None = None
+    sympy_result: SymPyVerificationResult | None = None
+    aesthetic_report: AestheticLintReport | None = None
+    error: str = ""
+    diagnostics: tuple[dict[str, Any], ...] = ()
 
 
 def _strip_reasoning_and_fence(raw: str) -> str:
@@ -143,10 +174,12 @@ def _parse_geom_candidate_json(raw: str) -> tuple[dict[str, Any] | None, str | N
 
 
 def _has_geom_trigger_key(obj: dict[str, Any]) -> bool:
+    sv = obj.get("schema_version")
     return (
-        obj.get("schema_version") == "lucern.geom.v1"
+        sv in ("lucern.geom.v1", "lucern.physics.v1", "lucern.diagram.v1")
         or "geom_template_id" in obj
         or "motherboard_id" in obj
+        or "physics_primitive" in obj
     )
 
 
@@ -321,33 +354,218 @@ def _build_honest_degradation_html(
     return doc
 
 
-def _compile_and_verify(
-    obj: dict[str, Any] | None,
-    parse_err: str | None,
-    eff_lang: str,
-) -> tuple[str | None, str | None, str | None]:
-    """Return ``(compiled_html, diagnostic_error, mb_id)``."""
-    if parse_err is not None or obj is None:
-        return None, (parse_err or "Invalid JSON object for geometry payload."), None
+def _extract_physics_request(obj: dict[str, Any]) -> tuple[str | None, dict[str, Any], dict[str, Any], str | None]:
+    """Return ``(primitive_id, params, claimed, title)`` if *obj* targets one of the 6 physics primitives."""
+    raw_prim = obj.get("physics_primitive") or obj.get("primitive")
+    if not raw_prim:
+        tpl = str(obj.get("geom_template_id") or obj.get("motherboard_id") or "").strip()
+        if tpl:
+            raw_prim = resolve_physics_primitive_id(tpl)
+    prim = resolve_physics_primitive_id(str(raw_prim or ""))
+    if prim is None:
+        return None, {}, {}, None
+    params = obj.get("params") if isinstance(obj.get("params"), dict) else {}
+    claimed = obj.get("claimed") if isinstance(obj.get("claimed"), dict) else {}
+    title_raw = obj.get("title") or obj.get("title_zh") or obj.get("title_en")
+    title = str(title_raw).strip() if isinstance(title_raw, str) and title_raw.strip() else None
+    return prim, dict(params), dict(claimed), title
 
+
+def _compile_physics_verified(
+    prim: str,
+    params: dict[str, Any],
+    claimed: dict[str, Any],
+    title: str | None,
+    *,
+    theme: str,
+    eff_lang: str,
+    mb_id: str | None,
+) -> VerifiedDiagramOutput:
+    """Run SymPy physics verification -> SVG render -> dual-theme Aesthetic Linter -> HTML host."""
+    sym_res = verify_and_repair_physics_spec(prim, params, claimed=claimed)
+    if not sym_res.ok or sym_res.corrected_payload is None:
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id or prim,
+            sympy_result=sym_res,
+            error=sym_res.format_diagnostic_summary(),
+            diagnostics=tuple(sym_res.diagnostics),
+        )
+    verified_params = sym_res.corrected_payload
+    svg_light_raw, readouts = render_physics_primitive_svg(prim, verified_params, theme="light", lang=eff_lang, title=title)
+    svg_dark_raw, _ = render_physics_primitive_svg(prim, verified_params, theme="dark", lang=eff_lang, title=title)
+
+    lint_light = lint_svg_aesthetics(svg_light_raw, theme="light", auto_fix=True)
+    lint_dark = lint_svg_aesthetics(svg_dark_raw, theme="dark", auto_fix=True)
+    active_lint = lint_dark if str(theme).strip().lower() == "dark" else lint_light
+
+    html_doc = build_physics_diagram_html(
+        prim,
+        verified_params,
+        lang=eff_lang,
+        title=title,
+        svg_light_override=lint_light.svg,
+        svg_dark_override=lint_dark.svg,
+        readouts_override=readouts,
+    )
+    red_err = _check_red_lines_html(html_doc)
+    if red_err:
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id or prim,
+            sympy_result=sym_res,
+            aesthetic_report=active_lint,
+            error=red_err,
+        )
+    return VerifiedDiagramOutput(
+        ok=True,
+        svg=active_lint.svg,
+        html=html_doc,
+        readouts=tuple(readouts),
+        motherboard_id=mb_id or prim,
+        sympy_result=sym_res,
+        aesthetic_report=active_lint,
+    )
+
+
+def _normalize_llm_geom_scene(
+    scene: dict[str, Any],
+    constraints: list[dict[str, Any]] | None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Normalize common LLM schema aliases cleanly before strict ``geom_schema`` validation."""
+    out = dict(scene)
+    merged_constraints = [dict(c) for c in (constraints or []) if isinstance(c, dict)]
+
+    # Readouts: promote `label` -> `label_zh` when LLM omits `_zh` suffix
+    if isinstance(out.get("readouts"), list):
+        norm_ro = []
+        for ro in out["readouts"]:
+            if not isinstance(ro, dict):
+                norm_ro.append(ro)
+                continue
+            r = dict(ro)
+            if "label_zh" not in r and isinstance(r.get("label"), str):
+                r["label_zh"] = r.pop("label")
+            elif "label" in r:
+                r.pop("label", None)
+            norm_ro.append(r)
+        out["readouts"] = norm_ro
+
+    # Invariants: relocate symbolic `kind`-based entries into `sympy_constraints`, map `id` -> `name`
+    if isinstance(out.get("invariants"), list):
+        norm_inv = []
+        for inv in out["invariants"]:
+            if not isinstance(inv, dict):
+                norm_inv.append(inv)
+                continue
+            if "kind" in inv and "expr" not in inv:
+                merged_constraints.append(dict(inv))
+                continue
+            iv = dict(inv)
+            if "name" not in iv and isinstance(iv.get("id"), str):
+                iv["name"] = iv.pop("id")
+            norm_inv.append(iv)
+        out["invariants"] = norm_inv
+
+    # Nodes: normalize common `line_through` op alias -> `line`
+    if isinstance(out.get("nodes"), list):
+        norm_nodes = []
+        for nd in out["nodes"]:
+            if isinstance(nd, dict) and nd.get("op") == "line_through":
+                nd2 = dict(nd)
+                nd2["op"] = "line"
+                norm_nodes.append(nd2)
+            else:
+                norm_nodes.append(nd)
+        out["nodes"] = norm_nodes
+
+    return out, merged_constraints
+
+
+def _enrich_2d_svg_interactivity(svg: str, scene: dict[str, Any], sol: SolvedScene) -> str:
+    """Annotate auxiliary dashed elements cleanly on 2D compiled SVGs for frameless toggle UX."""
+    out = svg.replace('stroke-dasharray="5 4"', 'stroke-dasharray="5 4" data-aux="true"')
+    if 'data-params-json="' not in out and scene.get("params"):
+        tunable = []
+        for p in (scene.get("params") or [])[:3]:
+            if isinstance(p, dict) and p.get("kind") in ("float", "int") and p.get("min") is not None and p.get("max") is not None:
+                tunable.append({
+                    "name": str(p["name"]),
+                    "label": str(p.get("label_zh") or p["name"]),
+                    "min": p["min"],
+                    "max": p["max"],
+                    "step": p.get("step", 0.1),
+                    "value": sol.raw_params.get(str(p["name"]), p["initial"]),
+                    "unit": str(p.get("unit") or ""),
+                })
+        if tunable:
+            pjson = html_lib.escape(json.dumps(tunable, ensure_ascii=False, separators=(",", ":")), quote=True)
+            out = out.replace("<svg ", f'<svg data-params-json="{pjson}" ', 1)
+    return out
+
+
+def compile_verified_diagram(
+    payload: str | dict[str, Any],
+    *,
+    theme: str = "light",
+    lang: str = "zh",
+    enhanced_3d: bool = True,
+) -> VerifiedDiagramOutput:
+    """Compile any ``lucern.geom.v1`` / ``lucern.physics.v1`` / motherboard spec with SymPy + Aesthetic gates."""
+    eff_lang = "en" if str(lang or "zh").strip().lower().startswith("en") else "zh"
+    if isinstance(payload, dict):
+        obj: dict[str, Any] | None = dict(payload)
+        parse_err: str | None = None
+    else:
+        obj, parse_err = _parse_geom_candidate_json(str(payload or ""))
+
+    if parse_err is not None or obj is None:
+        return VerifiedDiagramOutput(ok=False, error=parse_err or "Invalid JSON object for geometry payload.")
+
+    if "motherboard_id" in obj and "geom_template_id" not in obj:
+        obj["geom_template_id"] = obj["motherboard_id"]
+    if obj.get("lang"):
+        eff_lang = "en" if str(obj["lang"]).strip().lower().startswith("en") else "zh"
+
+    # Unwrap unified lucern.diagram.v1 wrapper if used
+    if obj.get("schema_version") == "lucern.diagram.v1" and isinstance(obj.get("scene"), dict):
+        inner = dict(obj["scene"])
+        if "sympy_constraints" in obj and "sympy_constraints" not in inner:
+            inner["sympy_constraints"] = obj["sympy_constraints"]
+        obj = inner
+
+    # Path A: Physics primitive spec or phys_* motherboard ID
+    prim, phys_params, phys_claimed, phys_title = _extract_physics_request(obj)
+    if prim is not None:
+        mb_tag = str(obj.get("geom_template_id") or prim)
+        return _compile_physics_verified(
+            prim, phys_params, phys_claimed, phys_title,
+            theme=theme, eff_lang=eff_lang, mb_id=mb_tag,
+        )
+
+    # Path B: Core motherboard or custom lucern.geom.v1 scene
     mb_id: str | None = None
+    constraints = obj.get("sympy_constraints") if isinstance(obj.get("sympy_constraints"), list) else None
+    camera_override = obj.get("camera") if isinstance(obj.get("camera"), dict) else None
+    dihedral_spec = obj.get("dihedral_spec") if isinstance(obj.get("dihedral_spec"), dict) else None
+
     if "geom_template_id" in obj:
         mb_id = str(obj.get("geom_template_id") or "").strip()
         if mb_id not in LIST_MOTHERBOARD_IDS:
-            close = difflib.get_close_matches(mb_id, LIST_MOTHERBOARD_IDS, n=4, cutoff=0.4)
+            close = difflib.get_close_matches(mb_id, EXTENDED_MOTHERBOARD_IDS, n=4, cutoff=0.4)
             hint = f" Did you mean: {', '.join(close)}?" if close else ""
             sample = ", ".join(LIST_MOTHERBOARD_IDS[:8])
-            return (
-                None,
-                f"Unknown geom_template_id {mb_id!r}.{hint} Valid IDs ({len(LIST_MOTHERBOARD_IDS)} total) include: {sample}, ...",
-                mb_id or None,
+            return VerifiedDiagramOutput(
+                ok=False,
+                motherboard_id=mb_id or None,
+                error=f"Unknown geom_template_id {mb_id!r}.{hint} Valid IDs ({len(LIST_MOTHERBOARD_IDS)} core + 6 physics) include: {sample}, ...",
             )
         raw_params = obj.get("params")
         if raw_params is not None and not isinstance(raw_params, dict):
-            return (
-                None,
-                f"Invalid 'params' for {mb_id}: expected JSON object, got {type(raw_params).__name__}.",
-                mb_id,
+            return VerifiedDiagramOutput(
+                ok=False,
+                motherboard_id=mb_id,
+                error=f"Invalid 'params' for {mb_id}: expected JSON object, got {type(raw_params).__name__}.",
             )
         raw_title = obj.get("title")
         title_arg = str(raw_title) if isinstance(raw_title, str) and raw_title.strip() else None
@@ -357,22 +575,30 @@ def _compile_and_verify(
             lang=eff_lang,
             hide_unknowns=bool(obj.get("hide_unknowns", False)),
             title=title_arg,
+            custom_labels=obj.get("custom_labels") if isinstance(obj.get("custom_labels"), dict) else None,
+            camera=camera_override,
+            bounds=obj.get("bounds") if isinstance(obj.get("bounds"), (list, tuple)) else None,
         )
     else:
-        scene = obj
+        scene = {k: v for k, v in obj.items() if k not in ("sympy_constraints", "dihedral_spec")}
+        scene, constraints = _normalize_llm_geom_scene(scene, constraints)
 
     schema_errs = validate_geom_scene(scene)
     if schema_errs:
-        return (
-            None,
-            "Schema validation failed: " + "; ".join(schema_errs[:5]) + ". Fix the invalid node/schema field.",
-            mb_id,
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id,
+            error="Schema validation failed: " + "; ".join(schema_errs[:5]) + ". Fix the invalid node/schema field.",
         )
 
     try:
         sol = solve_scene(scene)
     except Exception as exc:
-        return None, f"Solver failed: {exc}. Ensure DAG is acyclic and expressions are valid.", mb_id
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id,
+            error=f"Solver failed: {exc}. Ensure DAG is acyclic and expressions are valid.",
+        )
 
     node_specs = {str(n["id"]): dict(n) for n in (scene.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
     for nid in sol.order:
@@ -381,7 +607,21 @@ def _compile_and_verify(
         if sn is None or sn.state != "ok":
             if spec.get("on_miss") == "skip" or spec.get("on_parallel") == "skip" or spec.get("on_inside") == "skip":
                 continue
-            return None, _diagnose_undefined_node(nid, spec, sol), mb_id
+            return VerifiedDiagramOutput(ok=False, motherboard_id=mb_id, error=_diagnose_undefined_node(nid, spec, sol))
+
+    # Mandatory SymPy deterministic mathematical gate (< 1e-6) + symbolic auto-repair
+    sym_res = verify_and_repair_geom_scene(scene, constraints=constraints)
+    if not sym_res.ok:
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id,
+            sympy_result=sym_res,
+            error=sym_res.format_diagnostic_summary(),
+            diagnostics=tuple(sym_res.diagnostics),
+        )
+    if sym_res.corrected_payload is not None and sym_res.repairs:
+        scene = sym_res.corrected_payload
+        sol = solve_scene(scene)
 
     inv_rep = verify_scene_invariants(scene)
     if (
@@ -391,31 +631,72 @@ def _compile_and_verify(
         or inv_rep.out_of_bounds > 0
     ):
         err_tail = "; ".join(inv_rep.errors[:4]) if inv_rep.errors else "invariant threshold exceeded"
-        return (
-            None,
-            f"Invariant verification failed (max_residual={inv_rep.max_residual:.3e}, "
-            f"oob={inv_rep.out_of_bounds}, nan={inv_rep.nan_count}): {err_tail}. "
-            f"Adjust viewport bounds or conflicting parameters.",
-            mb_id,
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id,
+            sympy_result=sym_res,
+            error=(
+                f"Invariant verification failed (max_residual={inv_rep.max_residual:.3e}, "
+                f"oob={inv_rep.out_of_bounds}, nan={inv_rep.nan_count}): {err_tail}. "
+                f"Adjust viewport bounds or conflicting parameters."
+            ),
         )
 
     try:
-        svg = compile_scene_to_svg(scene, theme="light")
+        if enhanced_3d and str(scene.get("engine") or "") == "spatial3d" and not any(
+            n.get("op") in ("sphere", "cylinder_cone", "unfold_net", "surface_3d", "helix3")
+            for n in (scene.get("nodes") or [])
+        ):
+            raw_svg = render_spatial3d_enhanced_svg(
+                scene,
+                theme=theme,
+                dihedral_spec=dihedral_spec,
+            )
+        else:
+            raw_svg = compile_scene_to_svg(scene, theme=theme)
+            if str(scene.get("engine") or "") != "spatial3d":
+                raw_svg = _enrich_2d_svg_interactivity(raw_svg, scene, sol)
     except Exception as exc:
-        return None, f"Static SVG compilation failed: {exc}", mb_id
-    if not svg.startswith("<svg") or "NaN" in svg or "Infinity" in svg or "var(--" in svg:
-        return None, "Static SVG output failed L1 hygiene (NaN/Infinity/var(--).", mb_id
+        return VerifiedDiagramOutput(ok=False, motherboard_id=mb_id, sympy_result=sym_res, error=f"Static SVG compilation failed: {exc}")
+
+    if not raw_svg.startswith("<svg") or "NaN" in raw_svg or "Infinity" in raw_svg or "var(--" in raw_svg:
+        return VerifiedDiagramOutput(ok=False, motherboard_id=mb_id, sympy_result=sym_res, error="Static SVG output failed L1 hygiene (NaN/Infinity/var(--).")
+
+    # Mandatory 2D Visual Aesthetic Linter + Auto-Repair gate
+    lint_rep = lint_svg_aesthetics(raw_svg, theme=theme, auto_fix=True)
 
     try:
         html_doc = render_geom_scene_html(scene, lang=eff_lang)
     except Exception as exc:
-        return None, f"HTML host rendering failed: {exc}", mb_id
+        return VerifiedDiagramOutput(ok=False, motherboard_id=mb_id, sympy_result=sym_res, aesthetic_report=lint_rep, error=f"HTML host rendering failed: {exc}")
 
     red_err = _check_red_lines_html(html_doc)
     if red_err:
-        return None, red_err, mb_id
+        return VerifiedDiagramOutput(ok=False, motherboard_id=mb_id, sympy_result=sym_res, aesthetic_report=lint_rep, error=red_err)
 
-    return html_doc, None, mb_id
+    return VerifiedDiagramOutput(
+        ok=True,
+        svg=lint_rep.svg,
+        html=html_doc,
+        readouts=tuple(sol.readouts),
+        motherboard_id=mb_id,
+        sympy_result=sym_res,
+        aesthetic_report=lint_rep,
+    )
+
+
+def _compile_and_verify(
+    obj: dict[str, Any] | None,
+    parse_err: str | None,
+    eff_lang: str,
+) -> tuple[str | None, str | None, str | None]:
+    """Return ``(compiled_html, diagnostic_error, mb_id)``."""
+    if parse_err is not None or obj is None:
+        return None, (parse_err or "Invalid JSON object for geometry payload."), None
+    res = compile_verified_diagram(obj, theme="light", lang=eff_lang, enhanced_3d=False)
+    if res.ok and res.html:
+        return res.html, None, res.motherboard_id
+    return None, res.error or "Geometry compilation failed.", res.motherboard_id
 
 
 def intercept_geom_v1_payload(
@@ -525,6 +806,8 @@ def intercept_geom_v1_payload(
 
 __all__ = [
     "GeomInterceptResult",
+    "VerifiedDiagramOutput",
+    "compile_verified_diagram",
     "intercept_geom_v1_payload",
     "is_geom_v1_json_candidate",
 ]

@@ -84,7 +84,7 @@ class Camera3D:
 
 def build_camera(vp: Mapping[str, Any], center: Vec3, scale_ref: float = 4.0, quat_override: Quat | None = None) -> Camera3D:
     mode = str(vp.get("projection") or "oblique_cavalier")
-    if mode not in ("oblique_cavalier", "ortho", "perspective"): mode = "oblique_cavalier"
+    if mode not in ("oblique_cavalier", "oblique_cabinet", "ortho", "perspective"): mode = "oblique_cavalier"
     cam_cfg = vp.get("camera") or {}
     yaw = math.radians(float(cam_cfg.get("yaw_deg", 35.0)))
     pitch = math.radians(float(cam_cfg.get("pitch_deg", 25.0)))
@@ -92,7 +92,7 @@ def build_camera(vp: Mapping[str, Any], center: Vec3, scale_ref: float = 4.0, qu
     dist = float(cam_cfg.get("distance", max(4.0, 3.2 * scale_ref)))
     if quat_override is not None:
         q = _quat_norm(quat_override)
-        if mode == "oblique_cavalier": mode = "ortho"
+        if mode in ("oblique_cavalier", "oblique_cabinet"): mode = "ortho"
     else:
         qz: Quat = (math.cos(-0.5 * yaw), 0.0, 0.0, math.sin(-0.5 * yaw))
         qx: Quat = (math.cos(0.5 * pitch), math.sin(0.5 * pitch), 0.0, 0.0)
@@ -104,16 +104,27 @@ def project_point3(p: Vec3, cam: Camera3D) -> tuple[float, float, float]:
     dx, dy, dz = p[0] - cam.center[0], p[1] - cam.center[1], p[2] - cam.center[2]
     if cam.mode == "oblique_cavalier":
         return (dy - _CAV_K * dx, dz - _CAV_K * dx, (dx + _CAV_K * dy + _CAV_K * dz) / _CAV_NORM)
+    if cam.mode == "oblique_cabinet":
+        k_cab = 0.5 * _CAV_K
+        n_cab = math.sqrt(1.0 + 2.0 * k_cab * k_cab)
+        return (dy - k_cab * dx, dz - k_cab * dx, (dx + k_cab * dy + k_cab * dz) / n_cab)
     xc, yc, zc = _quat_rotate(cam.quat, (dx, dy, dz))
     if cam.mode == "perspective":
         d = max(1e-3, cam.distance)
-        f = d / max(0.2 * d, d - zc)
+        fov_clamped = max(15.0, min(110.0, float(cam.fov_deg)))
+        fov_scale = math.tan(math.radians(21.0)) / math.tan(math.radians(0.5 * fov_clamped))
+        f = (d / max(0.2 * d, d - zc)) * fov_scale
         return (f * xc, f * yc, zc)
     return (xc, yc, zc)
 
 
 def camera_view_dir(cam: Camera3D) -> Vec3:
-    return (1.0, _CAV_K, _CAV_K) if cam.mode == "oblique_cavalier" else _quat_rotate(_quat_conj(cam.quat), (0.0, 0.0, 1.0))
+    if cam.mode == "oblique_cavalier":
+        return (1.0, _CAV_K, _CAV_K)
+    if cam.mode == "oblique_cabinet":
+        k_cab = 0.5 * _CAV_K
+        return (1.0, k_cab, k_cab)
+    return _quat_rotate(_quat_conj(cam.quat), (0.0, 0.0, 1.0))
 
 
 def camera_eye_world(cam: Camera3D) -> Vec3:
@@ -801,8 +812,625 @@ def verify_spatial3d_invariants(scene: Mapping[str, Any], param_grid: Sequence[M
     return InvariantReport(ok=(len(errors) == 0), max_residual=max_residual, out_of_bounds=oob_count, nan_count=nan_count, checked_grid_count=len(grid), errors=tuple(errors[:32]))
 
 
+# ── v1.3.0 Spatial 3D Upgrades: Projections, Dihedral/Normals & Enhanced SVG ──
+
+AXONOMETRIC_PRESETS: dict[str, dict[str, Any]] = {
+    "isometric": {"projection": "ortho", "yaw_deg": 45.0, "pitch_deg": 35.2643897, "fov_deg": 42.0},
+    "dimetric": {"projection": "ortho", "yaw_deg": 20.7, "pitch_deg": 19.5, "fov_deg": 42.0},
+    "trimetric": {"projection": "ortho", "yaw_deg": 32.0, "pitch_deg": 24.0, "fov_deg": 42.0},
+    "cavalier": {"projection": "oblique_cavalier", "yaw_deg": 35.0, "pitch_deg": 25.0, "fov_deg": 42.0},
+    "cabinet": {"projection": "oblique_cabinet", "yaw_deg": 35.0, "pitch_deg": 25.0, "fov_deg": 42.0},
+    "perspective_textbook": {"projection": "perspective", "yaw_deg": 34.0, "pitch_deg": 22.5, "fov_deg": 38.0},
+    "front": {"projection": "ortho", "yaw_deg": 0.0, "pitch_deg": 0.0, "fov_deg": 42.0},
+    "top": {"projection": "ortho", "yaw_deg": 0.0, "pitch_deg": 89.5, "fov_deg": 42.0},
+    "left": {"projection": "ortho", "yaw_deg": 90.0, "pitch_deg": 0.0, "fov_deg": 42.0},
+}
+
+
+def build_camera_preset(
+    preset: str,
+    center: Vec3,
+    scale_ref: float = 4.0,
+    *,
+    yaw_delta_deg: float = 0.0,
+    pitch_delta_deg: float = 0.0,
+    distance_scale: float = 1.0,
+    fov_deg: float | None = None,
+) -> Camera3D:
+    """Build a canonical axonometric or perspective ``Camera3D`` with optional angle fine-tuning."""
+    cfg = dict(AXONOMETRIC_PRESETS.get(str(preset or "isometric").strip().lower(), AXONOMETRIC_PRESETS["isometric"]))
+    eff_mode = cfg["projection"]
+    if eff_mode in ("oblique_cavalier", "oblique_cabinet") and (abs(yaw_delta_deg) > 1e-6 or abs(pitch_delta_deg) > 1e-6):
+        eff_mode = "ortho"
+    vp = {
+        "projection": eff_mode,
+        "camera": {
+            "yaw_deg": float(cfg["yaw_deg"]) + float(yaw_delta_deg),
+            "pitch_deg": max(-88.0, min(88.0, float(cfg["pitch_deg"]) + float(pitch_delta_deg))),
+            "fov_deg": float(fov_deg if fov_deg is not None else cfg["fov_deg"]),
+            "distance": max(3.0, 3.2 * max(1.0, scale_ref) * max(0.35, float(distance_scale))),
+        },
+    }
+    return build_camera(vp, center, scale_ref=scale_ref)
+
+
+def nudge_camera(
+    cam: Camera3D,
+    *,
+    delta_yaw_deg: float = 0.0,
+    delta_pitch_deg: float = 0.0,
+    distance_scale: float = 1.0,
+) -> Camera3D:
+    """Fine-tune an existing camera's yaw/pitch/distance smoothly without gimbal lock."""
+    dyaw = math.radians(float(delta_yaw_deg))
+    dpitch = math.radians(float(delta_pitch_deg))
+    qz: Quat = (math.cos(-0.5 * dyaw), 0.0, 0.0, math.sin(-0.5 * dyaw))
+    qx: Quat = (math.cos(0.5 * dpitch), math.sin(0.5 * dpitch), 0.0, 0.0)
+    new_q = _quat_norm(_quat_mul(qx, _quat_mul(cam.quat, qz)))
+    new_mode = cam.mode
+    if new_mode in ("oblique_cavalier", "oblique_cabinet") and (abs(delta_yaw_deg) > 1e-6 or abs(delta_pitch_deg) > 1e-6):
+        new_mode = "ortho"
+    new_dist = max(2.5, cam.distance * max(0.35, min(3.0, float(distance_scale))))
+    return Camera3D(mode=new_mode, center=cam.center, quat=new_q, distance=new_dist, fov_deg=cam.fov_deg)
+
+
+def classify_segment_hlr_detailed(
+    pa: Vec3,
+    pb: Vec3,
+    cam: Camera3D,
+    tris: Sequence[FrontTri],
+) -> dict[str, Any]:
+    """Return HLR sub-segments plus visible ratio and occlusion classification flags."""
+    subs = split_segment_hlr(pa, pb, cam, tris)
+    total_len = 0.0
+    vis_len = 0.0
+    for p0, p1, st in subs:
+        seg_l = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        total_len += seg_l
+        if st == "visible":
+            vis_len += seg_l
+    ratio = 1.0 if total_len < 1e-9 else max(0.0, min(1.0, vis_len / total_len))
+    return {
+        "subsegments": subs,
+        "visible_ratio": ratio,
+        "fully_visible": ratio >= 1.0 - 1e-6,
+        "fully_hidden": ratio <= 1e-6,
+    }
+
+
+def compute_dihedral_angle_3d(
+    n1: Vec3,
+    n2: Vec3,
+    hinge_a: Vec3,
+    hinge_b: Vec3,
+    *,
+    ref_pt1: Vec3 | None = None,
+    ref_pt2: Vec3 | None = None,
+    arc_radius: float = 0.9,
+    arc_samples: int = 18,
+    normal_scale: float = 1.15,
+) -> dict[str, Any]:
+    """Compute exact dihedral geometry: angle (deg), hinge foot M, rays u1/u2, 3D arc & normals."""
+    u_n1, u_n2 = _unit(n1), _unit(n2)
+    hinge_dir = _unit(_sub(hinge_b, hinge_a))
+    mid = _mul(_add(hinge_a, hinge_b), 0.5)
+
+    def _plane_ray(norm_u: Vec3, ref: Vec3 | None) -> Vec3:
+        raw = _cross(norm_u, hinge_dir)
+        if _norm(raw) < 1e-9:
+            return (1.0, 0.0, 0.0)
+        u = _unit(raw)
+        if ref is not None and _dot(_sub(ref, mid), u) < 0.0:
+            u = (-u[0], -u[1], -u[2])
+        return u
+
+    ray1 = _plane_ray(u_n1, ref_pt1)
+    ray2 = _plane_ray(u_n2, ref_pt2)
+    cos_a = max(-1.0, min(1.0, _dot(ray1, ray2)))
+    angle_rad = math.acos(cos_a)
+    angle_deg = math.degrees(angle_rad)
+
+    # Normal-to-normal acute/dihedral consistency
+    if ref_pt1 is None and ref_pt2 is None:
+        angle_rad = math.acos(max(-1.0, min(1.0, abs(_dot(u_n1, u_n2)))))
+        angle_deg = math.degrees(angle_rad)
+
+    # Sample 3D circular arc between ray1 and ray2 in the plane perpendicular to hinge_dir
+    r_eff = max(0.2, float(arc_radius))
+    ns = max(6, int(arc_samples))
+    axis_arc = _cross(ray1, ray2)
+    if _norm(axis_arc) < 1e-9:
+        arc_pts = [_add(mid, _mul(ray1, r_eff))]
+        bisector = ray1
+    else:
+        ax_u = _unit(axis_arc)
+        arc_pts = [
+            _add(mid, _mul(_rodrigues_vec(ray1, ax_u, angle_rad * (k / ns)), r_eff))
+            for k in range(ns + 1)
+        ]
+        bisector = _unit(_rodrigues_vec(ray1, ax_u, 0.5 * angle_rad))
+
+    label_pos = _add(mid, _mul(bisector, r_eff * 1.42))
+    # Right-angle square corners in both planes at foot M wrt hinge_dir
+    sq_sz = min(0.32, r_eff * 0.35)
+    ra1 = (
+        _add(mid, _mul(hinge_dir, sq_sz)),
+        _add(mid, _add(_mul(hinge_dir, sq_sz), _mul(ray1, sq_sz))),
+        _add(mid, _mul(ray1, sq_sz)),
+    )
+    ra2 = (
+        _add(mid, _mul(hinge_dir, sq_sz)),
+        _add(mid, _add(_mul(hinge_dir, sq_sz), _mul(ray2, sq_sz))),
+        _add(mid, _mul(ray2, sq_sz)),
+    )
+    n1_origin = _add(mid, _mul(ray1, r_eff * 0.85)) if ref_pt1 is None else _add(_mul(mid, 0.30), _mul(ref_pt1, 0.70))
+    n2_origin = _add(mid, _mul(ray2, r_eff * 0.85)) if ref_pt2 is None else _add(_mul(mid, 0.42), _mul(ref_pt2, 0.58))
+    return {
+        "angle_deg": angle_deg,
+        "hinge_foot": mid,
+        "hinge_dir": hinge_dir,
+        "ray1": ray1,
+        "ray2": ray2,
+        "arc_pts3d": arc_pts,
+        "label_pos3d": label_pos,
+        "ra_plane1": ra1,
+        "ra_plane2": ra2,
+        "normal1": (n1_origin, _add(n1_origin, _mul(u_n1, normal_scale)), u_n1),
+        "normal2": (n2_origin, _add(n2_origin, _mul(u_n2, normal_scale)), u_n2),
+    }
+
+
+def compute_section_normal_arrow(section_data: Mapping[str, Any], scale: float = 1.25) -> dict[str, Any] | None:
+    """Compute centroid, scaled outward normal vector, and base dihedral for a solved section polygon."""
+    pts3 = section_data.get("pts3d")
+    n_hat = section_data.get("normal")
+    if not pts3 or not n_hat:
+        return None
+    n = float(len(pts3))
+    c3: Vec3 = (
+        sum(p[0] for p in pts3) / n,
+        sum(p[1] for p in pts3) / n,
+        sum(p[2] for p in pts3) / n,
+    )
+    u_n = _unit((float(n_hat[0]), float(n_hat[1]), float(n_hat[2])))
+    if u_n[2] < 0.0:
+        u_n = (-u_n[0], -u_n[1], -u_n[2])
+    tip3 = _add(c3, _mul(u_n, float(scale)))
+    dihedral_deg = math.degrees(math.acos(max(0.0, min(1.0, abs(u_n[2])))))
+    return {"origin": c3, "tip": tip3, "unit_normal": u_n, "dihedral_to_base_deg": dihedral_deg}
+
+
+def _svg_fmt3(v: float) -> str:
+    if not math.isfinite(v):
+        return "0"
+    r = round(v, 2)
+    if abs(r) < 1e-9:
+        return "0"
+    return str(int(r)) if r == int(r) else f"{r:.2f}".rstrip("0").rstrip(".")
+
+
+def _svg_esc3(val: Any) -> str:
+    s = str(val or "").replace("$", "")
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def _svg_arrow3(x1: float, y1: float, x2: float, y2: float, color: str, sz: float = 9.0, extra_attrs: str = "") -> str:
+    dx, dy = x2 - x1, y2 - y1
+    ln = math.hypot(dx, dy)
+    if ln < 2.0:
+        return ""
+    ux, uy = dx / ln, dy / ln
+    nx, ny = -uy, ux
+    bx, by = x2 - sz * ux, y2 - sz * uy
+    p1x, p1y = bx + 0.42 * sz * nx, by + 0.42 * sz * ny
+    p2x, p2y = bx - 0.42 * sz * nx, by - 0.42 * sz * ny
+    return (
+        f'<polygon data-role="arrowhead" points="{_svg_fmt3(x2)},{_svg_fmt3(y2)} '
+        f'{_svg_fmt3(p1x)},{_svg_fmt3(p1y)} {_svg_fmt3(p2x)},{_svg_fmt3(p2y)}" fill="{color}"{extra_attrs}/>'
+    )
+
+
+def render_spatial3d_enhanced_svg(
+    scene: Mapping[str, Any],
+    *,
+    theme: str = "light",
+    overrides: Mapping[str, Any] | None = None,
+    yaw_delta_deg: float = 0.0,
+    pitch_delta_deg: float = 0.0,
+    projection_override: str | None = None,
+    show_normals: bool = True,
+    show_dihedral_arc: bool = True,
+    highlight_section: bool = True,
+    dihedral_spec: Mapping[str, Any] | None = None,
+) -> str:
+    """Compile an enhanced publication-grade ``spatial3d`` SVG with HLR, section highlight, normals & dihedral arc."""
+    pal = (
+        {
+            "bg": "#161412", "surface": "#201d1a", "ink": "#efeae2", "muted": "#9e968c",
+            "border": "#36312c", "border_bright": "#7a7166", "accent": "#e0834f",
+            "info": "#6cb0e8", "ok": "#5cc288", "warn": "#e6b252", "risk": "#e87066", "grid": "#2c2824",
+        }
+        if str(theme).strip().lower() == "dark"
+        else {
+            "bg": "#f7f5f0", "surface": "#ffffff", "ink": "#1e1b18", "muted": "#5c544c",
+            "border": "#e3ddd1", "border_bright": "#766e64", "accent": "#a84b18",
+            "info": "#255e8f", "ok": "#236b44", "warn": "#8c4f00", "risk": "#ad342a", "grid": "#e8e2d6",
+        }
+    )
+
+    scene_eff = dict(scene)
+    vp_eff = dict(scene.get("viewport") or {})
+    if projection_override:
+        if projection_override in AXONOMETRIC_PRESETS:
+            pcfg = AXONOMETRIC_PRESETS[projection_override]
+            vp_eff["projection"] = pcfg["projection"]
+            cam_c = dict(vp_eff.get("camera") or {})
+            cam_c["yaw_deg"] = float(pcfg["yaw_deg"]) + float(yaw_delta_deg)
+            cam_c["pitch_deg"] = float(pcfg["pitch_deg"]) + float(pitch_delta_deg)
+            cam_c["fov_deg"] = float(pcfg["fov_deg"])
+            vp_eff["camera"] = cam_c
+        elif projection_override in ("oblique_cavalier", "oblique_cabinet", "ortho", "perspective"):
+            vp_eff["projection"] = projection_override
+    if (abs(yaw_delta_deg) > 1e-6 or abs(pitch_delta_deg) > 1e-6) and not (projection_override in AXONOMETRIC_PRESETS):
+        cam_c = dict(vp_eff.get("camera") or {})
+        cam_c["yaw_deg"] = float(cam_c.get("yaw_deg", 35.0)) + float(yaw_delta_deg)
+        cam_c["pitch_deg"] = max(-88.0, min(88.0, float(cam_c.get("pitch_deg", 25.0)) + float(pitch_delta_deg)))
+        vp_eff["camera"] = cam_c
+        if vp_eff.get("projection") in (None, "oblique_cavalier", "oblique_cabinet"):
+            vp_eff["projection"] = "ortho"
+    scene_eff["viewport"] = vp_eff
+
+    sol = solve_spatial3d_scene(scene_eff, overrides=overrides)
+    tf = sol.transform
+    w, h = tf.width, tf.height
+    pad = max(42.0, tf.pad, 0.08 * min(w, h))
+    node_specs = {str(n["id"]): n for n in (scene_eff.get("nodes") or [])}
+
+    cam_ref: Camera3D | None = None
+    unfolded_meshes: set[str] = set()
+    actual_pts3: list[Vec3] = []
+    for nid in sol.order:
+        sn = sol.nodes[nid]
+        n = node_specs[nid]
+        if sn.state != "ok" or n.get("hidden"):
+            continue
+        if cam_ref is None and "cam" in sn.extra:
+            cam_ref = sn.extra["cam"]
+        if sn.kind == "unfold_net":
+            unfolded_meshes.add(str(n.get("mesh") or ""))
+            for fl in sn.extra["unfold"]["faces3d"]:
+                actual_pts3.extend(fl)
+        elif sn.kind == "polyhedron":
+            actual_pts3.extend(sn.extra["mesh"].verts)
+        elif sn.kind == "point3":
+            actual_pts3.append(sn.extra["pos3"])
+        elif sn.kind in ("segment3", "vector3"):
+            actual_pts3.extend((sn.extra["a3"], sn.extra["b3"]))
+        elif sn.kind in ("section_poly", "polygon3", "helix3"):
+            actual_pts3.extend(sn.extra["pts3d"])
+
+    # Tightly frame actual solved 3D geometry centered in viewport (avoids empty world_box ceiling)
+    if cam_ref is not None and len(actual_pts3) >= 2:
+        proj_act = [project_point3(p, cam_ref) for p in actual_pts3]
+        us_a, vs_a = [p[0] for p in proj_act], [p[1] for p in proj_act]
+        umin, umax, vmin, vmax = min(us_a), max(us_a), min(vs_a), max(vs_a)
+        if umax - umin > 1e-4 or vmax - vmin > 1e-4:
+            fit_pad = max(52.0, 0.13 * min(w, h))
+            inner_w, inner_h = max(1.0, w - 2.0 * fit_pad), max(1.0, h - 2.0 * fit_pad)
+            scale = min(inner_w / max(1e-4, umax - umin), inner_h / max(1e-4, vmax - vmin))
+            umid, vmid = 0.5 * (umin + umax), 0.5 * (vmin + vmax)
+            hu, hv = 0.5 * (inner_w / scale), 0.5 * (inner_h / scale)
+            tf = ViewportTransform("spatial3d", w, h, fit_pad, (umid - hu, umid + hu, vmid - hv, vmid + hv), scale, scale, umid, vmid)
+
+    # Compute 2D centroid of visible point3 nodes for outward vertex label placement
+    pt3_px_list = [
+        tf.to_pixel(sol.nodes[nid].x, sol.nodes[nid].y)
+        for nid in sol.order
+        if sol.nodes[nid].state == "ok" and not node_specs[nid].get("hidden") and sol.nodes[nid].kind == "point3"
+    ]
+    pt3_cx = (sum(p[0] for p in pt3_px_list) / len(pt3_px_list)) if pt3_px_list else (0.5 * w)
+    pt3_cy = (sum(p[1] for p in pt3_px_list) / len(pt3_px_list)) if pt3_px_list else (0.5 * h)
+
+    active_meshes = [
+        sol.nodes[nid].extra["mesh"]
+        for nid in sol.order
+        if sol.nodes[nid].state == "ok"
+        and not node_specs[nid].get("hidden")
+        and sol.nodes[nid].kind == "polyhedron"
+        and nid not in unfolded_meshes
+    ]
+    front_tris = build_front_triangles(active_meshes, cam_ref) if cam_ref is not None else []
+
+    def _to_px(p: Vec3, cam: Camera3D) -> tuple[float, float, float]:
+        u, v, d = project_point3(p, cam)
+        px, py = tf.to_pixel(u, v)
+        return (px, py, d)
+
+    def _tone(t: Any, default: str = "ink") -> str:
+        return pal.get(str(t or default), pal[default])
+
+    bg_els: list[str] = []
+    back_els: list[str] = []
+    face_els: list[str] = []
+    front_els: list[str] = []
+    pt_els: list[str] = []
+    segs_px: list[tuple[float, float, float, float]] = []
+    geom_bboxes: list[tuple[float, float, float, float]] = []
+    label_items: list[LabelItem] = []
+
+    if cam_ref is not None and vp_eff.get("show_axes"):
+        span_r = max(1.0, (tf.bounds[1] - tf.bounds[0]) * 0.34)
+        o_px = _to_px((0.0, 0.0, 0.0), cam_ref)
+        ax_len = max(1.4, span_r * 0.78)
+        for lbl_ax, vec in (("x", (ax_len, 0.0, 0.0)), ("y", (0.0, ax_len, 0.0)), ("z", (0.0, 0.0, ax_len))):
+            e_px = _to_px(vec, cam_ref)
+            bg_els.append(
+                f'<line x1="{_svg_fmt3(o_px[0])}" y1="{_svg_fmt3(o_px[1])}" x2="{_svg_fmt3(e_px[0])}" y2="{_svg_fmt3(e_px[1])}" '
+                f'stroke="{pal["border_bright"]}" stroke-width="1.25" data-role="axis"/>'
+            )
+            bg_els.append(_svg_arrow3(o_px[0], o_px[1], e_px[0], e_px[1], pal["border_bright"], sz=7.0))
+            label_items.append(LabelItem(id=f"axis_{lbl_ax}", text=lbl_ax, anchor_x=e_px[0], anchor_y=e_px[1], outward_dx=e_px[0] - o_px[0], outward_dy=e_px[1] - o_px[1], font_size=12.0, tone="muted"))
+
+    for nid in sol.order:
+        n = node_specs[nid]
+        sn = sol.nodes[nid]
+        if sn.state != "ok" or n.get("hidden"):
+            continue
+        cam: Camera3D = sn.extra["cam"]
+        color = _tone(n.get("tone"), "ink")
+        sw = max(2.0, float(n.get("stroke_w", 2.2)))
+
+        if sn.kind == "polyhedron":
+            mesh: Mesh3D = sn.extra["mesh"]
+            if nid not in unfolded_meshes and mesh.verts:
+                ppts = [_to_px(v, cam) for v in mesh.verts]
+                face_front, edge_vis = classify_mesh_hlr(mesh, cam)
+                if mesh.show_box_faces:
+                    for fi, face in enumerate(mesh.faces):
+                        if not face_front[fi]:
+                            continue
+                        # Soft depth-modulated face shading for crisp 3D volume cue
+                        light_dot = max(0.0, _dot(mesh.face_normals[fi], _unit((0.35, -0.45, 0.82))))
+                        f_op = 0.04 + 0.06 * light_dot
+                        pts_attr = " ".join(f"{_svg_fmt3(ppts[vi][0])},{_svg_fmt3(ppts[vi][1])}" for vi in face)
+                        face_els.append(f'<polygon points="{pts_attr}" fill="{color}" fill-opacity="{_svg_fmt3(f_op)}" stroke="none"/>')
+                hlr_dashed = bool(sn.extra.get("hlr_dashed", True))
+                for ei, (i0, i1, ename) in enumerate(mesh.edges):
+                    a, b = ppts[i0], ppts[i1]
+                    segs_px.append((a[0], a[1], b[0], b[1]))
+                    geom_bboxes.append((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
+                    if edge_vis[ei] or not hlr_dashed:
+                        front_els.append(
+                            f'<line x1="{_svg_fmt3(a[0])}" y1="{_svg_fmt3(a[1])}" x2="{_svg_fmt3(b[0])}" y2="{_svg_fmt3(b[1])}" '
+                            f'stroke="{color}" stroke-width="{_svg_fmt3(sw)}" stroke-linecap="round" data-role="main-edge"/>'
+                        )
+                    else:
+                        back_els.append(
+                            f'<line x1="{_svg_fmt3(a[0])}" y1="{_svg_fmt3(a[1])}" x2="{_svg_fmt3(b[0])}" y2="{_svg_fmt3(b[1])}" '
+                            f'stroke="{pal["muted"]}" stroke-width="1.35" stroke-dasharray="5 4" stroke-linecap="round" data-role="hidden-edge" data-aux="true"/>'
+                        )
+                if sn.extra.get("label_vertices") and not mesh.atoms:
+                    cx = sum(p[0] for p in ppts) / len(ppts)
+                    cy = sum(p[1] for p in ppts) / len(ppts)
+                    for vi, (px, py, _) in enumerate(ppts):
+                        v3 = mesh.verts[vi]
+                        vname = mesh.v_names[vi]
+                        pt_els.append(
+                            f'<circle cx="{_svg_fmt3(px)}" cy="{_svg_fmt3(py)}" r="3.2" fill="{color}" '
+                            f'stroke="{pal["surface"]}" stroke-width="1.2" '
+                            f'data-elem-id="{_svg_esc3(nid)}_{_svg_esc3(vname)}" '
+                            f'data-elem-label="{_svg_esc3(mesh.v_labels[vi])}" '
+                            f'data-elem-value="({_svg_fmt3(v3[0])}, {_svg_fmt3(v3[1])}, {_svg_fmt3(v3[2])})" '
+                            f'data-elem-relation="3D vertex"/>'
+                        )
+                        label_items.append(LabelItem(id=f"{nid}_{vname}", text=mesh.v_labels[vi], anchor_x=px, anchor_y=py, outward_dx=px - cx, outward_dy=py - cy, font_size=13.0, tone=str(n.get("tone") or "ink")))
+
+        elif sn.kind in ("segment3", "vector3"):
+            pa, pb = sn.extra["a3"], sn.extra["b3"]
+            is_dashed_node = bool(n.get("dashed"))
+            subs = split_segment_hlr(pa, pb, cam, front_tris)
+            seg_len = _norm(_sub(pb, pa))
+            rel_txt = f"|{_svg_esc3(nid)}| = {seg_len:.2f}"
+            for u0, u1, st in subs:
+                p0, p1 = tf.to_pixel(*u0), tf.to_pixel(*u1)
+                segs_px.append((p0[0], p0[1], p1[0], p1[1]))
+                geom_bboxes.append((min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])))
+                if st == "visible" and not is_dashed_node:
+                    front_els.append(
+                        f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" '
+                        f'stroke="{color}" stroke-width="{_svg_fmt3(sw)}" stroke-linecap="round" '
+                        f'data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or nid)}" '
+                        f'data-elem-value="{seg_len:.2f}" data-elem-relation="{rel_txt}"/>'
+                    )
+                else:
+                    back_els.append(
+                        f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" '
+                        f'stroke="{color}" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" data-aux="true"/>'
+                    )
+            if sn.kind == "vector3":
+                ta, tb = _to_px(pa, cam), _to_px(pb, cam)
+                front_els.append(_svg_arrow3(ta[0], ta[1], tb[0], tb[1], color, sz=9.0))
+
+        elif sn.kind in ("section_poly", "polygon3"):
+            pts3 = sn.extra["pts3d"]
+            ppts = [_to_px(v, cam) for v in pts3]
+            pts_attr = " ".join(f"{_svg_fmt3(p[0])},{_svg_fmt3(p[1])}" for p in ppts)
+            fill_op = 0.24 if (highlight_section and sn.kind == "section_poly") else float(n.get("fill_alpha", 0.16))
+            sec_area = float(sn.extra.get("area", 0.0))
+            sec_dih = float(sn.extra.get("dihedral_deg", 0.0))
+            face_els.append(
+                f'<polygon points="{pts_attr}" fill="{color}" fill-opacity="{_svg_fmt3(fill_op)}" stroke="none" '
+                f'data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or "截面")}" '
+                f'data-elem-value="S = {sec_area:.2f}" '
+                f'data-elem-relation="dihedral {sec_dih:.1f}°"/>'
+            )
+            hlr_split = bool(sn.extra.get("hlr_split", True))
+            for i in range(len(pts3)):
+                va, vb = pts3[i], pts3[(i + 1) % len(pts3)]
+                subs = split_segment_hlr(va, vb, cam, front_tris) if (hlr_split and front_tris) else [(project_point3(va, cam)[:2], project_point3(vb, cam)[:2], "visible")]
+                for u0, u1, st in subs:
+                    p0, p1 = tf.to_pixel(*u0), tf.to_pixel(*u1)
+                    segs_px.append((p0[0], p0[1], p1[0], p1[1]))
+                    if st == "visible":
+                        front_els.append(f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" stroke="{color}" stroke-width="{_svg_fmt3(max(2.3, sw))}" stroke-linecap="round"/>')
+                    else:
+                        back_els.append(f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" stroke="{color}" stroke-width="1.45" stroke-dasharray="5 4" stroke-linecap="round" data-aux="true"/>')
+            geom_bboxes.append((min(p[0] for p in ppts), min(p[1] for p in ppts), max(p[0] for p in ppts), max(p[1] for p in ppts)))
+            if show_normals and sn.kind == "section_poly":
+                narr = compute_section_normal_arrow(sn.extra, scale=max(0.9, 0.25 * (tf.bounds[1] - tf.bounds[0])))
+                if narr is not None:
+                    o_px = _to_px(narr["origin"], cam)
+                    t_px = _to_px(narr["tip"], cam)
+                    front_els.append(
+                        f'<line x1="{_svg_fmt3(o_px[0])}" y1="{_svg_fmt3(o_px[1])}" x2="{_svg_fmt3(t_px[0])}" y2="{_svg_fmt3(t_px[1])}" '
+                        f'stroke="{pal["info"]}" stroke-width="2.1" stroke-linecap="round" data-aux="true" '
+                        f'data-elem-id="{_svg_esc3(nid)}_normal" data-elem-label="n" '
+                        f'data-elem-value="θ={narr["dihedral_to_base_deg"]:.1f}°" data-elem-relation="plane normal"/>'
+                    )
+                    front_els.append(_svg_arrow3(o_px[0], o_px[1], t_px[0], t_px[1], pal["info"], sz=8.5, extra_attrs=' data-aux="true"'))
+                    segs_px.append((o_px[0], o_px[1], t_px[0], t_px[1]))
+                    geom_bboxes.append((min(o_px[0], t_px[0]), min(o_px[1], t_px[1]), max(o_px[0], t_px[0]), max(o_px[1], t_px[1])))
+                    label_items.append(LabelItem(id=f"{nid}_normal", text="n", anchor_x=t_px[0], anchor_y=t_px[1], outward_dx=t_px[0] - o_px[0], outward_dy=t_px[1] - o_px[1], font_size=12.5, tone="info"))
+
+        elif sn.kind == "point3":
+            px, py = tf.to_pixel(sn.x, sn.y)
+            p3 = sn.extra["pos3"]
+            pt_els.append(
+                f'<circle cx="{_svg_fmt3(px)}" cy="{_svg_fmt3(py)}" r="4.2" fill="{color}" '
+                f'stroke="{pal["surface"]}" stroke-width="1.5" '
+                f'data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or nid)}" '
+                f'data-elem-value="({_svg_fmt3(p3[0])}, {_svg_fmt3(p3[1])}, {_svg_fmt3(p3[2])})" '
+                f'data-elem-relation="3D point"/>'
+            )
+            geom_bboxes.append((px - 4.5, py - 4.5, px + 4.5, py + 4.5))
+            if n.get("label"):
+                odx, ody = px - pt3_cx, py - pt3_cy
+                if math.hypot(odx, ody) < 12.0:
+                    odx, ody = 0.85, 0.55
+                label_items.append(LabelItem(id=nid, text=str(n["label"]), anchor_x=px, anchor_y=py, outward_dx=odx, outward_dy=ody, font_size=13.0, tone=str(n.get("tone") or "ink")))
+
+    # Optional explicit or auto-detected dihedral angle arc + normal vectors
+    if show_dihedral_arc and cam_ref is not None:
+        dspec = dict(dihedral_spec) if isinstance(dihedral_spec, Mapping) else None
+        if dspec is None:
+            # Auto-detect classic measure_angle3_deg node representing a dihedral angle (e.g. ∠PMO)
+            for nid in sol.order:
+                sn = sol.nodes[nid]
+                n = node_specs[nid]
+                if sn.op == "measure_angle3_deg" and sn.state == "ok":
+                    pa_n = sol.nodes.get(str(n.get("a")))
+                    pv_n = sol.nodes.get(str(n.get("vertex")))
+                    pc_n = sol.nodes.get(str(n.get("c")))
+                    if pa_n and pv_n and pc_n and pa_n.state == "ok" and pv_n.state == "ok" and pc_n.state == "ok":
+                        p_a, p_v, p_c = pa_n.extra["pos3"], pv_n.extra["pos3"], pc_n.extra["pos3"]
+                        hinge_vec = _unit(_cross(_sub(p_a, p_v), _sub(p_c, p_v)))
+                        n_base = _unit(_cross(_sub(p_a, p_v), hinge_vec))
+                        if n_base[2] < 0.0:
+                            n_base = (-n_base[0], -n_base[1], -n_base[2])
+                        n_lat = _unit(_cross(_sub(p_c, p_v), hinge_vec))
+                        if n_lat[2] < 0.0:
+                            n_lat = (-n_lat[0], -n_lat[1], -n_lat[2])
+                        dspec = {
+                            "n1": n_base,
+                            "n2": n_lat,
+                            "hinge_a": _sub(p_v, hinge_vec),
+                            "hinge_b": _add(p_v, hinge_vec),
+                            "ref_pt1": p_a,
+                            "ref_pt2": p_c,
+                            "label": f"θ={sn.value:.1f}°",
+                            "arc_radius": max(0.55, 0.34 * min(_norm(_sub(p_a, p_v)), _norm(_sub(p_c, p_v)))),
+                            "normal_scale": max(0.78, 0.36 * min(_norm(_sub(p_a, p_v)), _norm(_sub(p_c, p_v)))),
+                            "shade_tri": (p_a, p_v, p_c),
+                        }
+                        break
+        if dspec is not None:
+            if dspec.get("shade_tri") and highlight_section:
+                tri_px = [_to_px(p, cam_ref)[:2] for p in dspec["shade_tri"]]
+                tri_attr = " ".join(f"{_svg_fmt3(x)},{_svg_fmt3(y)}" for x, y in tri_px)
+                face_els.append(
+                    f'<polygon points="{tri_attr}" fill="{pal["info"]}" fill-opacity="0.14" stroke="none" '
+                    f'data-elem-id="dihedral_plane" data-elem-label="二面角平面" '
+                    f'data-elem-value="{_svg_esc3(dspec.get("label") or "")}" data-elem-relation="dihedral section plane"/>'
+                )
+            dih = compute_dihedral_angle_3d(
+                dspec["n1"], dspec["n2"], dspec["hinge_a"], dspec["hinge_b"],
+                ref_pt1=dspec.get("ref_pt1"), ref_pt2=dspec.get("ref_pt2"),
+                arc_radius=float(dspec.get("arc_radius", 0.85)),
+                normal_scale=float(dspec.get("normal_scale", 1.15)),
+            )
+            arc2d = [_to_px(p, cam_ref)[:2] for p in dih["arc_pts3d"]]
+            if len(arc2d) >= 2:
+                d_str = f"M{_svg_fmt3(arc2d[0][0])},{_svg_fmt3(arc2d[0][1])} " + " ".join(f"L{_svg_fmt3(x)},{_svg_fmt3(y)}" for x, y in arc2d[1:])
+                front_els.append(
+                    f'<path d="{d_str}" fill="none" stroke="{pal["accent"]}" stroke-width="2.0" '
+                    f'data-elem-id="dihedral_arc" data-elem-label="二面角" '
+                    f'data-elem-value="{dih["angle_deg"]:.1f}°" data-elem-relation="dihedral plane angle"/>'
+                )
+                lpos = _to_px(dih["label_pos3d"], cam_ref)
+                lbl_txt = str(dspec.get("label") or f"θ={dih['angle_deg']:.1f}°")
+                label_items.append(LabelItem(id="dihedral_lbl", text=lbl_txt, anchor_x=lpos[0], anchor_y=lpos[1], outward_dx=1.0, outward_dy=-0.6, font_size=12.5, tone="accent"))
+            # Right-angle markers on hinge foot M (auxiliary)
+            for ra_key in ("ra_plane1", "ra_plane2"):
+                rpts = [_to_px(p, cam_ref)[:2] for p in dih[ra_key]]
+                front_els.append(
+                    f'<path d="M{_svg_fmt3(rpts[0][0])},{_svg_fmt3(rpts[0][1])} L{_svg_fmt3(rpts[1][0])},{_svg_fmt3(rpts[1][1])} L{_svg_fmt3(rpts[2][0])},{_svg_fmt3(rpts[2][1])}" '
+                    f'fill="none" stroke="{pal["info"]}" stroke-width="1.35" data-aux="true"/>'
+                )
+            if show_normals and dspec.get("draw_normals", True):
+                for idx_n, (nkey, nlbl, ntone) in enumerate((("normal1", "n₁", "ok"), ("normal2", "n₂", "info"))):
+                    n_orig, n_tip, _ = dih[nkey]
+                    opx, tpx = _to_px(n_orig, cam_ref), _to_px(n_tip, cam_ref)
+                    nc = pal[ntone]
+                    front_els.append(
+                        f'<line x1="{_svg_fmt3(opx[0])}" y1="{_svg_fmt3(opx[1])}" x2="{_svg_fmt3(tpx[0])}" y2="{_svg_fmt3(tpx[1])}" '
+                        f'stroke="{nc}" stroke-width="2.0" stroke-linecap="round" data-aux="true" '
+                        f'data-elem-id="normal_{idx_n + 1}" data-elem-label="{nlbl}" '
+                        f'data-elem-value="unit normal" data-elem-relation="plane normal vector"/>'
+                    )
+                    front_els.append(_svg_arrow3(opx[0], opx[1], tpx[0], tpx[1], nc, sz=8.5, extra_attrs=' data-aux="true"'))
+                    segs_px.append((opx[0], opx[1], tpx[0], tpx[1]))
+                    geom_bboxes.append((min(opx[0], tpx[0]), min(opx[1], tpx[1]), max(opx[0], tpx[0]), max(opx[1], tpx[1])))
+                    label_items.append(LabelItem(id=f"normal_lbl_{idx_n + 1}", text=nlbl, anchor_x=tpx[0], anchor_y=tpx[1], outward_dx=tpx[0] - opx[0], outward_dy=tpx[1] - opx[1], font_size=12.5, tone=ntone))
+
+    placed = place_labels(label_items, segs_px, w, h, padding_px=pad, geom_bboxes=geom_bboxes)
+    vx, vy, vbw, vbh = placed.view_box
+    from .svg_compiler import _format_math_tspans
+    label_els: list[str] = []
+    for lbl in placed.labels:
+        lc = _tone(lbl.tone, "ink")
+        if lbl.leader_line is not None:
+            lx1, ly1, lx2, ly2 = lbl.leader_line
+            label_els.append(
+                f'<line x1="{_svg_fmt3(lx1)}" y1="{_svg_fmt3(ly1)}" x2="{_svg_fmt3(lx2)}" y2="{_svg_fmt3(ly2)}" '
+                f'stroke="{pal["border_bright"]}" stroke-width="1" stroke-dasharray="3 2"/>'
+            )
+        ty = lbl.y + lbl.height * 0.72
+        label_els.append(
+            f'<text x="{_svg_fmt3(lbl.cx)}" y="{_svg_fmt3(ty)}" text-anchor="middle" '
+            f'font-size="{_svg_fmt3(max(12.0, lbl.font_size))}" font-weight="600" fill="{lc}" '
+            f'stroke="{pal["surface"]}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">'
+            f'{_format_math_tspans(lbl.text)}</text>'
+        )
+
+    bg_rect = f'<rect x="{_svg_fmt3(vx)}" y="{_svg_fmt3(vy)}" width="{_svg_fmt3(vbw)}" height="{_svg_fmt3(vbh)}" fill="{pal["surface"]}" rx="8" data-role="canvas-bg"/>'
+    return "".join([
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="ve-svg" data-lucern-theme="semantic-hex-v1" data-engine="spatial3d" '
+        f'viewBox="{_svg_fmt3(vx)} {_svg_fmt3(vy)} {_svg_fmt3(vbw)} {_svg_fmt3(vbh)}" '
+        f'style="color:{pal["ink"]};background:{pal["bg"]};font-family:system-ui,-apple-system,sans-serif">',
+        f'<g class="lk3d-bg">{bg_rect}{"".join(bg_els)}</g>',
+        f'<g class="lk3d-back">{"".join(back_els)}</g>',
+        f'<g class="lk3d-faces">{"".join(face_els)}</g>',
+        f'<g class="lk3d-front">{"".join(front_els)}</g>',
+        f'<g class="lk3d-pts">{"".join(pt_els)}</g>',
+        f'<g class="lk3d-labels">{"".join(label_els)}</g>',
+        "</svg>",
+    ])
+
+
 __all__ = [
-    "Camera3D", "FrontTri", "Mesh3D", "build_camera", "build_front_triangles",
-    "camera_eye_world", "camera_view_dir", "classify_mesh_hlr", "compute_spatial3d_transform",
-    "project_point3", "solve_spatial3d_scene", "split_segment_hlr", "verify_spatial3d_invariants",
+    "AXONOMETRIC_PRESETS", "Camera3D", "FrontTri", "Mesh3D", "build_camera", "build_camera_preset",
+    "build_front_triangles", "camera_eye_world", "camera_view_dir", "classify_mesh_hlr",
+    "classify_segment_hlr_detailed", "compute_dihedral_angle_3d", "compute_section_normal_arrow",
+    "compute_spatial3d_transform", "nudge_camera", "project_point3", "render_spatial3d_enhanced_svg",
+    "solve_spatial3d_scene", "split_segment_hlr", "verify_spatial3d_invariants",
 ]

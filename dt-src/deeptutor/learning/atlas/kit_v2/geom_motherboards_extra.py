@@ -692,4 +692,13 @@ EXTRA_MOTHERBOARD_SPECS: dict[str, dict[str, Any]] = {
     "mb_discrete_pmf_balance": {"category": "physics_prob", "engine": "analytic2d", "title_zh": "离散分布柱图与期望支点 E(X)", "title_en": "Discrete PMF & Expectation Fulcrum", "description_zh": "二项分布质量柱状图与期望支点平衡。", "description_en": "Binomial PMF bars balanced on expectation fulcrum.", "builder": _b_discrete_pmf_balance},
 }
 
-__all__ = ["EXTRA_MOTHERBOARD_SPECS"]
+PHYSICS_MOTHERBOARD_ALIAS_MAP: dict[str, str] = {
+    "phys_incline_fbd": "inclined_plane",
+    "phys_pulley_rope": "pulley_rope",
+    "phys_spring_oscillator": "spring_oscillator",
+    "phys_basic_circuit": "basic_circuit",
+    "phys_em_field_particle": "em_field",
+    "phys_optics_lens_refraction": "optics_lens",
+}
+
+__all__ = ["EXTRA_MOTHERBOARD_SPECS", "PHYSICS_MOTHERBOARD_ALIAS_MAP"]

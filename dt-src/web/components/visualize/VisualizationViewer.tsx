@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Code2, Copy, Check, ExternalLink, FlaskConical, Loader2, Maximize2, PanelRightOpen, X } from "lucide-react";
+import { AlertTriangle, Code2, Copy, Check, ExternalLink, Eye, EyeOff, FlaskConical, Loader2, Maximize2, PanelRightOpen, RotateCcw, X } from "lucide-react";
 import { openLabIntent } from "@/features/lab/model/lab-intent-bridge";
 import { sanitizeVisualState } from "@/lib/visual-artifact-bridge";
 import { publishObservedVisualState } from "@/lib/visual-state-store";
@@ -186,9 +186,11 @@ function HtmlRenderer({
   const [healthState, setHealthState] = useState<
     "idle" | "ok" | "repairing" | "repaired" | "degraded"
   >("idle");
+  const [preservedNotice, setPreservedNotice] = useState(false);
   const [lastFailure, setLastFailure] = useState<VisualRuntimeHealthFailure | null>(null);
   const repairKey = useMemo(() => buildVisualRepairKey(visualId, html || ""), [visualId, html]);
   const mountedRef = useRef(true);
+  const hasHealthyRenderRef = useRef(false);
   const hasAppliedRepairRef = useRef(false);
   const isRepairingRef = useRef(false);
   const lastAppliedSrcdocRef = useRef<string>("");
@@ -275,6 +277,8 @@ function HtmlRenderer({
       if (data.type === "dt:visualize-health") {
         if (!hasValidNonce) return;
         if (data.status === "ok") {
+          hasHealthyRenderRef.current = true;
+          setPreservedNotice(false);
           setHealthState((prev) =>
             prev === "repairing" || prev === "repaired" ? "repaired" : "ok",
           );
@@ -302,9 +306,21 @@ function HtmlRenderer({
           if (isRepairingRef.current) {
             return;
           }
+          // Transient 429/rate-limit/network errors after a healthy diagram render MUST NOT clear the diagram.
+          const isTransientNetError = /429|rate.?limit|too many requests|network|timeout|abort/i.test(
+            failure.message,
+          );
+          if (hasHealthyRenderRef.current && isTransientNetError) {
+            setPreservedNotice(true);
+            return;
+          }
           setLastFailure(failure);
           if (hasAppliedRepairRef.current) {
             markVisualRepairFailed(repairKey, failure.message);
+            if (hasHealthyRenderRef.current) {
+              setPreservedNotice(true);
+              return;
+            }
             setHealthState("degraded");
             return;
           }
@@ -326,23 +342,46 @@ function HtmlRenderer({
             }),
           );
           if (!repairPromise) {
+            if (hasHealthyRenderRef.current) {
+              setPreservedNotice(true);
+              return;
+            }
             setHealthState("degraded");
             return;
           }
           isRepairingRef.current = true;
           setHealthState("repairing");
-          void repairPromise.then((repairRes) => {
-            isRepairingRef.current = false;
-            if (!mountedRef.current) return;
-            if (repairRes.ok && repairRes.repairedHtml) {
-              hasAppliedRepairRef.current = true;
-              setBridgeNonce(createIframeBridgeNonce());
-              setActiveHtml(repairRes.repairedHtml);
-              setHealthState("repaired");
-            } else {
-              setHealthState("degraded");
-            }
-          });
+          void repairPromise
+            .then((repairRes) => {
+              isRepairingRef.current = false;
+              if (!mountedRef.current) return;
+              if (repairRes.ok && repairRes.repairedHtml) {
+                hasAppliedRepairRef.current = true;
+                setBridgeNonce(createIframeBridgeNonce());
+                setActiveHtml(repairRes.repairedHtml);
+                setHealthState("repaired");
+              } else if (
+                hasHealthyRenderRef.current ||
+                /429|rate.?limit|too many requests|timeout|network/i.test(
+                  String(repairRes.reason || ""),
+                )
+              ) {
+                setPreservedNotice(true);
+                setHealthState("ok");
+              } else {
+                setHealthState("degraded");
+              }
+            })
+            .catch(() => {
+              isRepairingRef.current = false;
+              if (!mountedRef.current) return;
+              if (hasHealthyRenderRef.current) {
+                setPreservedNotice(true);
+                setHealthState("ok");
+              } else {
+                setHealthState("degraded");
+              }
+            });
         }
         return;
       }
@@ -488,6 +527,16 @@ function HtmlRenderer({
           <span>{t("inlineVisual.selfHealRecovered")}</span>
         </div>
       ) : null}
+      {preservedNotice ? (
+        <div
+          role="status"
+          data-testid="v130-preserved-notice"
+          className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] px-2.5 py-0.5 text-xs text-[var(--muted-foreground)]"
+        >
+          <AlertTriangle size={12} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+          <span>{t("v130Diagram.preservedOnError")}</span>
+        </div>
+      ) : null}
       {!hideOpenInNewTab ? (
         <div
           data-testid="viz-html-header-bar"
@@ -612,8 +661,58 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
   );
 }
 
-function SvgFigure({ svg }: { svg: string }) {
+interface DiagramParamSpec {
+  name: string;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  unit?: string;
+}
+
+interface DiagramSelectedElem {
+  id: string;
+  label: string;
+  value: string;
+  relation: string;
+  relGroup: string;
+}
+
+function parseDiagramParams(svgHtml: string): DiagramParamSpec[] {
+  const m = svgHtml.match(/data-params-json="([^"]+)"/i);
+  if (!m) return [];
+  try {
+    const decoded = m[1]
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">");
+    const parsed = JSON.parse(decoded);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is DiagramParamSpec =>
+          Boolean(item) &&
+          typeof item === "object" &&
+          typeof item.name === "string" &&
+          typeof item.min === "number" &&
+          typeof item.max === "number" &&
+          typeof item.value === "number" &&
+          Number.isFinite(item.min) &&
+          Number.isFinite(item.max) &&
+          Number.isFinite(item.value) &&
+          item.max > item.min,
+      )
+      .slice(0, 4);
+  } catch {
+    return [];
+  }
+}
+
+function SvgFigure({ svg, visualId }: { svg: string; visualId?: string }) {
   const { t } = useTranslation();
+  const rootRef = useRef<HTMLDivElement>(null);
   const trimmed = svg.trim();
   const looksSvg = trimmed.startsWith("<svg") || trimmed.startsWith("<?xml");
 
@@ -624,7 +723,52 @@ function SvgFigure({ svg }: { svg: string }) {
     [looksSvg, trimmed],
   );
 
-  if (!looksSvg || !safe) {
+  // Preserve the last valid rendered SVG so transient 429 / malformed updates NEVER blank the figure.
+  const [lastValidSvg, setLastValidSvg] = useState<string>(() => safe);
+  useEffect(() => {
+    if (safe) {
+      setLastValidSvg(safe);
+    }
+  }, [safe]);
+
+  const effectiveSvg = safe || lastValidSvg;
+  const isPreservedAfterError = !safe && Boolean(lastValidSvg);
+
+  const hasAuxLines = useMemo(
+    () => Boolean(effectiveSvg && effectiveSvg.includes('data-aux="true"')),
+    [effectiveSvg],
+  );
+  const hasInteractiveElems = useMemo(
+    () => Boolean(effectiveSvg && effectiveSvg.includes("data-elem-id=")),
+    [effectiveSvg],
+  );
+  const paramSpecs = useMemo(
+    () => (effectiveSvg ? parseDiagramParams(effectiveSvg) : []),
+    [effectiveSvg],
+  );
+
+  const [hideAux, setHideAux] = useState(false);
+  const [selectedElem, setSelectedElem] = useState<DiagramSelectedElem | null>(null);
+  const [paramValues, setParamValues] = useState<Record<string, number>>({});
+
+  // Sync DOM highlight classes cleanly when selected element changes.
+  useEffect(() => {
+    const host = rootRef.current;
+    if (!host) return;
+    host.querySelectorAll(".dt-diagram-selected").forEach((el) => {
+      el.classList.remove("dt-diagram-selected");
+    });
+    if (!selectedElem) return;
+    host.querySelectorAll("[data-elem-id]").forEach((el) => {
+      const eid = el.getAttribute("data-elem-id") || "";
+      const grp = el.getAttribute("data-rel-group") || "";
+      if (eid === selectedElem.id || (selectedElem.relGroup && grp === selectedElem.relGroup)) {
+        el.classList.add("dt-diagram-selected");
+      }
+    });
+  }, [selectedElem, effectiveSvg]);
+
+  if (!effectiveSvg) {
     return (
       <div className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900/60 dark:bg-red-950/30">
         <p className="text-sm font-medium text-red-600 dark:text-red-400">
@@ -640,36 +784,191 @@ function SvgFigure({ svg }: { svg: string }) {
   }
 
   // Inline (not <img>) so host CSS and the SVG's own <style> apply. Clicking a
-  // node carrying data-prompt drops a follow-up question into the composer (via
-  // a window event the chat page listens for) — prefilled, not auto-sent.
+  // node carrying data-prompt drops a follow-up question into the composer;
+  // clicking a data-elem-id node highlights its geometric relation and value.
   const onSvgClick = (e: MouseEvent<HTMLDivElement>) => {
-    const node = (e.target as Element).closest?.("[data-prompt]");
-    const prompt = node?.getAttribute("data-prompt")?.trim();
+    const target = e.target as Element;
+    const promptNode = target.closest?.("[data-prompt]");
+    const prompt = promptNode?.getAttribute("data-prompt")?.trim();
     if (prompt) {
       window.dispatchEvent(
         new CustomEvent("dt:visualize-prompt", { detail: prompt }),
       );
     }
+    const elemNode = target.closest?.("[data-elem-id]");
+    if (elemNode) {
+      const id = elemNode.getAttribute("data-elem-id") || "";
+      if (selectedElem && selectedElem.id === id) {
+        setSelectedElem(null);
+      } else {
+        setSelectedElem({
+          id,
+          label: elemNode.getAttribute("data-elem-label") || id,
+          value: elemNode.getAttribute("data-elem-value") || "",
+          relation: elemNode.getAttribute("data-elem-relation") || "",
+          relGroup: elemNode.getAttribute("data-rel-group") || "",
+        });
+      }
+    } else if (selectedElem) {
+      setSelectedElem(null);
+    }
   };
 
+  const handleParamChange = (spec: DiagramParamSpec, nextVal: number) => {
+    const nextMap = {
+      ...Object.fromEntries(paramSpecs.map((sp) => [sp.name, paramValues[sp.name] ?? sp.value])),
+      [spec.name]: nextVal,
+    };
+    setParamValues(nextMap);
+    window.dispatchEvent(
+      new CustomEvent("dt:diagram-param-change", {
+        detail: {
+          visualId,
+          param: spec.name,
+          value: nextVal,
+          values: nextMap,
+        },
+      }),
+    );
+  };
+
+  const handleResetParams = () => {
+    const defaults = Object.fromEntries(paramSpecs.map((sp) => [sp.name, sp.value]));
+    setParamValues(defaults);
+    window.dispatchEvent(
+      new CustomEvent("dt:diagram-param-change", {
+        detail: { visualId, param: "__reset__", value: 0, values: defaults },
+      }),
+    );
+  };
+
+  const showControlStrip = hasAuxLines || hasInteractiveElems || paramSpecs.length > 0 || isPreservedAfterError;
+
   return (
-    <div
-      className="dt-svg-root flex justify-center overflow-x-auto"
-      onClick={onSvgClick}
-      dangerouslySetInnerHTML={{ __html: safe }}
-    />
+    <div className="w-full space-y-1.5 bg-transparent">
+      <div
+        ref={rootRef}
+        data-hide-aux={hideAux ? "true" : "false"}
+        className={`dt-svg-root flex justify-center overflow-x-auto${selectedElem ? " dt-diagram-has-selection" : ""}`}
+        onClick={onSvgClick}
+        dangerouslySetInnerHTML={{ __html: effectiveSvg }}
+      />
+      {showControlStrip ? (
+        <div
+          data-testid="v130-diagram-controls"
+          className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-[var(--muted-foreground)]"
+        >
+          {selectedElem ? (
+            <span
+              data-testid="v130-selected-relation"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--secondary)] px-2.5 py-0.5 text-xs text-[var(--foreground)]"
+            >
+              <strong className="font-semibold text-[var(--primary)]">{selectedElem.label}</strong>
+              {selectedElem.value ? (
+                <span className="font-mono text-xs">{selectedElem.value}</span>
+              ) : null}
+              {selectedElem.relation ? (
+                <span className="text-[var(--muted-foreground)]">· {selectedElem.relation}</span>
+              ) : null}
+              <button
+                type="button"
+                aria-label={t("v130Diagram.clearSelection")}
+                onClick={() => setSelectedElem(null)}
+                className="ml-0.5 inline-flex size-4 items-center justify-center rounded-full text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+              >
+                <X size={11} aria-hidden="true" />
+              </button>
+            </span>
+          ) : hasInteractiveElems ? (
+            <span className="text-xs text-[var(--muted-foreground)] opacity-80">
+              {t("v130Diagram.inspectHint")}
+            </span>
+          ) : null}
+
+          {hasAuxLines ? (
+            <button
+              type="button"
+              data-testid="v130-aux-toggle"
+              aria-pressed={hideAux}
+              onClick={() => setHideAux((prev) => !prev)}
+              className="inline-flex items-center gap-1 rounded-full bg-transparent px-2 py-0.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+            >
+              {hideAux ? (
+                <Eye size={12} strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <EyeOff size={12} strokeWidth={1.8} aria-hidden="true" />
+              )}
+              <span>{hideAux ? t("v130Diagram.showAux") : t("v130Diagram.hideAux")}</span>
+            </button>
+          ) : null}
+
+          {paramSpecs.length > 0 ? (
+            <div
+              data-testid="v130-param-controls"
+              className="inline-flex flex-wrap items-center gap-2.5"
+            >
+              {paramSpecs.map((spec) => {
+                const curVal = paramValues[spec.name] ?? spec.value;
+                return (
+                  <label
+                    key={spec.name}
+                    className="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]"
+                  >
+                    <span>{spec.label}</span>
+                    <input
+                      type="range"
+                      aria-label={spec.label}
+                      min={spec.min}
+                      max={spec.max}
+                      step={spec.step || 0.1}
+                      value={curVal}
+                      onChange={(ev) => handleParamChange(spec, Number(ev.target.value))}
+                      className="h-1 w-20 cursor-pointer accent-[var(--primary)]"
+                    />
+                    <span className="font-mono text-xs text-[var(--foreground)]">
+                      {curVal}
+                      {spec.unit || ""}
+                    </span>
+                  </label>
+                );
+              })}
+              <button
+                type="button"
+                data-testid="v130-reset-params"
+                onClick={handleResetParams}
+                className="inline-flex items-center gap-1 rounded-full bg-transparent px-2 py-0.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+              >
+                <RotateCcw size={11} strokeWidth={1.8} aria-hidden="true" />
+                <span>{t("v130Diagram.resetParams")}</span>
+              </button>
+            </div>
+          ) : null}
+
+          {isPreservedAfterError ? (
+            <span
+              role="status"
+              data-testid="v130-preserved-notice"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--muted-foreground)]"
+            >
+              <AlertTriangle size={11} aria-hidden="true" className="text-[var(--primary)]" />
+              <span>{t("v130Diagram.preservedOnError")}</span>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
-function SvgRenderer({ svg }: { svg: string }) {
+function SvgRenderer({ svg, visualId }: { svg: string; visualId?: string }) {
   const blocks = useMemo(() => splitSvgBlocks(svg.trim()), [svg]);
   if (blocks.length <= 1) {
-    return <SvgFigure svg={blocks[0] ?? svg} />;
+    return <SvgFigure svg={blocks[0] ?? svg} visualId={visualId} />;
   }
   return (
     <div className="flex w-full flex-col gap-4">
       {blocks.map((block, i) => (
-        <SvgFigure key={i} svg={block} />
+        <SvgFigure key={i} svg={block} visualId={visualId ? `${visualId}-${i}` : undefined} />
       ))}
     </div>
   );
@@ -699,7 +998,7 @@ function CanvasVisualization({
 
   const renderer = result.renderer.native_renderer || result.render_type;
   if (renderer === "svg") {
-    return <SvgRenderer svg={result.code.content} />;
+    return <SvgRenderer svg={result.code.content} visualId={visualId} />;
   }
   if (renderer === "mermaid" || renderer === "mindmap") {
     return <Mermaid chart={result.code.content} />;

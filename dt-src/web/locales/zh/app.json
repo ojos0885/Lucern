@@ -13609,5 +13609,11 @@
   "∫_a^b f'(x) dx = f(b) - f(a)": "∫_a^b f'(x) dx = f(b) - f(a)",
   "⌘↵ to generate": "⌘↵ 生成",
   "✓ do(Ban Ice Cream)": "✓ 已执行 do(禁售冷饮)",
-  "✦ {{v0}} Stars": "✦ {{v0}} 颗命星"
+  "✦ {{v0}} Stars": "✦ {{v0}} 颗命星",
+  "v130Diagram.clearSelection": "取消高亮",
+  "v130Diagram.hideAux": "隐藏辅助线",
+  "v130Diagram.inspectHint": "点击标注点或力矢量查看几何关系",
+  "v130Diagram.preservedOnError": "更新请求受限（429/网络异常），已保留当前图形",
+  "v130Diagram.resetParams": "重置参数",
+  "v130Diagram.showAux": "展开辅助线"
 }

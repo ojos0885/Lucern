@@ -13609,5 +13609,11 @@
   "∫_a^b f'(x) dx = f(b) - f(a)": "∫_a^b f'(x) dx = f(b) - f(a)",
   "⌘↵ to generate": "⌘↵ to generate",
   "✓ do(Ban Ice Cream)": "✓ do(Ban Ice Cream)",
-  "✦ {{v0}} Stars": "✦ {{v0}} Stars"
+  "✦ {{v0}} Stars": "✦ {{v0}} Stars",
+  "v130Diagram.clearSelection": "Clear highlight",
+  "v130Diagram.hideAux": "Hide aux lines",
+  "v130Diagram.inspectHint": "Click a labeled point or force vector to inspect",
+  "v130Diagram.preservedOnError": "Update limited (429/network error); current diagram preserved",
+  "v130Diagram.resetParams": "Reset",
+  "v130Diagram.showAux": "Show aux lines"
 }
