@@ -11,7 +11,7 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
-  grid-template-columns: clamp(19.5rem, 31%, 29rem) minmax(0, 1.35fr) clamp(18.5rem, 26%, 24.5rem);
+  grid-template-columns: clamp(17.5rem, 28%, 25.5rem) minmax(0, 1.5fr) clamp(17.5rem, 25%, 23rem);
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
 }
@@ -140,14 +140,14 @@
   color: var(--foreground);
   font-weight: var(--dt-weight-title-3);
   text-align: start;
-  padding: var(--dt-space-sm) var(--dt-space-md);
+  padding: var(--dt-space-xs) var(--dt-space-sm);
   border-block-end: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .dt-study .playbook-table tbody th,
 .dt-study .playbook-table tbody td {
-  padding: var(--dt-space-md);
+  padding: var(--dt-space-sm) var(--dt-space-md);
   border-block-end: 1px solid var(--border);
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -173,7 +173,7 @@
   text-autospace: no-autospace;
 }
 
-@container (width < 34rem) {
+@container (width < 30rem) {
   .dt-study .playbook-table,
   .dt-study .playbook-table thead,
   .dt-study .playbook-table tbody,

@@ -13702,5 +13702,9 @@
   "v130Playbook.drillNext": "下一题盲测",
   "v130Playbook.drillLocatePaper": "对照原卷第 {{page}} 页",
   "v130Playbook.drillEmpty": "暂无可供盲测的已确认真题，请先完成拆卷核对。",
+  "v130Playbook.chapterTag": "第 {{n}} 章",
+  "v130Playbook.drillRetry": "再判一次",
+  "v130Playbook.drillPracticeWithGuide": "带提示进入引导实操",
+  "v130Playbook.nlNoMatch": "当前指令未匹配到可调整的章节或日程变化，请核对章节号或关键词。",
   "v130Playbook.drillSubmitError": "提交判分失败，请重试"
 }

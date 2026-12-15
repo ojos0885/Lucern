@@ -49,14 +49,22 @@ export default function StepZeroDrill({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<RecognitionReceipt | null>(null)
   const [streak, setStreak] = useState(initialStats?.streak ?? 0)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const startedAt = useRef<number>(Date.now())
 
-  const item = deck[index]
+  const safeIndex = deck.length ? index % deck.length : 0
+  const item = deck[safeIndex]
   const targetMs = paceSeconds * 1000
   const remainingSec = Math.max(0, (targetMs - elapsedMs) / 1000)
   const overtime = elapsedMs > targetMs
+
+  useEffect(() => {
+    if (!hasSubmitted && initialStats?.streak != null) {
+      setStreak(initialStats.streak)
+    }
+  }, [hasSubmitted, initialStats?.streak])
 
   useEffect(() => {
     startedAt.current = Date.now()
@@ -64,7 +72,7 @@ export default function StepZeroDrill({
     setSelectedId(null)
     setReceipt(null)
     setError('')
-  }, [index, paceSeconds, item?.drill_id])
+  }, [safeIndex, paceSeconds, item?.drill_id])
 
   useEffect(() => {
     if (!item || receipt || busy) return
@@ -113,6 +121,7 @@ export default function StepZeroDrill({
       })
       if (res.recognition) {
         setReceipt(res.recognition)
+        setHasSubmitted(true)
         setStreak(res.recognition.streak ?? 0)
         onStatsUpdated?.()
       }
@@ -170,7 +179,7 @@ export default function StepZeroDrill({
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground tabular-nums">
-              {t('v130Playbook.drillProgress', { current: index + 1, total: deck.length })}
+              {t('v130Playbook.drillProgress', { current: safeIndex + 1, total: deck.length })}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-warning-surface px-2.5 py-1 text-xs font-semibold text-warning-foreground tabular-nums">
               <Flame size={13} aria-hidden />
@@ -329,23 +338,51 @@ export default function StepZeroDrill({
                 </span>
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                {receipt.ready_for_practice && (
+                {receipt.correct ? (
+                  receipt.ready_for_practice && (
+                    <>
+                      <button
+                        type="button"
+                        className="study-primary"
+                        onClick={() => enterPractice('guided')}
+                      >
+                        {t('v130Playbook.drillEnterPractice')}
+                        <ArrowRight size={16} aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        className="study-action"
+                        onClick={() => enterPractice('independent')}
+                      >
+                        {t('v130Playbook.drillEnterIndependent')}
+                      </button>
+                    </>
+                  )
+                ) : (
                   <>
                     <button
                       type="button"
                       className="study-primary"
-                      onClick={() => enterPractice('guided')}
+                      onClick={() => {
+                        startedAt.current = Date.now()
+                        setElapsedMs(0)
+                        setSelectedId(null)
+                        setReceipt(null)
+                        setError('')
+                      }}
                     >
-                      {t('v130Playbook.drillEnterPractice')}
-                      <ArrowRight size={16} aria-hidden />
+                      {t('v130Playbook.drillRetry')}
                     </button>
-                    <button
-                      type="button"
-                      className="study-action"
-                      onClick={() => enterPractice('independent')}
-                    >
-                      {t('v130Playbook.drillEnterIndependent')}
-                    </button>
+                    {receipt.ready_for_practice && (
+                      <button
+                        type="button"
+                        className="study-action"
+                        onClick={() => enterPractice('guided')}
+                      >
+                        {t('v130Playbook.drillPracticeWithGuide')}
+                        <ArrowRight size={15} aria-hidden />
+                      </button>
+                    )}
                   </>
                 )}
                 {deck.length > 1 && (

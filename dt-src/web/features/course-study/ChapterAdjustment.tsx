@@ -57,7 +57,8 @@ export default function ChapterAdjustment({
     natural && previewNaturalPlan(natural, allRows?.length ? allRows : selected, origins)
   const after = preview && estimateAfter(preview.next)
   const valid = !!preview && preview.removed.size > 0 && preview.next.length > 0
-  const naturalValid = Boolean(natural && naturalPreview)
+  const naturalSkippedAll = Boolean(naturalPreview && naturalPreview.skipped.size > 0 && naturalPreview.active.length === 0)
+  const naturalValid = Boolean(natural && naturalPreview && naturalPreview.matchedAny && !naturalSkippedAll)
 
   function reset() {
     setDraft(undefined)
@@ -127,16 +128,16 @@ export default function ChapterAdjustment({
                   <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                     {t('v130Playbook.status.skipped')}:{' '}
                     {[
-                      ...natural.skippedChapters.map(n => `Ch.${n}`),
+                      ...natural.skippedChapters.map(n => t('v130Playbook.chapterTag', { n })),
                       ...natural.skippedKeywords,
                     ].join(' · ')}
                   </span>
                 )}
-                {(natural.boostedChapters.length > 0 || natural.boostedKeywords.length > 0) && (
+                {(naturalPreview.boostedChapters.length > 0 || natural.boostedKeywords.length > 0) && (
                   <span className="rounded-md bg-info-surface px-2 py-0.5 text-xs text-info-foreground">
                     {t('v130Playbook.status.focus')}:{' '}
                     {[
-                      ...natural.boostedChapters.map(n => `Ch.${n}`),
+                      ...naturalPreview.boostedChapters.map(n => t('v130Playbook.chapterTag', { n })),
                       ...natural.boostedKeywords,
                     ].join(' · ')}
                   </span>
@@ -147,6 +148,10 @@ export default function ChapterAdjustment({
                   </span>
                 )}
               </div>
+              {naturalSkippedAll && <p className="study-meta mt-1.5">{t('study.requireTask')}</p>}
+              {!naturalPreview.matchedAny && (
+                <p className="study-meta mt-1.5">{t('v130Playbook.nlNoMatch')}</p>
+              )}
             </>
           ) : !preview || !parsed || !after ? (
             <p role="status">{t('study.chapterUnknown')}</p>

@@ -52,6 +52,25 @@ _CHAPTER_LABEL_RE = re.compile(
     r"(?:第\s*([一二三四五六七八九十\d]{1,3})\s*章|chapter\s*(\d{1,3}))",
     re.I,
 )
+_CHAPTER_EXPR_RE = re.compile(
+    r"第\s*[一二三四五六七八九十\d]{1,3}"
+    r"(?:\s*(?:[-~～到至]|、|,|，|和|与|及)\s*(?:第\s*)?[一二三四五六七八九十\d]{1,3})*\s*章|"
+    r"\bchapters?\s+\d{1,3}(?:\s*(?:-|to|,|and|&)\s*\d{1,3})*\b",
+    re.I,
+)
+_BLIND_PREFIX_RE = re.compile(
+    r"^(?:\s*(?:(?:question|problem|exercise|q)\s*\.?\s*\d{1,3}\b|第\s*[一二三四五六七八九十百\d]+\s*题|\d{1,3}\s*[.．、)）:：])\s*)*",
+    re.I,
+)
+_BLIND_MARKS_RE = re.compile(
+    r"[\[(（【]\s*(?:本题(?:共)?|共)?\s*\d{1,3}(?:\.\d+)?\s*(?:分|pts?\.?|points?|marks?)\s*[\])）】]",
+    re.I,
+)
+_BLIND_CHAPTER_HEAD_RE = re.compile(
+    r"^(?:第\s*[一二三四五六七八九十\d]{1,3}\s*章|chapter\s*\d{1,3})"
+    r"(?:\s*[·:：\-—]?\s*(?:(?!(?:已知|求|设|证明|判断|试|正态|甲|现|某|(?:given|find|compute|prove|determine|let|suppose|consider)\b))[^\n,，。；;(\[（【]){0,24})?",
+    re.I,
+)
 
 
 def sanitize_display_text(text: str, *, max_len: int = 240) -> str:
@@ -88,15 +107,31 @@ def _parse_cn_or_arabic_int(raw: str) -> int | None:
 
 
 def extract_chapter_numbers(text: str) -> list[int]:
-    """Extract explicit chapter numbers such as '第1章', '第 1、2 章', 'Chapter 3'."""
+    """Extract explicit chapter numbers and ranges such as '第1、2章', '第1-3章', 'Chapter 3'."""
     norm = unicodedata.normalize("NFKC", text or "")
     found: list[int] = []
-    # Multi-chapter list like "第1、2章" or "第1和第2章" or "chapters 1 and 2"
+
+    def _add_range(start: int | None, end: int | None) -> None:
+        if start and end and start <= end <= start + 30:
+            for num in range(start, end + 1):
+                if num not in found:
+                    found.append(num)
+
+    # Ranges like "第1-3章", "第 1~3 章", "第1到3章", "第1至3章"
     for m in re.finditer(
-        r"第\s*([一二三四五六七八九十\d]{1,3}(?:\s*[、,，和与及]\s*[一二三四五六七八九十\d]{1,3})*)\s*章",
+        r"第\s*([一二三四五六七八九十\d]{1,3})\s*[-~～到至]\s*(?:第\s*)?([一二三四五六七八九十\d]{1,3})\s*章",
         norm,
     ):
-        for token in re.split(r"[、,，和与及\s]+", m.group(1)):
+        _add_range(_parse_cn_or_arabic_int(m.group(1)), _parse_cn_or_arabic_int(m.group(2)))
+    for m in re.finditer(r"\bchapters?\s+(\d{1,3})\s*(?:-|to)\s*(\d{1,3})\b", norm, re.I):
+        _add_range(_parse_cn_or_arabic_int(m.group(1)), _parse_cn_or_arabic_int(m.group(2)))
+
+    # Multi-chapter list like "第1、2章" or "第1和第2章" or "chapters 1 and 2"
+    for m in re.finditer(
+        r"第\s*([一二三四五六七八九十\d]{1,3}(?:\s*[、,，和与及]\s*(?:第\s*)?[一二三四五六七八九十\d]{1,3})*)\s*章",
+        norm,
+    ):
+        for token in re.split(r"[、,，和与及\s第]+", m.group(1)):
             n = _parse_cn_or_arabic_int(token)
             if n and n not in found:
                 found.append(n)
@@ -602,6 +637,86 @@ _PATTERN_SPECS: tuple[_PatternSpec, ...] = (
 )
 
 
+_GENERAL_DISTRACTOR_SPECS: tuple[_PatternSpec, ...] = (
+    _PatternSpec(
+        key="gen_distractor_proof",
+        subject_family="general",
+        keywords=(),
+        chapter_zh="定理证明与前提辨析",
+        chapter_en="Theorem Proof & Precondition Check",
+        name_zh="定理证明与充分必要条件辨析",
+        name_en="Proof & Precondition Verification",
+        see_zh="题干要求「证明」「推导结论」或检验定理成立前提",
+        see_en="Stem asks to prove a claim or verify theorem hypotheses",
+        do_zh="先逐条核对定理前提条件，再选择直接推导、反证法或归纳法逐步落笔",
+        do_en="Verify every theorem precondition first, then apply direct proof, contradiction, or induction",
+        pitfall_zh="切勿在前提未验证时直接引用特例结论",
+        pitfall_en="Never invoke a theorem without verifying all preconditions",
+        principle_zh="严谨论证必须先锁死前提，再沿等价逻辑链推进。",
+        principle_en="Sound proofs check all hypotheses before chaining deductions.",
+        steps_zh=(("核对前提", "", "", ""), ("选定证法", "", "", ""), ("分步推导", "", "", ""), ("收口检验", "", "", "")),
+        steps_en=(("Check Hypotheses", "", "", ""), ("Select Method", "", "", ""), ("Derive Stepwise", "", "", ""), ("Verify Conclusion", "", "", "")),
+    ),
+    _PatternSpec(
+        key="gen_distractor_boundary",
+        subject_family="general",
+        keywords=(),
+        chapter_zh="边界条件与临界分类讨论",
+        chapter_en="Boundary Conditions & Case Analysis",
+        name_zh="临界阈值与多情形分类讨论",
+        name_en="Critical Threshold & Casework Analysis",
+        see_zh="题干含未知参数、分段定义或极限边界状态",
+        see_en="Stem contains unknown parameters, piecewise definitions, or edge states",
+        do_zh="先找出所有状态切换的临界点，将定义域拆成互不重叠区间逐段分析",
+        do_en="Locate all transition thresholds and partition the domain into disjoint cases",
+        pitfall_zh="切勿漏检退化情形与区间端点能否取等",
+        pitfall_en="Do not omit degenerate cases or boundary equalities",
+        principle_zh="临界点划分决定每段适用规律。",
+        principle_en="Critical thresholds determine which regime governs each region.",
+        steps_zh=(("找临界点", "", "", ""), ("划分区间", "", "", ""), ("逐段求解", "", "", ""), ("汇总并集", "", "", "")),
+        steps_en=(("Find Thresholds", "", "", ""), ("Split Cases", "", "", ""), ("Solve Each", "", "", ""), ("Merge Results", "", "", "")),
+    ),
+    _PatternSpec(
+        key="gen_distractor_model",
+        subject_family="general",
+        keywords=(),
+        chapter_zh="定量建模与公式联立求解",
+        chapter_en="Quantitative Modeling & System Setup",
+        name_zh="核心定律建模与方程联立求解",
+        name_en="Governing Law Modeling & Solving",
+        see_zh="题干给出多组量化指标，要求联立关系求未知目标量",
+        see_en="Stem supplies quantitative parameters requiring linked equations for an unknown",
+        do_zh="先统一量纲并列出未知量清单，按守恒/平衡主方程联立消元",
+        do_en="Normalize units, list unknowns, and couple the governing conservation/balance equations",
+        pitfall_zh="注意单位换算与符号方向定义一致",
+        pitfall_en="Keep units and sign conventions consistent throughout",
+        principle_zh="未知数个数与独立方程数匹配后即可封闭求解。",
+        principle_en="Match unknowns with independent governing relations to close the system.",
+        steps_zh=(("列已知量", "", "", ""), ("立主方程", "", "", ""), ("消元求解", "", "", ""), ("量纲复核", "", "", "")),
+        steps_en=(("List Givens", "", "", ""), ("Write Equations", "", "", ""), ("Eliminate & Solve", "", "", ""), ("Check Units", "", "", "")),
+    ),
+    _PatternSpec(
+        key="gen_distractor_compare",
+        subject_family="general",
+        keywords=(),
+        chapter_zh="方案对比与反例排查",
+        chapter_en="Comparative Trade-Off & Counterexample Analysis",
+        name_zh="多策略对比与典型反例排查",
+        name_en="Strategy Comparison & Counterexample Check",
+        see_zh="题干要求比较两种方案优劣、复杂度差异或构造反例",
+        see_en="Stem asks to compare approaches, evaluate trade-offs, or construct a counterexample",
+        do_zh="先建立统一评测维度表（前提、代价、边界失效场景），逐项对照给结论",
+        do_en="Build a shared rubric (assumptions, cost, failure modes) and compare point by point",
+        pitfall_zh="避免只背定义不结合题干具体约束场景",
+        pitfall_en="Anchor comparisons in the stem's concrete constraints rather than rote definitions",
+        principle_zh="对比题得分点在于维度完整且紧扣约束。",
+        principle_en="Comparison questions reward complete criteria tied to the prompt constraints.",
+        steps_zh=(("定比较维度", "", "", ""), ("逐项对照", "", "", ""), ("举边界反例", "", "", ""), ("给场景结论", "", "", "")),
+        steps_en=(("Set Rubric", "", "", ""), ("Compare Criteria", "", "", ""), ("Test Edge Case", "", "", ""), ("Conclude", "", "", "")),
+    ),
+)
+
+
 def _match_pattern_spec(method: str, concepts: list[str], prompt: str) -> _PatternSpec | None:
     haystack = normalized(" ".join([method, *concepts, prompt[:600]])).lower()
     if not haystack:
@@ -668,13 +783,14 @@ def _resolve_chapter(
     spec: _PatternSpec,
     lessons: list[StudyLesson],
     language: StudyLanguage,
+    extra_concepts: list[str] | None = None,
 ) -> tuple[int | None, str, str]:
-    # 1. Explicit chapter label in origin.concepts or prompt header.
+    # 1. Explicit chapter label in origin.concepts (or parent concepts) or prompt header.
     explicit_nums: list[int] = []
-    for concept in origin.concepts:
+    for concept in [*origin.concepts, *(extra_concepts or [])]:
         explicit_nums.extend(extract_chapter_numbers(concept))
     if not explicit_nums:
-        explicit_nums.extend(extract_chapter_numbers(prompt[:160]))
+        explicit_nums.extend(extract_chapter_numbers(prompt[:200]))
     if explicit_nums:
         ch_num = explicit_nums[0]
         # Match syllabus lesson title if available.
@@ -772,17 +888,19 @@ def _collect_entries(
         for origin in paper.origins:
             item = by_id.get(origin.item_id)
             prompt = item.prompt if item else origin.prompt_excerpt
-            parent_prompt = (
-                by_id[item.parent_id].prompt
-                if item and item.parent_id and item.parent_id in by_id
-                else ""
-            )
+            parent_item = by_id[item.parent_id] if item and item.parent_id and item.parent_id in by_id else None
+            parent_prompt = parent_item.prompt if parent_item else ""
             full_prompt = f"{parent_prompt}\n{prompt}".strip() if parent_prompt else prompt
             spec = _match_pattern_spec(origin.method, origin.concepts, full_prompt)
             if spec is None:
                 spec = _build_generic_spec(origin.method, origin.concepts, full_prompt, language)
             ch_num, ch_label, ch_id = _resolve_chapter(
-                origin, full_prompt, spec, lessons, language
+                origin,
+                full_prompt,
+                spec,
+                lessons,
+                language,
+                extra_concepts=parent_item.concepts if parent_item else None,
             )
             entries.append(
                 _Entry(
@@ -819,14 +937,49 @@ def _make_anchor(entry: _Entry) -> PlaybookAnchor:
     )
 
 
+def _blind_stem_preview(prompt: str) -> str:
+    """Strip explicit question numbers, chapter-title banners, and point tags so Step-0 stays spoiler-free."""
+    lines = [line.strip() for line in (prompt or "").splitlines() if line.strip()]
+    if not lines:
+        return ""
+    first = _BLIND_PREFIX_RE.sub("", lines[0]).strip()
+    if _BLIND_CHAPTER_HEAD_RE.match(first):
+        remainder = _BLIND_CHAPTER_HEAD_RE.sub("", first)
+        remainder = _BLIND_MARKS_RE.sub("", remainder).strip(" ·:：-—")
+        if remainder:
+            lines[0] = remainder
+        elif len(lines) > 1:
+            lines = lines[1:]
+        else:
+            lines[0] = _BLIND_MARKS_RE.sub("", first).strip()
+    else:
+        lines[0] = _BLIND_MARKS_RE.sub("", first).strip()
+    candidate = sanitize_display_text(" ".join(lines), max_len=260)
+    if len(candidate) >= 12:
+        return candidate
+    return sanitize_display_text(prompt, max_len=260)
+
+
 def _extract_cue_highlight(entry: _Entry, language: StudyLanguage) -> str:
-    norm = normalized(entry.prompt)
+    # Search inside spoiler-scrubbed stem first so cue never grabs "3. 第3章 ... [32分]".
+    blind = _blind_stem_preview(entry.prompt)
+    norm = normalized(blind or entry.prompt)
     for kw in entry.spec.keywords:
         m = re.search(re.escape(kw), norm, re.I)
         if m:
             start = max(0, m.start() - 12)
+            prefix = norm[start : m.start()]
+            # Snap start past any sentence/clause delimiter so cues don't begin with "-)=0。"
+            sep = re.search(r"[。！？;；，,]\s*|\.\s+", prefix)
+            if sep:
+                start = start + sep.end()
+            elif start > 0:
+                ws = re.search(r"\s+", prefix)
+                if ws and start + ws.end() <= m.start():
+                    start = start + ws.end()
             end = min(len(norm), m.end() + 18)
-            return sanitize_display_text(norm[start:end], max_len=64)
+            snippet = norm[start:end].lstrip("。！？;；，,：:.-—)）]】 ")
+            return sanitize_display_text(snippet or norm[m.start() : end], max_len=64)
     return sanitize_display_text(
         entry.origin.method or (entry.spec.name_zh if language == "zh" else entry.spec.name_en),
         max_len=64,
@@ -908,12 +1061,23 @@ def _build_triage_deck(
     for entry in entries:
         course_specs[entry.spec.key] = entry.spec
         families.add(entry.spec.subject_family)
-    supplemental = [
-        spec
-        for spec in _PATTERN_SPECS
-        if spec.key not in course_specs
-        and (spec.subject_family in families or len(course_specs) < 4)
-    ]
+    non_general_families = families - {"general"}
+    if non_general_families:
+        supplemental = [
+            spec
+            for spec in _PATTERN_SPECS
+            if spec.key not in course_specs and spec.subject_family in non_general_families
+        ]
+        if len(course_specs) + len(supplemental) < 4:
+            supplemental.extend(
+                spec
+                for spec in _PATTERN_SPECS
+                if spec.key not in course_specs and spec not in supplemental
+            )
+    else:
+        supplemental = [
+            spec for spec in _GENERAL_DISTRACTOR_SPECS if spec.key not in course_specs
+        ]
     all_specs = list(course_specs.values()) + supplemental
 
     # Prefer ready, non-skipped items sorted by chapter priority & marks.
@@ -945,7 +1109,13 @@ def _build_triage_deck(
         pitfall = spec.pitfall_zh if language == "zh" else spec.pitfall_en
         see_cue = spec.see_zh if language == "zh" else spec.see_en
 
-        distractors = [s for s in all_specs if s.key != spec.key][:3]
+        if spec.subject_family == "general":
+            pool = [s for s in course_specs.values() if s.key != spec.key] + [
+                s for s in _GENERAL_DISTRACTOR_SPECS if s.key != spec.key
+            ]
+            distractors = pool[:3]
+        else:
+            distractors = [s for s in all_specs if s.key != spec.key][:3]
         raw_options: list[RecognitionDrillOption] = [
             RecognitionDrillOption(
                 option_id=f"opt_{digest([entry.origin.item_id, spec.key])[:10]}",
@@ -992,7 +1162,7 @@ def _build_triage_deck(
                 drill_id=drill_id,
                 anchor=_make_anchor(entry),
                 chapter_label=entry.chapter_label,
-                stem_preview=sanitize_display_text(entry.prompt, max_len=260)
+                stem_preview=_blind_stem_preview(entry.prompt)
                 or (
                     f"{entry.paper.title} · 第 {entry.origin.number} 题"
                     if language == "zh"
@@ -1237,33 +1407,44 @@ def build_exam_playbook_bundle(
     playbook_chapters.sort(key=lambda ch: weight_order[ch.chapter_id])
 
     top_focus = [w.label for w in chapter_weights if w.status != "skipped"][:3]
+    highest = max(
+        chapter_weights,
+        key=lambda w: (w.total_marks, w.mark_share, w.question_count),
+    )
+    pct = int(round(highest.mark_share * 100))
     if language == "zh":
-        lead = chapter_weights[0]
-        pct = int(round(lead.mark_share * 100))
+        focus_tail = (
+            f"建议优先攻克：{'、'.join(top_focus)}。"
+            if top_focus
+            else "当前全部章节均已跳过，可点击「恢复默认权重」或重新输入冲刺指令。"
+        )
         if total_scored_marks > 0:
             summary = (
                 f"已拆解 {len(entries)} 道真题（累计 {total_scored_marks:g} 分），"
-                f"最高权重为「{lead.label}」（{lead.total_marks:g} 分 / 占 {pct}%）。"
-                f"建议优先攻克：{'、'.join(top_focus)}。"
+                f"最高权重为「{highest.label}」（{highest.total_marks:g} 分 / 占 {pct}%）。"
+                f"{focus_tail}"
             )
         else:
             summary = (
                 f"已拆解 {len(entries)} 道真题（暂未标全分值，按频次加权），"
-                f"最高频章节为「{lead.label}」（占 {pct}%）。建议优先攻克：{'、'.join(top_focus)}。"
+                f"最高频章节为「{highest.label}」（占 {pct}%）。{focus_tail}"
             )
     else:
-        lead = chapter_weights[0]
-        pct = int(round(lead.mark_share * 100))
+        focus_tail = (
+            f"Priority focus: {', '.join(top_focus)}."
+            if top_focus
+            else "All chapters are currently skipped; reset weights or update your sprint directive."
+        )
         if total_scored_marks > 0:
             summary = (
                 f"Analyzed {len(entries)} exam items ({total_scored_marks:g} pts total). "
-                f"Top weight: {lead.label} ({lead.total_marks:g} pts / {pct}%). "
-                f"Priority focus: {', '.join(top_focus)}."
+                f"Top weight: {highest.label} ({highest.total_marks:g} pts / {pct}%). "
+                f"{focus_tail}"
             )
         else:
             summary = (
                 f"Analyzed {len(entries)} exam items (weighted by frequency). "
-                f"Top cluster: {lead.label} ({pct}%). Priority focus: {', '.join(top_focus)}."
+                f"Top cluster: {highest.label} ({pct}%). {focus_tail}"
             )
 
     diagnostic = ExamDiagnosticReport(
@@ -1298,38 +1479,47 @@ _BOOST_CLAUSE_RE = re.compile(
     r"(?:把重心放到|重心放到|重心放在|重心放|重点(?:复习|放在|放|看|练|攻克|突破)?|优先(?:复习|看|练)?|加权|主攻|多练|集中(?:在|于)?|\bfocus on\b|\bprioritize\b|\bemphasize\b|\bweight\b)",
     re.I,
 )
+_TOP_CHAPTER_RE = re.compile(
+    r"(?:最高分(?:的)?(?:章节|模块)?|分值最高(?:的)?(?:章节|模块)?|权重最高(?:的)?(?:章节|模块)?|高频(?:核心)?章节|"
+    r"\b(?:top|highest)[- ]?(?:weighted|scoring|yield)\s+chapters?\b|"
+    r"\bhighest\s+(?:weight|score)\s+chapters?\b)",
+    re.I,
+)
 _DAYS_RE = re.compile(
     r"(?:只有|还剩|剩(?:下|余)?|冲刺|还有|仅剩|within|only|left|for)?\s*"
     r"([一二三四五六七八九十两\d]{1,3})\s*(?:天|日|days?)(?:\s*(?:时间|冲刺|复习|left|remaining))?",
     re.I,
 )
 _DAILY_MINS_RE = re.compile(
-    r"(?:每天|每日|daily|per day)?\s*(\d{2,3})\s*(?:分钟|mins?|minutes?)",
+    r"(?:每天|每日|daily|per day)?\s*(\d{2,3})\s*(?:分钟|mins?|minutes?)(?:\s*(?:每天|每日|daily|per day|/day))?",
     re.I,
 )
 _DAILY_HOURS_RE = re.compile(
-    r"(?:每天|每日|daily|per day)\s*([一二三四五六七八九十\d](?:\.\d)?)\s*(?:个?小时|h|hours?)",
+    r"(?:(?:每天|每日|daily|per day)\s*([一二三四五六七八九十两\d](?:\.\d)?)\s*(?:个?小时|hrs?|hours?)"
+    r"|([一二三四五六七八九十两\d](?:\.\d)?)\s*(?:个?小时|hrs?|hours?)\s*(?:每天|每日|daily|per day|/day))",
     re.I,
 )
 _NOISE_PHRASES_RE = re.compile(
     r"(?:我都会了|都会了|已掌握|会了|不考|不复习|跳过|略过|排除|去掉|移除|"
     r"把重心放到|重心放到|重心放在|重心放|重点复习|重点放在|重点放|重点看|重点练|重点攻克|重点突破|重点|"
     r"优先复习|优先看|优先练|优先|加权|主攻|多练|集中在|集中于|放到前面|放前面|靠前|只看|只有|还剩|还有|仅剩|冲刺|时间|"
-    r"\bskip\b|\bomit\b|\bexclude\b|\balready know\b|\bmastered\b|\bfocus on\b|\bprioritize\b|\bemphasize\b|\bonly\b|\bleft\b|\bremaining\b|\bthe\b)",
+    r"\bskip\b|\bomit\b|\bexclude\b|\balready know\b|\bmastered\b|\bfocus on\b|\bprioritize\b|\bemphasize\b|\bonly\b|\bleft\b|\bremaining\b|\bthe\b|\bper day\b|\bdaily\b)",
     re.I,
 )
 
 
 def _extract_topic_keywords(clause: str) -> list[str]:
-    stripped = _CHAPTER_LABEL_RE.sub(" ", clause)
+    stripped = _CHAPTER_EXPR_RE.sub(" ", clause)
+    stripped = _CHAPTER_LABEL_RE.sub(" ", stripped)
+    stripped = _TOP_CHAPTER_RE.sub(" ", stripped)
     stripped = _DAYS_RE.sub(" ", stripped)
     stripped = _DAILY_MINS_RE.sub(" ", stripped)
     stripped = _DAILY_HOURS_RE.sub(" ", stripped)
     stripped = _NOISE_PHRASES_RE.sub(" ", stripped)
-    parts = re.split(r"[、,，和与及/]|(?:\band\b)|&", stripped, flags=re.I)
+    parts = re.split(r"[、,，和与及/]|(?:\b(?:and|but|while|yet|however)\b)|&|但是|但|不过|而且|并且|同时", stripped, flags=re.I)
     keywords: list[str] = []
     for part in parts:
-        cleaned = re.sub(r"^[的了把给在到对将请要]+|[的了呢吧啊呀。！!？?]+$", "", part.strip()).strip()
+        cleaned = re.sub(r"^[的了把给在到对将请要但]+|[的了呢吧啊呀但。！!？?]+$", "", part.strip()).strip()
         if len(cleaned) >= 2 and cleaned not in keywords:
             keywords.append(cleaned[:48])
     return keywords
@@ -1354,8 +1544,22 @@ def parse_natural_plan_adjustment(
     skipped_keywords: list[str] = []
     boosted_chapters: list[int] = []
     boosted_keywords: list[str] = []
+    boost_top_chapter = False
     days_limit: int | None = None
     daily_minutes: int | None = None
+
+    def _add_targets(segment: str, *, mode: str) -> None:
+        nonlocal boost_top_chapter
+        if mode == "boost" and _TOP_CHAPTER_RE.search(segment):
+            boost_top_chapter = True
+        target_ch = boosted_chapters if mode == "boost" else skipped_chapters
+        target_kw = boosted_keywords if mode == "boost" else skipped_keywords
+        for n in extract_chapter_numbers(segment):
+            if n not in target_ch:
+                target_ch.append(n)
+        for kw in _extract_topic_keywords(segment):
+            if kw not in target_kw:
+                target_kw.append(kw)
 
     clauses = [c.strip() for c in re.split(r"[，,。；;\n]+", raw) if c.strip()]
     for clause in clauses:
@@ -1368,48 +1572,50 @@ def parse_natural_plan_adjustment(
             if 10 <= val <= 720:
                 daily_minutes = val
         elif m_hrs := _DAILY_HOURS_RE.search(clause):
-            tok = m_hrs.group(1)
+            tok = m_hrs.group(1) or m_hrs.group(2)
             hrs = float(tok) if re.fullmatch(r"\d+(?:\.\d)?", tok) else float(_parse_cn_or_arabic_int(tok) or 0)
             mins = int(round(hrs * 60))
             if 10 <= mins <= 720:
                 daily_minutes = mins
 
-        has_skip = bool(_SKIP_CLAUSE_RE.search(clause))
-        has_boost = bool(_BOOST_CLAUSE_RE.search(clause))
-        nums = extract_chapter_numbers(clause)
-        kws = _extract_topic_keywords(clause)
+        m_skip = _SKIP_CLAUSE_RE.search(clause)
+        m_boost = _BOOST_CLAUSE_RE.search(clause)
 
-        if has_boost and not has_skip:
-            for n in nums:
-                if n not in boosted_chapters:
-                    boosted_chapters.append(n)
-            for kw in kws:
-                if kw not in boosted_keywords:
-                    boosted_keywords.append(kw)
-        elif has_skip and not has_boost:
-            for n in nums:
-                if n not in skipped_chapters:
-                    skipped_chapters.append(n)
-            for kw in kws:
-                if kw not in skipped_keywords:
-                    skipped_keywords.append(kw)
-        elif has_skip and has_boost:
-            # Split around the boost cue inside a single comma-less clause.
-            m_b = _BOOST_CLAUSE_RE.search(clause)
-            assert m_b is not None
-            left, right = clause[: m_b.start()], clause[m_b.start() :]
-            for n in extract_chapter_numbers(left):
-                if n not in skipped_chapters:
-                    skipped_chapters.append(n)
-            for kw in _extract_topic_keywords(left):
-                if kw not in skipped_keywords:
-                    skipped_keywords.append(kw)
-            for n in extract_chapter_numbers(right):
-                if n not in boosted_chapters:
-                    boosted_chapters.append(n)
-            for kw in _extract_topic_keywords(right):
-                if kw not in boosted_keywords:
-                    boosted_keywords.append(kw)
+        if m_boost and not m_skip:
+            _add_targets(clause, mode="boost")
+        elif m_skip and not m_boost:
+            _add_targets(clause, mode="skip")
+        elif m_skip and m_boost:
+            # Split around whichever directive appears second so both skip-then-boost
+            # and boost-then-skip single clauses route cleanly.
+            if m_skip.start() < m_boost.start():
+                _add_targets(clause[: m_boost.start()], mode="skip")
+                _add_targets(clause[m_boost.start() :], mode="boost")
+            else:
+                _add_targets(clause[: m_skip.start()], mode="boost")
+                _add_targets(clause[m_skip.start() :], mode="skip")
+
+    if boost_top_chapter:
+        baseline_weights, _, _ = build_exam_playbook_bundle(
+            course_title=course_title,
+            papers=papers,
+            editions=editions,
+            outline=outline,
+            adjustment=None,
+            default_daily_minutes=daily_minutes or default_daily_minutes,
+            days_left=days_limit if days_limit is not None else days_left,
+            language=body.language,
+        )
+        if baseline_weights:
+            top_w = max(
+                baseline_weights,
+                key=lambda w: (w.total_marks, w.mark_share, w.question_count),
+            )
+            if top_w.chapter_number is not None:
+                if top_w.chapter_number not in boosted_chapters:
+                    boosted_chapters.append(top_w.chapter_number)
+            elif top_w.label and top_w.label not in boosted_keywords:
+                boosted_keywords.append(top_w.label)
 
     if not any([skipped_chapters, skipped_keywords, boosted_chapters, boosted_keywords, days_limit, daily_minutes]):
         raise StudyError("plan_instruction_unrecognized", 422)

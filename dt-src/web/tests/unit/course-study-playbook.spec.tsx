@@ -2,12 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Material, Scope, StudyView } from '@/features/course-study/api'
 import type { Guide, Target } from '@/features/course-study/attempts'
-import { parseNaturalPlanCommand } from '@/features/course-study/chapters'
+import { parseNaturalPlanCommand, previewNaturalPlan } from '@/features/course-study/chapters'
 import ChapterWeightBoard from '@/features/course-study/ChapterWeightBoard'
 import ExamPlaybookRoom from '@/features/course-study/ExamPlaybookRoom'
 import type { Index, PlaybookAnchor } from '@/features/course-study/papers'
 import PracticeResult from '@/features/course-study/PracticeResult'
-import type { Progress } from '@/features/course-study/progress'
+import { findOrigins, type Progress } from '@/features/course-study/progress'
 import ReviewPlan from '@/features/course-study/ReviewPlan'
 import StepZeroDrill from '@/features/course-study/StepZeroDrill'
 import type { Practice } from '@/features/course-study/useAttempt'
@@ -617,7 +617,8 @@ describe('v1.3.0 Exam Playbook workbench', () => {
 
     const textarea = screen.getByRole('textbox', { name: 'study.ask' })
     fireEvent.change(textarea, { target: { value: '请用四步拆解这步变换' } })
-    fireEvent.click(screen.getByRole('button', { name: 'study.find' }))
+    // Four-step playbook tutor defaults to explain: true ('study.explain')
+    fireEvent.click(screen.getByRole('button', { name: 'study.explain' }))
 
     await waitFor(() =>
       expect(api).toHaveBeenCalledWith(
@@ -625,6 +626,7 @@ describe('v1.3.0 Exam Playbook workbench', () => {
         '/api/courses/{course_id}/study/consult',
         expect.objectContaining({
           body: expect.objectContaining({
+            explain: true,
             response_style: 'four_step',
             playbook_excerpt: '两边取单边拉普拉斯变换并拆部分分式',
             knowledge_point: '第 3 章 · 拉普拉斯变换',
@@ -632,6 +634,37 @@ describe('v1.3.0 Exam Playbook workbench', () => {
         })
       )
     )
+
+    // Clicking another exam anchor in the same chapter must NOT wipe out the right-pane quote or reply
+    fireEvent.click(document.querySelector('[data-example-jump="item_lap1"]') as HTMLButtonElement)
+    expect(document.querySelector('[data-playbook-quote]')?.textContent).toContain(
+      '两边取单边拉普拉斯变换并拆部分分式'
+    )
+    expect(screen.getByText(/【核心原理】代数化微分方程/)).toBeTruthy()
+  })
+
+  it('handles adversarial NL directives (boost-before-skip, top-weighted chip, ranges, daily hours)', () => {
+    const origins = findOrigins(mockIndex)
+    const inv = parseNaturalPlanCommand('重点复习拉普拉斯变换但跳过第 1 章')
+    expect(inv).toMatchObject({
+      skippedChapters: [1],
+      boostedKeywords: ['拉普拉斯变换'],
+    })
+
+    const topChip = parseNaturalPlanCommand('把重心放到最高分章节，每天两小时')
+    expect(topChip).toMatchObject({
+      boostTopChapter: true,
+      dailyMinutes: 120,
+    })
+    const topPreview = previewNaturalPlan(topChip!, mockProgress.tasks, origins)
+    expect(topPreview.boostedChapters).toEqual([3])
+    expect(topPreview.ordered[0].identity).toBe('id_lap1')
+
+    const rangeCmd = parseNaturalPlanCommand('跳过第 1-2 章，2 hours per day')
+    expect(rangeCmd).toMatchObject({
+      skippedChapters: [1, 2],
+      dailyMinutes: 120,
+    })
   })
 
   it('completes Step-0 3-second blind drill and hands off seamlessly to PracticeRoom', async () => {
@@ -687,7 +720,43 @@ describe('v1.3.0 Exam Playbook workbench', () => {
     )
   })
 
-  it('mounts ExamVariantPreviewCard in PracticeResult only after passing (verified)', () => {
+  it('shows retry instead of passed CTA when Step-0 blind recognition answer is wrong', async () => {
+    api.mockResolvedValueOnce({
+      version: 1,
+      saved_at: 201,
+      recognition: {
+        drill_id: 'drill_lap1',
+        correct: false,
+        within_target: false,
+        expected_pattern: '拉普拉斯变换与系统函数 $H(s)$',
+        expected_first_move: '两边取单边拉普拉斯变换并拆部分分式',
+        cue_highlight: '系统函数 H(s)',
+        feedback_reason: '本题线索指向拉普拉斯变换。',
+        ready_for_practice: true,
+        streak: 0,
+        total_checked: 1,
+        total_correct: 0,
+      },
+    })
+
+    render(
+      <StepZeroDrill
+        scope={scope}
+        deck={mockIndex.playbook?.triage_deck ?? []}
+        onBack={vi.fn()}
+        onJumpPaper={vi.fn()}
+        onLaunchPractice={vi.fn()}
+      />
+    )
+
+    fireEvent.click(document.querySelector('[data-drill-option="opt_bad"]') as HTMLButtonElement)
+    await waitFor(() => expect(screen.getByText('v130Playbook.drillWrong')).toBeTruthy())
+    expect(screen.queryByRole('button', { name: 'v130Playbook.drillEnterPractice' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'v130Playbook.drillRetry' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'v130Playbook.drillPracticeWithGuide' })).toBeTruthy()
+  })
+
+  it('mounts ExamVariantPreviewCard in PracticeResult after verified OR self-confirmed understood, never on revise', () => {
     const onAgain = vi.fn()
     const guide: Guide = {
       method: '拉普拉斯变换与系统函数',
@@ -697,7 +766,10 @@ describe('v1.3.0 Exam Playbook workbench', () => {
       steps: [{ step_id: 's1', prompt: '步骤1', hints: [] }],
       variants: ['original', 'sibling', 'reverse'],
     }
-    const basePractice = (status: 'verified' | 'revise'): Practice => ({
+    const basePractice = (
+      status: 'verified' | 'revise' | 'review',
+      decision?: 'understood' | 'revisit' | 'dispute'
+    ): Practice => ({
       view: {
         attempt_id: 'att-1',
         version: 2,
@@ -711,6 +783,7 @@ describe('v1.3.0 Exam Playbook workbench', () => {
         guide,
         result: {
           status,
+          decision,
           checks: [],
           summary: 'ok',
           scope: 'scope',
@@ -733,6 +806,23 @@ describe('v1.3.0 Exam Playbook workbench', () => {
       <PracticeResult practice={basePractice('revise')} guide={guide} onFocus={vi.fn()} onAgain={onAgain} />
     )
     expect(screen.queryByText(/考官换壳/)).toBeNull()
+
+    // Unreviewed 'review' stays hidden until self-confirmed understood
+    rerender(
+      <PracticeResult practice={basePractice('review')} guide={guide} onFocus={vi.fn()} onAgain={onAgain} />
+    )
+    expect(screen.queryByText(/考官换壳/)).toBeNull()
+
+    // Self-confirmed 'understood' unlocks ExamVariantPreviewCard for general university exam problems
+    rerender(
+      <PracticeResult
+        practice={basePractice('review', 'understood')}
+        guide={guide}
+        onFocus={vi.fn()}
+        onAgain={onAgain}
+      />
+    )
+    expect(screen.getByText(/考官换壳/)).toBeTruthy()
 
     rerender(
       <PracticeResult practice={basePractice('verified')} guide={guide} onFocus={vi.fn()} onAgain={onAgain} />

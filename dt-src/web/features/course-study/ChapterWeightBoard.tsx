@@ -36,9 +36,12 @@ export default function ChapterWeightBoard({
   const lang = i18n.language.startsWith('zh') ? 'zh' : 'en'
   const [instruction, setInstruction] = useState('')
   const [preview, setPreview] = useState<PlanAdjustment | null>(null)
+  const [syncedVersion, setSyncedVersion] = useState(adjustmentVersion)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+
+  const effectiveVersion = Math.max(adjustmentVersion, syncedVersion)
 
   async function runAdjustment(mode: 'preview' | 'apply' | 'reset') {
     if (mode !== 'reset' && !instruction.trim()) return
@@ -48,7 +51,7 @@ export default function ChapterWeightBoard({
     try {
       const receipt = await updateProgress(scope, {
         request_id: randomUuid(),
-        base_version: adjustmentVersion,
+        base_version: effectiveVersion,
         plan_adjustment:
           mode === 'reset'
             ? { reset: true, language: lang }
@@ -61,6 +64,7 @@ export default function ChapterWeightBoard({
       if (mode === 'preview') {
         setPreview(receipt.plan_adjustment ?? null)
       } else {
+        setSyncedVersion(prev => Math.max(prev, receipt.version ?? effectiveVersion + 1))
         setPreview(null)
         if (mode === 'apply') {
           setInstruction('')
@@ -83,7 +87,7 @@ export default function ChapterWeightBoard({
     <section
       data-weight-board=""
       aria-label={t('v130Playbook.diagnosticTitle')}
-      className="border-b border-border bg-card px-4 py-3"
+      className="border-b border-border bg-card px-4 py-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -140,7 +144,7 @@ export default function ChapterWeightBoard({
       )}
 
       {/* Chapter score weight bars */}
-      <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {weights.map(ch => {
           const share = ch.mark_share ?? 0
           const pct = Math.round(share * 100)
@@ -247,7 +251,7 @@ export default function ChapterWeightBoard({
 
       {/* Natural-language plan adjustment bar */}
       <form
-        className="mt-3 rounded-lg border border-border bg-background p-2.5"
+        className="mt-2 rounded-lg border border-border bg-background p-2"
         onSubmit={e => {
           e.preventDefault()
           void runAdjustment('apply')

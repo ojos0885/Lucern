@@ -45,8 +45,9 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const [dialog, setDialog] = useState<"materials" | "outline" | null>(null);
   const [dirty, setDirty] = useState(false);
   const router = useRouter();
-  const [discard, setDiscard] = useState<"reading" | "course" | null>(null);
+  const [discard, setDiscard] = useState<Mode | "course" | null>(null);
   const [mode, setMode] = useState<Mode>(startMode);
+  const returnModeRef = useRef<Mode>(startMode === "playbook" ? "playbook" : "exam");
   const [lesson, setLesson] = useState<Lesson | null>();
   const [pendingLink, setPendingLink] = useState<Lesson>();
   const [margin, setMargin] = useState<boolean | null>(null);
@@ -132,17 +133,19 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const locked = view?.strict || !!attempt;
   function openPractice(next: Target) {
     questions.stopAll();
+    returnModeRef.current = mode === "playbook" ? "playbook" : "exam";
     if(active) setView(prev => prev && ({...prev, active_attempt_id: null}));
     setTarget(next);
   }
   function returnToPapers() {
     questions.stopAll();
     setTarget(undefined);
-    setMode("exam");
+    const backMode = returnModeRef.current;
+    setMode(backMode);
     if (resume) {
       const url = new URL(window.location.href);
       url.searchParams.delete("resume");
-      url.searchParams.set("mode","exam");
+      url.searchParams.set("mode", backMode);
       window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
     }
     if(!view?.materials.length)setView(undefined);
@@ -151,7 +154,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const courseUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
   function changeMode(value: Mode) {
     if (value === mode) return;
-    if (dirty) return setDiscard("reading");
+    if (dirty) return setDiscard(value);
     if (value !== "reading") room.current?.pause();
     setMode(value);
   }
@@ -247,10 +250,11 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
         footer={<>
           <button type="button" className="study-action" onClick={() => setDiscard(null)}>{t("study.keepReviewing")}</button>
           <button type="button" className="study-primary" onClick={() => {
+            const nextTarget = discard;
             setDiscard(null);
             setDirty(false);
-            if (discard === "course") router.push(courseUrl);
-            else setMode("reading");
+            if (nextTarget === "course") router.push(courseUrl);
+            else if (nextTarget) setMode(nextTarget);
           }}>{t("study.action.discard")}</button>
         </>}>
         <p>{t("study.policy.discard")}</p>

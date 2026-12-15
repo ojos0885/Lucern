@@ -549,3 +549,150 @@ def test_real_pdf_exam_ingestion_parses_regions_and_builds_playbook(tmp_path, mo
     finally:
         checkpoint_and_close_sqlite_pool(tmp_path)
 
+
+def test_adversarial_nl_plan_directives_top_chapter_boost_before_skip_ranges_and_hours(signals_study):
+    # 1. Built-in top-weighted chapter chips (ZH + EN) actually boost Ch3 (highest marks: 52/120)
+    for instr, lang in (
+        ("把重心放到最高分章节，每天 90 分钟", "zh"),
+        ("Focus on top-weighted chapter, 90 min/day", "en"),
+    ):
+        res = signals_study.client.put(
+            signals_study.url + "/progress",
+            json={
+                "request_id": f"top-{lang}",
+                "base_version": 0,
+                "plan_adjustment": {"instruction": instr, "language": lang, "preview_only": True},
+            },
+        )
+        assert res.status_code == 200, res.text
+        adj = res.json()["plan_adjustment"]
+        assert 3 in adj["boosted_chapters"]
+        assert adj["daily_minutes"] == 90
+        by_ch = {row["chapter_number"]: row for row in adj["chapter_plan"]}
+        assert by_ch[3]["status"] == "focus"
+
+    # 2. Single-clause boost-before-skip (ZH + EN) must NOT invert intent
+    for instr, lang in (
+        ("重点复习拉普拉斯变换但跳过第 1 章", "zh"),
+        ("Focus on Laplace transform but skip chapter 1", "en"),
+    ):
+        res = signals_study.client.put(
+            signals_study.url + "/progress",
+            json={
+                "request_id": f"inv-{lang}",
+                "base_version": 0,
+                "plan_adjustment": {"instruction": instr, "language": lang, "preview_only": True},
+            },
+        )
+        assert res.status_code == 200, res.text
+        adj = res.json()["plan_adjustment"]
+        assert adj["skipped_chapters"] == [1]
+        assert 1 not in adj["boosted_chapters"]
+        by_ch = {row["chapter_number"]: row for row in adj["chapter_plan"]}
+        assert by_ch[3]["status"] == "focus"
+        assert by_ch[1]["status"] == "skipped"
+
+    # 3. Chapter range + Chinese/English daily hours
+    range_res = signals_study.client.put(
+        signals_study.url + "/progress",
+        json={
+            "request_id": "range-hrs",
+            "base_version": 0,
+            "plan_adjustment": {
+                "instruction": "跳过第 1-2 章，每天两小时，只有 2 天",
+                "language": "zh",
+                "preview_only": True,
+            },
+        },
+    )
+    assert range_res.status_code == 200, range_res.text
+    r_adj = range_res.json()["plan_adjustment"]
+    assert r_adj["skipped_chapters"] == [1, 2]
+    assert r_adj["skipped_keywords"] == []
+    assert r_adj["daily_minutes"] == 120
+    assert r_adj["days_limit"] == 2
+
+    en_hrs = signals_study.client.put(
+        signals_study.url + "/progress",
+        json={
+            "request_id": "en-hrs",
+            "base_version": 0,
+            "plan_adjustment": {
+                "instruction": "Focus on Fourier series, 2 hours per day",
+                "language": "en",
+                "preview_only": True,
+            },
+        },
+    )
+    assert en_hrs.status_code == 200, en_hrs.text
+    assert en_hrs.json()["plan_adjustment"]["daily_minutes"] == 120
+
+    # 4. Skipping ALL chapters does not emit broken punctuation and keeps true highest-weight lead
+    apply_all = signals_study.client.put(
+        signals_study.url + "/progress",
+        json={
+            "request_id": "skip-all",
+            "base_version": 0,
+            "plan_adjustment": {"instruction": "跳过第 1、2、3、4、5 章", "language": "zh"},
+        },
+    )
+    assert apply_all.status_code == 200, apply_all.text
+    papers_all = signals_study.client.get(signals_study.url + "/papers", params={"language": "zh"}).json()
+    summary = papers_all["diagnostic"]["priority_summary"]
+    assert "建议优先攻克：。" not in summary
+    assert "全部章节均已跳过" in summary
+    assert "拉普拉斯" in summary
+
+
+def test_blind_stem_strips_chapter_spoilers_non_catalog_distractors_and_cn_section_marks(tmp_path, monkeypatch):
+    # 1. Chinese section banner propagates per-item marks cleanly
+    sec_lines = [
+        "一、计算题（每小题10分，共20分）",
+        "1. 第2章 进程调度\n比较时间片轮转与多级反馈队列的响应时间。",
+        "2. 第3章 死锁\n用银行家算法判断当前资源分配是否处于安全状态。",
+    ]
+    sec_doc = [(1, [Row(line, (i + 1) / 10, 0.05) for i, line in enumerate(sec_lines)])]
+    sec_items = segment_rows(sec_doc, "os-sec", "zh")
+    assert len(sec_items) == 2
+    assert [it.marks for it in sec_items] == [10.0, 10.0]
+
+    # 2. Non-catalog course (Operating Systems) produces domain-neutral distractors & spoiler-free blind stems
+    os_ctx = _make_course_client(
+        tmp_path,
+        monkeypatch,
+        name="操作系统",
+        syllabus=[
+            {"id": "os1", "title": "第 2 章 进程调度", "topics": ["调度", "时间片"]},
+            {"id": "os2", "title": "第 3 章 死锁与银行家算法", "topics": ["死锁", "银行家"]},
+        ],
+        papers=[
+            (
+                "操作系统 2024 期末真题",
+                2024,
+                [
+                    "一、大题（每小题25分，共50分）\n"
+                    "1. 第2章 进程调度 [25分]\n比较时间片轮转与多级反馈队列在交互式系统中的响应时间差异。\n"
+                    "2. 第3章 死锁与银行家算法 [25分]\n给定已分配矩阵与需求矩阵，用银行家算法判断当前系统是否处于安全状态。"
+                ],
+            )
+        ],
+    )
+    try:
+        res = os_ctx.client.get(os_ctx.url + "/papers", params={"language": "zh"})
+        assert res.status_code == 200, res.text
+        data = res.json()
+        assert data["diagnostic"]["total_scored_marks"] == 50.0
+        deck = data["playbook"]["triage_deck"]
+        assert len(deck) == 2
+        for card in deck:
+            # No chapter-banner spoiler in blind stem
+            assert not card["stem_preview"].startswith(("1. 第", "2. 第", "第2章", "第3章"))
+            option_names = [opt["pattern_name"] for opt in card["options"]]
+            assert len(option_names) == 4
+            # Zero electrical-engineering / Signals pollution in an OS course
+            assert all("拉普拉斯" not in name and "Z 变换" not in name and "傅里叶" not in name for name in option_names)
+    finally:
+        os_ctx.client.close()
+        checkpoint_and_close_sqlite_pool(tmp_path)
+
+

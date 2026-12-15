@@ -146,6 +146,7 @@ export default function AskPane(props: AskProps) {
   const playbookQuote = entry.playbookQuote;
   const activeStyle = entry.responseStyle ?? tutorMode ?? "default";
   const isPlaybookTutor = tutorMode === "four_step";
+  const explainOn = entry.explain ?? (isPlaybookTutor && activeStyle === "four_step");
   const attached = chosen?.revision === anchor.revision && (!chosen.locator || chosen.locator === anchor.locator) && !quote;
   const starters = guidance?.tab === "figure" ? ["study.starterLab"] :
     guidance?.tab === "short" ? ["study.starterCompact"] : ["study.starterWhy", "study.starterVerify"];
@@ -170,12 +171,14 @@ export default function AskPane(props: AskProps) {
             type="button"
             className="study-action text-xs"
             disabled={!!entry.pending}
-            onClick={() =>
+            onClick={() => {
+              const nextStyle = activeStyle === "four_step" ? "default" : "four_step";
               patch({
-                responseStyle: activeStyle === "four_step" ? "default" : "four_step",
+                responseStyle: nextStyle,
+                explain: nextStyle === "four_step",
                 retry: undefined,
-              })
-            }
+              });
+            }}
           >
             {t(activeStyle === "four_step" ? "v130Playbook.tutorModeStandard" : "v130Playbook.tutorModeFourStep")}
           </button>
@@ -209,13 +212,13 @@ export default function AskPane(props: AskProps) {
           </div>
         </div>
       )}
-      {isPlaybookTutor && !entry.reply && !entry.pending && (
-        <div className="mb-3 flex flex-col items-start gap-1">
+      {isPlaybookTutor && !entry.pending && !entry.text && (
+        <div className="mb-2.5 flex flex-col items-start gap-0.5">
           {playbookStarters.map(key => (
             <button
               key={key}
               type="button"
-              className="study-action text-left text-primary"
+              className="study-action min-h-9 py-1 text-left text-xs text-primary"
               onClick={() => {
                 patch({ text: t(key), explain: true, responseStyle: "four_step", retry: undefined, error: "" });
                 box.current?.focus();
@@ -282,7 +285,7 @@ export default function AskPane(props: AskProps) {
           className="study-field w-full resize-y" />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
           <label className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input type="checkbox" className="study-check" checked={!!entry.explain} disabled={!!entry.pending}
+            <input type="checkbox" className="study-check" checked={explainOn} disabled={!!entry.pending}
               onChange={e => patch({ explain: e.target.checked, retry: undefined })} />
             {t("study.withModel")}
           </label>
@@ -292,14 +295,14 @@ export default function AskPane(props: AskProps) {
             </button>
           ) : (
             <button key="send" type="submit" className={canSend ? "study-primary" : "study-action"} disabled={!canSend}>
-              {entry.explain ? <Send size={16} aria-hidden /> : <Search size={16} aria-hidden />}
-              {t(entry.explain ? "study.explain" : "study.find")}
+              {explainOn ? <Send size={16} aria-hidden /> : <Search size={16} aria-hidden />}
+              {t(explainOn ? "study.explain" : "study.find")}
             </button>
           )}
         </div>
         <p className="study-meta mt-2" role="status">
           {t(entry.pending ? "study.looking" : entry.note?.trim() ? "study.noteFirst" : !sources.length ?
-            "study.chooseSource" : entry.explain ? "study.modelPolicy" : "study.localOnly")}
+            "study.chooseSource" : explainOn ? "study.modelPolicy" : "study.localOnly")}
         </p>
         {entry.error && <div role="alert" className="mt-3 text-destructive">
           {t(entry.error)}

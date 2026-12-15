@@ -110,27 +110,37 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
   function prepare(kind: Action) {
     const request_id = randomUuid()
     const key = randomUuid()
+    const nlRequestId = randomUuid()
     const base_version = plan.version ?? 0
     return async () => {
       if (kind === 'reload') return getProgress(scope)
       if (kind === 'withdraw' && plan.plan_id)
         return withdrawPlan(scope, { request_id, base_version, plan_id: plan.plan_id })
-      if (budgetChanged) {
-        await updateProgress(scope, {
-          request_id: key,
-          base_version: data.budget_version,
-          budget: { minutes: amount, exam_on: date || null },
-        })
-        setPartial(true)
-      }
+      let nextBudgetVersion = data.budget_version
       if (naturalDirective) {
-        await updateProgress(scope, {
-          request_id: randomUuid(),
+        const nlReceipt = await updateProgress(scope, {
+          request_id: nlRequestId,
           base_version: data.plan_adjustment_version ?? 0,
           plan_adjustment: {
             instruction: naturalDirective,
             language: i18n.language.startsWith('zh') ? 'zh' : 'en',
           },
+        })
+        setPartial(true)
+        if (
+          nlReceipt.plan_adjustment?.days_limit != null ||
+          nlReceipt.plan_adjustment?.daily_minutes != null
+        ) {
+          // Backend plan_adjustment also persists budget; fetch fresh version before applying manual override.
+          const latest = await getProgress(scope)
+          nextBudgetVersion = latest.budget_version
+        }
+      }
+      if (budgetChanged) {
+        await updateProgress(scope, {
+          request_id: key,
+          base_version: nextBudgetVersion,
+          budget: { minutes: amount, exam_on: date || null },
         })
         setPartial(true)
       }
@@ -147,7 +157,7 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
     setConfirm(undefined)
     setBusy(true)
     setError('')
-    const key = JSON.stringify([kind, minutes, date, selection.map(x => x.identity)])
+    const key = JSON.stringify([kind, minutes, date, naturalDirective, selection.map(x => x.identity)])
     if (kind === 'reload' || action.current?.key !== key)
       action.current = { key, run: prepare(kind) }
     try {

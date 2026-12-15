@@ -75,7 +75,8 @@ export default function PracticeResult({ practice, guide, onFocus, onAgain }: Pr
         </button>
       )}
       <p className="study-meta mt-2">{result.scope}</p>
-      {result.status === 'verified' && (
+      {(result.status === 'verified' ||
+        (result.status !== 'revise' && result.decision === 'understood')) && (
         <ExamVariantPreviewCard
           className="mt-4"
           topic={guide.method}

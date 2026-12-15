@@ -64,6 +64,10 @@ _SPLIT_POINTS = re.compile(
     r"[\[(（]\s*(\d{1,4})\s*(?:pts?\.?|points?|marks?|分)\s*[:：]\s*(\d{1,4}(?:\s*[,，、+]\s*\d{1,4})+)\s*[\])）]",
     re.I,
 )
+_SECTION_BANNER = re.compile(
+    r"^(?:[一二三四五六七八九十]+[、.．]|(?:section|part)\s+[IVX\d]+[:.\s—-])",
+    re.I,
+)
 _SECTION_EACH_POINTS = re.compile(
     r"(?:每(?:小)?题|each\s+(?:part|question))\s*(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)",
     re.I,
@@ -255,6 +259,7 @@ def segment_rows(
     parent_id = None
     current: _Open | None = None
     root: _Open | None = None
+    section_each_marks: float | None = None
     recent_headers: set[str] = set()
     single = _Open("item_" + digest([fingerprint, "unlabelled"])[:24], None, "1")
     # A short worksheet or pasted question can have no printed number at all.
@@ -302,6 +307,13 @@ def segment_rows(
                         single_start = max(0.0, line.top - 0.005)
                     single.rows.append(line.text)
             header = _HEAD.match(text) if line.left < 0.4 else None
+            if not header and line.left < 0.4 and _SECTION_BANNER.match(text):
+                sec_each = _SECTION_EACH_POINTS.search(text)
+                if sec_each:
+                    val = float(sec_each.group(1))
+                    section_each_marks = val if 0 < val <= 1000 else None
+                else:
+                    section_each_marks = None
             if (
                 header
                 and not page_has_content
@@ -326,7 +338,14 @@ def segment_rows(
                     if page_has_content:
                         current.span(page, start, max(0.0, line.top - 0.005))
                     if current.regions:
-                        output.append(current.finish(language))
+                        finished = current.finish(language)
+                        if (
+                            finished.parent_id is None
+                            and finished.marks is None
+                            and section_each_marks is not None
+                        ):
+                            finished.marks = section_each_marks
+                        output.append(finished)
                 number = next(value for value in marker.groups() if value)
                 item_id = "item_" + digest([fingerprint, page, len(output), number])[:24]
                 current = _Open(item_id, parent_id if part else None, number)
@@ -351,7 +370,10 @@ def segment_rows(
         if len(text) <= 6000 and read_task(text, language).requests:
             current = single
     if current and current.regions:
-        output.append(current.finish(language))
+        finished = current.finish(language)
+        if finished.parent_id is None and finished.marks is None and section_each_marks is not None:
+            finished.marks = section_each_marks
+        output.append(finished)
     _nested_parts(output)
     _assign_points(output)
     for j, item in enumerate(output):

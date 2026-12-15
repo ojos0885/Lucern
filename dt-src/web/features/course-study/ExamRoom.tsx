@@ -56,13 +56,14 @@ export default function ExamRoom({ scope, view, progress, onManage, onBusy, onSt
     }
   }, [])
 
+  const lang = i18n.language.startsWith('zh') ? 'zh' : 'en'
   const load = useCallback(
     () =>
       request('study.loadingPapers', async signal => {
-        const data = await listPapers(scope, signal)
+        const data = await listPapers(scope, signal, lang)
         return () => setIndex(data)
       }),
-    [scope, request]
+    [scope, request, lang]
   )
 
   useEffect(() => {

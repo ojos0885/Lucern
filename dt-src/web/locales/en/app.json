@@ -13702,5 +13702,9 @@
   "v130Playbook.drillNext": "Next Blind Question",
   "v130Playbook.drillLocatePaper": "View Paper p.{{page}}",
   "v130Playbook.drillEmpty": "No verified exam questions available for blind triage yet.",
+  "v130Playbook.chapterTag": "Chapter {{n}}",
+  "v130Playbook.drillRetry": "Try Again",
+  "v130Playbook.drillPracticeWithGuide": "Practice with Guided Hints",
+  "v130Playbook.nlNoMatch": "No matching chapters or schedule changes found; check chapter numbers or keywords.",
   "v130Playbook.drillSubmitError": "Failed to grade recognition, please retry"
 }

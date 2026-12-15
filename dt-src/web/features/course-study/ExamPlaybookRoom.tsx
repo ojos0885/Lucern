@@ -25,7 +25,7 @@ import type { Material, Scope, Selection, StudyView } from './api'
 import AskPane from './AskPane'
 import { questionLabel, type Target } from './attempts'
 import ChapterWeightBoard from './ChapterWeightBoard'
-import { selection, sourceKey, studyError } from './core'
+import { selection, studyError } from './core'
 import {
   listPapers,
   type Index,
@@ -239,7 +239,7 @@ export default function ExamPlaybookRoom({
       locator: place.locator,
     }
     return {
-      key: `playbook:${sourceKey(fallbackSel)}:${activeChapter?.chapter_id ?? 'all'}`,
+      key: `playbook:${activeChapter?.chapter_id ?? 'all'}`,
       initial: fallbackSel,
       responseStyle: 'four_step' as const,
       knowledgePoint: activeChapter?.title ?? playbook?.course_title ?? view.name,
@@ -249,18 +249,30 @@ export default function ExamPlaybookRoom({
   const tutorQuestions = questions.forContext(tutorContext)
 
   const sendQuoteToTutor = useCallback(
-    (text: string, knowledgePoint?: string, anchorLabel?: string) => {
+    (text: string, knowledgePoint?: string, anchorLabel?: string, anchor?: PlaybookAnchor | null) => {
       const clean = text.trim()
       if (!clean) return
-      tutorQuestions.quotePlaybook({
-        text: clean.slice(0, 1600),
-        knowledgePoint: knowledgePoint || activeChapter?.title || view.name,
-        anchorLabel: anchorLabel || activeAnchorLabel,
-      })
+      const targetAnchor = anchor ?? activeAnchor
+      const matchedFile = targetAnchor
+        ? readyMaterials.find(
+            m => m.material_id === targetAnchor.material_id && m.revision === targetAnchor.revision
+          )
+        : undefined
+      const sourceOverride = matchedFile && targetAnchor
+        ? selection(matchedFile, Math.min(matchedFile.unit_count, Math.max(1, targetAnchor.page)))
+        : undefined
+      tutorQuestions.quotePlaybook(
+        {
+          text: clean.slice(0, 1600),
+          knowledgePoint: knowledgePoint || activeChapter?.title || view.name,
+          anchorLabel: anchorLabel || activeAnchorLabel,
+        },
+        sourceOverride
+      )
       setSelectionSnippet('')
       setActivePane('tutor')
     },
-    [tutorQuestions, activeChapter, view.name, activeAnchorLabel]
+    [tutorQuestions, activeAnchor, readyMaterials, activeChapter, view.name, activeAnchorLabel]
   )
 
   const captureHandbookSelection = useCallback(() => {
@@ -276,6 +288,22 @@ export default function ExamPlaybookRoom({
     }
     const text = textFromDomSelection(sel).trim()
     setSelectionSnippet(text.length >= 2 ? text.slice(0, 1600) : '')
+  }, [])
+
+  useEffect(() => {
+    function handleSelectionChange() {
+      const sel = window.getSelection()
+      const container = handbookRef.current
+      if (!sel || sel.isCollapsed || !container || !sel.anchorNode || !sel.focusNode) {
+        setSelectionSnippet('')
+        return
+      }
+      if (!container.contains(sel.anchorNode) || !container.contains(sel.focusNode)) {
+        setSelectionSnippet('')
+      }
+    }
+    document.addEventListener('selectionchange', handleSelectionChange)
+    return () => document.removeEventListener('selectionchange', handleSelectionChange)
   }, [])
 
   const launchPracticeFromAnchor = useCallback(
@@ -567,8 +595,9 @@ export default function ExamPlaybookRoom({
             <div
               ref={handbookRef}
               onMouseUp={captureHandbookSelection}
+              onTouchEnd={captureHandbookSelection}
               onKeyUp={captureHandbookSelection}
-              className="study-scroll flex-1 px-5 py-5"
+              className="study-scroll flex-1 px-4 py-4"
               data-playbook-handbook=""
             >
               {activeChapter && (
@@ -605,11 +634,9 @@ export default function ExamPlaybookRoom({
                       <table className="playbook-table">
                         <thead>
                           <tr>
-                            <th scope="col">{t('v130Playbook.col.pattern')}</th>
-                            <th scope="col">{t('v130Playbook.col.see')}</th>
-                            <th scope="col">{t('v130Playbook.col.do')}</th>
-                            <th scope="col">{t('v130Playbook.col.pitfall')}</th>
-                            <th scope="col">{t('v130Playbook.col.anchors')}</th>
+                            <th scope="col" className="w-[34%]">{t('v130Playbook.col.see')}</th>
+                            <th scope="col" className="w-[38%]">{t('v130Playbook.col.do')}</th>
+                            <th scope="col" className="w-[28%]">{t('v130Playbook.col.pitfall')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -619,8 +646,11 @@ export default function ExamPlaybookRoom({
                             return (
                               <tr key={rule.rule_id} data-recognition-rule={rule.rule_id}>
                                 <th scope="row">
-                                  <div className="playbook-math-safe">
+                                  <div className="playbook-math-safe font-semibold text-foreground">
                                     <InlineMathText text={rule.pattern_name} />
+                                  </div>
+                                  <div className="playbook-math-safe mt-1 text-xs font-normal leading-relaxed text-muted-foreground">
+                                    <InlineMathText text={rule.see_cue} />
                                   </div>
                                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                                     <span className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-normal text-secondary-foreground tabular-nums">
@@ -637,7 +667,8 @@ export default function ExamPlaybookRoom({
                                           activeChapter.title,
                                           first
                                             ? `${first.paper_title} · ${questionLabel(first.number, t)} · p.${first.page}`
-                                            : activeAnchorLabel
+                                            : activeAnchorLabel,
+                                          first
                                         )
                                       }}
                                     >
@@ -646,15 +677,30 @@ export default function ExamPlaybookRoom({
                                     </button>
                                   </div>
                                 </th>
-                                <td data-col-label={t('v130Playbook.col.see')}>
-                                  <div className="playbook-math-safe">
-                                    <InlineMathText text={rule.see_cue} />
-                                  </div>
-                                </td>
                                 <td data-col-label={t('v130Playbook.col.do')}>
                                   <div className="playbook-math-safe font-medium text-foreground">
                                     <InlineMathText text={rule.do_action} />
                                   </div>
+                                  {anchors.length > 0 && (
+                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                      {anchors.map(anchor => (
+                                        <button
+                                          key={`${anchor.material_id}:${anchor.item_id}`}
+                                          type="button"
+                                          data-jump-anchor={anchor.item_id}
+                                          className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+                                          onClick={() => jumpToAnchor(anchor, true)}
+                                        >
+                                          <FileSearch size={12} aria-hidden />
+                                          <span>
+                                            {anchor.year ? `${anchor.year} · ` : ''}
+                                            {questionLabel(anchor.number, t)} ·{' '}
+                                            {t('v130Playbook.jumpOriginal', { page: anchor.page })}
+                                          </span>
+                                        </button>
+                                      ))}
+                                    </div>
+                                  )}
                                 </td>
                                 <td data-col-label={t('v130Playbook.col.pitfall')}>
                                   <div className="playbook-math-safe flex items-start gap-1.5 text-warning-foreground">
@@ -662,26 +708,6 @@ export default function ExamPlaybookRoom({
                                     <span>
                                       <InlineMathText text={rule.pitfall} />
                                     </span>
-                                  </div>
-                                </td>
-                                <td data-col-label={t('v130Playbook.col.anchors')}>
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {anchors.map(anchor => (
-                                      <button
-                                        key={`${anchor.material_id}:${anchor.item_id}`}
-                                        type="button"
-                                        data-jump-anchor={anchor.item_id}
-                                        className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
-                                        onClick={() => jumpToAnchor(anchor, true)}
-                                      >
-                                        <FileSearch size={12} aria-hidden />
-                                        <span>
-                                          {anchor.year ? `${anchor.year} · ` : ''}
-                                          {questionLabel(anchor.number, t)} ·{' '}
-                                          {t('v130Playbook.jumpOriginal', { page: anchor.page })}
-                                        </span>
-                                      </button>
-                                    ))}
                                   </div>
                                 </td>
                               </tr>
@@ -728,7 +754,8 @@ export default function ExamPlaybookRoom({
                                 sendQuoteToTutor(
                                   `${sop.pattern_name}: ${sop.core_principle}`,
                                   activeChapter.title,
-                                  `${ex.anchor.paper_title} · ${questionLabel(ex.anchor.number, t)} · p.${ex.anchor.page}`
+                                  `${ex.anchor.paper_title} · ${questionLabel(ex.anchor.number, t)} · p.${ex.anchor.page}`,
+                                  ex.anchor
                                 )
                               }
                             >
