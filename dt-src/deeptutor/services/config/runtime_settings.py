@@ -60,6 +60,7 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     # Conservative chat -> deep_question routing. Explicit requests only, and
     # callers can still pass config.auto_route=false for a single turn.
     "capability_routing_enabled": False,
+    "llm_stream_idle_timeout_seconds": 120,
     # Reference policy applied after every web-search provider. This belongs in
     # runtime JSON so packaged installs and the settings service share one
     # source of truth; project main.yaml is intentionally not an operator
@@ -744,6 +745,7 @@ class RuntimeSettingsService:
         auth = self.load_auth()
         return {
             "DEEPTUTOR_VERSION_CHECK_ENABLED": _bool_env(system["version_check_enabled"]),
+            "DEEPTUTOR_STREAM_IDLE_TIMEOUT_SECONDS": str(system["llm_stream_idle_timeout_seconds"]),
             "BACKEND_PORT": str(system["backend_port"]),
             "BACKEND_WORKERS": str(system["backend_workers"]),
             "FRONTEND_PORT": str(system["frontend_port"]),
@@ -906,6 +908,8 @@ class RuntimeSettingsService:
             payload["sandbox_allow_subprocess"] = value
         if value := self._process_env_value("DEEPTUTOR_CAPABILITY_ROUTING_ENABLED"):
             payload["capability_routing_enabled"] = value
+        if value := self._process_env_value("DEEPTUTOR_STREAM_IDLE_TIMEOUT_SECONDS"):
+            payload["llm_stream_idle_timeout_seconds"] = value
         if value := self._process_env_value("CHAT_ATTACHMENT_MAX_FILE_MB"):
             payload["chat_attachment_max_file_mb"] = value
         if value := self._process_env_value("CHAT_ATTACHMENT_MAX_TOTAL_MB"):
@@ -1380,6 +1384,12 @@ class RuntimeSettingsService:
             ),
             "capability_routing_enabled": _coerce_bool(
                 settings.get("capability_routing_enabled"), False
+            ),
+            "llm_stream_idle_timeout_seconds": _coerce_clamped_int(
+                settings.get("llm_stream_idle_timeout_seconds"),
+                DEFAULT_SYSTEM_SETTINGS["llm_stream_idle_timeout_seconds"],
+                30,
+                1800,
             ),
             "web_search_source_filtering": {
                 "enabled": _coerce_bool(source_filter.get("enabled"), True),

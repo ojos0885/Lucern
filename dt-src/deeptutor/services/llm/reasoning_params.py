@@ -22,6 +22,29 @@ _THINKING_STYLE_MAP = {
 # provider-native thinking controls for backwards compatibility; OpenRouter
 # receives the canonical ``none`` value below.
 _THINKING_OFF_EFFORTS = frozenset({"none", "minimal", "minimum"})
+_FORCED_THINKING_MODELS = frozenset(
+    {
+        "glm-5.3",
+        "glm-5.3-flash",
+        "glm-5.3-flashx",
+        "glm-5.3-flashx-legal",
+        "glm-5.3-prime",
+        "glm-5.4",
+    }
+)
+_FORCED_THINKING_EFFORT_MAP = {
+    "low": "low",
+    "medium": "high",
+    "high": "high",
+    "xhigh": "max",
+    "max": "max",
+}
+
+
+def is_forced_thinking_model(model_name: str) -> bool:
+    """Whether *model_name* is a documented forced-thinking model (low/high/max only)."""
+    model_id = (model_name or "").strip().lower().rsplit("/", 1)[-1]
+    return model_id in _FORCED_THINKING_MODELS
 _PROVIDER_THINKING_STYLES = {
     "deepseek": "thinking_type",
     "volcengine": "thinking_type",
@@ -180,7 +203,7 @@ def thinking_off_effort_for(provider: str | None, model: str | None) -> str:
     """
     provider_name = (provider or "").strip().lower()
     model_name = model or ""
-    if _matches(model_name, _GEMINI4_MEDIUM_FLOOR_MODELS):
+    if _matches(model_name, _NO_LOW_DOWNGRADE_MODELS):
         return "medium"
     if provider_name in {"openai", "custom", "azure_openai", "github_copilot"} and gpt6_family(model):
         return openai_reasoning_effort(model, "none") or "none"
@@ -216,6 +239,20 @@ def build_openai_compatible_reasoning_kwargs(
         minimax = minimax_reasoning_kwargs(model_name, (reasoning_effort or "").strip().lower())
         if minimax is not None:
             return minimax
+    if is_forced_thinking_model(model_name):
+        # Forced-thinking GLM-5.3/5.4 models reject thinking.type=disabled and
+        # effort="none", accept only low/high/max, and default to max when
+        # omitted. Keep explicit off requests omitted rather than downgrading
+        # to "low", and map saved medium/xhigh to high/max.
+        effort = (reasoning_effort or "").strip().lower()
+        if effort in _THINKING_OFF_EFFORTS:
+            return {}
+        mapped_effort = _FORCED_THINKING_EFFORT_MAP.get(effort)
+        if not mapped_effort:
+            return {}
+        if provider_name == "openrouter":
+            return {"extra_body": {"reasoning": {"effort": mapped_effort}}}
+        return {"reasoning_effort": mapped_effort}
     if (
         provider_name == "openrouter"
         and model_name.lower() == "minimax/minimax-m3.1-flash:free"
@@ -273,9 +310,13 @@ def build_openai_compatible_reasoning_kwargs(
             metadata=query_metadata,
         )
     elif str(resolved_effort).strip().lower() == "none":
-        # An explicit "off" is subject to the same vendor limit as an inferred
-        # one — see ``thinking_off_effort_for``.
-        resolved_effort = thinking_off_effort_for(provider_name, model_name)
+        # Explicit off on binary thinking-toggle providers (e.g. DeepSeek
+        # thinking_type, SiliconFlow enable_thinking) preserves the native
+        # off-switch; otherwise honor vendor floor (Gemini 4 / DeepSeek V4).
+        if thinking_style and not _matches(model_name, _GEMINI4_MEDIUM_FLOOR_MODELS):
+            resolved_effort = "none"
+        else:
+            resolved_effort = thinking_off_effort_for(provider_name, model_name)
 
     if isinstance(resolved_effort, str):
         eff_lower = resolved_effort.strip().lower()
@@ -330,4 +371,6 @@ __all__ = [
     "RETRY_REASONING_EFFORT",
     "build_openai_compatible_reasoning_kwargs",
     "default_reasoning_effort_for",
+    "is_forced_thinking_model",
+    "thinking_off_effort_for",
 ]

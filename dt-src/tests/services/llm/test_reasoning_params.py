@@ -166,4 +166,78 @@ def test_gemini4_and_deepseek_v4_preserve_high_and_reject_low_downgrade() -> Non
         binding="openai",
         model="deepseek-ai/DeepSeek-V4.1-flash",
         reasoning_effort="low",
-    ) == {"reasoning_effort": "medium"}
+    ) == {
+        "reasoning_effort": "medium",
+        "extra_body": {"thinking": {"type": "enabled"}},
+    }
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        "glm-5.3",
+        "glm-5.3-flash",
+        "glm-5.3-flashx",
+        "glm-5.3-flashx-legal",
+        "glm-5.3-prime",
+        "glm-5.4",
+        "z-ai/glm-5.4",
+        "Z-AI/GLM-5.3-FlashX",
+    ],
+)
+def test_forced_thinking_glm_models_map_efforts_without_downgrading_off_to_low(model: str) -> None:
+    from deeptutor.services.llm.reasoning_params import is_forced_thinking_model
+    from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
+
+    assert is_forced_thinking_model(model) is True
+    # Explicit thinking-off must NOT downgrade to "low" (redline against 674a8cd).
+    for off in ("none", "minimal", "minimum"):
+        assert (
+            build_openai_compatible_reasoning_kwargs(
+                spec=None, binding="zhipu", model=model, reasoning_effort=off
+            )
+            == {}
+        )
+        assert (
+            build_openai_compatible_reasoning_kwargs(
+                spec=None, binding="openrouter", model=model, reasoning_effort=off
+            )
+            == {}
+        )
+
+    assert build_openai_compatible_reasoning_kwargs(
+        spec=None, binding="zhipu", model=model, reasoning_effort="medium"
+    ) == {"reasoning_effort": "high"}
+    assert build_openai_compatible_reasoning_kwargs(
+        spec=None, binding="zhipu", model=model, reasoning_effort="xhigh"
+    ) == {"reasoning_effort": "max"}
+    assert build_openai_compatible_reasoning_kwargs(
+        spec=None, binding="openrouter", model=model, reasoning_effort="medium"
+    ) == {"extra_body": {"reasoning": {"effort": "high"}}}
+    assert build_openai_compatible_reasoning_kwargs(
+        spec=None, binding="openrouter", model=model, reasoning_effort="max"
+    ) == {"extra_body": {"reasoning": {"effort": "max"}}}
+
+    for binding in ("zhipu", "custom", "openai", "azure", "openrouter"):
+        assert supported_reasoning_efforts(binding, model) == ["low", "high", "max"]
+
+
+@pytest.mark.parametrize("model", ["glm-5", "glm-5.2", "glm-5.3-unknown", "my-glm-5.4"])
+def test_non_forced_glm_variants_are_not_matched(model: str) -> None:
+    from deeptutor.services.llm.reasoning_params import is_forced_thinking_model
+
+    assert is_forced_thinking_model(model) is False
+
+
+def test_thinking_off_and_selector_enforce_medium_floor_for_gemini4_and_deepseek_v4() -> None:
+    from deeptutor.services.llm.reasoning_params import thinking_off_effort_for
+    from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
+
+    assert thinking_off_effort_for("gemini", "gemini-4-neon") == "medium"
+    assert thinking_off_effort_for("deepseek", "deepseek-v4") == "medium"
+    assert thinking_off_effort_for("siliconflow", "deepseek-ai/DeepSeek-V4.1-Flash") == "medium"
+    assert thinking_off_effort_for("openai", "deepseek-v4-pro") == "medium"
+
+    assert supported_reasoning_efforts("gemini", "gemini-4-neon") == ["medium", "high"]
+    assert supported_reasoning_efforts("google", "models/gemini-4-hydrogen") == ["medium", "high"]
+    assert "low" not in supported_reasoning_efforts("gemini", "gemini-4-neon")

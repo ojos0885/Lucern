@@ -32,3 +32,11 @@ def test_unknown_model_still_uses_the_small_fallback() -> None:
 
 def test_explicit_catalog_window_wins_over_the_family_heuristic() -> None:
     assert resolve_effective_context_window(context_window=500_000, model="grok-4.6") == 500_000
+
+
+def test_minimax_m4_uses_published_context_window() -> None:
+    from deeptutor.services.llm.context_window import known_context_window
+
+    assert known_context_window("MiniMax-M4") == 1_000_000
+    assert known_context_window("minimax/minimax-m4") == 1_000_000
+    assert resolve_effective_context_window(model="MiniMax-M4") == 1_000_000

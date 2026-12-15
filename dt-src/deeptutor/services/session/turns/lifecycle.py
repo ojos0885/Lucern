@@ -394,12 +394,15 @@ class TurnLifecycle:
         event-loop tick and substitutes the reply into the matching
         ``role=tool`` message.
         """
-        queue = self._reply_queues.get(turn_id)
-        if queue is None:
-            return False
-        payload: dict[str, Any] = {"text": text or "", "answers": answers}
-        await queue.put(payload)
-        return True
+        async with self._lock:
+            queue = self._reply_queues.get(turn_id)
+            execution = self._executions.get(turn_id)
+            if queue is None or execution is None or not execution.awaiting_user_reply:
+                return False
+            execution.awaiting_user_reply = False
+            payload: dict[str, Any] = {"text": text or "", "answers": answers}
+            queue.put_nowait(payload)
+            return True
 
     async def _publish_mastery_path_change(
         self,

@@ -306,11 +306,150 @@ function findLastRegexIndex(haystack: string, re: RegExp): number {
   return lastIdx;
 }
 
+const EXTERNAL_KATEX_SCRIPT_SRC_RE =
+  /\/(?:katex|auto-render)(?:\.min)?\.js(?:[?#]|$)/i;
+const EXTERNAL_KATEX_LINK_HREF_RE = /\/katex(?:\.min)?\.css(?:[?#]|$)/i;
+
+/**
+ * Walk real HTML elements while skipping comments, raw-text bodies (`<script>`,
+ * `<style>`, `<textarea>`, `<title>`), and quoted attribute values so literal
+ * markup in scripts/styles/attributes is never altered and `>` inside a quoted
+ * attribute never truncates a tag boundary.
+ */
+function stripHtmlElements(
+  html: string,
+  shouldStrip: (
+    tag: string,
+    attrs: Record<string, string>,
+    rawBody: string | null,
+  ) => boolean,
+): string {
+  const n = html.length;
+  const chunks: string[] = [];
+  let pos = 0;
+  let foreignDepth = 0;
+  const tagHeadRe = /^<\/?([A-Za-z][A-Za-z0-9:-]*)/;
+
+  while (pos < n) {
+    const lt = html.indexOf("<", pos);
+    if (lt === -1) {
+      chunks.push(html.slice(pos));
+      break;
+    }
+    if (lt > pos) chunks.push(html.slice(pos, lt));
+
+    if (html.startsWith("<!--", lt)) {
+      const endPos = findHtmlCommentEnd(html, lt);
+      chunks.push(html.slice(lt, endPos));
+      pos = endPos;
+      continue;
+    }
+    if (html[lt + 1] === "!" || html[lt + 1] === "?") {
+      const gt = html.indexOf(">", lt + 2);
+      const endPos = gt !== -1 ? gt + 1 : n;
+      chunks.push(html.slice(lt, endPos));
+      pos = endPos;
+      continue;
+    }
+
+    const m = tagHeadRe.exec(html.slice(lt, lt + 64));
+    if (!m) {
+      chunks.push("<");
+      pos = lt + 1;
+      continue;
+    }
+    const afterName = lt + m[0].length;
+    if (
+      afterName < n &&
+      !/\s/.test(html[afterName]) &&
+      html[afterName] !== ">" &&
+      html[afterName] !== "/"
+    ) {
+      chunks.push("<");
+      pos = lt + 1;
+      continue;
+    }
+    const { gt, selfClosing } = scanIframeHtmlTagEnd(html, lt);
+    if (gt === -1) {
+      chunks.push("<");
+      pos = lt + 1;
+      continue;
+    }
+
+    const isClose = m[0].startsWith("</");
+    const tag = m[1].toLowerCase();
+    const attrRegion = html.slice(afterName, gt);
+    const tagEnd = gt + 1;
+
+    if (isClose) {
+      if ((tag === "svg" || tag === "math") && foreignDepth > 0) foreignDepth -= 1;
+      chunks.push(html.slice(lt, tagEnd));
+      pos = tagEnd;
+      continue;
+    }
+
+    if ((tag === "svg" || tag === "math") && !selfClosing) {
+      foreignDepth += 1;
+      chunks.push(html.slice(lt, tagEnd));
+      pos = tagEnd;
+      continue;
+    }
+
+    if (foreignDepth === 0 && HTML_RAW_TEXT_TAGS.has(tag)) {
+      const closeInfo = findRawTextCloseTag(html, tag, tagEnd);
+      const attrs = parseTagAttrsMap(attrRegion);
+      const rawBody = closeInfo ? html.slice(tagEnd, closeInfo.bodyEnd) : null;
+      const elemEnd = closeInfo ? closeInfo.closeEnd : n;
+      if (closeInfo && shouldStrip(tag, attrs, rawBody)) {
+        pos = elemEnd;
+        continue;
+      }
+      chunks.push(html.slice(lt, elemEnd));
+      pos = elemEnd;
+      continue;
+    }
+
+    const attrs = parseTagAttrsMap(attrRegion);
+    if (shouldStrip(tag, attrs, null)) {
+      pos = tagEnd;
+      continue;
+    }
+    chunks.push(html.slice(lt, tagEnd));
+    pos = tagEnd;
+  }
+
+  return chunks.join("");
+}
+
+function hasMetaTagByName(html: string, targetName: string): boolean {
+  let found = false;
+  const target = targetName.toLowerCase();
+  stripHtmlElements(html, (tag, attrs) => {
+    if (
+      !found &&
+      tag === "meta" &&
+      decodeNumericEntities(attrs.name ?? "").trim().toLowerCase() === target
+    ) {
+      found = true;
+    }
+    return false;
+  });
+  return found;
+}
+
 /** Install the local runtime in the document head, including in old authored widgets. */
 export function injectKaTeX(source: string, localHead: string): string {
-  const html = source
-    .replace(/<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*\/(?:katex|auto-render)(?:\.min)?\.js(?:[?#][^"']*)?\1[^>]*>\s*<\/script\s*>/gi, "")
-    .replace(/<link\b[^>]*\bhref\s*=\s*(["'])[^"']*\/katex(?:\.min)?\.css(?:[?#][^"']*)?\1[^>]*>/gi, "");
+  const html = stripHtmlElements(source, (tag, attrs, rawBody) => {
+    if (tag === "script" && rawBody !== null && !/\S/.test(rawBody)) {
+      const src = decodeNumericEntities(attrs.src ?? "").trim();
+      return EXTERNAL_KATEX_SCRIPT_SRC_RE.test(src);
+    }
+    if (tag === "link") {
+      const href = decodeNumericEntities(attrs.href ?? "").trim();
+      return EXTERNAL_KATEX_LINK_HREF_RE.test(href);
+    }
+    return false;
+  });
   if (!localHead) return html;
   const math = localHead + "\n" + KATEX_INIT_SCRIPT;
   const masked = maskHtmlForTagSearch(html, true);
@@ -772,10 +911,14 @@ function injectThemeHead(
   kitMode = false,
 ): string {
   const mode = theme.mode === "dark" ? "dark" : "light";
-  const maskedForAttrs = maskHtmlForTagSearch(html, false);
-  const hasViewport = /<meta\b[^>]*\bname\s*=\s*["']?viewport["']?/i.test(maskedForAttrs);
+  const hasViewport = kitMode ? hasMetaTagByName(html, "viewport") : true;
   const themeHead = buildIframeThemeHead(theme, kitMode, hasViewport);
-  let cleaned = html.replace(/<meta[^>]*name=["']?color-scheme["']?[^>]*>/gi, "");
+  let cleaned = stripHtmlElements(
+    html,
+    (tag, attrs) =>
+      tag === "meta" &&
+      decodeNumericEntities(attrs.name ?? "").trim().toLowerCase() === "color-scheme",
+  );
   cleaned = setHtmlThemeModeAttr(cleaned, mode);
 
   const masked = maskHtmlForTagSearch(cleaned, true);

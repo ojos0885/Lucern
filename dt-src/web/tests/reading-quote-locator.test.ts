@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findQuoteRange } from "../lib/reading-quote-locator";
+import {
+  findQuoteRange,
+  segmentTextByQuotes,
+} from "../lib/reading-quote-locator";
 
 // A pdf.js text layer splits a line into many spans and keeps the PDF's own
 // hard wraps, so these segment arrays mimic what the DOM actually contains.
@@ -192,6 +195,32 @@ test("the window fallback does not fire on a page that only shares stopwords", (
       "This is the correct definition of continuity at a point where the function approaches its value.",
     ),
     null,
+  );
+});
+
+test("case folding keeps offsets when a lowercase expands (#3445)", () => {
+  const found = findQuoteRange(["İ"], "İ");
+  assert.ok(found);
+  assert.deepEqual(found.start, { segment: 0, offset: 0 });
+  assert.deepEqual(found.end, { segment: 0, offset: 1 });
+
+  const runs = segmentTextByQuotes("aİb", [{ quote: "İ" }]);
+  assert.deepEqual(
+    runs.map((run) => [run.text, Boolean(run.mark)]),
+    [
+      ["a", false],
+      ["İ", true],
+      ["b", false],
+    ],
+  );
+
+  const shifted = segmentTextByQuotes("İstanbul alpha", [{ quote: "alpha" }]);
+  assert.deepEqual(
+    shifted.map((run) => [run.text, Boolean(run.mark)]),
+    [
+      ["İstanbul ", false],
+      ["alpha", true],
+    ],
   );
 });
 

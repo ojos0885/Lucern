@@ -294,6 +294,34 @@ def resolve_choice_submission(
     return mentioned[0] if len(mentioned) == 1 else ""
 
 
+_BARE_INVALID_LABEL_RE = re.compile(r"^[A-Za-z][。.!！]?$")
+
+
+def can_semantically_judge_choice(
+    answer: str,
+    options: dict[str, str],
+    subject_id: str = "",
+) -> bool:
+    """Whether an unresolved choice reply is substantive enough for AI semantic judging.
+
+    When deterministic label/body matching misses, a declarative paraphrase in
+    the learner's own words should fall through to the AI semantic judge rather
+    than returning ``ungraded`` immediately. Clarifying questions, empty text,
+    ambiguous multi-option mentions (``"A or B"``), and bare out-of-range
+    letters (``"E"``) stay ungraded/unreadable.
+    """
+    del subject_id
+    candidate = str(answer or "").strip()
+    if not candidate or not has_option_bodies(options):
+        return False
+    if _INTERROGATIVE_RE.search(candidate):
+        return False
+    if _BARE_INVALID_LABEL_RE.fullmatch(candidate):
+        return False
+    mentioned = _mentioned_labels(candidate, options)
+    return len(mentioned) == 0
+
+
 def is_readable_choice_answer(
     answer: str,
     options: list[str] | dict[str, str],
@@ -404,6 +432,7 @@ def public_pending_question(pending: PendingQuestion) -> PublicPendingQuestion:
 
 __all__ = [
     "OPTION_PREFIX_RE",
+    "can_semantically_judge_choice",
     "canonical_labels",
     "PublicPendingOption",
     "PublicPendingQuestion",

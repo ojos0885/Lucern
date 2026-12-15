@@ -65,6 +65,7 @@ const LEAD_GAP = 4;
 
 interface ComposerInputProps {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
+  disabled?: boolean;
   isVisualizeMode: boolean;
   isStreaming?: boolean;
   // When true, parent has attachments/references queued and will accept a
@@ -219,6 +220,7 @@ export const ComposerInput = memo(
   forwardRef<ComposerInputHandle, ComposerInputProps>(function ComposerInput(
     {
       textareaRef,
+      disabled = false,
       isVisualizeMode,
       isStreaming = false,
       canSendEmpty,
@@ -548,6 +550,7 @@ export const ComposerInput = memo(
     }, [onReplyLanguageChange, textareaRef]);
 
     const doSend = useCallback(() => {
+      if (disabled) return;
       const content = inputRef.current.trim();
       // Allow sending when text is empty but the parent has attachments or
       // references queued (canSendEmpty). This matches the send-button's
@@ -561,7 +564,7 @@ export const ComposerInput = memo(
       setShowSlashPopup(false);
       setShowLanguagePopup(false);
       setMathSlashMatch(null);
-    }, [canSendEmpty, onSend, setInputBoth, onInputChange]);
+    }, [canSendEmpty, disabled, onSend, setInputBoth, onInputChange]);
 
     const clearTrailingMention = useCallback(() => {
       const next = stripTrailingAtMention(inputRef.current);
@@ -760,7 +763,7 @@ export const ComposerInput = memo(
         }
         if (shouldSubmitOnEnter(e, isComposingRef.current)) {
           e.preventDefault();
-          if (!isStreaming) doSend();
+          if (!isStreaming && !disabled) doSend();
         } else if (e.key === "Escape") {
           setShowAtPopup(false);
           setShowSlashPopup(false);
@@ -768,6 +771,7 @@ export const ComposerInput = memo(
         }
       },
       [
+        disabled,
         doSend,
         isStreaming,
         showSlashPopup,
@@ -1036,7 +1040,7 @@ export const ComposerInput = memo(
           !isComposingRef.current
         ) {
           e.preventDefault();
-          if (!isStreaming) doSend();
+          if (!isStreaming && !disabled) doSend();
           return true;
         }
         if (e.key === "Escape") {
@@ -1052,6 +1056,7 @@ export const ComposerInput = memo(
         activeSlashIndex,
         agentMentionMode,
         armed,
+        disabled,
         doSend,
         filteredAgents,
         handleSelectAgentMention,
@@ -1352,6 +1357,7 @@ export const ComposerInput = memo(
             // Hebrew lines start on the right without a setting.
             dir="auto"
             value={input}
+            readOnly={disabled}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             onCompositionStart={onCompositionStart}

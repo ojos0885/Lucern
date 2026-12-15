@@ -4,6 +4,19 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.2.10] — 2026-12-16
+
+### 渲染、排版与交互体验深度加固
+- **公式、Markdown 与交互卡片引擎升级**：全面增强 LaTeX 归一化与多反引号/波浪线围栏代码块解析（支持跨行公式、嵌套代码块、自定义语言高亮与阅读器引用精准定位）；交互式 HTML iframe 的 KaTeX/主题注入升级为词法级（Tokenizer）标签剥离，杜绝误改 `<script>`/`<style>` 字面量与引号内 `>` 属性。
+- **聊天队列、会话切换与渲染性能修复**：修复异步发送前切换会话导致消息错投或草稿丢失的问题，补齐预检防重入锁、删除轮次刷新与失败提交精准恢复；修复模型选择器视口越界裁切；优化 `ThinkingOrb` 思考光球动画帧率与降耗控制。
+
+### 后端模型容错、上下文稳定与桌面端加固
+- **工具调用 JSON/LaTeX 自愈与流式容错**：新增 `tool_arguments` 严格 JSON + 单反斜杠 LaTeX（如 `\frac`、`\theta`、`\to`）双通道救援解析，杜绝模型输出含公式工具参数时解析崩溃；增强流式超时检测、断流恢复与多供应商（含 GLM 强制思考模型、MiniMax、OpenAI Responses）推理参数适配；修复 `WAIT_FOR_INPUT` 用户回复竞态与长对话历史预算溢出压缩。
+- **读图 Prompt Cache 稳定与掌握判分增强**：读图/工具返回图片轮次保留上下文前缀，提升多轮缓存命中率；补强选择题语义兜底判分与陈述型解答评估，统一子进程安全路径隔离（`PYTHONSAFEPATH`）。
+- **Windows 桌面端缩放持久化与运行时自愈**：新增 Windows 独立缩放模式（`Ctrl+=/-/0` 与滚轮缩放）并持久化至 `content-zoom.json`；当本地运行时元数据损坏且存在已签名包时自动隔离并重验重装，否则严格 fail-closed 保护。
+
+---
+
 ## [v1.2.9] — 2026-12-15
 
 ### 认知类比桥 1.0（Cognitive Analogy Bridge）

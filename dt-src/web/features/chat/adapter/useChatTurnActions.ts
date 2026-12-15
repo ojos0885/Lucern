@@ -9,7 +9,11 @@ import { readStoredResponseLanguage } from "@/context/app-shell-storage";
 import { readDataSaverMode } from "@/shared/storage/data-saver";
 import { buildStartTurnInput } from "@/features/chat/controllers/buildStartTurnInput";
 import type { ChatMessage } from "@/features/chat/model/protocol";
-import { decideFailedTurnReplay, isFailedTurnVisible } from "@/lib/chat-resend";
+import {
+  canRegenerateVisibleTail,
+  decideFailedTurnReplay,
+  isFailedTurnVisible,
+} from "@/lib/chat-resend";
 import { requestChatRetry } from "@/lib/chat-retry-bridge";
 import {
   clearFailedSubmission,
@@ -44,6 +48,7 @@ import { activeWorkspaceId } from "@/lib/workspace-scope";
 import {
   createSessionEntry,
   draftFailedSubmissionKey,
+  sendTargetKey,
   withCurrentGenerationSettings,
 } from "./reducer";
 import {
@@ -118,7 +123,8 @@ export function useChatTurnActions({
         mime_type: a.mime_type,
       }));
       const currentState = stateRef.current;
-      let key = currentState.selectedKey;
+      let key = sendTargetKey(currentState, options?.targetKey);
+      if (options?.targetKey && !key) return false;
       if (!key) {
         key = makeDraftKey();
         dispatch({ type: "NEW_SESSION", key });
@@ -603,21 +609,32 @@ export function useChatTurnActions({
     [makeDraftKey, sendThroughRunner, ensureRunner],
   );
 
-  const regenerateLastMessage = useCallback((replaySnapshot = false) => {
+  const regenerateLastMessage = useCallback((replaySnapshot = false, confirmedUser?: MessageItem) => {
     const currentState = stateRef.current;
     const key = currentState.selectedKey;
     if (!key) return;
     const session = currentState.sessions[key];
     if (!session || !session.sessionId) return;
     if (session.isStreaming) return;
-    const lastUser = [...session.messages]
+    const visible = buildVisiblePath(
+      session.messages,
+      session.selectedBranches,
+    ).messages;
+    if (!canRegenerateVisibleTail(session.messages, session.selectedBranches, confirmedUser, visible)) return;
+    // Legacy rows can have no parent pointers at all; buildVisiblePath then
+    // walks only one root. The flat list is the honest transcript there.
+    const linear = session.messages.every(
+      (message) => message.parentMessageId == null,
+    );
+    const transcript = linear ? session.messages : visible;
+    const lastUser = [...transcript]
       .reverse()
       .find((m) => m.role === "user");
     if (!lastUser) return;
     // Snapshot the trailing assistant (if any) so we can put it back when the
     // server rejects the request. We intentionally keep events/attachments so
     // the restored bubble round-trips identically.
-    const lastMessage = session.messages[session.messages.length - 1];
+    const lastMessage = transcript[transcript.length - 1];
     if (lastMessage && lastMessage.role === "assistant") {
       pendingRegenerateRef.current.set(key, { ...lastMessage });
     } else {
@@ -696,6 +713,7 @@ export function useChatTurnActions({
         undefined,
         undefined,
         {
+          targetKey: key,
           displayUserMessage: false,
           requestSnapshotOverride: snapshot,
           retrySubmissionId: liveLastUser.failedSubmissionId,
@@ -765,6 +783,10 @@ export function useChatTurnActions({
       return;
     }
     if (decision.kind === "reconcile_regenerate") {
+      // Replay has verified the persisted user row. Install the assistant
+      // placeholder first so RECONCILE_TURN remaps that pair, not the last
+      // completed turn. Both actions run before the next React render.
+      regenerateLastMessage(true, liveLastUser);
       dispatch({
         type: "RECONCILE_TURN",
         key,
@@ -774,8 +796,12 @@ export function useChatTurnActions({
         userMessageId: decision.userId as number,
         assistantMessageId: null,
       });
+      if (liveLastUser.failedSubmissionId) {
+        clearFailedSubmission(session.sessionId, liveLastUser.failedSubmissionId);
+      }
+      return;
     }
-    if (decision.kind === "regenerate" || decision.kind === "reconcile_regenerate") {
+    if (decision.kind === "regenerate") {
       regenerateLastMessage(true);
       return;
     }
@@ -845,6 +871,7 @@ export function useChatTurnActions({
           delete snapshot.replacesSubmissionId;
         }
         return sendMessage(trimmed, undefined, undefined, undefined, undefined, {
+          targetKey: key,
           requestSnapshotOverride: snapshot,
           retrySubmissionId: sameEdit ? pending.submissionId : undefined,
           replacesSubmissionId: sameEdit ? (pending.requestSnapshot as MessageRequestSnapshot).replacesSubmissionId : pending?.submissionId ?? local.failedSubmissionId,
@@ -876,6 +903,7 @@ export function useChatTurnActions({
         undefined,
         undefined,
         { parentMessageId: parentId,
+          targetKey: key,
           requestSnapshotOverride: (local?.requestSnapshot ?? original.requestSnapshot)
             ? withCurrentGenerationSettings(
                 {
@@ -916,6 +944,7 @@ export function useChatTurnActions({
     // Fence that ID before starting anew, including attachment-only drafts.
     if (!message.requestSnapshot.submissionRequest && !message.requestSnapshot.replacementRequest) {
       return sendMessage(message.content, undefined, undefined, undefined, undefined, {
+        targetKey: key,
         requestSnapshotOverride: message.requestSnapshot,
         replacesSubmissionId: message.failedSubmissionId,
         replacementRootSubmissionId: rootId,
@@ -927,6 +956,7 @@ export function useChatTurnActions({
     // ID; retrying an older draft must never resend the newest row instead.
     dispatch({ type: "DISCARD_FAILED_SUBMISSION", key, messageId, submissionId: message.failedSubmissionId });
     return sendMessage(message.content, undefined, undefined, undefined, undefined, {
+      targetKey: key,
       requestSnapshotOverride: message.requestSnapshot, retrySubmissionId: message.failedSubmissionId,
       parentMessageId: message.parentMessageId != null && message.parentMessageId > 0 ? message.parentMessageId : null,
     });
@@ -1004,7 +1034,12 @@ export function useChatTurnActions({
       const effectiveId = target.id;
       try {
         const result = await deleteMessage(session.sessionId, effectiveId);
-        dispatch({ type: "DELETE_TURN", key, messageId: effectiveId });
+        if (generation !== runtimeGeneration.current) return empty();
+        dispatch({
+          type: "DELETE_TURN",
+          key,
+          deletedIds: result.deletedMessageIds ?? [effectiveId],
+        });
         // The server detached any Little Tutor thread filed under the deleted
         // message. Both the thread list and the open side-chat tabs subscribe
         // to this bus, so marker/popover/context state refresh together.
@@ -1020,8 +1055,13 @@ export function useChatTurnActions({
 
   // ── Messages sent while a turn runs ───────────────────────────
   const queueMessage = useCallback(
-    (content: string, send: QueuedMessage["send"], steerable: boolean) => {
-      const key = stateRef.current.selectedKey;
+    (
+      content: string,
+      send: QueuedMessage["send"],
+      steerable: boolean,
+      targetKey?: string,
+    ) => {
+      const key = sendTargetKey(stateRef.current, targetKey);
       if (!key) return;
       dispatch({
         type: "QUEUE_MESSAGE",

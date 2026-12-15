@@ -74,6 +74,8 @@ export interface SendMessageOptions {
   pedagogyTurn?: PedagogyTurnClientConfig | null;
   /** Resolved optional tools override when /api/tools hydrates just before Turn 1 send. */
   enabledTools?: string[];
+  /** Lock an asynchronous send to the session captured when the user clicked Send. */
+  targetKey?: string;
 }
 
 /** Per-conversation narrowing of the workspace's skill and MCP selections.
@@ -456,7 +458,7 @@ export type Action =
       messageId: number;
       turnId: string | null;
     }
-  | { type: "DELETE_TURN"; key: string; messageId: number }
+  | { type: "DELETE_TURN"; key: string; deletedIds: DeleteMessageResult["deletedMessageIds"] }
   | { type: "DISCARD_FAILED_SUBMISSION"; key: string; messageId: number; submissionId: string }
   | {
       type: "NEW_SESSION";
@@ -517,6 +519,7 @@ export interface ChatContextValue {
     content: string,
     send: QueuedMessage["send"],
     steerable: boolean,
+    targetKey?: string,
   ) => void;
   /** Take a queued message back, from the running turn too if not yet read. */
   withdrawQueuedMessage: (id: string) => void;
@@ -548,6 +551,7 @@ export interface ChatContextValue {
           text?: string;
           answers?: Array<{ questionId: string; text: string }>;
         },
+    targetKey?: string,
   ) => Promise<boolean>;
   regenerateLastMessage: () => void;
   /** Re-send the last user message after a failed turn, preserving the

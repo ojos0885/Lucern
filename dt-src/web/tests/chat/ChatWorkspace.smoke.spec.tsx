@@ -6,6 +6,7 @@ import type { ChatState, MessageItem } from '@/features/chat/ChatStateAdapter'
 import type { StreamEvent } from '@/features/chat/model/protocol'
 import { updateSessionOrganization } from '@/lib/session-api'
 import type { SessionSummary } from '@/lib/session-api'
+import { getEnabledOptionalTools } from '@/lib/tools-settings'
 
 initI18n('en')
 
@@ -597,6 +598,161 @@ describe('ChatWorkspace smoke', () => {
     // The open tab only forgets the deleted message's anchor; a newer pending
     // selection is preserved by the id comparison inside the panel.
     expect(fixture.viewer.clearSideChatSource).toHaveBeenCalledWith('thread-1', 1)
+    view.unmount()
+  })
+
+  it('pins an async preflight send to Session A across a session switch and rejects duplicate clicks synchronously', async () => {
+    let resolveTools!: (tools: string[]) => void
+    vi.mocked(getEnabledOptionalTools).mockImplementation(
+      () => new Promise<string[]>((resolve) => { resolveTools = resolve }),
+    )
+    applyState({
+      sessionKey: 's-A',
+      sessionId: 's-A',
+      knowledgeBases: ['kb-A'],
+      messages: [{ id: 1, role: 'user', content: 'Earlier in A' }],
+    })
+    const view = renderWorkspace()
+    await waitFor(() => expect(fixture.composerProps?.onSend).toBeTypeOf('function'))
+    const onSendA = fixture.composerProps!.onSend as (content: string) => unknown
+
+    let firstPromise: unknown
+    await act(async () => {
+      firstPromise = onSendA('Message pinned to A')
+    })
+    // While preflight awaits getEnabledOptionalTools(), inputDisabled is true and a second send returns false.
+    expect(fixture.composerProps?.inputDisabled).toBe(true)
+    const onSendDuringPreflight = fixture.composerProps!.onSend as (content: string) => unknown
+    expect(onSendDuringPreflight('Duplicate click')).toBe(false)
+
+    // Switch to Session B before preflight resolves.
+    applyState({
+      sessionKey: 's-B',
+      sessionId: 's-B',
+      enabledTools: ['web_search'],
+      knowledgeBases: ['kb-B'],
+      messages: [{ id: 2, role: 'user', content: 'Session B' }],
+    })
+    view.rerender(<ChatWorkspace />)
+    // Clear mount/switch reconciliation calls so assertions observe only what preflight completion does.
+    fixture.adapter.setTools.mockClear()
+    fixture.adapter.setKBs.mockClear()
+    fixture.adapter.setPersonaSelection.mockClear()
+    fixture.adapter.setResourceSelection.mockClear()
+
+    await act(async () => {
+      resolveTools(['web_search'])
+      await firstPromise
+    })
+
+    expect(fixture.adapter.sendMessage).toHaveBeenCalledTimes(1)
+    const call = fixture.adapter.sendMessage.mock.calls[0]
+    expect(call[0]).toBe('Message pinned to A')
+    expect(call[5]).toMatchObject({
+      targetKey: 's-A',
+      enabledTools: ['web_search'],
+    })
+    // Session B's composer tools, persona, resources, and KBs must NOT be clobbered by Session A's delayed completion.
+    expect(fixture.adapter.setTools).not.toHaveBeenCalled()
+    expect(fixture.adapter.setKBs).not.toHaveBeenCalled()
+    expect(fixture.adapter.setPersonaSelection).not.toHaveBeenCalled()
+    expect(fixture.adapter.setResourceSelection).not.toHaveBeenCalled()
+    view.unmount()
+  })
+
+  it('keeps clearing composer state when a draft binds to its server id during preflight', async () => {
+    let resolveTools!: (tools: string[]) => void
+    vi.mocked(getEnabledOptionalTools).mockImplementation(
+      () => new Promise<string[]>((resolve) => { resolveTools = resolve }),
+    )
+    applyState({
+      sessionKey: 'draft:1',
+      boundFromKey: null,
+      sessionId: null,
+      knowledgeBases: ['kb-draft'],
+    })
+    const view = renderWorkspace()
+    await waitFor(() => expect(fixture.composerProps?.onSend).toBeTypeOf('function'))
+    const onSend = fixture.composerProps!.onSend as (content: string) => unknown
+
+    let pendingSend: unknown
+    await act(async () => {
+      pendingSend = onSend('First turn on draft')
+    })
+
+    // Draft acquires its server ID while preflight is in flight (same conversation).
+    applyState({
+      sessionKey: 'srv-1',
+      boundFromKey: 'draft:1',
+      sessionId: 'srv-1',
+      knowledgeBases: ['kb-draft'],
+    })
+    view.rerender(<ChatWorkspace />)
+
+    await act(async () => {
+      resolveTools(['web_search'])
+      await pendingSend
+    })
+
+    expect(fixture.adapter.sendMessage).toHaveBeenCalledTimes(1)
+    expect(fixture.adapter.sendMessage.mock.calls[0][5]).toMatchObject({
+      targetKey: 'draft:1',
+      enabledTools: ['web_search'],
+    })
+    expect(fixture.adapter.setTools).toHaveBeenCalledWith(['web_search'])
+    expect(fixture.adapter.setKBs).toHaveBeenCalled()
+    view.unmount()
+  })
+
+  it('blocks sends while sessionLoading is active and restores draft without clearing KBs when reply-language save fails', async () => {
+    vi.mocked(getEnabledOptionalTools).mockResolvedValue([])
+    fixture.routeSessionId = 's-loading'
+    let resolveLoad!: (msgs: never[]) => void
+    fixture.adapter.loadSession.mockImplementation(
+      () => new Promise<never[]>((resolve) => { resolveLoad = resolve }),
+    )
+    const view = renderWorkspace()
+    await waitFor(() => expect(fixture.composerProps?.inputDisabled).toBe(true))
+    const sendWhileLoading = fixture.composerProps!.onSend as (content: string) => unknown
+    expect(sendWhileLoading('Should be blocked')).toBe(false)
+    expect(fixture.adapter.sendMessage).not.toHaveBeenCalled()
+
+    // Finish loading session, then fail reply-language save during send preflight.
+    await act(async () => {
+      resolveLoad([])
+    })
+    await waitFor(() => expect(fixture.composerProps?.inputDisabled).toBe(false))
+
+    const prefill = vi.fn()
+    const prefillRef = fixture.composerProps?.prefillInputRef as
+      | { current: ((value: string) => void) | null }
+      | undefined
+    expect(prefillRef).toBeDefined()
+    prefillRef!.current = prefill
+    fixture.adapter.setKBs.mockClear()
+
+    let rejectLangSave!: (error: Error) => void
+    fixture.adapter.setReplyLanguageOverride.mockImplementationOnce(
+      () => new Promise<void>((_resolve, reject) => { rejectLangSave = reject }),
+    )
+    const onLangChange = fixture.composerProps!.onReplyLanguageChange as (value: string) => void
+    act(() => {
+      onLangChange('zh')
+    })
+
+    const onSend = fixture.composerProps!.onSend as (content: string) => unknown
+    let pendingSend: unknown
+    act(() => {
+      pendingSend = onSend('Keep my draft')
+    })
+    await act(async () => {
+      rejectLangSave(new Error('save failed'))
+      await pendingSend
+    })
+
+    expect(prefill).toHaveBeenCalledWith('Keep my draft')
+    expect(fixture.adapter.sendMessage).not.toHaveBeenCalled()
+    expect(fixture.adapter.setKBs).not.toHaveBeenCalled()
     view.unmount()
   })
 })

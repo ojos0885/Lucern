@@ -257,6 +257,12 @@ DEFAULT_CAPABILITIES: dict[str, object] = {
     "forced_temperature": None,  # None means no forced value, use requested temperature
 }
 
+# Exact model IDs with image input on the named binding's API.
+_VISION_MODELS_BY_BINDING: dict[str, set[str]] = {
+    # https://platform.minimax.io/docs/api-reference/text-openai-api
+    "minimax": {"minimax-m3", "minimax-m3.1-flash", "minimax-m4"},
+}
+
 # Model-specific overrides
 # Format: {model_pattern: {capability: value}}
 # Patterns are matched with case-insensitive startswith
@@ -477,6 +483,10 @@ def _static_capability(
         # and embedding/adapters/gemini.py); match the same normalized form here
         # so "Vision: Auto" resolves identically for both spellings (#1579).
         model_lower = model.strip().lower().removeprefix("models/")
+        if capability == "supports_vision" and model_lower in _VISION_MODELS_BY_BINDING.get(
+            binding_lower, ()
+        ):
+            return True
         leaf_lower = model_lower.rsplit("/", 1)[-1] if "/" in model_lower else ""
         # Select the longest matching pattern across (model_lower, leaf_lower),
         # breaking length ties in favor of model_lower.

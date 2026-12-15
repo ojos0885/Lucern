@@ -597,3 +597,71 @@ def test_arguments_repair_cannot_salvage_are_reported() -> None:
 
     assert parsed.tool_calls[0].arguments == {"raw": "@@@ not json @@@"}
     assert any("Could not parse tool call arguments" in message for message in warnings)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("consumer", ["sse", "sdk"])
+async def test_close_batch_preserves_buffered_arguments_instead_of_clearing_to_empty(
+    consumer: str,
+) -> None:
+    """An unfinished call without output_item.done retains parsed arguments while vetoing execution."""
+    item = {"type": "function_call", "id": "fc_1", "call_id": "call_1", "name": "lookup"}
+    events = [
+        {"type": "response.output_item.added", "item": item},
+        {
+            "type": "response.function_call_arguments.delta",
+            "item_id": "fc_1",
+            "delta": '{"topic":"cal',
+        },
+        {
+            "type": "response.completed",
+            "response": {
+                "status": "completed",
+                "output": [{**item, "arguments": '{"topic":"calculus"}'}],
+            },
+        },
+    ]
+
+    if consumer == "sse":
+        _, tool_calls, _ = await consume_sse(_SSEFixture(events))  # type: ignore[arg-type]
+    else:
+        sdk_events = [
+            SimpleNamespace(
+                type=e["type"],
+                **(
+                    {"item": SimpleNamespace(**e["item"])}
+                    if "item" in e
+                    else {"response": SimpleNamespace(status="completed", output=[SimpleNamespace(**e["response"]["output"][0])])}
+                    if "response" in e
+                    else {k: v for k, v in e.items() if k != "type"}
+                ),
+            )
+            for e in events
+        ]
+        _, tool_calls, _, _, _ = await consume_sdk_stream(_sdk_events(sdk_events))
+
+    assert len(tool_calls) == 1
+    assert tool_calls[0].arguments == {"topic": "calculus"}
+    assert tool_calls[0].arguments_complete is False
+
+
+@pytest.mark.asyncio
+async def test_reconcile_ignores_whitespace_only_deltas_and_done_arguments() -> None:
+    item = {"type": "function_call", "id": "fc_1", "call_id": "call_1", "name": "lookup"}
+    events = [
+        {"type": "response.output_item.added", "item": item},
+        {"type": "response.function_call_arguments.delta", "item_id": "fc_1", "delta": "   "},
+        {
+            "type": "response.function_call_arguments.done",
+            "item_id": "fc_1",
+            "arguments": '{"topic":"algebra"}',
+        },
+        {"type": "response.output_item.done", "item": {**item, "arguments": "   "}},
+        {"type": "response.completed", "response": {"status": "completed"}},
+    ]
+
+    _, tool_calls, _ = await consume_sse(_SSEFixture(events))  # type: ignore[arg-type]
+
+    assert len(tool_calls) == 1
+    assert tool_calls[0].arguments == {"topic": "algebra"}
+    assert tool_calls[0].arguments_complete is True

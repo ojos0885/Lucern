@@ -205,12 +205,30 @@ test("Auto removes the catalog field instead of persisting an empty string", () 
 
 
 test("GLM effort choices follow the documented model family and retain invalid values for recovery", () => {
-  assert.deepEqual(values("openai", "glm-5.3"), ["", "low", "high", "max"]);
-  assert.deepEqual(values("zhipu", "glm-5.3"), ["", "low", "high", "max"]);
-  assert.deepEqual(values("custom", "z-ai/glm-5.3"), ["", "low", "high", "max"]);
-  assert.deepEqual(values("azure", "GLM-5.3"), ["", "low", "high", "max"]);
+  for (const model of [
+    "glm-5.3",
+    "glm-5.3-flash",
+    "glm-5.3-flashx",
+    "glm-5.3-flashx-legal",
+    "glm-5.3-prime",
+    "glm-5.4",
+  ]) {
+    assert.deepEqual(values("openai", model), ["", "low", "high", "max"]);
+    assert.deepEqual(values("zhipu", model), ["", "low", "high", "max"]);
+    assert.deepEqual(values("custom", `z-ai/${model}`), ["", "low", "high", "max"]);
+    assert.deepEqual(values("azure", model.toUpperCase()), ["", "low", "high", "max"]);
+    assert.deepEqual(values("openrouter", `z-ai/${model}`), ["", "low", "high", "max"]);
+  }
   assert.deepEqual(values("openai", "glm-4.7"), []);
   assert.deepEqual(values("openai", "glm-5.3-unknown"), []);
+  assert.deepEqual(values("openai", "glm-5.3-flash-custom"), []);
   assert.deepEqual(values("openai", "glm-5.3", "medium"), ["", "low", "high", "max", "medium"]);
   assert.deepEqual(values("openai", "glm-4.7", "vendor-level"), ["", "vendor-level"]);
+});
+
+test("Gemini 4 enforces the medium floor and never offers low or minimal", () => {
+  assert.deepEqual(values("gemini", "gemini-4-neon"), ["", "medium", "high"]);
+  assert.deepEqual(values("google", "models/gemini-4-hydrogen"), ["", "medium", "high"]);
+  assert.equal(values("gemini", "gemini-4-neon").includes("low"), false);
+  assert.equal(values("gemini", "gemini-4-neon").includes("minimal"), false);
 });
