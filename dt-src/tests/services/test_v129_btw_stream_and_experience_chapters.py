@@ -257,14 +257,15 @@ async def test_open_experience_chapters_install_native_pdf_hooks_and_clean_remov
     catalog = ReadingCatalogStore(reading_root)
     store = ReadingStore(reading_root)
 
+    expected_pages = int(samples.OPEN_EXPERIENCE_CHAPTERS[pack_id]["page_count"])
     status_zh = samples.get_sample_packs_status(
         db_path, reading_store=store, catalog=catalog, language="zh"
     )
     meta = next(p for p in status_zh["packs"] if p["pack_id"] == pack_id)
     assert meta["experience_chapter"] is True
-    assert meta["page_count"] == 3
+    assert meta["page_count"] == expected_pages
     assert len(meta["quick_hooks"]) == 3
-    assert all(h["label"] and h["prompt"] and h["locator"] in (1, 2, 3) for h in meta["quick_hooks"])
+    assert all(h["label"] and h["prompt"] and 1 <= h["locator"] <= expected_pages for h in meta["quick_hooks"])
 
     zh_res = await samples.install_sample_pack(
         pack_id, db_path=db_path, reading_store=store, catalog=catalog, language="zh"
@@ -276,23 +277,28 @@ async def test_open_experience_chapters_install_native_pdf_hooks_and_clean_remov
     assert len(zh_res["quick_hooks"]) == 3
     assert len(en_res["quick_hooks"]) == 3
 
-    for res in (zh_res, en_res):
+    for lang_key, res in (("zh", zh_res), ("en", en_res)):
         mat_id = res["material_id"]
         manifest = store.manifest(mat_id)
         assert manifest.render_mode == "pdf"
         assert manifest.has_raw_view is True
-        assert manifest.unit_count == 3
-        assert len(store.outline(mat_id)) == 3
+        assert manifest.unit_count == expected_pages
+        assert len(store.outline(mat_id)) == expected_pages
         (ann,) = store.annotations(mat_id)
         assert ann.locator == 1
         assert ann.quote in store.unit_text(mat_id, 1)
+        hooks_key = f"quick_hooks_{lang_key}"
+        for hook in samples.OPEN_EXPERIENCE_CHAPTERS[pack_id][hooks_key]:
+            page_txt = store.unit_text(mat_id, int(hook["locator"]))
+            assert hook["highlight_quote"] in page_txt
 
         with sqlite3.connect(db_path) as conn:
             q_rows = conn.execute(
                 "SELECT question_id, section_title FROM notebook_entries WHERE material_id=? ORDER BY section_title",
                 (mat_id,),
             ).fetchall()
-        assert [row[1] for row in q_rows] == ["p.1", "p.2", "p.3"]
+        assert len(q_rows) == 3
+        assert all(row[1] in {f"p.{n}" for n in range(1, expected_pages + 1)} for row in q_rows)
 
     # Idempotent reopen returns identical descriptor
     zh_again = await samples.install_sample_pack(
@@ -415,15 +421,16 @@ async def test_btw_stream_llm_config_error_offline_fallback_applies_spoiler_fire
     assert "受保护提示" in done["answer"]
 
 
-def test_experience_chapter_pdfs_have_no_dropped_combining_diacritics() -> None:
-    """Regression: generated zh/en experience PDFs must not rely on U+0304 combining macron dropped by Helvetica."""
+def test_experience_chapter_pdfs_load_authentic_textbooks_without_replacement_glyphs() -> None:
+    """Open-source textbook experience PDFs must parse cleanly with zero replacement glyphs or empty pages."""
     for pid, spec in samples.OPEN_EXPERIENCE_CHAPTERS.items():
         for zh in (True, False):
             pdf_bytes, prepared, _ = samples._render_experience_chapter_pdf(spec, zh=zh)
             assert pdf_bytes.startswith(b"%PDF-")
-            assert len(prepared.extraction.units) == 3
+            assert len(prepared.extraction.units) == int(spec["page_count"])
+            assert not prepared.extraction.scan_empty_pages, f"{pid} zh={zh} has empty pages"
             for unit in prepared.extraction.units:
-                assert "\u0304" not in unit, f"{pid} zh={zh} still contains U+0304 combining macron"
+                assert "\ufffd" not in unit, f"{pid} zh={zh} contains U+FFFD replacement glyph"
 
 
 @pytest.mark.asyncio

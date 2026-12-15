@@ -337,7 +337,7 @@ describe("v1.2.9 P0 hemostasis & global architecture guards", () => {
         onSwitchPureMath={onPureMath}
       />,
     );
-    expect(screen.getByTestId("analogy-feedback-strip")).toBeInTheDocument();
+    expect(screen.getAllByTestId("analogy-feedback-strip")).toHaveLength(1);
     fireEvent.click(screen.getByTestId("analogy-feedback-swap"));
     expect(onFeedback).toHaveBeenCalledWith("swap", expect.objectContaining({ id: "fast-1" }));
     expect(onSwap).toHaveBeenCalledWith(expect.objectContaining({ id: "fast-1" }));

@@ -2649,6 +2649,19 @@ export default function ChatWorkspace() {
       // Persona is NOT passed per-call here: it is a session-level
       // preference (state.personaSelection) that sendMessage resolves and
       // sends with every turn.
+      let resolvedToolsOverride: string[] | undefined;
+      if (userEnabledTools === null) {
+        try {
+          const list = await getEnabledOptionalTools();
+          setUserEnabledTools(list);
+          const allowed = new Set(activeCap.allowedTools);
+          const synced = list.filter((tool) => allowed.has(tool as ToolName));
+          setTools(synced);
+          resolvedToolsOverride = synced;
+        } catch {
+          // Keep current state.enabledTools if settings endpoint is unavailable.
+        }
+      }
       const send: Parameters<typeof sendMessage> = [
         finalMessageContent,
         extraAttachments,
@@ -2663,6 +2676,9 @@ export default function ChatWorkspace() {
             : {}),
           ...(sendOptions?.pedagogyTurn !== undefined
             ? { pedagogyTurn: sendOptions.pedagogyTurn }
+            : {}),
+          ...(resolvedToolsOverride !== undefined
+            ? { enabledTools: resolvedToolsOverride }
             : {}),
         },
         questionNotebookReferencesPayload,

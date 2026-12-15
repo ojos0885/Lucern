@@ -55,8 +55,8 @@ logger = logging.getLogger(__name__)
 
 _LLM_TIMEOUT_SEC = 20.0
 _MAX_TOKENS = 450
-_REASONING_BTW_MAX_TOKENS = 2048
-_REASONING_BTW_RETRY_MAX_TOKENS = 4096
+_REASONING_BTW_MAX_TOKENS = 4096
+_REASONING_BTW_RETRY_MAX_TOKENS = 8192
 _REASONING_BTW_TIMEOUT_SEC = 45.0
 _MIN_REASONING_EFFORT = "medium"
 _HIGH_OR_MED_EFFORTS = frozenset({"medium", "high", "xhigh", "max", "adaptive"})
@@ -2396,6 +2396,82 @@ async def stream_btw_question(
 
         full_answer = "".join(answer_parts).strip()
         if not full_answer:
+            # Reasoning-headroom rescue: if a mandatory-thinking model spent the initial
+            # budget on thinking with 0 visible deltas, retry once with 8192 tokens.
+            retry_remaining = deadline - time.perf_counter()
+            if retry_remaining >= 8.0:
+                if llm_gen is not None and hasattr(llm_gen, "aclose"):
+                    try:
+                        await llm_gen.aclose()
+                    except Exception:
+                        pass
+                retry_kwargs = dict(stream_kwargs)
+                retry_kwargs["max_tokens"] = max(eff_max_tokens, _REASONING_BTW_RETRY_MAX_TOKENS)
+                llm_gen = stream(
+                    prompt=user_prompt,
+                    system_prompt=system_prompt,
+                    **retry_kwargs,
+                )
+                retry_ait = llm_gen.__aiter__()
+                while True:
+                    rem = deadline - time.perf_counter()
+                    if rem <= 0:
+                        break
+                    try:
+                        raw_chunk = await asyncio.wait_for(retry_ait.__anext__(), timeout=rem)
+                    except StopAsyncIteration:
+                        break
+                    text_chunk = str(raw_chunk or "")
+                    if not text_chunk:
+                        continue
+                    visible = splitter.feed(text_chunk)
+                    if visible:
+                        answer_parts.append(visible)
+                        if not guard_active:
+                            yield {"event": "delta", "data": {"text": visible}}
+                trailing = splitter.flush()
+                if trailing:
+                    answer_parts.append(trailing)
+                    if not guard_active:
+                        yield {"event": "delta", "data": {"text": trailing}}
+                full_answer = "".join(answer_parts).strip()
+
+        if not full_answer:
+            offline_hit = _match_offline_experience_fast_reply(
+                question=clean_question,
+                context_excerpt=context_excerpt,
+                page_excerpt=page_excerpt,
+                page_num=page_num,
+                language=language,
+            )
+            if offline_hit is not None:
+                offline_answer, offline_prereqs = offline_hit
+                safe_answer, spoiler_guarded, spoiler_notice = _apply_spoiler_firewall(
+                    offline_answer,
+                    question=clean_question,
+                    language=language,
+                    page_num=page_num,
+                    guard_ctx=guard_ctx,
+                    guidance_mode=guidance_mode,
+                )
+                yield {"event": "delta", "data": {"text": safe_answer}}
+                elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+                yield {
+                    "event": "done",
+                    "data": {
+                        "answer": safe_answer,
+                        "prereq_concepts": offline_prereqs,
+                        "spoiler_guarded": spoiler_guarded,
+                        "spoiler_notice": spoiler_notice,
+                        "status": "ok",
+                        "copyable_prompt": "",
+                        "latency_ms": elapsed_ms,
+                        "source": "prebaked_offline",
+                        "jump_anchor_id": resolved_jump_anchor,
+                        "core_memory_card_text": core_card_text,
+                    },
+                }
+                return
             raise RuntimeError("Empty LLM stream response for /btw/stream")
 
         safe_answer, spoiler_guarded, spoiler_notice = _apply_spoiler_firewall(

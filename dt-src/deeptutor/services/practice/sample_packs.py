@@ -61,7 +61,7 @@ SamplePackId = Literal[
 SAMPLE_ORIGIN_PREFIX = "tarn-sample-pack:"
 _MANIFEST_NAME = "_tarn_sample_packs.json"
 SAMPLE_PACK_CONTENT_VERSION = 7
-EXPERIENCE_CHAPTER_CONTENT_VERSION = 1
+EXPERIENCE_CHAPTER_CONTENT_VERSION = 2
 E5P1_MANIFEST_VERSION = 1
 MAX_BOOKPACK_BYTES = 2_000_000
 OPEN_EXPERIENCE_CHAPTER_IDS: tuple[str, ...] = (
@@ -81,143 +81,86 @@ OPEN_EXPERIENCE_CHAPTERS: dict[str, dict[str, Any]] = {
         "subject_slot": "u_calc",
         "subject_tag_zh": "高等数学",
         "subject_tag_en": "Calculus",
-        "license_spdx": "CC-BY-4.0",
-        "title_zh": "【体验章节】高等数学 · 拉格朗日中值定理",
-        "title_en": "[Sample] Calculus · Lagrange Mean Value Theorem",
+        "license_spdx": "CC-BY-SA-3.0",
+        "asset_pdf": "calculus_lagrange_mvt.pdf",
+        "title_zh": "【体验章节】高等数学 · 拉格朗日中值定理（原版开源教材）",
+        "title_en": "[Sample] Calculus · Mean Value Theorem (Open Textbook)",
         "collection_zh": "Lucern 体验章节 · 拉格朗日中值定理",
-        "collection_en": "Lucern Experience · Lagrange Mean Value Theorem",
-        "summary_zh": "从区间测速直觉切入，10 秒拆解闭区间连续、开区间可导与辅助函数构造，原生高清 PDF 即点即问。",
-        "summary_en": "From highway average-speed intuition to formal hypotheses, auxiliary function construction, and cusp counterexamples.",
-        "filename": "Lucern_Sample_Calculus_Lagrange_MVT.pdf",
-        "page_count": 3,
+        "collection_en": "Lucern Experience · Mean Value Theorem",
+        "summary_zh": "摘取开源教材 Contemporary Calculus（Dale Hoffman）第 3.2 节完整排版：30 mph 区间测速直觉、罗尔定理、中值定理证明框与平行切线几何图。",
+        "summary_en": "Original open-textbook excerpt from Dale Hoffman's Contemporary Calculus §3.2 (CC-BY-SA-3.0): Rolle's Theorem, MVT proof box, and margin diagrams.",
+        "filename": "Contemporary_Calculus_3_2_Mean_Value_Theorem.pdf",
+        "page_count": 5,
         "starter_highlight_zh": (
-            "途中必定存在某一瞬间，你的瞬时车速恰好等于全程平均车速。",
-            "体验提示：点击右侧预埋追问钩子，10 秒体验快速直觉与原文高亮定位。",
+            "If you averaged 30 miles per hour during a trip, then at some instant",
+            "体验提示：原版教材 §3.2 开头用「平均 30 mph 必有某瞬时速度正好 30 mph」引入中值定理；点击右侧钩子体验双语伴读。",
         ),
         "starter_highlight_en": (
-            "There must be at least one instant when your speedometer equals the exact average speed.",
-            "Experience tip: click any pre-seeded hook in the companion to try instant intuition + amber anchors.",
+            "If you averaged 30 miles per hour during a trip, then at some instant",
+            "Experience tip: §3.2 opens with the 30 mph speed intuition—click a quick hook in the companion for instant explanations.",
         ),
         "quick_hooks_zh": [
             {
                 "id": "mvt-hypotheses",
-                "label": "为什么必须闭区间连续、开区间可导？",
-                "prompt": "拉格朗日中值定理为什么要求闭区间 [a, b] 连续、开区间 (a, b) 可导，端点不可导行不行？",
-                "locator": 2,
-                "highlight_quote": "在闭区间 [a, b] 上连续，在开区间 (a, b) 内可导",
+                "label": "为什么中值定理切线一定平行于两端割线？",
+                "prompt": "结合教材第 3 页中值定理定理框与几何图，解释为什么连续且内部可导就一定能找到平行切点 c？",
+                "locator": 3,
+                "highlight_quote": "line tangent to the graph of f at x = c is parallel to",
             },
             {
                 "id": "mvt-auxiliary",
-                "label": "辅助函数 $g(x)$ 是怎么想出来的？",
-                "prompt": "证明拉格朗日中值定理时，辅助函数 g(x) 的几何直觉是什么，怎么自然构造出来？",
-                "locator": 2,
-                "highlight_quote": "构造辅助函数 g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)",
+                "label": "证明里的辅助函数 h(x) = f(x) - g(x) 是怎么想出来的？",
+                "prompt": "第 3 页证明中值定理时构造了 h(x) = f(x) - g(x)，它和罗尔定理之间的桥梁直觉是什么？",
+                "locator": 3,
+                "highlight_quote": "Define h(x) = f(x) − g(x) for a ≤ x ≤ b (see margin).",
             },
             {
                 "id": "mvt-counterexample",
-                "label": "不满足条件就失效的反例长什么样？",
-                "prompt": "能举一个连续但不可导导致拉格朗日中值定理失效的经典反例吗？",
-                "locator": 3,
-                "highlight_quote": "f(x) = |x| 在 x = 0 处存在尖点",
+                "label": "为什么定理要求曲线不能有尖点（corners）？",
+                "prompt": "第 1 页提到可导函数图像不能有尖点 corners 或垂直切线，举例说明尖点为什么会破坏中值定理？",
+                "locator": 1,
+                "highlight_quote": "their graphs can not have any “corners” or vertical tangents.",
             },
         ],
         "quick_hooks_en": [
             {
                 "id": "mvt-hypotheses",
-                "label": "Why continuous on $[a,b]$ and differentiable on $(a,b)$?",
-                "prompt": "Why does the Mean Value Theorem require continuity on [a, b] and differentiability only on (a, b)?",
-                "locator": 2,
-                "highlight_quote": "continuous on the closed interval [a, b] and differentiable on the open interval (a, b)",
+                "label": "Why must the tangent at c be parallel to the secant?",
+                "prompt": "Using the Mean Value Theorem box on p. 3, explain why continuity on [a,b] and differentiability on (a,b) guarantee a parallel tangent.",
+                "locator": 3,
+                "highlight_quote": "line tangent to the graph of f at x = c is parallel to",
             },
             {
                 "id": "mvt-auxiliary",
-                "label": "How is the auxiliary function $g(x)$ constructed?",
-                "prompt": "What is the geometric intuition behind constructing the auxiliary function g(x) in the MVT proof?",
-                "locator": 2,
-                "highlight_quote": "auxiliary function g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)",
+                "label": "How is h(x) = f(x) - g(x) constructed from Rolle's Theorem?",
+                "prompt": "Explain the geometric intuition behind h(x) = f(x) - g(x) on p. 3 that reduces MVT to Rolle's Theorem.",
+                "locator": 3,
+                "highlight_quote": "Define h(x) = f(x) − g(x) for a ≤ x ≤ b (see margin).",
             },
             {
                 "id": "mvt-counterexample",
-                "label": "What counterexample breaks MVT?",
-                "prompt": "Give a classic counterexample where continuity holds but lack of differentiability breaks MVT.",
-                "locator": 3,
-                "highlight_quote": "f(x) = |x| has a sharp cusp at x = 0",
+                "label": "Why do sharp corners break the Mean Value Theorem?",
+                "prompt": "P. 1 notes differentiable graphs cannot have corners or vertical tangents. Give an example where a corner breaks MVT.",
+                "locator": 1,
+                "highlight_quote": "their graphs can not have any “corners” or vertical tangents.",
             },
         ],
         "outline_zh": [
-            {"title": "1. 区间测速与平均斜率直觉", "locator": 1, "level": 1},
-            {"title": "2. 定理严格表述与辅助函数构造", "locator": 2, "level": 1},
-            {"title": "3. 失效反例与单调性证明迁移", "locator": 3, "level": 1},
+            {"title": "§3.2 平均速度直觉与罗尔定理", "locator": 1, "level": 1},
+            {"title": "罗尔定理证明与经典例题", "locator": 2, "level": 1},
+            {"title": "中值定理核心框与辅助函数 h(x)", "locator": 3, "level": 1},
+            {"title": "平行切线插图与常数推论 Corollary 1", "locator": 4, "level": 1},
+            {"title": "等导数函数推论 Corollary 2（积分铺垫）", "locator": 5, "level": 1},
         ],
         "outline_en": [
-            {"title": "1. Average Speed & Secant Slope Intuition", "locator": 1, "level": 1},
-            {"title": "2. Formal Statement & Auxiliary Function", "locator": 2, "level": 1},
-            {"title": "3. Counterexamples & Monotonicity Transfer", "locator": 3, "level": 1},
+            {"title": "§3.2 Speed Intuition & Rolle's Theorem", "locator": 1, "level": 1},
+            {"title": "Proof of Rolle's Theorem & Example", "locator": 2, "level": 1},
+            {"title": "Mean Value Theorem & Proof via h(x)", "locator": 3, "level": 1},
+            {"title": "Parallel Tangents Diagram & Corollary 1", "locator": 4, "level": 1},
+            {"title": "Corollary 2 & Integral Family Intuition", "locator": 5, "level": 1},
         ],
-        "pages_zh": [
-            (
-                "高等数学体验章节 · 拉格朗日中值定理（第 1 页）\n\n"
-                "1. 从高速公路区间测速看平均变化率\n"
-                "假设你在限速 120 km/h 的高速路段行驶 120 公里，用时恰好 54 分钟，全程平均速度达到 133 km/h。"
-                "即便测速龙门架没有拍到你超速的瞬间，交管系统依然可以断定你一定超速了。\n\n"
-                "背后的数学直觉非常朴素：只要路程函数 s(t) 连续不断且速度变化平滑，"
-                "途中必定存在某一瞬间，你的瞬时车速恰好等于全程平均车速。\n\n"
-                "在几何图像上，连接曲线两端点 (a, f(a)) 与 (b, f(b)) 的割线斜率代表平均变化率；"
-                "把这条割线平行向上或向下平移，总会至少在内部某一点 ξ 与曲线相切。"
-            ),
-            (
-                "高等数学体验章节 · 拉格朗日中值定理（第 2 页）\n\n"
-                "2. 定理的严格条件与核心等式\n"
-                "设函数 f(x) 满足两个前提条件：在闭区间 [a, b] 上连续，在开区间 (a, b) 内可导。"
-                "则至少存在一点 ξ ∈ (a, b)，使得：\n"
-                "    f(b) - f(a) = f'(ξ) · (b - a)\n"
-                "或等价写为 [f(b) - f(a)] / (b - a) = f'(ξ)。\n\n"
-                "为什么只需开区间可导？因为我们要找的是严格落在内部 (a, b) 的切点 ξ，端点处的导数是否存在不影响内部极值。\n\n"
-                "证明核心是化斜为平：构造辅助函数 g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)。"
-                "g(x) 度量的是曲线与割线之间的竖直高度差，满足 g(a) = g(b) = 0，直接应用罗尔定理即得 g'(ξ) = 0。"
-            ),
-            (
-                "高等数学体验章节 · 拉格朗日中值定理（第 3 页）\n\n"
-                "3. 条件缺一不可：经典失效反例与迁移\n"
-                "反例一（缺内部可导）：考虑 f(x) = |x| 在 [-1, 1] 上。虽然闭区间连续，但 f(x) = |x| 在 x = 0 处存在尖点，不可导。"
-                "割线斜率为 0，而其余各点导数非 -1 即 +1，不存在 f'(ξ) = 0。\n\n"
-                "反例二（缺闭区间连续）：若函数在端点突然跳变，割线斜率被人为拉偏，内部切线也未必能追平。\n\n"
-                "高阶迁移：拉格朗日中值定理是连接「局部导数符号」与「整体函数单调性 / 微分不等式」的桥梁，"
-                "例如利用 sin x - sin 0 = (cos ξ) x 一步即证 |sin x| ≤ |x|。"
-            ),
-        ],
-        "pages_en": [
-            (
-                "Calculus Open Experience · Lagrange Mean Value Theorem (Page 1)\n\n"
-                "1. Highway Average Speed & Secant Intuition\n"
-                "Suppose you travel 120 km along an expressway in 54 minutes, averaging 133 km/h in a 120 km/h zone. "
-                "Even without a roadside radar photo, traffic enforcement knows you exceeded the limit.\n\n"
-                "The mathematical reason is direct: as long as your position s(t) moves continuously with a well-defined velocity, "
-                "There must be at least one instant when your speedometer equals the exact average speed.\n\n"
-                "Geometrically, the secant line connecting (a, f(a)) and (b, f(b)) has slope equal to the average rate of change; "
-                "shifting that line parallel to itself touches the curve tangentially at some interior point ξ."
-            ),
-            (
-                "Calculus Open Experience · Lagrange Mean Value Theorem (Page 2)\n\n"
-                "2. Formal Hypotheses & Auxiliary Function\n"
-                "Assume f(x) is continuous on the closed interval [a, b] and differentiable on the open interval (a, b). "
-                "Then there exists at least one ξ in (a, b) such that:\n"
-                "    f(b) - f(a) = f'(ξ) · (b - a)\n"
-                "equivalently, [f(b) - f(a)] / (b - a) = f'(ξ).\n\n"
-                "Why only open-interval differentiability? Because ξ lies strictly inside (a, b); endpoint derivatives are never needed.\n\n"
-                "To reduce the proof to Rolle's theorem, introduce the auxiliary function g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a), "
-                "which measures vertical height above the secant line and satisfies g(a) = g(b) = 0."
-            ),
-            (
-                "Calculus Open Experience · Lagrange Mean Value Theorem (Page 3)\n\n"
-                "3. Sharp Counterexamples & Inequality Transfer\n"
-                "Counterexample 1 (loss of differentiability): f(x) = |x| on [-1, 1] is continuous everywhere, "
-                "yet f(x) = |x| has a sharp cusp at x = 0. The secant slope is 0, while f'(x) is only -1 or +1.\n\n"
-                "Counterexample 2 (endpoint jump): a jump discontinuity at an endpoint breaks the link between endpoint secant and interior slopes.\n\n"
-                "Key transfer: MVT bridges local derivative signs to global monotonicity and inequalities, "
-                "for example |sin x| <= |x| follows immediately from sin x - sin 0 = (cos ξ) x."
-            ),
-        ],
+        "pages_zh": [],
+        "pages_en": [],
         "questions": [
             {
                 "question_id": "exp_calc_mvt_q1",
@@ -288,136 +231,85 @@ OPEN_EXPERIENCE_CHAPTERS: dict[str, dict[str, Any]] = {
         "subject_tag_zh": "线性代数",
         "subject_tag_en": "Linear Algebra",
         "license_spdx": "CC-BY-4.0",
-        "title_zh": "【体验章节】线性代数 · 特征值与对角化",
-        "title_en": "[Sample] Linear Algebra · Eigenvalues & Diagonalization",
+        "asset_pdf": "linalg_eigen_diag.pdf",
+        "title_zh": "【体验章节】线性代数 · 特征值与对角化（原版开源教材）",
+        "title_en": "[Sample] Linear Algebra · Eigenvalues & Diagonalization (Open Textbook)",
         "collection_zh": "Lucern 体验章节 · 特征值与对角化",
         "collection_en": "Lucern Experience · Eigenvalues & Diagonalization",
-        "summary_zh": "看懂矩阵变换里「绝不拐弯的不变轴」，10 秒打通 Av = λv、特征方程与相似对角化的几何与计算意义。",
-        "summary_en": "See why eigenvectors stay on invariant lines, why det(A - λI) = 0 finds eigenvalues, and when diagonalization fails.",
-        "filename": "Lucern_Sample_Linalg_Eigen_Diag.pdf",
-        "page_count": 3,
+        "summary_zh": "摘取 Lyryx / Ken Kuttler 开源线代教材第 7 章原版 LaTeX 节选（CC-BY-4.0）：Definition 7.2 特征方程、P⁻¹AP=D 对角化与重根失效反例。",
+        "summary_en": "Original CC-BY-4.0 excerpt from Kuttler's A First Course in Linear Algebra Ch. 7: AX = λX, det(λI - A) = 0, P⁻¹AP = D, and defective matrices.",
+        "filename": "Kuttler_Linear_Algebra_Ch7_Eigenvalues_Diagonalization.pdf",
+        "page_count": 5,
         "starter_highlight_zh": (
-            "绝大多数向量经过矩阵 A 变换后都会偏离原方向，唯独特征向量留在原本的直线上，只发生纯粹伸缩。",
-            "体验提示：点击右侧预埋追问钩子，立刻体验特征向量直觉与原文定位。",
+            "Spectral Theory refers to the study of eigenvalues and eigenvectors of a matrix.",
+            "体验提示：Lyryx / Kuttler 开源线代第 7 章《谱理论》原版排版；点击右侧钩子可用双语/游戏类比直通 AX=λX 与特征方程。",
         ),
         "starter_highlight_en": (
-            "Most vectors rotate off their line under A, while eigenvectors stay on their span and only stretch or flip.",
-            "Experience tip: click a pre-seeded hook in the companion for instant intuition + amber anchors.",
+            "Spectral Theory refers to the study of eigenvalues and eigenvectors of a matrix.",
+            "Experience tip: open-textbook Chapter 7 (Spectral Theory)—click a quick hook in the companion for instant intuition.",
         ),
         "quick_hooks_zh": [
             {
                 "id": "eigen-geometry",
                 "label": "特征向量在几何上为什么「不拐弯」？",
-                "prompt": "矩阵 A 作用在特征向量 v 上满足 Av = λv，这在几何上到底意味着什么？",
-                "locator": 1,
-                "highlight_quote": "唯独特征向量留在原本的直线上，只发生纯粹伸缩",
+                "prompt": "结合第 2 页 Definition 7.2，解释为什么说特征向量经过矩阵 A 相乘后只会同向或反向伸缩而不改变直线方向？",
+                "locator": 2,
+                "highlight_quote": "The eigenvectors of a matrix A are those vectors X for which multiplication by A",
             },
             {
                 "id": "eigen-det",
-                "label": r"为什么求特征值一定要算 $\det(A-\lambda I)=0$？",
-                "prompt": "为什么求矩阵特征值必须解特征方程 det(A - λI) = 0？",
+                "label": r"为什么求特征值一定要算 $\det(\lambda I-A)=0$？",
+                "prompt": "结合第 2 页反证推导，为什么一旦 λI - A 可逆就只剩零向量 X = 0，因此必须要求 det(λI - A) = 0？",
                 "locator": 2,
-                "highlight_quote": "特征方程 det(A - λI) = 0",
+                "highlight_quote": "det (λI −A) = 0",
             },
             {
                 "id": "eigen-defective",
-                "label": "什么样的矩阵不能对角化？举个反例",
-                "prompt": "什么样的方阵不能相似对角化？请举一个 2x2 剪切矩阵反例讲清原因。",
-                "locator": 3,
-                "highlight_quote": "剪切矩阵无法凑齐 n 个线性无关的特征向量",
+                "label": "什么样的矩阵不能相似对角化？看第 5 页反例",
+                "prompt": "为什么第 5 页提到重数为 2 的特征值只找到一个基本特征向量时，P 不可逆导致矩阵无法相似对角化？",
+                "locator": 5,
+                "highlight_quote": "Hence this matrix cannot be diagonalized.",
             },
         ],
         "quick_hooks_en": [
             {
                 "id": "eigen-geometry",
                 "label": "Why don't eigenvectors rotate off their line?",
-                "prompt": "What is the geometric meaning of Av = λv for an eigenvector v?",
-                "locator": 1,
-                "highlight_quote": "eigenvectors stay on their span and only stretch or flip",
+                "prompt": "Using Definition 7.2 on p. 2, explain why multiplying an eigenvector X by A keeps it in the same or opposite direction.",
+                "locator": 2,
+                "highlight_quote": "The eigenvectors of a matrix A are those vectors X for which multiplication by A",
             },
             {
                 "id": "eigen-det",
-                "label": r"Why must we solve $\det(A-\lambda I)=0$?",
-                "prompt": "Why does finding eigenvalues require solving the characteristic equation det(A - λI) = 0?",
+                "label": r"Why must we solve $\det(\lambda I-A)=0$?",
+                "prompt": "From the invertibility contradiction on p. 2, explain why a nonzero eigenvector forces det(λI - A) = 0.",
                 "locator": 2,
-                "highlight_quote": "characteristic equation det(A - λI) = 0",
+                "highlight_quote": "det (λI −A) = 0",
             },
             {
                 "id": "eigen-defective",
-                "label": "Which matrices cannot be diagonalized?",
-                "prompt": "Give a 2x2 non-diagonalizable shear matrix example and explain why diagonalization fails.",
-                "locator": 3,
-                "highlight_quote": "shear matrix lacks a full basis of linearly independent eigenvectors",
+                "label": "When does diagonalization fail (p. 5)?",
+                "prompt": "Why does having only one basic eigenvector for a multiplicity-2 eigenvalue make P non-invertible on p. 5?",
+                "locator": 5,
+                "highlight_quote": "Hence this matrix cannot be diagonalized.",
             },
         ],
         "outline_zh": [
-            {"title": "1. 线性变换中的不变方向直觉", "locator": 1, "level": 1},
-            {"title": "2. 特征方程与相似对角化 A = PΛP⁻¹", "locator": 2, "level": 1},
-            {"title": "3. 矩阵高次幂加速与不可对角化反例", "locator": 3, "level": 1},
+            {"title": "§7.1 谱理论与引导矩阵乘法例 7.1", "locator": 1, "level": 1},
+            {"title": "Definition 7.2 与特征方程 det(λI-A)=0", "locator": 2, "level": 1},
+            {"title": "Theorem 7.3 存在性与特征多项式重数步骤", "locator": 3, "level": 1},
+            {"title": "§7.2 相似对角化 P⁻¹AP=D 与 A¹⁰⁰ 幂次加速", "locator": 4, "level": 1},
+            {"title": "不可对角化重根反例与维数充要条件", "locator": 5, "level": 1},
         ],
         "outline_en": [
-            {"title": "1. Invariant Axes of a Linear Transformation", "locator": 1, "level": 1},
-            {"title": "2. Characteristic Equation & A = PΛP⁻¹", "locator": 2, "level": 1},
-            {"title": "3. Fast Matrix Powers & Defective Counterexample", "locator": 3, "level": 1},
+            {"title": "§7.1 Spectral Theory & Example 7.1", "locator": 1, "level": 1},
+            {"title": "Definition 7.2 & Characteristic Equation", "locator": 2, "level": 1},
+            {"title": "Theorem 7.3 Existence & Multiplicity Steps", "locator": 3, "level": 1},
+            {"title": "§7.2 Diagonalization P⁻¹AP=D & A^100 Motivation", "locator": 4, "level": 1},
+            {"title": "Defective Counterexample & Dimension Criterion", "locator": 5, "level": 1},
         ],
-        "pages_zh": [
-            (
-                "线性代数体验章节 · 特征值与对角化（第 1 页）\n\n"
-                "1. 矩阵不只是数表，更是空间变形指令\n"
-                "把 n 阶方阵 A 看作对整个空间的线性拉伸、旋转与剪切。"
-                "绝大多数向量经过矩阵 A 变换后都会偏离原方向，唯独特征向量留在原本的直线上，只发生纯粹伸缩。\n\n"
-                "用代数等式写出来就是：A v = λ v（其中 v ≠ 0）。\n"
-                "λ 称为特征值，决定缩放倍率与是否反向；v 称为特征向量，标出矩阵变换的「天然主轴」。"
-            ),
-            (
-                "线性代数体验章节 · 特征值与对角化（第 2 页）\n\n"
-                "2. 从 (A - λI)v = 0 到相似对角化\n"
-                "将 A v = λ v 移项整理为齐次方程 (A - λI) v = 0。要求存在非零解 v ≠ 0，"
-                "等价于矩阵 A - λI 把空间压扁降维、行列式为零，由此得到核心判据：特征方程 det(A - λI) = 0。\n\n"
-                "当 n 阶方阵 A 拥有 n 个线性无关的特征向量 v1, ..., vn 时，把它们按列拼成可逆矩阵 P，"
-                "就能实现相似对角化：\n"
-                "    A = P Λ P^(-1)\n"
-                "其中 Λ 是以特征值为对角元素的对角阵。本质是换到特征向量坐标系看问题，各轴完全解耦。"
-            ),
-            (
-                "线性代数体验章节 · 特征值与对角化（第 3 页）\n\n"
-                "3. 高次幂的降维打击与不可对角化边界\n"
-                "对角化最惊艳的威力在于计算高次幂：A^k = P Λ^k P^(-1)。"
-                "只需把对角线上的特征值各自求 k 次方，即可瞬算马尔可夫链稳态或线性微分方程组解。\n\n"
-                "边界反例：并非所有矩阵都能对角化。例如二维剪切矩阵 A = [[1, 1], [0, 1]]，"
-                "虽有二重特征值 λ = 1，但特征子空间只有一维，剪切矩阵无法凑齐 n 个线性无关的特征向量，"
-                "因此不能相似对角化（需要进一步引入若尔当标准型）。"
-            ),
-        ],
-        "pages_en": [
-            (
-                "Linear Algebra Open Experience · Eigenvalues & Diagonalization (Page 1)\n\n"
-                "1. Matrices as Geometric Transformations\n"
-                "View an n x n matrix A as a transformation that stretches, rotates, and shears space. "
-                "Most vectors rotate off their line under A, while eigenvectors stay on their span and only stretch or flip.\n\n"
-                "In symbols: A v = λ v with v != 0.\n"
-                "The scalar λ is the eigenvalue (stretch factor) and v is the eigenvector marking an invariant axis."
-            ),
-            (
-                "Linear Algebra Open Experience · Eigenvalues & Diagonalization (Page 2)\n\n"
-                "2. Characteristic Equation & Diagonalization\n"
-                "Rewriting A v = λ v as (A - λI) v = 0 demands a nontrivial nullspace, which holds if and only if "
-                "A - λI is singular—giving the characteristic equation det(A - λI) = 0.\n\n"
-                "When A admits n linearly independent eigenvectors placed as columns of invertible P, "
-                "A factors cleanly into:\n"
-                "    A = P Λ P^(-1)\n"
-                "Switching into the eigenbasis turns A into pure independent scaling along each axis."
-            ),
-            (
-                "Linear Algebra Open Experience · Eigenvalues & Diagonalization (Page 3)\n\n"
-                "3. Matrix Powers & Failure Boundary\n"
-                "Diagonalization reduces matrix powers to scalar arithmetic: A^k = P Λ^k P^(-1), "
-                "powering Markov chain convergence and systems of linear ODEs.\n\n"
-                "Counterexample: the 2x2 shear matrix A = [[1, 1], [0, 1]] has eigenvalue λ = 1 with algebraic multiplicity 2 "
-                "but geometric multiplicity 1; this shear matrix lacks a full basis of linearly independent eigenvectors "
-                "and therefore cannot be diagonalized."
-            ),
-        ],
+        "pages_zh": [],
+        "pages_en": [],
         "questions": [
             {
                 "question_id": "exp_linalg_eigen_q1",
@@ -488,137 +380,81 @@ OPEN_EXPERIENCE_CHAPTERS: dict[str, dict[str, Any]] = {
         "subject_tag_zh": "概率论",
         "subject_tag_en": "Probability",
         "license_spdx": "CC-BY-4.0",
-        "title_zh": "【体验章节】概率论 · 中心极限定理",
-        "title_en": "[Sample] Probability · Central Limit Theorem",
+        "asset_pdf": "prob_clt.pdf",
+        "title_zh": "【体验章节】概率论 · 中心极限定理（原版开源教材）",
+        "title_en": "[Sample] Probability · Central Limit Theorem (Open Textbook)",
         "collection_zh": "Lucern 体验章节 · 中心极限定理",
         "collection_en": "Lucern Experience · Central Limit Theorem",
-        "summary_zh": "为什么掷骰子、偏态收入的样本均值都会汇聚成正态钟形？10 秒搞懂 √n 收敛率与柯西厚尾失效边界。",
-        "summary_en": "Why sample means from skewed or discrete data converge to a bell curve, where √n comes from, and when CLT fails.",
-        "filename": "Lucern_Sample_Prob_CLT.pdf",
+        "summary_zh": "摘取开源教材 Statistics Minus The Math（Nathan Favero, CC-BY-4.0）第 6.2 节：样本均值方差 σ²/n、标准误差公式与非正态抽样模拟直方图。",
+        "summary_en": "Original CC-BY-4.0 excerpt from Favero's Statistics Minus The Math §6.2 (adapted from Lane): σ/√n standard error, CLT box, and simulation histograms.",
+        "filename": "Favero_Statistics_6_2_Central_Limit_Theorem.pdf",
         "page_count": 3,
         "starter_highlight_zh": (
-            "无论单个样本原本服从均匀分布还是严重偏态分布，大量独立样本的均值直方图都会神奇地收敛到正态钟形曲线。",
-            "体验提示：点击右侧预埋追问钩子，10 秒体验中心极限定理直觉与原文高亮。",
+            "As we learned in the prior section, the sampling distribution of the mean refers to the probability",
+            "体验提示：第 1–2 页用方差和律推导出 σ/√n，第 3 页附带均匀分布与强偏态抽样均值收敛对比图；点击右侧钩子一键细问。",
         ),
         "starter_highlight_en": (
-            "No matter how skewed or flat the individual draws are, the histogram of their sample means converges to a bell curve.",
-            "Experience tip: click a pre-seeded hook in the companion for instant intuition + amber anchors.",
+            "As we learned in the prior section, the sampling distribution of the mean refers to the probability",
+            "Experience tip: pp. 1–2 derive standard error σ/√n via the Variance Sum Law and p. 3 shows uniform & skewed CLT simulations.",
         ),
         "quick_hooks_zh": [
             {
                 "id": "clt-bell-shape",
-                "label": "原分布不是正态，均值为什么会变钟形？",
-                "prompt": "为什么原始分布明显不是正态（比如掷骰子或指数分布），样本均值的分布还是会逼近正态钟形？",
-                "locator": 1,
-                "highlight_quote": "大量独立样本的均值直方图都会神奇地收敛到正态钟形曲线",
+                "label": "原分布根本不是正态，均值为什么还是趋向钟形？",
+                "prompt": "结合第 2 页 6.2.3 中心极限定理表述与第 3 页 Figure 6.5/6.6 模拟直方图，解释为什么非正态总体抽取样本均值也会逼近正态分布？",
+                "locator": 2,
+                "highlight_quote": "What is remarkable is that regardless of the shape of the parent population, the",
             },
             {
                 "id": "clt-sqrt-n",
-                "label": r"分母里的 $\sqrt{n}$ 到底是怎么来的？",
-                "prompt": "中心极限定理标准化公式里，分母为什么是 σ/√n 而不是 σ/n？",
+                "label": r"分母里的 $\sqrt{n}$ 与脚注里的方差和律怎么推导？",
+                "prompt": "结合第 2 页标准误差公式和底部脚注 3（variance sum law），逐步解释为什么样本均值方差是 σ²/n、标准误差是 σ/√n？",
                 "locator": 2,
-                "highlight_quote": "标准误差按 σ / √n 收缩",
+                "highlight_quote": "That is, the variance of the sampling distribution of the mean is the population variance divided",
             },
             {
                 "id": "clt-failure",
-                "label": "什么时候中心极限定理会失效？",
-                "prompt": "中心极限定理在什么情况下会失效？厚尾柯西分布或强相关样本为什么不行？",
+                "label": "图 6.6 双峰怪异总体需要更大 n 吗？厚尾无穷方差会怎样？",
+                "prompt": "看第 3 页 Figure 6.6 的双峰强偏态总体，为什么偏态越大需要的 n 越大？如果是无限方差的柯西分布，中心极限定理为什么会彻底失效？",
                 "locator": 3,
-                "highlight_quote": "柯西分布具有无穷方差",
+                "highlight_quote": "A simulation of a sampling distribution. The parent population is very non-normal.",
             },
         ],
         "quick_hooks_en": [
             {
                 "id": "clt-bell-shape",
                 "label": "Why do sample means turn bell-shaped?",
-                "prompt": "Why does the distribution of sample means approach a bell curve even when the raw distribution is skewed or uniform?",
-                "locator": 1,
-                "highlight_quote": "the histogram of their sample means converges to a bell curve",
+                "prompt": "Using §6.2.3 on p. 2 and Figures 6.5–6.6 on p. 3, explain why sample means approach a normal curve even from non-normal parents.",
+                "locator": 2,
+                "highlight_quote": "What is remarkable is that regardless of the shape of the parent population, the",
             },
             {
                 "id": "clt-sqrt-n",
-                "label": r"Where does $\sqrt{n}$ in the denominator come from?",
-                "prompt": "Why does the standardized sample mean divide by σ/√n rather than σ/n?",
+                "label": r"How does the variance sum law give $\sigma/\sqrt{n}$?",
+                "prompt": "Walk through footnote 3 on p. 2 to show why averaging n draws scales variance by 1/n and standard error by σ/√n.",
                 "locator": 2,
-                "highlight_quote": "standard error shrinks at σ / √n",
+                "highlight_quote": "That is, the variance of the sampling distribution of the mean is the population variance divided",
             },
             {
                 "id": "clt-failure",
-                "label": "When does the Central Limit Theorem fail?",
-                "prompt": "When does the Central Limit Theorem break down, such as with heavy-tailed Cauchy data or strong correlation?",
+                "label": "Why does skewness need larger n, and when does CLT fail?",
+                "prompt": "Looking at Figure 6.6 on p. 3, why do skewed parents need larger n, and why does infinite-variance Cauchy break CLT?",
                 "locator": 3,
-                "highlight_quote": "Cauchy distribution has infinite variance",
+                "highlight_quote": "A simulation of a sampling distribution. The parent population is very non-normal.",
             },
         ],
         "outline_zh": [
-            {"title": "1. 钟形曲线的普遍涌现直觉", "locator": 1, "level": 1},
-            {"title": "2. 林德伯格-列维定理与 √n 收敛率", "locator": 2, "level": 1},
-            {"title": "3. 工程抽样与厚尾失效边界", "locator": 3, "level": 1},
+            {"title": "§6.2.1–6.2.2 样本均值的期望 μ 与方差公式", "locator": 1, "level": 1},
+            {"title": "§6.2.3 标准误差 σ/√n、脚注推导与中心极限定理", "locator": 2, "level": 1},
+            {"title": "Figure 6.5–6.6 均匀分布与强偏态抽样模拟图", "locator": 3, "level": 1},
         ],
         "outline_en": [
-            {"title": "1. Universal Emergence of the Bell Curve", "locator": 1, "level": 1},
-            {"title": "2. Lindeberg-Lévy CLT & √n Convergence", "locator": 2, "level": 1},
-            {"title": "3. Sampling Practice & Heavy-Tail Failure", "locator": 3, "level": 1},
+            {"title": "§6.2.1–6.2.2 Mean & Variance of the Sample Mean", "locator": 1, "level": 1},
+            {"title": "§6.2.3 Standard Error σ/√n & Central Limit Theorem", "locator": 2, "level": 1},
+            {"title": "Figures 6.5–6.6 Uniform & Non-Normal Simulations", "locator": 3, "level": 1},
         ],
-        "pages_zh": [
-            (
-                "概率论体验章节 · 中心极限定理（第 1 页）\n\n"
-                "1. 为什么自然界和统计里到处都是正态分布？\n"
-                "掷一枚均匀骰子，点数 1 到 6 概率完全平坦，毫无钟形痕迹。但若每次连掷 30 枚骰子并记录平均点数，"
-                "重复上千次后，你会看到一幅高度对称的钟形直方图。\n\n"
-                "无论单个样本原本服从均匀分布还是严重偏态分布，大量独立样本的均值直方图都会神奇地收敛到正态钟形曲线。\n\n"
-                "原因来自组合抵消：偏高与偏低的随机涨落有海量方式在均值附近相互抵消，而全部同向偏离的组合微乎其微。"
-            ),
-            (
-                "概率论体验章节 · 中心极限定理（第 2 页）\n\n"
-                "2. 严格定理与 σ / √n 的来历\n"
-                "设 X1, X2, ..., Xn 独立同分布（i.i.d.），期望为 μ，有限方差为 σ^2 > 0。"
-                "令样本均值 M_n = (X1 + ... + Xn) / n。独立相加使总方差为 n σ^2，除以 n 后均值方差为 σ^2 / n，"
-                "开方后标准误差按 σ / √n 收缩。\n\n"
-                "标准化随机变量：\n"
-                "    Z_n = (M_n - μ) / (σ / √n)  -->  N(0, 1)  (n -> ∞)\n"
-                "这意味着：想让抽样误差缩小一半，样本量 n 必须扩大到原来的 4 倍。"
-            ),
-            (
-                "概率论体验章节 · 中心极限定理（第 3 页）\n\n"
-                "3. 实用经验法则与两大失效边界\n"
-                "在工程与统计推断中，只要样本相互独立且总体不过度极端，n ≥ 30 时样本均值已十分接近正态，"
-                "这正是置信区间与 A/B 测试检验的理论基石。\n\n"
-                "失效边界一（无穷方差厚尾）：柯西分布具有无穷方差，单次极端离群值足以主导整批样本均值，"
-                "无论 n 多大都不会收敛到正态。\n"
-                "失效边界二（强相关性）：若样本彼此高度联动，随机误差无法相互抵消，收敛同样失效。"
-            ),
-        ],
-        "pages_en": [
-            (
-                "Probability Open Experience · Central Limit Theorem (Page 1)\n\n"
-                "1. Why the Bell Curve Appears Everywhere\n"
-                "A single fair die has a completely flat distribution across 1 through 6. Yet averaging 30 dice repeatedly "
-                "rapidly produces a crisp, symmetric bell-shaped histogram.\n\n"
-                "No matter how skewed or flat the individual draws are, the histogram of their sample means converges to a bell curve.\n\n"
-                "Intuitively, there are vastly more ways for independent high and low fluctuations to cancel near the center "
-                "than for all draws to push simultaneously into an extreme tail."
-            ),
-            (
-                "Probability Open Experience · Central Limit Theorem (Page 2)\n\n"
-                "2. Lindeberg-Lévy Theorem & the √n Scale\n"
-                "Let X1, ..., Xn be i.i.d. with mean μ and finite variance σ^2 > 0. "
-                "Because independent variances add to n σ^2, dividing the sum by n gives sample-mean variance σ^2 / n, "
-                "so the standard error shrinks at σ / √n.\n\n"
-                "The standardized mean M_n = (X1 + ... + Xn) / n converges in distribution to the standard normal:\n"
-                "    Z_n = (M_n - μ) / (σ / √n)  -->  N(0, 1)  (as n -> ∞)\n"
-                "Halving estimation uncertainty therefore requires quadrupling the sample size."
-            ),
-            (
-                "Probability Open Experience · Central Limit Theorem (Page 3)\n\n"
-                "3. Practical Rule of Thumb & Failure Boundaries\n"
-                "For moderately shaped distributions, n >= 30 already yields a reliable normal approximation for confidence "
-                "intervals and A/B hypothesis testing.\n\n"
-                "Failure boundary 1 (infinite variance): the Cauchy distribution has infinite variance, so a single extreme "
-                "outlier can hijack the average regardless of n.\n"
-                "Failure boundary 2 (strong dependence): strongly correlated samples fail to cancel fluctuations."
-            ),
-        ],
+        "pages_zh": [],
+        "pages_en": [],
         "questions": [
             {
                 "question_id": "exp_prob_clt_q1",
@@ -1770,92 +1606,31 @@ def get_experience_chapter_hooks(pack_id: str, language: str = "zh") -> list[dic
 
 
 def _render_experience_chapter_pdf(spec: dict[str, Any], *, zh: bool) -> tuple[bytes, Any, str]:
-    """Generate a crisp deterministic 3-page native vector PDF for an open experience chapter."""
-    from reportlab.lib.pagesizes import A4
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-    from reportlab.pdfgen import canvas
+    """Load an authentic open-source textbook PDF excerpt for an open experience chapter."""
+    from dataclasses import replace as _dc_replace
 
-    from deeptutor.reading.extract import Extraction, PreparedPdf
+    from pypdf import PdfWriter
 
-    pages = list(spec["pages_zh"] if zh else spec["pages_en"])
-    outline_rows = list(spec["outline_zh"] if zh else spec["outline_en"])
+    from deeptutor.reading.extract import PreparedPdf, extract_material
+
+    asset_name = str(spec.get("asset_pdf") or f"{spec['pack_id']}.pdf")
+    asset_path = Path(__file__).resolve().parent / "assets" / "experience_chapters" / asset_name
+    if not asset_path.is_file():
+        raise FileNotFoundError(f"Missing open-source experience chapter asset: {asset_path}")
+
+    lang = "zh" if zh else "en"
     title = str(spec["title_zh"] if zh else spec["title_en"])
-    subject_tag = str(spec["subject_tag_zh"] if zh else spec["subject_tag_en"])
+    outline_rows = list(spec["outline_zh"] if zh else spec["outline_en"])
 
-    font_name = "Helvetica"
-    if zh:
-        try:
-            pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
-            font_name = "STSong-Light"
-        except Exception:
-            font_name = "Helvetica"
-
+    # Stamp localized PDF metadata cleanly so zh and en editions resolve to
+    # independent ReadingStore material IDs while keeping pages byte-faithful.
+    writer = PdfWriter(clone_from=str(asset_path))
+    writer.add_metadata({"/Title": title, "/Subject": f"lucern:{lang}"})
     buf = io.BytesIO()
-    width, height = A4
-    c = canvas.Canvas(buf, pagesize=A4, invariant=1)
-    c.setTitle(title)
-    c.setAuthor("Lucern Open Experience")
-
-    margin_x = 58.0
-    max_chars = 34 if zh else 74
-
-    for page_idx, page_text in enumerate(pages, start=1):
-        # Warm editorial header bar
-        c.setFillColorRGB(0.45, 0.36, 0.28)
-        c.setFont(font_name, 9.5)
-        c.drawString(margin_x, height - 46, f"Lucern · {subject_tag}")
-        c.drawRightString(width - margin_x, height - 46, f"p.{page_idx} / {len(pages)}")
-        c.setStrokeColorRGB(0.84, 0.80, 0.74)
-        c.setLineWidth(0.6)
-        c.line(margin_x, height - 54, width - margin_x, height - 54)
-
-        y = height - 86
-        paragraphs = page_text.split("\n")
-        for p_idx, para in enumerate(paragraphs):
-            clean = para.rstrip()
-            if not clean:
-                y -= 10
-                continue
-            is_title_line = p_idx == 0
-            is_heading = (not is_title_line) and bool(clean[:2] in {"1.", "2.", "3."})
-            is_formula = para.startswith("    ")
-            if is_title_line:
-                c.setFillColorRGB(0.14, 0.13, 0.12)
-                c.setFont(font_name, 16)
-                line_height = 24
-                wrap_width = 26 if zh else 54
-            elif is_heading:
-                c.setFillColorRGB(0.18, 0.24, 0.33)
-                c.setFont(font_name, 13)
-                line_height = 21
-                wrap_width = 30 if zh else 64
-                y -= 4
-            elif is_formula:
-                c.setFillColorRGB(0.15, 0.22, 0.32)
-                c.setFont(font_name, 12)
-                line_height = 20
-                wrap_width = 36 if zh else 70
-            else:
-                c.setFillColorRGB(0.20, 0.19, 0.18)
-                c.setFont(font_name, 11.5)
-                line_height = 19
-                wrap_width = max_chars
-
-            wrapped = textwrap.wrap(clean.strip(), width=wrap_width, break_long_words=zh)
-            for wline in wrapped:
-                if y < 64:
-                    break
-                x_pos = margin_x + (16.0 if is_formula else 0.0)
-                c.drawString(x_pos, y, wline)
-                y -= line_height
-            y -= 4
-
-        c.showPage()
-
-    c.save()
+    writer.write(buf)
     pdf_bytes = buf.getvalue()
     sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+
     outline = tuple(
         OutlineEntry(
             title=str(row["title"]),
@@ -1865,22 +1640,15 @@ def _render_experience_chapter_pdf(spec: dict[str, Any], *, zh: bool) -> tuple[b
         )
         for row in outline_rows
     )
-    prepared = PreparedPdf(
-        sha256,
-        Extraction(
-            units=tuple(pages),
-            unit="page",
-            extractor="lucern-open-experience",
-            has_raw_view=True,
-            render_mode="pdf",
-            title=title,
-            outline=outline,
-            unit_refs=(),
-            scan_empty_pages=(),
-            garbled_text_pages=(),
-            formula_review_pages=(),
-        ),
+    extracted = extract_material(asset_path)
+    extraction = _dc_replace(
+        extracted,
+        title=title,
+        outline=outline,
+        has_raw_view=True,
+        render_mode="pdf",
     )
+    prepared = PreparedPdf(sha256, extraction)
     return pdf_bytes, prepared, sha256
 
 
@@ -1927,10 +1695,12 @@ def _install_open_experience_chapter(
                 pack_id, title, lang, material_id, workspace_id, count, quick_hooks=hooks
             )
 
-    if not present:
+    old_material_id = material_id
+    if not present or not current:
         pdf_bytes, prepared, _ = _render_experience_chapter_pdf(spec, zh=zh)
+        asset_name = str(spec.get("asset_pdf") or f"{pack_id}.pdf")
         with tempfile.TemporaryDirectory(prefix="lucern-exp-") as tmpdir:
-            pdf_path = Path(tmpdir) / f"{pack_id}-{lang}.pdf"
+            pdf_path = Path(tmpdir) / asset_name
             pdf_path.write_bytes(pdf_bytes)
             mat = reading_store.ingest(
                 pdf_path,
@@ -1948,8 +1718,6 @@ def _install_open_experience_chapter(
             status="ready",
         )
         material_id = mat.material_id
-
-    if not present or not current:
         _seed_starter_highlight(reading_store, material_id, spec, zh=zh)
 
     if workspace is None:
@@ -1958,6 +1726,8 @@ def _install_open_experience_chapter(
     else:
         try:
             catalog.add_material(workspace_id, material_id)
+            if old_material_id and old_material_id != material_id and hasattr(catalog, "remove_material"):
+                catalog.remove_material(workspace_id, old_material_id)
         except Exception as exc:  # noqa: BLE001
             logger.debug("open experience add_material fallback skipped: %s", exc)
 

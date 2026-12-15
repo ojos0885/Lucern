@@ -269,15 +269,6 @@ export function FastAskThread({
                     );
                   })}
                 </div>
-                {/* Cognitive Analogy Bridge lightweight feedback strip */}
-                {turn.analogyApplied && (
-                  <AnalogyFeedbackStrip
-                    compact
-                    onFeedback={(action) => onAnalogyFeedback?.(action, turn)}
-                    onSwapAnalogy={() => onSwapAnalogy?.(turn)}
-                    onSwitchPureMath={() => onSwitchPureMath?.(turn)}
-                  />
-                )}
               </div>
             )}
 
