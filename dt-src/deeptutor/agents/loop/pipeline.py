@@ -2461,6 +2461,32 @@ class AgenticLoopPipeline:
 
     # ---- KB seed ---------------------------------------------------------
 
+    def _is_only_sync_grounded_inherited_reading_kb(
+        self,
+        context: UnifiedContext,
+        kbs: list[str],
+        deferred_kbs: list[str],
+    ) -> bool:
+        """True when searched KB(s) only cover the open reading book already sync-grounded this turn."""
+        sync_mat = str(context.extension("reading").get("sync_grounded_material") or "").strip()
+        if not sync_mat or deferred_kbs:
+            return False
+        meta = context.metadata or {}
+        if meta.get("explicit_knowledge_bases"):
+            return False
+        inherited = meta.get("inherited_knowledge_base")
+        if not isinstance(inherited, dict):
+            return False
+        if (
+            inherited.get("source") != "reading_material"
+            or str(inherited.get("material_id") or "").strip() != sync_mat
+        ):
+            return False
+        inherited_name = str(inherited.get("name") or "").strip()
+        if not inherited_name:
+            return False
+        return kbs == [inherited_name] and self._selected_kbs(context) == [inherited_name]
+
     async def _retrieve_kb_seed_block(
         self,
         context: UnifiedContext,
@@ -2546,6 +2572,12 @@ class AgenticLoopPipeline:
             text, kb_sources = result
             sections.append(f"## {kb}\n{text}")
             sources.extend(kb_sources)
+        if (
+            not sources
+            and not brief_query
+            and self._is_only_sync_grounded_inherited_reading_kb(context, kbs, deferred_kbs)
+        ):
+            return ""
         if query != (context.user_message or "").strip():
             if sections:
                 lookup["term"] = query

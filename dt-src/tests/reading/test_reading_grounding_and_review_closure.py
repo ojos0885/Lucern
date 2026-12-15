@@ -1554,3 +1554,469 @@ async def test_p1a_feynman_turn1_to_skip_direct_turn2_anchors_origin_and_viewpor
     assert (t2_done.get("metadata") or {}).get("trust_posture_meta", {}).get("posture") == "grounded"
 
 
+@pytest.mark.asyncio
+async def test_p1a_inherited_kb_no_match_suppressed_when_sync_grounded_and_keeps_trust_grounded(
+    isolated_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When a newly uploaded book's inherited KB is mid-indexing and returns evidence_status='no_match'
+    (or scanned_redirect with 0 sources) while ReadingCapability.pre_loop() already synchronously
+    extracted verified pages for that same material_id (with skip_kb_seed=False):
+    - pipeline._retrieve_kb_seed_block MUST suppress the contradictory 0-source notice,
+    - the LLM prompt MUST contain the verified <page> XML and NOT 'no supporting passage',
+    - clickable sources and grounded trust_posture_meta MUST be emitted,
+    - explicit_knowledge_bases, brief_query, and non-empty KB hits MUST NOT be suppressed.
+    """
+    material_id = "abcd9876ef543210"
+    _ingest_textbook(
+        material_id,
+        filename="pumpkin_mid_index.pdf",
+        title="南瓜书",
+        total_pages=80,
+        overrides={
+            62: "第 62 页：拉格朗日对偶函数定义与支持向量机原问题约束。",
+            65: "第 65 页：强对偶下的 KKT 互补松弛条件 alpha_i * (y_i f(x_i) - 1) = 0。",
+        },
+    )
+
+    monkeypatch.setattr(
+        "deeptutor.services.config.runtime_settings.load_system_settings",
+        lambda: {"capability_routing_enabled": False},
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            binding="openai",
+            model="gpt-5.4",
+            provider_name="openai",
+            api_key="test-key",
+            base_url="https://api.example.com/v1",
+            api_version=None,
+            context_window=128000,
+        ),
+    )
+
+    # 1. End-to-end TurnRuntimeManager check with inherited KB returning evidence_status='no_match'.
+    registry_no_match = _MinimalRegistry(
+        rag_metadata={"content": "", "evidence_status": "no_match"},
+        rag_sources=[],
+    )
+    client = _ScriptedClient(
+        [
+            [
+                _llm_chunk(
+                    content="基于第 62 页 [p.62]，拉格朗日对偶将原问题约束引入目标函数。",
+                    finish_reason="stop",
+                )
+            ]
+        ]
+    )
+    pipeline = _make_pipeline(monkeypatch, registry_no_match, client, language="en")
+
+    class _PipelineOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            # Simulate executor/request_preparer having attached the book's inherited KB.
+            context.knowledge_bases = ["kb-pumpkin-mid"]
+            context.metadata["inherited_knowledge_base"] = {
+                "name": "kb-pumpkin-mid",
+                "source": "reading_material",
+                "material_id": material_id,
+            }
+            context.metadata["explicit_knowledge_bases"] = []
+            bus = StreamBus()
+            events, consumer = await _collect_bus(bus)
+            try:
+                result = await pipeline.run(context, bus)
+            finally:
+                await bus.close()
+                await consumer
+            for ev in events:
+                yield ev
+            yield StreamEvent(
+                type=StreamEventType.DONE,
+                source=context.active_capability,
+                metadata=result.get("metadata") if isinstance(result, dict) else {},
+            )
+
+    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", _PipelineOrchestrator)
+    runtime = TurnRuntimeManager(SQLiteSessionStore(isolated_env / "mid_index_nomatch.db"))
+    monkeypatch.setattr(runtime, "_maybe_generate_session_title", AsyncMock())
+
+    _session, turn = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": "Explain the intuition of Lagrange duality and KKT conditions here",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_material_id": material_id,
+            "reading_viewport": {"locator": 62},
+            "knowledge_bases": [],
+            "tools": [],
+            "language": "en",
+            "pedagogy_turn": {"feynman_action": "skip_direct"},
+        }
+    )
+    wire_events = [ev async for ev in runtime.subscribe_turn(turn["id"], after_seq=0)]
+    assert (await runtime.store.get_turn(turn["id"]))["status"] == "completed"
+
+    # skip_kb_seed stayed False (confidence-gated), so rag actually executed,
+    # yet its 0-source no_match notice was suppressed because ReadingCapability already sync-grounded p.62.
+    assert any(call["name"] == "rag" for call in registry_no_match.executed)
+    prompt_text = "\n".join(str(m.get("content") or "") for m in client.calls[0]["messages"])
+    assert '<page locator="62">' in prompt_text
+    assert "拉格朗日对偶函数定义" in prompt_text
+    assert "no supporting passage" not in prompt_text.lower()
+    assert "no citable passage" not in prompt_text.lower()
+    assert "[Knowledge Base Context]" not in prompt_text
+
+    emitted_sources = [
+        src
+        for ev in wire_events
+        if ev.get("type") == "sources"
+        for src in (ev.get("metadata") or {}).get("sources") or []
+        if isinstance(src, dict)
+    ]
+    assert any(src.get("physical_page") == 62 and src.get("doc_id") == material_id for src in emitted_sources)
+
+    done_ev = [ev for ev in wire_events if ev.get("type") == "done"][-1]
+    posture = (done_ev.get("metadata") or {}).get("trust_posture_meta") or {}
+    assert posture.get("posture") == "grounded"
+    assert posture.get("evidence_basis") == "sources"
+
+    # 2. Direct _retrieve_kb_seed_block checks: scanned_redirect (0 sources) suppressed on multi-page
+    #    _viewport_plus_mentions; explicit KB, brief_query, and non-empty KB hits preserved.
+    cap = ReadingCapability()
+    base_meta = {
+        MODE_KEY: True,
+        MATERIAL_ID_KEY: material_id,
+        VIEWPORT_KEY: {"locator": 62},
+        "inherited_knowledge_base": {
+            "name": "kb-pumpkin-mid",
+            "source": "reading_material",
+            "material_id": material_id,
+        },
+        "explicit_knowledge_bases": [],
+    }
+    ctx_scanned = UnifiedContext(
+        session_id="s-scan-redir",
+        user_message="结合当前页和 p.65 讲解强对偶与互补松弛条件",
+        knowledge_bases=["kb-pumpkin-mid"],
+        language="en",
+        metadata=dict(base_meta),
+    )
+    block = await cap.pre_loop(ctx_scanned, StreamBus())
+    assert block is not None and '<page locator="62">' in block.content and '<page locator="65">' in block.content
+    assert cap.skip_kb_seed(ctx_scanned) is False
+    assert ctx_scanned.extension("reading").get("sync_grounded_material") == material_id
+
+    pipe_scanned = _make_pipeline(
+        monkeypatch,
+        _MinimalRegistry(
+            rag_metadata={
+                "content": "",
+                "evidence_status": "scanned_redirect",
+                "scanned_redirect": {"toc_status": "absent"},
+            },
+            rag_sources=[],
+        ),
+        _ScriptedClient([]),
+        language="en",
+    )
+    assert await pipe_scanned._retrieve_kb_seed_block(ctx_scanned, StreamBus()) == ""
+
+    # Explicit KB mount MUST NOT suppress the KB no_match notice.
+    ctx_explicit = UnifiedContext(
+        session_id="s-explicit-kb",
+        user_message="Explain the intuition of Lagrange duality",
+        knowledge_bases=["kb-pumpkin-mid"],
+        language="en",
+        metadata={**base_meta, "explicit_knowledge_bases": ["kb-pumpkin-mid"]},
+    )
+    assert await cap.pre_loop(ctx_explicit, StreamBus()) is not None
+    pipe_explicit = _make_pipeline(
+        monkeypatch,
+        _MinimalRegistry(
+            rag_metadata={"content": "", "evidence_status": "no_match"},
+            rag_sources=[],
+        ),
+        _ScriptedClient([]),
+        language="en",
+    )
+    explicit_seed = await pipe_explicit._retrieve_kb_seed_block(ctx_explicit, StreamBus())
+    assert "[Knowledge Base Context]" in explicit_seed
+    assert (
+        "no citable passage" in explicit_seed.lower()
+        or "no supporting passage" in explicit_seed.lower()
+    )
+
+    # Non-empty RAG hits with real sources MUST still be preserved alongside sync-grounded pages.
+    ctx_hit = UnifiedContext(
+        session_id="s-real-hit",
+        user_message="Explain the intuition of Lagrange duality",
+        knowledge_bases=["kb-pumpkin-mid"],
+        language="en",
+        metadata=dict(base_meta),
+    )
+    assert await cap.pre_loop(ctx_hit, StreamBus()) is not None
+    pipe_hit = _make_pipeline(
+        monkeypatch,
+        _MinimalRegistry(
+            rag_metadata={"content": "Verified KB passage on p.65.", "evidence_status": "matched"},
+            rag_sources=[{"kb_name": "kb-pumpkin-mid", "physical_page": 65, "content": "Verified KB passage."}],
+        ),
+        _ScriptedClient([]),
+        language="en",
+    )
+    hit_seed = await pipe_hit._retrieve_kb_seed_block(ctx_hit, StreamBus())
+    assert "Verified KB passage on p.65." in hit_seed
+
+    # Section-scope sync extraction also suppresses redundant 0-source inherited KB no_match.
+    ctx_section = UnifiedContext(
+        session_id="s-section-sync",
+        user_message="Explain KKT complementarity in this section",
+        knowledge_bases=["kb-pumpkin-mid"],
+        language="en",
+        metadata={
+            **base_meta,
+            "search_scope": {"scope": "section", "page_from": 60, "page_to": 66},
+        },
+    )
+    sec_block = await cap.pre_loop(ctx_section, StreamBus())
+    assert sec_block is not None and '<page locator="62">' in sec_block.content
+    assert ctx_section.extension("reading").get("sync_grounded_material") == material_id
+    pipe_sec = _make_pipeline(
+        monkeypatch,
+        _MinimalRegistry(
+            rag_metadata={"content": "", "evidence_status": "no_match"},
+            rag_sources=[],
+        ),
+        _ScriptedClient([]),
+        language="en",
+    )
+    assert await pipe_sec._retrieve_kb_seed_block(ctx_section, StreamBus()) == ""
+
+    # brief_query ("... If not, say so briefly.") MUST NOT suppress the KB no_match notice.
+    ctx_brief = UnifiedContext(
+        session_id="s-brief-kb",
+        user_message="Does this book discuss Banach spaces? If not, say so briefly.",
+        knowledge_bases=["kb-pumpkin-mid"],
+        language="en",
+        metadata=dict(base_meta),
+    )
+    assert await cap.pre_loop(ctx_brief, StreamBus()) is not None
+    pipe_brief = _make_pipeline(
+        monkeypatch,
+        _MinimalRegistry(
+            rag_metadata={"content": "", "evidence_status": "no_match"},
+            rag_sources=[],
+        ),
+        _ScriptedClient([]),
+        language="en",
+    )
+    brief_seed = await pipe_brief._retrieve_kb_seed_block(ctx_brief, StreamBus())
+    assert "[Knowledge Base Context]" in brief_seed
+    assert (
+        "no citable passage" in brief_seed.lower()
+        or "no supporting passage" in brief_seed.lower()
+    )
+
+
+@pytest.mark.asyncio
+async def test_p1a_chinese_chapter_numerals_and_viewport_page_fallback(
+    isolated_env: Path,
+) -> None:
+    """Chinese chapter numerals (一-二十 / 两) match both Chinese and Arabic outline headings without
+    cross-matching (e.g. 第五章 vs 第十五章 or 5.2), and reading_viewport={'page': 61} works identically
+    to {'locator': 61} in pre_loop_seed and pre_loop.
+    """
+    from deeptutor.capabilities.reading.capability import (
+        _extract_mentioned_section_pages,
+        _parse_chapter_num,
+    )
+
+    material_id = "13572468acefdb09"
+    manifest = _ingest_textbook(
+        material_id,
+        filename="linalg_zh_chapters.pdf",
+        title="线性代数复习讲义",
+        total_pages=90,
+        overrides={
+            10: "第二章 矩阵及其运算与初等变换。",
+            50: "第五章 特征值与相似：寻找合适的基。",
+            51: "特征多项式与特征向量线性无关性。",
+            60: "第 6 章 二次型与惯性定理。",
+            61: "PDF 物理第 61 页：合同变换与正定二次型判别法。",
+            70: "第十五章 复空间与酉矩阵拓展。",
+            80: "第二十章 考研线代综合专题。",
+        },
+        outline=[
+            OutlineEntry(locator=10, title="第二章 矩阵及其运算", level=1),
+            OutlineEntry(locator=50, title="第五章 特征值与相似：寻找合适的基", level=1),
+            OutlineEntry(locator=54, title="5.2 相似对角化", level=2),
+            OutlineEntry(locator=60, title="第 6 章 二次型与正定性", level=1),
+            OutlineEntry(locator=70, title="第十五章 复空间与酉矩阵拓展", level=1),
+            OutlineEntry(locator=80, title="第二十章 考研线代综合专题", level=1),
+        ],
+    )
+    store = ReadingStore()
+
+    assert _parse_chapter_num("五") == 5
+    assert _parse_chapter_num("两") == 2
+    assert _parse_chapter_num("十") == 10
+    assert _parse_chapter_num("十五") == 15
+    assert _parse_chapter_num("二十") == 20
+    assert _parse_chapter_num("十十") is None
+    assert _parse_chapter_num("两十") is None
+    assert _parse_chapter_num("0") is None
+
+    # Both 第五章 and 第 5 章 resolve 第五章 (p.50) and NEVER match 第十五章 (p.70) or 5.2 (p.54).
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第五章的特征值直观意义") == [50]
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第 5 章的核心思路") == [50]
+    assert _extract_mentioned_section_pages(store, manifest, "Explain Chapter 5 eigenvalues") == [50]
+    # Chinese query matches Arabic outline heading and vice versa.
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第六章的二次型") == [60]
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第十五章") == [70]
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第 15 章") == [70]
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第二十章") == [80]
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第两章和第 2 章") == [10]
+    # Invalid chapter numeral does not crash or match.
+    assert _extract_mentioned_section_pages(store, manifest, "请讲解第十十章") == []
+
+    # reading_viewport={"page": 61} fallback works in both pre_loop_seed and pre_loop.
+    cap = ReadingCapability()
+    ctx_page_only = UnifiedContext(
+        session_id="s-vp-page",
+        user_message="请结合当前页和第五章说明正定与特征值的关系",
+        language="zh",
+        metadata={
+            MODE_KEY: True,
+            MATERIAL_ID_KEY: material_id,
+            VIEWPORT_KEY: {"page": 61},
+        },
+    )
+    seed_line = cap.pre_loop_seed(ctx_page_only)
+    assert "The reader is currently showing locator 61." in seed_line
+
+    bus = StreamBus()
+    events, consumer = await _collect_bus(bus)
+    try:
+        block = await cap.pre_loop(ctx_page_only, bus)
+    finally:
+        await bus.close()
+        await consumer
+
+    assert block is not None
+    assert '<page locator="61">' in block.content
+    assert '<page locator="50">' in block.content
+    assert "正定二次型判别法" in block.content
+    assert "寻找合适的基" in block.content
+    emitted_pages = {
+        src.get("physical_page")
+        for ev in events
+        if ev.type == StreamEventType.SOURCES
+        for src in (ev.metadata or {}).get("sources") or []
+        if isinstance(src, dict)
+    }
+    assert {50, 61}.issubset(emitted_pages)
+
+    # Explicit locator still takes precedence over page; bool page is ignored safely.
+    ctx_precedence = UnifiedContext(
+        session_id="s-vp-prec",
+        user_message="解释当前页",
+        language="zh",
+        metadata={
+            MODE_KEY: True,
+            MATERIAL_ID_KEY: material_id,
+            VIEWPORT_KEY: {"locator": 61, "page": 49},
+        },
+    )
+    assert "locator 61." in cap.pre_loop_seed(ctx_precedence)
+
+    ctx_bool = UnifiedContext(
+        session_id="s-vp-bool",
+        user_message="解释当前页",
+        language="zh",
+        metadata={
+            MODE_KEY: True,
+            MATERIAL_ID_KEY: material_id,
+            VIEWPORT_KEY: {"page": True},
+        },
+    )
+    assert cap.pre_loop_seed(ctx_bool) == ""
+
+
+def test_p1b_normalize_emitted_sources_revision_backfill_and_timed_media_guard() -> None:
+    """_normalize_emitted_sources backfills `revision` from `material_revision` (including 0)
+    without clobbering an explicit `revision`, and never injects PDF `physical_page`/`doc_id`
+    citation fields onto `video`/`audio` timed-media sources.
+    """
+    from deeptutor.agents.loop.agent_loop import _normalize_emitted_sources
+
+    out = _normalize_emitted_sources(
+        [
+            {
+                "type": "reading",
+                "material_id": "mat-pdf-1",
+                "material_revision": 4,
+                "title": "pumpkin_book.pdf",
+                "page": 62,
+            },
+            {
+                "type": "reading",
+                "material_id": "mat-pdf-0",
+                "material_revision": 0,
+                "title": "draft.pdf",
+                "page": 1,
+            },
+            {
+                "type": "reading",
+                "material_id": "mat-pdf-keep",
+                "material_revision": 2,
+                "revision": 9,
+                "title": "keep.pdf",
+                "page": 5,
+            },
+            {
+                "type": "reading",
+                "material_id": "mat-video-1",
+                "material_revision": 3,
+                "render_mode": "video",
+                "title": "lecture.vtt",
+                "page": 1,
+            },
+            {
+                "type": "reading",
+                "material_id": "mat-audio-1",
+                "material_revision": 2,
+                "render_mode": "audio",
+                "title": "podcast.vtt",
+                "page": 2,
+            },
+        ]
+    )
+
+    assert len(out) == 5
+    # Standard ReadMaterialTool PDF source gets revision + PDF citation identity.
+    assert out[0]["revision"] == 4
+    assert out[0]["material_revision"] == 4
+    assert out[0]["doc_id"] == "mat-pdf-1"
+    assert out[0]["physical_page"] == 62
+    assert out[0]["locator"] == 62
+
+    # Falsy 0 revision is still propagated.
+    assert out[1]["revision"] == 0
+
+    # Explicit revision is preserved.
+    assert out[2]["revision"] == 9
+
+    # Video and audio sources propagate revision but MUST NOT receive PDF doc_id/physical_page fields.
+    for media_src, expected_rev in ((out[3], 3), (out[4], 2)):
+        assert media_src["revision"] == expected_rev
+        assert "doc_id" not in media_src
+        assert "source_document_id" not in media_src
+        assert "source_digest" not in media_src
+        assert "physical_page" not in media_src
+        assert "locator" not in media_src
+
+
+

@@ -2171,10 +2171,22 @@ async def _single_chunk_stream(response: Any) -> Any:
 
 
 def _normalize_emitted_sources(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Backfill citation identity/physical-page fields on reading tool sources."""
+    """Backfill citation identity/revision/physical-page fields on reading tool sources."""
     normalized: list[dict[str, Any]] = []
     for raw in sources:
         if not isinstance(raw, dict):
+            continue
+        render_mode = str(raw.get("render_mode") or "").strip().lower()
+        if render_mode in {"video", "audio"}:
+            if (
+                ("revision" not in raw or raw.get("revision") is None)
+                and raw.get("material_revision") is not None
+            ):
+                item = dict(raw)
+                item["revision"] = item["material_revision"]
+                normalized.append(item)
+            else:
+                normalized.append(raw)
             continue
         mat_id = str(raw.get("material_id") or "").strip()
         if mat_id and (
@@ -2187,12 +2199,24 @@ def _normalize_emitted_sources(sources: list[dict[str, Any]]) -> list[dict[str, 
             item.setdefault("source_digest", mat_id)
             if not item.get("document_key") and item.get("title"):
                 item["document_key"] = item["title"]
+            if (
+                ("revision" not in item or item.get("revision") is None)
+                and item.get("material_revision") is not None
+            ):
+                item["revision"] = item["material_revision"]
             page = extract_physical_page_from_source(item)
             if page is not None:
                 if "physical_page" not in item:
                     item["physical_page"] = page
                 item.setdefault("locator", page)
                 item.setdefault("page", page)
+            normalized.append(item)
+        elif (
+            ("revision" not in raw or raw.get("revision") is None)
+            and raw.get("material_revision") is not None
+        ):
+            item = dict(raw)
+            item["revision"] = item["material_revision"]
             normalized.append(item)
         else:
             normalized.append(raw)

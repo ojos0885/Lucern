@@ -89,10 +89,23 @@ _MENTIONED_ZH_PAGE_RE = re.compile(
 _MENTIONED_SECTION_NUM_RE = re.compile(
     r"(?:§\s*(\d+(?:\.\d+)*)|"
     r"(?<![A-Za-z0-9_.])(\d+\.\d+(?:\.\d+)?)(?![A-Za-z0-9_.])|"
-    r"第\s*(\d+)\s*章|"
+    r"第\s*(\d+|[一二两三四五六七八九十]{1,3})\s*章|"
     r"\b(?:chapter|ch\.?)\s*(\d+)\b)",
     re.IGNORECASE,
 )
+_ZH_UNIT_DIGITS: dict[str, int] = {
+    "一": 1,
+    "二": 2,
+    "三": 3,
+    "四": 4,
+    "五": 5,
+    "六": 6,
+    "七": 7,
+    "八": 8,
+    "九": 9,
+}
+_ZH_SINGLE_DIGITS: dict[str, int] = {**_ZH_UNIT_DIGITS, "两": 2}
+_INT_TO_ZH_DIGIT: dict[int, str] = {value: key for key, value in _ZH_UNIT_DIGITS.items()}
 
 _CROSS_PAGE_TAIL_RE = re.compile(
     r"(?:如下|证明|由式|代入|Proof:|where)\s*[:：]?$",
@@ -438,7 +451,7 @@ class ReadingCapability:
         if not learning_material_allowed(material_id):
             return ""
         viewport = resolve_viewport(context)
-        locator = _as_int(viewport.get("locator"))
+        locator = _viewport_locator(viewport)
         selection = str(viewport.get("selection") or "").strip()
         parts: list[str] = []
         if locator:
@@ -496,6 +509,7 @@ class ReadingCapability:
         del usage
         reading = context.extension("reading")
         reading.pop("prefetched_pdf", None)
+        reading.pop("sync_grounded_material", None)
         reading.pop("brief_page_answer", None)
         reading.pop("short_lookup", None)
         material_id = resolve_material_id(context)
@@ -535,7 +549,7 @@ class ReadingCapability:
             return None
 
         try:
-            locator = _as_int(resolve_viewport(context).get("locator"))
+            locator = _viewport_locator(resolve_viewport(context))
             inherited_kb_name = (
                 str((meta.get("inherited_knowledge_base") or {}).get("name") or "").strip()
                 if isinstance(meta.get("inherited_knowledge_base"), dict)
@@ -577,6 +591,8 @@ class ReadingCapability:
                             finish = _load_prompts(context.language or "en").get("page_lookup_finish")
                             if finish:
                                 content += "\n\n" + finish.strip()
+                    if metadata.get("locators") and page_snippets:
+                        reading["sync_grounded_material"] = material_id
                     _record_evidence_ledger(
                         context,
                         material_id=material_id,
@@ -655,6 +671,13 @@ class ReadingCapability:
                 )
                 if not scoped_xml:
                     return None
+                if (
+                    scoped_locators
+                    and scoped_snippets
+                    and revision is not None
+                    and str(manifest_info.get("render_mode") or "") not in {"video", "audio"}
+                ):
+                    reading["sync_grounded_material"] = material_id
                 return PromptBlock(
                     name="immersive_reading_locate",
                     content=(
@@ -689,6 +712,14 @@ class ReadingCapability:
             reading["prefetched_pdf"] = material_id
         elif high_confidence and injected_locators:
             reading["prefetched_pdf"] = material_id
+        if (
+            (short_body or one_hop_pages_xml)
+            and injected_locators
+            and page_snippets
+            and revision is not None
+            and str(manifest_info.get("render_mode") or "") not in {"video", "audio"}
+        ):
+            reading["sync_grounded_material"] = material_id
         if injected_locators and revision is not None:
             await stream.tool_result(
                 "read_material",
@@ -1162,11 +1193,18 @@ class ReadingCapability:
 
 
 def _as_int(value: Any) -> int:
+    if isinstance(value, bool):
+        return 0
     try:
         parsed = int(value)
     except (TypeError, ValueError):
         return 0
     return parsed if parsed > 0 else 0
+
+
+def _viewport_locator(viewport: dict[str, Any]) -> int:
+    """Resolve the active 1-based viewport locator, accepting legacy ``page`` payloads."""
+    return _as_int(viewport.get("locator")) or _as_int(viewport.get("page"))
 
 
 def _as_float(value: Any) -> float:
@@ -1322,6 +1360,56 @@ def _extract_mentioned_pages(
     return pages
 
 
+def _parse_chapter_num(raw: str) -> int | None:
+    """Parse an Arabic or Chinese (1-99, including 两=2) chapter numeral."""
+    token = (raw or "").strip()
+    if not token:
+        return None
+    if token.isdigit():
+        val = int(token)
+        return val if val >= 1 else None
+    if token in _ZH_SINGLE_DIGITS:
+        return _ZH_SINGLE_DIGITS[token]
+    if token == "十":
+        return 10
+    if len(token) == 2 and token[0] == "十" and token[1] in _ZH_UNIT_DIGITS:
+        return 10 + _ZH_UNIT_DIGITS[token[1]]
+    if (
+        len(token) == 2
+        and token[1] == "十"
+        and token[0] in _ZH_UNIT_DIGITS
+        and token[0] != "一"
+    ):
+        return _ZH_UNIT_DIGITS[token[0]] * 10
+    if (
+        len(token) == 3
+        and token[1] == "十"
+        and token[0] in _ZH_UNIT_DIGITS
+        and token[0] != "一"
+        and token[2] in _ZH_UNIT_DIGITS
+    ):
+        return _ZH_UNIT_DIGITS[token[0]] * 10 + _ZH_UNIT_DIGITS[token[2]]
+    return None
+
+
+def _chapter_chinese_variants(num: int) -> tuple[str, ...]:
+    """Return standard Chinese numeral spellings for chapter numbers 1-99."""
+    if not 1 <= num <= 99:
+        return ()
+    if num == 2:
+        return ("二", "两")
+    if num < 10:
+        return (_INT_TO_ZH_DIGIT[num],)
+    if num == 10:
+        return ("十",)
+    tens, ones = divmod(num, 10)
+    if tens == 1:
+        return (f"十{_INT_TO_ZH_DIGIT[ones]}",)
+    if ones == 0:
+        return (f"{_INT_TO_ZH_DIGIT[tens]}十",)
+    return (f"{_INT_TO_ZH_DIGIT[tens]}十{_INT_TO_ZH_DIGIT[ones]}",)
+
+
 def _extract_mentioned_section_pages(
     store: Any,
     manifest: Any,
@@ -1333,17 +1421,19 @@ def _extract_mentioned_section_pages(
     expand_span: bool = False,
     max_section_span: int = 4,
 ) -> list[int]:
-    """Resolve explicitly named chapter/section numbers (e.g. ``6.2``, ``§6.2``, ``第6章``) via outline."""
+    """Resolve explicitly named chapter/section numbers (e.g. ``6.2``, ``§6.2``, ``第6章``, ``第五章``) via outline."""
     if not question or limit <= 0:
         return []
     tokens: list[tuple[str, str]] = []
     for match in _MENTIONED_SECTION_NUM_RE.finditer(question):
         sec_num = match.group(1) or match.group(2)
-        chap_num = match.group(3) or match.group(4)
+        chap_raw = match.group(3) or match.group(4)
         if sec_num:
             tokens.append(("section", sec_num))
-        elif chap_num:
-            tokens.append(("chapter", chap_num))
+        elif chap_raw:
+            chap_int = _parse_chapter_num(chap_raw)
+            if chap_int is not None:
+                tokens.append(("chapter", str(chap_int)))
     if not tokens:
         return []
     try:
@@ -1370,8 +1460,12 @@ def _extract_mentioned_section_pages(
                 re.IGNORECASE,
             )
         else:
+            zh_forms = _chapter_chinese_variants(int(num))
+            chap_alts = "|".join([escaped_num, *(re.escape(form) for form in zh_forms)])
             pat = re.compile(
-                rf"(?:第\s*{escaped_num}\s*章|\bchapter\s+{escaped_num}\b|^\s*{escaped_num}(?:\s|$))",
+                rf"(?:第\s*(?:{chap_alts})\s*章"
+                rf"|\b(?:chapter\s+|ch\.\s*|ch\s+){escaped_num}\b"
+                rf"|^\s*(?:{chap_alts})(?:[\s、.]|$)(?!\d))",
                 re.IGNORECASE,
             )
         indexed_matches = [
