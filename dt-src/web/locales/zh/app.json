@@ -7909,6 +7909,7 @@
   "knowledgeSheet.atlasOverviewBadge": "Page 0 总纲鸟瞰",
   "knowledgeSheet.axiomRailAria": "体系对称轴标注",
   "knowledgeSheet.axisFallback": "缺少完整双向关系，按分类树展示",
+  "knowledgeSheet.branchEmptyIdle": "该知识分支暂未生成内容，可点击上方按钮重新生成或补全。",
   "knowledgeSheet.branchPending": "正在梳理该知识分支…",
   "knowledgeSheet.brokenRoute": "{{count}} 条路径缺少起点或终点，请核对原文。",
   "knowledgeSheet.budgetSplitAdvisory": "当前页面密度已达 {{ratio}}%，建议将该分支拆分为独立专题子页以保证 A4 排版清晰。",

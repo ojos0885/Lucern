@@ -563,17 +563,25 @@ async def stream_knowledge_sheet_endpoint(
                 if raw_loaded is not None:
                     legacy_resume_deck = raw_loaded[0]
 
-    async def _fallback_latest_partial() -> None:
+    async def _fallback_latest_partial(*, require_scope_match: bool = False) -> None:
         nonlocal rebuild_target_id
         try:
             prior_decks = await asyncio.to_thread(
                 list_material_decks, store, mid, workspace_id=workspace_id, limit=20
             )
-            for pm in prior_decks:
-                if pm.get("status") == "partial" and pm.get("deck_id"):
-                    rebuild_target_id = str(pm["deck_id"])
-                    await _load_resume_artifacts(rebuild_target_id, pm)
-                    break
+            partials = [
+                pm for pm in prior_decks
+                if pm.get("status") == "partial" and pm.get("deck_id")
+            ]
+            chosen = next(
+                (pm for pm in partials if str(pm.get("scope_hash") or "") == scope_hash),
+                None,
+            )
+            if chosen is None and not require_scope_match and partials:
+                chosen = partials[0]
+            if chosen is not None:
+                rebuild_target_id = str(chosen["deck_id"])
+                await _load_resume_artifacts(rebuild_target_id, chosen)
         except Exception:
             rebuild_target_id = None
 
@@ -592,14 +600,14 @@ async def stream_knowledge_sheet_endpoint(
                     await _load_resume_artifacts(rebuild_did, existing_meta)
             elif payload.resume_partial:
                 # Defensive fallback: if client sent an unsaved/stale deck_id (e.g. from a failed
-                # stream), fall back to the latest saved partial deck or a clean fresh generation
-                # instead of throwing HTTP 404 in the user's normal retry flow.
+                # stream), fall back to a matching-scope saved partial deck or a clean fresh
+                # generation instead of throwing HTTP 404 or hijacking another chapter's draft.
                 logger.warning(
                     "resume_partial requested missing deck %s for material %s; falling back cleanly",
                     rebuild_did,
                     mid,
                 )
-                await _fallback_latest_partial()
+                await _fallback_latest_partial(require_scope_match=True)
             elif payload.force_rebuild:
                 logger.warning(
                     "force_rebuild requested missing deck %s for material %s; starting fresh rebuild",
@@ -612,7 +620,7 @@ async def stream_knowledge_sheet_endpoint(
         except Exception as exc:
             raise _map_error(exc) from exc
     elif payload.resume_partial:
-        await _fallback_latest_partial()
+        await _fallback_latest_partial(require_scope_match=explicit_scope)
     elif payload.force_rebuild:
         try:
             prior_decks = await asyncio.to_thread(

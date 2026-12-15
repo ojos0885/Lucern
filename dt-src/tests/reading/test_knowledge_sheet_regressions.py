@@ -393,3 +393,167 @@ def test_gate4_rebalancer_handles_dense_non_brace_and_nested_pillar_without_cras
     kept_chain_ids = {n["id"] for p in final_chain for n in p["nodes"]}
     for i in range(6):
         assert f"ks_ch_c{i}" in kept_chain_ids
+
+
+def test_fallback_sanitizer_preserves_equations_and_splits_unspaced_chinese_sentences(tmp_path) -> None:
+    """Sanitizer must never corrupt 16 = 21 -> 1 ≠ 21 or n−1 / t^{n-1} -> n⁻¹, and must split unspaced '。' cleanly."""
+    from deeptutor.reading import ReadingCatalogStore, ReadingStore, SourceKind
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _build_deduplicated_fallback_nodes,
+        _sanitize_pdf_excerpt_for_display,
+        run_stage0_precheck,
+    )
+
+    sample = (
+        "因此 tr(A2) = 12 + 22 + 42 = 1 + 4 + 16 = 21。"
+        "要得到 tn−1 项，必须有 n − 1 个对角位置选择 t。"
+        "令 p(t) = (t − 1)(t − 2)。"
+        "若 A 可逆，λ⁄= 0，左乘 A−1 与 P −1AP 得 λ−1x。"
+        "在复数域有 X i λi = tr A, Y i λi = det A。"
+    )
+    cleaned = _sanitize_pdf_excerpt_for_display(sample)
+    # Must NEVER corrupt genuine arithmetic or subtraction into ≠ or ⁻¹
+    assert "1 + 4 + 16 = 21" in cleaned
+    assert "1 ≠ 21" not in cleaned
+    assert "tn−1" in cleaned
+    assert "n − 1 个" in cleaned
+    assert "(t − 1)(t − 2)" in cleaned
+    assert "n⁻¹" not in cleaned and "t⁻¹" not in cleaned
+    # Must repair genuine CM/LM math glyphs
+    assert "λ ≠ 0" in cleaned
+    assert "A⁻¹" in cleaned
+    assert "P⁻¹AP" in cleaned
+    assert "λ⁻¹x" in cleaned
+    assert "∑_i λi = tr A" in cleaned
+    assert "∏_i λi = det A" in cleaned
+
+    # Sub-concept titles like t^{n-1} must not be mangled, and unspaced Chinese sentences split cleanly
+    root = tmp_path / "reading_san"
+    mid = "rm_fa0000000001"
+    ReadingCatalogStore(root).upsert_material(
+        content_id="fa00000000000001",
+        material_id=mid,
+        filename="san.txt",
+        title="线性代数",
+        source_kind=SourceKind.FILE,
+        status="ready",
+    )
+    store = ReadingStore(root)
+    store.ingest_units(mid, filename="san.txt", units=[sample], unit="page", title="线性代数")
+    s0 = run_stage0_precheck(store, mid)
+    fb = _build_deduplicated_fallback_nodes(
+        s0,
+        b_title="谱与特征多项式",
+        b_span=[1, 1],
+        sub_concepts=["t^{n-1}项系数由对角元给出", "迹与平方迹计算", "多项式因式分解", "可逆矩阵非零特征值", "谱恒等式"],
+        default_loc=1,
+    )
+    assert fb[0]["title"] == "t^{n-1}项系数由对角元给出"
+    feats = [n["slots"]["features"][0] for n in fb]
+    assert len(set(feats)) == len(feats)
+    assert all("1 ≠ 21" not in f and "n⁻¹" not in f and "t⁻¹" not in f for f in feats)
+
+
+@pytest.mark.asyncio
+async def test_architect_uses_streaming_transport_when_factory_unpatched(tmp_path, monkeypatch) -> None:
+    """Real reasoning runs must stream Stage 1 Architect over SSE to avoid ~53s non-streaming proxy HTTP 502s."""
+    import deeptutor.services.llm as llm_pkg
+    from deeptutor.services.llm import factory as llm_factory
+    from deeptutor.reading import ReadingCatalogStore, ReadingStore, SourceKind
+    from deeptutor.reading.knowledge_sheet_extractor import run_stage0_precheck, run_stage1_architect
+
+    root = tmp_path / "reading_arch_stream"
+    mid = "rm_ab0000000001"
+    ReadingCatalogStore(root).upsert_material(
+        content_id="ab00000000000001",
+        material_id=mid,
+        filename="arch.txt",
+        title="线代",
+        source_kind=SourceKind.FILE,
+        status="ready",
+    )
+    store = ReadingStore(root)
+    store.ingest_units(mid, filename="arch.txt", units=["特征值与特征向量定义。", "实对称矩阵正交对角化。"], unit="page", title="线代")
+    s0 = run_stage0_precheck(store, mid)
+
+    called = {"stream": 0, "complete": 0}
+
+    async def fake_stream(prompt: str, **kwargs):
+        called["stream"] += 1
+        yield "<think>reasoning over 2 pages...</think>"
+        yield '{"atlasSplit": false, "pages": [{"pageId": "pg_1", "title": "特征值", "primaryArchetype": "brace_taxonomy", "pageSpan": [1, 2], "branches": [{"branchId": "b_1", "title": "核心定义", "pageSpan": [1, 2], "subConcepts": ["特征值"]}]}]}'
+
+    async def fail_complete(prompt: str, **kwargs):
+        called["complete"] += 1
+        raise AssertionError("Architect should use streaming when factory functions are unpatched")
+
+    # Simulate real unpatched identity (llm_pkg.complete is llm_factory.complete and llm_pkg.stream is llm_factory.stream)
+    monkeypatch.setattr(llm_factory, "complete", fail_complete)
+    monkeypatch.setattr(llm_pkg, "complete", fail_complete)
+    monkeypatch.setattr(llm_factory, "stream", fake_stream)
+    monkeypatch.setattr(llm_pkg, "stream", fake_stream)
+
+    plan, _tokens = await run_stage1_architect(s0)
+    assert called["stream"] == 1
+    assert called["complete"] == 0
+    assert len(plan["pages"]) == 1
+    assert plan["pages"][0]["title"] == "特征值"
+
+
+@pytest.mark.asyncio
+async def test_branch_recovers_from_reasoning_token_ceiling_exhaustion(tmp_path) -> None:
+    """When DeepSeek spends all output tokens inside <think> (finish_reason='length', 0 JSON), branch retries once cleanly."""
+    import asyncio
+    from deeptutor.reading import ReadingCatalogStore, ReadingStore, SourceKind
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        GenerationBudget,
+        curate_single_branch,
+        run_stage0_precheck,
+    )
+
+    root = tmp_path / "reading_len"
+    mid = "rm_cd0000000001"
+    ReadingCatalogStore(root).upsert_material(
+        content_id="cd00000000000001",
+        material_id=mid,
+        filename="len.txt",
+        title="线代",
+        source_kind=SourceKind.FILE,
+        status="ready",
+    )
+    store = ReadingStore(root)
+    store.ingest_units(mid, filename="len.txt", units=["实对称矩阵可正交对角化且特征值全实。"], unit="page", title="线代")
+    s0 = run_stage0_precheck(store, mid)
+
+    calls: list[dict] = []
+
+    async def length_then_ok(prompt: str, **kwargs):
+        calls.append({"prompt_len": len(prompt), "max_tokens": kwargs.get("max_tokens"), "reasoning_effort": kwargs.get("reasoning_effort")})
+        outcome = kwargs.get("outcome")
+        if len(calls) == 1:
+            if outcome is not None:
+                outcome.finish_reason = "length"
+            yield "<think>long derivation that hit max_tokens before emitting json...</think>"
+            return
+        yield '{"nodes":[{"id":"n1","tier":"concept","title":"实对称谱定理","formulas":[{"id":"f1","latex":"A=Q\\\\Lambda Q^T","isCoreLaw":true}],"sourceAnchors":[{"locator":1,"quote":"实对称矩阵可正交对角化","groundingType":"verbatim_source"}]}],"edges":[]}'
+
+    _, children, _, stats = await curate_single_branch(
+        s0,
+        page_id="pg_1",
+        root_id="ks_pg_1_r_00000001",
+        branch_plan={"branchId": "b_1", "title": "实对称谱定理", "pageSpan": [1, 1], "subConcepts": ["实对称谱定理"]},
+        branch_index=0,
+        archetype="brace_taxonomy",
+        semaphore=asyncio.Semaphore(2),
+        budget=GenerationBudget(max_calls=5, seconds=60.0),
+        llm_stream=length_then_ok,
+    )
+    assert len(calls) == 2
+    # Must NEVER downgrade reasoning_effort on retry
+    assert all(c["reasoning_effort"] is None for c in calls)
+    assert all(c["max_tokens"] == 12288 for c in calls)
+    assert stats["empty"] == 0
+    assert stats["model_nodes"] == 1
+    assert children[0]["title"] == "实对称谱定理"
+
+

@@ -7909,6 +7909,7 @@
   "knowledgeSheet.atlasOverviewBadge": "Page 0 Overview",
   "knowledgeSheet.axiomRailAria": "Symmetric derivation axis labels",
   "knowledgeSheet.axisFallback": "Incomplete derivation. Showing the classification tree.",
+  "knowledgeSheet.branchEmptyIdle": "No content generated for this branch yet. Use the toolbar above to rebuild or resume.",
   "knowledgeSheet.branchPending": "Structuring this knowledge branch…",
   "knowledgeSheet.brokenRoute": "{{count}} path(s) lack a start or end point. Check the source.",
   "knowledgeSheet.budgetSplitAdvisory": "Page density reached {{ratio}}%; consider splitting this branch into a dedicated subpage for clean A4 layout.",

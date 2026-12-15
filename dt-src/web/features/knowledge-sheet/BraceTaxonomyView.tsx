@@ -494,9 +494,13 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
             <p className="ks-brace-empty-thesis">{page.coreThesis}</p>
           ) : null}
           <p className="ks-brace-empty-hint">
-            {t("knowledgeSheet.branchPending", {
-              defaultValue: "正在梳理该知识分支…",
-            })}
+            {ctx.isStreaming
+              ? t("knowledgeSheet.branchPending", {
+                  defaultValue: "正在梳理该知识分支…",
+                })
+              : t("knowledgeSheet.branchEmptyIdle", {
+                  defaultValue: "该知识分支暂未生成内容，可点击上方按钮重新生成或补全。",
+                })}
           </p>
         </div>
         {page.footerModule ? (
@@ -506,7 +510,12 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
     );
   }
 
-  const isCompactRoot = pillars.length === 1;
+  const totalDescendants = pillars.reduce(
+    (sum, pillar) => sum + (childrenMap.get(pillar.id)?.length ?? 0),
+    0,
+  );
+  const isCompactRoot =
+    pillars.length === 1 || (pillars.length <= 2 && totalDescendants === 0);
 
   return (
     <div className="ks-archetype-brace" data-testid="ks-archetype-brace-taxonomy">
@@ -625,9 +634,13 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                       <div className="ks-slot-row">
                         <span className="ks-slot-content ks-skeleton-hint">
                           {publicSubtitle(pillar.subtitle) ||
-                            t("knowledgeSheet.branchPending", {
-                              defaultValue: "正在梳理该知识分支…",
-                            })}
+                            (ctx.isStreaming
+                              ? t("knowledgeSheet.branchPending", {
+                                  defaultValue: "正在梳理该知识分支…",
+                                })
+                              : t("knowledgeSheet.branchEmptyIdle", {
+                                  defaultValue: "该知识分支暂未生成内容，可点击上方按钮重新生成或补全。",
+                                }))}
                         </span>
                       </div>
                     )}

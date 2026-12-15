@@ -3201,8 +3201,11 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
       />,
     );
 
-    // Empty brace renders clean horizontal empty state instead of vertical spine colliding with bottom
-    expect(screen.getByTestId("ks-brace-empty-state")).toBeInTheDocument();
+    // Empty brace renders clean horizontal empty state instead of vertical spine colliding with bottom,
+    // and shows idle empty copy (not active streaming progress) when isStreaming is false
+    const emptyState = screen.getByTestId("ks-brace-empty-state");
+    expect(emptyState).toBeInTheDocument();
+    expect(emptyState.textContent).toContain("暂未生成内容");
     expect(container.querySelector(".ks-root-title-v")).toBeNull();
 
     // CSS guard for 1440x900 modal: toolbar wraps gracefully with overflow-x: visible (no right-edge clipping of "全屏工作台")
@@ -3213,5 +3216,143 @@ describe("v1.2.7 Boost 1: Front-matter scope selector, partial resume, layout fi
     expect(cssText).toMatch(/\.ks-toolbar\s*\{[^}]*flex-wrap:\s*wrap/);
     expect(cssText).toMatch(/\.ks-toolbar\s*\{[^}]*overflow-x:\s*visible/);
     expect(cssText).toMatch(/\.ks-depth-0\.is-compact-root\s+\.ks-root-title-v/);
+  });
+
+  it("never shows 0/0 Cloze on Page 0 Overview (with cross_link conditionLabel edges) or formula-less Contrast Matrix, and uses compact root on sparse 2-pillar overview", () => {
+    const overviewAndMatrixDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_overview_cloze_01",
+      title: "线性代数挂图",
+      subjectId: "u_linalg",
+      language: "zh",
+      sources: [{ materialId: "rm_ov", role: "textbook", title: "线代", unitCount: 140 }],
+      atlasOverviewPageId: "pg_atlas_overview",
+      pages: [
+        {
+          pageId: "pg_atlas_overview",
+          pageOrder: 0,
+          title: "特征值与谱 · 总纲鸟瞰",
+          coreThesis: "全篇专题导览总纲",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 62],
+          nodes: [
+            { id: "ov_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征值与谱 · 总纲鸟瞰" },
+            {
+              id: "ks_ov_jump_pg_1",
+              parentId: "ov_r",
+              orderIndex: 0,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "特征多项式",
+              subtitle: "第 2 页 · p.61-61",
+              formulas: [{ id: "ov_f0", latex: "\\det(tI-A)=0", isCoreLaw: true, clozeable: false, katexVerified: true }],
+            },
+            {
+              id: "ks_ov_jump_pg_2",
+              parentId: "ov_r",
+              orderIndex: 1,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "对照矩阵页",
+              subtitle: "第 3 页 · p.62-62",
+            },
+          ],
+          edges: [
+            { id: "e_ov_0", source: "ov_r", target: "ks_ov_jump_pg_1", kind: "brace_child" },
+            { id: "e_ov_1", source: "ov_r", target: "ks_ov_jump_pg_2", kind: "brace_child" },
+            // Real synthesize_overview_page emits cross_link edges with conditionLabel — BraceTaxonomyView never renders these!
+            { id: "e_ov_link_0", source: "ks_ov_jump_pg_1", target: "ks_ov_jump_pg_2", kind: "cross_link", conditionLabel: "第 3 页" },
+          ],
+        },
+        {
+          pageId: "pg_1",
+          pageOrder: 1,
+          title: "特征多项式页",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          pageSpan: [61, 61],
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "特征多项式页" },
+            { id: "p1", parentId: "r1", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "谱恒等式" },
+            {
+              id: "c1",
+              parentId: "p1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "迹与行列式",
+              formulas: [{ id: "f1", latex: "\\operatorname{tr} A = \\sum \\lambda_i", isCoreLaw: true, katexVerified: true }],
+            },
+          ],
+          edges: [
+            { id: "e1", source: "r1", target: "p1", kind: "brace_child" },
+            { id: "e2", source: "p1", target: "c1", kind: "brace_child" },
+          ],
+        },
+        {
+          pageId: "pg_2",
+          pageOrder: 2,
+          title: "无公式对照矩阵",
+          primaryArchetype: "contrast_matrix",
+          aspectTarget: "a4_landscape",
+          pageSpan: [62, 62],
+          nodes: [
+            { id: "r2", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "无公式对照矩阵" },
+            { id: "cm_n1", parentId: "r2", orderIndex: 0, tier: "concept", zoomLevel: "L1", title: "一般方阵" },
+            { id: "cm_n2", parentId: "r2", orderIndex: 1, tier: "concept", zoomLevel: "L1", title: "实对称矩阵" },
+          ],
+          edges: [],
+          contrastMatrix: {
+            groups: [
+              {
+                groupId: "g1",
+                title: "性质对比",
+                columns: [
+                  { key: "diag", label: "可对角化条件", isClozeTarget: true },
+                  { key: "note", label: "备注" }, // isClozeTarget omitted => NOT clozeable in ContrastMatrixView
+                ],
+                rows: [
+                  { rowId: "rw1", nodeId: "cm_n1", itemLabel: "一般方阵", cells: { diag: "几何重数等于代数重数", note: "未必正交" } },
+                  { rowId: "rw2", nodeId: "cm_n2", itemLabel: "实对称矩阵", cells: { diag: "恒可正交对角化", note: "特征值全实" } },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+      userOverrides: { version: 1, nodes: {} },
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_ov" initialDeck={overviewAndMatrixDeck} />,
+    );
+
+    // 1) Page 0 Overview: ALL cloze options must be disabled (cross_link edges are NOT rendered by BraceTaxonomyView)
+    const select = screen.getByTestId("ks-cloze-select") as HTMLSelectElement;
+    expect((select.querySelector('option[value="formulas"]') as HTMLOptionElement).disabled).toBe(true);
+    expect((select.querySelector('option[value="redlines"]') as HTMLOptionElement).disabled).toBe(true);
+    expect((select.querySelector('option[value="all"]') as HTMLOptionElement).disabled).toBe(true);
+    // Sparse 2-pillar overview with 0 nested concept cards uses compact horizontal root
+    expect(container.querySelector(".ks-depth-0.is-compact-root")).not.toBeNull();
+
+    // 2) Enable Cloze on Page 1 (has 1 formula) -> shows 0 / 1, then switch back to Page 0 -> degrades to empty notice, NEVER "0 / 0"!
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_1"));
+    fireEvent.change(select, { target: { value: "all" } });
+    expect(screen.getByTestId("ks-cloze-status").textContent).toContain("0 / 1");
+
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_atlas_overview"));
+    expect(screen.queryByTestId("ks-cloze-status")).toBeNull();
+    expect(screen.getByTestId("ks-cloze-empty-notice")).toBeInTheDocument();
+
+    // 3) Switch to Contrast Matrix page (no formula column, 1 clozeable non-formula column with 2 rows):
+    //    "formulas" option must be disabled, while "redlines" / "all" work with 2 real cloze targets
+    fireEvent.change(select, { target: { value: "none" } });
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_2"));
+    expect((select.querySelector('option[value="formulas"]') as HTMLOptionElement).disabled).toBe(true);
+    expect((select.querySelector('option[value="redlines"]') as HTMLOptionElement).disabled).toBe(false);
+    expect((select.querySelector('option[value="all"]') as HTMLOptionElement).disabled).toBe(false);
+    fireEvent.change(select, { target: { value: "all" } });
+    expect(screen.getByTestId("ks-cloze-status").textContent).toContain("0 / 2");
   });
 });

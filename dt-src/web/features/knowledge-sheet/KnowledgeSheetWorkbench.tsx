@@ -145,10 +145,11 @@ function countAvailableClozeTargets(
   let formulas = 0;
   let redlines = 0;
 
-  const isNodeVisible = (node: SheetNode): boolean => {
+  const isNodeVisible = (node: SheetNode, skipCram = false): boolean => {
     if (hiddenMap?.[node.id]?.hidden) return false;
     if (ZOOM_RANK[node.zoomLevel] > activeRank) return false;
     if (
+      !skipCram &&
       cramActive &&
       node.fsrsMetrics?.heatTier === "mastered" &&
       !expandedMasteredIds.has(node.id)
@@ -158,7 +159,32 @@ function countAvailableClozeTargets(
     return true;
   };
 
-  if (page.primaryArchetype === "contrast_matrix") {
+  const countNodeFormulas = (node: SheetNode): number => {
+    let n = 0;
+    for (const f of node.formulas ?? []) {
+      if (f.clozeable !== false) n += 1;
+    }
+    return n;
+  };
+
+  const hasClozeableCondition = (node: SheetNode): boolean =>
+    Boolean(
+      node.conditionBadge &&
+        node.conditionBadge.clozeable !== false &&
+        ((node.conditionBadge.lines?.length ?? 0) > 0 || Boolean(node.conditionBadge.latex)),
+    );
+
+  const hasClozeableRedline = (node: SheetNode, minZoom: ZoomLevel = "L2"): boolean =>
+    Boolean(
+      node.redline?.text &&
+        node.redline.clozeable !== false &&
+        ZOOM_RANK[minZoom] <= activeRank,
+    );
+
+  const arch = page.primaryArchetype;
+
+  // 1. Contrast Matrix: only contrastMatrix.groups rows are rendered (never page.nodes/page.edges directly)
+  if (arch === "contrast_matrix") {
     const nodeById = new Map(page.nodes.map((n) => [n.id, n]));
     for (const grp of page.contrastMatrix?.groups ?? []) {
       for (const row of grp.rows) {
@@ -170,50 +196,160 @@ function countAvailableClozeTargets(
         const cramKey = row.nodeId || row.rowId;
         if (cramActive && heat === "mastered" && !expandedMasteredIds.has(cramKey)) continue;
         for (const col of grp.columns) {
-          if (col.isClozeTarget === false) continue;
-          const val = row.cells[col.key];
-          if (!val || !val.trim()) continue;
-          if (col.isRedlineColumn) redlines += 1;
-          else formulas += 1;
+          const cellText =
+            col.isRedlineColumn && linked?.redline?.text
+              ? linked.redline.text
+              : row.cells[col.key] ?? "";
+          const isFormulaCol = col.key === "formula" || /formula|expr/i.test(col.key);
+          if (
+            isFormulaCol &&
+            linked?.formulas?.length &&
+            linked.formulas.every((f) => cellText.includes(f.latex))
+          ) {
+            formulas += countNodeFormulas(linked);
+            continue;
+          }
+          // ContrastMatrixView requires truthy col.isClozeTarget and uses "formula" only for formula columns
+          if (!col.isClozeTarget || !cellText.trim()) continue;
+          if (isFormulaCol) formulas += 1;
+          else redlines += 1;
         }
       }
     }
+    return { formulas, redlines, all: formulas + redlines };
   }
 
-  for (const node of page.nodes) {
-    if (node.tier === "root" || !isNodeVisible(node)) continue;
-    for (const f of node.formulas ?? []) {
-      if (f.clozeable !== false) formulas += 1;
+  // 2. Brace Taxonomy (incl. Page 0 Atlas Overview): mirrors BraceTaxonomyView tree traversal; never counts page.edges
+  if (arch === "brace_taxonomy") {
+    const childrenMap = new Map<string, SheetNode[]>();
+    for (const n of page.nodes) {
+      if (n.parentId) {
+        const list = childrenMap.get(n.parentId) ?? [];
+        list.push(n);
+        childrenMap.set(n.parentId, list);
+      }
     }
-    if (
-      page.primaryArchetype === "axiom_derivation" &&
-      (node.axisPosition === "center" || node.id === page.layoutConfig?.centerAxiomNodeId) &&
-      !(node.formulas?.length)
-    ) {
-      formulas += 1;
+    const root = page.nodes.find((n) => n.tier === "root") ?? null;
+    const nodeIds = new Set(page.nodes.map((n) => n.id));
+    let rawPillars = root
+      ? childrenMap.get(root.id) ?? []
+      : page.nodes.filter((n) => n.tier === "pillar" || !n.parentId);
+    if (rawPillars.length === 0) {
+      const orphanPillars = page.nodes.filter(
+        (n) =>
+          n.id !== root?.id &&
+          (n.tier === "pillar" || (n.parentId != null && !nodeIds.has(n.parentId))),
+      );
+      if (orphanPillars.length > 0) {
+        const directPillars = orphanPillars.filter((n) => n.tier === "pillar");
+        rawPillars = directPillars.length > 0 ? directPillars : orphanPillars;
+      }
     }
-    if (node.redline?.text && node.redline.clozeable !== false) {
-      const redlineMinZoom = node.tier === "law" || node.tier === "corollary" ? node.zoomLevel : "L2";
-      if (ZOOM_RANK[redlineMinZoom] <= activeRank) {
+    const pillars = rawPillars.filter((n) => n.id !== root?.id);
+    const visited = new Set<string>();
+    if (root) visited.add(root.id);
+
+    const visitNested = (node: SheetNode) => {
+      if (visited.has(node.id)) return;
+      visited.add(node.id);
+      if (!isNodeVisible(node)) return;
+      formulas += countNodeFormulas(node);
+      if (hasClozeableRedline(node, node.zoomLevel)) redlines += 1;
+      for (const ch of childrenMap.get(node.id) ?? []) {
+        visitNested(ch);
+      }
+    };
+
+    for (const pillar of pillars) {
+      visited.add(pillar.id);
+      if (hiddenMap?.[pillar.id]?.hidden || ZOOM_RANK[pillar.zoomLevel] > activeRank) continue;
+      const concepts = childrenMap.get(pillar.id) ?? [];
+      if (concepts.length === 0) {
+        // Overview jump pillars render only pillar.formulas (if clozeable !== false)
+        formulas += countNodeFormulas(pillar);
+        continue;
+      }
+      for (const concept of concepts) {
+        visited.add(concept.id);
+        if (!isNodeVisible(concept)) continue;
+        formulas += countNodeFormulas(concept);
+        if (hasClozeableCondition(concept)) redlines += 1;
+        if (hasClozeableRedline(concept, "L2")) redlines += 1;
+        for (const ch of childrenMap.get(concept.id) ?? []) {
+          visitNested(ch);
+        }
+      }
+    }
+
+    // Supplement section (only at L3 when not in cram mode) renders FormulaFlow only
+    if (zoomLevel === "L3" && !cramActive) {
+      for (const node of page.nodes) {
+        if (node.tier === "root" || visited.has(node.id) || hiddenMap?.[node.id]?.hidden) continue;
+        formulas += countNodeFormulas(node);
+      }
+    }
+    return { formulas, redlines, all: formulas + redlines };
+  }
+
+  // 3. Axiom Derivation: center axiom is never cram-collapsed; conditionBadge is not rendered; derives_* edges are clozed
+  if (arch === "axiom_derivation") {
+    for (const node of page.nodes) {
+      if (node.tier === "root") continue;
+      const isCenter =
+        node.axisPosition === "center" || node.id === page.layoutConfig?.centerAxiomNodeId;
+      if (!isNodeVisible(node, isCenter)) continue;
+      formulas += countNodeFormulas(node);
+      if (hasClozeableRedline(node, "L2")) redlines += 1;
+    }
+    for (const edge of page.edges ?? []) {
+      if (edge.clozeable === false) continue;
+      if (
+        (edge.kind === "derives_up" || edge.kind === "derives_down") &&
+        (edge.conditionLabel || edge.conditionLatex)
+      ) {
         redlines += 1;
       }
     }
-    if (
-      node.conditionBadge &&
-      node.conditionBadge.clozeable !== false &&
-      ((node.conditionBadge.lines?.length ?? 0) > 0 || Boolean(node.conditionBadge.latex))
-    ) {
-      redlines += 1;
-    }
+    return { formulas, redlines, all: formulas + redlines };
   }
 
+  // 4. Decision Router: renders conditionBadge + formulas + redline + decision_* edge capsules
+  if (arch === "decision_router") {
+    const visibleIds = new Set<string>();
+    for (const node of page.nodes) {
+      if (node.tier === "root" || !isNodeVisible(node)) continue;
+      visibleIds.add(node.id);
+      formulas += countNodeFormulas(node);
+      if (hasClozeableCondition(node)) redlines += 1;
+      if (hasClozeableRedline(node, "L2")) redlines += 1;
+    }
+    for (const edge of page.edges ?? []) {
+      if (edge.clozeable === false) continue;
+      if (
+        (edge.kind === "decision_yes" ||
+          edge.kind === "decision_no" ||
+          edge.kind === "decision_branch") &&
+        visibleIds.has(edge.source) &&
+        visibleIds.has(edge.target)
+      ) {
+        redlines += 1;
+      }
+    }
+    return { formulas, redlines, all: formulas + redlines };
+  }
+
+  // 5. Pathway Web & Chrono-Causal Lane: formulas + redline + labeled edge capsules (no conditionBadge)
+  for (const node of page.nodes) {
+    if (node.tier === "root" || !isNodeVisible(node)) continue;
+    formulas += countNodeFormulas(node);
+    if (hasClozeableRedline(node, "L2")) redlines += 1;
+  }
   for (const edge of page.edges ?? []) {
     if (edge.clozeable === false) continue;
     if (edge.conditionLabel || edge.conditionLatex) {
       redlines += 1;
     }
   }
-
   return { formulas, redlines, all: formulas + redlines };
 }
 
@@ -694,7 +830,7 @@ export default function KnowledgeSheetWorkbench({
     setClozeCounts({ revealed, total: targets.length });
   }, [clozeMode, zoomLevel]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     recomputeClozeCounts();
   }, [recomputeClozeCounts, deck, activePageIndex, zoomLevel, revealedClozeIds, cramActive, expandedMasteredIds]);
 
@@ -1097,6 +1233,9 @@ export default function KnowledgeSheetWorkbench({
               if (skel.fsrs_heatmap) setHeatmapSummary(skel.fsrs_heatmap);
               if (resumePartial && hasExistingPages) {
                 return;
+              }
+              if (!resumePartial && skel.deck_id !== persistedDeckId) {
+                setPersistedDeckId("");
               }
               setDeckStatus("ready");
               setPendingBranches(0);
@@ -1625,15 +1764,8 @@ export default function KnowledgeSheetWorkbench({
       ),
     [activePage, zoomLevel, cramActive, expandedMasteredIds, deck?.userOverrides],
   );
-  const availableForCurrentClozeMode =
-    clozeMode === "formulas"
-      ? availableCloze.formulas
-      : clozeMode === "redlines"
-        ? availableCloze.redlines
-        : clozeMode === "all"
-          ? availableCloze.all
-          : 0;
-  const effectiveClozeTotal = Math.max(clozeCounts.total, availableForCurrentClozeMode);
+  // Gate status badge and reset/reveal buttons strictly on live rendered DOM targets so "0 / 0" can never appear
+  const hasLiveClozeTargets = clozeCounts.total > 0;
 
   const resumeTargetDeckId = deckStatus === "partial" ? (persistedDeckId || retryDeckId) : "";
   const canResumePartial = Boolean(
@@ -2330,7 +2462,7 @@ export default function KnowledgeSheetWorkbench({
               </span>
             ) : null}
             {clozeMode !== "none" ? (
-              effectiveClozeTotal > 0 ? (
+              hasLiveClozeTargets ? (
                 <span className="ks-status-badge" data-testid="ks-cloze-status">
                   {t("knowledgeSheet.clozeStatusText", {
                     revealed: clozeCounts.revealed,
@@ -2390,7 +2522,7 @@ export default function KnowledgeSheetWorkbench({
                   </span>
                 </button>
               ) : null}
-              {clozeMode !== "none" && effectiveClozeTotal > 0 ? (
+              {clozeMode !== "none" && hasLiveClozeTargets ? (
                 <>
                   <button
                     type="button"
@@ -2476,7 +2608,8 @@ export default function KnowledgeSheetWorkbench({
                   onClick={() =>
                     void handleGenerateStream({
                       forceRebuild: true,
-                      rebuildDeckId: persistedDeckId || null,
+                      rebuildDeckId:
+                        persistedDeckId && !scopeTouchedRef.current ? persistedDeckId : null,
                     })
                   }
                 >
@@ -2522,6 +2655,7 @@ export default function KnowledgeSheetWorkbench({
               totalPages={pages.length}
               zoomLevel={zoomLevel}
               clozeMode={clozeMode}
+              isStreaming={streaming}
               revealedClozeIds={revealedClozeIds}
               onToggleCloze={handleToggleCloze}
               onJumpToLocator={onJumpToLocator}

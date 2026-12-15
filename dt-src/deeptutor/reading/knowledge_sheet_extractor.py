@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 # each stage cleanly with reasoning-aware headroom or recoverable partial save).
 STAGE0_PRECHECK_TIMEOUT_SECONDS = 15.0
 ARCHITECT_STAGE_TIMEOUT_SECONDS = 90.0
-BRANCH_STAGE_TIMEOUT_SECONDS = 120.0
+BRANCH_STAGE_TIMEOUT_SECONDS = 150.0
 MICRO_RETRY_TIMEOUT_SECONDS = 45.0
 FIGURES_STAGE_TIMEOUT_SECONDS = 25.0
 BBOX_GROUNDING_BUDGET_SECONDS = 8.0
@@ -1791,7 +1791,7 @@ def _normalize_architect_plan(
 class GenerationBudget:
     """One shared monotonic deadline and call allowance, including gap repair."""
     max_calls: int = 48
-    seconds: float = 300.0
+    seconds: float = 360.0
     calls: int = 0
     failures: int = 0
     exhausted: int = 0
@@ -1915,8 +1915,16 @@ async def run_stage1_architect(
     stage_timeout_seconds: float | None = None,
 ) -> tuple[dict[str, Any], dict[str, int]]:
     """Run Stage 1 Architect with hard per-stage timeout, cancel propagation, and outline fallback."""
-    from deeptutor.services.llm import complete as default_complete
+    import deeptutor.services.llm as llm_pkg
+    from deeptutor.services.llm import factory as llm_factory
 
+    default_complete = llm_pkg.complete
+    default_stream = llm_pkg.stream
+    use_stream_transport = (
+        llm_complete is None
+        and default_complete is llm_factory.complete
+        and default_stream is llm_factory.stream
+    )
     caller = llm_complete or default_complete
     sampled_out = _sample_outline_preserving_top(stage0.outline, 60)
     outline_lines = "\n".join(
@@ -1951,8 +1959,15 @@ async def run_stage1_architect(
         '"branches": [{"branchId": "b_1", "title": "...", "pageSpan": [1, N], "subConcepts": ["..."]}]}]}'
     )
     tokens_used = {"prompt_chars": len(prompt), "completion_chars": 0}
-    # Keep headroom for reasoning models (>= medium effort) without weakening thinking policy.
-    architect_max_tokens = 4096 if stage0.unit_count > 80 else 3072
+    # Keep generous headroom for full reasoning + JSON output without weakening thinking policy.
+    architect_max_tokens = 8192
+    arch_sys_prompt = _architect_system_prompt(
+        stage0.unit_count,
+        scope_min=stage0.target_locators[0] if stage0.target_locators else 1,
+        scope_max=stage0.target_locators[-1] if stage0.target_locators else stage0.unit_count,
+        include_front_matter=stage0.include_front_matter,
+        target_page_count=len(stage0.target_locators) or 1,
+    )
     stage_timeout = (
         ARCHITECT_STAGE_TIMEOUT_SECONDS
         if stage_timeout_seconds is None
@@ -1962,20 +1977,38 @@ async def run_stage1_architect(
     try:
         budget = budget or GenerationBudget()
         deadline, capped_by_overall = budget.stage_deadline(stage_timeout)
+
+        async def _invoke_architect() -> str:
+            if use_stream_transport:
+                # Stream over SSE on real reasoning providers so proxy/gateway idle timeouts
+                # (~50-60s HTTP 502) never kill long chain-of-thought planning turns.
+                chunks: list[str] = []
+                gen = default_stream(
+                    prompt,
+                    system_prompt=arch_sys_prompt,
+                    max_tokens=architect_max_tokens,
+                    temperature=0.2,
+                    max_retries=0,
+                )
+                async for chunk in gen:
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise asyncio.CancelledError()
+                    if chunk:
+                        chunks.append(str(chunk))
+                return "".join(chunks)
+            return str(
+                await caller(
+                    prompt,
+                    system_prompt=arch_sys_prompt,
+                    max_tokens=architect_max_tokens,
+                    temperature=0.2,
+                    max_retries=0,
+                )
+                or ""
+            )
+
         raw = await _await_with_cancel(
-            caller(
-                prompt,
-                system_prompt=_architect_system_prompt(
-                    stage0.unit_count,
-                    scope_min=stage0.target_locators[0] if stage0.target_locators else 1,
-                    scope_max=stage0.target_locators[-1] if stage0.target_locators else stage0.unit_count,
-                    include_front_matter=stage0.include_front_matter,
-                    target_page_count=len(stage0.target_locators) or 1,
-                ),
-                max_tokens=architect_max_tokens,
-                temperature=0.2,
-                max_retries=0,
-            ),
+            _invoke_architect(),
             deadline=deadline,
             cancel_event=cancel_event,
         )
@@ -2579,6 +2612,7 @@ async def _stream_branch_llm(
     llm_stream: Callable[..., Any] | None = None,
     llm_complete: Callable[..., Awaitable[str]] | None = None,
     max_tokens: int = 1800,
+    outcome: Any | None = None,
 ):
     from deeptutor.services.llm import stream as default_stream
 
@@ -2594,13 +2628,23 @@ async def _stream_branch_llm(
         yield str(res or "")
         return
 
-    gen = streamer(
-        prompt,
-        system_prompt=system_prompt,
-        max_tokens=max_tokens,
-        temperature=0.2,
-        max_retries=0,
-    )
+    call_kwargs: dict[str, Any] = {
+        "system_prompt": system_prompt,
+        "max_tokens": max_tokens,
+        "temperature": 0.2,
+        "max_retries": 0,
+    }
+    if outcome is not None:
+        try:
+            sig = inspect.signature(streamer)
+            if "outcome" in sig.parameters or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+            ):
+                call_kwargs["outcome"] = outcome
+        except (TypeError, ValueError):
+            pass
+
+    gen = streamer(prompt, **call_kwargs)
     if inspect.isawaitable(gen) and not hasattr(gen, "__aiter__"):
         res = await gen
         yield str(res or "")
@@ -2611,10 +2655,22 @@ async def _stream_branch_llm(
 
 
 _FALLBACK_GARBLED_GLYPH_RE = re.compile(r"[\ufffd\ue000-\uf8ff\x00-\x08\x0b\x0c\x0e-\x1f□]+")
-_FALLBACK_CM_NEQ_RE = re.compile(r"([A-Za-z0-9λμνξαβγθ\)\]])\s*6\s*\n?\s*=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])")
+# Computer Modern / Latin Modern PDF extraction renders ≠ as standalone "6=" or U+2044 "⁄=".
+# Never match a digit before 6 so genuine equations like "1 + 4 + 16 = 21" are never corrupted.
+_FALLBACK_CM_NEQ_SPACED_RE = re.compile(
+    r"([A-Za-zλμνξαβγθ\)\]])\s+6\s*\n?\s*=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
+)
+_FALLBACK_CM_NEQ_TIGHT_RE = re.compile(
+    r"([A-Za-zλμνξαβγθ\)\]])6=\s*([A-Za-z0-9λμνξαβγθ\(\[\-+])"
+)
+_FALLBACK_FRAC_NEQ_RE = re.compile(r"\u2044\s*=")
 _FALLBACK_CM_SUM_RE = re.compile(r"(?<![A-Za-z])P\s*([ijkmn])\s+([A-Za-zλμν][A-Za-z0-9_]*)")
-_FALLBACK_INV_POW_RE = re.compile(r"([A-Za-zλμ])[\-−]\s*1(?![0-9])")
-_FALLBACK_SENT_SPLIT_RE = re.compile(r"(?<=[。！？.!?])\s+|\n{2,}")
+_FALLBACK_LM_BIGSUM_RE = re.compile(r"(?<![A-Za-z])X\s+([ijk])\s+([λμν]|[a-z][ijk0-9]|\()")
+_FALLBACK_LM_BIGPROD_RE = re.compile(r"(?<![A-Za-z])Y\s+([ijk])\s+([λμν]|[a-z][ijk0-9]|\()")
+# Only convert uppercase matrix/operator or λ inverse (A−1, A− 1, P −1AP, λ−1) — never lowercase n−1 / t−1 / t^{n-1} or spaced A − 1.
+_FALLBACK_INV_POW_RE = re.compile(r"(?<![A-Za-z0-9{])([A-Zλ])(?:−\s*1|\s+−1|-1)(?![0-9}])")
+# Split on Chinese full-width sentence terminators even without trailing space; ASCII .!? still require whitespace.
+_FALLBACK_SENT_SPLIT_RE = re.compile(r"(?<=[。！？])\s*|(?<=[.!?])\s+|\n{2,}")
 
 
 def _sanitize_pdf_excerpt_for_display(text: str) -> str:
@@ -2624,8 +2680,12 @@ def _sanitize_pdf_excerpt_for_display(text: str) -> str:
         return ""
     repaired, _ = repair_type1_math_text(raw)
     cleaned = _FALLBACK_GARBLED_GLYPH_RE.sub(" ", repaired)
-    cleaned = _FALLBACK_CM_NEQ_RE.sub(r"\1 ≠ \2", cleaned)
+    cleaned = _FALLBACK_FRAC_NEQ_RE.sub(" ≠ ", cleaned)
+    cleaned = _FALLBACK_CM_NEQ_SPACED_RE.sub(r"\1 ≠ \2", cleaned)
+    cleaned = _FALLBACK_CM_NEQ_TIGHT_RE.sub(r"\1 ≠ \2", cleaned)
     cleaned = _FALLBACK_CM_SUM_RE.sub(r"∑_\1 \2", cleaned)
+    cleaned = _FALLBACK_LM_BIGSUM_RE.sub(r"∑_\1 \2", cleaned)
+    cleaned = _FALLBACK_LM_BIGPROD_RE.sub(r"∏_\1 \2", cleaned)
     cleaned = _FALLBACK_INV_POW_RE.sub(r"\1⁻¹", cleaned)
     # Collapse single-line PDF wraps into readable prose while keeping paragraph breaks
     cleaned = re.sub(r"[ \t]*\r?\n[ \t]*", " ", cleaned)
@@ -2686,11 +2746,12 @@ def _build_deduplicated_fallback_nodes(
             seen_pool.append(_excerpt_fingerprint(seg))
             sentences.append((loc, seg))
 
-    # Deduplicate subConcept titles themselves
+    # Deduplicate subConcept titles themselves (strip only garbled glyphs; never mangle valid math titles like t^{n-1})
     unique_titles: list[str] = []
     seen_title_fps: set[str] = set()
     for raw_t in (sub_concepts or [b_title]):
-        clean_t = safe_truncate_text(_sanitize_pdf_excerpt_for_display(str(raw_t)), 100) or str(raw_t).strip()[:100]
+        stripped_t = re.sub(r"\s+", " ", _FALLBACK_GARBLED_GLYPH_RE.sub(" ", str(raw_t))).strip()
+        clean_t = safe_truncate_text(stripped_t, 100) or stripped_t[:100]
         tfp = _excerpt_fingerprint(clean_t)
         if clean_t and tfp and tfp not in seen_title_fps:
             seen_title_fps.add(tfp)
@@ -2867,6 +2928,9 @@ async def curate_single_branch(
     async with semaphore:
         if cancel_event is not None and cancel_event.is_set():
             raise asyncio.CancelledError()
+        from deeptutor.services.llm.types import StreamOutcome
+
+        stream_outcome = StreamOutcome()
         capped_by_overall = False
         try:
             branch_deadline, capped_by_overall = budget.stage_deadline(branch_timeout)
@@ -2876,7 +2940,8 @@ async def curate_single_branch(
                     _branch_curator_system_prompt(b_title, archetype=archetype),
                     llm_stream=llm_stream,
                     llm_complete=llm_complete,
-                    max_tokens=4096,
+                    max_tokens=12288,
+                    outcome=stream_outcome,
                 ):
                     if cancel_event is not None and cancel_event.is_set():
                         raise asyncio.CancelledError()
@@ -2914,6 +2979,81 @@ async def curate_single_branch(
 
         raw_joined = "".join(full_buffer)
         l3_nodes, l3_edges = parse_branch_response_level3(raw_joined, already_harvested=harvested_raw)
+
+        # Single focused recovery retry when a reasoning model exhausted its output ceiling
+        # inside <think> leaving 0 JSON nodes (never downgrades reasoning effort).
+        reasoning_exhausted = (
+            not l3_nodes
+            and not failed
+            and not budget.halted
+            and budget.calls < budget.max_calls
+            and budget.remaining_seconds() > 25.0
+            and (
+                stream_outcome.finish_reason == "length"
+                or ("<think>" in raw_joined and not level1_clean_json_text(raw_joined).strip())
+            )
+        )
+        if reasoning_exhausted:
+            logger.warning(
+                "Branch '%s' hit output ceiling inside reasoning (finish_reason=%s); retrying once with focused excerpt",
+                b_title,
+                stream_outcome.finish_reason,
+            )
+            retry_prompt = (
+                f"Page Archetype: {archetype}\n"
+                f"Branch: {b_title} (p.{b_span[0]}..p.{b_span[1]})\n"
+                f"Planned subConcepts: {json.dumps(sub_concepts[:4], ensure_ascii=False)}\n"
+                f"Language: {stage0.language}\n\n"
+                f"Source Excerpts (focused):\n{context_text[:2800]}\n\n"
+                'Return compact JSON with 2~4 core nodes directly: {"nodes": [...], "edges": [...]}'
+            )
+            retry_buf: list[str] = []
+            retry_harvester = IncrementalNodeHarvester()
+            retry_harvested: list[dict[str, Any]] = []
+            try:
+                retry_deadline, retry_capped = budget.stage_deadline(branch_timeout)
+                async with asyncio.timeout_at(retry_deadline):
+                    async for chunk in _stream_branch_llm(
+                        retry_prompt,
+                        _branch_curator_system_prompt(b_title, archetype=archetype),
+                        llm_stream=llm_stream,
+                        llm_complete=llm_complete,
+                        max_tokens=12288,
+                    ):
+                        if cancel_event is not None and cancel_event.is_set():
+                            raise asyncio.CancelledError()
+                        retry_buf.append(chunk)
+                        token_stats["completion_chars"] += len(chunk)
+                        for raw_n in retry_harvester.feed(chunk):
+                            retry_harvested.append(raw_n)
+                            if on_streaming_node is not None:
+                                norm = _normalize_sheet_node(
+                                    raw_n,
+                                    page_slug=page_id,
+                                    default_parent_id=pillar_id,
+                                    material_id=stage0.material_id,
+                                    default_locator=default_loc,
+                                    order_index=len(retry_harvested) - 1,
+                                    unit_count=stage0.unit_count,
+                                    archetype=archetype,
+                                    source_sizes=stage0.source_sizes,
+                                )
+                                await on_streaming_node(norm)
+                l3_nodes, l3_edges = parse_branch_response_level3(
+                    "".join(retry_buf), already_harvested=retry_harvested
+                )
+            except asyncio.CancelledError:
+                raise
+            except TimeoutError as exc:
+                failed = True
+                if retry_capped or budget.halted or budget.is_overall_expired() or budget.calls >= budget.max_calls:
+                    budget.failed(exc)
+                else:
+                    budget.record_stage_timeout(halt_on_limit=True)
+            except Exception as exc:  # noqa: BLE001
+                failed = True
+                budget.failed(exc)
+
         if l3_nodes:
             budget.record_success()
 
@@ -2987,7 +3127,13 @@ async def curate_single_branch(
                             # Optional micro-retry timeout must not poison a completed branch into status="partial"
                             budget.record_stage_timeout(halt_on_limit=False, count_as_failure=False)
                     except Exception as exc:  # noqa: BLE001
-                        budget.failed(exc)
+                        status_code = getattr(exc, "status_code", None)
+                        if status_code in {400, 401, 402, 403, 429} or re.search(
+                            r"\b(400|401|402|403|429)\b|quota", str(exc), re.I
+                        ):
+                            budget.failed(exc)
+                        else:
+                            logger.warning("Optional micro-retry skipped for '%s' (%s)", miss_title, type(exc).__name__)
 
     token_stats["empty"] = int(not l3_nodes)
     token_stats["model_nodes"] = len(l3_nodes)

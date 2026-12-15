@@ -45,6 +45,7 @@ import type {
 export interface SheetInteractionContext {
   materialId?: string;
   isPrintMode?: boolean;
+  isStreaming?: boolean;
   clozeMode: ClozeMode;
   revealedClozeIds: ReadonlySet<string>;
   onToggleCloze: (id: string) => void;

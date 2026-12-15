@@ -41,6 +41,7 @@ export interface KnowledgeSheetPageRendererProps {
   getScale?: () => number;
   onSettled?: () => void;
   isPrintMode?: boolean;
+  isStreaming?: boolean;
   materialId?: string;
   cramActive?: boolean;
   expandedMasteredIds?: ReadonlySet<string>;
@@ -70,6 +71,7 @@ export function KnowledgeSheetPageRenderer({
   getScale,
   onSettled,
   isPrintMode = false,
+  isStreaming = false,
   materialId,
   cramActive = false,
   expandedMasteredIds,
@@ -116,6 +118,7 @@ export function KnowledgeSheetPageRenderer({
   const ctx: SheetInteractionContext = {
     materialId: materialId || deck.sources?.[0]?.materialId,
     isPrintMode,
+    isStreaming,
     clozeMode,
     revealedClozeIds,
     onToggleCloze,
