@@ -1,0 +1,399 @@
+import type { FastAskTurn } from "@/lib/reading-fast-ask";
+import { activeWorkspaceId } from "@/lib/workspace-scope";
+import type {
+  DrillActionKind,
+  DrillFormulaStepDetail,
+  DrillNodeRequestInput,
+  DrillTreeNode,
+} from "./types";
+import { sanitizeStreamingMathDisplay } from "./math-stream-guard";
+
+export function buildChildrenMap(nodes: DrillTreeNode[]): Map<string, DrillTreeNode[]> {
+  const byId = new Set(nodes.map((n) => n.node_id));
+  const map = new Map<string, DrillTreeNode[]>();
+  for (const node of nodes) {
+    if (node.parent_id && byId.has(node.parent_id)) {
+      const list = map.get(node.parent_id);
+      if (list) list.push(node);
+      else map.set(node.parent_id, [node]);
+    }
+  }
+  return map;
+}
+
+export function getRootNodes(nodes: DrillTreeNode[]): DrillTreeNode[] {
+  const byId = new Set(nodes.map((n) => n.node_id));
+  return nodes.filter((n) => !n.parent_id || !byId.has(n.parent_id));
+}
+
+export function getAncestorChain(nodes: DrillTreeNode[], nodeId: string): DrillTreeNode[] {
+  const byId = new Map(nodes.map((n) => [n.node_id, n]));
+  const chain: DrillTreeNode[] = [];
+  const visited = new Set<string>();
+  let cur: string | null = nodeId;
+  while (cur && !visited.has(cur) && chain.length < 16) {
+    visited.add(cur);
+    const found = byId.get(cur);
+    if (!found) break;
+    chain.push(found);
+    cur = found.parent_id;
+  }
+  chain.reverse();
+  return chain;
+}
+
+export function countDescendants(
+  childrenMap: Map<string, DrillTreeNode[]>,
+  nodeId: string,
+  visited = new Set<string>(),
+): number {
+  if (visited.has(nodeId)) return 0;
+  visited.add(nodeId);
+  const children = childrenMap.get(nodeId) ?? [];
+  let total = children.length;
+  for (const child of children) {
+    total += countDescendants(childrenMap, child.node_id, visited);
+  }
+  return total;
+}
+
+export function fastTurnToRootNode(
+  turn: FastAskTurn,
+  sessionId: string,
+  workspaceId: string,
+  materialId: string,
+): DrillTreeNode {
+  const now = new Date().toISOString();
+  return {
+    node_id: turn.id,
+    parent_id: null,
+    session_id: sessionId,
+    workspace_id: workspaceId,
+    material_id: turn.anchor?.materialId || materialId,
+    anchor_quote: turn.contextExcerpt || turn.anchor?.quote || "",
+    page_number: turn.locator || null,
+    question: turn.question,
+    answer_markdown: turn.answer,
+    depth: 0,
+    action_kind: "root",
+    prereq_concepts: turn.prereqConcepts ?? [],
+    status: turn.status,
+    source: turn.source ?? "llm",
+    created_at: now,
+    updated_at: now,
+    streaming: turn.streaming,
+    error_message: turn.errorMessage,
+    copyable_prompt: turn.copyablePrompt,
+    backing_turn: turn,
+    anchor: turn.anchor ?? null,
+  };
+}
+
+export interface ReadingDrillScope {
+  active: boolean;
+  sessionId: string;
+  workspaceId: string;
+  materialId: string;
+}
+
+/**
+ * Resolve whether persisted in-place drill-tree mode is active and derive
+ * (sessionId, workspaceId, materialId) from explicit props or the reading URL.
+ *
+ * When rendered standalone outside a reading route with no explicit `sessionId` or
+ * `enableDrillTree`, returns `active: false` so legacy presentational consumers stay pure.
+ */
+export function resolveReadingDrillScope(opts: {
+  sessionId?: string;
+  workspaceId?: string;
+  materialId?: string;
+  enableDrillTree?: boolean;
+  fallbackMaterialId?: string;
+}): ReadingDrillScope {
+  const explicitSid = String(opts.sessionId || "").trim();
+  const explicitWs = String(opts.workspaceId || "").trim();
+  const explicitMat = String(opts.materialId || opts.fallbackMaterialId || "").trim();
+
+  if (typeof window === "undefined") {
+    return {
+      active: Boolean(opts.enableDrillTree || explicitSid),
+      sessionId: explicitSid,
+      workspaceId: explicitWs,
+      materialId: explicitMat,
+    };
+  }
+
+  const pathname = window.location?.pathname || "";
+  const search = new URLSearchParams(window.location?.search || "");
+  const isReadingPath = /\/reading(?:\/|$)/.test(pathname);
+  const readingMatch = /\/reading\/([^/?#]+)(?:\/sessions\/([^/?#]+))?/.exec(pathname);
+  const urlWs = readingMatch?.[1] && !["folders", "materials"].includes(readingMatch[1])
+    ? decodeURIComponent(readingMatch[1])
+    : "";
+  const urlSid = readingMatch?.[2] ? decodeURIComponent(readingMatch[2]) : "";
+  const urlMat = search.get("material")?.trim() || "";
+
+  const workspaceId = explicitWs || urlWs || activeWorkspaceId() || "";
+  const materialId = explicitMat || urlMat || "";
+  const active = Boolean(opts.enableDrillTree || explicitSid || isReadingPath);
+
+  let sessionId = explicitSid || urlSid;
+  if (!sessionId && active) {
+    const scopePart = materialId || workspaceId || "default";
+    sessionId = `reading-drill:${scopePart}`;
+  }
+
+  return {
+    active,
+    sessionId,
+    workspaceId,
+    materialId,
+  };
+}
+
+export function parsePageNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 1) {
+    return Math.floor(value);
+  }
+  if (typeof value === "string") {
+    const m = /(\d{1,6})/.exec(value.trim());
+    if (m) {
+      const n = Number(m[1]);
+      if (Number.isFinite(n) && n >= 1) return n;
+    }
+  }
+  return null;
+}
+
+export function parseFormulaStepEvent(
+  detail: DrillFormulaStepDetail | null | undefined,
+  language: "zh" | "en",
+  defaultParentId: string | null,
+): DrillNodeRequestInput | null {
+  if (!detail || typeof detail !== "object") return null;
+
+  const anchorQuote = String(
+    detail.anchorQuote ??
+      detail.anchor_quote ??
+      detail.formula ??
+      detail.latex ??
+      detail.tex ??
+      detail.excerpt ??
+      detail.stepLabel ??
+      detail.step_label ??
+      "",
+  )
+    .trim()
+    .slice(0, 1200);
+
+  const stepIndex = detail.stepIndex ?? detail.step_index;
+  const stepLabel = String(detail.stepLabel ?? detail.step_label ?? "").trim();
+  const explicitQuestion = String(detail.question ?? detail.prompt ?? "").trim();
+
+  let question = explicitQuestion;
+  if (!question) {
+    const refText = stepLabel || anchorQuote || (stepIndex ? `Step ${stepIndex}` : "");
+    if (!refText) return null;
+    question =
+      language === "zh"
+        ? `请拆解这一推导步骤的直觉与依据：${refText}`
+        : `Break down the derivation rationale and intuition for this step: ${refText}`;
+  }
+
+  const pageNumber = parsePageNumber(
+    detail.pageNumber ?? detail.page_number ?? detail.locator,
+  );
+  const parentId =
+    String(detail.parentNodeId ?? detail.parent_node_id ?? "").trim() || defaultParentId;
+  const contextExcerpt = String(
+    detail.contextExcerpt ?? detail.context_excerpt ?? detail.excerpt ?? "",
+  ).trim();
+
+  return {
+    parentId,
+    question: question.slice(0, 1000),
+    anchorQuote,
+    pageNumber,
+    contextExcerpt: contextExcerpt || undefined,
+    actionKind: "formula_step",
+  };
+}
+
+function sanitizeNoAbsolutePaths(text: string): string {
+  return String(text || "")
+    .replace(/(?<![A-Za-z0-9_])[A-Za-z]:(?:\\|\/)[^\s"'`<>|()[\]{}]+/g, "[local-path]")
+    .replace(/(?<!\\)\\\\[A-Za-z0-9._-]+\\[^\s"'`<>|()[\]{}]+/g, "[local-path]")
+    .replace(
+      /(?<![A-Za-z0-9_.:/])\/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)\/[^\s"'`<>|()[\]{}]+/g,
+      "[local-path]",
+    );
+}
+
+function toWikilinkName(raw: string): string {
+  let clean = sanitizeNoAbsolutePaths(raw).replace(/\$[^$]*\$/g, "").trim();
+  if (!clean) clean = raw.replace(/[$\\{}]/g, "").trim();
+  return clean
+    .replace(/[[\]|#^:/\\<>"?*]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+}
+
+function yamlQuote(val: string): string {
+  const safe = sanitizeNoAbsolutePaths(val.replace(/\r?\n/g, " ").trim());
+  return `"${safe.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+/**
+ * Client-side fallback Obsidian/Logseq bidirectional Markdown exporter so export
+ * remains resilient even when the backend is temporarily unreachable.
+ */
+export function buildClientFallbackMarkdown(opts: {
+  nodes: DrillTreeNode[];
+  rootNodeId?: string | null;
+  title?: string;
+  sessionId: string;
+  workspaceId: string;
+  language: "zh" | "en";
+}): { filename: string; markdown: string; nodeCount: number; maxDepth: number; concepts: string[] } {
+  const byId = new Map(opts.nodes.map((n) => [n.node_id, n]));
+  const childrenMap = buildChildrenMap(opts.nodes);
+  const roots =
+    opts.rootNodeId && byId.has(opts.rootNodeId)
+      ? [byId.get(opts.rootNodeId)!]
+      : getRootNodes(opts.nodes);
+
+  const subtree: DrillTreeNode[] = [];
+  const visited = new Set<string>();
+  const dfs = (n: DrillTreeNode) => {
+    if (visited.has(n.node_id)) return;
+    visited.add(n.node_id);
+    subtree.push(n);
+    for (const c of childrenMap.get(n.node_id) ?? []) dfs(c);
+  };
+  for (const r of roots) dfs(r);
+
+  const baseDepth = roots.length ? Math.min(...roots.map((r) => r.depth)) : 0;
+  const maxDepth = subtree.reduce((acc, n) => Math.max(acc, n.depth - baseDepth), 0);
+
+  const concepts: string[] = [];
+  const seen = new Set<string>();
+  for (const n of subtree) {
+    for (const p of n.prereq_concepts) {
+      const w = toWikilinkName(p.label);
+      if (w && !seen.has(w.toLowerCase())) {
+        seen.add(w.toLowerCase());
+        concepts.push(w);
+      }
+    }
+  }
+
+  const primary = roots[0];
+  const resolvedTitle = sanitizeNoAbsolutePaths(
+    opts.title?.trim() ||
+      (primary
+        ? `${primary.question.slice(0, 48)} — ${opts.language === "zh" ? "钻取追问笔记" : "Drill-Down Notes"}`
+        : opts.language === "zh"
+          ? "钻取追问笔记"
+          : "Drill-Down Notes"),
+  );
+
+  const lines: string[] = [
+    "---",
+    `title: ${yamlQuote(resolvedTitle)}`,
+    "type: drill-tree-note",
+    "source: lucern-reading",
+    `session_id: ${yamlQuote(opts.sessionId || "local")}`,
+    `node_count: ${subtree.length}`,
+    `max_depth: ${maxDepth}`,
+    `exported_at: ${yamlQuote(new Date().toISOString())}`,
+    "tags:",
+    "  - lucern/drill-tree",
+    "  - reading-notes",
+  ];
+  if (concepts.length) {
+    lines.push("concepts:");
+    for (const c of concepts.slice(0, 24)) {
+      lines.push(`  - ${yamlQuote(`[[${c}]]`)}`);
+    }
+  }
+  lines.push("---", "", `# ${resolvedTitle}`, "");
+  if (concepts.length) {
+    const lbl = opts.language === "zh" ? "关联概念" : "Linked Concepts";
+    lines.push(`**${lbl}**: ${concepts.slice(0, 16).map((c) => `[[${c}]]`).join(" · ")}`, "");
+  }
+
+  const renderVisited = new Set<string>();
+  const renderNode = (node: DrillTreeNode, numPath: string, relDepth: number) => {
+    if (renderVisited.has(node.node_id)) return;
+    renderVisited.add(node.node_id);
+    const indent = "  ".repeat(relDepth);
+    const childIndent = relDepth > 0 ? "  ".repeat(relDepth + 1) : "";
+    const q = sanitizeNoAbsolutePaths(sanitizeStreamingMathDisplay(node.question, false).displayText);
+    const anchor = sanitizeNoAbsolutePaths(
+      sanitizeStreamingMathDisplay(node.anchor_quote, false).displayText,
+    );
+    const ans = sanitizeNoAbsolutePaths(
+      sanitizeStreamingMathDisplay(node.answer_markdown, false).displayText,
+    );
+
+    if (relDepth === 0) {
+      lines.push(`## ${numPath}. ${q}`);
+    } else {
+      const pTag = node.page_number ? ` \`[p.${node.page_number}]\`` : "";
+      lines.push(`${indent}- **${numPath}** ${q}${pTag}`);
+    }
+    if (anchor) {
+      const prefix = node.page_number ? `[p.${node.page_number}] ` : "";
+      lines.push(`${childIndent}> ${prefix}${anchor.replace(/\r?\n/g, " ").trim()}`);
+    }
+    if (ans) {
+      if (relDepth === 0) {
+        lines.push("", ans);
+      } else {
+        lines.push(`${childIndent}- ${ans.replace(/\n{2,}/g, " ")}`);
+      }
+    }
+    const links = node.prereq_concepts
+      .map((p) => toWikilinkName(p.label))
+      .filter(Boolean)
+      .map((w) => `[[${w}]]`);
+    if (links.length) {
+      const lbl = opts.language === "zh" ? "双链概念" : "Links";
+      lines.push(`${childIndent}- ${lbl}: ${links.join(" · ")}`);
+    }
+    if (relDepth === 0) lines.push("");
+
+    const children = childrenMap.get(node.node_id) ?? [];
+    children.forEach((child, idx) => renderNode(child, `${numPath}.${idx + 1}`, relDepth + 1));
+    if (relDepth === 0) lines.push("");
+  };
+
+  roots.forEach((root, idx) => renderNode(root, String(idx + 1), 0));
+
+  const slug = resolvedTitle
+    .replace(/[^\w\u4e00-\u9fff-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+
+  return {
+    filename: `${slug || "drill-tree-note"}.md`,
+    markdown: `${sanitizeNoAbsolutePaths(lines.join("\n").trimEnd())}\n`,
+    nodeCount: subtree.length,
+    maxDepth,
+    concepts,
+  };
+}
+
+export function triggerMarkdownDownload(filename: string, markdown: string): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename.endsWith(".md") ? filename : `${filename}.md`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

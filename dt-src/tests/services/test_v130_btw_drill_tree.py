@@ -1,0 +1,602 @@
+"""Comprehensive pytest suite for v1.3.0 Boost #2: In-Place Drill-Down Tree & Bidirectional Markdown Export.
+
+Covers:
+1. SQLite schema creation, CRUD, recursive subtree deletion, and session/workspace isolation.
+2. 3-layer (and deeper) root->parent ancestor context assembly, sibling exclusion, math-safe truncation,
+   strict char budget guard, depth advisory & hard depth cap.
+3. Concurrent / duplicate node creation idempotency (explicit idempotency_key & natural sibling dedupe
+   under ThreadPoolExecutor & asyncio.gather).
+4. MathSafeStreamBuffer zero-bare-dollar streaming across split tokens + unclosed delimiter rescue.
+5. Zero-LLM + metadata prerequisite concept extraction (2-4 KaTeX-safe pills).
+6. Obsidian/Logseq bidirectional Markdown export (YAML frontmatter, page anchors `> [p.N] ...`,
+   `[[Concept]]` wikilinks, subtree export, strict absolute path redaction, one-click Lucern Notebook save).
+7. FastAPI router endpoints under /api/chat/btw/drill-tree/*.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+
+from deeptutor.api.routers.btw import router as btw_router
+from deeptutor.services import btw_drill_tree as drill_svc
+from deeptutor.services.notebook.service import NotebookManager
+from deeptutor.services.session import btw_service
+
+
+def _parse_sse(raw_text: str) -> list[tuple[str, dict[str, Any]]]:
+    events: list[tuple[str, dict[str, Any]]] = []
+    for block in raw_text.strip().split("\n\n"):
+        if not block.strip():
+            continue
+        event_name = "message"
+        data_lines: list[str] = []
+        for line in block.splitlines():
+            if line.startswith("event:"):
+                event_name = line.split(":", 1)[1].strip()
+            elif line.startswith("data:"):
+                data_lines.append(line.split(":", 1)[1].strip())
+        if data_lines:
+            events.append((event_name, json.loads("\n".join(data_lines))))
+    return events
+
+
+def test_sqlite_schema_and_full_crud_with_subtree_cascade(tmp_path: Path) -> None:
+    db = tmp_path / "drill.sqlite3"
+    resolved = drill_svc.ensure_drill_tree_schema(db)
+    assert resolved.is_file()
+
+    # Create L0 root -> L1 child -> L2 grandchild + sibling L1
+    root, created_root = drill_svc.create_drill_node(
+        session_id="sess-1",
+        workspace_id="ws-1",
+        material_id="mat-calc",
+        anchor_quote="在闭区间 [a, b] 上连续，在开区间 (a, b) 内可导",
+        page_number=2,
+        question="为什么拉格朗日中值定理要求闭区间连续、开区间可导？",
+        answer_markdown="闭区间 $[a,b]$ 连续锁死端点不跳变，开区间 $(a,b)$ 可导确保内部处处有切线 $f'(\\xi)$。",
+        action_kind="root",
+        db_path=db,
+    )
+    assert created_root is True
+    assert root.depth == 0
+    assert root.page_number == 2
+    assert 2 <= len(root.prereq_concepts) <= 4
+
+    c1, created_c1 = drill_svc.create_drill_node(
+        session_id="sess-1",
+        workspace_id="ws-1",
+        parent_id=root.node_id,
+        anchor_quote="罗尔定理",
+        question="什么是罗尔定理？",
+        answer_markdown="当 $f(a)=f(b)$ 时，必存在 $\\xi\\in(a,b)$ 使 $f'(\\xi)=0$。",
+        action_kind="prereq",
+        db_path=db,
+    )
+    assert created_c1 is True
+    assert c1.depth == 1
+    assert c1.page_number == 2  # inherited from parent
+    assert c1.material_id == "mat-calc"  # inherited from parent
+
+    c1_1, created_c1_1 = drill_svc.create_drill_node(
+        session_id="sess-1",
+        workspace_id="ws-1",
+        parent_id=c1.node_id,
+        anchor_quote="f'(ξ)=0",
+        question="举个罗尔定理失效的反例",
+        answer_markdown="函数 $f(x)=|x|$ 在 $[-1,1]$ 上端点相等但在 $x=0$ 有尖点不可导。",
+        action_kind="counterexample",
+        db_path=db,
+    )
+    assert created_c1_1 is True
+    assert c1_1.depth == 2
+
+    c2, _ = drill_svc.create_drill_node(
+        session_id="sess-1",
+        workspace_id="ws-1",
+        parent_id=root.node_id,
+        anchor_quote="切线斜率",
+        question="用更白话讲切线斜率",
+        answer_markdown="就像汽车瞬时速度表在某一刻刚好指向全程平均速度。",
+        action_kind="plain",
+        db_path=db,
+    )
+    assert c2.depth == 1
+
+    # Read & nested tree build
+    listed = drill_svc.list_drill_nodes("sess-1", workspace_id="ws-1", db_path=db)
+    assert [n.node_id for n in listed] == [root.node_id, c1.node_id, c1_1.node_id, c2.node_id]
+    nested = drill_svc.build_nested_tree(listed)
+    assert len(nested) == 1
+    assert len(nested[0]["children"]) == 2
+    assert len(nested[0]["children"][0]["children"]) == 1
+
+    # Update node
+    updated = drill_svc.update_drill_node(
+        c2.node_id,
+        answer_markdown="更新后的白话解释：全程平均 $60\\,\\text{km/h}$，途中必有瞬间表盘指向 $60$。",
+        status="ok",
+        db_path=db,
+    )
+    assert updated is not None
+    assert "60" in updated.answer_markdown
+
+    # Cross-session parent rejection
+    with pytest.raises(ValueError, match="session/workspace"):
+        drill_svc.create_drill_node(
+            session_id="sess-other",
+            workspace_id="ws-1",
+            parent_id=root.node_id,
+            question="cross session attempt",
+            db_path=db,
+        )
+
+    # Delete subtree c1 removes c1 and c1_1, leaves root and c2 intact
+    deleted = drill_svc.delete_drill_node(c1.node_id, session_id="sess-1", workspace_id="ws-1", db_path=db)
+    assert deleted == 2
+    remaining = drill_svc.list_drill_nodes("sess-1", workspace_id="ws-1", db_path=db)
+    assert [n.node_id for n in remaining] == [root.node_id, c2.node_id]
+
+    # Clear session
+    cleared = drill_svc.clear_session_drill_tree("sess-1", workspace_id="ws-1", db_path=db)
+    assert cleared == 2
+    assert drill_svc.list_drill_nodes("sess-1", workspace_id="ws-1", db_path=db) == []
+
+
+def test_three_layer_ancestor_context_assembly_budget_guard_and_sibling_isolation(tmp_path: Path) -> None:
+    db = tmp_path / "drill-ctx.sqlite3"
+    # Root (L0)
+    n0, _ = drill_svc.create_drill_node(
+        session_id="sess-ctx",
+        workspace_id="ws-ctx",
+        page_number=3,
+        question="L0 根问题：特征值分解为何能简化 $A^{100}$？",
+        answer_markdown="如果 $A=P\\Lambda P^{-1}$，那么 $A^{100}=P\\Lambda^{100}P^{-1}$。" + ("详细推导背景 " * 120),
+        action_kind="root",
+        db_path=db,
+    )
+    # Unrelated sibling under L0 (MUST NOT appear in L3 context!)
+    drill_svc.create_drill_node(
+        session_id="sess-ctx",
+        workspace_id="ws-ctx",
+        parent_id=n0.node_id,
+        question="SIBLING_SECRET_QUESTION_DO_NOT_LEAK",
+        answer_markdown="SIBLING_SECRET_ANSWER_DO_NOT_LEAK",
+        action_kind="drill",
+        db_path=db,
+    )
+    # L1
+    n1, _ = drill_svc.create_drill_node(
+        session_id="sess-ctx",
+        workspace_id="ws-ctx",
+        parent_id=n0.node_id,
+        question="L1 子追问：特征方程 $\\det(A-\\lambda I)=0$ 的几何意义？",
+        answer_markdown="它寻找让空间降维坍缩的临界标量 $\\lambda$。" + ("额外展开内容 " * 140),
+        action_kind="prereq",
+        db_path=db,
+    )
+    # L2
+    n2, _ = drill_svc.create_drill_node(
+        session_id="sess-ctx",
+        workspace_id="ws-ctx",
+        parent_id=n1.node_id,
+        question="L2 孙追问：什么时候矩阵不能对角化？",
+        answer_markdown="当几何重数小于代数重数时，例如剪切矩阵 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$。" + ("补充说明 " * 160),
+        action_kind="counterexample",
+        db_path=db,
+    )
+
+    # Assemble context for L3 drill under n2 with a tight budget
+    ctx = drill_svc.assemble_ancestor_context(
+        parent_id=n2.node_id,
+        session_id="sess-ctx",
+        workspace_id="ws-ctx",
+        max_total_chars=650,
+        language="zh",
+        db_path=db,
+    )
+    assert ctx.depth == 3
+    assert ctx.ancestor_count == 3
+    assert ctx.ancestor_ids == (n0.node_id, n1.node_id, n2.node_id)
+    assert ctx.total_chars <= 650
+    assert len(ctx.context_text) <= 650
+    assert ctx.depth_advisory_triggered is True
+    assert "第 3 层" in ctx.depth_advisory_note
+    # Strict sibling isolation
+    assert "SIBLING_SECRET_QUESTION_DO_NOT_LEAK" not in ctx.context_text
+    assert "SIBLING_SECRET_ANSWER_DO_NOT_LEAK" not in ctx.context_text
+    # Zero broken math delimiters introduced by truncation
+    assert drill_svc.count_unclosed_math_delimiters(ctx.context_text) == 0
+
+    # Verify hard depth cap (> MAX_DRILL_DEPTH rejected)
+    parent = n2
+    for level in range(3, drill_svc.MAX_DRILL_DEPTH + 1):
+        parent, _ = drill_svc.create_drill_node(
+            session_id="sess-ctx",
+            workspace_id="ws-ctx",
+            parent_id=parent.node_id,
+            question=f"L{level} deep question",
+            answer_markdown=f"L{level} answer",
+            db_path=db,
+        )
+    assert parent.depth == drill_svc.MAX_DRILL_DEPTH
+    with pytest.raises(ValueError, match="maximum drill depth"):
+        drill_svc.assemble_ancestor_context(
+            parent_id=parent.node_id,
+            session_id="sess-ctx",
+            workspace_id="ws-ctx",
+            db_path=db,
+        )
+
+
+def test_concurrent_and_duplicate_node_creation_idempotency(tmp_path: Path) -> None:
+    db = tmp_path / "drill-idemp.sqlite3"
+    root, _ = drill_svc.create_drill_node(
+        session_id="sess-race",
+        workspace_id="ws-race",
+        question="中心极限定理为何出现 $\\sqrt{n}$？",
+        answer_markdown="因为方差线性相加为 $n\\sigma^2$。",
+        action_kind="root",
+        db_path=db,
+    )
+
+    # 1. Explicit idempotency_key under concurrent threads
+    def _worker_explicit(_i: int) -> tuple[str, bool]:
+        node, created = drill_svc.create_drill_node(
+            session_id="sess-race",
+            workspace_id="ws-race",
+            parent_id=root.node_id,
+            anchor_quote="样本均值方差",
+            question="为什么独立同分布时方差可相加？",
+            action_kind="prereq",
+            client_key="idem-req-001",
+            db_path=db,
+        )
+        return node.node_id, created
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(_worker_explicit, range(12)))
+
+    node_ids = {nid for nid, _ in results}
+    created_flags = [flag for _, flag in results]
+    assert len(node_ids) == 1
+    assert sum(created_flags) == 1
+
+    # 2. Natural sibling dedupe without explicit client_key (e.g. double-click)
+    def _worker_natural(_i: int) -> tuple[str, bool]:
+        node, created = drill_svc.create_drill_node(
+            session_id="sess-race",
+            workspace_id="ws-race",
+            parent_id=root.node_id,
+            anchor_quote="大数定律",
+            question="大数定律和中心极限定理的区别？",
+            action_kind="drill",
+            db_path=db,
+        )
+        return node.node_id, created
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        nat_results = list(pool.map(_worker_natural, range(10)))
+
+    assert len({nid for nid, _ in nat_results}) == 1
+    assert sum(flag for _, flag in nat_results) == 1
+
+    all_nodes = drill_svc.list_drill_nodes("sess-race", workspace_id="ws-race", db_path=db)
+    assert len(all_nodes) == 3  # root + 2 unique children
+
+
+def test_math_safe_stream_buffer_zero_bare_dollar_flicker() -> None:
+    buf = drill_svc.MathSafeStreamBuffer()
+    chunks = [
+        "<thi",
+        "nk>scratchpad $unclosed</thi",
+        "nk>切线斜率 $f'(",
+        "\\xi)$ 与割线斜率 $$\\frac{f(b)-",
+        "f(a)}{b-a}$$ 相等，票价 $100 元，且 \\(x^2+",
+        "1\\) 恒正。",
+        "\n[[PREREQ]] 罗尔定理 | 导数斜率 $f'(\\xi)$ | 最值定理",
+    ]
+    emitted: list[str] = []
+    for ch in chunks:
+        delta = buf.feed(ch)
+        if delta:
+            # Every single streamed delta MUST have 0 unclosed bare math delimiters!
+            assert drill_svc.count_unclosed_math_delimiters(delta) == 0, f"Bare delimiter leaked in delta: {delta!r}"
+            emitted.append(delta)
+    tail = buf.flush()
+    if tail:
+        assert drill_svc.count_unclosed_math_delimiters(tail) == 0
+        emitted.append(tail)
+
+    joined = "".join(emitted)
+    assert "<think>" not in joined
+    assert "scratchpad" not in joined
+    assert "[[PREREQ]]" not in joined
+    assert "$f'(\\xi)$" in joined
+    assert "$$\\frac{f(b)-f(a)}{b-a}$$" in joined
+    assert "$100" in joined
+    assert "$x^2+1$" in joined
+    assert drill_svc.count_unclosed_math_delimiters(joined) == 0
+
+    # Trailing dangling unclosed $ is safely closed on flush
+    buf2 = drill_svc.MathSafeStreamBuffer()
+    out2 = buf2.feed("导数记作 $f'(x)") + buf2.flush()
+    assert drill_svc.count_unclosed_math_delimiters(out2) == 0
+
+    # Regression: multiple inline math spans separated by prose spaces MUST preserve parity & spaces
+    multi_math = (
+        "最经典的反例是 $f(x)=|x|$ 在 $[-1,1]$ 上：在 $x=0$ 处不可导，"
+        "斜率为 $0$，左右导数分别是 $-1$ 和 $+1$，另记 $ f'(\\xi) $。"
+    )
+    balanced_multi = drill_svc.balance_math_delimiters(multi_math)
+    assert drill_svc.count_unclosed_math_delimiters(balanced_multi) == 0
+    assert "$f(x)=|x|$ 在 $[-1,1]$ 上" in balanced_multi
+    assert "$f'(\\xi)$" in balanced_multi
+    assert not balanced_multi.endswith("$")
+
+
+def test_bidirectional_markdown_export_structure_no_abs_path_leak_and_notebook_save(tmp_path: Path) -> None:
+    db = tmp_path / "drill-export.sqlite3"
+    nb_dir = tmp_path / "notebooks"
+
+    # Deliberately inject Windows, UNC, and POSIX absolute paths into title/quote/answer to verify redaction
+    n0, _ = drill_svc.create_drill_node(
+        session_id="sess-exp",
+        workspace_id="ws-exp",
+        material_id="mat-mvt",
+        page_number=2,
+        anchor_quote=r"参考文件 C:\Users\gao\secret\calc.pdf 中的闭区间连续条件",
+        question="为什么必须闭区间连续、开区间可导？",
+        answer_markdown=(
+            "闭区间 $[a,b]$ 连续锁死端点；另见 /Users/alice/private/notes.md "
+            "和 \\\\fileserver\\dept\\secret.txt 的反例 $f(x)=|x|$。"
+        ),
+        action_kind="root",
+        db_path=db,
+    )
+    n1, _ = drill_svc.create_drill_node(
+        session_id="sess-exp",
+        workspace_id="ws-exp",
+        parent_id=n0.node_id,
+        page_number=2,
+        anchor_quote="罗尔定理",
+        question="什么是罗尔定理？",
+        answer_markdown="若 $f(a)=f(b)$ 且内部可导，必存在水平切线 $f'(\\xi)=0$。",
+        action_kind="prereq",
+        db_path=db,
+    )
+    n2, _ = drill_svc.create_drill_node(
+        session_id="sess-exp",
+        workspace_id="ws-exp",
+        parent_id=n1.node_id,
+        page_number=3,
+        anchor_quote="水平切线",
+        question="举个不满足内部可导的反例",
+        answer_markdown="例如 $f(x)=|x|$ 在 $[-1,1]$ 上，路径 D:/Work/Private/test.tex 不应出现。",
+        action_kind="counterexample",
+        db_path=db,
+    )
+
+    exported = drill_svc.export_drill_tree_markdown(
+        session_id="sess-exp",
+        workspace_id="ws-exp",
+        title=r"拉格朗日钻取笔记 C:\Users\gao\Desktop\leak.md",
+        language="zh",
+        save_to_notebook=True,
+        notebook_base_dir=nb_dir,
+        db_path=db,
+    )
+
+    md = exported.markdown
+    assert exported.node_count == 3
+    assert exported.max_depth == 2
+    assert exported.filename.endswith(".md")
+
+    # YAML frontmatter
+    assert md.startswith("---\n")
+    assert "\ntype: drill-tree-note\n" in md
+    assert "node_count: 3\n" in md
+    assert "max_depth: 2\n" in md
+    assert "tags:\n  - lucern/drill-tree\n" in md
+
+    # Page citation anchors `> [p.N] ...`
+    assert "> [p.2] " in md
+    assert "> [p.3] " in md
+
+    # Bidirectional wikilinks `[[...]]`
+    assert re.search(r"\[\[[^\[\]]+\]\]", md) is not None
+    assert len(exported.concepts) >= 2
+
+    # Hierarchical numbering & indentation
+    assert "## 1. " in md
+    assert "  - **1.1 " in md
+    assert "    - **1.1.1 " in md
+
+    # ZERO unclosed bare math delimiters
+    assert drill_svc.count_unclosed_math_delimiters(md) == 0
+
+    # STRICT zero absolute local path leakage
+    assert r"C:\Users\gao" not in md
+    assert "/Users/alice" not in md
+    assert "D:/Work/Private" not in md
+    assert r"\\fileserver\dept" not in md
+    assert str(tmp_path) not in md
+    assert str(db) not in md
+
+    # One-click Lucern Notebook save verification
+    assert exported.notebook_save is not None
+    nb_id = exported.notebook_save["notebook_id"]
+    rec_id = exported.notebook_save["record_id"]
+    mgr = NotebookManager(base_dir=str(nb_dir))
+    saved_rec = mgr.get_record(nb_id, rec_id)
+    assert saved_rec is not None
+    assert saved_rec["type"] == "reading"
+    assert saved_rec["output"] == md
+    assert r"C:\Users\gao" not in json.dumps(saved_rec, ensure_ascii=False)
+
+    # Subtree export (only n1 + n2)
+    sub = drill_svc.export_drill_tree_markdown(
+        session_id="sess-exp",
+        workspace_id="ws-exp",
+        root_node_id=n1.node_id,
+        language="zh",
+        db_path=db,
+    )
+    assert sub.node_count == 2
+    assert sub.max_depth == 1
+    assert "什么是罗尔定理" in sub.markdown
+    assert "不满足内部可导的反例" in sub.markdown
+    assert "为什么必须闭区间连续" not in sub.markdown
+
+
+def test_fastapi_drill_tree_router_stream_crud_and_export(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = tmp_path / "router-drill.sqlite3"
+    nb_dir = tmp_path / "router-nb"
+    monkeypatch.setattr(drill_svc, "default_drill_tree_db_path", lambda: db)
+    monkeypatch.setattr(
+        drill_svc,
+        "get_notebook_manager",
+        lambda: NotebookManager(base_dir=str(nb_dir)),
+    )
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    call_prompts: list[str] = []
+
+    async def fake_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        call_prompts.append(prompt)
+        chunks = [
+            "直观来看，条件 $f'(",
+            "\\xi)=0$ 意味着曲线顶部切线水平 [p.2]。",
+            "\n[[PREREQ]] 费马引理 | 闭区间连续性 | 极值点",
+        ]
+        for ch in chunks:
+            await asyncio.sleep(0)
+            yield ch
+
+    monkeypatch.setattr(drill_svc, "stream", fake_stream)
+
+    app = FastAPI()
+    app.include_router(btw_router, prefix="/api/chat")
+    client = TestClient(app)
+
+    # 1. Create root node via CRUD endpoint
+    r_root = client.post(
+        "/api/chat/btw/drill-tree/nodes",
+        json={
+            "session_id": "sess-api",
+            "workspace_id": "ws-api",
+            "page_number": 2,
+            "anchor_quote": "拉格朗日中值定理",
+            "question": "为什么闭区间连续？",
+            "answer_markdown": "保证端点连续不跳变。",
+            "action_kind": "root",
+            "idempotency_key": "root-key-1",
+        },
+    )
+    assert r_root.status_code == 200
+    root_data = r_root.json()
+    assert root_data["created"] is True
+    root_id = root_data["node"]["node_id"]
+
+    # Duplicate POST with same idempotency_key returns same node with created=False
+    r_dup = client.post(
+        "/api/chat/btw/drill-tree/nodes",
+        json={
+            "session_id": "sess-api",
+            "workspace_id": "ws-api",
+            "page_number": 2,
+            "question": "为什么闭区间连续？",
+            "idempotency_key": "root-key-1",
+        },
+    )
+    assert r_dup.status_code == 200
+    assert r_dup.json()["created"] is False
+    assert r_dup.json()["node"]["node_id"] == root_id
+
+    # 2. Stream a child drill node via SSE
+    r_stream = client.post(
+        "/api/chat/btw/drill-tree/stream",
+        json={
+            "session_id": "sess-api",
+            "workspace_id": "ws-api",
+            "parent_id": root_id,
+            "anchor_quote": "端点连续",
+            "page_number": 2,
+            "question": "讲清罗尔定理的直觉",
+            "action_kind": "prereq",
+            "language": "zh",
+        },
+    )
+    assert r_stream.status_code == 200
+    assert "text/event-stream" in r_stream.headers["content-type"]
+    events = _parse_sse(r_stream.text)
+    assert events[0][0] == "meta"
+    assert events[0][1]["depth"] == 1
+    assert events[-1][0] == "done"
+    done = events[-1][1]
+    assert done["status"] == "ok"
+    assert 2 <= len(done["prereq_concepts"]) <= 4
+    assert drill_svc.count_unclosed_math_delimiters(done["node"]["answer_markdown"]) == 0
+    assert len(call_prompts) == 1
+    assert "为什么闭区间连续" in call_prompts[0]
+
+    # 3. GET tree returns 2 nodes with nested hierarchy
+    r_list = client.get(
+        "/api/chat/btw/drill-tree",
+        params={"session_id": "sess-api", "workspace_id": "ws-api"},
+    )
+    assert r_list.status_code == 200
+    body = r_list.json()
+    assert body["total_count"] == 2
+    assert body["max_depth"] == 1
+    assert len(body["roots"]) == 1
+    assert len(body["roots"][0]["children"]) == 1
+
+    # 4. Export Markdown + save to notebook
+    r_exp = client.post(
+        "/api/chat/btw/drill-tree/export-markdown",
+        json={
+            "session_id": "sess-api",
+            "workspace_id": "ws-api",
+            "save_to_notebook": True,
+            "language": "zh",
+        },
+    )
+    assert r_exp.status_code == 200
+    exp_body = r_exp.json()
+    assert exp_body["node_count"] == 2
+    assert "> [p.2] " in exp_body["markdown"]
+    assert "[[" in exp_body["markdown"]
+    assert exp_body["notebook_save"] is not None
+
+    # 5. Invalid parent_id returns 404
+    r_missing = client.post(
+        "/api/chat/btw/drill-tree/stream",
+        json={
+            "session_id": "sess-api",
+            "workspace_id": "ws-api",
+            "parent_id": "dn_nonexistent",
+            "question": "test",
+        },
+    )
+    assert r_missing.status_code == 404
+
+    # 6. Delete child node
+    child_id = done["node"]["node_id"]
+    r_del = client.delete(
+        f"/api/chat/btw/drill-tree/nodes/{child_id}",
+        params={"session_id": "sess-api", "workspace_id": "ws-api"},
+    )
+    assert r_del.status_code == 200
+    assert r_del.json()["deleted_count"] == 1

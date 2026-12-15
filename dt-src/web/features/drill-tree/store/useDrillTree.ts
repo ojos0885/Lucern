@@ -1,0 +1,839 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { browserStorage } from "@/shared/storage";
+import type { FastAskTurn } from "@/lib/reading-fast-ask";
+import {
+  DRILL_FORMULA_STEP_EVENT,
+  DRILL_SELECTION_BRANCH_EVENT,
+  type DrillBudgetInfo,
+  type DrillExportResult,
+  type DrillFormulaStepDetail,
+  type DrillNodeRequestInput,
+  type DrillSelectionBranchDetail,
+  type DrillTreeNode,
+  type DrillViewMode,
+} from "../model/types";
+import {
+  buildChildrenMap,
+  buildClientFallbackMarkdown,
+  fastTurnToRootNode,
+  parseFormulaStepEvent,
+  resolveReadingDrillScope,
+  triggerMarkdownDownload,
+} from "../model/tree-utils";
+import {
+  clearDrillTreeSession,
+  deleteDrillTreeNode,
+  DrillApiError,
+  exportDrillTreeMarkdownApi,
+  fetchDrillTree,
+  streamDrillNode,
+  upsertDrillNode,
+} from "../transport/drill-tree-api";
+
+const VIEW_MODE_STORAGE_KEY = "dt.reading.drillViewMode.v1";
+
+function readStoredViewMode(): DrillViewMode {
+  const raw = browserStorage.readRaw("local", VIEW_MODE_STORAGE_KEY);
+  return raw === "timeline" ? "timeline" : "tree";
+}
+
+interface ScopedDrillState {
+  sessionId: string;
+  nodes: DrillTreeNode[];
+  collapsedIds: Set<string>;
+  activeSiblingByParent: Record<string, string>;
+  expandedAllSiblingsByParent: Record<string, boolean>;
+  focusedNodeId: string | null;
+  lastBudget: DrillBudgetInfo | null;
+}
+
+function createEmptyScopedState(sessionId: string): ScopedDrillState {
+  return {
+    sessionId,
+    nodes: [],
+    collapsedIds: new Set(),
+    activeSiblingByParent: {},
+    expandedAllSiblingsByParent: {},
+    focusedNodeId: null,
+    lastBudget: null,
+  };
+}
+
+function ensureScopedBase(prev: ScopedDrillState, sessionId: string): ScopedDrillState {
+  return prev.sessionId === sessionId ? prev : createEmptyScopedState(sessionId);
+}
+
+export interface UseDrillTreeOptions {
+  turns: FastAskTurn[];
+  language: "zh" | "en";
+  sessionId?: string;
+  workspaceId?: string;
+  materialId?: string;
+  enableDrillTree?: boolean;
+  rateLimitedMessage: string;
+  networkErrorMessage: string;
+  genericErrorMessage: string;
+}
+
+export function useDrillTree(options: UseDrillTreeOptions) {
+  const {
+    turns,
+    language,
+    sessionId: explicitSessionId,
+    workspaceId: explicitWorkspaceId,
+    materialId: explicitMaterialId,
+    enableDrillTree,
+    rateLimitedMessage,
+    networkErrorMessage,
+    genericErrorMessage,
+  } = options;
+
+  const fallbackMaterialId = turns.find((t) => t.anchor?.materialId)?.anchor?.materialId ?? "";
+  const scope = useMemo(
+    () =>
+      resolveReadingDrillScope({
+        sessionId: explicitSessionId,
+        workspaceId: explicitWorkspaceId,
+        materialId: explicitMaterialId,
+        enableDrillTree,
+        fallbackMaterialId,
+      }),
+    [enableDrillTree, explicitMaterialId, explicitSessionId, explicitWorkspaceId, fallbackMaterialId],
+  );
+
+  const [scopedState, setScopedState] = useState<ScopedDrillState>(() =>
+    createEmptyScopedState(scope.sessionId),
+  );
+  const currentScoped = useMemo(
+    () => ensureScopedBase(scopedState, scope.sessionId),
+    [scope.sessionId, scopedState],
+  );
+
+  const drillNodes = currentScoped.nodes;
+  const collapsedIds = currentScoped.collapsedIds;
+  const activeSiblingByParent = currentScoped.activeSiblingByParent;
+  const expandedAllSiblingsByParent = currentScoped.expandedAllSiblingsByParent;
+  const focusedNodeId = currentScoped.focusedNodeId;
+  const lastBudget = currentScoped.lastBudget;
+
+  const [viewMode, setViewModeState] = useState<DrillViewMode>(() => readStoredViewMode());
+  const [exportStatus, setExportStatus] = useState<{
+    kind: "idle" | "exporting" | "exported" | "saved" | "error";
+    detail?: string;
+  }>({ kind: "idle" });
+
+  const syncedTurnIdsRef = useRef<Set<string>>(new Set());
+  const abortByNodeRef = useRef<Map<string, AbortController>>(new Map());
+  const activeSessionRef = useRef<string>(scope.sessionId);
+  const seqRef = useRef(0);
+
+  // Sync external AbortControllers when session switches (zero setState inside effect)
+  useEffect(() => {
+    const prev = activeSessionRef.current;
+    activeSessionRef.current = scope.sessionId;
+    if (prev !== scope.sessionId) {
+      for (const ctrl of abortByNodeRef.current.values()) ctrl.abort();
+      abortByNodeRef.current.clear();
+      syncedTurnIdsRef.current.clear();
+    }
+  }, [scope.sessionId]);
+
+  useEffect(() => {
+    const controllers = abortByNodeRef.current;
+    return () => {
+      for (const ctrl of controllers.values()) ctrl.abort();
+      controllers.clear();
+    };
+  }, []);
+
+  // Hydrate persisted SQLite drill-tree nodes when active reading scope is available
+  useEffect(() => {
+    if (!scope.active || !scope.sessionId) return;
+    let cancelled = false;
+    const targetSession = scope.sessionId;
+    const controller = new AbortController();
+
+    void fetchDrillTree({
+      sessionId: targetSession,
+      workspaceId: scope.workspaceId,
+      materialId: scope.materialId || undefined,
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        const incoming = Array.isArray(res.nodes) ? res.nodes : [];
+        if (!incoming.length) return;
+        setScopedState((prev) => {
+          const base = ensureScopedBase(prev, targetSession);
+          const map = new Map<string, DrillTreeNode>();
+          for (const item of incoming) map.set(item.node_id, item);
+          for (const item of base.nodes) {
+            if (!map.has(item.node_id) || item.streaming) {
+              map.set(item.node_id, item);
+            }
+          }
+          return { ...base, nodes: Array.from(map.values()) };
+        });
+      })
+      .catch(() => {
+        // Offline / unmounted backend: keep local state gracefully without errors.
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [scope.active, scope.materialId, scope.sessionId, scope.workspaceId]);
+
+  // Mirror completed FastAskTurn root answers idempotently to SQLite when active
+  useEffect(() => {
+    if (!scope.active || !scope.sessionId) return;
+    for (const turn of turns) {
+      if (turn.streaming || turn.status !== "ok" || !turn.answer.trim()) continue;
+      if (syncedTurnIdsRef.current.has(turn.id)) continue;
+      syncedTurnIdsRef.current.add(turn.id);
+      void upsertDrillNode({
+        sessionId: scope.sessionId,
+        workspaceId: scope.workspaceId,
+        materialId: turn.anchor?.materialId || scope.materialId,
+        parentId: null,
+        nodeId: turn.id,
+        anchorQuote: turn.contextExcerpt || turn.anchor?.quote || "",
+        pageNumber: turn.locator || null,
+        question: turn.question,
+        answerMarkdown: turn.answer,
+        actionKind: "root",
+        prereqConcepts: turn.prereqConcepts,
+        status: "ok",
+        source: turn.source ?? "llm",
+        idempotencyKey: `fast-turn:${turn.id}`,
+        language,
+      }).catch(() => {
+        syncedTurnIdsRef.current.delete(turn.id);
+      });
+    }
+  }, [language, scope.active, scope.materialId, scope.sessionId, scope.workspaceId, turns]);
+
+  // Merge live FastAskTurn roots + persisted/local drillNodes into unified ordered list
+  const allNodes = useMemo<DrillTreeNode[]>(() => {
+    const map = new Map<string, DrillTreeNode>();
+    for (const persisted of drillNodes) {
+      map.set(persisted.node_id, persisted);
+    }
+    for (const turn of turns) {
+      const existing = map.get(turn.id);
+      const rootNode = fastTurnToRootNode(
+        turn,
+        scope.sessionId || "local",
+        scope.workspaceId,
+        scope.materialId,
+      );
+      if (existing) {
+        map.set(turn.id, {
+          ...existing,
+          ...rootNode,
+          prereq_concepts:
+            turn.prereqConcepts.length > 0 ? turn.prereqConcepts : existing.prereq_concepts,
+          backing_turn: turn,
+        });
+      } else {
+        map.set(turn.id, rootNode);
+      }
+    }
+    return Array.from(map.values());
+  }, [drillNodes, scope.materialId, scope.sessionId, scope.workspaceId, turns]);
+
+  const allNodesRef = useRef<DrillTreeNode[]>(allNodes);
+  useEffect(() => {
+    allNodesRef.current = allNodes;
+  }, [allNodes]);
+
+  const childrenMap = useMemo(() => buildChildrenMap(allNodes), [allNodes]);
+
+  const setViewMode = useCallback((next: DrillViewMode) => {
+    setViewModeState(next);
+    browserStorage.writeRaw("local", VIEW_MODE_STORAGE_KEY, next);
+  }, []);
+
+  const toggleViewMode = useCallback(() => {
+    setViewModeState((prev) => {
+      const next: DrillViewMode = prev === "tree" ? "timeline" : "tree";
+      browserStorage.writeRaw("local", VIEW_MODE_STORAGE_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const toggleCollapse = useCallback(
+    (nodeId: string) => {
+      const sid = scope.sessionId;
+      setScopedState((prev) => {
+        const base = ensureScopedBase(prev, sid);
+        const next = new Set(base.collapsedIds);
+        if (next.has(nodeId)) next.delete(nodeId);
+        else next.add(nodeId);
+        return { ...base, collapsedIds: next };
+      });
+    },
+    [scope.sessionId],
+  );
+
+  const selectSibling = useCallback(
+    (parentId: string, childId: string) => {
+      const sid = scope.sessionId;
+      setScopedState((prev) => {
+        const base = ensureScopedBase(prev, sid);
+        return {
+          ...base,
+          activeSiblingByParent: { ...base.activeSiblingByParent, [parentId]: childId },
+        };
+      });
+    },
+    [scope.sessionId],
+  );
+
+  const toggleExpandAllSiblings = useCallback(
+    (parentId: string) => {
+      const sid = scope.sessionId;
+      setScopedState((prev) => {
+        const base = ensureScopedBase(prev, sid);
+        return {
+          ...base,
+          expandedAllSiblingsByParent: {
+            ...base.expandedAllSiblingsByParent,
+            [parentId]: !base.expandedAllSiblingsByParent[parentId],
+          },
+        };
+      });
+    },
+    [scope.sessionId],
+  );
+
+  const focusNode = useCallback(
+    (nodeId: string) => {
+      const sid = scope.sessionId;
+      const byId = new Map(allNodesRef.current.map((n) => [n.node_id, n]));
+      const ancestorsToOpen: string[] = [];
+      const siblingUpdates: Record<string, string> = {};
+      let cur = byId.get(nodeId);
+      let safety = 0;
+      while (cur && cur.parent_id && safety < 16) {
+        ancestorsToOpen.push(cur.parent_id);
+        siblingUpdates[cur.parent_id] = cur.node_id;
+        cur = byId.get(cur.parent_id);
+        safety += 1;
+      }
+
+      setScopedState((prev) => {
+        const base = ensureScopedBase(prev, sid);
+        const nextCollapsed = new Set(base.collapsedIds);
+        for (const ancId of ancestorsToOpen) nextCollapsed.delete(ancId);
+        return {
+          ...base,
+          focusedNodeId: nodeId,
+          collapsedIds: nextCollapsed,
+          activeSiblingByParent: { ...base.activeSiblingByParent, ...siblingUpdates },
+        };
+      });
+
+      if (typeof document !== "undefined") {
+        const el = document.querySelector<HTMLElement>(`[data-drill-card-id="${nodeId}"]`);
+        if (el && typeof el.scrollIntoView === "function") {
+          el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    },
+    [scope.sessionId],
+  );
+
+  const drillFromNode = useCallback(
+    async (input: DrillNodeRequestInput) => {
+      const cleanQuestion = input.question.trim();
+      if (!cleanQuestion) return;
+
+      const scopedSessionKey = scope.sessionId;
+      const effectiveSessionId =
+        scope.sessionId || `reading-drill:${scope.materialId || scope.workspaceId || "local"}`;
+      const effectiveWorkspaceId = scope.workspaceId;
+      const effectiveMaterialId = scope.materialId;
+
+      const parentNode = input.parentId
+        ? allNodesRef.current.find((n) => n.node_id === input.parentId) ?? null
+        : null;
+
+      // Ensure backing FastAskTurn parent exists in SQLite before streaming its child
+      if (parentNode && parentNode.backing_turn && !syncedTurnIdsRef.current.has(parentNode.node_id)) {
+        try {
+          await upsertDrillNode({
+            sessionId: effectiveSessionId,
+            workspaceId: effectiveWorkspaceId,
+            materialId: parentNode.material_id || effectiveMaterialId,
+            parentId: null,
+            nodeId: parentNode.node_id,
+            anchorQuote: parentNode.anchor_quote,
+            pageNumber: parentNode.page_number,
+            question: parentNode.question,
+            answerMarkdown: parentNode.answer_markdown || parentNode.question,
+            actionKind: "root",
+            prereqConcepts: parentNode.prereq_concepts,
+            status: "ok",
+            source: parentNode.source,
+            idempotencyKey: `fast-turn:${parentNode.node_id}`,
+            language,
+          });
+          syncedTurnIdsRef.current.add(parentNode.node_id);
+        } catch {
+          // Proceed cleanly; stream call will report accurate error if backend is unavailable.
+        }
+      }
+
+      const seq = ++seqRef.current;
+      const tempId = `dn_tmp_${Date.now().toString(36)}_${seq}`;
+      const depth = parentNode ? parentNode.depth + 1 : 0;
+      const nowIso = new Date().toISOString();
+
+      const optimistic: DrillTreeNode = {
+        node_id: tempId,
+        parent_id: parentNode ? parentNode.node_id : null,
+        session_id: effectiveSessionId,
+        workspace_id: effectiveWorkspaceId,
+        material_id: parentNode?.material_id || effectiveMaterialId,
+        anchor_quote: (input.anchorQuote ?? "").trim(),
+        page_number: input.pageNumber ?? parentNode?.page_number ?? null,
+        question: cleanQuestion,
+        answer_markdown: "",
+        depth,
+        action_kind: input.actionKind,
+        prereq_concepts: [],
+        status: "streaming",
+        source: "llm",
+        created_at: nowIso,
+        updated_at: nowIso,
+        streaming: true,
+        retry_payload: input,
+      };
+
+      setScopedState((prev) => {
+        const base = ensureScopedBase(prev, scopedSessionKey);
+        const nextCollapsed = new Set(base.collapsedIds);
+        if (parentNode) nextCollapsed.delete(parentNode.node_id);
+        return {
+          ...base,
+          nodes: [...base.nodes, optimistic],
+          collapsedIds: nextCollapsed,
+          activeSiblingByParent: parentNode
+            ? { ...base.activeSiblingByParent, [parentNode.node_id]: tempId }
+            : base.activeSiblingByParent,
+          focusedNodeId: tempId,
+        };
+      });
+
+      const controller = new AbortController();
+      abortByNodeRef.current.set(tempId, controller);
+      let currentId = tempId;
+
+      const patchNode = (
+        targetId: string,
+        updater: (node: DrillTreeNode) => DrillTreeNode,
+        nextBudget?: DrillBudgetInfo | null,
+      ) => {
+        setScopedState((prev) => {
+          if (prev.sessionId !== scopedSessionKey) return prev;
+          return {
+            ...prev,
+            nodes: prev.nodes.map((item) => (item.node_id === targetId ? updater(item) : item)),
+            lastBudget: nextBudget !== undefined ? nextBudget : prev.lastBudget,
+          };
+        });
+      };
+
+      try {
+        await streamDrillNode(
+          {
+            session_id: effectiveSessionId,
+            workspace_id: effectiveWorkspaceId,
+            material_id: parentNode?.material_id || effectiveMaterialId,
+            parent_id: parentNode ? parentNode.node_id : null,
+            anchor_quote: optimistic.anchor_quote,
+            page_number: optimistic.page_number,
+            question: cleanQuestion,
+            context_excerpt: input.contextExcerpt ?? null,
+            action_kind: input.actionKind,
+            language,
+            idempotency_key: input.idempotencyKey ?? null,
+            allow_duplicate: Boolean(input.allowDuplicate),
+          },
+          {
+            signal: controller.signal,
+            onMeta: (meta) => {
+              if (controller.signal.aborted) return;
+              const serverId = meta.node_id || currentId;
+              const oldId = currentId;
+              if (serverId !== oldId) {
+                currentId = serverId;
+                abortByNodeRef.current.delete(oldId);
+                abortByNodeRef.current.set(serverId, controller);
+              }
+              setScopedState((prev) => {
+                if (prev.sessionId !== scopedSessionKey) return prev;
+                let nextNodes = prev.nodes;
+                if (serverId !== oldId) {
+                  const alreadyExists = prev.nodes.some(
+                    (n) => n.node_id === serverId && n.node_id !== oldId,
+                  );
+                  nextNodes = alreadyExists
+                    ? prev.nodes
+                        .filter((n) => n.node_id !== oldId)
+                        .map((n) =>
+                          n.node_id === serverId
+                            ? { ...n, streaming: !meta.reused, error_message: undefined }
+                            : n,
+                        )
+                    : prev.nodes.map((n) =>
+                        n.node_id === oldId
+                          ? {
+                              ...n,
+                              node_id: serverId,
+                              depth: meta.depth,
+                              page_number: meta.page_number ?? n.page_number,
+                            }
+                          : n,
+                      );
+                }
+                const nextActiveSib =
+                  parentNode && serverId !== oldId && prev.activeSiblingByParent[parentNode.node_id] === oldId
+                    ? { ...prev.activeSiblingByParent, [parentNode.node_id]: serverId }
+                    : prev.activeSiblingByParent;
+                return {
+                  ...prev,
+                  nodes: nextNodes,
+                  activeSiblingByParent: nextActiveSib,
+                  focusedNodeId: prev.focusedNodeId === oldId ? serverId : prev.focusedNodeId,
+                  lastBudget: meta.budget ?? prev.lastBudget,
+                };
+              });
+            },
+            onDelta: (_nodeId, chunk) => {
+              if (controller.signal.aborted) return;
+              patchNode(currentId, (item) => ({
+                ...item,
+                answer_markdown: item.answer_markdown + chunk,
+              }));
+            },
+            onDone: (done) => {
+              if (controller.signal.aborted) return;
+              abortByNodeRef.current.delete(currentId);
+              patchNode(
+                currentId,
+                (item) => ({
+                  ...item,
+                  ...(done.node ?? {}),
+                  answer_markdown: done.node?.answer_markdown || item.answer_markdown,
+                  prereq_concepts: Array.isArray(done.prereq_concepts)
+                    ? done.prereq_concepts
+                    : done.node?.prereq_concepts ?? item.prereq_concepts,
+                  status: done.status,
+                  source: done.source,
+                  copyable_prompt: done.copyable_prompt || undefined,
+                  streaming: false,
+                  error_message: undefined,
+                  rate_limited: false,
+                }),
+                done.budget,
+              );
+            },
+            onError: (message, copyablePrompt) => {
+              if (controller.signal.aborted) return;
+              abortByNodeRef.current.delete(currentId);
+              patchNode(currentId, (item) => ({
+                ...item,
+                streaming: false,
+                status: "error",
+                error_message: message || genericErrorMessage,
+                copyable_prompt: copyablePrompt,
+              }));
+            },
+          },
+        );
+      } catch (err) {
+        abortByNodeRef.current.delete(currentId);
+        if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+          patchNode(currentId, (item) => ({
+            ...item,
+            streaming: false,
+            status: item.answer_markdown ? "ok" : "error",
+          }));
+          return;
+        }
+        const isRateLimited = err instanceof DrillApiError && err.isRateLimited;
+        const isNet = err instanceof DrillApiError && err.isNetworkError;
+        const friendlyMsg = isRateLimited
+          ? rateLimitedMessage
+          : isNet
+            ? networkErrorMessage
+            : genericErrorMessage;
+        // Canvas protection: NEVER delete or corrupt existing nodes; show inline retry on this node only
+        patchNode(currentId, (item) => ({
+          ...item,
+          streaming: false,
+          status: "error",
+          rate_limited: isRateLimited,
+          error_message: friendlyMsg,
+        }));
+      }
+    },
+    [
+      genericErrorMessage,
+      language,
+      networkErrorMessage,
+      rateLimitedMessage,
+      scope.materialId,
+      scope.sessionId,
+      scope.workspaceId,
+    ],
+  );
+
+  const stopNodeStream = useCallback(
+    (nodeId: string) => {
+      const ctrl = abortByNodeRef.current.get(nodeId);
+      if (ctrl) {
+        ctrl.abort();
+        abortByNodeRef.current.delete(nodeId);
+      }
+      const sid = scope.sessionId;
+      setScopedState((prev) => {
+        if (prev.sessionId !== sid) return prev;
+        return {
+          ...prev,
+          nodes: prev.nodes.map((item) =>
+            item.node_id === nodeId
+              ? {
+                  ...item,
+                  streaming: false,
+                  status: item.answer_markdown ? "ok" : "error",
+                }
+              : item,
+          ),
+        };
+      });
+    },
+    [scope.sessionId],
+  );
+
+  const retryFailedNode = useCallback(
+    (nodeId: string) => {
+      const target = allNodesRef.current.find((n) => n.node_id === nodeId);
+      if (!target) return;
+      const retryPayload: DrillNodeRequestInput = target.retry_payload ?? {
+        parentId: target.parent_id,
+        question: target.question,
+        anchorQuote: target.anchor_quote,
+        pageNumber: target.page_number,
+        actionKind: target.action_kind,
+      };
+      const sid = scope.sessionId;
+      setScopedState((prev) => {
+        if (prev.sessionId !== sid) return prev;
+        return { ...prev, nodes: prev.nodes.filter((n) => n.node_id !== nodeId) };
+      });
+      void drillFromNode({
+        ...retryPayload,
+        idempotencyKey: `retry-${Date.now().toString(36)}`,
+        allowDuplicate: true,
+      });
+    },
+    [drillFromNode, scope.sessionId],
+  );
+
+  const dismissFailedNode = useCallback(
+    (nodeId: string) => {
+      const sid = scope.sessionId;
+      setScopedState((prev) => {
+        if (prev.sessionId !== sid) return prev;
+        return { ...prev, nodes: prev.nodes.filter((n) => n.node_id !== nodeId) };
+      });
+    },
+    [scope.sessionId],
+  );
+
+  const deleteSubtree = useCallback(
+    (nodeId: string) => {
+      const ctrl = abortByNodeRef.current.get(nodeId);
+      if (ctrl) {
+        ctrl.abort();
+        abortByNodeRef.current.delete(nodeId);
+      }
+      const toRemove = new Set<string>([nodeId]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const n of allNodesRef.current) {
+          if (n.parent_id && toRemove.has(n.parent_id) && !toRemove.has(n.node_id)) {
+            toRemove.add(n.node_id);
+            grew = true;
+          }
+        }
+      }
+      const sid = scope.sessionId;
+      setScopedState((prev) => {
+        if (prev.sessionId !== sid) return prev;
+        return { ...prev, nodes: prev.nodes.filter((n) => !toRemove.has(n.node_id)) };
+      });
+      if (scope.active && scope.sessionId && !nodeId.startsWith("dn_tmp_")) {
+        void deleteDrillTreeNode({
+          nodeId,
+          sessionId: scope.sessionId,
+          workspaceId: scope.workspaceId,
+        }).catch(() => {
+          // Local deletion already succeeded; ignore offline deletion errors.
+        });
+      }
+    },
+    [scope.active, scope.sessionId, scope.workspaceId],
+  );
+
+  const clearDrillTree = useCallback(() => {
+    for (const ctrl of abortByNodeRef.current.values()) ctrl.abort();
+    abortByNodeRef.current.clear();
+    syncedTurnIdsRef.current.clear();
+    setScopedState(createEmptyScopedState(scope.sessionId));
+    if (scope.active && scope.sessionId) {
+      void clearDrillTreeSession({
+        sessionId: scope.sessionId,
+        workspaceId: scope.workspaceId,
+      }).catch(() => {
+        // Ignore offline clear error.
+      });
+    }
+  }, [scope.active, scope.sessionId, scope.workspaceId]);
+
+  const exportMarkdown = useCallback(
+    async (opts?: { rootNodeId?: string | null; saveToNotebook?: boolean; download?: boolean }) => {
+      const nodesSnapshot = allNodesRef.current;
+      if (!nodesSnapshot.length) return null;
+
+      setExportStatus({ kind: "exporting" });
+      const effectiveSessionId = scope.sessionId || "local";
+      const shouldDownload = opts?.download !== false && !opts?.saveToNotebook;
+
+      try {
+        if (scope.active && scope.sessionId) {
+          const result: DrillExportResult = await exportDrillTreeMarkdownApi({
+            sessionId: scope.sessionId,
+            workspaceId: scope.workspaceId,
+            rootNodeId: opts?.rootNodeId ?? null,
+            language,
+            saveToNotebook: Boolean(opts?.saveToNotebook),
+          });
+          if (shouldDownload) {
+            triggerMarkdownDownload(result.filename, result.markdown);
+          }
+          setExportStatus({
+            kind: opts?.saveToNotebook ? "saved" : "exported",
+            detail: opts?.saveToNotebook
+              ? result.notebook_save?.notebook_name || result.filename
+              : result.filename,
+          });
+          window.setTimeout(() => setExportStatus({ kind: "idle" }), 2600);
+          return result;
+        }
+      } catch {
+        if (opts?.saveToNotebook) {
+          setExportStatus({ kind: "error" });
+          window.setTimeout(() => setExportStatus({ kind: "idle" }), 2600);
+          return null;
+        }
+      }
+
+      const fallback = buildClientFallbackMarkdown({
+        nodes: nodesSnapshot,
+        rootNodeId: opts?.rootNodeId ?? null,
+        sessionId: effectiveSessionId,
+        workspaceId: scope.workspaceId,
+        language,
+      });
+      if (shouldDownload) {
+        triggerMarkdownDownload(fallback.filename, fallback.markdown);
+      }
+      setExportStatus({ kind: "exported", detail: fallback.filename });
+      window.setTimeout(() => setExportStatus({ kind: "idle" }), 2600);
+      return {
+        filename: fallback.filename,
+        markdown: fallback.markdown,
+        node_count: fallback.nodeCount,
+        max_depth: fallback.maxDepth,
+        concepts: fallback.concepts,
+        notebook_save: null,
+      } satisfies DrillExportResult;
+    },
+    [language, scope.active, scope.sessionId, scope.workspaceId],
+  );
+
+  // Listen to Boost #1 `lucern:drill-formula-step` custom event
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onFormulaStep = (event: Event) => {
+      const detail = (event as CustomEvent<DrillFormulaStepDetail | undefined>).detail;
+      const defaultParent =
+        focusedNodeId && allNodesRef.current.some((n) => n.node_id === focusedNodeId)
+          ? focusedNodeId
+          : allNodesRef.current.length > 0
+            ? allNodesRef.current[allNodesRef.current.length - 1].node_id
+            : null;
+      const parsed = parseFormulaStepEvent(detail, language, defaultParent);
+      if (!parsed) return;
+      void drillFromNode(parsed);
+    };
+    window.addEventListener(DRILL_FORMULA_STEP_EVENT, onFormulaStep);
+    return () => window.removeEventListener(DRILL_FORMULA_STEP_EVENT, onFormulaStep);
+  }, [drillFromNode, focusedNodeId, language]);
+
+  // Listen to `AnswerSelectionFollowUpPopover` selection-to-branch custom event
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onSelectionBranch = (event: Event) => {
+      const detail = (event as CustomEvent<DrillSelectionBranchDetail | undefined>).detail;
+      if (!detail || !detail.question?.trim()) return;
+      const parentId =
+        detail.parentNodeId && allNodesRef.current.some((n) => n.node_id === detail.parentNodeId)
+          ? detail.parentNodeId
+          : null;
+      void drillFromNode({
+        parentId,
+        question: detail.question,
+        anchorQuote: detail.anchorQuote,
+        pageNumber: detail.pageNumber,
+        actionKind: detail.actionKind,
+      });
+    };
+    window.addEventListener(DRILL_SELECTION_BRANCH_EVENT, onSelectionBranch);
+    return () => window.removeEventListener(DRILL_SELECTION_BRANCH_EVENT, onSelectionBranch);
+  }, [drillFromNode]);
+
+  return {
+    scope,
+    allNodes,
+    childrenMap,
+    viewMode,
+    setViewMode,
+    toggleViewMode,
+    collapsedIds,
+    toggleCollapse,
+    activeSiblingByParent,
+    selectSibling,
+    expandedAllSiblingsByParent,
+    toggleExpandAllSiblings,
+    focusedNodeId,
+    focusNode,
+    drillFromNode,
+    stopNodeStream,
+    retryFailedNode,
+    dismissFailedNode,
+    deleteSubtree,
+    clearDrillTree,
+    exportMarkdown,
+    exportStatus,
+    lastBudget,
+  };
+}
