@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { browserStorage } from "@/shared/storage";
 import { SampleWalkthroughPicker } from "@/components/chat/home/onboarding/SampleWalkthroughPicker";
 import { notify } from "@/lib/notifications";
-import workbooks from "@/lib/sample-workbooks.json";
 import {
   getSamplePacksStatus,
   installSamplePack,
@@ -18,6 +17,7 @@ import {
   type SamplePackId,
 } from "@/lib/practice-export-api";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
+import { EXPERIENCE_CHAPTER_CARDS } from "@/components/reading/workspace/sample-material-helpers";
 
 const FEATURED_E5P1_IDS = new Set([
   "kuttler-linalg-ch1-3",
@@ -184,24 +184,11 @@ export function QuickstartSamplePackCard({
   if (dismissed || !showPickerWhenEmpty) return null;
 
   if (variant === "chat") {
-    const workbookIds = Object.keys(workbooks) as Array<keyof typeof workbooks>;
-    const seenIds = new Set<string>();
-    const compactPills: Array<{ id: string; title: string }> = [];
-    for (const pack of featuredPacks) {
-      const id = String(pack.pack_id);
-      if (id && !seenIds.has(id)) {
-        seenIds.add(id);
-        compactPills.push({ id, title: pack.title || id });
-      }
-    }
-    for (const wid of workbookIds) {
-      if (compactPills.length >= 3) break;
-      if (!seenIds.has(wid)) {
-        seenIds.add(wid);
-        compactPills.push({ id: wid, title: workbooks[wid][lang].title });
-      }
-    }
-    const visiblePills = compactPills.slice(0, 3);
+    const visiblePills: Array<{ id: string; title: string }> =
+      EXPERIENCE_CHAPTER_CARDS.map((card) => ({
+        id: card.packId,
+        title: `${t(card.tagKey)} · ${t(card.titleKey)}`,
+      }));
 
     return (
       <section
@@ -280,6 +267,68 @@ export function QuickstartSamplePackCard({
         >
           <X size={14} />
         </button>
+      </div>
+
+      <div
+        data-testid="quickstart-experience-chapters"
+        className="mt-3 space-y-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)]">
+              <Sparkles size={12} aria-hidden="true" />
+              <span>{t("readingSpeed.experience.badge")}</span>
+            </div>
+            <h4 className="mt-0.5 text-[13px] font-semibold text-[var(--foreground)]">
+              {t("readingSpeed.experience.heading")}
+            </h4>
+            <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+              {t("readingSpeed.experience.sub")}
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {EXPERIENCE_CHAPTER_CARDS.map((chapter) => {
+            const isBusy = busyPack === chapter.packId;
+            return (
+              <div
+                key={chapter.packId}
+                data-testid={`quickstart-exp-card-${chapter.packId}`}
+                className="flex flex-col justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5"
+              >
+                <div className="space-y-1">
+                  <span className="inline-flex rounded-full bg-[var(--secondary)] px-2 py-0.5 text-xs font-medium text-[var(--primary)]">
+                    {t(chapter.tagKey)}
+                  </span>
+                  <div className="text-[13px] font-semibold leading-snug text-[var(--foreground)]">
+                    {t(chapter.titleKey)}
+                  </div>
+                  <p className="line-clamp-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
+                    {t(chapter.summaryKey)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-testid={`quickstart-exp-launch-${chapter.packId}`}
+                  disabled={busyPack !== null}
+                  onClick={() => void handleLaunchFeatured(chapter.packId)}
+                  className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-2.5 py-1.5 text-xs font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isBusy ? (
+                    <Loader2 size={12} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <BookOpen size={12} aria-hidden="true" />
+                  )}
+                  <span>
+                    {isBusy
+                      ? t("readingSpeed.experience.loadingBtn")
+                      : t("readingSpeed.experience.launchBtn")}
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mt-3">

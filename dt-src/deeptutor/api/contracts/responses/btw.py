@@ -107,3 +107,59 @@ class BtwResponse(BaseModel):
         default="",
         description="<=120-char distilled learner memory card attached read-only.",
     )
+
+
+class BtwPrereqConcept(BaseModel):
+    """Clickable prerequisite concept capsule returned at the end of a fast /btw stream."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(..., min_length=1, max_length=64)
+    label: str = Field(..., min_length=1, max_length=120)
+    question: str = Field(..., min_length=1, max_length=400)
+
+
+class BtwStreamRequest(BtwRequest):
+    """Input payload for true-streaming fast-intuition /api/chat/btw/stream."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    step_index: int | None = Field(
+        default=None,
+        ge=1,
+        le=200,
+        description="Optional 1-based derivation step index being branched.",
+    )
+    derivation_anchor: str | None = Field(
+        default=None,
+        max_length=240,
+        description="Optional derivation step label or equation anchor.",
+    )
+    anchor_excerpt: str | None = Field(
+        default=None,
+        max_length=1500,
+        description="Optional focused excerpt of the anchored derivation step or equation.",
+    )
+    analogy_directive: str | None = Field(
+        default=None,
+        max_length=600,
+        description="Optional analogy directive reserved for upstream analogy module integration.",
+    )
+    image_base64: str | None = Field(
+        default=None,
+        max_length=4_500_000,
+        description="Optional base64-encoded image snip for formula/diagram fast-intuition ask.",
+    )
+    image_mime_type: Literal["image/png", "image/jpeg", "image/webp"] = Field(
+        default="image/png",
+        description="MIME type for image_base64 when supplied.",
+    )
+
+    @field_validator("step_index", mode="before")
+    @classmethod
+    def _reject_non_int_step_index(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("step_index must be a positive integer, not a boolean or float")
+        return value

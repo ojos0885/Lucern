@@ -19,11 +19,14 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Mapping
 import hashlib
+import io
 import json
 import logging
 import os
 from pathlib import Path
 import sqlite3
+import tempfile
+import textwrap
 import time
 from typing import Any, Literal
 
@@ -41,6 +44,9 @@ SamplePackId = Literal[
     "stem_math",
     "humanities_reading",
     "exam_cert",
+    "calculus_lagrange_mvt",
+    "linalg_eigen_diag",
+    "prob_clt",
     "bergtrom-cell-biology-ch6-7",
     "favero-stats",
     "kuttler-linalg-ch1-3",
@@ -55,12 +61,628 @@ SamplePackId = Literal[
 SAMPLE_ORIGIN_PREFIX = "tarn-sample-pack:"
 _MANIFEST_NAME = "_tarn_sample_packs.json"
 SAMPLE_PACK_CONTENT_VERSION = 7
+EXPERIENCE_CHAPTER_CONTENT_VERSION = 1
 E5P1_MANIFEST_VERSION = 1
 MAX_BOOKPACK_BYTES = 2_000_000
+OPEN_EXPERIENCE_CHAPTER_IDS: tuple[str, ...] = (
+    "calculus_lagrange_mvt",
+    "linalg_eigen_diag",
+    "prob_clt",
+)
 E5P1_FEATURED_PACK_IDS: tuple[str, ...] = (
     "kuttler-linalg-ch1-3",
     "orcca-algebra-quadratics-ch7-9",
 )
+
+OPEN_EXPERIENCE_CHAPTERS: dict[str, dict[str, Any]] = {
+    "calculus_lagrange_mvt": {
+        "pack_id": "calculus_lagrange_mvt",
+        "domain": "stem",
+        "subject_slot": "u_calc",
+        "subject_tag_zh": "高等数学",
+        "subject_tag_en": "Calculus",
+        "license_spdx": "CC-BY-4.0",
+        "title_zh": "【体验章节】高等数学 · 拉格朗日中值定理",
+        "title_en": "[Sample] Calculus · Lagrange Mean Value Theorem",
+        "collection_zh": "Lucern 体验章节 · 拉格朗日中值定理",
+        "collection_en": "Lucern Experience · Lagrange Mean Value Theorem",
+        "summary_zh": "从区间测速直觉切入，10 秒拆解闭区间连续、开区间可导与辅助函数构造，原生高清 PDF 即点即问。",
+        "summary_en": "From highway average-speed intuition to formal hypotheses, auxiliary function construction, and cusp counterexamples.",
+        "filename": "Lucern_Sample_Calculus_Lagrange_MVT.pdf",
+        "page_count": 3,
+        "starter_highlight_zh": (
+            "途中必定存在某一瞬间，你的瞬时车速恰好等于全程平均车速。",
+            "体验提示：点击右侧预埋追问钩子，10 秒体验快速直觉与原文高亮定位。",
+        ),
+        "starter_highlight_en": (
+            "There must be at least one instant when your speedometer equals the exact average speed.",
+            "Experience tip: click any pre-seeded hook in the companion to try instant intuition + amber anchors.",
+        ),
+        "quick_hooks_zh": [
+            {
+                "id": "mvt-hypotheses",
+                "label": "为什么必须闭区间连续、开区间可导？",
+                "prompt": "拉格朗日中值定理为什么要求闭区间 [a, b] 连续、开区间 (a, b) 可导，端点不可导行不行？",
+                "locator": 2,
+                "highlight_quote": "在闭区间 [a, b] 上连续，在开区间 (a, b) 内可导",
+            },
+            {
+                "id": "mvt-auxiliary",
+                "label": "辅助函数 $g(x)$ 是怎么想出来的？",
+                "prompt": "证明拉格朗日中值定理时，辅助函数 g(x) 的几何直觉是什么，怎么自然构造出来？",
+                "locator": 2,
+                "highlight_quote": "构造辅助函数 g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)",
+            },
+            {
+                "id": "mvt-counterexample",
+                "label": "不满足条件就失效的反例长什么样？",
+                "prompt": "能举一个连续但不可导导致拉格朗日中值定理失效的经典反例吗？",
+                "locator": 3,
+                "highlight_quote": "f(x) = |x| 在 x = 0 处存在尖点",
+            },
+        ],
+        "quick_hooks_en": [
+            {
+                "id": "mvt-hypotheses",
+                "label": "Why continuous on $[a,b]$ and differentiable on $(a,b)$?",
+                "prompt": "Why does the Mean Value Theorem require continuity on [a, b] and differentiability only on (a, b)?",
+                "locator": 2,
+                "highlight_quote": "continuous on the closed interval [a, b] and differentiable on the open interval (a, b)",
+            },
+            {
+                "id": "mvt-auxiliary",
+                "label": "How is the auxiliary function $g(x)$ constructed?",
+                "prompt": "What is the geometric intuition behind constructing the auxiliary function g(x) in the MVT proof?",
+                "locator": 2,
+                "highlight_quote": "auxiliary function g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)",
+            },
+            {
+                "id": "mvt-counterexample",
+                "label": "What counterexample breaks MVT?",
+                "prompt": "Give a classic counterexample where continuity holds but lack of differentiability breaks MVT.",
+                "locator": 3,
+                "highlight_quote": "f(x) = |x| has a sharp cusp at x = 0",
+            },
+        ],
+        "outline_zh": [
+            {"title": "1. 区间测速与平均斜率直觉", "locator": 1, "level": 1},
+            {"title": "2. 定理严格表述与辅助函数构造", "locator": 2, "level": 1},
+            {"title": "3. 失效反例与单调性证明迁移", "locator": 3, "level": 1},
+        ],
+        "outline_en": [
+            {"title": "1. Average Speed & Secant Slope Intuition", "locator": 1, "level": 1},
+            {"title": "2. Formal Statement & Auxiliary Function", "locator": 2, "level": 1},
+            {"title": "3. Counterexamples & Monotonicity Transfer", "locator": 3, "level": 1},
+        ],
+        "pages_zh": [
+            (
+                "高等数学体验章节 · 拉格朗日中值定理（第 1 页）\n\n"
+                "1. 从高速公路区间测速看平均变化率\n"
+                "假设你在限速 120 km/h 的高速路段行驶 120 公里，用时恰好 54 分钟，全程平均速度达到 133 km/h。"
+                "即便测速龙门架没有拍到你超速的瞬间，交管系统依然可以断定你一定超速了。\n\n"
+                "背后的数学直觉非常朴素：只要路程函数 s(t) 连续不断且速度变化平滑，"
+                "途中必定存在某一瞬间，你的瞬时车速恰好等于全程平均车速。\n\n"
+                "在几何图像上，连接曲线两端点 (a, f(a)) 与 (b, f(b)) 的割线斜率代表平均变化率；"
+                "把这条割线平行向上或向下平移，总会至少在内部某一点 ξ 与曲线相切。"
+            ),
+            (
+                "高等数学体验章节 · 拉格朗日中值定理（第 2 页）\n\n"
+                "2. 定理的严格条件与核心等式\n"
+                "设函数 f(x) 满足两个前提条件：在闭区间 [a, b] 上连续，在开区间 (a, b) 内可导。"
+                "则至少存在一点 ξ ∈ (a, b)，使得：\n"
+                "    f(b) - f(a) = f'(ξ) · (b - a)\n"
+                "或等价写为 [f(b) - f(a)] / (b - a) = f'(ξ)。\n\n"
+                "为什么只需开区间可导？因为我们要找的是严格落在内部 (a, b) 的切点 ξ，端点处的导数是否存在不影响内部极值。\n\n"
+                "证明核心是化斜为平：构造辅助函数 g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a)。"
+                "g(x) 度量的是曲线与割线之间的竖直高度差，满足 g(a) = g(b) = 0，直接应用罗尔定理即得 g'(ξ) = 0。"
+            ),
+            (
+                "高等数学体验章节 · 拉格朗日中值定理（第 3 页）\n\n"
+                "3. 条件缺一不可：经典失效反例与迁移\n"
+                "反例一（缺内部可导）：考虑 f(x) = |x| 在 [-1, 1] 上。虽然闭区间连续，但 f(x) = |x| 在 x = 0 处存在尖点，不可导。"
+                "割线斜率为 0，而其余各点导数非 -1 即 +1，不存在 f'(ξ) = 0。\n\n"
+                "反例二（缺闭区间连续）：若函数在端点突然跳变，割线斜率被人为拉偏，内部切线也未必能追平。\n\n"
+                "高阶迁移：拉格朗日中值定理是连接「局部导数符号」与「整体函数单调性 / 微分不等式」的桥梁，"
+                "例如利用 sin x - sin 0 = (cos ξ) x 一步即证 |sin x| ≤ |x|。"
+            ),
+        ],
+        "pages_en": [
+            (
+                "Calculus Open Experience · Lagrange Mean Value Theorem (Page 1)\n\n"
+                "1. Highway Average Speed & Secant Intuition\n"
+                "Suppose you travel 120 km along an expressway in 54 minutes, averaging 133 km/h in a 120 km/h zone. "
+                "Even without a roadside radar photo, traffic enforcement knows you exceeded the limit.\n\n"
+                "The mathematical reason is direct: as long as your position s(t) moves continuously with a well-defined velocity, "
+                "There must be at least one instant when your speedometer equals the exact average speed.\n\n"
+                "Geometrically, the secant line connecting (a, f(a)) and (b, f(b)) has slope equal to the average rate of change; "
+                "shifting that line parallel to itself touches the curve tangentially at some interior point ξ."
+            ),
+            (
+                "Calculus Open Experience · Lagrange Mean Value Theorem (Page 2)\n\n"
+                "2. Formal Hypotheses & Auxiliary Function\n"
+                "Assume f(x) is continuous on the closed interval [a, b] and differentiable on the open interval (a, b). "
+                "Then there exists at least one ξ in (a, b) such that:\n"
+                "    f(b) - f(a) = f'(ξ) · (b - a)\n"
+                "equivalently, [f(b) - f(a)] / (b - a) = f'(ξ).\n\n"
+                "Why only open-interval differentiability? Because ξ lies strictly inside (a, b); endpoint derivatives are never needed.\n\n"
+                "To reduce the proof to Rolle's theorem, introduce the auxiliary function g(x) = f(x) - f(a) - [(f(b) - f(a)) / (b - a)](x - a), "
+                "which measures vertical height above the secant line and satisfies g(a) = g(b) = 0."
+            ),
+            (
+                "Calculus Open Experience · Lagrange Mean Value Theorem (Page 3)\n\n"
+                "3. Sharp Counterexamples & Inequality Transfer\n"
+                "Counterexample 1 (loss of differentiability): f(x) = |x| on [-1, 1] is continuous everywhere, "
+                "yet f(x) = |x| has a sharp cusp at x = 0. The secant slope is 0, while f'(x) is only -1 or +1.\n\n"
+                "Counterexample 2 (endpoint jump): a jump discontinuity at an endpoint breaks the link between endpoint secant and interior slopes.\n\n"
+                "Key transfer: MVT bridges local derivative signs to global monotonicity and inequalities, "
+                "for example |sin x| <= |x| follows immediately from sin x - sin 0 = (cos ξ) x."
+            ),
+        ],
+        "questions": [
+            {
+                "question_id": "exp_calc_mvt_q1",
+                "locator": 1,
+                "knowledge_point_id": "exp.calc.mvt_intuition",
+                "question": "【体验微测】拉格朗日中值定理的几何意义是：在光滑曲线弧上，至少存在一点，其切线与两端点连成的割线满足什么关系？",
+                "question_en": "Geometrically, the Mean Value Theorem guarantees an interior point whose tangent line has what relation to the endpoint secant?",
+                "question_type": "choice",
+                "options": {
+                    "A": "切线与割线平行（斜率相等）",
+                    "B": "切线与割线垂直",
+                    "C": "切线必过原点",
+                    "D": "切线斜率恒为 0",
+                },
+                "options_en": {
+                    "A": "The tangent is parallel to the secant (equal slopes)",
+                    "B": "The tangent is perpendicular to the secant",
+                    "C": "The tangent passes through the origin",
+                    "D": "The tangent slope is always 0",
+                },
+                "correct_answer": "A",
+                "explanation": r"$f'(\xi) = \frac{f(b)-f(a)}{b-a}$ 正表示点 $\xi$ 处切线斜率等于两端点割线斜率，即两者平行。",
+                "explanation_en": r"$f'(\xi) = \frac{f(b)-f(a)}{b-a}$ states that the tangent slope equals the secant slope.",
+            },
+            {
+                "question_id": "exp_calc_mvt_q2",
+                "locator": 2,
+                "knowledge_point_id": "exp.calc.mvt_auxiliary",
+                "question": r"【体验微测】证明拉格朗日中值定理时构造辅助函数 $g(x) = f(x) - f(a) - \frac{f(b)-f(a)}{b-a}(x-a)$，最核心的目的是让 $g(x)$ 满足哪条定理的条件？",
+                "question_en": r"Why is $g(x) = f(x) - f(a) - \frac{f(b)-f(a)}{b-a}(x-a)$ introduced in the proof of MVT?",
+                "question_type": "choice",
+                "options": {
+                    "A": "使 $g(a)=g(b)=0$，从而直接套用罗尔定理",
+                    "B": "使 $g(x)$ 恒等于 0",
+                    "C": "消除函数的连续性要求",
+                    "D": "让二阶导数恒正",
+                },
+                "options_en": {
+                    "A": "To achieve g(a) = g(b) = 0 and apply Rolle's theorem",
+                    "B": "To make g(x) identically zero",
+                    "C": "To remove continuity hypotheses",
+                    "D": "To force a positive second derivative",
+                },
+                "correct_answer": "A",
+                "explanation": "减去割线后两端高度差归零，即可直接对 $g(x)$ 使用罗尔定理得到 $g'(\\xi)=0$。",
+                "explanation_en": "Subtracting the secant forces g(a) = g(b) = 0 so Rolle's theorem yields g'(ξ) = 0.",
+            },
+            {
+                "question_id": "exp_calc_mvt_q3",
+                "locator": 3,
+                "knowledge_point_id": "exp.calc.mvt_counterexample",
+                "question": r"【体验微测】函数 $f(x)=|x|$ 在 $[-1,1]$ 上不满足拉格朗日中值定理结论，是因为它违反了哪一条前提？",
+                "question_en": "Which hypothesis of the Mean Value Theorem fails for f(x) = |x| on [-1, 1]?",
+                "question_type": "short_answer",
+                "options": {},
+                "options_en": {},
+                "correct_answer": "开区间可导",
+                "correct_answer_en": "differentiability on (-1, 1)",
+                "explanation": r"$f(x)=|x|$ 在 $[-1,1]$ 连续，但在内点 $x=0$ 处存在尖点不可导。",
+                "explanation_en": "f(x) = |x| is continuous on [-1, 1] but not differentiable at the interior point x = 0.",
+            },
+        ],
+    },
+    "linalg_eigen_diag": {
+        "pack_id": "linalg_eigen_diag",
+        "domain": "stem",
+        "subject_slot": "u_linalg",
+        "subject_tag_zh": "线性代数",
+        "subject_tag_en": "Linear Algebra",
+        "license_spdx": "CC-BY-4.0",
+        "title_zh": "【体验章节】线性代数 · 特征值与对角化",
+        "title_en": "[Sample] Linear Algebra · Eigenvalues & Diagonalization",
+        "collection_zh": "Lucern 体验章节 · 特征值与对角化",
+        "collection_en": "Lucern Experience · Eigenvalues & Diagonalization",
+        "summary_zh": "看懂矩阵变换里「绝不拐弯的不变轴」，10 秒打通 Av = λv、特征方程与相似对角化的几何与计算意义。",
+        "summary_en": "See why eigenvectors stay on invariant lines, why det(A - λI) = 0 finds eigenvalues, and when diagonalization fails.",
+        "filename": "Lucern_Sample_Linalg_Eigen_Diag.pdf",
+        "page_count": 3,
+        "starter_highlight_zh": (
+            "绝大多数向量经过矩阵 A 变换后都会偏离原方向，唯独特征向量留在原本的直线上，只发生纯粹伸缩。",
+            "体验提示：点击右侧预埋追问钩子，立刻体验特征向量直觉与原文定位。",
+        ),
+        "starter_highlight_en": (
+            "Most vectors rotate off their line under A, while eigenvectors stay on their span and only stretch or flip.",
+            "Experience tip: click a pre-seeded hook in the companion for instant intuition + amber anchors.",
+        ),
+        "quick_hooks_zh": [
+            {
+                "id": "eigen-geometry",
+                "label": "特征向量在几何上为什么「不拐弯」？",
+                "prompt": "矩阵 A 作用在特征向量 v 上满足 Av = λv，这在几何上到底意味着什么？",
+                "locator": 1,
+                "highlight_quote": "唯独特征向量留在原本的直线上，只发生纯粹伸缩",
+            },
+            {
+                "id": "eigen-det",
+                "label": r"为什么求特征值一定要算 $\det(A-\lambda I)=0$？",
+                "prompt": "为什么求矩阵特征值必须解特征方程 det(A - λI) = 0？",
+                "locator": 2,
+                "highlight_quote": "特征方程 det(A - λI) = 0",
+            },
+            {
+                "id": "eigen-defective",
+                "label": "什么样的矩阵不能对角化？举个反例",
+                "prompt": "什么样的方阵不能相似对角化？请举一个 2x2 剪切矩阵反例讲清原因。",
+                "locator": 3,
+                "highlight_quote": "剪切矩阵无法凑齐 n 个线性无关的特征向量",
+            },
+        ],
+        "quick_hooks_en": [
+            {
+                "id": "eigen-geometry",
+                "label": "Why don't eigenvectors rotate off their line?",
+                "prompt": "What is the geometric meaning of Av = λv for an eigenvector v?",
+                "locator": 1,
+                "highlight_quote": "eigenvectors stay on their span and only stretch or flip",
+            },
+            {
+                "id": "eigen-det",
+                "label": r"Why must we solve $\det(A-\lambda I)=0$?",
+                "prompt": "Why does finding eigenvalues require solving the characteristic equation det(A - λI) = 0?",
+                "locator": 2,
+                "highlight_quote": "characteristic equation det(A - λI) = 0",
+            },
+            {
+                "id": "eigen-defective",
+                "label": "Which matrices cannot be diagonalized?",
+                "prompt": "Give a 2x2 non-diagonalizable shear matrix example and explain why diagonalization fails.",
+                "locator": 3,
+                "highlight_quote": "shear matrix lacks a full basis of linearly independent eigenvectors",
+            },
+        ],
+        "outline_zh": [
+            {"title": "1. 线性变换中的不变方向直觉", "locator": 1, "level": 1},
+            {"title": "2. 特征方程与相似对角化 A = PΛP⁻¹", "locator": 2, "level": 1},
+            {"title": "3. 矩阵高次幂加速与不可对角化反例", "locator": 3, "level": 1},
+        ],
+        "outline_en": [
+            {"title": "1. Invariant Axes of a Linear Transformation", "locator": 1, "level": 1},
+            {"title": "2. Characteristic Equation & A = PΛP⁻¹", "locator": 2, "level": 1},
+            {"title": "3. Fast Matrix Powers & Defective Counterexample", "locator": 3, "level": 1},
+        ],
+        "pages_zh": [
+            (
+                "线性代数体验章节 · 特征值与对角化（第 1 页）\n\n"
+                "1. 矩阵不只是数表，更是空间变形指令\n"
+                "把 n 阶方阵 A 看作对整个空间的线性拉伸、旋转与剪切。"
+                "绝大多数向量经过矩阵 A 变换后都会偏离原方向，唯独特征向量留在原本的直线上，只发生纯粹伸缩。\n\n"
+                "用代数等式写出来就是：A v = λ v（其中 v ≠ 0）。\n"
+                "λ 称为特征值，决定缩放倍率与是否反向；v 称为特征向量，标出矩阵变换的「天然主轴」。"
+            ),
+            (
+                "线性代数体验章节 · 特征值与对角化（第 2 页）\n\n"
+                "2. 从 (A - λI)v = 0 到相似对角化\n"
+                "将 A v = λ v 移项整理为齐次方程 (A - λI) v = 0。要求存在非零解 v ≠ 0，"
+                "等价于矩阵 A - λI 把空间压扁降维、行列式为零，由此得到核心判据：特征方程 det(A - λI) = 0。\n\n"
+                "当 n 阶方阵 A 拥有 n 个线性无关的特征向量 v1, ..., vn 时，把它们按列拼成可逆矩阵 P，"
+                "就能实现相似对角化：\n"
+                "    A = P Λ P^(-1)\n"
+                "其中 Λ 是以特征值为对角元素的对角阵。本质是换到特征向量坐标系看问题，各轴完全解耦。"
+            ),
+            (
+                "线性代数体验章节 · 特征值与对角化（第 3 页）\n\n"
+                "3. 高次幂的降维打击与不可对角化边界\n"
+                "对角化最惊艳的威力在于计算高次幂：A^k = P Λ^k P^(-1)。"
+                "只需把对角线上的特征值各自求 k 次方，即可瞬算马尔可夫链稳态或线性微分方程组解。\n\n"
+                "边界反例：并非所有矩阵都能对角化。例如二维剪切矩阵 A = [[1, 1], [0, 1]]，"
+                "虽有二重特征值 λ = 1，但特征子空间只有一维，剪切矩阵无法凑齐 n 个线性无关的特征向量，"
+                "因此不能相似对角化（需要进一步引入若尔当标准型）。"
+            ),
+        ],
+        "pages_en": [
+            (
+                "Linear Algebra Open Experience · Eigenvalues & Diagonalization (Page 1)\n\n"
+                "1. Matrices as Geometric Transformations\n"
+                "View an n x n matrix A as a transformation that stretches, rotates, and shears space. "
+                "Most vectors rotate off their line under A, while eigenvectors stay on their span and only stretch or flip.\n\n"
+                "In symbols: A v = λ v with v != 0.\n"
+                "The scalar λ is the eigenvalue (stretch factor) and v is the eigenvector marking an invariant axis."
+            ),
+            (
+                "Linear Algebra Open Experience · Eigenvalues & Diagonalization (Page 2)\n\n"
+                "2. Characteristic Equation & Diagonalization\n"
+                "Rewriting A v = λ v as (A - λI) v = 0 demands a nontrivial nullspace, which holds if and only if "
+                "A - λI is singular—giving the characteristic equation det(A - λI) = 0.\n\n"
+                "When A admits n linearly independent eigenvectors placed as columns of invertible P, "
+                "A factors cleanly into:\n"
+                "    A = P Λ P^(-1)\n"
+                "Switching into the eigenbasis turns A into pure independent scaling along each axis."
+            ),
+            (
+                "Linear Algebra Open Experience · Eigenvalues & Diagonalization (Page 3)\n\n"
+                "3. Matrix Powers & Failure Boundary\n"
+                "Diagonalization reduces matrix powers to scalar arithmetic: A^k = P Λ^k P^(-1), "
+                "powering Markov chain convergence and systems of linear ODEs.\n\n"
+                "Counterexample: the 2x2 shear matrix A = [[1, 1], [0, 1]] has eigenvalue λ = 1 with algebraic multiplicity 2 "
+                "but geometric multiplicity 1; this shear matrix lacks a full basis of linearly independent eigenvectors "
+                "and therefore cannot be diagonalized."
+            ),
+        ],
+        "questions": [
+            {
+                "question_id": "exp_linalg_eigen_q1",
+                "locator": 1,
+                "knowledge_point_id": "exp.linalg.eigen_intuition",
+                "question": r"【体验微测】对于非零向量 $v$，等式 $Av = \lambda v$ 的几何含义是？",
+                "question_en": "Geometrically, what does Av = λv mean for a nonzero vector v?",
+                "question_type": "choice",
+                "options": {
+                    "A": "向量 $v$ 经变换后仍在原直线上，仅按 $\\lambda$ 缩放或反向",
+                    "B": "向量 $v$ 必被旋转 90 度",
+                    "C": "向量 $v$ 必变为零向量",
+                    "D": "矩阵 $A$ 必为单位矩阵",
+                },
+                "options_en": {
+                    "A": "v stays on its original line and scales by λ",
+                    "B": "v always rotates by 90 degrees",
+                    "C": "v always maps to zero",
+                    "D": "A must be the identity matrix",
+                },
+                "correct_answer": "A",
+                "explanation": r"$Av=\lambda v$ 表明输出向量与输入向量共线，只发生倍率 $\lambda$ 的伸缩。",
+                "explanation_en": "Av = λv means Av is collinear with v, scaled by λ.",
+            },
+            {
+                "question_id": "exp_linalg_eigen_q2",
+                "locator": 2,
+                "knowledge_point_id": "exp.linalg.char_eq",
+                "question": r"【体验微测】为什么 $n$ 阶方阵 $A$ 能够相似对角化 $A = P\Lambda P^{-1}$ 的充要条件是？",
+                "question_en": "What is the necessary and sufficient condition for an n x n matrix A to be diagonalizable?",
+                "question_type": "choice",
+                "options": {
+                    "A": "存在 $n$ 个线性无关的特征向量",
+                    "B": "所有元素都大于 0",
+                    "C": "行列式必须等于 1",
+                    "D": "矩阵必须是对角阵",
+                },
+                "options_en": {
+                    "A": "A has n linearly independent eigenvectors",
+                    "B": "All entries of A are positive",
+                    "C": "det(A) must equal 1",
+                    "D": "A is already diagonal",
+                },
+                "correct_answer": "A",
+                "explanation": r"只有凑齐 $n$ 个线性无关的特征向量，拼成的变换矩阵 $P$ 才可逆，进而写成 $A=P\Lambda P^{-1}$。",
+                "explanation_en": "Only n linearly independent eigenvectors form an invertible basis matrix P.",
+            },
+            {
+                "question_id": "exp_linalg_eigen_q3",
+                "locator": 3,
+                "knowledge_point_id": "exp.linalg.shear_defective",
+                "question": r"【体验微测】若矩阵 $A = P\Lambda P^{-1}$ 可对角化，那么 $A^{10}$ 可以化简为什么形式？",
+                "question_en": "If A = PΛP⁻¹, what simplified expression equals A¹⁰?",
+                "question_type": "short_answer",
+                "options": {},
+                "options_en": {},
+                "correct_answer": "PΛ^10P^-1",
+                "correct_answer_en": "PΛ^10P^-1",
+                "explanation": r"相邻的 $P^{-1}P=I$ 全部抵消，故 $A^{10}=P\Lambda^{10}P^{-1}$。",
+                "explanation_en": "Adjacent P⁻¹P pairs cancel, leaving A¹⁰ = PΛ¹⁰P⁻¹.",
+            },
+        ],
+    },
+    "prob_clt": {
+        "pack_id": "prob_clt",
+        "domain": "stem",
+        "subject_slot": "u_prob",
+        "subject_tag_zh": "概率论",
+        "subject_tag_en": "Probability",
+        "license_spdx": "CC-BY-4.0",
+        "title_zh": "【体验章节】概率论 · 中心极限定理",
+        "title_en": "[Sample] Probability · Central Limit Theorem",
+        "collection_zh": "Lucern 体验章节 · 中心极限定理",
+        "collection_en": "Lucern Experience · Central Limit Theorem",
+        "summary_zh": "为什么掷骰子、偏态收入的样本均值都会汇聚成正态钟形？10 秒搞懂 √n 收敛率与柯西厚尾失效边界。",
+        "summary_en": "Why sample means from skewed or discrete data converge to a bell curve, where √n comes from, and when CLT fails.",
+        "filename": "Lucern_Sample_Prob_CLT.pdf",
+        "page_count": 3,
+        "starter_highlight_zh": (
+            "无论单个样本原本服从均匀分布还是严重偏态分布，大量独立样本的均值直方图都会神奇地收敛到正态钟形曲线。",
+            "体验提示：点击右侧预埋追问钩子，10 秒体验中心极限定理直觉与原文高亮。",
+        ),
+        "starter_highlight_en": (
+            "No matter how skewed or flat the individual draws are, the histogram of their sample means converges to a bell curve.",
+            "Experience tip: click a pre-seeded hook in the companion for instant intuition + amber anchors.",
+        ),
+        "quick_hooks_zh": [
+            {
+                "id": "clt-bell-shape",
+                "label": "原分布不是正态，均值为什么会变钟形？",
+                "prompt": "为什么原始分布明显不是正态（比如掷骰子或指数分布），样本均值的分布还是会逼近正态钟形？",
+                "locator": 1,
+                "highlight_quote": "大量独立样本的均值直方图都会神奇地收敛到正态钟形曲线",
+            },
+            {
+                "id": "clt-sqrt-n",
+                "label": r"分母里的 $\sqrt{n}$ 到底是怎么来的？",
+                "prompt": "中心极限定理标准化公式里，分母为什么是 σ/√n 而不是 σ/n？",
+                "locator": 2,
+                "highlight_quote": "标准误差按 σ / √n 收缩",
+            },
+            {
+                "id": "clt-failure",
+                "label": "什么时候中心极限定理会失效？",
+                "prompt": "中心极限定理在什么情况下会失效？厚尾柯西分布或强相关样本为什么不行？",
+                "locator": 3,
+                "highlight_quote": "柯西分布具有无穷方差",
+            },
+        ],
+        "quick_hooks_en": [
+            {
+                "id": "clt-bell-shape",
+                "label": "Why do sample means turn bell-shaped?",
+                "prompt": "Why does the distribution of sample means approach a bell curve even when the raw distribution is skewed or uniform?",
+                "locator": 1,
+                "highlight_quote": "the histogram of their sample means converges to a bell curve",
+            },
+            {
+                "id": "clt-sqrt-n",
+                "label": r"Where does $\sqrt{n}$ in the denominator come from?",
+                "prompt": "Why does the standardized sample mean divide by σ/√n rather than σ/n?",
+                "locator": 2,
+                "highlight_quote": "standard error shrinks at σ / √n",
+            },
+            {
+                "id": "clt-failure",
+                "label": "When does the Central Limit Theorem fail?",
+                "prompt": "When does the Central Limit Theorem break down, such as with heavy-tailed Cauchy data or strong correlation?",
+                "locator": 3,
+                "highlight_quote": "Cauchy distribution has infinite variance",
+            },
+        ],
+        "outline_zh": [
+            {"title": "1. 钟形曲线的普遍涌现直觉", "locator": 1, "level": 1},
+            {"title": "2. 林德伯格-列维定理与 √n 收敛率", "locator": 2, "level": 1},
+            {"title": "3. 工程抽样与厚尾失效边界", "locator": 3, "level": 1},
+        ],
+        "outline_en": [
+            {"title": "1. Universal Emergence of the Bell Curve", "locator": 1, "level": 1},
+            {"title": "2. Lindeberg-Lévy CLT & √n Convergence", "locator": 2, "level": 1},
+            {"title": "3. Sampling Practice & Heavy-Tail Failure", "locator": 3, "level": 1},
+        ],
+        "pages_zh": [
+            (
+                "概率论体验章节 · 中心极限定理（第 1 页）\n\n"
+                "1. 为什么自然界和统计里到处都是正态分布？\n"
+                "掷一枚均匀骰子，点数 1 到 6 概率完全平坦，毫无钟形痕迹。但若每次连掷 30 枚骰子并记录平均点数，"
+                "重复上千次后，你会看到一幅高度对称的钟形直方图。\n\n"
+                "无论单个样本原本服从均匀分布还是严重偏态分布，大量独立样本的均值直方图都会神奇地收敛到正态钟形曲线。\n\n"
+                "原因来自组合抵消：偏高与偏低的随机涨落有海量方式在均值附近相互抵消，而全部同向偏离的组合微乎其微。"
+            ),
+            (
+                "概率论体验章节 · 中心极限定理（第 2 页）\n\n"
+                "2. 严格定理与 σ / √n 的来历\n"
+                "设 X1, X2, ..., Xn 独立同分布（i.i.d.），期望为 μ，有限方差为 σ^2 > 0。"
+                "令样本均值 M_n = (X1 + ... + Xn) / n。独立相加使总方差为 n σ^2，除以 n 后均值方差为 σ^2 / n，"
+                "开方后标准误差按 σ / √n 收缩。\n\n"
+                "标准化随机变量：\n"
+                "    Z_n = (M_n - μ) / (σ / √n)  -->  N(0, 1)  (n -> ∞)\n"
+                "这意味着：想让抽样误差缩小一半，样本量 n 必须扩大到原来的 4 倍。"
+            ),
+            (
+                "概率论体验章节 · 中心极限定理（第 3 页）\n\n"
+                "3. 实用经验法则与两大失效边界\n"
+                "在工程与统计推断中，只要样本相互独立且总体不过度极端，n ≥ 30 时样本均值已十分接近正态，"
+                "这正是置信区间与 A/B 测试检验的理论基石。\n\n"
+                "失效边界一（无穷方差厚尾）：柯西分布具有无穷方差，单次极端离群值足以主导整批样本均值，"
+                "无论 n 多大都不会收敛到正态。\n"
+                "失效边界二（强相关性）：若样本彼此高度联动，随机误差无法相互抵消，收敛同样失效。"
+            ),
+        ],
+        "pages_en": [
+            (
+                "Probability Open Experience · Central Limit Theorem (Page 1)\n\n"
+                "1. Why the Bell Curve Appears Everywhere\n"
+                "A single fair die has a completely flat distribution across 1 through 6. Yet averaging 30 dice repeatedly "
+                "rapidly produces a crisp, symmetric bell-shaped histogram.\n\n"
+                "No matter how skewed or flat the individual draws are, the histogram of their sample means converges to a bell curve.\n\n"
+                "Intuitively, there are vastly more ways for independent high and low fluctuations to cancel near the center "
+                "than for all draws to push simultaneously into an extreme tail."
+            ),
+            (
+                "Probability Open Experience · Central Limit Theorem (Page 2)\n\n"
+                "2. Lindeberg-Lévy Theorem & the √n Scale\n"
+                "Let X1, ..., Xn be i.i.d. with mean μ and finite variance σ^2 > 0. "
+                "Because independent variances add to n σ^2, dividing the sum by n gives sample-mean variance σ^2 / n, "
+                "so the standard error shrinks at σ / √n.\n\n"
+                "The standardized mean M_n = (X1 + ... + Xn) / n converges in distribution to the standard normal:\n"
+                "    Z_n = (M_n - μ) / (σ / √n)  -->  N(0, 1)  (as n -> ∞)\n"
+                "Halving estimation uncertainty therefore requires quadrupling the sample size."
+            ),
+            (
+                "Probability Open Experience · Central Limit Theorem (Page 3)\n\n"
+                "3. Practical Rule of Thumb & Failure Boundaries\n"
+                "For moderately shaped distributions, n >= 30 already yields a reliable normal approximation for confidence "
+                "intervals and A/B hypothesis testing.\n\n"
+                "Failure boundary 1 (infinite variance): the Cauchy distribution has infinite variance, so a single extreme "
+                "outlier can hijack the average regardless of n.\n"
+                "Failure boundary 2 (strong dependence): strongly correlated samples fail to cancel fluctuations."
+            ),
+        ],
+        "questions": [
+            {
+                "question_id": "exp_prob_clt_q1",
+                "locator": 1,
+                "knowledge_point_id": "exp.prob.clt_intuition",
+                "question": "【体验微测】中心极限定理指出，当独立同分布样本量足够大时，下列哪一项的分布近似服从正态分布？",
+                "question_en": "For a large i.i.d. sample with finite variance, which quantity approaches a normal distribution by the CLT?",
+                "question_type": "choice",
+                "options": {
+                    "A": "样本均值 $\\bar{X}_n$（或样本总和）的抽样分布",
+                    "B": "每一个原始个体样本 $X_i$ 的分布",
+                    "C": "样本最大值的分布",
+                    "D": "任何无穷方差分布的均值",
+                },
+                "options_en": {
+                    "A": "The sampling distribution of the sample mean (or sum)",
+                    "B": "Each individual raw draw Xi",
+                    "C": "The sample maximum",
+                    "D": "Means of infinite-variance distributions",
+                },
+                "correct_answer": "A",
+                "explanation": "中心极限定理刻画的是「大量独立样本均值/总和」的抽样分布收敛到正态，而非改变单个原始样本分布。",
+                "explanation_en": "CLT governs the sampling distribution of the mean/sum, not the shape of individual observations.",
+            },
+            {
+                "question_id": "exp_prob_clt_q2",
+                "locator": 2,
+                "knowledge_point_id": "exp.prob.clt_sqrt_n",
+                "question": r"【体验微测】为了把样本均值的标准误差 $\frac{\sigma}{\sqrt{n}}$ 缩小为原来的一半，独立样本量 $n$ 需要变为原来的多少倍？",
+                "question_en": "To cut the standard error σ/√n in half, by what factor must the sample size n increase?",
+                "question_type": "choice",
+                "options": {
+                    "A": "2 倍",
+                    "B": "4 倍",
+                    "C": "8 倍",
+                    "D": "不变",
+                },
+                "options_en": {
+                    "A": "2x",
+                    "B": "4x",
+                    "C": "8x",
+                    "D": "No change",
+                },
+                "correct_answer": "B",
+                "explanation": r"标准误差与 $\sqrt{n}$ 成反比，$\sqrt{4n}=2\sqrt{n}$，因此样本量需扩大为原来的 4 倍。",
+                "explanation_en": "Because standard error scales as 1/√n, cutting it in half requires 4x as many samples.",
+            },
+            {
+                "question_id": "exp_prob_clt_q3",
+                "locator": 3,
+                "knowledge_point_id": "exp.prob.clt_failure",
+                "question": "【体验微测】为什么服从标准柯西分布的独立样本均值不满足经典中心极限定理？",
+                "question_en": "Why does the classical CLT fail for i.i.d. draws from a Cauchy distribution?",
+                "question_type": "short_answer",
+                "options": {},
+                "options_en": {},
+                "correct_answer": "方差无穷",
+                "correct_answer_en": "infinite variance",
+                "explanation": "标准柯西分布厚尾过重，期望不存在且方差无穷大，不满足有限方差前提。",
+                "explanation_en": "The Cauchy distribution has heavy tails with infinite variance (and undefined mean).",
+            },
+        ],
+    },
+}
 
 SAMPLE_PACK_SPECS: dict[str, dict[str, Any]] = {
     "stem_math": {
@@ -823,7 +1445,7 @@ def get_sample_packs_status(
 
     for storage_key, rec in manifest.items():
         pack_id = rec.get("pack_id") or storage_key
-        spec = SAMPLE_PACK_SPECS.get(pack_id, {})
+        spec = SAMPLE_PACK_SPECS.get(pack_id) or OPEN_EXPERIENCE_CHAPTERS.get(pack_id) or {}
         installed_language = rec.get("language") or (
             "en" if rec.get("title") == spec.get("title_en") else "zh"
         )
@@ -873,6 +1495,28 @@ def get_sample_packs_status(
         }
         for spec in SAMPLE_PACK_SPECS.values()
     ]
+    for spec in OPEN_EXPERIENCE_CHAPTERS.values():
+        hooks = list(spec["quick_hooks_zh"] if zh else spec["quick_hooks_en"])
+        packs_meta.append(
+            {
+                "pack_id": spec["pack_id"],
+                "domain": spec["domain"],
+                "source": "open_experience_chapter",
+                "experience_chapter": True,
+                "subject_slot": spec["subject_slot"],
+                "subject_tag": spec["subject_tag_zh"] if zh else spec["subject_tag_en"],
+                "license_spdx": spec.get("license_spdx", "CC-BY-4.0"),
+                "title": spec["title_zh"] if zh else spec["title_en"],
+                "summary": spec["summary_zh"] if zh else spec["summary_en"],
+                "page_count": int(spec.get("page_count") or 3),
+                "question_count": len(spec["questions"]),
+                "quick_hooks": hooks,
+                "installed": any(
+                    i["pack_id"] == spec["pack_id"] and i["language"] == requested_language
+                    for i in installed
+                ),
+            }
+        )
     for spec in E5P1_BOOKPACK_CATALOG.values():
         packs_meta.append(
             {
@@ -940,6 +1584,14 @@ def _install_sample_pack(
     remote_base_url: str = "",
     transport: httpx.BaseTransport | None = None,
 ) -> dict[str, Any]:
+    if pack_id in OPEN_EXPERIENCE_CHAPTERS:
+        return _install_open_experience_chapter(
+            pack_id,
+            db_path=db_path,
+            reading_store=reading_store,
+            catalog=catalog,
+            language=language,
+        )
     if pack_id in E5P1_BOOKPACK_CATALOG:
         return _install_e5p1_bookpack(
             pack_id,
@@ -1082,9 +1734,18 @@ def _install_sample_pack(
     return _installed_pack(pack_id, title, lang, material_id, workspace_id, count)
 
 
-def _installed_pack(pack_id, title, lang, material_id, workspace_id, q_count):
+def _installed_pack(
+    pack_id,
+    title,
+    lang,
+    material_id,
+    workspace_id,
+    q_count,
+    *,
+    quick_hooks: list[dict[str, Any]] | None = None,
+):
     read_href = f"/learning/reading/{workspace_id}?material={material_id}&unit=1"
-    return {
+    result = {
         "pack_id": pack_id,
         "language": lang,
         "title": title,
@@ -1094,6 +1755,278 @@ def _installed_pack(pack_id, title, lang, material_id, workspace_id, q_count):
         "read_href": read_href,
         "practice_href": "/learning/practice?autostart=daily&limit=3",
     }
+    if quick_hooks is not None:
+        result["quick_hooks"] = quick_hooks
+    return result
+
+
+def get_experience_chapter_hooks(pack_id: str, language: str = "zh") -> list[dict[str, Any]]:
+    """Return pre-embedded high-frequency click-to-ask hooks for an open experience chapter."""
+    spec = OPEN_EXPERIENCE_CHAPTERS.get(pack_id)
+    if not spec:
+        return []
+    zh = (language or "zh").lower().startswith("zh")
+    return [dict(item) for item in (spec["quick_hooks_zh"] if zh else spec["quick_hooks_en"])]
+
+
+def _render_experience_chapter_pdf(spec: dict[str, Any], *, zh: bool) -> tuple[bytes, Any, str]:
+    """Generate a crisp deterministic 3-page native vector PDF for an open experience chapter."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+    from reportlab.pdfgen import canvas
+
+    from deeptutor.reading.extract import Extraction, PreparedPdf
+
+    pages = list(spec["pages_zh"] if zh else spec["pages_en"])
+    outline_rows = list(spec["outline_zh"] if zh else spec["outline_en"])
+    title = str(spec["title_zh"] if zh else spec["title_en"])
+    subject_tag = str(spec["subject_tag_zh"] if zh else spec["subject_tag_en"])
+
+    font_name = "Helvetica"
+    if zh:
+        try:
+            pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
+            font_name = "STSong-Light"
+        except Exception:
+            font_name = "Helvetica"
+
+    buf = io.BytesIO()
+    width, height = A4
+    c = canvas.Canvas(buf, pagesize=A4, invariant=1)
+    c.setTitle(title)
+    c.setAuthor("Lucern Open Experience")
+
+    margin_x = 58.0
+    max_chars = 34 if zh else 74
+
+    for page_idx, page_text in enumerate(pages, start=1):
+        # Warm editorial header bar
+        c.setFillColorRGB(0.45, 0.36, 0.28)
+        c.setFont(font_name, 9.5)
+        c.drawString(margin_x, height - 46, f"Lucern · {subject_tag}")
+        c.drawRightString(width - margin_x, height - 46, f"p.{page_idx} / {len(pages)}")
+        c.setStrokeColorRGB(0.84, 0.80, 0.74)
+        c.setLineWidth(0.6)
+        c.line(margin_x, height - 54, width - margin_x, height - 54)
+
+        y = height - 86
+        paragraphs = page_text.split("\n")
+        for p_idx, para in enumerate(paragraphs):
+            clean = para.rstrip()
+            if not clean:
+                y -= 10
+                continue
+            is_title_line = p_idx == 0
+            is_heading = (not is_title_line) and bool(clean[:2] in {"1.", "2.", "3."})
+            is_formula = para.startswith("    ")
+            if is_title_line:
+                c.setFillColorRGB(0.14, 0.13, 0.12)
+                c.setFont(font_name, 16)
+                line_height = 24
+                wrap_width = 26 if zh else 54
+            elif is_heading:
+                c.setFillColorRGB(0.18, 0.24, 0.33)
+                c.setFont(font_name, 13)
+                line_height = 21
+                wrap_width = 30 if zh else 64
+                y -= 4
+            elif is_formula:
+                c.setFillColorRGB(0.15, 0.22, 0.32)
+                c.setFont(font_name, 12)
+                line_height = 20
+                wrap_width = 36 if zh else 70
+            else:
+                c.setFillColorRGB(0.20, 0.19, 0.18)
+                c.setFont(font_name, 11.5)
+                line_height = 19
+                wrap_width = max_chars
+
+            wrapped = textwrap.wrap(clean.strip(), width=wrap_width, break_long_words=zh)
+            for wline in wrapped:
+                if y < 64:
+                    break
+                x_pos = margin_x + (16.0 if is_formula else 0.0)
+                c.drawString(x_pos, y, wline)
+                y -= line_height
+            y -= 4
+
+        c.showPage()
+
+    c.save()
+    pdf_bytes = buf.getvalue()
+    sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+    outline = tuple(
+        OutlineEntry(
+            title=str(row["title"]),
+            locator=int(row["locator"]),
+            level=int(row.get("level") or 1),
+            synthesised=False,
+        )
+        for row in outline_rows
+    )
+    prepared = PreparedPdf(
+        sha256,
+        Extraction(
+            units=tuple(pages),
+            unit="page",
+            extractor="lucern-open-experience",
+            has_raw_view=True,
+            render_mode="pdf",
+            title=title,
+            outline=outline,
+            unit_refs=(),
+            scan_empty_pages=(),
+            garbled_text_pages=(),
+            formula_review_pages=(),
+        ),
+    )
+    return pdf_bytes, prepared, sha256
+
+
+def _install_open_experience_chapter(
+    pack_id: str,
+    *,
+    db_path: Path,
+    reading_store: Any,
+    catalog: Any,
+    language: str,
+) -> dict[str, Any]:
+    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+
+    spec = OPEN_EXPERIENCE_CHAPTERS[pack_id]
+    zh = (language or "zh").lower().startswith("zh")
+    lang = "zh" if zh else "en"
+    title = str(spec["title_zh"] if zh else spec["title_en"])
+    collection_title = str(spec["collection_zh"] if zh else spec["collection_en"])
+    hooks = get_experience_chapter_hooks(pack_id, language=lang)
+
+    manifest_map = _read_manifest(reading_store.root)
+    first = manifest_map.get(pack_id) or {}
+    first_language = first.get("language") or (
+        "en" if first.get("title") == spec["title_en"] else "zh"
+    )
+    storage_key = pack_id if not first or first_language == lang else f"{pack_id}:{lang}"
+    existing = manifest_map.get(storage_key) or {}
+    material_id = str(existing.get("material_id") or "")
+    workspace_id = str(existing.get("workspace_id") or "")
+    present = bool(material_id and catalog.get_material(material_id) is not None)
+    current = int(existing.get("content_version") or 0) == EXPERIENCE_CHAPTER_CONTENT_VERSION
+    questions = list(spec["questions"])
+    workspace = catalog.get_workspace(workspace_id) if workspace_id else None
+
+    if (
+        present
+        and current
+        and workspace is not None
+        and any(tab.material.material_id == material_id for tab in workspace.tabs)
+    ):
+        count = _count_sample_questions(db_path, storage_key)
+        if count == len(questions):
+            return _installed_pack(
+                pack_id, title, lang, material_id, workspace_id, count, quick_hooks=hooks
+            )
+
+    if not present:
+        pdf_bytes, prepared, _ = _render_experience_chapter_pdf(spec, zh=zh)
+        with tempfile.TemporaryDirectory(prefix="lucern-exp-") as tmpdir:
+            pdf_path = Path(tmpdir) / f"{pack_id}-{lang}.pdf"
+            pdf_path.write_bytes(pdf_bytes)
+            mat = reading_store.ingest(
+                pdf_path,
+                filename=spec["filename"],
+                prepared_pdf=prepared,
+            )
+        catalog.upsert_material(
+            content_id=mat.material_id,
+            material_id=mat.material_id,
+            filename=mat.filename,
+            title=title,
+            source_kind="file",
+            mime=mat.mime,
+            render_mode=mat.render_mode,
+            status="ready",
+        )
+        material_id = mat.material_id
+
+    if not present or not current:
+        _seed_starter_highlight(reading_store, material_id, spec, zh=zh)
+
+    if workspace is None:
+        ws = catalog.create_workspace(collection_title, [material_id])
+        workspace_id = ws.workspace_id
+    else:
+        try:
+            catalog.add_material(workspace_id, material_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("open experience add_material fallback skipped: %s", exc)
+
+    origin_ref = f"{SAMPLE_ORIGIN_PREFIX}{storage_key}"
+    session_store = SQLiteSessionStore(db_path)
+    items = []
+    for q in questions:
+        items.append(
+            {
+                "origin_type": "external_import",
+                "origin_ref": origin_ref,
+                "question_id": q["question_id"],
+                "question": q["question"] if zh else q.get("question_en", q["question"]),
+                "question_type": q["question_type"],
+                "options": (q.get("options") if zh else q.get("options_en")) or {},
+                "correct_answer": (
+                    q["correct_answer"] if zh else q.get("correct_answer_en", q["correct_answer"])
+                ),
+                "explanation": q["explanation"] if zh else q.get("explanation_en", q["explanation"]),
+                "is_correct": False,
+                "result": "ungraded",
+                "source": "sample_pack",
+                "material_id": material_id,
+                "material_title": title,
+                "section_title": f"p.{q['locator']}",
+                "knowledge_point_id": q["knowledge_point_id"],
+            }
+        )
+    with session_store._connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        new_items = []
+        for item in items:
+            updated = conn.execute(
+                """UPDATE notebook_entries SET question=?, options_json=?, correct_answer=?, explanation=?,
+                   material_id=?,material_title=?,section_title=? WHERE origin_type='external_import'
+                   AND origin_ref=? AND question_id=?""",
+                (
+                    item["question"],
+                    json.dumps(item["options"], ensure_ascii=False),
+                    item["correct_answer"],
+                    item["explanation"],
+                    material_id,
+                    title,
+                    item["section_title"],
+                    origin_ref,
+                    item["question_id"],
+                ),
+            )
+            if not updated.rowcount:
+                new_items.append(item)
+        if new_items:
+            session_store._upsert_notebook_entries_in_conn(conn, None, new_items)
+
+    manifest_map[storage_key] = {
+        "language": lang,
+        "pack_id": pack_id,
+        "source": "open_experience_chapter",
+        "title": title,
+        "material_id": material_id,
+        "workspace_id": workspace_id,
+        "content_version": EXPERIENCE_CHAPTER_CONTENT_VERSION,
+        "installed_at": existing.get("installed_at") or time.time(),
+    }
+    _write_manifest(reading_store.root, manifest_map)
+
+    count = _count_sample_questions(db_path, storage_key)
+    return _installed_pack(
+        pack_id, title, lang, material_id, workspace_id, count, quick_hooks=hooks
+    )
 
 
 def _install_e5p1_bookpack(

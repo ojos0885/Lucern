@@ -14,8 +14,17 @@ import {
 import { readingCollectionRoute, readingFolderRoute } from "@/lib/learning-routes";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import InvidiousAccountFeedback from "./InvidiousAccountFeedback";
 import VideoLearningEntry from "./VideoLearningEntry";
+
+const LazyQuickstartSamplePackCard = dynamic(
+  () =>
+    import("@/components/learning/QuickstartSamplePackCard").then(
+      (m) => m.QuickstartSamplePackCard,
+    ),
+  { ssr: false },
+);
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -240,6 +249,7 @@ export function ReadingLibraryPage() {
           <EmptyCollections
             searching={Boolean(search)}
             onCreate={() => create()}
+            onSampleChanged={() => void refresh()}
           />
         )
       ) : (
@@ -554,31 +564,42 @@ function UnsettledRow({
 function EmptyCollections({
   searching,
   onCreate,
+  onSampleChanged,
 }: {
   searching: boolean;
   onCreate: () => void;
+  onSampleChanged?: () => void;
 }) {
   const { t } = useTranslation();
   return (
-    <LearningEmptyState
-      title={searching ? t("Nothing matches that.") : t("No collections yet")}
-      description={
-        !searching &&
-        t(
-          "A collection is one reading task: a paper with its survey, every lecture of a course, a few chapters of a book. Everything in it shares the same conversations and annotations."
-        )
-      }
-      action={
-        !searching && (
-          <button
-            type="button"
-            onClick={onCreate}
-            className="inline-flex h-8 items-center rounded-lg bg-[var(--primary)] px-3.5 text-xs font-semibold text-[var(--primary-foreground)]"
-          >
-            {t("New collection")}
-          </button>
-        )
-      }
-    />
+    <div className="space-y-4">
+      <LearningEmptyState
+        title={searching ? t("Nothing matches that.") : t("No collections yet")}
+        description={
+          !searching &&
+          t(
+            "A collection is one reading task: a paper with its survey, every lecture of a course, a few chapters of a book. Everything in it shares the same conversations and annotations."
+          )
+        }
+        action={
+          !searching && (
+            <button
+              type="button"
+              onClick={onCreate}
+              className="inline-flex h-8 items-center rounded-lg bg-[var(--primary)] px-3.5 text-xs font-semibold text-[var(--primary-foreground)]"
+            >
+              {t("New collection")}
+            </button>
+          )
+        }
+      />
+      {!searching && (
+        <LazyQuickstartSamplePackCard
+          variant="cockpit"
+          showPickerWhenEmpty
+          onChanged={onSampleChanged}
+        />
+      )}
+    </div>
   );
 }

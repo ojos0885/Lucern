@@ -29,6 +29,7 @@ import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
 import Tooltip from "@/shared/ui/Tooltip";
 import { useReadingStudioCopy } from "@/hooks/useReadingStudioCopy";
 import { PageToolButtons, ReadAloudButton, useMobilePageToolMenu } from "./ReadAloudButton";
+import { ChromeToolButton } from "@/components/reading/ReaderPaneChrome";
 import { WorkspaceMenu, type WorkspaceMenuSections } from "./WorkspaceMenu";
 import type { ReadingLayoutPreset } from "./useReadingPanelLayout";
 
@@ -154,25 +155,16 @@ export function ReadingWorkspaceActions({
       {/* Below md the same actions live in the menu, leaving room for the title. */}
       <span data-desktop-page-tools="" className="hidden md:contents">
         {onOpenKnowledgeSheet ? (
-          <Tooltip
+          <ChromeToolButton
+            icon={Network}
+            testId="reading-knowledge-sheet-trigger"
+            disabled={!materialReady}
+            onClick={onOpenKnowledgeSheet}
             label={t("knowledgeSheet.readerEntryTooltip", {
               defaultValue: "全景知识挂图",
             })}
-          >
-            <button
-              type="button"
-              data-liquid-control="icon"
-              data-testid="reading-knowledge-sheet-trigger"
-              disabled={!materialReady}
-              onClick={onOpenKnowledgeSheet}
-              className={`${ICON_BUTTON} text-[var(--muted-foreground)] hover:text-[var(--primary)] disabled:opacity-40`}
-              aria-label={t("knowledgeSheet.readerEntryTooltip", {
-                defaultValue: "全景知识挂图",
-              })}
-            >
-              <Network size={14} aria-hidden="true" />
-            </button>
-          </Tooltip>
+            shortLabel={t("readingSpeed.chrome.sheetShort")}
+          />
         ) : null}
         <ReadAloudButton disabled={!materialReady} />
         <PageToolButtons disabled={!materialReady || streaming} onQuiz={onQuiz} />

@@ -24,6 +24,7 @@ import { ANNOTATION_COLORS, ANNOTATION_SWATCH, type AnnotationColor } from '@/li
 import { PlayAudioButton } from '@/components/voice/SpeechButton'
 import { getOrderedCognitiveLenses } from '@/features/pedagogy/model/lenses'
 import type { CognitiveLensId } from '@/features/pedagogy/model/types'
+import { QuickFollowUpPanel, QuickFollowUpTrigger } from './QuickFollowUpChips'
 
 export interface AnnotationPopoverProps {
   /** Viewport coordinates of the selection's end. */
@@ -37,6 +38,7 @@ export interface AnnotationPopoverProps {
   onMakeFlashcard?: (color: AnnotationColor) => void
   onSelectLens?: (lensId: CognitiveLensId) => void
   onAsk: () => void
+  onQuickFollowUp?: (prompt: string) => void
   onDismiss: () => void
   /**
    * AI actions on the selection, shown as a second row under the marking
@@ -90,6 +92,7 @@ export function AnnotationPopover({
   onMakeFlashcard,
   onSelectLens,
   onAsk,
+  onQuickFollowUp,
   onDismiss,
   aiActions,
 }: AnnotationPopoverProps) {
@@ -101,6 +104,7 @@ export function AnnotationPopover({
   const [note, setNote] = useState('')
   const [overflowOpen, setOverflowOpen] = useState(false)
   const [lensOpen, setLensOpen] = useState(false)
+  const [followUpOpen, setFollowUpOpen] = useState(false)
   const inlineActionCount = onSelectLens ? INLINE_AI_ACTIONS - 1 : INLINE_AI_ACTIONS
   const inlineAi = aiActions?.slice(0, inlineActionCount) ?? []
   const overflowAi = aiActions?.slice(inlineActionCount) ?? []
@@ -185,7 +189,7 @@ export function AnnotationPopover({
     updatePosition()
     window.addEventListener('resize', updatePosition)
     return () => window.removeEventListener('resize', updatePosition)
-  }, [anchor.x, anchor.y, isMobile, lensOpen, noteOpen, overflowOpen])
+  }, [anchor.x, anchor.y, isMobile, lensOpen, noteOpen, overflowOpen, followUpOpen])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -228,7 +232,7 @@ export function AnnotationPopover({
   // differs. `expanded` is what makes the body long: the note editor and the
   // overflow action list are the states whose content can outgrow a thumb's
   // reach, so they are the ones that switch the body to capped-and-scrollable.
-  const expanded = noteOpen || overflowOpen || lensOpen
+  const expanded = noteOpen || overflowOpen || lensOpen || followUpOpen
 
   const body = (
     <>
@@ -293,8 +297,20 @@ export function AnnotationPopover({
         )}
       </div>
 
-      {(aiActions || onSelectLens) && (
+      {(aiActions || onSelectLens || onQuickFollowUp) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1 border-t border-[var(--border)] pt-1.5">
+          {onQuickFollowUp && (
+            <QuickFollowUpTrigger
+              expanded={followUpOpen}
+              testId="popover-quick-followup-trigger"
+              onToggle={() => {
+                setNoteOpen(false)
+                setLensOpen(false)
+                setOverflowOpen(false)
+                setFollowUpOpen(open => !open)
+              }}
+            />
+          )}
           <button
             type="button"
             aria-label={t('Ask about this')}
@@ -343,6 +359,16 @@ export function AnnotationPopover({
             />
           )}
         </div>
+      )}
+
+      {followUpOpen && onQuickFollowUp && (
+        <QuickFollowUpPanel
+          testIdPrefix="popover-followup"
+          onSubmitPrompt={(prompt) => {
+            setFollowUpOpen(false)
+            onQuickFollowUp(prompt)
+          }}
+        />
       )}
 
       {lensOpen && onSelectLens && (

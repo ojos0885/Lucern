@@ -181,8 +181,8 @@ export function TextbookKcBridgeChip({
           }`}
         >
           <Link2 size={13} aria-hidden="true" />
-          <span className="hidden xl:inline">
-            {t("phase1_ui.textbookBridge.chipLabel")}
+          <span className="hidden lg:inline">
+            {t("readingSpeed.chrome.atlasShort")}
           </span>
           {currentPageLinkCount > 0 ? (
             <span className="tabular-nums">{currentPageLinkCount}</span>
