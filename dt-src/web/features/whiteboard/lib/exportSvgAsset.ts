@@ -525,9 +525,30 @@ function readBalancedBraceGroup(
   return null;
 }
 
+function unwrapBalancedTexCommand(
+  input: string,
+  cmdPattern: RegExp,
+  transform: (inner: string) => string,
+  maxIter = 16,
+): string {
+  let text = input;
+  for (let guard = 0; guard < maxIter; guard += 1) {
+    const match = cmdPattern.exec(text);
+    if (!match || match.index === undefined) break;
+    const braceStart = text.indexOf("{", match.index);
+    if (braceStart < 0) break;
+    const grp = readBalancedBraceGroup(text, braceStart);
+    if (!grp) break;
+    const replacement = transform(grp.content);
+    text = `${text.slice(0, match.index)}${replacement}${text.slice(grp.nextIndex)}`;
+  }
+  return text;
+}
+
 function convertLatexFragmentToSvgText(raw: string): string {
   let text = raw
-    .replace(/\\(?:left|right|displaystyle|textstyle|scriptstyle)\b/g, "")
+    .replace(/\\(?:left|right)\s*\./g, "")
+    .replace(/\\(?:left|right|displaystyle|textstyle|scriptstyle|limits|nolimits)\b/g, "")
     .replace(/\\[,;:!]/g, " ")
     .replace(/\\ /g, " ");
 
@@ -565,15 +586,40 @@ function convertLatexFragmentToSvgText(raw: string): string {
     text = `${text.slice(0, idx)}${wrapped}${text.slice(grp.nextIndex)}`;
   }
 
-  // Convert \mathbb{R}, \bar{X}, \hat{y}, \vec{F}, \text{...}, \mathrm{...}
+  // Convert \mathbb{R}, \overline{...}, \hat{...}, \vec{...}, \text{...}, \mathrm{...} with nested-brace support
   text = text.replace(/\\mathbb\{([A-Z])\}/g, (_m, ch: string) => BLACKBOARD_MAP[ch] ?? ch);
-  text = text.replace(/\\(?:overline|bar)\{([^{}]+)\}/g, (_m, inner: string) => `${inner}̄`);
-  text = text.replace(/\\hat\{([^{}]+)\}/g, (_m, inner: string) => `${inner}̂`);
-  text = text.replace(/\\vec\{([^{}]+)\}/g, (_m, inner: string) => `${inner}⃗`);
-  text = text.replace(
-    /\\(?:text|textrm|mathrm|mathbf|mathit|operatorname|boldsymbol|bf|rm)\{([^{}]*)\}/g,
-    "$1",
+  text = unwrapBalancedTexCommand(
+    text,
+    /\\(?:overline|bar)\s*\{/,
+    (inner) => `${convertLatexFragmentToSvgText(inner)}̄`,
   );
+  text = unwrapBalancedTexCommand(
+    text,
+    /\\hat\s*\{/,
+    (inner) => `${convertLatexFragmentToSvgText(inner)}̂`,
+  );
+  text = unwrapBalancedTexCommand(
+    text,
+    /\\vec\s*\{/,
+    (inner) => `${convertLatexFragmentToSvgText(inner)}⃗`,
+  );
+  text = unwrapBalancedTexCommand(
+    text,
+    /\\tilde\s*\{/,
+    (inner) => `${convertLatexFragmentToSvgText(inner)}̃`,
+  );
+  text = unwrapBalancedTexCommand(
+    text,
+    /\\(?:text|textrm|mathrm|mathbf|mathit|operatorname|boldsymbol|underline|ce|bf|rm)\s*\{/,
+    (inner) => convertLatexFragmentToSvgText(inner),
+  );
+
+  // Unescape literal TeX braces / percent / underscore before stripping commands
+  text = text
+    .replace(/\\\{/g, "{")
+    .replace(/\\\}/g, "}")
+    .replace(/\\%/g, "%")
+    .replace(/\\_/g, "_");
 
   // Replace Greek letters & math operators
   text = text.replace(/\\([A-Za-z]+)/g, (_m, cmd: string) => UNICODE_GREEK[cmd] ?? cmd);

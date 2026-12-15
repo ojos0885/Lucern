@@ -121,7 +121,7 @@ async function getCachedVoiceCapabilities(
 
 const SUBTITLE_MATH_SPAN_RE = /\$\$[^$]+\$\$|\$[^$]+\$/g;
 const SUBTITLE_TTS_LEAK_RE =
-  /(?:[A-Za-z0-9)\]\u0391-\u03C9]\s*分之|\bbar[A-Z]\b|f'\(\s*xi\s*\)|下标|chi的平方|sigma的平方|\bvec(?:p|I|a|b|F|n|i|j|k)\b)/;
+  /(?:[A-Za-z0-9)\]\u0391-\u03C9]\s*分之|\bbar[A-Z]\b|f'\(\s*xi\s*\)|下标|chi的平方|sigma的平方|\bvec(?:p|I|a|b|F|n|i|j|k)\b|0cdot无穷大|\[[AE]mid\s|\b[A-Z]\s+(?:cup|cap)\s+[A-Z]\b|\boverline[A-Z]\b)/;
 const SUBTITLE_TTS_FRAC_RE =
   /([A-Za-z0-9)\]\u0391-\u03C9](?:[A-Za-z0-9\s+\-()[\]\u0391-\u03C9]{0,20}[A-Za-z0-9)\]\u0391-\u03C9])?)\s*分之\s*([A-Za-z0-9([\u0391-\u03C9](?:[A-Za-z0-9\s+\-()[\]\u0391-\u03C9]{0,24}[A-Za-z0-9)\]\u0391-\u03C9])?)/g;
 const SUBTITLE_TTS_SUBSCRIPT_RE =
@@ -176,6 +176,13 @@ export function sanitizeSubtitleDisplayText(raw: string): string {
     (_m, base: string, sub: string) =>
       /[\u4e00-\u9fff]/.test(sub) ? `$${base}_{\\text{${sub}}}$` : `$${base}_{${sub}}$`,
   );
+  masked = masked.replace(/0cdot无穷大/g, () => "$0\\cdot\\infty$");
+  masked = masked.replace(/\[Amid\s+([A-Za-z0-9]+)\]/g, (_m, rhs: string) => `$[A \\mid ${rhs}]$`);
+  masked = masked.replace(/\[Emid\s+([^\]]+)\]/g, (_m, rhs: string) => `$[E \\mid ${rhs.trim()}]$`);
+  masked = masked.replace(/\b([A-Z])\s+cup\s+([A-Z])\b/g, (_m, a: string, b: string) => `$${a} \\cup ${b}$`);
+  masked = masked.replace(/\b([A-Z])\s+cap\s+([A-Z])\b/g, (_m, a: string, b: string) => `$${a} \\cap ${b}$`);
+  masked = masked.replace(/\boverline([A-Z])\b/g, (_m, sym: string) => `$\\overline{${sym}}$`);
+  masked = masked.replace(/\bnabla\s+([A-Za-z])/g, (_m, sym: string) => `$\\nabla ${sym}$`);
 
   for (let i = 0; i < preserved.length; i += 1) {
     masked = masked.replace(`@@WBSUB_${i}@@`, () => preserved[i]);
@@ -845,7 +852,7 @@ export function WhiteboardSubtitleBar({
             <p
               data-testid="wb-subtitle-caption"
               title={captionPlainTitle}
-              className="min-w-0 flex-1 truncate text-[13px] leading-[20px] text-[var(--foreground)]"
+              className="min-w-0 flex-1 truncate py-0.5 text-[13px] leading-[24px] text-[var(--foreground)]"
             >
               <InlineMathText text={captionText} inlineDisplayMath />
             </p>

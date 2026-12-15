@@ -33,30 +33,100 @@ function escapeXmlAttr(value: string): string {
 
 /**
  * Formats a node/edge string for ``<InlineMathText>`` so mixed Chinese+math
- * labels like ``导数 $f'(\xi)$`` render prose natively and formulas in KaTeX,
- * while bare LaTeX symbols like ``f'(\xi)`` or ``\frac{\partial z}{\partial x}``
- * are wrapped cleanly without truncating a single character.
+ * labels like ``导数 $f'(\xi)$``, ``酸性\mathrm{KMnO_4}``, ``V_{\text{标}} 偏小``,
+ * or bare subscripts like ``斜率 k_割`` render prose natively and formulas in KaTeX
+ * without truncating a single character or exposing raw LaTeX/underscores.
  */
 function toCardMathText(raw: string): string {
   const trimmed = (raw || "").trim();
   if (!trimmed) return "";
   if (trimmed.includes("$") || trimmed.includes("\\(") || trimmed.includes("\\[")) {
-    return trimmed;
+    // Guard against stray unbalanced single-$ delimiters
+    const stripped = trimmed.replace(/\\\$/g, "").replace(/\$\$[^$]*\$\$/g, "");
+    if (((stripped.match(/\$/g) ?? []).length % 2) === 0) {
+      return trimmed;
+    }
+    return trimmed.replace(/\$/g, "");
   }
   if (isPureCjkNonFormula(trimmed)) {
     return trimmed;
   }
-  // If mixed prose (has CJK + non-LaTeX text without backslash/caret/underscore/operators),
-  // keep as prose so InlineMathText renders it verbatim.
   const hasCjk = /[\u4e00-\u9fff]/.test(trimmed);
-  const hasMathSyntax = /\\[A-Za-z]+|[\^_=<>+\-*/|()]/.test(trimmed);
-  if (hasCjk && !hasMathSyntax) {
-    return trimmed;
+  if (!hasCjk) {
+    return formatLatexForInline(trimmed);
   }
-  if (hasCjk) {
-    return trimmed;
+  // Mixed CJK + bare LaTeX or bare subscripts (e.g. "酸性\mathrm{KMnO_4}", "V_{\text{标}} 偏小", "斜率 k_割")
+  if (/\\[A-Za-z]+/.test(trimmed)) {
+    // Wrap contiguous LaTeX/math chunks (including \text{...}/\mathrm{...} with CJK inside braces) in $...$
+    let out = "";
+    let i = 0;
+    const n = trimmed.length;
+    const scanBalanced = (pos: number): number => {
+      let depth = 0;
+      let k = pos;
+      while (k < n) {
+        if (trimmed[k] === "\\") {
+          k += 2;
+          continue;
+        }
+        if (trimmed[k] === "{") depth += 1;
+        else if (trimmed[k] === "}") {
+          depth -= 1;
+          if (depth <= 0) return k + 1;
+        }
+        k += 1;
+      }
+      return n;
+    };
+    const isMathStart = (pos: number): boolean => {
+      if (trimmed[pos] === "\\" && pos + 1 < n && /[A-Za-z]/.test(trimmed[pos + 1])) return true;
+      if (/[A-Za-z\u0391-\u03C9]/.test(trimmed[pos])) {
+        const rest = trimmed.slice(pos);
+        return /^[A-Za-z\u0391-\u03C9]+(?:_\{[^}]*\}|\^\{[^}]*\}|_[A-Za-z0-9\u4e00-\u9fff]+|\^[A-Za-z0-9+\-]+)/.test(rest);
+      }
+      return false;
+    };
+    while (i < n) {
+      if (isMathStart(i)) {
+        const start = i;
+        while (i < n) {
+          if (trimmed[i] === "\\" && i + 1 < n && /[A-Za-z]/.test(trimmed[i + 1])) {
+            i += 1;
+            while (i < n && /[A-Za-z]/.test(trimmed[i])) i += 1;
+            while (i < n && trimmed[i] === "{") i = scanBalanced(i);
+            continue;
+          }
+          if ((trimmed[i] === "_" || trimmed[i] === "^") && i + 1 < n) {
+            i += 1;
+            if (trimmed[i] === "{") i = scanBalanced(i);
+            else while (i < n && /[A-Za-z0-9+\-\u4e00-\u9fff]/.test(trimmed[i])) i += 1;
+            continue;
+          }
+          if (/[A-Za-z0-9+\-*/=().,'′\u0391-\u03C9]/.test(trimmed[i])) {
+            i += 1;
+            continue;
+          }
+          break;
+        }
+        out += `$${trimmed.slice(start, i)}$`;
+      } else {
+        out += trimmed[i];
+        i += 1;
+      }
+    }
+    return out;
   }
-  return formatLatexForInline(trimmed);
+  // Mixed CJK + bare underscore subscript/superscript (e.g. "斜率 k_割", "切点 x_0")
+  if (/[A-Za-z\u0391-\u03C9\u0394]+_(?:\{[^}]+\}|[A-Za-z0-9\u4e00-\u9fff]{1,3})/.test(trimmed)) {
+    return trimmed.replace(
+      /(^|[^A-Za-z0-9_])([A-Za-z\u0391-\u03C9\u0394]+)_(\{[^}]+\}|[\u4e00-\u9fff]{1,3}|[A-Za-z0-9]{1,3})(?![A-Za-z0-9_])/g,
+      (_m, pre: string, base: string, sub: string) => {
+        const inner = sub.startsWith("{") && sub.endsWith("}") ? sub.slice(1, -1) : sub;
+        return /[\u4e00-\u9fff]/.test(inner) ? `${pre}$${base}_{\\text{${inner}}}$` : `${pre}$${base}_{${inner}}$`;
+      },
+    );
+  }
+  return trimmed;
 }
 
 function estimateLabelPx(raw: string): number {
@@ -120,7 +190,9 @@ export function CausalDependencyTree({
       const contentPx = Math.max(primaryPx, secondaryPx);
       const w = Math.min(280, Math.max(152, contentPx + 36));
       const wrapsPrimary = contentPx + 36 > 280;
-      const h = displaySecondary ? (wrapsPrimary ? 82 : 66) : wrapsPrimary ? 72 : 52;
+      const hasTallMath = /\\(?:d?frac|sum|int|prod)\b/.test(displayPrimary) || /\\(?:d?frac|sum|int|prod)\b/.test(displaySecondary);
+      const tallBonus = hasTallMath ? 14 : 0;
+      const h = (displaySecondary ? (wrapsPrimary ? 82 : 66) : wrapsPrimary ? 72 : 52) + tallBonus;
       nodeDims.set(node.id, { w, h, primary: displayPrimary, secondary: displaySecondary });
     }
 

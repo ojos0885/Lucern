@@ -727,8 +727,8 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                     tokens.append(("SCRIPT", body[sc_start:i], True))
             continue
 
-        # 11. Identifier / number (possibly with chained _ / ^ scripts like x_0, q^2, H_2O_2, 10^3, 2^(n-1)m)
-        m_id = re.match(r"[A-Za-z0-9]+(?:\.[0-9]+)?", body[i:])
+        # 11. Identifier / number / Unicode Greek (possibly with prime ' or chained _ / ^ scripts like x_0, A^*, F'(ξ), α1)
+        m_id = re.match(r"(?:[A-Za-z0-9\u0391-\u03C9]+(?:\.[0-9]+)?|∞)(?:'|′)?", body[i:])
         if m_id:
             base = m_id.group(0)
             j = i + len(base)
@@ -747,10 +747,11 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                     else:
                         break
                 else:
-                    m_sub = re.match(r"[A-Za-z0-9+\-]+", body[sc_pos + 1 :])
+                    sub_pat = r"[A-Za-z0-9+\-*]+" if op_sc == "^" else r"(?:[A-Za-z0-9+\-]+|[\u4e00-\u9fff]{1,2})"
+                    m_sub = re.match(sub_pat, body[sc_pos + 1 :])
                     if op_sc == "_" and not has_script:
                         # Guard against snake_case English words like pep_2012, user_id and Atlas IDs like j_math.u01.t05
-                        if not re.fullmatch(r"[A-Z]{1,3}|[A-Za-z0-9]{1,2}", base):
+                        if not re.fullmatch(r"[A-Z]{1,3}|[A-Za-z0-9\u0391-\u03C9]{1,2}", base):
                             break
                         if m_sub:
                             sub_val = m_sub.group(0)
@@ -771,10 +772,11 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                 i = sc_pos
                 continue
 
-            # Plain identifier or number
-            if re.fullmatch(r"[a-z]{2,}", base) and base not in _MATH_FUNC_WORDS and not re.fullmatch(r"d[xyztnuv]|dx|dy|dz|dt", base):
+            # Plain identifier, Greek letter, or number
+            base_clean = base.rstrip("'′")
+            if re.fullmatch(r"[a-z]{3,}", base_clean) and base_clean not in _MATH_FUNC_WORDS:
                 tokens.append(("PROSE_WORD", base, False))
-            elif base.lower() in _STOP_PROSE_WORDS and len(base) >= 2:
+            elif base_clean.lower() in _STOP_PROSE_WORDS and len(base_clean) >= 2:
                 tokens.append(("PROSE_WORD", base, False))
             else:
                 tokens.append(("MATH_ATOM", base, False))
@@ -905,12 +907,11 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
             while right > left and tokens[right - 1][0] == "SPACE":
                 right -= 1
 
-        # Trim unmatched outer parens/brackets
+        # Trim unmatched outer parens/brackets (both leading and trailing)
         def _balance_trim(l_idx: int, r_idx: int) -> tuple[int, int]:
             changed = True
             while changed and l_idx < r_idx:
                 changed = False
-                # Count depth left-to-right; trim trailing unmatched )/]
                 stack: list[str] = []
                 pair = {"(": ")", "[": "]"}
                 unmatched_open: list[int] = []
@@ -923,17 +924,31 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                         if stack and pair.get(stack[-1]) == tv:
                             stack.pop()
                             unmatched_open.pop()
+                        elif pos_i == l_idx:
+                            l_idx += 1
+                            changed = True
+                            break
                         elif pos_i == r_idx - 1:
                             r_idx -= 1
                             changed = True
                             break
-                if not changed and unmatched_open and unmatched_open[0] == l_idx:
-                    l_idx += 1
-                    changed = True
+                if not changed and unmatched_open:
+                    if unmatched_open[0] == l_idx:
+                        l_idx += 1
+                        changed = True
+                    elif unmatched_open[-1] == r_idx - 1:
+                        r_idx -= 1
+                        changed = True
                 while l_idx < r_idx and tokens[l_idx][0] in {"SPACE", "COMMA"}:
                     l_idx += 1
                 while r_idx > l_idx and tokens[r_idx - 1][0] in {"SPACE", "COMMA"}:
                     r_idx -= 1
+                # Also strip any dangling binary operator exposed at the edge after trimming parens
+                if l_idx < r_idx and tokens[r_idx - 1][0] == "OP":
+                    r_idx -= 1
+                    changed = True
+                    while r_idx > l_idx and tokens[r_idx - 1][0] in {"SPACE", "COMMA"}:
+                        r_idx -= 1
             return l_idx, r_idx
 
         left, right = _balance_trim(left, right)
@@ -958,6 +973,28 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
                     continue
         merged.append((s_idx, e_idx))
 
+    # Reconcile split set-builder \{...\} or \left...\right spans when no CJK separates them
+    reconciled: list[tuple[int, int]] = []
+    mi = 0
+    while mi < len(merged):
+        cur_s, cur_e = merged[mi]
+        span_txt = "".join(tokens[k][1] for k in range(cur_s, cur_e))
+        brace_bal = span_txt.count(r"\{") - span_txt.count(r"\}")
+        lr_bal = len(re.findall(r"\\left\b", span_txt)) - len(re.findall(r"\\right\b", span_txt))
+        while (brace_bal > 0 or lr_bal > 0) and mi + 1 < len(merged):
+            nxt_s, nxt_e = merged[mi + 1]
+            between = "".join(tokens[k][1] for k in range(cur_e, nxt_s))
+            if _CJK_RE.search(between) or "@@KM_" in between:
+                break
+            cur_e = nxt_e
+            mi += 1
+            span_txt = "".join(tokens[k][1] for k in range(cur_s, cur_e))
+            brace_bal = span_txt.count(r"\{") - span_txt.count(r"\}")
+            lr_bal = len(re.findall(r"\\left\b", span_txt)) - len(re.findall(r"\\right\b", span_txt))
+        reconciled.append((cur_s, cur_e))
+        mi += 1
+    merged = reconciled
+
     # Build output replacing merged spans with masked `$...$`
     out_parts: list[str] = [prefix]
     cursor = 0
@@ -966,6 +1003,7 @@ def _normalize_inline_math_in_line(line: str, masks: list[str]) -> str:
             out_parts.append("".join(tokens[k][1] for k in range(cursor, s_idx)))
         inner = "".join(tokens[k][1] for k in range(s_idx, e_idx)).strip()
         if inner:
+            inner = re.sub(r"_([\u4e00-\u9fff]{1,2})(?![\u4e00-\u9fff])", r"_{\\text{\1}}", inner)
             inner = _normalize_combining_overline(_replace_bare_math_ops(inner))
             m_idx = len(masks)
             masks.append(f"${inner}$")
@@ -1595,6 +1633,8 @@ def _resolve_feynman_intuition(
     fallback: str = "",
     is_intl: bool = False,
     is_chem: bool = False,
+    kp_id: str = "",
+    topic_name: str = "",
 ) -> str:
     norm_fn = normalize_chem_board_text if is_chem else _normalize_board_katex
     if isinstance(feynman, Mapping):
@@ -1606,7 +1646,10 @@ def _resolve_feynman_intuition(
         else:
             raw = feynman.get("intuition_30s_zh") or feynman.get("why_invent_zh")
         if raw and str(raw).strip():
-            return norm_fn(_clean_student_heading(raw))
+            cleaned = _clean_student_heading(raw)
+            if not is_intl:
+                cleaned = _sanitize_feynman_pitfall(cleaned, kp_id=kp_id, topic_name=topic_name)
+            return norm_fn(cleaned)
     if fallback and str(fallback).strip():
         return norm_fn(_clean_student_heading(fallback))
     return ""
@@ -1994,9 +2037,148 @@ def _strip_outer_math(raw: Any) -> str:
     return s
 
 
+_SPOKEN_GREEK_ZH = {
+    "alpha": "阿尔法",
+    "beta": "贝塔",
+    "gamma": "伽马",
+    "delta": "德尔塔",
+    "Delta": "德尔塔",
+    "epsilon": "艾普西隆",
+    "varepsilon": "艾普西隆",
+    "theta": "西塔",
+    "lambda": "拉姆达",
+    "mu": "缪",
+    "nu": "纽",
+    "xi": "克西",
+    "pi": "派",
+    "rho": "柔",
+    "sigma": "西格玛",
+    "Sigma": "求和",
+    "tau": "陶",
+    "phi": "斐",
+    "varphi": "斐",
+    "chi": "卡方",
+    "psi": "普赛",
+    "omega": "欧米伽",
+    "Omega": "欧米伽",
+    "infty": "无穷大",
+    "partial": "偏",
+    "nabla": "梯度",
+}
+
+_SPOKEN_OP_ZH = {
+    "cdot": "乘以",
+    "times": "乘以",
+    "div": "除以",
+    "pm": "正负",
+    "le": "小于等于",
+    "leq": "小于等于",
+    "ge": "大于等于",
+    "geq": "大于等于",
+    "ne": "不等于",
+    "neq": "不等于",
+    "approx": "约等于",
+    "equiv": "恒等于",
+    "rightarrow": "推出",
+    "to": "趋于",
+    "rightleftharpoons": "可逆转化为",
+    "Rightarrow": "推出",
+    "Leftrightarrow": "等价于",
+    "in": "属于",
+    "notin": "不属于",
+    "cup": "并",
+    "cap": "交",
+    "int": "积分",
+    "iint": "二重积分",
+    "iiint": "三重积分",
+    "oint": "环路积分",
+    "sum": "求和",
+    "prod": "连乘",
+    "uparrow": "",
+    "downarrow": "",
+    "quad": " ",
+    "qquad": " ",
+}
+
+_SPOKEN_KEEP_FUNCS = frozenset(
+    {"sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "ln", "log", "lg", "exp", "lim", "max", "min", "det", "dim", "rank"}
+)
+
+
+def _convert_latex_to_spoken_zh(text: str) -> str:
+    """Convert LaTeX math constructs to clean natural spoken Chinese for TTS (zero braces/backslashes/underscores)."""
+    s = str(text or "")
+    if not s:
+        return ""
+    s = s.replace("$", "")
+    s = re.sub(r"\\(?:left|right|displaystyle|textstyle|scriptstyle|limits|nolimits)\b", "", s)
+    s = re.sub(r"\\[,;:!]", " ", s)
+    # Convert \frac{num}{den} using balanced braces
+    for _ in range(6):
+        m = re.search(r"\\d?frac\s*\{", s)
+        if not m:
+            break
+        b1 = s.find("{", m.start())
+        e1 = _scan_balanced_braces(s, b1)
+        b2 = e1
+        while b2 < len(s) and s[b2] == " ":
+            b2 += 1
+        if b2 < len(s) and s[b2] == "{":
+            e2 = _scan_balanced_braces(s, b2)
+            num = _convert_latex_to_spoken_zh(s[b1 + 1 : e1 - 1]).strip()
+            den = _convert_latex_to_spoken_zh(s[b2 + 1 : e2 - 1]).strip()
+            rep = f" {num} 除以 {den} " if (num and den) else f" {num} {den} "
+            s = s[: m.start()] + rep + s[e2:]
+        else:
+            break
+    # Convert \sqrt{x}
+    for _ in range(6):
+        m = re.search(r"\\sqrt(?:\[[^\]]*\])?\s*\{", s)
+        if not m:
+            break
+        b1 = s.find("{", m.start())
+        e1 = _scan_balanced_braces(s, b1)
+        inner = _convert_latex_to_spoken_zh(s[b1 + 1 : e1 - 1]).strip()
+        s = s[: m.start()] + f" 根号下 {inner} " + s[e1:]
+    # Unwrap \text/\mathrm/\mathbf/\overline/\bar/\vec/\hat with balanced braces
+    for _ in range(10):
+        m = re.search(r"\\(?:text|textrm|mathrm|mathbf|mathit|operatorname|boldsymbol|overline|bar|vec|hat|tilde|mathbb)\s*\{", s)
+        if not m:
+            break
+        b1 = s.find("{", m.start())
+        e1 = _scan_balanced_braces(s, b1)
+        inner = s[b1 + 1 : e1 - 1]
+        s = s[: m.start()] + inner + s[e1:]
+    # Replace known Greek / math operators / keep trig & log function names
+    def _rep_cmd(match: re.Match[str]) -> str:
+        cmd = match.group(1)
+        if cmd in _SPOKEN_KEEP_FUNCS:
+            return f" {cmd} "
+        if cmd in _SPOKEN_GREEK_ZH:
+            return _SPOKEN_GREEK_ZH[cmd]
+        if cmd in _SPOKEN_OP_ZH:
+            return f" {_SPOKEN_OP_ZH[cmd]} "
+        return " "
+
+    s = re.sub(r"\\([A-Za-z]+)", _rep_cmd, s)
+    # Clean escaped braces / punctuation
+    s = s.replace(r"\{", " ").replace(r"\}", " ").replace(r"\%", "%").replace(r"\|", " ")
+    # Convert common exponent/subscript notation cleanly for TTS
+    s = re.sub(r"\^\{([^{}]*)\}", lambda m: " 的平方" if m.group(1).strip() == "2" else (" 的三次方" if m.group(1).strip() == "3" else ("" if m.group(1).strip() in ("+", "-") else f" 的 {m.group(1).strip()} 次方")), s)
+    s = re.sub(r"\^2\b", " 的平方", s)
+    s = re.sub(r"\^3\b", " 的三次方", s)
+    s = re.sub(r"\^([A-Za-z0-9+\-]+)", lambda m: "" if m.group(1) in ("+", "-") else f" 的 {m.group(1)} 次方", s)
+    s = re.sub(r"_\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"_([A-Za-z0-9\u4e00-\u9fff]+)", r"\1", s)
+    # Remove any stray TeX grouping braces
+    s = s.replace("{", " ").replace("}", " ").replace("\\", " ")
+    return s
+
+
 def _clean_spoken_text(raw: Any) -> str:
     s = str(raw or "").replace("\t", " ").replace("\r", " ").replace("\b", " ").replace("\f", " ")
-    s = re.sub(r"\\[A-Za-z]+\{([^{}]*)\}", r"\1", s)
+    if "\\" in s or "$" in s or "{" in s or "^" in s or "_" in s:
+        s = _convert_latex_to_spoken_zh(s)
     s = re.sub(r"\\[A-Za-z]+", " ", s)
     s = s.replace("$", "")
     s = re.sub(r"\s+", " ", s).strip()
@@ -2120,6 +2302,18 @@ def _sanitize_subtitle_display_text(raw: Any, *, lang: str = "zh", is_chem: bool
             return f"${base}_{{{sub}}}$"
 
         masked = _SUBTITLE_TTS_SUBSCRIPT_RE.sub(_fix_tts_sub, masked)
+        # Convert residual ASCII-TeX / bare script leaks in legacy narration strings
+        masked = masked.replace("0cdot无穷大", r"$0\cdot\infty$")
+        masked = re.sub(r"\[Amid\s+([A-Za-z0-9]+)\]", lambda m: f"$[A \\mid {m.group(1)}]$", masked)
+        masked = re.sub(r"\[Emid\s+([^\]]+)\]", lambda m: f"$[E \\mid {m.group(1).strip()}]$", masked)
+        masked = re.sub(r"\b([A-Z])\s+cup\s+([A-Z])\b", lambda m: f"${m.group(1)} \\cup {m.group(2)}$", masked)
+        masked = re.sub(r"\b([A-Z])\s+cap\s+([A-Z])\b", lambda m: f"${m.group(1)} \\cap {m.group(2)}$", masked)
+        masked = re.sub(r"\boverline([A-Z])\b", lambda m: f"$\\overline{{{m.group(1)}}}$", masked)
+        masked = re.sub(r"\bnabla\s+([A-Za-z])", lambda m: f"$\\nabla {m.group(1)}$", masked)
+        # Normalize bare chemical/math scripts outside math spans (e.g. H_2O_2, Cl_2, Na^+)
+        if "_" in masked or "^" in masked:
+            norm_sub = normalize_chem_board_text if is_chem else _normalize_board_katex
+            masked = norm_sub(masked)
 
     for idx, original in enumerate(preserved):
         masked = masked.replace(f"@@WBSUB_{idx}@@", original)
@@ -2152,19 +2346,29 @@ def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "
     if kp.startswith(("u_calc.u01.t13", "u_calc.u01.t14")) and "开区间可导" in clean and "端点等值" in clean:
         return "闭区间连续函数性质（最值定理、介值定理、零点定理）仅要求在闭区间 $[a,b]$ 上连续，不要求开区间可导或端点函数值相等。"
 
-    # 3. Typo "有定义点 / 是否存在定义点" -> "无定义点" in u_calc.u03.t02 / u_calc.u09.t02
+    # 3. Typo "有定义点 / 是否存在定义点 / 确保区间内无定义点" in u_calc.u03 / u_calc.u05 / u_calc.u09
     if "忽略区间内有定义点" in clean:
         clean = clean.replace("忽略区间内有定义点", "忽略区间内无定义点")
     if "区间内是否存在定义点" in clean:
         clean = clean.replace("区间内是否存在定义点", "区间内是否存在无定义点")
+    if "确保区间内无定义点" in clean:
+        clean = clean.replace("确保区间内无定义点", "确保区间内不存在无定义点")
     if "区间内定义点" in clean and "无定义点" not in clean:
         clean = clean.replace("区间内定义点", "区间内无定义点")
 
-    # 4. Na2O2 electron transfer (h_chem.u02.t02): 1 mol Na2O2 transfers 1 mol e-, NOT 2!
-    if (kp.startswith("h_chem.u02.t02") or "过氧化钠" in clean) and any(
+    # 4. Na2O2 electron transfer (h_chem.u02.t02, h_chem.u03.t07, or anywhere): 1 mol Na2O2 transfers 1 mol e-, NOT 2!
+    if (kp.startswith(("h_chem.u02.t02", "h_chem.u03.t07")) or any(k in clean for k in ("过氧化钠", "Na2O2", "Na_2O_2"))) and any(
         bad in clean for bad in ("不是1，而是2", "不是 1，而是 2", "转移2个电子", "转移 2 个电子", "转移2mol", "转移 2 mol")
     ):
         return "$\\mathrm{Na}_2\\mathrm{O}_2$ 与 $\\mathrm{H}_2\\mathrm{O}$ 或 $\\mathrm{CO}_2$ 发生歧化反应时，$1\\,\\mathrm{mol}\\,\\mathrm{Na}_2\\mathrm{O}_2$ 仅转移 $1\\,\\mathrm{mol}\\,e^-$（不是 $2\\,\\mathrm{mol}$）。"
+
+    # 4b. Redox definition backwards (h_chem.u01.t09): reductant LOSES electrons, oxidant GAINS electrons!
+    if ("还原剂得电子" in clean) or ("氧化剂失电子" in clean):
+        return "氧化剂得电子（化合价降低）被还原，还原剂失电子（化合价升高）被氧化，切勿颠倒。"
+
+    # 4c. Carbon monoxide formula misnamed as 二氧化碳（CO）(j_chem.u10.t08)
+    if "二氧化碳（CO）" in clean or "二氧化碳(CO)" in clean:
+        clean = clean.replace("二氧化碳（CO）", "一氧化碳（$\\mathrm{CO}$）").replace("二氧化碳(CO)", "一氧化碳（$\\mathrm{CO}$）")
 
     # 5. Cross-topic mismatched pitfalls on sulfuric acid (h_chem.u04.t02) and carboxylic acids (h_chem.u12.t02)
     if kp.startswith("h_chem.u04.t02") and "浓硝酸" in clean and "硫酸" not in clean:
@@ -2180,11 +2384,13 @@ def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "
     if "相似比等价强" in clean and "不一定等价" in clean:
         return "矩阵相似必等价（且同秩、同行列式、同迹、同特征多项式），但等价矩阵不一定相似。"
 
-    # 8. Probability max/min order statistics (u_prob.u04.t06): max is direct product, min is complement product!
-    if kp.startswith("u_prob.u04.t06") or ("最大值是补集乘积" in clean or "最小值是直接乘积" in clean):
+    # 8. Probability max/min order statistics (u_prob.u04.t06, both intuition & pitfalls): max is direct product, min is complement product!
+    if kp.startswith("u_prob.u04.t06") or ("最大值是补集乘积" in clean or "最小值是直接乘积" in clean or "最小值则是所有分布函数的直接乘积" in clean):
         if (
             "最大值是补集乘积" in clean
             or "最小值是直接乘积" in clean
+            or "分布函数的补集乘积" in clean
+            or "分布函数的直接乘积" in clean
             or ("\\min" in clean and "\\prod" in clean and "1-" not in clean and "1 -" not in clean)
             or ("min" in clean and "prod F" in clean and "1-" not in clean)
         ):
@@ -4113,39 +4319,55 @@ _WB_KIT_ENHANCE_MARKER = "<!--wb-p0b-kit-v1-->"
 _WB_KIT_COMPACT_CSS = (
     "<style data-wb-p0b='1'>"
     "html,body{box-sizing:border-box}"
-    "body{margin:0;padding-bottom:20px !important}"
-    ".kit-card{padding-bottom:14px !important}"
-    ".kit-card svg{max-height:330px;width:100%;height:auto;display:block;margin:0 auto}"
-    ".ctrl-bar,.lk-kpi-bar{row-gap:4px !important;column-gap:6px !important}"
-    "figcaption,.ve-cap{margin-top:6px !important;padding-bottom:8px !important;line-height:1.45 !important}"
-    ".lk-kpi sub,.pill sub,.readout sub,figcaption sub,.ve-cap sub,.ctrl-bar sub{font-size:0.74em;line-height:0;vertical-align:sub}"
+    "body{margin:0;padding:8px 10px 14px !important}"
+    ".kit-card{gap:6px !important;padding-bottom:10px !important}"
+    ".kit-head h1{font-size:14px !important;margin-bottom:1px !important}"
+    ".kit-sub{font-size:12px !important;line-height:1.35 !important}"
+    ".ctrl-bar{padding:6px 8px !important;row-gap:4px !important;column-gap:8px !important}"
+    ".lk-kpi-bar,.readout{row-gap:4px !important;column-gap:6px !important}"
+    ".kit-card svg{max-height:285px;width:100%;height:auto;display:block;margin:0 auto}"
+    "figcaption,.ve-cap{margin-top:4px !important;padding-bottom:6px !important;line-height:1.4 !important}"
+    ".wb-sub-run{display:inline}"
+    ".wb-sub-run sub,.lk-kpi sub,.pill sub,.lk-pill sub,.lk-badge sub,.readout sub,figcaption sub,.ve-cap sub,.ctrl-bar sub{font-size:0.74em;line-height:1;vertical-align:baseline;position:relative;bottom:-0.24em}"
     "</style>"
 )
 _WB_KIT_SUBSCRIPT_JS = (
     "<script data-wb-p0b='1'>(function(){"
-    "var SEL='.lk-kpi,.pill,.readout,figcaption,.ve-cap,.ctrl-bar label';"
+    "var SEL='.lk-kpi,.pill,.lk-pill,.lk-badge,.readout,figcaption,.ve-cap,.ctrl-bar label,.lk3d-labels';"
     "var RE=/(^|[^A-Za-z0-9_])([A-Za-z\\u0391-\\u03C9\\u0394]+)_(\\{[^}]+\\}|[\\u4e00-\\u9fff]{1,3}|[A-Za-z0-9]{1,3})(?![A-Za-z0-9_])/g;"
     "var SKIP={SUB:1,SUP:1,SCRIPT:1,STYLE:1,CODE:1,PRE:1,TEXTAREA:1,INPUT:1};"
     "var busy=false;"
     "function fmtNode(tn){"
     "var s=tn.nodeValue;if(!s||s.indexOf('_')<0)return;"
     "RE.lastIndex=0;var m=RE.exec(s);if(!m)return;"
-    "var frag=document.createDocumentFragment(),last=0;"
+    "var wrap=document.createElement('span');wrap.className='wb-sub-run';var last=0;"
     "RE.lastIndex=0;"
     "while((m=RE.exec(s))!==null){"
     "var pre=m[1]||'',base=m[2],sub=m[3];"
     "if(sub.charAt(0)==='{'&&sub.charAt(sub.length-1)==='}')sub=sub.slice(1,-1);"
     "var start=m.index+pre.length;"
-    "if(start>last)frag.appendChild(document.createTextNode(s.slice(last,start)));"
-    "frag.appendChild(document.createTextNode(base));"
-    "var el=document.createElement('sub');el.textContent=sub;frag.appendChild(el);"
+    "if(start>last)wrap.appendChild(document.createTextNode(s.slice(last,start)));"
+    "wrap.appendChild(document.createTextNode(base));"
+    "var el=document.createElement('sub');el.textContent=sub;wrap.appendChild(el);"
     "last=m.index+m[0].length;"
     "}"
-    "if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));"
-    "if(tn.parentNode)tn.parentNode.replaceChild(frag,tn);"
+    "if(last<s.length)wrap.appendChild(document.createTextNode(s.slice(last)));"
+    "if(tn.parentNode)tn.parentNode.replaceChild(wrap,tn);"
+    "}"
+    "function grpInlineSubs(root){"
+    "if(!root||!root.children)return;"
+    "var kids=[];for(var i=0;i<root.children.length;i++)kids.push(root.children[i]);"
+    "for(var j=0;j<kids.length;j++){"
+    "var el=kids[j];"
+    "if(el.tagName==='SUB'&&el.previousSibling&&el.previousSibling.nodeType===1&&el.previousSibling.tagName==='I'&&(!el.parentNode||el.parentNode.className!=='wb-sub-run')){"
+    "var prev=el.previousSibling;var sp=document.createElement('span');sp.className='wb-sub-run';"
+    "el.parentNode.insertBefore(sp,prev);sp.appendChild(prev);sp.appendChild(el);"
+    "}"
+    "}"
     "}"
     "function scanEl(root){"
     "if(!root||SKIP[root.tagName])return;"
+    "grpInlineSubs(root);"
     "var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);"
     "var list=[],cur;"
     "while((cur=w.nextNode())){if(cur.parentNode&&!SKIP[cur.parentNode.tagName])list.push(cur);}"
@@ -4683,8 +4905,16 @@ def _compile_source_a(
             sections.append(f"**核心结论**：{clean_base}")
         narration_extra = ""
 
-        intuition_txt = _clean_student_heading(str(matched_fc.get("intuition_30s_zh") or "").strip())
-        why_txt = _clean_student_heading(str(matched_fc.get("why_invent_zh") or "").strip())
+        intuition_txt = _sanitize_feynman_pitfall(
+            _clean_student_heading(str(matched_fc.get("intuition_30s_zh") or "").strip()),
+            kp_id=kp_id,
+            topic_name=raw_topic_name,
+        )
+        why_txt = _sanitize_feynman_pitfall(
+            _clean_student_heading(str(matched_fc.get("why_invent_zh") or "").strip()),
+            kp_id=kp_id,
+            topic_name=raw_topic_name,
+        )
         boundary_txt = _sanitize_feynman_pitfall(
             _clean_student_heading(str(matched_fc.get("boundary_counterexample_zh") or "").strip()),
             kp_id=kp_id,
@@ -4861,9 +5091,9 @@ def _compile_source_a(
         raw_spoken = str(rf.get("spoken_narration_zh") or raw_heading).strip()
         raw_sub = str(rf.get("narration_subtitle_zh") or "").strip()
         if len(raw_spoken) < 42 and narration_extra:
-            raw_spoken = f"{raw_spoken.rstrip('。')}。{narration_extra}"
-            if raw_sub:
-                raw_sub = f"{raw_sub.rstrip('。')}。{board_norm_fn(narration_extra)}"
+            base_sub = raw_sub if raw_sub else _sanitize_subtitle_display_text(raw_spoken, is_chem=is_chem)
+            raw_sub = f"{base_sub.rstrip('。')}。{board_norm_fn(narration_extra)}"
+            raw_spoken = f"{raw_spoken.rstrip('。')}。{_clean_spoken_text(narration_extra)}"
         narration = _build_narration(
             raw_spoken,
             raw_subtitle=raw_sub,
@@ -4915,7 +5145,13 @@ def _compile_source_a(
         if isinstance(anatomy_spec, FormulaAnatomyCardSpec) and anatomy_spec.intuition_one_liner_zh
         else str(record.get("feynman_intuition_zh") or "")
     )
-    feynman_intuition_zh = _resolve_feynman_intuition(feynman_card, fallback=intuition_fallback, is_chem=is_chem)
+    feynman_intuition_zh = _resolve_feynman_intuition(
+        feynman_card,
+        fallback=intuition_fallback,
+        is_chem=is_chem,
+        kp_id=kp_id,
+        topic_name=raw_topic_name,
+    )
     suggested_questions_zh = _build_suggested_questions(raw_topic_name, feynman_card)
 
     pinned_lab = _resolve_pinned_lab(persistent_visual, frames_out)
@@ -4980,10 +5216,18 @@ def _compile_source_b(
         diag_rec = None
 
     intuition = board_norm_fn(
-        str(feynman.get("intuition_30s_zh") or kp_desc or f"围绕「{kp_name}」建立直观物理/几何图像。").strip()
+        _sanitize_feynman_pitfall(
+            str(feynman.get("intuition_30s_zh") or kp_desc or f"围绕「{kp_name}」建立直观物理/几何图像。").strip(),
+            kp_id=kp_id,
+            topic_name=raw_kp_name,
+        )
     )
     why_invent = board_norm_fn(
-        str(feynman.get("why_invent_zh") or "为了把复杂条件转化为可计算的结构关系。").strip()
+        _sanitize_feynman_pitfall(
+            str(feynman.get("why_invent_zh") or "为了把复杂条件转化为可计算的结构关系。").strip(),
+            kp_id=kp_id,
+            topic_name=raw_kp_name,
+        )
     )
     boundary = board_norm_fn(
         _sanitize_feynman_pitfall(

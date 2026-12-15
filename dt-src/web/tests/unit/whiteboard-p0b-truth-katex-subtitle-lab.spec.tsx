@@ -135,6 +135,52 @@ describe("P0-B: CausalDependencyTree KaTeX rendering & zero formula truncation",
     const opens = (safeTrunc.match(/\(/g) ?? []).length;
     const closes = (safeTrunc.match(/\)/g) ?? []).length;
     expect(opens).toBe(closes);
+
+    // Nested-brace chemistry ions (\mathrm{O^{2-}}, \mathrm{SO_4^{2-}}, \mathrm{Fe^{3+}}) must NEVER leak literal "mathrm"
+    for (const chem of [
+      "$\\mathrm{O^{2-}}$",
+      "$\\mathrm{Fe^{3+}}$",
+      "$\\mathrm{SO_4^{2-}}$",
+      "$\\mathrm{Fe(OH)_3}$",
+      "酸性 $\\mathrm{KMnO_4}$",
+    ]) {
+      const formatted = formatSvgMathLabel(chem);
+      expect(formatted).not.toContain("mathrm");
+      expect(formatted).not.toContain("\\");
+      expect(formatted).not.toContain("$");
+    }
+  });
+
+  it("renders mixed CJK + bare LaTeX or bare subscript CausalDependencyTree nodes via KaTeX without raw \\mathrm or underscores", () => {
+    const spec: CausalDependencyTreeSpec = {
+      kind: "causal_dependency_tree",
+      title_zh: "滴定误差与氧化剂关系",
+      orientation: "top_down",
+      nodes: [
+        { id: "n1", symbol_latex: "V_{\\text{标}} 偏小", label_zh: "V_{\\text{标}} 偏小", role: "dependent", level: 0 },
+        { id: "n2", symbol_latex: "酸性\\mathrm{KMnO_4}", label_zh: "酸性\\mathrm{KMnO_4}", role: "independent", level: 1 },
+        { id: "n3", symbol_latex: "斜率 k_割", label_zh: "斜率 k_割", role: "independent", level: 1 },
+      ],
+      edges: [
+        { from: "n1", to: "n2", path_group: "n2", tone: "info" },
+        { from: "n1", to: "n3", path_group: "n3", tone: "info" },
+      ],
+    };
+
+    const { container } = render(<CausalDependencyTree spec={spec} />);
+    expect(screen.getByTestId("wb-causal-node-n1").querySelector(".katex-html")).not.toBeNull();
+    expect(screen.getByTestId("wb-causal-node-n2").querySelector(".katex-html")).not.toBeNull();
+    expect(screen.getByTestId("wb-causal-node-n3").querySelector(".katex-html")).not.toBeNull();
+    expect(container.querySelector(".katex-error")).toBeNull();
+
+    const visibleClone = container.cloneNode(true) as HTMLElement;
+    visibleClone.querySelectorAll(".katex-mathml").forEach((el) => el.remove());
+    const visibleText = visibleClone.textContent ?? "";
+    expect(visibleText).not.toContain("\\mathrm");
+    expect(visibleText).not.toContain("\\text");
+    expect(visibleText).not.toContain("k_割");
+    expect(visibleText).toContain("偏小");
+    expect(visibleText).toContain("酸性");
   });
 });
 
@@ -241,8 +287,9 @@ describe("P0-B: KitLab subscript rendering & 1440x900 anti-clipping", () => {
 
     const enhanced = enhanceWhiteboardKitHtml(rawKit);
     expect(enhanced).toContain("<!--wb-p0b-kit-v1-->");
-    expect(enhanced).toContain("padding-bottom:20px");
-    expect(enhanced).toContain("max-height:330px");
+    expect(enhanced).toContain("padding:8px 10px 14px");
+    expect(enhanced).toContain("max-height:285px");
+    expect(enhanced).toContain(".wb-sub-run");
     expect(enhanced).not.toContain("$");
     expect(enhanced).not.toMatch(/https?:\/\//i);
     // Idempotent
@@ -253,13 +300,18 @@ describe("P0-B: KitLab subscript rendering & 1440x900 anti-clipping", () => {
     expect(scriptMatch).not.toBeNull();
     const host = document.createElement("div");
     host.innerHTML =
+      "<div class='ctrl-bar'><label>动点 <i>x</i><sub>0</sub>: <strong>0.50</strong></label></div>" +
       "<span class='pill lk-kpi'>割线斜率 k_割 = 0.50</span><figcaption>在 x_0 与 R_外 处观察</figcaption>";
     document.body.appendChild(host);
     try {
       const fn = new Function(scriptMatch![1]);
       fn();
       const subs = Array.from(host.querySelectorAll("sub")).map((el) => el.textContent);
-      expect(subs).toEqual(["割", "0", "外"]);
+      expect(subs).toEqual(["0", "割", "0", "外"]);
+      // Verify flex-safe inline wrapper prevents flex gap/height-0 collapse on both k_割 and <i>x</i><sub>0</sub>
+      expect(host.querySelector(".lk-kpi .wb-sub-run sub")?.textContent).toBe("割");
+      expect(host.querySelector(".ctrl-bar label .wb-sub-run i")?.textContent).toBe("x");
+      expect(host.querySelector(".ctrl-bar label .wb-sub-run sub")?.textContent).toBe("0");
       expect(host.textContent).not.toContain("k_割");
       expect(host.textContent).not.toContain("x_0");
     } finally {

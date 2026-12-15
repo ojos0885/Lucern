@@ -233,6 +233,154 @@ def test_lagrange_mvt_and_audited_stem_facts_zero_regressions() -> None:
     )
     assert "甲醛银镜反应" not in cooh_md
 
+    # 9. Redox definitions & competition order (h_chem.u01.t09.s1) — zero inverted oxidant/reductant or priority
+    redox_deck = compile_whiteboard_deck("h_chem.u01.t09.s1", path_id="p0b_gate")
+    redox_blob = json.dumps(redox_deck.model_dump(), ensure_ascii=False)
+    assert "还原剂得电子" not in redox_blob
+    assert "氧化剂失电子" not in redox_blob
+    assert "强氧化剂优先氧化弱还原剂" not in redox_blob
+    assert "Fe2+被I2氧化成Fe3+" not in redox_blob
+
+    # 10. Alkali metal melting point trend + Na2O2 1 mol e- across ALL sub-KCs of h_chem.u03.t07
+    for sub_idx in (1, 2, 3):
+        alk_deck = compile_whiteboard_deck(f"h_chem.u03.t07.s{sub_idx}", path_id="p0b_gate")
+        alk_blob = json.dumps(alk_deck.model_dump(), ensure_ascii=False)
+        assert "转移2mol" not in alk_blob
+        assert "密度和熔点也逐渐增加" not in alk_blob.split("卤族")[0]
+
+    # 11. sp3 bond angle 109°28' (never bogus 109.28°) & VSEPR VP formula (h_chem.u09.t08.s1)
+    hyb_deck = compile_whiteboard_deck("h_chem.u09.t08.s1", path_id="p0b_gate")
+    hyb_blob = json.dumps(hyb_deck.model_dump(), ensure_ascii=False)
+    assert "109.28" not in hyb_blob
+    assert r"VP = \frac{1}{2}(V + P)" not in hyb_blob
+
+    # 12. Ethylene H2 addition stoichiometry: 1 mol C=C consumes 1 mol H2, NOT 2 (h_chem.u11.t09.s1)
+    eth_deck = compile_whiteboard_deck("h_chem.u11.t09.s1", path_id="p0b_gate")
+    eth_blob = json.dumps(eth_deck.model_dump(), ensure_ascii=False)
+    assert "乙烯有1个双键，需要2个氢气" not in eth_blob
+    assert "双键数乘以2加上三键数" not in eth_blob
+
+    # 13. Inert gas equilibrium chart (h_chem.u06.t10.s1): constant-V increases total pressure, constant-P shifts to MORE gas moles
+    inert_deck = compile_whiteboard_deck("h_chem.u06.t10.s1", path_id="p0b_gate")
+    inert_blob = json.dumps(inert_deck.model_dump(), ensure_ascii=False)
+    assert "平衡向气体体积减小方向移动" not in inert_blob
+
+    # 14. 1D momentum conservation quick_check (h_phys.u08.t04.s1): 2*3 + 1*(-2) = 2*1 + 1*v2 => v2 = 2 (NOT 4!)
+    mom1d = compile_whiteboard_deck("h_phys.u08.t04.s1", path_id="p0b_gate")
+    mom1d_qcs = [fr.quick_check for fr in mom1d.frames if fr.quick_check]
+    assert mom1d_qcs and mom1d_qcs[0].expected_answer_canonical == "2"
+
+    # 15. Half-wave rectified sine RMS is Um/2, NEVER Um/sqrt(2) (h_phys.u11.t03.s1)
+    rms_deck = compile_whiteboard_deck("h_phys.u11.t03.s1", path_id="p0b_gate")
+    rms_blob = json.dumps(rms_deck.model_dump(), ensure_ascii=False)
+    assert "正弦半波整流的有效值是峰值电压除以根号2" not in rms_blob
+    assert r"\frac{U_m}{2}" in rms_blob
+
+    # 16. Candle flame outer layer is hottest & dry cold beaker shows water mist (j_chem.u01.t03.s1)
+    candle_deck = compile_whiteboard_deck("j_chem.u01.t03.s1", path_id="p0b_gate")
+    candle_blob = json.dumps(candle_deck.model_dump(), ensure_ascii=False)
+    assert "干冷烧杯变浑浊" not in candle_blob
+    assert '"外层温度", "explanation_zh": "最冷' not in candle_blob
+
+    # 17. CO is carbon monoxide, NEVER 二氧化碳（CO） (j_chem.u10.t08.s1)
+    co_deck = compile_whiteboard_deck("j_chem.u10.t08.s1", path_id="p0b_gate")
+    co_blob = json.dumps(co_deck.model_dump(), ensure_ascii=False)
+    assert "二氧化碳（CO）" not in co_blob
+    assert "二氧化碳(CO)" not in co_blob
+
+    # 18. Water anomalous expansion peaks at 4°C, NOT 3°C (j_phys.u05.t08.s1)
+    water_deck = compile_whiteboard_deck("j_phys.u05.t08.s1", path_id="p0b_gate")
+    water_charts = [
+        b.normalized_spec
+        for fr in water_deck.frames
+        for b in fr.blocks
+        if b.kind == "micro_chart" and b.chart_type == "kpi_comparison_bar"
+    ]
+    assert water_charts
+    bars_map = {bar.label: bar.value for bar in water_charts[0].bars}
+    assert bars_map.get("4°C", 0) > bars_map.get("3°C", 99)
+
+    # 19. Order statistics intuition sanitized across ALL sub-KCs of u_prob.u04.t06
+    for sub_idx in (1, 2, 3):
+        os_deck = compile_whiteboard_deck(f"u_prob.u04.t06.s{sub_idx}", path_id="p0b_gate")
+        os_blob = json.dumps(os_deck.model_dump(), ensure_ascii=False)
+        assert "分布函数的补集乘积" not in os_blob
+        assert "最小值则是所有分布函数的直接乘积" not in os_blob
+
+
+def test_all_1212_compiled_decks_zero_mangled_math_zero_tts_leaks_and_sympy_qc() -> None:
+    """Full-corpus compiled-deck invariant gate across all 1,212 offline topics."""
+    import sympy as sp
+
+    mangled_md: list[str] = []
+    spoken_leaks: list[str] = []
+    subtitle_leaks: list[str] = []
+    qc_mismatches: list[str] = []
+
+    sub_bad_re = re.compile(
+        r"(?:0cdot无穷大|\[[AE]mid\s|\b[A-Z]\s+(?:cup|cap)\s+[A-Z]\b|\boverline[A-Z]\b"
+        r"|\bnabla\s+[A-Za-z]|f'\(\s*xi\s*\)|[A-Za-z0-9\)\]]\s*分之"
+        r"|(?<![A-Za-z0-9_\\])[A-Za-z\u0391-\u03C9\u0394]{1,3}_(?:\{[^}]+\}|[A-Za-z0-9\u4e00-\u9fff]{1,3})"
+        r"|(?<![A-Za-z0-9\\])[A-Za-z0-9\)]\^(?:\{[^}]+\}|[-+]?[0-9A-Za-z]))"
+    )
+    spoken_bad_re = re.compile(r"(?:\$\$?|\\[A-Za-z]+|\{|\}|v_\{\s*\}|\bn\s*=\s*i\s*/\s*r\b|0cdot无穷大|\[[AE]mid\s)")
+
+    compiled_count = 0
+    for shard in sorted(_PACKS_DIR.glob("*.jsonl.gz")):
+        with gzip.open(shard, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                tid = str(row.get("topic_id") or "")
+                deck = compile_whiteboard_deck(f"{tid}.s1", path_id="full_gate")
+                compiled_count += 1
+                for fr in deck.frames:
+                    fid = fr.frame_id
+                    if spoken_bad_re.search(fr.narration.spoken_narration_zh):
+                        spoken_leaks.append(f"{tid}:{fid}:{fr.narration.spoken_narration_zh[:90]!r}")
+
+                    for sub_txt in [fr.narration.subtitle_zh] + [c.text for c in fr.narration.captions]:
+                        if _has_unclosed_dollar(sub_txt):
+                            subtitle_leaks.append(f"{tid}:{fid}:unclosed$:{sub_txt[:90]!r}")
+                        outside = re.sub(r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$", " ", sub_txt)
+                        hit = sub_bad_re.search(outside)
+                        if hit:
+                            subtitle_leaks.append(f"{tid}:{fid}:{hit.group(0)!r}:{sub_txt[:90]!r}")
+
+                    for blk in fr.blocks:
+                        if blk.kind != "board_markdown":
+                            continue
+                        md = blk.markdown
+                        if _has_unclosed_dollar(md):
+                            mangled_md.append(f"{tid}:{fid}:unclosed$:{md[:90]!r}")
+                        for m in re.finditer(r"(?<!\$)\$(?!\$)([^$\n]+)(?<!\$)\$(?!\$)", md):
+                            span = m.group(1)
+                            b_open = len(re.findall(r"(?<!\\)\{", span))
+                            b_close = len(re.findall(r"(?<!\\)\}", span))
+                            if b_open != b_close or span.count(r"\{") != span.count(r"\}"):
+                                mangled_md.append(f"{tid}:{fid}:brace:{m.group(0)!r}")
+                            if re.match(r"^\s*\)", span) or re.search(r"\(\s*$", span):
+                                mangled_md.append(f"{tid}:{fid}:paren:{m.group(0)!r}")
+
+                    if fr.quick_check and fr.quick_check.sympy_expr:
+                        ans = fr.quick_check.expected_answer_canonical.strip()
+                        if re.fullmatch(r"[-+]?\d+(?:\.\d+)?", ans):
+                            try:
+                                val = sp.sympify(fr.quick_check.sympy_expr)
+                                if val.is_number:
+                                    diff = abs(float(val.evalf()) - float(ans))
+                                    if diff > 0.05:
+                                        qc_mismatches.append(f"{tid}:{fid}:sympy={float(val.evalf())}!=ans={ans}")
+                            except Exception:
+                                pass
+
+    assert compiled_count == 1212
+    assert mangled_md == [], f"Mangled inline math in compiled board_md: {mangled_md[:10]}"
+    assert spoken_leaks == [], f"Raw LaTeX/corrupted tokens in spoken TTS: {spoken_leaks[:10]}"
+    assert subtitle_leaks == [], f"TTS/bare-script leaks in compiled subtitles: {subtitle_leaks[:10]}"
+    assert qc_mismatches == [], f"Quick-check SymPy vs canonical answer mismatches: {qc_mismatches[:10]}"
+
 
 def test_all_parent_based_causal_trees_have_edges_and_hierarchy() -> None:
     parent_tree_kcs = (
@@ -289,8 +437,9 @@ def test_pinned_kit_lab_html_enhancement_subscripts_and_size_guard() -> None:
     assert deck.pinned_lab is not None
     html = deck.pinned_lab.html
     assert "<!--wb-p0b-kit-v1-->" in html
-    assert "padding-bottom:20px" in html
-    assert "max-height:330px" in html
+    assert "padding:8px 10px 14px" in html
+    assert "max-height:285px" in html
+    assert "wb-sub-run" in html
     assert "createElement('sub')" in html
     assert "$" not in html
     assert _passes_kit_html_guard(html)
