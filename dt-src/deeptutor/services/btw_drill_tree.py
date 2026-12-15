@@ -19,6 +19,7 @@ import logging
 from pathlib import Path
 import re
 import sqlite3
+import threading
 import time
 from typing import Any, Literal
 import uuid
@@ -48,6 +49,9 @@ _DRILL_COALESCE_CHARS = 8
 _DRILL_COALESCE_SEC = 0.02
 
 _ORIGINAL_STREAM = stream
+_PROVISIONAL_SESSION_PREFIX = "reading-drill:"
+_SCHEMA_INIT_LOCK = threading.Lock()
+_INITIALIZED_DB_KEYS: set[tuple[str, int]] = set()
 
 ActionKind = Literal[
     "root",
@@ -195,16 +199,33 @@ def _has_odd_backslashes_before(text: str, idx: int) -> bool:
     return (count % 2) == 1
 
 
-def _is_currency_dollar(text: str, idx: int) -> bool:
-    """Detect obvious currency like '$100 ' or '$9.99,' that is not math."""
+def _classify_currency_dollar(
+    text: str,
+    idx: int,
+    *,
+    streaming: bool = False,
+) -> Literal["yes", "no", "pending"]:
+    """Classify a '$' at ``idx`` as currency ('yes'), math ('no'), or mid-stream ambiguous ('pending')."""
     after = text[idx + 1 :]
-    m = re.match(r"(\d[\d,]*(?:\.\d+)?)\b", after)
+    if not after:
+        return "pending" if streaming else "no"
+    m = re.match(r"(\d[\d,]*(?:\.\d+)?)", after)
     if not m:
-        return False
+        return "no"
     tail = after[m.end() :]
-    # Immediately closed numeric token like `$0$`, `$1$`, `$3.14$` is strictly inline math, never currency.
-    if tail.startswith("$"):
-        return False
+    # Immediately closed (or space-padded) numeric token like `$0$`, `$1$`, `$3.14$`, `$0 $` is inline math.
+    if re.match(r"^\s*\$", tail):
+        return "no"
+    # While streaming, if digits (and optional trailing digits/dots/commas/spaces) reach end of chunk,
+    # hold back so `$0` + `$` or `$100` + ` + 2x$` is never prematurely emitted as bare currency.
+    if streaming and (not tail or re.fullmatch(r"[\d,.\s]+", tail)):
+        return "pending"
+    # Digit immediately followed by a math variable/operator (e.g. `$2x$`, `$10^2$`, `$3+1$`) is math.
+    if tail and re.match(r"^[A-Za-z\\^_{}=<>±×÷·+\-*/()\[\]]", tail):
+        return "no"
+    # Whitespace followed by a math operator while streaming (e.g. `$100` + ` + `) -> enter math mode.
+    if streaming and tail and re.match(r"^\s+[\\^_{}=<>±×÷·+\-*/]", tail):
+        return "no"
     # If there is another closing $ on the same line containing math operators, it's math.
     line_end = tail.find("\n")
     same_line = tail if line_end == -1 else tail[:line_end]
@@ -212,8 +233,13 @@ def _is_currency_dollar(text: str, idx: int) -> bool:
     if next_dollar >= 0:
         inner = m.group(1) + same_line[:next_dollar]
         if re.search(r"[\\^_{}=<>±×÷·+\-*/]", inner):
-            return False
-    return True
+            return "no"
+    return "yes"
+
+
+def _is_currency_dollar(text: str, idx: int) -> bool:
+    """Detect obvious currency like '$100 ' or '$9.99,' that is not math."""
+    return _classify_currency_dollar(text, idx, streaming=False) == "yes"
 
 
 def count_unclosed_math_delimiters(text: str) -> int:
@@ -279,93 +305,106 @@ def balance_math_delimiters(text: str) -> str:
     masked = _FENCED_CODE_RE.sub(_mask_code, raw)
     masked = _INLINE_CODE_RE.sub(_mask_code, masked)
 
-    # Convert \(...\) and \[...\] cleanly to $...$ / $$...$$
-    masked = re.sub(r"\\\(([\s\S]+?)\\\)", lambda m: f"${m.group(1).strip()}$", masked)
-    masked = re.sub(r"\\\[([\s\S]+?)\\\]", lambda m: f"$${m.group(1).strip()}$$", masked)
-
-    # Stateful left-to-right scan: tighten spaces ONLY inside genuine (open, close) math pairs
-    # so spaces BETWEEN adjacent formulas (`$f(x)=|x|$ 在 $[-1,1]$`) are never corrupted,
-    # and guarantee zero unclosed $, $$, \(, or \[ delimiters.
+    # Stateful left-to-right scan: handles $...$, $$...$$, \(...\), \[...\] atomically
+    # (consuming `\\` pairs so matrix linebreaks like `\( (a \\) + b \)` never split early),
+    # tightens spaces ONLY inside genuine (open, close) math pairs so spaces between adjacent
+    # formulas are never corrupted, and guarantees zero unclosed $, $$, \(, or \[ delimiters.
     out_parts: list[str] = []
-    in_double = False
-    double_buf: list[str] = []
-    in_single = False
-    single_buf: list[str] = []
+    mode: Literal["text", "single", "double", "paren", "bracket"] = "text"
+    math_buf: list[str] = []
     i = 0
     n = len(masked)
     while i < n:
         ch = masked[i]
         if ch == "\\" and i + 1 < n and not _has_odd_backslashes_before(masked, i):
             nxt = masked[i + 1]
-            if nxt in ("(", "[") and not in_single and not in_double:
-                # Dangling unclosed \( or \[ after regex conversion above
+            if mode == "text" and nxt == "(":
+                mode = "paren"
+                math_buf = []
+                i += 2
+                continue
+            if mode == "paren" and nxt == ")":
+                inner = "".join(math_buf).strip()
+                if inner:
+                    out_parts.append(f"${inner}$")
+                mode = "text"
+                math_buf = []
+                i += 2
+                continue
+            if mode == "text" and nxt == "[":
+                mode = "bracket"
+                math_buf = []
+                i += 2
+                continue
+            if mode == "bracket" and nxt == "]":
+                inner = "".join(math_buf).strip()
+                if inner:
+                    out_parts.append(f"$${inner}$$")
+                mode = "text"
+                math_buf = []
                 i += 2
                 continue
             pair = ch + nxt
-            if in_single:
-                single_buf.append(pair)
-            elif in_double:
-                double_buf.append(pair)
+            if mode != "text":
+                math_buf.append(pair)
             else:
                 out_parts.append(pair)
             i += 2
             continue
 
         if ch == "$" and not _has_odd_backslashes_before(masked, i):
-            if not in_single and i + 1 < n and masked[i + 1] == "$":
-                if not in_double:
-                    in_double = True
-                    double_buf = []
+            if mode in ("text", "double") and i + 1 < n and masked[i + 1] == "$":
+                if mode == "text":
+                    mode = "double"
+                    math_buf = []
                 else:
-                    inner = "".join(double_buf).strip()
+                    inner = "".join(math_buf).strip()
                     if inner:
                         out_parts.append(f"$${inner}$$")
-                    in_double = False
-                    double_buf = []
+                    mode = "text"
+                    math_buf = []
                 i += 2
                 continue
-            if not in_double:
-                if not in_single:
+            if mode in ("text", "single"):
+                if mode == "text":
                     if _is_currency_dollar(masked, i):
                         out_parts.append(ch)
                         i += 1
                         continue
-                    in_single = True
-                    single_buf = []
+                    mode = "single"
+                    math_buf = []
                 else:
-                    inner = "".join(single_buf).strip()
+                    inner = "".join(math_buf).strip()
                     if inner:
                         out_parts.append(f"${inner}$")
-                    in_single = False
-                    single_buf = []
+                    mode = "text"
+                    math_buf = []
                 i += 1
                 continue
 
-        if ch == "\n" and in_single:
+        if ch == "\n" and mode == "single":
             # Inline math shouldn't cross line breaks unclosed: drop orphan opening $
-            out_parts.append("".join(single_buf))
+            out_parts.append("".join(math_buf))
             out_parts.append("\n")
-            in_single = False
-            single_buf = []
+            mode = "text"
+            math_buf = []
             i += 1
             continue
 
-        if in_single:
-            single_buf.append(ch)
-        elif in_double:
-            double_buf.append(ch)
+        if mode != "text":
+            math_buf.append(ch)
         else:
             out_parts.append(ch)
         i += 1
 
-    if in_single:
-        tail_expr = "".join(single_buf).strip()
+    if mode in ("single", "paren"):
+        tail_expr = "".join(math_buf).strip()
         if tail_expr and re.search(r"[\\^_{}=()A-Za-z0-9]", tail_expr) and len(tail_expr) <= 120:
             out_parts.append(f"${tail_expr}$")
         elif tail_expr:
             out_parts.append(tail_expr)
-    if in_double:
-        tail_expr = "".join(double_buf).strip()
+    elif mode in ("double", "bracket"):
+        tail_expr = "".join(math_buf).strip()
         if tail_expr and re.search(r"[\\^_{}=()A-Za-z0-9]", tail_expr) and len(tail_expr) <= 240:
             out_parts.append(f"$${tail_expr}$$")
         elif tail_expr:
@@ -385,8 +424,8 @@ class MathSafeStreamBuffer:
     """Streaming filter wrapping _FastStreamSplitter to guarantee 0 bare '$' flicker.
 
     Holds characters inside an active math span ($...$, $$...$$, \\(...\\), \\[...\\])
-    until the closing delimiter arrives, then emits the complete formula atomically.
-    Plain prose outside math streams out immediately so TTFT stays low.
+    or ambiguous numeric currency/math boundary ($0) until disambiguated, then emits the
+    complete formula atomically. Preserves fenced & inline code spans verbatim.
     """
 
     _MAX_INLINE_HOLD = 180
@@ -396,6 +435,8 @@ class MathSafeStreamBuffer:
         self._splitter = btw_service._FastStreamSplitter()
         self._mode: Literal["text", "single", "double", "paren", "bracket"] = "text"
         self._buf: str = ""
+        self._in_fence: Literal["```", "~~~"] | None = None
+        self._in_inline_code: bool = False
 
     @property
     def prereq_raw(self) -> str:
@@ -411,6 +452,58 @@ class MathSafeStreamBuffer:
         while i < n:
             if self._mode == "text":
                 ch = s[i]
+
+                # Fenced code block passthrough (never strip '$' inside code blocks)
+                if self._in_fence is not None:
+                    fence = self._in_fence
+                    if ch == fence[0]:
+                        rem = n - i
+                        if rem < 3 and not final:
+                            self._buf = s[i:]
+                            break
+                        if s.startswith(fence, i):
+                            out.append(fence)
+                            self._in_fence = None
+                            i += 3
+                            continue
+                    out.append(ch)
+                    i += 1
+                    continue
+
+                # Inline backtick code span passthrough
+                if self._in_inline_code:
+                    out.append(ch)
+                    if ch == "`" or ch == "\n":
+                        self._in_inline_code = False
+                    i += 1
+                    continue
+
+                # Enter fenced or inline code span
+                if ch == "`":
+                    rem = n - i
+                    if rem < 3 and not final and all(c == "`" for c in s[i:]):
+                        self._buf = s[i:]
+                        break
+                    if s.startswith("```", i):
+                        self._in_fence = "```"
+                        out.append("```")
+                        i += 3
+                        continue
+                    self._in_inline_code = True
+                    out.append("`")
+                    i += 1
+                    continue
+                if ch == "~":
+                    rem = n - i
+                    if rem < 3 and not final and all(c == "~" for c in s[i:]):
+                        self._buf = s[i:]
+                        break
+                    if s.startswith("~~~", i):
+                        self._in_fence = "~~~"
+                        out.append("~~~")
+                        i += 3
+                        continue
+
                 # Potential escape / LaTeX paren/bracket delimiter
                 if ch == "\\" and not _has_odd_backslashes_before(s, i):
                     if i + 1 >= n:
@@ -435,9 +528,10 @@ class MathSafeStreamBuffer:
                     out.append(nxt)
                     i += 2
                     continue
+
                 if ch == "$" and not _has_odd_backslashes_before(s, i):
                     if i + 1 >= n and not final:
-                        # Might be the first $ of $$ — wait for next chunk
+                        # Might be the first $ of $$ or `$0$` — wait for next chunk
                         self._buf = "$"
                         break
                     if i + 1 < n and s[i + 1] == "$":
@@ -445,8 +539,12 @@ class MathSafeStreamBuffer:
                         self._buf = "$$"
                         i += 2
                         continue
-                    # Check obvious currency before buffering
-                    if i + 1 < n and _is_currency_dollar(s, i):
+                    curr_state = _classify_currency_dollar(s, i, streaming=not final)
+                    if curr_state == "pending":
+                        # Ambiguous `$0` / `$100` at chunk edge: hold without switching mode yet
+                        self._buf = s[i:]
+                        break
+                    if curr_state == "yes":
                         out.append(ch)
                         i += 1
                         continue
@@ -454,6 +552,7 @@ class MathSafeStreamBuffer:
                     self._buf = "$"
                     i += 1
                     continue
+
                 out.append(ch)
                 i += 1
                 continue
@@ -502,7 +601,11 @@ class MathSafeStreamBuffer:
                 ch = s[i]
                 self._buf += ch
                 i += 1
-                if len(self._buf) >= 4 and self._buf.endswith("\\)"):
+                if (
+                    len(self._buf) >= 4
+                    and self._buf.endswith("\\)")
+                    and not _has_odd_backslashes_before(self._buf, len(self._buf) - 2)
+                ):
                     inner = self._buf[2:-2].strip()
                     out.append(f"${inner}$" if inner else "")
                     self._buf = ""
@@ -519,7 +622,11 @@ class MathSafeStreamBuffer:
                 ch = s[i]
                 self._buf += ch
                 i += 1
-                if len(self._buf) >= 4 and self._buf.endswith("\\]"):
+                if (
+                    len(self._buf) >= 4
+                    and self._buf.endswith("\\]")
+                    and not _has_odd_backslashes_before(self._buf, len(self._buf) - 2)
+                ):
                     inner = self._buf[2:-2].strip()
                     out.append(f"$${inner}$$" if inner else "")
                     self._buf = ""
@@ -609,7 +716,7 @@ _CONCEPT_LEXICON: tuple[tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]
         ("Multivariable chain rule", "Directional derivative & gradient", "Convexity & local optima", "Step size & convergence"),
     ),
     (
-        ("注意力", "attention", "transformer", "softmax", "query", "key", "value", "自注意力"),
+        ("注意力", "attention", "transformer", "softmax", "self-attention", "multi-head", "qkv", "自注意力"),
         ("点积相似度与缩放 $\\sqrt{d_k}$", "Softmax 概率归一化", "位置编码 (Positional Encoding)", "多头投影子空间"),
         ("Scaled dot-product $\\sqrt{d_k}$", "Softmax normalization", "Positional encoding", "Multi-head subspaces"),
     ),
@@ -639,7 +746,7 @@ _CONCEPT_LEXICON: tuple[tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]
         ("Enthalpy $\\Delta H$ & entropy $\\Delta S$", "Spontaneity $\\Delta G < 0$", "Reaction quotient $Q$ vs. $K$", "Le Chatelier's principle"),
     ),
     (
-        ("动态规划", "时间复杂度", "np", "递归", "贪心", "dynamic programming", "big-o"),
+        ("动态规划", "时间复杂度", "np-hard", "np-complete", "递归", "贪心", "dynamic programming", "big-o"),
         ("最优子结构", "重叠子问题与记忆化", "状态转移方程", "渐近复杂度 $O(\\cdot)$"),
         ("Optimal substructure", "Overlapping subproblems", "State transition recurrence", "Asymptotic complexity $O(\\cdot)$"),
     ),
@@ -701,6 +808,12 @@ def _make_prereq_concept(idx: int, label: str, language: Literal["zh", "en"]) ->
     return DrillPrereqConcept(id=f"prereq-{idx}", label=clean, question=question)
 
 
+def _trigger_matches_haystack(trigger: str, haystack: str) -> bool:
+    if trigger.isascii() and trigger.isalpha() and len(trigger) <= 3:
+        return re.search(rf"\b{re.escape(trigger)}\b", haystack) is not None
+    return trigger in haystack
+
+
 def extract_prereq_concepts(
     *,
     answer_markdown: str = "",
@@ -717,9 +830,19 @@ def extract_prereq_concepts(
     collected: list[str] = []
     seen_keys: set[str] = set()
     q_key = _normalize_compare_key(question)
-    ancestor_keys = {_normalize_compare_key(aq) for aq in ancestor_questions if aq}
+    anchor_key = _normalize_compare_key(anchor_quote)
+    ancestor_keys = tuple(_normalize_compare_key(aq) for aq in ancestor_questions if aq)
 
-    def _try_add(raw_label: str) -> None:
+    def _is_self_topic(key: str) -> bool:
+        if len(key) < 2:
+            return False
+        if anchor_key and len(anchor_key) >= 2 and (key == anchor_key or key in anchor_key or anchor_key in key):
+            return True
+        if q_key and len(key) >= 3 and (key == q_key or key in q_key):
+            return True
+        return False
+
+    def _try_add(raw_label: str, *, allow_self: bool = False) -> None:
         if len(collected) >= cap:
             return
         clean = btw_service._sanitize_prereq_label(raw_label)
@@ -737,10 +860,10 @@ def extract_prereq_concepts(
         key = _normalize_compare_key(clean)
         if not key or key in seen_keys:
             return
-        # Avoid suggesting the exact concept already asked in this node if concise
-        if q_key and len(key) >= 3 and key == q_key:
+        # Prevent self-referential loops (e.g., node explaining "罗尔定理" suggesting "罗尔定理" again)
+        if not allow_self and _is_self_topic(key):
             return
-        if key in ancestor_keys and len(collected) >= MIN_PREREQ_COUNT:
+        if not allow_self and len(key) >= 3 and any(key in ak for ak in ancestor_keys) and len(collected) >= MIN_PREREQ_COUNT:
             return
         seen_keys.add(key)
         collected.append(clean)
@@ -766,22 +889,25 @@ def extract_prereq_concepts(
         for cand in btw_service._split_prereq_candidates(raw):
             _try_add(cand)
 
-    # 2. 0-LLM curated academic dictionary matching
-    haystack = " ".join(part for part in (question, anchor_quote, answer_markdown) if part).lower()
+    # 2. 0-LLM curated academic dictionary matching (scrub local paths first so path segments never become concepts)
+    safe_answer = sanitize_no_absolute_paths(answer_markdown) if answer_markdown else ""
+    safe_q = sanitize_no_absolute_paths(question) if question else ""
+    safe_anchor = sanitize_no_absolute_paths(anchor_quote) if anchor_quote else ""
+    haystack = " ".join(part for part in (safe_q, safe_anchor, safe_answer) if part).lower()
     for triggers, zh_labels, en_labels in _CONCEPT_LEXICON:
-        if any(t in haystack for t in triggers):
+        if any(_trigger_matches_haystack(t, haystack) for t in triggers):
             for lbl in (zh_labels if language == "zh" else en_labels):
                 _try_add(lbl)
             if len(collected) >= cap:
                 break
 
-    # 3. 0-LLM lightweight term extraction from answer text (**bold**, 「term」, Proper Terms)
-    if len(collected) < cap and answer_markdown:
-        for m in _BOLD_TERM_RE.finditer(answer_markdown):
+    # 3. 0-LLM lightweight term extraction from sanitized answer text (**bold**, 「term」, Proper Terms)
+    if len(collected) < cap and safe_answer:
+        for m in _BOLD_TERM_RE.finditer(safe_answer):
             _try_add(m.group(1))
-        for m in _CJK_QUOTE_TERM_RE.finditer(answer_markdown):
+        for m in _CJK_QUOTE_TERM_RE.finditer(safe_answer):
             _try_add(m.group(1))
-        for m in _EN_ACRONYM_TERM_RE.finditer(answer_markdown):
+        for m in _EN_ACRONYM_TERM_RE.finditer(safe_answer):
             _try_add(m.group(1))
 
     # 4. Ensure at least MIN_PREREQ_COUNT pills with clean domain-neutral fallbacks
@@ -792,7 +918,7 @@ def extract_prereq_concepts(
             else ("Core definition & hypotheses", "Geometric intuition", "Boundary & counterexample")
         )
         for lbl in fallbacks:
-            _try_add(lbl)
+            _try_add(lbl, allow_self=True)
 
     return [_make_prereq_concept(idx + 1, lbl, language) for idx, lbl in enumerate(collected[:cap])]
 
@@ -838,9 +964,80 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_btw_drill_idempotency
 def ensure_drill_tree_schema(db_path: Path | str | None = None) -> Path:
     """Create the drill-tree SQLite table and indexes if they do not exist."""
     resolved = _resolve_db_path(db_path)
-    with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
-        conn.executescript(_SCHEMA_SQL)
+    with _SCHEMA_INIT_LOCK:
+        with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
+            conn.executescript(_SCHEMA_SQL)
+        try:
+            st = resolved.stat()
+            _INITIALIZED_DB_KEYS.add((str(resolved.resolve()), st.st_ino))
+        except OSError:
+            pass
     return resolved
+
+
+def _ensure_schema_cached(db_path: Path | str | None = None) -> Path:
+    """Ensure schema once per database inode so read/write queries avoid per-call DDL locks."""
+    resolved = _resolve_db_path(db_path)
+    try:
+        st = resolved.stat()
+        if st.st_size > 0 and (str(resolved.resolve()), st.st_ino) in _INITIALIZED_DB_KEYS:
+            return resolved
+    except OSError:
+        pass
+    return ensure_drill_tree_schema(resolved)
+
+
+def _rebind_provisional_session_in_conn(
+    conn: sqlite3.Connection,
+    *,
+    from_session_id: str,
+    to_session_id: str,
+    workspace_id: str,
+) -> int:
+    """Atomically migrate a provisional ``reading-drill:*`` tree into a bound session in the same workspace."""
+    if not from_session_id.startswith(_PROVISIONAL_SESSION_PREFIX):
+        return 0
+    if from_session_id == to_session_id:
+        return 0
+    rows = conn.execute(
+        """
+        SELECT node_id, client_key FROM btw_drill_nodes
+        WHERE session_id = ? AND workspace_id = ?
+        ORDER BY seq ASC
+        """,
+        (from_session_id, workspace_id),
+    ).fetchall()
+    if not rows:
+        return 0
+    existing_keys = {
+        str(r["client_key"])
+        for r in conn.execute(
+            """
+            SELECT client_key FROM btw_drill_nodes
+            WHERE session_id = ? AND workspace_id = ? AND client_key IS NOT NULL AND client_key != ''
+            """,
+            (to_session_id, workspace_id),
+        ).fetchall()
+    }
+    now_iso = _utc_now_iso()
+    moved = 0
+    for row in rows:
+        nid = str(row["node_id"])
+        ck = str(row["client_key"]) if row["client_key"] else None
+        if ck and ck in existing_keys:
+            conn.execute(
+                "UPDATE btw_drill_nodes SET session_id = ?, client_key = NULL, updated_at = ? WHERE node_id = ?",
+                (to_session_id, now_iso, nid),
+            )
+        else:
+            conn.execute(
+                "UPDATE btw_drill_nodes SET session_id = ?, updated_at = ? WHERE node_id = ?",
+                (to_session_id, now_iso, nid),
+            )
+            if ck:
+                existing_keys.add(ck)
+        moved += 1
+    return moved
 
 
 def _row_to_node(row: sqlite3.Row) -> DrillTreeNode:
@@ -948,7 +1145,7 @@ def create_drill_node(
     else:
         effective_client_key = None
 
-    resolved = ensure_drill_tree_schema(db_path)
+    resolved = _ensure_schema_cached(db_path)
 
     with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
         # 1. Fast idempotency check by client_key or explicit node_id
@@ -969,10 +1166,22 @@ def create_drill_node(
                 (str(node_id).strip(),),
             ).fetchone()
             if existing_by_id is not None:
-                if (
-                    str(existing_by_id["session_id"]) != clean_sid
-                    or str(existing_by_id["workspace_id"] or "") != clean_ws
-                ):
+                existing_sid = str(existing_by_id["session_id"])
+                existing_ws = str(existing_by_id["workspace_id"] or "")
+                if existing_ws == clean_ws and existing_sid != clean_sid and existing_sid.startswith(_PROVISIONAL_SESSION_PREFIX):
+                    _rebind_provisional_session_in_conn(
+                        conn,
+                        from_session_id=existing_sid,
+                        to_session_id=clean_sid,
+                        workspace_id=clean_ws,
+                    )
+                    rebound = conn.execute(
+                        "SELECT * FROM btw_drill_nodes WHERE node_id = ?",
+                        (str(node_id).strip(),),
+                    ).fetchone()
+                    if rebound is not None:
+                        return _row_to_node(rebound), False
+                if existing_sid != clean_sid or existing_ws != clean_ws:
                     raise ValueError("node_id belongs to a different session or workspace")
                 return _row_to_node(existing_by_id), False
 
@@ -989,10 +1198,17 @@ def create_drill_node(
             ).fetchone()
             if parent_row is None:
                 raise ValueError(f"parent_id not found: {clean_parent}")
-            if (
-                str(parent_row["session_id"]) != clean_sid
-                or str(parent_row["workspace_id"] or "") != clean_ws
-            ):
+            parent_sid = str(parent_row["session_id"])
+            parent_ws = str(parent_row["workspace_id"] or "")
+            if parent_ws == clean_ws and parent_sid != clean_sid and parent_sid.startswith(_PROVISIONAL_SESSION_PREFIX):
+                _rebind_provisional_session_in_conn(
+                    conn,
+                    from_session_id=parent_sid,
+                    to_session_id=clean_sid,
+                    workspace_id=clean_ws,
+                )
+                parent_sid = clean_sid
+            if parent_sid != clean_sid or parent_ws != clean_ws:
                 raise ValueError("parent_id does not belong to the target session/workspace")
             depth = int(parent_row["depth"]) + 1
             if depth > MAX_DRILL_DEPTH:
@@ -1083,6 +1299,11 @@ def create_drill_node(
                 (final_node_id,),
             ).fetchone()
             if raced_by_id is not None:
+                if (
+                    str(raced_by_id["session_id"]) != clean_sid
+                    or str(raced_by_id["workspace_id"] or "") != clean_ws
+                ):
+                    raise ValueError("node_id belongs to a different session or workspace")
                 return _row_to_node(raced_by_id), False
             raise
 
@@ -1097,7 +1318,7 @@ def get_drill_node(
     clean_id = str(node_id or "").strip()
     if not clean_id:
         return None
-    resolved = ensure_drill_tree_schema(db_path)
+    resolved = _ensure_schema_cached(db_path)
     with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
         row = conn.execute(
             "SELECT * FROM btw_drill_nodes WHERE node_id = ?",
@@ -1124,7 +1345,7 @@ def list_drill_nodes(
     if not clean_sid:
         return []
     clean_ws = str(workspace_id or "").strip()
-    resolved = ensure_drill_tree_schema(db_path)
+    resolved = _ensure_schema_cached(db_path)
     with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
         if material_id is not None and str(material_id).strip():
             rows = conn.execute(
@@ -1160,7 +1381,7 @@ def update_drill_node(
     clean_id = str(node_id or "").strip()
     if not clean_id:
         return None
-    resolved = ensure_drill_tree_schema(db_path)
+    resolved = _ensure_schema_cached(db_path)
     sets: list[str] = ["updated_at = ?"]
     params: list[Any] = [_utc_now_iso()]
 
@@ -1210,7 +1431,7 @@ def delete_drill_node(
     clean_id = str(node_id or "").strip()
     if not clean_id:
         return 0
-    resolved = ensure_drill_tree_schema(db_path)
+    resolved = _ensure_schema_cached(db_path)
     with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
         target = conn.execute(
             "SELECT node_id, session_id, workspace_id FROM btw_drill_nodes WHERE node_id = ?",
@@ -1256,7 +1477,7 @@ def clear_session_drill_tree(
     if not clean_sid:
         return 0
     clean_ws = str(workspace_id or "").strip()
-    resolved = ensure_drill_tree_schema(db_path)
+    resolved = _ensure_schema_cached(db_path)
     with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
         count_row = conn.execute(
             "SELECT COUNT(*) AS cnt FROM btw_drill_nodes WHERE session_id = ? AND workspace_id = ?",
@@ -1283,7 +1504,7 @@ def get_ancestor_chain(
     clean_id = str(node_id or "").strip()
     if not clean_id:
         return []
-    resolved = ensure_drill_tree_schema(db_path)
+    resolved = _ensure_schema_cached(db_path)
     chain: list[DrillTreeNode] = []
     visited: set[str] = set()
     cur_id: str | None = clean_id
@@ -1395,6 +1616,30 @@ def assemble_ancestor_context(
         db_path=db_path,
     )
     if not chain:
+        clean_sid = str(session_id or "").strip()
+        clean_ws = str(workspace_id or "").strip()
+        provisional_node = get_drill_node(parent_id, workspace_id=clean_ws, db_path=db_path)
+        if (
+            provisional_node is not None
+            and provisional_node.session_id.startswith(_PROVISIONAL_SESSION_PREFIX)
+            and provisional_node.session_id != clean_sid
+            and clean_sid
+        ):
+            resolved = _ensure_schema_cached(db_path)
+            with open_sqlite(resolved, row_factory=sqlite3.Row) as conn:
+                _rebind_provisional_session_in_conn(
+                    conn,
+                    from_session_id=provisional_node.session_id,
+                    to_session_id=clean_sid,
+                    workspace_id=clean_ws,
+                )
+            chain = get_ancestor_chain(
+                parent_id,
+                session_id=clean_sid,
+                workspace_id=clean_ws,
+                db_path=db_path,
+            )
+    if not chain:
         raise ValueError(f"parent_id not found in session: {parent_id}")
 
     next_depth = len(chain)
@@ -1457,33 +1702,51 @@ def assemble_ancestor_context(
         entry = _format_node_line(anc, q_cap, a_cap)
         formatted_entries.append(entry)
 
-    # Enforce strict total character cap across assembled lines
-    while formatted_entries:
+    # Enforce strict total character cap across assembled lines while preserving advisory_note intact
+    for _ in range(12):
+        if not formatted_entries:
+            break
         candidate_lines = list(lines) + formatted_entries + ([advisory_note] if advisory_note else [])
         joined = "\n".join(candidate_lines)
         if len(joined) <= budget:
             break
-        # First tighten answer excerpts proportionally; if still over, drop oldest middle ancestor
         overflow = len(joined) - budget
-        if len(formatted_entries) > 1 and overflow > 40:
-            # Trim every entry down evenly
-            shrink_each = max(12, (overflow // len(formatted_entries)) + 6)
-            tightened: list[str] = []
-            for entry in formatted_entries:
-                new_len = max(32, len(entry) - shrink_each)
-                tightened.append(_math_safe_truncate(entry, new_len))
-            formatted_entries = tightened
-            candidate_lines = list(lines) + formatted_entries + ([advisory_note] if advisory_note else [])
-            if len("\n".join(candidate_lines)) <= budget:
-                break
-            if len(formatted_entries) > 2:
-                formatted_entries.pop(1)
+        # Compute exact remaining room available strictly for formatted_entries (preserving header/omit/advisory)
+        fixed_lines = list(lines) + ([advisory_note] if advisory_note else [])
+        fixed_chars = sum(len(x) for x in fixed_lines) + max(0, len(fixed_lines) + len(formatted_entries) - 1)
+        entries_budget = budget - fixed_chars
+        if len(formatted_entries) > 1 and entries_budget < len(formatted_entries) * 28:
+            # Drop oldest middle ancestor (or root if only 2 remain and budget is extreme)
+            drop_idx = 1 if len(formatted_entries) > 2 else 0
+            formatted_entries.pop(drop_idx)
+            omitted += 1
+            continue
+        if entries_budget <= 0:
+            formatted_entries = []
+            break
+        # Proportionally trim all entries to fit strictly within entries_budget
+        total_entry_len = sum(len(e) for e in formatted_entries)
+        if total_entry_len <= entries_budget:
+            break
+        tightened: list[str] = []
+        allocated = 0
+        for idx_e, entry in enumerate(formatted_entries):
+            if idx_e == len(formatted_entries) - 1:
+                target = max(16, entries_budget - allocated)
+            else:
+                share = max(16, int(entries_budget * (len(entry) / max(1, total_entry_len))))
+                target = min(len(entry), share)
+            trimmed = _math_safe_truncate(entry, target)
+            tightened.append(trimmed)
+            allocated += len(trimmed)
+        if tightened == formatted_entries:
+            if len(formatted_entries) > 1:
+                formatted_entries.pop(1 if len(formatted_entries) > 2 else 0)
                 omitted += 1
                 continue
-        # Last resort hard safe-truncate of the single remaining entry
-        max_last = max(24, remaining_budget - 4)
-        formatted_entries[-1] = _math_safe_truncate(formatted_entries[-1], max_last)
-        break
+            formatted_entries[0] = _math_safe_truncate(formatted_entries[0], max(8, entries_budget))
+            break
+        formatted_entries = tightened
 
     final_lines = list(lines) + formatted_entries + ([advisory_note] if advisory_note else [])
     context_text = "\n".join(final_lines)
@@ -1577,6 +1840,45 @@ def _build_drill_user_prompt(
     q_hdr = "Current drill question:" if language == "en" else "当前追问："
     sections.append(f"{q_hdr}\n{question}")
     return "\n\n".join(sections)
+
+
+class _InFlightDrillStream:
+    """Single-flight broadcaster coalescing concurrent SSE streams for the same node_id."""
+
+    def __init__(self) -> None:
+        self.chunks: list[str] = []
+        self.terminal_event: dict[str, Any] | None = None
+        self.subscribers: list[asyncio.Queue[dict[str, Any] | None]] = []
+
+    def subscribe(self) -> tuple[list[str], dict[str, Any] | None, asyncio.Queue[dict[str, Any] | None]]:
+        q: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
+        snapshot = list(self.chunks)
+        terminal = self.terminal_event
+        if terminal is None:
+            self.subscribers.append(q)
+        return snapshot, terminal, q
+
+    def unsubscribe(self, q: asyncio.Queue[dict[str, Any] | None]) -> None:
+        try:
+            self.subscribers.remove(q)
+        except ValueError:
+            pass
+
+    def publish_delta(self, node_id: str, text: str) -> None:
+        self.chunks.append(text)
+        evt = {"event": "delta", "data": {"node_id": node_id, "text": text}}
+        for q in list(self.subscribers):
+            q.put_nowait(evt)
+
+    def finish(self, terminal_event: dict[str, Any]) -> None:
+        self.terminal_event = terminal_event
+        for q in list(self.subscribers):
+            q.put_nowait(terminal_event)
+            q.put_nowait(None)
+        self.subscribers.clear()
+
+
+_INFLIGHT_DRILL_STREAMS: dict[str, _InFlightDrillStream] = {}
 
 
 async def stream_drill_node(
@@ -1684,310 +1986,421 @@ async def stream_drill_node(
         }
         return
 
-    ancestor_chain_nodes = (
-        get_ancestor_chain(clean_parent, session_id=clean_sid, workspace_id=clean_ws, db_path=db_path)
-        if clean_parent
-        else []
-    )
-    ancestor_questions = tuple(a.question for a in ancestor_chain_nodes)
+    # Single-flight coalescing: if another coroutine is already streaming this exact node_id,
+    # follow its live deltas + terminal event instead of starting a duplicate LLM stream.
+    existing_flight = _INFLIGHT_DRILL_STREAMS.get(node.node_id)
+    if not created and existing_flight is not None:
+        snapshot, terminal, sub_q = existing_flight.subscribe()
+        try:
+            for chunk_text in snapshot:
+                if chunk_text:
+                    yield {"event": "delta", "data": {"node_id": node.node_id, "text": chunk_text}}
+            if terminal is not None:
+                yield terminal
+                return
+            while True:
+                item = await sub_q.get()
+                if item is None:
+                    break
+                yield item
+        finally:
+            existing_flight.unsubscribe(sub_q)
+        return
 
-    system_prompt = _build_drill_system_prompt(language)
-    user_prompt = _build_drill_user_prompt(
-        question=clean_q,
-        anchor_quote=clean_anchor,
-        context_excerpt=context_excerpt,
-        page_excerpt=page_excerpt,
-        page_num=final_page,
-        ancestor_ctx=ancestor_ctx,
-        action_kind=action_kind,
-        language=language,
-    )
-    copyable_prompt = btw_service._build_copyable_prompt(
-        question=clean_q,
-        context_excerpt=clean_anchor or context_excerpt,
-        page_excerpt=page_excerpt,
-        page_num=final_page,
-        history_summary=ancestor_ctx.context_text,
-        guard_active=False,
-        language=language,
-    )
+    # Claim ownership of the in-flight stream for this node_id (also covers in-place retry of error nodes)
+    if not created and node.status != "streaming":
+        update_drill_node(node.node_id, status="streaming", db_path=db_path)
 
-    is_unconfigured = (stream is _ORIGINAL_STREAM) and (not btw_service._has_configured_llm())
-    if is_unconfigured:
-        offline_hit = btw_service._match_offline_experience_fast_reply(
+    flight = _InFlightDrillStream()
+    _INFLIGHT_DRILL_STREAMS[node.node_id] = flight
+    flight_finished = False
+
+    def _emit_terminal(evt: dict[str, Any]) -> dict[str, Any]:
+        nonlocal flight_finished
+        if not flight_finished:
+            flight_finished = True
+            flight.finish(evt)
+        return evt
+
+    try:
+        ancestor_chain_nodes = (
+            get_ancestor_chain(clean_parent, session_id=clean_sid, workspace_id=clean_ws, db_path=db_path)
+            if clean_parent
+            else []
+        )
+        ancestor_questions = tuple(a.question for a in ancestor_chain_nodes)
+
+        system_prompt = _build_drill_system_prompt(language)
+        user_prompt = _build_drill_user_prompt(
             question=clean_q,
-            context_excerpt=clean_anchor or context_excerpt or ancestor_ctx.context_text,
+            anchor_quote=clean_anchor,
+            context_excerpt=context_excerpt,
             page_excerpt=page_excerpt,
             page_num=final_page,
+            ancestor_ctx=ancestor_ctx,
+            action_kind=action_kind,
             language=language,
         )
-        if offline_hit is not None:
-            offline_ans, offline_prereqs = offline_hit
-            safe_ans = balance_math_delimiters(offline_ans)
+        copyable_prompt = btw_service._build_copyable_prompt(
+            question=clean_q,
+            context_excerpt=clean_anchor or context_excerpt,
+            page_excerpt=page_excerpt,
+            page_num=final_page,
+            history_summary=ancestor_ctx.context_text,
+            guard_active=False,
+            language=language,
+        )
+
+        is_unconfigured = (stream is _ORIGINAL_STREAM) and (not btw_service._has_configured_llm())
+        if is_unconfigured:
+            offline_hit = btw_service._match_offline_experience_fast_reply(
+                question=clean_q,
+                context_excerpt=clean_anchor or context_excerpt or ancestor_ctx.context_text,
+                page_excerpt=page_excerpt,
+                page_num=final_page,
+                language=language,
+            )
+            if offline_hit is not None:
+                offline_ans, offline_prereqs = offline_hit
+                safe_ans = balance_math_delimiters(offline_ans)
+                prereqs = extract_prereq_concepts(
+                    answer_markdown=safe_ans,
+                    question=clean_q,
+                    anchor_quote=clean_anchor,
+                    existing_prereqs=offline_prereqs,
+                    ancestor_questions=ancestor_questions,
+                    language=language,
+                )
+                ttft_ms = max(0, int((time.perf_counter() - started) * 1000))
+                flight.publish_delta(node.node_id, safe_ans)
+                yield {"event": "delta", "data": {"node_id": node.node_id, "text": safe_ans}}
+                updated = update_drill_node(
+                    node.node_id,
+                    answer_markdown=safe_ans,
+                    prereq_concepts=prereqs,
+                    status="ok",
+                    source="prebaked_offline",
+                    page_number=final_page,
+                    db_path=db_path,
+                ) or node
+                elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+                yield _emit_terminal(
+                    {
+                        "event": "done",
+                        "data": {
+                            "node": updated.to_dict(),
+                            "prereq_concepts": [c.to_dict() for c in prereqs],
+                            "latency_ms": elapsed_ms,
+                            "ttft_ms": ttft_ms,
+                            "status": "ok",
+                            "source": "prebaked_offline",
+                            "copyable_prompt": "",
+                            "budget": ancestor_ctx.to_budget_dict(),
+                        },
+                    }
+                )
+                return
+
+            fallback_ans = (
+                "No active AI model is configured yet. Connect a model in Settings or copy the prompt below."
+                if language == "en"
+                else "当前尚未配置可用的大模型，你可以前往设置接入模型，或复制下方提示词到外部 AI 继续钻取。"
+            )
             prereqs = extract_prereq_concepts(
-                answer_markdown=safe_ans,
+                answer_markdown=fallback_ans,
                 question=clean_q,
                 anchor_quote=clean_anchor,
-                existing_prereqs=offline_prereqs,
                 ancestor_questions=ancestor_questions,
                 language=language,
             )
             ttft_ms = max(0, int((time.perf_counter() - started) * 1000))
-            yield {"event": "delta", "data": {"node_id": node.node_id, "text": safe_ans}}
+            flight.publish_delta(node.node_id, fallback_ans)
+            yield {"event": "delta", "data": {"node_id": node.node_id, "text": fallback_ans}}
             updated = update_drill_node(
                 node.node_id,
-                answer_markdown=safe_ans,
+                answer_markdown=fallback_ans,
                 prereq_concepts=prereqs,
-                status="ok",
-                source="prebaked_offline",
+                status="no_llm_configured",
+                source="fallback",
                 page_number=final_page,
                 db_path=db_path,
             ) or node
             elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
-            yield {
-                "event": "done",
-                "data": {
-                    "node": updated.to_dict(),
-                    "prereq_concepts": [c.to_dict() for c in prereqs],
-                    "latency_ms": elapsed_ms,
-                    "ttft_ms": ttft_ms,
-                    "status": "ok",
-                    "source": "prebaked_offline",
-                    "copyable_prompt": "",
-                    "budget": ancestor_ctx.to_budget_dict(),
-                },
-            }
+            yield _emit_terminal(
+                {
+                    "event": "done",
+                    "data": {
+                        "node": updated.to_dict(),
+                        "prereq_concepts": [c.to_dict() for c in prereqs],
+                        "latency_ms": elapsed_ms,
+                        "ttft_ms": ttft_ms,
+                        "status": "no_llm_configured",
+                        "source": "fallback",
+                        "copyable_prompt": copyable_prompt,
+                        "budget": ancestor_ctx.to_budget_dict(),
+                    },
+                }
+            )
             return
 
-        fallback_ans = (
-            "No active AI model is configured yet. Connect a model in Settings or copy the prompt below."
-            if language == "en"
-            else "当前尚未配置可用的大模型，你可以前往设置接入模型，或复制下方提示词到外部 AI 继续钻取。"
+        eff_max_tokens, eff_timeout, effort_override, _ = btw_service._resolve_btw_generation_budget(
+            base_max_tokens=_DRILL_STREAM_MAX_TOKENS,
+            reasoning_max_tokens=_DRILL_REASONING_MAX_TOKENS,
+            base_timeout=_DRILL_STREAM_TIMEOUT_SEC,
+            reasoning_timeout=_DRILL_REASONING_TIMEOUT_SEC,
         )
-        prereqs = extract_prereq_concepts(
-            answer_markdown=fallback_ans,
-            question=clean_q,
-            anchor_quote=clean_anchor,
-            ancestor_questions=ancestor_questions,
-            language=language,
-        )
-        ttft_ms = max(0, int((time.perf_counter() - started) * 1000))
-        yield {"event": "delta", "data": {"node_id": node.node_id, "text": fallback_ans}}
-        updated = update_drill_node(
-            node.node_id,
-            answer_markdown=fallback_ans,
-            prereq_concepts=prereqs,
-            status="no_llm_configured",
-            source="fallback",
-            page_number=final_page,
-            db_path=db_path,
-        ) or node
-        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
-        yield {
-            "event": "done",
-            "data": {
-                "node": updated.to_dict(),
-                "prereq_concepts": [c.to_dict() for c in prereqs],
-                "latency_ms": elapsed_ms,
-                "ttft_ms": ttft_ms,
-                "status": "no_llm_configured",
-                "source": "fallback",
-                "copyable_prompt": copyable_prompt,
-                "budget": ancestor_ctx.to_budget_dict(),
-            },
+        stream_kwargs: dict[str, Any] = {
+            "tools": None,
+            "max_tokens": eff_max_tokens,
+            "max_retries": 0,
+            "temperature": _DRILL_TEMPERATURE,
+            "stream_coalesce_chars": _DRILL_COALESCE_CHARS,
+            "stream_coalesce_seconds": _DRILL_COALESCE_SEC,
         }
-        return
+        if effort_override is not None:
+            stream_kwargs["reasoning_effort"] = effort_override
 
-    eff_max_tokens, eff_timeout, effort_override, _ = btw_service._resolve_btw_generation_budget(
-        base_max_tokens=_DRILL_STREAM_MAX_TOKENS,
-        reasoning_max_tokens=_DRILL_REASONING_MAX_TOKENS,
-        base_timeout=_DRILL_STREAM_TIMEOUT_SEC,
-        reasoning_timeout=_DRILL_REASONING_TIMEOUT_SEC,
-    )
-    stream_kwargs: dict[str, Any] = {
-        "tools": None,
-        "max_tokens": eff_max_tokens,
-        "max_retries": 0,
-        "temperature": _DRILL_TEMPERATURE,
-        "stream_coalesce_chars": _DRILL_COALESCE_CHARS,
-        "stream_coalesce_seconds": _DRILL_COALESCE_SEC,
-    }
-    if effort_override is not None:
-        stream_kwargs["reasoning_effort"] = effort_override
+        math_buf = MathSafeStreamBuffer()
+        answer_parts: list[str] = []
+        ttft_ms: int | None = None
+        llm_gen: Any = None
 
-    math_buf = MathSafeStreamBuffer()
-    answer_parts: list[str] = []
-    ttft_ms: int | None = None
-    llm_gen: Any = None
+        try:
+            llm_gen = stream(
+                prompt=user_prompt,
+                system_prompt=system_prompt,
+                **stream_kwargs,
+            )
+            deadline = time.perf_counter() + eff_timeout
+            ait = llm_gen.__aiter__()
+            while True:
+                remaining = deadline - time.perf_counter()
+                if remaining <= 0:
+                    raise asyncio.TimeoutError("Drill-tree stream exceeded timeout budget")
+                try:
+                    raw_chunk = await asyncio.wait_for(ait.__anext__(), timeout=remaining)
+                except StopAsyncIteration:
+                    break
+                text_chunk = str(raw_chunk or "")
+                if not text_chunk:
+                    continue
+                visible = math_buf.feed(text_chunk)
+                if visible:
+                    if ttft_ms is None:
+                        ttft_ms = max(0, int((time.perf_counter() - started) * 1000))
+                    answer_parts.append(visible)
+                    flight.publish_delta(node.node_id, visible)
+                    yield {"event": "delta", "data": {"node_id": node.node_id, "text": visible}}
 
-    try:
-        llm_gen = stream(
-            prompt=user_prompt,
-            system_prompt=system_prompt,
-            **stream_kwargs,
-        )
-        deadline = time.perf_counter() + eff_timeout
-        ait = llm_gen.__aiter__()
-        while True:
-            remaining = deadline - time.perf_counter()
-            if remaining <= 0:
-                raise asyncio.TimeoutError("Drill-tree stream exceeded timeout budget")
-            try:
-                raw_chunk = await asyncio.wait_for(ait.__anext__(), timeout=remaining)
-            except StopAsyncIteration:
-                break
-            text_chunk = str(raw_chunk or "")
-            if not text_chunk:
-                continue
-            visible = math_buf.feed(text_chunk)
-            if visible:
+            trailing = math_buf.flush()
+            if trailing:
                 if ttft_ms is None:
                     ttft_ms = max(0, int((time.perf_counter() - started) * 1000))
-                answer_parts.append(visible)
-                yield {"event": "delta", "data": {"node_id": node.node_id, "text": visible}}
+                answer_parts.append(trailing)
+                flight.publish_delta(node.node_id, trailing)
+                yield {"event": "delta", "data": {"node_id": node.node_id, "text": trailing}}
 
-        trailing = math_buf.flush()
-        if trailing:
-            if ttft_ms is None:
-                ttft_ms = max(0, int((time.perf_counter() - started) * 1000))
-            answer_parts.append(trailing)
-            yield {"event": "delta", "data": {"node_id": node.node_id, "text": trailing}}
+            full_answer = balance_math_delimiters("".join(answer_parts).strip())
+            if not full_answer:
+                raise RuntimeError("Empty LLM stream response for drill-tree node")
 
-        full_answer = balance_math_delimiters("".join(answer_parts).strip())
-        if not full_answer:
-            raise RuntimeError("Empty LLM stream response for drill-tree node")
-
-        prereqs = extract_prereq_concepts(
-            answer_markdown=full_answer,
-            question=clean_q,
-            anchor_quote=clean_anchor,
-            llm_raw_prereqs=math_buf.prereq_raw,
-            ancestor_questions=ancestor_questions,
-            language=language,
-        )
-        updated = update_drill_node(
-            node.node_id,
-            answer_markdown=full_answer,
-            prereq_concepts=prereqs,
-            status="ok",
-            source="llm",
-            page_number=final_page,
-            db_path=db_path,
-        ) or node
-        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
-        yield {
-            "event": "done",
-            "data": {
-                "node": updated.to_dict(),
-                "prereq_concepts": [c.to_dict() for c in prereqs],
-                "latency_ms": elapsed_ms,
-                "ttft_ms": ttft_ms if ttft_ms is not None else elapsed_ms,
-                "status": "ok",
-                "source": "llm",
-                "copyable_prompt": "",
-                "budget": ancestor_ctx.to_budget_dict(),
-            },
-        }
-    except asyncio.CancelledError:
-        partial = balance_math_delimiters("".join(answer_parts).strip())
-        if partial:
-            update_drill_node(
+            prereqs = extract_prereq_concepts(
+                answer_markdown=full_answer,
+                question=clean_q,
+                anchor_quote=clean_anchor,
+                llm_raw_prereqs=math_buf.prereq_raw,
+                ancestor_questions=ancestor_questions,
+                language=language,
+            )
+            updated = update_drill_node(
                 node.node_id,
-                answer_markdown=partial,
+                answer_markdown=full_answer,
+                prereq_concepts=prereqs,
                 status="ok",
                 source="llm",
+                page_number=final_page,
+                db_path=db_path,
+            ) or node
+            elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+            yield _emit_terminal(
+                {
+                    "event": "done",
+                    "data": {
+                        "node": updated.to_dict(),
+                        "prereq_concepts": [c.to_dict() for c in prereqs],
+                        "latency_ms": elapsed_ms,
+                        "ttft_ms": ttft_ms if ttft_ms is not None else elapsed_ms,
+                        "status": "ok",
+                        "source": "llm",
+                        "copyable_prompt": "",
+                        "budget": ancestor_ctx.to_budget_dict(),
+                    },
+                }
+            )
+        except asyncio.CancelledError:
+            partial = balance_math_delimiters("".join(answer_parts).strip())
+            if partial:
+                updated = update_drill_node(
+                    node.node_id,
+                    answer_markdown=partial,
+                    status="ok",
+                    source="llm",
+                    db_path=db_path,
+                ) or node
+                _emit_terminal(
+                    {
+                        "event": "done",
+                        "data": {
+                            "node": updated.to_dict(),
+                            "prereq_concepts": [c.to_dict() for c in updated.prereq_concepts],
+                            "latency_ms": max(0, int((time.perf_counter() - started) * 1000)),
+                            "ttft_ms": ttft_ms if ttft_ms is not None else 0,
+                            "status": "ok",
+                            "source": "llm",
+                            "copyable_prompt": "",
+                            "budget": ancestor_ctx.to_budget_dict(),
+                        },
+                    }
+                )
+            else:
+                update_drill_node(node.node_id, status="error", db_path=db_path)
+                _emit_terminal(
+                    {
+                        "event": "error",
+                        "data": {
+                            "node_id": node.node_id,
+                            "message": (
+                                "Drill-down stream was cancelled."
+                                if language == "en"
+                                else "原地钻取已取消。"
+                            ),
+                            "status": "error",
+                            "copyable_prompt": copyable_prompt,
+                            "latency_ms": max(0, int((time.perf_counter() - started) * 1000)),
+                        },
+                    }
+                )
+            raise
+        except (LLMConfigError, PermissionError):
+            fallback_ans = (
+                "No active AI model is configured yet. Connect a model in Settings or copy the prompt below."
+                if language == "en"
+                else "当前尚未配置可用的大模型，你可以前往设置接入模型，或复制下方提示词到外部 AI 继续钻取。"
+            )
+            prereqs = extract_prereq_concepts(
+                answer_markdown=fallback_ans,
+                question=clean_q,
+                anchor_quote=clean_anchor,
+                ancestor_questions=ancestor_questions,
+                language=language,
+            )
+            updated = update_drill_node(
+                node.node_id,
+                answer_markdown=fallback_ans,
+                prereq_concepts=prereqs,
+                status="no_llm_configured",
+                source="fallback",
+                db_path=db_path,
+            ) or node
+            elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+            flight.publish_delta(node.node_id, fallback_ans)
+            yield {"event": "delta", "data": {"node_id": node.node_id, "text": fallback_ans}}
+            yield _emit_terminal(
+                {
+                    "event": "done",
+                    "data": {
+                        "node": updated.to_dict(),
+                        "prereq_concepts": [c.to_dict() for c in prereqs],
+                        "latency_ms": elapsed_ms,
+                        "ttft_ms": elapsed_ms,
+                        "status": "no_llm_configured",
+                        "source": "fallback",
+                        "copyable_prompt": copyable_prompt,
+                        "budget": ancestor_ctx.to_budget_dict(),
+                    },
+                }
+            )
+        except Exception as exc:
+            logger.warning("Drill-tree stream failed for node %s: %s", node.node_id, exc)
+            partial = balance_math_delimiters("".join(answer_parts).strip())
+            update_drill_node(
+                node.node_id,
+                answer_markdown=partial if partial else None,
+                status="error",
                 db_path=db_path,
             )
-        else:
-            update_drill_node(node.node_id, status="error", db_path=db_path)
-        raise
-    except (LLMConfigError, PermissionError):
-        fallback_ans = (
-            "No active AI model is configured yet. Connect a model in Settings or copy the prompt below."
-            if language == "en"
-            else "当前尚未配置可用的大模型，你可以前往设置接入模型，或复制下方提示词到外部 AI 继续钻取。"
-        )
-        prereqs = extract_prereq_concepts(
-            answer_markdown=fallback_ans,
-            question=clean_q,
-            anchor_quote=clean_anchor,
-            ancestor_questions=ancestor_questions,
-            language=language,
-        )
-        updated = update_drill_node(
-            node.node_id,
-            answer_markdown=fallback_ans,
-            prereq_concepts=prereqs,
-            status="no_llm_configured",
-            source="fallback",
-            db_path=db_path,
-        ) or node
-        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
-        yield {"event": "delta", "data": {"node_id": node.node_id, "text": fallback_ans}}
-        yield {
-            "event": "done",
-            "data": {
-                "node": updated.to_dict(),
-                "prereq_concepts": [c.to_dict() for c in prereqs],
-                "latency_ms": elapsed_ms,
-                "ttft_ms": elapsed_ms,
-                "status": "no_llm_configured",
-                "source": "fallback",
-                "copyable_prompt": copyable_prompt,
-                "budget": ancestor_ctx.to_budget_dict(),
-            },
-        }
-    except Exception as exc:
-        logger.warning("Drill-tree stream failed for node %s: %s", node.node_id, exc)
-        partial = balance_math_delimiters("".join(answer_parts).strip())
-        update_drill_node(
-            node.node_id,
-            answer_markdown=partial if partial else None,
-            status="error",
-            db_path=db_path,
-        )
-        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
-        err_msg = (
-            "Drill-down stream could not complete just now. Your existing nodes are preserved—click Retry to continue."
-            if language == "en"
-            else "原地钻取暂时未能完成，已生成的节点已完整保留，你可以直接点击重试。"
-        )
-        yield {
-            "event": "error",
-            "data": {
-                "node_id": node.node_id,
-                "message": err_msg,
-                "status": "error",
-                "copyable_prompt": copyable_prompt,
-                "latency_ms": elapsed_ms,
-            },
-        }
+            elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+            err_msg = (
+                "Drill-down stream could not complete just now. Your existing nodes are preserved—click Retry to continue."
+                if language == "en"
+                else "原地钻取暂时未能完成，已生成的节点已完整保留，你可以直接点击重试。"
+            )
+            yield _emit_terminal(
+                {
+                    "event": "error",
+                    "data": {
+                        "node_id": node.node_id,
+                        "message": err_msg,
+                        "status": "error",
+                        "copyable_prompt": copyable_prompt,
+                        "latency_ms": elapsed_ms,
+                    },
+                }
+            )
+        finally:
+            if llm_gen is not None and hasattr(llm_gen, "aclose"):
+                try:
+                    await llm_gen.aclose()
+                except Exception:
+                    pass
     finally:
-        if llm_gen is not None and hasattr(llm_gen, "aclose"):
-            try:
-                await llm_gen.aclose()
-            except Exception:
-                pass
+        if not flight_finished:
+            flight.finish(
+                {
+                    "event": "error",
+                    "data": {
+                        "node_id": node.node_id,
+                        "message": (
+                            "Drill-down stream ended early."
+                            if language == "en"
+                            else "原地钻取流提前结束。"
+                        ),
+                        "status": "error",
+                        "copyable_prompt": "",
+                        "latency_ms": max(0, int((time.perf_counter() - started) * 1000)),
+                    },
+                }
+            )
+        if _INFLIGHT_DRILL_STREAMS.get(node.node_id) is flight:
+            _INFLIGHT_DRILL_STREAMS.pop(node.node_id, None)
 
 
 # ---------------------------------------------------------------------------
 # Bidirectional Markdown Export (Obsidian / Logseq) & Notebook Save
 # ---------------------------------------------------------------------------
 
+_FILE_URI_RE = re.compile(
+    r"file://[^\s\"'`<>|()\[\]{}，。；！？]+",
+    re.IGNORECASE,
+)
 _WIN_ABS_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_])([A-Za-z]:(?:\\|/)[^\s\"'`<>|()\[\]{}]+)"
+    r"(?<![A-Za-z0-9_])([A-Za-z]:(?:\\|/)[^\s\"'`<>|()\[\]{}，。；！？]+"
+    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+(?:\\|/)[^\s\"'`<>|()\[\]{}，。；！？]+)*"
+    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?)"
 )
 _UNC_PATH_RE = re.compile(
-    r"(?<!\\)(\\\\[A-Za-z0-9._-]+\\[^\s\"'`<>|()\[\]{}]+)"
+    r"(?<!\\)(\\\\[A-Za-z0-9._-]+\\[^\s\"'`<>|()\[\]{}，。；！？]+"
+    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+\\[^\s\"'`<>|()\[\]{}，。；！？]+)*)"
 )
 _POSIX_ABS_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_.:/])(/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)/[^\s\"'`<>|()\[\]{}]+)"
+    r"(?<![A-Za-z0-9_.:/])(/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)/[^\s\"'`<>|()\[\]{}，。；！？]+)"
 )
 
 
 def sanitize_no_absolute_paths(text: str) -> str:
-    """Strictly redact any local Windows/UNC/POSIX absolute paths from exported notes."""
+    """Strictly redact any local file://, Windows, UNC, or POSIX absolute paths from exported notes."""
     out = str(text or "")
+    out = _FILE_URI_RE.sub("[local-path]", out)
     out = _WIN_ABS_PATH_RE.sub("[local-path]", out)
     out = _UNC_PATH_RE.sub("[local-path]", out)
     out = _POSIX_ABS_PATH_RE.sub("[local-path]", out)
@@ -2072,6 +2485,15 @@ def export_drill_tree_markdown(
     all_nodes = list_drill_nodes(session_id, workspace_id=workspace_id, db_path=db_path)
     if not all_nodes:
         raise ValueError("No drill-tree nodes found for this session")
+    # Exclude failed empty zombie leaf nodes unless they are the only nodes or have children
+    parent_ids = {n.parent_id for n in all_nodes if n.parent_id}
+    exportable = [
+        n
+        for n in all_nodes
+        if not (n.status == "error" and not n.answer_markdown.strip() and n.node_id not in parent_ids)
+    ]
+    if exportable:
+        all_nodes = exportable
 
     subtree_nodes, children_map, roots = _collect_subtree_nodes(all_nodes, root_node_id)
     if not subtree_nodes:
@@ -2202,7 +2624,10 @@ def export_drill_tree_markdown(
                     body_lines.append("")
                     body_lines.append(para)
                 else:
-                    body_lines.append(f"{child_indent}- {para}")
+                    para_lines = para.splitlines()
+                    body_lines.append(f"{child_indent}- {para_lines[0]}")
+                    for cont in para_lines[1:]:
+                        body_lines.append(f"{child_indent}  {cont}")
 
         node_links = [
             f"[[{w}]]"

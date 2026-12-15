@@ -112,6 +112,13 @@ function makeConcept(idx: number, rawLabel: string, language: "zh" | "en", expli
   };
 }
 
+function triggerMatchesHaystack(trigger: string, haystack: string): boolean {
+  if (/^[a-z]{1,3}$/.test(trigger)) {
+    return new RegExp(`\\b${trigger}\\b`).test(haystack);
+  }
+  return haystack.includes(trigger);
+}
+
 /**
  * Resolve 2-4 prerequisite concept pills for a node, prioritizing server/LLM metadata
  * and filling remaining slots via 0-LLM curated dictionary + lightweight prose term extraction.
@@ -128,8 +135,24 @@ export function resolveNodePrereqConcepts(opts: {
   const out: PrereqConcept[] = [];
   const seen = new Set<string>();
   const qKey = compareKey(opts.question);
+  const anchorKey = compareKey(opts.anchorQuote ?? "");
 
-  const tryPush = (label: string, explicit?: PrereqConcept) => {
+  const isSelfTopic = (key: string): boolean => {
+    if (key.length < 2) return false;
+    if (
+      anchorKey &&
+      anchorKey.length >= 2 &&
+      (key === anchorKey || key.includes(anchorKey) || anchorKey.includes(key))
+    ) {
+      return true;
+    }
+    if (qKey && key.length >= 3 && (key === qKey || qKey.includes(key))) {
+      return true;
+    }
+    return false;
+  };
+
+  const tryPush = (label: string, explicit?: PrereqConcept, allowSelf = false) => {
     if (out.length >= cap) return;
     const clean = normalizeConceptCapsuleMath(label);
     if (!clean || clean.length < 2 || clean.length > 64) return;
@@ -138,7 +161,7 @@ export function resolveNodePrereqConcepts(opts: {
     if (/[。！？!?]/.test(clean)) return;
     const key = compareKey(clean);
     if (!key || seen.has(key)) return;
-    if (!explicit && qKey && key.length >= 3 && key === qKey) return;
+    if (!explicit && !allowSelf && isSelfTopic(key)) return;
     seen.add(key);
     out.push(makeConcept(out.length + 1, clean, opts.language, explicit));
   };
@@ -155,7 +178,7 @@ export function resolveNodePrereqConcepts(opts: {
   if (out.length < MIN_PILLS) {
     const haystack = `${opts.question} ${opts.anchorQuote ?? ""} ${opts.answerMarkdown}`.toLowerCase();
     for (const entry of PREREQ_LEXICON) {
-      if (entry.triggers.some((t) => haystack.includes(t))) {
+      if (entry.triggers.some((t) => triggerMatchesHaystack(t, haystack))) {
         for (const lbl of opts.language === "zh" ? entry.zh : entry.en) {
           tryPush(lbl);
         }
@@ -179,7 +202,7 @@ export function resolveNodePrereqConcepts(opts: {
         ? ["核心定义与前提条件", "几何与直观图像", "反例与适用边界"]
         : ["Core definition & hypotheses", "Geometric intuition", "Boundary & counterexample"];
     for (const lbl of fallbacks) {
-      tryPush(lbl);
+      tryPush(lbl, undefined, true);
     }
   }
 

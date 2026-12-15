@@ -15,6 +15,7 @@ import { FastAskThread } from "@/components/reading/workspace/FastAskThread";
 import { AnswerSelectionFollowUpPopover } from "@/components/reading/workspace/AnswerSelectionFollowUpPopover";
 import {
   DRILL_FORMULA_STEP_EVENT,
+  buildClientFallbackMarkdown,
   countUnclosedMathDelimiters,
   resolveNodePrereqConcepts,
   sanitizeStreamingMathDisplay,
@@ -857,5 +858,268 @@ describe("v1.3.0 Boost #2: In-Place Drill-Down Tree & Bidirectional Export", () 
     });
 
     expect(await screen.findByTestId("drill-node-dn_cold_step")).toBeTruthy();
+  });
+
+  it("8. Regression: mid-stream numeric $0$, multi-line orphan $, mixed prose+KaTeX selection, self-loop prereq suppression, and hardened fallback export", () => {
+    // Mid-stream `$0` is held back as pending math so zero bare `$` leaks before closing `$`
+    const midNumeric = sanitizeStreamingMathDisplay("斜率为 $0", true);
+    expect(midNumeric.hasPendingMath).toBe(true);
+    expect(midNumeric.displayText).toBe("斜率为");
+    expect(countUnclosedMathDelimiters(midNumeric.displayText)).toBe(0);
+
+    // Multi-line orphan `$` before newline is stripped cleanly so countUnclosedMathDelimiters === 0
+    const multiOrphan = sanitizeStreamingMathDisplay("第一行 $x\n第二行正常", false);
+    expect(countUnclosedMathDelimiters(multiOrphan.displayText)).toBe(0);
+    expect(multiOrphan.displayText).toContain("第二行正常");
+
+    // 0-LLM prereq extractor suppresses the node's own concept (no infinite self-loop)
+    const pillsRolle = resolveNodePrereqConcepts({
+      question: "请用大白话快速讲清前置概念「罗尔定理」，以及它和当前节点的直接联系。",
+      anchorQuote: "罗尔定理",
+      answerMarkdown: "当 $f(a)=f(b)$ 时，罗尔定理保证内部存在水平切线 $f'(\\xi)=0$。",
+      language: "zh",
+    });
+    expect(pillsRolle.length).toBeGreaterThanOrEqual(2);
+    expect(pillsRolle.every((p) => !p.label.includes("罗尔定理"))).toBe(true);
+
+    // Mixed prose + KaTeX selection extracts clean TeX without MathML/HTML glyph duplication,
+    // and controlled `onDrillBranch` does NOT also fire duplicate window events
+    const onDrillBranch = vi.fn();
+    const windowSpy = vi.fn();
+    window.addEventListener("lucern:drill-selection-branch", windowSpy);
+
+    function MixedKatexHarness() {
+      const ref = useRef<HTMLDivElement | null>(null);
+      return (
+        <div>
+          <div ref={ref}>
+            <div data-ai-answer-body="true" data-drill-node-id="dn_mix_1" data-drill-page-number="3">
+              <p data-testid="mixed-katex-p">
+                {"当 "}
+                <span
+                  className="katex"
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="katex-mathml"><math><semantics><annotation encoding="application/x-tex">f\'(\\xi)=0</annotation></semantics></math></span><span class="katex-html">f′(ξ)=0</span>',
+                  }}
+                />
+                {" 时切线水平"}
+              </p>
+            </div>
+          </div>
+          <AnswerSelectionFollowUpPopover
+            containerRef={ref}
+            onSubmitFollowUp={vi.fn()}
+            onDrillBranch={onDrillBranch}
+          />
+        </div>
+      );
+    }
+
+    render(<MixedKatexHarness />);
+    const pEl = screen.getByTestId("mixed-katex-p");
+    const range = document.createRange();
+    range.selectNodeContents(pEl);
+    range.getBoundingClientRect = () => ({
+      left: 200,
+      top: 180,
+      right: 340,
+      bottom: 200,
+      width: 140,
+      height: 20,
+      x: 200,
+      y: 180,
+      toJSON: () => ({}),
+    });
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    fireEvent.mouseUp(pEl);
+    fireEvent.click(screen.getByTestId("answer-selection-drill-branch"));
+
+    expect(onDrillBranch).toHaveBeenCalledTimes(1);
+    expect(windowSpy).not.toHaveBeenCalled();
+    expect(onDrillBranch.mock.calls[0][0].anchorQuote).toBe("当 $f'(\\xi)=0$ 时切线水平");
+    window.removeEventListener("lucern:drill-selection-branch", windowSpy);
+
+    // Client fallback Markdown exporter redacts file:// & spaced Windows paths and indents multiline bullets
+    const rootNode = makePersistedNode({
+      node_id: "r0",
+      parent_id: null,
+      depth: 0,
+      question: "主问题",
+      answer_markdown: "参考 file:///Users/alice/secret/doc.pdf 与 C:\\Users\\John Doe\\Documents\\note.pdf",
+    });
+    const childNode = makePersistedNode({
+      node_id: "c1",
+      parent_id: "r0",
+      depth: 1,
+      question: "子问题",
+      answer_markdown: "第一行\n- 子项 A\n- 子项 B",
+    });
+    const fb = buildClientFallbackMarkdown({
+      nodes: [rootNode, childNode],
+      sessionId: "sess-fb",
+      workspaceId: "ws-fb",
+      language: "zh",
+    });
+    expect(fb.markdown).not.toContain("/Users/alice");
+    expect(fb.markdown).not.toContain("John Doe");
+    expect(fb.markdown).toContain("      - 子项 A");
+    expect(fb.markdown).toContain("      - 子项 B");
+  });
+
+  it("9. Regression: reused node never doubles answer text, SPA provisional rebinding preserves nodes, and dismiss deletes server error node", async () => {
+    const originalUrl = window.location.href;
+    window.history.replaceState({}, "", "/learning/reading/ws-spa?material=mat-spa");
+
+    const existingRolle = makePersistedNode({
+      node_id: "dn_rolle_reuse",
+      parent_id: "turn-root-1",
+      session_id: "reading-drill:mat-spa",
+      workspace_id: "ws-spa",
+      material_id: "mat-spa",
+      anchor_quote: "罗尔定理",
+      question: "请讲清前置概念「罗尔定理」",
+      answer_markdown: "唯一不重复的罗尔定理答案。",
+    });
+    const serverErrorNode = makePersistedNode({
+      node_id: "dn_server_err_1",
+      parent_id: "turn-root-1",
+      session_id: "reading-drill:mat-spa",
+      workspace_id: "ws-spa",
+      material_id: "mat-spa",
+      question: "失败的服务器节点",
+      answer_markdown: "",
+      status: "error",
+      error_message: "上游临时错误",
+    });
+
+    const deletedUrls: string[] = [];
+    const upsertSessions: string[] = [];
+
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      const method = (init?.method || "GET").toUpperCase();
+      if (method === "DELETE" && url.includes("/api/chat/btw/drill-tree/nodes/")) {
+        deletedUrls.push(url);
+        return Promise.resolve(new Response(JSON.stringify({ deleted_count: 1 }), { status: 200 }));
+      }
+      if (url.includes("/api/chat/btw/drill-tree/nodes") && method === "POST") {
+        const body = JSON.parse(String(init?.body || "{}"));
+        upsertSessions.push(String(body.session_id || ""));
+        return Promise.resolve(
+          new Response(JSON.stringify({ node: existingRolle, created: false }), { status: 200 }),
+        );
+      }
+      if (url.includes("/api/chat/btw/drill-tree/stream")) {
+        // Reused complete node replays delta before done — UI must NOT double answer text
+        return Promise.resolve(
+          makeSseResponse([
+            {
+              event: "meta",
+              data: {
+                node_id: existingRolle.node_id,
+                parent_id: "turn-root-1",
+                depth: 1,
+                session_id: "reading-drill:mat-spa",
+                workspace_id: "ws-spa",
+                page_number: 2,
+                anchor_quote: "罗尔定理",
+                action_kind: "prereq",
+                question: existingRolle.question,
+                reused: true,
+              },
+            },
+            { event: "delta", data: { node_id: existingRolle.node_id, text: existingRolle.answer_markdown } },
+            {
+              event: "done",
+              data: {
+                node: existingRolle,
+                prereq_concepts: existingRolle.prereq_concepts,
+                latency_ms: 5,
+                ttft_ms: 2,
+                status: "ok",
+                source: "llm",
+                copyable_prompt: "",
+              },
+            },
+          ]),
+        );
+      }
+      if (url.includes("session_id=reading-drill%3Amat-spa")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              session_id: "reading-drill:mat-spa",
+              workspace_id: "ws-spa",
+              nodes: [existingRolle, serverErrorNode],
+              roots: [],
+              total_count: 2,
+              max_depth: 1,
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            session_id: "sess-bound-9",
+            workspace_id: "ws-spa",
+            nodes: [],
+            roots: [],
+            total_count: 0,
+            max_depth: 0,
+          }),
+          { status: 200 },
+        ),
+      );
+    });
+
+    try {
+      render(
+        <FastAskThread
+          turns={[makeRootTurn()]}
+          onAskPrereq={vi.fn()}
+          onUpgrade={vi.fn()}
+          onRate={vi.fn()}
+          onRephrase={vi.fn()}
+          onCancel={vi.fn()}
+          onClear={vi.fn()}
+        />,
+      );
+
+      await screen.findByTestId("drill-node-dn_rolle_reuse");
+
+      // Click the same prereq again -> reused=true replay MUST NOT double the answer text
+      fireEvent.click(screen.getByTestId("fast-ask-prereq-p1"));
+      await waitFor(() => {
+        const text = screen.getByTestId("drill-answer-text-dn_rolle_reuse").textContent || "";
+        expect(text.split("唯一不重复的罗尔定理答案").length - 1).toBe(1);
+      });
+
+      // Switch sibling to the server-persisted error node and dismiss it -> MUST call DELETE on backend
+      fireEvent.click(screen.getByTestId("drill-sibling-next-turn-root-1"));
+      const dismissBtn = await screen.findByTestId("drill-dismiss-btn-dn_server_err_1");
+      fireEvent.click(dismissBtn);
+      await waitFor(() => {
+        expect(deletedUrls.some((u) => u.includes("dn_server_err_1"))).toBe(true);
+      });
+
+      // Simulate ReadingCompanion binding a concrete session ID via native history.replaceState
+      act(() => {
+        window.history.replaceState({}, "", "/learning/reading/ws-spa/sessions/sess-bound-9?material=mat-spa");
+      });
+
+      // Existing provisional drill node MUST remain intact AND trigger rebind upsert under sess-bound-9
+      await waitFor(() => {
+        expect(upsertSessions).toContain("sess-bound-9");
+      });
+      expect(screen.getByTestId("drill-node-dn_rolle_reuse")).toBeTruthy();
+    } finally {
+      cleanup();
+      window.history.replaceState({}, "", originalUrl);
+    }
   });
 });

@@ -600,3 +600,273 @@ def test_fastapi_drill_tree_router_stream_crud_and_export(
     )
     assert r_del.status_code == 200
     assert r_del.json()["deleted_count"] == 1
+
+
+def test_math_stream_buffer_numeric_split_code_spans_and_matrix_linebreaks() -> None:
+    # 1. Numeric inline math `$0$` / `$1$` split across BPE token boundaries
+    buf = drill_svc.MathSafeStreamBuffer()
+    deltas: list[str] = []
+    for ch in ["斜率为 $0", "$，在 $1", "$ 处连续"]:
+        d = buf.feed(ch)
+        if d:
+            assert drill_svc.count_unclosed_math_delimiters(d) == 0, f"Bare $ leaked: {d!r}"
+            deltas.append(d)
+    tail = buf.flush()
+    if tail:
+        assert drill_svc.count_unclosed_math_delimiters(tail) == 0
+        deltas.append(tail)
+    joined = "".join(deltas)
+    assert joined == "斜率为 $0$，在 $1$ 处连续"
+    assert drill_svc.count_unclosed_math_delimiters(joined) == 0
+
+    # 2. Single-char `$`, `0`, `$` and spaced `$0 $`
+    buf_char = drill_svc.MathSafeStreamBuffer()
+    out_char = "".join(buf_char.feed(c) for c in ["值=", "$", "0", "$", " 且 ", "$0", " ", "$"]) + buf_char.flush()
+    assert out_char == "值=$0$ 且 $0$"
+    assert drill_svc.balance_math_delimiters("斜率为 $0 $ 处") == "斜率为 $0$ 处"
+
+    # 3. Code spans and fenced blocks preserve `$HOME` / `$PATH` verbatim
+    buf_code = drill_svc.MathSafeStreamBuffer()
+    out_code = (
+        buf_code.feed("Run `echo $HOME` now\n```sh\necho $PATH\n```\nDone")
+        + buf_code.flush()
+    )
+    assert "`echo $HOME`" in out_code
+    assert "echo $PATH" in out_code
+
+    # 4. Currency streamed char-by-char stays intact without corrupting math
+    buf_curr = drill_svc.MathSafeStreamBuffer()
+    out_curr = (
+        "".join(buf_curr.feed(c) for c in ["票价 $", "100", " 元，折扣 $", "9.99", "。"])
+        + buf_curr.flush()
+    )
+    assert out_curr == "票价 $100 元，折扣 $9.99。"
+
+    # 5. Matrix linebreak `\\)` inside `\(...\)` never closes early
+    buf_mat = drill_svc.MathSafeStreamBuffer()
+    out_mat = buf_mat.feed(r"\( (a \\) + b \)") + buf_mat.flush()
+    assert out_mat == r"$(a \\) + b$"
+    assert drill_svc.balance_math_delimiters(r"\( (a \\) + b \)") == r"$(a \\) + b$"
+
+
+def test_concurrent_sse_stream_single_flight_and_inplace_error_retry(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = tmp_path / "single-flight.sqlite3"
+    root, _ = drill_svc.create_drill_node(
+        session_id="sess-sf",
+        workspace_id="ws-sf",
+        question="L0 root",
+        answer_markdown="Root explanation.",
+        action_kind="root",
+        db_path=db,
+    )
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    llm_calls = 0
+
+    async def slow_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        nonlocal llm_calls
+        llm_calls += 1
+        for tok in ["第一段 ", "$f'(\\xi)=0$", " 第二段"]:
+            await asyncio.sleep(0.03)
+            yield tok
+
+    monkeypatch.setattr(drill_svc, "stream", slow_stream)
+
+    async def _run_concurrent() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        async def _consume() -> list[dict[str, Any]]:
+            events: list[dict[str, Any]] = []
+            async for evt in drill_svc.stream_drill_node(
+                session_id="sess-sf",
+                workspace_id="ws-sf",
+                parent_id=root.node_id,
+                question="并发同一追问",
+                idempotency_key="sf-key-1",
+                db_path=db,
+            ):
+                events.append(evt)
+            return events
+
+        return await asyncio.gather(_consume(), _consume())
+
+    r1, r2 = asyncio.run(_run_concurrent())
+    assert llm_calls == 1
+    assert r1[0]["data"]["node_id"] == r2[0]["data"]["node_id"]
+    assert r1[-1]["event"] == "done"
+    assert r2[-1]["event"] == "done"
+    assert r1[-1]["data"]["node"]["answer_markdown"] == "第一段 $f'(\\xi)=0$ 第二段"
+    assert r2[-1]["data"]["node"]["answer_markdown"] == "第一段 $f'(\\xi)=0$ 第二段"
+
+    # Error node retried with same natural key updates IN-PLACE (zero zombie row)
+    fail_once = True
+
+    async def flaky_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        nonlocal fail_once
+        if fail_once:
+            fail_once = False
+            raise RuntimeError("transient upstream failure")
+        yield "重试恢复成功 $x=0$。"
+
+    monkeypatch.setattr(drill_svc, "stream", flaky_stream)
+
+    async def _consume_retry() -> list[dict[str, Any]]:
+        return [
+            evt
+            async for evt in drill_svc.stream_drill_node(
+                session_id="sess-sf",
+                workspace_id="ws-sf",
+                parent_id=root.node_id,
+                question="失败后原地重试",
+                db_path=db,
+            )
+        ]
+
+    failed_evts = asyncio.run(_consume_retry())
+    assert failed_evts[-1]["event"] == "error"
+    failed_id = failed_evts[0]["data"]["node_id"]
+
+    recovered_evts = asyncio.run(_consume_retry())
+    assert recovered_evts[-1]["event"] == "done"
+    assert recovered_evts[0]["data"]["node_id"] == failed_id
+    all_nodes = drill_svc.list_drill_nodes("sess-sf", workspace_id="ws-sf", db_path=db)
+    assert len(all_nodes) == 3  # root + sf-key-1 + single in-place retried node
+
+
+def test_provisional_session_rebind_and_strict_concrete_isolation(tmp_path: Path) -> None:
+    db = tmp_path / "rebind.sqlite3"
+    root, _ = drill_svc.create_drill_node(
+        session_id="reading-drill:mat-1",
+        workspace_id="ws-r",
+        material_id="mat-1",
+        node_id="fast-turn-1",
+        question="什么是罗尔定理？",
+        answer_markdown="端点相等则内部存在水平切线。",
+        action_kind="root",
+        db_path=db,
+    )
+    child, _ = drill_svc.create_drill_node(
+        session_id="reading-drill:mat-1",
+        workspace_id="ws-r",
+        parent_id=root.node_id,
+        question="为什么内部必须可导？",
+        answer_markdown="防止尖点。",
+        db_path=db,
+    )
+
+    # Binding provisional reading-drill:mat-1 -> concrete sess-bound-1 atomically migrates full tree
+    ctx = drill_svc.assemble_ancestor_context(
+        parent_id=child.node_id,
+        session_id="sess-bound-1",
+        workspace_id="ws-r",
+        db_path=db,
+    )
+    assert ctx.depth == 2
+    assert ctx.ancestor_ids == (root.node_id, child.node_id)
+    assert drill_svc.list_drill_nodes("reading-drill:mat-1", workspace_id="ws-r", db_path=db) == []
+    bound_nodes = drill_svc.list_drill_nodes("sess-bound-1", workspace_id="ws-r", db_path=db)
+    assert [n.node_id for n in bound_nodes] == [root.node_id, child.node_id]
+
+    # Concrete-to-concrete cross-session reuse MUST remain strictly forbidden
+    with pytest.raises(ValueError, match="different session or workspace"):
+        drill_svc.create_drill_node(
+            session_id="sess-other-concrete",
+            workspace_id="ws-r",
+            node_id="fast-turn-1",
+            question="hijack",
+            db_path=db,
+        )
+
+
+def test_advisory_note_preservation_prereq_no_self_loop_and_hardened_export(tmp_path: Path) -> None:
+    db = tmp_path / "hardened.sqlite3"
+    n0, _ = drill_svc.create_drill_node(
+        session_id="sess-h",
+        workspace_id="ws-h",
+        page_number=2,
+        question="Q0 " + "A" * 40,
+        answer_markdown="Ans0 " + "B" * 80,
+        action_kind="root",
+        db_path=db,
+    )
+    n1, _ = drill_svc.create_drill_node(
+        session_id="sess-h",
+        workspace_id="ws-h",
+        parent_id=n0.node_id,
+        page_number=2,
+        question="Q1 " + "C" * 40,
+        answer_markdown=(
+            "第一行：见 file:///Users/alice/secret/doc.pdf 与 C:\\Users\\John Doe\\Documents\\secret.pdf "
+            "和 C:\\Program Files\\Lucern\\vault\\kek.json。\n"
+            "- 子要点 1\n"
+            "- 子要点 2"
+        ),
+        db_path=db,
+    )
+    n2, _ = drill_svc.create_drill_node(
+        session_id="sess-h",
+        workspace_id="ws-h",
+        parent_id=n1.node_id,
+        page_number=3,
+        question="Q2 " + "E" * 40,
+        answer_markdown="Ans2 " + "F" * 80,
+        db_path=db,
+    )
+    # Add an empty error leaf node that should be excluded from Markdown export
+    drill_svc.create_drill_node(
+        session_id="sess-h",
+        workspace_id="ws-h",
+        parent_id=n2.node_id,
+        question="Failed leaf",
+        answer_markdown="",
+        status="error",
+        db_path=db,
+    )
+
+    # Tight budgets MUST preserve depth advisory note intact and obey strict cap
+    for bud in (180, 220, 280, 360, 440):
+        res = drill_svc.assemble_ancestor_context(
+            parent_id=n2.node_id,
+            session_id="sess-h",
+            workspace_id="ws-h",
+            max_total_chars=bud,
+            db_path=db,
+        )
+        assert len(res.context_text) <= bud
+        assert res.depth_advisory_note in res.context_text
+        assert drill_svc.count_unclosed_math_delimiters(res.context_text) == 0
+
+    # Prereq extractor never loops on the current node's own concept or generic words like input/value
+    pills_rolle = drill_svc.extract_prereq_concepts(
+        question="请用大白话快速讲清前置概念「罗尔定理」，以及它和当前节点的直接联系。",
+        anchor_quote="罗尔定理",
+        answer_markdown="当 $f(a)=f(b)$ 时，罗尔定理保证内部存在水平切线 $f'(\\xi)=0$。",
+        language="zh",
+    )
+    assert 2 <= len(pills_rolle) <= 4
+    assert all("罗尔定理" not in p.label for p in pills_rolle)
+
+    pills_generic = drill_svc.extract_prereq_concepts(
+        question="How does the input map to the output value?",
+        answer_markdown="Every input gives a deterministic output value.",
+        language="en",
+    )
+    assert all("Optimal substructure" not in p.label for p in pills_generic)
+    assert all("Softmax" not in p.label for p in pills_generic)
+
+    # Export strictly redacts file:// & spaced Windows paths, preserves multiline list indentation, omits empty error leaf
+    exported = drill_svc.export_drill_tree_markdown(
+        session_id="sess-h",
+        workspace_id="ws-h",
+        language="zh",
+        db_path=db,
+    )
+    assert exported.node_count == 3
+    assert "Failed leaf" not in exported.markdown
+    assert "/Users/alice" not in exported.markdown
+    assert "John Doe" not in exported.markdown
+    assert "Program Files" not in exported.markdown
+    assert "kek.json" not in exported.markdown
+    assert "      - 子要点 1" in exported.markdown
+    assert "      - 子要点 2" in exported.markdown

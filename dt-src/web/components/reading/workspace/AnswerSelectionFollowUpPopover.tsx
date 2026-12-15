@@ -34,6 +34,28 @@ function extractSelectionQuote(range: Range, fallbackText: string): string {
     const tex = texAnnotation?.textContent?.trim();
     if (tex) return `$${tex}$`;
   }
+  // Handle mixed prose + KaTeX selections cleanly without duplicating MathML and HTML glyphs
+  if (typeof document !== "undefined" && typeof range.cloneContents === "function") {
+    try {
+      const frag = range.cloneContents();
+      const katexNodes = frag.querySelectorAll(".katex");
+      if (katexNodes.length > 0) {
+        katexNodes.forEach((node) => {
+          const tex = node
+            .querySelector('annotation[encoding="application/x-tex"]')
+            ?.textContent?.trim();
+          const replacement = tex
+            ? `$${tex}$`
+            : node.querySelector(".katex-html")?.textContent?.trim() || "";
+          node.replaceWith(document.createTextNode(replacement));
+        });
+        const extracted = (frag.textContent || "").replace(/\s+/g, " ").trim();
+        if (extracted.length >= 2) return extracted;
+      }
+    } catch {
+      // Fall back to plain selection string on unusual DOM range structures.
+    }
+  }
   return fallbackText;
 }
 
@@ -188,8 +210,9 @@ export function AnswerSelectionFollowUpPopover({
     setSelectionState(null);
     setExpanded(false);
     window.getSelection()?.removeAllRanges();
-    onDrillBranch?.(detail);
-    if (typeof window !== "undefined") {
+    if (onDrillBranch) {
+      onDrillBranch(detail);
+    } else if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent<DrillSelectionBranchDetail>(DRILL_SELECTION_BRANCH_EVENT, {
           detail,

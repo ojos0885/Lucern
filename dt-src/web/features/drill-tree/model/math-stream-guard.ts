@@ -9,21 +9,36 @@ function hasOddPrecedingBackslashes(text: string, idx: number): boolean {
   return count % 2 === 1;
 }
 
-function isCurrencyDollar(text: string, idx: number): boolean {
+function classifyCurrencyDollar(
+  text: string,
+  idx: number,
+  isStreaming: boolean,
+): "yes" | "no" | "pending" {
   const after = text.slice(idx + 1);
-  const numMatch = /^(\d[\d,]*(?:\.\d+)?)\b/.exec(after);
-  if (!numMatch) return false;
+  if (!after) return isStreaming ? "pending" : "no";
+  const numMatch = /^(\d[\d,]*(?:\.\d+)?)/.exec(after);
+  if (!numMatch) return "no";
   const tail = after.slice(numMatch[0].length);
-  // Immediately closed numeric token like `$0$`, `$1$`, `$3.14$` is inline math, never currency.
-  if (tail.startsWith("$")) return false;
+  // Immediately closed (or space-padded) numeric token like `$0$`, `$1$`, `$3.14$`, `$0 $` is inline math.
+  if (/^\s*\$/.test(tail)) return "no";
+  // Mid-stream: hold `$0` / `$100` at chunk edge until next token disambiguates math vs currency.
+  if (isStreaming && (!tail || /^[\d,.\s]+$/.test(tail))) return "pending";
+  // Digit immediately followed by variable/math operator (`$2x$`, `$10^2$`, `$3+1$`) is math.
+  if (tail && /^[A-Za-z\\^_{}=<>±×÷·+\-*/()[\]]/.test(tail)) return "no";
+  // Whitespace followed by math operator while streaming (`$100` + ` + `) is math.
+  if (isStreaming && tail && /^\s+[\\^_{}=<>±×÷·+\-*/]/.test(tail)) return "no";
   const lineEnd = tail.indexOf("\n");
   const sameLine = lineEnd === -1 ? tail : tail.slice(0, lineEnd);
   const nextDollar = sameLine.indexOf("$");
   if (nextDollar >= 0) {
     const inner = numMatch[1] + sameLine.slice(0, nextDollar);
-    if (/[\\^_{}=<>±×÷·+\-*/]/.test(inner)) return false;
+    if (/[\\^_{}=<>±×÷·+\-*/]/.test(inner)) return "no";
   }
-  return true;
+  return "yes";
+}
+
+function isCurrencyDollar(text: string, idx: number): boolean {
+  return classifyCurrencyDollar(text, idx, false) === "yes";
 }
 
 /**
@@ -125,27 +140,50 @@ export function sanitizeStreamingMathDisplay(
 
   let openKind: "single" | "double" | "paren" | "bracket" | null = null;
   let openIdx = -1;
-  let inCodeFence = false;
+  let codeFenceMarker: "```" | "~~~" | null = null;
   let inInlineCode = false;
+  const orphanIndices: number[] = [];
+
+  const stripOrphans = (slice: string, maxIdx: number): string => {
+    if (!orphanIndices.length) return slice;
+    let out = "";
+    let last = 0;
+    for (const idx of orphanIndices) {
+      if (idx >= maxIdx) break;
+      out += slice.slice(last, idx);
+      last = idx + 1;
+    }
+    return out + slice.slice(last);
+  };
 
   for (let i = 0; i < source.length; i += 1) {
-    if (!inInlineCode && source.startsWith("```", i)) {
-      inCodeFence = !inCodeFence;
-      i += 2;
-      continue;
+    if (!inInlineCode) {
+      if (codeFenceMarker === null && (source.startsWith("```", i) || source.startsWith("~~~", i))) {
+        codeFenceMarker = source.startsWith("```", i) ? "```" : "~~~";
+        i += 2;
+        continue;
+      }
+      if (codeFenceMarker !== null && source.startsWith(codeFenceMarker, i)) {
+        codeFenceMarker = null;
+        i += 2;
+        continue;
+      }
     }
-    if (inCodeFence) continue;
+    if (codeFenceMarker !== null) continue;
     if (source[i] === "`") {
       inInlineCode = !inInlineCode;
       continue;
     }
-    if (inInlineCode) continue;
+    if (inInlineCode) {
+      if (source[i] === "\n") inInlineCode = false;
+      continue;
+    }
 
     const ch = source[i];
     if (ch === "\\" && !hasOddPrecedingBackslashes(source, i)) {
       if (i + 1 >= source.length) {
         if (isStreaming && openKind === null) {
-          return { displayText: source.slice(0, i), hasPendingMath: true };
+          return { displayText: stripOrphans(source.slice(0, i), i), hasPendingMath: true };
         }
         continue;
       }
@@ -187,9 +225,16 @@ export function sanitizeStreamingMathDisplay(
           continue;
         }
         if (isStreaming && i === source.length - 1) {
-          return { displayText: source.slice(0, i), hasPendingMath: true };
+          return { displayText: stripOrphans(source.slice(0, i), i), hasPendingMath: true };
         }
-        if (isCurrencyDollar(source, i)) continue;
+        const curr = classifyCurrencyDollar(source, i, isStreaming);
+        if (curr === "pending") {
+          return {
+            displayText: stripOrphans(source.slice(0, i), i).trimEnd(),
+            hasPendingMath: true,
+          };
+        }
+        if (curr === "yes") continue;
         openKind = "single";
         openIdx = i;
         continue;
@@ -208,7 +253,8 @@ export function sanitizeStreamingMathDisplay(
     }
 
     if (ch === "\n" && openKind === "single") {
-      // Single-dollar inline math should never span paragraphs unclosed
+      // Single-dollar inline math cannot span paragraphs unclosed: record orphan '$' for stripping.
+      if (openIdx >= 0) orphanIndices.push(openIdx);
       openKind = null;
       openIdx = -1;
     }
@@ -217,11 +263,11 @@ export function sanitizeStreamingMathDisplay(
   if (openKind !== null && openIdx >= 0) {
     if (isStreaming) {
       return {
-        displayText: source.slice(0, openIdx).trimEnd(),
+        displayText: stripOrphans(source.slice(0, openIdx), openIdx).trimEnd(),
         hasPendingMath: true,
       };
     }
-    const prefix = source.slice(0, openIdx);
+    const prefix = stripOrphans(source.slice(0, openIdx), openIdx);
     const delimLen = openKind === "single" ? 1 : 2;
     const inner = source.slice(openIdx + delimLen).trim();
     if (!inner) {
@@ -235,5 +281,5 @@ export function sanitizeStreamingMathDisplay(
     return { displayText: `${prefix}${inner}`, hasPendingMath: false };
   }
 
-  return { displayText: source, hasPendingMath: false };
+  return { displayText: stripOrphans(source, source.length), hasPendingMath: false };
 }

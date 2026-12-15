@@ -109,12 +109,14 @@ export function resolveReadingDrillScope(opts: {
   materialId?: string;
   enableDrillTree?: boolean;
   fallbackMaterialId?: string;
+  pathname?: string;
+  search?: string;
 }): ReadingDrillScope {
   const explicitSid = String(opts.sessionId || "").trim();
   const explicitWs = String(opts.workspaceId || "").trim();
   const explicitMat = String(opts.materialId || opts.fallbackMaterialId || "").trim();
 
-  if (typeof window === "undefined") {
+  if (typeof window === "undefined" && opts.pathname === undefined) {
     return {
       active: Boolean(opts.enableDrillTree || explicitSid),
       sessionId: explicitSid,
@@ -123,14 +125,20 @@ export function resolveReadingDrillScope(opts: {
     };
   }
 
-  const pathname = window.location?.pathname || "";
-  const search = new URLSearchParams(window.location?.search || "");
-  const isReadingPath = /\/reading(?:\/|$)/.test(pathname);
+  const pathname = opts.pathname ?? (typeof window !== "undefined" ? window.location?.pathname || "" : "");
+  const searchStr = opts.search ?? (typeof window !== "undefined" ? window.location?.search || "" : "");
+  const search = new URLSearchParams(searchStr);
+  const isReadingPath = /\/(?:reading|watching)(?:\/|$)/.test(pathname);
   const readingMatch = /\/reading\/([^/?#]+)(?:\/sessions\/([^/?#]+))?/.exec(pathname);
+  const watchingMatch = /\/watching\/([^/?#]+)/.exec(pathname);
   const urlWs = readingMatch?.[1] && !["folders", "materials"].includes(readingMatch[1])
     ? decodeURIComponent(readingMatch[1])
     : "";
-  const urlSid = readingMatch?.[2] ? decodeURIComponent(readingMatch[2]) : "";
+  const urlSid = readingMatch?.[2]
+    ? decodeURIComponent(readingMatch[2])
+    : watchingMatch?.[1]
+      ? decodeURIComponent(watchingMatch[1])
+      : "";
   const urlMat = search.get("material")?.trim() || "";
 
   const workspaceId = explicitWs || urlWs || activeWorkspaceId() || "";
@@ -221,10 +229,17 @@ export function parseFormulaStepEvent(
 
 function sanitizeNoAbsolutePaths(text: string): string {
   return String(text || "")
-    .replace(/(?<![A-Za-z0-9_])[A-Za-z]:(?:\\|\/)[^\s"'`<>|()[\]{}]+/g, "[local-path]")
-    .replace(/(?<!\\)\\\\[A-Za-z0-9._-]+\\[^\s"'`<>|()[\]{}]+/g, "[local-path]")
+    .replace(/file:\/\/[^\s"'`<>|()[\]{}，。；！？]+/gi, "[local-path]")
     .replace(
-      /(?<![A-Za-z0-9_.:/])\/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)\/[^\s"'`<>|()[\]{}]+/g,
+      /(?<![A-Za-z0-9_])[A-Za-z]:(?:\\|\/)[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+(?:\\|\/)[^\s"'`<>|()[\]{}，。；！？]+)*(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?/g,
+      "[local-path]",
+    )
+    .replace(
+      /(?<!\\)\\\\[A-Za-z0-9._-]+\\[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\\[^\s"'`<>|()[\]{}，。；！？]+)*/g,
+      "[local-path]",
+    )
+    .replace(
+      /(?<![A-Za-z0-9_.:/])\/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)\/[^\s"'`<>|()[\]{}，。；！？]+/g,
       "[local-path]",
     );
 }
@@ -256,12 +271,17 @@ export function buildClientFallbackMarkdown(opts: {
   workspaceId: string;
   language: "zh" | "en";
 }): { filename: string; markdown: string; nodeCount: number; maxDepth: number; concepts: string[] } {
-  const byId = new Map(opts.nodes.map((n) => [n.node_id, n]));
-  const childrenMap = buildChildrenMap(opts.nodes);
+  const parentIds = new Set(opts.nodes.map((n) => n.parent_id).filter(Boolean) as string[]);
+  const exportableNodes = opts.nodes.filter(
+    (n) => !(n.status === "error" && !n.answer_markdown.trim() && !parentIds.has(n.node_id)),
+  );
+  const workingNodes = exportableNodes.length > 0 ? exportableNodes : opts.nodes;
+  const byId = new Map(workingNodes.map((n) => [n.node_id, n]));
+  const childrenMap = buildChildrenMap(workingNodes);
   const roots =
     opts.rootNodeId && byId.has(opts.rootNodeId)
       ? [byId.get(opts.rootNodeId)!]
-      : getRootNodes(opts.nodes);
+      : getRootNodes(workingNodes);
 
   const subtree: DrillTreeNode[] = [];
   const visited = new Set<string>();
@@ -289,10 +309,13 @@ export function buildClientFallbackMarkdown(opts: {
   }
 
   const primary = roots[0];
+  const safePrimaryTitle = primary
+    ? sanitizeStreamingMathDisplay(primary.question.slice(0, 48), false).displayText
+    : "";
   const resolvedTitle = sanitizeNoAbsolutePaths(
     opts.title?.trim() ||
-      (primary
-        ? `${primary.question.slice(0, 48)} — ${opts.language === "zh" ? "钻取追问笔记" : "Drill-Down Notes"}`
+      (safePrimaryTitle
+        ? `${safePrimaryTitle} — ${opts.language === "zh" ? "钻取追问笔记" : "Drill-Down Notes"}`
         : opts.language === "zh"
           ? "钻取追问笔记"
           : "Drill-Down Notes"),
@@ -348,10 +371,20 @@ export function buildClientFallbackMarkdown(opts: {
       lines.push(`${childIndent}> ${prefix}${anchor.replace(/\r?\n/g, " ").trim()}`);
     }
     if (ans) {
-      if (relDepth === 0) {
-        lines.push("", ans);
-      } else {
-        lines.push(`${childIndent}- ${ans.replace(/\n{2,}/g, " ")}`);
+      const paras = ans
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      for (const para of paras) {
+        if (relDepth === 0) {
+          lines.push("", para);
+        } else {
+          const paraLines = para.split(/\r?\n/);
+          lines.push(`${childIndent}- ${paraLines[0]}`);
+          for (const cont of paraLines.slice(1)) {
+            lines.push(`${childIndent}  ${cont}`);
+          }
+        }
       }
     }
     const links = node.prereq_concepts

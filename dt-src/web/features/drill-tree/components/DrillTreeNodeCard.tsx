@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { InlineMathText, safeMathSlice } from "@/shared/ui/InlineMathText";
 import { AnalogyFeedbackStrip } from "@/features/pedagogy/components/AnalogyFeedbackStrip";
 import type { AnalogyFeedbackAction } from "@/features/pedagogy/model/types";
 import { copyText } from "@/lib/clipboard";
@@ -216,7 +216,9 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
                     className="inline-flex max-w-[140px] items-center gap-1 truncate rounded px-1 py-0.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                   >
                     <CornerUpLeft size={10} aria-hidden="true" className="shrink-0" />
-                    <span className="truncate">{anc.question}</span>
+                    <span className="truncate">
+                      <InlineMathText text={normalizeConceptCapsuleMath(anc.question)} />
+                    </span>
                   </button>
                 </span>
               ))
@@ -229,7 +231,11 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
               >
                 <CornerUpLeft size={10} aria-hidden="true" className="shrink-0" />
                 <span className="truncate">
-                  {t("v130DrillTree.replyToParent", { parent: parentNode.question.slice(0, 36) })}
+                  <InlineMathText
+                    text={t("v130DrillTree.replyToParent", {
+                      parent: safeMathSlice(normalizeConceptCapsuleMath(parentNode.question), 40),
+                    })}
+                  />
                 </span>
               </button>
             ) : null}
@@ -331,12 +337,12 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
           </div>
 
           {node.anchor_quote && (
-            <p
+            <div
               data-testid={`drill-anchor-quote-${node.node_id}`}
               className="line-clamp-2 rounded-md border-l-2 border-[var(--dt-bridge-ochre)] bg-[var(--dt-bridge-ochre-wash)] px-2 py-1 text-xs text-[var(--foreground-secondary)]"
             >
-              “{node.anchor_quote}”
-            </p>
+              “<InlineMathText text={normalizeConceptCapsuleMath(node.anchor_quote)} />”
+            </div>
           )}
 
           {backingTurn?.imagePreviewDataUrl && (
@@ -352,7 +358,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
         {/* Answer body marked for AnswerSelectionFollowUpPopover with exact node ID */}
         <div
           data-ai-answer-body="true"
-          data-drill-node-id={node.node_id}
+          data-drill-node-id={node.node_id.startsWith("dn_tmp_") ? undefined : node.node_id}
           data-drill-page-number={node.page_number ?? ""}
           data-fast-ask-answer-locator={node.page_number ?? backingTurn?.locator ?? 1}
           className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 leading-relaxed text-[var(--foreground)]"
@@ -387,9 +393,9 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
               className="space-y-1.5 text-[13px] leading-[1.65] text-[var(--foreground)]"
             >
               {displayText.split(/\n{2,}/).map((para, idx) => (
-                <p key={idx}>
+                <div key={idx} className="whitespace-pre-line">
                   <InlineMathText text={para.trim()} />
-                </p>
+                </div>
               ))}
               {hasPendingMath && node.streaming && (
                 <span
