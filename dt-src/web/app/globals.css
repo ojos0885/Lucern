@@ -232,6 +232,9 @@
       appearance: base-select;
       display: inline-flex;
       align-items: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       padding-top: 0;
       padding-bottom: 0;
     }
@@ -241,6 +244,7 @@
       margin-top: 6px;
       padding: 4px;
       min-width: max(anchor-size(width), 132px);
+      max-width: min(380px, calc(100vw - 24px));
       border-radius: 12px;
       border: 1px solid var(--border);
       background-color: var(--popover);
@@ -259,6 +263,7 @@
       color: var(--popover-foreground);
       font-size: 13px;
       line-height: 1.35;
+      white-space: normal;
     }
 
     select:not([multiple]):not([size]) option::checkmark {

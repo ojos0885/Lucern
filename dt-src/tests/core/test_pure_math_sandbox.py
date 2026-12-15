@@ -291,3 +291,82 @@ async def test_exec_tool_falls_back_to_builtin_pure_math_when_host_python_or_sym
     assert res2.success is True
     assert "3*x**2" in res2.content
     assert res2.metadata["execution_mode"].startswith("builtin_pure_math")
+
+
+@pytest.mark.asyncio
+async def test_windows_isolation_off_unlocks_pure_math_only_exec_fail_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """P0-1: On Windows default (IsolationLevel.OFF), pure-math SymPy exec runs
+    in the built-in sandbox while shell, C/C++, non-pure-math Python, and
+    non-admin / companion / exec_override=False stay fail-closed."""
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from deeptutor.agents.loop.pipeline import AgenticLoopPipeline
+    from deeptutor.core import request_context
+    from deeptutor.core.context import UnifiedContext
+    from deeptutor.multi_user import context as multi_user_ctx, tool_access
+    from deeptutor.services import sandbox as sandbox_pkg
+    from deeptutor.services.sandbox.spec import IsolationLevel
+
+    run_mock = AsyncMock(side_effect=AssertionError("external sandbox.run must not be called"))
+
+    class OffSandbox:
+        async def isolation_level(self) -> IsolationLevel:
+            return IsolationLevel.OFF
+
+        async def run(self, request, *, user_id: str) -> ExecResult:
+            return await run_mock(request, user_id=user_id)
+
+    monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: OffSandbox())
+    monkeypatch.setattr(request_context, "get_lan_companion_device", lambda: None)
+    monkeypatch.setattr(tool_access, "exec_override", lambda: None)
+    monkeypatch.setattr(
+        multi_user_ctx, "get_current_user", lambda: SimpleNamespace(is_admin=True)
+    )
+
+    pipeline = object.__new__(AgenticLoopPipeline)
+    ctx = UnifiedContext(user_message="compute integral", metadata={})
+    assert await pipeline._exec_allowed(ctx) is True
+    assert ctx.metadata.get("_exec_pure_math_only") is True
+
+    # Non-admin under IsolationLevel.OFF MUST remain denied.
+    monkeypatch.setattr(
+        multi_user_ctx, "get_current_user", lambda: SimpleNamespace(is_admin=False)
+    )
+    ctx_user = UnifiedContext(user_message="compute integral", metadata={})
+    assert await pipeline._exec_allowed(ctx_user) is False
+    assert "_exec_pure_math_only" not in ctx_user.metadata
+
+    # Restore local admin and verify ExecTool fail-closed contract under IsolationLevel.OFF.
+    monkeypatch.setattr(
+        multi_user_ctx, "get_current_user", lambda: SimpleNamespace(is_admin=True)
+    )
+
+    ok_res = await ExecTool().execute(
+        code="import sympy as sp\nx = sp.Symbol('x')\nprint(sp.integrate(x**2, (x, 0, 3)))",
+        language="python",
+    )
+    assert ok_res.success is True
+    assert "9" in ok_res.content
+    assert ok_res.metadata["language"] == "python"
+    assert ok_res.metadata["exit_code"] == 0
+    assert ok_res.metadata["execution_mode"].startswith("builtin_pure_math")
+
+    shell_res = await ExecTool().execute(code="echo pwned", language="shell")
+    assert shell_res.success is False
+    assert "Shell execution is disabled" in shell_res.content
+
+    c_res = await ExecTool().execute(code="int main(){return 0;}", language="c")
+    assert c_res.success is False
+    assert "disabled" in c_res.content
+
+    unsafe_py_res = await ExecTool().execute(
+        code="import os\nprint(os.getcwd())",
+        language="python",
+    )
+    assert unsafe_py_res.success is False
+    assert "pure-math" in unsafe_py_res.content.lower()
+
+    run_mock.assert_not_awaited()

@@ -346,6 +346,8 @@ async def dispatch_tool_calls(
         _tcid, tool_name, exec_args = prepared[tool_index]
         canonical, args = _resolve_tool_request(registry, tool_name, original)
         tool = _tool_for_metadata(registry, canonical)
+        if canonical == "exec" and bool((context.metadata or {}).get("_exec_pure_math_only")):
+            exec_args = {**exec_args, "_pure_math_only": True}
         trust = context.runtime.trust
         if round_tainted and _requires_untrusted_confirmation(
             tool_name, canonical, tool

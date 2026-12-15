@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { CheckCircle2, Sigma } from "lucide-react";
+import { CheckCircle2, HelpCircle, Sigma, XCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { translateMathExprForPython } from "@/lib/math-lab-eval";
 import { MathTextareaBar } from "@/components/common/math/MathTextareaAssist";
@@ -46,6 +46,32 @@ function stepVerdict(result: StepsResult) {
     return "error";
   }
   return "unverified";
+}
+
+function formatEquationReason(
+  reason: string,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string {
+  switch (reason.trim()) {
+    case "exact_symbolic":
+      return t("lab.sympy.reason.exact_symbolic");
+    case "symbolic_equivalent":
+      return t("lab.sympy.reason.symbolic_equivalent");
+    case "numeric_equivalence":
+      return t("lab.sympy.reason.numeric_equivalence");
+    case "numeric_match":
+      return t("lab.sympy.reason.numeric_match");
+    case "symbolic_mismatch":
+      return t("lab.sympy.reason.symbolic_mismatch");
+    case "constant_offset":
+      return t("lab.sympy.reason.constant_offset");
+    case "parse_error":
+      return t("lab.sympy.reason.parse_error");
+    case "invalid_expression":
+      return t("lab.sympy.reason.invalid_expression");
+    default:
+      return reason;
+  }
 }
 
 export interface OfflineSympyVerifierCardProps {
@@ -254,8 +280,14 @@ export function OfflineSympyVerifierCard({
             )}
           </div>
           {eqResult?.reason && (
-            <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-              <InlineMathText text={eqResult.reason} inlineDisplayMath />
+            <p
+              data-testid="lab-sympy-eq-reason"
+              className="text-xs leading-relaxed text-[var(--muted-foreground)]"
+            >
+              <InlineMathText
+                text={formatEquationReason(eqResult.reason, t)}
+                inlineDisplayMath
+              />
             </p>
           )}
         </div>
@@ -279,20 +311,66 @@ export function OfflineSympyVerifierCard({
               palettePlacement="above"
             />
             {stepPreviewLines.length > 0 && (
-              <ol className="space-y-1 rounded-xl border border-border/80 bg-secondary/45 px-3 py-2 text-xs text-[var(--foreground)]">
-                {stepPreviewLines.map((line, i) => (
-                  <li
-                    key={i}
-                    className="flex items-baseline gap-2"
-                    data-step-status={verdict === "unverified" ? "unverified" : stepsResult?.steps?.[i]?.status}
-                    aria-current={verdict === "error" && stepsResult?.earliest_error_step === i + 1 ? "step" : undefined}
-                  >
-                    <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--muted-foreground)]">
-                      {`${i + 1}.`}
-                    </span>
-                    <InlineMathText text={line} inlineDisplayMath />
-                  </li>
-                ))}
+              <ol className="space-y-1 rounded-xl border border-border/80 bg-secondary/45 px-2.5 py-2 text-xs text-[var(--foreground)]">
+                {stepPreviewLines.map((line, i) => {
+                  const rowStatus =
+                    verdict === "unverified"
+                      ? "unverified"
+                      : stepsResult?.steps?.[i]?.status;
+                  const isEarliestError =
+                    verdict === "error" && stepsResult?.earliest_error_step === i + 1;
+                  const isErrorRow = isEarliestError || rowStatus === "error";
+                  return (
+                    <li
+                      key={i}
+                      className={`flex items-center gap-2 rounded-md px-1.5 py-0.5 ${
+                        isErrorRow
+                          ? "bg-destructive/10 text-destructive"
+                          : ""
+                      }`}
+                      data-step-status={rowStatus}
+                      aria-current={isEarliestError ? "step" : undefined}
+                    >
+                      <span
+                        className={`shrink-0 font-mono text-xs tabular-nums ${
+                          isErrorRow
+                            ? "font-semibold text-destructive"
+                            : "text-[var(--muted-foreground)]"
+                        }`}
+                      >
+                        {`${i + 1}.`}
+                      </span>
+                      {stepsResult && rowStatus === "valid" && (
+                        <CheckCircle2
+                          size={13}
+                          aria-hidden="true"
+                          data-testid={`lab-step-status-icon-${i + 1}`}
+                          data-status-icon="valid"
+                          className="shrink-0 text-[var(--success)]"
+                        />
+                      )}
+                      {stepsResult && rowStatus === "error" && (
+                        <XCircle
+                          size={13}
+                          aria-hidden="true"
+                          data-testid={`lab-step-status-icon-${i + 1}`}
+                          data-status-icon="error"
+                          className="shrink-0 text-destructive"
+                        />
+                      )}
+                      {stepsResult && rowStatus === "unverified" && (
+                        <HelpCircle
+                          size={13}
+                          aria-hidden="true"
+                          data-testid={`lab-step-status-icon-${i + 1}`}
+                          data-status-icon="unverified"
+                          className="shrink-0 text-[var(--muted-foreground)]"
+                        />
+                      )}
+                      <InlineMathText text={line} inlineDisplayMath />
+                    </li>
+                  );
+                })}
               </ol>
             )}
           </div>
@@ -325,14 +403,37 @@ export function OfflineSympyVerifierCard({
             <div
               role="status"
               data-verification-tier={stepsResult.verification_tier}
-              className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-2.5 text-xs"
+              data-verdict={verdict ?? "unverified"}
+              className={`rounded-lg border p-2.5 text-xs ${
+                verdict === "error"
+                  ? "border-destructive/35 bg-destructive/10"
+                  : verdict === "valid"
+                    ? "border-success/35 bg-success-surface"
+                    : "border-[var(--border)] bg-[var(--secondary)]"
+              }`}
             >
-              <p className="font-semibold text-[var(--foreground)]">
-                {verdict === "valid"
-                  ? t("lab.sympy.stepsAllValid")
-                  : verdict === "error"
-                    ? t("lab.sympy.stepsErrorAt", { step: stepsResult.earliest_error_step })
-                    : t("lab.sympy.verdictInconclusive")}
+              <p
+                className={`inline-flex items-center gap-1.5 font-semibold ${
+                  verdict === "error"
+                    ? "text-destructive"
+                    : verdict === "valid"
+                      ? "text-success-foreground"
+                      : "text-[var(--foreground)]"
+                }`}
+              >
+                {verdict === "valid" && (
+                  <CheckCircle2 size={14} aria-hidden="true" className="shrink-0" />
+                )}
+                {verdict === "error" && (
+                  <XCircle size={14} aria-hidden="true" className="shrink-0" />
+                )}
+                <span>
+                  {verdict === "valid"
+                    ? t("lab.sympy.stepsAllValid")
+                    : verdict === "error"
+                      ? t("lab.sympy.stepsErrorAt", { step: stepsResult.earliest_error_step })
+                      : t("lab.sympy.verdictInconclusive")}
+                </span>
               </p>
               {stepsResult.socratic_followup && (verdict !== "unverified" || stepsResult.earliest_error_step == null) && (
                 <p className="mt-1 leading-relaxed text-[var(--muted-foreground)]">

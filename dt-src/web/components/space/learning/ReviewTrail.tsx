@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock3,
   Copy,
   Loader2,
@@ -26,6 +27,7 @@ import type {
 
 import { formatRelative } from "./format";
 
+const REVIEW_PLAN_COLLAPSED_KEY = "lucern:mastery-review-plan-collapsed";
 const RETENTION_TARGETS = [0.7, 0.8, 0.85, 0.9, 0.93, 0.95, 0.97, 0.99];
 const INTERVAL_TYPES: ReviewIntervalType[] = [
   "memory",
@@ -234,8 +236,32 @@ export function ReviewTrail({
   onStartReview: (objectiveId: string, name: string) => void;
 }) {
   const { t } = useTranslation();
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem(REVIEW_PLAN_COLLAPSED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [expanded, setExpanded] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      if (next) setEditorOpen(false);
+      try {
+        window.localStorage.setItem(
+          REVIEW_PLAN_COLLAPSED_KEY,
+          next ? "1" : "0",
+        );
+      } catch {
+        // Ignore storage restrictions.
+      }
+      return next;
+    });
+  };
   const [form, setForm] = useState<StrategyForm>(() =>
     formFromStrategy(undefined),
   );
@@ -273,81 +299,125 @@ export function ReviewTrail({
 
   return (
     <section className="dt-panel min-h-0 flex-col lg:max-h-[min(34vh,300px)] lg:shrink-0">
-      <div className="dt-panel-head flex-wrap justify-between gap-3">
+      <div
+        className={`dt-panel-head flex-wrap justify-between gap-3 ${
+          collapsed ? "pb-3" : ""
+        }`}
+      >
         <Tooltip label={t("Scheduled by your forgetting curve")} as="div" side="top">
-          <h2 tabIndex={0} className="text-[13px] font-semibold text-[var(--foreground)]">
-            {t("Review plan")}
-          </h2>
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-controls="review-plan-body"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md py-0.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            <h2 className="text-[13px] font-semibold text-[var(--foreground)]">
+              {t("Review plan")}
+            </h2>
+          </button>
         </Tooltip>
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-          <label className="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
-            <span>{t("Strategy")}</span>
-            <select
-              value={selectedStrategyId}
-              onChange={(event) => {
-                setEditorOpen(false);
-                onStrategyChange(event.target.value);
-              }}
-              disabled={strategyLoading || strategyBusy}
-              className="h-7 max-w-36 rounded-md border border-[var(--border)] bg-[var(--card)] px-1.5 text-[11px] font-medium text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60"
-            >
-              <option value="">{t("Default")}</option>
-              {strategyLoading && <option>{t("Loading…")}</option>}
-              {strategies.map((strategy) => (
-                <option key={strategy.template_id} value={strategy.template_id}>
-                  {displayStrategyName(strategy, t, zh)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Tooltip
-            label={editorOpen ? t("Close strategy editor") : t("Edit strategy")}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                const next = !editorOpen;
-                setEditorOpen(next);
-                if (next) {
-                  setForm(formFromStrategy(selectedStrategy, t));
-                  setFormError(null);
-                }
-              }}
-              disabled={strategyLoading}
-              aria-pressed={editorOpen}
-              aria-label={editorOpen ? t("Close strategy editor") : t("Edit strategy")}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60"
-            >
-              <PencilRuler className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </Tooltip>
-          <label className="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
-            <span>{t("Recall target")}</span>
-            <select
-              value={desiredRetention}
-              onChange={(event) => onRetentionChange(Number(event.target.value))}
-              disabled={retentionBusy}
-              aria-describedby="review-retention-hint"
-              className="h-7 rounded-md bg-[var(--background)] px-1.5 text-[11px] font-medium tabular-nums text-[var(--foreground)] shadow-[0_0_0_1px_rgb(0_0_0/0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60"
-            >
-              {retentionTargets.map((target) => (
-                <option key={target} value={target}>
-                  {Math.round(target * 1000) / 10}%
-                </option>
-              ))}
-            </select>
-          </label>
-          {(retentionBusy || strategyBusy) && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
-              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-              <span className="sr-only">{t("Saving…")}</span>
+          {!collapsed ? (
+            <>
+              <label className="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+                <span>{t("Strategy")}</span>
+                <select
+                  value={selectedStrategyId}
+                  onChange={(event) => {
+                    setEditorOpen(false);
+                    onStrategyChange(event.target.value);
+                  }}
+                  disabled={strategyLoading || strategyBusy}
+                  className="h-7 max-w-36 rounded-md border border-[var(--border)] bg-[var(--card)] pl-2 pr-6 text-[11px] font-medium text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60"
+                >
+                  <option value="">{t("Default")}</option>
+                  {strategyLoading && <option>{t("Loading…")}</option>}
+                  {strategies.map((strategy) => (
+                    <option key={strategy.template_id} value={strategy.template_id}>
+                      {displayStrategyName(strategy, t, zh)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Tooltip
+                label={editorOpen ? t("Close strategy editor") : t("Edit strategy")}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !editorOpen;
+                    setEditorOpen(next);
+                    if (next) {
+                      setForm(formFromStrategy(selectedStrategy, t));
+                      setFormError(null);
+                    }
+                  }}
+                  disabled={strategyLoading}
+                  aria-pressed={editorOpen}
+                  aria-label={editorOpen ? t("Close strategy editor") : t("Edit strategy")}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] text-[var(--muted-foreground)] transition hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60"
+                >
+                  <PencilRuler className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </Tooltip>
+              <label className="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+                <span>{t("Recall target")}</span>
+                <select
+                  value={desiredRetention}
+                  onChange={(event) => onRetentionChange(Number(event.target.value))}
+                  disabled={retentionBusy}
+                  aria-describedby="review-retention-hint"
+                  className="h-7 rounded-md bg-[var(--background)] pl-2 pr-6 text-[11px] font-medium tabular-nums text-[var(--foreground)] shadow-[0_0_0_1px_rgb(0_0_0/0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60"
+                >
+                  {retentionTargets.map((target) => (
+                    <option key={target} value={target}>
+                      {Math.round(target * 1000) / 10}%
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {(retentionBusy || strategyBusy) && (
+                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
+                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  <span className="sr-only">{t("Saving…")}</span>
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="text-xs tabular-nums text-[var(--muted-foreground)]">
+              {selectedStrategy
+                ? displayStrategyName(selectedStrategy, t, zh)
+                : t("Default")}
+              {" · "}
+              {Math.round(desiredRetention * 1000) / 10}%
             </span>
           )}
           <span className="text-[11px] tabular-nums text-[var(--muted-foreground)]">
             {due.length} {t("due")}
           </span>
+          <Tooltip label={collapsed ? t("Expand") : t("Collapse")}>
+            <button
+              type="button"
+              data-testid="review-plan-collapse-btn"
+              onClick={toggleCollapsed}
+              aria-expanded={!collapsed}
+              aria-controls="review-plan-body"
+              aria-label={collapsed ? t("Expand") : t("Collapse")}
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-150 motion-reduce:transition-none ${
+                  collapsed ? "-rotate-90" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          </Tooltip>
         </div>
       </div>
+      {!collapsed && (
+        <div id="review-plan-body" className="flex min-h-0 flex-1 flex-col">
       {!editorOpen && strategies.every((strategy) => strategy.builtin) && (
         <p className="shrink-0 px-4 pt-2 text-[10px] text-[var(--muted-foreground)]">
           {t("No custom strategies yet")}
@@ -550,6 +620,8 @@ export function ReviewTrail({
                 : t("Show all {{count}} reviews", { count: reviews.length })}
             </button>
           )}
+        </div>
+      )}
         </div>
       )}
     </section>

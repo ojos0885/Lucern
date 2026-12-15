@@ -42,6 +42,11 @@ _TERM_SPLIT = re.compile(r"\W+", re.UNICODE)
 # noise and single CJK particles), so they are dropped rather than diluting it.
 _MIN_TERM_LEN = 2
 _CJK = re.compile(r"[㐀-䶿一-鿿豈-﫿぀-ヿ]")
+# PDF extraction often inserts spaces between CJK headings and numbers
+# (e.g. "定义 5.1" / "定理 5.2"), while learners query "定义5.1" / "定理5.2".
+_CJK_ADJ_WS = re.compile(
+    r"(?<=[㐀-䶿一-鿿豈-﫿぀-ヿ])\s+|\s+(?=[㐀-䶿一-鿿豈-﫿぀-ヿ])"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,8 +70,10 @@ class SearchResult:
 
 
 def normalise(text: str) -> str:
-    """Collapse whitespace and soften punctuation for tolerant comparison."""
-    return _WS_RUN.sub(" ", _SOFT_PUNCT.sub("", text or "")).strip().lower()
+    """Collapse whitespace (including CJK-adjacent spacing) and soften punctuation."""
+    softened = _SOFT_PUNCT.sub("", text or "")
+    cjk_joined = _CJK_ADJ_WS.sub("", softened)
+    return _WS_RUN.sub(" ", cjk_joined).strip().lower()
 
 
 def terms_of(query: str) -> tuple[str, ...]:
@@ -214,6 +221,15 @@ def _term_hits(
 
 def _first_term_offset(text: str, needle: str) -> int:
     lowered = text.lower()
+    # Try whitespace-flexible literal match first so queries like "定义5.1"
+    # anchor directly onto "定义 5.1" even if "定义" appeared earlier on the page.
+    compact = _CJK_ADJ_WS.sub("", _WS_RUN.sub(" ", (needle or "").strip())).lower()
+    if compact and _CJK.search(compact):
+        pattern = r"\s*".join(re.escape(ch) for ch in compact if not ch.isspace())
+        if pattern:
+            m = re.search(pattern, lowered)
+            if m:
+                return m.start()
     for term in terms_of(needle):
         found = lowered.find(term)
         if found >= 0:

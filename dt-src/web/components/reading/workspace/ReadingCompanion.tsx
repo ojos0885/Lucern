@@ -966,10 +966,16 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             {showSectionEndCheckpoint && scopePageRange && (
               <div
                 data-testid="reading-section-end-checkpoint"
-                className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/[0.06] px-3 py-2 text-xs"
+                className="mx-3 mb-1.5 flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/[0.06] px-2.5 py-1.5 text-xs"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-foreground">
+                  <p
+                    title={t("closedLoop.readingSectionEndPrompt", {
+                      start: scopePageRange.pageFrom,
+                      end: scopePageRange.pageTo,
+                    })}
+                    className="truncate font-medium text-foreground"
+                  >
                     {t("closedLoop.readingSectionEndPrompt", {
                       start: scopePageRange.pageFrom,
                       end: scopePageRange.pageTo,

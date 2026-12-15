@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Compass, Loader2, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +19,7 @@ export interface CalcWeaknessRadarProps {
   track: "M1" | "M2" | "M3";
   onSelectLevel?: (levelNo: number) => void;
   workspaceId?: string;
+  refreshKey?: number;
 }
 
 const SVG_CENTER_X = 190;
@@ -42,6 +43,7 @@ export function CalcWeaknessRadar({
   track,
   onSelectLevel,
   workspaceId,
+  refreshKey = 0,
 }: CalcWeaknessRadarProps) {
   const { t, i18n } = useTranslation();
   const zh = Boolean(i18n.language?.toLowerCase().startsWith("zh"));
@@ -49,6 +51,7 @@ export function CalcWeaknessRadar({
   const [radar, setRadar] = useState<CalcWeaknessRadarResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadedScopeRef = useRef<string>("");
 
   const [dispatching, setDispatching] = useState(false);
   const [dispatchResult, setDispatchResult] = useState<CalcDispatchResponse | null>(
@@ -58,13 +61,20 @@ export function CalcWeaknessRadar({
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const scopeKey = `${track}::${workspaceId ?? ""}`;
+    const isScopeChange = loadedScopeRef.current !== scopeKey;
+    if (isScopeChange) {
+      setLoading(true);
+      setDispatchResult(null);
+      setDispatchNotice(null);
+    }
     setError(null);
-    setDispatchResult(null);
-    setDispatchNotice(null);
     void fetchCalcWeaknessRadar(track as CalcTrack, workspaceId)
       .then((res) => {
-        if (active) setRadar(res);
+        if (active) {
+          loadedScopeRef.current = scopeKey;
+          setRadar(res);
+        }
       })
       .catch((err) => {
         if (!active) return;
@@ -82,7 +92,7 @@ export function CalcWeaknessRadar({
     return () => {
       active = false;
     };
-  }, [track, workspaceId, t]);
+  }, [track, workspaceId, refreshKey, t]);
 
   const domains = useMemo(() => (radar?.domains ?? []).slice(0, 7), [radar]);
 

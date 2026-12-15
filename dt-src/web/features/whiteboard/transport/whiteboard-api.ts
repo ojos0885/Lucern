@@ -429,6 +429,8 @@ export interface LessonCheatsheetResponse {
   pinned_count?: number;
 }
 
+const AI_WHITEBOARD_TIMEOUT_MS = 120_000;
+
 export function fetchWhiteboardLessonDeck(
   pathId: string,
   kpId: string,
@@ -443,6 +445,7 @@ export function fetchWhiteboardLessonDeck(
     {
       path: { path_id: pathId, kp_id: kpId },
       ...(Object.keys(query).length > 0 ? { query } : {}),
+      ...(options?.aiLive ? { timeoutMs: AI_WHITEBOARD_TIMEOUT_MS } : {}),
       fallbackMessage: "Failed to load whiteboard lesson deck",
       ...(options?.workspaceId !== undefined ? { workspaceId: options.workspaceId } : {}),
     } as never,

@@ -488,3 +488,23 @@ def test_api_endpoints_and_director_dispatch(isolated_home: Path, monkeypatch: p
     assert disp.injected_count == 3
     assert disp.director_session_id.startswith("dir_")
     assert "/learning/mastery/path_calc_test/sessions" in disp.launch_href
+
+
+def test_d1_rationalize_and_squeeze_preserve_specific_misconception_codes(
+    tmp_path: Path,
+) -> None:
+    """P1-1: D1-001 (LimRationalizeGenerator) and squeeze limits must not be
+    misdiagnosed with check_limit_exact's generic one-sided e^{1/x} code."""
+    store = CalcDrillStore(db_path=tmp_path / "d1_miscon.sqlite3")
+    r_rat = grade_attempt(level_no=1, seed=1, answer="0", track="M1", store=store)
+    assert r_rat["passed"] is False
+    assert r_rat["misconception_code"] == "uc_limit_arith_exist_req"
+    assert r_rat["misconception_code"] != "uc_one_sided_lim_sign"
+    assert "e^{1/x}" not in r_rat["feedback_zh"]
+
+    # Level 49 is LimSqueezeGenerator (uses check_limit_exact with uc_squeeze_mono_bound_miss)
+    prob_sq = generate_problem(49, 1)
+    assert prob_sq.generator_id == "lim_squeeze"
+    r_sq = grade_attempt(level_no=49, seed=1, answer="99999", track="M1", store=store)
+    assert r_sq["passed"] is False
+    assert r_sq["misconception_code"] == "uc_squeeze_mono_bound_miss"

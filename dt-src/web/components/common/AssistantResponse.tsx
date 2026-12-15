@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, memo, useMemo } from "react";
+import { Fragment, memo, useCallback, useMemo } from "react";
 
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 import ModelThinkingCard from "@/components/common/ModelThinkingCard";
@@ -81,47 +81,56 @@ function AssistantResponseImpl({
     [events, readingMaterialId, readingMaterialRevision, openMaterialMatches, material?.title],
   );
   const evidenceLinks = useMemo(() => videoEvidenceLinks(events, readingMaterialId), [events, readingMaterialId]);
-  const citedContent = useMemo(() => {
-    if (evidenceLinks.size) return linkifyMediaTimestamps(visibleText, seconds => evidenceLinks.get(seconds) ?? null);
-    if (
-      material?.unit === "segment" &&
-      openMaterialMatches
-    ) {
-      return linkifyMediaTimestamps(visibleText, seconds => {
-        const refs = material.unit_refs ?? [];
-        const exact = refs.find(item => Math.floor(Number(item.source_href?.replace(/^#t=/, ""))) === seconds);
-        const ref =
-          exact ??
-          refs.find(item => {
-            const ts = Math.floor(Number(item.source_href?.replace(/^#t=/, "")));
-            return Number.isFinite(ts) && Math.abs(ts - seconds) <= 2;
-          });
-        return ref && verifiedLocators.has(ref.locator) ? "#dt-media-time-" + seconds : null;
-      });
-    }
-    if (readingMaterialId && openMaterialMatches && material && material.unit_count > 0) {
-      return linkifyLocatorCitations(visibleText, {
-        materialId: readingMaterialId,
-        materialRevision: readingMaterialRevision,
-        maxLocator: material.unit_count,
-      });
-    }
-    return readingMaterialId && verifiedLocators.size > 0
-      ? linkifyLocatorCitations(visibleText, {
+  const linkifyText = useCallback(
+    (raw: string) => {
+      if (evidenceLinks.size) {
+        return linkifyMediaTimestamps(raw, (seconds) => evidenceLinks.get(seconds) ?? null);
+      }
+      if (material?.unit === "segment" && openMaterialMatches) {
+        return linkifyMediaTimestamps(raw, (seconds) => {
+          const refs = material.unit_refs ?? [];
+          const exact = refs.find(
+            (item) => Math.floor(Number(item.source_href?.replace(/^#t=/, ""))) === seconds,
+          );
+          const ref =
+            exact ??
+            refs.find((item) => {
+              const ts = Math.floor(Number(item.source_href?.replace(/^#t=/, "")));
+              return Number.isFinite(ts) && Math.abs(ts - seconds) <= 2;
+            });
+          return ref && verifiedLocators.has(ref.locator)
+            ? "#dt-media-time-" + seconds
+            : null;
+        });
+      }
+      if (readingMaterialId && openMaterialMatches && material && material.unit_count > 0) {
+        return linkifyLocatorCitations(raw, {
           materialId: readingMaterialId,
           materialRevision: readingMaterialRevision,
-          allowedLocators: verifiedLocators,
-        })
-      : visibleText;
-  }, [
-    visibleText,
-    evidenceLinks,
-    material,
-    openMaterialMatches,
-    readingMaterialId,
-    readingMaterialRevision,
-    verifiedLocators,
-  ]);
+          maxLocator: material.unit_count,
+        });
+      }
+      return readingMaterialId && verifiedLocators.size > 0
+        ? linkifyLocatorCitations(raw, {
+            materialId: readingMaterialId,
+            materialRevision: readingMaterialRevision,
+            allowedLocators: verifiedLocators,
+          })
+        : raw;
+    },
+    [
+      evidenceLinks,
+      material,
+      openMaterialMatches,
+      readingMaterialId,
+      readingMaterialRevision,
+      verifiedLocators,
+    ],
+  );
+  const citedContent = useMemo(
+    () => linkifyText(visibleText),
+    [linkifyText, visibleText],
+  );
   const segments = useMemo(
     () => parseModelThinkingSegments(stripArtifactAnnotations(citedContent)),
     [citedContent],
@@ -171,6 +180,7 @@ function AssistantResponseImpl({
                 <TeachingMicrocard
                   key={`${index}-${cardSeg.key}`}
                   card={cardSeg.card}
+                  linkifyText={linkifyText}
                 />
               );
             }

@@ -133,3 +133,27 @@ def test_untrusted_document_boundary_escapes_closing_tags() -> None:
 
     assert "双层认知契约" in get_two_tier_epistemic_contract("zh")
     assert "Two-Tier Epistemic Contract" in get_two_tier_epistemic_contract("en")
+
+
+def test_reading_search_matches_cjk_heading_numbers_regardless_of_spacing() -> None:
+    """P1-5: PDF text like '定义 5.1' / '定理 5.2' must match unspaced queries '定义5.1' / '定理5.2'."""
+    from deeptutor.reading.search import normalise, search_units
+
+    assert normalise("定义 5.1") == normalise("定义5.1")
+    assert normalise("定理 5.2") == normalise("定理5.2")
+    # English word boundaries remain intact.
+    assert normalise("theorem 5.2") == "theorem 52"
+
+    units = [
+        (60, "前面先给出一些引理的定义和记号。"),
+        (61, "本节给出 定义 5.1（实对称矩阵正交相似）以及 定理 5.2（谱定理）。"),
+    ]
+    res_def = search_units(units, "定义5.1")
+    assert res_def.mode == "normalised"
+    assert [h.locator for h in res_def.hits] == [61]
+    assert "定义 5.1" in res_def.hits[0].snippet
+
+    res_thm = search_units(units, "定理5.2")
+    assert res_thm.mode == "normalised"
+    assert [h.locator for h in res_thm.hits] == [61]
+    assert "定理 5.2" in res_thm.hits[0].snippet

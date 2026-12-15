@@ -6268,7 +6268,7 @@ async def compile_ai_whiteboard_deck(
     topic_id: str = "",
     subject_id: str = "",
     language: str = "zh",
-    timeout_sec: float = 65.0,
+    timeout_sec: float = 95.0,
 ) -> WhiteboardLessonDeck:
     """Upgrade a WhiteboardLessonDeck with a live LLM-authored 4-frame deep lecture.
 

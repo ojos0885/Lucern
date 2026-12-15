@@ -1450,6 +1450,16 @@ class AgenticLoopPipeline:
                 return True
             if level is IsolationLevel.APPLICATION:
                 return bool(get_current_user().is_admin)
+            # IsolationLevel.OFF (e.g. default Windows desktop without Docker/bwrap):
+            # expose `exec` strictly in read-only pure-math mode so SymPy/math
+            # verification works out-of-the-box while shell, C/C++, and host I/O
+            # remain fail-closed in ExecTool and tool_dispatch.
+            if level is IsolationLevel.OFF:
+                if not bool(get_current_user().is_admin):
+                    return False
+                if isinstance(context.metadata, dict):
+                    context.metadata["_exec_pure_math_only"] = True
+                return True
             return False
         except Exception:
             logger.warning("exec policy gate failed; disabling exec", exc_info=True)
@@ -1869,6 +1879,23 @@ class AgenticLoopPipeline:
                 required = parameters.get("required")
                 if isinstance(required, list):
                     parameters["required"] = [n for n in required if n != "image_base64"]
+            if (
+                function.get("name") == "exec"
+                and bool((context.metadata or {}).get("_exec_pure_math_only"))
+                and isinstance(properties, dict)
+            ):
+                function["description"] = (
+                    "Run read-only pure-math Python verification (sympy, math, fractions, "
+                    "decimal, cmath, statistics, itertools) inside the built-in zero-secret "
+                    "pure-math sandbox to verify integrals, derivatives, limits, equations, "
+                    "and numerical calculations. Put Python source in `code`; shell, C/C++, "
+                    "file I/O, and network access are disabled."
+                )
+                if isinstance(properties.get("language"), dict):
+                    properties["language"]["enum"] = ["python"]
+                    properties["language"]["description"] = (
+                        "Execution language (read-only pure-math Python only in this session)."
+                    )
             parameters["additionalProperties"] = False
         return schemas
 

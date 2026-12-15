@@ -64,8 +64,13 @@ _LLAMA_CLOSE_TAG_RE = re.compile(r"</function\s*>", re.IGNORECASE)
 # unfinished angle tags and delimiter runs, plus the current action payload.
 _PAIRS = {"“": "”", "‘": "’", "「": "」", "『": "』", '"': '"', "'": "'"}
 _TOKENS = re.compile(r"""<[^<>\n]{0,512}>?|`+|~+|[^\n<`~>“”‘’「」『』"']+|.""", re.S)
-_PREFIX = r"(?:[｜|]+DSML[｜|]+)?"
-_WRAPPER = re.compile(rf"<(/?){_PREFIX}tool_calls\s*>", re.I)
+_DSML_PREFIX = r"[｜|]+\s*DSML\s*[｜|]+\s*"
+_PREFIX = rf"(?:{_DSML_PREFIX})?"
+_DSML_TAG_PREFIX_RE = re.compile(rf"<{_DSML_PREFIX}", re.I)
+_WRAPPER = re.compile(
+    rf"<(/?)(?:{_DSML_PREFIX}(?:(?:tool|function)_)?calls|tool_calls)\s*>",
+    re.I,
+)
 _INVOKE = re.compile(rf'<{_PREFIX}invoke\s+name\s*=\s*"([^"]+)"[^>]*>', re.I)
 _INVOKE_END = re.compile(rf"</{_PREFIX}invoke\s*>", re.I)
 _PARAM_OPEN = re.compile(rf"<{_PREFIX}parameter\b[^>]*>", re.I)
@@ -214,9 +219,18 @@ class DSMLStreamFilter:
             return ""
         # A complete action may follow narration or a previous action. A
         # space inside a prose example alone is not a protocol boundary.
-        after_sentence = self._space and self._previous in ".!?。！？"
-        envelope = wrapper and self._space and self._previous not in "\"'“‘「『:"
-        if self._line_start or self._adjacent or after_sentence or envelope:
+        # CJK terminal punctuation (。！？) never inserts a space before the
+        # following token, and explicit DSML-bar tags (<｜DSML｜...>) are
+        # unambiguous protocol boundaries outside protected quote/code regions.
+        has_dsml_bar = bool(_DSML_TAG_PREFIX_RE.match(token))
+        after_sentence = (
+            (self._space and self._previous in ".!?。！？")
+            or self._previous in "。！？"
+        )
+        not_after_quote_or_tag = self._previous not in "\"'“‘「『:：>"
+        envelope = wrapper and (self._space or has_dsml_bar) and not_after_quote_or_tag
+        dsml_boundary = has_dsml_bar and not_after_quote_or_tag
+        if self._line_start or self._adjacent or after_sentence or envelope or dsml_boundary:
             if wrapper and not wrapper[1]:
                 self._wrapper = token
                 self._wrapped_call = False

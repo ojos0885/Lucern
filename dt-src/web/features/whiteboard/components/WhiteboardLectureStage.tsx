@@ -722,7 +722,7 @@ function WhiteboardLesson({
         t("whiteboard.upgradeAiSuccess", {
           defaultValue: "已生成 AI 深度精讲板书",
         }),
-        { tone: "success" },
+        { tone: "success", placement: "top-center" },
       );
     } catch {
       if (!current()) return;
@@ -730,7 +730,7 @@ function WhiteboardLesson({
         t("whiteboard.upgradeAiFallback", {
           defaultValue: "暂未检测到可用 AI 模型，已为你保留离线精讲板书。",
         }),
-        { tone: "info" },
+        { tone: "info", placement: "top-center" },
       );
     } finally {
       if (current()) setUpgradingAi(false);
