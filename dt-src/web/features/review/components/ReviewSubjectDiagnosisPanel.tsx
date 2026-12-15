@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { scopedUrl } from "@/lib/workspace-scope";
+import { formatReadableKcLabel } from "@/lib/kc-labels";
 import { stripMathDelimitersToPlainText } from "@/lib/math-plain-text";
 import { findStemAtlasSubject } from "@/features/pedagogy/data/stem-atlas-catalog";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
@@ -542,7 +543,10 @@ export function ReviewSubjectDiagnosisPanel({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[14px] font-semibold text-[var(--foreground)]">
-                    {subj.name}
+                    {formatReadableKcLabel(
+                      subj.name && subj.name !== subj.subject_id ? subj.name : subj.subject_id,
+                      t,
+                    )}
                   </span>
                   <span className="text-[12.5px] font-medium tabular-nums text-[var(--primary)]">
                     {pctLabel(subj.avg_mastery_pct)}
@@ -565,7 +569,10 @@ export function ReviewSubjectDiagnosisPanel({
                 className="flex items-center justify-between gap-2 rounded-[var(--dt-radius-lg)] border border-border/70 bg-[var(--card)] p-3.5 text-[13px]"
               >
                 <span className="font-medium text-[var(--foreground)]">
-                  {subj.name}
+                  {formatReadableKcLabel(
+                    subj.name && subj.name !== subj.subject_id ? subj.name : subj.subject_id,
+                    t,
+                  )}
                 </span>
                 {onLaunchPlacement && (
                   <button

@@ -15,6 +15,7 @@ import asyncio
 from collections import deque
 import importlib.util
 from pathlib import Path
+import re
 import threading
 import time
 from typing import Any
@@ -106,7 +107,7 @@ def _enforce_rate_limit(user_key: str) -> None:
 
 
 def _check_expr_complexity(raw_expr: str, label: str = "expression") -> str:
-    clean = str(raw_expr or "").strip()
+    clean = re.sub(r"\\(?:text)?backslash\s*([A-Za-z]+)", r"\\\1", str(raw_expr or "")).strip()
     if not clean:
         raise LabVerificationError(f"{label} must not be empty.", status_code=400)
     if len(clean) > MAX_EXPR_CHARS:

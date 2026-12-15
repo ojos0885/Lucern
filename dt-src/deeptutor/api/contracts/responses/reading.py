@@ -982,7 +982,7 @@ class DrillOptInMemoryEndpointResponse(ResponsePayload):
     committed_count: int
     entry_ids: list[int]
     immediate_practice_ready: bool = False
-    same_day_variant: dict[str, Any] | None = None
+    same_day_variant: dict[str, JsonValue] | None = None
 
 
 class OcrCapabilitiesResponse(ResponsePayload):

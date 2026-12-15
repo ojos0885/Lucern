@@ -225,12 +225,13 @@ function plausibleMathBody(body: string, tight: boolean): boolean {
   }
 
   // An explicit, tightly delimited compact expression can juxtapose variables
-  // (`uvw`, `abc+def`); it need not contain a named function or LaTeX command.
+  // (`uvw`, `abc+def`) or indexed array/DP notation (`dp[n,cap]`, `val[i-1]`, `mem[i][c]`);
+  // it need not contain a named function or LaTeX command.
   // Whitespace still sends prose and gaps between prices through the word guard.
   if (
     tight &&
     /[A-Za-z]/.test(value) &&
-    /^[A-Za-z0-9()+*/=<>.,|'-]+$/.test(value)
+    /^[A-Za-z0-9()+*/=<>.,|'\[\]-]+$/.test(value)
   ) {
     return true;
   }

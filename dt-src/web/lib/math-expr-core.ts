@@ -89,7 +89,7 @@ export function compileScalarMathExprFast(rawExpr: string | number): [CompiledMa
         if (toks[p] !== ")") do { if (args.length) g(); args.push(pE(1)); } while (toks[p] === ",");
         if (g() !== ")" || args.length < sp[0] || args.length > sp[1]) fail();
         dp--; l = (e) => sp[2](args.map((f) => f(e)));
-      } else if (has(CONSTS, t)) { const c = CONSTS[t]; l = () => c; }
+      } else if (has(CONSTS, t)) { const c = CONSTS[t]; l = (e) => (e && has(e, t) ? finiteOrNaN(e[t]) : c); }
       else { fvs.add(t); l = (e) => (e && has(e, t) ? e[t] : NaN); }
     } else return fail();
     let pr: number;
@@ -176,7 +176,7 @@ export function compileScalarMathExprDetailed(rawExpr: string | number): Compile
         if (id === "log" && args.length === 1) usesAmbiguousLog = true;
         const call = sp[2]; return args.length === 1 ? ((a0) => (e) => call([a0(e)]))(args[0]) : (e) => call(args.map((fn) => fn(e)));
       }
-      if (Object.hasOwn(CONSTS, id)) { const c = CONSTS[id]; return () => c; }
+      if (Object.hasOwn(CONSTS, id)) { const c = CONSTS[id]; return (e) => (e && Object.hasOwn(e, id) ? finiteOrNaN(e[id]) : c); }
       freeVars.add(id); return (e) => (!e || !Object.hasOwn(e, id) ? NaN : finiteOrNaN(e[id]));
     }
     return makeErr("unexpected_token", t.col, t.len);

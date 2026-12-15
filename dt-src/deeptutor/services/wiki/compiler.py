@@ -353,6 +353,23 @@ def _subject_catalog_meta() -> list[dict[str, Any]]:
     return out
 
 
+_DEGENERATE_TOC_WORDS = frozenset({
+    "and", "or", "of", "the", "a", "an", "in", "on", "to", "for", "with", "by", "at", "from", "is", "are", "be",
+})
+
+
+def _clean_outline_section_title(raw_title: str, idx: int, loc_from: int) -> str:
+    cleaned = " ".join(str(raw_title or "").split()).strip()
+    if not cleaned:
+        return f"Section {idx} (p.{loc_from})"
+    # Pure-math PDF bookmarks (e.g. "$\mathbb{F}^n$ and $\mathbb{C}^n$") can lose formulas
+    # during PDF text extraction and degrade into a lone connector like "and" or punctuation.
+    alnum = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "", cleaned)
+    if not alnum or cleaned.lower() in _DEGENERATE_TOC_WORDS:
+        return f"Section {idx} (p.{loc_from})"
+    return cleaned
+
+
 def _book_sections_for_material(
     rstore: Any,
     material_id: str,
@@ -367,9 +384,11 @@ def _book_sections_for_material(
     sections: list[dict[str, Any]] = []
     if outline:
         for idx, entry in enumerate(outline, start=1):
-            sec_title = str(getattr(entry, "title", "") or f"Section {idx}").strip()
-            sec_level = max(1, int(getattr(entry, "level", 1) or 1))
             loc_from = max(1, int(getattr(entry, "locator", 1) or 1))
+            sec_title = _clean_outline_section_title(
+                str(getattr(entry, "title", "") or ""), idx, loc_from
+            )
+            sec_level = max(1, int(getattr(entry, "level", 1) or 1))
             next_loc = (
                 max(loc_from, int(getattr(outline[idx], "locator", loc_from) or loc_from) - 1)
                 if idx < len(outline)
@@ -693,6 +712,47 @@ def _collect_subject_kc_layer1_facts(
     }
 
 
+_EPISTEMIC_TIER_ZH: dict[str, str] = {
+    "unseen": "尚未练习",
+    "learning": "学习中",
+    "provisional_mastered": "初步掌握（待闭卷复测）",
+    "mastered_fresh": "已掌握",
+    "mastered_decaying": "已掌握（临近遗忘）",
+    "misconception_active": "存在易错盲区",
+    "self_claimed": "自评已懂（待核验）",
+}
+
+_LIMIT_CONTEXT_TOKENS = ("洛必达", "极限", "未定式", "不定式", "无穷小", "泰勒", "中值", "连续")
+
+
+def _format_kc_wikilink(target_kc_id: str) -> str:
+    clean_id = str(target_kc_id or "").strip()
+    if not clean_id:
+        return ""
+    label = str(_kc_display_info(clean_id).get("title") or "").strip()
+    if label and label != clean_id:
+        safe_label = label.replace("|", "｜").replace("[", "（").replace("]", "）")
+        return f"[[{clean_id}|{safe_label}]]"
+    return f"[[{clean_id}]]"
+
+
+def _filter_relevant_kaoyan_traps(
+    kc_title: str, traps: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    title_str = str(kc_title or "")
+    is_limit_kc = any(tok in title_str for tok in _LIMIT_CONTEXT_TOKENS)
+    filtered: list[dict[str, Any]] = []
+    for tr in traps:
+        tip_zh = str(tr.get("trap_takeaway_zh") or tr.get("title_zh") or "").strip()
+        if not tip_zh:
+            continue
+        # Guard against mis-tagged L'Hopital traps leaked onto non-limit KCs (e.g. 函数四性 / 平面束 / 累次积分限).
+        if "洛必达" in tip_zh and not is_limit_kc:
+            continue
+        filtered.append(tr)
+    return filtered
+
+
 def _render_subject_kc_body(
     *,
     workspace_id: str,
@@ -772,7 +832,9 @@ def _render_subject_kc_body(
             lines.append(f"- `[{dim_label}{cbm_note}]` {q_preview}{extra}")
     else:
         lines.append("- 当前暂无已记录的真踩坑错题。")
-    traps = kaoyan.get("traps") or []
+    traps = _filter_relevant_kaoyan_traps(
+        str(kc_info.get("title") or ""), list(kaoyan.get("traps") or [])
+    )
     if traps:
         lines.append("")
         lines.append("> [!tip] 离线考研高频陷阱对照（只读）")
@@ -802,14 +864,16 @@ def _render_subject_kc_body(
     # Block 4: 诚实掌握态（只读）& 知识双链
     lines.append("## ④ 诚实掌握态（只读）& 知识双链")
     ret_pct = round(float(honest["retrievability"]) * 100)
+    raw_tier = str(honest.get("epistemic_tier") or "unseen").strip()
+    tier_label = _EPISTEMIC_TIER_ZH.get(raw_tier, raw_tier)
     lines.append(
-        f"- 当前掌握态：`{honest['epistemic_tier']}` · 记忆保持率 `R = {ret_pct}%` · "
+        f"- 当前掌握态：**{tier_label}** · 记忆保持率 `R = {ret_pct}%` · "
         f"核验次数 `{honest['verified_attempts']}`"
         "（*仅由独立练习与闭卷复测更新，浏览/编辑维基不改变账本*）"
     )
     prereqs = kc_info.get("prerequisites") or []
     if prereqs:
-        links_md = " · ".join(f"[[{pid}]]" for pid in prereqs[:6])
+        links_md = " · ".join(_format_kc_wikilink(pid) for pid in prereqs[:6] if pid)
         lines.append(f"- 先修前置：{links_md}")
     if bridges:
         bridge_parts: list[str] = []
@@ -818,9 +882,9 @@ def _render_subject_kc_body(
             local_kc = str(br.get("local_sub_kc_id") or "")
             targets = [str(t) for t in (br.get("target_sub_kc_ids") or ()) if t]
             peer = (
-                ", ".join(f"[[{t}]]" for t in targets[:2])
+                ", ".join(_format_kc_wikilink(t) for t in targets[:2])
                 if local_kc == kc_id
-                else f"[[{local_kc}]]"
+                else _format_kc_wikilink(local_kc)
             )
             bridge_parts.append(f"{peer}（{hook}）" if hook else peer)
         lines.append(f"- 跨科升维桥：{' · '.join(bridge_parts)}")

@@ -1061,12 +1061,22 @@ def _split_non_brace_page(
 
 
 def _compact_capsule_title(raw_title: str, *, deck_title: str = "", max_cjk: float = 13.5) -> str:
-    """Strip redundant book-title prefix and clamp visual width so capsule stays 1-line (<=22px)."""
+    """Strip redundant book-title prefix and clamp visual width cleanly without mid-phrase cuts."""
     t = str(raw_title or "").strip()
     if " · " in t:
         prefix, rest = t.split(" · ", 1)
         if rest.strip() and (not deck_title or prefix.strip() in deck_title or len(prefix) >= 6):
             t = rest.strip()
+    total_w = sum(1.0 if _CJK_RE.match(ch) else 0.55 for ch in t)
+    if total_w <= max_cjk:
+        return t[:48]
+    # Prefer cutting cleanly at a clause delimiter if the leading clause is substantial
+    for sep in ("：", ":", "——", "—", "·", "、", "与", "和", "及"):
+        if sep in t:
+            head = t.split(sep, 1)[0].strip()
+            head_w = sum(1.0 if _CJK_RE.match(ch) else 0.55 for ch in head)
+            if 4.0 <= head_w <= max_cjk:
+                return head[:48]
     out: list[str] = []
     acc = 0.0
     for ch in t:
@@ -1075,7 +1085,10 @@ def _compact_capsule_title(raw_title: str, *, deck_title: str = "", max_cjk: flo
             break
         out.append(ch)
         acc += w
-    return ("".join(out).strip() or t[:12])[:48]
+    clipped = "".join(out).strip().rstrip("的与和及中之一、·：:,- ")
+    if clipped and len(clipped) < len(t):
+        return f"{clipped}…"[:48]
+    return (clipped or t[:12])[:48]
 
 
 def _make_jump_node_id(target_page_id: str) -> str:
@@ -1226,10 +1239,10 @@ def synthesize_overview_page(
             grp_id = f"ks_ov_grp_{g_idx + 1}"[:64]
             grp_title = f"第{g_idx + 1}篇"
             first_sp_title = _compact_capsule_title(
-                str(grp_pages[0].get("title") or ""), deck_title=title, max_cjk=9.0
+                str(grp_pages[0].get("title") or ""), deck_title=title, max_cjk=16.0
             )
             if first_sp_title:
-                grp_title = f"篇{g_idx + 1}·{first_sp_title}"[:24]
+                grp_title = f"篇{g_idx + 1}·{first_sp_title}"[:32]
 
             grp_node: dict[str, Any] = {
                 "id": grp_id,

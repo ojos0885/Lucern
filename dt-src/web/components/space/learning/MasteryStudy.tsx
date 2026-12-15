@@ -2394,6 +2394,8 @@ export function MasteryStudy({
             activePointId={activeKcId}
             justMasteredId={celebration?.pointId ?? null}
             prunedKcIds={pacingPlan?.kaoyan_pruned_kc_ids}
+            masteredOverride={completed}
+            totalOverride={total}
             collapsed={!effectiveOutlineOpen}
             onToggleCollapsed={handleToggleOutline}
             onTopicRefresh={refreshTopic}

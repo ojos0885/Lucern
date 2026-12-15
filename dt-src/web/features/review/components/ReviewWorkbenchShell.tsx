@@ -20,6 +20,7 @@ import {
   SUBJECT_FOCUS_ALL,
 } from "@/hooks/useSubjectFocusScope";
 import { findStemAtlasSubject } from "@/features/pedagogy/data/stem-atlas-catalog";
+import { formatReadableKcLabel } from "@/lib/kc-labels";
 import {
   invalidateDedupedFetch,
   subscribeFocusRevalidate,
@@ -932,7 +933,10 @@ export function ReviewWorkbenchShell() {
       return t("reviewWorkbench.scopeTree.uncategorized");
     }
     if (!overview) {
-      return [reviewScope.subjectId, reviewScope.moduleId].filter(Boolean).join(" · ");
+      return [reviewScope.subjectId, reviewScope.moduleId]
+        .filter(Boolean)
+        .map((tok) => formatReadableKcLabel(tok, t))
+        .join(" · ");
     }
     const allSubjects = [
       ...Object.values(overview.stem_groups ?? {}).flat(),
@@ -940,7 +944,15 @@ export function ReviewWorkbenchShell() {
     ];
     const subj = allSubjects.find((s) => s.subject_id === reviewScope.subjectId);
     const mod = subj?.modules.find((m) => m.module_id === reviewScope.moduleId);
-    return [subj?.name || reviewScope.subjectId, mod?.name || reviewScope.moduleId]
+    const subjLabel =
+      subj?.name && subj.name !== subj.subject_id
+        ? subj.name
+        : formatReadableKcLabel(reviewScope.subjectId, t);
+    const modLabel =
+      mod?.name && mod.name !== mod.module_id
+        ? mod.name
+        : formatReadableKcLabel(reviewScope.moduleId, t);
+    return [subjLabel, modLabel]
       .filter(Boolean)
       .join(" · ");
   }, [overview, reviewScope.moduleId, reviewScope.subjectId, reviewScope.uncategorized, t]);

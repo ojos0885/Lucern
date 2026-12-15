@@ -64,17 +64,17 @@ _LLAMA_CLOSE_TAG_RE = re.compile(r"</function\s*>", re.IGNORECASE)
 # unfinished angle tags and delimiter runs, plus the current action payload.
 _PAIRS = {"“": "”", "‘": "’", "「": "」", "『": "』", '"': '"', "'": "'"}
 _TOKENS = re.compile(r"""<[^<>\n]{0,512}>?|`+|~+|[^\n<`~>“”‘’「」『』"']+|.""", re.S)
-_DSML_PREFIX = r"[｜|]+\s*DSML\s*[｜|]+\s*"
+_DSML_PREFIX = r"\s*[｜|]+\s*DSML\s*[｜|]+\s*"
 _PREFIX = rf"(?:{_DSML_PREFIX})?"
 _DSML_TAG_PREFIX_RE = re.compile(rf"<{_DSML_PREFIX}", re.I)
 _WRAPPER = re.compile(
-    rf"<(/?)(?:{_DSML_PREFIX}(?:(?:tool|function)_)?calls|tool_calls)\s*>",
+    rf"<\s*(/?)(?:{_DSML_PREFIX}(?:(?:tool|function)_)?calls|tool_calls)\s*>",
     re.I,
 )
 _INVOKE = re.compile(rf'<{_PREFIX}invoke\s+name\s*=\s*"([^"]+)"[^>]*>', re.I)
-_INVOKE_END = re.compile(rf"</{_PREFIX}invoke\s*>", re.I)
+_INVOKE_END = re.compile(rf"<\s*/{_PREFIX}invoke\s*>", re.I)
 _PARAM_OPEN = re.compile(rf"<{_PREFIX}parameter\b[^>]*>", re.I)
-_PARAM_END = re.compile(rf"</{_PREFIX}parameter\s*>", re.I)
+_PARAM_END = re.compile(rf"<\s*/{_PREFIX}parameter\s*>", re.I)
 _QUOTE = re.compile(r"<(/?)(?:blockquote|q|pre|code|example)\b[^>]*>", re.I)
 
 

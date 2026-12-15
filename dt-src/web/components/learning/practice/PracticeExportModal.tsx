@@ -160,6 +160,16 @@ export function PracticeExportModal({
 
   if (!open) return null;
 
+  const formatExportError = (err: unknown): string => {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/no matching practice items|HTTP 404/i.test(msg)) {
+      return t("export_empty_rows", {
+        defaultValue: "当前筛选范围内暂无题目可生成重做卷。",
+      });
+    }
+    return msg;
+  };
+
   const triggerDownload = async (format: "apkg" | "markdown" | "csv") => {
     setBusyAction(format);
     setErrorMsg("");
@@ -192,7 +202,7 @@ export function PracticeExportModal({
         }),
       );
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : String(err));
+      setErrorMsg(formatExportError(err));
     } finally {
       setBusyAction(null);
     }
@@ -225,7 +235,7 @@ export function PracticeExportModal({
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setStatusMsg(t("r83.export.blankSelfTestReady", { filename }));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : String(err));
+      setErrorMsg(formatExportError(err));
     } finally {
       setBusyAction(null);
     }
@@ -513,7 +523,10 @@ export function PracticeExportModal({
           {!effectiveIds && (subjectId || moduleId) && (
             <SemanticCallout tone="info" data-testid="export-taxonomy-scope-notice">
               {t("reviewWorkbench.export.scopedFilterNotice", {
-                scope: [subjectId, moduleId].filter(Boolean).join(" · "),
+                scope: [subjectId, moduleId]
+                  .filter(Boolean)
+                  .map((tok) => formatReadableKcLabel(tok, t))
+                  .join(" · "),
               })}
             </SemanticCallout>
           )}

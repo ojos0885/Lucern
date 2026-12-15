@@ -934,14 +934,17 @@ export function Calc300Arena({
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       <div
                         data-testid="calc300-expected-latex"
-                        className="flex flex-wrap items-center gap-1.5 text-[13px] text-[var(--muted-foreground)]"
+                        className="flex flex-wrap items-baseline gap-1.5 text-[13px] text-[var(--muted-foreground)]"
                       >
                         <span className="font-medium text-[var(--foreground)]">
                           {t("calcDrill.standardAnswerLabel", {
                             defaultValue: "Standard answer:",
                           })}
                         </span>
-                        <InlineMathText text={wrapDisplayLatex(gradeResult.expected_latex)} />
+                        <InlineMathText
+                          text={wrapDisplayLatex(gradeResult.expected_latex)}
+                          inlineDisplayMath
+                        />
                       </div>
                       {nextLevelNo !== null ? (
                         <button

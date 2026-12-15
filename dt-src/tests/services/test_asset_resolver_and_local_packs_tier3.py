@@ -168,7 +168,7 @@ def test_local_packs_catalog_tier3_entries_and_voice_schema_validation(
     expected_totals = {
         "audio-briefings-v1": 117575680,
         "audio-briefings-v2": 56944640,
-        "whiteboard-audio-1212": 166789120,
+        "whiteboard-audio-1212": 131932160,
         "lucern-tutor-4b-v2-q4km": 2497280704,
         "lucern-vl-8b-v1-q4km": 6186815008,
     }

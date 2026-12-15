@@ -69,6 +69,12 @@ function formatEquationReason(
       return t("lab.sympy.reason.parse_error");
     case "invalid_expression":
       return t("lab.sympy.reason.invalid_expression");
+    case "inconclusive":
+      return t("lab.sympy.verdictInconclusive");
+    case "equivalent":
+      return t("lab.sympy.verdictEquivalent");
+    case "inequivalent":
+      return t("lab.sympy.verdictInequivalent");
     default:
       return reason;
   }

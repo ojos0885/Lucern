@@ -26,14 +26,41 @@ function formatScientificUnitTex(unit: string): string {
   return `\\text{${unit}}`;
 }
 
+const BARE_SUB_SUP_TOKEN_RE =
+  /(?<![A-Za-z0-9_\\$])([A-Za-z](?:_(?:\{[A-Za-z0-9+\-,λμθαβγ]+\}|[A-Za-z0-9])(?:\^(?:\{[A-Za-z0-9+\-]+\}|[A-Za-z0-9]))?|\^(?:\{[A-Za-z0-9+\-]+\}|[A-Za-z0-9]))(?:\([A-Za-z0-9λμθαβγ,\s+\-]+\))?|\d+\^(?:\{[A-Za-z0-9+\-]+\}|[A-Za-z0-9]))(?![A-Za-z0-9_\\$])/g;
+
+const GREEK_TO_TEX: Record<string, string> = {
+  λ: "\\lambda",
+  μ: "\\mu",
+  θ: "\\theta",
+  α: "\\alpha",
+  β: "\\beta",
+  γ: "\\gamma",
+};
+
+function wrapBareSheetMathTokens(plainSegment: string): string {
+  if (!/[_^]/.test(plainSegment)) return plainSegment;
+  return plainSegment.replace(BARE_SUB_SUP_TOKEN_RE, (tok) => {
+    const tex = tok.replace(/[λμθαβγ]/g, (g) => GREEK_TO_TEX[g] ?? g);
+    return `$${tex}$`;
+  });
+}
+
 function normalizeCrossSubjectInlineMath(raw: string): string {
-  if (!raw.includes("$")) return raw;
-  return raw
-    .replace(SCI_INLINE_UNIT_RE, (_m, num: string, unit: string) => {
-      const sep = unit === "°" ? "" : "\\,";
-      return `$${num}${sep}${formatScientificUnitTex(unit)}$`;
-    })
-    .replace(NUMERIC_VAR_INLINE_RE, (_m, num: string, sym: string) => `$${num}\\,${sym}$`);
+  const withUnits = raw.includes("$")
+    ? raw
+        .replace(SCI_INLINE_UNIT_RE, (_m, num: string, unit: string) => {
+          const sep = unit === "°" ? "" : "\\,";
+          return `$${num}${sep}${formatScientificUnitTex(unit)}$`;
+        })
+        .replace(NUMERIC_VAR_INLINE_RE, (_m, num: string, sym: string) => `$${num}\\,${sym}$`)
+    : raw;
+  if (!/[_^]/.test(withUnits)) return withUnits;
+  // Only wrap bare math tokens outside already-delimited $...$ / $$...$$ spans
+  const parts = withUnits.split(/(\$\$[\s\S]+?\$\$|\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$)/g);
+  return parts
+    .map((part, idx) => (idx % 2 === 1 ? part : wrapBareSheetMathTokens(part)))
+    .join("");
 }
 
 export function stripOuterMathDelimiters(raw: string): string {

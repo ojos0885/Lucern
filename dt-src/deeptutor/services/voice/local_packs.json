@@ -169,8 +169,8 @@
       "asset_domain": "audio_briefings",
       "pack_id": "audio-briefings-v2",
       "display_name": {
-        "zh": "考研与国际课程音频简报包 v2（996 段）",
-        "en": "Kaoyan & International Audio Briefings v2 (996 Clips)"
+        "zh": "考研核心音频简报包 v2（996 段）",
+        "en": "Kaoyan Core Audio Briefings v2 (996 Clips)"
       },
       "engine": "prebaked_opus",
       "license_spdx": "Apache-2.0",
@@ -207,8 +207,8 @@
       "asset_domain": "whiteboard_audio",
       "pack_id": "whiteboard-audio-1212",
       "display_name": {
-        "zh": "全科 + 国际课程白板帧同步语音课堂包（11 分片 5,939 段）",
-        "en": "10-Subject + International Whiteboard Frame-Synced Voice Classroom (11 Shards, 5,939 Clips)"
+        "zh": "10 学科白板帧同步语音课堂包（10 分片 4,836 段）",
+        "en": "10-Subject Whiteboard Frame-Synced Voice Classroom (10 Shards, 4,836 Clips)"
       },
       "engine": "prebaked_opus",
       "license_spdx": "Apache-2.0",
@@ -217,10 +217,10 @@
       "source_repo": "lucern-ai/whiteboard-audio-1212",
       "mirrors": [],
       "archive_format": "tar",
-      "total_bytes": 166789120,
+      "total_bytes": 131932160,
       "min_ram_gb": 4,
       "sample_rate": 24000,
-      "languages": ["zh", "en"],
+      "languages": ["zh"],
       "voices": [],
       "files": [
         {
@@ -242,11 +242,6 @@
           "relative_path": "h_phys.tar",
           "size_bytes": 13527040,
           "sha256": "751cc8461f79ca765fcd4ba1bce688f03fc0e60c8c68b24675528c4e42dffd51"
-        },
-        {
-          "relative_path": "intl_en.tar",
-          "size_bytes": 34856960,
-          "sha256": "7f2eb92531f058861c8786dc192e4ebc0ea76227958167d5c874424178aa66c7"
         },
         {
           "relative_path": "j_chem.tar",
@@ -290,7 +285,6 @@
           "h_chem.tar": "173bSuX0GzoQP7PqdA5_m0WrtYC_av8M2",
           "h_math.tar": "16PddaVvfGORwH02dYkj_OvnMB5zlYn45",
           "h_phys.tar": "1beHLp4qiLkzAvjeP4hePPtcUuWW61rra",
-          "intl_en.tar": "1Gzot-i4iJXKmaHZKfjZgw0IN2uUzmx8V",
           "j_chem.tar": "1P43F_QYMEza24IYXMwxdPUKkzqXmSW4R",
           "j_math.tar": "1IHGzMM6Wlt1T7wkv6O9Wz3M5mDLflS9R",
           "j_phys.tar": "1YLtY3g6yaFzOONKGN_jGo2VsliHMi80E",
@@ -300,12 +294,12 @@
         }
       },
       "summary": {
-        "total_clips": 5939,
+        "total_clips": 4836,
         "cn_clips": 4836,
-        "en_clips": 1103,
+        "en_clips": 0,
         "cn_lessons": 1212,
-        "en_lessons": 279,
-        "shard_count": 11
+        "en_lessons": 0,
+        "shard_count": 10
       }
     },
     {

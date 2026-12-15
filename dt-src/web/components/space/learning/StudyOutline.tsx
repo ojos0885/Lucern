@@ -93,6 +93,8 @@ export function StudyOutline({
   activePointId,
   justMasteredId,
   prunedKcIds,
+  masteredOverride,
+  totalOverride,
   collapsed,
   onToggleCollapsed,
   onTopicRefresh,
@@ -108,13 +110,18 @@ export function StudyOutline({
   justMasteredId?: string | null;
   /** Optional KC IDs outside the active exam track, softly tucked into an expandable section. */
   prunedKcIds?: readonly string[];
+  /** Optional subject-level counts synced with top header bar (avoids 0/207 vs 0/469 mismatch). */
+  masteredOverride?: number;
+  totalOverride?: number;
   collapsed: boolean;
   onToggleCollapsed: () => void;
   onTopicRefresh?: () => void;
   onSelectPoint?: (point: MapKnowledgePoint, module: MapModule) => void;
 }) {
   const { t } = useTranslation();
-  const { mastered, total } = topic.map.counts;
+  const mastered = masteredOverride ?? topic.map.counts.mastered;
+  const total = totalOverride ?? topic.map.counts.total;
+  const autoCollapseLargeOutline = topic.map.counts.total > 40;
   const effectiveCurrentId = activePointId || currentPointId;
   const stemTopic = topic as MasteryTopic & {
     detour_stack?: Array<{
@@ -339,8 +346,16 @@ export function StudyOutline({
               const outOfTrackExpanded =
                 normalizedQuery.length > 0 ||
                 (expandedOutOfTrackModules[module.id] ?? hasCurrentInPruned);
+              const containsActivePoint = module.knowledge_points.some(
+                (kp) => kp.id === effectiveCurrentId,
+              );
+              const defaultCollapsed =
+                autoCollapseLargeOutline &&
+                !containsActivePoint &&
+                !(index === 0 && !effectiveCurrentId);
               const isModuleCollapsed =
-                !normalizedQuery && Boolean(collapsedModules[module.id]);
+                !normalizedQuery &&
+                (collapsedModules[module.id] ?? defaultCollapsed);
               const moduleHasM0Hint =
                 cleanModuleName.includes("地基快补") ||
                 cleanModuleName.includes("前置补齐") ||
@@ -422,7 +437,7 @@ export function StudyOutline({
                       onClick={() =>
                         setCollapsedModules((prev) => ({
                           ...prev,
-                          [module.id]: !prev[module.id],
+                          [module.id]: !isModuleCollapsed,
                         }))
                       }
                       className="flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-[var(--dt-radius-md)] px-1 py-1.5 text-left transition-colors duration-150 motion-reduce:transition-none hover:bg-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"

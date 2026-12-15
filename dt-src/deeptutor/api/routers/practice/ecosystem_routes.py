@@ -1226,7 +1226,13 @@ async def export_blank_self_test_endpoint(payload: BlankSelfTestExportRequest | 
         allowed_material_ids=assigned_reading_material_ids(),
     )
     if not rows:
-        raise HTTPException(status_code=404, detail="No matching practice items to export.")
+        is_zh = str(req.language or "zh").strip().lower().startswith("zh")
+        detail_msg = (
+            "当前筛选范围内暂无可导出的题目，请先完成练习或切换导出范围。"
+            if is_zh
+            else "No matching practice items to export."
+        )
+        raise HTTPException(status_code=404, detail=detail_msg)
     if req.format == "markdown":
         md = build_blank_self_test_markdown(rows, title=req.title, language=req.language)
         return Response(
