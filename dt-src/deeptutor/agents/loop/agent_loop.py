@@ -41,6 +41,7 @@ from deeptutor.agents._shared.capability_result import emit_capability_result
 from deeptutor.agents.loop.answer_review import (
     AnswerReviewMode,
     cache_preserving_review_messages,
+    extract_physical_page_from_source,
     format_grounding_review_summary,
     formula_absence_conflicts,
     has_reading_material,
@@ -695,10 +696,11 @@ class AgentLoop:
         lat = self.context.extension("turn_latency")
         lat.setdefault("schema", "lucern.turn_latency.v1")
         ledger = get_evidence_ledger(self.context)
+        active_state = getattr(self, "_active_state", None)
         sync_turn_evidence_ledger(
             self.context,
-            messages=self._active_messages,
-            sources=self._active_state.sources if self._active_state is not None else (),
+            messages=getattr(self, "_active_messages", ()),
+            sources=active_state.sources if active_state is not None else (),
         )
         has_grounding = bool(
             getattr(self.context, "knowledge_bases", None)
@@ -2185,9 +2187,10 @@ def _normalize_emitted_sources(sources: list[dict[str, Any]]) -> list[dict[str, 
             item.setdefault("source_digest", mat_id)
             if not item.get("document_key") and item.get("title"):
                 item["document_key"] = item["title"]
-            page = item.get("physical_page") or item.get("locator") or item.get("page")
-            if isinstance(page, int) and not isinstance(page, bool) and page >= 1:
-                item.setdefault("physical_page", page)
+            page = extract_physical_page_from_source(item)
+            if page is not None:
+                if "physical_page" not in item:
+                    item["physical_page"] = page
                 item.setdefault("locator", page)
                 item.setdefault("page", page)
             normalized.append(item)

@@ -563,10 +563,21 @@ class TurnRequestPreparer:
             and not reading_material_id
             and not payload.get("reading_workspace_id")
         ):
-            # Recover open reading material from session preference or reading catalog
-            # if a reading turn payload omitted reading_material_id during an upload/open race.
-            fallback_mid = _reading_material_id(preferences.get("reading_material_id"))
-            if not fallback_mid:
+            # Recover open reading material if a reading turn payload omitted
+            # reading_material_id during an upload/open race. Prefer the live
+            # reading workspace's active tab over stale session preferences so
+            # mid-session tab switches or closed tabs are never overridden.
+            fallback_mid = ""
+            pref_ws_id = _reading_workspace_id(preferences.get("reading_workspace_id"))
+            workspace_checked = False
+            if pref_ws_id:
+                from deeptutor.reading import ReadingCatalogStore
+
+                live_ws = ReadingCatalogStore().get_workspace(pref_ws_id)
+                if live_ws is not None:
+                    workspace_checked = True
+                    fallback_mid = _reading_material_id(live_ws.active_material_id)
+            if not fallback_mid and not workspace_checked:
                 from deeptutor.reading import kb_link as reading_kb_link
 
                 fallback_mid = _reading_material_id(
@@ -574,6 +585,8 @@ class TurnRequestPreparer:
                         reading_kb_link.reading_material_for_session, str(session["id"])
                     )
                 )
+            if not fallback_mid and not workspace_checked:
+                fallback_mid = _reading_material_id(preferences.get("reading_material_id"))
             if fallback_mid:
                 reading_material_id = fallback_mid
                 payload = {**payload, "reading_material_id": reading_material_id}

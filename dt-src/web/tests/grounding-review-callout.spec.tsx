@@ -205,4 +205,72 @@ describe("groundingReview callout sanitization and reading sources projection", 
     expect(citations[0].title).toBe("机器学习公式详解（南瓜书）");
     expect(citations[0].quote).toContain("公式 6.6");
   });
+
+  it("does not misreport a formula mismatch mentioning valid [p.61] as an unverified page", () => {
+    render(
+      <ChatMessageList
+        messages={[
+          { id: 1, role: "user", content: "核对公式符号" },
+          {
+            id: 2,
+            role: "assistant",
+            content: "公式推导见第 61 页。",
+            parentMessageId: 1,
+            events: [
+              observationEvent({
+                trace_kind: "grounding_correction",
+                severity: "warning",
+                summary: "正文 [p.61] 处的公式负号与原文不一致。",
+                invalid_pages: [],
+                allowed_pages: [61],
+                violations: [{ code: "formula_sign_or_value_mismatch", severity: "hard" }],
+              }),
+            ],
+          },
+        ]}
+        isStreaming={false}
+        onCopyAssistantMessage={async () => undefined}
+        onRegenerateMessage={() => undefined}
+      />,
+    );
+
+    const calloutBody = screen.getByText(/正文 第 61 页 处的公式负号与原文不一致/);
+    expect(calloutBody).toBeInTheDocument();
+    expect(calloutBody.textContent).not.toContain("[p.61]");
+    expect(calloutBody.textContent).not.toContain("未在本次已读取的原文页");
+  });
+
+  it("sanitizes extended bracket forms and Tier-1 schema jargon while excluding allowed pages", () => {
+    render(
+      <ChatMessageList
+        messages={[
+          { id: 1, role: "user", content: "核对页码" },
+          {
+            id: 2,
+            role: "assistant",
+            content: "正文。",
+            parentMessageId: 1,
+            events: [
+              observationEvent({
+                trace_kind: "grounding_correction",
+                severity: "danger",
+                summary: "核验失败：引用了不在白名单 allowed_pages 的 [p.99, p.100]（仅允许 [p.61]）。",
+                allowed_pages: [61],
+              }),
+            ],
+          },
+        ]}
+        isStreaming={false}
+        onCopyAssistantMessage={async () => undefined}
+        onRegenerateMessage={() => undefined}
+      />,
+    );
+
+    const calloutBody = screen.getByText(/第 99 页、第 100 页.*第 61 页/);
+    expect(calloutBody).toBeInTheDocument();
+    expect(calloutBody.textContent).not.toContain("[p.");
+    expect(calloutBody.textContent).not.toContain("allowed_pages");
+    expect(calloutBody.textContent).not.toContain("白名单");
+    expect(calloutBody.textContent).not.toContain("核验失败");
+  });
 });

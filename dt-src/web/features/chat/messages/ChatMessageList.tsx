@@ -1612,6 +1612,7 @@ export const AssistantMessage = memo(function AssistantMessage({
           can_strict_retry?: boolean;
           invalid_pages?: unknown;
           allowed_pages?: unknown;
+          violations?: unknown;
         } | null = null;
         for (let idx = events.length - 1; idx >= 0; idx -= 1) {
           const ev = events[idx];
@@ -1626,6 +1627,7 @@ export const AssistantMessage = memo(function AssistantMessage({
               can_strict_retry?: boolean;
               invalid_pages?: unknown;
               allowed_pages?: unknown;
+              violations?: unknown;
             };
             break;
           }
@@ -1652,49 +1654,73 @@ export const AssistantMessage = memo(function AssistantMessage({
             .map((page) => t("groundingReview.pageLabel", { page }))
             .join(pageSep);
         const rawSummary = String(correction.summary || "").trim();
+        const allowedPages = parsePositivePages(correction.allowed_pages);
+        const allowedSet = new Set(allowedPages);
+        const violationCodes = Array.isArray(correction.violations)
+          ? correction.violations
+              .map((item) =>
+                item && typeof item === "object"
+                  ? String((item as { code?: unknown }).code || "").trim()
+                  : "",
+              )
+              .filter(Boolean)
+          : [];
+        const hasInternalAuditorJargon =
+          /应判为不通过|判为不通过|不通过|未获允许|审核未通过|核验不通过|未通过核验|未通过审核|核验失败|审核失败|判为失败|非法页码|合法页码|严格核验重答|白名单|允许(?:页码)?列表|allowed_pages|invalid_pages|illegal_page_citation|hard\s+violation|should\s+fail|must\s+fail|unpermitted|disallowed|unallowed|failed\s+audit|audit\s+failed|fail\s+verification|verification\s+failed|not\s+in\s+allowed|out[- ]of[- ]bounds\s+page|tier[012]/i.test(
+            rawSummary,
+          );
+        const pageBracketRe =
+          /`?[\[【]pp?\.?\s*(\d+(?:\s*[-–—~～]\s*\d+)?(?:\s*[、,，]\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~～]\s*\d+)?)*)[\]】]`?/gi;
+        const sourceOrdinalRe = /`?[\[【](S\d+(?:\s*[,，、]\s*S?\d+)*)[\]】]`?/gi;
         const invalidPages = parsePositivePages(correction.invalid_pages);
-        if (invalidPages.length === 0 && rawSummary) {
-          const bracketRe = /`?\[pp?\.?\s*(\d+(?:\s*[-–—]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–—]\s*\d+)?)*)\]`?/gi;
-          for (const m of rawSummary.matchAll(bracketRe)) {
+        const canInferInvalidFromText =
+          invalidPages.length === 0 &&
+          Boolean(rawSummary) &&
+          hasInternalAuditorJargon &&
+          (violationCodes.length === 0 || violationCodes.includes("illegal_page_citation"));
+        if (canInferInvalidFromText) {
+          for (const m of rawSummary.matchAll(pageBracketRe)) {
             const spec = m[1] || "";
-            for (const part of spec.split(",")) {
-              const trimmed = part.trim();
-              const rangeMatch = /^(\d+)\s*[-–—]\s*(\d+)$/.exec(trimmed);
+            for (const part of spec.split(/[,，、]/)) {
+              const trimmed = part.trim().replace(/^pp?\.?\s*/i, "").trim();
+              const rangeMatch = /^(\d+)\s*[-–—~～]\s*(\d+)$/.exec(trimmed);
               if (rangeMatch) {
                 const lo = Math.min(Number(rangeMatch[1]), Number(rangeMatch[2]));
                 const hi = Math.min(Math.max(Number(rangeMatch[1]), Number(rangeMatch[2])), lo + 10);
                 for (let p = lo; p <= hi; p += 1) {
-                  if (p > 0 && !invalidPages.includes(p)) invalidPages.push(p);
+                  if (p > 0 && !allowedSet.has(p) && !invalidPages.includes(p)) invalidPages.push(p);
                 }
               } else {
                 const n = Number(trimmed);
-                if (Number.isSafeInteger(n) && n > 0 && !invalidPages.includes(n)) {
+                if (Number.isSafeInteger(n) && n > 0 && !allowedSet.has(n) && !invalidPages.includes(n)) {
                   invalidPages.push(n);
                 }
               }
             }
           }
         }
-        const allowedPages = parsePositivePages(correction.allowed_pages);
-        const hasInternalAuditorJargon =
-          /应判为不通过|判为不通过|未获允许|审核未通过|核验不通过|判为失败|非法页码|hard\s+violation|should\s+fail|must\s+fail|unpermitted|disallowed|unallowed|failed\s+audit|fail\s+verification/i.test(
-            rawSummary,
-          );
         const sanitizeSummary = (text: string): string =>
           text
-            .replace(
-              /`?\[pp?\.?\s*(\d+(?:\s*[-–—]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–—]\s*\d+)?)*)\]`?/gi,
-              (_m, spec: string) =>
-                spec
-                  .replace(/\s+/g, "")
-                  .split(",")
-                  .filter(Boolean)
-                  .map((part) => t("groundingReview.pageLabel", { page: part }))
-                  .join(pageSep),
+            .replace(pageBracketRe, (_m, spec: string) =>
+              spec
+                .split(/[,，、]/)
+                .map((part) =>
+                  part
+                    .trim()
+                    .replace(/^pp?\.?\s*/i, "")
+                    .replace(/\s+/g, "")
+                    .replace(/[~～]/g, "-"),
+                )
+                .filter(Boolean)
+                .map((part) => t("groundingReview.pageLabel", { page: part }))
+                .join(pageSep),
             )
-            .replace(/`?\[S(\d+)\]`?/gi, (_m, id: string) =>
-              t("groundingReview.sourceOrdinalLabel", { id }),
-            )
+            .replace(sourceOrdinalRe, (_m, spec: string) => {
+              const nums = spec.match(/\d+/g) || [];
+              return nums
+                .map((id) => t("groundingReview.sourceOrdinalLabel", { id }))
+                .join(pageSep);
+            })
             .replace(/\s{2,}/g, " ")
             .trim();
         let displaySummary = "";

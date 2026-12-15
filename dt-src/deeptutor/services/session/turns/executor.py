@@ -398,6 +398,22 @@ def _resolve_turn_pedagogy_and_guard_controls(
     )
     if strict_lock_problem_guard and fsm_decision.stage == "direct":
         fsm_decision = fsm_decision.model_copy(update={"stage": resolved_pedagogy})
+    elif fsm_decision.stage == "feynman_invite":
+        from deeptutor.services.cognition.microcard_gating import (
+            has_explicit_quick_check_request,
+        )
+
+        if has_explicit_quick_check_request(raw_user_content):
+            fsm_decision = fsm_decision.model_copy(
+                update={
+                    "stage": "direct",
+                    "feynman_skippable": False,
+                    "feynman_skipped": False,
+                    "suppress_micro_check_bar": False,
+                    "skip_answer_review": False,
+                    "gate_reason": "explicit_quick_check_request",
+                }
+            )
 
     effective_pedagogy_for_guard = (
         "direct"
@@ -2819,6 +2835,7 @@ class TurnExecutor:
                     ),
                     "cognitive_lens": cognitive_lens,
                     "explanation_move": effective_explanation_move,
+                    "is_page_lookup_stage1": is_page_lookup_stage1,
                     "preserve_scaffolds_in_grounded_review": (
                         interaction_policy.preserve_scaffolds_in_grounded_review
                     ),
@@ -2978,6 +2995,10 @@ class TurnExecutor:
                         _effective_pedagogy_for_guard = "direct"
                         _is_problem_turn = False
                     if event.type == StreamEventType.SOURCES and (event.metadata or {}).get("sources"):
+                        from deeptutor.agents.loop.answer_review import (
+                            extract_physical_page_from_source,
+                        )
+
                         _turn_had_sources = True
                         _ev_sources = (event.metadata or {}).get("sources") or []
                         if isinstance(_ev_sources, list):
@@ -2990,12 +3011,8 @@ class TurnExecutor:
                                         or _src.get("kb_name")
                                         or ""
                                     )
-                                    _src_page = (
-                                        _src.get("physical_page")
-                                        or _src.get("locator")
-                                        or _src.get("page")
-                                    )
-                                    if isinstance(_src_page, int) and _src_page >= 1:
+                                    _src_page = extract_physical_page_from_source(_src)
+                                    if _src_page is not None:
                                         _key = (_src_mat, _src_page)
                                         if _key not in _seen_tool_locators:
                                             _seen_tool_locators.add(_key)

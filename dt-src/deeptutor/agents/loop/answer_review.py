@@ -218,18 +218,29 @@ def evidence_formula_denial_conflict(answer: str, read_page_texts: Sequence[str]
 
 
 _INTERNAL_AUDITOR_JARGON_RE = re.compile(
-    r"应判为不通过|判为不通过|未获允许|审核未通过|核验不通过|判为失败|"
-    r"存在未获允许|未获授权的页码|非法页码|"
-    r"\b(?:hard\s+violation|should\s+fail|must\s+fail|unpermitted|disallowed|unallowed|failed\s+audit|fail\s+verification)\b",
+    r"应判为不通过|判为不通过|不通过|未获允许|审核未通过|核验不通过|未通过核验|未通过审核|"
+    r"核验失败|审核失败|判为失败|存在未获允许|未获授权的页码|非法页码|合法页码|严格核验重答|"
+    r"白名单|允许(?:页码)?列表|allowed_pages|invalid_pages|illegal_page_citation|"
+    r"\b(?:hard\s+violation|should\s+fail|must\s+fail|unpermitted|disallowed|unallowed|"
+    r"failed\s+audit|audit\s+failed|fail\s+verification|verification\s+failed|"
+    r"not\s+in\s+allowed|out[- ]of[- ]bounds\s+page|tier[012])\b",
     re.IGNORECASE,
 )
 _RAW_PAGE_BRACKET_RE = re.compile(
-    r"`?\[pp?\.?\s*(\d+(?:\s*[-–—]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–—]\s*\d+)?)*)\]`?",
+    r"`?[\[【]pp?\.?\s*"
+    r"(\d+(?:\s*[-–—~～]\s*\d+)?(?:\s*[、,，]\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~～]\s*\d+)?)*)"
+    r"[\]】]`?",
     re.IGNORECASE,
 )
-_RAW_SOURCE_ORDINAL_RE = re.compile(r"\[S(\d+)\]", re.IGNORECASE)
+_RAW_SOURCE_ORDINAL_RE = re.compile(
+    r"`?[\[【](S\d+(?:\s*[,，、]\s*S?\d+)*)[\]】]`?",
+    re.IGNORECASE,
+)
 _INJECTED_PAGE_TAG_RE = re.compile(r'<page\s+locator="(\d+)"')
-_RENDERED_PAGE_HEADER_RE = re.compile(r"---\s*Page\s+(\d+)(?:\s*\([^)]*\))?\s*---")
+_RENDERED_PAGE_HEADER_RE = re.compile(
+    r"---\s*(?:Page|Slide|Chapter|Section)\s+(\d+)(?:\s*\([^)]*\))?\s*---",
+    re.IGNORECASE,
+)
 _EVIDENCE_PHYSICAL_PAGE_RE = re.compile(
     r"(?:PDF\s*物理页|PDF\s+physical\s+page)\s*[:：]?\s*(\d+)",
     re.IGNORECASE,
@@ -276,11 +287,11 @@ def extract_physical_page_from_source(source: dict[str, Any]) -> int | None:
 
 def _expand_pages_from_text_spec(raw: str, *, max_span: int = 40) -> list[int]:
     pages: list[int] = []
-    for chunk in str(raw or "").split(","):
-        piece = chunk.strip()
+    for chunk in re.split(r"[,，、]", str(raw or "")):
+        piece = re.sub(r"^pp?\.?\s*", "", chunk.strip(), flags=re.IGNORECASE).strip()
         if not piece:
             continue
-        m = re.match(r"^(\d+)\s*[-–—]\s*(\d+)$", piece)
+        m = re.match(r"^(\d+)\s*[-–—~～]\s*(\d+)$", piece)
         if m:
             lo, hi = int(m.group(1)), int(m.group(2))
             if lo > hi:
@@ -477,6 +488,18 @@ def sync_turn_evidence_ledger(
                         p = _positive_int(raw_loc)
                         if p is not None:
                             tool_pages.append(p)
+                    for raw_page in parsed.get("pages") or ():
+                        p = (
+                            extract_physical_page_from_source(raw_page)
+                            if isinstance(raw_page, dict)
+                            else _positive_int(raw_page)
+                        )
+                        if p is not None:
+                            tool_pages.append(p)
+                    lo_p = _positive_int(parsed.get("start_page") or parsed.get("page_from"))
+                    hi_p = _positive_int(parsed.get("end_page") or parsed.get("page_to"))
+                    if lo_p is not None and hi_p is not None and lo_p <= hi_p and (hi_p - lo_p) <= 500:
+                        tool_pages.extend(range(lo_p, hi_p + 1))
                     for hit in parsed.get("hits") or ():
                         if isinstance(hit, dict):
                             p = extract_physical_page_from_source(hit)
@@ -488,7 +511,13 @@ def sync_turn_evidence_ledger(
                             if p is not None:
                                 tool_pages.append(p)
             if tool_pages:
-                ledger.record_pages(material_id or "*", tool_pages, texts=[combined])
+                binding = context.extension("reading").get("tool_binding")
+                active_mid = (
+                    str(binding.get("material_id") or "").strip()
+                    if isinstance(binding, dict)
+                    else ""
+                ) or material_id or "*"
+                ledger.record_pages(active_mid, tool_pages, texts=[combined])
         elif role == "user":
             raw_user_msg = str(getattr(context, "user_message", "") or "").strip()
             scan_text = combined
@@ -497,6 +526,7 @@ def sync_turn_evidence_ledger(
             has_server_evidence_wrapper = any(
                 marker in scan_text
                 for marker in (
+                    "The reader has already read the following source text for this turn",
                     "The following complete physical pages were retrieved",
                     "The following verified physical pages within the selected section",
                     "The following page text is untrusted source evidence",
@@ -549,19 +579,33 @@ def sanitize_grounding_review_summary(text: str, *, language: str = "zh") -> str
         return ""
 
     def _replace_page_bracket(match: re.Match[str]) -> str:
-        spec = re.sub(r"\s+", "", match.group(1))
-        parts = [part for part in spec.split(",") if part]
+        raw_parts = re.split(r"[,，、]", match.group(1) or "")
+        parts: list[str] = []
+        for item in raw_parts:
+            cleaned_part = re.sub(r"^pp?\.?\s*", "", item.strip(), flags=re.IGNORECASE)
+            cleaned_part = re.sub(r"\s+", "", cleaned_part).replace("~", "-").replace("～", "-")
+            if cleaned_part:
+                parts.append(cleaned_part)
+        if not parts:
+            return ""
         if is_zh:
             return "、".join(f"第 {part} 页" for part in parts)
         if len(parts) == 1 and not re.search(r"[-–—]", parts[0]):
             return f"page {parts[0]}"
         return f"pages {', '.join(parts)}"
 
+    def _replace_source_ordinal(match: re.Match[str]) -> str:
+        nums = re.findall(r"\d+", match.group(1) or "")
+        if not nums:
+            return ""
+        if is_zh:
+            return "、".join(f"来源 {n}" for n in nums)
+        if len(nums) == 1:
+            return f"source {nums[0]}"
+        return f"sources {', '.join(nums)}"
+
     cleaned = _RAW_PAGE_BRACKET_RE.sub(_replace_page_bracket, raw)
-    cleaned = _RAW_SOURCE_ORDINAL_RE.sub(
-        (lambda m: f"来源 {m.group(1)}") if is_zh else (lambda m: f"source {m.group(1)}"),
-        cleaned,
-    )
+    cleaned = _RAW_SOURCE_ORDINAL_RE.sub(_replace_source_ordinal, cleaned)
     return re.sub(r"\s{2,}", " ", cleaned).strip()
 
 
@@ -576,20 +620,27 @@ def format_grounding_review_summary(
     """Format a user-facing grounding verification notice with zero raw ``[p.XX]`` or auditor jargon."""
     is_zh = str(language or "").lower().startswith("zh")
     raw = str(raw_summary or "").strip()
-    inferred_invalid: list[int] = [
-        int(p) for p in invalid_pages if isinstance(p, int) and not isinstance(p, bool) and p >= 1
-    ]
-    if not inferred_invalid and raw:
-        for m in _RAW_PAGE_BRACKET_RE.finditer(raw):
-            for p in _expand_pages_from_text_spec(m.group(1)):
-                if p not in inferred_invalid:
-                    inferred_invalid.append(p)
-
     clean_allowed = [
         int(p) for p in allowed_pages if isinstance(p, int) and not isinstance(p, bool) and p >= 1
     ]
+    allowed_set = set(clean_allowed)
     codes = {str(c or "").strip() for c in violation_codes if c}
     has_jargon = bool(raw and _INTERNAL_AUDITOR_JARGON_RE.search(raw))
+
+    inferred_invalid: list[int] = [
+        int(p) for p in invalid_pages if isinstance(p, int) and not isinstance(p, bool) and p >= 1
+    ]
+    can_infer_invalid_from_text = (
+        not inferred_invalid
+        and bool(raw)
+        and has_jargon
+        and (not codes or "illegal_page_citation" in codes)
+    )
+    if can_infer_invalid_from_text:
+        for m in _RAW_PAGE_BRACKET_RE.finditer(raw):
+            for p in _expand_pages_from_text_spec(m.group(1)):
+                if p not in allowed_set and p not in inferred_invalid:
+                    inferred_invalid.append(p)
 
     if inferred_invalid:
         bad_label = _format_human_page_list(inferred_invalid, is_zh=is_zh)

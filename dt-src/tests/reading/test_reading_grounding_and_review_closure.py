@@ -29,6 +29,7 @@ from deeptutor.reading import OutlineEntry, ReadingStore
 from deeptutor.runtime.stream_bus import StreamBus
 from deeptutor.services.cognition.microcard_gating import (
     build_microcards_runtime_hint,
+    extract_teaching_microcards,
     has_explicit_quick_check_request,
     resolve_microcards_gate,
 )
@@ -261,10 +262,15 @@ async def test_p1a_newly_uploaded_unindexed_book_first_turn_grounds_pages_and_en
         "先看拉格朗日构造 [p.62]，再由 6.2 对偶问题对参数求偏导消元 [p.64]，"
         "最后在强对偶下得到 KKT 互补松弛条件 $\\alpha_i(y_i f(x_i)-1)=0$ [p.65]。\n\n"
         "```lucern-card\n"
-        '{"kind":"quick_check","prompt":"若某样本满足 $y_i f(x_i) > 1$，其对应的拉格朗日乘子 $\\alpha_i$ 必为多少？",'
-        '"options":["$= 0$","$> 0$","$< 0$"],"answer_index":0,"explanation":"由互补松弛条件 [p.65] 必有 $\\alpha_i=0$。"}\n'
+        '{"type":"quick_check","title":"随堂验真","question":"若某样本满足 $y_i f(x_i) > 1$，其对应的拉格朗日乘子 $\\\\alpha_i$ 必为多少？",'
+        '"options":['
+        '{"id":"A","label":"$\\\\alpha_i = 0$","correct":true,"feedback":"正确，由互补松弛条件 [p.65] 必有 $\\\\alpha_i = 0$。"},'
+        '{"id":"B","label":"$\\\\alpha_i > 0$","correct":false,"feedback":"不对，仅当样本落在间隔边界 $y_i f(x_i)=1$ 上才允许 $\\\\alpha_i > 0$。"}'
+        "]}\n"
         "```"
     )
+    parsed_cards = extract_teaching_microcards(answer_with_card)
+    assert len(parsed_cards) == 1 and parsed_cards[0]["type"] == "quick_check"
     client = _ScriptedClient([[_llm_chunk(content=answer_with_card, finish_reason="stop")]])
     registry = _MinimalRegistry()
     pipeline = _make_pipeline(monkeypatch, registry, client, language="zh")
@@ -1004,4 +1010,547 @@ async def test_p1a_request_preparer_recovers_reading_material_id_from_session_pr
     assert len(captured_contexts) == 2
     assert captured_contexts[0].metadata.get(MATERIAL_ID_KEY) == material_id
     assert captured_contexts[1].metadata.get(MATERIAL_ID_KEY) == material_id
+
+
+@pytest.mark.asyncio
+async def test_p1a_real_pumpkin_section_starts_on_viewport_and_auto_mode_bypasses_feynman(
+    isolated_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real Pumpkin Book layout: outline heading `6.2 对偶问题` starts ON current viewport p.62
+    and spans through p.65 (next sibling `6.3 核函数` at p.67). Even without typing `p.65` and
+    without passing `feynman_action='skip_direct'` (normal Turn-1 auto mode), asking about
+    `当前页 6.2` with `出 1 道小题` / `随堂测试` MUST:
+    - bypass feynman_invite (stage == 'direct'),
+    - synchronously extract p.62..65 without whole-book scan,
+    - emit clickable sources for all extracted section pages,
+    - emit a non-contradictory `quick_check` lucern-card directive.
+    """
+    material_id = "beef1234cafe5678"
+    _ingest_textbook(
+        material_id,
+        filename="pumpkin_real_layout.pdf",
+        title="南瓜书-机器学习公式详解",
+        total_pages=80,
+        overrides={
+            62: "6.2 对偶问题 6.2.1 凸优化问题 与 6.2.2 KKT 条件 5 条。",
+            63: "6.2.3 拉格朗日对偶函数定义与消元推导。",
+            64: "强对偶条件下夹逼不等式推导过程。",
+            65: "由强对偶夹逼推出互补松弛条件 alpha_i * g_i = 0。",
+            67: "6.3 核函数与高维映射。",
+        },
+        outline=[
+            OutlineEntry(locator=60, title="第6章 支持向量机", level=1),
+            OutlineEntry(locator=62, title="6.2 对偶问题", level=2),
+            OutlineEntry(locator=67, title="6.3 核函数", level=2),
+        ],
+    )
+
+    monkeypatch.setattr(
+        "deeptutor.services.config.runtime_settings.load_system_settings",
+        lambda: {"capability_routing_enabled": False},
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            binding="openai",
+            model="gpt-5.4",
+            provider_name="openai",
+            api_key="test-key",
+            base_url="https://api.example.com/v1",
+            api_version=None,
+            context_window=128000,
+        ),
+    )
+
+    client = _ScriptedClient(
+        [
+            [
+                _llm_chunk(
+                    content="基于 6.2 节 [p.62] 与强对偶夹逼 [p.64,65]，得出互补松弛条件。",
+                    finish_reason="stop",
+                )
+            ]
+        ]
+    )
+    pipeline = _make_pipeline(monkeypatch, _MinimalRegistry(), client, language="zh")
+    captured: list[UnifiedContext] = []
+
+    class _PipelineOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            captured.append(context)
+            bus = StreamBus()
+            events, consumer = await _collect_bus(bus)
+            try:
+                result = await pipeline.run(context, bus)
+            finally:
+                await bus.close()
+                await consumer
+            for ev in events:
+                yield ev
+            yield StreamEvent(
+                type=StreamEventType.DONE,
+                source=context.active_capability,
+                metadata=result.get("metadata") if isinstance(result, dict) else {},
+            )
+
+    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", _PipelineOrchestrator)
+    runtime = TurnRuntimeManager(SQLiteSessionStore(isolated_env / "pumpkin_real.db"))
+    monkeypatch.setattr(runtime, "_maybe_generate_session_title", AsyncMock())
+
+    # Normal Turn 1 WITHOUT feynman_action='skip_direct', using spaced quiz phrasing "出 1 道小题".
+    _session, turn = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": "为什么当前页 6.2 对偶问题能推出互补松弛条件？并给我出 1 道小题",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_material_id": material_id,
+            "reading_viewport": {"locator": 62},
+            "knowledge_bases": [],
+            "tools": [],
+            "language": "zh",
+        }
+    )
+    wire_events = [ev async for ev in runtime.subscribe_turn(turn["id"], after_seq=0)]
+    assert (await runtime.store.get_turn(turn["id"]))["status"] == "completed"
+    assert len(captured) == 1
+    ctx = captured[0]
+
+    assert ctx.metadata.get("pedagogy_stage") == "direct"
+    assert (ctx.metadata.get("_microcard_gate") or {}).get("enabled") is True
+    assert (ctx.metadata.get("_microcard_gate") or {}).get("suggested_kind") == "quick_check"
+    mc_prompt = str(ctx.metadata.get("teaching_microcards_prompt") or "")
+    assert "必须" in mc_prompt
+    assert "绝非每轮必出" not in mc_prompt
+
+    llm_prompt = "\n".join(str(m.get("content") or "") for m in client.calls[0]["messages"])
+    assert "KKT 条件" in llm_prompt
+    assert "互补松弛条件" in llm_prompt
+    assert "6.3 核函数" not in llm_prompt
+
+    emitted_pages = {
+        src.get("physical_page")
+        for ev in wire_events
+        if ev.get("type") == "sources"
+        for src in (ev.get("metadata") or {}).get("sources") or []
+        if isinstance(src, dict)
+    }
+    assert {62, 63, 64, 65}.issubset(emitted_pages)
+    assert 67 not in emitted_pages
+
+
+@pytest.mark.asyncio
+async def test_p1a_scanned_empty_viewport_still_extracts_mentioned_page_and_timed_media_skips_page_pills(
+    isolated_env: Path,
+) -> None:
+    """When current PDF page 62 has empty text (scanned/figure-only), explicitly mentioned page 65
+    MUST still be synchronously extracted. Meanwhile timed media (`video`) must NEVER emit PDF
+    page-pill citation sources.
+    """
+    pdf_id = "cc11dd22ee33ff44"
+    _ingest_textbook(
+        pdf_id,
+        filename="scanned_mix.pdf",
+        title="Scanned Mix",
+        total_pages=70,
+        overrides={
+            65: "第 65 页清晰正文：互补松弛条件 alpha_i * g_i = 0。",
+        },
+    )
+    # Match real ReadingStore.ingest() on-disk representation of a scanned/figure-only page
+    # (ingest_units strips empty strings and would shift locators).
+    store = ReadingStore()
+    (store._dir(pdf_id) / "units" / "0062.txt").write_text("", encoding="utf-8")
+    rows, _ = store.read_units(pdf_id, [62, 65])
+    unit_map = dict(rows)
+    assert unit_map.get(62, "") == ""
+    assert "互补松弛条件" in unit_map.get(65, "")
+    cap = ReadingCapability()
+    ctx = UnifiedContext(
+        session_id="s-scan-mix",
+        user_message="结合当前页和 p.65 讲讲互补松弛条件",
+        language="zh",
+        metadata={
+            MODE_KEY: True,
+            MATERIAL_ID_KEY: pdf_id,
+            VIEWPORT_KEY: {"locator": 62},
+        },
+    )
+    bus = StreamBus()
+    events, consumer = await _collect_bus(bus)
+    try:
+        block = await cap.pre_loop(ctx, bus)
+    finally:
+        await bus.close()
+        await consumer
+
+    assert block is not None
+    assert '<page locator="62">' not in block.content
+    assert '<page locator="65">' in block.content
+    assert "互补松弛条件" in block.content
+    emitted_pages = {
+        src.get("physical_page")
+        for ev in events
+        if ev.type == StreamEventType.SOURCES
+        for src in (ev.metadata or {}).get("sources") or []
+        if isinstance(src, dict)
+    }
+    assert 65 in emitted_pages
+
+    # Timed media must never emit PDF page citation sources.
+    video_id = "aa00bb11cc22dd33"
+    ReadingStore().ingest_units(
+        video_id,
+        filename="lecture.vtt",
+        units=["First segment discussing duality.", "Second segment discussing KKT."],
+        unit="segment",
+        title="Lecture Video",
+        mime="text/vtt",
+        extractor="youtube-captions",
+        render_mode="video",
+    )
+    video_ctx = UnifiedContext(
+        session_id="s-video",
+        user_message="Explain the duality intuition in this lecture.",
+        language="en",
+        metadata={
+            MODE_KEY: True,
+            MATERIAL_ID_KEY: video_id,
+            VIEWPORT_KEY: {"locator": 1},
+        },
+    )
+    vbus = StreamBus()
+    vevents, vconsumer = await _collect_bus(vbus)
+    try:
+        await cap.pre_loop(video_ctx, vbus)
+    finally:
+        await vbus.close()
+        await vconsumer
+
+    assert not [ev for ev in vevents if ev.type == StreamEventType.SOURCES]
+
+
+@pytest.mark.asyncio
+async def test_p1a_multi_material_tab_switch_prefers_live_workspace_active_material(
+    isolated_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When preferences hold a stale reading_material_id from Turn 1 but the live reading workspace
+    switched its active tab to another material, Turn 2 omitting reading_material_id and
+    reading_workspace_id MUST resolve the live active tab rather than the stale preference.
+    """
+    from deeptutor.reading import ReadingCatalogStore
+
+    mat_a = "1111aaaa2222bbbb"
+    mat_b = "3333cccc4444dddd"
+    manifest_a = _ingest_textbook(mat_a, filename="book_a.pdf", title="Book A", total_pages=10, overrides={1: "Book A page 1"})
+    manifest_b = _ingest_textbook(mat_b, filename="book_b.pdf", title="Book B", total_pages=10, overrides={1: "Book B page 1"})
+    catalog = ReadingCatalogStore()
+    catalog.register_manifest(manifest_a)
+    catalog.register_manifest(manifest_b)
+    ws = catalog.create_workspace(title="Two Books", material_ids=[mat_a, mat_b])
+    catalog.set_active_material(ws.workspace_id, mat_a)
+
+    captured_contexts: list[UnifiedContext] = []
+
+    class _CapturingOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            captured_contexts.append(context)
+            yield StreamEvent(
+                type=StreamEventType.CONTENT,
+                content="答复 [p.1]。",
+                metadata={"call_kind": "llm_final_response"},
+            )
+            yield StreamEvent(type=StreamEventType.DONE, source="chat", metadata={})
+
+    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", _CapturingOrchestrator)
+    monkeypatch.setattr(
+        "deeptutor.services.config.runtime_settings.load_system_settings",
+        lambda: {"capability_routing_enabled": False},
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            binding="openai",
+            model="gpt-5.4",
+            provider_name="openai",
+            api_key="test-key",
+            base_url="https://api.example.com/v1",
+            api_version=None,
+            context_window=128000,
+        ),
+    )
+
+    runtime = TurnRuntimeManager(SQLiteSessionStore(isolated_env / "tab_switch.db"))
+    monkeypatch.setattr(runtime, "_maybe_generate_session_title", AsyncMock())
+
+    session, turn1 = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": "讲一下第 1 页",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_workspace_id": ws.workspace_id,
+            "reading_material_id": mat_a,
+            "reading_viewport": {"locator": 1},
+            "tools": [],
+            "knowledge_bases": [],
+            "language": "zh",
+            "pedagogy_turn": {"feynman_action": "skip_direct"},
+        }
+    )
+    _ = [ev async for ev in runtime.subscribe_turn(turn1["id"], after_seq=0)]
+
+    # Learner switches active tab in workspace to Book B.
+    catalog.set_active_material(ws.workspace_id, mat_b)
+
+    # Turn 2 omits both reading_workspace_id and reading_material_id.
+    _s2, turn2 = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "session_id": session["id"],
+            "content": "继续解释第 1 页",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_viewport": {"locator": 1},
+            "tools": [],
+            "knowledge_bases": [],
+            "language": "zh",
+            "pedagogy_turn": {"feynman_action": "skip_direct"},
+        }
+    )
+    _ = [ev async for ev in runtime.subscribe_turn(turn2["id"], after_seq=0)]
+
+    assert captured_contexts[0].metadata.get(MATERIAL_ID_KEY) == mat_a
+    assert captured_contexts[1].metadata.get(MATERIAL_ID_KEY) == mat_b
+
+
+def test_p1b_formula_mismatch_not_misreported_as_unverified_page_and_extended_sanitization() -> None:
+    """A formula mismatch mentioning a valid page `[p.61]` must NEVER contradict itself by claiming
+    page 61 was not found in verified pages (page 61), and extended brackets / Tier-1 jargon must
+    be cleanly formatted.
+    """
+    formula_msg = format_grounding_review_summary(
+        "正文中 [p.61] 处的公式负号与原文不一致。",
+        invalid_pages=(),
+        allowed_pages=(61,),
+        violation_codes=["formula_sign_or_value_mismatch"],
+        language="zh",
+    )
+    assert "第 61 页" in formula_msg
+    assert "未在本次已读取的原文页" not in formula_msg
+    assert "[p.61]" not in formula_msg
+
+    # Legacy jargon summary mentioning both bad [p.99] and allowed [p.61]: allowed 61 excluded.
+    jargon_msg = format_grounding_review_summary(
+        "核验失败：引用了不在白名单 allowed_pages 的 [p.99]（仅允许 [p.61]），判为不通过。",
+        invalid_pages=(),
+        allowed_pages=(61,),
+        violation_codes=["illegal_page_citation"],
+        language="zh",
+    )
+    assert "第 99 页" in jargon_msg
+    assert "第 61 页" in jargon_msg
+    assert "第 99 页、第 61 页" not in jargon_msg
+    for leaked in ("[p.", "allowed_pages", "白名单", "核验失败", "不通过"):
+        assert leaked not in jargon_msg
+
+    # Extended bracket forms: [p.61, p.62], [p.61、62], [p.61~65], 【p.61】, [S1, S2]
+    sanitized_zh = sanitize_grounding_review_summary(
+        "请对照 [p.61, p.62]、[p.63、64]、[p.65~66]、【p.67】与 `[S1, S2]`。",
+        language="zh",
+    )
+    assert "第 61 页、第 62 页" in sanitized_zh
+    assert "第 63 页、第 64 页" in sanitized_zh
+    assert "第 65-66 页" in sanitized_zh
+    assert "第 67 页" in sanitized_zh
+    assert "来源 1、来源 2" in sanitized_zh
+    for raw_tok in ("[p.", "【p.", "[S", "`"):
+        assert raw_tok not in sanitized_zh
+
+
+def test_p1b_normalize_emitted_sources_and_sync_ledger_wrappers_and_microcard_edge_cases(
+    isolated_env: Path,
+) -> None:
+    """Verify _normalize_emitted_sources prioritizes page_index+1 over printed folio,
+    sync_turn_evidence_ledger handles current_pdf_evidence + Slide/Chapter + kb_files pages,
+    and microcard gating handles spaced quiz phrasings + explanation_move='strict_textbook'.
+    """
+    from deeptutor.agents.loop.agent_loop import _normalize_emitted_sources
+
+    normalized = _normalize_emitted_sources(
+        [
+            {
+                "material_id": "abcd1234abcd1234",
+                "title": "线性代数复习讲义",
+                "page_index": 60,
+                "page": 49,  # printed folio MUST NOT overwrite physical_page=61
+            }
+        ]
+    )
+    assert normalized[0]["physical_page"] == 61
+    assert normalized[0]["locator"] == 61
+    assert normalized[0]["page"] == 49
+
+    ctx = UnifiedContext(session_id="s-wrappers", user_message="Explain slide 12 and page 65", language="en")
+    sync_turn_evidence_ledger(
+        ctx,
+        messages=[
+            {
+                "role": "user",
+                "content": (
+                    "The reader has already read the following source text for this turn.\n"
+                    '<page locator="65">Strong duality proof.</page>'
+                ),
+            },
+            {"role": "tool", "content": "--- Slide 12 ---\nEigenvalue decomposition."},
+            {"role": "tool", "content": '{"pages": [{"page_index": 60, "page": 49}], "start_page": 61, "end_page": 62}'},
+        ],
+    )
+    allowed = get_evidence_ledger(ctx).all_allowed_pages()
+    assert {12, 61, 62, 65}.issubset(allowed)
+    assert 49 not in allowed
+
+    # Microcard spaced Chinese phrasings, English quiz question, non-contradictory hint, and strict_textbook move.
+    for q in ("给我出 1 道小题", "附 2 道选择题", "Explain this and give me a quiz question"):
+        assert has_explicit_quick_check_request(q) is True
+        dec = resolve_microcards_gate(
+            UnifiedContext(user_message=q, active_capability="chat", metadata={"_model_tier": "frontier"})
+        )
+        assert dec.enabled is True and dec.suggested_kind == "quick_check"
+        hint_en = build_microcards_runtime_hint("en", dec)
+        assert "MUST append 1 interactive `quick_check`" in hint_en
+        assert "NEVER mandatory" not in hint_en
+
+    strict_move_dec = resolve_microcards_gate(
+        UnifiedContext(
+            user_message="给我出 1 道小题",
+            active_capability="chat",
+            metadata={"explanation_move": "strict_textbook", "_model_tier": "frontier"},
+        )
+    )
+    assert strict_move_dec.enabled is False
+
+
+@pytest.mark.asyncio
+async def test_p1a_feynman_turn1_to_skip_direct_turn2_anchors_origin_and_viewport(
+    isolated_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Turn 1 triggers feynman_invite on a plain conceptual question; Turn 2 clicks '请直接讲解。'
+    (skip_direct) omitting reading_viewport. Turn 2 MUST restore last_reading_viewport, pass
+    feynman_origin_question into ReadingCapability.pre_loop, synchronously extract the page +
+    section, emit clickable sources, and report grounded trust posture.
+    """
+    material_id = "77889900aabbccdd"
+    _ingest_textbook(
+        material_id,
+        filename="feynman_anchor.pdf",
+        title="南瓜书",
+        total_pages=70,
+        overrides={
+            62: "第 62 页：为什么 SVM 引入拉格朗日对偶问题与凸优化性质。",
+            63: "第 63 页：对偶消元减少维数并引入核技巧。",
+        },
+        outline=[
+            OutlineEntry(locator=62, title="6.2 对偶问题", level=2),
+            OutlineEntry(locator=67, title="6.3 核函数", level=2),
+        ],
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.config.runtime_settings.load_system_settings",
+        lambda: {"capability_routing_enabled": False},
+    )
+    monkeypatch.setattr(
+        "deeptutor.services.llm.config.get_llm_config",
+        lambda: SimpleNamespace(
+            binding="openai",
+            model="gpt-5.4",
+            provider_name="openai",
+            api_key="test-key",
+            base_url="https://api.example.com/v1",
+            api_version=None,
+            context_window=128000,
+        ),
+    )
+
+    client = _ScriptedClient(
+        [
+            [_llm_chunk(content="先想想：原问题约束很多，你觉得为什么会想到换个视角？想让我直接讲也随时说。", finish_reason="stop")],
+            [_llm_chunk(content="结合 6.2 节 [p.62,63]，引入对偶可以简化约束并自然引入核函数。", finish_reason="stop")],
+        ]
+    )
+    pipeline = _make_pipeline(monkeypatch, _MinimalRegistry(), client, language="zh")
+    captured: list[UnifiedContext] = []
+
+    class _PipelineOrchestrator:
+        async def handle(self, context: UnifiedContext):
+            captured.append(context)
+            bus = StreamBus()
+            events, consumer = await _collect_bus(bus)
+            try:
+                result = await pipeline.run(context, bus)
+            finally:
+                await bus.close()
+                await consumer
+            for ev in events:
+                yield ev
+            yield StreamEvent(
+                type=StreamEventType.DONE,
+                source=context.active_capability,
+                metadata=result.get("metadata") if isinstance(result, dict) else {},
+            )
+
+    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", _PipelineOrchestrator)
+    runtime = TurnRuntimeManager(SQLiteSessionStore(isolated_env / "feynman_two_turn.db"))
+    monkeypatch.setattr(runtime, "_maybe_generate_session_title", AsyncMock())
+
+    session, turn1 = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "content": "为什么支持向量机要引入 6.2 对偶问题？",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_material_id": material_id,
+            "reading_viewport": {"locator": 62},
+            "knowledge_bases": [],
+            "tools": [],
+            "language": "zh",
+        }
+    )
+    _ = [ev async for ev in runtime.subscribe_turn(turn1["id"], after_seq=0)]
+
+    # Turn 2: skip_direct without reading_viewport in payload.
+    _s2, turn2 = await runtime.start_turn(
+        {
+            "type": "start_turn",
+            "session_id": session["id"],
+            "content": "请直接讲解。",
+            "capability": "chat",
+            "workspace_mode": "immersive_reading",
+            "reading_material_id": material_id,
+            "knowledge_bases": [],
+            "tools": [],
+            "language": "zh",
+            "pedagogy_turn": {"feynman_action": "skip_direct"},
+        }
+    )
+    t2_events = [ev async for ev in runtime.subscribe_turn(turn2["id"], after_seq=0)]
+    assert (await runtime.store.get_turn(turn2["id"]))["status"] == "completed"
+    assert len(captured) == 2
+    assert captured[1].metadata.get("reading_viewport") == {"locator": 62}
+    assert "对偶问题" in str(captured[1].metadata.get("feynman_origin_question") or "")
+
+    t2_pages = {
+        src.get("physical_page")
+        for ev in t2_events
+        if ev.get("type") == "sources"
+        for src in (ev.get("metadata") or {}).get("sources") or []
+        if isinstance(src, dict)
+    }
+    assert {62, 63}.issubset(t2_pages)
+    t2_done = [ev for ev in t2_events if ev.get("type") == "done"][-1]
+    assert (t2_done.get("metadata") or {}).get("trust_posture_meta", {}).get("posture") == "grounded"
+
 
