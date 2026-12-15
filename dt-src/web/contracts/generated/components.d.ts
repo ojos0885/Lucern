@@ -11037,6 +11037,97 @@ export interface components {
       readonly title_zh: string;
       readonly top_trap?: components["schemas"]["FormulaAnatomyTopTrap"] | null;
     };
+    /**
+     * FormulaAnatomyRequest
+     * @description Request payload for `POST /api/formula-anatomy/analyze`.
+     */
+    readonly FormulaAnatomyRequest: {
+      /**
+       * Bypass Cache
+       * @default false
+       */
+      readonly bypass_cache?: boolean;
+      /**
+       * Context
+       * @default
+       */
+      readonly context?: string;
+      /** Current Page */
+      readonly current_page?: number | null;
+      /**
+       * Explicit Pure Math
+       * @default false
+       */
+      readonly explicit_pure_math?: boolean;
+      /** Latex */
+      readonly latex: string;
+      /**
+       * Locale
+       * @default zh
+       * @enum {string}
+       */
+      readonly locale?: "zh" | "en";
+      /** Material Id */
+      readonly material_id?: string | null;
+      /**
+       * Material Kind
+       * @default general
+       * @enum {string}
+       */
+      readonly material_kind?: "general" | "paper";
+      /** Workspace Id */
+      readonly workspace_id?: string | null;
+    };
+    /**
+     * FormulaAnatomyResponse
+     * @description Complete interactive Formula Anatomy Card response.
+     */
+    readonly FormulaAnatomyResponse: {
+      /**
+       * Cache Hit
+       * @default false
+       */
+      readonly cache_hit?: boolean;
+      /**
+       * Degraded Reason
+       * @default
+       */
+      readonly degraded_reason?: string;
+      /** Derivation Steps */
+      readonly derivation_steps?: readonly components["schemas"]["FormulaDerivationStep"][];
+      /** Domain Signature */
+      readonly domain_signature: string;
+      /**
+       * Latency Ms
+       * @default 0
+       */
+      readonly latency_ms?: number;
+      /**
+       * Locale
+       * @default zh
+       * @enum {string}
+       */
+      readonly locale?: "zh" | "en";
+      /** Normalized Latex */
+      readonly normalized_latex: string;
+      readonly quadrants: components["schemas"]["FormulaQuadrants"];
+      /**
+       * Source Mode
+       * @default sympy_offline
+       * @enum {string}
+       */
+      readonly source_mode?: "llm_enriched" | "sympy_offline";
+      /** Symbols */
+      readonly symbols?: readonly components["schemas"]["FormulaSymbolItem"][];
+      /**
+       * Sympy Verified
+       * @default false
+       */
+      readonly sympy_verified?: boolean;
+      /** Title */
+      readonly title: string;
+      readonly verification: components["schemas"]["FormulaSympyVerification"];
+    };
     /** FormulaAnatomySymbolItem */
     readonly FormulaAnatomySymbolItem: {
       /**
@@ -11072,6 +11163,55 @@ export interface components {
       /** Trap Zh */
       readonly trap_zh: string;
     };
+    /**
+     * FormulaCrossPageOrigin
+     * @description Quadrant 4: zero-LLM cross-page first appearance locator in a PDF/reading material.
+     */
+    readonly FormulaCrossPageOrigin: {
+      /** First Page */
+      readonly first_page: number;
+      /** Occurrences */
+      readonly occurrences?: readonly number[];
+      /** Plain Symbol */
+      readonly plain_symbol: string;
+      /**
+       * Snippet
+       * @default
+       */
+      readonly snippet?: string;
+      /**
+       * Source
+       * @default regex_scan
+       * @enum {string}
+       */
+      readonly source?: "glossary" | "regex_scan";
+      /** Symbol Latex */
+      readonly symbol_latex: string;
+    };
+    /**
+     * FormulaDerivationStep
+     * @description One step in the interactive derivation player & self-derive mask.
+     */
+    readonly FormulaDerivationStep: {
+      /** Explanation */
+      readonly explanation: string;
+      /**
+       * Hint
+       * @default
+       */
+      readonly hint?: string;
+      /**
+       * Is Key Transform
+       * @default false
+       */
+      readonly is_key_transform?: boolean;
+      /** Latex */
+      readonly latex: string;
+      /** Step Index */
+      readonly step_index: number;
+      /** Title */
+      readonly title: string;
+    };
     /** FormulaHealPageRequest */
     readonly FormulaHealPageRequest: {
       /**
@@ -11096,6 +11236,128 @@ export interface components {
        * @default zh
        */
       readonly language?: string;
+    };
+    /**
+     * FormulaQuadrantAnalogy
+     * @description Quadrant 2: either familiar-domain structural analogy (with breakdown boundary) or geometric intuition.
+     */
+    readonly FormulaQuadrantAnalogy: {
+      /**
+       * Analogy Gate Reason
+       * @default
+       */
+      readonly analogy_gate_reason?: string;
+      /**
+       * Breakdown Boundary
+       * @default
+       */
+      readonly breakdown_boundary?: string;
+      /** Content */
+      readonly content: string;
+      /**
+       * Domain Label
+       * @default
+       */
+      readonly domain_label?: string;
+      /**
+       * Mode
+       * @default geometric_intuition
+       * @enum {string}
+       */
+      readonly mode?: "analogy" | "geometric_intuition";
+    };
+    /**
+     * FormulaQuadrants
+     * @description Four-quadrant structural breakdown of the formula.
+     */
+    readonly FormulaQuadrants: {
+      readonly analogy_or_intuition: components["schemas"]["FormulaQuadrantAnalogy"];
+      /** Cross Page Origins */
+      readonly cross_page_origins?: readonly components["schemas"]["FormulaCrossPageOrigin"][];
+      /** Essence */
+      readonly essence: string;
+      /** Preconditions And Counterexample */
+      readonly preconditions_and_counterexample: string;
+    };
+    /**
+     * FormulaSpan
+     * @description Exact character span `[start, end)` inside `normalized_latex`.
+     */
+    readonly FormulaSpan: {
+      /** End */
+      readonly end: number;
+      /** Start */
+      readonly start: number;
+    };
+    /**
+     * FormulaSymbolItem
+     * @description One interactive clickable symbol/operator token inside a formula.
+     */
+    readonly FormulaSymbolItem: {
+      /** Common Misconception */
+      readonly common_misconception: string;
+      /** Dimension Or Scope */
+      readonly dimension_or_scope: string;
+      /** Display Name */
+      readonly display_name: string;
+      /** Id */
+      readonly id: string;
+      /** Intuition */
+      readonly intuition: string;
+      /** Match Spans */
+      readonly match_spans?: readonly components["schemas"]["FormulaSpan"][];
+      /**
+       * Role
+       * @default variable
+       * @enum {string}
+       */
+      readonly role?:
+        | "operator"
+        | "variable"
+        | "parameter"
+        | "constant"
+        | "function"
+        | "bound"
+        | "relation";
+      /** Token Latex */
+      readonly token_latex: string;
+    };
+    /**
+     * FormulaSympyVerification
+     * @description Summary of deterministic SymPy sandbox verification.
+     */
+    readonly FormulaSympyVerification: {
+      /** Checks */
+      readonly checks?: readonly components["schemas"]["SympyCheckDetail"][];
+      /**
+       * Elapsed Ms
+       * @default 0
+       */
+      readonly elapsed_ms?: number;
+      /** Parsed Symbols */
+      readonly parsed_symbols?: readonly string[];
+      /**
+       * Simplified Form
+       * @default
+       */
+      readonly simplified_form?: string;
+      /**
+       * Status
+       * @default unparseable
+       * @enum {string}
+       */
+      readonly status?:
+        "verified" | "partial" | "flagged" | "unparseable" | "degraded";
+      /**
+       * Summary
+       * @default
+       */
+      readonly summary?: string;
+      /**
+       * Sympy Verified
+       * @default false
+       */
+      readonly sympy_verified?: boolean;
     };
     /** FreeDailyRequestObservation */
     readonly FreeDailyRequestObservation: {
@@ -35137,6 +35399,24 @@ export interface components {
       /** Symbol */
       readonly symbol: string;
     };
+    /**
+     * SympyCheckDetail
+     * @description Single deterministic SymPy check result.
+     */
+    readonly SympyCheckDetail: {
+      /** Detail */
+      readonly detail: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      readonly kind:
+        "identity" | "numerical_probe" | "dimensional" | "parse" | "simplify";
+      /** Label */
+      readonly label: string;
+      /** Passed */
+      readonly passed: boolean;
+    };
     /** SyncConfigsFromMetadataResponse */
     readonly SyncConfigsFromMetadataResponse: {
       /** Message */
@@ -42696,14 +42976,39 @@ export type SchemaFocusWrappedSnapshotResponse =
 export type SchemaFormulaAnatomyCardSpec =
   components["schemas"]["FormulaAnatomyCardSpec"];
 
+export type SchemaFormulaAnatomyRequest =
+  components["schemas"]["FormulaAnatomyRequest"];
+
+export type SchemaFormulaAnatomyResponse =
+  components["schemas"]["FormulaAnatomyResponse"];
+
 export type SchemaFormulaAnatomySymbolItem =
   components["schemas"]["FormulaAnatomySymbolItem"];
 
 export type SchemaFormulaAnatomyTopTrap =
   components["schemas"]["FormulaAnatomyTopTrap"];
 
+export type SchemaFormulaCrossPageOrigin =
+  components["schemas"]["FormulaCrossPageOrigin"];
+
+export type SchemaFormulaDerivationStep =
+  components["schemas"]["FormulaDerivationStep"];
+
 export type SchemaFormulaHealPageRequest =
   components["schemas"]["FormulaHealPageRequest"];
+
+export type SchemaFormulaQuadrantAnalogy =
+  components["schemas"]["FormulaQuadrantAnalogy"];
+
+export type SchemaFormulaQuadrants = components["schemas"]["FormulaQuadrants"];
+
+export type SchemaFormulaSpan = components["schemas"]["FormulaSpan"];
+
+export type SchemaFormulaSymbolItem =
+  components["schemas"]["FormulaSymbolItem"];
+
+export type SchemaFormulaSympyVerification =
+  components["schemas"]["FormulaSympyVerification"];
 
 export type SchemaFreeDailyRequestObservation =
   components["schemas"]["FreeDailyRequestObservation"];
@@ -46058,6 +46363,8 @@ export type SchemaSyllabusUnitRequest =
 
 export type SchemaSymbolLookupRequest =
   components["schemas"]["SymbolLookupRequest"];
+
+export type SchemaSympyCheckDetail = components["schemas"]["SympyCheckDetail"];
 
 export type SchemaSyncConfigsFromMetadataResponse =
   components["schemas"]["SyncConfigsFromMetadataResponse"];

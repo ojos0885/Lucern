@@ -1,5 +1,5 @@
 {
-  "fingerprint": "e1d121cc56fba682e0f60b1adaa1ee3643ebe35c6fd9e26119410547a988d3ba",
+  "fingerprint": "5c91151819e029d760f7e68f59bae1822f636a95b99a38a2cb4f704fef8b1848",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -5328,6 +5328,14 @@
         ]
       },
       {
+        "path": "/retention/maintenance-mode",
+        "name": "set_retention_maintenance_mode_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/curated-packs",
         "name": "list_curated_packs_endpoint",
         "kind": "http",
@@ -8016,6 +8024,14 @@
         "methods": [
           "POST"
         ]
+      },
+      {
+        "path": "/btw/stream",
+        "name": "stream_btw",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
       }
     ],
     "deeptutor.api.routers.onboarding:router": [
@@ -8234,6 +8250,16 @@
       {
         "path": "/doctor/self-heal",
         "name": "post_doctor_self_heal",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.formula_anatomy:router": [
+      {
+        "path": "/analyze",
+        "name": "analyze_formula_endpoint",
         "kind": "http",
         "methods": [
           "POST"

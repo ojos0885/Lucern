@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Highlighter, Loader2, Network, Sparkles, Trash2, Undo2, X } from "lucide-react";
+import { Atom, Check, Highlighter, Loader2, Network, Sparkles, Trash2, Undo2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { convertAnnotationToCard } from "@/lib/closed-loop-api";
 import type { AnnotationItem } from "@/lib/reading-api";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import { dispatchOpenFormulaAnatomy } from "@/features/formula-anatomy/model/events";
+import { extractFormulaFromSelection } from "@/features/formula-anatomy/model/formula-detect";
 
 /** A short, in-flow action bar: remains reachable on narrow reading panes. */
 export function AnnotationActions({
@@ -33,6 +36,9 @@ export function AnnotationActions({
 
   const isConverted = convertedForId === annotation.annotation_id;
   const canConvert = Boolean((annotation.quote || "").trim().length >= 4);
+  const detectedFormula =
+    extractFormulaFromSelection(annotation.quote || "") ||
+    extractFormulaFromSelection(annotation.note || "");
 
   async function handleConvertToCard() {
     if (!canConvert || converting || isConverted) return;
@@ -69,6 +75,26 @@ export function AnnotationActions({
           </span>
         )}
       </span>
+      {detectedFormula && (
+        <button
+          type="button"
+          data-testid="annotation-formula-anatomy-btn"
+          disabled={deleting}
+          onClick={() =>
+            dispatchOpenFormulaAnatomy({
+              latex: detectedFormula,
+              context: annotation.quote || annotation.note || "",
+              materialId: materialId || undefined,
+              currentPage: annotation.locator,
+              source: "pdf_annotation",
+            })
+          }
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--primary)] bg-[var(--accent)] px-3 font-medium text-[var(--primary)] transition-colors hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] disabled:opacity-50"
+        >
+          <Atom size={14} aria-hidden />
+          <span>{t("v130Formula.dissectAction")}</span>
+        </button>
+      )}
       {canConvert && (
         <button
           type="button"
@@ -132,6 +158,7 @@ export function AnnotationActions({
       >
         <X size={15} aria-hidden />
       </button>
+      <FormulaAnatomyHost />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  Atom,
   BookmarkPlus,
   BookOpenCheck,
   Check,
@@ -62,6 +63,9 @@ import {
   saveAmberAnchor,
 } from "@/lib/reading-amber-anchors";
 import { dispatchReadingFastFollowUp } from "@/lib/reading-fast-ask";
+import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import { dispatchOpenFormulaAnatomy } from "@/features/formula-anatomy/model/events";
+import { extractFormulaFromSelection } from "@/features/formula-anatomy/model/formula-detect";
 
 const FALLBACK_BAR_WIDTH = 560;
 const FALLBACK_BAR_HEIGHT = 40;
@@ -158,6 +162,7 @@ export function PdfSnipActions({
   const [ocrMode, setOcrMode] = useState<OfflineOcrMode>("auto");
   const [ocrCaps, setOcrCaps] = useState<ReadingOcrCapabilities | null>(null);
   const [extractingOcr, setExtractingOcr] = useState(false);
+  const [dissectingFormula, setDissectingFormula] = useState(false);
   const [savingWiki, setSavingWiki] = useState(false);
   const [ocrResult, setOcrResult] = useState<
     (ReadingOcrExtractResponse & { capture: SnipCapture; mode: OfflineOcrMode }) | null
@@ -174,7 +179,8 @@ export function PdfSnipActions({
       visionRequired ||
       harvestPreview ||
       ocrResult !== null ||
-      extractingOcr,
+      extractingOcr ||
+      dissectingFormula,
   );
   useEffect(() => {
     onModalOpenChange?.(hasModalOpen);
@@ -293,6 +299,50 @@ export function PdfSnipActions({
     );
     dismiss();
     onExitSnipMode?.();
+  };
+
+  const handleDissectSnipFormula = async () => {
+    if (!capture || dissectingFormula || extractingOcr) return;
+    setDissectingFormula(true);
+    try {
+      const base64 = extractBase64FromDataUrl(capture.dataUrl);
+      const lang = (i18n.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
+      const res = await extractReadingOcr(
+        {
+          image_base64: base64,
+          mode: "formula",
+          language: lang,
+          material_id: materialId,
+          page_1based: capture.locator,
+          bbox_norm: capture.normRect,
+          save_to_wiki: false,
+        },
+        resolvedWorkspace,
+      );
+      const extracted =
+        res.latex.trim() ||
+        extractFormulaFromSelection(res.markdown) ||
+        res.markdown.trim();
+      dispatchOpenFormulaAnatomy({
+        latex: extracted,
+        context: res.markdown || materialTitle,
+        materialId,
+        currentPage: capture.locator,
+        materialKind,
+        source: "pdf_snip",
+      });
+    } catch {
+      dispatchOpenFormulaAnatomy({
+        latex: "",
+        context: materialTitle,
+        materialId,
+        currentPage: capture.locator,
+        materialKind,
+        source: "pdf_snip",
+      });
+    } finally {
+      setDissectingFormula(false);
+    }
   };
 
   const handleExtractOfflineOcr = async (
@@ -735,6 +785,32 @@ export function PdfSnipActions({
             </button>
           </Tooltip>
 
+          <Tooltip label={t("v130Formula.snipDissectTooltip")} side="top">
+            <button
+              type="button"
+              data-testid="snip-formula-anatomy-btn"
+              aria-label={t("v130Formula.dissectAction")}
+              disabled={harvesting || savingExcerpt || extractingOcr || dissectingFormula}
+              onClick={() => void handleDissectSnipFormula()}
+              className={actionBtnClass}
+            >
+              {dissectingFormula ? (
+                <Loader2
+                  size={13}
+                  className="shrink-0 animate-spin text-[var(--primary)] motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Atom
+                  size={13}
+                  className="shrink-0 text-[var(--primary)]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="whitespace-nowrap">{t("v130Formula.dissectShort")}</span>
+            </button>
+          </Tooltip>
+
           <Tooltip label={t("snip_action_translate")} side="top">
             <button
               type="button"
@@ -1052,6 +1128,34 @@ export function PdfSnipActions({
                   size="sm"
                   variant="secondary"
                   type="button"
+                  data-testid="snip-ocr-anatomy-btn"
+                  disabled={!(ocrResult.latex.trim() || ocrResult.markdown.trim())}
+                  icon={<Atom size={13} />}
+                  onClick={() => {
+                    const extracted =
+                      ocrResult.latex.trim() ||
+                      extractFormulaFromSelection(ocrResult.markdown) ||
+                      ocrResult.markdown.trim();
+                    const page = ocrResult.capture.locator;
+                    const ctx = ocrResult.markdown || materialTitle;
+                    setOcrResult(null);
+                    setOcrError(null);
+                    dispatchOpenFormulaAnatomy({
+                      latex: extracted,
+                      context: ctx,
+                      materialId,
+                      currentPage: page,
+                      materialKind,
+                      source: "pdf_snip",
+                    });
+                  }}
+                >
+                  {t("v130Formula.dissectAction")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  type="button"
                   data-testid="snip-ocr-copy-latex"
                   disabled={!(ocrResult.latex || ocrResult.markdown)}
                   icon={
@@ -1352,6 +1456,7 @@ export function PdfSnipActions({
           </div>
         </Dialog>
       )}
+      <FormulaAnatomyHost />
     </>
   );
 }

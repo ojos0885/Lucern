@@ -1,0 +1,178 @@
+export interface FormulaSpanLike {
+  start: number;
+  end: number;
+}
+
+export interface FormulaHighlightPalette {
+  border: string;
+  bg: string;
+  ink: string;
+}
+
+export function normalizeClientLatex(raw: string): string {
+  let s = (raw || "").trim();
+  if (!s) return "";
+  const pairs: ReadonlyArray<[string, string]> = [
+    ["$$", "$$"],
+    ["\\[", "\\]"],
+    ["\\(", "\\)"],
+    ["$", "$"],
+  ];
+  for (const [left, right] of pairs) {
+    if (s.startsWith(left) && s.endsWith(right) && s.length > left.length + right.length) {
+      s = s.slice(left.length, -right.length).trim();
+    }
+  }
+  return s.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").trim();
+}
+
+const DISPLAY_MATH_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/;
+const INLINE_MATH_RE = /\\\(([\s\S]+?)\\\)|(?<!\\)\$(?!\s)((?:\\.|[^$\n])+?)(?<!\s)\$/;
+const LATEX_CMD_SIGNAL_RE =
+  /\\(?:frac|dfrac|tfrac|int|oint|sum|prod|lim|nabla|partial|sqrt|sin|cos|tan|exp|ln|log|alpha|beta|gamma|delta|epsilon|varepsilon|theta|lambda|mu|pi|rho|sigma|tau|phi|omega|Delta|Sigma|Phi|Omega|mathbf|mathbb|vec|det|cdot|times|leq|geq|neq|approx|equiv|infty)\b/;
+const UNICODE_MATH_SIGNAL_RE = /[∫∑∏∇∂√±×÷≈≠≤≥∞α-ωΑ-Ω²³]/;
+const EQUATION_STRUCTURE_RE =
+  /[A-Za-zα-ωΑ-Ω][A-Za-z0-9_()|,\s']*=\s*[^=\n]{1,120}/;
+
+/**
+ * Detect whether a selected PDF quote/annotation or OCR text contains a mathematical
+ * formula and return the cleanest LaTeX slice (or `null` for plain prose).
+ */
+export function extractFormulaFromSelection(raw: string): string | null {
+  const text = (raw || "").trim();
+  if (!text) return null;
+
+  const displayMatch = DISPLAY_MATH_RE.exec(text);
+  if (displayMatch) {
+    const inner = normalizeClientLatex(displayMatch[1] || displayMatch[2] || "");
+    if (inner.length >= 2) return inner;
+  }
+
+  const inlineMatch = INLINE_MATH_RE.exec(text);
+  if (inlineMatch) {
+    const inner = normalizeClientLatex(inlineMatch[1] || inlineMatch[2] || "");
+    if (inner.length >= 2) return inner;
+  }
+
+  if (LATEX_CMD_SIGNAL_RE.test(text)) {
+    const cleaned = normalizeClientLatex(text);
+    if (cleaned.length >= 2 && cleaned.length <= 600) return cleaned;
+  }
+
+  // Plain/Unicode textbook formulas like `P(B | A) = P(AB) / P(A)`, `F = ma`, `∇f = 0`, `σ² = E[(X-μ)²]`
+  const cjkCount = (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  if (cjkCount <= 6 && text.length <= 220) {
+    if (UNICODE_MATH_SIGNAL_RE.test(text)) {
+      return text;
+    }
+    if (EQUATION_STRUCTURE_RE.test(text)) {
+      const m = EQUATION_STRUCTURE_RE.exec(text);
+      if (m && m[0].trim().length >= 3) {
+        return m[0].trim();
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Extract the primary display or prominent formula inside a whiteboard `board_markdown` block.
+ */
+export function extractPrimaryDisplayFormula(markdown: string): string | null {
+  const text = (markdown || "").trim();
+  if (!text) return null;
+  const displayMatch = DISPLAY_MATH_RE.exec(text);
+  if (displayMatch) {
+    const inner = normalizeClientLatex(displayMatch[1] || displayMatch[2] || "");
+    if (inner.length >= 2) return inner;
+  }
+  // Check standalone formula line wrapped in `$...$`
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (
+      line.startsWith("$") &&
+      line.endsWith("$") &&
+      !line.startsWith("$$") &&
+      line.length >= 5 &&
+      line.indexOf("$", 1) === line.length - 1
+    ) {
+      const inner = normalizeClientLatex(line);
+      if (inner.length >= 3 && (/[=<>]|\\[a-zA-Z]+/.test(inner))) {
+        return inner;
+      }
+    }
+  }
+  return null;
+}
+
+function hasBalancedBraces(fragment: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < fragment.length; i += 1) {
+    const ch = fragment[i];
+    if (ch === "\\") {
+      i += 1;
+      continue;
+    }
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
+
+/**
+ * Wrap exact non-overlapping token spans inside `normalizedLatex` using KaTeX-safe
+ * (`trust: false`) `\\fcolorbox` highlights so clicking any token lights up the
+ * corresponding fragments in the hero equation.
+ */
+export function buildHighlightedHeroLatex(
+  normalizedLatex: string,
+  spans: ReadonlyArray<FormulaSpanLike>,
+  palette: FormulaHighlightPalette,
+): string {
+  if (!normalizedLatex || !spans.length) return normalizedLatex;
+  const valid = spans
+    .filter(
+      (s) =>
+        Number.isInteger(s.start) &&
+        Number.isInteger(s.end) &&
+        s.start >= 0 &&
+        s.end > s.start &&
+        s.end <= normalizedLatex.length,
+    )
+    .sort((a, b) => a.start - b.start);
+
+  if (!valid.length) return normalizedLatex;
+
+  // Deduplicate overlapping spans defensively
+  const clean: FormulaSpanLike[] = [];
+  for (const span of valid) {
+    const prev = clean[clean.length - 1];
+    if (prev && span.start < prev.end) continue;
+    clean.push(span);
+  }
+
+  let out = normalizedLatex;
+  for (let i = clean.length - 1; i >= 0; i -= 1) {
+    const { start, end } = clean[i];
+    const frag = out.slice(start, end);
+    if (!frag.trim() || !hasBalancedBraces(frag)) continue;
+    const wrapped = `{\\fcolorbox{${palette.border}}{${palette.bg}}{$\\textcolor{${palette.ink}}{${frag}}$}}`;
+    out = out.slice(0, start) + wrapped + out.slice(end);
+  }
+  return out;
+}
+
+/**
+ * Normalize a learner's self-derivation attempt for lenient step matching.
+ */
+export function normalizeStepAttempt(raw: string): string {
+  return normalizeClientLatex(raw)
+    .replace(/\\(?:left|right|displaystyle|quad|qquad|[,;:! ])/g, "")
+    .replace(/\\cdot/g, "*")
+    .replace(/\\times/g, "*")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+}
