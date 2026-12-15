@@ -13773,5 +13773,11 @@
   "v130Playbook.drillPracticeWithGuide": "Practice with Guided Hints",
   "v130Playbook.nlNoMatch": "No matching chapters or schedule changes found; check chapter numbers or keywords.",
   "v130Playbook.drillSubmitError": "Failed to grade recognition, please retry",
-  "v130Playbook.marksUnit": "{{marks}} pts"
+  "v130Playbook.marksUnit": "{{marks}} pts",
+  "v130Diagram.clearSelection": "Clear highlight",
+  "v130Diagram.hideAux": "Hide aux lines",
+  "v130Diagram.inspectHint": "Click a labeled point or force vector to inspect",
+  "v130Diagram.preservedOnError": "Update limited (429/network error); current diagram preserved",
+  "v130Diagram.resetParams": "Reset",
+  "v130Diagram.showAux": "Show aux lines"
 }

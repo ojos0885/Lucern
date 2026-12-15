@@ -8,7 +8,17 @@ import math
 import re
 from typing import Any, Final
 
-from .geom_motherboards_extra import EXTRA_MOTHERBOARD_SPECS, _inv, _pf, _pi, _ro, _scene, _vp2
+from .geom_motherboards_extra import (
+    EXTRA_MOTHERBOARD_SPECS,
+    PHYSICS_MOTHERBOARD_ALIAS_MAP,
+    _inv,
+    _pf,
+    _pi,
+    _ro,
+    _scene,
+    _vp2,
+)
+from .geom_physics_primitives import PHYSICS_PRIMITIVE_IDS, PHYSICS_PRIMITIVE_SPECS
 
 _HTTP_URL_RE = re.compile(r"https?://", re.IGNORECASE)
 
@@ -380,6 +390,45 @@ LIST_MOTHERBOARD_IDS: Final[tuple[str, ...]] = (
     "mb_discrete_pmf_balance",
 )
 
+PHYSICS_MOTHERBOARD_IDS: Final[tuple[str, ...]] = tuple(PHYSICS_MOTHERBOARD_ALIAS_MAP.keys())
+EXTENDED_MOTHERBOARD_IDS: Final[tuple[str, ...]] = LIST_MOTHERBOARD_IDS + PHYSICS_MOTHERBOARD_IDS
+
+
+def resolve_physics_primitive_id(template_or_primitive: str) -> str | None:
+    """Resolve a ``phys_*`` motherboard ID or raw physics primitive name to its canonical primitive ID."""
+    key = str(template_or_primitive or "").strip().lower()
+    if key in PHYSICS_PRIMITIVE_IDS:
+        return key
+    return PHYSICS_MOTHERBOARD_ALIAS_MAP.get(key)
+
+
+def instantiate_physics_primitive(
+    template_or_primitive: str,
+    params: Mapping[str, Any] | None = None,
+    *,
+    lang: str = "zh",
+    title: str | None = None,
+) -> dict[str, Any]:
+    """Build a normalized ``lucern.physics.v1`` problem-specific payload for one of the 6 physics primitives."""
+    prim = resolve_physics_primitive_id(template_or_primitive)
+    if prim is None:
+        raise KeyError(f"Unknown physics primitive or template ID: {template_or_primitive!r}")
+    spec = PHYSICS_PRIMITIVE_SPECS[prim]
+    eff_lang = "en" if str(lang or "zh").strip().lower().startswith("en") else "zh"
+    merged_params = dict(spec["defaults"])
+    if isinstance(params, Mapping):
+        for k, v in params.items():
+            if v is not None:
+                merged_params[str(k)] = v
+    safe_title = _sanitize_title(title) if title else (spec["title_en"] if eff_lang == "en" else spec["title_zh"])
+    return {
+        "schema_version": "lucern.physics.v1",
+        "primitive": prim,
+        "lang": eff_lang,
+        "title": safe_title,
+        "params": merged_params,
+    }
+
 
 def get_motherboard_spec(mb_id: str) -> dict[str, Any]:
     """Return metadata and parameter schema for one of the 35 built-in motherboards."""
@@ -418,6 +467,9 @@ def instantiate_motherboard(
     lang: str = "zh",
     hide_unknowns: bool = False,
     title: str | None = None,
+    custom_labels: Mapping[str, str] | None = None,
+    camera: Mapping[str, Any] | None = None,
+    bounds: list[float] | tuple[float, ...] | None = None,
 ) -> dict[str, Any]:
     """Deterministically compile a motherboard ID + parameter overrides into a ``lucern.geom.v1`` dict."""
     key = str(mb_id or "").strip()
@@ -485,11 +537,45 @@ def instantiate_motherboard(
             if p.get("label_en"):
                 p["label_zh"] = p["label_en"]
 
+    # Per-problem customization hooks ("一题一图"): relabel nodes, fine-tune 3D camera, or adjust 2D bounds
+    if isinstance(custom_labels, Mapping) and custom_labels:
+        for node in scene.get("nodes") or []:
+            nid = str(node.get("id") or "")
+            if nid in custom_labels:
+                safe_lbl = _sanitize_title(str(custom_labels[nid]), max_len=40)
+                if safe_lbl:
+                    node["label"] = safe_lbl
+
+    if isinstance(camera, Mapping) and scene.get("engine") == "spatial3d":
+        vp = dict(scene.get("viewport") or {})
+        cam_cfg = dict(vp.get("camera") or {})
+        for ck in ("yaw_deg", "pitch_deg", "fov_deg", "distance"):
+            if ck in camera and isinstance(camera[ck], (int, float)) and not isinstance(camera[ck], bool) and math.isfinite(float(camera[ck])):
+                cam_cfg[ck] = float(camera[ck])
+        if camera.get("projection") in ("oblique_cavalier", "oblique_cabinet", "ortho", "perspective"):
+            vp["projection"] = str(camera["projection"])
+        vp["camera"] = cam_cfg
+        scene["viewport"] = vp
+
+    if isinstance(bounds, (list, tuple)) and len(bounds) == 4 and scene.get("engine") in ("euclid2d", "analytic2d"):
+        try:
+            bvals = [float(x) for x in bounds]
+            if all(math.isfinite(x) for x in bvals) and bvals[0] < bvals[1] and bvals[2] < bvals[3]:
+                vp = dict(scene.get("viewport") or {})
+                vp["bounds"] = bvals
+                scene["viewport"] = vp
+        except (TypeError, ValueError):
+            pass
+
     return scene
 
 
 __all__ = [
+    "EXTENDED_MOTHERBOARD_IDS",
     "LIST_MOTHERBOARD_IDS",
+    "PHYSICS_MOTHERBOARD_IDS",
     "get_motherboard_spec",
     "instantiate_motherboard",
+    "instantiate_physics_primitive",
+    "resolve_physics_primitive_id",
 ]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ExternalLink, PanelRightOpen, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -39,8 +39,18 @@ export function InlineVisualCard({
 }) {
   const { t } = useTranslation();
   const openInNewTabRef = useRef<(() => void) | null>(null);
+  const [lastValidResult, setLastValidResult] = useState<VisualizeResult | null>(
+    () => data.result,
+  );
+  useEffect(() => {
+    if (data.result) {
+      setLastValidResult(data.result);
+    }
+  }, [data.result]);
 
-  if (data.streaming || !data.result) {
+  const effectiveResult = data.result ?? (!data.streaming ? lastValidResult : null);
+
+  if (data.streaming || !effectiveResult) {
     const activeStatus =
       data.loadingMessages[data.loadingMessages.length - 1] ||
       t("inlineVisual.buildingVisual");
@@ -88,20 +98,20 @@ export function InlineVisualCard({
 
   const resolvedTitle =
     data.title ||
-    (!isManimResult(data.result) && data.result.presentation.title) ||
+    (!isManimResult(effectiveResult) && effectiveResult.presentation.title) ||
     t("inlineVisual.visualCanvasTab");
 
   const handlePinToCanvas = () => {
-    if (!data.result) return;
+    if (!effectiveResult) return;
     requestOpenVisualArtifactTab({
       id: segmentKey,
       title: resolvedTitle,
-      result: data.result,
+      result: effectiveResult,
     });
   };
 
-  const resolvedRenderer = !isManimResult(data.result)
-    ? data.result.renderer.native_renderer || data.result.render_type
+  const resolvedRenderer = !isManimResult(effectiveResult)
+    ? effectiveResult.renderer.native_renderer || effectiveResult.render_type
     : "manim";
   const isHtmlVisual = resolvedRenderer === "html";
   const isFramelessSvg = resolvedRenderer === "svg";
@@ -126,7 +136,7 @@ export function InlineVisualCard({
         </div>
         <div className="bg-transparent">
           <VisualizationViewer
-            result={data.result}
+            result={effectiveResult}
             visualId={segmentKey}
             sessionKey={sessionKey}
             onRequestRepair={onRequestRepair}
@@ -189,7 +199,7 @@ export function InlineVisualCard({
         </div>
       </div>
       <VisualizationViewer
-        result={data.result}
+        result={effectiveResult}
         visualId={segmentKey}
         sessionKey={sessionKey}
         onRequestRepair={onRequestRepair}

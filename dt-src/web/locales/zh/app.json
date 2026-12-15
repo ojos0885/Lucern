@@ -13773,5 +13773,11 @@
   "v130Playbook.drillPracticeWithGuide": "带提示进入引导实操",
   "v130Playbook.nlNoMatch": "当前指令未匹配到可调整的章节或日程变化，请核对章节号或关键词。",
   "v130Playbook.drillSubmitError": "提交判分失败，请重试",
-  "v130Playbook.marksUnit": "{{marks}} 分"
+  "v130Playbook.marksUnit": "{{marks}} 分",
+  "v130Diagram.clearSelection": "取消高亮",
+  "v130Diagram.hideAux": "隐藏辅助线",
+  "v130Diagram.inspectHint": "点击标注点或力矢量查看几何关系",
+  "v130Diagram.preservedOnError": "更新请求受限（429/网络异常），已保留当前图形",
+  "v130Diagram.resetParams": "重置参数",
+  "v130Diagram.showAux": "展开辅助线"
 }

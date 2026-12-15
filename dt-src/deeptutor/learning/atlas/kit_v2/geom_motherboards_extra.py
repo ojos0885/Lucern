@@ -393,10 +393,10 @@ def _b_pyramid_dihedral_angle(hu: bool) -> dict[str, Any]:
             {"id": "O", "op": "point3_free", "x": 2.0, "y": 2.0, "z": 0.0, "label": "O", "tone": "muted"},
             {"id": "M", "op": "point3_free", "x": 4.0, "y": 2.0, "z": 0.0, "label": "M", "tone": "info"},
             {"id": "P", "op": "point3_expr", "x": "2", "y": "2", "z": "h", "label": "P", "tone": "accent"},
-            {"id": "ab", "op": "segment3", "a": "A", "b": "B"}, {"id": "bc", "op": "segment3", "a": "B", "b": "C"},
-            {"id": "cd", "op": "segment3", "a": "C", "b": "D", "dashed": True}, {"id": "da", "op": "segment3", "a": "D", "b": "A", "dashed": True},
-            {"id": "pa", "op": "segment3", "a": "P", "b": "A"}, {"id": "pb", "op": "segment3", "a": "P", "b": "B"},
-            {"id": "pc", "op": "segment3", "a": "P", "b": "C"}, {"id": "pd", "op": "segment3", "a": "P", "b": "D", "dashed": True},
+            {"id": "ab", "op": "segment3", "a": "A", "b": "B", "dashed": True}, {"id": "bc", "op": "segment3", "a": "B", "b": "C"},
+            {"id": "cd", "op": "segment3", "a": "C", "b": "D"}, {"id": "da", "op": "segment3", "a": "D", "b": "A", "dashed": True},
+            {"id": "pa", "op": "segment3", "a": "P", "b": "A", "dashed": True}, {"id": "pb", "op": "segment3", "a": "P", "b": "B"},
+            {"id": "pc", "op": "segment3", "a": "P", "b": "C"}, {"id": "pd", "op": "segment3", "a": "P", "b": "D"},
             {"id": "po", "op": "segment3", "a": "P", "b": "O", "dashed": True, "tone": "accent"},
             {"id": "om", "op": "segment3", "a": "O", "b": "M", "dashed": True, "tone": "info"},
             {"id": "pm", "op": "segment3", "a": "P", "b": "M", "tone": "info"},
@@ -692,4 +692,13 @@ EXTRA_MOTHERBOARD_SPECS: dict[str, dict[str, Any]] = {
     "mb_discrete_pmf_balance": {"category": "physics_prob", "engine": "analytic2d", "title_zh": "离散分布柱图与期望支点 E(X)", "title_en": "Discrete PMF & Expectation Fulcrum", "description_zh": "二项分布质量柱状图与期望支点平衡。", "description_en": "Binomial PMF bars balanced on expectation fulcrum.", "builder": _b_discrete_pmf_balance},
 }
 
-__all__ = ["EXTRA_MOTHERBOARD_SPECS"]
+PHYSICS_MOTHERBOARD_ALIAS_MAP: dict[str, str] = {
+    "phys_incline_fbd": "inclined_plane",
+    "phys_pulley_rope": "pulley_rope",
+    "phys_spring_oscillator": "spring_oscillator",
+    "phys_basic_circuit": "basic_circuit",
+    "phys_em_field_particle": "em_field",
+    "phys_optics_lens_refraction": "optics_lens",
+}
+
+__all__ = ["EXTRA_MOTHERBOARD_SPECS", "PHYSICS_MOTHERBOARD_ALIAS_MAP"]
