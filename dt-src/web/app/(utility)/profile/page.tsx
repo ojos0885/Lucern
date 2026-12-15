@@ -67,13 +67,13 @@ import {
 } from "@/lib/scholar-avatar-marker";
 import { resolveScholarGreeting } from "@/lib/scholar-greeting";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
+import { AnalogyDomainWorkbench } from "@/features/pedagogy/components/AnalogyDomainWorkbench";
 import { STEM_ATLAS_SUBJECTS } from "@/features/pedagogy/data/stem-atlas-catalog";
 import type {
   CognitiveBand,
   CognitiveSubBand,
   FeynmanRhythm,
   OneBiteRhythm,
-  WorldviewPreset,
 } from "@/features/pedagogy/model/types";
 import { fetchAllProgress, type ProgressSummary } from "@/lib/learning-api";
 import { Toggle } from "@/components/settings/Toggle";
@@ -136,19 +136,6 @@ const STAGE_CHOICES: ReadonlyArray<{
     subBand: "default",
     labelKey: "cognitive.band.researchPro.title",
   },
-];
-
-const WORLDVIEW_CHOICES: ReadonlyArray<{
-  value: WorldviewPreset;
-  labelKey: string;
-}> = [
-  { value: "none", labelKey: "cognitive.worldview.none" },
-  { value: "game_systems", labelKey: "cognitive.worldview.game_systems" },
-  { value: "software_architecture", labelKey: "cognitive.worldview.software_architecture" },
-  { value: "cafe_ops", labelKey: "cognitive.worldview.cafe_ops" },
-  { value: "clinical_triage", labelKey: "cognitive.worldview.clinical_triage" },
-  { value: "logistics_supply", labelKey: "cognitive.worldview.logistics_supply" },
-  { value: "custom", labelKey: "cognitive.worldview.custom" },
 ];
 
 const FEYNMAN_CHOICES: ReadonlyArray<{
@@ -258,7 +245,6 @@ export default function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [goalDraft, setGoalDraft] = useState("");
-  const [customDomainDraft, setCustomDomainDraft] = useState("");
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -276,14 +262,8 @@ export default function ProfilePage() {
   const effectiveData = cognitive?.data?.effective;
   const persistedGoal = accountData?.study_goal ?? cognitive?.studyGoal ?? "";
   const useNameInTutor = accountData?.use_name_in_tutor ?? cognitive?.useNameInTutor ?? true;
-  const worldviewPreset: WorldviewPreset =
-    accountData?.learning_worldview?.preset ??
-    effectiveData?.learning_worldview?.preset ??
-    "none";
-  const persistedCustomDomain =
-    accountData?.learning_worldview?.custom_domain ??
-    effectiveData?.learning_worldview?.custom_domain ??
-    "";
+  const learningWorldview =
+    accountData?.learning_worldview ?? effectiveData?.learning_worldview ?? null;
   const feynmanFirst: FeynmanRhythm =
     accountData?.pedagogy_rhythm?.feynman_first ??
     effectiveData?.pedagogy_rhythm?.feynman_first ??
@@ -297,11 +277,6 @@ export default function ProfilePage() {
   if (persistedGoal !== prevGoal) {
     setPrevGoal(persistedGoal);
     setGoalDraft(persistedGoal);
-  }
-  const [prevCustomDomain, setPrevCustomDomain] = useState(persistedCustomDomain);
-  if (persistedCustomDomain !== prevCustomDomain) {
-    setPrevCustomDomain(persistedCustomDomain);
-    setCustomDomainDraft(persistedCustomDomain);
   }
 
   useEffect(() => {
@@ -577,27 +552,6 @@ export default function ProfilePage() {
       void updateAccount({ study_goal: trimmed });
     },
     [persistedGoal, updateAccount],
-  );
-
-  const commitCustomDomain = useCallback(
-    (raw: string) => {
-      const trimmed = raw.trim().slice(0, 60);
-      setCustomDomainDraft(trimmed);
-      if (
-        (trimmed === persistedCustomDomain && worldviewPreset === "custom") ||
-        typeof updateAccount !== "function"
-      ) {
-        return;
-      }
-      void updateAccount({
-        initialized: true,
-        learning_worldview: {
-          preset: "custom",
-          custom_domain: trimmed,
-        },
-      });
-    },
-    [persistedCustomDomain, updateAccount, worldviewPreset],
   );
 
   const readyToRender = !loading && (!authEnabled || Boolean(profile));
@@ -1216,62 +1170,20 @@ export default function ProfilePage() {
                   />
                 </div>
 
-                {/* Familiar Analogy Worldview */}
-                <div className="space-y-2 border-t border-[var(--border)] pt-3.5">
-                  <p className="text-xs font-medium text-[var(--foreground)]">
-                    {t("profile.worldviewLabel", {
-                      defaultValue: "Familiar analogy world",
-                    })}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {WORLDVIEW_CHOICES.map((opt) => {
-                      const active = worldviewPreset === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => {
-                            if (typeof updateAccount !== "function") return;
-                            void updateAccount({
-                              initialized: true,
-                              learning_worldview: {
-                                preset: opt.value,
-                                custom_domain:
-                                  opt.value === "custom" ? customDomainDraft.trim() : "",
-                              },
-                            });
-                          }}
-                          className={`inline-flex h-7 items-center whitespace-nowrap rounded-full border px-2.5 text-xs transition-colors ${
-                            active
-                              ? "border-[var(--primary)] bg-[var(--accent)] font-medium text-[var(--accent-foreground)]"
-                              : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                          }`}
-                        >
-                          {t(opt.labelKey)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {worldviewPreset === "custom" && (
-                    <input
-                      type="text"
-                      maxLength={60}
-                      value={customDomainDraft}
-                      onChange={(e) => setCustomDomainDraft(e.target.value)}
-                      onBlur={() => commitCustomDomain(customDomainDraft)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                          e.preventDefault();
-                          commitCustomDomain(customDomainDraft);
-                        }
-                      }}
-                      placeholder={t("cognitive.worldview.customPlaceholder", {
-                        defaultValue: "e.g. photography, music theory, basketball",
-                      })}
-                      className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs text-[var(--foreground)] outline-none focus:border-[var(--ring)]"
-                    />
-                  )}
+                {/* Familiar Analogy Bridge Workbench (up to 2 domains + 3-tier frequency) */}
+                <div className="border-t border-[var(--border)] pt-3.5">
+                  <AnalogyDomainWorkbench
+                    worldview={learningWorldview}
+                    compact
+                    testIdPrefix="profile-analogy"
+                    onChangeWorldview={(nextWorldview) => {
+                      if (typeof updateAccount !== "function") return;
+                      void updateAccount({
+                        initialized: true,
+                        learning_worldview: nextWorldview,
+                      });
+                    }}
+                  />
                 </div>
 
                 {/* Explanation Rhythm */}

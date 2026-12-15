@@ -1,23 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { InlineAlert } from "@/shared/ui";
 import {
   SettingRow,
   SettingSection,
-  inputClass,
   selectClass,
   selectOptionClass,
 } from "@/components/settings/shared";
 import { Toggle } from "@/components/settings/Toggle";
+import { AnalogyDomainWorkbench } from "@/features/pedagogy/components/AnalogyDomainWorkbench";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
 import type {
   CognitiveBand,
   CognitiveSubBand,
   FeynmanRhythm,
   OneBiteRhythm,
-  WorldviewPreset,
 } from "@/features/pedagogy/model/types";
 
 type BandChoiceValue =
@@ -51,22 +49,6 @@ function decodeBandChoice(value: BandChoiceValue): {
   return { cognitive_band: value, sub_band: "default" };
 }
 
-const WORLDVIEW_OPTIONS: ReadonlyArray<{
-  value: WorldviewPreset;
-  labelKey: string;
-}> = [
-  { value: "none", labelKey: "cognitive.worldview.none" },
-  { value: "cafe_ops", labelKey: "cognitive.worldview.cafe_ops" },
-  { value: "game_systems", labelKey: "cognitive.worldview.game_systems" },
-  { value: "clinical_triage", labelKey: "cognitive.worldview.clinical_triage" },
-  { value: "logistics_supply", labelKey: "cognitive.worldview.logistics_supply" },
-  {
-    value: "software_architecture",
-    labelKey: "cognitive.worldview.software_architecture",
-  },
-  { value: "custom", labelKey: "cognitive.worldview.custom" },
-];
-
 export function LearningProfileSettingsSection() {
   const { t } = useTranslation();
   const {
@@ -88,14 +70,8 @@ export function LearningProfileSettingsSection() {
       ? (account.sub_band ?? effectiveSubBand)
       : effectiveSubBand,
   );
-  const worldviewPreset: WorldviewPreset =
-    account?.learning_worldview?.preset ??
-    data?.effective?.learning_worldview?.preset ??
-    "none";
-  const persistedCustomDomain =
-    account?.learning_worldview?.custom_domain ??
-    data?.effective?.learning_worldview?.custom_domain ??
-    "";
+  const worldview =
+    account?.learning_worldview ?? data?.effective?.learning_worldview ?? null;
   const feynmanFirst: FeynmanRhythm =
     account?.pedagogy_rhythm?.feynman_first ??
     data?.effective?.pedagogy_rhythm?.feynman_first ??
@@ -104,24 +80,6 @@ export function LearningProfileSettingsSection() {
     account?.pedagogy_rhythm?.one_bite ??
     data?.effective?.pedagogy_rhythm?.one_bite ??
     "auto";
-
-  const [customDomain, setCustomDomain] = useState(persistedCustomDomain);
-
-  useEffect(() => {
-    setCustomDomain(persistedCustomDomain);
-  }, [persistedCustomDomain]);
-
-  const commitCustomDomain = (raw: string) => {
-    const trimmed = raw.trim().slice(0, 60);
-    if (trimmed === persistedCustomDomain && worldviewPreset === "custom") return;
-    void updateAccount({
-      initialized: true,
-      learning_worldview: {
-        preset: "custom",
-        custom_domain: trimmed,
-      },
-    });
-  };
 
   return (
     <div data-testid="settings-learning-profile-section">
@@ -208,64 +166,19 @@ export function LearningProfileSettingsSection() {
           }
         />
 
-        <SettingRow
-          title={t("cognitive.settingsWorldviewLabel")}
-          description={t("cognitive.settingsWorldviewDesc")}
-          control={
-            <div className="flex flex-col items-stretch gap-2 sm:items-end">
-              <select
-                aria-label={t("cognitive.settingsWorldviewLabel")}
-                data-testid="settings-worldview-select"
-                disabled={loading || saving}
-                value={worldviewPreset}
-                onChange={(event) => {
-                  const nextPreset = event.currentTarget.value as WorldviewPreset;
-                  void updateAccount({
-                    initialized: true,
-                    learning_worldview: {
-                      preset: nextPreset,
-                      custom_domain:
-                        nextPreset === "custom" ? customDomain.trim() : "",
-                    },
-                  });
-                }}
-                className={`${selectClass} min-w-[220px]`}
-              >
-                {WORLDVIEW_OPTIONS.map((opt) => (
-                  <option
-                    key={opt.value}
-                    value={opt.value}
-                    className={selectOptionClass}
-                  >
-                    {t(opt.labelKey)}
-                  </option>
-                ))}
-              </select>
-              {worldviewPreset === "custom" ? (
-                <input
-                  type="text"
-                  maxLength={60}
-                  disabled={loading || saving}
-                  aria-label={t("cognitive.settingsCustomDomainLabel")}
-                  placeholder={t("cognitive.settingsCustomDomainPlaceholder")}
-                  value={customDomain}
-                  onChange={(event) => setCustomDomain(event.currentTarget.value)}
-                  onBlur={() => commitCustomDomain(customDomain)}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === "Enter" &&
-                      !event.nativeEvent.isComposing
-                    ) {
-                      event.preventDefault();
-                      commitCustomDomain(customDomain);
-                    }
-                  }}
-                  className={`${inputClass} min-w-[220px]`}
-                />
-              ) : null}
-            </div>
-          }
-        />
+        <div className="border-t border-[var(--border)] py-4">
+          <AnalogyDomainWorkbench
+            worldview={worldview}
+            disabled={loading || saving}
+            testIdPrefix="settings-analogy"
+            onChangeWorldview={(nextWorldview) =>
+              void updateAccount({
+                initialized: true,
+                learning_worldview: nextWorldview,
+              })
+            }
+          />
+        </div>
 
         <SettingRow
           title={t("cognitive.settingsFeynmanLabel")}

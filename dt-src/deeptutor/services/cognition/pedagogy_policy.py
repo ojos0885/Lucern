@@ -10,8 +10,9 @@ untrusted free text.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 import json
-from typing import Literal, get_args
+from typing import Any, Literal, get_args
 import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -19,6 +20,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from deeptutor.services.cognition.memory_prompt import fit, tokens
 from deeptutor.services.settings.cognitive_profile import (
     DEFAULT_COGNITIVE_BAND,
+    MAX_WORLDVIEW_PRESETS,
+    AnalogyStrength,
     CognitiveBand,
     CognitiveSubBand,
     EffectiveLearningProfile,
@@ -29,6 +32,11 @@ from deeptutor.services.settings.cognitive_profile import (
     resolve_effective_learning_profile,
 )
 
+from .analogy_bridge import (
+    AnalogyScaffoldingLevel,
+    build_analogy_bridge_directive,
+    resolve_analogy_gate,
+)
 from .topic_mastery import TopicMasteryLevel, TopicMasterySignal
 
 EffectivePedagogyStyle = Literal[
@@ -250,6 +258,10 @@ class ContextOverrideSignal(BaseModel):
     explanation_move: str | None = None
     days_to_exam: int | None = None
     guardian_locked_band: CognitiveBand | None = None
+    user_text: str = ""
+    explicit_pure_math: bool = False
+    explicit_analogy_request: bool = False
+    recent_error_or_stuck: bool = False
 
 
 class PedagogyPolicyBlock(BaseModel):
@@ -298,6 +310,10 @@ class InteractionPolicy(BaseModel):
     # Dim 5: Micro-adjustment Loop Telemetry
     pace_delta: int = 0
     suggest_default_update: bool = False
+    # Cognitive Analogy Bridge gate summary
+    analogy_bridge_enabled: bool = False
+    analogy_scaffolding_level: AnalogyScaffoldingLevel = "off"
+    analogy_silence_reason: str = ""
 
 
 def _band_template_key(band: CognitiveBand, sub_band: CognitiveSubBand) -> str:
@@ -320,16 +336,41 @@ def _format_worldview_xml(
     preset: WorldviewPreset | str,
     custom_domain: str,
     *,
+    presets: Sequence[WorldviewPreset | str] | None = None,
+    analogy_strength: AnalogyStrength | str | None = None,
     max_custom_chars: int = 60,
 ) -> str:
+    strength_norm = str(analogy_strength or "auto").strip().lower()
+    if strength_norm == "off":
+        return ""
+
+    normalized_presets: list[str] = []
+    if presets is not None:
+        for item in presets:
+            raw_item = _sanitize_untrusted_text(str(item or "none"), max_len=32) or "none"
+            norm_item = raw_item if raw_item in _ALLOWED_WORLDVIEW_PRESETS else "custom"
+            if norm_item != "none" and norm_item not in normalized_presets:
+                normalized_presets.append(norm_item)
+            if len(normalized_presets) >= MAX_WORLDVIEW_PRESETS:
+                break
+
     preset_raw = _sanitize_untrusted_text(str(preset or "none"), max_len=32) or "none"
     preset_norm = preset_raw if preset_raw in _ALLOWED_WORLDVIEW_PRESETS else "custom"
+    if not normalized_presets and preset_norm != "none":
+        normalized_presets = [preset_norm]
+    elif normalized_presets:
+        preset_norm = normalized_presets[0]
+
     custom_clean = _sanitize_untrusted_text(custom_domain, max_len=max_custom_chars)
     if preset_norm == "none" and not custom_clean:
         return ""
-    payload_obj: dict[str, str] = {"preset": preset_norm}
+    payload_obj: dict[str, Any] = {"preset": preset_norm}
+    if len(normalized_presets) > 1:
+        payload_obj["presets"] = normalized_presets
     if custom_clean:
         payload_obj["custom_domain"] = custom_clean
+    if strength_norm == "frequent":
+        payload_obj["analogy_strength"] = "frequent"
     raw_json = json.dumps(payload_obj, ensure_ascii=False, separators=(",", ":"))
     safe_json = raw_json.replace("<", "\\u003c").replace(">", "\\u003e")
     return f'<learning_worldview untrusted_data="true">{safe_json}</learning_worldview>'
@@ -366,6 +407,8 @@ def compile_snapshot_base(
     *,
     language: str = "en",
     worldview_preset: WorldviewPreset | str = "none",
+    worldview_presets: Sequence[WorldviewPreset | str] | None = None,
+    analogy_strength: AnalogyStrength | str = "auto",
     custom_domain: str = "",
     preferred_name: str = "",
     use_name_in_tutor: bool = True,
@@ -378,7 +421,12 @@ def compile_snapshot_base(
     base_map = _SNAPSHOT_BASE_ZH if zh else _SNAPSHOT_BASE_EN
     base_text = base_map[key]
 
-    wv_block = _format_worldview_xml(worldview_preset, custom_domain)
+    wv_block = _format_worldview_xml(
+        worldview_preset,
+        custom_domain,
+        presets=worldview_presets,
+        analogy_strength=analogy_strength,
+    )
     id_block = _format_learner_identity_xml(
         preferred_name,
         use_name_in_tutor=use_name_in_tutor,
@@ -394,7 +442,13 @@ def compile_snapshot_base(
 
     # Shrink custom_domain & study_goal before JSON serialization so XML tags stay intact
     for cap in (40, 24, 12, 0):
-        wv_block = _format_worldview_xml(worldview_preset, custom_domain, max_custom_chars=cap)
+        wv_block = _format_worldview_xml(
+            worldview_preset,
+            custom_domain,
+            presets=worldview_presets,
+            analogy_strength=analogy_strength,
+            max_custom_chars=cap,
+        )
         id_block = _format_learner_identity_xml(
             preferred_name,
             use_name_in_tutor=use_name_in_tutor,
@@ -420,6 +474,7 @@ def compile_turn_delta(
     pace_delta: int = 0,
     one_bite_overflow: bool = False,
     pedagogy_stage: str = "",
+    analogy_directive: str = "",
 ) -> str:
     """Compile Zone C ``turn_delta`` Key-Value DSL string."""
     if pedagogy_stage == "feynman_invite":
@@ -458,6 +513,10 @@ def compile_turn_delta(
 
     if one_bite_overflow:
         parts.append(table["overflow"])
+
+    clean_analogy = str(analogy_directive or "").strip()
+    if clean_analogy and material_kind != "paper" and clamped_pace < 1:
+        parts.append(clean_analogy)
 
     return "\n".join(parts)
 
@@ -644,11 +703,52 @@ def compile_interaction_policy(
         max_turn_chars_zh = None
         max_sentences_per_paragraph = 6
 
+    _effective_explanation_move = (
+        explanation_move if explanation_move is not None else ctx.explanation_move
+    )
+    _non_scaffold_move = _effective_explanation_move in ("lookup", "strict_textbook")
+
+    analogy_gate = resolve_analogy_gate(
+        worldview=eff.learning_worldview,
+        user_text=ctx.user_text,
+        effective_band=effective_band,
+        mastery_level=mastery.level,
+        mastery_score=mastery.score,
+        active_misconception=mastery.active_misconception,
+        recent_error_or_stuck=ctx.recent_error_or_stuck,
+        is_page_lookup=ctx.is_page_lookup,
+        material_kind=ctx.material_kind,
+        video_study_task=ctx.video_study_task,
+        explanation_move=_effective_explanation_move,
+        cognitive_lens=cognitive_lens,
+        pace_delta=ctx.session_pace_delta,
+        explicit_pure_math=ctx.explicit_pure_math,
+        explicit_analogy_request=ctx.explicit_analogy_request,
+    )
+    analogy_directive = build_analogy_bridge_directive(
+        gate=analogy_gate,
+        language=language,
+    )
+
+    _analogy_hard_silenced = bool(
+        eff.learning_worldview.analogy_strength == "off"
+        or ctx.explicit_pure_math
+        or _non_scaffold_move
+        or effective_band == "research_pro"
+    )
     require_analogy_with_boundary = bool(
-        mastery.level == "novice"
+        not _analogy_hard_silenced
         and not is_lookup_or_video
         and ctx.material_kind != "paper"
         and ctx.session_pace_delta < 1
+        and (
+            mastery.level == "novice"
+            or (
+                analogy_gate.enabled
+                and analogy_gate.scaffolding_level == "active"
+                and (mastery.active_misconception or ctx.recent_error_or_stuck)
+            )
+        )
     )
     skip_basic_definitions = bool(
         mastery.level in ("intermediate", "proficient")
@@ -684,10 +784,6 @@ def compile_interaction_policy(
             and effective_pedagogy in ("try_first", "worked_example")
         )
     )
-    _effective_explanation_move = (
-        explanation_move if explanation_move is not None else ctx.explanation_move
-    )
-    _non_scaffold_move = _effective_explanation_move in ("lookup", "strict_textbook")
     preserve_scaffolds_in_grounded_review = bool(
         not ctx.is_page_lookup
         and ctx.material_kind != "paper"
@@ -718,6 +814,8 @@ def compile_interaction_policy(
         effective_sub_band,
         language=language,
         worldview_preset=eff.learning_worldview.preset,
+        worldview_presets=eff.learning_worldview.active_presets(),
+        analogy_strength=eff.learning_worldview.analogy_strength,
         custom_domain=eff.learning_worldview.custom_domain,
         preferred_name=eff.preferred_name,
         use_name_in_tutor=eff.use_name_in_tutor,
@@ -732,6 +830,7 @@ def compile_interaction_policy(
         video_study_task=ctx.video_study_task,
         pace_delta=ctx.session_pace_delta,
         one_bite_overflow=one_bite_overflow,
+        analogy_directive=analogy_directive,
     )
     tail_anchor_compact = (
         compile_tail_anchor_compact(
@@ -778,6 +877,9 @@ def compile_interaction_policy(
         ui_surface_preset=ui_surface_preset,
         pace_delta=ctx.session_pace_delta,
         suggest_default_update=abs(int(consecutive_pace_clicks)) >= 2,
+        analogy_bridge_enabled=analogy_gate.enabled,
+        analogy_scaffolding_level=analogy_gate.scaffolding_level,
+        analogy_silence_reason=analogy_gate.silence_reason,
     )
 
 

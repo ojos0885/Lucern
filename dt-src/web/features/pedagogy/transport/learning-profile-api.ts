@@ -1,3 +1,4 @@
+import type { SchemaLearningProfileUpdate } from "@/contracts/generated/components";
 import { apiRequest } from "@/shared/api/typed-client";
 import type {
   LearningProfileResponse,
@@ -12,7 +13,7 @@ export function fetchLearningProfile(
     query: { scope },
     skipAuthRedirect: true,
     ...(workspaceId !== undefined ? { workspaceId } : {}),
-  });
+  }) as Promise<LearningProfileResponse>;
 }
 
 export function saveLearningProfile(
@@ -20,7 +21,7 @@ export function saveLearningProfile(
   workspaceId?: string,
 ): Promise<LearningProfileResponse> {
   return apiRequest("put", "/api/settings/learning-profile", {
-    body: payload,
+    body: payload as unknown as SchemaLearningProfileUpdate,
     ...(workspaceId !== undefined ? { workspaceId } : {}),
-  });
+  }) as Promise<LearningProfileResponse>;
 }

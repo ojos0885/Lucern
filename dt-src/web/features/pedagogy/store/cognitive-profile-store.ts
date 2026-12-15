@@ -1,14 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { normalizeSelectedPresets } from "../model/analogy-bridge-presets";
 import { resolveEffectiveUiPreset } from "../model/surface-visibility";
 import type {
+  AnalogyPreferenceTelemetry,
+  AnalogyStrength,
   CognitiveBand,
   CognitiveSubBand,
   LearningProfileResponse,
   LearningProfileSummary,
   LearningProfileUpdate,
   UiSurfacePreset,
+  WorldviewPreset,
 } from "../model/types";
 import {
   fetchLearningProfile,
@@ -290,6 +294,10 @@ export interface UseCognitiveProfileResult {
   useNameInTutor: boolean;
   studyGoal: string;
   localAvatar: string;
+  worldviewPresets: WorldviewPreset[];
+  worldviewCustomDomain: string;
+  analogyStrength: AnalogyStrength;
+  analogyTelemetry: AnalogyPreferenceTelemetry;
   refresh: () => Promise<void>;
   hydrateFromSummary: (
     summary?: LearningProfileSummary | null,
@@ -369,6 +377,20 @@ export function useCognitiveProfile(
       ui_surface_preset: effective?.ui_surface_preset ?? null,
     });
 
+    const worldview =
+      snapshot.data?.account?.learning_worldview ??
+      snapshot.data?.effective?.learning_worldview ??
+      null;
+    const worldviewPresets = normalizeSelectedPresets(worldview);
+    const worldviewCustomDomain = (worldview?.custom_domain ?? "").trim();
+    const analogyStrength: AnalogyStrength =
+      worldview?.analogy_strength === "off" ||
+      worldview?.analogy_strength === "frequent"
+        ? worldview.analogy_strength
+        : "auto";
+    const analogyTelemetry: AnalogyPreferenceTelemetry =
+      worldview?.analogy_telemetry ?? {};
+
     return {
       data: snapshot.data,
       loading: snapshot.loading,
@@ -384,6 +406,10 @@ export function useCognitiveProfile(
       useNameInTutor: effective?.use_name_in_tutor ?? true,
       studyGoal: (effective?.study_goal ?? "").trim(),
       localAvatar: (effective?.local_avatar ?? "").trim(),
+      worldviewPresets,
+      worldviewCustomDomain,
+      analogyStrength,
+      analogyTelemetry,
       refresh,
       hydrateFromSummary,
       updateAccount,

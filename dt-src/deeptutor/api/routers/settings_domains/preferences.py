@@ -23,6 +23,7 @@ from deeptutor.services.config.settings_draft import (
     redact_draft,
 )
 from deeptutor.services.settings.cognitive_profile import (
+    AnalogyFeedbackAction,
     CognitiveBand,
     CognitiveSubBand,
     LearningWorldviewPrefs,
@@ -947,6 +948,7 @@ class LearningProfileUpdate(BaseModel):
     local_avatar: str = Field(default="", max_length=200)
     learning_worldview: LearningWorldviewPrefs = Field(default_factory=LearningWorldviewPrefs)
     pedagogy_rhythm: PedagogyRhythmPrefs | None = None
+    analogy_feedback: AnalogyFeedbackAction | None = None
 
 
 def _load_learning_profile_bundle(
@@ -981,6 +983,7 @@ def _save_learning_profile_update(payload: LearningProfileUpdate) -> dict[str, A
         WorkspaceLearningOverride,
         clear_workspace_learning_override,
         get_workspace_learning_override,
+        record_analogy_feedback,
         save_workspace_learning_override,
         update_account_learning_profile,
     )
@@ -988,11 +991,15 @@ def _save_learning_profile_update(payload: LearningProfileUpdate) -> dict[str, A
     patch = payload.model_dump(exclude_unset=True)
     patch.pop("scope", None)
     clear = bool(patch.pop("clear", False))
+    analogy_feedback = patch.pop("analogy_feedback", None)
 
     if payload.scope == "account":
         if "pedagogy_rhythm" in patch and patch["pedagogy_rhythm"] is None:
             raise ValueError("pedagogy_rhythm cannot be null for account scope")
-        update_account_learning_profile(patch)
+        if patch or analogy_feedback is None:
+            update_account_learning_profile(patch)
+        if analogy_feedback is not None:
+            record_analogy_feedback(analogy_feedback)
     else:
         if clear:
             clear_workspace_learning_override()
