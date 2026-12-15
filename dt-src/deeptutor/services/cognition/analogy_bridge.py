@@ -208,8 +208,10 @@ _STRICT_TEXTBOOK_TEXT_RE = re.compile(
 _EXPLICIT_PURE_MATH_RE = re.compile(
     r"(?:"
     r"纯数学|别用类比|不要类比|不用类比|别打比方|不要比喻|不用比喻|关掉类比|关闭类比|不需要类比"
+    r"|去掉(?:通俗)?类比|去除(?:通俗)?类比|仅按教材严谨"
     r"|只看严格(?:证明|推导|定义)|只要标准证明|严格数学表述|不要通俗"
     r"|\bpure\s+math(?:ematics)?\b|\bno\s+analog(?:y|ies)\b|\bwithout\s+(?:any\s+)?analog(?:y|ies)\b"
+    r"|\bomit\s+(?:informal\s+|all\s+)?analog(?:y|ies)\b|\bstrictly\s+following\s+the\s+textbook\b"
     r"|\bskip\s+(?:the\s+)?analog(?:y|ies)\b|\bformal\s+proof\s+only\b|\bstrictly\s+mathematical\b"
     r"|\bdisable\s+analog(?:y|ies)\b|\bno\s+metaphors?\b"
     r")",
@@ -221,6 +223,7 @@ _EXPLICIT_INTUITION_RE = re.compile(
     r"举个例子|打个比方|用类比|换个类比|(?:给我|来|举)一个[^，。？！?!\n]{0,12}(?:类比|比喻|比方|例子)|类比(?:一下|解释|讲讲)|直观(?:理解|解释|讲讲|一点)"
     r"|通俗(?:讲|解释|一点)|大白话|听不懂|没懂|卡住了|搞混了"
     r"|\bgive\s+(?:me\s+)?an?\s+analog(?:y|ies)\b|\btry\s+another\s+analog(?:y|ies)\b"
+    r"|\busing\s+a\s+(?:different|new|fresh|another)\s+analog(?:y|ies)\b|\bdifferent\s+analog(?:y|ies)\b"
     r"|\buse\s+an?\s+analog(?:y|ies)\b|\bintuitiv(?:e|ely)\b|\bintuition\b|\beli5\b"
     r"|\bplain\s+(?:english|language)\b|\bi['’]?m\s+stuck\b|\bdon['’]?t\s+get\s+it\b"
     r")",

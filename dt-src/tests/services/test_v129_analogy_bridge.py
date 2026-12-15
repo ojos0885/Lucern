@@ -877,3 +877,43 @@ def test_api_workspace_scope_preserves_analogy_feedback_telemetry(authed_client)
     assert tel["pure_math_count"] == 1
     assert tel["consecutive_pure_math"] == 1
     assert tel["last_feedback"] == "pure_math"
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "请去掉通俗类比，仅按教材严谨定义、前提条件、核心公式与页码依据给出简明推导。",
+        "Please omit informal analogies and give a concise derivation strictly following the textbook definition, prerequisites, formulas, and page references.",
+    ],
+)
+def test_strict_textbook_chip_prompts_silence_analogy_gate_without_explicit_move(prompt: str) -> None:
+    """Regression: FastAskThread onSwitchPureMath sends text-only strictTextbookPrompt to /btw/stream."""
+    wv = LearningWorldviewPrefs(presets=["software_architecture"], analogy_strength="auto")
+    gate = resolve_analogy_gate(
+        worldview=wv,
+        user_text=prompt,
+        effective_band="undergrad_exam",
+        mastery_level="novice",
+    )
+    assert gate.enabled is False
+    assert gate.silence_reason == "explicit_pure_math"
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "请换个类比讲透这个概念。",
+        "Please explain this concept using a different analogy.",
+    ],
+)
+def test_swap_analogy_chip_prompts_activate_analogy_gate(prompt: str) -> None:
+    wv = LearningWorldviewPrefs(presets=["software_architecture"], analogy_strength="auto")
+    gate = resolve_analogy_gate(
+        worldview=wv,
+        user_text=prompt,
+        effective_band="undergrad_exam",
+        mastery_level="intermediate",
+    )
+    assert gate.enabled is True
+    assert gate.scaffolding_level == "active"
+

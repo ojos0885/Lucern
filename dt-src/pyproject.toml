@@ -101,6 +101,7 @@ include = ["deeptutor*", "deeptutor_cli*"]
 # every agent prompt and capability fails at first use.
 deeptutor = [
     "services/practice/assets/*.pdf",
+    "services/practice/assets/experience_chapters/*.pdf",
     "**/*.yaml",
     "**/*.yml",
     "**/*.md",

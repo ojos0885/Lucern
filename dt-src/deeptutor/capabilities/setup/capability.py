@@ -24,6 +24,9 @@ class SetupCapability:
     owned_tools = SETUP_TOOL_NAMES
 
     def is_active(self, context: UnifiedContext) -> bool:
+        # Intentionally exclude "intro" from automatic loop mounting so Turn-1
+        # academic chats never inject volatile setup blocks or inspect_setup
+        # tools ahead of Turn-2, preserving provider prompt-cache prefix stability.
         return setup_activation(context) in {"explicit", "intent"}
 
     def system_block(

@@ -2017,24 +2017,24 @@ def _match_offline_experience_fast_reply(
     ).lower()
     p_tag = f" [p.{page_num}]" if page_num is not None else ""
 
-    if any(k in haystack for k in ("拉格朗日", "中值定理", "lagrange", "mean value", "闭区间连续", "辅助函数")):
-        if any(k in haystack for k in ("反例", "失效", "尖点", "counterexample", "fail")):
+    if any(k in haystack for k in ("拉格朗日", "中值定理", "lagrange", "mean value", "mvt", "闭区间连续", "辅助函数", "h(x)")):
+        if any(k in haystack for k in ("反例", "失效", "尖点", "corner", "corners", "break", "counterexample", "fail")):
             answer = (
-                f"最经典的反例是 $f(x)=|x|$ 在 $[-1,1]$ 上：它在闭区间连续，但在 $x=0$ 处出现尖点不可导。两端点连线斜率为 $0$，可左右导数分别是 $-1$ 和 $+1$，全程找不到导数为 $0$ 的点{p_tag}。直观理解：只要曲线有「折断」或「尖角」，切线斜率就可能跳过平均斜率。"
+                f"最经典的反例是 $f(x)=|x|$ 在 $[-1,1]$ 上：它在闭区间连续，但在 $x=0$ 处存在尖点（corner）不可导。两端点连线斜率为 $0$，而左右导数分别是 $-1$ 和 $+1$，全程找不到导数为 $0$ 的切点{p_tag}。直观理解：只要曲线有尖角或垂直切线，斜率就会直接跳过平均斜率。"
                 if language == "zh"
-                else f"Classic counterexample: $f(x)=|x|$ on $[-1,1]$ is continuous everywhere yet lacks a derivative at the cusp $x=0$. The secant slope is $0$, while $f'(x)$ jumps from $-1$ to $+1${p_tag}. Intuition: a sharp corner lets the tangent slope skip right over the average slope."
+                else f"Classic counterexample: $f(x)=|x|$ on $[-1,1]$ is continuous everywhere yet has a sharp corner at $x=0$ where $f'(0)$ does not exist. The secant slope is $0$, while $f'(x)$ jumps from $-1$ to $+1${p_tag}. Intuition: a sharp corner lets the tangent slope skip right past the average slope."
             )
-        elif any(k in haystack for k in ("辅助函数", "g(x)", "auxiliary", "construct")):
+        elif any(k in haystack for k in ("辅助函数", "h(x)", "g(x)", "auxiliary", "construct", "rolle")):
             answer = (
-                f"辅助函数 $g(x)=f(x)-f(a)-\\frac{{f(b)-f(a)}}{{b-a}}(x-a)$ 的本质，就是把原曲线减去两端点连成的割线，算出每个点的「竖直高度差」{p_tag}。这样两端高度差自动归零，问题瞬间退化成水平版的罗尔定理——高度差取极值处，切线必然平行于割线。"
+                f"教材第 3 页先用连接两端点的割线函数 $g(x)$ 作基准，再构造辅助函数 $h(x)=f(x)-g(x)$ 度量曲线与割线的「竖直高度差」{p_tag}。由于两端点高度差 $h(a)=h(b)=0$，问题立刻退化为罗尔定理——高度差取极值处的内点 $c$ 必满足 $h'(c)=0$，即 $f'(c)=g'(c)=\\frac{{f(b)-f(a)}}{{b-a}}$。"
                 if language == "zh"
-                else f"The auxiliary function $g(x)=f(x)-f(a)-\\frac{{f(b)-f(a)}}{{b-a}}(x-a)$ simply measures the vertical gap between the curve and its secant line{p_tag}. Because the gap vanishes at both ends, Rolle's theorem immediately gives a point where the gap is stationary—making the tangent parallel to the secant."
+                else f"On p. 3, letting $g(x)$ be the linear secant joining $(a,f(a))$ and $(b,f(b))$, the auxiliary function $h(x)=f(x)-g(x)$ measures the vertical gap between curve and secant{p_tag}. Because $h(a)=h(b)=0$, Rolle's Theorem immediately guarantees an interior $c$ with $h'(c)=0$, i.e., $f'(c)=g'(c)=\\frac{{f(b)-f(a)}}{{b-a}}$."
             )
         else:
             answer = (
-                f"闭区间 $[a,b]$ 连续是为了「锁死两端、不能瞬移」，保证割线斜率与极值都真实存在；开区间 $(a,b)$ 可导则是让内部处处有平滑切线，至于端点本身是否可导并不影响内部中值点 $\\xi${p_tag}。直观理解：从起点到终点平均时速 120 km/h，只要一路不断线且没有瞬时折角，途中必有一刻瞬时速度正好 120。"
+                f"闭区间 $[a,b]$ 连续锁死了两端不能断线瞬移，开区间 $(a,b)$ 可导保证内部处处有平滑切线（无尖点）{p_tag}。就像 §3.2 开头的 30 mph 区间测速直觉：只要全程平均速度是 30 mph 且表盘平滑变化，途中必有某一瞬间速度表正好指向 30 mph——几何上就是必有内点 $c$ 处切线平行于两端割线。"
                 if language == "zh"
-                else f"Continuity on $[a,b]$ prevents teleporting jumps at the endpoints, while differentiability on $(a,b)$ guarantees a smooth tangent everywhere inside—endpoint derivatives are never needed for an interior point $\\xi${p_tag}. Intuition: averaging 120 km/h without teleporting or sharp kinks guarantees an instant where your speedometer hits 120."
+                else f"Continuity on $[a,b]$ rules out breaks at the endpoints, and differentiability on $(a,b)$ guarantees a smooth tangent everywhere inside{p_tag}. Just like the 30 mph trip intuition in §3.2: if your average speed is 30 mph, at some interior instant $c$ your speedometer must hit 30 mph—geometrically, the tangent at $c$ is parallel to the secant."
             )
         prereqs = _synthesize_fallback_prereqs(
             question=question,
@@ -2044,7 +2044,7 @@ def _match_offline_experience_fast_reply(
         )
         return (answer, prereqs)
 
-    if any(k in haystack for k in ("特征值", "特征向量", "对角化", "eigen", "diagonaliz", "det(a")):
+    if any(k in haystack for k in ("特征值", "特征向量", "对角化", "eigen", "diagonaliz", "det(a", "det(λi", "det (λi", "λi - a", "λi − a")):
         if any(k in haystack for k in ("det", "特征方程", "行列式", "characteristic")):
             answer = (
                 f"把 $Av=\\lambda v$ 移项成 $(A-\\lambda I)v=0$ 后，我们在找「非零向量 $v$ 被压成零」的特殊 $\\lambda${p_tag}。只有当矩阵 $A-\\lambda I$ 不可逆、把空间压扁降维时才有非零解，而降维的精确代数判据正是行列式 $\\det(A-\\lambda I)=0$。直观理解：特征值就是让 $A-\\lambda I$ 刚好发生坍缩的临界刻度。"
@@ -2071,14 +2071,14 @@ def _match_offline_experience_fast_reply(
         )
         return (answer, prereqs)
 
-    if any(k in haystack for k in ("中心极限定理", "central limit", "√n", "sqrt(n)", "样本均值", "钟形")):
-        if any(k in haystack for k in ("√n", "sqrt", "分母", "denominator")):
+    if any(k in haystack for k in ("中心极限定理", "central limit", "clt", "√n", "sqrt(n)", "样本均值", "sample mean", "sampling distribution", "钟形", "bell-shaped", "skewed", "cauchy", "柯西")):
+        if any(k in haystack for k in ("√n", "sqrt", "分母", "denominator", "variance sum", "方差和律", "standard error")):
             answer = (
                 f"$n$ 个独立同分布样本相加时，总方差线性累加为 $n\\sigma^2$，所以样本均值 $\\bar X_n=\\frac{{1}}{{n}}\\sum X_i$ 的方差被 $n^2$ 缩小成 $\\frac{{\\sigma^2}}{{n}}${p_tag}。开平方得到标准差 $\\frac{{\\sigma}}{{\\sqrt{{n}}}}$，这就是分母 $\\sqrt{{n}}$ 的由来。直观理解：想把估计误差减半，样本量必须翻 4 倍。"
                 if language == "zh"
                 else f"Summing $n$ i.i.d. draws adds variances linearly to $n\\sigma^2$, so dividing by $n$ shrinks the sample-mean variance to $\\sigma^2/n${p_tag}. Taking the square root gives standard error $\\sigma/\\sqrt{{n}}$. Intuition: halving uncertainty requires four times as many samples."
             )
-        elif any(k in haystack for k in ("失效", "fail", "柯西", "cauchy", "厚尾")):
+        elif any(k in haystack for k in ("失效", "fail", "break", "柯西", "cauchy", "厚尾", "skewed", "双峰", "偏态")):
             answer = (
                 f"中心极限定理依赖两个地基：独立（或弱相关）与有限方差 $\\sigma^2<\\infty$。若数据服从方差无穷的厚尾柯西分布，单次极端离群值就能掀翻所有样本的平均；若样本强正相关，误差也无法相互抵消{p_tag}。直观理解：只有在「没有单个巨无霸能垄断总和」时，大数平均才会磨出钟形曲线。"
                 if language == "zh"
@@ -2397,16 +2397,21 @@ async def stream_btw_question(
         full_answer = "".join(answer_parts).strip()
         if not full_answer:
             # Reasoning-headroom rescue: if a mandatory-thinking model spent the initial
-            # budget on thinking with 0 visible deltas, retry once with 8192 tokens.
+            # budget on thinking with 0 visible deltas, retry once with 8192 tokens
+            # using a fresh splitter (never reusing an unclosed <think> state) and
+            # a dedicated retry timeout budget.
             retry_remaining = deadline - time.perf_counter()
-            if retry_remaining >= 8.0:
+            if retry_remaining >= 4.0:
                 if llm_gen is not None and hasattr(llm_gen, "aclose"):
                     try:
                         await llm_gen.aclose()
                     except Exception:
                         pass
+                splitter = _FastStreamSplitter()
+                answer_parts = []
                 retry_kwargs = dict(stream_kwargs)
                 retry_kwargs["max_tokens"] = max(eff_max_tokens, _REASONING_BTW_RETRY_MAX_TOKENS)
+                retry_deadline = time.perf_counter() + max(retry_remaining, min(eff_timeout, 25.0))
                 llm_gen = stream(
                     prompt=user_prompt,
                     system_prompt=system_prompt,
@@ -2414,7 +2419,7 @@ async def stream_btw_question(
                 )
                 retry_ait = llm_gen.__aiter__()
                 while True:
-                    rem = deadline - time.perf_counter()
+                    rem = retry_deadline - time.perf_counter()
                     if rem <= 0:
                         break
                     try:

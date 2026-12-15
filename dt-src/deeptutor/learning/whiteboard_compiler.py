@@ -3306,8 +3306,11 @@ class MicroChartDataNormalizer:
                     lbl = str(
                         (rn.get("label_en") if is_en else None)
                         or rn.get("label")
+                        or rn.get("node")
                         or rn.get("name")
+                        or rn.get("title")
                         or (None if is_en else rn.get("label_zh"))
+                        or rn.get("value")
                         or nid
                     ).strip()
                     sym = str(rn.get("symbol_latex") or rn.get("symbol") or lbl).strip()
@@ -3318,7 +3321,7 @@ class MicroChartDataNormalizer:
                     _add_node(f"n{idx + 1}", str(rn))
             for re_item in raw_edges if isinstance(raw_edges, list) else ():
                 if isinstance(re_item, Mapping):
-                    src = str(re_item.get("from") or re_item.get("source") or "").strip()
+                    src = str(re_item.get("from") or re_item.get("source") or re_item.get("从") or "").strip()
                     dst = str(re_item.get("to") or re_item.get("target") or "").strip()
                     if src and dst:
                         _add_node(src, src)
@@ -3349,7 +3352,18 @@ class MicroChartDataNormalizer:
                         for ch in rn["children"]:
                             if isinstance(ch, Mapping):
                                 cid = str(ch.get("id") or f"{src}_{len(nodes) + 1}")
-                                _add_node(cid, str(ch.get("label") or ch.get("name") or cid))
+                                _add_node(
+                                    cid,
+                                    str(
+                                        ch.get("label")
+                                        or ch.get("node")
+                                        or ch.get("name")
+                                        or ch.get("title")
+                                        or (None if is_en else ch.get("label_zh"))
+                                        or ch.get("value")
+                                        or cid
+                                    ),
+                                )
                                 _add_edge(src, cid)
                             else:
                                 cid = str(ch).strip()
@@ -3374,9 +3388,14 @@ class MicroChartDataNormalizer:
                 counter += 1
                 if isinstance(node_obj, Mapping):
                     lbl = str(
-                        node_obj.get("label")
+                        (node_obj.get("label_en") if is_en else None)
+                        or node_obj.get("label")
+                        or node_obj.get("node")
                         or node_obj.get("name")
                         or node_obj.get("title")
+                        or (None if is_en else node_obj.get("label_zh"))
+                        or node_obj.get("text")
+                        or node_obj.get("value")
                         or node_obj.get("root")
                         or (f"Node {counter}" if is_en else f"节点 {counter}")
                     ).strip()
@@ -3417,16 +3436,41 @@ class MicroChartDataNormalizer:
             r_id = _add_node("root", str(data["root"]), role="dependent", level=0)
             for bi, br in enumerate(data["branches"], start=1):
                 if isinstance(br, Mapping):
+                    cond_lbl = str(br.get("condition") or "").strip()
+                    prod_lbl = str(br.get("product") or br.get("result") or br.get("effect") or "").strip()
+                    if cond_lbl and prod_lbl and not (
+                        br.get("branch") or br.get("label") or br.get("node") or br.get("name") or br.get("title")
+                    ):
+                        b_id = _add_node(f"b{bi}", prod_lbl, role="independent", level=1)
+                        _add_edge(r_id, b_id, cond_lbl)
+                        continue
                     b_lbl = str(
                         br.get("branch")
                         or br.get("label")
+                        or br.get("node")
                         or br.get("name")
+                        or br.get("title")
+                        or (None if is_en else br.get("label_zh"))
+                        or cond_lbl
+                        or prod_lbl
                         or (f"Branch {bi}" if is_en else f"分支{bi}")
                     ).strip()
                     b_id = _add_node(f"b{bi}", b_lbl, level=1)
                     _add_edge(r_id, b_id)
                     for si, sub in enumerate(br.get("subbranches") or br.get("children") or (), start=1):
-                        s_lbl = str(sub.get("label") if isinstance(sub, Mapping) else sub).strip()
+                        s_lbl = str(
+                            (
+                                sub.get("label")
+                                or sub.get("node")
+                                or sub.get("name")
+                                or sub.get("title")
+                                or (None if is_en else sub.get("label_zh"))
+                                or sub.get("value")
+                                or ""
+                            )
+                            if isinstance(sub, Mapping)
+                            else sub
+                        ).strip()
                         if s_lbl:
                             s_id = _add_node(f"b{bi}_s{si}", s_lbl, role="independent", level=2)
                             _add_edge(b_id, s_id)
@@ -4322,7 +4366,7 @@ def _passes_kit_html_guard(html: Any) -> bool:
 _WB_KIT_ENHANCE_MARKER = "<!--wb-p0b-kit-v1-->"
 _WB_KIT_COMPACT_CSS = (
     "<style data-wb-p0b='1'>"
-    "html,body{box-sizing:border-box}"
+    "html,body{box-sizing:border-box;overflow-x:hidden;scroll-padding-top:16px}"
     "body{margin:0;padding:8px 10px 14px !important}"
     ".kit-card{gap:6px !important;padding-bottom:10px !important}"
     ".kit-head h1{font-size:14px !important;margin-bottom:1px !important}"
@@ -4407,6 +4451,8 @@ _WB_KIT_SUBSCRIPT_JS = (
     "if(typeof MutationObserver!=='undefined'&&document.body){"
     "new MutationObserver(function(){if(!busy)run();}).observe(document.body,{childList:true,subtree:true,characterData:true});"
     "}"
+    "function pinTop(ev){var t=ev&&ev.target;if(!t||t.tagName!=='INPUT'||t.type!=='range')return;if(document.documentElement.scrollHeight<=window.innerHeight+36){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0);});}}"
+    "document.addEventListener('pointerdown',pinTop,true);document.addEventListener('focusin',pinTop,true);"
     "})();</script>"
 )
 

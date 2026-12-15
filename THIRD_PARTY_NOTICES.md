@@ -148,3 +148,11 @@ The independent `deeptutor_video_vendor` directory retains each distribution’s
 ## Optional browser scientific runtime (Interactive Learning Lab 2.0)
 
 - Pyodide 0.27.5 (`MPL-2.0`): https://github.com/pyodide/pyodide, [MPL-2.0](https://www.mozilla.org/MPL/2.0/). Pyodide is NOT bundled in Lucern's default `lean` desktop installer (+0 MB bundle impact). It is loaded optionally at runtime inside an opaque-origin sandboxed browser Worker either from an allowlisted CDN mirror (`cdn.jsdelivr.net` / `fastly.jsdelivr.net`) or from an operator-provided local `/pyodide/` static directory.
+
+## Open-source textbook experience chapter excerpts
+
+Unedited page excerpts are bundled under `dt-src/deeptutor/services/practice/assets/experience_chapters/` (with full provenance in `ATTRIBUTION.md`) for offline PDF reading demonstrations:
+
+- Dale Hoffman & Jeff Eldridge, *Contemporary Calculus*, Section 3.2 (pp. 229–233) — `CC-BY-SA-3.0` US (<https://www.contemporarycalculus.com/>, <https://creativecommons.org/licenses/by-sa/3.0/us/>).
+- Ken Kuttler (Lyryx Learning Open Texts), *A First Course in Linear Algebra* (2017 Revision A), Chapter 7 excerpts (pp. 347, 349, 350, 364, 368) — `CC-BY-4.0` (<https://archive.org/details/2017AFirstCourseInLinearAlgebra>, <https://creativecommons.org/licenses/by/4.0/>).
+- Nathan Favero (adapted from David M. Lane, *Online Statistics Education*), *Statistics Minus The Math* (2026 Edition), Section 6.2 (pp. 91–93) — `CC-BY-4.0` (<https://minusthemath.com/>, <https://creativecommons.org/licenses/by/4.0/>).

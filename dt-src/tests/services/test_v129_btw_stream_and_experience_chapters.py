@@ -507,3 +507,99 @@ async def test_btw_stream_integrates_analogy_bridge_and_respects_scene_silence(
     assert "ANALOGY_BRIDGE" not in seen_prompts[-1]
 
 
+@pytest.mark.asyncio
+async def test_btw_stream_retry_resets_splitter_after_unclosed_think_block(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression: retry after an unclosed <think> on attempt 1 must reset _FastStreamSplitter."""
+    calls: list[int] = []
+
+    async def fake_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        calls.append(int(kwargs.get("max_tokens") or 0))
+        if len(calls) == 1:
+            yield "<think>reasoning spent entire budget before closing tag"
+            return
+        yield "切线斜率等于两端点割线斜率 [p.3]。\n[[PREREQ]] 罗尔定理 | 闭区间连续"
+
+    monkeypatch.setattr(btw_service, "stream", fake_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    events = [
+        ev
+        async for ev in btw_service.stream_btw_question(
+            question="解释拉格朗日中值定理的几何意义",
+            locator=3,
+            language="zh",
+        )
+    ]
+    done = [ev["data"] for ev in events if ev["event"] == "done"][0]
+    assert len(calls) == 2
+    assert calls[1] >= btw_service._REASONING_BTW_RETRY_MAX_TOKENS
+    assert "切线斜率等于两端点割线斜率" in done["answer"]
+    assert len(done["prereq_concepts"]) >= 2
+
+
+def test_offline_experience_fast_reply_covers_all_18_open_textbook_hooks() -> None:
+    """All 3 open-source textbook chapters x 3 hooks x (zh, en) must match accurate offline replies."""
+    from deeptutor.services.practice.sample_packs import OPEN_EXPERIENCE_CHAPTERS
+
+    for pack_id, spec in OPEN_EXPERIENCE_CHAPTERS.items():
+        for lang, key in (("zh", "quick_hooks_zh"), ("en", "quick_hooks_en")):
+            for hook in spec[key]:
+                hit = btw_service._match_offline_experience_fast_reply(
+                    question=hook["prompt"],
+                    context_excerpt=hook["highlight_quote"],
+                    page_excerpt=hook["highlight_quote"],
+                    page_num=hook["locator"],
+                    language=lang,  # type: ignore[arg-type]
+                )
+                assert hit is not None, f"Offline fallback missed {pack_id}/{lang}/{hook['id']}"
+                answer, prereqs = hit
+                assert answer.strip()
+                assert prereqs
+                if hook["id"] == "mvt-counterexample":
+                    assert "|x|" in answer, f"Wrong MVT counterexample reply for {lang}: {answer}"
+                elif hook["id"] == "mvt-auxiliary":
+                    assert "h(x)" in answer, f"Stale MVT auxiliary notation for {lang}: {answer}"
+                elif hook["id"] == "clt-failure":
+                    assert ("柯西" in answer) or ("Cauchy" in answer)
+
+
+def test_whiteboard_causal_tree_normalizer_handles_node_and_condition_product_keys() -> None:
+    """Regression: offline causal_dependency_tree schemas with 'node' or 'condition'/'product' must never emit 节点 1."""
+    from deeptutor.learning.whiteboard_compiler import MicroChartDataNormalizer
+
+    fermat_spec = MicroChartDataNormalizer._normalize_causal_tree(
+        {
+            "root": "极值点",
+            "children": [
+                {
+                    "node": "导数为零",
+                    "children": [{"node": "闭区间端点值相等", "children": [{"node": "罗尔定理成立"}]}],
+                }
+            ],
+        },
+        "费马引理与罗尔定理的因果关系",
+        {},
+        lang="zh",
+    )
+    labels = [n.label_zh for n in fermat_spec.nodes]
+    assert labels == ["极值点", "导数为零", "闭区间端点值相等", "罗尔定理成立"]
+
+    chem_spec = MicroChartDataNormalizer._normalize_causal_tree(
+        {
+            "root": "卤代烃",
+            "branches": [
+                {"condition": "水溶液", "product": "醇"},
+                {"condition": "醇溶液", "product": "烯烃"},
+            ],
+        },
+        "卤代烃反应条件与产物",
+        {},
+        lang="zh",
+    )
+    assert [n.label_zh for n in chem_spec.nodes] == ["卤代烃", "醇", "烯烃"]
+    assert [e.edge_label_zh for e in chem_spec.edges] == ["水溶液", "醇溶液"]
+
+
+
