@@ -18,6 +18,7 @@ import json
 import math
 import re
 from typing import Any, Final
+import xml.etree.ElementTree as ET
 
 from deeptutor.learning.atlas.kit_v2.geom_aesthetic_linter import (
     AestheticLintReport,
@@ -398,6 +399,16 @@ def _compile_physics_verified(
     lint_light = lint_svg_aesthetics(svg_light_raw, theme="light", auto_fix=True)
     lint_dark = lint_svg_aesthetics(svg_dark_raw, theme="dark", auto_fix=True)
     active_lint = lint_dark if str(theme).strip().lower() == "dark" else lint_light
+    if not (lint_light.ok and lint_dark.ok):
+        bad_lint = lint_light if not lint_light.ok else lint_dark
+        unfixed = [iss.message for iss in bad_lint.issues if not iss.fixed][:3]
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id or prim,
+            sympy_result=sym_res,
+            aesthetic_report=active_lint,
+            error="Physics SVG aesthetic linter failed: " + ("; ".join(unfixed) or str(bad_lint.metrics)),
+        )
 
     html_doc = build_physics_diagram_html(
         prim,
@@ -436,7 +447,28 @@ def _normalize_llm_geom_scene(
     out = dict(scene)
     merged_constraints = [dict(c) for c in (constraints or []) if isinstance(c, dict)]
 
-    # Readouts: promote `label` -> `label_zh` when LLM omits `_zh` suffix
+    # Nodes: normalize common aliases (`line_through` -> `line`, `x_expr`/`y_expr`/`z_expr` on point_expr)
+    pt_ids: set[str] = set()
+    if isinstance(out.get("nodes"), list):
+        norm_nodes = []
+        for nd in out["nodes"]:
+            if not isinstance(nd, dict):
+                norm_nodes.append(nd)
+                continue
+            nd2 = dict(nd)
+            op = nd2.get("op")
+            if op == "line_through":
+                nd2["op"] = "line"
+            elif op in ("point_expr", "point3_expr"):
+                for ak, bk in (("x_expr", "x"), ("y_expr", "y"), ("z_expr", "z")):
+                    if ak in nd2 and bk not in nd2:
+                        nd2[bk] = nd2.pop(ak)
+            if str(nd2.get("op") or "").startswith("point") and nd2.get("id"):
+                pt_ids.add(str(nd2["id"]))
+            norm_nodes.append(nd2)
+        out["nodes"] = norm_nodes
+
+    # Readouts: promote `label` -> `label_zh`, rewrite `T_x`/`T.x` -> `pt_T_x` for known point IDs
     if isinstance(out.get("readouts"), list):
         norm_ro = []
         for ro in out["readouts"]:
@@ -448,6 +480,11 @@ def _normalize_llm_geom_scene(
                 r["label_zh"] = r.pop("label")
             elif "label" in r:
                 r.pop("label", None)
+            if isinstance(r.get("expr"), str) and pt_ids:
+                ex = r["expr"]
+                for pid in pt_ids:
+                    ex = re.sub(rf"\b{re.escape(pid)}[._]([xyz])\b", rf"pt_{pid}_\1", ex)
+                r["expr"] = ex
             norm_ro.append(r)
         out["readouts"] = norm_ro
 
@@ -467,40 +504,86 @@ def _normalize_llm_geom_scene(
             norm_inv.append(iv)
         out["invariants"] = norm_inv
 
-    # Nodes: normalize common `line_through` op alias -> `line`
-    if isinstance(out.get("nodes"), list):
-        norm_nodes = []
-        for nd in out["nodes"]:
-            if isinstance(nd, dict) and nd.get("op") == "line_through":
-                nd2 = dict(nd)
-                nd2["op"] = "line"
-                norm_nodes.append(nd2)
-            else:
-                norm_nodes.append(nd)
-        out["nodes"] = norm_nodes
-
     return out, merged_constraints
 
 
 def _enrich_2d_svg_interactivity(svg: str, scene: dict[str, Any], sol: SolvedScene) -> str:
-    """Annotate auxiliary dashed elements cleanly on 2D compiled SVGs for frameless toggle UX."""
-    out = svg.replace('stroke-dasharray="5 4"', 'stroke-dasharray="5 4" data-aux="true"')
-    if 'data-params-json="' not in out and scene.get("params"):
-        tunable = []
-        for p in (scene.get("params") or [])[:3]:
-            if isinstance(p, dict) and p.get("kind") in ("float", "int") and p.get("min") is not None and p.get("max") is not None:
-                tunable.append({
-                    "name": str(p["name"]),
-                    "label": str(p.get("label_zh") or p["name"]),
-                    "min": p["min"],
-                    "max": p["max"],
-                    "step": p.get("step", 0.1),
-                    "value": sol.raw_params.get(str(p["name"]), p["initial"]),
-                    "unit": str(p.get("unit") or ""),
-                })
+    """Annotate 2D compiled SVGs with ``data-elem-*`` points/labels, ``data-aux`` dashed lines & ``data-params-json``."""
+    try:
+        ET.register_namespace("", "http://www.w3.org/2000/svg")
+        root = ET.fromstring(svg)
+    except ET.ParseError:
+        return svg.replace('stroke-dasharray="5 4"', 'stroke-dasharray="5 4" data-aux="true"')
+
+    tf = sol.transform
+    node_specs = {str(n["id"]): n for n in (scene.get("nodes") or []) if isinstance(n, dict) and n.get("id")}
+    pt_meta: list[tuple[float, float, str, str, str, str]] = []
+    label_lookup: dict[str, tuple[str, str, str, str]] = {}
+    for nid, sn in sol.nodes.items():
+        if sn.state != "ok" or sn.kind != "point":
+            continue
+        ns = node_specs.get(nid, {})
+        if ns.get("hidden"):
+            continue
+        px, py = tf.to_pixel(sn.x, sn.y)
+        lbl = str(ns.get("label") or nid)
+        val = f"({sn.x:.3f}, {sn.y:.3f})".replace(".000", "")
+        rel = f"{sn.op} point"
+        pt_meta.append((px, py, nid, lbl, val, rel))
+        norm_lbl = lbl.replace("_", "").replace("{", "").replace("}", "").strip()
+        if norm_lbl and norm_lbl not in label_lookup:
+            label_lookup[norm_lbl] = (nid, lbl, val, rel)
+
+    for el in root.iter():
+        tag = el.tag.rsplit("}", 1)[-1].lower() if "}" in str(el.tag) else str(el.tag).lower()
+        dash = el.attrib.get("stroke-dasharray")
+        if dash and dash != "3 2" and tag in ("line", "path", "polyline", "circle") and "data-aux" not in el.attrib:
+            el.set("data-aux", "true")
+        if tag == "circle" and "data-elem-id" not in el.attrib:
+            try:
+                cx, cy, r = float(el.attrib.get("cx", "nan")), float(el.attrib.get("cy", "nan")), float(el.attrib.get("r", "0"))
+            except ValueError:
+                continue
+            if r <= 7.0:
+                for px, py, nid, lbl, val, rel in pt_meta:
+                    if math.hypot(cx - px, cy - py) <= 1.8:
+                        el.set("data-elem-id", f"pt_{nid}")
+                        el.set("data-elem-label", lbl)
+                        el.set("data-elem-value", val)
+                        el.set("data-elem-relation", rel)
+                        el.set("data-rel-group", f"pt_{nid}")
+                        break
+        elif tag == "text" and "data-elem-id" not in el.attrib:
+            txt = "".join(el.itertext()).strip()
+            hit = label_lookup.get(txt)
+            if hit:
+                nid, lbl, val, rel = hit
+                el.set("data-elem-id", f"pt_{nid}")
+                el.set("data-elem-label", lbl)
+                el.set("data-elem-value", val)
+                el.set("data-elem-relation", rel)
+                el.set("data-rel-group", f"pt_{nid}")
+
+    if "data-params-json" not in root.attrib and scene.get("params"):
+        tunable = [
+            {
+                "name": str(p["name"]),
+                "label": str(p.get("label_zh") or p["name"]),
+                "min": p["min"],
+                "max": p["max"],
+                "step": p.get("step", 0.1),
+                "value": sol.raw_params.get(str(p["name"]), p["initial"]),
+                "unit": str(p.get("unit") or ""),
+            }
+            for p in (scene.get("params") or [])[:3]
+            if isinstance(p, dict) and p.get("kind") in ("float", "int") and p.get("min") is not None and p.get("max") is not None
+        ]
         if tunable:
-            pjson = html_lib.escape(json.dumps(tunable, ensure_ascii=False, separators=(",", ":")), quote=True)
-            out = out.replace("<svg ", f'<svg data-params-json="{pjson}" ', 1)
+            root.set("data-params-json", json.dumps(tunable, ensure_ascii=False, separators=(",", ":")))
+
+    out = ET.tostring(root, encoding="unicode")
+    if "ns0:" in out:
+        out = out.replace("xmlns:ns0=", "xmlns=").replace("<ns0:", "<").replace("</ns0:", "</")
     return out
 
 
@@ -664,6 +747,15 @@ def compile_verified_diagram(
 
     # Mandatory 2D Visual Aesthetic Linter + Auto-Repair gate
     lint_rep = lint_svg_aesthetics(raw_svg, theme=theme, auto_fix=True)
+    if not lint_rep.ok:
+        unfixed = [iss.message for iss in lint_rep.issues if not iss.fixed][:3]
+        return VerifiedDiagramOutput(
+            ok=False,
+            motherboard_id=mb_id,
+            sympy_result=sym_res,
+            aesthetic_report=lint_rep,
+            error="Aesthetic linter failed after auto-repair: " + ("; ".join(unfixed) or str(lint_rep.metrics)),
+        )
 
     try:
         html_doc = render_geom_scene_html(scene, lang=eff_lang)
@@ -674,11 +766,28 @@ def compile_verified_diagram(
     if red_err:
         return VerifiedDiagramOutput(ok=False, motherboard_id=mb_id, sympy_result=sym_res, aesthetic_report=lint_rep, error=red_err)
 
+    ro_specs = {str(r.get("id")): r for r in (scene.get("readouts") or []) if isinstance(r, dict)}
+    clean_readouts: list[dict[str, Any]] = []
+    for ro in sol.readouts:
+        r_item = dict(ro)
+        if r_item.get("state") == "undefined":
+            raw_expr = str(ro_specs.get(str(r_item.get("id")), {}).get("expr") or "").strip()
+            sn_pt = sol.nodes.get(raw_expr)
+            if sn_pt is not None and sn_pt.state == "ok":
+                if sn_pt.kind == "point":
+                    r_item["state"] = "ok"
+                    r_item["text"] = f"({sn_pt.x:.2f}, {sn_pt.y:.2f})"
+                elif sn_pt.kind == "point3" and "pos3" in sn_pt.extra:
+                    p3 = sn_pt.extra["pos3"]
+                    r_item["state"] = "ok"
+                    r_item["text"] = f"({p3[0]:.2f}, {p3[1]:.2f}, {p3[2]:.2f})"
+        clean_readouts.append(r_item)
+
     return VerifiedDiagramOutput(
         ok=True,
         svg=lint_rep.svg,
         html=html_doc,
-        readouts=tuple(sol.readouts),
+        readouts=tuple(clean_readouts),
         motherboard_id=mb_id,
         sympy_result=sym_res,
         aesthetic_report=lint_rep,
@@ -693,7 +802,7 @@ def _compile_and_verify(
     """Return ``(compiled_html, diagnostic_error, mb_id)``."""
     if parse_err is not None or obj is None:
         return None, (parse_err or "Invalid JSON object for geometry payload."), None
-    res = compile_verified_diagram(obj, theme="light", lang=eff_lang, enhanced_3d=False)
+    res = compile_verified_diagram(obj, theme="light", lang=eff_lang, enhanced_3d=True)
     if res.ok and res.html:
         return res.html, None, res.motherboard_id
     return None, res.error or "Geometry compilation failed.", res.motherboard_id

@@ -317,6 +317,7 @@ def _finalize_svg(
     primitive: str,
     params_meta: Sequence[dict[str, Any]] = (),
     static_texts: Sequence[str] = (),
+    label_elem_attrs: Mapping[str, str] | None = None,
 ) -> str:
     pad = max(38.0, 0.065 * min(width, height))
     placed = place_labels(labels, segs_px, width, height, padding_px=pad, geom_bboxes=geom_bboxes)
@@ -329,13 +330,14 @@ def _finalize_svg(
             lx1, ly1, lx2, ly2 = lbl.leader_line
             label_els.append(
                 f'<line x1="{_fmt(lx1)}" y1="{_fmt(ly1)}" x2="{_fmt(lx2)}" y2="{_fmt(ly2)}" '
-                f'stroke="{pal["border_bright"]}" stroke-width="1" stroke-dasharray="3 2"/>'
+                f'stroke="{pal["border_bright"]}" stroke-width="1" stroke-dasharray="3 2" data-role="leader"/>'
             )
         ty = lbl.y + lbl.height * 0.72
+        extra_e = (label_elem_attrs or {}).get(lbl.id, "")
         label_els.append(
             f'<text x="{_fmt(lbl.cx)}" y="{_fmt(ty)}" text-anchor="middle" '
             f'font-size="{_fmt(max(12.0, lbl.font_size))}" font-weight="600" fill="{lc}" '
-            f'stroke="{pal["surface"]}" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke">'
+            f'stroke="{pal["surface"]}" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke"{extra_e}>'
             f'{_format_math_tspans(lbl.text)}</text>'
         )
 
@@ -379,10 +381,14 @@ def render_inclined_plane_fbd(
     pal = _pal(theme)
     en = str(lang).lower().startswith("en")
 
-    theta_deg = max(12.0, min(65.0, _num(p, "theta_deg", 30.0)))
+    theta_deg = _num(p, "theta_deg", 30.0)
+    if not (0.0 < theta_deg < 90.0):
+        theta_deg = max(12.0, min(65.0, theta_deg))
+    draw_theta_deg = max(12.0, min(72.0, theta_deg))
     theta = math.radians(theta_deg)
-    m = max(0.1, _num(p, "m", 2.0))
-    g = max(0.1, _num(p, "g", 9.8))
+    draw_theta = math.radians(draw_theta_deg)
+    m = max(1e-6, _num(p, "m", 2.0))
+    g = max(1e-6, _num(p, "g", 9.8))
     mu = max(0.0, _num(p, "mu", 0.25))
     mg = _num(p, "mg", m * g)
     applied_f = _num(p, "applied_f", 0.0)
@@ -402,19 +408,19 @@ def render_inclined_plane_fbd(
         accel = (abs(net_drive) - f_max) / (mg / g)
 
     w, h = 660.0, 400.0
-    # Ramp geometry (right triangle resting on horizontal ground y = gy0)
+    # Ramp geometry (right triangle resting on horizontal ground y = oy)
     ox, oy = 96.0, 332.0
     slope_len = 436.0
-    rx = ox + slope_len * math.cos(theta)
+    rx = ox + slope_len * math.cos(draw_theta)
     ry = oy
     tx = rx
-    ty = oy - slope_len * math.sin(theta)
+    ty = oy - slope_len * math.sin(draw_theta)
 
     # Unit vectors in SVG pixel space (y-down):
     # up-slope along hypotenuse from O to T, outward normal perpendicular to ramp
-    up_x, up_y = math.cos(theta), -math.sin(theta)
+    up_x, up_y = math.cos(draw_theta), -math.sin(draw_theta)
     dn_x, dn_y = -up_x, -up_y
-    n_x, n_y = -math.sin(theta), -math.cos(theta)
+    n_x, n_y = -math.sin(draw_theta), -math.cos(draw_theta)
 
     # Block sits flush on ramp at s = 0.50 * slope_len
     bw, bh = 74.0, 44.0
@@ -463,7 +469,7 @@ def render_inclined_plane_fbd(
     layers.append(_right_angle_mark(rx, ry, -1.0, 0.0, 0.0, -1.0, pal["muted"], sz=11.0))
 
     # Incline angle arc at O
-    arc_o, arc_o_lbl = _angle_arc_svg(ox, oy, 0.0, -theta_deg, 46.0, pal["accent"], stroke_w=1.6)
+    arc_o, arc_o_lbl = _angle_arc_svg(ox, oy, 0.0, -draw_theta_deg, 46.0, pal["accent"], stroke_w=1.6)
     layers.append(arc_o)
 
     # Block on incline
@@ -497,7 +503,7 @@ def render_inclined_plane_fbd(
         )
     )
     # Decomposition angle arc θ between Gy (down-normal = 90° - θ) and mg (down = +90°)
-    arc_g, arc_g_lbl = _angle_arc_svg(cm_x, cm_y, 90.0 - theta_deg, 90.0, 36.0, pal["accent"], stroke_w=1.5, extra=' data-aux="true"')
+    arc_g, arc_g_lbl = _angle_arc_svg(cm_x, cm_y, 90.0 - draw_theta_deg, 90.0, 36.0, pal["accent"], stroke_w=1.5, extra=' data-aux="true"')
     layers.append(arc_g)
     layers.append(_right_angle_mark(cm_x, cm_y, up_x, up_y, n_x, n_y, pal["muted"], sz=9.0, extra=' data-aux="true"'))
 
@@ -550,8 +556,21 @@ def render_inclined_plane_fbd(
         LabelItem("lbl_Gy", "mg cosθ", gy_tip[0], gy_tip[1], -n_x, -n_y, 12.0, "warn"),
         LabelItem("lbl_theta_g", "θ", arc_g_lbl[0], arc_g_lbl[1], 0.35, 1.0, 12.0, "accent"),
     ]
+    label_elem_attrs = {
+        "lbl_G": _elem_attrs("vec_G", "G = mg", f"{mg:.2f} N", "Vertical downward gravity", rel_group="gravity"),
+        "lbl_N": _elem_attrs("vec_N", "N", f"{normal_n:.2f} N", "N = mg cosθ (perpendicular to incline)", rel_group="normal"),
+        "lbl_Gx": _elem_attrs("vec_Gx", "mg sinθ", f"{gx:.2f} N", aux_rel, rel_group="gravity", aux=True),
+        "lbl_Gy": _elem_attrs("vec_Gy", "mg cosθ", f"{gy:.2f} N", aux_rel, rel_group="gravity", aux=True),
+    }
     if f_len_px > 0.0:
         labels.append(LabelItem("lbl_f", f"f={_fmt(friction_f)}N", f_tip[0], f_tip[1], f_dir_x, f_dir_y, 13.0, "ok"))
+        label_elem_attrs["lbl_f"] = _elem_attrs("vec_f", "f", f"{friction_f:.2f} N", f_rel, rel_group="friction")
+    if abs(applied_f) > 1e-6:
+        ap_sign = 1.0 if applied_f > 0 else -1.0
+        ap_len = max(36.0, abs(applied_f) * f_scale)
+        ap_tip = (cm_x + ap_len * ap_sign * up_x, cm_y + ap_len * ap_sign * up_y)
+        labels.append(LabelItem("lbl_F", f"F={_fmt(abs(applied_f))}N", ap_tip[0], ap_tip[1], ap_sign * up_x, ap_sign * up_y, 13.0, "accent"))
+        label_elem_attrs["lbl_F"] = _elem_attrs("vec_F", "F", f"{abs(applied_f):.2f} N", "External applied force along incline", rel_group="applied")
 
     readouts = [
         {"id": "gx", "label_zh": "下滑分力 mg sinθ", "label_en": "Downslope mg sinθ", "value": gx, "text": f"{gx:.2f} N"},
@@ -563,7 +582,7 @@ def render_inclined_plane_fbd(
         {"name": "theta_deg", "label": "Incline θ" if en else "斜面倾角 θ", "min": 15, "max": 60, "step": 1, "value": round(theta_deg, 1), "unit": "°"},
         {"name": "mu", "label": "Friction μ" if en else "摩擦因数 μ", "min": 0, "max": 0.8, "step": 0.05, "value": round(mu, 2), "unit": ""},
     ]
-    svg = _finalize_svg(w, h, pal, layers, labels, segs, bboxes, primitive="inclined_plane", params_meta=params_meta)
+    svg = _finalize_svg(w, h, pal, layers, labels, segs, bboxes, primitive="inclined_plane", params_meta=params_meta, label_elem_attrs=label_elem_attrs)
     return svg, readouts
 
 
@@ -595,17 +614,31 @@ def render_pulley_rope_system(
     labels: list[LabelItem] = []
 
     if mode == "incline_pulley":
-        theta_deg = max(15.0, min(55.0, _num(p, "theta_deg", 30.0)))
+        theta_deg = _num(p, "theta_deg", 30.0)
+        if not (0.0 < theta_deg < 90.0):
+            theta_deg = max(15.0, min(55.0, theta_deg))
+        draw_theta_deg = max(15.0, min(58.0, theta_deg))
         theta = math.radians(theta_deg)
-        drive = m2 * g - m1 * g * math.sin(theta) - mu * m1 * g * math.cos(theta)
-        accel = drive / (m1 + m2)
-        tension = m2 * (g - accel)
+        draw_theta = math.radians(draw_theta_deg)
+        w1_par = m1 * g * math.sin(theta)
+        f_max = mu * m1 * g * math.cos(theta)
+        w2 = m2 * g
+        net = w2 - w1_par
+        if abs(net) <= f_max + 1e-12:
+            accel = 0.0
+            tension = w2
+        elif net > f_max:
+            accel = (net - f_max) / (m1 + m2)
+            tension = m2 * (g - accel)
+        else:
+            accel = (net + f_max) / (m1 + m2)
+            tension = m2 * (g - accel)
         ox, oy = 84.0, 342.0
         slope_len = 340.0
-        rx, ry = ox + slope_len * math.cos(theta), oy
-        tx, ty = rx, oy - slope_len * math.sin(theta)
-        up_x, up_y = math.cos(theta), -math.sin(theta)
-        n_x, n_y = -math.sin(theta), -math.cos(theta)
+        rx, ry = ox + slope_len * math.cos(draw_theta), oy
+        tx, ty = rx, oy - slope_len * math.sin(draw_theta)
+        up_x, up_y = math.cos(draw_theta), -math.sin(draw_theta)
+        n_x, n_y = -math.sin(draw_theta), -math.cos(draw_theta)
         pr = 22.0
         pcx, pcy = tx + pr * 0.55, ty - pr * 0.55
         layers.append(_hatch_line(ox - 20.0, oy, rx + 76.0, ry, pal["border_bright"], spacing=14.0, tick_len=8.0, side=-1.0))
@@ -632,15 +665,16 @@ def render_pulley_rope_system(
         layers.append(f'<rect x="{_fmt(b2x)}" y="{_fmt(b2y)}" width="{_fmt(b2w)}" height="{_fmt(b2h)}" rx="4" fill="{pal["accent"]}" fill-opacity="0.16" stroke="{pal["ink"]}" stroke-width="2.2"/>')
         layers.append(_vector_arrow(r1x, r1y, r1x + 56.0 * up_x, r1y + 56.0 * up_y, pal["ok"], stroke_w=2.4, extra=_elem_attrs("T_incline", "T", f"{tension:.2f} N", "Rope tension along incline", rel_group="tension")))
         layers.append(_vector_arrow(pcx + pr, b2y + b2h, pcx + pr, b2y + b2h + 56.0, pal["risk"], stroke_w=2.4, extra=_elem_attrs("G2_inc", "m₂g", f"{m2*g:.2f} N", "Hanging mass weight", rel_group="gravity")))
-        arc_i, arc_i_lbl = _angle_arc_svg(ox, oy, 0.0, -theta_deg, 42.0, pal["accent"], stroke_w=1.5)
+        arc_i, arc_i_lbl = _angle_arc_svg(ox, oy, 0.0, -draw_theta_deg, 42.0, pal["accent"], stroke_w=1.5)
         layers.append(arc_i)
-        segs.extend([(r1x, r1y, pt_x, pt_y), (pcx + pr, pcy, pcx + pr, b2y)])
-        bboxes.append((ox, pcy - pr - 8.0, pcx + pr + b2w * 0.5 + 16.0, oy + 12.0))
+        segs.extend([(r1x, r1y, pt_x, pt_y), (pcx + pr, pcy, pcx + pr, b2y), (pcx + pr, b2y + b2h, pcx + pr, b2y + b2h + 56.0)])
+        bboxes.append((ox, pcy - pr - 8.0, pcx + pr + b2w * 0.5 + 48.0, max(oy + 12.0, b2y + b2h + 64.0)))
         labels.extend([
             LabelItem("lbl_th_i", f"θ={theta_deg:.0f}°", arc_i_lbl[0], arc_i_lbl[1], 1.0, -0.2, 12.5, "accent"),
             LabelItem("m1_i", f"m₁={m1:.1f}kg", bcx + bh * n_x, bcy + bh * n_y, n_x, n_y, 12.5, "info"),
             LabelItem("m2_i", f"m₂={m2:.1f}kg", b2x + b2w + 8.0, b2y + b2h * 0.5, 1.0, 0.0, 12.5, "accent"),
             LabelItem("T_i", f"T={tension:.1f}N", r1x + 36.0 * up_x, r1y + 36.0 * up_y - 8.0, n_x, n_y, 12.5, "ok"),
+            LabelItem("G2_i", f"m₂g={m2*g:.1f}N", pcx + pr + 10.0, b2y + b2h + 44.0, 1.0, 0.2, 12.5, "risk"),
         ])
     elif mode == "table_pulley":
         drive = m2 * g - mu * m1 * g
@@ -861,38 +895,43 @@ def render_harmonic_spring_oscillator(
         f'{_elem_attrs("spring_k", "k", f"{k:.1f} N/m", f"Spring constant k, T = {period:.2f} s", rel_group="spring")}/>'
     )
 
-    # Mass block
+    # Mass block (label centered cleanly inside block without a colliding dot behind text)
     layers.append(
         f'<rect x="{_fmt(bx)}" y="{_fmt(by)}" width="{_fmt(block_w)}" height="{_fmt(block_h)}" rx="6" '
         f'fill="{pal["info"]}" fill-opacity="0.16" stroke="{pal["ink"]}" stroke-width="2.3" '
         f'{_elem_attrs("mass_m", "m", f"{m:.1f} kg", f"E_k={ek:.3f} J, E_p={ep:.3f} J", rel_group="osc")}/>'
     )
-    layers.append(f'<circle cx="{_fmt(cx)}" cy="{_fmt(mid_y)}" r="3.6" fill="{pal["ink"]}"/>')
+    static_m_text = (
+        f'<text x="{_fmt(cx)}" y="{_fmt(mid_y + 4.5)}" text-anchor="middle" font-size="13" font-weight="600" '
+        f'fill="{pal["info"]}"{_elem_attrs("mass_m", "m", f"{m:.1f} kg", f"E_k={ek:.3f} J, E_p={ep:.3f} J", rel_group="osc")}>'
+        f'm={m:.1f}kg</text>'
+    )
 
     # Displacement arrow x from O to cx (above block)
+    x_disp_txt = f"{x_disp:+.3f}".rstrip("0").rstrip(".") + "m"
     labels: list[LabelItem] = [
         LabelItem("lbl_negA", "-A", eq_x - amp_px, 102.0, 0.0, -1.0, 12.5, "muted"),
         LabelItem("lbl_O", "O", eq_x, 102.0, 0.0, -1.0, 13.0, "info"),
         LabelItem("lbl_posA", "+A", eq_x + amp_px, 102.0, 0.0, -1.0, 12.5, "muted"),
         LabelItem("lbl_k", f"k={k:.0f}N/m", 0.5 * (wall_x + bx), mid_y - 24.0, 0.0, -1.0, 12.5, "ink"),
-        LabelItem("lbl_m", f"m={m:.1f}kg", cx, mid_y, 0.0, 0.0, 13.0, "info"),
     ]
     if abs(cx - eq_x) >= 12.0:
         dy_bar = by - 26.0
         layers.append(_vector_arrow(eq_x, dy_bar, cx, dy_bar, pal["accent"], stroke_w=2.0, head_sz=8.5, extra=_elem_attrs("vec_x", "x", f"{x_disp:+.3f} m", "Displacement from equilibrium O", rel_group="disp")))
         segs.append((eq_x, dy_bar, cx, dy_bar))
-        labels.append(LabelItem("lbl_x", f"x={x_disp:+.2f}m", 0.5 * (eq_x + cx), dy_bar - 6.0, 0.0, -1.0, 12.5, "accent"))
+        labels.append(LabelItem("lbl_x", f"x={x_disp_txt}", 0.5 * (eq_x + cx), dy_bar - 6.0, 0.0, -1.0, 12.5, "accent"))
 
-    # Hooke restoring force vector F = -kx pointing back to equilibrium
+    # Hooke restoring force vector F = -kx drawn cleanly along floor clearance band below block
     if abs(force_f) > 1e-6:
         f_sign = -1.0 if x_disp > 0 else 1.0
-        f_px = max(46.0, min(115.0, abs(x_disp / amp) * 104.0))
-        fy = mid_y + 4.0
-        fx1 = cx + f_sign * (block_w * 0.5)
-        fx2 = fx1 + f_sign * f_px
+        f_px = max(48.0, min(115.0, abs(x_disp / amp) * 104.0))
+        fy = floor_y + 24.0
+        fx1 = cx
+        fx2 = cx + f_sign * f_px
         layers.append(_vector_arrow(fx1, fy, fx2, fy, pal["risk"], stroke_w=2.6, head_sz=10.0, extra=_elem_attrs("vec_F", "F = -kx", f"{force_f:+.2f} N", "Hooke restoring force toward O", rel_group="force")))
         segs.append((fx1, fy, fx2, fy))
-        labels.append(LabelItem("lbl_F", f"F={force_f:+.1f}N", 0.5 * (fx1 + fx2), fy + 16.0, 0.0, 1.0, 13.0, "risk"))
+        bboxes.append((min(fx1, fx2) - 8.0, fy - 12.0, max(fx1, fx2) + 8.0, fy + 26.0))
+        labels.append(LabelItem("lbl_F", f"F={force_f:+.1f}N", 0.5 * (fx1 + fx2), fy + 18.0, 0.0, 1.0, 13.0, "risk"))
 
     readouts = [
         {"id": "force", "label_zh": "回复力 F=-kx", "label_en": "Restoring F=-kx", "value": force_f, "text": f"{force_f:+.2f} N"},
@@ -903,7 +942,7 @@ def render_harmonic_spring_oscillator(
         {"name": "x", "label": "Displacement x" if en else "位移 x", "min": round(-amp, 3), "max": round(amp, 3), "step": 0.01, "value": round(x_disp, 3), "unit": "m"},
         {"name": "k", "label": "Stiffness k" if en else "劲度系数 k", "min": 10, "max": 100, "step": 5, "value": round(k, 1), "unit": "N/m"},
     ]
-    svg = _finalize_svg(w, h, pal, layers, labels, segs, bboxes, primitive="spring_oscillator", params_meta=params_meta)
+    svg = _finalize_svg(w, h, pal, layers, labels, segs, bboxes, primitive="spring_oscillator", params_meta=params_meta, static_texts=(static_m_text,))
     return svg, readouts
 
 
@@ -1136,13 +1175,15 @@ def render_uniform_em_field(
         px0, px1 = 152.0, 488.0
         y_top, y_bot = 104.0, 314.0
         y_mid = 0.5 * (y_top + y_bot)
-        plate_l = 4.0
+        plate_l = max(0.5, _num(p, "plate_length", 4.0))
         accel_e = (q * e_mag) / m
         t_flight = plate_l / v0
         y_deflect = 0.5 * accel_e * t_flight * t_flight
 
-        layers.append(f'<rect x="{_fmt(px0)}" y="{_fmt(y_top - 8)}" width="{_fmt(px1 - px0)}" height="8" rx="2" fill="{pal["risk"]}" fill-opacity="0.75"/>')
-        layers.append(f'<rect x="{_fmt(px0)}" y="{_fmt(y_bot)}" width="{_fmt(px1 - px0)}" height="8" rx="2" fill="{pal["info"]}" fill-opacity="0.75"/>')
+        layers.append(f'<rect x="{_fmt(px0)}" y="{_fmt(y_top - 8)}" width="{_fmt(px1 - px0)}" height="8" rx="2" fill="{pal["risk"]}" fill-opacity="0.78"/>')
+        layers.append(f'<rect x="{_fmt(px0)}" y="{_fmt(y_bot)}" width="{_fmt(px1 - px0)}" height="8" rx="2" fill="{pal["info"]}" fill-opacity="0.78"/>')
+        # Dashed horizontal midline axis
+        layers.append(f'<line x1="{_fmt(px0)}" y1="{_fmt(y_mid)}" x2="{_fmt(px1 + 12)}" y2="{_fmt(y_mid)}" stroke="{pal["muted"]}" stroke-width="1.25" stroke-dasharray="5 4" data-aux="true"/>')
         for k in range(6):
             fx = px0 + (k + 0.5) * (px1 - px0) / 6.0
             layers.append(_vector_arrow(fx, y_top + 14.0, fx, y_bot - 14.0, pal["border_bright"], stroke_w=1.2, head_sz=6.5, extra=' opacity="0.55" data-aux="true"'))
@@ -1158,21 +1199,39 @@ def render_uniform_em_field(
         layers.append(_vector_arrow(px0 - 52.0, y_mid, px0 - 6.0, y_mid, pal["accent"], stroke_w=2.4, head_sz=9.0, extra=_elem_attrs("vec_v0", "v₀", f"{v0:.2f} m/s", "Horizontal entry velocity", rel_group="kin")))
         layers.append(f'<path d="{d_path}" fill="none" stroke="{pal["accent"]}" stroke-width="2.6" stroke-linecap="round" {_elem_attrs("parab_path", "Trajectory", f"y = {abs(y_deflect):.2f} m", "Parabolic electric deflection", rel_group="kin")}/>')
         ex, ey = pts[-1]
+        layers.append(f'<line x1="{_fmt(ex)}" y1="{_fmt(y_mid)}" x2="{_fmt(ex)}" y2="{_fmt(ey)}" stroke="{pal["ok"]}" stroke-width="1.5" stroke-dasharray="4 3" data-aux="true"/>')
         layers.append(f'<circle cx="{_fmt(ex)}" cy="{_fmt(ey)}" r="4.5" fill="{pal["ok"]}" stroke="{pal["surface"]}" stroke-width="1.5"/>')
         labels.extend([
-            LabelItem("lbl_E", f"E={e_mag:.1f}", px1 + 18.0, y_mid - 20.0, 1.0, 0.0, 13.0, "info"),
+            LabelItem("lbl_plus", "+", px0 - 16.0, y_top - 4.0, -1.0, 0.0, 13.0, "risk"),
+            LabelItem("lbl_minus", "−", px0 - 16.0, y_bot + 4.0, -1.0, 0.0, 13.0, "info"),
+            LabelItem("lbl_E", f"E={e_mag:.1f}", px1 + 26.0, y_mid - 26.0, 1.0, -0.4, 13.0, "info"),
             LabelItem("lbl_v0", f"v₀={v0:.1f}", px0 - 30.0, y_mid - 16.0, 0.0, -1.0, 12.5, "accent"),
-            LabelItem("lbl_exit", f"y={abs(y_deflect):.2f}", ex + 16.0, ey, 1.0, 0.0, 12.5, "ok"),
+            LabelItem("lbl_exit", f"y={abs(y_deflect):.2f}", ex + 20.0, 0.5 * (y_mid + ey), 1.0, 0.2, 12.5, "ok"),
         ])
-        bboxes.append((px0 - 56.0, y_top - 12.0, px1 + 48.0, y_bot + 14.0))
+        bboxes.append((px0 - 56.0, y_top - 12.0, px1 + 56.0, y_bot + 14.0))
         readouts = [
             {"id": "deflect", "label_zh": "偏转位移 y", "label_en": "Deflection y", "value": abs(y_deflect), "text": f"{abs(y_deflect):.2f} m"},
             {"id": "accel", "label_zh": "电场加速度 a", "label_en": "E-field accel", "value": abs(accel_e), "text": f"{abs(accel_e):.2f} m/s²"},
         ]
+        params_meta = [
+            {"name": "v0", "label": "Speed v₀" if en else "入射速度 v₀", "min": 1.0, "max": 8.0, "step": 0.25, "value": round(v0, 2), "unit": "m/s"},
+            {"name": "E", "label": "Field E" if en else "电场强度 E", "min": 0.5, "max": 6.0, "step": 0.25, "value": round(e_mag, 2), "unit": "V/m"},
+        ]
+        label_elem_attrs = {
+            "lbl_v0": _elem_attrs("vec_v0", "v₀", f"{v0:.2f} m/s", "Horizontal entry velocity", rel_group="kin"),
+            "lbl_exit": _elem_attrs("parab_path", "Trajectory", f"y = {abs(y_deflect):.2f} m", "Parabolic electric deflection", rel_group="kin"),
+        }
     else:
-        # Uniform Magnetic Field with neat × / · lattice + cyclotron arc R = mv/(|q|B)
+        # Uniform Magnetic Field with × / · lattice + exact Left-Hand Rule F_L = q (v × B)
+        # Physics coords: +x right, +y up, +z out of page ('out' -> Bz>0, 'in' -> Bz<0).
+        # Entry velocity v0 is upward (+y): F_L = q*(v0 ĵ × Bz k̂) = (q * v0 * Bz) î.
+        # Therefore q*Bz < 0 (e.g. q>0 in B⊗, or q<0 in B⊙) bends LEFT (CCW in SVG y-down);
+        # q*Bz > 0 (e.g. q<0 in B⊗, or q>0 in B⊙) bends RIGHT (CW in SVG y-down).
         r_phys = (m * v0) / (abs(q) * b_mag)
         period = (2.0 * math.pi * m) / (abs(q) * b_mag)
+        bz_sign = 1.0 if field_dir == "out" else -1.0
+        curves_left = (q * bz_sign) < 0.0
+
         fx0, fy0, fx1, fy1 = 96.0, 48.0, 564.0, 316.0
         layers.append(
             f'<rect x="{_fmt(fx0)}" y="{_fmt(fy0)}" width="{_fmt(fx1 - fx0)}" height="{_fmt(fy1 - fy0)}" '
@@ -1180,11 +1239,12 @@ def render_uniform_em_field(
         )
         bboxes.append((fx0, fy0, fx1, fy1))
 
-        # Orbit geometry inside field region: horizontally centered semicircle, entry O moving upward
+        # Horizontally centered semicircle; entry O is on the RIGHT when curving left (CCW) or LEFT when curving right (CW)
         r_px = max(92.0, min(144.0, r_phys * 68.0))
         cx, cy = 0.5 * (fx0 + fx1), fy1
-        ox, oy = cx - r_px, fy1
-        # Draw uniform B-field lattice (× for into-page, · for out-of-page) avoiding center/arc overlap clutter
+        ox, oy = (cx + r_px, fy1) if curves_left else (cx - r_px, fy1)
+
+        # Uniform B-field lattice (× for into-page, · for out-of-page)
         nx_g, ny_g = 6, 4
         dx_g = (fx1 - fx0) / (nx_g + 1)
         dy_g = (fy1 - fy0) / (ny_g + 1)
@@ -1192,7 +1252,6 @@ def render_uniform_em_field(
             for iy in range(1, ny_g + 1):
                 gx = fx0 + ix * dx_g
                 gy = fy0 + iy * dy_g
-                # Keep subtle clearance around orbit center C
                 if math.hypot(gx - cx, gy - cy) < 22.0:
                     continue
                 if field_dir == "out":
@@ -1212,18 +1271,23 @@ def render_uniform_em_field(
             f'stroke="{pal["muted"]}" stroke-width="1.35" stroke-dasharray="5 4" data-aux="true"/>'
         )
 
-        # Solid particle arc from theta=180° (O) clockwise by deflect_deg (in SVG y-down: angle goes 180° -> 180° + deflect_deg)
-        a_start = math.pi
-        a_end = math.pi + math.radians(deflect_deg)
+        # Solid particle arc following exact Lorentz curvature
+        if curves_left:
+            a_start = 0.0
+            a_end = -math.radians(deflect_deg)
+            sweep_flag = 0
+        else:
+            a_start = math.pi
+            a_end = math.pi + math.radians(deflect_deg)
+            sweep_flag = 1
         ex = cx + r_px * math.cos(a_end)
         ey = cy + r_px * math.sin(a_end)
         large = 1 if deflect_deg > 180.0 else 0
         layers.append(
-            f'<path d="M{_fmt(ox)},{_fmt(oy)} A{_fmt(r_px)},{_fmt(r_px)} 0 {large} 1 {_fmt(ex)},{_fmt(ey)}" '
+            f'<path d="M{_fmt(ox)},{_fmt(oy)} A{_fmt(r_px)},{_fmt(r_px)} 0 {large} {sweep_flag} {_fmt(ex)},{_fmt(ey)}" '
             f'fill="none" stroke="{pal["accent"]}" stroke-width="2.8" stroke-linecap="round" '
             f'{_elem_attrs("arc_orbit", "R", f"R = {r_phys:.2f} m", "Cyclotron orbit R = mv/(|q|B)", rel_group="orbit")}/>'
         )
-        # Sample arc segments for label avoidance
         for k in range(12):
             aa = a_start + (a_end - a_start) * (k / 12.0)
             ab = a_start + (a_end - a_start) * ((k + 1) / 12.0)
@@ -1233,32 +1297,42 @@ def render_uniform_em_field(
         a_mid = a_start + 0.42 * (a_end - a_start)
         px_m = cx + r_px * math.cos(a_mid)
         py_m = cy + r_px * math.sin(a_mid)
-        # Tangent clockwise (increasing angle in y-down): (-sin a, cos a)
-        tx_u, ty_u = -math.sin(a_mid), math.cos(a_mid)
-        # Radially inward toward C: (-cos a, -sin a)
+        if curves_left:
+            # Decreasing angle in SVG y-down: d/da(cos a, sin a) = (-sin a, cos a), negated -> (sin a, -cos a)
+            tx_u, ty_u = math.sin(a_mid), -math.cos(a_mid)
+        else:
+            tx_u, ty_u = -math.sin(a_mid), math.cos(a_mid)
         rx_u, ry_u = -math.cos(a_mid), -math.sin(a_mid)
 
-        # Entry velocity v0 arrow at O
+        # Entry velocity v0 arrow at O (upward into B-field)
         layers.append(_vector_arrow(ox, oy + 48.0, ox, oy - 34.0, pal["ok"], stroke_w=2.3, head_sz=9.0, extra=_elem_attrs("vec_v0", "v₀", f"{v0:.2f} m/s", "Entry velocity perpendicular to B", rel_group="kin")))
         # Velocity tangent v and Lorentz force F_L at P
         v_tip = (px_m + 62.0 * tx_u, py_m + 62.0 * ty_u)
         fl_tip = (px_m + 52.0 * rx_u, py_m + 52.0 * ry_u)
+        lorentz_dir_desc = "Left-hand rule F_L = q(v×B) ⊥ v (CCW)" if curves_left else "Left-hand rule F_L = q(v×B) ⊥ v (CW)"
         layers.append(_vector_arrow(px_m, py_m, v_tip[0], v_tip[1], pal["ok"], stroke_w=2.3, head_sz=9.0, extra=_elem_attrs("vec_v", "v", f"{v0:.2f} m/s", "Constant speed tangent velocity", rel_group="kin")))
-        layers.append(_vector_arrow(px_m, py_m, fl_tip[0], fl_tip[1], pal["risk"], stroke_w=2.4, head_sz=9.5, extra=_elem_attrs("vec_FL", "F_L = qvB", f"{abs(q)*v0*b_mag:.2f} N", "Centripetal Lorentz force F_L ⊥ v", rel_group="orbit")))
+        layers.append(_vector_arrow(px_m, py_m, fl_tip[0], fl_tip[1], pal["risk"], stroke_w=2.4, head_sz=9.5, extra=_elem_attrs("vec_FL", "F_L = qvB", f"{abs(q)*v0*b_mag:.2f} N", lorentz_dir_desc, rel_group="orbit")))
         layers.append(_right_angle_mark(px_m, py_m, tx_u, ty_u, rx_u, ry_u, pal["muted"], sz=9.0, extra=' data-aux="true"'))
-        # Radius line C-O and C-E
+        # Radius lines C-O and C-E
         layers.append(f'<line x1="{_fmt(cx)}" y1="{_fmt(cy)}" x2="{_fmt(ox)}" y2="{_fmt(oy)}" stroke="{pal["info"]}" stroke-width="1.8" stroke-dasharray="4 3" data-aux="true"/>')
         layers.append(f'<line x1="{_fmt(cx)}" y1="{_fmt(cy)}" x2="{_fmt(ex)}" y2="{_fmt(ey)}" stroke="{pal["info"]}" stroke-width="1.8" stroke-dasharray="4 3" data-aux="true"/>')
         segs.extend([(cx, cy, ox, oy), (cx, cy, ex, ey), (px_m, py_m, v_tip[0], v_tip[1]), (px_m, py_m, fl_tip[0], fl_tip[1]), (ox, oy + 48.0, ox, oy - 34.0)])
 
         # Deflection angle arc at center C
-        arc_c, arc_c_lbl = _angle_arc_svg(cx, cy, 180.0, 180.0 + min(175.0, deflect_deg), 26.0, pal["accent"], stroke_w=1.5, extra=' data-aux="true"')
+        arc_span = min(175.0, deflect_deg)
+        if curves_left:
+            arc_c, _ = _angle_arc_svg(cx, cy, 0.0, -arc_span, 26.0, pal["accent"], stroke_w=1.5, extra=' data-aux="true"')
+            for k in range(6):
+                ca = -math.radians(arc_span) * (k / 6.0)
+                cb = -math.radians(arc_span) * ((k + 1) / 6.0)
+                segs.append((cx + 26.0 * math.cos(ca), cy + 26.0 * math.sin(ca), cx + 26.0 * math.cos(cb), cy + 26.0 * math.sin(cb)))
+        else:
+            arc_c, _ = _angle_arc_svg(cx, cy, 180.0, 180.0 + arc_span, 26.0, pal["accent"], stroke_w=1.5, extra=' data-aux="true"')
+            for k in range(6):
+                ca = math.pi + math.radians(arc_span) * (k / 6.0)
+                cb = math.pi + math.radians(arc_span) * ((k + 1) / 6.0)
+                segs.append((cx + 26.0 * math.cos(ca), cy + 26.0 * math.sin(ca), cx + 26.0 * math.cos(cb), cy + 26.0 * math.sin(cb)))
         layers.append(arc_c)
-        # Sample central arc segments so no label touches it
-        for k in range(6):
-            ca = math.pi + math.radians(min(175.0, deflect_deg)) * (k / 6.0)
-            cb = math.pi + math.radians(min(175.0, deflect_deg)) * ((k + 1) / 6.0)
-            segs.append((cx + 26.0 * math.cos(ca), cy + 26.0 * math.sin(ca), cx + 26.0 * math.cos(cb), cy + 26.0 * math.sin(cb)))
 
         # Key dots: O, C, P, E
         for pt_id, pt_x, pt_y, pt_col, pt_lbl in (
@@ -1273,29 +1347,49 @@ def render_uniform_em_field(
             )
 
         b_sym = "B (⊙)" if field_dir == "out" else "B (⊗)"
+        q_tag = f"q={q:+.1f}" if abs(q - round(q)) > 1e-6 else f"q={int(round(q)):+d}"
         fl_mid_x = px_m + 30.0 * rx_u - 18.0 * tx_u
         fl_mid_y = py_m + 30.0 * ry_u - 18.0 * ty_u
-        labels.extend([
-            LabelItem("lbl_B", f"{b_sym}={b_mag:.1f}T", fx1 - 44.0, fy0 + 22.0, -0.6, 0.5, 13.0, "info"),
-            LabelItem("lbl_O", "O", ox - 12.0, oy - 12.0, -1.0, -0.6, 13.0, "ink"),
-            LabelItem("lbl_C", "C", cx, cy + 16.0, 0.0, 1.0, 13.0, "info"),
-            LabelItem("lbl_E", "E", ex + 14.0, ey + 10.0, 1.0, 0.5, 13.0, "ok"),
-            LabelItem("lbl_R", f"R={r_phys:.2f}", 0.5 * (cx + ox), cy - 10.0, 0.0, -1.0, 12.5, "info"),
-            LabelItem("lbl_v0", "v₀", ox - 20.0, oy + 26.0, -1.0, 0.3, 12.5, "ok"),
-            LabelItem("lbl_v", "v", v_tip[0], v_tip[1], tx_u, ty_u, 12.5, "ok"),
-            LabelItem("lbl_FL", "F_L", fl_mid_x, fl_mid_y, -tx_u, -ty_u, 12.5, "risk"),
-            LabelItem("lbl_th", f"θ={deflect_deg:.0f}°", cx + 44.0, cy - 32.0, 0.8, -0.6, 12.0, "accent"),
-        ])
+        if curves_left:
+            labels.extend([
+                LabelItem("lbl_B", f"{b_sym}={b_mag:.1f}T ({q_tag})", fx0 + 78.0, fy0 + 22.0, 0.5, 0.5, 13.0, "info"),
+                LabelItem("lbl_O", "O", ox + 14.0, oy - 12.0, 1.0, -0.6, 13.0, "ink"),
+                LabelItem("lbl_C", "C", cx, cy + 16.0, 0.0, 1.0, 13.0, "info"),
+                LabelItem("lbl_E", "E", ex - 16.0, ey + 10.0, -1.0, 0.5, 13.0, "ok"),
+                LabelItem("lbl_R", f"R={r_phys:.2f}", 0.5 * (cx + ox), cy - 12.0, 0.0, -1.0, 12.5, "info"),
+                LabelItem("lbl_v0", "v₀", ox + 20.0, oy + 26.0, 1.0, 0.3, 12.5, "ok"),
+                LabelItem("lbl_v", "v", v_tip[0], v_tip[1], tx_u, ty_u, 12.5, "ok"),
+                LabelItem("lbl_FL", "F_L", fl_mid_x, fl_mid_y, -tx_u, -ty_u, 12.5, "risk"),
+                LabelItem("lbl_th", f"θ={deflect_deg:.0f}°", cx - 44.0, cy - 32.0, -0.8, -0.6, 12.0, "accent"),
+            ])
+        else:
+            labels.extend([
+                LabelItem("lbl_B", f"{b_sym}={b_mag:.1f}T ({q_tag})", fx1 - 78.0, fy0 + 22.0, -0.5, 0.5, 13.0, "info"),
+                LabelItem("lbl_O", "O", ox - 14.0, oy - 12.0, -1.0, -0.6, 13.0, "ink"),
+                LabelItem("lbl_C", "C", cx, cy + 16.0, 0.0, 1.0, 13.0, "info"),
+                LabelItem("lbl_E", "E", ex + 16.0, ey + 10.0, 1.0, 0.5, 13.0, "ok"),
+                LabelItem("lbl_R", f"R={r_phys:.2f}", 0.5 * (cx + ox), cy - 12.0, 0.0, -1.0, 12.5, "info"),
+                LabelItem("lbl_v0", "v₀", ox - 20.0, oy + 26.0, -1.0, 0.3, 12.5, "ok"),
+                LabelItem("lbl_v", "v", v_tip[0], v_tip[1], tx_u, ty_u, 12.5, "ok"),
+                LabelItem("lbl_FL", "F_L", fl_mid_x, fl_mid_y, -tx_u, -ty_u, 12.5, "risk"),
+                LabelItem("lbl_th", f"θ={deflect_deg:.0f}°", cx + 44.0, cy - 32.0, 0.8, -0.6, 12.0, "accent"),
+            ])
+        label_elem_attrs = {
+            "lbl_v0": _elem_attrs("vec_v0", "v₀", f"{v0:.2f} m/s", "Entry velocity perpendicular to B", rel_group="kin"),
+            "lbl_v": _elem_attrs("vec_v", "v", f"{v0:.2f} m/s", "Constant speed tangent velocity", rel_group="kin"),
+            "lbl_FL": _elem_attrs("vec_FL", "F_L = qvB", f"{abs(q)*v0*b_mag:.2f} N", lorentz_dir_desc, rel_group="orbit"),
+            "lbl_R": _elem_attrs("arc_orbit", "R", f"R = {r_phys:.2f} m", "Cyclotron orbit R = mv/(|q|B)", rel_group="orbit"),
+        }
         readouts = [
             {"id": "radius", "label_zh": "回旋半径 R", "label_en": "Cyclotron R", "value": r_phys, "text": f"{r_phys:.2f} m"},
             {"id": "period", "label_zh": "回旋周期 T", "label_en": "Period T", "value": period, "text": f"{period:.2f} s"},
         ]
+        params_meta = [
+            {"name": "v0", "label": "Speed v₀" if en else "入射速度 v₀", "min": 1.0, "max": 6.0, "step": 0.25, "value": round(v0, 2), "unit": "m/s"},
+            {"name": "B", "label": "Field B" if en else "磁感应强度 B", "min": 0.5, "max": 3.5, "step": 0.1, "value": round(b_mag, 2), "unit": "T"},
+        ]
 
-    params_meta = [
-        {"name": "v0", "label": "Speed v₀" if en else "入射速度 v₀", "min": 1.0, "max": 6.0, "step": 0.25, "value": round(v0, 2), "unit": "m/s"},
-        {"name": "B", "label": "Field B" if en else "磁感应强度 B", "min": 0.5, "max": 3.5, "step": 0.1, "value": round(b_mag, 2), "unit": "T"},
-    ]
-    svg = _finalize_svg(w, h, pal, layers, labels, segs, bboxes, primitive="em_field", params_meta=params_meta)
+    svg = _finalize_svg(w, h, pal, layers, labels, segs, bboxes, primitive="em_field", params_meta=params_meta, label_elem_attrs=label_elem_attrs)
     return svg, readouts
 
 
@@ -1451,14 +1545,15 @@ def render_optics_lens_refraction(
             layers.append(_mid_arrow(hit1[0], hit1[1], it[0], it[1], pal["accent"], t=0.55, sz=8.0))
             segs.extend([(ot[0], ot[1], hit1[0], hit1[1]), (hit1[0], hit1[1], it[0], it[1])])
         else:
-            # Real emergent ray going to the right, dashed virtual extension back to it
+            # Real emergent ray going to the right, dashed virtual extension back to it (and to F1 for concave)
             f_ref = _px(f_signed, 0.0)
             dx_r, dy_r = (f_ref[0] - hit1[0], f_ref[1] - hit1[1]) if not is_concave else (hit1[0] - f_ref[0], hit1[1] - f_ref[1])
             rn = max(1e-6, math.hypot(dx_r, dy_r))
             r_end = (hit1[0] + 180.0 * dx_r / rn, hit1[1] + 180.0 * dy_r / rn)
             layers.append(f'<line x1="{_fmt(hit1[0])}" y1="{_fmt(hit1[1])}" x2="{_fmt(r_end[0])}" y2="{_fmt(r_end[1])}" stroke="{pal["accent"]}" stroke-width="2.0"/>')
             layers.append(_mid_arrow(hit1[0], hit1[1], r_end[0], r_end[1], pal["accent"], t=0.55, sz=8.0))
-            layers.append(f'<line x1="{_fmt(hit1[0])}" y1="{_fmt(hit1[1])}" x2="{_fmt(it[0])}" y2="{_fmt(it[1])}" stroke="{pal["accent"]}" stroke-width="1.4" stroke-dasharray="5 4" data-aux="true"/>')
+            ext_target = f_ref if is_concave else it
+            layers.append(f'<line x1="{_fmt(hit1[0])}" y1="{_fmt(hit1[1])}" x2="{_fmt(ext_target[0])}" y2="{_fmt(ext_target[1])}" stroke="{pal["accent"]}" stroke-width="1.4" stroke-dasharray="5 4" data-aux="true"/>')
             segs.extend([(ot[0], ot[1], hit1[0], hit1[1]), (hit1[0], hit1[1], r_end[0], r_end[1])])
 
         # Ray 2: straight through optical center O (real ray -> solid; virtual extension -> dashed)
@@ -1472,7 +1567,10 @@ def render_optics_lens_refraction(
             on = max(1e-6, math.hypot(dx_o, dy_o))
             r2_end = (ox + 165.0 * dx_o / on, oy + 165.0 * dy_o / on)
             layers.append(f'<line x1="{_fmt(ot[0])}" y1="{_fmt(ot[1])}" x2="{_fmt(r2_end[0])}" y2="{_fmt(r2_end[1])}" stroke="{pal["warn"]}" stroke-width="1.8"/>')
-            layers.append(f'<line x1="{_fmt(ot[0])}" y1="{_fmt(ot[1])}" x2="{_fmt(it[0])}" y2="{_fmt(it[1])}" stroke="{pal["warn"]}" stroke-width="1.4" stroke-dasharray="5 4" data-aux="true"/>')
+            layers.append(_mid_arrow(ot[0], ot[1], r2_end[0], r2_end[1], pal["warn"], t=0.36, sz=7.5))
+            layers.append(_mid_arrow(ot[0], ot[1], r2_end[0], r2_end[1], pal["warn"], t=0.76, sz=7.5))
+            if not is_concave:
+                layers.append(f'<line x1="{_fmt(ot[0])}" y1="{_fmt(ot[1])}" x2="{_fmt(it[0])}" y2="{_fmt(it[1])}" stroke="{pal["warn"]}" stroke-width="1.4" stroke-dasharray="5 4" data-aux="true"/>')
 
         # Ray 3 (for real convex image): real ray through F1 -> parallel to axis to image tip (solid, toggleable aux)
         if not is_virtual and not is_concave and abs(hit3[1] - oy) <= lens_hh + 12.0:
@@ -1581,16 +1679,26 @@ def build_physics_diagram_html(
         ".lk-btn[aria-pressed=\"true\"]{background:var(--accent-dim);color:var(--accent);border-color:var(--accent)}"
         ".lk-note{font-size:12.5px;color:var(--text-2);min-height:18px;padding:2px 4px}"
         "[data-elem-id]{cursor:pointer;transition:opacity .15s ease}"
+        ".ve-stage.dt-has-sel [data-elem-id]{opacity:.34}"
+        ".ve-stage.dt-has-sel .dt-sel{opacity:1;filter:drop-shadow(0 0 3px var(--accent))}"
     )
     js = (
         "(function(){var r=document.documentElement,st=document.getElementById('stage'),"
         "btn=document.getElementById('auxBtn'),note=document.getElementById('note');"
         f"var lblHide={json.dumps(aux_hide_lbl)},lblShow={json.dumps(aux_show_lbl)};"
+        "var selId='';"
+        "function clearSel(){selId='';if(!st)return;st.classList.remove('dt-has-sel');"
+        "st.querySelectorAll('.dt-sel').forEach(function(x){x.classList.remove('dt-sel');});}"
         "if(btn){btn.onclick=function(){var h=st.getAttribute('data-hide-aux')==='1';"
         "st.setAttribute('data-hide-aux',h?'0':'1');btn.setAttribute('aria-pressed',h?'false':'true');"
         "btn.textContent=h?lblHide:lblShow;};}"
         "if(st){st.onclick=function(e){var el=e.target&&e.target.closest?e.target.closest('[data-elem-id]'):null;"
-        "if(!el){note.textContent='';return;}"
+        "if(!el){clearSel();note.textContent='';return;}"
+        "var id=el.getAttribute('data-elem-id')||'',grp=el.getAttribute('data-rel-group')||'';"
+        "if(selId&&selId===id){clearSel();note.textContent='';return;}"
+        "clearSel();selId=id;st.classList.add('dt-has-sel');"
+        "st.querySelectorAll('[data-elem-id]').forEach(function(x){"
+        "if((x.getAttribute('data-elem-id')||'')===id||(grp&&(x.getAttribute('data-rel-group')||'')===grp))x.classList.add('dt-sel');});"
         "var l=el.getAttribute('data-elem-label')||'',v=el.getAttribute('data-elem-value')||'',rel=el.getAttribute('data-elem-relation')||'';"
         "note.textContent=[l,v,rel].filter(Boolean).join(' · ');};}"
         "window.addEventListener('message',function(e){var d=e&&e.data;if(!d)return;"

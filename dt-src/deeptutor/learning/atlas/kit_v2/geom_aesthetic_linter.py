@@ -128,8 +128,11 @@ _DARK_REMAP: Final[dict[str, str]] = {
 }
 
 _NUM_RE = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
-_RGB_RE = re.compile(r"rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)")
+_RGB_RE = re.compile(r"rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?")
 _BG_STYLE_RE = re.compile(r"background(?:-color)?\s*:\s*([^;\"']+)", re.IGNORECASE)
+_STYLE_FILL_RE = re.compile(r"(?:^|;)\s*fill\s*:\s*([^;\"']+)", re.IGNORECASE)
+_STYLE_OPACITY_RE = re.compile(r"(?:^|;)\s*(?:fill-)?opacity\s*:\s*([\d.]+)", re.IGNORECASE)
+_TRANSFORM_RE = re.compile(r"(translate|rotate|scale)\s*\(([^)]+)\)", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,29 +184,51 @@ def _parse_float(raw: str | None, default: float = 0.0) -> float:
         return default
 
 
-def parse_color_rgb(raw: str | None) -> tuple[int, int, int] | None:
-    """Parse ``#rgb``, ``#rrggbb``, ``rgb(...)``, or common CSS color name into ``(r, g, b)``."""
+def _parse_color_rgba(raw: str | None) -> tuple[int, int, int, float] | None:
+    """Parse hex, rgb/rgba, or named color into ``(r, g, b, alpha)`` with alpha in ``[0, 1]``."""
     if not raw:
         return None
     s = str(raw).strip().lower()
     if not s or s in ("none", "transparent", "inherit", "currentcolor") or s.startswith("url("):
         return None
     if s in _NAMED_COLORS:
-        return _NAMED_COLORS[s]
+        r, g, b = _NAMED_COLORS[s]
+        return (r, g, b, 1.0)
     if s.startswith("#"):
         hx = s[1:]
         if len(hx) == 3 and all(c in "0123456789abcdef" for c in hx):
-            return (int(hx[0] * 2, 16), int(hx[1] * 2, 16), int(hx[2] * 2, 16))
+            return (int(hx[0] * 2, 16), int(hx[1] * 2, 16), int(hx[2] * 2, 16), 1.0)
+        if len(hx) == 8 and all(c in "0123456789abcdef" for c in hx):
+            return (int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16), int(hx[6:8], 16) / 255.0)
         if len(hx) >= 6 and all(c in "0123456789abcdef" for c in hx[:6]):
-            return (int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16))
+            return (int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16), 1.0)
     m = _RGB_RE.match(s)
     if m:
+        alpha = max(0.0, min(1.0, float(m.group(4)))) if m.group(4) is not None else 1.0
         return (
             max(0, min(255, int(round(float(m.group(1)))))),
             max(0, min(255, int(round(float(m.group(2)))))),
             max(0, min(255, int(round(float(m.group(3)))))),
+            alpha,
         )
     return None
+
+
+def _composite_over_bg(rgb: tuple[int, int, int], alpha: float, bg_rgb: tuple[int, int, int]) -> tuple[int, int, int]:
+    a = max(0.0, min(1.0, float(alpha)))
+    if a >= 0.999:
+        return rgb
+    return (
+        int(round(a * rgb[0] + (1.0 - a) * bg_rgb[0])),
+        int(round(a * rgb[1] + (1.0 - a) * bg_rgb[1])),
+        int(round(a * rgb[2] + (1.0 - a) * bg_rgb[2])),
+    )
+
+
+def parse_color_rgb(raw: str | None) -> tuple[int, int, int] | None:
+    """Parse ``#rgb``, ``#rrggbb``, ``rgb(...)``, or common CSS color name into ``(r, g, b)``."""
+    rgba = _parse_color_rgba(raw)
+    return (rgba[0], rgba[1], rgba[2]) if rgba is not None else None
 
 
 def relative_luminance(rgb: tuple[int, int, int]) -> float:
@@ -246,6 +271,16 @@ def _parse_viewbox(root: ET.Element) -> tuple[float, float, float, float]:
     return (0.0, 0.0, max(100.0, w), max(100.0, h))
 
 
+def _parse_dim(raw: str | None, ref_span: float, default: float = 0.0) -> float:
+    if not raw:
+        return default
+    s = str(raw).strip()
+    if s.endswith("%"):
+        pct = _parse_float(s[:-1], 0.0)
+        return (pct / 100.0) * ref_span
+    return _parse_float(s, default)
+
+
 def _find_canvas_bg_rect(root: ET.Element, vb: tuple[float, float, float, float]) -> ET.Element | None:
     vx, vy, vw, vh = vb
     for el in root.iter():
@@ -253,10 +288,10 @@ def _find_canvas_bg_rect(root: ET.Element, vb: tuple[float, float, float, float]
             continue
         if el.attrib.get("data-role") == "canvas-bg":
             return el
-        rw = _parse_float(el.attrib.get("width"), 0.0)
-        rh = _parse_float(el.attrib.get("height"), 0.0)
-        rx = _parse_float(el.attrib.get("x"), 0.0)
-        ry = _parse_float(el.attrib.get("y"), 0.0)
+        rw = _parse_dim(el.attrib.get("width"), vw, 0.0)
+        rh = _parse_dim(el.attrib.get("height"), vh, 0.0)
+        rx = _parse_dim(el.attrib.get("x"), vw, 0.0)
+        ry = _parse_dim(el.attrib.get("y"), vh, 0.0)
         if rw >= 0.85 * vw and rh >= 0.85 * vh and abs(rx - vx) <= 12.0 and abs(ry - vy) <= 12.0:
             return el
     return None
@@ -376,7 +411,36 @@ def _text_full_content(el: ET.Element) -> str:
     return "".join(el.itertext()).strip()
 
 
-def _text_bbox(el: ET.Element) -> tuple[float, float, float, float]:
+def _apply_svg_transform_pts(pts: list[tuple[float, float]], transform_str: str) -> list[tuple[float, float]]:
+    if not transform_str:
+        return pts
+    ops = list(_TRANSFORM_RE.finditer(transform_str))
+    out = list(pts)
+    # Apply right-to-left per SVG spec
+    for m in reversed(ops):
+        kind = m.group(1).lower()
+        nums = [float(v) for v in _NUM_RE.findall(m.group(2))]
+        if kind == "translate" and nums:
+            tx = nums[0]
+            ty = nums[1] if len(nums) >= 2 else 0.0
+            out = [(x + tx, y + ty) for x, y in out]
+        elif kind == "rotate" and nums:
+            ang = math.radians(nums[0])
+            cx = nums[1] if len(nums) >= 3 else 0.0
+            cy = nums[2] if len(nums) >= 3 else 0.0
+            ca, sa = math.cos(ang), math.sin(ang)
+            out = [
+                (cx + (x - cx) * ca - (y - cy) * sa, cy + (x - cx) * sa + (y - cy) * ca)
+                for x, y in out
+            ]
+        elif kind == "scale" and nums:
+            sx = nums[0]
+            sy = nums[1] if len(nums) >= 2 else sx
+            out = [(x * sx, y * sy) for x, y in out]
+    return out
+
+
+def _text_bbox(el: ET.Element, pmap: dict[ET.Element, ET.Element] | None = None) -> tuple[float, float, float, float]:
     x = _parse_float(el.attrib.get("x"), 0.0)
     y = _parse_float(el.attrib.get("y"), 0.0)
     fs = max(9.0, _parse_float(el.attrib.get("font-size"), 13.0))
@@ -391,8 +455,31 @@ def _text_bbox(el: ET.Element) -> tuple[float, float, float, float]:
         x0 = x - tw
     else:
         x0 = x
-    y0 = y - th * 0.72
-    return (x0, y0, x0 + tw, y0 + th)
+    db = (el.attrib.get("dominant-baseline") or "").strip().lower()
+    if db in ("middle", "central"):
+        y0 = y - 0.5 * th
+    elif db in ("hanging", "text-before-edge"):
+        y0 = y
+    else:
+        y0 = y - th * 0.72
+    corners = [(x0, y0), (x0 + tw, y0), (x0 + tw, y0 + th), (x0, y0 + th)]
+    # Apply local and ancestor SVG transforms (translate / rotate / scale)
+    chain: list[ET.Element] = [el]
+    if pmap is not None:
+        cur = pmap.get(el)
+        while cur is not None:
+            chain.append(cur)
+            cur = pmap.get(cur)
+    for node in chain:
+        tr = node.attrib.get("transform")
+        if tr:
+            corners = _apply_svg_transform_pts(corners, tr)
+    return (
+        min(p[0] for p in corners),
+        min(p[1] for p in corners),
+        max(p[0] for p in corners),
+        max(p[1] for p in corners),
+    )
 
 
 def _parent_map(root: ET.Element) -> dict[ET.Element, ET.Element]:
@@ -491,6 +578,7 @@ def _check_and_fix_overlaps(
     root: ET.Element,
     segs: list[tuple[float, float, float, float]],
     vb: tuple[float, float, float, float],
+    pmap: dict[ET.Element, ET.Element],
     issues: list[AestheticIssue],
     fixes: list[str],
     *,
@@ -501,7 +589,7 @@ def _check_and_fix_overlaps(
     if not texts:
         return 0, 0
 
-    boxes = [list(_text_bbox(el)) for el in texts]
+    boxes = [list(_text_bbox(el, pmap)) for el in texts]
     dots: list[tuple[float, float, float]] = []
     for el in root.iter():
         if _local_tag(el) == "circle":
@@ -537,64 +625,68 @@ def _check_and_fix_overlaps(
         return orig_ll, orig_ls
 
     dirs = [(math.cos(k * math.pi / 12.0), math.sin(k * math.pi / 12.0)) for k in range(24)]
-    radii = (8.0, 14.0, 20.0, 28.0, 38.0, 50.0, 64.0, 82.0)
+    radii = (8.0, 14.0, 20.0, 28.0, 38.0, 50.0, 64.0, 82.0, 102.0, 126.0)
 
-    for i, el in enumerate(texts):
-        ax0, ay0, ax1, ay1 = boxes[i]
-        aw, ah = ax1 - ax0, ay1 - ay0
-        has_ll = any(
-            _rect_overlap_area(ax0, ay0, aw, ah, boxes[j][0], boxes[j][1], boxes[j][2] - boxes[j][0], boxes[j][3] - boxes[j][1], 1.5) > 0.0
-            for j in range(len(boxes))
-            if j != i
-        )
-        has_ls = any(_exact_segment_to_rect_dist(sx1, sy1, sx2, sy2, ax0, ay0, aw, ah) < 3.0 for sx1, sy1, sx2, sy2 in segs)
-        if not has_ll and not has_ls:
-            continue
+    for _pass in range(2):
+        moved_any = False
+        for i, el in enumerate(texts):
+            ax0, ay0, ax1, ay1 = boxes[i]
+            aw, ah = ax1 - ax0, ay1 - ay0
+            has_ll = any(
+                _rect_overlap_area(ax0, ay0, aw, ah, boxes[j][0], boxes[j][1], boxes[j][2] - boxes[j][0], boxes[j][3] - boxes[j][1], 1.5) > 0.0
+                for j in range(len(boxes))
+                if j != i
+            )
+            has_ls = any(_exact_segment_to_rect_dist(sx1, sy1, sx2, sy2, ax0, ay0, aw, ah) < 3.0 for sx1, sy1, sx2, sy2 in segs)
+            if not has_ll and not has_ls:
+                continue
 
-        best_dx, best_dy = 0.0, 0.0
-        best_score = 1e12
-        for r in radii:
-            found_clean_at_r = False
-            for ux, uy in dirs:
-                dx, dy = r * ux, r * uy
-                nx0, ny0 = ax0 + dx, ay0 + dy
-                # Mild boundary preference inside viewBox
-                oob = max(0.0, vx + 8.0 - nx0) + max(0.0, nx0 + aw - (vx + vw - 8.0)) + max(0.0, vy + 8.0 - ny0) + max(0.0, ny0 + ah - (vy + vh - 8.0))
-                ll_pen = sum(
-                    500.0 + 20.0 * ov
-                    for j in range(len(boxes))
-                    if j != i and (ov := _rect_overlap_area(nx0, ny0, aw, ah, boxes[j][0], boxes[j][1], boxes[j][2] - boxes[j][0], boxes[j][3] - boxes[j][1], 2.0)) > 0.0
-                )
-                ls_pen = 0.0
-                min_seg_d = 999.0
-                for sx1, sy1, sx2, sy2 in segs:
-                    d = _exact_segment_to_rect_dist(sx1, sy1, sx2, sy2, nx0, ny0, aw, ah)
-                    if d < min_seg_d:
-                        min_seg_d = d
-                    if d < 3.8:
-                        ls_pen += 240.0 + 45.0 * (3.8 - d)
-                dot_pen = 0.0
-                for dcx, dcy, dr in dots:
-                    clx = min(max(dcx, nx0), nx0 + aw)
-                    cly = min(max(dcy, ny0), ny0 + ah)
-                    dd = math.hypot(dcx - clx, dcy - cly) - dr
-                    if dd < 4.5:
-                        dot_pen += 180.0 + 30.0 * (4.5 - dd)
-                # Prefer closer placement + extra breathing room from nearby lines
-                clearance_bonus = -min(6.0, min_seg_d) * 0.4
-                score = 0.55 * r + 15.0 * oob + ll_pen + ls_pen + dot_pen + clearance_bonus
-                if score < best_score:
-                    best_score = score
-                    best_dx, best_dy = dx, dy
-                if ll_pen == 0.0 and ls_pen == 0.0 and dot_pen == 0.0 and oob == 0.0:
-                    found_clean_at_r = True
-            if found_clean_at_r:
-                break
+            best_dx, best_dy = 0.0, 0.0
+            best_score = 1e12
+            for r in radii:
+                found_clean_at_r = False
+                for ux, uy in dirs:
+                    dx, dy = r * ux, r * uy
+                    nx0, ny0 = ax0 + dx, ay0 + dy
+                    oob = max(0.0, vx + 8.0 - nx0) + max(0.0, nx0 + aw - (vx + vw - 8.0)) + max(0.0, vy + 8.0 - ny0) + max(0.0, ny0 + ah - (vy + vh - 8.0))
+                    ll_pen = sum(
+                        500.0 + 20.0 * ov
+                        for j in range(len(boxes))
+                        if j != i and (ov := _rect_overlap_area(nx0, ny0, aw, ah, boxes[j][0], boxes[j][1], boxes[j][2] - boxes[j][0], boxes[j][3] - boxes[j][1], 2.0)) > 0.0
+                    )
+                    ls_pen = 0.0
+                    min_seg_d = 999.0
+                    for sx1, sy1, sx2, sy2 in segs:
+                        d = _exact_segment_to_rect_dist(sx1, sy1, sx2, sy2, nx0, ny0, aw, ah)
+                        if d < min_seg_d:
+                            min_seg_d = d
+                        if d < 3.8:
+                            ls_pen += 240.0 + 45.0 * (3.8 - d)
+                    dot_pen = 0.0
+                    for dcx, dcy, dr in dots:
+                        clx = min(max(dcx, nx0), nx0 + aw)
+                        cly = min(max(dcy, ny0), ny0 + ah)
+                        dd = math.hypot(dcx - clx, dcy - cly) - dr
+                        if dd < 4.5:
+                            dot_pen += 180.0 + 30.0 * (4.5 - dd)
+                    clearance_bonus = -min(6.0, min_seg_d) * 0.4
+                    score = 0.55 * r + 15.0 * oob + ll_pen + ls_pen + dot_pen + clearance_bonus
+                    if score < best_score:
+                        best_score = score
+                        best_dx, best_dy = dx, dy
+                    if ll_pen == 0.0 and ls_pen == 0.0 and dot_pen == 0.0 and oob == 0.0:
+                        found_clean_at_r = True
+                if found_clean_at_r:
+                    break
 
-        if math.hypot(best_dx, best_dy) > 1e-3:
-            _shift_text_element(el, best_dx, best_dy)
-            boxes[i] = [ax0 + best_dx, ay0 + best_dy, ax1 + best_dx, ay1 + best_dy]
-            fixes.append(f"repositioned_label:{_text_full_content(el)[:16]}")
+            if math.hypot(best_dx, best_dy) > 1e-3:
+                _shift_text_element(el, best_dx, best_dy)
+                boxes[i] = [ax0 + best_dx, ay0 + best_dy, ax1 + best_dx, ay1 + best_dy]
+                fixes.append(f"repositioned_label:{_text_full_content(el)[:16]}")
+                moved_any = True
+        cur_ll, _ = _count_overlaps(boxes)
+        if cur_ll == 0 or not moved_any:
+            break
 
     post_ll, post_ls = _count_overlaps(boxes)
     if orig_ll > 0:
@@ -608,6 +700,7 @@ def _check_and_fix_viewbox_margins(
     root: ET.Element,
     bg_rect: ET.Element | None,
     bboxes: list[tuple[float, float, float, float]],
+    pmap: dict[ET.Element, ET.Element],
     issues: list[AestheticIssue],
     fixes: list[str],
     *,
@@ -617,7 +710,7 @@ def _check_and_fix_viewbox_margins(
     all_b = list(bboxes)
     for el in root.iter():
         if _local_tag(el) == "text" and _text_full_content(el):
-            all_b.append(_text_bbox(el))
+            all_b.append(_text_bbox(el, pmap))
     if not all_b:
         return {"oob_elements": 0, "min_margin_ratio_x": 0.1, "min_margin_ratio_y": 0.1}
 
@@ -678,6 +771,42 @@ def _check_and_fix_viewbox_margins(
     return {"oob_elements": oob, "min_margin_ratio_x": round(min_mx, 4), "min_margin_ratio_y": round(min_my, 4)}
 
 
+def _resolve_effective_text_fill(
+    el: ET.Element,
+    pmap: dict[ET.Element, ET.Element],
+) -> tuple[tuple[int, int, int], float, str]:
+    """Resolve effective ``(rgb, alpha, raw_label)`` for SVG ``<text>`` including inheritance & default ``#000000``."""
+    op_mul = 1.0
+    cur_op: ET.Element | None = el
+    while cur_op is not None:
+        if "opacity" in cur_op.attrib:
+            op_mul *= max(0.0, min(1.0, _parse_float(cur_op.attrib.get("opacity"), 1.0)))
+        if "fill-opacity" in cur_op.attrib:
+            op_mul *= max(0.0, min(1.0, _parse_float(cur_op.attrib.get("fill-opacity"), 1.0)))
+        st = cur_op.attrib.get("style") or ""
+        for mop in _STYLE_OPACITY_RE.finditer(st):
+            op_mul *= max(0.0, min(1.0, _parse_float(mop.group(1), 1.0)))
+        cur_op = pmap.get(cur_op)
+
+    cur: ET.Element | None = el
+    while cur is not None:
+        raw_f = cur.attrib.get("fill")
+        if not raw_f:
+            st = cur.attrib.get("style") or ""
+            mf = _STYLE_FILL_RE.search(st)
+            if mf:
+                raw_f = mf.group(1).strip()
+        if raw_f:
+            rgba = _parse_color_rgba(raw_f)
+            if rgba is not None:
+                return ((rgba[0], rgba[1], rgba[2]), rgba[3] * op_mul, raw_f)
+            if str(raw_f).strip().lower() in ("none", "transparent"):
+                return ((0, 0, 0), 0.0, raw_f)
+        cur = pmap.get(cur)
+    # SVG spec default fill for <text> when unspecified is solid black #000000
+    return ((0, 0, 0), op_mul, "default(#000000)")
+
+
 def _check_and_fix_contrast(
     root: ET.Element,
     bg_rect: ET.Element | None,
@@ -700,15 +829,19 @@ def _check_and_fix_contrast(
             continue
         tag = _local_tag(el)
         if tag == "text":
-            raw_fill = el.attrib.get("fill")
-            rgb = parse_color_rgb(raw_fill)
-            if rgb is None:
+            if not _text_full_content(el):
                 continue
-            cr = contrast_ratio(rgb, bg_rgb)
+            base_rgb, eff_alpha, raw_fill = _resolve_effective_text_fill(el, pmap)
+            eff_rgb = _composite_over_bg(base_rgb, eff_alpha, bg_rgb)
+            cr = contrast_ratio(eff_rgb, bg_rgb)
             if cr < MIN_TEXT_CONTRAST:
                 if auto_fix:
-                    new_hex = _pick_theme_replacement(rgb, dark_bg)
+                    new_hex = _pick_theme_replacement(base_rgb, dark_bg)
                     el.set("fill", new_hex)
+                    if "fill-opacity" in el.attrib and _parse_float(el.attrib.get("fill-opacity"), 1.0) < 0.85:
+                        el.set("fill-opacity", "1")
+                    if "opacity" in el.attrib and _parse_float(el.attrib.get("opacity"), 1.0) < 0.85:
+                        el.set("opacity", "1")
                     new_rgb = parse_color_rgb(new_hex) or ((239, 234, 226) if dark_bg else (30, 27, 24))
                     cr = contrast_ratio(new_rgb, bg_rgb)
                     fixes.append(f"fixed_text_contrast:{raw_fill}->{new_hex}")
@@ -717,7 +850,6 @@ def _check_and_fix_contrast(
                     contrast_fails += 1
                     issues.append(AestheticIssue("theme_contrast", "error", "text", f"Low-contrast text {raw_fill} ({cr:.2f}:1 < {MIN_TEXT_CONTRAST}:1) on {'dark' if dark_bg else 'light'} bg.", fixed=False))
             min_text_cr = min(min_text_cr, cr)
-            # Ensure halo stroke matches canvas surface (never black halo on white bg or white halo on dark bg)
             halo = el.attrib.get("stroke")
             halo_rgb = parse_color_rgb(halo)
             if halo_rgb is not None and contrast_ratio(halo_rgb, bg_rgb) > 2.2:
@@ -728,18 +860,39 @@ def _check_and_fix_contrast(
                 else:
                     contrast_fails += 1
                     issues.append(AestheticIssue("text_halo_theme", "warn", "text", f"Text halo {halo} clashes with canvas background.", fixed=False))
+        elif tag == "tspan" and el.attrib.get("fill"):
+            rgba = _parse_color_rgba(el.attrib.get("fill"))
+            if rgba is not None:
+                eff_rgb = _composite_over_bg((rgba[0], rgba[1], rgba[2]), rgba[3], bg_rgb)
+                cr = contrast_ratio(eff_rgb, bg_rgb)
+                if cr < MIN_TEXT_CONTRAST:
+                    if auto_fix:
+                        new_hex = _pick_theme_replacement((rgba[0], rgba[1], rgba[2]), dark_bg)
+                        el.set("fill", new_hex)
+                        new_rgb = parse_color_rgb(new_hex) or ((239, 234, 226) if dark_bg else (30, 27, 24))
+                        cr = contrast_ratio(new_rgb, bg_rgb)
+                        fixes.append(f"fixed_tspan_contrast->{new_hex}")
+                        issues.append(AestheticIssue("theme_contrast", "error", "tspan", f"Fixed low-contrast tspan fill -> {new_hex}.", fixed=True))
+                    else:
+                        contrast_fails += 1
+                        issues.append(AestheticIssue("theme_contrast", "error", "tspan", f"Low-contrast tspan fill ({cr:.2f}:1).", fixed=False))
+                min_text_cr = min(min_text_cr, cr)
         elif tag in ("line", "path", "polyline", "polygon", "circle", "ellipse"):
             if _in_ancestor(el, pmap, classes={"lk-grid"}):
                 continue
             raw_stroke = el.attrib.get("stroke")
-            s_rgb = parse_color_rgb(raw_stroke)
-            if s_rgb is None:
+            s_rgba = _parse_color_rgba(raw_stroke)
+            if s_rgba is None:
                 continue
-            cr_s = contrast_ratio(s_rgb, bg_rgb)
-            # Catch egregious dark-on-dark or light-on-light invisible strokes
+            s_op = s_rgba[3] * _parse_float(el.attrib.get("stroke-opacity"), 1.0) * _parse_float(el.attrib.get("opacity"), 1.0)
+            # Deliberately faint decorative lattice/hatching elements with opacity < 0.7 are exempted unless solid
+            if s_op < 0.7 and el.attrib.get("data-aux") == "true":
+                continue
+            s_eff = _composite_over_bg((s_rgba[0], s_rgba[1], s_rgba[2]), s_op, bg_rgb)
+            cr_s = contrast_ratio(s_eff, bg_rgb)
             if cr_s < 2.2:
                 if auto_fix:
-                    new_hex = _pick_theme_replacement(s_rgb, dark_bg)
+                    new_hex = _pick_theme_replacement((s_rgba[0], s_rgba[1], s_rgba[2]), dark_bg)
                     el.set("stroke", new_hex)
                     fixes.append(f"fixed_stroke_contrast:{raw_stroke}->{new_hex}")
                     issues.append(AestheticIssue("theme_contrast", "error", tag, f"Fixed invisible stroke {raw_stroke} -> {new_hex}.", fixed=True))
@@ -841,25 +994,25 @@ def _check_and_fix_strokes_and_arrows(
             main_els.append((el, sw))
 
     hierarchy_ok = True
-    # Check grid <= 1.15, axis <= 1.55, aux_dashed <= 1.7, and main > max(aux_dashed, axis) when present
+    # Check grid <= 1.15, axis <= 1.6, aux_dashed <= 1.7, and main > max(aux_dashed, axis) when present
     for el, sw in grid_els:
         if sw > 1.15:
-            hierarchy_ok = False
             if auto_fix:
                 el.set("stroke-width", "1")
                 fixes.append("trimmed_grid_stroke")
                 issues.append(AestheticIssue("stroke_hierarchy", "warn", "grid", f"Trimmed grid stroke {sw} -> 1.0px.", fixed=True))
             else:
+                hierarchy_ok = False
                 issues.append(AestheticIssue("stroke_hierarchy", "warn", "grid", f"Grid stroke {sw}px too thick (> 1.15px).", fixed=False))
 
     for el, sw in axis_els:
         if sw > 1.6:
-            hierarchy_ok = False
             if auto_fix:
                 el.set("stroke-width", "1.3")
                 fixes.append("trimmed_axis_stroke")
                 issues.append(AestheticIssue("stroke_hierarchy", "warn", "axis", f"Trimmed axis stroke {sw} -> 1.3px.", fixed=True))
             else:
+                hierarchy_ok = False
                 issues.append(AestheticIssue("stroke_hierarchy", "warn", "axis", f"Axis stroke {sw}px too thick (> 1.6px).", fixed=False))
 
     max_aux_sw = max((sw for _, sw in aux_els), default=0.0)
@@ -867,7 +1020,6 @@ def _check_and_fix_strokes_and_arrows(
     ref_lower_sw = max(max_aux_sw, max_axis_sw)
     min_main_sw = min((sw for _, sw in main_els), default=0.0)
     if main_els and (aux_els or axis_els) and min_main_sw <= ref_lower_sw:
-        hierarchy_ok = False
         if auto_fix:
             for el, sw in aux_els:
                 if sw > 1.65:
@@ -880,9 +1032,9 @@ def _check_and_fix_strokes_and_arrows(
                 if sw <= new_ref:
                     el.set("stroke-width", _fmt(target_main))
                     fixes.append("boosted_main_stroke")
-            hierarchy_ok = True
             issues.append(AestheticIssue("stroke_hierarchy", "warn", "stroke", f"Enforced main ({target_main}px) > aux/axis ({new_ref}px) hierarchy.", fixed=True))
         else:
+            hierarchy_ok = False
             issues.append(AestheticIssue("stroke_hierarchy", "warn", "stroke", f"Stroke hierarchy inverted: min main ({min_main_sw}px) <= aux/axis ({ref_lower_sw}px).", fixed=False))
 
     return {"stroke_hierarchy_ok": hierarchy_ok, "arrow_ratio_ok": arrow_bad == 0}
@@ -926,10 +1078,10 @@ def lint_svg_aesthetics(
 
     # Pass 3: Text-vs-text & text-vs-segment overlap avoidance
     segs, bboxes = _collect_geometry(root, bg_rect, pmap)
-    post_ll, post_ls = _check_and_fix_overlaps(root, segs, vb, issues, fixes, auto_fix=auto_fix)
+    post_ll, post_ls = _check_and_fix_overlaps(root, segs, vb, pmap, issues, fixes, auto_fix=auto_fix)
 
     # Pass 4: ViewBox OOB clipping & >= 5% safe margin check (runs AFTER label moves so moved labels stay inside!)
-    vb_m = _check_and_fix_viewbox_margins(root, bg_rect, bboxes, issues, fixes, auto_fix=auto_fix)
+    vb_m = _check_and_fix_viewbox_margins(root, bg_rect, bboxes, pmap, issues, fixes, auto_fix=auto_fix)
 
     out_svg = ET.tostring(root, encoding="unicode")
     # Clean any accidental ns0 prefix from ElementTree

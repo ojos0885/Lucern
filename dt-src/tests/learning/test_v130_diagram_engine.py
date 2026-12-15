@@ -450,14 +450,214 @@ def test_interceptor_normalizes_real_llm_schema_aliases_and_perpendicular_vertex
         "nodes": [
             {"id": "O", "op": "point_free", "x": 0.0, "y": 0.0, "label": "O", "tone": "ink"},
             {"id": "P", "op": "point_free", "x": 4.0, "y": 0.0, "label": "P", "tone": "accent"},
-            {"id": "T", "op": "point_expr", "x": "1", "y": "sqrt(3)", "label": "T", "tone": "ok"},
+            {"id": "T", "op": "point_expr", "x_expr": "1", "y_expr": "sqrt(3)", "label": "T", "tone": "ok"},
             {"id": "circ", "op": "circle", "center": "O", "radius_expr": "2", "tone": "info", "stroke_w": 2.2},
             {"id": "tan_line", "op": "line_through", "a": "P", "b": "T", "tone": "accent", "stroke_w": 2.2},
         ],
-        "readouts": [{"id": "pt_len", "label": "|PT|", "expr": "2*sqrt(3)", "precision": 3}],
+        "readouts": [
+            {"id": "pt_len", "label": "|PT|", "expr": "2*sqrt(3)", "precision": 3},
+            {"id": "tx_val", "label": "T横坐标", "expr": "T_x", "precision": 3},
+            {"id": "t_coord", "label": "切点 T", "expr": "T", "precision": 2},
+        ],
         "invariants": [{"id": "ot_perp_pt", "kind": "perpendicular", "a": "O", "vertex": "T", "b": "P"}],
     }
     out = compile_verified_diagram(llm_payload, theme="light", lang="zh")
     assert out.ok is True, f"LLM alias payload failed: {out.error}"
     assert out.sympy_result is not None and out.sympy_result.max_residual < SYMPY_HARD_TOL
     assert out.aesthetic_report is not None and out.aesthetic_report.ok is True
+    assert 'data-elem-id="pt_T"' in out.svg
+    ro_by_id = {r["id"]: r for r in out.readouts}
+    assert ro_by_id["tx_val"]["state"] == "ok" and ro_by_id["tx_val"]["text"] == "1.000"
+    assert ro_by_id["t_coord"]["state"] == "ok" and ro_by_id["t_coord"]["text"] == "(1.00, 1.73)"
+
+
+def test_sympy_verifier_aliases_missing_points_unknown_kind_and_multi_constraint_conflicts() -> None:
+    base_scene = {
+        "schema_version": "lucern.geom.v1",
+        "scene_id": "test.strict_constraints",
+        "engine": "analytic2d",
+        "title_zh": "严格约束校验",
+        "viewport": {"width": 640, "height": 400, "bounds": [-4.0, 6.0, -4.0, 4.0]},
+        "params": [],
+        "nodes": [
+            {"id": "O", "op": "point_free", "x": 0.0, "y": 0.0, "label": "O"},
+            {"id": "P", "op": "point_free", "x": 4.0, "y": 0.0, "label": "P"},
+            {"id": "T", "op": "point_free", "x": 9.0, "y": 9.0, "label": "T"},
+            {"id": "Q", "op": "point_free", "x": 3.5, "y": 2.4, "label": "Q"},
+        ],
+    }
+    # 1. circle_tangent alias with ext/r auto-repairs crooked T to (1, sqrt(3))
+    r_alias = verify_and_repair_geom_scene(
+        base_scene,
+        constraints=[{"kind": "circle_tangent", "center": "O", "r": 2.0, "point": "T", "ext": "P"}],
+    )
+    assert r_alias.ok is True and r_alias.max_residual < SYMPY_HARD_TOL
+    t_fixed = next(n for n in r_alias.corrected_payload["nodes"] if n["id"] == "T")
+    assert abs(t_fixed["x"] - 1.0) < 1e-8 and abs(t_fixed["y"] - math.sqrt(3.0)) < 1e-8
+
+    # 2. Coupled 2-distance works even when free point Q is in the 'a' slot
+    r_coup = verify_and_repair_geom_scene(
+        base_scene,
+        constraints=[
+            {"kind": "distance", "a": "Q", "b": "O", "value": 5.0},
+            {"kind": "distance", "a": "P", "b": "Q", "value": 3.0},
+        ],
+    )
+    assert r_coup.ok is True and r_coup.max_residual < SYMPY_HARD_TOL
+    q_fixed = next(n for n in r_coup.corrected_payload["nodes"] if n["id"] == "Q")
+    assert abs(q_fixed["x"] - 4.0) < 1e-8 and abs(q_fixed["y"] - 3.0) < 1e-8
+
+    # 3. Unknown constraint kind is strictly rejected
+    r_unk = verify_and_repair_geom_scene(base_scene, constraints=[{"kind": "nonexistent_rule", "point": "T"}])
+    assert r_unk.ok is False and r_unk.diagnostics[0]["code"] == "UNKNOWN_CONSTRAINT_KIND"
+
+    # 4. Missing/misspelled point ID is strictly rejected
+    r_miss = verify_and_repair_geom_scene(base_scene, constraints=[{"kind": "collinear", "a": "O", "b": "P", "c": "TYPO"}])
+    assert r_miss.ok is False and r_miss.diagnostics[0]["code"] == "MISSING_POINT_NODE"
+
+    # 5. Mutually contradictory constraints on same free point caught by global post-repair re-verification
+    r_conf = verify_and_repair_geom_scene(
+        base_scene,
+        constraints=[
+            {"kind": "distance", "a": "O", "b": "Q", "value": 3.0},
+            {"kind": "collinear", "a": "O", "b": "P", "c": "Q"},
+            {"kind": "perpendicular", "a": "P", "vertex": "O", "c": "Q"},
+        ],
+    )
+    assert r_conf.ok is False and any(d["code"] == "CONFLICTING_CONSTRAINTS" for d in r_conf.diagnostics)
+
+
+def test_sympy_physics_static_friction_em_modes_and_lorentz_left_hand_rule() -> None:
+    # 1. Static friction equilibrium on table_pulley & incline_pulley (a = 0, never negative friction pull)
+    r_tab = verify_and_repair_physics_spec(
+        "pulley_rope",
+        {"mode": "table_pulley", "m1": 5.0, "m2": 1.0, "g": 10.0, "mu": 0.5},
+        claimed={"a": 0.0, "T": 10.0},
+    )
+    assert r_tab.ok is True and len(r_tab.repairs) == 0
+
+    r_inc_stat = verify_and_repair_physics_spec(
+        "pulley_rope",
+        {"mode": "incline_pulley", "m1": 4.0, "m2": 2.0, "g": 10.0, "theta_deg": 30.0, "mu": 0.3},
+        claimed={"a": 0.0, "T": 20.0},
+    )
+    assert r_inc_stat.ok is True and len(r_inc_stat.repairs) == 0
+
+    # Downward sliding on incline_pulley (friction opposes downward motion -> +mu*m1*g*cos(theta))
+    r_inc_dn = verify_and_repair_physics_spec(
+        "pulley_rope",
+        {"mode": "incline_pulley", "m1": 10.0, "m2": 1.0, "g": 10.0, "theta_deg": 30.0, "mu": 0.2},
+        claimed={"a": 5.0},
+    )
+    exp_a = (10.0 - 50.0 + 20.0 * math.cos(math.radians(30.0))) / 11.0
+    assert r_inc_dn.ok is True and abs(r_inc_dn.corrected_payload["a"] - exp_a) < 1e-7
+
+    # 2. Pure B-field (E=0) and pure E-field (B=0) accepted; electric deflection verified & auto-repaired
+    assert verify_and_repair_physics_spec("em_field", {"mode": "magnetic_cyclotron", "q": 1.0, "m": 1.0, "v0": 3.0, "B": 1.5, "E": 0.0}).ok is True
+    r_el = verify_and_repair_physics_spec(
+        "em_field",
+        {"mode": "electric_deflection", "q": 1.0, "m": 1.0, "v0": 4.0, "E": 2.5, "B": 0.0, "plate_length": 4.0},
+        claimed={"y": 9.9},
+    )
+    assert r_el.ok is True and abs(r_el.corrected_payload["y"] - 1.25) < 1e-7
+
+    # 3. Lorentz Left-Hand Rule curvature direction (F_L = q v × B for upward v0)
+    # q>0, B in (⊗) -> bends LEFT (SVG sweep=0); q<0, B in -> bends RIGHT (sweep=1);
+    # q>0, B out (⊙) -> bends RIGHT (sweep=1); q<0, B out -> bends LEFT (sweep=0)
+    for q_val, fdir, expected_sweep in (
+        (1.0, "in", "0"),
+        (-1.0, "in", "1"),
+        (1.0, "out", "1"),
+        (-1.0, "out", "0"),
+    ):
+        svg, _ = render_physics_primitive_svg(
+            "em_field",
+            {"mode": "magnetic_cyclotron", "field_dir": fdir, "q": q_val, "m": 1.0, "v0": 3.0, "B": 1.5, "deflect_deg": 180.0},
+        )
+        m_arc = re.search(r'<path d="M[^"]+ A[^ ]+ 0 \d ([01]) [^"]+"[^>]+data-elem-id="arc_orbit"', svg)
+        assert m_arc is not None and m_arc.group(1) == expected_sweep, f"Wrong Lorentz curvature for q={q_val}, dir={fdir}"
+
+    # 4. High incline angle (70°) preserves exact SymPy force readout without clamping drift & labels applied_f
+    svg_70, ro_70 = render_physics_primitive_svg("inclined_plane", {"m": 2.0, "g": 10.0, "theta_deg": 70.0, "mu": 0.1, "applied_f": 5.0})
+    assert abs(ro_70[0]["value"] - 20.0 * math.sin(math.radians(70.0))) < 1e-9
+    assert "F=5N" in svg_70
+
+    # 5. Snell rejects invalid negative incident angle
+    bad_ang = verify_and_repair_physics_spec("optics_lens", {"mode": "snell_refraction", "n1": 1.0, "n2": 1.5, "theta1_deg": -20.0})
+    assert bad_ang.ok is False and bad_ang.diagnostics[0]["code"] == "INVALID_INCIDENT_ANGLE"
+
+
+def test_aesthetic_linter_default_black_pct_bg_rgba_alpha_and_thick_grid_autofix() -> None:
+    # Default black <text> (omitted fill) on dark background caught & fixed
+    svg_def = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">'
+        '<rect x="0" y="0" width="320" height="200" fill="#161412" data-role="canvas-bg"/>'
+        '<text x="160" y="100" text-anchor="middle" font-size="14">Default Black</text>'
+        '</svg>'
+    )
+    assert lint_svg_aesthetics(svg_def, theme="dark", auto_fix=False).ok is False
+    fx_def = lint_svg_aesthetics(svg_def, theme="dark", auto_fix=True)
+    assert fx_def.ok is True and fx_def.metrics["min_text_contrast"] >= 4.5
+
+    # Percentage width/height background rect detected
+    svg_pct = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">'
+        '<rect x="0" y="0" width="100%" height="100%" fill="#161412"/>'
+        '<text x="320" y="200" text-anchor="middle" font-size="14" fill="#111111">Dark Text</text>'
+        '</svg>'
+    )
+    sc_pct = lint_svg_aesthetics(svg_pct, theme="light", auto_fix=False)
+    assert sc_pct.ok is False and sc_pct.metrics["detected_dark_bg"] is True and sc_pct.metrics["contrast_failures"] == 1
+
+    # Low-alpha rgba text caught via alpha compositing & fixed
+    svg_rgba = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">'
+        '<rect x="0" y="0" width="320" height="200" fill="#161412" data-role="canvas-bg"/>'
+        '<text x="160" y="100" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.08)">Ghost</text>'
+        '</svg>'
+    )
+    sc_rgba = lint_svg_aesthetics(svg_rgba, theme="dark", auto_fix=False)
+    assert sc_rgba.ok is False and sc_rgba.metrics["min_text_contrast"] < 2.0
+    fx_rgba = lint_svg_aesthetics(svg_rgba, theme="dark", auto_fix=True)
+    assert fx_rgba.ok is True and fx_rgba.metrics["min_text_contrast"] >= 4.5
+
+    # Thick grid stroke only: auto_fix=True sets hierarchy_ok=True and ok=True
+    svg_grid = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">'
+        '<rect x="0" y="0" width="320" height="200" fill="#ffffff" data-role="canvas-bg"/>'
+        '<g class="lk-grid"><line x1="40" y1="100" x2="280" y2="100" stroke="#e8e2d6" stroke-width="2.0"/></g>'
+        '<line x1="40" y1="100" x2="280" y2="100" stroke="#1e1b18" stroke-width="2.5"/>'
+        '</svg>'
+    )
+    fx_grid = lint_svg_aesthetics(svg_grid, theme="light", auto_fix=True)
+    assert fx_grid.ok is True and fx_grid.metrics["stroke_hierarchy_ok"] is True
+
+
+def test_spatial3d_inferred_hull_hlr_on_rotated_pyramid_and_physics_html_highlight() -> None:
+    # Rotated pyramid (Q03 yaw=62, pitch=22) MUST draw silhouette edges pd, cd solid and occluded back edges pa, ab, da dashed!
+    out = compile_verified_diagram(
+        {
+            "geom_template_id": "mb_pyramid_dihedral_angle",
+            "params": {"h": 3.4},
+            "camera": {"projection": "ortho", "yaw_deg": 62.0, "pitch_deg": 22.0, "distance": 16.0},
+            "lang": "zh",
+        },
+        theme="light",
+        lang="zh",
+        enhanced_3d=True,
+    )
+    assert out.ok is True and out.aesthetic_report is not None and out.aesthetic_report.ok is True
+    # Silhouette edges pd, cd, pb, pc, bc must be solid main-edge lines (data-elem-id="pd", "cd")
+    assert 'data-elem-id="pd"' in out.svg
+    assert 'data-elem-id="cd"' in out.svg
+    assert 'data-elem-id="pb"' in out.svg
+    assert 'data-elem-id="pc"' in out.svg
+    assert 'data-elem-id="bc"' in out.svg
+    # Hidden back edges pa, ab, da must be rendered as hidden-edge dashed lines (NOT solid main-edge)
+    assert out.svg.count('data-role="hidden-edge"') == 3
+    assert 'data-elem-id="pa"' not in out.svg
+    assert 'data-params-json=' in out.svg
+
+    # Physics HTML host includes real visual highlight class toggling
+    phys = compile_verified_diagram({"schema_version": "lucern.physics.v1", "primitive": "inclined_plane", "params": {"theta_deg": 30}}, lang="zh")
+    assert phys.ok is True and ".dt-has-sel" in phys.html and ".dt-sel" in phys.html

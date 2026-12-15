@@ -221,4 +221,41 @@ describe("Lucern v1.3.0 frameless textbook diagram light interactions", () => {
     expect(screen.getByTestId("v130-preserved-notice")).toBeTruthy();
     expect(screen.queryByTestId("viz-honest-degradation")).toBeNull();
   });
+
+  it("resets stale selection and slider state when a new valid SVG replaces the previous diagram", () => {
+    const secondSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" ' +
+      'data-params-json="[{&quot;name&quot;:&quot;theta_deg&quot;,&quot;label&quot;:&quot;倾角 θ&quot;,&quot;min&quot;:15,&quot;max&quot;:60,&quot;step&quot;:1,&quot;value&quot;:25,&quot;unit&quot;:&quot;°&quot;}]">' +
+      '<rect x="0" y="0" width="400" height="260" fill="#ffffff" data-role="canvas-bg" />' +
+      '<circle cx="200" cy="130" r="4" fill="#a84b18" data-elem-id="pt_T" data-elem-label="T" data-elem-value="(1, 1.732)" data-elem-relation="tangent point" />' +
+      "</svg>";
+    const { container, rerender } = render(
+      <VisualizationViewer result={makeSvgResult(INTERACTIVE_PHYSICS_SVG)} frameless visualId="viz-switch-1" />,
+    );
+    fireEvent.click(container.querySelector('[data-elem-id="vec_G"]')!);
+    expect(screen.getByTestId("v130-selected-relation")).toBeTruthy();
+    const slider1 = screen.getByRole("slider", { name: "倾角 θ" }) as HTMLInputElement;
+    fireEvent.change(slider1, { target: { value: "50" } });
+    expect(slider1.value).toBe("50");
+
+    rerender(<VisualizationViewer result={makeSvgResult(secondSvg)} frameless visualId="viz-switch-2" />);
+    expect(screen.queryByTestId("v130-selected-relation")).toBeNull();
+    const slider2 = screen.getByRole("slider", { name: "倾角 θ" }) as HTMLInputElement;
+    expect(slider2.value).toBe("25");
+  });
+
+  it("preserves rendered HTML iframe when incoming html prop degrades to a 429 text payload", async () => {
+    const htmlDoc = "<!doctype html><html><body><div id='ok'>Healthy HTML Diagram</div></body></html>";
+    const { rerender } = render(
+      <VisualizationViewer result={makeHtmlResult(htmlDoc)} visualId="viz-html-prop-429" />,
+    );
+    const iframe = (await screen.findByTitle("HTML visualization")) as HTMLIFrameElement;
+    await waitFor(() => expect(iframe.srcdoc).toContain("Healthy HTML Diagram"));
+
+    rerender(
+      <VisualizationViewer result={makeHtmlResult("HTTP 429 Too Many Requests")} visualId="viz-html-prop-429" />,
+    );
+    expect(iframe.srcdoc).toContain("Healthy HTML Diagram");
+    expect(screen.getByTestId("v130-preserved-notice")).toBeTruthy();
+  });
 });

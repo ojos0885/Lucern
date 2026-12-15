@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+import json
 import math
 import re
 from typing import Any
@@ -1030,6 +1031,138 @@ def _svg_arrow3(x1: float, y1: float, x2: float, y2: float, color: str, sz: floa
     )
 
 
+def _infer_convex_hull_mesh_from_segments(
+    sol: SolvedScene,
+    node_specs: Mapping[str, Mapping[str, Any]],
+) -> tuple[Mesh3D | None, dict[str, int]]:
+    """Reconstruct a closed convex polyhedron ``Mesh3D`` from structural ``segment3`` edges for exact camera-aware HLR."""
+    struct_segs: list[tuple[str, str, str]] = []
+    vert_ids: list[str] = []
+    vert_set: set[str] = set()
+    for nid in sol.order:
+        sn = sol.nodes[nid]
+        n = node_specs[nid]
+        if sn.state != "ok" or n.get("hidden") or sn.kind != "segment3":
+            continue
+        # Only default/ink structural edges define the solid shell (colored segments are auxiliary constructions)
+        tone = str(n.get("tone") or "ink").strip().lower()
+        if tone not in ("ink", ""):
+            continue
+        aid, bid = str(n.get("a") or ""), str(n.get("b") or "")
+        if not (aid and bid) or aid == bid:
+            continue
+        if aid not in sol.nodes or bid not in sol.nodes:
+            continue
+        struct_segs.append((nid, aid, bid))
+        for pid in (aid, bid):
+            if pid not in vert_set:
+                vert_set.add(pid)
+                vert_ids.append(pid)
+
+    nv = len(vert_ids)
+    if nv < 4 or nv > 20 or len(struct_segs) < 6:
+        return None, {}
+
+    verts: list[Vec3] = [sol.nodes[pid].extra["pos3"] for pid in vert_ids]
+    v_idx = {pid: i for i, pid in enumerate(vert_ids)}
+    cx = sum(p[0] for p in verts) / nv
+    cy = sum(p[1] for p in verts) / nv
+    cz = sum(p[2] for p in verts) / nv
+    centroid: Vec3 = (cx, cy, cz)
+
+    # Check non-coplanarity
+    faces: list[list[int]] = []
+    seen_face_sets: set[tuple[int, ...]] = set()
+    for i in range(nv):
+        for j in range(i + 1, nv):
+            for k in range(j + 1, nv):
+                nvec = _cross(_sub(verts[j], verts[i]), _sub(verts[k], verts[i]))
+                nl = _norm(nvec)
+                if nl < 1e-7:
+                    continue
+                nh = (nvec[0] / nl, nvec[1] / nl, nvec[2] / nl)
+                # Orient outward away from centroid
+                if _dot(nh, _sub(verts[i], centroid)) < 0.0:
+                    nh = (-nh[0], -nh[1], -nh[2])
+                d0 = _dot(nh, verts[i])
+                dots = [_dot(nh, v) - d0 for v in verts]
+                if any(val > 1e-5 for val in dots):
+                    continue
+                coplanar = [vi for vi, val in enumerate(dots) if abs(val) <= 1e-5]
+                if len(coplanar) < 3:
+                    continue
+                key = tuple(sorted(coplanar))
+                if key in seen_face_sets:
+                    continue
+                seen_face_sets.add(key)
+                # Order vertices cyclically around face centroid in the face plane
+                fc = tuple(sum(verts[vi][c] for vi in coplanar) / len(coplanar) for c in range(3))
+                e_ref: Vec3 = (1.0, 0.0, 0.0) if abs(nh[0]) < 0.9 else (0.0, 1.0, 0.0)
+                u_hat = _unit(_cross(e_ref, nh))
+                v_hat = _cross(nh, u_hat)
+                ordered = sorted(
+                    coplanar,
+                    key=lambda vi: math.atan2(_dot(_sub(verts[vi], fc), v_hat), _dot(_sub(verts[vi], fc), u_hat)),  # type: ignore[arg-type]
+                )
+                faces.append(ordered)
+
+    if len(faces) < 4:
+        return None, {}
+
+    # Collect hull face boundary edges
+    face_edge_set: set[tuple[int, int]] = set()
+    for fl in faces:
+        for idx_f in range(len(fl)):
+            a_i, b_i = fl[idx_f], fl[(idx_f + 1) % len(fl)]
+            face_edge_set.add((min(a_i, b_i), max(a_i, b_i)))
+
+    mesh_edges: list[tuple[int, int, str]] = []
+    seg_to_edge_idx: dict[str, int] = {}
+    edge_pair_to_idx: dict[tuple[int, int], int] = {}
+    for seg_nid, aid, bid in struct_segs:
+        ia, ib = v_idx[aid], v_idx[bid]
+        pair = (min(ia, ib), max(ia, ib))
+        if pair not in face_edge_set:
+            continue
+        if pair not in edge_pair_to_idx:
+            edge_pair_to_idx[pair] = len(mesh_edges)
+            mesh_edges.append((ia, ib, seg_nid))
+        seg_to_edge_idx[seg_nid] = edge_pair_to_idx[pair]
+
+    if len(seg_to_edge_idx) < 6:
+        return None, {}
+
+    mesh = Mesh3D(
+        preset="inferred_hull",
+        verts=verts,
+        v_names=vert_ids,
+        v_labels=vert_ids,
+        edges=mesh_edges,
+        faces=faces,
+        show_box_faces=True,
+    )
+    mesh.finalize()
+    return mesh, seg_to_edge_idx
+
+
+def _poly3_area_and_dihedral(pts3: Sequence[Vec3]) -> tuple[float, float]:
+    if len(pts3) < 3:
+        return 0.0, 0.0
+    nx = ny = nz = 0.0
+    p0 = pts3[0]
+    for i in range(1, len(pts3) - 1):
+        c = _cross(_sub(pts3[i], p0), _sub(pts3[i + 1], p0))
+        nx += c[0]
+        ny += c[1]
+        nz += c[2]
+    mag = _norm((nx, ny, nz))
+    area = 0.5 * mag
+    if mag < 1e-12:
+        return 0.0, 0.0
+    dih = math.degrees(math.acos(max(0.0, min(1.0, abs(nz) / mag))))
+    return area, dih
+
+
 def render_spatial3d_enhanced_svg(
     scene: Mapping[str, Any],
     *,
@@ -1139,6 +1272,14 @@ def render_spatial3d_enhanced_svg(
         and sol.nodes[nid].kind == "polyhedron"
         and nid not in unfolded_meshes
     ]
+    inferred_hull: Mesh3D | None = None
+    inferred_seg_edge_map: dict[str, int] = {}
+    inferred_edge_vis: list[bool] = []
+    if not active_meshes and cam_ref is not None:
+        inferred_hull, inferred_seg_edge_map = _infer_convex_hull_mesh_from_segments(sol, node_specs)
+        if inferred_hull is not None:
+            active_meshes = [inferred_hull]
+            _, inferred_edge_vis = classify_mesh_hlr(inferred_hull, cam_ref)
     front_tris = build_front_triangles(active_meshes, cam_ref) if cam_ref is not None else []
 
     def _to_px(p: Vec3, cam: Camera3D) -> tuple[float, float, float]:
@@ -1157,6 +1298,18 @@ def render_spatial3d_enhanced_svg(
     segs_px: list[tuple[float, float, float, float]] = []
     geom_bboxes: list[tuple[float, float, float, float]] = []
     label_items: list[LabelItem] = []
+    label_elem_attrs: dict[str, str] = {}
+
+    if inferred_hull is not None and cam_ref is not None:
+        hull_ppts = [_to_px(v, cam_ref) for v in inferred_hull.verts]
+        hull_ff, _ = classify_mesh_hlr(inferred_hull, cam_ref)
+        for fi, face in enumerate(inferred_hull.faces):
+            if not hull_ff[fi]:
+                continue
+            light_dot = max(0.0, _dot(inferred_hull.face_normals[fi], _unit((0.35, -0.45, 0.82))))
+            f_op = 0.035 + 0.055 * light_dot
+            pts_attr = " ".join(f"{_svg_fmt3(hull_ppts[vi][0])},{_svg_fmt3(hull_ppts[vi][1])}" for vi in face)
+            face_els.append(f'<polygon points="{pts_attr}" fill="{pal["ink"]}" fill-opacity="{_svg_fmt3(f_op)}" stroke="none"/>')
 
     if cam_ref is not None and vp_eff.get("show_axes"):
         span_r = max(1.0, (tf.bounds[1] - tf.bounds[0]) * 0.34)
@@ -1227,26 +1380,46 @@ def render_spatial3d_enhanced_svg(
 
         elif sn.kind in ("segment3", "vector3"):
             pa, pb = sn.extra["a3"], sn.extra["b3"]
-            is_dashed_node = bool(n.get("dashed"))
-            subs = split_segment_hlr(pa, pb, cam, front_tris)
             seg_len = _norm(_sub(pb, pa))
             rel_txt = f"|{_svg_esc3(nid)}| = {seg_len:.2f}"
-            for u0, u1, st in subs:
-                p0, p1 = tf.to_pixel(*u0), tf.to_pixel(*u1)
+            if sn.kind == "segment3" and nid in inferred_seg_edge_map:
+                # Exact Tier-1 camera-aware HLR for inferred polyhedron shell edges (overrides static dashed flags!)
+                p0, p1 = _to_px(pa, cam), _to_px(pb, cam)
                 segs_px.append((p0[0], p0[1], p1[0], p1[1]))
                 geom_bboxes.append((min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])))
-                if st == "visible" and not is_dashed_node:
+                ei_hull = inferred_seg_edge_map[nid]
+                if inferred_edge_vis[ei_hull]:
                     front_els.append(
                         f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" '
-                        f'stroke="{color}" stroke-width="{_svg_fmt3(sw)}" stroke-linecap="round" '
+                        f'stroke="{color}" stroke-width="{_svg_fmt3(sw)}" stroke-linecap="round" data-role="main-edge" '
                         f'data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or nid)}" '
                         f'data-elem-value="{seg_len:.2f}" data-elem-relation="{rel_txt}"/>'
                     )
                 else:
                     back_els.append(
                         f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" '
-                        f'stroke="{color}" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" data-aux="true"/>'
+                        f'stroke="{pal["muted"]}" stroke-width="1.35" stroke-dasharray="5 4" stroke-linecap="round" '
+                        f'data-role="hidden-edge" data-aux="true"/>'
                     )
+            else:
+                is_dashed_node = bool(n.get("dashed"))
+                subs = split_segment_hlr(pa, pb, cam, front_tris)
+                for u0, u1, st in subs:
+                    p0, p1 = tf.to_pixel(*u0), tf.to_pixel(*u1)
+                    segs_px.append((p0[0], p0[1], p1[0], p1[1]))
+                    geom_bboxes.append((min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])))
+                    if st == "visible" and not is_dashed_node:
+                        front_els.append(
+                            f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" '
+                            f'stroke="{color}" stroke-width="{_svg_fmt3(sw)}" stroke-linecap="round" '
+                            f'data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or nid)}" '
+                            f'data-elem-value="{seg_len:.2f}" data-elem-relation="{rel_txt}"/>'
+                        )
+                    else:
+                        back_els.append(
+                            f'<line x1="{_svg_fmt3(p0[0])}" y1="{_svg_fmt3(p0[1])}" x2="{_svg_fmt3(p1[0])}" y2="{_svg_fmt3(p1[1])}" '
+                            f'stroke="{color}" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" data-aux="true"/>'
+                        )
             if sn.kind == "vector3":
                 ta, tb = _to_px(pa, cam), _to_px(pb, cam)
                 front_els.append(_svg_arrow3(ta[0], ta[1], tb[0], tb[1], color, sz=9.0))
@@ -1256,8 +1429,11 @@ def render_spatial3d_enhanced_svg(
             ppts = [_to_px(v, cam) for v in pts3]
             pts_attr = " ".join(f"{_svg_fmt3(p[0])},{_svg_fmt3(p[1])}" for p in ppts)
             fill_op = 0.24 if (highlight_section and sn.kind == "section_poly") else float(n.get("fill_alpha", 0.16))
-            sec_area = float(sn.extra.get("area", 0.0))
-            sec_dih = float(sn.extra.get("dihedral_deg", 0.0))
+            if sn.kind == "section_poly":
+                sec_area = float(sn.extra.get("area", 0.0))
+                sec_dih = float(sn.extra.get("dihedral_deg", 0.0))
+            else:
+                sec_area, sec_dih = _poly3_area_and_dihedral(pts3)
             face_els.append(
                 f'<polygon points="{pts_attr}" fill="{color}" fill-opacity="{_svg_fmt3(fill_op)}" stroke="none" '
                 f'data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or "截面")}" '
@@ -1283,7 +1459,7 @@ def render_spatial3d_enhanced_svg(
                     t_px = _to_px(narr["tip"], cam)
                     front_els.append(
                         f'<line x1="{_svg_fmt3(o_px[0])}" y1="{_svg_fmt3(o_px[1])}" x2="{_svg_fmt3(t_px[0])}" y2="{_svg_fmt3(t_px[1])}" '
-                        f'stroke="{pal["info"]}" stroke-width="2.1" stroke-linecap="round" data-aux="true" '
+                        f'stroke="{pal["info"]}" stroke-width="1.65" stroke-linecap="round" data-aux="true" '
                         f'data-elem-id="{_svg_esc3(nid)}_normal" data-elem-label="n" '
                         f'data-elem-value="θ={narr["dihedral_to_base_deg"]:.1f}°" data-elem-relation="plane normal"/>'
                     )
@@ -1291,16 +1467,19 @@ def render_spatial3d_enhanced_svg(
                     segs_px.append((o_px[0], o_px[1], t_px[0], t_px[1]))
                     geom_bboxes.append((min(o_px[0], t_px[0]), min(o_px[1], t_px[1]), max(o_px[0], t_px[0]), max(o_px[1], t_px[1])))
                     label_items.append(LabelItem(id=f"{nid}_normal", text="n", anchor_x=t_px[0], anchor_y=t_px[1], outward_dx=t_px[0] - o_px[0], outward_dy=t_px[1] - o_px[1], font_size=12.5, tone="info"))
+                    label_elem_attrs[f"{nid}_normal"] = f' data-elem-id="{_svg_esc3(nid)}_normal" data-elem-label="n" data-elem-value="θ={narr["dihedral_to_base_deg"]:.1f}°" data-elem-relation="plane normal"'
 
         elif sn.kind == "point3":
             px, py = tf.to_pixel(sn.x, sn.y)
             p3 = sn.extra["pos3"]
+            pt_attrs = (
+                f' data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or nid)}" '
+                f'data-elem-value="({_svg_fmt3(p3[0])}, {_svg_fmt3(p3[1])}, {_svg_fmt3(p3[2])})" '
+                f'data-elem-relation="3D point"'
+            )
             pt_els.append(
                 f'<circle cx="{_svg_fmt3(px)}" cy="{_svg_fmt3(py)}" r="4.2" fill="{color}" '
-                f'stroke="{pal["surface"]}" stroke-width="1.5" '
-                f'data-elem-id="{_svg_esc3(nid)}" data-elem-label="{_svg_esc3(n.get("label") or nid)}" '
-                f'data-elem-value="({_svg_fmt3(p3[0])}, {_svg_fmt3(p3[1])}, {_svg_fmt3(p3[2])})" '
-                f'data-elem-relation="3D point"/>'
+                f'stroke="{pal["surface"]}" stroke-width="1.5"{pt_attrs}/>'
             )
             geom_bboxes.append((px - 4.5, py - 4.5, px + 4.5, py + 4.5))
             if n.get("label"):
@@ -1308,6 +1487,7 @@ def render_spatial3d_enhanced_svg(
                 if math.hypot(odx, ody) < 12.0:
                     odx, ody = 0.85, 0.55
                 label_items.append(LabelItem(id=nid, text=str(n["label"]), anchor_x=px, anchor_y=py, outward_dx=odx, outward_dy=ody, font_size=13.0, tone=str(n.get("tone") or "ink")))
+                label_elem_attrs[nid] = pt_attrs
 
     # Optional explicit or auto-detected dihedral angle arc + normal vectors
     if show_dihedral_arc and cam_ref is not None:
@@ -1383,7 +1563,7 @@ def render_spatial3d_enhanced_svg(
                     nc = pal[ntone]
                     front_els.append(
                         f'<line x1="{_svg_fmt3(opx[0])}" y1="{_svg_fmt3(opx[1])}" x2="{_svg_fmt3(tpx[0])}" y2="{_svg_fmt3(tpx[1])}" '
-                        f'stroke="{nc}" stroke-width="2.0" stroke-linecap="round" data-aux="true" '
+                        f'stroke="{nc}" stroke-width="1.65" stroke-linecap="round" data-aux="true" '
                         f'data-elem-id="normal_{idx_n + 1}" data-elem-label="{nlbl}" '
                         f'data-elem-value="unit normal" data-elem-relation="plane normal vector"/>'
                     )
@@ -1391,6 +1571,7 @@ def render_spatial3d_enhanced_svg(
                     segs_px.append((opx[0], opx[1], tpx[0], tpx[1]))
                     geom_bboxes.append((min(opx[0], tpx[0]), min(opx[1], tpx[1]), max(opx[0], tpx[0]), max(opx[1], tpx[1])))
                     label_items.append(LabelItem(id=f"normal_lbl_{idx_n + 1}", text=nlbl, anchor_x=tpx[0], anchor_y=tpx[1], outward_dx=tpx[0] - opx[0], outward_dy=tpx[1] - opx[1], font_size=12.5, tone=ntone))
+                    label_elem_attrs[f"normal_lbl_{idx_n + 1}"] = f' data-elem-id="normal_{idx_n + 1}" data-elem-label="{nlbl}" data-elem-value="unit normal" data-elem-relation="plane normal vector"'
 
     placed = place_labels(label_items, segs_px, w, h, padding_px=pad, geom_bboxes=geom_bboxes)
     vx, vy, vbw, vbh = placed.view_box
@@ -1402,19 +1583,39 @@ def render_spatial3d_enhanced_svg(
             lx1, ly1, lx2, ly2 = lbl.leader_line
             label_els.append(
                 f'<line x1="{_svg_fmt3(lx1)}" y1="{_svg_fmt3(ly1)}" x2="{_svg_fmt3(lx2)}" y2="{_svg_fmt3(ly2)}" '
-                f'stroke="{pal["border_bright"]}" stroke-width="1" stroke-dasharray="3 2"/>'
+                f'stroke="{pal["border_bright"]}" stroke-width="1" stroke-dasharray="3 2" data-role="leader"/>'
             )
         ty = lbl.y + lbl.height * 0.72
+        extra_e = label_elem_attrs.get(lbl.id, "")
         label_els.append(
             f'<text x="{_svg_fmt3(lbl.cx)}" y="{_svg_fmt3(ty)}" text-anchor="middle" '
             f'font-size="{_svg_fmt3(max(12.0, lbl.font_size))}" font-weight="600" fill="{lc}" '
-            f'stroke="{pal["surface"]}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">'
+            f'stroke="{pal["surface"]}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"{extra_e}>'
             f'{_format_math_tspans(lbl.text)}</text>'
         )
 
+    params_attr = ""
+    if scene_eff.get("params"):
+        tunable = [
+            {
+                "name": str(p["name"]),
+                "label": str(p.get("label_zh") or p["name"]),
+                "min": p["min"],
+                "max": p["max"],
+                "step": p.get("step", 0.1),
+                "value": sol.raw_params.get(str(p["name"]), p["initial"]),
+                "unit": str(p.get("unit") or ""),
+            }
+            for p in (scene_eff.get("params") or [])[:3]
+            if isinstance(p, Mapping) and p.get("kind") in ("float", "int") and p.get("min") is not None and p.get("max") is not None
+        ]
+        if tunable:
+            pjson = _svg_esc3(json.dumps(tunable, ensure_ascii=False, separators=(",", ":")))
+            params_attr = f' data-params-json="{pjson}"'
+
     bg_rect = f'<rect x="{_svg_fmt3(vx)}" y="{_svg_fmt3(vy)}" width="{_svg_fmt3(vbw)}" height="{_svg_fmt3(vbh)}" fill="{pal["surface"]}" rx="8" data-role="canvas-bg"/>'
     return "".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" class="ve-svg" data-lucern-theme="semantic-hex-v1" data-engine="spatial3d" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="ve-svg" data-lucern-theme="semantic-hex-v1" data-engine="spatial3d"{params_attr} '
         f'viewBox="{_svg_fmt3(vx)} {_svg_fmt3(vy)} {_svg_fmt3(vbw)} {_svg_fmt3(vbh)}" '
         f'style="color:{pal["ink"]};background:{pal["bg"]};font-family:system-ui,-apple-system,sans-serif">',
         f'<g class="lk3d-bg">{bg_rect}{"".join(bg_els)}</g>',
