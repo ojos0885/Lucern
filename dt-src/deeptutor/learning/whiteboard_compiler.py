@@ -2396,6 +2396,10 @@ def _sanitize_feynman_pitfall(text: str, *, kp_id: str = "", topic_name: str = "
         ):
             return "独立随机变量极值分布：$P(\\max X_i \\le z) = \\prod F_i(z)$（直接乘积），$P(\\min X_i \\le z) = 1 - \\prod(1 - F_i(z))$（补集乘积），切勿颠倒。"
 
+    # 9. Bivariate normal independence vs general uncorrelatedness (u_prob.u04.t08)
+    if kp.startswith("u_prob.u04.t08") and "充要条件" in clean and "二维正态" not in clean:
+        return "一般分布中相关系数 $\\rho=0$ 仅表示线性不相关，并不等价于独立；但在二维正态分布这一重要特例下，$\\rho=0$ 恰好是 $X$ 与 $Y$ 相互独立的充要条件。"
+
     return clean
 
 
@@ -4335,7 +4339,7 @@ _WB_KIT_COMPACT_CSS = (
 _WB_KIT_SUBSCRIPT_JS = (
     "<script data-wb-p0b='1'>(function(){"
     "var SEL='.lk-kpi,.pill,.lk-pill,.lk-badge,.readout,figcaption,.ve-cap,.ctrl-bar label,.lk3d-labels';"
-    "var RE=/(^|[^A-Za-z0-9_])([A-Za-z\\u0391-\\u03C9\\u0394]+)_(\\{[^}]+\\}|[\\u4e00-\\u9fff]{1,3}|[A-Za-z0-9]{1,3})(?![A-Za-z0-9_])/g;"
+    "var RE=/(^|[^A-Za-z0-9_])([A-Za-z\\u0391-\\u03C9\\u0394]+)_(\\{[^}]+\\}|[\\u4e00-\\u9fff]{1,3}|[A-Za-z0-9\\u0391-\\u03C9]{1,3})(?![A-Za-z0-9_])/g;"
     "var SKIP={SUB:1,SUP:1,SCRIPT:1,STYLE:1,CODE:1,PRE:1,TEXTAREA:1,INPUT:1};"
     "var RUN={SUB:1,SUP:1,I:1,EM:1,VAR:1,SMALL:1};"
     "var busy=false;"
@@ -4384,7 +4388,7 @@ _WB_KIT_SUBSCRIPT_JS = (
     "if(e-s===1&&nodes[s].nodeType===1&&nodes[s].className==='wb-sub-run')continue;"
     "var sp=document.createElement('span');sp.className='wb-sub-run';"
     "root.insertBefore(sp,nodes[s]);"
-    "for(var k=s;k<e;k++)sp.appendChild(nodes[k]);"
+    "for(var k=s;k<e;k++){var nd=nodes[k];if(nd.nodeType===1&&nd.className==='wb-sub-run'){while(nd.firstChild)sp.appendChild(nd.firstChild);root.removeChild(nd);}else sp.appendChild(nd);}"
     "}"
     "}"
     "function scanEl(root){"

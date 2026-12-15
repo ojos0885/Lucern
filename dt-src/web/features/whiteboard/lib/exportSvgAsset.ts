@@ -5,12 +5,13 @@ export const SVG_MATH_TEXT_STYLE = {
 } as const;
 
 const UNBRACED_CJK_SUBSCRIPT_RE =
-  /(?<![A-Za-z0-9_\\])([A-Za-z\u0391-\u03C9\u0394][A-Za-z0-9\u0391-\u03C9\u0394'′]*)_([\u4e00-\u9fff]{1,3}[0-9]?)/g;
+  /(?<![A-Za-z0-9_\\])([A-Za-z\u0391-\u03C9\u0394][A-Za-z0-9\u0391-\u03C9\u0394'′]*)_((?:[\u4e00-\u9fff](?:(?![与及或的为是在于等时处则即若当使被把从到比较占约均都更不])[\u4e00-\u9fff]){0,2}[0-9]?)|(?:[\u0391-\u03C9]{1,2}[0-9]?))/g;
 
 /**
- * Braces unbraced CJK subscripts (e.g. ``k_割`` -> ``k_{割}``, ``R_外`` -> ``R_{外}``,
- * ``V_标`` -> ``V_{标}``) so ``parseSvgMathSegments`` parses them as true SVG subscript
- * ``<tspan>`` segments instead of leaking literal underscores.
+ * Braces unbraced CJK and Greek subscripts (e.g. ``k_割`` -> ``k_{割}``,
+ * ``R_外`` -> ``R_{外}``, ``V_标`` -> ``V_{标}``, ``F_α`` -> ``F_{α}``) so
+ * ``parseSvgMathSegments`` parses them as true SVG subscript ``<tspan>`` segments
+ * instead of leaking literal underscores.
  */
 export function braceSvgCjkSubscripts(raw: string): string {
   if (!raw || !raw.includes("_")) return raw;
@@ -255,14 +256,77 @@ function escapeXml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-const WRAP_NO_LEAD_PUNCT_RE = /^[，。、；：！？,.;:!?%°′'\])}]$/;
+const WRAP_NO_LEAD_PUNCT_RE = /^[，。、；：！？,.;:!?%°′'\])}/·]$/;
 const WRAP_NO_TRAIL_OPEN_RE = /^[（「【《]$/;
 const WRAP_ALNUM_TOKEN_RE = /^[A-Za-z0-9'′]$/;
+const WRAP_ATTACH_BEFORE_OPEN_RE = /^[A-Za-z0-9'′}\u0391-\u03C9]$/;
+
+/**
+ * Computes which character indices in ``src`` lie strictly inside a *matched*
+ * ``(...)``, ``[...]``, ``{...}``, ``$...$``, or ``$$...$$`` span. Unmatched stray
+ * delimiters are ignored so malformed labels still wrap/truncate instead of overflowing.
+ */
+function computeBalancedDepthMask(src: string): Uint16Array {
+  const n = src.length;
+  const depth = new Uint16Array(n);
+  const parenStack: number[] = [];
+  const bracketStack: number[] = [];
+  const braceStack: number[] = [];
+  let dollarOpen = -1;
+  let doubleDollarOpen = -1;
+
+  const markSpan = (openIdx: number, closeIdx: number) => {
+    for (let k = openIdx; k < closeIdx; k += 1) {
+      depth[k] += 1;
+    }
+  };
+
+  for (let i = 0; i < n; i += 1) {
+    const ch = src[i];
+    if (ch === "\\" && i + 1 < n) {
+      i += 1;
+      continue;
+    }
+    if (ch === "$") {
+      if (i + 1 < n && src[i + 1] === "$") {
+        if (doubleDollarOpen >= 0) {
+          markSpan(doubleDollarOpen, i + 1);
+          doubleDollarOpen = -1;
+        } else {
+          doubleDollarOpen = i;
+        }
+        i += 1;
+      } else if (dollarOpen >= 0) {
+        markSpan(dollarOpen, i);
+        dollarOpen = -1;
+      } else {
+        dollarOpen = i;
+      }
+      continue;
+    }
+    if (ch === "(") {
+      parenStack.push(i);
+    } else if (ch === ")" && parenStack.length > 0) {
+      markSpan(parenStack.pop()!, i);
+    } else if (ch === "[") {
+      bracketStack.push(i);
+    } else if (ch === "]" && bracketStack.length > 0) {
+      markSpan(bracketStack.pop()!, i);
+    } else if (ch === "{") {
+      braceStack.push(i);
+    } else if (ch === "}" && braceStack.length > 0) {
+      markSpan(braceStack.pop()!, i);
+    }
+  }
+  return depth;
+}
 
 /**
  * Wraps an SVG mirror-card label into at most ``maxLines`` lines without ever
- * slicing inside balanced ``_{...}``, ``^{...}``, ``(...)``, ``[...]``, or ``$...$``
- * tokens, and without detaching base symbols from their ``_`` / ``^`` scripts.
+ * slicing inside matched ``_{...}``, ``^{...}``, ``(...)``, ``[...]``, or ``$...$``
+ * tokens, detaching function/formula bases from ``(...)`` / ``[...]``, or detaching
+ * base symbols from their ``_`` / ``^`` scripts. Unclosed stray delimiters never
+ * lock up wrapping.
  */
 export function wrapTextLines(
   text: string,
@@ -274,6 +338,7 @@ export function wrapTextLines(
   if (maxChars <= 0 || clean.length <= maxChars) return [clean];
 
   const lines: string[] = [];
+  const depth = computeBalancedDepthMask(clean);
   let cursor = 0;
   const n = clean.length;
 
@@ -285,45 +350,31 @@ export function wrapTextLines(
       break;
     }
 
-    let parenDepth = 0;
-    let braceDepth = 0;
-    let bracketDepth = 0;
-    let inDollar = false;
     let lastSafeWithin = -1;
     let firstSafeAfter = -1;
     const limit = cursor + maxChars;
 
     for (let i = cursor; i < n; i += 1) {
       const ch = clean[i];
-      if (ch === "$" && (i === 0 || clean[i - 1] !== "\\")) {
-        inDollar = !inDollar;
-      } else if (ch === "(") {
-        parenDepth += 1;
-      } else if (ch === ")") {
-        parenDepth = Math.max(0, parenDepth - 1);
-      } else if (ch === "{") {
-        braceDepth += 1;
-      } else if (ch === "}") {
-        braceDepth = Math.max(0, braceDepth - 1);
-      } else if (ch === "[") {
-        bracketDepth += 1;
-      } else if (ch === "]") {
-        bracketDepth = Math.max(0, bracketDepth - 1);
-      }
-
       const end = i + 1;
       const next = end < n ? clean[end] : "";
-      const balanced =
-        !inDollar && parenDepth === 0 && braceDepth === 0 && bracketDepth === 0;
+      const attachesToOpen =
+        WRAP_ATTACH_BEFORE_OPEN_RE.test(ch) &&
+        (next === "(" || next === "[") &&
+        end < n &&
+        depth[end] > 0;
+      const isHydrateDot = ch === "·" && WRAP_ALNUM_TOKEN_RE.test(next);
       const isSafe =
-        balanced &&
+        depth[i] === 0 &&
         ch !== "_" &&
         ch !== "^" &&
         ch !== "\\" &&
+        !isHydrateDot &&
         !WRAP_NO_TRAIL_OPEN_RE.test(ch) &&
         (end === n ||
           (next !== "_" &&
             next !== "^" &&
+            !attachesToOpen &&
             !WRAP_NO_LEAD_PUNCT_RE.test(next) &&
             !(WRAP_ALNUM_TOKEN_RE.test(ch) && (WRAP_ALNUM_TOKEN_RE.test(next) || next === ".")) &&
             !(ch === "." && /[0-9]/.test(next))));
@@ -762,45 +813,39 @@ export function formatSvgMathLabel(raw: string): string {
 }
 
 /**
- * Truncates an SVG label safely without slicing through balanced ``_{...}``, ``^{...}``,
- * ``(...)``, or ``$...$`` groups. Never leaves trailing dangling ``_``, ``^``, or ``$``.
+ * Truncates an SVG label safely without slicing through matched ``_{...}``, ``^{...}``,
+ * ``(...)``, ``[...]``, or ``$...$`` groups, or detaching function bases from ``(...)``.
+ * Never leaves trailing dangling ``_``, ``^``, or ``$``.
  */
 export function truncateMathSafeLabel(raw: string, maxLen: number): string {
   const clean = (raw || "").replace(/\s+/g, " ").trim();
   if (!clean || maxLen <= 0 || clean.length <= maxLen) return clean;
 
-  let parenDepth = 0;
-  let braceDepth = 0;
-  let inDollar = false;
+  const depth = computeBalancedDepthMask(clean);
   let safeCut = 0;
 
   for (let i = 0; i < clean.length; i += 1) {
     const ch = clean[i];
-    if (ch === "$") {
-      inDollar = !inDollar;
-    } else if (ch === "(") {
-      parenDepth += 1;
-    } else if (ch === ")") {
-      parenDepth = Math.max(0, parenDepth - 1);
-    } else if (ch === "{") {
-      braceDepth += 1;
-    } else if (ch === "}") {
-      braceDepth = Math.max(0, braceDepth - 1);
-    }
-
-    const next = i + 1 < clean.length ? clean[i + 1] : "";
+    const end = i + 1;
+    const next = end < clean.length ? clean[end] : "";
+    const attachesToOpen =
+      WRAP_ATTACH_BEFORE_OPEN_RE.test(ch) &&
+      (next === "(" || next === "[") &&
+      end < clean.length &&
+      depth[end] > 0;
     if (
-      i + 1 <= maxLen &&
-      !inDollar &&
-      parenDepth === 0 &&
-      braceDepth === 0 &&
+      end <= maxLen &&
+      depth[i] === 0 &&
       ch !== "_" &&
       ch !== "^" &&
       ch !== "\\" &&
       next !== "_" &&
-      next !== "^"
+      next !== "^" &&
+      !attachesToOpen &&
+      !(WRAP_ALNUM_TOKEN_RE.test(ch) && (WRAP_ALNUM_TOKEN_RE.test(next) || next === ".")) &&
+      !(ch === "." && /[0-9]/.test(next))
     ) {
-      safeCut = i + 1;
+      safeCut = end;
     }
   }
 

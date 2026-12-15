@@ -309,6 +309,20 @@ def test_lagrange_mvt_and_audited_stem_facts_zero_regressions() -> None:
         assert "分布函数的补集乘积" not in os_blob
         assert "最小值则是所有分布函数的直接乘积" not in os_blob
 
+    # 20. Bivariate normal independence vs general uncorrelatedness (u_prob.u04.t08)
+    for sub_idx in (1, 2, 3):
+        bn_deck = compile_whiteboard_deck(f"u_prob.u04.t08.s{sub_idx}", path_id="p0b_gate")
+        for fr in bn_deck.frames:
+            for b in fr.blocks:
+                if b.kind == "board_markdown" and "充要条件" in b.markdown:
+                    assert "二维正态" in b.markdown
+
+    # 21. Trig substitution process_steps (u_calc.u04.t04) must NEVER leak raw snake_case enum tokens
+    trig_deck = compile_whiteboard_deck("u_calc.u04.t04.s1", path_id="p0b_gate")
+    trig_blob = json.dumps(trig_deck.model_dump(), ensure_ascii=False)
+    for bad_enum in ("tan_n", "sec_n", "sin_m_cos_n"):
+        assert bad_enum not in trig_blob
+
 
 def test_all_1212_compiled_decks_zero_mangled_math_zero_tts_leaks_and_sympy_qc() -> None:
     """Full-corpus compiled-deck invariant gate across all 1,212 offline topics."""
@@ -449,12 +463,14 @@ def test_pinned_kit_lab_html_enhancement_subscripts_and_size_guard() -> None:
     assert _passes_kit_html_guard(html)
     assert len(html.encode("utf-8")) < 65_536
 
-    # All 4 production flex-container text-node + <sub> KitLab templates stay enhanced & guard-compliant
+    # All 4 production flex-container text-node + <sub> KitLab templates + ANOVA Greek-sub template stay enhanced & guard-compliant
     for kc_id in (
         "h_chem.u01.t02.s1",
         "h_phys.u06.t01.s1",
         "j_phys.u07.t01.s1",
         "h_phys.u07.t04.s1",
+        "u_prob.u07.t11.s1",
+        "h_math.u06.t01.s1",
     ):
         tpl_deck = compile_whiteboard_deck(kc_id, path_id="p0b_gate")
         assert tpl_deck.pinned_lab is not None
@@ -462,6 +478,7 @@ def test_pinned_kit_lab_html_enhancement_subscripts_and_size_guard() -> None:
         assert "<!--wb-p0b-kit-v1-->" in tpl_html
         assert ".wb-sub-run sup" in tpl_html
         assert "isRunNode" in tpl_html
+        assert "[A-Za-z0-9\\u0391-\\u03C9]{1,3}" in tpl_html
         assert _passes_kit_html_guard(tpl_html)
         assert len(tpl_html.encode("utf-8")) < 65_536
 

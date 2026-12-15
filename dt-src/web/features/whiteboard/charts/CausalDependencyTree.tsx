@@ -116,13 +116,19 @@ function toCardMathText(raw: string): string {
     }
     return out;
   }
-  // Mixed CJK + bare underscore subscript/superscript (e.g. "斜率 k_割", "切点 x_0")
-  if (/[A-Za-z\u0391-\u03C9\u0394]+_(?:\{[^}]+\}|[A-Za-z0-9\u4e00-\u9fff]{1,3})/.test(trimmed)) {
+  // Mixed CJK + bare underscore subscript (e.g. "斜率 k_割", "切点 x_0", "临界值 F_α")
+  if (
+    /[A-Za-z\u0391-\u03C9\u0394]+_(?:\{[^}]+\}|[A-Za-z0-9\u0391-\u03C9\u4e00-\u9fff]{1,3})/.test(
+      trimmed,
+    )
+  ) {
     return trimmed.replace(
-      /(^|[^A-Za-z0-9_])([A-Za-z\u0391-\u03C9\u0394]+)_(\{[^}]+\}|[\u4e00-\u9fff]{1,3}|[A-Za-z0-9]{1,3})(?![A-Za-z0-9_])/g,
+      /(^|[^A-Za-z0-9_])([A-Za-z\u0391-\u03C9\u0394]+)_(\{[^}]+\}|[\u4e00-\u9fff](?:(?![与及或的为是在于等时处则即若当使被把从到比较占约均都更不])[\u4e00-\u9fff]){0,2}|[A-Za-z0-9\u0391-\u03C9]{1,3})(?![A-Za-z0-9_])/g,
       (_m, pre: string, base: string, sub: string) => {
         const inner = sub.startsWith("{") && sub.endsWith("}") ? sub.slice(1, -1) : sub;
-        return /[\u4e00-\u9fff]/.test(inner) ? `${pre}$${base}_{\\text{${inner}}}$` : `${pre}$${base}_{${inner}}$`;
+        return /[\u4e00-\u9fff]/.test(inner)
+          ? `${pre}$${base}_{\\text{${inner}}}$`
+          : `${pre}$${base}_{${inner}}$`;
       },
     );
   }
