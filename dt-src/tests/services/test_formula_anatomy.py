@@ -392,8 +392,9 @@ def test_formula_anatomy_router_http_contract():
         assert body["source_mode"] == "sympy_offline"
         assert isinstance(body["symbols"], list) and len(body["symbols"]) >= 1
 
-    # Strict schema validation: empty latex & extra unknown fields rejected with 422
+    # Strict schema validation: empty latex, delimiter-only latex & extra unknown fields rejected with 422
     assert client.post("/api/formula-anatomy/analyze", json={"latex": ""}).status_code == 422
+    assert client.post("/api/formula-anatomy/analyze", json={"latex": "$$   $$"}).status_code == 422
     assert (
         client.post(
             "/api/formula-anatomy/analyze",
@@ -401,3 +402,171 @@ def test_formula_anatomy_router_http_contract():
         ).status_code
         == 422
     )
+
+
+def test_sympy_rejects_conditional_equations_half_side_bypass_and_geometry_false_flags():
+    # 1. Conditional equations that happen to agree at x=2 MUST NOT claim identity_verified
+    for cond in (r"x^2 = 2x", r"x + 2 = 2x"):
+        ver, _ = verify_formula_with_sympy(cond, locale="en")
+        assert ver.sympy_verified is False, f"Conditional equation falsely verified: {cond}"
+        assert ver.status == "flagged"
+
+    # 2. Half-side unparseable equations MUST degrade to partial (NEVER sympy_verified=True)
+    for half in (
+        r"\det(\mathbf{A} - \lambda \mathbf{I}) = 0",
+        r"\text{totally false} = 0",
+        r"X(\omega) = \int_{-\infty}^{\infty} x(t) e^{-j\omega t}\,dt",
+    ):
+        ver, _ = verify_formula_with_sympy(half, locale="en")
+        assert ver.sympy_verified is False, f"Half-side bypass falsely verified: {half}"
+        assert ver.status == "partial"
+
+    # 3. Definite integrals without space after upper bound actually evaluate & detect wrong RHS
+    ver_int_ok, _ = verify_formula_with_sympy(r"\int_0^{\pi/2}\cos(x)\,dx = 1", locale="en")
+    assert ver_int_ok.sympy_verified is True
+    assert any(c.kind == "identity" and c.passed for c in ver_int_ok.checks)
+
+    ver_int_bad, _ = verify_formula_with_sympy(r"\int_0^{\pi/2}\cos(x)\,dx = 999", locale="en")
+    assert ver_int_bad.sympy_verified is False
+    assert ver_int_bad.status == "flagged"
+
+    # 4. Standard geometry formulas MUST NOT be falsely flagged as Farads / Volts mismatch
+    for geom in (r"C = 2\pi r", r"V = \frac{4}{3}\pi r^3"):
+        ver_g, _ = verify_formula_with_sympy(geom, locale="en")
+        assert ver_g.sympy_verified is True, f"Geometry formula falsely flagged: {geom}"
+        assert ver_g.status == "verified"
+
+    # 5. Pretty LaTeX in derivation steps: no ugly internal `lam` or `P_{B given A}`
+    _, steps_eig = verify_formula_with_sympy(r"\mathbf{A}\mathbf{v} = \lambda \mathbf{v}", locale="en")
+    assert all("lam" not in s.latex.replace(r"\lambda", "") for s in steps_eig)
+    _, steps_bayes = verify_formula_with_sympy(r"P(A|B) = \frac{P(B|A)P(A)}{P(B)}", locale="en")
+    assert all("given" not in s.latex for s in steps_bayes)
+
+    # 6. Gaussian PDF with adjacent `\sigma\sqrt{2\pi}` MUST parse the full RHS (not drop RHS!)
+    ver_gauss, _ = verify_formula_with_sympy(
+        r"f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}",
+        locale="en",
+    )
+    assert ver_gauss.sympy_verified is True
+    assert ver_gauss.status == "verified"
+    assert {"σ", "μ", "x"}.issubset(set(ver_gauss.parsed_symbols))
+    assert any(c.kind == "numerical_probe" and "f(x)" in c.detail and "σ=" in c.detail for c in ver_gauss.checks)
+
+
+def test_tokenizer_styled_greek_and_matrix_entries():
+    styled_tex = r"\hat{\theta} + \boldsymbol{\sigma} + \vec{\omega}"
+    styled_tokens = extract_formula_tokens(styled_tex, locale="zh")
+    tok_names = [t.token_latex for t in styled_tokens]
+    assert r"\hat{\theta}" in tok_names
+    assert r"\boldsymbol{\sigma}" in tok_names
+    assert r"\vec{\omega}" in tok_names
+    for item in styled_tokens:
+        for span in item.match_spans:
+            assert styled_tex[span.start : span.end] == item.token_latex
+
+    matrix_tex = r"\begin{pmatrix} a & b \\ c & d \end{pmatrix}"
+    matrix_tokens = extract_formula_tokens(matrix_tex, locale="en")
+    matrix_names = [t.token_latex for t in matrix_tokens]
+    assert matrix_names == ["a", "b", "c", "d"]
+    assert "$" in next(t for t in matrix_tokens if t.token_latex == "d").display_name
+
+
+def test_cross_page_locator_prose_guard_bad_glossary_and_presort_ranking():
+    units = [
+        (1, "In sum, we study int values and general prose without math."),
+        (2, "Introductory discussion."),
+        (3, r"Formally define $\sum_{i=1}^n x_i$ and $\int_0^1 t\,dt$."),
+    ]
+    tokens = extract_formula_tokens(r"\sum_{i=1}^n x_i + \int_0^1 t\,dt", locale="en")
+    origins = locate_formula_origins_in_units(units, tokens, current_page=3)
+    by_tok = {o.symbol_latex: o for o in origins}
+    assert by_tok[r"\sum_{i=1}^n"].first_page == 3
+    assert by_tok[r"\int_0^1"].first_page == 3
+
+    # Non-int string locator in cached glossary must parse safely without crashing
+    gl_origins = locate_formula_origins_in_units(
+        units,
+        tokens,
+        current_page=3,
+        cached_glossary=[
+            {
+                "kind": "symbol",
+                "plain_symbol": "∑",
+                "first_locator": "p.2",
+                "occurrences": ["p.2", "p.3"],
+                "definition": "Discrete sum",
+            }
+        ],
+    )
+    assert any(o.symbol_latex == r"\sum_{i=1}^n" and o.first_page == 2 and o.source == "glossary" for o in gl_origins)
+
+    # Ranking must happen BEFORE truncating to MAX_ORIGINS_RETURNED (6)
+    many_tokens = extract_formula_tokens(
+        r"a + b + c + e + f + g + h + \sigma",
+        locale="en",
+    )
+    many_units = [
+        (1, r"Where $\sigma$ denotes standard deviation."),
+        (10, r"Later formula uses $a$, $b$, $c$, $e$, $f$, $g$, $h$, $\sigma$."),
+    ]
+    ranked = locate_formula_origins_in_units(many_units, many_tokens, current_page=10)
+    assert any(o.plain_symbol == "σ" and o.first_page == 1 for o in ranked)
+
+
+@pytest.mark.asyncio
+async def test_llm_json_latex_escape_repair_and_429_does_not_poison_cache(tmp_path: Path):
+    from deeptutor.services.formula_anatomy.service import _extract_json_object
+
+    sloppy = r'{"title": "Test", "essence": "Value $\frac{1}{2} + \nabla f + \beta + \theta + \rho + \sigma$\nNext line"}'
+    parsed = _extract_json_object(sloppy)
+    assert parsed is not None
+    assert r"\frac{1}{2}" in parsed["essence"]
+    assert r"\nabla f" in parsed["essence"]
+    assert r"\beta" in parsed["essence"]
+    assert r"\theta" in parsed["essence"]
+    assert r"\rho" in parsed["essence"]
+    assert r"\sigma" in parsed["essence"]
+    assert "\x0c" not in parsed["essence"]
+    assert "\x08" not in parsed["essence"]
+    assert "\nNext line" in parsed["essence"]
+
+    # Transient 429 must NOT poison the backend cache for the next call
+    good_json = json.dumps(
+        {
+            "title": "牛顿第二定律",
+            "essence": "合力决定加速度。",
+            "quadrant2": {
+                "mode": "geometric_intuition",
+                "content": "力矢量与加速度矢量共线。",
+                "breakdown_boundary": "仅限宏观低速惯性系。",
+            },
+            "preconditions_and_counterexample": "需恒定质量；变质量火箭需用动量导数。",
+            "symbols": [],
+            "derivation_steps": [
+                {
+                    "title": "动量定义",
+                    "latex": r"p = m v",
+                    "explanation": "经典动量。",
+                    "is_key_transform": True,
+                    "hint": "写出动量。",
+                }
+            ],
+        },
+        ensure_ascii=False,
+    )
+    with (
+        patch("deeptutor.services.formula_anatomy.service._has_configured_llm", return_value=True),
+        patch("deeptutor.services.llm.complete", new=AsyncMock(side_effect=RuntimeError("HTTP 429"))),
+    ):
+        r_429 = await analyze_formula_anatomy(FormulaAnatomyRequest(latex="F = m a", locale="zh"), settings_dir=tmp_path)
+        assert r_429.source_mode == "sympy_offline"
+        assert r_429.degraded_reason == "rate_limited_fallback"
+
+    with (
+        patch("deeptutor.services.formula_anatomy.service._has_configured_llm", return_value=True),
+        patch("deeptutor.services.llm.complete", new=AsyncMock(return_value=good_json)),
+    ):
+        r_recovered = await analyze_formula_anatomy(FormulaAnatomyRequest(latex="F = m a", locale="zh"), settings_dir=tmp_path)
+        assert r_recovered.source_mode == "llm_enriched"
+        assert r_recovered.cache_hit is False
+        assert r_recovered.title == "牛顿第二定律"

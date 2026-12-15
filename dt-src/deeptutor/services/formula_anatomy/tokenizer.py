@@ -437,6 +437,72 @@ _SYMBOL_KB: dict[str, _SymbolProfile] = {
         misconception_zh="不定积分忘记加常数 C，或误以为电容能瞬间跳变电压。",
         misconception_en="Omitting +C in indefinite integrals or assuming capacitor voltage can jump instantaneously.",
     ),
+    r"\sin": _SymbolProfile(
+        role="function",
+        name_zh="正弦函数 sin",
+        name_en="Sine Function sin",
+        intuition_zh="单位圆上旋转角对应的纵坐标投影，刻画周期振荡的垂直分量。",
+        intuition_en="Vertical coordinate projection on the unit circle, modeling periodic oscillation.",
+        scope_zh="无量纲，实自变量取弧度，值域 [-1, 1]，周期 2π。",
+        scope_en="Dimensionless; takes radians on ℝ with range [-1, 1] and period 2π.",
+        misconception_zh="在求导或小角近似 sin θ ≈ θ 中误用角度制而非弧度制。",
+        misconception_en="Using degrees instead of radians in derivatives or the small-angle approximation sin θ ≈ θ.",
+    ),
+    r"\cos": _SymbolProfile(
+        role="function",
+        name_zh="余弦函数 cos",
+        name_en="Cosine Function cos",
+        intuition_zh="单位圆上旋转角对应的横坐标投影，也度量两个向量的方向对齐程度。",
+        intuition_en="Horizontal coordinate projection on the unit circle; also measures directional alignment between vectors.",
+        scope_zh="无量纲，实自变量取弧度，值域 [-1, 1]，偶函数。",
+        scope_en="Dimensionless; takes radians on ℝ with range [-1, 1], even function.",
+        misconception_zh="把 cos(-x) 误记为 -cos(x)（余弦是偶函数，cos(-x) = cos(x)）。",
+        misconception_en="Treating cos as odd (cos(-x) = cos(x), not -cos(x)).",
+    ),
+    r"\det": _SymbolProfile(
+        role="operator",
+        name_zh="行列式算子 det",
+        name_en="Determinant Operator det",
+        intuition_zh="度量线性变换对空间有向体积（面积）的缩放倍率；为 0 意味着空间被压扁降维。",
+        intuition_en="Measures signed volume scaling factor of a linear map; zero means the space collapses to lower dimension.",
+        scope_zh="仅定义于 n × n 方阵，输出实数或复数标量。",
+        scope_en="Defined only on square n × n matrices, returning a real or complex scalar.",
+        misconception_zh="误以为 det(A + B) = det(A) + det(B)（行列式满足乘性 det(AB) = det(A)det(B)，但不满足加性）。",
+        misconception_en="Assuming det(A + B) = det(A) + det(B) instead of multiplicativity det(AB) = det(A)det(B).",
+    ),
+    r"\exp": _SymbolProfile(
+        role="function",
+        name_zh="指数函数 exp",
+        name_en="Exponential Function exp",
+        intuition_zh="变化率与当前值严格成正比的自然增长/衰减曲线，将加法映射到乘法。",
+        intuition_en="Natural growth/decay whose rate equals its own value, turning addition into multiplication.",
+        scope_zh="输入量必须无量纲；实数输入恒有 exp(x) > 0。",
+        scope_en="Requires a dimensionless argument; strictly positive exp(x) > 0 for all real x.",
+        misconception_zh="误把 exp(a + b) 拆成 exp(a) + exp(b)（正确应为 exp(a)·exp(b)）。",
+        misconception_en="Splitting exp(a + b) into exp(a) + exp(b) instead of exp(a)·exp(b).",
+    ),
+    r"\ln": _SymbolProfile(
+        role="function",
+        name_zh="自然对数 ln",
+        name_en="Natural Logarithm ln",
+        intuition_zh="指数函数的反函数：回答“e 需要自乘多少次才能得到该数”，将乘法化为加法。",
+        intuition_en="Inverse of exp: turns multiplicative scaling and probabilities into additive log-scale steps.",
+        scope_zh="实数域要求真数严格大于 0（x > 0），输出无量纲实数。",
+        scope_en="Requires strictly positive argument x > 0 over the reals; dimensionless output.",
+        misconception_zh="误写 ln(a + b) = ln(a) + ln(b) 或忽略定义域 x > 0。",
+        misconception_en="Writing ln(a + b) = ln(a) + ln(b) or ignoring the domain x > 0.",
+    ),
+    "I": _SymbolProfile(
+        role="constant",
+        name_zh="单位矩阵 / 电流 I",
+        name_en="Identity Matrix / Current I",
+        intuition_zh="线代中保持任意向量不变的单位变换；电路中表示单位时间内通过截面的电荷量。",
+        intuition_en="Identity linear map leaving every vector unchanged, or electric charge flow per second in circuits.",
+        scope_zh="n × n 对角全 1 方阵；电路电流 SI 单位安培 A。",
+        scope_en="n × n diagonal matrix of ones; or electric current in amperes (A).",
+        misconception_zh="矩阵方程中把常数 λ 直接减矩阵 A（必须乘以同维单位矩阵 λI 后才能相减）。",
+        misconception_en="Subtracting a scalar λ directly from matrix A without multiplying by identity matrix I.",
+    ),
 }
 
 # Ordered compound + simple LaTeX token patterns.
@@ -469,10 +535,10 @@ _TOKEN_PATTERNS: tuple[tuple[str, str], ...] = (
         "stat_op",
         r"\\mathbb\{[A-Z]\}|\\(?:mathrm|operatorname)\{(?:Var|Cov|det|tr|rank|diag)\}",
     ),
-    # Styled vectors / matrices: \mathbf{A}, \vec{F}, \hat{y}, \bar{x}
+    # Styled vectors / matrices / estimators: \mathbf{A}, \vec{F}, \hat{\theta}, \boldsymbol{\sigma}, \vec{\omega}
     (
         "styled_sym",
-        r"\\(?:mathbf|vec|boldsymbol|hat|bar|tilde|mathcal)\{[A-Za-z0-9_]+\}",
+        r"\\(?:mathbf|vec|boldsymbol|hat|bar|tilde|mathcal)\{(?:\\[A-Za-z]+|[A-Za-z0-9_]+)\}",
     ),
     # Greek symbols with optional simple subscript: \lambda_i, \sigma_x, \varepsilon_0
     (
@@ -505,6 +571,10 @@ _TOKEN_PATTERNS: tuple[tuple[str, str], ...] = (
 )
 
 _IGNORED_BARE_LETTERS = frozenset({"d"})
+_DIFFERENTIAL_GREEK_RE = re.compile(
+    r"^\\(?:alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|iota|kappa|"
+    r"lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega)(?![A-Za-z])"
+)
 _TEX_COMMAND_ARG_SKIP_RE = re.compile(
     r"\\(?:text|mathrm|operatorname|begin|end|color|textcolor|colorbox|fcolorbox)\{[^{}]*\}"
 )
@@ -556,11 +626,14 @@ def _lookup_symbol_profile(token: str) -> tuple[str, _SymbolProfile | None]:
     if cleaned.startswith("P(") or cleaned.startswith("P ("):
         return "P", _SYMBOL_KB["P"]
 
-    # Unwrap styling commands like \mathbf{A} -> A
-    m_style = re.fullmatch(r"\\(?:mathbf|vec|boldsymbol|hat|bar|tilde|mathcal)\{([A-Za-z0-9_]+)\}", cleaned)
+    # Unwrap styling commands like \mathbf{A} -> A or \hat{\theta} -> \theta
+    m_style = re.fullmatch(
+        r"\\(?:mathbf|vec|boldsymbol|hat|bar|tilde|mathcal)\{(\\[A-Za-z]+|[A-Za-z0-9_]+)\}",
+        cleaned,
+    )
     if m_style:
         inner = m_style.group(1)
-        base = inner.split("_")[0]
+        base = inner if inner.startswith("\\") else inner.split("_")[0]
         if base in _SYMBOL_KB:
             return base, _SYMBOL_KB[base]
 
@@ -586,19 +659,20 @@ def _lookup_symbol_profile(token: str) -> tuple[str, _SymbolProfile | None]:
 
 def _default_profile_for_token(token: str, kind: str, locale: Literal["zh", "en"]) -> tuple[SymbolRole, str, str, str, str]:
     is_zh = locale == "zh"
+    math_label = f"${token}$"
     if kind in ("big_op", "nabla_op", "partial_op", "stat_op"):
         role: SymbolRole = "operator"
         if is_zh:
             return (
                 role,
-                f"算子 {token}",
+                f"算子 {math_label}",
                 "对后续表达式施加特定的微积分、线性或统计变换操作。",
                 "作用于满足正则性条件的函数、向量或随机变量。",
                 "注意算子的作用范围（括号边界）以及是否与常数/其他算子可交换。",
             )
         return (
             role,
-            f"Operator {token}",
+            f"Operator {math_label}",
             "Applies a calculus, linear, or statistical transformation to its operand.",
             "Acts on functions, vectors, or random variables satisfying regularity conditions.",
             "Watch operator scope (parentheses) and whether it commutes with neighboring terms.",
@@ -608,14 +682,14 @@ def _default_profile_for_token(token: str, kind: str, locale: Literal["zh", "en"
         if is_zh:
             return (
                 role,
-                f"函数项 {token}",
+                f"函数项 {math_label}",
                 "表达输入量到输出值的结构映射或局部响应。",
                 "取值受函数定义域与参数约束范围限制。",
                 "区分函数整体映射关系与在某一点的特定函数值。",
             )
         return (
             role,
-            f"Function {token}",
+            f"Function {math_label}",
             "Represents a structured mapping or system response from input to output.",
             "Constrained by the function's valid domain and parameter range.",
             "Distinguish the function mapping itself from a point evaluation.",
@@ -625,14 +699,14 @@ def _default_profile_for_token(token: str, kind: str, locale: Literal["zh", "en"
         if is_zh:
             return (
                 role,
-                f"参数 {token}",
+                f"参数 {math_label}",
                 "刻画系统特征尺度、比例权重或分布形状的关键参数。",
                 "实数或复数标量，量纲由所在方程两端的量纲一致性决定。",
                 "注意该符号在不同学科语境下含义可能不同，应先核对本页定义。",
             )
         return (
             role,
-            f"Parameter {token}",
+            f"Parameter {math_label}",
             "Key parameter controlling scale, weight, or shape in the relation.",
             "Real or complex scalar whose dimension follows dimensional consistency.",
             "Greek symbols are overloaded across fields—always verify the local definition.",
@@ -641,14 +715,14 @@ def _default_profile_for_token(token: str, kind: str, locale: Literal["zh", "en"
     if is_zh:
         return (
             role,
-            f"符号 {token}",
+            f"符号 {math_label}",
             "公式中参与数量约束或变换的核心变量/量。",
             "标量、向量或矩阵（依具体学科上下文与上下标约定）。",
             "注意区分当前式中的自由自变量、固定参数与哑变量。",
         )
     return (
         role,
-        f"Symbol {token}",
+        f"Symbol {math_label}",
         "Core variable or quantity participating in the formula's structural relation.",
         "Scalar, vector, or matrix depending on context and subscript conventions.",
         "Distinguish free independent variables from fixed parameters and dummy indices.",
@@ -695,9 +769,18 @@ def extract_formula_tokens(
                 continue
             if kind == "bare_var":
                 if token in _IGNORED_BARE_LETTERS:
-                    # Skip differential `d` when immediately followed by variable like `dx`, `dt`
-                    after = normalized_latex[end : end + 2].lstrip()
-                    if after and (after[0].isalpha() or after[0] == "\\"):
+                    # Skip differential `d` ONLY when immediately followed by a single math
+                    # variable (`dx`, `dt`, `d x`) or a Greek variable (`d\theta`), NOT TeX
+                    # structural commands like `\end`, `\right`, `\cdot`, `\\`.
+                    after_full = normalized_latex[end : end + 20]
+                    after = after_full.lstrip(" ")
+                    is_single_letter_diff = (
+                        len(after) >= 1
+                        and after[0].isalpha()
+                        and (len(after) == 1 or not after[1].isalpha())
+                    )
+                    is_greek_diff = bool(_DIFFERENTIAL_GREEK_RE.match(after))
+                    if is_single_letter_diff or is_greek_diff:
                         continue
                 if _is_inside_tex_command_name(normalized_latex, start):
                     continue

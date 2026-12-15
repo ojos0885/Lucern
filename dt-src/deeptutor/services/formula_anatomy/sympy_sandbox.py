@@ -212,13 +212,6 @@ def _check_si_dimensional_consistency(
     lhs_names = {n.id for n in ast.walk(lt) if isinstance(n, ast.Name)}
     rhs_names = {n.id for n in ast.walk(rt) if isinstance(n, ast.Name)}
     all_names = lhs_names | rhs_names
-    # Only run SI check when we have genuine physics/signal variables (not pure math x, y, a, b)
-    physics_markers = {"F", "m", "E", "c", "K", "V", "I", "R", "C", "omega", "tau"}
-    if not (all_names & physics_markers):
-        return None
-    # Reject generic math variables like 'a' unless paired with m/F/v/t
-    if "a" in all_names and not (all_names & {"F", "m", "v", "t"}):
-        return None
 
     # Special case: transfer function H(j*omega) = 1 / (1 + j*omega*R*C) => denominator has dimensionless omega*R*C
     if lhs_py == "H_resp":
@@ -234,6 +227,21 @@ def _check_si_dimensional_consistency(
                     else "ω·R·C has dimension T⁻¹·Ω·F = 1 (dimensionless); transfer function is dimensionally consistent."
                 ),
             )
+        return None
+
+    # Require unambiguous physics/circuit variable pairings so pure geometry formulas
+    # like C = 2πr (circumference) or V = (4/3)πr³ (volume) are NEVER misread as Farads/Volts.
+    circuit_vars = {"V", "I", "R", "C", "L", "q", "omega", "tau"}
+    mechanics_vars = {"F", "m", "a", "v", "c", "E", "K", "W", "p", "g", "t"}
+    mechanics_anchors = {"F", "m", "E", "c", "K", "W", "p"}
+    has_circuit_context = len(all_names & circuit_vars) >= 2
+    has_mechanics_context = (
+        len(all_names & mechanics_vars) >= 2 and bool(all_names & mechanics_anchors)
+    )
+    if not (has_circuit_context or has_mechanics_context):
+        return None
+    # Reject generic math variables like 'a' unless paired with m/F/v/t
+    if "a" in all_names and not (all_names & {"F", "m", "v", "t"}):
         return None
 
     dim_l = _infer_ast_dim(lt)
@@ -432,6 +440,55 @@ def _split_top_level_equals(latex: str) -> list[str]:
     return [p for p in parts if p]
 
 
+def _try_expand_definite_integral(expr: str) -> str:
+    """Convert `\\int_a^b body dx` (supporting `\\limits`, nested braces, no space after bounds, `^b_a`) to `integrate(...)`."""
+    s = expr.strip()
+    m_head = re.match(r"^\\int(?:\s*\\limits)?\s*", s)
+    if not m_head:
+        return expr
+    pos = m_head.end()
+    lo: str | None = None
+    hi: str | None = None
+    for _ in range(2):
+        while pos < len(s) and s[pos].isspace():
+            pos += 1
+        if pos >= len(s) or s[pos] not in ("_", "^"):
+            break
+        marker = s[pos]
+        arg = _read_braced(s, pos + 1)
+        if arg is None:
+            return expr
+        bound_val, pos = arg
+        if marker == "_" and lo is None:
+            lo = bound_val.strip()
+        elif marker == "^" and hi is None:
+            hi = bound_val.strip()
+        else:
+            return expr
+    if lo is None or hi is None:
+        return expr
+    rest = s[pos:].strip()
+    m_diff = re.search(
+        r"(?:\\[,;:!]\s*|\s+)(?:\\mathrm\{d\}|d)\s*([A-Za-z])\s*$",
+        rest,
+    )
+    if not m_diff:
+        # Also allow tight differential directly after variable/paren, e.g. `x^2dx`
+        m_diff = re.search(r"(?<![A-Za-z\\])d([A-Za-z])\s*$", rest)
+    if not m_diff:
+        return expr
+    body = rest[: m_diff.start()].strip()
+    var = m_diff.group(1)
+    if not body:
+        return expr
+    # Only convert when integrand has no abstract user function call like f(x) or x(t)
+    # (allow known elementary calls like \sin(x), \cos(x), \exp(x), \ln(x), \sqrt{x}).
+    abstract_fn = re.search(r"(?<![A-Za-z\\])([A-Za-z])'?\s*\(", body)
+    if abstract_fn:
+        return expr
+    return f"integrate(({body}), ({var}, ({lo}), ({hi})))"
+
+
 def _expand_latex_frac_sqrt_calculus(s: str) -> str:
     out = s
 
@@ -443,18 +500,7 @@ def _expand_latex_frac_sqrt_calculus(s: str) -> str:
     )
 
     # Expand simple definite integral \int_{a}^{b} body \, dx -> integrate(body, (x, a, b))
-    m_int = re.match(
-        r"^\\int\s*_(\{[^{}]+\}|[A-Za-z0-9\-\\]+)\s*\^(\{[^{}]+\}|[A-Za-z0-9\-\\]+)\s+(.+?)\s*(?:\\[,;:!]\s*)?d\s*([A-Za-z])$",
-        out.strip(),
-    )
-    if m_int:
-        lo = m_int.group(1).strip("{}")
-        hi = m_int.group(2).strip("{}")
-        body = m_int.group(3).strip()
-        var = m_int.group(4)
-        # Only convert when integrand has no abstract f(x)/f'(x) call
-        if not re.search(r"[A-Za-z]'?\(", body):
-            out = f"integrate({body}, ({var}, {lo}, {hi}))"
+    out = _try_expand_definite_integral(out)
 
     # Expand \frac{a}{b} iteratively
     for _ in range(14):
@@ -469,9 +515,9 @@ def _expand_latex_frac_sqrt_calculus(s: str) -> str:
         if a2 is None:
             break
         den, p2 = a2
-        out = out[: m.start()] + f"(({num})/({den}))" + out[p2:]
+        out = out[: m.start()] + f" (({num})/({den})) " + out[p2:]
 
-    # Expand \sqrt{body}
+    # Expand \sqrt{body} (with leading/trailing spaces so `\sigma\sqrt{2\pi}` never glues into `\sigmasqrt`)
     for _ in range(12):
         m = re.search(r"\\sqrt(?![A-Za-z])", out)
         if not m:
@@ -486,13 +532,13 @@ def _expand_latex_frac_sqrt_calculus(s: str) -> str:
                 arg = _read_braced(out, close + 1)
                 if arg is not None and root_n:
                     body, end_p = arg
-                    out = out[: m.start()] + f"(({body})**(1/({root_n})))" + out[end_p:]
+                    out = out[: m.start()] + f" (({body})**(1/({root_n}))) " + out[end_p:]
                     continue
         arg = _read_braced(out, pos)
         if arg is None:
             break
         body, end_p = arg
-        out = out[: m.start()] + f"sqrt({body})" + out[end_p:]
+        out = out[: m.start()] + f" sqrt({body}) " + out[end_p:]
 
     return out
 
@@ -528,26 +574,31 @@ def latex_side_to_python(segment: str) -> str:
         s = re.sub(r"\\(?:mathbf|vec|boldsymbol|mathrm|mathit|hat|bar|tilde)\{([A-Za-z0-9_]+)\}", r"\1", s)
 
     # Strip spacing & sizing commands
-    s = re.sub(r"\\(?:left|right|displaystyle|quad|qquad|[,;:! ])", " ", s)
+    s = re.sub(
+        r"\\(?:left|right|bigl|bigr|Bigl|Bigr|biggl|biggr|Biggl|Biggr|big|Big|bigg|Bigg|"
+        r"displaystyle|textstyle|scriptstyle|limits|quad|qquad|[,;:! ])",
+        " ",
+        s,
+    )
     s = s.replace(r"\cdot", "*").replace(r"\times", "*").replace(r"\div", "/")
     s = s.replace("×", "*").replace("·", "*").replace("÷", "/").replace("−", "-").replace("－", "-")
 
-    # Handle \sin^2 x, \cos^2(x) -> (sin(x))**2
+    # Handle \sin^2 x, \cos^2(x) -> (sin(x))**2 (always pad spaces so `\pi\sin(x)` never glues into `\pisin`)
     for fn in ("sin", "cos", "tan", "sinh", "cosh", "tanh"):
         s = re.sub(
             rf"\\{fn}\s*\^\s*(\{{[^{{}}]+\}}|\d+)\s*(\([^()]+\)|\\[A-Za-z]+|[A-Za-z])",
-            lambda m, f=fn: f"({f}({m.group(2)}))**({m.group(1).strip('{}')})",
+            lambda m, f=fn: f" ({f}({m.group(2)}))**({m.group(1).strip('{}')}) ",
             s,
         )
         s = re.sub(
             rf"\\{fn}(?![A-Za-z])\s+(?!\()(\\[A-Za-z]+|[A-Za-z])(?![A-Za-z0-9_])",
-            lambda m, f=fn: f"{f}({m.group(1)})",
+            lambda m, f=fn: f" {f}({m.group(1)}) ",
             s,
         )
-        s = re.sub(rf"\\{fn}(?![A-Za-z])", fn, s)
+        s = re.sub(rf"\\{fn}(?![A-Za-z])", f" {fn} ", s)
 
     for fn in ("asin", "acos", "atan", "exp", "ln", "log"):
-        s = re.sub(rf"\\{fn}(?![A-Za-z])", fn, s)
+        s = re.sub(rf"\\{fn}(?![A-Za-z])", f" {fn} ", s)
 
     s = _expand_latex_frac_sqrt_calculus(s)
 
@@ -555,16 +606,17 @@ def latex_side_to_python(segment: str) -> str:
     for cmd, ascii_name in _GREEK_TO_ASCII.items():
         s = re.sub(re.escape(cmd) + r"(?![A-Za-z])", f" {ascii_name} ", s)
 
-    # Convert e^{...} -> exp(...)
+    # Convert e^{...} -> exp(...) (including after coefficients like `2e^x` or `2e^0`)
     for _ in range(8):
-        m = re.search(r"(?<![A-Za-z0-9_])e\s*\^\s*", s)
+        m = re.search(r"(?<![A-Za-z_])e\s*\^\s*", s)
         if not m:
             break
         arg = _read_braced(s, m.end())
         if arg is None:
             break
         body, end_p = arg
-        s = s[: m.start()] + f"exp({body})" + s[end_p:]
+        prefix = "*" if (m.start() > 0 and s[m.start() - 1].isdigit()) else ""
+        s = s[: m.start()] + f"{prefix}exp({body})" + s[end_p:]
 
     # Flatten subscripts like x_{0} -> x_0
     s = re.sub(r"_\{([A-Za-z0-9]+)\}", r"_\1", s)
@@ -728,6 +780,61 @@ def format_val(val):
     except Exception:
         return str(val)[:60]
 
+def pretty_symbol_latex(sym):
+    name = str(sym)
+    if name == "lam":
+        return r"\lambda"
+    if name == "Lam":
+        return r"\Lambda"
+    if name == "varepsilon":
+        return r"\varepsilon"
+    if name == "H_resp":
+        return r"H(j\omega)"
+    if name == "f_x":
+        return r"f(x)"
+    if name.startswith("P_") and "_given_" in name:
+        body = name[2:]
+        a, b = body.split("_given_", 1)
+        return f"P({a}|{b})"
+    if name.startswith("P_") and len(name) >= 3:
+        return f"P({name[2:]})"
+    return None
+
+def pretty_symbol_text(sym):
+    name = str(sym)
+    if name == "lam":
+        return "λ"
+    if name == "Lam":
+        return "Λ"
+    if name == "omega":
+        return "ω"
+    if name == "sigma":
+        return "σ"
+    if name == "mu":
+        return "μ"
+    if name == "theta":
+        return "θ"
+    if name == "H_resp":
+        return "H(jω)"
+    if name == "f_x":
+        return "f(x)"
+    if name.startswith("P_") and "_given_" in name:
+        body = name[2:]
+        a, b = body.split("_given_", 1)
+        return f"P({a}|{b})"
+    if name.startswith("P_") and len(name) >= 3:
+        return f"P({name[2:]})"
+    return name
+
+def build_symbol_names_map(*exprs):
+    sym_names = {}
+    for ex in exprs:
+        for s in getattr(ex, "free_symbols", ()):
+            tex = pretty_symbol_latex(s)
+            if tex:
+                sym_names[s] = tex
+    return sym_names
+
 payload = json.loads(sys.stdin.read() or "{}")
 mode = payload.get("mode", "expr")
 lhs_str = payload.get("lhs", "")
@@ -753,10 +860,11 @@ try:
     if mode == "equation":
         l_sym = ast_to_sympy(ast.parse(lhs_str, mode="eval"))
         r_sym = ast_to_sympy(ast.parse(rhs_str, mode="eval"))
-        syms = sorted({str(s) for s in (l_sym.free_symbols | r_sym.free_symbols)})
+        sym_names = build_symbol_names_map(l_sym, r_sym)
+        syms = sorted({pretty_symbol_text(s) for s in (l_sym.free_symbols | r_sym.free_symbols)})
         out["parsed_symbols"] = syms
         diff_expr = sympy.simplify(sympy.trigsimp(l_sym - r_sym))
-        out["simplified_latex"] = sympy.latex(sympy.simplify(r_sym))
+        out["simplified_latex"] = sympy.latex(sympy.simplify(r_sym), symbol_names=sym_names)
         if diff_expr == 0 or diff_expr.is_zero is True:
             out["identity_verified"] = True
             out["ok"] = True
@@ -772,18 +880,37 @@ try:
             out["identity_contradicted"] = True
             out["ok"] = True
         else:
-            # Check numerical contradiction when both sides share all symbols
+            # Multi-point numerical check when both sides share all symbols:
+            # require 3 independent non-integer probe tuples so conditional equations
+            # like x^2 = 2x (which happens to match at x = 2) are NEVER misclassified as identities!
             if l_sym.free_symbols and l_sym.free_symbols == r_sym.free_symbols:
-                subs = {s: pick_probe_value(str(s), i) for i, s in enumerate(sorted(l_sym.free_symbols, key=str))}
-                try:
-                    lv = complex(sympy.N(l_sym.subs(subs), 8))
-                    rv = complex(sympy.N(r_sym.subs(subs), 8))
-                    if abs(lv - rv) > 1e-5:
-                        out["identity_contradicted"] = True
-                    else:
-                        out["identity_verified"] = True
-                except Exception:
-                    pass
+                ordered_syms = sorted(l_sym.free_symbols, key=str)
+                probe_bases = (
+                    sympy.Rational(7, 11),
+                    sympy.Rational(17, 13),
+                    sympy.Rational(29, 19),
+                )
+                matched_all = 0
+                contradicted_any = False
+                for p_idx, base_val in enumerate(probe_bases):
+                    subs = {
+                        s: base_val + sympy.Rational(i + 1, 5 + p_idx)
+                        for i, s in enumerate(ordered_syms)
+                    }
+                    try:
+                        lv = complex(sympy.N(l_sym.subs(subs), 10))
+                        rv = complex(sympy.N(r_sym.subs(subs), 10))
+                        if math.isfinite(lv.real) and math.isfinite(lv.imag) and math.isfinite(rv.real) and math.isfinite(rv.imag):
+                            if abs(lv - rv) > 1e-5:
+                                contradicted_any = True
+                                break
+                            matched_all += 1
+                    except Exception:
+                        continue
+                if contradicted_any:
+                    out["identity_contradicted"] = True
+                elif matched_all == len(probe_bases):
+                    out["identity_verified"] = True
             out["ok"] = True
 
         # Numerical spot-check probe on RHS (or LHS if RHS is constant)
@@ -793,9 +920,9 @@ try:
             subs = {s: pick_probe_value(str(s), i) for i, s in enumerate(free_list[:6])}
             val = target.subs(subs)
             val_fmt = format_val(val)
-            assigns = ", ".join(f"{s}={v}" for s, v in subs.items())
+            assigns = ", ".join(f"{pretty_symbol_text(s)}={v}" for s, v in subs.items())
             if isinstance(l_sym, sympy.Symbol):
-                lhs_label = str(l_sym)
+                lhs_label = pretty_symbol_text(l_sym)
             elif r_sym.free_symbols:
                 lhs_label = "RHS"
             else:
@@ -807,9 +934,11 @@ try:
             try:
                 first_var = free_list[0]
                 d_expr = sympy.simplify(sympy.diff(target, first_var))
-                d_tex = sympy.latex(d_expr)
+                d_tex = sympy.latex(d_expr, symbol_names=sym_names)
+                fv_tex = sympy.latex(first_var, symbol_names=sym_names)
+                tgt_tex = sympy.latex(target, symbol_names=sym_names)
                 if len(d_tex) <= 140:
-                    out["derivative_latex"] = f"\\frac{{\\partial}}{{\\partial {sympy.latex(first_var)}}}\\left({sympy.latex(target)}\\right) = {d_tex}"
+                    out["derivative_latex"] = f"\\frac{{\\partial}}{{\\partial {fv_tex}}}\\left({tgt_tex}\\right) = {d_tex}"
             except Exception:
                 pass
         else:
@@ -820,16 +949,17 @@ try:
             out["probe_summary_en"] = f"LHS = {lv_fmt}, RHS = {rv_fmt}"
     else:
         expr_sym = ast_to_sympy(ast.parse(lhs_str, mode="eval"))
-        syms = sorted({str(s) for s in expr_sym.free_symbols})
+        sym_names = build_symbol_names_map(expr_sym)
+        syms = sorted({pretty_symbol_text(s) for s in expr_sym.free_symbols})
         out["parsed_symbols"] = syms
         simp = sympy.simplify(expr_sym)
-        out["simplified_latex"] = sympy.latex(simp)
+        out["simplified_latex"] = sympy.latex(simp, symbol_names=sym_names)
         out["ok"] = True
         free_list = sorted(expr_sym.free_symbols, key=str)
         if free_list:
             subs = {s: pick_probe_value(str(s), i) for i, s in enumerate(free_list[:6])}
             val_fmt = format_val(expr_sym.subs(subs))
-            assigns = ", ".join(f"{s}={v}" for s, v in subs.items())
+            assigns = ", ".join(f"{pretty_symbol_text(s)}={v}" for s, v in subs.items())
             out["probe_passed"] = True
             out["probe_summary_zh"] = f"代入 {assigns} ⇒ 表达式值 ≈ {val_fmt}"
             out["probe_summary_en"] = f"At {assigns} ⇒ value ≈ {val_fmt}"
@@ -898,6 +1028,7 @@ def verify_formula_with_sympy(
     sides = _split_top_level_equals(normalized)
     checks: list[SympyCheckDetail] = []
     sandbox_payload: dict[str, Any] | None = None
+    partial_side: Literal["lhs", "rhs"] | None = None
     lhs_py = ""
     rhs_py = ""
 
@@ -912,9 +1043,12 @@ def verify_formula_with_sympy(
             if dim_check is not None:
                 checks.append(dim_check)
         elif ok_r:
-            # E.g. LHS has abstract operator (\nabla \cdot E) while RHS is algebraic (\rho / \varepsilon_0)
+            # E.g. LHS has abstract operator (\nabla \cdot E, \det(...)) while RHS is algebraic.
+            # NEVER report full sympy_verified=True from a single side alone!
+            partial_side = "rhs"
             sandbox_payload = {"mode": "expr", "lhs": rhs_py}
         elif ok_l:
+            partial_side = "lhs"
             sandbox_payload = {"mode": "expr", "lhs": lhs_py}
     else:
         lhs_py = latex_side_to_python(sides[0])
@@ -982,7 +1116,23 @@ def verify_formula_with_sympy(
     simplified_form = str(res.get("simplified_latex") or normalized)[:300]
 
     # Build structured checks
-    if res.get("identity_verified"):
+    if partial_side is not None:
+        side_label_zh = "右端" if partial_side == "rhs" else "左端"
+        side_label_en = "RHS" if partial_side == "rhs" else "LHS"
+        checks.insert(
+            0,
+            SympyCheckDetail(
+                kind="parse",
+                passed=True,
+                label="单侧符号解析（含抽象算子）" if is_zh else "Partial-Side Parse (Abstract Operator)",
+                detail=(
+                    f"已解析{side_label_zh}代数结构，另一侧含抽象算子/矩阵或广义积分，未做全等式自动验真。"
+                    if is_zh
+                    else f"Parsed {side_label_en} algebraically; opposite side contains abstract operators/matrices or improper integrals (full equation not asserted)."
+                ),
+            ),
+        )
+    elif res.get("identity_verified"):
         checks.insert(
             0,
             SympyCheckDetail(
@@ -1004,9 +1154,9 @@ def verify_formula_with_sympy(
                 passed=False,
                 label="等式恒等校验异常" if is_zh else "Equation Identity Mismatch",
                 detail=(
-                    "SymPy 符号与数值检验显示左右两端并不恒等，请核对符号或系数。"
+                    "SymPy 符号与多点数值检验显示左右两端并不恒等（仅可能在特定解成立，或存在符号/系数误写）。"
                     if is_zh
-                    else "SymPy detected that LHS and RHS are not identically equal; check signs or coefficients."
+                    else "SymPy symbolic and multi-point numerical checks show LHS and RHS are not identically equal (conditional equation or sign/coefficient error)."
                 ),
             ),
         )
@@ -1040,7 +1190,7 @@ def verify_formula_with_sympy(
         )
 
     probe_text = str(res.get("probe_summary_zh" if is_zh else "probe_summary_en") or "")
-    if probe_text:
+    if probe_text and partial_side is None:
         checks.append(
             SympyCheckDetail(
                 kind="numerical_probe",
@@ -1051,13 +1201,21 @@ def verify_formula_with_sympy(
         )
 
     dim_failed = any(c.kind == "dimensional" and not c.passed for c in checks)
-    if res.get("identity_contradicted") or dim_failed:
-        status: Literal["verified", "partial", "flagged", "unparseable", "degraded"] = "flagged"
+    if partial_side is not None:
+        status: Literal["verified", "partial", "flagged", "unparseable", "degraded"] = "partial"
         sympy_verified = False
         summary = (
-            "SymPy 检测到等式恒等性或量纲存在异常，请重点核对推导与系数。"
+            "含抽象算子/矩阵或广义积分，SymPy 完成可解析侧结构检验，未对抽象侧强行判定恒等。"
             if is_zh
-            else "SymPy flagged a potential identity or dimensional mismatch; inspect coefficients and units."
+            else "Contains abstract operators, matrices, or improper integrals; SymPy checked the algebraic side without over-claiming full-equation verification."
+        )
+    elif res.get("identity_contradicted") or dim_failed:
+        status = "flagged"
+        sympy_verified = False
+        summary = (
+            "SymPy 检测到等式非恒等或量纲存在异常，请重点核对推导、条件解与系数。"
+            if is_zh
+            else "SymPy flagged a non-identity or dimensional mismatch; inspect coefficients, solution conditions, and units."
         )
     elif res.get("identity_verified") or res.get("is_definition") or res.get("probe_passed"):
         status = "verified"
@@ -1088,11 +1246,17 @@ def verify_formula_with_sympy(
         status=status,
         summary=summary[:390],
         parsed_symbols=parsed_symbols,
-        simplified_form=simplified_form,
+        simplified_form=normalized if partial_side is not None else simplified_form,
         checks=checks,
         elapsed_ms=elapsed,
     )
-    steps = _build_offline_derivation_steps(normalized, verification, res, locale=locale)
+    steps = _build_offline_derivation_steps(
+        normalized,
+        verification,
+        None if partial_side is not None else res,
+        locale=locale,
+        partial_side=partial_side is not None,
+    )
     return verification, steps
 
 
@@ -1102,6 +1266,7 @@ def _build_offline_derivation_steps(
     sympy_raw: dict[str, Any] | None,
     *,
     locale: Literal["zh", "en"],
+    partial_side: bool = False,
 ) -> list[FormulaDerivationStep]:
     """Build deterministic SymPy-grounded derivation steps for offline/no-key mode."""
     is_zh = locale == "zh"
@@ -1124,10 +1289,11 @@ def _build_offline_derivation_steps(
     )
 
     if (
-        len(sides) >= 2
+        not partial_side
+        and len(sides) >= 2
         and verification.simplified_form
         and "=" not in verification.simplified_form
-        and verification.simplified_form != sides[1]
+        and re.sub(r"\s+", "", verification.simplified_form) != re.sub(r"\s+", "", sides[1])
         and verification.simplified_form != normalized_latex
     ):
         steps.append(

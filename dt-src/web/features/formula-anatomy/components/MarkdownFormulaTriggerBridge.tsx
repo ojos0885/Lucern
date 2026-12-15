@@ -16,6 +16,8 @@ const INTERACTIVE_ANCESTOR_SELECTOR =
   'button, a[href], summary, label, [role="button"], [role="radio"], [role="option"], [role="menuitem"]';
 
 function readTexFromDisplayHost(host: HTMLElement): string {
+  const selfAttr = host.getAttribute("data-tex")?.trim();
+  if (selfAttr) return selfAttr;
   const display = host.querySelector<HTMLElement>(".katex-display");
   const fromAttr = display?.getAttribute("data-tex")?.trim();
   if (fromAttr) return fromAttr;
@@ -96,7 +98,8 @@ export function MarkdownFormulaTriggerBridge({
     };
   }, [enabled, isStreaming, contextText]);
 
-  const visibleSlots = enabled && !isStreaming ? slots : [];
+  const visibleSlots =
+    enabled && !isStreaming ? slots.filter((slot) => slot.host.isConnected) : [];
 
   return (
     <>

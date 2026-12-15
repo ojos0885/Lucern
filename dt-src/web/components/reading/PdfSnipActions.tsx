@@ -63,7 +63,10 @@ import {
   saveAmberAnchor,
 } from "@/lib/reading-amber-anchors";
 import { dispatchReadingFastFollowUp } from "@/lib/reading-fast-ask";
-import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import {
+  FormulaAnatomyHost,
+  useFormulaAnatomyOpen,
+} from "@/features/formula-anatomy/components/FormulaAnatomyHost";
 import { dispatchOpenFormulaAnatomy } from "@/features/formula-anatomy/model/events";
 import { extractFormulaFromSelection } from "@/features/formula-anatomy/model/formula-detect";
 
@@ -163,6 +166,7 @@ export function PdfSnipActions({
   const [ocrCaps, setOcrCaps] = useState<ReadingOcrCapabilities | null>(null);
   const [extractingOcr, setExtractingOcr] = useState(false);
   const [dissectingFormula, setDissectingFormula] = useState(false);
+  const formulaAnatomyOpen = useFormulaAnatomyOpen();
   const [savingWiki, setSavingWiki] = useState(false);
   const [ocrResult, setOcrResult] = useState<
     (ReadingOcrExtractResponse & { capture: SnipCapture; mode: OfflineOcrMode }) | null
@@ -180,7 +184,8 @@ export function PdfSnipActions({
       harvestPreview ||
       ocrResult !== null ||
       extractingOcr ||
-      dissectingFormula,
+      dissectingFormula ||
+      formulaAnatomyOpen,
   );
   useEffect(() => {
     onModalOpenChange?.(hasModalOpen);

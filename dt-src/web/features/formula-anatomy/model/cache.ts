@@ -18,13 +18,22 @@ interface CachedFormulaRecord {
 const memoryLru = new Map<string, CachedFormulaRecord>();
 const lastSigByFormula = new Map<string, string>();
 
+const TRANSIENT_DEGRADED_REASONS = new Set([
+  "rate_limited_fallback",
+  "llm_timeout_fallback",
+  "llm_error_fallback",
+  "llm_parse_fallback",
+  "network_fallback",
+]);
+
 export function buildFormulaCacheKey(
   normalizedLatex: string,
   domainSignature: string,
   locale: "zh" | "en",
+  materialId = "",
 ): string {
   const norm = normalizeClientLatex(normalizedLatex);
-  return `${locale}::${domainSignature || "default"}::${norm}`;
+  return `${locale}::${domainSignature || "default"}::${materialId || ""}::${norm}`;
 }
 
 function buildLookupIndexKey(
@@ -125,18 +134,19 @@ export function readCachedFormulaAnatomy(params: {
   if (!norm) return null;
 
   let targetKey: string | null = null;
+  const matId = params.materialId || "";
   if (params.domainSignature) {
-    targetKey = buildFormulaCacheKey(norm, params.domainSignature, params.locale);
+    targetKey = buildFormulaCacheKey(norm, params.domainSignature, params.locale, matId);
   } else {
     const idxKey = buildLookupIndexKey(
       norm,
       params.locale,
       Boolean(params.explicitPureMath),
-      params.materialId,
+      matId,
     );
     const sig = lastSigByFormula.get(idxKey);
     if (sig) {
-      targetKey = buildFormulaCacheKey(norm, sig, params.locale);
+      targetKey = buildFormulaCacheKey(norm, sig, params.locale, matId);
     }
   }
   if (!targetKey) return null;
@@ -154,14 +164,40 @@ export function readCachedFormulaAnatomy(params: {
   return hit.response;
 }
 
+export function readCachedFormulaAnatomyTimed(params: {
+  latex: string;
+  locale: "zh" | "en";
+  domainSignature?: string;
+  explicitPureMath?: boolean;
+  materialId?: string;
+}): { response: FormulaAnatomyResponse; elapsedMs: number } | null {
+  const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const response = readCachedFormulaAnatomy(params);
+  if (!response) return null;
+  const elapsedMs = Math.max(
+    0.1,
+    Number(
+      (
+        (typeof performance !== "undefined" ? performance.now() : Date.now()) -
+        t0
+      ).toFixed(1),
+    ),
+  );
+  return { response, elapsedMs };
+}
+
 export function writeCachedFormulaAnatomy(
   response: FormulaAnatomyResponse,
   options?: { explicitPureMath?: boolean; materialId?: string },
 ): void {
+  if (TRANSIENT_DEGRADED_REASONS.has(response.degraded_reason || "")) {
+    return;
+  }
   hydrateFromLocalStorage();
   const norm = normalizeClientLatex(response.normalized_latex);
   if (!norm) return;
-  const key = buildFormulaCacheKey(norm, response.domain_signature, response.locale);
+  const matId = options?.materialId || "";
+  const key = buildFormulaCacheKey(norm, response.domain_signature, response.locale, matId);
   const record: CachedFormulaRecord = {
     key,
     storedAt: Date.now(),
@@ -178,7 +214,7 @@ export function writeCachedFormulaAnatomy(
     norm,
     response.locale,
     Boolean(options?.explicitPureMath),
-    options?.materialId,
+    matId,
   );
   lastSigByFormula.set(idxKey, response.domain_signature);
   persistToLocalStorage();
@@ -193,5 +229,27 @@ export function clearFormulaAnatomyCache(): void {
     browserStorage.removeRaw("local", LAST_SIG_INDEX_KEY);
   } catch {
     // Non-fatal
+  }
+  if (typeof indexedDB !== "undefined") {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          if (db.objectStoreNames.contains(IDB_STORE)) {
+            const tx = db.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => db.close();
+            tx.onerror = () => db.close();
+          } else {
+            db.close();
+          }
+        } catch {
+          // Ignore IDB clear errors
+        }
+      };
+    } catch {
+      // Non-fatal
+    }
   }
 }

@@ -61,7 +61,17 @@ _LLM_TIMEOUT_SECONDS = 16.0
 _LLM_MAX_TOKENS = 1100
 
 _CACHE_LOCK = threading.RLock()
-_RESPONSE_CACHE: OrderedDict[tuple[str, str, str, str, int], tuple[float, FormulaAnatomyResponse]] = OrderedDict()
+_RESPONSE_CACHE: OrderedDict[tuple[str, str, str, str, int, str, bool], tuple[float, FormulaAnatomyResponse]] = OrderedDict()
+
+_TRANSIENT_DEGRADED_REASONS = frozenset(
+    {
+        "rate_limited_fallback",
+        "llm_timeout_fallback",
+        "llm_error_fallback",
+        "llm_parse_fallback",
+    }
+)
+_PLACEHOLDER_API_KEYS = frozenset({"", "no-key", "sk-no-key-required"})
 
 
 def clear_formula_anatomy_cache() -> None:
@@ -72,17 +82,26 @@ def clear_formula_anatomy_cache() -> None:
 
 def _has_configured_llm() -> bool:
     try:
+        from deeptutor.services.keypool import primary_api_key
         from deeptutor.services.llm import LLMConfigError
         from deeptutor.services.llm.config import get_llm_config
 
         cfg = get_llm_config()
-        api_key = str(getattr(cfg, "api_key", "") or "").strip()
-        if api_key:
+        if str(getattr(cfg, "provider_mode", "") or "").strip().lower() == "oauth":
+            return bool(str(getattr(cfg, "model", "") or "").strip())
+        resolved_key = (
+            cfg.get_api_key().strip()
+            if hasattr(cfg, "get_api_key")
+            else str(primary_api_key(getattr(cfg, "api_key", None)) or "").strip()
+        )
+        if resolved_key and resolved_key.lower() not in _PLACEHOLDER_API_KEYS:
             return True
-        base_url = str(getattr(cfg, "base_url", "") or "").strip().lower()
+        endpoint_url = str(
+            getattr(cfg, "effective_url", None) or getattr(cfg, "base_url", "") or ""
+        ).strip().lower()
         model = str(getattr(cfg, "model", "") or "").strip()
         # Local Ollama / llama-server runtimes do not require an API key
-        is_local = any(host in base_url for host in ("127.0.0.1", "localhost", "[::1]"))
+        is_local = any(host in endpoint_url for host in ("127.0.0.1", "localhost", "[::1]"))
         return bool(is_local and model)
     except (LLMConfigError, PermissionError):
         return False
@@ -257,7 +276,7 @@ def _classify_formula_offline_semantics(
         )
 
     # 8. Euler / trig identity / general SymPy verified equation
-    sym_names = ", ".join(f"${s.token_latex}$" for s in symbols[:4]) if symbols else normalized_latex
+    sym_names = ", ".join(f"${s.token_latex}$" for s in symbols[:4]) if symbols else f"${normalized_latex}$"
     if is_zh:
         title = "SymPy 符号解剖卡" if verification.sympy_verified else "公式结构解剖卡"
         essence = (
@@ -350,6 +369,78 @@ def _build_offline_analogy_quadrant(
     )
 
 
+_UNESCAPED_LATEX_CMD_RE = re.compile(
+    r"(?<!\\)\\(?="
+    r"(?:frac|forall|flat|fcolorbox"
+    r"|beta|begin|bar|binom|boldsymbol|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|bot|bullet"
+    r"|nabla|nu|neq|ne|neg|norm|ni|not|nwarrow"
+    r"|rho|right|rightarrow|Rightarrow|rangle|rceil|rfloor|rm"
+    r"|theta|tau|times|text|textcolor|tilde|tan|tanh|tfrac|to|top|triangle|triangleleft|triangleright"
+    r"|underline|uparrow|Uparrow|upsilon|updownarrow"
+    r")(?![A-Za-z])"
+    r"|"
+    r"(?:frac|tfrac|dfrac|text|textbf|textit|textrm|tilde|times|theta|tau|nabla|neq|beta|begin|bar|binom|boldsymbol|rho|right|rightarrow|mathbb|mathrm|mathbf|mathcal)"
+    r")"
+)
+
+
+def _repair_json_latex_escapes(snippet: str) -> str:
+    """Repair single-escaped LaTeX commands inside JSON strings before `json.loads`.
+
+    Standard JSON treats `\\f`, `\\b`, `\\n`, `\\r`, `\\t` as control characters, so
+    an LLM emitting `\\frac`, `\\beta`, `\\nabla`, `\\rho`, or `\\theta` without
+    double backslashes would silently corrupt KaTeX into form-feed/backspace/newline/CR/tab.
+    """
+    out: list[str] = []
+    in_string = False
+    i = 0
+    n = len(snippet)
+    while i < n:
+        ch = snippet[i]
+        if not in_string:
+            out.append(ch)
+            if ch == '"':
+                in_string = True
+            i += 1
+            continue
+        if ch == '"':
+            out.append(ch)
+            in_string = False
+            i += 1
+            continue
+        if ch == "\\" and i + 1 < n:
+            nxt = snippet[i + 1]
+            # Preserve already-escaped backslashes and quotes
+            if nxt in ("\\", '"', "/"):
+                out.append(ch)
+                out.append(nxt)
+                i += 2
+                continue
+            # Preserve valid \uXXXX unicode escapes
+            if nxt == "u" and i + 5 < n and all(c in "0123456789abcdefABCDEF" for c in snippet[i + 2 : i + 6]):
+                out.append(snippet[i : i + 6])
+                i += 6
+                continue
+            # Check if this starts a LaTeX command that collides with JSON \f/\b/\n/\r/\t
+            if nxt in ("f", "b", "n", "r", "t") and _UNESCAPED_LATEX_CMD_RE.match(snippet, i):
+                out.append("\\\\")
+                i += 1
+                continue
+            # Standard JSON control escape (\n, \t, \r, \b, \f) NOT starting a LaTeX command
+            if nxt in ("f", "b", "n", "r", "t"):
+                out.append(ch)
+                out.append(nxt)
+                i += 2
+                continue
+            # Any other non-JSON escape like \sigma, \lambda, \int, \left, \, -> double-escape!
+            out.append("\\\\")
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
     text = str(raw_text or "").strip()
     if not text:
@@ -363,17 +454,15 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
     if start == -1 or end == -1 or end <= start:
         return None
     snippet = text[start : end + 1]
-    try:
-        loaded = json.loads(snippet)
-        return loaded if isinstance(loaded, dict) else None
-    except json.JSONDecodeError:
-        # Rescue unescaped LaTeX backslashes inside JSON strings (e.g. "\nabla" -> "\\nabla")
-        repaired = re.sub(r'(?<!\\)\\(?!["\\/bfnrtu])', r"\\\\", snippet)
+    repaired = _repair_json_latex_escapes(snippet)
+    for candidate in (repaired, snippet):
         try:
-            loaded = json.loads(repaired)
-            return loaded if isinstance(loaded, dict) else None
+            loaded = json.loads(candidate)
+            if isinstance(loaded, dict):
+                return loaded
         except json.JSONDecodeError:
-            return None
+            continue
+    return None
 
 
 def _build_llm_prompts(
@@ -632,12 +721,15 @@ async def analyze_formula_anatomy(
         explicit_pure_math=req.explicit_pure_math,
     )
     domain_signature = _domain_signature_for_gate(gate, effective_band, req.material_kind)
+    llm_configured = _has_configured_llm()
     cache_key = (
         normalized,
         domain_signature,
         req.locale,
         req.material_id or "",
         int(req.current_page or 0),
+        req.workspace_id or "",
+        llm_configured,
     )
 
     # 2. Backend LRU cache check
@@ -666,20 +758,10 @@ async def analyze_formula_anatomy(
         current_page=req.current_page,
         reading_root=reading_root,
     )
-
-    llm_configured = _has_configured_llm()
-    if llm_configured:
-        # Wait for SymPy + origins first only if ultra-fast, or run them first (~1.2s) so LLM receives SymPy truth!
-        # Wait: running SymPy (~1.2s) + fast LLM (~2.5s) = ~3.7s total (< 5s target) AND lets LLM ground on real SymPy facts!
-        (verification, offline_steps), cross_page_origins = await asyncio.gather(
-            sympy_task,
-            origins_task,
-        )
-    else:
-        (verification, offline_steps), cross_page_origins = await asyncio.gather(
-            sympy_task,
-            origins_task,
-        )
+    (verification, offline_steps), cross_page_origins = await asyncio.gather(
+        sympy_task,
+        origins_task,
+    )
 
     offline_title, offline_essence, offline_geom, offline_precond = _classify_formula_offline_semantics(
         normalized,
@@ -763,11 +845,13 @@ async def analyze_formula_anatomy(
         degraded_reason=degraded_reason,
     )
 
-    with _CACHE_LOCK:
-        _RESPONSE_CACHE[cache_key] = (time.monotonic(), response)
-        _RESPONSE_CACHE.move_to_end(cache_key)
-        while len(_RESPONSE_CACHE) > _CACHE_MAX_ENTRIES:
-            _RESPONSE_CACHE.popitem(last=False)
+    # Never poison the LRU cache with transient 429/timeout/parse failures
+    if degraded_reason not in _TRANSIENT_DEGRADED_REASONS:
+        with _CACHE_LOCK:
+            _RESPONSE_CACHE[cache_key] = (time.monotonic(), response)
+            _RESPONSE_CACHE.move_to_end(cache_key)
+            while len(_RESPONSE_CACHE) > _CACHE_MAX_ENTRIES:
+                _RESPONSE_CACHE.popitem(last=False)
 
     return response
 

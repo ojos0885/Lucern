@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class FormulaSpan(BaseModel):
@@ -127,6 +127,15 @@ class FormulaAnatomyRequest(BaseModel):
     explicit_pure_math: bool = False
     bypass_cache: bool = False
     workspace_id: str | None = Field(default=None, max_length=128)
+
+    @field_validator("latex")
+    @classmethod
+    def _reject_empty_after_delimiters(cls, value: str) -> str:
+        from .tokenizer import normalize_formula_latex
+
+        if not normalize_formula_latex(value):
+            raise ValueError("Formula LaTeX must contain non-empty math content.")
+        return value
 
 
 class FormulaAnatomyResponse(BaseModel):

@@ -78,7 +78,10 @@ import {
   WhiteboardInlineQaSection,
   type InlineInterruptQaItem,
 } from "./WhiteboardInlineQaCard";
-import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import {
+  FormulaAnatomyHost,
+  useFormulaAnatomyOpen,
+} from "@/features/formula-anatomy/components/FormulaAnatomyHost";
 import { dispatchOpenFormulaAnatomy } from "@/features/formula-anatomy/model/events";
 import { extractPrimaryDisplayFormula } from "@/features/formula-anatomy/model/formula-detect";
 import "../whiteboard.css";
@@ -624,6 +627,7 @@ function WhiteboardLesson({
   const [pulsedBlockId, setPulsedBlockId] = useState<string | null>(null);
   const [interruptPaused, setInterruptPaused] = useState(false);
   const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false);
+  const formulaAnatomyOpen = useFormulaAnatomyOpen();
   const [drawerPauseSignal, setDrawerPauseSignal] = useState(0);
   const [narrationResumeSignal, setNarrationResumeSignal] = useState(0);
   const [narrationPlaying, setNarrationPlaying] = useState(false);
@@ -1106,7 +1110,8 @@ function WhiteboardLesson({
         event.metaKey ||
         event.altKey ||
         event.shiftKey ||
-        tutorDrawerOpen
+        tutorDrawerOpen ||
+        formulaAnatomyOpen
       ) {
         return;
       }
@@ -1114,7 +1119,7 @@ function WhiteboardLesson({
       if (target instanceof Element) {
         if (
           target.closest(
-            'input, textarea, select, [contenteditable="true"], [contenteditable=""], iframe',
+            'input, textarea, select, [contenteditable="true"], [contenteditable=""], iframe, [aria-modal="true"], [data-dialog-layer]',
           ) ||
           (target instanceof HTMLElement && target.isContentEditable)
         ) {
@@ -1146,6 +1151,7 @@ function WhiteboardLesson({
     loading,
     totalFrames,
     tutorDrawerOpen,
+    formulaAnatomyOpen,
   ]);
 
   const handleToggleTutorDrawer = () => {

@@ -1,5 +1,3 @@
-import { dispatchReadingFastFollowUp } from "@/lib/reading-fast-ask";
-
 export const FORMULA_ANATOMY_OPEN_EVENT = "lucern:open-formula-anatomy";
 export const FORMULA_STEP_DRILL_EVENT = "lucern:drill-formula-step";
 
@@ -58,6 +56,8 @@ export function dispatchDrillFormulaStep(
   }
 
   // Graceful fallback when Boost #2 drill-tree listener is not mounted.
+  // Prefill the active reading/chat question box cleanly without auto-submitting
+  // duplicate requests.
   const prompt =
     options?.fallbackPrompt?.trim() ||
     `Step ${detail.stepIndex}: $$${detail.stepLatex}$$ (${detail.formula}) — ${detail.context}`;
@@ -66,27 +66,28 @@ export function dispatchDrillFormulaStep(
     "[data-reading-composer] textarea",
   );
   if (readingComposer || window.location.pathname.includes("/reading")) {
-    dispatchReadingFastFollowUp({
-      question: prompt,
-      quote: detail.stepLatex,
-      locator: options?.locator,
-      source: "answer",
-      forceFast: true,
-    });
     window.dispatchEvent(
       new CustomEvent(READER_ASK_EVENT_NAME, {
         detail: {
           locator: options?.locator ?? 1,
           quote: detail.stepLatex,
           prompt,
+          prefillOnly: true,
         },
       }),
     );
     return false;
   }
 
-  const chatInput = document.querySelector<HTMLTextAreaElement>(
-    'textarea[data-testid="chat-input"], textarea[data-testid="composer-input"], textarea',
+  const candidates = Array.from(
+    document.querySelectorAll<HTMLTextAreaElement>(
+      'textarea[data-testid="chat-input"], textarea[data-testid="composer-input"], textarea',
+    ),
+  );
+  const chatInput = candidates.find(
+    (el) =>
+      !el.disabled &&
+      !el.closest('[role="dialog"], [aria-modal="true"], [data-dialog-layer]'),
   );
   if (chatInput) {
     const nativeSetter = Object.getOwnPropertyDescriptor(
@@ -99,7 +100,9 @@ export function dispatchDrillFormulaStep(
       chatInput.value = prompt;
     }
     chatInput.dispatchEvent(new Event("input", { bubbles: true }));
-    chatInput.focus();
+    window.requestAnimationFrame(() => {
+      if (chatInput.isConnected) chatInput.focus();
+    });
   }
   return false;
 }

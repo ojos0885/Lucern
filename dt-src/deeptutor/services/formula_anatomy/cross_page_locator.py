@@ -70,8 +70,10 @@ _GREEK_LATEX_TO_PLAIN: dict[str, tuple[str, str]] = {
     r"\Omega": ("Ω", "Omega"),
     r"\nabla": ("∇", "nabla"),
     r"\partial": ("∂", "partial"),
-    r"\int": ("∫", "int"),
-    r"\sum": ("∑", "sum"),
+    # Operators whose English spellings ("int", "sum") collide heavily with normal prose
+    # MUST NOT use ASCII word matching — match Unicode symbol / LaTeX command only.
+    r"\int": ("∫", ""),
+    r"\sum": ("∑", ""),
 }
 
 
@@ -81,7 +83,7 @@ def _load_units_readonly(
     reading_root: Path | None = None,
 ) -> tuple[list[tuple[int, str]], list[dict[str, Any]] | None]:
     """Read extracted page texts and optional cached symbol glossary strictly read-only."""
-    mid = str(material_id or "").strip()
+    mid = str(material_id or "").strip().lower()
     if not mid or not _MATERIAL_ID_RE.fullmatch(mid):
         return [], None
 
@@ -113,15 +115,14 @@ def _load_units_readonly(
         except Exception:
             cached_glossary = None
 
-    units_dir = mat_dir / UNITS_DIR
-    if not units_dir.is_dir():
-        return [], cached_glossary
-
     limit = min(int(manifest.unit_count or 0), MAX_PAGES_SCANNED)
     units: list[tuple[int, str]] = []
     if limit > 0:
         for page in range(1, limit + 1):
-            unit_file = units_dir / f"{page:04d}.txt"
+            try:
+                unit_file = store._unit_file(mat_dir, page, manifest=manifest)  # noqa: SLF001
+            except Exception:
+                unit_file = mat_dir / UNITS_DIR / f"{page:04d}.txt"
             if not unit_file.is_file():
                 continue
             try:
@@ -131,6 +132,9 @@ def _load_units_readonly(
             if text.strip():
                 units.append((page, text))
     else:
+        units_dir = mat_dir / UNITS_DIR
+        if not units_dir.is_dir():
+            return [], cached_glossary
         for unit_file in sorted(units_dir.glob("*.txt"))[:MAX_PAGES_SCANNED]:
             stem = unit_file.stem
             if not stem.isdigit():
@@ -145,10 +149,16 @@ def _load_units_readonly(
     return units, cached_glossary
 
 
-def _build_symbol_patterns(token_latex: str) -> tuple[str, list[re.Pattern[str]]]:
-    """Build conservative local regexes that match a formula token across PDF text."""
+def _build_symbol_patterns(token_latex: str) -> tuple[str, list[str], list[re.Pattern[str]]]:
+    """Build conservative local regexes that match a formula token across PDF text.
+
+    Returns ``(plain_symbol, glossary_lookup_keys, compiled_patterns)``.
+    """
     latex_clean, plain = normalize_math_symbol(token_latex)
     pats: list[re.Pattern[str]] = []
+    lookup_keys: list[str] = []
+    if plain:
+        lookup_keys.append(plain)
 
     if latex_clean and len(latex_clean) >= 2:
         # Exact LaTeX token match (e.g. \lambda, \nabla f, \sigma)
@@ -157,19 +167,24 @@ def _build_symbol_patterns(token_latex: str) -> tuple[str, list[re.Pattern[str]]
         else:
             pats.append(re.compile(re.escape(latex_clean)))
 
-    # Unicode & ASCII Greek name matches (e.g. λ, lambda, ∇, σ, sigma)
+    # Unicode & safe ASCII Greek name matches (e.g. λ, lambda, ∇, σ, sigma; NEVER prose words like sum/int)
     for cmd, (uni, ascii_name) in _GREEK_LATEX_TO_PLAIN.items():
-        if cmd in token_latex:
+        if re.search(re.escape(cmd) + r"(?![A-Za-z])", token_latex):
             pats.append(re.compile(re.escape(uni)))
+            if uni not in lookup_keys:
+                lookup_keys.append(uni)
             if len(ascii_name) >= 3:
                 pats.append(re.compile(rf"\b{re.escape(ascii_name)}\b", re.IGNORECASE))
+            # Also match exact LaTeX command prefix (e.g. `\sum` for `\sum_{i=1}^n`)
+            if cmd != latex_clean:
+                pats.append(re.compile(re.escape(cmd) + r"(?![A-Za-z])"))
             break
 
     # Subscripted / multi-char plain symbols (e.g. P(A|B), x_0, H(jω))
     if plain and len(plain) >= 2 and not plain.isdigit():
         if re.fullmatch(r"[A-Za-z0-9_]+", plain):
             pats.append(re.compile(rf"(?<![A-Za-z0-9]){re.escape(plain)}(?![A-Za-z0-9])"))
-        else:
+        elif not plain.startswith("\\"):
             pats.append(re.compile(re.escape(plain)))
     elif plain and len(plain) == 1 and plain.isalpha():
         # Single ASCII letter: match ONLY when inside math delimiters or explicit definition cue
@@ -182,7 +197,7 @@ def _build_symbol_patterns(token_latex: str) -> tuple[str, list[re.Pattern[str]]
             )
         )
 
-    return plain or latex_clean or token_latex, pats
+    return plain or latex_clean or token_latex, lookup_keys, pats
 
 
 def _extract_snippet(text: str, start: int, end: int) -> str:
@@ -196,6 +211,19 @@ def _extract_snippet(text: str, start: int, end: int) -> str:
         right = line_end
     raw = extract_math_safe_window(text, left, right, max_len=200)
     return re.sub(r"\s+", " ", raw).strip()
+
+
+def _parse_positive_page(value: Any) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        return value if value >= 1 else None
+    if isinstance(value, str):
+        m = re.search(r"\d+", value)
+        if m:
+            n = int(m.group(0))
+            return n if n >= 1 else None
+    return None
 
 
 def locate_formula_origins_in_units(
@@ -225,37 +253,42 @@ def locate_formula_origins_in_units(
     origins: list[FormulaCrossPageOrigin] = []
     seen_plain: set[str] = set()
 
+    # Scan ALL symbols BEFORE sorting/truncating so an earlier-page glossary match
+    # on a later token is never discarded before ranking!
     for sym in symbols:
-        if len(origins) >= MAX_ORIGINS_RETURNED:
-            break
-        plain, patterns = _build_symbol_patterns(sym.token_latex)
+        plain, lookup_keys, patterns = _build_symbol_patterns(sym.token_latex)
         if not plain or plain in seen_plain:
             continue
 
         # Layer 1: Explicit ScholarPhi glossary definition match
-        g_hit = glossary_by_plain.get(plain)
+        g_hit = None
+        for key in lookup_keys:
+            if key in glossary_by_plain:
+                g_hit = glossary_by_plain[key]
+                break
         if g_hit is not None:
-            first_page = int(g_hit.get("first_locator") or 1)
-            occs = [
-                int(p)
-                for p in (g_hit.get("occurrences") or [first_page])
-                if isinstance(p, int) and p >= 1
-            ][:MAX_OCCURRENCES]
-            if first_page not in occs:
-                occs.insert(0, first_page)
-            snippet = str(g_hit.get("context_quote") or g_hit.get("definition") or "").strip()[:260]
-            seen_plain.add(plain)
-            origins.append(
-                FormulaCrossPageOrigin(
-                    symbol_latex=sym.token_latex,
-                    plain_symbol=plain,
-                    first_page=first_page,
-                    snippet=snippet,
-                    occurrences=sorted(set(occs))[:MAX_OCCURRENCES],
-                    source="glossary",
+            first_page = _parse_positive_page(g_hit.get("first_locator"))
+            if first_page is not None:
+                occs: list[int] = []
+                for raw_p in g_hit.get("occurrences") or [first_page]:
+                    parsed_p = _parse_positive_page(raw_p)
+                    if parsed_p is not None:
+                        occs.append(parsed_p)
+                if first_page not in occs:
+                    occs.insert(0, first_page)
+                snippet = str(g_hit.get("context_quote") or g_hit.get("definition") or "").strip()[:260]
+                seen_plain.add(plain)
+                origins.append(
+                    FormulaCrossPageOrigin(
+                        symbol_latex=sym.token_latex,
+                        plain_symbol=plain,
+                        first_page=first_page,
+                        snippet=snippet,
+                        occurrences=sorted(set(occs))[:MAX_OCCURRENCES],
+                        source="glossary",
+                    )
                 )
-            )
-            continue
+                continue
 
         # Layer 2: Pure local regex scan across all extracted pages
         if not patterns:

@@ -1,5 +1,9 @@
 export { FormulaAnatomyDialog } from "./components/FormulaAnatomyDialog";
-export { FormulaAnatomyHost } from "./components/FormulaAnatomyHost";
+export {
+  FormulaAnatomyHost,
+  closeFormulaAnatomy,
+  useFormulaAnatomyOpen,
+} from "./components/FormulaAnatomyHost";
 export { MarkdownFormulaTriggerBridge } from "./components/MarkdownFormulaTriggerBridge";
 export {
   FORMULA_ANATOMY_OPEN_EVENT,

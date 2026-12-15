@@ -8,8 +8,12 @@ import {
 import {
   FORMULA_ANATOMY_OPEN_EVENT,
   FORMULA_STEP_DRILL_EVENT,
+  dispatchOpenFormulaAnatomy,
   type DrillFormulaStepDetail,
 } from "@/features/formula-anatomy/model/events";
+import { extractFormulaFromSelection } from "@/features/formula-anatomy/model/formula-detect";
+import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import { READER_FAST_FOLLOWUP_EVENT } from "@/lib/reading-fast-ask";
 import * as formulaClient from "@/features/formula-anatomy/transport/formula-anatomy-client";
 import type { FormulaAnatomyResponse } from "@/features/formula-anatomy/transport/formula-anatomy-client";
 import { AnnotationActions } from "@/components/reading/AnnotationActions";
@@ -330,18 +334,16 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     });
     expect(spy).toHaveBeenCalledTimes(1);
 
-    // Close and reopen -> MUST hit local cache in < 50ms with zero extra network call!
+    // Close and reopen -> MUST hit local cache synchronously in < 50ms with zero extra network call!
     rerender(<FormulaAnatomyDialog open={false} request={null} onClose={() => {}} />);
     const t0 = performance.now();
     rerender(<FormulaAnatomyDialog open request={{ ...req }} onClose={() => {}} />);
-
-    await waitFor(() => {
-      expect(screen.getByTestId("formula-anatomy-card")).toHaveAttribute(
-        "data-local-cache-hit",
-        "true",
-      );
-    });
     const reopenMs = performance.now() - t0;
+
+    expect(screen.getByTestId("formula-anatomy-card")).toHaveAttribute(
+      "data-local-cache-hit",
+      "true",
+    );
     expect(reopenMs).toBeLessThan(50);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("formula-cache-badge")).toBeInTheDocument();
@@ -574,5 +576,166 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     expect(screen.getByTestId("wb-top-frame-title")).toHaveTextContent(
       "拉格朗日乘子几何条件",
     );
+  });
+
+  it("isolates local cache across materialIds and never caches transient 429 fallbacks", async () => {
+    const spy = vi
+      .spyOn(formulaClient, "analyzeFormulaAnatomy")
+      .mockResolvedValueOnce(
+        makeSampleResponse({
+          quadrants: {
+            ...makeSampleResponse().quadrants,
+            cross_page_origins: [
+              {
+                symbol_latex: String.raw`\lambda`,
+                plain_symbol: "λ",
+                first_page: 2,
+                snippet: "From PDF A",
+                occurrences: [2],
+                source: "glossary",
+              },
+            ],
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeSampleResponse({
+          quadrants: {
+            ...makeSampleResponse().quadrants,
+            cross_page_origins: [
+              {
+                symbol_latex: String.raw`\lambda`,
+                plain_symbol: "λ",
+                first_page: 9,
+                snippet: "From PDF B",
+                occurrences: [9],
+                source: "glossary",
+              },
+            ],
+          },
+        }),
+      );
+
+    const { rerender } = render(
+      <FormulaAnatomyDialog
+        open
+        request={{ latex: String.raw`\nabla f = \lambda \nabla g`, materialId: "mat-A" }}
+        onClose={() => {}}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("formula-origin-jump-2")).toBeInTheDocument();
+    });
+
+    // Switching to mat-B MUST NOT reuse mat-A's page-2 origins!
+    rerender(
+      <FormulaAnatomyDialog
+        open
+        request={{ latex: String.raw`\nabla f = \lambda \nabla g`, materialId: "mat-B" }}
+        onClose={() => {}}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("formula-origin-jump-9")).toBeInTheDocument();
+    });
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId("formula-origin-jump-2")).not.toBeInTheDocument();
+  });
+
+  it("preserves open FormulaAnatomyDialog across host owner unmount and locks PdfSnipActions modal state", async () => {
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(
+      makeSampleResponse(),
+    );
+    const onModalOpenChange = vi.fn();
+    const snipCapture: SnipCapture = {
+      locator: 3,
+      bbox: [10, 10, 120, 60],
+      normRect: [0.1, 0.1, 0.3, 0.2],
+      screenRect: { left: 100, top: 100, width: 200, height: 80 },
+      dataUrl: "data:image/png;base64,iVBORw0KGgo=",
+    };
+
+    const { rerender } = render(
+      <div>
+        <FormulaAnatomyHost key="host-1" />
+        <PdfSnipActions
+          key="snip-host"
+          initialCapture={snipCapture}
+          materialId="mat-1"
+          materialTitle="Calc"
+          onModalOpenChange={onModalOpenChange}
+          onDismiss={() => {}}
+        />
+      </div>,
+    );
+
+    act(() => {
+      dispatchOpenFormulaAnatomy({
+        latex: String.raw`\nabla f = \lambda \nabla g`,
+        source: "pdf_snip",
+      });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("formula-anatomy-card")).toBeInTheDocument();
+    });
+    expect(onModalOpenChange).toHaveBeenCalledWith(true);
+
+    // Unmount first host while second host (inside PdfSnipActions) remains mounted -> dialog stays open!
+    rerender(
+      <div>
+        <PdfSnipActions
+          key="snip-host"
+          initialCapture={snipCapture}
+          materialId="mat-1"
+          materialTitle="Calc"
+          onModalOpenChange={onModalOpenChange}
+          onDismiss={() => {}}
+        />
+      </div>,
+    );
+    expect(screen.getByTestId("formula-anatomy-card")).toBeInTheDocument();
+  });
+
+  it("drill-step fallback prefills reading composer cleanly without double-submitting and ignores URLs in formula detection", async () => {
+    vi.spyOn(formulaClient, "analyzeFormulaAnatomy").mockResolvedValue(
+      makeSampleResponse(),
+    );
+    const readerAskEvents: CustomEvent[] = [];
+    const fastFollowupEvents: CustomEvent[] = [];
+    const onReaderAsk = (e: Event) => readerAskEvents.push(e as CustomEvent);
+    const onFastFollowup = (e: Event) => fastFollowupEvents.push(e as CustomEvent);
+    window.addEventListener("dt:reader-ask", onReaderAsk);
+    window.addEventListener(READER_FAST_FOLLOWUP_EVENT, onFastFollowup);
+
+    render(
+      <div>
+        <div data-reading-composer="">
+          <textarea aria-label="reading-composer" />
+        </div>
+        <FormulaAnatomyDialog
+          open
+          request={{ latex: String.raw`\nabla f = \lambda \nabla g`, currentPage: 5 }}
+          onClose={() => {}}
+        />
+      </div>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("formula-drill-step-1")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId("formula-drill-step-1"));
+
+    expect(readerAskEvents).toHaveLength(1);
+    expect(readerAskEvents[0].detail.prefillOnly).toBe(true);
+    expect(fastFollowupEvents).toHaveLength(0);
+
+    window.removeEventListener("dt:reader-ask", onReaderAsk);
+    window.removeEventListener(READER_FAST_FOLLOWUP_EVENT, onFastFollowup);
+
+    // URL / HTML attr guard + Chinese textbook equation slice extraction
+    expect(extractFormulaFromSelection("https://example.com/docs?page=2&lang=zh")).toBeNull();
+    expect(extractFormulaFromSelection('<div class="card">hello</div>')).toBeNull();
+    expect(extractFormulaFromSelection("公式 2.3（牛顿第二定律）：F = ma")).toBe("F = ma");
   });
 });

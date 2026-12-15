@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useSyncExternalStore } from "react";
 import {
   FORMULA_ANATOMY_OPEN_EVENT,
   type OpenFormulaAnatomyDetail,
@@ -8,78 +8,135 @@ import {
 import { FormulaAnatomyDialog } from "./FormulaAnatomyDialog";
 
 /**
- * Ref-counted singleton owner registry so mounting `<FormulaAnatomyHost />` inside
- * multiple entry surfaces (MarkdownRenderer, PdfSnipActions, AnnotationActions,
- * WhiteboardLectureStage) guarantees exactly ONE active global event listener and
- * ONE portaled Dialog at any time—without editing global layout shells.
+ * Ref-counted singleton owner + shared external store so mounting `<FormulaAnatomyHost />`
+ * across multiple entry surfaces (MarkdownRenderer, PdfSnipActions, AnnotationActions,
+ * WhiteboardLectureStage) guarantees:
+ * 1. Exactly ONE global `lucern:open-formula-anatomy` listener & ONE portaled Dialog.
+ * 2. Seamless owner handoff: if the first mounted host unmounts while the Dialog is open,
+ *    the next mounted host immediately preserves `{ open, request }` without dropping the card.
+ * 3. Entry surfaces like `PdfSnipActions` can subscribe to `useFormulaAnatomyOpen()` so
+ *    scroll/outside-click handlers never dismiss the host while the card is open.
  */
+interface FormulaHostSnapshot {
+  ownerId: string | null;
+  open: boolean;
+  request: OpenFormulaAnatomyDetail | null;
+}
+
 const mountedHosts: string[] = [];
 const subscribers = new Set<() => void>();
 
-function notifyHostChange() {
+let storeOpen = false;
+let storeRequest: OpenFormulaAnatomyDetail | null = null;
+let cachedSnapshot: FormulaHostSnapshot = {
+  ownerId: null,
+  open: false,
+  request: null,
+};
+let windowListenerBound = false;
+
+const SERVER_SNAPSHOT: FormulaHostSnapshot = {
+  ownerId: null,
+  open: false,
+  request: null,
+};
+
+function emitStoreChange(): void {
+  cachedSnapshot = {
+    ownerId: mountedHosts[0] ?? null,
+    open: storeOpen,
+    request: storeRequest,
+  };
   for (const fn of subscribers) fn();
 }
 
-function subscribeHost(callback: () => void) {
+function handleGlobalOpenEvent(event: Event): void {
+  const detail = (event as CustomEvent<OpenFormulaAnatomyDetail>).detail;
+  if (!detail || typeof detail.latex !== "string") return;
+  storeRequest = { ...detail };
+  storeOpen = true;
+  emitStoreChange();
+}
+
+function syncGlobalListener(): void {
+  if (typeof window === "undefined") return;
+  if (mountedHosts.length > 0 && !windowListenerBound) {
+    window.addEventListener(FORMULA_ANATOMY_OPEN_EVENT, handleGlobalOpenEvent);
+    windowListenerBound = true;
+  } else if (mountedHosts.length === 0 && windowListenerBound) {
+    window.removeEventListener(FORMULA_ANATOMY_OPEN_EVENT, handleGlobalOpenEvent);
+    windowListenerBound = false;
+    // Defer teardown check by one microtask so React StrictMode / sibling reorders
+    // that briefly unmount+remount in the same commit preserve an open dialog.
+    queueMicrotask(() => {
+      if (mountedHosts.length === 0 && (storeOpen || storeRequest !== null)) {
+        storeOpen = false;
+        storeRequest = null;
+        emitStoreChange();
+      }
+    });
+  }
+}
+
+function subscribeHost(callback: () => void): () => void {
   subscribers.add(callback);
   return () => {
     subscribers.delete(callback);
   };
 }
 
-function getActiveHostId(): string | null {
-  return mountedHosts[0] ?? null;
+function getHostSnapshot(): FormulaHostSnapshot {
+  return cachedSnapshot;
 }
 
-function getServerActiveHostId(): string | null {
-  return null;
+function getServerHostSnapshot(): FormulaHostSnapshot {
+  return SERVER_SNAPSHOT;
+}
+
+export function closeFormulaAnatomy(): void {
+  if (!storeOpen) return;
+  storeOpen = false;
+  emitStoreChange();
+}
+
+export function useFormulaAnatomyOpen(): boolean {
+  return useSyncExternalStore(
+    subscribeHost,
+    getHostSnapshot,
+    getServerHostSnapshot,
+  ).open;
 }
 
 export function FormulaAnatomyHost() {
   const hostId = useId();
-  const activeOwner = useSyncExternalStore(
+  const snapshot = useSyncExternalStore(
     subscribeHost,
-    getActiveHostId,
-    getServerActiveHostId,
+    getHostSnapshot,
+    getServerHostSnapshot,
   );
-  const isOwner = activeOwner === hostId;
-
-  const [open, setOpen] = useState(false);
-  const [request, setRequest] = useState<OpenFormulaAnatomyDetail | null>(null);
+  const isOwner = snapshot.ownerId === hostId;
 
   useEffect(() => {
     mountedHosts.push(hostId);
-    notifyHostChange();
+    syncGlobalListener();
+    emitStoreChange();
     return () => {
       const idx = mountedHosts.indexOf(hostId);
       if (idx !== -1) {
         mountedHosts.splice(idx, 1);
-        notifyHostChange();
       }
+      syncGlobalListener();
+      emitStoreChange();
     };
   }, [hostId]);
 
-  useEffect(() => {
-    if (!isOwner || typeof window === "undefined") return;
-    const onOpen = (event: Event) => {
-      const detail = (event as CustomEvent<OpenFormulaAnatomyDetail>).detail;
-      if (!detail || typeof detail.latex !== "string") return;
-      setRequest({ ...detail });
-      setOpen(true);
-    };
-    window.addEventListener(FORMULA_ANATOMY_OPEN_EVENT, onOpen);
-    return () => {
-      window.removeEventListener(FORMULA_ANATOMY_OPEN_EVENT, onOpen);
-    };
-  }, [isOwner]);
-
-  if (!isOwner || !open) return null;
+  if (!isOwner || !snapshot.open) return null;
 
   return (
     <FormulaAnatomyDialog
-      open={open}
-      request={request}
-      onClose={() => setOpen(false)}
+      open={snapshot.open}
+      request={snapshot.request}
+      onClose={closeFormulaAnatomy}
     />
   );
 }

@@ -32,7 +32,7 @@ import { notify } from "@/lib/notifications";
 import { READER_ACTION_EVENT } from "@/lib/reading-reader-action";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 import {
-  readCachedFormulaAnatomy,
+  readCachedFormulaAnatomyTimed,
   writeCachedFormulaAnatomy,
 } from "../model/cache";
 import {
@@ -181,103 +181,202 @@ export function FormulaAnatomyDialog({
     ? "zh"
     : "en";
 
-  const [manualLatex, setManualLatex] = useState("");
-  const [activeLatex, setActiveLatex] = useState("");
-  const [pureMathOverride, setPureMathOverride] = useState(false);
-  const [data, setData] = useState<FormulaAnatomyResponse | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [localCacheHit, setLocalCacheHit] = useState(false);
-  const [openLatencyMs, setOpenLatencyMs] = useState<number | null>(null);
-  const [selectedSymbolId, setSelectedSymbolId] = useState<string | null>(null);
+  const [manualInputState, setManualInputState] = useState<{
+    forReq: OpenFormulaAnatomyDetail | null;
+    value: string;
+  }>({ forReq: null, value: "" });
+  const [manualSubmitted, setManualSubmitted] = useState<{
+    forReq: OpenFormulaAnatomyDetail | null;
+    latex: string;
+  }>({ forReq: null, latex: "" });
+  const [pureState, setPureState] = useState<{
+    forReq: OpenFormulaAnatomyDetail | null;
+    pure: boolean;
+  }>({ forReq: null, pure: false });
+  const [bypassState, setBypassState] = useState<{
+    forReq: OpenFormulaAnatomyDetail | null;
+    seq: number;
+  }>({ forReq: null, seq: 0 });
 
-  // Derivation player & self-derive state
-  const [activeStepIdx, setActiveStepIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const requestNormalizedLatex = normalizeClientLatex(request?.latex || "");
+  const manualLatex =
+    manualInputState.forReq === request
+      ? manualInputState.value
+      : requestNormalizedLatex;
+  const activeLatex =
+    manualSubmitted.forReq === request
+      ? manualSubmitted.latex
+      : requestNormalizedLatex;
+  const pureMathOverride =
+    pureState.forReq === request
+      ? pureState.pure
+      : Boolean(request?.explicitPureMath);
+  const bypassSeq = bypassState.forReq === request ? bypassState.seq : 0;
+
+  const queryKey =
+    open && activeLatex
+      ? `${locale}::${pureMathOverride ? "1" : "0"}::${request?.materialId || ""}::${request?.currentPage || 0}::${request?.materialKind || "general"}::${bypassSeq}::${activeLatex}`
+      : "";
+
+  // Synchronous < 5ms local cache hydration during render so reopening a cached card
+  // needs ZERO extra render cycles, ZERO loading flicker, and ZERO network requests.
+  const syncCache = useMemo(() => {
+    if (!open || !activeLatex || !queryKey || bypassSeq > 0) return null;
+    const hit = readCachedFormulaAnatomyTimed({
+      latex: activeLatex,
+      locale,
+      explicitPureMath: pureMathOverride,
+      materialId: request?.materialId,
+    });
+    if (!hit) return null;
+    return { key: queryKey, response: hit.response, elapsedMs: hit.elapsedMs };
+  }, [
+    open,
+    activeLatex,
+    queryKey,
+    bypassSeq,
+    locale,
+    pureMathOverride,
+    request?.materialId,
+  ]);
+
+  const [fetchedState, setFetchedState] = useState<{
+    key: string;
+    response: FormulaAnatomyResponse;
+    elapsedMs: number | null;
+  } | null>(null);
+
+  const useSyncCache = Boolean(
+    syncCache && syncCache.key === queryKey && bypassSeq === 0,
+  );
+  const data = useSyncCache
+    ? syncCache!.response
+    : queryKey && fetchedState?.key === queryKey
+      ? fetchedState.response
+      : null;
+  const localCacheHit = useSyncCache;
+  const openLatencyMs = useSyncCache
+    ? syncCache!.elapsedMs
+    : queryKey && fetchedState?.key === queryKey
+      ? fetchedState.elapsedMs
+      : null;
+  const loading = Boolean(open && activeLatex && queryKey && !data);
+
+  // Symbol highlight selection scoped to current queryKey (defaults to first symbol synchronously)
+  const [symbolSelection, setSymbolSelection] = useState<{
+    forKey: string;
+    id: string | null;
+  }>({ forKey: "", id: null });
+  const selectedSymbolId =
+    symbolSelection.forKey === queryKey
+      ? symbolSelection.id
+      : (data?.symbols[0]?.id ?? null);
+
+  // Derivation player & self-derive state scoped cleanly per queryKey
+  const [playerState, setPlayerState] = useState<{
+    forKey: string;
+    activeStepIdx: number;
+    isPlaying: boolean;
+    selfDeriveMode: boolean;
+    revealedSteps: Record<number, boolean>;
+    stepAttempts: Record<number, string>;
+    stepCheckFeedback: Record<number, "matched" | "retry">;
+  }>({
+    forKey: "",
+    activeStepIdx: 0,
+    isPlaying: false,
+    selfDeriveMode: false,
+    revealedSteps: {},
+    stepAttempts: {},
+    stepCheckFeedback: {},
+  });
   const [speed, setSpeed] = useState<PlaybackSpeed>(1);
-  const [selfDeriveMode, setSelfDeriveMode] = useState(false);
-  const [revealedSteps, setRevealedSteps] = useState<Record<number, boolean>>({});
-  const [stepAttempts, setStepAttempts] = useState<Record<number, string>>({});
-  const [stepCheckFeedback, setStepCheckFeedback] = useState<
-    Record<number, "matched" | "retry">
-  >({});
+
+  const scopedPlayer =
+    playerState.forKey === queryKey
+      ? playerState
+      : {
+          forKey: queryKey,
+          activeStepIdx: 0,
+          isPlaying: false,
+          selfDeriveMode: false,
+          revealedSteps: {} as Record<number, boolean>,
+          stepAttempts: {} as Record<number, string>,
+          stepCheckFeedback: {} as Record<number, "matched" | "retry">,
+        };
+  const {
+    activeStepIdx,
+    isPlaying,
+    selfDeriveMode,
+    revealedSteps,
+    stepAttempts,
+    stepCheckFeedback,
+  } = scopedPlayer;
+
+  const updatePlayer = useCallback(
+    (
+      updater: (prev: typeof scopedPlayer) => Partial<typeof scopedPlayer>,
+    ) => {
+      setPlayerState((prev) => {
+        const base =
+          prev.forKey === queryKey
+            ? prev
+            : {
+                forKey: queryKey,
+                activeStepIdx: 0,
+                isPlaying: false,
+                selfDeriveMode: false,
+                revealedSteps: {},
+                stepAttempts: {},
+                stepCheckFeedback: {},
+              };
+        return { ...base, ...updater(base), forKey: queryKey };
+      });
+    },
+    [queryKey],
+  );
 
   const abortRef = useRef<AbortController | null>(null);
 
-  const loadFormula = useCallback(
-    async (
-      rawLatex: string,
-      opts: {
-        pureMath: boolean;
-        bypassCache?: boolean;
-        reqDetail: OpenFormulaAnatomyDetail | null;
-      },
-    ) => {
-      const normalized = normalizeClientLatex(rawLatex);
-      if (!normalized) {
-        setData(null);
-        setLoading(false);
-        return;
-      }
-
+  // Network fetch ONLY when synchronous local cache missed (or Refresh bypassed cache)
+  useEffect(() => {
+    if (!open || !activeLatex || !queryKey) {
       abortRef.current?.abort();
-      const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
-      setSelectedSymbolId(null);
-      setActiveStepIdx(0);
-      setIsPlaying(false);
-      setRevealedSteps({});
-      setStepAttempts({});
-      setStepCheckFeedback({});
+      return;
+    }
+    if (syncCache && syncCache.key === queryKey) {
+      return;
+    }
+    if (fetchedState && fetchedState.key === queryKey) {
+      return;
+    }
 
-      // Fast <50ms local cache check before any network request
-      if (!opts.bypassCache) {
-        const cached = readCachedFormulaAnatomy({
-          latex: normalized,
-          locale,
-          explicitPureMath: opts.pureMath,
-          materialId: opts.reqDetail?.materialId,
-        });
-        if (cached) {
-          const elapsed = Math.max(
-            0.1,
-            Number(
-              (
-                (typeof performance !== "undefined" ? performance.now() : Date.now()) -
-                startedAt
-              ).toFixed(1),
-            ),
-          );
-          setData(cached);
-          setLocalCacheHit(true);
-          setOpenLatencyMs(elapsed);
-          setLoading(false);
-          if (cached.symbols.length > 0) {
-            setSelectedSymbolId(cached.symbols[0].id);
-          }
-          return;
-        }
-      }
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const reqContext = request?.context || "";
+    const reqMaterialId = request?.materialId || null;
+    const reqPage = request?.currentPage || null;
+    const reqMaterialKind = request?.materialKind || "general";
+    const reqBypass = bypassSeq > 0;
 
-      const controller = new AbortController();
-      abortRef.current = controller;
-      setLoading(true);
-      setLocalCacheHit(false);
-
-      try {
-        const res = await analyzeFormulaAnatomy(
-          {
-            latex: normalized,
-            context: opts.reqDetail?.context || "",
-            material_id: opts.reqDetail?.materialId || null,
-            current_page: opts.reqDetail?.currentPage || null,
-            locale,
-            material_kind: opts.reqDetail?.materialKind || "general",
-            explicit_pure_math: opts.pureMath,
-            bypass_cache: Boolean(opts.bypassCache),
-            workspace_id: activeWorkspaceId() || null,
-          },
-          activeWorkspaceId(),
-          controller.signal,
-        );
+    void analyzeFormulaAnatomy(
+      {
+        latex: activeLatex,
+        context: reqContext,
+        material_id: reqMaterialId,
+        current_page: reqPage,
+        locale,
+        material_kind: reqMaterialKind,
+        explicit_pure_math: pureMathOverride,
+        bypass_cache: reqBypass,
+        workspace_id: activeWorkspaceId() || null,
+      },
+      activeWorkspaceId(),
+      controller.signal,
+    )
+      .then((res) => {
         if (controller.signal.aborted) return;
         const elapsed = Number(
           (
@@ -285,70 +384,56 @@ export function FormulaAnatomyDialog({
             startedAt
           ).toFixed(1),
         );
-        setData(res);
-        setOpenLatencyMs(elapsed);
         writeCachedFormulaAnatomy(res, {
-          explicitPureMath: opts.pureMath,
-          materialId: opts.reqDetail?.materialId,
+          explicitPureMath: pureMathOverride,
+          materialId: reqMaterialId || undefined,
         });
-        if (res.symbols.length > 0) {
-          setSelectedSymbolId(res.symbols[0].id);
-        }
-      } catch (err) {
+        setFetchedState({ key: queryKey, response: res, elapsedMs: elapsed });
+      })
+      .catch((err) => {
         if (controller.signal.aborted) return;
         const msg = err instanceof Error ? err.message : String(err);
         const reason = msg.includes("429") ? "rate_limited_fallback" : "network_fallback";
-        setData(buildLocalEmergencyFallback(normalized, locale, reason));
-        setOpenLatencyMs(null);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    },
-    [locale],
-  );
+        setFetchedState({
+          key: queryKey,
+          response: buildLocalEmergencyFallback(activeLatex, locale, reason),
+          elapsedMs: null,
+        });
+      });
 
-  // Sync whenever a new open request arrives
-  useEffect(() => {
-    if (!open || !request) {
-      abortRef.current?.abort();
-      setIsPlaying(false);
-      return;
-    }
-    const clean = normalizeClientLatex(request.latex || "");
-    const initialPure = Boolean(request.explicitPureMath);
-    setActiveLatex(clean);
-    setManualLatex(clean);
-    setPureMathOverride(initialPure);
-    setSelfDeriveMode(false);
-    if (clean) {
-      void loadFormula(clean, { pureMath: initialPure, reqDetail: request });
-    } else {
-      setData(null);
-      setLoading(false);
-    }
     return () => {
-      abortRef.current?.abort();
+      controller.abort();
     };
-  }, [open, request, loadFormula]);
+  }, [
+    open,
+    activeLatex,
+    queryKey,
+    syncCache,
+    fetchedState,
+    bypassSeq,
+    locale,
+    pureMathOverride,
+    request?.context,
+    request?.materialId,
+    request?.currentPage,
+    request?.materialKind,
+  ]);
 
   // Derivation auto-play timer respecting playback speed (0.75x / 1x / 1.5x)
   const totalSteps = data?.derivation_steps.length ?? 0;
   useEffect(() => {
-    if (!isPlaying || totalSteps <= 1) return;
+    if (!open || !isPlaying || totalSteps <= 1) return;
     const intervalMs = Math.round(BASE_STEP_INTERVAL_MS / speed);
     const id = window.setInterval(() => {
-      setActiveStepIdx((prev) => {
-        if (prev + 1 >= totalSteps) {
-          setIsPlaying(false);
-          return prev;
+      updatePlayer((prev) => {
+        if (prev.activeStepIdx + 1 >= totalSteps) {
+          return { isPlaying: false };
         }
-        return prev + 1;
+        return { activeStepIdx: prev.activeStepIdx + 1 };
       });
     }, intervalMs);
     return () => window.clearInterval(id);
-  }, [isPlaying, speed, totalSteps]);
+  }, [open, isPlaying, speed, totalSteps, updatePlayer]);
 
   const activeSymbol = useMemo(
     () => data?.symbols.find((s) => s.id === selectedSymbolId) ?? null,
@@ -374,18 +459,15 @@ export function FormulaAnatomyDialog({
   );
 
   const handleTogglePureMath = () => {
-    const nextPure = !pureMathOverride;
-    setPureMathOverride(nextPure);
-    if (activeLatex) {
-      void loadFormula(activeLatex, { pureMath: nextPure, reqDetail: request });
-    }
+    setPureState({ forReq: request, pure: !pureMathOverride });
+    setBypassState({ forReq: request, seq: 0 });
   };
 
   const handleManualSubmit = () => {
     const clean = normalizeClientLatex(manualLatex);
     if (!clean) return;
-    setActiveLatex(clean);
-    void loadFormula(clean, { pureMath: pureMathOverride, reqDetail: request });
+    setManualSubmitted({ forReq: request, latex: clean });
+    setBypassState({ forReq: request, seq: 0 });
   };
 
   const handleCheckAttempt = (step: FormulaDerivationStep) => {
@@ -396,10 +478,14 @@ export function FormulaAnatomyDialog({
       attempt === target ||
       (attempt.length >= 3 && (target.includes(attempt) || attempt.includes(target)));
     if (isMatch) {
-      setStepCheckFeedback((prev) => ({ ...prev, [step.step_index]: "matched" }));
-      setRevealedSteps((prev) => ({ ...prev, [step.step_index]: true }));
+      updatePlayer((prev) => ({
+        stepCheckFeedback: { ...prev.stepCheckFeedback, [step.step_index]: "matched" },
+        revealedSteps: { ...prev.revealedSteps, [step.step_index]: true },
+      }));
     } else {
-      setStepCheckFeedback((prev) => ({ ...prev, [step.step_index]: "retry" }));
+      updatePlayer((prev) => ({
+        stepCheckFeedback: { ...prev.stepCheckFeedback, [step.step_index]: "retry" },
+      }));
     }
   };
 
@@ -479,7 +565,9 @@ export function FormulaAnatomyDialog({
                 type="text"
                 data-testid="formula-manual-input"
                 value={manualLatex}
-                onChange={(e) => setManualLatex(e.target.value)}
+                onChange={(e) =>
+                  setManualInputState({ forReq: request, value: e.target.value })
+                }
                 onKeyDown={(e) => {
                   if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                   if (e.key === "Enter") {
@@ -609,11 +697,7 @@ export function FormulaAnatomyDialog({
                   data-testid="formula-refresh-btn"
                   disabled={loading}
                   onClick={() =>
-                    void loadFormula(activeLatex, {
-                      pureMath: pureMathOverride,
-                      bypassCache: true,
-                      reqDetail: request,
-                    })
+                    setBypassState({ forReq: request, seq: bypassSeq + 1 })
                   }
                   aria-label={t("v130Formula.refreshAria")}
                   className="inline-flex min-h-[30px] items-center gap-1 rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--secondary)] disabled:opacity-50"
@@ -651,7 +735,9 @@ export function FormulaAnatomyDialog({
                     {activeSymbol ? (
                       <button
                         type="button"
-                        onClick={() => setSelectedSymbolId(null)}
+                        onClick={() =>
+                          setSymbolSelection({ forKey: queryKey, id: null })
+                        }
                         className="text-xs font-medium text-[var(--primary)] hover:underline"
                       >
                         {t("v130Formula.clearHighlight")}
@@ -675,7 +761,10 @@ export function FormulaAnatomyDialog({
                           data-testid={`formula-symbol-token-${idx}`}
                           data-token-latex={sym.token_latex}
                           onClick={() =>
-                            setSelectedSymbolId((cur) => (cur === sym.id ? null : sym.id))
+                            setSymbolSelection({
+                              forKey: queryKey,
+                              id: selected ? null : sym.id,
+                            })
                           }
                           className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
                             selected
@@ -699,7 +788,7 @@ export function FormulaAnatomyDialog({
                           {t("v130Formula.symbolIntuitionLabel")}
                         </div>
                         <div className="text-xs font-semibold text-[var(--foreground)]">
-                          {activeSymbol.display_name}
+                          <InlineMathText text={activeSymbol.display_name} inlineDisplayMath />
                         </div>
                         <p className="m-0 text-[13px] leading-[19px] text-[var(--foreground-secondary)]">
                           <InlineMathText text={activeSymbol.intuition} inlineDisplayMath />
@@ -735,19 +824,19 @@ export function FormulaAnatomyDialog({
                   {data.verification.checks.map((chk, idx) => (
                     <span
                       key={`${chk.kind}-${idx}`}
-                      className={`inline-flex items-center gap-1 rounded-[var(--dt-radius-sm)] border px-2 py-0.5 ${
+                      className={`inline-flex max-w-full flex-wrap items-center gap-1 break-words rounded-[var(--dt-radius-sm)] border px-2 py-0.5 ${
                         chk.passed
                           ? "border-[var(--dt-state-verified-ink)] bg-[var(--dt-state-verified-wash)] text-[var(--dt-state-verified-ink)]"
                           : "border-[var(--destructive)] bg-[var(--dt-state-decaying-wash)] text-[var(--destructive)]"
                       }`}
                     >
                       {chk.passed ? (
-                        <Check size={12} aria-hidden="true" />
+                        <Check size={12} className="shrink-0" aria-hidden="true" />
                       ) : (
-                        <AlertTriangle size={12} aria-hidden="true" />
+                        <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
                       )}
                       <span className="font-semibold">{chk.label}:</span>
-                      <span>{chk.detail}</span>
+                      <span className="break-words">{chk.detail}</span>
                     </span>
                   ))}
                 </div>
@@ -926,10 +1015,12 @@ export function FormulaAnatomyDialog({
                         type="button"
                         data-testid="formula-derive-prev"
                         disabled={activeStepIdx <= 0}
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setActiveStepIdx((i) => Math.max(0, i - 1));
-                        }}
+                        onClick={() =>
+                          updatePlayer((prev) => ({
+                            isPlaying: false,
+                            activeStepIdx: Math.max(0, prev.activeStepIdx - 1),
+                          }))
+                        }
                         aria-label={t("v130Formula.prevStepAria")}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--dt-radius-sm)] text-[var(--foreground-secondary)] hover:bg-[var(--secondary)] disabled:opacity-40"
                       >
@@ -938,12 +1029,16 @@ export function FormulaAnatomyDialog({
                       <button
                         type="button"
                         data-testid="formula-derive-play"
-                        onClick={() => {
-                          if (!isPlaying && activeStepIdx >= totalSteps - 1) {
-                            setActiveStepIdx(0);
-                          }
-                          setIsPlaying((p) => !p);
-                        }}
+                        onClick={() =>
+                          updatePlayer((prev) => {
+                            const restarting =
+                              !prev.isPlaying && prev.activeStepIdx >= totalSteps - 1;
+                            return {
+                              activeStepIdx: restarting ? 0 : prev.activeStepIdx,
+                              isPlaying: !prev.isPlaying,
+                            };
+                          })
+                        }
                         aria-label={
                           isPlaying
                             ? t("v130Formula.pausePlaybackAria")
@@ -966,10 +1061,12 @@ export function FormulaAnatomyDialog({
                         type="button"
                         data-testid="formula-derive-next"
                         disabled={activeStepIdx >= totalSteps - 1}
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setActiveStepIdx((i) => Math.min(totalSteps - 1, i + 1));
-                        }}
+                        onClick={() =>
+                          updatePlayer((prev) => ({
+                            isPlaying: false,
+                            activeStepIdx: Math.min(totalSteps - 1, prev.activeStepIdx + 1),
+                          }))
+                        }
                         aria-label={t("v130Formula.nextStepAria")}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--dt-radius-sm)] text-[var(--foreground-secondary)] hover:bg-[var(--secondary)] disabled:opacity-40"
                       >
@@ -978,12 +1075,14 @@ export function FormulaAnatomyDialog({
                       <button
                         type="button"
                         data-testid="formula-derive-reset"
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setActiveStepIdx(0);
-                          setRevealedSteps({});
-                          setStepCheckFeedback({});
-                        }}
+                        onClick={() =>
+                          updatePlayer(() => ({
+                            isPlaying: false,
+                            activeStepIdx: 0,
+                            revealedSteps: {},
+                            stepCheckFeedback: {},
+                          }))
+                        }
                         aria-label={t("v130Formula.resetStepsAria")}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--dt-radius-sm)] text-[var(--foreground-secondary)] hover:bg-[var(--secondary)]"
                       >
@@ -1024,17 +1123,20 @@ export function FormulaAnatomyDialog({
                       type="button"
                       data-testid="formula-self-derive-toggle"
                       aria-pressed={selfDeriveMode}
-                      onClick={() => {
-                        setSelfDeriveMode((prev) => {
-                          const next = !prev;
-                          if (next) {
-                            setRevealedSteps({});
-                            setStepCheckFeedback({});
-                            setActiveStepIdx(totalSteps - 1);
-                          }
-                          return next;
-                        });
-                      }}
+                      onClick={() =>
+                        updatePlayer((prev) => {
+                          const next = !prev.selfDeriveMode;
+                          return next
+                            ? {
+                                selfDeriveMode: true,
+                                isPlaying: false,
+                                revealedSteps: {},
+                                stepCheckFeedback: {},
+                                activeStepIdx: Math.max(0, totalSteps - 1),
+                              }
+                            : { selfDeriveMode: false };
+                        })
+                      }
                       className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-[var(--dt-radius-md)] border px-2.5 text-xs font-semibold transition-colors ${
                         selfDeriveMode
                           ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
@@ -1111,12 +1213,15 @@ export function FormulaAnatomyDialog({
                                 type="text"
                                 data-testid={`formula-step-attempt-${step.step_index}`}
                                 value={stepAttempts[step.step_index] ?? ""}
-                                onChange={(e) =>
-                                  setStepAttempts((prev) => ({
-                                    ...prev,
-                                    [step.step_index]: e.target.value,
-                                  }))
-                                }
+                                onChange={(e) => {
+                                  const nextVal = e.target.value;
+                                  updatePlayer((prev) => ({
+                                    stepAttempts: {
+                                      ...prev.stepAttempts,
+                                      [step.step_index]: nextVal,
+                                    },
+                                  }));
+                                }}
                                 onKeyDown={(e) => {
                                   if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                                   if (e.key === "Enter") {
@@ -1125,7 +1230,7 @@ export function FormulaAnatomyDialog({
                                   }
                                 }}
                                 placeholder={t("v130Formula.attemptInputPlaceholder")}
-                                className="min-h-[34px] min-w-[180px] flex-1 rounded-[var(--dt-radius-sm)] border border-[var(--input)] bg-[var(--background)] px-2.5 font-mono text-xs text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                                className="min-h-[34px] min-w-[140px] flex-1 rounded-[var(--dt-radius-sm)] border border-[var(--input)] bg-[var(--background)] px-2.5 font-mono text-xs text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
                               />
                               <button
                                 type="button"
@@ -1141,9 +1246,11 @@ export function FormulaAnatomyDialog({
                                 type="button"
                                 data-testid={`formula-step-reveal-${step.step_index}`}
                                 onClick={() =>
-                                  setRevealedSteps((prev) => ({
-                                    ...prev,
-                                    [step.step_index]: true,
+                                  updatePlayer((prev) => ({
+                                    revealedSteps: {
+                                      ...prev.revealedSteps,
+                                      [step.step_index]: true,
+                                    },
                                   }))
                                 }
                                 className="inline-flex min-h-[34px] items-center gap-1 rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--background)] px-3 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)]"
@@ -1172,9 +1279,17 @@ export function FormulaAnatomyDialog({
                                 <span>{t("v130Formula.attemptMatchedMsg")}</span>
                               </span>
                             ) : null}
-                            <div className="overflow-x-auto rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-center text-[15px] text-[var(--foreground)]">
-                              <InlineMathText text={`$$${step.latex}$$`} inlineDisplayMath />
-                            </div>
+                            <div
+                              className="overflow-x-auto rounded-[var(--dt-radius-sm)] border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-center text-[15px] text-[var(--foreground)]"
+                              dangerouslySetInnerHTML={{
+                                __html: renderKatexTex(
+                                  normalizeChemLatexInMath(
+                                    normalizeExtendedLatex(step.latex),
+                                  ),
+                                  true,
+                                ),
+                              }}
+                            />
                             <p className="m-0 text-[13px] leading-[19px] text-[var(--foreground-secondary)]">
                               <InlineMathText text={step.explanation} inlineDisplayMath />
                             </p>

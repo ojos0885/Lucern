@@ -31,8 +31,12 @@ const INLINE_MATH_RE = /\\\(([\s\S]+?)\\\)|(?<!\\)\$(?!\s)((?:\\.|[^$\n])+?)(?<!
 const LATEX_CMD_SIGNAL_RE =
   /\\(?:frac|dfrac|tfrac|int|oint|sum|prod|lim|nabla|partial|sqrt|sin|cos|tan|exp|ln|log|alpha|beta|gamma|delta|epsilon|varepsilon|theta|lambda|mu|pi|rho|sigma|tau|phi|omega|Delta|Sigma|Phi|Omega|mathbf|mathbb|vec|det|cdot|times|leq|geq|neq|approx|equiv|infty)\b/;
 const UNICODE_MATH_SIGNAL_RE = /[∫∑∏∇∂√±×÷≈≠≤≥∞α-ωΑ-Ω²³]/;
+const URL_OR_HTML_ATTR_RE =
+  /(?:https?:\/\/|www\.|\b(?:class|href|src|style|id|data-[a-z-]+)\s*=\s*["'])/i;
 const EQUATION_STRUCTURE_RE =
-  /[A-Za-zα-ωΑ-Ω][A-Za-z0-9_()|,\s']*=\s*[^=\n]{1,120}/;
+  /(?<![A-Za-z0-9/?&_-])[A-Za-zα-ωΑ-Ω][A-Za-z0-9_()|,\s']{0,24}=\s*[^=\n"'&]{1,120}/;
+const BIG_DISPLAY_OPERATOR_RE =
+  /^\\(?:oint|iint|iiint|int|sum|prod|lim|frac|dfrac)(?![A-Za-z])/;
 
 /**
  * Detect whether a selected PDF quote/annotation or OCR text contains a mathematical
@@ -59,16 +63,27 @@ export function extractFormulaFromSelection(raw: string): string | null {
     if (cleaned.length >= 2 && cleaned.length <= 600) return cleaned;
   }
 
-  // Plain/Unicode textbook formulas like `P(B | A) = P(AB) / P(A)`, `F = ma`, `∇f = 0`, `σ² = E[(X-μ)²]`
+  // Plain/Unicode textbook formulas like `P(B | A) = P(AB) / P(A)`, `F = ma`, `公式 2.3：F = ma`, `∇f = 0`, `σ² = E[(X-μ)²]`
+  if (URL_OR_HTML_ATTR_RE.test(text)) {
+    return null;
+  }
   const cjkCount = (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
-  if (cjkCount <= 6 && text.length <= 220) {
-    if (UNICODE_MATH_SIGNAL_RE.test(text)) {
-      return text;
-    }
-    if (EQUATION_STRUCTURE_RE.test(text)) {
-      const m = EQUATION_STRUCTURE_RE.exec(text);
-      if (m && m[0].trim().length >= 3) {
-        return m[0].trim();
+  if (cjkCount <= 16 && text.length <= 220) {
+    const colonParts = text.split(/[：:]/);
+    const candidate =
+      cjkCount > 6 && colonParts.length > 1
+        ? colonParts[colonParts.length - 1].trim()
+        : text;
+    const candCjk = (candidate.match(/[\u4e00-\u9fff]/g) ?? []).length;
+    if (candCjk <= 6 && candidate.length >= 2) {
+      if (UNICODE_MATH_SIGNAL_RE.test(candidate)) {
+        return candidate;
+      }
+      if (EQUATION_STRUCTURE_RE.test(candidate)) {
+        const m = EQUATION_STRUCTURE_RE.exec(candidate);
+        if (m && m[0].trim().length >= 3) {
+          return m[0].trim();
+        }
       }
     }
   }
@@ -159,7 +174,10 @@ export function buildHighlightedHeroLatex(
     const { start, end } = clean[i];
     const frag = out.slice(start, end);
     if (!frag.trim() || !hasBalancedBraces(frag)) continue;
-    const wrapped = `{\\fcolorbox{${palette.border}}{${palette.bg}}{$\\textcolor{${palette.ink}}{${frag}}$}}`;
+    const displayPrefix = BIG_DISPLAY_OPERATOR_RE.test(frag.trim())
+      ? "\\displaystyle "
+      : "";
+    const wrapped = `{\\fcolorbox{${palette.border}}{${palette.bg}}{$\\textcolor{${palette.ink}}{${displayPrefix}${frag}}$}}`;
     out = out.slice(0, start) + wrapped + out.slice(end);
   }
   return out;
