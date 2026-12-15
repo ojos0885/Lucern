@@ -254,6 +254,10 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
     };
   }, [page.nodes, page.edges, page.layoutConfig?.lanes, t]);
   const axis = useMemo(() => timelineColumns(lanes, nodesByLane), [lanes, nodesByLane]);
+  // Dense timelines (6+ distinct eras, e.g. 10-era cross-civilization history) cannot fit
+  // horizontally in one sparse A4 row without crushing cards into 2-char columns or clipping
+  // the right edge. Switch cleanly to a wrapping global era ribbon + balanced per-lane grid.
+  const isDenseChrono = !isTB && axis.count >= 6;
 
   const showRootBar = Boolean(
     rootNode && !isRedundantRootTitle(rootNode.title, page.title),
@@ -261,8 +265,9 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
 
   return (
     <div
-      className={`ks-archetype-chrono ${isTB ? "is-tb" : "is-lr"}`}
+      className={`ks-archetype-chrono ${isTB ? "is-tb" : "is-lr"}${isDenseChrono ? " is-dense-chrono" : ""}`}
       data-testid="ks-archetype-chrono-causal-lane"
+      data-dense-chrono={isDenseChrono ? "true" : undefined}
       data-node-id={!showRootBar ? rootNode?.id : undefined}
     >
       {showRootBar && rootNode ? (
@@ -282,7 +287,7 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
       <div className="ks-chrono-scroll">
         <div
           className="ks-chrono-scroll-inner"
-          style={!ctx.isPrintMode && axis.count >= 5 ? { minWidth: `${axis.count * 168}px` } : undefined}
+          style={!ctx.isPrintMode && !isDenseChrono && axis.count >= 5 ? { minWidth: `${axis.count * 168}px` } : undefined}
         >
       {(axis.ticks.length >= 2 || axis.uneven) && (
         <div className="ks-chrono-axis-bar">
@@ -294,8 +299,12 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
           ) : null}
           {axis.ticks.length >= 2 ? (
             <div
-              className="ks-chrono-axis-ruler"
-              style={{ gridTemplateColumns: `repeat(${axis.count}, minmax(0, 1fr))` }}
+              className={`ks-chrono-axis-ruler${isDenseChrono ? " is-dense-ruler" : ""}`}
+              style={
+                isDenseChrono
+                  ? undefined
+                  : { gridTemplateColumns: `repeat(${axis.count}, minmax(0, 1fr))` }
+              }
               aria-hidden="true"
             >
               {axis.ticks.map((tick) => (
@@ -338,7 +347,14 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                 ) : null}
               </header>
 
-              <div className="ks-lane-track" style={{ gridTemplateColumns: `repeat(${axis.count}, minmax(0, 1fr))` }}>
+              <div
+                className={`ks-lane-track${isDenseChrono ? " is-dense-track" : ""}`}
+                style={{
+                  gridTemplateColumns: isDenseChrono
+                    ? `repeat(${Math.min(4, Math.max(1, columns.length))}, minmax(0, 1fr))`
+                    : `repeat(${axis.count}, minmax(0, 1fr))`,
+                }}
+              >
                 {columns.map((column, groupIndex) => {
                   const events = groups.get(column)!;
                   const span = (columns[groupIndex + 1] ?? axis.count + 1) - column;
@@ -353,7 +369,7 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                       key={column}
                       className={`ks-epoch${sharedDate !== undefined ? " has-shared-time" : ""}`}
                       data-time-column={column}
-                      style={{ gridColumn: `${column} / span ${span}` }}
+                      style={isDenseChrono ? undefined : { gridColumn: `${column} / span ${span}` }}
                     >
                       {sharedDate !== undefined ? (
                         <div className="ks-event-time ks-epoch-shared-time">
@@ -537,7 +553,13 @@ export function ChronoCausalLaneView({ page, ctx }: ChronoCausalLaneViewProps) {
                               </article>
                             )}
 
-                            {nextNode ? (
+                            {nextNode &&
+                            (isTB ||
+                              Boolean(
+                                causalEdge &&
+                                  (causalEdge.conditionLabel?.trim() ||
+                                    causalEdge.conditionLatex?.trim()),
+                              )) ? (
                               <div className="ks-causal-connector" aria-label={t("knowledgeSheet.causalNextAria", { defaultValue: "因果演进连线" })}>
                                 {isTB ? (
                                   <ArrowDown size={16} className="ks-causal-arrow" aria-hidden="true" />

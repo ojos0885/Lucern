@@ -97,6 +97,7 @@ export function KnowledgeSheetPageRenderer({
     if (!root) return;
     const missing = zoomLevel === "L3" && !cramActive
       ? missingSheetContent(root, page, true) : [];
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- DOM coverage check requires layout measurement via innerRef
     setSupplement(missing);
   }, [page, zoomLevel, clozeMode, cramActive]);
 

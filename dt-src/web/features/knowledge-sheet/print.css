@@ -527,9 +527,13 @@ body.ks-print-body [data-ks-print-root] ~ * {
 .ks-print-theme .ks-decision-card, .ks-print-theme .ks-decision-outcome-card { padding: 15px 18px; }
 .ks-print-theme .ks-pathway-node { box-shadow: none; gap: 8px; padding-block: 14px; }
 .ks-print-theme .ks-pathway-node .ks-formula-item { white-space: nowrap; }
+.ks-print-theme .ks-archetype-chrono { max-width: 100%; }
 .ks-print-theme .ks-lane-track { padding: 20px; }
+.ks-print-theme .ks-lane-track.is-dense-track { padding: 14px 16px; gap: 12px 10px; }
 .ks-print-theme .ks-milestone-card { padding: 16px; gap: 8px; }
+.ks-print-theme .ks-lane-track.is-dense-track .ks-milestone-card { padding: 11px 13px; gap: 6px; }
 .ks-print-theme .ks-milestone-step { gap: 12px; }
+.ks-print-theme .ks-lane-track.is-dense-track .ks-milestone-step { gap: 8px; }
 .ks-print-theme .ks-sheet[data-spacious] .ks-sheet-header { margin-bottom: 28px; }
 .ks-sheet[data-spacious] .ks-axiom-tier { padding-block: 22px; }
 .ks-sheet[data-spacious] .ks-tier-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }

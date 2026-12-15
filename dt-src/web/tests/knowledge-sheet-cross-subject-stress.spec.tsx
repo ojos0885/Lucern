@@ -7,12 +7,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import KnowledgeSheetWorkbench from "@/features/knowledge-sheet/KnowledgeSheetWorkbench";
 import { InlineMathFormula } from "@/features/knowledge-sheet/InlineMathFormula";
 import {
+  ChronoCausalLaneView,
   extractChronoYears,
   formatChronoYear,
   timelineColumns,
 } from "@/features/knowledge-sheet/ChronoCausalLaneView";
 import { computePathwaySugiyamaLayout } from "@/features/knowledge-sheet/pathwayLayout";
-import type { KnowledgeSheetDeck, SheetEdge, SheetNode } from "@/features/knowledge-sheet/types";
+import type { KnowledgeSheetDeck, KnowledgeSheetPage, SheetEdge, SheetNode } from "@/features/knowledge-sheet/types";
 import { clearClientCache } from "@/lib/client-cache";
 
 const ZH_LOCALE = JSON.parse(
@@ -651,5 +652,112 @@ describe("Knowledge Sheet Cross-Subject Stress & Scientific Accuracy", () => {
     expect(econEl.textContent).toContain("$20/hr");
     expect(econEl.textContent).toContain("$80/桶");
     expect(econEl.textContent).toContain("($10,$20)");
+  });
+
+  it("renders dense 10-era Humanities/History timelines with balanced per-lane grids, wrapping axis, and zero orphan arrows", () => {
+    const denseHistoryPage: KnowledgeSheetPage = {
+      pageId: "pg_10era_history",
+      pageOrder: 0,
+      title: "10纪元中外宪政与科技史（公元前221-206年至1945年）",
+      primaryArchetype: "chrono_causal_lane",
+      aspectTarget: "a4_landscape",
+      pageSpan: [1, 10],
+      layoutConfig: {
+        direction: "LR",
+        lanes: [
+          { laneId: "lane_qin", label: "秦朝兴亡", timeMarker: "公元前221—206年" },
+          { laneId: "lane_world", label: "世界法政与科学", timeMarker: "公元前49年—1945年" },
+        ],
+      },
+      nodes: [
+        {
+          id: "q1",
+          tier: "pillar",
+          laneId: "lane_qin",
+          orderIndex: 1,
+          title: "秦统一六国",
+          subtitle: "公元前221年",
+          zoomLevel: "L1",
+          slots: { features: ["Article 1079 与 RSA-2048 绝非年份"] },
+        },
+        {
+          id: "q2",
+          tier: "pillar",
+          laneId: "lane_qin",
+          orderIndex: 2,
+          title: "秦朝覆灭（公元前206年终结）",
+          subtitle: "公元前206年",
+          zoomLevel: "L1",
+        },
+        ...[
+          ["w1", "凯撒渡卢比孔河", "49 BCE"],
+          ["w2", "西罗马灭亡", "476 CE"],
+          ["w3", "唐三省六部制", "公元618年"],
+          ["w4", "《大宪章》", "1215年"],
+          ["w5", "《权利法案》", "1689年"],
+          ["w6", "辛亥革命", "1911年"],
+          ["w7", "Dictatorship 1933 crisis", "Dictatorship 1933"],
+          ["w8", "联合国成立", "1945年"],
+        ].map(([id, title, subtitle], idx) => ({
+          id,
+          tier: "pillar" as const,
+          laneId: "lane_world",
+          orderIndex: idx + 3,
+          title,
+          subtitle,
+          zoomLevel: "L1" as const,
+        })),
+      ],
+      edges: [
+        {
+          id: "e_qin",
+          source: "q1",
+          target: "q2",
+          kind: "causal_next",
+          conditionLabel: "法家苛政",
+        },
+        {
+          id: "e_unlabeled",
+          source: "w1",
+          target: "w2",
+          kind: "causal_next",
+        },
+      ],
+    };
+
+    const { container } = render(
+      <ChronoCausalLaneView
+        page={denseHistoryPage}
+        ctx={{
+          isPrintMode: true,
+          clozeMode: "none",
+          revealedClozeIds: new Set(),
+          onToggleCloze: () => {},
+        }}
+      />,
+    );
+
+    const root = screen.getByTestId("ks-archetype-chrono-causal-lane");
+    expect(root).toHaveAttribute("data-dense-chrono", "true");
+    // Wrapping axis ruler keeps all 10 eras including 1945 cleanly visible
+    const ruler = container.querySelector(".ks-chrono-axis-ruler");
+    expect(ruler?.className).toContain("is-dense-ruler");
+    const axisYears = Array.from(container.querySelectorAll(".ks-chrono-axis-year")).map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(axisYears).toHaveLength(10);
+    expect(axisYears[0]).toBe("公元前221年");
+    expect(axisYears[9]).toBe("1945");
+
+    // Balanced per-lane grids: 2 cols for 2-event Qin lane, max 4 cols for 8-event World lane
+    const qinTrack = container.querySelector('[data-lane-id="lane_qin"] .ks-lane-track') as HTMLElement;
+    const worldTrack = container.querySelector('[data-lane-id="lane_world"] .ks-lane-track') as HTMLElement;
+    expect(qinTrack.style.gridTemplateColumns).toBe("repeat(2, minmax(0, 1fr))");
+    expect(worldTrack.style.gridTemplateColumns).toBe("repeat(4, minmax(0, 1fr))");
+
+    // Only the labeled causal edge ("法家苛政") renders a connector; zero orphan unlabeled arrows
+    const connectors = container.querySelectorAll(".ks-causal-connector");
+    expect(connectors).toHaveLength(1);
+    expect(connectors[0].textContent).toContain("法家苛政");
   });
 });
