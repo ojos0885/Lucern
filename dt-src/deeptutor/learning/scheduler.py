@@ -918,26 +918,39 @@ def validate_review_count(value: int) -> int:
     return value
 
 
+FSRS_SCHEDULER_VERSION: str = "fsrs-6"
+FSRS6_WEIGHT_COUNT: int = len(FSRS_WEIGHT_BOUNDS)  # 21 (migrated from legacy 19-param FSRS-5)
+FSRS7_RESERVED_WEIGHT_COUNT: int = 34  # Reserved forward-compat length for future FSRS-7 dual-power-law
+
+
 @lru_cache(maxsize=256)
-def _checked_vector(raw: tuple[float, ...]) -> tuple[float, ...] | None:
-    if len(raw) == 19:
+def _checked_vector(raw: tuple[float, ...], expected_len: int = FSRS6_WEIGHT_COUNT) -> tuple[float, ...] | None:
+    if expected_len == FSRS6_WEIGHT_COUNT and len(raw) == 19:
         raw += DEFAULT_FSRS_WEIGHTS[19:]
-    if len(raw) != 21 or not all(
-        lo <= x <= hi for x, (lo, hi) in zip(raw, FSRS_WEIGHT_BOUNDS)
-    ):
+    if len(raw) != expected_len:
+        return None
+    if expected_len == FSRS6_WEIGHT_COUNT:
+        if not all(lo <= x <= hi for x, (lo, hi) in zip(raw, FSRS_WEIGHT_BOUNDS)):
+            return None
+    elif not all(math.isfinite(x) and -100.0 <= x <= 100.0 for x in raw):
         return None
     return raw
 
 
-def checked_fsrs_weights(weights: Sequence[float] | None) -> tuple[float, ...] | None:
-    """Migrate FSRS-5 with the same two defaults for storage and direct calls."""
+def checked_fsrs_weights(
+    weights: Sequence[float] | None,
+    *,
+    scheduler_version: str = FSRS_SCHEDULER_VERSION,
+) -> tuple[float, ...] | None:
+    """Validate FSRS weights for ``scheduler_version`` (migrating legacy 19-param FSRS-5 to 21-param FSRS-6)."""
     if weights is None or weights is DEFAULT_FSRS_WEIGHTS:
         return DEFAULT_FSRS_WEIGHTS
+    expected_len = FSRS7_RESERVED_WEIGHT_COUNT if scheduler_version == "fsrs-7" else FSRS6_WEIGHT_COUNT
     try:
         raw = tuple(weights)
         if any(type(x) not in (int, float) for x in raw):
             return None
-        return _checked_vector(raw)
+        return _checked_vector(raw, expected_len)
     except (TypeError, ValueError, OverflowError):
         return None
 
