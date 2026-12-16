@@ -4482,7 +4482,12 @@ def _hc_u12_t05_s2(rng: random.Random, unseen: bool = False) -> KcTemplateSpec:
                 f"逆合成分析的目标为{target}。拟定路线为{route}。从产物反推，这条路线中必须经过哪一种醇？",
                 f"Target {target_en}. The proposed route is to {en}. Which alcohol is the intermediate?",
             ),
-            [r"$\ce{CH3CH(OH)CH3}$", r"$\ce{ CH3CH2OH }$", r"$\ce{ HOCH2CH2OH }$", r"$\ce{ CH3OH }$"],
+            [
+                r"$\ce{CH3CH(OH)CH3}$",
+                r"$\ce{ CH3CH2OH }$",
+                r"$\ce{ HOCH2CH2OH }$",
+                r"$\ce{ CH3OH }$",
+            ],
             (
                 "丙酮还原保留三碳骨架，羟基在中间碳上。乙烯水合得到乙醇。乙烯与溴加成后，两个溴原子经水解被羟基取代，得到乙二醇。",
                 "Acetone reduction gives propan-2-ol. Hydration of ethene gives ethanol. Hydrolysis of 1,2-dibromoethane gives ethane-1,2-diol.",

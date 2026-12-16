@@ -171,9 +171,9 @@
         "template_id": "chem_conc_acid_lab_v1",
         "default_params": {
           "acid": "conc_H2SO4",
-          "metal": "Cu",
+          "metal": "C",
           "heated": true,
-          "subtitle_zh": "从二氧化硫中硫的价态确认浓硫酸的强氧化性。吸收水蒸气时，硫的价态也改变吗？"
+          "subtitle_zh": "蔗糖脱水后变黑。图中碳继续被热浓硫酸氧化，哪种气体能说明硫的化合价降低了？"
         }
       },
       "template_quality": "dedicated_verified"
@@ -214,12 +214,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_redox_stepper_v1",
+        "template_id": "chem_conc_acid_lab_v1",
         "default_params": {
-          "equation": "Cu + 2H2SO4(浓) —加热→ CuSO4 + SO2↑ + 2H2O",
-          "bridge": "double",
-          "medium": "acid",
-          "subtitle_zh": "找出被还原的硫和进入硫酸铜的硫。每溶解一摩尔铜，消耗的浓硫酸中有多少发挥氧化作用？"
+          "acid": "conc_H2SO4",
+          "metal": "Cu",
+          "heated": true,
+          "subtitle_zh": "追踪进入二氧化硫和硫酸铜的两份硫。每溶解一摩尔铜，消耗的硫酸中有多少摩尔被还原？"
         }
       },
       "template_quality": "dedicated_verified"
