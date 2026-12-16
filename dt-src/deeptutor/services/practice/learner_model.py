@@ -2920,9 +2920,42 @@ def get_unified_today_queue(
     except Exception as exc:  # noqa: BLE001
         logger.debug("Unified queue mastery load skipped: %s", exc)
 
-    # 3. Exam Sprint module was removed in Stage 1; keep sprint_due at 0.
+    # 3. Course Study due past-exam tasks (read-only, ACL-checked, fail-closed)
+    course_study_due = 0
+    try:
+        from deeptutor.services.course_study.progress import summarize_due_course_study_tasks
 
-    total_due = practice_due + mastery_due + sprint_due
+        scope_course_id = ""
+        if scope_filter is not None:
+            sn = scope_filter.normalized()
+            if sn.course_id:
+                scope_course_id = sn.course_id
+            elif sn.subject_id and sn.subject_id.startswith("course:"):
+                scope_course_id = sn.subject_id[len("course:") :]
+        cs_summary = summarize_due_course_study_tasks(
+            course_id=scope_course_id,
+            now=moment,
+            allowed_material_ids=allowed_material_ids,
+        )
+        for cs_item in cs_summary.get("items") or []:
+            course_study_due += 1
+            items.append(
+                {
+                    "kind": "course_study",
+                    "id": str(cs_item["id"]),
+                    "kc_id": str(cs_item["kc_id"]),
+                    "kc_label": str(cs_item["kc_label"]),
+                    "title": str(cs_item["title"]),
+                    "subtitle": str(cs_item["subtitle"]),
+                    "retrievability": None,
+                    "p_mastery": None,
+                    "href": str(cs_item["href"]),
+                }
+            )
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Unified queue course_study load skipped: %s", exc)
+
+    total_due = practice_due + mastery_due + sprint_due + course_study_due
     capped_items = items[:budget]
     engaged_kcs = [
         row
@@ -2970,6 +3003,7 @@ def get_unified_today_queue(
             "practice": practice_due,
             "mastery": mastery_due,
             "sprint": sprint_due,
+            "course_study": course_study_due,
         },
         "items": capped_items,
         "kc_mastery_summary": kc_summary,

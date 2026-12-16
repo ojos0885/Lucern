@@ -112,10 +112,33 @@ def _mastery_due(now: float) -> tuple[int, int, float | None]:
         return 0, 0, None
 
 
+def _course_study_due(
+    now: float, course_id: str = ""
+) -> tuple[int, int, int, float | None]:
+    """Due past-exam / course_study tasks across active courses (read-only, fail-closed)."""
+    try:
+        from deeptutor.multi_user.learning_access import assigned_reading_material_ids
+        from deeptutor.services.course_study.progress import summarize_due_course_study_tasks
+
+        summary = summarize_due_course_study_tasks(
+            course_id=course_id,
+            now=now,
+            allowed_material_ids=assigned_reading_material_ids(),
+        )
+        return (
+            int(summary.get("due") or 0),
+            int(summary.get("overdue") or 0),
+            int(summary.get("estimate_minutes") or 0),
+            summary.get("next_due_at"),
+        )
+    except Exception:
+        return 0, 0, 0, None
+
+
 class TodayGroup(BaseModel):
     """One "what is due" group in the daily review card."""
 
-    key: Literal["mistakes", "mastery"]
+    key: Literal["mistakes", "mastery", "course_study"]
     due: int
     overdue: int
     reason: str
@@ -137,12 +160,12 @@ class TodaySummary(BaseModel):
 
 
 class DeferRequest(BaseModel):
-    group: Literal["mistakes", "mastery"] = "mistakes"
+    group: Literal["mistakes", "mastery", "course_study"] = "mistakes"
     days: int = Field(default=1, ge=1, le=30)
 
 
 class PauseRequest(BaseModel):
-    group: Literal["mistakes", "mastery"] = "mistakes"
+    group: Literal["mistakes", "mastery", "course_study"] = "mistakes"
 
 
 class PracticeEntryView(NotebookEntryItem):

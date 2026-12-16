@@ -5571,7 +5571,13 @@ async def extract_knowledge_sheet_deck(
         emid = str(ex.get("material_id") or "").strip()
         if emid and emid != mid:
             erole = str(ex.get("role") or "notes")
-            weight_map = {"textbook": 1.0, "slides": 0.8, "mistakes": 0.75, "notes": 0.6}
+            weight_map = {
+                "textbook": 1.0,
+                "past_exam": 0.9,
+                "slides": 0.8,
+                "mistakes": 0.75,
+                "notes": 0.6,
+            }
             sources_desc.append(
                 {
                     "materialId": emid,

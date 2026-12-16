@@ -1,7 +1,7 @@
 """Multi-source authority fusion for Knowledge Sheet Engine.
 
 Authority hierarchy (strictly enforced):
-    textbook (1.0) > slides (0.8) > mistakes (0.75) > notes (0.6)
+    textbook (1.0) > past_exam (0.9) > slides (0.8) > mistakes (0.75) > notes (0.6)
 
 Rules:
 - Every material ID (primary + extra_sources) is ACL-checked via
@@ -9,7 +9,7 @@ Rules:
 - SQLite mistake retrieval respects ``assigned_reading_material_ids()`` (fail-closed)
   and ``notebook_entry_material_sql()``.
 - Higher-authority fields (textbook titles, core formulas) are never overwritten by
-  lower-authority sources (slides, notes); mistakes priority-replace generic AI
+  lower-authority sources (past_exam, slides, notes); mistakes priority-replace generic AI
   ``microExample`` blocks (where ``fromMistakeEntryId`` is absent/None).
 """
 
@@ -38,6 +38,7 @@ logger = logging.getLogger(__name__)
 
 AUTHORITY_WEIGHTS: dict[str, float] = {
     "textbook": 1.0,
+    "past_exam": 0.9,
     "slides": 0.8,
     "mistakes": 0.75,
     "notes": 0.6,
@@ -392,6 +393,221 @@ def _extract_slide_highlights(unit_text: str) -> list[tuple[str, bool]]:
     return results
 
 
+def fuse_course_past_exam_weights(
+    store: ReadingStore,
+    primary_material_id: str,
+    deck: dict[str, Any],
+    *,
+    course_id: str | None = None,
+    courses: Any | None = None,
+    language: str = "zh",
+    node_index: list[tuple[dict[str, Any], str, set[str], list[int]]] | None = None,
+    sources_out: list[dict[str, Any]] | None = None,
+    seen_source_keys: set[tuple[str, str]] | None = None,
+) -> int:
+    """Fuse ``course_study`` past-exam chapter score weights (authority 0.9) into Knowledge Sheet nodes.
+
+    Strictly fail-closed: respects reading surface ACL, material ACLs, and course_study
+    strict/independent locks. Never overwrites textbook titles, core formulas, or bound mistakes.
+    Returns the number of Knowledge Sheet nodes enriched with past-exam weight cues.
+    """
+    from deeptutor.multi_user.learning_access import assert_learning_surface
+    from deeptutor.services.course_study.papers import study_papers
+    from deeptutor.services.course_study.store import StudyError, StudyStore, is_locked
+    from deeptutor.services.courses import CourseNotFoundError, get_course_service
+
+    assert_learning_material(primary_material_id)
+    primary_mid = store._validate_id(primary_material_id)
+    assert_learning_material(primary_mid)
+
+    if node_index is None:
+        nodes = _collect_non_root_nodes(deck)
+        if not nodes:
+            return 0
+        node_index = [(n, *(_node_search_corpus(n))) for n in nodes]
+    if not node_index:
+        return 0
+
+    try:
+        assert_learning_surface("reading")
+        if is_locked():
+            return 0
+        course_svc = courses if courses is not None else get_course_service()
+        if course_id:
+            try:
+                candidate_courses = [course_svc.get(course_id)]
+            except CourseNotFoundError:
+                return 0
+        else:
+            candidate_courses = [
+                c
+                for c in course_svc.list_courses()
+                if getattr(c, "status", "active") != "archived"
+            ]
+    except Exception:
+        return 0
+
+    is_en = str(language or "").lower().startswith("en")
+    study_lang = "en" if is_en else "zh"
+    enriched_node_ids: set[str] = set()
+    active_sources = sources_out if sources_out is not None else list(deck.get("sources") or [])
+    active_seen = (
+        seen_source_keys
+        if seen_source_keys is not None
+        else {
+            (str(s.get("materialId") or ""), str(s.get("role") or ""))
+            for s in active_sources
+            if isinstance(s, Mapping)
+        }
+    )
+
+    for course in candidate_courses:
+        try:
+            cstore = StudyStore(course.id, courses=course_svc, reader=store)
+            with cstore.transaction() as records:
+                _, settings = records.settings()
+                linked_mids = {m.material_id for m in settings.materials}
+                res_mids = {
+                    r.ref_id
+                    for r in getattr(course, "resources", ()) or ()
+                    if getattr(r, "ref_id", "")
+                }
+                if not course_id and primary_mid not in linked_mids and primary_mid not in res_mids:
+                    continue
+                paper_idx = study_papers(
+                    cstore, records, language=study_lang, include_playbook=True
+                )
+        except (StudyError, PermissionError):
+            continue
+        except Exception:
+            continue
+
+        if not paper_idx.chapter_weights:
+            continue
+
+        paper_meta_by_mid = {
+            p.material_id: p
+            for p in paper_idx.papers
+            if p.available and p.role == "paper" and p.version
+        }
+        matched_paper_mids: set[str] = set()
+
+        for cw in paper_idx.chapter_weights:
+            if cw.question_count <= 0:
+                continue
+            query_parts = [cw.label]
+            for mq in cw.mother_questions[:4]:
+                if mq.method:
+                    query_parts.append(mq.method)
+                if mq.prompt_excerpt:
+                    query_parts.append(mq.prompt_excerpt)
+            query_text = " ".join(p for p in query_parts if p)
+
+            # Match all relevant nodes above threshold (at least top match if >= 0.65)
+            scored_nodes: list[tuple[float, dict[str, Any]]] = []
+            for node, corpus, n_tokens, n_locs in node_index:
+                sc = _score_text_to_node(
+                    query_text,
+                    None,
+                    str(node.get("title") or ""),
+                    corpus,
+                    n_tokens,
+                    n_locs,
+                    same_material=False,
+                    kp_hint=cw.label,
+                )
+                if sc >= 0.65:
+                    scored_nodes.append((sc, node))
+            if not scored_nodes:
+                continue
+            scored_nodes.sort(key=lambda pair: pair[0], reverse=True)
+
+            is_high_freq = (
+                cw.priority == "high"
+                or cw.mark_share >= 0.20
+                or cw.paper_occurrences >= 2
+                or cw.question_count >= 2
+            )
+            pct = int(round(cw.mark_share * 100))
+            occ = max(1, int(cw.paper_occurrences or 1))
+            if cw.total_marks > 0:
+                marks_str = (
+                    f", {cw.total_marks:g} pts" if is_en else f"·累计 {cw.total_marks:g} 分"
+                )
+            else:
+                marks_str = ""
+            if is_en:
+                badge_line = (
+                    f"Past-Exam Weight ({cw.label}): {pct}% share across {occ} paper(s) "
+                    f"({cw.question_count} Qs{marks_str})"
+                )[:320]
+            else:
+                badge_line = (
+                    f"真题考情（{cw.label}）：近 {occ} 套真题分值占比 {pct}%（共 {cw.question_count} 题{marks_str}）"
+                )[:320]
+
+            top_mq = cw.mother_questions[0] if cw.mother_questions else None
+            for _, target_node in scored_nodes[:3]:
+                enriched_node_ids.add(str(target_node.get("id") or id(target_node)))
+                if is_high_freq:
+                    tags = list(target_node.get("examTags") or [])
+                    if "high_freq" not in tags and len(tags) < 6:
+                        tags.append("high_freq")
+                    valid_tags = [t for t in tags if t in _VALID_EXAM_TAGS][:6]
+                    if valid_tags:
+                        target_node["examTags"] = valid_tags
+
+                slots = target_node.setdefault("slots", {})
+                corollaries = list(slots.get("corollaries") or [])
+                if badge_line not in corollaries and len(corollaries) < 8:
+                    corollaries.append(badge_line)
+                if corollaries:
+                    slots["corollaries"] = corollaries
+
+                if top_mq is not None and top_mq.material_id in paper_meta_by_mid:
+                    try:
+                        assert_learning_material(top_mq.material_id)
+                        matched_paper_mids.add(top_mq.material_id)
+                        _append_anchor(
+                            target_node,
+                            {
+                                "materialId": top_mq.material_id[:80],
+                                "locator": int(top_mq.page) if top_mq.page >= 1 else None,
+                                "quote": (top_mq.prompt_excerpt or top_mq.method or cw.label)[:160],
+                                "groundingType": "verbatim_source",
+                            },
+                        )
+                    except Exception:
+                        pass
+
+        # Register matched past-exam materials into deck["sources"] at authorityWeight=0.9
+        for pmid in sorted(matched_paper_mids):
+            if len(active_sources) >= 16:
+                break
+            if (pmid, "past_exam") in active_seen:
+                continue
+            try:
+                assert_learning_material(pmid)
+                pman = store.manifest(pmid)
+            except Exception:
+                continue
+            active_seen.add((pmid, "past_exam"))
+            active_sources.append(
+                {
+                    "materialId": pmid[:80],
+                    "title": str(pman.title or pman.filename or pmid)[:160],
+                    "role": "past_exam",
+                    "authorityWeight": AUTHORITY_WEIGHTS["past_exam"],
+                    "sourceSha256": _safe_sha256(pmid, getattr(pman, "source_hash", "")),
+                    "unitCount": max(1, int(pman.unit_count or 1)),
+                }
+            )
+
+    if sources_out is None:
+        deck["sources"] = active_sources[:16]
+    return len(enriched_node_ids)
+
+
 def fuse_multisource_deck(
     store: ReadingStore,
     primary_material_id: str,
@@ -400,8 +616,10 @@ def fuse_multisource_deck(
     db_path: Path | None = None,
     extra_sources: Sequence[Mapping[str, Any]] = (),
     language: str = "zh",
+    course_id: str | None = None,
+    courses: Any | None = None,
 ) -> dict[str, Any]:
-    """Fuse textbook (1.0) > slides (0.8) > mistakes (0.75) > notes (0.6) into *deck*.
+    """Fuse textbook (1.0) > past_exam (0.9) > slides (0.8) > mistakes (0.75) > notes (0.6) into *deck*.
 
     Runs ACL checks on primary + every extra_source BEFORE reading any data, populates
     ``deck["sources"]`` cleanly, and returns *deck*.
@@ -468,7 +686,66 @@ def fuse_multisource_deck(
         (n, *(_node_search_corpus(n))) for n in nodes
     ]
 
-    # 2. Slides Fusion (authorityWeight = 0.8) — never overwrite textbook title or formulas
+    # 2. Past-Exam Fusion (authorityWeight = 0.9) — explicit past_exam sources + linked course_study weights
+    past_exam_sources = [(mid, m) for mid, role, m in normalized_extras if role == "past_exam"]
+    for exam_mid, exam_manifest in past_exam_sources:
+        u_count = max(1, int(exam_manifest.unit_count or 1))
+        for loc in range(1, min(u_count, 120) + 1):
+            try:
+                txt = store.unit_text(exam_mid, loc)
+            except Exception:
+                txt = ""
+            if not txt.strip():
+                continue
+            highlights = _extract_slide_highlights(txt)
+            best_node: dict[str, Any] | None = None
+            best_score = 0.0
+            for node, corpus, n_tokens, n_locs in node_index:
+                sc = _score_text_to_node(
+                    txt,
+                    loc,
+                    str(node.get("title") or ""),
+                    corpus,
+                    n_tokens,
+                    n_locs,
+                    same_material=False,
+                )
+                if sc > best_score:
+                    best_score = sc
+                    best_node = node
+            if best_node is None or best_score < 1.0:
+                continue
+            tags = list(best_node.get("examTags") or [])
+            if "high_freq" not in tags and len(tags) < 6:
+                tags.append("high_freq")
+            valid_tags = [t for t in tags if t in _VALID_EXAM_TAGS][:6]
+            if valid_tags:
+                best_node["examTags"] = valid_tags
+            excerpt = (highlights[0][0] if highlights else txt.strip().splitlines()[0])[:160]
+            _append_anchor(
+                best_node,
+                {
+                    "materialId": exam_mid[:80],
+                    "locator": loc,
+                    "quote": excerpt,
+                    "groundingType": "verbatim_source",
+                    "matchScore": round(min(1.0, best_score / 4.0), 3),
+                },
+            )
+
+    fuse_course_past_exam_weights(
+        store,
+        primary_mid,
+        deck,
+        course_id=course_id,
+        courses=courses,
+        language=language,
+        node_index=node_index,
+        sources_out=sources_out,
+        seen_source_keys=seen_source_keys,
+    )
+
+    # 3. Slides Fusion (authorityWeight = 0.8) — never overwrite textbook title or formulas
     slides_sources = [(mid, m) for mid, role, m in normalized_extras if role == "slides"]
     for slides_mid, slides_manifest in slides_sources:
         u_count = max(1, int(slides_manifest.unit_count or 1))

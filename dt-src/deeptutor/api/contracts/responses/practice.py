@@ -201,6 +201,7 @@ class GetUnifiedTodayLearningQueueResponseBreakdown(ResponsePayload):
     mastery: int
     practice: int
     sprint: int
+    course_study: int = 0
 
 
 class GetUnifiedTodayLearningQueueResponseItemsItem(ResponsePayload):
@@ -209,7 +210,7 @@ class GetUnifiedTodayLearningQueueResponseItemsItem(ResponsePayload):
     id: str
     kc_id: str
     kc_label: str
-    kind: Literal["practice"] | Literal["mastery"] | Literal["sprint"]
+    kind: Literal["practice"] | Literal["mastery"] | Literal["sprint"] | Literal["course_study"]
     p_mastery: int | float | None
     retrievability: int | float | None
     subtitle: str
