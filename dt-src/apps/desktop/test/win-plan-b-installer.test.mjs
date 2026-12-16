@@ -90,6 +90,11 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     await writeFile(path.join(fakeBuilt, 'resources', 'seed', 'runtime.json'), '{"version":"1.3.0"}', 'utf8');
     await writeFile(path.join(fakeBuilt, 'resources', 'runtime', 'python.txt'), 'runtime-payload', 'utf8');
     await writeFile(path.join(fakeBuilt, 'locales', 'zh-CN.pak'), 'zh-CN', 'utf8');
+    // Real bundled runtimes contain deeply nested node_modules / site-packages paths that exceed
+    // MAX_PATH (260) once staged under a Chinese+space install dir; mirror that here.
+    const deepRel = path.join('resources', 'runtime', 'web', 'node_modules', ...Array.from({ length: 9 }, (_, i) => `deeply-nested-package-segment-${i}`));
+    await mkdir(path.join(fakeBuilt, deepRel), { recursive: true });
+    await writeFile(path.join(fakeBuilt, deepRel, 'index-with-a-long-file-name.js'), 'module.exports = 1;', 'utf8');
 
     // Seed isolated LOCALAPPDATA caches + protected learning data to verify layered uninstall cleanup
     const fakeLucernRoot = path.join(fakeLocalAppData, 'Lucern');
@@ -131,6 +136,9 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     assert.equal(await pathExists(path.join(installDir, 'Uninstall Lucern.exe')), true);
     assert.equal(await pathExists(path.join(installDir, 'NOTICE')), true);
     assert.equal(await pathExists(path.join(installDir, 'resources/seed/runtime.json')), true);
+    const deepInstalled = path.join(installDir, deepRel, 'index-with-a-long-file-name.js');
+    assert.ok(deepInstalled.length > 260, `deep path fixture too short: ${deepInstalled.length}`);
+    assert.equal(await readFile(deepInstalled, 'utf8'), 'module.exports = 1;');
     assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
     assert.equal(regRead('HKCU\\Software\\Lucern', 'InstallDir'), installDir);
 

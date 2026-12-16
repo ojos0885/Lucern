@@ -814,6 +814,9 @@ namespace Lucern.Uninstaller
         [STAThread]
         public static int Main(string[] args)
         {
+            // Must run before any System.IO path API: enable \\?\ long paths for deep runtime trees.
+            AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling", false);
+            AppContext.SetSwitch("Switch.System.IO.BlockLongPaths", false);
             bool silent = false;
             bool preview = false;
             string overrideDir = null;

@@ -383,8 +383,9 @@ namespace Lucern.Setup
                 {
                     try
                     {
-                        File.SetAttributes(f, FileAttributes.Normal);
-                        File.Delete(f);
+                        string lf = LongPath(f);
+                        File.SetAttributes(lf, FileAttributes.Normal);
+                        File.Delete(lf);
                     }
                     catch { }
                 }
@@ -801,9 +802,9 @@ namespace Lucern.Setup
                 if (report != null) report(100, "部署完成，书桌已就绪！");
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                WriteFailLog(failStep, installDir);
+                WriteFailLog(failStep, installDir, ex.GetType().Name + ": " + ex.Message);
                 if (stageDir != null) SafeDeleteTree(stageDir);
                 if (!restoreFailed && txDir != null) SafeDeleteTree(txDir);
                 userError = "安装未完成。请检查磁盘空间，退出 Lucern 后在专用目录重试。";
@@ -1926,6 +1927,9 @@ namespace Lucern.Setup
         [STAThread]
         public static int Main(string[] args)
         {
+            // Must run before any System.IO path API: enable \\?\ long paths for deep runtime trees.
+            AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling", false);
+            AppContext.SetSwitch("Switch.System.IO.BlockLongPaths", false);
             InstallOptions opts = ParseArgs(args);
 
             if (opts.Silent && opts.PreviewState == 0)

@@ -68,6 +68,8 @@ function makeAssemblyInfo({ title, description, version, fileVersion }) {
     `[assembly: AssemblyVersion("${esc(fileVersion)}")]`,
     `[assembly: AssemblyFileVersion("${esc(fileVersion)}")]`,
     `[assembly: AssemblyInformationalVersion("${esc(version)}")]`,
+    // Opt out of .NET Framework legacy MAX_PATH handling so \\?\ long paths work (runtime trees exceed 260 chars).
+    '[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.6.2", FrameworkDisplayName = ".NET Framework 4.6.2")]',
     '',
   ].join('\r\n');
 }
@@ -88,6 +90,8 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.6.2", FrameworkDisplayName = ".NET Framework 4.6.2")]
 
 class ZipPacker {
   static string LongPath(string p) {
@@ -110,6 +114,8 @@ class ZipPacker {
     }
   }
   static int Main(string[] args) {
+    AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling", false);
+    AppContext.SetSwitch("Switch.System.IO.BlockLongPaths", false);
     string srcRoot = Path.GetFullPath(args[0]).TrimEnd('\\\\');
     string outZip = Path.GetFullPath(args[1]);
     using (FileStream fs = new FileStream(outZip, FileMode.Create, FileAccess.Write, FileShare.None))
