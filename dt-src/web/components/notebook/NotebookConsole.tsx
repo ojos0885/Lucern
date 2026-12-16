@@ -703,7 +703,9 @@ export default function NotebookConsole({
         />
       ) : activeSection === "journal" ? (
         <div className="min-h-0 flex-1 overflow-y-auto" data-testid="notebooks-journal-panel">
-          <LazyLearningJournalPanel />
+          <div className="mx-auto w-full max-w-4xl px-5 py-6 sm:px-8">
+            <LazyLearningJournalPanel />
+          </div>
         </div>
       ) : (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">

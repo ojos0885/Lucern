@@ -168,9 +168,40 @@ function MasteryPathRoute() {
   const [filter, setFilter] = useState<CourseHubFilter>(() =>
     requestedView === "courses" ? "courses" : requestedSubject ? "standard" : "all",
   );
+  const prevRequestedViewRef = useRef<string | null>(requestedView);
   useEffect(() => {
-    if (requestedView === "courses") setFilter("courses");
-  }, [requestedView]);
+    const prev = prevRequestedViewRef.current;
+    prevRequestedViewRef.current = requestedView;
+    if (requestedView === "courses") {
+      setFilter("courses");
+    } else if (prev === "courses" && !requestedView) {
+      setFilter(requestedSubject ? "standard" : "all");
+    }
+  }, [requestedView, requestedSubject]);
+  const selectFilter = useCallback(
+    (next: CourseHubFilter) => {
+      setFilter(next);
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      const currentView = url.searchParams.get("view");
+      if (next === "courses" && currentView !== "courses") {
+        url.searchParams.set("view", "courses");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`,
+        );
+      } else if (next !== "courses" && currentView === "courses") {
+        url.searchParams.delete("view");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`,
+        );
+      }
+    },
+    [],
+  );
   const [bootstrapOpen, setBootstrapOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(requestedLearningCreation);
   const [packDrawerOpen, setPackDrawerOpen] = useState(false);
@@ -668,7 +699,7 @@ function MasteryPathRoute() {
                   data-testid={`course-hub-filter-${item.id}`}
                   aria-checked={checked}
                   tabIndex={checked ? 0 : -1}
-                  onClick={() => setFilter(item.id)}
+                  onClick={() => selectFilter(item.id)}
                   onKeyDown={(event) => {
                     if (
                       !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
@@ -687,7 +718,7 @@ function MasteryPathRoute() {
                             ? (idx + 1) % filters.length
                             : (idx - 1 + filters.length) % filters.length;
                     const nextFilter = filters[nextIdx].id;
-                    setFilter(nextFilter);
+                    selectFilter(nextFilter);
                     filterGroupRef.current
                       ?.querySelector<HTMLButtonElement>(
                         `[data-testid="course-hub-filter-${nextFilter}"]`,

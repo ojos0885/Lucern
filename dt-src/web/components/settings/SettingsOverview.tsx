@@ -218,9 +218,18 @@ export default function SettingsOverview() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.location.hash === "#appearance") {
-      document.getElementById("appearance")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    const scrollToHash = () => {
+      const targetId = window.location.hash.replace(/^#/, "");
+      if (!targetId) return;
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    scrollToHash();
+    const rafId = window.requestAnimationFrame(scrollToHash);
+    window.addEventListener("hashchange", scrollToHash);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", scrollToHash);
+    };
   }, []);
 
   return (

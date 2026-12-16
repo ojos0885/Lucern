@@ -803,7 +803,7 @@ export function MaterialLibraryPage() {
               }}
               onOpenVectorIndex={() => {
                 setMenuFor(null);
-                router.push(scopedUrl("/knowledge-bases", material.content_workspace_id ?? ""));
+                router.push(scopedUrl(`${READING_MATERIALS}?view=packs`, material.content_workspace_id ?? ""));
               }}
               onRetried={() => void refresh()}
             />

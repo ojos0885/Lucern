@@ -7,7 +7,7 @@ import { ChevronDown, Search, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { preloadSettingsSection } from './SettingsPageContent'
 import { useSettingsAccess } from '@/features/settings/navigation/SettingsAccessProvider'
-import { settingsAnchorHref, type Lang } from '@/features/settings/navigation/settings-nav'
+import { resolveSettingsKey, settingsAnchorHref, type Lang } from '@/features/settings/navigation/settings-nav'
 import {
   SETTINGS_PAGE_GROUPS,
   settingsPageFamily,
@@ -37,8 +37,15 @@ export default function SettingsNav({ onNavigate }: { onNavigate?: () => void })
   const pages = visibleSettingsPages(access)
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase()
-  const currentKey = pathname.split('/')[2] || 'general'
+  const currentKey = resolveSettingsKey(pathname.split('/')[2] || 'general')
   const currentFamily = settingsPageFamily(currentKey)
+  const activeInAdvanced = !currentFamily.some(k => ESSENTIAL_SETTINGS_KEYS.has(k))
+  const [advancedOpenOverride, setAdvancedOpenOverride] = useState<{
+    key: string
+    open: boolean
+  } | null>(null)
+  const isAdvancedOpen =
+    advancedOpenOverride?.key === currentKey ? advancedOpenOverride.open : activeInAdvanced
   const matches = pages.filter(page =>
     [
       page.label.en,
@@ -183,7 +190,6 @@ export default function SettingsNav({ onNavigate }: { onNavigate?: () => void })
               }))
               .filter(g => g.pages.length > 0)
             const advancedCount = advancedGroups.reduce((acc, g) => acc + g.pages.length, 0)
-            const activeInAdvanced = !currentFamily.some(k => ESSENTIAL_SETTINGS_KEYS.has(k))
             const renderPageLink = (page: (typeof pages)[number]) => {
               const Icon = settingsPageIcon(page.key, page.icon)
               const active = currentFamily.includes(page.key)
@@ -216,7 +222,13 @@ export default function SettingsNav({ onNavigate }: { onNavigate?: () => void })
                 {advancedCount > 0 && (
                   <details
                     data-testid="settings-advanced-drawer"
-                    open={activeInAdvanced ? true : undefined}
+                    open={isAdvancedOpen}
+                    onToggle={event => {
+                      setAdvancedOpenOverride({
+                        key: currentKey,
+                        open: event.currentTarget.open,
+                      })
+                    }}
                     className="group mt-3 border-t border-border/60 pt-2"
                   >
                     <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-[var(--foreground)]">

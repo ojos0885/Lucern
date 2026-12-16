@@ -45,7 +45,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   const [dialog, setDialog] = useState<"materials" | "outline" | null>(null);
   const [dirty, setDirty] = useState(false);
   const router = useRouter();
-  const [discard, setDiscard] = useState<Mode | "course" | null>(null);
+  const [discard, setDiscard] = useState<Mode | "course" | "settings" | null>(null);
   const [mode, setMode] = useState<Mode>(startMode);
   const returnModeRef = useRef<Mode>(startMode === "playbook" ? "playbook" : "exam");
   const [lesson, setLesson] = useState<Lesson | null>();
@@ -203,7 +203,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
               onClick={event => {
                 if (dirty) {
                   event.preventDefault();
-                  setDiscard("course");
+                  setDiscard("settings");
                 }
               }}
               className="study-tool"
@@ -269,6 +269,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
             setDiscard(null);
             setDirty(false);
             if (nextTarget === "course") router.push(coursesHubUrl);
+            else if (nextTarget === "settings") router.push(courseSettingsUrl);
             else if (nextTarget) setMode(nextTarget);
           }}>{t("study.action.discard")}</button>
         </>}>

@@ -172,7 +172,7 @@ export function buildStudioActions({
       keywords:
         "document parsing pdf ocr mineru docling liteparse markitdown 文档 解析 引擎 公式 扫描",
       kind: "parsing",
-      run: () => navigate("/settings/document-parsing"),
+      run: () => navigate("/settings/knowledge"),
     },
     {
       id: "studio-open-help",
@@ -190,7 +190,7 @@ export function buildStudioActions({
       detail: t("Settings"),
       keywords: "appearance typography font settings 外观 排版 设置",
       kind: "appearance",
-      run: () => navigate("/settings/appearance"),
+      run: () => navigate("/settings/general#appearance"),
     },
   ];
 

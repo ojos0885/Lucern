@@ -1,7 +1,7 @@
 "use client";
 
 import Tooltip from "@/shared/ui/Tooltip";
-import { MASTERY_HOME, READING_HOME } from "@/lib/learning-routes";
+import { MASTERY_HOME, READING_MATERIALS } from "@/lib/learning-routes";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -76,7 +76,7 @@ const CREATE_ROUTES: {
 }[] = [
   {
     kind: "knowledge_base",
-    href: () => "/knowledge-bases",
+    href: () => `${READING_MATERIALS}?view=packs`,
     label: "New knowledge base",
   },
   {
@@ -86,7 +86,7 @@ const CREATE_ROUTES: {
   },
   {
     kind: "reading_workspace",
-    href: (courseId) => `${READING_HOME}?course=${encodeURIComponent(courseId)}`,
+    href: (courseId) => `${READING_MATERIALS}?view=collections&course=${encodeURIComponent(courseId)}`,
     label: "New reading collection",
   },
   {

@@ -374,7 +374,7 @@ export function AddMaterialsDialog({
       if (videoOnly && effectiveItems.length === 1 && single.url) {
         if (single.videoMode === "browser" || !youtubeVideoId(single.url)) {
           onDone({
-            videoRoute: `/learning/video-browser?url=${encodeURIComponent(single.url)}&sidecar=1`,
+            videoRoute: `/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(single.url)}&sidecar=1`,
           });
           return;
         }
@@ -675,7 +675,7 @@ export function AddMaterialsDialog({
                       data-testid={`add-video-site-${site.id}`}
                       onClick={() =>
                         onDone({
-                          videoRoute: `/learning/video-browser?url=${encodeURIComponent(site.url)}&sidecar=1`,
+                          videoRoute: `/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(site.url)}&sidecar=1`,
                         })
                       }
                       className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"

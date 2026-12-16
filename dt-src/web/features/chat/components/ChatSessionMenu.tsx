@@ -253,7 +253,7 @@ export default function ChatSessionMenu({
                       disabled={!canSave || live || !sessionId}
                       onClick={() => {
                         close();
-                        router.push(scopedUrl(`/learning/outcomes?answer_session=${encodeURIComponent(sessionId || '')}`, workspaceId));
+                        router.push(scopedUrl(`/notebooks?tab=cheatsheets&answer_session=${encodeURIComponent(sessionId || '')}`, workspaceId));
                       }}
                     />
                     <SessionMenuItem

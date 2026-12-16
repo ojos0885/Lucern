@@ -2352,7 +2352,7 @@ export default function ChatWorkspace() {
         handlePeekCitation(citeObj, async (p?: number) => {
           const destPage = p && p >= 1 ? Math.floor(p) : targetPage;
           if (!matchedId) {
-            window.location.assign(scopedUrl("/learning/reading", sessionStoreId));
+            window.location.assign(scopedUrl("/learning/reading/materials", sessionStoreId));
             return;
           }
           let workspaceId = "";
@@ -2373,7 +2373,7 @@ export default function ChatWorkspace() {
               workspaceId = created.workspace_id;
             }
           } catch {
-            window.location.assign(scopedUrl("/learning/reading", sessionStoreId));
+            window.location.assign(scopedUrl("/learning/reading/materials", sessionStoreId));
             return;
           }
           writeReaderTarget({

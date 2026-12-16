@@ -512,6 +512,8 @@ export function ClassicSidebarShell({
             ? pathname === "/chat" || pathname.startsWith("/chat/")
             : entry.href === MASTERY_HOME
               ? isNavActive(pathname, MASTERY_HOME) ||
+                isNavActive(pathname, `${LEARNING_HUB}/study`) ||
+                isNavActive(pathname, "/courses") ||
                 pathname === LEARNING_HUB ||
                 pathname === `${LEARNING_HUB}/new`
               : entry.href === READING_MATERIALS

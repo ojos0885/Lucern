@@ -165,9 +165,7 @@ export function proxy(req: NextRequest): NextResponse {
     dest.pathname = redirectRule.destination;
     if (redirectRule.searchParams) {
       for (const [paramKey, paramValue] of Object.entries(redirectRule.searchParams)) {
-        if (!dest.searchParams.has(paramKey)) {
-          dest.searchParams.set(paramKey, paramValue);
-        }
+        dest.searchParams.set(paramKey, paramValue);
       }
     }
     return withSecurityHeaders(NextResponse.redirect(dest, redirectRule.status));

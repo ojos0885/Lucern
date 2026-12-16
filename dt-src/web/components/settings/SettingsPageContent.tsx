@@ -237,14 +237,16 @@ export default function SettingsPageContent({ section }: { section: string }) {
       });
       return;
     }
+    const currentHash = window.location.hash;
     if (section === "appearance" || section === "theme") {
-      router.replace(`/settings/general${window.location.search}#appearance`, {
+      const targetHash = currentHash || "#appearance";
+      router.replace(`/settings/general${window.location.search}${targetHash}`, {
         scroll: false,
       });
       return;
     }
     if (key !== section)
-      router.replace(settingsAnchorHref(key) + window.location.search, {
+      router.replace(`${settingsAnchorHref(key)}${window.location.search}${currentHash}`, {
         scroll: false,
       });
   }, [key, section, router]);

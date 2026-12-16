@@ -3,7 +3,7 @@ import path from "node:path";
 import React from "react";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
   pathname: "/chat",
@@ -140,6 +140,9 @@ import { PageChromeProvider } from "@/components/layout/PageChrome";
 import { ReviewFeedback } from "@/components/learning/practice/session/ReviewFeedback";
 import { TodayReviewTab } from "@/features/review/components/TodayReviewTab";
 import CoursesShelf from "@/components/courses/CoursesShelf";
+import { browserRoute } from "@/lib/learning-browser";
+import { prepareIframeHtml } from "@/lib/iframe-html";
+import VisualizationViewer from "@/components/visualize/VisualizationViewer";
 
 const WEB_ROOT = path.resolve(__dirname, "../..");
 
@@ -213,6 +216,28 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
         expect(parsed.searchParams.get(k), `${incoming} param ${k}`).toBe(v);
       }
     }
+
+    // Query-param collision on retired island routes: discriminator always wins while user filters survive
+    const collisionResp = proxy(new NextRequest("http://localhost/space/journal?tab=invalid&q=calculus"));
+    expect(collisionResp.status).toBe(307);
+    const collisionUrl = new URL(collisionResp.headers.get("location")!);
+    expect(collisionUrl.pathname).toBe("/notebooks");
+    expect(collisionUrl.searchParams.get("tab")).toBe("journal");
+    expect(collisionUrl.searchParams.get("q")).toBe("calculus");
+
+    const coursesCollision = proxy(new NextRequest("http://localhost/courses?view=&filter=archived"));
+    expect(coursesCollision.status).toBe(307);
+    const coursesUrl = new URL(coursesCollision.headers.get("location")!);
+    expect(coursesUrl.pathname).toBe("/learning/mastery");
+    expect(coursesUrl.searchParams.get("view")).toBe("courses");
+    expect(coursesUrl.searchParams.get("filter")).toBe("archived");
+
+    // browserRoute targets unified /learning/reading/materials?view=video directly (no 307 bounce)
+    const videoBrowserUrl = browserRoute("https://www.bilibili.com/video/BV1xx411c7mD", 45, true);
+    expect(videoBrowserUrl).toContain("/learning/reading/materials?");
+    expect(videoBrowserUrl).toContain("view=video");
+    expect(videoBrowserUrl).toContain("tab=browser");
+    expect(videoBrowserUrl).toContain("t=45");
 
     // Detail routes remain untouched (not redirected)
     for (const liveDetail of [
@@ -295,6 +320,17 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
       expect(visibleKeys.has(resolved), `legacy key ${oldKey} -> ${resolved}`).toBe(true);
       expect(legacySettingsDestination(`#${oldKey}`, "")).toBe(`/settings/${resolved}`);
     }
+
+    // Legacy core aliases (e.g. /settings/appearance) must NOT mistakenly open the Geek/Advanced drawer
+    cleanup();
+    mocks.pathname = "/settings/appearance";
+    render(
+      <SettingsAccessProvider>
+        <SettingsNav />
+      </SettingsAccessProvider>,
+    );
+    const advForAlias = await screen.findByTestId("settings-advanced-drawer");
+    expect(advForAlias).not.toHaveAttribute("open");
   });
 
   it("removes redundant feedback, duplicate search, and duplicate theme popover from StudioWorkspaceHeader", () => {
@@ -400,7 +436,7 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
         vacation_active: true,
         vacation_daily_cap: 5,
         needs_post_vacation_ramp: true,
-        low_maintenance_mode: true,
+        desired_retention: 0.75,
         fire_saved_reviews_7d: 7,
       } as never,
       unifiedQueue: {
@@ -456,12 +492,12 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
 
     const { rerender } = render(<TodayReviewTab {...baseProps} />);
 
-    // Strictly <= 1 top banner rendered inside today-top-banner-slot even when vacation + overdue + low-maintenance are all active
+    // Strictly <= 1 top banner rendered inside today-top-banner-slot even when vacation + overdue + low-maintenance (DR<=0.78) are all active
     const slot = screen.getByTestId("today-top-banner-slot");
     expect(slot.children.length).toBeLessThanOrEqual(1);
     expect(screen.getByTestId("vacation-active-banner")).toBeInTheDocument();
     expect(screen.queryByTestId("today-overdue-rescue-card")).toBeNull();
-    expect(screen.queryByTestId("low-maintenance-banner")).toBeNull();
+    expect(screen.queryByTestId("low-maintenance-active-banner")).toBeNull();
 
     // FIRe saved-reviews pill is rendered on the front of the hero card with N = 7
     const firePill = screen.getByTestId("review-fire-saved-pill");
@@ -477,7 +513,7 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
       "true",
     );
 
-    // Zero-state FIRe pill & overdue priority when vacation is off
+    // Zero-state FIRe pill & overdue priority when vacation is off (even with DR=0.75)
     rerender(
       <TodayReviewTab
         {...baseProps}
@@ -485,17 +521,41 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
           ...(baseProps.summary as Record<string, unknown>),
           vacation_active: false,
           needs_post_vacation_ramp: false,
+          desired_retention: 0.75,
           fire_saved_reviews_7d: 0,
         } as never}
       />,
     );
     expect(screen.getByTestId("today-top-banner-slot").children.length).toBe(1);
     expect(screen.getByTestId("today-overdue-rescue-card")).toBeInTheDocument();
-    expect(screen.queryByTestId("low-maintenance-banner")).toBeNull();
+    expect(screen.queryByTestId("low-maintenance-active-banner")).toBeNull();
     expect(screen.getByTestId("review-fire-saved-pill")).toHaveAttribute("data-fire-saved", "0");
     expect(screen.getByTestId("review-fire-saved-pill")).toHaveTextContent(
       "reviewWorkbench.hero.fireSavedZero",
     );
+
+    // Low-maintenance banner renders cleanly as the single top banner when vacation is off and overdue < 30
+    rerender(
+      <TodayReviewTab
+        {...baseProps}
+        summary={{
+          ...(baseProps.summary as Record<string, unknown>),
+          due: 10,
+          overdue: 5,
+          vacation_active: false,
+          needs_post_vacation_ramp: false,
+          desired_retention: 0.75,
+          fire_saved_reviews_7d: 3,
+        } as never}
+        unifiedQueue={{
+          ...(baseProps.unifiedQueue as Record<string, unknown>),
+          total_due: 10,
+        } as never}
+      />,
+    );
+    expect(screen.getByTestId("today-top-banner-slot").children.length).toBe(1);
+    expect(screen.getByTestId("low-maintenance-active-banner")).toBeInTheDocument();
+    expect(screen.queryByTestId("today-overdue-rescue-card")).toBeNull();
   });
 
   it("routes active courses in CoursesShelf directly into StudyWorkspace (/learning/study/<id>)", async () => {
@@ -545,6 +605,69 @@ describe("Lucern v1.3.1 Boost #4B — Full-Site UX Pruning & Island Consolidatio
       path.join(WEB_ROOT, "features/chat/components/ChatConversationPane.tsx"),
       "utf8",
     );
-    expect(chatPaneSrc).toContain('"96px"');
+    expect(chatPaneSrc).toContain('"112px"');
+    expect(chatPaneSrc).toContain("scrollPaddingBottom");
+
+    // iframe-html bridge measures rootScroll and .kit-card bottom so bottom perspective bars are never truncated
+    const prepared = prepareIframeHtml("<!doctype html><html><body><div class=\"kit-card\"></div></body></html>");
+    expect(prepared).toContain(".kit-card");
+    expect(prepared).toContain("Math.max(bodyScroll, rootScroll, cardBottom)");
+
+    // StudyWorkspace distinguishes discard target between back-to-courses and course-settings
+    const studySrc = fs.readFileSync(
+      path.join(WEB_ROOT, "features/course-study/StudyWorkspace.tsx"),
+      "utf8",
+    );
+    expect(studySrc).toContain('setDiscard("settings")');
+    expect(studySrc).toContain('else if (nextTarget === "settings") router.push(courseSettingsUrl)');
+  });
+
+  it("resizes VisualizationViewer HTML iframe on lk:height and lucern-kit-height messages from 3D spatial cards", async () => {
+    render(
+      <VisualizationViewer
+        result={{
+          schema_version: "1.0",
+          render_type: "html",
+          renderer: { id: "html", target: "native", native_renderer: "html" },
+          code: { language: "html", content: "<!doctype html><html><body><div class='kit-card'>3D</div></body></html>" },
+          payload: { format: "html", data: "" },
+          presentation: { title: "3D Geometry", description: "" },
+          analysis: {},
+          interaction: {},
+          review: { changed: false },
+        } as never}
+      />,
+    );
+
+    const iframe = await screen.findByTitle("HTML visualization");
+    // Simulate postMessage from the iframe's contentWindow with lk:height
+    const fakeSource = {} as Window;
+    Object.defineProperty(iframe, "contentWindow", { value: fakeSource, configurable: true });
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          source: fakeSource,
+          origin: window.location.origin,
+          data: { v: 2, type: "lk:height", height: 610 },
+        }),
+      );
+    });
+
+    await waitFor(() => {
+      expect((iframe as HTMLIFrameElement).style.height).toBe("630px");
+    });
+
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          source: fakeSource,
+          origin: window.location.origin,
+          data: { type: "lucern-kit-height", height: 720 },
+        }),
+      );
+    });
+    await waitFor(() => {
+      expect((iframe as HTMLIFrameElement).style.height).toBe("740px");
+    });
   });
 });

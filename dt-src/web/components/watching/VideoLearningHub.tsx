@@ -154,6 +154,7 @@ export function VideoLearningHub() {
   const switchTab = useCallback(
     (nextTab: "library" | "browser") => {
       const next = new URLSearchParams(params.toString());
+      next.set("view", "video");
       if (nextTab === "browser") {
         next.set("tab", "browser");
       } else {
@@ -163,7 +164,7 @@ export function VideoLearningHub() {
         next.delete("sidecar");
       }
       const qs = next.toString();
-      router.replace(`/learning/watching${qs ? `?${qs}` : ""}`, {
+      router.replace(`/learning/reading/materials${qs ? `?${qs}` : ""}`, {
         scroll: false,
       });
     },
@@ -174,9 +175,10 @@ export function VideoLearningHub() {
     setOpened(false);
     if (requested) {
       const next = new URLSearchParams(params.toString());
+      next.set("view", "video");
       next.delete("video");
       const qs = next.toString();
-      router.replace(`/learning/watching${qs ? `?${qs}` : ""}`, {
+      router.replace(`/learning/reading/materials${qs ? `?${qs}` : ""}`, {
         scroll: false,
       });
     }
@@ -238,7 +240,7 @@ export function VideoLearningHub() {
     const browserTarget = extractBrowserLectureQuickUrl(raw);
     if (browserTarget) {
       setQuickError("");
-      router.push(`/learning/watching?tab=browser&url=${encodeURIComponent(browserTarget)}&sidecar=1`);
+      router.push(`/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(browserTarget)}&sidecar=1`);
       return;
     }
     const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
@@ -553,7 +555,7 @@ export function VideoLearningHub() {
               material.source_url &&
               (material.material_id.startsWith("bili_") || material.material_id.startsWith("lec_"))
             ) {
-              const splitHref = `/learning/watching?tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`;
+              const splitHref = `/learning/reading/materials?view=video&tab=browser&url=${encodeURIComponent(material.source_url)}&sidecar=1`;
               return (
                 <Link
                   key={`${material.content_workspace_id ?? ""}:${material.material_id}`}
