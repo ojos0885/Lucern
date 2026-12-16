@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { access, appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { access, appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -58,7 +58,7 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
   // Snapshot existing HKCU\Software\Lucern\InstallDir so we never clobber a developer's real install
   const regRead = (key, val) => {
     try {
-      const out = execFileSync('reg.exe', ['query', key, '/v', val], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      const out = execFileSync('reg.exe', val === '' ? ['query', key, '/ve'] : ['query', key, '/v', val], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
       const m = out.match(/REG_\w+\s+([^\r\n]+)/);
       return m ? m[1].trim() : null;
     } catch {
@@ -72,7 +72,15 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
   const prevDesktopLnk = (await pathExists(desktopLnk)) ? await readFile(desktopLnk) : null;
   const prevStartMenuLnk = (await pathExists(startMenuLnk)) ? await readFile(startMenuLnk) : null;
 
-  const workRoot = await realpath(await mkdtemp(path.join(os.tmpdir(), 'Lucern 安装测试 ')));
+  // Deliberately NOT realpath(): on CI os.tmpdir() is an 8.3 short path (RUNNER~1); the installer must
+  // record exactly the path passed via /D= (smoke-installer.ps1 compares the lucern:// command verbatim).
+  const longWorkRoot = await mkdtemp(path.join(os.tmpdir(), 'Lucern 安装测试 '));
+  // Install through the 8.3 short form when the volume provides one (mirrors CI's RUNNER~1 temp dir).
+  let workRoot = longWorkRoot;
+  try {
+    const short = execFileSync('cmd.exe', ['/d', '/c', `for %I in ("${longWorkRoot}") do @echo %~sI`], { encoding: 'utf8' }).trim();
+    if (short.includes('~') && await pathExists(short)) workRoot = short;
+  } catch { /* keep long path */ }
   const fakeBuilt = path.join(workRoot, 'built');
   const fakeLocalAppData = path.join(workRoot, 'fake_localappdata');
   const installDir = path.join(workRoot, '目标 目录 app');
@@ -141,6 +149,7 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
     assert.equal(await readFile(deepInstalled, 'utf8'), 'module.exports = 1;');
     assert.equal(await readFile(sentinel, 'utf8'), 'unrelated user file');
     assert.equal(regRead('HKCU\\Software\\Lucern', 'InstallDir'), installDir);
+    assert.equal(regRead('HKCU\\Software\\Classes\\lucern\\shell\\open\\command', ''), `"${path.join(installDir, 'Lucern.exe')}" "%1"`);
 
     // 2. Fresh install into non-registered colliding directory must refuse with exit code 2
     await mkdir(collisionDir, { recursive: true });

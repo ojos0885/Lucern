@@ -507,10 +507,26 @@ namespace Lucern.Setup
             return result;
         }
 
+        // Keep the user-supplied absolute path verbatim (like NSIS /D=): GetFullPath would expand 8.3 short
+        // names (e.g. RUNNER~1 -> runneradmin), so registry/shortcut paths would no longer match what was requested.
+        public static string NormalizeInstallDir(string requested)
+        {
+            string raw = (requested ?? "").Trim().Trim('"').Replace('/', '\\');
+            string trimmed = raw.TrimEnd('\\');
+            bool cleanAbsolute = trimmed.Length >= 3 && Path.IsPathRooted(trimmed) &&
+                (trimmed[1] == ':' || trimmed.StartsWith(@"\\")) &&
+                trimmed.IndexOf(@"\.\", StringComparison.Ordinal) < 0 &&
+                trimmed.IndexOf(@"\..", StringComparison.Ordinal) < 0 &&
+                !trimmed.EndsWith(@"\.", StringComparison.Ordinal) &&
+                trimmed.IndexOf("\\\\", 2, StringComparison.Ordinal) < 0;
+            if (cleanAbsolute) return trimmed;
+            return Path.GetFullPath(raw.Length == 0 ? "." : raw).TrimEnd('\\');
+        }
+
         public static bool RunInstall(InstallOptions opts, Action<int, string> report, out string userError)
         {
             userError = null;
-            string installDir = Path.GetFullPath(opts.InstallDir).TrimEnd('\\');
+            string installDir = NormalizeInstallDir(opts.InstallDir);
             string version = GetDisplayVersion();
             string failStep = "mutex";
             string txDir = null;
@@ -657,7 +673,7 @@ namespace Lucern.Setup
                     {
                         string regDir = key != null ? (key.GetValue("InstallDir") as string) : null;
                         if (!string.IsNullOrEmpty(regDir) &&
-                            string.Equals(Path.GetFullPath(regDir).TrimEnd('\\'), installDir, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(Path.GetFullPath(regDir).TrimEnd('\\'), Path.GetFullPath(installDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) &&
                             File.Exists(LongPath(Path.Combine(installDir, ExeName))) &&
                             File.Exists(LongPath(Path.Combine(installDir, "resources", "seed", "runtime.json"))))
                         {
