@@ -397,6 +397,7 @@ class ContextOverrideSignal(BaseModel):
     explicit_pure_math: bool = False
     explicit_analogy_request: bool = False
     recent_error_or_stuck: bool = False
+    subject_id: str = ""
 
 
 class PedagogyPolicyBlock(BaseModel):
@@ -859,6 +860,21 @@ def compile_interaction_policy(
     )
     _non_scaffold_move = _effective_explanation_move in ("lookup", "strict_textbook")
 
+    _analogy_subject = str(
+        getattr(ctx, "subject_id", "")
+        or getattr(ctx, "topic_id", "")
+        or getattr(ctx, "course_id", "")
+        or ""
+    ).strip()
+    _transfer_db: Any | None = None
+    if _analogy_subject:
+        try:
+            from deeptutor.services.session import get_sqlite_session_store
+
+            _transfer_db = get_sqlite_session_store().db_path
+        except Exception:
+            _transfer_db = None
+
     analogy_gate = resolve_analogy_gate(
         worldview=eff.learning_worldview,
         user_text=ctx.user_text,
@@ -875,6 +891,8 @@ def compile_interaction_policy(
         pace_delta=ctx.session_pace_delta,
         explicit_pure_math=ctx.explicit_pure_math,
         explicit_analogy_request=ctx.explicit_analogy_request,
+        subject_id=_analogy_subject,
+        transfer_db_path=_transfer_db,
     )
     analogy_directive = build_analogy_bridge_directive(
         gate=analogy_gate,
@@ -904,6 +922,7 @@ def compile_interaction_policy(
             "scene_page_lookup",
             "scene_strict_textbook",
             "telemetry_pure_math_backoff",
+            "subject_negative_transfer_sentinel",
         }
     )
     require_analogy_with_boundary = bool(

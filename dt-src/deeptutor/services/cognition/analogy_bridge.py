@@ -353,13 +353,42 @@ def resolve_analogy_gate(
     pace_delta: int | None = 0,
     explicit_pure_math: bool = False,
     explicit_analogy_request: bool = False,
+    subject_id: str = "",
+    subject_downweighted: bool | None = None,
+    domain_transfer_weights: Mapping[str, float] | None = None,
+    transfer_db_path: Any | None = None,
 ) -> AnalogyGateDecision:
-    """Evaluate all 3 hard-boundary dimensions and return an ``AnalogyGateDecision``.
+    """Evaluate all 3 hard-boundary dimensions plus local SQLite negative-transfer sentinel.
 
     Side-effect-free and safe to call from both ``pedagogy_policy.py`` and
     ``/api/chat/btw``.
     """
     domains, safe_custom, strength, telemetry = _extract_worldview_state(worldview)
+    effective_domain_weights: dict[str, float] = (
+        {str(k).lower(): float(v) for k, v in domain_transfer_weights.items()}
+        if isinstance(domain_transfer_weights, Mapping)
+        else {}
+    )
+    resolved_downweight = bool(subject_downweighted) if subject_downweighted is not None else False
+    if (subject_downweighted is None or not effective_domain_weights) and subject_id and transfer_db_path is not None:
+        try:
+            from pathlib import Path
+            from .analogy_transfer_store import evaluate_subject_transfer_state
+
+            st = evaluate_subject_transfer_state(Path(transfer_db_path), subject_id=subject_id)
+            if subject_downweighted is None:
+                resolved_downweight = st.downweight
+            if not effective_domain_weights and st.domain_scores:
+                effective_domain_weights = dict(st.domain_scores)
+        except Exception:
+            pass
+
+    if len(domains) > 1 and effective_domain_weights:
+        domains = sorted(
+            domains,
+            key=lambda d: (-effective_domain_weights.get(d, 0.0), domains.index(d)),
+        )
+
     concept = classify_concept_suitability(user_text)
     primary = domains[0] if domains else ""
 
@@ -463,6 +492,15 @@ def resolve_analogy_gate(
         if not explicit_intuition:
             return _silent("mastery_proficient_fadeout")
 
+    # Negative-transfer sentinel: 2 consecutive pure-math clicks or repeated negative transfer
+    # in the same subject automatically suppresses unsolicited analogies for that subject.
+    if (
+        resolved_downweight
+        and strength != "frequent"
+        and not explicit_intuition
+    ):
+        return _silent("subject_negative_transfer_sentinel")
+
     # Adaptive telemetry backoff: if learner repeatedly switches back to pure math,
     # stay quiet under `auto` unless they explicitly ask or are actively stuck.
     if (
@@ -564,6 +602,10 @@ def build_analogy_bridge_directive(
     pace_delta: int | None = 0,
     explicit_pure_math: bool = False,
     explicit_analogy_request: bool = False,
+    subject_id: str = "",
+    subject_downweighted: bool | None = None,
+    domain_transfer_weights: Mapping[str, float] | None = None,
+    transfer_db_path: Any | None = None,
     language: str = "zh",
 ) -> str:
     """Compile a Zone-C / side-question Gentner Structure-Mapping directive.
@@ -590,6 +632,10 @@ def build_analogy_bridge_directive(
             pace_delta=pace_delta,
             explicit_pure_math=explicit_pure_math,
             explicit_analogy_request=explicit_analogy_request,
+            subject_id=subject_id,
+            subject_downweighted=subject_downweighted,
+            domain_transfer_weights=domain_transfer_weights,
+            transfer_db_path=transfer_db_path,
         )
     )
     if not decision.enabled or not decision.selected_domains:
