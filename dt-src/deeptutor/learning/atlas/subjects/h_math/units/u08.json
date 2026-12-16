@@ -338,7 +338,7 @@
           "k_sigma": 2
         }
       },
-      "template_quality": "generic"
+      "template_quality": "dedicated_verified"
     },
     {
       "sub_kc_id": "h_math.u08.t03.s3",
@@ -672,7 +672,7 @@
           "mu": 0.0
         }
       },
-      "template_quality": "generic"
+      "template_quality": "dedicated_verified"
     },
     {
       "sub_kc_id": "h_math.u08.t06.s1",

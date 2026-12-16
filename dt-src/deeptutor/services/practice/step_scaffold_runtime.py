@@ -891,7 +891,7 @@ def _grade_step_answer(
     from .grading import GradeResult, _fold, _prepare_math_pair
 
     # Priority 2.5: Embedded matrix blank serializer (`\begin{bmatrix}...\end{bmatrix}`) deterministic check
-    if not is_chem:
+    if (not is_chem) or ("\\begin{" in str(expected_answer or "")):
         matrix_ok = _grade_latex_matrix_answer(
             expected_answer,
             user_answer,

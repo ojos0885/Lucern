@@ -339,6 +339,44 @@
               "prompt_zh": "{reason}因此选择“{ok}”。"
             }
           ]
+        },
+        {
+          "step_id": "s_matrix_blank",
+          "step_index": 3,
+          "kc_id": "h_bio.u06.t01.s1",
+          "answer_type": "short",
+          "prompt_zh": "高茎杂合豌豆自交 $Dd \\times Dd$，按配子组合行/列 $(D, d)$ 补全孟德尔棋盘法子代基因型矩阵：$\\begin{bmatrix}{{g11}} & {{g12}} \\\\ {{g21}} & {{g22}}\\end{bmatrix}$",
+          "action_zh": "雌雄配子各为 $D$ 与 $d$，随机结合形成 $DD, Dd, Dd, dd$，基因型比 $1:2:1$。",
+          "why_zh": "分离定律要求杂合亲本产生等比例的 $D$ 和 $d$ 配子，雌雄配子随机结合产生四种等概率格子。",
+          "checker": "",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "\\begin{bmatrix}DD & Dd \\\\ Dd & dd\\end{bmatrix}",
+          "options": {
+            "g11": "DD | Dd | dd",
+            "g12": "Dd | DD | dd",
+            "g21": "Dd | DD | dd",
+            "g22": "dd | Dd | DD"
+          },
+          "distractor_misconceptions": {},
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "左上角为 $D\\times D$，右下角为 $d\\times d$。"
+            },
+            {
+              "level": 2,
+              "kind": "text_hint",
+              "prompt_zh": "次对角线两个格子均由 $D$ 与 $d$ 结合，记作 $Dd$。"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "棋盘法矩阵：$\\begin{bmatrix}DD & Dd \\\\ Dd & dd\\end{bmatrix}$。"
+            }
+          ]
         }
       ],
       "eedi_choices": [

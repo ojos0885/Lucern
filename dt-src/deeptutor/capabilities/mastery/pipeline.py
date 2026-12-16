@@ -692,7 +692,29 @@ class MasteryPromptAssembler(LoopPromptAssembler):
         default_proto = _DEFAULT_STEM_CORE_PROTOCOL_ZH if self.language == "zh" else _DEFAULT_STEM_CORE_PROTOCOL_EN
         block1 = self._t("stem_4block.core_protocol", default=default_proto).strip()
 
-        block2 = get_phase_micro_instruction(disc, phase, language=self.language)
+        meta = context.metadata or {}
+        ext_mastery = context.extension("mastery")
+        active_kc_id = str(
+            meta.get("atlas_kc_id")
+            or meta.get("kc_id")
+            or ext_mastery.get("atlas_kc_id")
+            or ext_mastery.get("kc_id")
+            or ""
+        ).strip()
+        active_kc_name = str(
+            meta.get("kc_name")
+            or meta.get("knowledge_point_name")
+            or ext_mastery.get("kc_name")
+            or ""
+        ).strip()
+        block2 = get_phase_micro_instruction(
+            disc,
+            phase,
+            language=self.language,
+            kc_id=active_kc_id,
+            kc_name=active_kc_name,
+            subject_id=subject_id,
+        )
         if is_paused:
             pause_prefix = self._t(
                 "stem_4block.paused_qna_prefix",

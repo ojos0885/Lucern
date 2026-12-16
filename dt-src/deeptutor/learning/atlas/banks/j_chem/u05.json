@@ -3480,6 +3480,44 @@
           ],
           "quantity_kind": "default",
           "enforce_target_unit": false
+        },
+        {
+          "step_id": "s_matrix_blank",
+          "step_index": 3,
+          "kc_id": "j_chem.u05.t04.s1",
+          "answer_type": "short",
+          "prompt_zh": "针对反应 $2\\text{H}_2 + \\text{O}_2 \\xrightarrow{\\text{点燃}} 2\\text{H}_2\\text{O}$，按「第 1 行：微粒个数比；第 2 行：质量比」补全矩阵：$\\begin{bmatrix}{{n1}} & {{n2}} & 2 \\\\ {{m1}} & 32 & {{m3}}\\end{bmatrix}$",
+          "action_zh": "微粒个数比为 $2:1:2$；质量比为 $(2\\times 2):(1\\times 32):(2\\times 18)=4:32:36$。",
+          "why_zh": "质量比必须用化学计量数乘以各自相对分子质量，且满足反应物质量之和等于生成物质量 $4+32=36$。",
+          "checker": "",
+          "enforce_target_unit": false,
+          "quantity_kind": "default",
+          "unit_suffix": null,
+          "expected_answer": "\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}",
+          "options": {
+            "n1": "2 | 1 | 4",
+            "n2": "1 | 2 | 3",
+            "m1": "4 | 2 | 8",
+            "m3": "36 | 18 | 34"
+          },
+          "distractor_misconceptions": {},
+          "hints": [
+            {
+              "level": 1,
+              "kind": "text_hint",
+              "prompt_zh": "第 1 行直接读化学计量数：$2, 1, 2$。"
+            },
+            {
+              "level": 2,
+              "kind": "text_hint",
+              "prompt_zh": "第 2 行算总相对质量：$2\\times 2=4$，$2\\times 18=36$。"
+            },
+            {
+              "level": 3,
+              "kind": "worked_step",
+              "prompt_zh": "完整矩阵：$\\begin{bmatrix}2 & 1 & 2 \\\\ 4 & 32 & 36\\end{bmatrix}$。"
+            }
+          ]
         }
       ],
       "eedi_choices": [

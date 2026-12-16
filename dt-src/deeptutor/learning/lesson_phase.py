@@ -188,13 +188,129 @@ def discipline_from_subject(subject_id: str) -> DisciplineFamily:
     return "math"
 
 
+_SUBJECT_P1_HOOK_HINTS_ZH: dict[str, str] = {
+    "j_math": "结合数轴、面积拼补或日常行程问题先问学生对数量关系的直觉猜测",
+    "h_math": "用函数图像走势、几何对称性或特殊数值代入先让学生预测变化趋势",
+    "u_calc": "从切线逼近、曲边面积累积或瞬时变化率情境切入，先不展开严密证明",
+    "u_linalg": "用平面网格拉伸、投影方向或方程组几何交点先建立空间变换直觉",
+    "u_prob": "从抽样频次、抛硬币或风险判断直觉冲突入手，先请学生猜概率直觉",
+    "j_phys": "从身边的声光热力电实验现象切入，先让学生预测现象变化方向",
+    "h_phys": "用临界运动画面、受力平衡反差或能量转化情境引发定性直觉冲突",
+    "j_chem": "从颜色变化、沉淀生成、气体冒出或燃烧现象入手，先猜物质发生了什么转化",
+    "h_chem": "从溶液显色、平衡移动现象或电极反应产物对比切入，引导猜测微观粒子的去向",
+    "h_bio": "从细胞观察图像、稳态失衡表现或经典对照实验现象入手，先请学生提出因果猜想",
+}
+
+_SUBJECT_P1_HOOK_HINTS_EN: dict[str, str] = {
+    "j_math": "anchor with a number line, area tiling, or rate scenario before writing equations",
+    "h_math": "anchor with function graphs, symmetry, or a concrete test value to elicit a prediction",
+    "u_calc": "anchor with tangent-slope zoom-in or accumulated area before formal epsilons",
+    "u_linalg": "anchor with 2D grid deformation, vector projection, or intersecting planes",
+    "u_prob": "anchor with sampling frequencies or a counterintuitive chance scenario first",
+    "j_phys": "anchor with an observable sound, light, thermal, or circuit experiment",
+    "h_phys": "anchor with a limiting-case motion or energy-transfer thought experiment",
+    "j_chem": "anchor with a vivid color change, precipitate, gas evolution, or combustion cue",
+    "h_chem": "anchor with equilibrium shift, indicator color, or electrode observation first",
+    "h_bio": "anchor with a micrograph, homeostasis disturbance, or controlled experiment cue",
+}
+
+_FORBIDDEN_HOOK_TOKENS = ("L0", "L1", "L2", "BKT", "FSRS", "KST", "OATutor", "SymPy")
+
+
+def _clean_kc_hook_snippet(raw: str, max_len: int = 58) -> str:
+    """Keep KC-specific hook concise, free of internal IDs/acronyms, and math-balanced."""
+    import re
+
+    txt = re.sub(r"\b[a-z]{2,}_[a-z0-9_]+\b", "", str(raw or "")).strip()
+    txt = re.sub(
+        r"\b(?:j_math|h_math|u_calc|u_linalg|u_prob|j_phys|h_phys|j_chem|h_chem|h_bio)(?:\.[a-z0-9_]+)+\b",
+        "",
+        txt,
+        flags=re.I,
+    )
+    for tok in _FORBIDDEN_HOOK_TOKENS:
+        txt = txt.replace(tok, "")
+    txt = " ".join(txt.split()).strip(" ，,。；;：:")
+    if not txt:
+        return ""
+    # Prefer the first crisp sentence if short enough
+    first_sent = re.split(r"[。！？!?]", txt)[0].strip()
+    candidate = first_sent if 10 <= len(first_sent) <= max_len else txt
+    if len(candidate) > max_len:
+        cut = candidate[: max_len - 1]
+        if cut.count("$") % 2 == 1:
+            last_d = cut.rfind("$")
+            if last_d >= 8:
+                cut = cut[:last_d]
+        candidate = cut.rstrip(" ，,；;：:") + "…"
+    return candidate
+
+
+def get_p1_hook_anchor(
+    kc_id: str = "",
+    *,
+    kc_name: str = "",
+    subject_id: str = "",
+    language: str = "zh",
+) -> str:
+    """Resolve a KC-specific P1 intuition hook across all 10 STEM subjects (3,992 KCs).
+
+    Priority:
+    1. Pre-baked Feynman intuition card for ``kc_id`` (zero LLM, zero internal IDs).
+    2. 10-subject unit/discipline intuition cue combined with ``kc_name``.
+    """
+    zh = (language or "zh").strip().lower().startswith("zh")
+    clean_kc = str(kc_id or "").strip()
+    clean_subj = str(subject_id or "").strip().lower()
+    if not clean_subj and "." in clean_kc:
+        clean_subj = clean_kc.split(".", 1)[0].lower()
+
+    if clean_kc and zh:
+        try:
+            from deeptutor.learning.atlas.offline_tutor_store import get_feynman_card
+
+            card = get_feynman_card(clean_kc)
+            if isinstance(card, dict):
+                snippet = _clean_kc_hook_snippet(str(card.get("intuition_30s_zh") or ""), max_len=56)
+                if snippet:
+                    return snippet
+        except Exception:
+            pass
+
+    subj_hint = (
+        _SUBJECT_P1_HOOK_HINTS_ZH.get(clean_subj, "")
+        if zh
+        else _SUBJECT_P1_HOOK_HINTS_EN.get(clean_subj, "")
+    )
+    clean_name = _clean_kc_hook_snippet(kc_name, max_len=22)
+    if zh:
+        if clean_name and subj_hint:
+            return f"围绕「{clean_name}」，{subj_hint}"
+        if subj_hint:
+            return subj_hint
+        if clean_name:
+            return f"围绕「{clean_name}」的直觉场景提出一个观察预测问题"
+        return ""
+    if clean_name and subj_hint:
+        return f"For '{clean_name}', {subj_hint}"
+    return subj_hint
+
+
 def get_phase_micro_instruction(
     discipline_family: DisciplineFamily | str,
     phase: LessonPhase | str,
     *,
     language: str = "zh",
+    kc_id: str = "",
+    kc_name: str = "",
+    subject_id: str = "",
 ) -> str:
-    """Return the single concise phase x discipline micro-instruction (0 internal tokens)."""
+    """Return the single concise phase x discipline micro-instruction (0 internal tokens).
+
+    When ``phase == 'p1_hook'`` and ``kc_id`` / ``subject_id`` / ``kc_name`` is provided,
+    specializes the hook cue to the exact knowledge component while respecting the
+    strict prompt-budget ceiling.
+    """
     disc = str(discipline_family or "math").strip().lower()
     if disc not in {"math", "physics", "chemistry", "biology"}:
         disc = discipline_from_subject(disc)
@@ -203,7 +319,30 @@ def get_phase_micro_instruction(
         ph = "p1_hook"
     zh = (language or "zh").strip().lower().startswith("zh")
     table = _PHASE_MICRO_INSTRUCTIONS_ZH if zh else _PHASE_MICRO_INSTRUCTIONS_EN
-    return table[(disc, ph)]  # type: ignore[index]
+    base = table[(disc, ph)]  # type: ignore[index]
+
+    if ph == "p1_hook" and (kc_id or subject_id or kc_name):
+        anchor = get_p1_hook_anchor(
+            kc_id,
+            kc_name=kc_name,
+            subject_id=subject_id,
+            language=language,
+        )
+        if anchor:
+            if zh:
+                disc_tag = {
+                    "math": "数学",
+                    "physics": "物理",
+                    "chemistry": "化学",
+                    "biology": "生物",
+                }.get(disc, "理科")
+                directive = (
+                    f"【{disc_tag}·直觉破冰】以「{anchor}」建立直觉锚点，暂不堆砌抽象公式；"
+                    "温和承接学生猜想，每次只提一个观察预测问题，帮学生发现关键规律。"
+                )
+                return directive[:148]
+            return f"[{disc.capitalize()} - KC Hook] {anchor}. Ask one focused prediction question before formulas."[:220]
+    return base
 
 
 @dataclass(frozen=True)
@@ -741,5 +880,6 @@ __all__ = [
     "LessonPhaseTransition",
     "PHASE_ORDER",
     "discipline_from_subject",
+    "get_p1_hook_anchor",
     "get_phase_micro_instruction",
 ]
