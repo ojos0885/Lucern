@@ -102,12 +102,15 @@ export interface DrillFormulaStepDetail {
   step_label?: string;
   stepIndex?: number;
   step_index?: number;
+  stepLatex?: string;
+  step_latex?: string;
   formula?: string;
   latex?: string;
   tex?: string;
   anchorQuote?: string;
   anchor_quote?: string;
   excerpt?: string;
+  context?: string;
   contextExcerpt?: string;
   context_excerpt?: string;
   pageNumber?: number;

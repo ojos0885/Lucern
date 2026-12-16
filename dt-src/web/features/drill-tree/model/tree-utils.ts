@@ -181,16 +181,20 @@ export function parseFormulaStepEvent(
 ): DrillNodeRequestInput | null {
   if (!detail || typeof detail !== "object") return null;
 
+  const rawStepLatex = String(detail.stepLatex ?? detail.step_latex ?? "").trim();
+  const formattedStepLatex =
+    rawStepLatex && !rawStepLatex.includes("$") ? `$${rawStepLatex}$` : rawStepLatex;
+  const rawFormula = String(detail.formula ?? detail.latex ?? detail.tex ?? "").trim();
+
   const anchorQuote = String(
     detail.anchorQuote ??
       detail.anchor_quote ??
-      detail.formula ??
-      detail.latex ??
-      detail.tex ??
-      detail.excerpt ??
-      detail.stepLabel ??
-      detail.step_label ??
-      "",
+      (formattedStepLatex ||
+        rawFormula ||
+        detail.excerpt ||
+        detail.stepLabel ||
+        detail.step_label ||
+        ""),
   )
     .trim()
     .slice(0, 1200);
@@ -203,10 +207,17 @@ export function parseFormulaStepEvent(
   if (!question) {
     const refText = stepLabel || anchorQuote || (stepIndex ? `Step ${stepIndex}` : "");
     if (!refText) return null;
-    question =
-      language === "zh"
-        ? `请拆解这一推导步骤的直觉与依据：${refText}`
-        : `Break down the derivation rationale and intuition for this step: ${refText}`;
+    if (stepIndex && !stepLabel) {
+      question =
+        language === "zh"
+          ? `请拆解第 ${stepIndex} 步的推导直觉与依据：${refText}`
+          : `Break down the derivation rationale and intuition for step ${stepIndex}: ${refText}`;
+    } else {
+      question =
+        language === "zh"
+          ? `请拆解这一推导步骤的直觉与依据：${refText}`
+          : `Break down the derivation rationale and intuition for this step: ${refText}`;
+    }
   }
 
   const pageNumber = parsePageNumber(
@@ -214,9 +225,15 @@ export function parseFormulaStepEvent(
   );
   const parentId =
     String(detail.parentNodeId ?? detail.parent_node_id ?? "").trim() || defaultParentId;
-  const contextExcerpt = String(
-    detail.contextExcerpt ?? detail.context_excerpt ?? detail.excerpt ?? "",
+  const rawContext = String(
+    detail.contextExcerpt ?? detail.context_excerpt ?? detail.excerpt ?? detail.context ?? "",
   ).trim();
+  const contextParts: string[] = [];
+  if (rawStepLatex && rawFormula && rawFormula !== rawStepLatex) {
+    contextParts.push(rawFormula.includes("$") ? rawFormula : `$${rawFormula}$`);
+  }
+  if (rawContext) contextParts.push(rawContext);
+  const contextExcerpt = contextParts.join("\n").slice(0, 3000);
 
   return {
     parentId,
@@ -230,6 +247,9 @@ export function parseFormulaStepEvent(
 
 const LATEX_COLON_MACRO_RE =
   /^[A-Za-z]:\\(?:mathbb|mathcal|mathbf|mathrm|mathsf|mathfrak|text|operatorname|Omega|Sigma|Gamma|Delta|Lambda|Phi|Psi|Pi|Theta|Xi|Upsilon|alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega|infty|partial|nabla|sum|int|oint|prod|frac|dfrac|tfrac|cfrac|sqrt|left|right|to|rightarrow|mapsto|in|notin|subset|subseteq|cup|cap|emptyset|varnothing|forall|exists|ell|hbar)(?![A-Za-z0-9_.\\/])/;
+
+const LATEX_UNC_TAIL_MACRO_RE =
+  /^\\(?:end|begin|hline|cline|frac|dfrac|tfrac|cfrac|sqrt|sum|int|oint|prod|lim|log|exp|sin|cos|tan|left|right|text|mathrm|mathbf|mathbb|mathcal|operatorname|vec|hat|bar|tilde|dot|ddot|partial|nabla|cdot|times|pm|mp|le|leq|ge|geq|neq|approx|sim|to|rightarrow|mapsto|infty|quad|qquad|ldots|cdots|vdots|ddots|alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega)(?![A-Za-z0-9_.\\/])/;
 
 function sanitizeNoAbsolutePaths(text: string): string {
   return String(text || "")
@@ -251,8 +271,31 @@ function sanitizeNoAbsolutePaths(text: string): string {
       },
     )
     .replace(
-      /(?<!\\)\\\\[A-Za-z0-9._-]+\\[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\\[^\s"'`<>|()[\]{}，。；！？]+)*/g,
-      "[local-path]",
+      /(?<![A-Za-z0-9_\\}\]&])\\\\[A-Za-z0-9._-]+\\[^\s"'`<>|()（）[\]{}，。；！？]+(?: [^\s"'`<>|()（）[\]{}\u4e00-\u9fff]+\\[^\s"'`<>|()（）[\]{}，。；！？]+)*/g,
+      (match, offset: number, fullStr: string) => {
+        const sepIdx = match.indexOf("\\", 2);
+        if (sepIdx !== -1) {
+          const tailWithSlash = match.slice(sepIdx);
+          const firstSeg = tailWithSlash.split(" ", 1)[0];
+          const firstBody = firstSeg.slice(1);
+          if (!firstBody.includes("\\") && !firstBody.includes("/") && !firstBody.includes(".")) {
+            if (LATEX_UNC_TAIL_MACRO_RE.test(firstSeg)) {
+              return match;
+            }
+            const restBody = tailWithSlash.slice(1);
+            const nextCh = fullStr[offset + match.length] ?? "";
+            if (
+              !restBody.includes("\\") &&
+              !restBody.includes("/") &&
+              !restBody.includes(".") &&
+              nextCh === "{"
+            ) {
+              return match;
+            }
+          }
+        }
+        return "[local-path]";
+      },
     )
     .replace(
       /(?<![A-Za-z0-9_.:/])\/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)\/[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\/[^\s"'`<>|()[\]{}，。；！？]+)*(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?/g,

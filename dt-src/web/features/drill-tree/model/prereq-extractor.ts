@@ -113,6 +113,9 @@ function makeConcept(idx: number, rawLabel: string, language: "zh" | "en", expli
 }
 
 function triggerMatchesHaystack(trigger: string, haystack: string): boolean {
+  if (trigger === "先验") {
+    return /先验(?!证)/.test(haystack);
+  }
   if (/^[a-z]{1,3}$/.test(trigger)) {
     return new RegExp(`\\b${trigger}\\b`).test(haystack);
   }

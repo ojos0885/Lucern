@@ -1153,7 +1153,7 @@ export function useDrillTree(options: UseDrillTreeOptions) {
 
   // Listen to Boost #1 `lucern:drill-formula-step` custom event
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !scope.active) return;
     const onFormulaStep = (event: Event) => {
       const detail = (event as CustomEvent<DrillFormulaStepDetail | undefined>).detail;
       const eligibleNodes = allNodesRef.current.filter(
@@ -1169,6 +1169,9 @@ export function useDrillTree(options: UseDrillTreeOptions) {
             : null;
       const parsed = parseFormulaStepEvent(detail, language, defaultParent);
       if (!parsed) return;
+      // Signal to Boost #1 `dispatchDrillFormulaStep` that the drill tree handled this event
+      // so it skips the reading-composer fallback & displays the drill-tree confirmation toast.
+      event.preventDefault();
       const safeParentId =
         parsed.parentId && parsed.parentId.startsWith("dn_tmp_")
           ? defaultParent
@@ -1177,7 +1180,7 @@ export function useDrillTree(options: UseDrillTreeOptions) {
     };
     window.addEventListener(DRILL_FORMULA_STEP_EVENT, onFormulaStep);
     return () => window.removeEventListener(DRILL_FORMULA_STEP_EVENT, onFormulaStep);
-  }, [drillFromNode, focusedNodeId, language]);
+  }, [drillFromNode, focusedNodeId, language, scope.active]);
 
   // Listen to `AnswerSelectionFollowUpPopover` selection-to-branch custom event
   useEffect(() => {

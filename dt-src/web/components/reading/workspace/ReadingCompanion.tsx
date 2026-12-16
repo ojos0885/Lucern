@@ -304,6 +304,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   const userToggledTabRef = useRef(false);
   const [autoTriggerBrief, setAutoTriggerBrief] = useState(false);
   const [drillRange, setDrillRange] = useState<{ pageFrom: number; pageTo: number } | null>(null);
+  const [hasDrillNodes, setHasDrillNodes] = useState(false);
   const hasConfiguredModel = useHasConfiguredModel();
   const [connectModalTab, setConnectModalTab] = useState<"apikey" | "local" | null>(null);
   const [sampleSnipDemo, setSampleSnipDemo] = useState<SampleSnipDemoPayload | null>(() =>
@@ -332,11 +333,12 @@ export const ReadingCompanion = memo(function ReadingCompanion({
       !selection?.quote &&
       state.messages.length === 0 &&
       fastTurns.length === 0 &&
+      !hasDrillNodes &&
       !userToggledTabRef.current
     ) {
       setCompanionTab("brief");
     }
-  }, [fastTurns.length, hasConfiguredModel, isVideo, material, sampleKind, selection?.quote, state.messages.length]);
+  }, [fastTurns.length, hasConfiguredModel, hasDrillNodes, isVideo, material, sampleKind, selection?.quote, state.messages.length]);
 
   useEffect(() => {
     if (!sampleKind || hasConfiguredModel !== false) return;
@@ -1241,7 +1243,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                 }}
                 showModeBadge={false}
               />
-            ) : hasCards || fastTurns.length > 0 ? null : (
+            ) : hasCards || fastTurns.length > 0 || hasDrillNodes ? null : (
               isVideo ? (
                 <p className="px-2 pt-4 text-sm leading-6 text-[var(--muted-foreground)]">
                   {t("video_chat_intro")}
@@ -1273,6 +1275,11 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             />
             <FastAskThread
               turns={fastTurns}
+              sessionId={state.sessionId ?? routeSessionId ?? undefined}
+              workspaceId={workspaceId}
+              materialId={material?.material_id}
+              enableDrillTree={true}
+              onHasNodesChange={setHasDrillNodes}
               onAskPrereq={handleAskPrereqConcept}
               onUpgrade={handleUpgradeFastTurn}
               onRate={rateFastTurn}

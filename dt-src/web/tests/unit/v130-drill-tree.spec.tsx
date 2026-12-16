@@ -13,6 +13,7 @@ import zhApp from "@/locales/zh/app.json";
 import type { FastAskTurn } from "@/lib/reading-fast-ask";
 import { FastAskThread } from "@/components/reading/workspace/FastAskThread";
 import { AnswerSelectionFollowUpPopover } from "@/components/reading/workspace/AnswerSelectionFollowUpPopover";
+import { dispatchDrillFormulaStep } from "@/features/formula-anatomy/model/events";
 import {
   DRILL_FORMULA_STEP_EVENT,
   buildClientFallbackMarkdown,
@@ -1728,6 +1729,149 @@ describe("v1.3.0 Boost #2: In-Place Drill-Down Tree & Bidirectional Export", () 
     } finally {
       cleanup();
       window.history.replaceState({}, "", originalUrl);
+    }
+  });
+
+  it("13. Live-API OOD & Boost #1 handoff regressions: preserves LaTeX matrices in fallback .md, guards $15/month streaming & '先验证', and prevents double-dispatch on lucern:drill-formula-step", async () => {
+    // 1. Client fallback .md preserves LaTeX row breaks (`\\y\end{pmatrix}`) while still redacting real UNC paths.
+    const matrixNode = makePersistedNode({
+      node_id: "dn_matrix_unc",
+      parent_id: null,
+      depth: 0,
+      question: "剪切矩阵列向量计算",
+      answer_markdown:
+        "代回：$(A-I)v=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}\\begin{pmatrix}x\\\\y\\end{pmatrix}=\\begin{pmatrix}y\\\\0\\end{pmatrix}=0$，与 \\\\fileserver\\share\\secret.txt 无关。",
+    });
+    const exported = buildClientFallbackMarkdown({
+      nodes: [matrixNode],
+      sessionId: "sess-matrix",
+      workspaceId: "ws-matrix",
+      language: "zh",
+    });
+    expect(exported.markdown).toContain("\\begin{pmatrix}x\\\\y\\end{pmatrix}");
+    expect(exported.markdown).toContain("\\begin{pmatrix}y\\\\0\\end{pmatrix}");
+    expect(exported.markdown).not.toContain("fileserver");
+    expect(exported.markdown).toContain("[local-path]");
+
+    // 2. Streaming math guard holds `$15/month` at chunk end so closing `$` does not desync subsequent `$|E_d|>1$`.
+    const midStream = sanitizeStreamingMathDisplay("订阅制 $15/month", true);
+    expect(midStream.hasPendingMath).toBe(true);
+    expect(midStream.displayText).toBe("订阅制");
+    const completedStream = sanitizeStreamingMathDisplay(
+      "订阅制 $15/month$ 又提供替代锚点，需先验证 $|E_d|>1$ 再降。",
+      false,
+    );
+    expect(countUnclosedMathDelimiters(completedStream.displayText)).toBe(0);
+    expect(completedStream.displayText).toContain("$|E_d|>1$");
+
+    // 3. CJK substring guard: "先验证" does not false-trigger Bayesian prior concept.
+    const cdtPrereqs = resolveNodePrereqConcepts({
+      question: "降价促销如何判断弹性？",
+      answerMarkdown: "实际弹性可能被压低，需先验证 $|E_d|>1$ 再降价。",
+      language: "zh",
+    });
+    expect(cdtPrereqs.some((p) => p.label.includes("先验概率"))).toBe(false);
+
+    // 4. Boost #1 -> Boost #2 handoff: dispatchDrillFormulaStep returns true (cancelled),
+    // skips fallback dt:reader-ask, and forwards stepLatex + formula + context cleanly.
+    const streamPayloads: Array<Record<string, unknown>> = [];
+    const fallbackAskSpy = vi.fn();
+    window.addEventListener("dt:reader-ask", fallbackAskSpy);
+
+    const b1Node = makePersistedNode({
+      node_id: "dn_b1_step_2",
+      parent_id: "turn-root-1",
+      depth: 1,
+      action_kind: "formula_step",
+      anchor_quote: "$(A - \\lambda I)v = 0$",
+      question: "请拆解第 2 步的推导直觉与依据：$(A - \\lambda I)v = 0$",
+      answer_markdown: "引入单位矩阵 $I$ 才能做同型矩阵减法。",
+    });
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.includes("/api/chat/btw/drill-tree/stream")) {
+        streamPayloads.push(JSON.parse(String(init?.body || "{}")));
+        return Promise.resolve(
+          makeSseResponse([
+            {
+              event: "meta",
+              data: {
+                node_id: b1Node.node_id,
+                parent_id: b1Node.parent_id,
+                depth: 1,
+                session_id: "sess-b1-bridge",
+                workspace_id: "ws-b1-bridge",
+                page_number: 3,
+                anchor_quote: b1Node.anchor_quote,
+                action_kind: "formula_step",
+                question: b1Node.question,
+                reused: false,
+              },
+            },
+            { event: "delta", data: { node_id: b1Node.node_id, text: b1Node.answer_markdown } },
+            {
+              event: "done",
+              data: {
+                node: b1Node,
+                prereq_concepts: b1Node.prereq_concepts,
+                latency_ms: 15,
+                ttft_ms: 6,
+                status: "ok",
+                source: "llm",
+                copyable_prompt: "",
+              },
+            },
+          ]),
+        );
+      }
+      if (url.includes("/api/chat/btw/drill-tree/nodes")) {
+        return Promise.resolve(new Response(JSON.stringify({ node: b1Node, created: true }), { status: 200 }));
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ session_id: "sess-b1-bridge", workspace_id: "ws-b1-bridge", nodes: [], roots: [], total_count: 0, max_depth: 0 }),
+          { status: 200 },
+        ),
+      );
+    });
+
+    try {
+      render(
+        <FastAskThread
+          turns={[makeRootTurn()]}
+          sessionId="sess-b1-bridge"
+          workspaceId="ws-b1-bridge"
+          enableDrillTree={true}
+          onAskPrereq={vi.fn()}
+          onUpgrade={vi.fn()}
+          onRate={vi.fn()}
+          onRephrase={vi.fn()}
+          onCancel={vi.fn()}
+          onClear={vi.fn()}
+        />,
+      );
+
+      let handled = false;
+      act(() => {
+        handled = dispatchDrillFormulaStep({
+          formula: "Av = \\lambda v",
+          stepIndex: 2,
+          stepLatex: "(A - \\lambda I)v = 0",
+          context: "Eigenvalue derivation step",
+        });
+      });
+
+      expect(handled).toBe(true);
+      expect(fallbackAskSpy).not.toHaveBeenCalled();
+
+      await screen.findByTestId("drill-node-dn_b1_step_2");
+      expect(streamPayloads).toHaveLength(1);
+      expect(streamPayloads[0].anchor_quote).toBe("$(A - \\lambda I)v = 0$");
+      expect(String(streamPayloads[0].context_excerpt)).toContain("$Av = \\lambda v$");
+      expect(String(streamPayloads[0].context_excerpt)).toContain("Eigenvalue derivation step");
+      expect(String(streamPayloads[0].question)).toContain("第 2 步");
+    } finally {
+      window.removeEventListener("dt:reader-ask", fallbackAskSpy);
     }
   });
 });

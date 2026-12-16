@@ -269,14 +269,15 @@ def _classify_currency_dollar(
     if re.match(r"^\s*\$", tail):
         return "no"
     # While streaming, if digits (and optional trailing digits/dots/commas/spaces, or a short unit token
-    # like ` mph` / `k` / `/m`) reach end of chunk, hold back so `$0$`, `$1, 2$`, `$30 mph$` are never emitted as bare currency.
+    # like ` mph` / `k` / `/month` / `/hr`) reach end of chunk, hold back so `$0$`, `$1, 2$`, `$30 mph$`,
+    # and `$15/month$` are never prematurely emitted as bare currency before a closing `$` arrives.
     if streaming and (
         not tail
         or re.fullmatch(r"[\d,.\s]+", tail)
         or re.fullmatch(r"\s+[A-Za-z]{1,6}", tail)
-        or re.fullmatch(r"[A-Za-z]{1,4}", tail)
-        or re.fullmatch(r"/[A-Za-z]{1,2}", tail)
-        or tail in ("+", "-", "/")
+        or re.fullmatch(r"[A-Za-z]{1,8}", tail)
+        or re.fullmatch(r"/[A-Za-z]{1,12}", tail)
+        or re.fullmatch(r"\s*[+\-*/]\s*", tail)
     ):
         return "pending"
     # Obvious currency patterns immediately following digits:
@@ -918,6 +919,9 @@ def _make_prereq_concept(idx: int, label: str, language: Literal["zh", "en"]) ->
 
 
 def _trigger_matches_haystack(trigger: str, haystack: str) -> bool:
+    if trigger == "先验":
+        # Avoid matching ordinary prose like "先验证" ("verify first") as Bayesian prior.
+        return re.search(r"先验(?!证)", haystack) is not None
     if trigger.isascii() and trigger.isalpha() and len(trigger) <= 3:
         return re.search(rf"\b{re.escape(trigger)}\b", haystack) is not None
     return trigger in haystack
@@ -2674,8 +2678,16 @@ _WIN_ABS_PATH_RE = re.compile(
     r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?)"
 )
 _UNC_PATH_RE = re.compile(
-    r"(?<!\\)(\\\\[A-Za-z0-9._-]+\\[^\s\"'`<>|()\[\]{}，。；！？]+"
-    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+\\[^\s\"'`<>|()\[\]{}，。；！？]+)*)"
+    r"(?<![A-Za-z0-9_\\}\]&])(\\\\[A-Za-z0-9._-]+\\[^\s\"'`<>|()（）\[\]{}，。；！？]+"
+    r"(?: [^\s\"'`<>|()（）\[\]{}\u4e00-\u9fff]+\\[^\s\"'`<>|()（）\[\]{}，。；！？]+)*)"
+)
+_LATEX_UNC_TAIL_MACRO_RE = re.compile(
+    r"^\\(?:end|begin|hline|cline|frac|dfrac|tfrac|cfrac|sqrt|sum|int|oint|prod|lim|log|exp|"
+    r"sin|cos|tan|left|right|text|mathrm|mathbf|mathbb|mathcal|operatorname|vec|hat|bar|tilde|"
+    r"dot|ddot|partial|nabla|cdot|times|pm|mp|le|leq|ge|geq|neq|approx|sim|to|rightarrow|mapsto|"
+    r"infty|quad|qquad|ldots|cdots|vdots|ddots|alpha|beta|gamma|delta|epsilon|varepsilon|zeta|"
+    r"eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega|"
+    r"Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega)(?![A-Za-z0-9_.\\/])"
 )
 _POSIX_ABS_PATH_RE = re.compile(
     r"(?<![A-Za-z0-9_.:/])(/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)/[^\s\"'`<>|()\[\]{}，。；！？]+"
@@ -2703,12 +2715,36 @@ def _redact_win_path_match(m: re.Match[str]) -> str:
     return "[local-path]"
 
 
+def _redact_unc_path_match(m: re.Match[str]) -> str:
+    token = m.group(0)
+    # Split `\\<host>\<rest>` and preserve LaTeX row breaks like `\\y\end{pmatrix}` or `\\x\le 0\end{cases}`.
+    sep_idx = token.find("\\", 2)
+    if sep_idx != -1:
+        tail_with_slash = token[sep_idx:]
+        first_seg = tail_with_slash.split(" ", 1)[0]
+        first_body = first_seg[1:]
+        if "\\" not in first_body and "/" not in first_body and "." not in first_body:
+            if _LATEX_UNC_TAIL_MACRO_RE.match(first_seg):
+                return token
+            full_src = m.string
+            end_idx = m.end()
+            if (
+                "\\" not in tail_with_slash[1:]
+                and "/" not in tail_with_slash[1:]
+                and "." not in tail_with_slash[1:]
+                and end_idx < len(full_src)
+                and full_src[end_idx] == "{"
+            ):
+                return token
+    return "[local-path]"
+
+
 def sanitize_no_absolute_paths(text: str) -> str:
     """Strictly redact any local file://, Windows, UNC, or POSIX absolute paths from exported notes."""
     out = str(text or "")
     out = _FILE_URI_RE.sub("[local-path]", out)
     out = _WIN_ABS_PATH_RE.sub(_redact_win_path_match, out)
-    out = _UNC_PATH_RE.sub("[local-path]", out)
+    out = _UNC_PATH_RE.sub(_redact_unc_path_match, out)
     out = _POSIX_ABS_PATH_RE.sub("[local-path]", out)
     return out
 

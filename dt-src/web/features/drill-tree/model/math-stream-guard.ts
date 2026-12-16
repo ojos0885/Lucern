@@ -64,17 +64,15 @@ function classifyCurrencyDollar(
   const tail = after.slice(numMatch[0].length);
   // Immediately closed (or space-padded) numeric token like `$0$`, `$1$`, `$3.14$`, `$0 $` is inline math.
   if (/^\s*\$/.test(tail)) return "no";
-  // Mid-stream: hold `$0` / `$100` / `$1, 2` / `$30 mph` / `$50k` / `$1/m` at chunk edge until disambiguated.
+  // Mid-stream: hold `$0` / `$100` / `$1, 2` / `$30 mph` / `$50k` / `$15/month` at chunk edge until disambiguated.
   if (
     isStreaming &&
     (!tail ||
       /^[\d,.\s]+$/.test(tail) ||
       /^\s+[A-Za-z]{1,6}$/.test(tail) ||
-      /^[A-Za-z]{1,4}$/.test(tail) ||
-      /^\/[A-Za-z]{1,2}$/.test(tail) ||
-      tail === "+" ||
-      tail === "-" ||
-      tail === "/")
+      /^[A-Za-z]{1,8}$/.test(tail) ||
+      /^\/[A-Za-z]{1,12}$/.test(tail) ||
+      /^\s*[+\-*/]\s*$/.test(tail))
   ) {
     return "pending";
   }

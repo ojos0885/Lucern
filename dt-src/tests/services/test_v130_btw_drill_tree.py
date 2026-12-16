@@ -1261,3 +1261,66 @@ async def test_currency_punctuation_math_safe_truncate_latex_path_redaction_and_
     second_state = drill_svc.get_drill_node(nid, db_path=db)
     assert second_state is not None and second_state.status == "error"
     assert second_state.answer_markdown == ""
+
+
+def test_live_ood_regressions_latex_matrix_unc_streaming_rate_and_cjk_prereq(tmp_path: Path) -> None:
+    """Permanent regression suite for OOD bugs uncovered by real textbook live-API probing."""
+    # 1. LaTeX matrix row breaks (`\\y\end{pmatrix}`, `\\0\end{pmatrix}`, `\\x\le 0`) MUST NOT be
+    # corrupted by UNC path redaction, while real UNC paths MUST still be scrubbed.
+    latex_with_unc = (
+        r"代回：$(A-I)v=\begin{pmatrix}0&1\\0&0\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}"
+        r"=\begin{pmatrix}y\\0\end{pmatrix}=0$，分段 $\begin{cases}a \\x\le 0\end{cases}$，"
+        r"与 \\fileserver\share\hidden_key.txt 以及（\\nas01\homework）无关。"
+    )
+    sanitized = drill_svc.sanitize_no_absolute_paths(latex_with_unc)
+    assert r"\begin{pmatrix}x\\y\end{pmatrix}" in sanitized
+    assert r"\begin{pmatrix}y\\0\end{pmatrix}" in sanitized
+    assert r"\\x\le 0" in sanitized
+    assert r"\\fileserver" not in sanitized
+    assert r"\\nas01" not in sanitized
+    assert sanitized.count("[local-path]") == 2
+
+    # 2. Streaming currency-vs-unit-math: `$15/month$` split across chunks MUST NOT desync
+    # subsequent `$|E_d|>1$` delimiters or emit any unclosed `$` during streaming.
+    buf = drill_svc.MathSafeStreamBuffer()
+    chunks = ["订阅制 ", "$15", "/month", "$", " 又提供替代锚点，需先验证 ", "$|E_d|>1$", " 再降。"]
+    accum = ""
+    for ch in chunks:
+        out = buf.feed(ch)
+        if out:
+            accum += out
+            assert drill_svc.count_unclosed_math_delimiters(accum) == 0, f"Bare $ during stream: {accum!r}"
+    accum += buf.flush()
+    final = drill_svc.balance_math_delimiters(accum)
+    assert drill_svc.count_unclosed_math_delimiters(final) == 0
+    assert "$|E_d|>1$" in final
+    assert "再降。$" not in final
+
+    # Plain currency `$15/month 又...` (without closing `$`) still stays literal currency.
+    buf_curr = drill_svc.MathSafeStreamBuffer()
+    accum_curr = ""
+    for ch in ["订阅制 ", "$15", "/month", " 又提供替代锚点，需先验证 ", "$|E_d|>1$", " 再降。"]:
+        out = buf_curr.feed(ch)
+        if out:
+            accum_curr += out
+            assert drill_svc.count_unclosed_math_delimiters(accum_curr) == 0
+    accum_curr += buf_curr.flush()
+    assert "$15/month" in accum_curr
+    assert "$|E_d|>1$" in accum_curr
+
+    # 3. CJK substring guard: "需先验证" MUST NOT false-match Bayesian "先验" -> "先验概率与基率".
+    prereqs = drill_svc.extract_prereq_concepts(
+        answer_markdown="订阅制 $15/month 又提供替代锚点，实际弹性可能被压低，需先验证 $|E_d|>1$ 再降价。",
+        question="单价从 $100 降到 $80 时如何结合需求价格弹性判断？",
+        language="zh",
+    )
+    labels = [p.label for p in prereqs]
+    assert not any("先验概率" in lbl for lbl in labels), f"False-positive Bayesian prereq: {labels}"
+
+    # Genuine Bayesian "先验概率" still triggers Bayesian prerequisites.
+    bayes_prereqs = drill_svc.extract_prereq_concepts(
+        answer_markdown="更新后验前需要先确定先验分布与似然函数。",
+        question="如何理解先验和后验的关系？",
+        language="zh",
+    )
+    assert any("先验" in p.label or "条件概率" in p.label for p in bayes_prereqs)
