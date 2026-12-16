@@ -31,9 +31,11 @@ export function buildFormulaCacheKey(
   domainSignature: string,
   locale: "zh" | "en",
   materialId = "",
+  currentPage = 0,
+  workspaceId = "",
 ): string {
   const norm = normalizeClientLatex(normalizedLatex);
-  return `${locale}::${domainSignature || "default"}::${materialId || ""}::${norm}`;
+  return `${locale}::${domainSignature || "default"}::${workspaceId || ""}::${materialId || ""}::${currentPage || 0}::${norm}`;
 }
 
 function buildLookupIndexKey(
@@ -41,8 +43,10 @@ function buildLookupIndexKey(
   locale: "zh" | "en",
   explicitPureMath: boolean,
   materialId?: string,
+  currentPage?: number,
+  workspaceId?: string,
 ): string {
-  return `${locale}::${explicitPureMath ? "pure" : "auto"}::${materialId || ""}::${normalizeClientLatex(normalizedLatex)}`;
+  return `${locale}::${explicitPureMath ? "pure" : "auto"}::${workspaceId || ""}::${materialId || ""}::${currentPage || 0}::${normalizeClientLatex(normalizedLatex)}`;
 }
 
 function hydrateFromLocalStorage(): void {
@@ -128,6 +132,8 @@ export function readCachedFormulaAnatomy(params: {
   domainSignature?: string;
   explicitPureMath?: boolean;
   materialId?: string;
+  currentPage?: number;
+  workspaceId?: string;
 }): FormulaAnatomyResponse | null {
   hydrateFromLocalStorage();
   const norm = normalizeClientLatex(params.latex);
@@ -135,18 +141,22 @@ export function readCachedFormulaAnatomy(params: {
 
   let targetKey: string | null = null;
   const matId = params.materialId || "";
+  const page = Number(params.currentPage || 0);
+  const wsId = params.workspaceId || "";
   if (params.domainSignature) {
-    targetKey = buildFormulaCacheKey(norm, params.domainSignature, params.locale, matId);
+    targetKey = buildFormulaCacheKey(norm, params.domainSignature, params.locale, matId, page, wsId);
   } else {
     const idxKey = buildLookupIndexKey(
       norm,
       params.locale,
       Boolean(params.explicitPureMath),
       matId,
+      page,
+      wsId,
     );
     const sig = lastSigByFormula.get(idxKey);
     if (sig) {
-      targetKey = buildFormulaCacheKey(norm, sig, params.locale, matId);
+      targetKey = buildFormulaCacheKey(norm, sig, params.locale, matId, page, wsId);
     }
   }
   if (!targetKey) return null;
@@ -170,6 +180,8 @@ export function readCachedFormulaAnatomyTimed(params: {
   domainSignature?: string;
   explicitPureMath?: boolean;
   materialId?: string;
+  currentPage?: number;
+  workspaceId?: string;
 }): { response: FormulaAnatomyResponse; elapsedMs: number } | null {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
   const response = readCachedFormulaAnatomy(params);
@@ -188,7 +200,12 @@ export function readCachedFormulaAnatomyTimed(params: {
 
 export function writeCachedFormulaAnatomy(
   response: FormulaAnatomyResponse,
-  options?: { explicitPureMath?: boolean; materialId?: string },
+  options?: {
+    explicitPureMath?: boolean;
+    materialId?: string;
+    currentPage?: number;
+    workspaceId?: string;
+  },
 ): void {
   if (TRANSIENT_DEGRADED_REASONS.has(response.degraded_reason || "")) {
     return;
@@ -197,7 +214,9 @@ export function writeCachedFormulaAnatomy(
   const norm = normalizeClientLatex(response.normalized_latex);
   if (!norm) return;
   const matId = options?.materialId || "";
-  const key = buildFormulaCacheKey(norm, response.domain_signature, response.locale, matId);
+  const page = Number(options?.currentPage || 0);
+  const wsId = options?.workspaceId || "";
+  const key = buildFormulaCacheKey(norm, response.domain_signature, response.locale, matId, page, wsId);
   const record: CachedFormulaRecord = {
     key,
     storedAt: Date.now(),
@@ -215,6 +234,8 @@ export function writeCachedFormulaAnatomy(
     response.locale,
     Boolean(options?.explicitPureMath),
     matId,
+    page,
+    wsId,
   );
   lastSigByFormula.set(idxKey, response.domain_signature);
   persistToLocalStorage();

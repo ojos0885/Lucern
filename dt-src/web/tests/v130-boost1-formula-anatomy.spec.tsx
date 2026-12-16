@@ -760,4 +760,106 @@ describe("Boost #1: SymPy Interactive Formula Anatomy Card", () => {
     expect(toolbar.contains(trigger)).toBe(true);
     expect(trigger.className).not.toContain("absolute");
   });
+
+  it("isolates local cache across currentPage on the same materialId and renders honest flagged badge + script-safe hero highlight", async () => {
+    const gaussLatex = String.raw`f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}`;
+    const firstSigma = gaussLatex.indexOf(String.raw`\sigma`);
+    const secondSigma = gaussLatex.lastIndexOf(String.raw`\sigma`);
+    const spy = vi
+      .spyOn(formulaClient, "analyzeFormulaAnatomy")
+      .mockResolvedValueOnce(
+        makeSampleResponse({
+          normalized_latex: gaussLatex,
+          sympy_verified: false,
+          verification: {
+            ...makeSampleResponse().verification,
+            sympy_verified: false,
+            status: "flagged",
+          },
+          symbols: [
+            {
+              id: "sym_0",
+              token_latex: String.raw`\sigma`,
+              display_name: "标准差 σ",
+              role: "parameter",
+              intuition: "控制钟形曲线宽窄。",
+              dimension_or_scope: "σ > 0",
+              common_misconception: "与方差混淆。",
+              match_spans: [
+                { start: firstSigma, end: firstSigma + 6 },
+                { start: secondSigma, end: secondSigma + 6 },
+              ],
+            },
+          ],
+          quadrants: {
+            ...makeSampleResponse().quadrants,
+            cross_page_origins: [
+              {
+                symbol_latex: String.raw`\sigma`,
+                plain_symbol: "σ",
+                first_page: 1,
+                snippet: "Page 1 definition",
+                occurrences: [1],
+                source: "glossary",
+              },
+            ],
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeSampleResponse({
+          normalized_latex: gaussLatex,
+          quadrants: {
+            ...makeSampleResponse().quadrants,
+            cross_page_origins: [
+              {
+                symbol_latex: String.raw`\sigma`,
+                plain_symbol: "σ",
+                first_page: 8,
+                snippet: "Page 8 definition",
+                occurrences: [8],
+                source: "glossary",
+              },
+            ],
+          },
+        }),
+      );
+
+    const { rerender } = render(
+      <FormulaAnatomyDialog
+        open
+        request={{ latex: gaussLatex, materialId: "mat-page", currentPage: 2 }}
+        onClose={() => {}}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("formula-origin-jump-1")).toBeInTheDocument();
+    });
+
+    // Hero highlight in exponent uses \mathchoice with zero .katex-error
+    const hero = screen.getByTestId("formula-hero-display");
+    expect(hero).toHaveAttribute("data-highlight-applied", "true");
+    expect(hero.querySelector(".katex-error")).toBeNull();
+
+    // Flagged formula badge must NOT be contradicted by "SymPy 验真" on the right pill
+    expect(screen.getByTestId("formula-sympy-badge")).toHaveAttribute(
+      "data-sympy-status",
+      "flagged",
+    );
+    expect(screen.getByTestId("formula-llm-badge")).not.toHaveTextContent("验真");
+
+    // Reopening same formula on page 15 MUST NOT reuse page 2's cached cross-page origins!
+    rerender(
+      <FormulaAnatomyDialog
+        open
+        request={{ latex: gaussLatex, materialId: "mat-page", currentPage: 15 }}
+        onClose={() => {}}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("formula-origin-jump-8")).toBeInTheDocument();
+    });
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
 });

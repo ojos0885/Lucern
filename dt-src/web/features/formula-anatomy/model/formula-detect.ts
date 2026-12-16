@@ -174,10 +174,14 @@ export function buildHighlightedHeroLatex(
     const { start, end } = clean[i];
     const frag = out.slice(start, end);
     if (!frag.trim() || !hasBalancedBraces(frag)) continue;
-    const displayPrefix = BIG_DISPLAY_OPERATOR_RE.test(frag.trim())
-      ? "\\displaystyle "
-      : "";
-    const wrapped = `{\\fcolorbox{${palette.border}}{${palette.bg}}{$\\textcolor{${palette.ink}}{${displayPrefix}${frag}}$}}`;
+    const isBigOp = BIG_DISPLAY_OPERATOR_RE.test(frag.trim());
+    // Use KaTeX-native \mathchoice (safe under trust: false) so symbols in
+    // display/text slots get a crisp \fcolorbox while superscript/subscript slots
+    // stay proportional (\scriptstyle / \scriptscriptstyle) without colliding
+    // with fraction bars or adjacent exponents (e.g. e^{-\frac{(x-\mu)^2}{2\sigma^2}}).
+    const wrapped = isBigOp
+      ? `{\\fcolorbox{${palette.border}}{${palette.bg}}{$\\textcolor{${palette.ink}}{\\displaystyle ${frag}}$}}`
+      : `{\\mathchoice{\\fcolorbox{${palette.border}}{${palette.bg}}{$\\displaystyle\\textcolor{${palette.ink}}{${frag}}$}}{\\fcolorbox{${palette.border}}{${palette.bg}}{$\\textstyle\\textcolor{${palette.ink}}{${frag}}$}}{\\colorbox{${palette.bg}}{$\\scriptstyle\\textcolor{${palette.ink}}{${frag}}$}}{\\colorbox{${palette.bg}}{$\\scriptscriptstyle\\textcolor{${palette.ink}}{${frag}}$}}}`;
     out = out.slice(0, start) + wrapped + out.slice(end);
   }
   return out;
