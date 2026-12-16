@@ -18,6 +18,7 @@ the interceptor triggers a targeted retry instead of rendering a false diagram.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+import ast
 import copy
 from dataclasses import dataclass, field
 import math
@@ -94,6 +95,43 @@ def _pow_sym(a: Any, b: Any) -> Any:
     return a**b
 
 
+_SAFE_AST_NODES: Final[tuple[type[ast.AST], ...]] = (
+    ast.Expression,
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.Constant,
+    ast.Name,
+    ast.Load,
+    ast.Call,
+    ast.Add,
+    ast.Sub,
+    ast.Mult,
+    ast.Div,
+    ast.Pow,
+    ast.Mod,
+    ast.UAdd,
+    ast.USub,
+)
+
+
+def _assert_safe_math_expr(expr: str) -> None:
+    """Reject any non-mathematical Python syntax (dunders, attributes, subscripts, lambdas)."""
+    if len(expr) > 400:
+        raise ValueError("Expression too long")
+    if "__" in expr or ";" in expr or "\n" in expr or "\r" in expr:
+        raise ValueError("Forbidden token in mathematical expression")
+    py_syntax = expr.replace("^", "**")
+    tree = ast.parse(py_syntax, mode="eval")
+    for node in ast.walk(tree):
+        if not isinstance(node, _SAFE_AST_NODES):
+            raise ValueError(f"Forbidden syntax in mathematical expression: {type(node).__name__}")
+        if isinstance(node, ast.Constant) and not isinstance(node.value, (int, float)):
+            raise ValueError("Non-numeric constant in mathematical expression")
+        if isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Name) or node.keywords:
+                raise ValueError("Only direct positional math function calls are allowed")
+
+
 def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) -> sp.Expr:
     """Safely parse a mathematical expression string into a SymPy ``Expr``."""
     x, y, z, t = sp.symbols("x y z t", real=True)
@@ -133,7 +171,22 @@ def _sympify_expr(expr_str: str, extra_locals: Mapping[str, Any] | None = None) 
             elif isinstance(v, sp.Basic):
                 local_dict[str(k)] = v
     cleaned = str(expr_str or "").strip().replace("$", "")
-    return parse_expr(cleaned, local_dict=local_dict, transformations=_PARSE_TRANSFORMS, evaluate=True)
+    _assert_safe_math_expr(cleaned)
+    safe_globals: dict[str, Any] = {
+        "__builtins__": {},
+        "Symbol": sp.Symbol,
+        "Integer": sp.Integer,
+        "Float": sp.Float,
+        "Rational": sp.Rational,
+        "Function": sp.Function,
+    }
+    return parse_expr(
+        cleaned,
+        local_dict=local_dict,
+        global_dict=safe_globals,
+        transformations=_PARSE_TRANSFORMS,
+        evaluate=True,
+    )
 
 
 def _as_real_float(val: Any) -> float | None:
@@ -1032,7 +1085,7 @@ def verify_and_repair_physics_spec(
     tol: float = SYMPY_HARD_TOL,
 ) -> SymPyVerificationResult:
     """Verify & symbolically auto-repair parameters/derived forces for all 6 physics primitives."""
-    from .geom_physics_primitives import PHYSICS_PRIMITIVE_SPECS
+    from .geom_physics_primitives import PHYSICS_PRIMITIVE_SPECS, normalize_physics_params
 
     key = str(primitive or "").strip().lower()
     if key not in PHYSICS_PRIMITIVE_SPECS:
@@ -1042,7 +1095,7 @@ def verify_and_repair_physics_spec(
             needs_retry=True,
         )
 
-    p = {**PHYSICS_PRIMITIVE_SPECS[key]["defaults"], **(dict(params) if params else {})}
+    p = {**PHYSICS_PRIMITIVE_SPECS[key]["defaults"], **normalize_physics_params(key, params)}
     cl = dict(claimed or {})
     checks: list[SymPyCheck] = []
     repairs: list[SymPyRepair] = []

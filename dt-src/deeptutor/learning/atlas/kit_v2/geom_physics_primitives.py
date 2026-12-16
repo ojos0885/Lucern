@@ -1613,6 +1613,151 @@ _PRIMITIVE_BUILDERS: Final[dict[str, Any]] = {
 }
 
 
+def _pick_alias(raw: Mapping[str, Any], *aliases: str) -> Any:
+    for key in aliases:
+        if key in raw and raw[key] is not None:
+            return raw[key]
+    return None
+
+
+def normalize_physics_params(
+    primitive: str,
+    params: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Normalize common LLM physics parameter aliases & nested dicts into canonical keys.
+
+    Prevents silent fallback to hardcoded defaults when an LLM emits e.g.
+    ``topology="series", r=1, R1=3, R2=6`` or ``incline={"angle_deg":30,"mu":0.2}``.
+    """
+    key = str(primitive or "").strip().lower()
+    raw: dict[str, Any] = dict(params) if params else {}
+    out: dict[str, Any] = dict(raw)
+
+    def _set_if_missing(canon: str, *aliases: str) -> None:
+        if canon not in out or out[canon] is None:
+            val = _pick_alias(raw, *aliases)
+            if val is not None:
+                out[canon] = val
+
+    if key == "pulley_rope":
+        # Flatten nested incline / block specs emitted by LLMs
+        incline = raw.get("incline") if isinstance(raw.get("incline"), Mapping) else None
+        if incline:
+            if "theta_deg" not in out:
+                v = _pick_alias(incline, "theta_deg", "angle_deg", "angle", "theta")
+                if v is not None:
+                    out["theta_deg"] = v
+            if "mu" not in out:
+                v = _pick_alias(incline, "mu", "friction", "friction_coeff", "mu_k")
+                if v is not None:
+                    out["mu"] = v
+        blocks = raw.get("blocks")
+        if isinstance(blocks, (list, tuple)):
+            for idx, blk in enumerate(blocks[:2], start=1):
+                if isinstance(blk, Mapping):
+                    mv = _pick_alias(blk, "m", "mass", f"m{idx}")
+                    if mv is not None and f"m{idx}" not in out:
+                        out[f"m{idx}"] = mv
+        elif isinstance(blocks, Mapping):
+            for idx, bname in ((1, "block1"), (2, "block2"), (1, "m1"), (2, "m2"), (1, "incline_block"), (2, "hanging_block")):
+                sub = blocks.get(bname)
+                if isinstance(sub, Mapping):
+                    mv = _pick_alias(sub, "m", "mass", f"m{idx}")
+                    if mv is not None and f"m{idx}" not in out:
+                        out[f"m{idx}"] = mv
+        _set_if_missing("m1", "m_1", "mass1", "mass_1", "mA", "m_a")
+        _set_if_missing("m2", "m_2", "mass2", "mass_2", "mB", "m_b")
+        _set_if_missing("theta_deg", "angle_deg", "angle", "theta", "incline_angle")
+        _set_if_missing("mu", "mu_k", "friction", "friction_coeff")
+        raw_mode = str(out.get("mode") or out.get("type") or "").strip().lower()
+        if raw_mode in {"incline", "inclined", "inclined_plane", "incline_pulley", "slope_pulley"}:
+            out["mode"] = "incline_pulley"
+        elif raw_mode in {"table", "horizontal", "table_pulley"}:
+            out["mode"] = "table_pulley"
+        elif raw_mode in {"atwood", "vertical", "atwood_machine"}:
+            out["mode"] = "atwood"
+        elif not raw_mode and (incline is not None or "theta_deg" in out):
+            out["mode"] = "incline_pulley"
+
+    elif key == "inclined_plane":
+        _set_if_missing("m", "mass", "m1")
+        _set_if_missing("theta_deg", "angle_deg", "angle", "theta", "incline_angle")
+        _set_if_missing("mu", "mu_k", "friction", "friction_coeff")
+        _set_if_missing("applied_f", "F", "force", "applied_force")
+
+    elif key == "basic_circuit":
+        _set_if_missing("emf", "E", "U", "V", "voltage", "source_voltage")
+        _set_if_missing("r_internal", "r", "r_int", "internal_resistance")
+        _set_if_missing("R", "R1", "r1", "R_1", "R_load", "resistance")
+        _set_if_missing("R2", "r2", "R_2")
+        _set_if_missing("L_mH", "L", "inductance_mH", "inductance")
+        _set_if_missing("C_uF", "C", "capacitance_uF", "capacitance")
+        _set_if_missing("freq_Hz", "freq", "frequency", "f")
+        if "switch_closed" not in out and "closed" in raw:
+            out["switch_closed"] = bool(raw["closed"])
+        # Extract resistors array if provided (e.g. resistors=[{"R":3},{"R":6}])
+        resistors = raw.get("resistors")
+        if isinstance(resistors, (list, tuple)):
+            vals = []
+            for item in resistors:
+                if isinstance(item, (int, float)) and not isinstance(item, bool):
+                    vals.append(float(item))
+                elif isinstance(item, Mapping):
+                    rv = _pick_alias(item, "R", "r", "value", "resistance", "ohm")
+                    if rv is not None:
+                        vals.append(float(rv))
+            if len(vals) >= 1 and "R" not in out:
+                out["R"] = vals[0]
+            if len(vals) >= 2 and "R2" not in out:
+                out["R2"] = vals[1]
+        raw_topo = str(out.get("topology") or out.get("mode") or out.get("circuit_type") or "").strip().lower()
+        if raw_topo in {"parallel", "dc_parallel", "parallel_dc"} or "parallel" in raw_topo:
+            out["topology"] = "dc_parallel"
+        elif raw_topo in {"series", "dc_series", "dc", "closed_dc", "dc_closed", "ohm", "closed_series"}:
+            out["topology"] = "dc_series"
+        elif raw_topo in {"rc", "rc_circuit"}:
+            out["topology"] = "rc_circuit"
+        elif raw_topo in {"rlc", "rlc_series", "ac", "ac_rlc"}:
+            out["topology"] = "rlc_series"
+        elif not raw_topo:
+            has_ac = any(k in raw for k in ("L_mH", "L", "C_uF", "C", "freq_Hz", "frequency"))
+            if not has_ac and any(k in out for k in ("R2", "r_internal")):
+                out["topology"] = "dc_parallel" if bool(raw.get("parallel")) else "dc_series"
+
+    elif key == "optics_lens":
+        _set_if_missing("f", "focal_length")
+        _set_if_missing("u", "object_distance", "d_o", "do")
+        _set_if_missing("h", "object_height", "h_o", "ho")
+        _set_if_missing("theta1_deg", "theta1", "incident_angle")
+        raw_mode = str(out.get("mode") or out.get("lens_type") or "").strip().lower()
+        if raw_mode in {"concave", "concave_lens", "diverging"}:
+            out["mode"] = "concave_lens"
+        elif raw_mode in {"convex", "convex_lens", "converging"}:
+            out["mode"] = "convex_lens"
+        elif raw_mode in {"snell", "refraction", "snell_refraction"}:
+            out["mode"] = "snell_refraction"
+
+    elif key == "em_field":
+        _set_if_missing("v0", "v", "velocity", "speed")
+        _set_if_missing("q", "charge")
+        _set_if_missing("m", "mass")
+        _set_if_missing("B", "magnetic_field", "b_field")
+        _set_if_missing("E", "electric_field", "e_field")
+        raw_mode = str(out.get("mode") or "").strip().lower()
+        if raw_mode in {"electric", "deflection", "electric_deflection"}:
+            out["mode"] = "electric_deflection"
+        elif raw_mode in {"magnetic", "cyclotron", "lorentz", "magnetic_cyclotron"}:
+            out["mode"] = "magnetic_cyclotron"
+
+    elif key == "spring_oscillator":
+        _set_if_missing("k", "stiffness", "spring_constant")
+        _set_if_missing("m", "mass")
+        _set_if_missing("amplitude", "A", "amp")
+        _set_if_missing("x", "displacement")
+
+    return out
+
+
 def render_physics_primitive_svg(
     primitive: str,
     params: Mapping[str, Any] | None = None,
@@ -1625,7 +1770,8 @@ def render_physics_primitive_svg(
     key = str(primitive or "").strip().lower()
     if key not in _PRIMITIVE_BUILDERS:
         raise KeyError(f"Unknown physics primitive: {primitive!r}. Valid: {', '.join(PHYSICS_PRIMITIVE_IDS)}")
-    return _PRIMITIVE_BUILDERS[key](params=params, theme=theme, lang=lang, title=title)
+    norm_params = normalize_physics_params(key, params)
+    return _PRIMITIVE_BUILDERS[key](params=norm_params, theme=theme, lang=lang, title=title)
 
 
 def build_physics_diagram_html(

@@ -661,3 +661,78 @@ def test_spatial3d_inferred_hull_hlr_on_rotated_pyramid_and_physics_html_highlig
     # Physics HTML host includes real visual highlight class toggling
     phys = compile_verified_diagram({"schema_version": "lucern.physics.v1", "primitive": "inclined_plane", "params": {"theta_deg": 30}}, lang="zh")
     assert phys.ok is True and ".dt-has-sel" in phys.html and ".dt-sel" in phys.html
+
+
+def test_sympy_expr_blocks_non_math_python_injection() -> None:
+    import sympy as sp
+    from deeptutor.learning.atlas.kit_v2.geom_sympy_verifier import _sympify_expr
+
+    # Valid mathematical expressions still parse cleanly
+    expr = _sympify_expr("sin(pi*x/3) + sqrt(x^2 + 1)")
+    assert abs(float(expr.subs(sp.Symbol("x", real=True), 0)) - 1.0) < 1e-12
+
+    # Untrusted Python payloads must raise ValueError before reaching parse_expr/eval
+    for payload in (
+        "__import__('os').system('echo pwn')",
+        "().__class__.__bases__",
+        "[x for x in (1, 2)]",
+        "lambda x: x + 1",
+        "open('secret.txt')",
+    ):
+        with pytest.raises(ValueError):
+            _sympify_expr(payload)
+
+
+def test_physics_param_alias_normalization_prevents_silent_default_fallback() -> None:
+    # 1. LLM-style nested incline + blocks payload maps to incline_pulley with exact masses (not default Atwood 2.0/3.5!)
+    pulley = compile_verified_diagram(
+        {
+            "geom_template_id": "phys_pulley_rope",
+            "lang": "zh",
+            "params": {
+                "g": 9.8,
+                "incline": {"angle_deg": 30, "mu": 0.2},
+                "blocks": [{"mass": 4.0}, {"mass": 3.0}],
+            },
+        },
+        theme="light",
+        lang="zh",
+    )
+    assert pulley.ok is True and pulley.sympy_result is not None and pulley.sympy_result.max_residual < SYMPY_HARD_TOL
+    plain_svg = re.sub(r"<[^>]+>", "", pulley.svg)
+    assert "m1=4.0kg" in plain_svg and "m2=3.0kg" in plain_svg
+    assert "30°" in plain_svg
+    # w1_par = 4*9.8*0.5 = 19.6, f_max = 0.2*4*9.8*cos(30) ≈ 6.7896, w2 = 29.4 -> net = 9.8 > 6.7896 -> a ≈ 0.4301 m/s²
+    ro_map = {r["id"]: r["value"] for r in pulley.readouts}
+    assert abs(ro_map["accel"] - (29.4 - 19.6 - 0.2 * 4.0 * 9.8 * math.cos(math.radians(30))) / 7.0) < 1e-6
+
+    # 2. LLM-style DC circuit aliases (topology='parallel'/'series', E, r, R1, R2) never silently fall back to RLC defaults!
+    par = compile_verified_diagram(
+        {
+            "geom_template_id": "phys_basic_circuit",
+            "lang": "zh",
+            "params": {"topology": "parallel", "E": 12, "r": 1, "R1": 3, "R2": 6, "closed": True},
+        },
+        theme="light",
+        lang="zh",
+    )
+    assert par.ok is True
+    par_ro = {r["id"]: r["value"] for r in par.readouts}
+    assert abs(par_ro["impedance"] - 3.0) < 1e-6
+    assert abs(par_ro["current"] - 4.0) < 1e-6
+    assert "mH" not in par.svg and "μF" not in par.svg
+
+    ser = compile_verified_diagram(
+        {
+            "geom_template_id": "phys_basic_circuit",
+            "lang": "zh",
+            "params": {"topology": "series", "emf": 12, "internal_resistance": 1, "R1": 3, "R2": 6},
+        },
+        theme="light",
+        lang="zh",
+    )
+    assert ser.ok is True
+    ser_ro = {r["id"]: r["value"] for r in ser.readouts}
+    assert abs(ser_ro["impedance"] - 10.0) < 1e-6
+    assert abs(ser_ro["current"] - 1.2) < 1e-6
+    assert "mH" not in ser.svg and "μF" not in ser.svg
