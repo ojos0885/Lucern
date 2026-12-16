@@ -106504,7 +106504,7 @@
         "tags": [
           "feynman"
         ],
-        "x-contract-surface": "internal"
+        "x-contract-surface": "browser"
       }
     },
     "/api/file-preview/pdf": {

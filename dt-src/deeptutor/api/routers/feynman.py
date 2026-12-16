@@ -17,6 +17,7 @@ router = APIRouter()
     response_model=FeynmanRubricResponse,
     operation_id="evaluate_feynman_rubric",
     summary="Evaluate a learner's Feynman teach-back explanation on a 0–100 rubric with strict FSRS-6 promotion gating",
+    openapi_extra={"x-contract-surface": "browser"},
 )
 async def evaluate_feynman_endpoint(
     payload: FeynmanRubricRequest,

@@ -12,23 +12,26 @@ Promotion Invariant (Hard Red Line):
 from __future__ import annotations
 
 import asyncio
-from contextlib import closing
+from datetime import datetime, timezone
 import json
 import logging
 from pathlib import Path
 import sqlite3
 import time
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from deeptutor.services.settings.cognitive_profile import (
     UnifiedLearningProfile,
     get_account_learning_profile,
 )
+from deeptutor.services.storage.sqlite_conn import open_sqlite
 
 from .rubric_scorer import (
     PROMOTION_SCORE_THRESHOLD,
     RubricScoreOutcome,
+    merge_explanations,
     resolve_effective_locale,
     resolve_user_familiar_domains,
     score_feynman_offline,
@@ -73,8 +76,11 @@ def _has_configured_llm() -> bool:
         from deeptutor.services.llm.config import get_llm_config
 
         cfg = get_llm_config()
+        model = str(getattr(cfg, "model", "") or "").strip()
+        if not model:
+            return False
         if str(getattr(cfg, "provider_mode", "") or "").strip().lower() == "oauth":
-            return bool(str(getattr(cfg, "model", "") or "").strip())
+            return True
         resolved_key = (
             cfg.get_api_key().strip()
             if hasattr(cfg, "get_api_key")
@@ -84,10 +90,9 @@ def _has_configured_llm() -> bool:
             return True
         endpoint_url = str(
             getattr(cfg, "effective_url", None) or getattr(cfg, "base_url", "") or ""
-        ).strip().lower()
-        model = str(getattr(cfg, "model", "") or "").strip()
-        is_local = any(host in endpoint_url for host in ("127.0.0.1", "localhost", "[::1]"))
-        return bool(is_local and model)
+        ).strip()
+        host = (urlsplit(endpoint_url).hostname or "").lower()
+        return host in {"127.0.0.1", "localhost", "::1"}
     except (LLMConfigError, PermissionError):
         return False
     except Exception:
@@ -176,36 +181,35 @@ def _enrich_request_context(
         p_db = _resolve_db_path(db_path)
         if p_db is not None and p_db.exists():
             try:
-                with closing(sqlite3.connect(p_db, timeout=5)) as conn:
-                    conn.row_factory = sqlite3.Row
+                from deeptutor.services.cognition.practice import assert_entry_accessible
+
+                with open_sqlite(p_db, timeout=5.0, row_factory=sqlite3.Row) as conn:
                     has_nb = conn.execute(
                         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
                     ).fetchone()
                     if has_nb is not None:
-                        row = conn.execute(
-                            "SELECT * FROM notebook_entries WHERE id = ?",
-                            (int(req.entry_id),),
-                        ).fetchone()
-                        if row is not None:
-                            row_dict = dict(row)
-                            if not row_dict.get("deleted_at"):
-                                sec_title = str(row_dict.get("section_title") or "").strip()
-                                question = str(row_dict.get("question") or "").strip()
-                                explanation = str(row_dict.get("explanation") or "").strip()
-                                correct_ans = str(row_dict.get("correct_answer") or "").strip()
-                                row_kc = str(row_dict.get("knowledge_point_id") or "").strip()
-                                if is_generic_title:
-                                    better_title = sec_title or question[:120]
-                                    if better_title:
-                                        updates["concept_title"] = better_title[:300]
-                                if not req.concept_summary:
-                                    summary_parts = [p for p in (explanation, correct_ans) if p]
-                                    if summary_parts:
-                                        updates["concept_summary"] = "\n".join(summary_parts)[:3000]
-                                if not req.source_context and question:
-                                    updates["source_context"] = question[:2000]
-                                if not req.kc_id and row_kc:
-                                    updates["kc_id"] = row_kc[:200]
+                        try:
+                            row_dict = assert_entry_accessible(conn, int(req.entry_id))
+                        except (LookupError, PermissionError):
+                            row_dict = None
+                        if row_dict is not None:
+                            sec_title = str(row_dict.get("section_title") or "").strip()
+                            question = str(row_dict.get("question") or "").strip()
+                            explanation = str(row_dict.get("explanation") or "").strip()
+                            correct_ans = str(row_dict.get("correct_answer") or "").strip()
+                            row_kc = str(row_dict.get("knowledge_point_id") or "").strip()
+                            if is_generic_title:
+                                better_title = sec_title or question[:120]
+                                if better_title:
+                                    updates["concept_title"] = better_title[:300]
+                            if not req.concept_summary:
+                                summary_parts = [p for p in (explanation, correct_ans) if p]
+                                if summary_parts:
+                                    updates["concept_summary"] = "\n".join(summary_parts)[:3000]
+                            if not req.source_context and question:
+                                updates["source_context"] = question[:2000]
+                            if not req.kc_id and row_kc:
+                                updates["kc_id"] = row_kc[:200]
             except Exception:
                 logger.debug("Optional notebook_entries enrichment skipped for entry_id=%s", req.entry_id, exc_info=True)
 
@@ -232,18 +236,22 @@ def _enrich_request_context(
     return req.model_copy(update=updates)
 
 
+def _utc_second_iso(ts: float) -> str:
+    return datetime.fromtimestamp(float(ts), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _promote_mastery_path_fsrs6(
     req: FeynmanRubricRequest,
     outcome: RubricScoreOutcome,
     combined_explanation: str,
     *,
     learning_store: Any | None = None,
-) -> FeynmanPromotionResult | None:
+) -> tuple[FeynmanPromotionResult | None, str]:
     """Promote a Mastery Path objective via existing `LearningService` + FSRS-6 `FSRSScheduler`."""
     path_id = str(req.path_id or "").strip()
     kc_id = str(req.kc_id or "").strip()
     if not (path_id and kc_id):
-        return None
+        return None, ""
     try:
         from deeptutor.learning.models import KnowledgeType
         from deeptutor.learning.review_strategy import scheduler_for_path
@@ -252,7 +260,7 @@ def _promote_mastery_path_fsrs6(
 
         store = learning_store if learning_store is not None else LearningStore()
         if store.load(path_id) is None:
-            return None
+            return None, ""
         scheduler = scheduler_for_path(store, path_id)
         svc = LearningService(store)
         turn_token = f"feynman:{uuid4().hex[:12]}"
@@ -262,6 +270,14 @@ def _promote_mastery_path_fsrs6(
 
         def _mutate(tx: Any) -> None:
             resolved_kp_id, kp_obj = _resolve_mastery_kp(tx.progress, kc_id)
+            if (
+                kp_obj is None
+                and getattr(tx.progress, "modules", None)
+                and kc_id not in tx.progress.knowledge_types
+                and kc_id not in tx.progress.mastery_levels
+            ):
+                # Do not inject phantom KCs into a populated Mastery Path
+                return
             resolved_holder["kp_id"] = resolved_kp_id
             kp_type = getattr(kp_obj, "type", None) or KnowledgeType.CONCEPT
             tx.progress.knowledge_types.setdefault(resolved_kp_id, kp_type)
@@ -313,7 +329,7 @@ def _promote_mastery_path_fsrs6(
 
         updated, _ = store.mutate(path_id, _mutate)
         if not resolved_holder["applied"]:
-            return None
+            return None, ""
         resolved_kp_id = str(resolved_holder["kp_id"])
         rep = updated.repetition_states.get(resolved_kp_id)
         stability = float(getattr(rep, "stability", 0.0) or 0.0) if rep is not None else None
@@ -330,15 +346,18 @@ def _promote_mastery_path_fsrs6(
             next_due = None
         mastery_val = float(updated.mastery_levels.get(resolved_kp_id, 1.0))
         actually_promoted = bool(updated.qualitative_mastery.get(resolved_kp_id, False))
-        return FeynmanPromotionResult(
-            promoted=actually_promoted,
-            eligible=True,
-            target="mastery_path" if actually_promoted else "none",
-            scheduler_engine="fsrs-6",
-            reason="promoted_fsrs6" if actually_promoted else "dual_verification_pending",
-            next_due_at=next_due,
-            stability_days=stability,
-            mastery_level=round(mastery_val, 4),
+        return (
+            FeynmanPromotionResult(
+                promoted=actually_promoted,
+                eligible=True,
+                target="mastery_path" if actually_promoted else "none",
+                scheduler_engine="fsrs-6",
+                reason="promoted_fsrs6" if actually_promoted else "dual_verification_pending",
+                next_due_at=next_due,
+                stability_days=stability,
+                mastery_level=round(mastery_val, 4),
+            ),
+            resolved_kp_id,
         )
     except Exception:
         logger.warning(
@@ -346,7 +365,7 @@ def _promote_mastery_path_fsrs6(
             path_id,
             exc_info=True,
         )
-        return None
+        return None, ""
 
 
 def _promote_practice_entry_fsrs6(
@@ -355,6 +374,7 @@ def _promote_practice_entry_fsrs6(
     combined_explanation: str,
     *,
     db_path: Path | None = None,
+    learning_store: Any | None = None,
 ) -> FeynmanPromotionResult | None:
     """Promote a Practice/Mistake entry via existing FSRS-6 scheduler + cognitive evidence log."""
     if req.entry_id is None or int(req.entry_id) <= 0:
@@ -369,42 +389,51 @@ def _promote_practice_entry_fsrs6(
     request_id = f"feynman:{entry_id}:{uuid4().hex[:12]}"
 
     try:
-        from deeptutor.services.cognition.practice import record_review
+        from deeptutor.learning.scheduler import ACTIVE_SCHEDULER_VERSION
+        from deeptutor.services.cognition.outbox import drain_cognitive_outbox
+        from deeptutor.services.cognition.practice import assert_entry_accessible, record_review
         from deeptutor.services.practice.fsrs_optimizer_local import get_active_fsrs_weights
         from deeptutor.services.practice.scheduler import schedule
         from deeptutor.services.practice.storage import initialize_practice
 
         active_weights = get_active_fsrs_weights(p_db)
-        with closing(sqlite3.connect(p_db, timeout=8)) as conn, conn:
-            conn.row_factory = sqlite3.Row
+        with open_sqlite(p_db, timeout=8.0, row_factory=sqlite3.Row) as conn:
             has_nb = conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
             ).fetchone()
             if has_nb is None:
                 return None
-            entry_row = conn.execute(
-                "SELECT * FROM notebook_entries WHERE id = ?",
-                (entry_id,),
-            ).fetchone()
-            if entry_row is None:
-                return None
-            entry_dict = dict(entry_row)
-            if entry_dict.get("deleted_at"):
-                return None
+            try:
+                entry_dict = assert_entry_accessible(conn, entry_id)
+            except (LookupError, PermissionError):
+                return FeynmanPromotionResult(
+                    promoted=False,
+                    eligible=True,
+                    target="none",
+                    scheduler_engine="fsrs-6",
+                    reason="entry_unavailable",
+                )
             initialize_practice(conn)
-            conn.execute("BEGIN IMMEDIATE")
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
             cur_row = conn.execute(
                 "SELECT * FROM practice_review_state WHERE entry_id = ?",
                 (entry_id,),
             ).fetchone()
             prev_state = dict(cur_row) if cur_row is not None else {}
             sched = schedule(prev_state, rating, now, weights=active_weights)
+            first_wrong_at = float(
+                prev_state.get("first_wrong_at")
+                or entry_dict.get("created_at")
+                or now
+            )
             conn.execute(
                 """INSERT INTO practice_review_state(
                     entry_id, is_mistake, first_wrong_at, due_at, interval_days,
                     ease, stability, difficulty, card_state, streak, lapses,
-                    review_count, last_review_at, version
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                    review_count, last_review_at, version,
+                    effective_anchor_at, last_explicit_stability, consecutive_implicit_count
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0)
                 ON CONFLICT(entry_id) DO UPDATE SET
                     is_mistake = excluded.is_mistake,
                     due_at = excluded.due_at,
@@ -417,11 +446,14 @@ def _promote_practice_entry_fsrs6(
                     lapses = excluded.lapses,
                     review_count = excluded.review_count,
                     last_review_at = excluded.last_review_at,
-                    version = practice_review_state.version + 1""",
+                    version = practice_review_state.version + 1,
+                    effective_anchor_at = excluded.effective_anchor_at,
+                    last_explicit_stability = excluded.last_explicit_stability,
+                    consecutive_implicit_count = 0""",
                 (
                     entry_id,
                     int(bool(prev_state.get("is_mistake", 0))),
-                    prev_state.get("first_wrong_at"),
+                    first_wrong_at,
                     float(sched["due_at"]),
                     float(sched["interval_days"]),
                     float(sched.get("ease", 2.5)),
@@ -432,6 +464,8 @@ def _promote_practice_entry_fsrs6(
                     int(sched["lapses"]),
                     int(sched["review_count"]),
                     now,
+                    now,
+                    float(sched["stability"]),
                 ),
             )
             outcome_payload = {
@@ -449,8 +483,9 @@ def _promote_practice_entry_fsrs6(
             }
             conn.execute(
                 """INSERT INTO practice_review_events(
-                    request_id, entry_id, rating, answer, reviewed_at, outcome_json
-                ) VALUES (?, ?, ?, ?, ?, ?)""",
+                    request_id, entry_id, rating, answer, reviewed_at, outcome_json,
+                    reviewed_at_iso, scheduler_version
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     request_id,
                     entry_id,
@@ -458,6 +493,8 @@ def _promote_practice_entry_fsrs6(
                     combined_explanation[:4000],
                     now,
                     json.dumps(outcome_payload, ensure_ascii=False),
+                    _utc_second_iso(now),
+                    ACTIVE_SCHEDULER_VERSION,
                 ),
             )
             record_review(
@@ -473,6 +510,15 @@ def _promote_practice_entry_fsrs6(
                 revealed=False,
                 kind="confirmation_check",
             )
+        try:
+            drain_cognitive_outbox(
+                p_db,
+                user_id=user_id,
+                workspace_id=workspace_id,
+                store=learning_store,
+            )
+        except Exception:
+            logger.debug("Optional cognitive outbox drain skipped after practice promotion", exc_info=True)
         return FeynmanPromotionResult(
             promoted=True,
             eligible=True,
@@ -497,6 +543,7 @@ def _promote_cognitive_kc_fsrs6(
     outcome: RubricScoreOutcome,
     *,
     db_path: Path | None = None,
+    resolved_objective_id: str | None = None,
 ) -> FeynmanPromotionResult:
     """Promote KC mastery in the unified FSRS-6 cognitive ledger (`learner_kc_state`)."""
     p_db = _resolve_db_path(db_path)
@@ -516,7 +563,10 @@ def _promote_cognitive_kc_fsrs6(
     clean_label = strip_internal_kc_ids(req.concept_title) or "Feynman concept"
     raw_kc = str(req.kc_id or "").strip()
     path_id = str(req.path_id or "").strip()
+    objective_id = str(resolved_objective_id or "").strip() or (raw_kc if path_id else "")
     material_id = str(req.material_id or "").strip()
+    if path_id and material_id == path_id:
+        material_id = ""
 
     try:
         from deeptutor.services.cognition.identity import follow_kc, resolve_or_mint_kc
@@ -526,10 +576,10 @@ def _promote_cognitive_kc_fsrs6(
 
         # Ensure base workspace tables (`sessions`, `notebook_entries`) exist on fresh DBs
         SQLiteSessionStore(p_db)
-        with closing(sqlite3.connect(p_db, timeout=8)) as conn, conn:
-            conn.row_factory = sqlite3.Row
+        with open_sqlite(p_db, timeout=8.0, row_factory=sqlite3.Row) as conn:
             ensure_cognition_schema(conn)
-            conn.execute("BEGIN IMMEDIATE")
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
             kc = follow_kc(conn, user_id, workspace_id, raw_kc) if raw_kc else None
             if not kc:
                 kc = resolve_or_mint_kc(
@@ -538,7 +588,7 @@ def _promote_cognitive_kc_fsrs6(
                     workspace_id=workspace_id,
                     label=clean_label[:120],
                     path_id=path_id,
-                    objective_id=raw_kc if path_id else "",
+                    objective_id=objective_id if path_id else "",
                     origin_kind="mastery_path"
                     if source_brain == "mastery_path"
                     else ("reading" if source_brain == "reading" else "practice"),
@@ -554,7 +604,7 @@ def _promote_cognitive_kc_fsrs6(
                     "source_brain": source_brain,
                     "source_ref_id": ref_id,
                     "path_id": path_id,
-                    "objective_id": raw_kc if path_id else "",
+                    "objective_id": objective_id if path_id else "",
                     "entry_id": req.entry_id,
                     "material_id": material_id,
                     "event_kind": "confirmation_check",
@@ -638,6 +688,7 @@ def _promote_fsrs6_mastery_sync(
             outcome,
             combined_explanation,
             db_path=db_path,
+            learning_store=learning_store,
         )
         if res is not None and res.promoted:
             if req.path_id and req.kc_id:
@@ -648,18 +699,25 @@ def _promote_fsrs6_mastery_sync(
                     learning_store=learning_store,
                 )
             return res
+        if res is not None and res.reason == "entry_unavailable":
+            return res
 
     # 1. Mastery Path promotion (LearningService + FSRSScheduler)
     if req.path_id and req.kc_id:
-        res = _promote_mastery_path_fsrs6(
+        res, resolved_kp_id = _promote_mastery_path_fsrs6(
             req,
             outcome,
             combined_explanation,
             learning_store=learning_store,
         )
         if res is not None and res.promoted:
-            # Best-effort mirror to unified cognitive FSRS-6 ledger
-            _promote_cognitive_kc_fsrs6(req, outcome, db_path=db_path)
+            # Best-effort mirror to unified cognitive FSRS-6 ledger using the resolved local KP ID
+            _promote_cognitive_kc_fsrs6(
+                req,
+                outcome,
+                db_path=db_path,
+                resolved_objective_id=resolved_kp_id,
+            )
             return res
 
     # 2. Practice / Mistake Notebook promotion (practice_review_state + cognitive ledger)
@@ -669,8 +727,9 @@ def _promote_fsrs6_mastery_sync(
             outcome,
             combined_explanation,
             db_path=db_path,
+            learning_store=learning_store,
         )
-        if res is not None and res.promoted:
+        if res is not None and (res.promoted or res.reason == "entry_unavailable"):
             return res
 
     # 3. Unified Cognitive KC FSRS-6 ledger (DrillTree / ReadingCheckpoint / Standalone)
@@ -697,11 +756,10 @@ async def evaluate_feynman_rubric(
     familiar_domains = resolve_user_familiar_domains(profile, enriched_req.familiar_domain, locale)
     reference_card = await asyncio.to_thread(_lookup_reference_feynman_card, enriched_req.kc_id)
 
-    combined_explanation = "\n".join(
-        part.strip()
-        for part in (enriched_req.previous_explanation, enriched_req.explanation)
-        if part and part.strip()
-    ).strip()
+    combined_explanation = merge_explanations(
+        enriched_req.previous_explanation,
+        enriched_req.explanation,
+    )
 
     outcome: RubricScoreOutcome
     if _is_offline_mode():

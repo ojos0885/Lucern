@@ -71,19 +71,59 @@ export interface FeynmanRubricResponse {
   degraded_reason: string;
 }
 
-export function evaluateFeynmanRubric(
+const EVALUATE_TIMEOUT_MS = 30_000;
+
+export async function evaluateFeynmanRubric(
   payload: FeynmanRubricRequest,
   workspaceId?: string,
   signal?: AbortSignal,
+  timeoutMs = EVALUATE_TIMEOUT_MS,
 ): Promise<FeynmanRubricResponse> {
-  return requestJson<FeynmanRubricResponse>(
-    scopedUrl("/api/feynman/evaluate", workspaceId),
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      timeoutMs: 30_000,
-      signal,
-    },
-  );
+  // Compose an explicit timeout controller because `apiFetch` disables its built-in
+  // timer whenever a caller-supplied AbortSignal is present.
+  const controller = new AbortController();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const forwardAbort = () => {
+    controller.abort(
+      signal?.reason ?? new DOMException("Request aborted", "AbortError"),
+    );
+  };
+
+  if (signal) {
+    if (signal.aborted) {
+      forwardAbort();
+    } else {
+      signal.addEventListener("abort", forwardAbort, { once: true });
+    }
+  }
+
+  if (timeoutMs > 0) {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort(new DOMException("Request timed out", "TimeoutError"));
+    }, timeoutMs);
+  }
+
+  try {
+    return await requestJson<FeynmanRubricResponse>(
+      scopedUrl("/api/feynman/evaluate", workspaceId),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        timeoutMs: 0,
+        signal: controller.signal,
+      },
+    );
+  } catch (err) {
+    if (timedOut && !(err instanceof DOMException && err.name === "TimeoutError")) {
+      throw new DOMException("Request timed out", "TimeoutError");
+    }
+    throw err;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+    if (signal) signal.removeEventListener("abort", forwardAbort);
+  }
 }

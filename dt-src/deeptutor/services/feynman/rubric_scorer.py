@@ -329,6 +329,21 @@ def _localize_domain_slug(raw: str, locale: Literal["zh", "en"]) -> str:
     return clean
 
 
+def merge_explanations(previous_explanation: str, current_explanation: str) -> str:
+    """Combine previous and current explanations without duplicating an in-place edited draft."""
+    prev = str(previous_explanation or "").strip()
+    curr = str(current_explanation or "").strip()
+    if not prev:
+        return curr
+    if not curr:
+        return prev
+    if prev in curr:
+        return curr
+    if curr in prev:
+        return prev
+    return f"{prev}\n{curr}"
+
+
 def resolve_user_familiar_domains(
     profile: UnifiedLearningProfile | None,
     explicit_domain: str,
@@ -341,6 +356,8 @@ def resolve_user_familiar_domains(
     def _add(label: str) -> None:
         clean = strip_internal_kc_ids(label).strip()
         if not clean:
+            return
+        if locale == "zh" and _ASCII_SLUG_RE.match(clean):
             return
         k = clean.lower()
         if k not in seen:
@@ -367,7 +384,7 @@ def resolve_user_familiar_domains(
                 if custom:
                     _add(custom)
             else:
-                desc = ANALOGY_DOMAIN_DESCRIPTORS.get(slug_s)
+                desc = ANALOGY_DOMAIN_DESCRIPTORS.get(slug_s) or _DOMAIN_HINT_LABELS.get(slug_s)
                 if desc:
                     _add(desc.get(locale, slug_s))
         custom_only = str(getattr(worldview, "custom_domain", "") or "").strip()
@@ -471,12 +488,12 @@ def _is_ultra_short_perfunctory(explanation: str, previous_explanation: str = ""
         return True
     if previous_explanation.strip():
         # On patch retries, catch empty-symbol or explicit slogan-only retries while allowing concise premise patches
-        if len(new_compact) <= 2:
+        if len(new_compact) <= 2 and not _PREMISE_CUES_ZH_RE.search(raw_new):
             return True
         if _PERFUNCTORY_ONLY_RE.match(raw_new) and not _PREMISE_CUES_ZH_RE.search(raw_new):
             return True
 
-    combined = f"{previous_explanation} {explanation}".strip()
+    combined = merge_explanations(previous_explanation, explanation)
     compact = _extract_alnum_compact(combined)
     if len(compact) <= 6 or _is_repetitive_spam(compact):
         return True
@@ -650,6 +667,8 @@ def _normalize_llm_rubric_result(
     is_valid = _coerce_bool(analogy_dict.get("is_valid"), False) and detected
     raw_domain_label = _localize_domain_slug(str(analogy_dict.get("domain_label") or ""), locale)
     fallback_domain = familiar_domains[0].split("（", 1)[0].split("(", 1)[0].strip() if familiar_domains else ""
+    if is_zh and _ASCII_SLUG_RE.match(fallback_domain):
+        fallback_domain = ""
     if is_zh and _ASCII_SLUG_RE.match(raw_domain_label):
         raw_domain_label = fallback_domain
     domain_label = (
@@ -670,8 +689,8 @@ def _normalize_llm_rubric_result(
         )
         if detected
         else (
-            f"本次作答未使用类比；后续可尝试结合你熟悉的「{familiar_domains[0].split('（', 1)[0]}」打个比方加深记忆。"
-            if familiar_domains
+            f"本次作答未使用类比；后续可尝试结合你熟悉的「{fallback_domain}」打个比方加深记忆。"
+            if fallback_domain
             else "本次作答以直接阐述为主，未使用额外领域类比。"
         )
     ) if is_zh else (
@@ -827,11 +846,7 @@ def score_feynman_offline(
 ) -> RubricScoreOutcome:
     """Honest, transparent offline heuristic pre-check (NEVER pretends to be AI, NEVER promotes)."""
     is_zh = locale == "zh"
-    combined = " ".join(
-        part.strip()
-        for part in (req.previous_explanation, req.explanation)
-        if part and part.strip()
-    ).strip()
+    combined = merge_explanations(req.previous_explanation, req.explanation)
     compact_len = len(_extract_alnum_compact(combined))
     clean_concept = strip_internal_kc_ids(req.concept_title) or (
         "当前概念" if is_zh else "this concept"
@@ -855,7 +870,9 @@ def score_feynman_offline(
             analogy_hit = True
             break
     if analogy_hit and not detected_domain and familiar_domains:
-        detected_domain = familiar_domains[0].split("（", 1)[0].split("(", 1)[0].strip()
+        candidate = familiar_domains[0].split("（", 1)[0].split("(", 1)[0].strip()
+        if not (is_zh and _ASCII_SLUG_RE.match(candidate)):
+            detected_domain = candidate
 
     covered: list[str] = []
     missing: list[str] = []
@@ -978,6 +995,7 @@ __all__ = [
     "RubricScoreOutcome",
     "build_feynman_rubric_prompts",
     "compute_tier",
+    "merge_explanations",
     "resolve_effective_locale",
     "resolve_user_familiar_domains",
     "sanitize_output_list",

@@ -34,7 +34,8 @@ const inMemoryDrafts = new Map<string, string>();
 
 function makeDraftKey(request: OpenFeynmanRubricDetail | null): string {
   if (!request) return "default";
-  const ws = request.workspaceId ? `${request.workspaceId}:` : "";
+  const wsRaw = (request.workspaceId ?? activeWorkspaceId()) || "";
+  const ws = wsRaw ? `${wsRaw}:` : "";
   const pathPrefix = request.pathId ? `path-${request.pathId}:` : "";
   const targetParts: string[] = [];
   if (request.entryId) targetParts.push(`entry-${request.entryId}`);
@@ -273,8 +274,10 @@ export function FeynmanRubricDialog({
       if (abortRef.current !== controller) return;
       // Canvas-protection iron rule: NEVER wipe or overwrite `draft` on 429/timeout/error!
       if (
-        err instanceof DOMException &&
-        (err.name === "AbortError" || err.name === "TimeoutError")
+        (err instanceof DOMException &&
+          (err.name === "AbortError" || err.name === "TimeoutError")) ||
+        (err instanceof ApiError &&
+          (err.code === "request_timeout" || err.status === 408))
       ) {
         setErrorBanner({
           kind: "timeout",
@@ -478,6 +481,7 @@ export function FeynmanRubricDialog({
               {t("feynmanRubric.inputLabel")}
             </label>
             <FeynmanVoiceInput
+              key={draftKey}
               onAppendTranscript={handleAppendTranscript}
               disabled={submitting}
             />
@@ -563,8 +567,9 @@ export function FeynmanRubricDialog({
             <button
               type="button"
               data-testid="feynman-error-retry-btn"
+              disabled={submitting || !draft.trim()}
               onClick={() => void handleEvaluate()}
-              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
             >
               <RefreshCw size={12} aria-hidden="true" />
               <span>{t("feynmanRubric.retryNowBtn")}</span>
@@ -773,8 +778,9 @@ export function FeynmanRubricDialog({
                 <button
                   type="button"
                   data-testid="feynman-patch-retry-btn"
+                  disabled={submitting}
                   onClick={handleStartPatchRetry}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   <RotateCcw size={13} aria-hidden="true" />
                   <span>{t("feynmanRubric.patchAndRetryBtn")}</span>

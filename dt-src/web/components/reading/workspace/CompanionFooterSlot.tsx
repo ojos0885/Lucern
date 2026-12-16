@@ -194,7 +194,7 @@ export function CompanionFooterSlot({
               <span>{t("closedLoop.readingSectionEndAction")}</span>
             </button>
             {onOpenFeynmanRubric && (
-              <button type="button" data-testid="reading-section-end-feynman-btn" onClick={onOpenFeynmanRubric} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]">
+              <button type="button" data-testid="reading-section-end-feynman-btn" onClick={onOpenFeynmanRubric} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]">
                 <Mic size={12} aria-hidden="true" /><span>{t("feynmanRubric.triggerBtn")}</span>
               </button>
             )}

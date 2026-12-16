@@ -301,6 +301,7 @@ export interface JsonRoutes {
     | "/api/courses/{course_id}/study/plan/withdraw"
     | "/api/creations/drafts/{draft_id}/approve"
     | "/api/dashboard/suggestions/refresh"
+    | "/api/feynman/evaluate"
     | "/api/focus-ledger/flush"
     | "/api/focus-ledger/heartbeat"
     | "/api/imports/chat-history"

@@ -879,4 +879,110 @@ describe("Boost #3: 100-Point Feynman Rubric Dialog, Voice Fallback & 4 Entry Mo
       ).toBe("微积分 kp_1 专属草稿");
     });
   });
+
+  it("remounts FeynmanVoiceInput on concept switch and locks retry buttons while submitting", async () => {
+    const callbacks: Array<(txt: string) => void> = [];
+    mockVoiceRecorder.mockImplementation((cb: (txt: string) => void) => {
+      callbacks.push(cb);
+      return {
+        state: "idle",
+        error: null,
+        errorCode: null,
+        interimTranscript: "",
+        elapsedSeconds: 0,
+        capabilities: { stt_configured: true },
+        handleClick: vi.fn(),
+      };
+    });
+
+    let resolveEval!: (val: FeynmanRubricResponse) => void;
+    mockEvaluate
+      .mockResolvedValueOnce(makeResponse({ score: 66, tier: "patch", promoted: false }))
+      .mockImplementationOnce(
+        () =>
+          new Promise<FeynmanRubricResponse>((resolve) => {
+            resolveEval = resolve;
+          }),
+      );
+
+    render(<FeynmanHost />);
+    act(() => {
+      dispatchOpenFeynmanRubric({
+        conceptTitle: "概念甲",
+        kcId: "kc-alpha",
+        entrySource: "mastery_kc",
+        pathId: "p-1",
+      });
+    });
+
+    const textarea = (await screen.findByTestId(
+      "feynman-explanation-textarea",
+    )) as HTMLTextAreaElement;
+    const callsBeforeSwitch = callbacks.length;
+    expect(callsBeforeSwitch).toBeGreaterThanOrEqual(1);
+
+    // Trigger an initial patch result, then submit again to keep submitting=true and verify patch button is disabled
+    fireEvent.change(textarea, { target: { value: "概念甲草稿" } });
+    fireEvent.click(screen.getByTestId("feynman-submit-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("feynman-patch-retry-btn")).not.toBeDisabled();
+    });
+    fireEvent.click(screen.getByTestId("feynman-submit-btn"));
+    expect(screen.getByTestId("feynman-patch-retry-btn")).toBeDisabled();
+
+    // Switch to Concept B -> FeynmanVoiceInput remounts with new key (aborting old recorder lifecycle)
+    act(() => {
+      dispatchOpenFeynmanRubric({
+        conceptTitle: "概念乙",
+        kcId: "kc-beta",
+        entrySource: "mastery_kc",
+        pathId: "p-1",
+      });
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("feynman-concept-title")).toHaveTextContent("概念乙");
+    });
+    expect(callbacks.length).toBeGreaterThan(callsBeforeSwitch);
+
+    // Clean up dangling promise
+    await act(async () => {
+      resolveEval(makeResponse({ score: 90, tier: "promoted", promoted: true }));
+    });
+  });
+
+  it("enforces client-side timeout in evaluateFeynmanRubric even when caller passes an AbortSignal", async () => {
+    const actualClient = await vi.importActual<
+      typeof import("@/features/feynman/feynman-client")
+    >("@/features/feynman/feynman-client");
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation((_url, init) => {
+        return new Promise<Response>((_resolve, reject) => {
+          const sig = init?.signal;
+          if (sig?.aborted) {
+            reject(sig.reason ?? new DOMException("Aborted", "AbortError"));
+            return;
+          }
+          sig?.addEventListener(
+            "abort",
+            () => reject(sig.reason ?? new DOMException("Aborted", "AbortError")),
+            { once: true },
+          );
+        });
+      });
+
+    try {
+      const callerController = new AbortController();
+      await expect(
+        actualClient.evaluateFeynmanRubric(
+          { concept_title: "超时测试", explanation: "挂起请求测试" },
+          "ws-timeout",
+          callerController.signal,
+          30,
+        ),
+      ).rejects.toMatchObject({ name: "TimeoutError" });
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
 });

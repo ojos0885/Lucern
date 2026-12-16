@@ -901,3 +901,257 @@ async def test_scorer_guardrails_kc_formats_short_english_false_analogy_and_spam
         familiar_domains=[],
     )
     assert norm_unknown_slug.analogy_feedback.domain_label == ""
+
+
+@pytest.mark.asyncio
+async def test_practice_promotion_succeeds_without_existing_review_state_and_enforces_deleted_session_acl(
+    tmp_path: Path,
+):
+    """Entries without a pre-existing practice_review_state row promote cleanly; deleted sessions are blocked."""
+    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from deeptutor.services.storage.sqlite_conn import close_thread_local_connections, open_sqlite
+
+    db_path = tmp_path / "acl.sqlite3"
+    SQLiteSessionStore(db_path)
+    with open_sqlite(db_path) as conn:
+        # Entry 301: already answered correctly (is_correct=1) -> NO row in practice_review_state!
+        conn.execute(
+            """
+            INSERT INTO notebook_entries(
+                id, origin_ref, question_id, question, correct_answer, explanation,
+                is_correct, result, knowledge_point_id, section_title, created_at, updated_at
+            ) VALUES (
+                301, 'manual:301', 'q-301', '解释拉格朗日中值定理前提', '闭区间连续开区间可导',
+                '闭区间连续且开区间可导。', 1, 'correct', 'u_calc.m2.k1',
+                '拉格朗日中值定理', 1700000000.0, 1700000000.0
+            )
+            """
+        )
+        # Entry 302: inside a soft-deleted session -> MUST NOT be enriched or promoted
+        conn.execute(
+            """
+            INSERT INTO sessions(id, title, created_at, updated_at, deleted_at)
+            VALUES ('sess-deleted', '已删除会话', 1700000000.0, 1700000000.0, 1700000500.0)
+            """
+        )
+        conn.execute(
+            """
+            INSERT INTO notebook_entries(
+                id, session_id, origin_ref, question_id, question, correct_answer, explanation,
+                is_correct, result, knowledge_point_id, section_title, created_at, updated_at
+            ) VALUES (
+                302, 'sess-deleted', 'manual:302', 'q-302', '机密已删题目', '答案', '解析',
+                0, 'wrong', 'u_calc.m2.k1', '已删会话标题', 1700000000.0, 1700000000.0
+            )
+            """
+        )
+
+    fake_llm = json.dumps(
+        {
+            "score": 92,
+            "covered_points": ["闭区间连续与开区间可导前提完整"],
+            "missing_or_wrong_points": [],
+            "analogy_feedback": {
+                "detected": False,
+                "domain_label": "",
+                "is_valid": False,
+                "summary": "未使用类比。",
+                "distortion_warning": "",
+            },
+            "followup_prompt": "试举一个不可导反例。",
+            "is_perfunctory": False,
+            "has_fatal_error": False,
+            "missing_key_precondition": False,
+        },
+        ensure_ascii=False,
+    )
+
+    try:
+        with (
+            patch("deeptutor.services.feynman.service._is_offline_mode", return_value=False),
+            patch("deeptutor.services.feynman.service._has_configured_llm", return_value=True),
+            patch("deeptutor.services.llm.complete", new=AsyncMock(return_value=fake_llm)) as mock_complete,
+        ):
+            resp_ok = await evaluate_feynman_rubric(
+                FeynmanRubricRequest(
+                    concept_title="拉格朗日中值定理",
+                    explanation="若函数在闭区间连续且在开区间可导，则必存在一点导数等于两端点连线斜率。",
+                    entry_id=301,
+                    entry_source="mistake_review",
+                ),
+                settings_dir=tmp_path,
+                db_path=db_path,
+            )
+
+            resp_deleted = await evaluate_feynman_rubric(
+                FeynmanRubricRequest(
+                    concept_title="当前错题核心概念",
+                    explanation="若函数在闭区间连续且在开区间可导，则必存在一点导数等于两端点连线斜率。",
+                    entry_id=302,
+                    entry_source="feynman_defuse",
+                ),
+                settings_dir=tmp_path,
+                db_path=db_path,
+            )
+
+        assert resp_ok.promoted is True
+        assert resp_ok.promotion.target == "practice_entry"
+        with open_sqlite(db_path, row_factory=sqlite3.Row) as conn:
+            state_row = dict(
+                conn.execute("SELECT * FROM practice_review_state WHERE entry_id = 301").fetchone()
+            )
+            ev_row = dict(
+                conn.execute("SELECT * FROM practice_review_events WHERE entry_id = 301").fetchone()
+            )
+            del_ev = conn.execute(
+                "SELECT 1 FROM practice_review_events WHERE entry_id = 302"
+            ).fetchone()
+            assert state_row["first_wrong_at"] is not None
+            assert state_row["effective_anchor_at"] is not None
+            assert state_row["last_explicit_stability"] > 0
+            assert state_row["consecutive_implicit_count"] == 0
+            assert ev_row["reviewed_at_iso"].endswith("Z")
+            assert ev_row["scheduler_version"]
+            assert del_ev is None
+
+        # Deleted session entry must NOT leak title/question into prompt or promote
+        deleted_prompt = mock_complete.await_args_list[-1].kwargs["prompt"]
+        assert "已删会话标题" not in deleted_prompt
+        assert "机密已删题目" not in deleted_prompt
+        assert resp_deleted.promoted is False
+        assert resp_deleted.promotion.reason == "entry_unavailable"
+    finally:
+        close_thread_local_connections(path_prefix=tmp_path)
+
+
+@pytest.mark.asyncio
+async def test_offline_dedup_unknown_slug_phantom_kp_mirror_and_short_premise_patch(tmp_path: Path):
+    """Prevent offline duplication inflation, ASCII slug leaks, phantom KP writes, and 2-char premise false-positives."""
+    from deeptutor.services.feynman.rubric_scorer import (
+        _is_ultra_short_perfunctory,
+        _normalize_llm_rubric_result,
+        resolve_user_familiar_domains,
+        score_feynman_offline,
+    )
+    from deeptutor.services.storage.sqlite_conn import close_thread_local_connections, open_sqlite
+
+    # 1. Offline patch-retry with unchanged in-place draft MUST NOT inflate score
+    base_text = "函数在区间上有导数等于斜率"
+    off1 = score_feynman_offline(
+        FeynmanRubricRequest(concept_title="拉格朗日中值定理", explanation=base_text),
+        locale="zh",
+        familiar_domains=[],
+    )
+    off2 = score_feynman_offline(
+        FeynmanRubricRequest(
+            concept_title="拉格朗日中值定理",
+            previous_explanation=base_text,
+            explanation=base_text,
+            attempt_number=2,
+        ),
+        locale="zh",
+        familiar_domains=[],
+    )
+    assert off1.score == off2.score
+
+    # 2. Unknown ASCII slug in familiar_domain MUST NOT leak in zh mode (offline or LLM)
+    fdoms = resolve_user_familiar_domains(None, "custom_physics_lab", "zh")
+    assert fdoms == []
+    off_slug = score_feynman_offline(
+        FeynmanRubricRequest(
+            concept_title="拉格朗日中值定理",
+            explanation="就像某种物理现象一样，因为连续所以存在中值点",
+            familiar_domain="custom_physics_lab",
+        ),
+        locale="zh",
+        familiar_domains=fdoms,
+    )
+    assert "custom_physics_lab" not in (off_slug.analogy_feedback.domain_label + off_slug.analogy_feedback.summary)
+    norm_nodetect = _normalize_llm_rubric_result(
+        {
+            "score": 85,
+            "covered_points": ["前提完整"],
+            "missing_or_wrong_points": [],
+            "analogy_feedback": {"detected": False, "domain_label": "", "is_valid": False, "summary": "", "distortion_warning": ""},
+            "followup_prompt": "试举反例？",
+        },
+        FeynmanRubricRequest(
+            concept_title="拉格朗日中值定理",
+            explanation="闭区间连续且开区间可导，则必存在一点切线斜率等于割线斜率。",
+            familiar_domain="custom_physics_lab",
+        ),
+        locale="zh",
+        familiar_domains=["custom_physics_lab"],
+    )
+    assert "custom_physics_lab" not in norm_nodetect.analogy_feedback.summary
+
+    # 3. 2-char Chinese precondition patch ('非零', '可导') allowed; filler ('好的') rejected
+    prev = "贝叶斯公式计算后验概率等于似然乘先验除以证据概率"
+    assert _is_ultra_short_perfunctory("非零", previous_explanation=prev) is False
+    assert _is_ultra_short_perfunctory("可导", previous_explanation=prev) is False
+    assert _is_ultra_short_perfunctory("好的", previous_explanation=prev) is True
+
+    # 4. Phantom kc_id MUST NOT pollute LearningProgress; valid atlas_kc_id mirrors resolved local kp.id
+    store = LearningStore(tmp_path / "learning")
+    kp = KnowledgePoint(
+        id="kp_local_7",
+        atlas_kc_id="u_calc.m2.k7",
+        module_id="m2",
+        name="罗尔定理",
+        description="闭区间连续、开区间可导且端点相等",
+        type=KnowledgeType.CONCEPT,
+    )
+    store.save(
+        LearningProgress(
+            book_id="calc-p7",
+            book_title="高等数学",
+            modules=[LearningModule(id="m2", name="中值定理", description="", order=1, knowledge_points=[kp])],
+            knowledge_types={"kp_local_7": KnowledgeType.CONCEPT},
+            mastery_levels={"kp_local_7": 0.1},
+        )
+    )
+    db_path = tmp_path / "mirror.sqlite3"
+    outcome = RubricScoreOutcome(score=90, tier="promoted", scoring_mode="llm_rubric", locale="zh")
+    try:
+        promo_ghost = _promote_fsrs6_mastery_sync(
+            FeynmanRubricRequest(
+                concept_title="罗尔定理",
+                explanation="闭区间连续开区间可导端点相等则存在驻点。",
+                path_id="calc-p7",
+                kc_id="ghost_kc_999",
+                entry_source="mastery_kc",
+            ),
+            outcome,
+            "闭区间连续开区间可导端点相等则存在驻点。",
+            db_path=db_path,
+            learning_store=store,
+        )
+        prog_after_ghost = store.load("calc-p7")
+        assert prog_after_ghost is not None
+        assert "ghost_kc_999" not in prog_after_ghost.mastery_levels
+        assert promo_ghost.target == "cognitive_kc"
+
+        promo_real = _promote_fsrs6_mastery_sync(
+            FeynmanRubricRequest(
+                concept_title="罗尔定理",
+                explanation="闭区间连续开区间可导端点相等则存在驻点。",
+                path_id="calc-p7",
+                kc_id="u_calc.m2.k7",
+                entry_source="mastery_kc",
+            ),
+            outcome,
+            "闭区间连续开区间可导端点相等则存在驻点。",
+            db_path=db_path,
+            learning_store=store,
+        )
+        assert promo_real.promoted is True
+        assert promo_real.target == "mastery_path"
+        with open_sqlite(db_path) as conn:
+            links = conn.execute(
+                "SELECT objective_id FROM kc_objective_links WHERE path_id = 'calc-p7'"
+            ).fetchall()
+            linked_objs = {row[0] for row in links}
+            assert "kp_local_7" in linked_objs
+            assert "u_calc.m2.k7" not in linked_objs
+    finally:
+        close_thread_local_connections(path_prefix=tmp_path)
