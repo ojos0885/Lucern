@@ -6,7 +6,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t01",
-      "name_zh": "摄氏温标规定（1 atm 冰水混合物 $0^\\circ\\text{C}$、沸水 $100^\\circ\\text{C}$）与热胀冷缩原理",
+      "name_zh": "摄氏温度、纯水的常用温度参考点与液体温度计原理",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -25,7 +25,8 @@
       ],
       "misconception_codes": [
         "jp_thermo_below_zero_read",
-        "jp_thermo_contact_constriction_err"
+        "jp_thermo_contact_constriction_err",
+        "jp_reading_parallax_div_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -34,7 +35,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":25,"mode":"thermometer"}
+        "default_params": {
+          "temp_c": 25,
+          "mode": "thermometer",
+          "subtitle_zh": "平视液柱顶端，先确认零刻度，比较零上和零下的读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -83,7 +88,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-5,"mode":"thermometer"}
+        "default_params": {
+          "temp_c": -5,
+          "mode": "thermometer",
+          "subtitle_zh": "平视液柱顶端，先确认零刻度，比较零上和零下的读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -92,7 +101,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t01",
-      "name_zh": "体温计缩口结构、量程分度值（$0.1^\\circ\\text{C}$）及不甩直接测高温/低温示数判别",
+      "name_zh": "有缩口的玻璃体温计结构、量程和保留示数",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -111,7 +120,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_thermo_contact_constriction_err",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_thermo_below_zero_read"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -120,7 +130,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":37,"mode":"thermometer"}
+        "default_params": {
+          "temp_c": 37,
+          "mode": "thermometer",
+          "subtitle_zh": "平视液柱顶端，先确认零刻度，比较零上和零下的读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -148,7 +162,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_thermo_below_zero_read",
-        "jp_reading_parallax_div_err"
+        "jp_reading_parallax_div_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -157,7 +172,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":20,"mode":"thermometer"}
+        "default_params": {
+          "temp_c": 20,
+          "mode": "thermometer",
+          "subtitle_zh": "平视液柱顶端，先确认零刻度，比较零上和零下的读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -196,7 +215,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":30,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": -10,
+          "mode": "melting_boiling",
+          "subtitle_zh": "找出冰在熔化时的水平段，再看冰融尽后温度如何变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -205,7 +228,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t02",
-      "name_zh": "水浴法均匀受热装置分析及晶体/非晶体熔凝 $t$-$T$ 曲线判读",
+      "name_zh": "水浴加热与熔化、凝固过程的温度和时间图像",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -225,7 +248,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_crystal_melt_temp_rise",
-        "jp_thermo_contact_constriction_err"
+        "jp_thermo_contact_constriction_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -234,7 +258,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":70,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 0,
+          "mode": "melting_boiling",
+          "subtitle_zh": "找出冰在熔化时的水平段，再看冰融尽后温度如何变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -262,7 +290,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_crystal_melt_temp_rise",
-        "jp_thermo_below_zero_read"
+        "jp_phase_change_heat_dir"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -271,7 +299,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":0,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 10,
+          "mode": "melting_boiling",
+          "subtitle_zh": "找出冰在熔化时的水平段，再看冰融尽后温度如何变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -299,7 +331,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_crystal_melt_temp_rise",
-        "jp_phase_change_heat_dir"
+        "jp_phase_change_heat_dir",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -308,7 +341,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-20,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 0,
+          "mode": "melting_boiling",
+          "subtitle_zh": "把温度调到零摄氏度。单凭温度能判断有多少冰吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -336,7 +373,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_crystal_melt_temp_rise",
-        "jp_thermo_below_zero_read"
+        "jp_phase_change_heat_dir"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -345,7 +382,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-19,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": -1,
+          "mode": "melting_boiling",
+          "subtitle_zh": "把温度调到零摄氏度。单凭温度能判断有多少冰吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -372,8 +413,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_phase_change_heat_dir",
         "jp_crystal_melt_temp_rise",
-        "jp_thermo_below_zero_read"
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -382,7 +424,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-18,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 1,
+          "mode": "melting_boiling",
+          "subtitle_zh": "把温度调到零摄氏度。单凭温度能判断有多少冰吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -391,7 +437,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t04",
-      "name_zh": "蒸发特点（任意温度、仅在表面、吸热致冷）与影响快慢三因素",
+      "name_zh": "表面蒸发与吸热、液体温度、面积、空气流动和湿度",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -411,7 +457,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_phase_change_heat_dir",
-        "jp_ctrl_var_uncontrolled"
+        "jp_ctrl_var_uncontrolled",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -420,7 +467,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":5,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 10,
+          "mode": "melting_boiling",
+          "subtitle_zh": "比较液体在沸点以下和沸点时的汽化位置。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -448,7 +499,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ctrl_var_uncontrolled",
-        "jp_phase_change_heat_dir"
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -457,7 +509,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":75,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 25,
+          "mode": "melting_boiling",
+          "subtitle_zh": "比较液体在沸点以下和沸点时的汽化位置。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -466,7 +522,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t04",
-      "name_zh": "湿温度计吹风示数变化、坎儿井减蒸发与酒精擦拭降温解释",
+      "name_zh": "湿球温度计、坎儿井与蒸发冷却",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -485,7 +541,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_phase_change_heat_dir",
-        "jp_thermo_contact_constriction_err"
+        "jp_thermo_contact_constriction_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -494,7 +551,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-17,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 50,
+          "mode": "melting_boiling",
+          "subtitle_zh": "比较液体在沸点以下和沸点时的汽化位置。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -535,7 +596,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":15,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 95,
+          "mode": "melting_boiling",
+          "subtitle_zh": "看一个标准大气压下水加热时的平台，两端各发生了什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -563,7 +628,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_boil_pressure_temp_mix",
-        "jp_reading_parallax_div_err"
+        "jp_phase_change_heat_dir",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -572,7 +638,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":100,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 99,
+          "mode": "melting_boiling",
+          "subtitle_zh": "看一个标准大气压下水加热时的平台，两端各发生了什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -581,7 +651,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t05",
-      "name_zh": "沸点随气压升降规律（高压锅/高原煮不熟/纸锅烧水/撤火后抽气再沸腾）",
+      "name_zh": "气压对沸点的影响及沸腾条件的变化",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -600,7 +670,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_boil_pressure_temp_mix",
-        "jp_phase_change_heat_dir"
+        "jp_phase_change_heat_dir",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -609,7 +680,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":104,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 100,
+          "mode": "melting_boiling",
+          "subtitle_zh": "看一个标准大气压下水加热时的平台，两端各发生了什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -618,7 +693,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t05",
-      "name_zh": "大烧杯沸水套小试管（水 vs 酒精）能否沸腾与缩短加热时间方案改进",
+      "name_zh": "水浴加热的温差条件与缩短升温时间的办法",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
@@ -638,7 +713,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_boil_pressure_temp_mix",
-        "jp_reading_parallax_div_err"
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -647,7 +723,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-16,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 101,
+          "mode": "melting_boiling",
+          "subtitle_zh": "看一个标准大气压下水加热时的平台，两端各发生了什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -675,7 +755,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_white_vapor_gas_err",
-        "jp_phase_change_heat_dir"
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -684,7 +765,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":1,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 110,
+          "mode": "melting_boiling",
+          "subtitle_zh": "沿曲线逆向思考，水蒸气液化时向哪里传热？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -693,7 +778,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t06",
-      "name_zh": "破除“白气=水蒸气”前概念：壶口白气、冷饮杯外壁水珠与镜面起雾定位（冷热哪一侧）",
+      "name_zh": "水蒸气与白雾、杯外水珠及镜面起雾的来源",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -712,7 +797,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_white_vapor_gas_err",
-        "jp_phase_change_heat_dir"
+        "jp_phase_change_heat_dir",
+        "jp_boil_pressure_temp_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -721,7 +807,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-15,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 100,
+          "mode": "melting_boiling",
+          "subtitle_zh": "沿曲线逆向思考，水蒸气液化时向哪里传热？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -730,7 +820,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t06",
-      "name_zh": "$100^\\circ\\text{C}$ 水蒸气比 $100^\\circ\\text{C}$ 沸水烫伤更严重及电冰箱制冷循环分析",
+      "name_zh": "同质量饱和蒸气与沸水冷却时的放热比较及制冷循环",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -749,6 +839,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_phase_change_heat_dir",
         "jp_white_vapor_gas_err",
         "jp_boil_pressure_temp_mix"
       ],
@@ -759,7 +850,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-14,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 90,
+          "mode": "melting_boiling",
+          "subtitle_zh": "沿曲线逆向思考，水蒸气液化时向哪里传热？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -788,7 +883,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_phase_change_heat_dir",
-        "jp_crystal_melt_temp_rise"
+        "jp_crystal_melt_temp_rise",
+        "jp_white_vapor_gas_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -797,7 +893,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-13,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": -5,
+          "mode": "melting_boiling",
+          "subtitle_zh": "沿图追踪先熔化再汽化的过程，和直接升华比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -806,7 +906,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t07",
-      "name_zh": "六种物态变化完整网络与雾/露/霜/雪/雹/凇/干冰白气精准判定",
+      "name_zh": "从初末物态辨认雾、露、霜、冰雹、雾凇和干冰白雾",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -836,7 +936,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":10,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 5,
+          "mode": "melting_boiling",
+          "subtitle_zh": "沿图追踪先熔化再汽化的过程，和直接升华比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -864,7 +968,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_white_vapor_gas_err",
-        "jp_phase_change_heat_dir"
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -873,7 +978,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-12,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 105,
+          "mode": "melting_boiling",
+          "subtitle_zh": "沿图追踪先熔化再汽化的过程，和直接升华比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -910,7 +1019,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-11,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": -3,
+          "mode": "melting_boiling",
+          "subtitle_zh": "找出水在自然界中的三种状态，比较各阶段的吸放热。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -919,7 +1032,7 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u03",
       "topic_id": "j_phys.u03.t08",
-      "name_zh": "跨学科实践：厨房炖煮“大火烧开改小火”节能原理与蒸馒头上层先熟解释",
+      "name_zh": "炊煮时的供热、蒸气输运和各层受热差异",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 7,
@@ -939,7 +1052,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_boil_pressure_temp_mix",
-        "jp_white_vapor_gas_err"
+        "jp_white_vapor_gas_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -948,7 +1062,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-10,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 30,
+          "mode": "melting_boiling",
+          "subtitle_zh": "找出水在自然界中的三种状态，比较各阶段的吸放热。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -976,8 +1094,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_boil_pressure_temp_mix",
-        "jp_crystal_melt_temp_rise"
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise",
+        "jp_boil_pressure_temp_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -986,7 +1105,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":90,"mode":"melting_boiling"}
+        "default_params": {
+          "temp_c": 100,
+          "mode": "melting_boiling",
+          "subtitle_zh": "找出水在自然界中的三种状态，比较各阶段的吸放热。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

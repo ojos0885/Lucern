@@ -12,7 +12,7 @@
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -37,7 +37,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.9,"depth_cm":10}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 5,
+          "subtitle_zh": "比较液体中不同位置的压强，想一想压力还与什么有关。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -52,7 +56,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -87,7 +91,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.9,"depth_cm":23}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 10,
+          "subtitle_zh": "比较液体中不同位置的压强，想一想压力还与什么有关。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -102,7 +110,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -125,7 +133,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.7,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 20,
+          "subtitle_zh": "比较液体中不同位置的压强，想一想压力还与什么有关。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -140,7 +152,7 @@
       "est_minutes": 9,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -164,7 +176,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.1,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 5,
+          "subtitle_zh": "取一根等截面水柱，把它的重力分摊到柱底面积上。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -173,13 +189,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t02",
-      "name_zh": "柱体竖直切割（$p$ 不变）、水平切割（$p$ 减）与斜切后剩余部分压强变化对比",
+      "name_zh": "均匀直柱体切割后的重量、支承面积和平均压强变化",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -202,7 +218,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.4,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 10,
+          "subtitle_zh": "取一根等截面水柱，把它的重力分摊到柱底面积上。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -217,7 +237,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -240,7 +260,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.4,"depth_cm":6}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 20,
+          "subtitle_zh": "取一根等截面水柱，把它的重力分摊到柱底面积上。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -249,13 +273,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t03",
-      "name_zh": "液体内部压强产生原因（重力+流动性）与自由液面竖直深度 $h$ 严格识别",
+      "name_zh": "静止液体中的压强、自由液面与竖直深度",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -281,7 +305,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.9,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 5,
+          "subtitle_zh": "移动水下测点，从自由液面竖直向下量深度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -296,7 +324,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -331,7 +359,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.6,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 10,
+          "subtitle_zh": "移动水下测点，从自由液面竖直向下量深度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -346,7 +378,7 @@
       "est_minutes": 6,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -369,7 +401,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.1,"depth_cm":10}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 20,
+          "subtitle_zh": "移动水下测点，从自由液面竖直向下量深度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -384,7 +420,7 @@
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -407,7 +443,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.8,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 30,
+          "subtitle_zh": "移动水下测点，从自由液面竖直向下量深度。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -416,13 +456,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t04",
-      "name_zh": "U 形管微小压强计气密性检查、高度差转换法及非连通器辨析",
+      "name_zh": "微小压强计的气密性、液面高度差与两端气压",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -445,7 +485,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.5,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 5,
+          "subtitle_zh": "保持液体不变，只改变测点深度，记录三组读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -460,7 +504,7 @@
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -483,7 +527,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.5,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 10,
+          "subtitle_zh": "保持液体不变，只改变测点深度，记录三组读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -498,7 +546,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -521,7 +569,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.55,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 20,
+          "subtitle_zh": "保持液体不变，只改变测点深度，记录三组读数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -530,13 +582,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t05",
-      "name_zh": "连通器定义（上端开口、下端连通）与静止同种液体液面相平原理（由 $p=\\rho gh$ 推导）",
+      "name_zh": "同一连通静止液体在等表面气压下的液面高度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 9,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -551,8 +603,8 @@
         "j_phys.m4.k2"
       ],
       "misconception_codes": [
-        "jp_liquid_pressure_area",
         "jp_pressure_gauge_u_conn",
+        "jp_liquid_pressure_area",
         "jp_liquid_depth_from_bottom"
       ],
       "verifier_binding": {
@@ -562,7 +614,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.5,"depth_cm":10}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 5,
+          "subtitle_zh": "比较同一静止液体的等深处，注意自由液面上方的气压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -577,7 +633,7 @@
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -600,7 +656,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.65,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 10,
+          "subtitle_zh": "比较同一静止液体的等深处，注意自由液面上方的气压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -615,7 +675,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -638,7 +698,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.4,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 20,
+          "subtitle_zh": "比较同一静止液体的等深处，注意自由液面上方的气压。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -647,13 +711,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t06",
-      "name_zh": "大气压存在实证（马德堡半球/覆杯/吸盘/吸管）与标准大气压数值 $1.013\\times 10^5\\text{ Pa}$",
+      "name_zh": "大气压存在的证据、标准大气压与液柱高度",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
       "difficulty_tier": 1,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -665,9 +729,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_si_area_vol_unit_err",
-        "jp_density_mass_unit_mix",
-        "jp_atm_exist_suction_err"
+        "jp_atm_exist_suction_err",
+        "jp_liquid_depth_from_bottom",
+        "jp_solid_pressure_area_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -676,7 +740,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.7,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 5,
+          "subtitle_zh": "区分水产生的压强和测点的总压强。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -685,13 +753,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t06",
-      "name_zh": "托里拆利实验原理（$p_0=\\rho_\\text{Hg}gh=760\\text{ mmHg}$）及倾斜/换粗管/上提不改竖直高度",
+      "name_zh": "托里拆利实验中气压与竖直水银柱高度的关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -714,7 +782,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.55,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 10,
+          "subtitle_zh": "区分水产生的压强和测点的总压强。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -729,7 +801,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -753,7 +825,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.6,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 20,
+          "subtitle_zh": "区分水产生的压强和测点的总压强。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -762,13 +838,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t06",
-      "name_zh": "注射器/吸盘粗测大气压 $p_0=FL/V$ 误差归因与跨学科实践：制作简易活塞式抽水机（单向阀门与 $10\\text{ m}$ 提水极限）",
+      "name_zh": "用活塞模型估算大气压与吸水高度的限制",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -792,7 +868,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.4,"depth_cm":23}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 30,
+          "subtitle_zh": "区分水产生的压强和测点的总压强。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -801,13 +881,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t07",
-      "name_zh": "流体压强与流速关系（流速越大压强越小）实验演示（吹纸条/漏斗吹乒乓球）",
+      "name_zh": "同高、稳定且损耗可忽略时的流速与静压比较",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 9,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -831,7 +911,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.75,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 5,
+          "subtitle_zh": "图中是静水。比较流动中的压强时还要控制哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -840,13 +924,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t07",
-      "name_zh": "飞机机翼升力（上凸流速快压强小）、高铁安全线、香蕉球与喷雾器原理解释",
+      "name_zh": "机翼受力、气流偏转与喷雾器的压强差",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -859,7 +943,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_bernoulli_flow_p_invert",
-        "jp_atm_exist_suction_err"
+        "jp_atm_exist_suction_err",
+        "jp_net_force_motion_dir_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -868,7 +953,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.6,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 10,
+          "subtitle_zh": "图中是静水。比较流动中的压强时还要控制哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -883,7 +972,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -897,7 +986,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_bernoulli_flow_p_invert",
-        "jp_liquid_depth_from_bottom"
+        "jp_liquid_depth_from_bottom",
+        "jp_liquid_pressure_area"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -906,7 +996,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.65,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 20,
+          "subtitle_zh": "图中是静水。比较流动中的压强时还要控制哪些条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -915,13 +1009,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t08",
-      "name_zh": "浮力定义（方向竖直向上）、上下表面压力差产生原因 $F_\\text{浮}=F_\\text{向上}-F_\\text{向下}$ 与桥墩无浮力特例",
+      "name_zh": "浮力的压力差解释与下表面密合的特殊边界",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -946,7 +1040,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.75,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.6,
+          "depth_cm": 15,
+          "subtitle_zh": "从部分浸入到全部浸入，比较排水量和浮力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -961,7 +1059,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -985,7 +1083,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.9,"depth_cm":6}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 6,
+          "subtitle_zh": "从部分浸入到全部浸入，比较排水量和浮力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -994,13 +1096,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t08",
-      "name_zh": "完全浸没后浮力与深度 $h$、物体密度/形状无关实验反证与 $F_\\text{示}$-$h$ 折线图读数",
+      "name_zh": "等密度液体中刚性物体浸没后的拉力与深度",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1023,7 +1125,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.8,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 1,
+          "depth_cm": 24,
+          "subtitle_zh": "从部分浸入到全部浸入，比较排水量和浮力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1038,7 +1144,7 @@
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1062,7 +1168,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.8,"depth_cm":30}
+        "default_params": {
+          "rho_obj": 1.2,
+          "depth_cm": 30,
+          "subtitle_zh": "从部分浸入到全部浸入，比较排水量和浮力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1077,7 +1187,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1103,7 +1213,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.55,"depth_cm":10}
+        "default_params": {
+          "rho_obj": 0.5,
+          "depth_cm": 10,
+          "subtitle_zh": "读右边的量筒，用水的密度把体积换算成重力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1112,13 +1226,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t09",
-      "name_zh": "阿基米德原理 $F_\\text{浮}=G_\\text{排}=\\rho_\\text{液}gV_\\text{排}$ 计算与 $V_\\text{排}\\le V_\\text{物}$ 精准区分",
+      "name_zh": "阿基米德原理与排液体积的确定",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1142,7 +1256,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.6,"depth_cm":10}
+        "default_params": {
+          "rho_obj": 0.75,
+          "depth_cm": 10,
+          "subtitle_zh": "读右边的量筒，用水的密度把体积换算成重力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1157,7 +1275,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1180,7 +1298,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.8,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 1,
+          "depth_cm": 15,
+          "subtitle_zh": "读右边的量筒，用水的密度把体积换算成重力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1195,7 +1317,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1219,7 +1341,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.5,"depth_cm":23}
+        "default_params": {
+          "rho_obj": 1.25,
+          "depth_cm": 23,
+          "subtitle_zh": "读右边的量筒，用水的密度把体积换算成重力。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1228,13 +1354,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t10",
-      "name_zh": "浸没物体浮沉力判条件（$F_\\text{浮}\\gtrless G$）与实心均质物体密度比判据（$\\rho_\\text{物}\\lesseqgtr \\rho_\\text{液}$）",
+      "name_zh": "浸没物体从静止释放时的受力、平均密度和浮沉",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1260,7 +1386,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.2,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.999,
+          "depth_cm": 15,
+          "subtitle_zh": "把物块密度调到水的密度附近，观察支持力何时出现。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1269,13 +1399,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t10",
-      "name_zh": "漂浮/悬浮（$F_\\text{浮}=G$）与沉底（$F_\\text{浮}+F_N=G$）四法联立求解浮力、浸入比与支持力",
+      "name_zh": "漂浮、悬浮和有底部支持时的竖直受力",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1288,9 +1418,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_float_sink_density_err",
         "jp_buoyancy_v_disp_mix",
-        "jp_buoyancy_sink_bottom_zero",
-        "jp_density_mass_unit_mix"
+        "jp_buoyancy_sink_bottom_zero"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1299,7 +1429,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.0,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 1,
+          "depth_cm": 15,
+          "subtitle_zh": "把物块密度调到水的密度附近，观察支持力何时出现。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1314,7 +1448,7 @@
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1337,7 +1471,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.85,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 1.001,
+          "depth_cm": 15,
+          "subtitle_zh": "把物块密度调到水的密度附近，观察支持力何时出现。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1352,7 +1490,7 @@
       "est_minutes": 9,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1375,7 +1513,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.65,"depth_cm":10}
+        "default_params": {
+          "rho_obj": 0.7,
+          "depth_cm": 10,
+          "subtitle_zh": "想一想潜水艇如何通过改变自身质量调节浮沉。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1384,13 +1526,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t11",
-      "name_zh": "潜水艇靠改自身重力实现浮沉（水下浮力不变）与热气球/飞艇改气体密度原理",
+      "name_zh": "用压载与气体密度的变化调节浮沉",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1415,7 +1557,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.95,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.9,
+          "depth_cm": 15,
+          "subtitle_zh": "想一想潜水艇如何通过改变自身质量调节浮沉。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1424,13 +1570,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t11",
-      "name_zh": "密度计漂浮工作机制（$F_\\text{浮}=G$ 恒定、刻度上小下大且上疏下密不均匀证明）",
+      "name_zh": "等截面密度计漂浮原理和不均匀刻度",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1454,7 +1600,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.6,"depth_cm":7}
+        "default_params": {
+          "rho_obj": 1.1,
+          "depth_cm": 7,
+          "subtitle_zh": "想一想潜水艇如何通过改变自身质量调节浮沉。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1469,7 +1619,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1484,9 +1634,9 @@
         "j_phys.m4.k7"
       ],
       "misconception_codes": [
-        "jp_ice_melt_level_err",
+        "jp_buoyancy_v_disp_mix",
         "jp_vessel_shape_force_mix",
-        "jp_buoyancy_v_disp_mix"
+        "jp_float_sink_density_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1495,7 +1645,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.6,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.8,
+          "depth_cm": 15,
+          "subtitle_zh": "比较漂浮与沉底时的排水量，检查物块底部是否进水。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1510,7 +1664,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1524,8 +1678,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ice_melt_level_err",
-        "jp_balance_scale_mass_err",
-        "jp_float_sink_density_err"
+        "jp_float_sink_density_err",
+        "jp_density_mass_unit_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1534,7 +1688,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.05,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 1,
+          "depth_cm": 15,
+          "subtitle_zh": "比较漂浮与沉底时的排水量，检查物块底部是否进水。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1543,13 +1701,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t12",
-      "name_zh": "漂浮物/叠放木块压铁块/底部注水阀门临界脱底压强-浮力联动压轴建模",
+      "name_zh": "物体刚要离开容器底时的受力与压强",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1562,9 +1720,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_buoyancy_sink_bottom_zero",
         "jp_buoyancy_v_disp_mix",
-        "jp_vessel_shape_force_mix",
-        "jp_ice_melt_level_err"
+        "jp_vessel_shape_force_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1573,7 +1731,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":0.85,"depth_cm":24}
+        "default_params": {
+          "rho_obj": 1.4,
+          "depth_cm": 24,
+          "subtitle_zh": "比较漂浮与沉底时的排水量，检查物块底部是否进水。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1582,13 +1744,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u07",
       "topic_id": "j_phys.u07.t12",
-      "name_zh": "双容器液面相平法与称量容器整体对桌面压力增量 $\\Delta F_\\text{桌}=\\Delta F_\\text{浮}$ 模型",
+      "name_zh": "不同支架位置下容器读数、外力与浮力的关系",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1602,7 +1764,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_vessel_shape_force_mix",
-        "jp_ice_melt_level_err"
+        "jp_buoyancy_v_disp_mix",
+        "jp_buoyancy_sink_bottom_zero"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1611,7 +1774,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.8,"depth_cm":10}
+        "default_params": {
+          "rho_obj": 1.8,
+          "depth_cm": 10,
+          "subtitle_zh": "比较漂浮与沉底时的排水量，检查物块底部是否进水。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1626,7 +1793,7 @@
       "est_minutes": 9,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1650,7 +1817,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.1,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.5,
+          "depth_cm": 15,
+          "subtitle_zh": "用漂浮物的浸入比例估算密度，再比较完全浸没的情形。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1665,7 +1836,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1688,7 +1859,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":2.0,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.7,
+          "depth_cm": 15,
+          "subtitle_zh": "用漂浮物的浸入比例估算密度，再比较完全浸没的情形。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1703,7 +1878,7 @@
       "est_minutes": 8,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1726,7 +1901,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_hydro_buoyancy_v1",
-        "default_params": {"rho_obj":1.8,"depth_cm":15}
+        "default_params": {
+          "rho_obj": 0.9,
+          "depth_cm": 15,
+          "subtitle_zh": "用漂浮物的浸入比例估算密度，再比较完全浸没的情形。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

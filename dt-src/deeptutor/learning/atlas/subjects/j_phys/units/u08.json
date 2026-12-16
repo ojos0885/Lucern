@@ -12,7 +12,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -28,7 +28,8 @@
       ],
       "misconception_codes": [
         "jp_work_zero_perp_miss",
-        "jp_inertia_force_miscon"
+        "jp_inertia_force_miscon",
+        "jp_force_sustain_motion"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -37,7 +38,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":2.5,"g_obj":50}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 2.5,
+          "g_obj": 50,
+          "subtitle_zh": "在滑轮组中，拉力、绳端位移、重物位移分别指什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -52,7 +59,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -76,7 +83,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":3.0,"g_pul":9,"g_obj":30}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 3.0,
+          "g_pul": 9,
+          "g_obj": 30,
+          "subtitle_zh": "在滑轮组中，拉力、绳端位移、重物位移分别指什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -91,7 +105,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -105,7 +119,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_work_zero_perp_miss",
-        "jp_static_fric_vs_push"
+        "jp_static_fric_vs_push",
+        "jp_gravity_dir_mass_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -114,7 +129,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"incline","h":3.0,"n":4,"g_obj":86}
+        "default_params": {
+          "mode": "incline",
+          "h": 3.0,
+          "n": 4,
+          "g_obj": 86,
+          "subtitle_zh": "在滑轮组中，拉力、绳端位移、重物位移分别指什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -129,7 +150,7 @@
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -144,7 +165,8 @@
       ],
       "misconception_codes": [
         "jp_power_vs_work_mix",
-        "jp_work_zero_perp_miss"
+        "jp_work_zero_perp_miss",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -153,7 +175,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":2.5,"g_pul":18}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 2.5,
+          "g_pul": 18,
+          "subtitle_zh": "把同一重物提升到同一高度，若用时不同，该怎样比较功率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -168,7 +196,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -192,7 +220,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":3.0,"g_obj":86}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 3.0,
+          "g_obj": 86,
+          "subtitle_zh": "把同一重物提升到同一高度，若用时不同，该怎样比较功率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -207,7 +241,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -220,7 +254,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_power_vs_work_mix",
-        "jp_speed_unit_unconverted"
+        "jp_speed_unit_unconverted",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -229,7 +264,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":4.0,"g_pul":20}
+        "default_params": {
+          "mode": "pulley",
+          "n": 4,
+          "h": 4.0,
+          "g_pul": 20,
+          "subtitle_zh": "把同一重物提升到同一高度，若用时不同，该怎样比较功率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -244,7 +285,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -257,7 +298,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ke_pe_factor_miss",
-        "jp_work_zero_perp_miss"
+        "jp_work_zero_perp_miss",
+        "jp_gravity_dir_mass_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -266,7 +308,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pendulum","h":2.5,"g_obj":45}
+        "default_params": {
+          "mode": "pendulum",
+          "h": 4.5,
+          "g_obj": 45,
+          "g_pul": 5,
+          "subtitle_zh": "观察摆球经过不同高度时，两种机械能各怎样变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -281,7 +329,7 @@
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -294,7 +342,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ctrl_var_uncontrolled",
-        "jp_ke_pe_factor_miss"
+        "jp_ke_pe_factor_miss",
+        "jp_kinetic_fric_speed_area"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -303,7 +352,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"incline","h":4.0,"n":4,"g_obj":115}
+        "default_params": {
+          "mode": "pendulum",
+          "h": 2.5,
+          "n": 4,
+          "g_obj": 115,
+          "g_pul": 5,
+          "subtitle_zh": "观察摆球经过不同高度时，两种机械能各怎样变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -318,7 +374,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -331,7 +387,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_ke_pe_factor_miss",
-        "jp_gravity_dir_mass_mix"
+        "jp_gravity_dir_mass_mix",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -340,7 +397,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pendulum","h":2.5,"n":4,"g_obj":41}
+        "default_params": {
+          "mode": "pendulum",
+          "h": 0.5,
+          "n": 4,
+          "g_obj": 41,
+          "g_pul": 5,
+          "subtitle_zh": "观察摆球经过不同高度时，两种机械能各怎样变化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -355,7 +419,7 @@
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -368,7 +432,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_mech_energy_conserv_fric",
-        "jp_ke_pe_factor_miss"
+        "jp_ke_pe_factor_miss",
+        "jp_work_zero_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -377,7 +442,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pendulum","h":2.5,"g_pul":9}
+        "default_params": {
+          "mode": "pendulum",
+          "h": 4.5,
+          "g_pul": 15,
+          "subtitle_zh": "跟踪摆球下降时能量柱的变化，找出摩擦耗散的部分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -386,13 +456,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t04",
-      "name_zh": "机械能守恒前提（仅动能与势能相互转化、无摩擦空气阻力）与弹跳皮球高度衰减归因",
+      "name_zh": "机械能守恒的适用条件与反弹高度衰减",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -405,7 +475,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_mech_energy_conserv_fric",
-        "jp_ke_pe_factor_miss"
+        "jp_ke_pe_factor_miss",
+        "jp_gravity_dir_mass_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -414,7 +485,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pendulum","h":2.5,"g_pul":9,"g_obj":72}
+        "default_params": {
+          "mode": "pendulum",
+          "h": 2.5,
+          "g_pul": 15,
+          "g_obj": 72,
+          "subtitle_zh": "跟踪摆球下降时能量柱的变化，找出摩擦耗散的部分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -429,7 +506,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -453,7 +530,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pendulum","h":2.5,"n":4,"g_obj":27}
+        "default_params": {
+          "mode": "pendulum",
+          "h": 0.5,
+          "n": 4,
+          "g_obj": 27,
+          "g_pul": 15,
+          "subtitle_zh": "跟踪摆球下降时能量柱的变化，找出摩擦耗散的部分。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -468,7 +552,7 @@
       "est_minutes": 9,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -484,7 +568,8 @@
       ],
       "misconception_codes": [
         "jp_lever_arm_rod_len",
-        "jp_lever_balance_torque_err"
+        "jp_lever_balance_torque_err",
+        "jp_action_reaction_vs_balance"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -492,8 +577,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":2.5,"g_pul":6}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 5,
+          "n": 3,
+          "subtitle_zh": "看中间的杠杆，指出支点到力的作用线的垂距。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -508,7 +597,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -533,7 +622,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lever_arm_rod_len",
-        "jp_lever_balance_torque_err"
+        "jp_lever_balance_torque_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -541,8 +631,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":3.0,"g_pul":7}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 15,
+          "n": 3,
+          "subtitle_zh": "看中间的杠杆，指出支点到力的作用线的垂距。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -557,7 +651,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -570,7 +664,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lever_arm_rod_len",
-        "jp_lever_balance_torque_err"
+        "jp_lever_balance_torque_err",
+        "jp_spring_scale_two_ends"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -578,8 +673,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_pul":9}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 25,
+          "n": 3,
+          "subtitle_zh": "看中间的杠杆，指出支点到力的作用线的垂距。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -594,7 +693,7 @@
       "est_minutes": 9,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -607,7 +706,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lever_balance_torque_err",
-        "jp_lever_arm_rod_len"
+        "jp_lever_arm_rod_len",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -615,8 +715,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_obj":53}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 10,
+          "n": 3,
+          "subtitle_zh": "当作用点固定时，怎样改变力的方向才能增大力臂？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -625,13 +729,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t06",
-      "name_zh": "杠杆缓慢抬起动态平衡对比：始终垂直于杆施力（变小）vs 始终竖直向上施力（不变）",
+      "name_zh": "缓慢抬起直杆时不同施力方向下的动力变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -644,7 +748,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lever_balance_torque_err",
-        "jp_lever_arm_rod_len"
+        "jp_lever_arm_rod_len",
+        "jp_gravity_dir_mass_mix"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -652,8 +757,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":2.5,"g_obj":51}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 15,
+          "n": 3,
+          "subtitle_zh": "当作用点固定时，怎样改变力的方向才能增大力臂？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -668,7 +777,7 @@
       "est_minutes": 8,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -689,8 +798,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":4.0,"g_obj":53}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 20,
+          "n": 3,
+          "subtitle_zh": "当作用点固定时，怎样改变力的方向才能增大力臂？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -705,7 +818,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -720,6 +833,7 @@
         "j_phys.m5.k2"
       ],
       "misconception_codes": [
+        "jp_lever_balance_torque_err",
         "jp_lever_arm_rod_len",
         "jp_balance_nut_dir_swap"
       ],
@@ -729,8 +843,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":4.0,"g_pul":5,"g_obj":40}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 0,
+          "n": 3,
+          "subtitle_zh": "改变杠杆右端的力，在等臂情况下找平衡点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -745,7 +863,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -778,8 +896,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":3.0,"g_pul":13}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 14,
+          "n": 3,
+          "subtitle_zh": "改变杠杆右端的力，在等臂情况下找平衡点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -794,7 +916,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -807,7 +929,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lever_arm_rod_len",
-        "jp_lever_balance_torque_err"
+        "jp_lever_balance_torque_err",
+        "jp_spring_scale_two_ends"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -815,8 +938,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":4.0,"g_pul":8}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 15,
+          "n": 3,
+          "subtitle_zh": "改变杠杆右端的力，在等臂情况下找平衡点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -831,7 +958,7 @@
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -844,7 +971,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_lever_balance_torque_err",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_lever_arm_rod_len"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -852,8 +980,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_pul":20}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 16,
+          "n": 3,
+          "subtitle_zh": "改变杠杆右端的力，在等臂情况下找平衡点。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -868,7 +1000,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -891,8 +1023,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_pul":15}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 3,
+          "n": 3,
+          "subtitle_zh": "用等臂杠杆作比较。支点偏离杆的重心后还要考虑什么力？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -907,7 +1043,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -929,8 +1065,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":4.0,"g_obj":60}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 15,
+          "n": 3,
+          "subtitle_zh": "用等臂杠杆作比较。支点偏离杆的重心后还要考虑什么力？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -945,7 +1085,7 @@
       "est_minutes": 8,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -957,8 +1097,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "jp_lever_balance_torque_err",
         "jp_balance_scale_mass_err",
-        "jp_lever_balance_torque_err"
+        "jp_lever_arm_rod_len"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -966,8 +1107,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":4.0,"g_obj":34}
+        "template_id": "phys_mech_fbd_lever_v1",
+        "default_params": {
+          "push": 24,
+          "n": 3,
+          "subtitle_zh": "用等臂杠杆作比较。支点偏离杆的重心后还要考虑什么力？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -982,7 +1127,7 @@
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -997,7 +1142,8 @@
       ],
       "misconception_codes": [
         "jp_pulley_rope_n_count",
-        "jp_lever_arm_rod_len"
+        "jp_lever_arm_rod_len",
+        "jp_work_zero_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1006,7 +1152,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":2.5,"g_obj":64}
+        "default_params": {
+          "mode": "pulley",
+          "n": 2,
+          "h": 2,
+          "g_obj": 60,
+          "g_pul": 15,
+          "subtitle_zh": "数动架上的绳段，比较绳端位移和重物位移。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1015,13 +1168,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t09",
-      "name_zh": "滑轮组水平截线数承重绳段数 $n$、“奇动偶定”按需求绕线及 $s=nh, v_\\text{绳}=nv_\\text{物}$",
+      "name_zh": "按实际绕绳数有效承重段，联系绳端与动架位移",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1034,7 +1187,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_pulley_rope_n_count",
-        "jp_si_area_vol_unit_err"
+        "jp_si_area_vol_unit_err",
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1043,7 +1197,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":3,"h":3.0,"g_obj":80}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 2,
+          "g_obj": 60,
+          "g_pul": 15,
+          "subtitle_zh": "数动架上的绳段，比较绳端位移和重物位移。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1058,7 +1219,7 @@
       "est_minutes": 6,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1072,7 +1233,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_pulley_rope_n_count",
-        "jp_gravity_dir_mass_mix"
+        "jp_gravity_dir_mass_mix",
+        "jp_work_zero_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1081,7 +1243,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_obj":118}
+        "default_params": {
+          "mode": "pulley",
+          "n": 4,
+          "h": 2,
+          "g_obj": 60,
+          "g_pul": 15,
+          "subtitle_zh": "数动架上的绳段，比较绳端位移和重物位移。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1096,7 +1265,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1120,7 +1289,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_obj":21}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 3,
+          "g_obj": 60,
+          "g_pul": 15,
+          "subtitle_zh": "数动架上的绳段，比较绳端位移和重物位移。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1129,13 +1305,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t10",
-      "name_zh": "有用功、额外功、总功辨析及机械效率 $\\eta=W_\\text{有}/W_\\text{总}<100\\%$（与省力/功率无关）",
+      "name_zh": "按任务区分有用功、额外功、总功和机械效率",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1162,7 +1338,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":2,"h":2.5,"g_pul":22}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 2.5,
+          "g_pul": 5,
+          "g_obj": 75,
+          "subtitle_zh": "先改变动架重，再改变绳段数，比较效率受哪些量影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1177,7 +1360,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1200,7 +1383,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_pul":23}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 2.5,
+          "g_pul": 15,
+          "g_obj": 75,
+          "subtitle_zh": "先改变动架重，再改变绳段数，比较效率受哪些量影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1209,13 +1399,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t10",
-      "name_zh": "测量滑轮组机械效率实验（竖直匀速拉动、增大物重提效率、与提升高度/绕线方式无关）",
+      "name_zh": "竖直匀速提升测机械效率及载荷、绕法和损耗的影响",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1238,7 +1428,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":4.0,"g_pul":26}
+        "default_params": {
+          "mode": "pulley",
+          "n": 3,
+          "h": 2.5,
+          "g_pul": 25,
+          "g_obj": 75,
+          "subtitle_zh": "先改变动架重，再改变绳段数，比较效率受哪些量影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1253,7 +1450,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1277,7 +1474,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":3.0,"g_obj":109}
+        "default_params": {
+          "mode": "pulley",
+          "n": 4,
+          "h": 2.5,
+          "g_obj": 75,
+          "g_pul": 25,
+          "subtitle_zh": "先改变动架重，再改变绳段数，比较效率受哪些量影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1292,7 +1496,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1316,7 +1520,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"incline","h":4.0,"n":4,"g_pul":17}
+        "default_params": {
+          "mode": "incline",
+          "h": 4.0,
+          "n": 4,
+          "g_pul": 17,
+          "subtitle_zh": "对照斜面和滑轮组，分别找出有用功与额外功。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1331,7 +1541,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1345,7 +1555,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_mech_efficiency_err",
-        "jp_pulley_rope_n_count"
+        "jp_pulley_rope_n_count",
+        "jp_action_reaction_vs_balance"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -1354,7 +1565,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":2,"h":3.0,"g_pul":15}
+        "default_params": {
+          "mode": "pulley",
+          "n": 2,
+          "h": 3.0,
+          "g_pul": 15,
+          "subtitle_zh": "对照斜面和滑轮组，分别找出有用功与额外功。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1363,13 +1580,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u08",
       "topic_id": "j_phys.u08.t11",
-      "name_zh": "滑轮组或杠杆从水中匀速打捞重物（有效拉物力 $F_\\text{拉}=G-F_\\text{浮}$）效率与功率压轴综合",
+      "name_zh": "从水中起吊物体时的分段受力与功率",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 4,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -1394,7 +1611,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_energy_work_pulley_v1",
-        "default_params": {"mode":"pulley","n":4,"h":4.0,"g_pul":19,"g_obj":30}
+        "default_params": {
+          "mode": "pulley",
+          "n": 4,
+          "h": 4.0,
+          "g_pul": 19,
+          "g_obj": 30,
+          "subtitle_zh": "对照斜面和滑轮组，分别找出有用功与额外功。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

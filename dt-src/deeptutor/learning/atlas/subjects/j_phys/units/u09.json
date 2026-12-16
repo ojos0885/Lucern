@@ -12,7 +12,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -27,7 +27,8 @@
       ],
       "misconception_codes": [
         "jp_molecular_macro_diffusion_err",
-        "jp_molecular_force_spacing_err"
+        "jp_molecular_force_spacing_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -36,7 +37,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":40,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 40,
+          "mode": "specific_heat",
+          "subtitle_zh": "观察温度变化，想一想怎样用大量分子的热运动解释。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,13 +50,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t01",
-      "name_zh": "分子间引斥力同时存在实证（铅柱粘合、酒精加水总体积变小、破镜难圆距离过远）",
+      "name_zh": "分子之间的间距与相互作用及其宏观证据",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -64,7 +69,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_molecular_force_spacing_err",
-        "jp_molecular_macro_diffusion_err"
+        "jp_molecular_macro_diffusion_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -73,7 +79,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":50,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 50,
+          "mode": "specific_heat",
+          "subtitle_zh": "观察温度变化，想一想怎样用大量分子的热运动解释。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -88,7 +98,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -102,7 +112,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_molecular_force_spacing_err",
-        "jp_molecular_macro_diffusion_err"
+        "jp_molecular_macro_diffusion_err",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -111,7 +122,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":75,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 75,
+          "mode": "specific_heat",
+          "subtitle_zh": "观察温度变化，想一想怎样用大量分子的热运动解释。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -120,13 +135,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t02",
-      "name_zh": "内能（永不为零、与温度/质量/状态有关）、温度与热量（过程量不可说“含有”）辩证辨析",
+      "name_zh": "内能、温度与热传递过程中的热量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -142,7 +157,7 @@
       "misconception_codes": [
         "jp_heat_contain_temp_mix",
         "jp_crystal_melt_temp_rise",
-        "jp_balance_scale_mass_err"
+        "jp_formula_causal_reverse"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -151,7 +166,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":35,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 35,
+          "mode": "specific_heat",
+          "subtitle_zh": "对比改变内能的途径。图中加热过程对应哪一种？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -166,7 +185,7 @@
       "est_minutes": 7,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -190,7 +209,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":10,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 10,
+          "mode": "specific_heat",
+          "subtitle_zh": "对比改变内能的途径。图中加热过程对应哪一种？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -199,13 +222,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t02",
-      "name_zh": "气体压缩做功升温（压气引火）与气体膨胀对外做功降温液化（塞子冲出瓶口白雾）链式分析",
+      "name_zh": "快速压缩或膨胀的热交换条件与气体温度变化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -218,9 +241,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_white_vapor_gas_err",
         "jp_heat_contain_temp_mix",
-        "jp_heat_transfer_energy_dir"
+        "jp_heat_transfer_energy_dir",
+        "jp_white_vapor_gas_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -229,7 +252,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-20,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": -20,
+          "mode": "specific_heat",
+          "subtitle_zh": "对比改变内能的途径。图中加热过程对应哪一种？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -244,7 +271,7 @@
       "est_minutes": 6,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -260,7 +287,8 @@
       ],
       "misconception_codes": [
         "jp_specific_heat_compare_err",
-        "jp_ctrl_var_uncontrolled"
+        "jp_ctrl_var_uncontrolled",
+        "jp_heat_transfer_energy_dir"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -269,7 +297,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":4,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 4,
+          "mode": "specific_heat",
+          "subtitle_zh": "保持质量相同，比较吸收相同热量时两种材料的温升。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -284,7 +316,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -297,7 +329,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_specific_heat_compare_err",
-        "jp_formula_causal_reverse"
+        "jp_formula_causal_reverse",
+        "jp_ctrl_var_uncontrolled"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -306,7 +339,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":30,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 30,
+          "mode": "specific_heat",
+          "subtitle_zh": "保持质量相同，比较吸收相同热量时两种材料的温升。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -315,13 +352,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t03",
-      "name_zh": "比热容是物质特性（仅与种类、状态有关，冰与水不同）与水比热容大解释海陆风/冷却液/暖气",
+      "name_zh": "水的比热容、物质的状态与冷却和调温",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -333,8 +370,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_formula_causal_reverse",
         "jp_specific_heat_compare_err",
+        "jp_formula_causal_reverse",
         "jp_heat_contain_temp_mix"
       ],
       "verifier_binding": {
@@ -344,7 +381,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":15,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 15,
+          "mode": "specific_heat",
+          "subtitle_zh": "保持质量相同，比较吸收相同热量时两种材料的温升。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -359,7 +400,7 @@
       "est_minutes": 6,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -383,7 +424,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-19,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": -19,
+          "mode": "specific_heat",
+          "subtitle_zh": "保持质量相同，比较吸收相同热量时两种材料的温升。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -392,13 +437,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t04",
-      "name_zh": "吸放热公式 $Q=cm\\Delta t$ 标准计算与精准区分“升高了”（$\\Delta t$）vs“升高到”（$t_\\text{末}$）",
+      "name_zh": "用温度变化量计算热量，区分升高了与升高到",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": true,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -421,7 +466,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-18,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": -18,
+          "mode": "specific_heat",
+          "subtitle_zh": "从相同初温开始，区分温度的变化量与末温。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -430,13 +479,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t04",
-      "name_zh": "1 atm 下水加热吸热末温最高 $100^\\circ\\text{C}$ 截断陷阱与由 $t$-时间图像求比热容比值",
+      "name_zh": "常压下敞口水的升温与沸腾分段，读图比较比热容",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -449,8 +498,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "jp_specific_heat_dt_err",
         "jp_boil_pressure_temp_mix",
+        "jp_specific_heat_dt_err",
         "jp_specific_heat_compare_err"
       ],
       "verifier_binding": {
@@ -460,7 +509,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":20,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 20,
+          "mode": "specific_heat",
+          "subtitle_zh": "从相同初温开始，区分温度的变化量与末温。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -475,7 +528,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -489,7 +542,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_specific_heat_compare_err",
-        "jp_crystal_melt_temp_rise"
+        "jp_crystal_melt_temp_rise",
+        "jp_specific_heat_dt_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -498,7 +552,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":3,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 3,
+          "mode": "specific_heat",
+          "subtitle_zh": "从相同初温开始，区分温度的变化量与末温。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -513,7 +571,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -536,7 +594,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":100,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 100,
+          "mode": "specific_heat",
+          "subtitle_zh": "对照两种材料的吸热曲线，估计接触后热量传递的方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -551,7 +613,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -564,7 +626,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_specific_heat_dt_err",
-        "jp_heat_transfer_energy_dir"
+        "jp_heat_transfer_energy_dir",
+        "jp_mech_efficiency_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -573,7 +636,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":1,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": 1,
+          "mode": "specific_heat",
+          "subtitle_zh": "对照两种材料的吸热曲线，估计接触后热量传递的方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -588,7 +655,7 @@
       "est_minutes": 7,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -601,7 +668,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_specific_heat_dt_err",
-        "jp_heat_transfer_energy_dir"
+        "jp_heat_transfer_energy_dir",
+        "jp_balance_scale_mass_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -610,7 +678,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_measure_thermal_lab_v1",
-        "default_params": {"temp_c":-17,"mode":"specific_heat"}
+        "default_params": {
+          "temp_c": -17,
+          "mode": "specific_heat",
+          "subtitle_zh": "对照两种材料的吸热曲线，估计接触后热量传递的方向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -625,7 +697,7 @@
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -640,7 +712,8 @@
       ],
       "misconception_codes": [
         "jp_engine_stroke_valves_mix",
-        "jp_heat_contain_temp_mix"
+        "jp_heat_contain_temp_mix",
+        "jp_work_zero_perp_miss"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -649,7 +722,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"4stroke","stroke":1,"eff_pct":30}
+        "default_params": {
+          "mode": "4stroke",
+          "stroke": 1,
+          "eff_pct": 30,
+          "subtitle_zh": "逐次切换冲程，对照气门和活塞判断气体对外做功的阶段。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -658,13 +736,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t06",
-      "name_zh": "内燃机“1 循环=4 冲程=飞轮 2 转=对外做功 1 次”转速（$\\text{r/min}$）与每秒做功次数换算",
+      "name_zh": "单缸四冲程机的循环、曲轴转速与做功次数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -678,7 +756,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_engine_stroke_valves_mix",
-        "jp_power_vs_work_mix"
+        "jp_power_vs_work_mix",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -687,7 +766,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"4stroke","stroke":2,"eff_pct":33}
+        "default_params": {
+          "mode": "4stroke",
+          "stroke": 2,
+          "eff_pct": 33,
+          "subtitle_zh": "逐次切换冲程，对照气门和活塞判断气体对外做功的阶段。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -702,7 +786,7 @@
       "est_minutes": 8,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -716,7 +800,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_engine_stroke_valves_mix",
-        "jp_power_vs_work_mix"
+        "jp_power_vs_work_mix",
+        "jp_si_area_vol_unit_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -725,7 +810,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"4stroke","stroke":3,"eff_pct":36}
+        "default_params": {
+          "mode": "4stroke",
+          "stroke": 3,
+          "eff_pct": 36,
+          "subtitle_zh": "逐次切换冲程，对照气门和活塞判断气体对外做功的阶段。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -734,13 +824,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t07",
-      "name_zh": "燃料热值特性（仅与燃料种类有关，与是否完全燃烧/质量无关）及 $Q_\\text{放}=mq$ / $Vq$ 计算",
+      "name_zh": "燃料的质量热值、体积热值与实际放热",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -753,7 +843,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_formula_causal_reverse",
-        "jp_si_area_vol_unit_err"
+        "jp_si_area_vol_unit_err",
+        "jp_mech_efficiency_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -762,7 +853,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"efficiency","stroke":4,"eff_pct":39}
+        "default_params": {
+          "mode": "efficiency",
+          "stroke": 4,
+          "eff_pct": 25,
+          "subtitle_zh": "调节效率，观察每一百焦耳输入能量中有多少转化为有用功。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -777,7 +873,7 @@
       "est_minutes": 6,
       "difficulty_tier": 2,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -801,7 +897,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"efficiency","stroke":1,"eff_pct":42}
+        "default_params": {
+          "mode": "efficiency",
+          "stroke": 1,
+          "eff_pct": 30,
+          "subtitle_zh": "调节效率，观察每一百焦耳输入能量中有多少转化为有用功。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -816,7 +917,7 @@
       "est_minutes": 5,
       "difficulty_tier": 4,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -840,7 +941,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"efficiency","stroke":2,"eff_pct":45}
+        "default_params": {
+          "mode": "efficiency",
+          "stroke": 2,
+          "eff_pct": 35,
+          "subtitle_zh": "调节效率，观察每一百焦耳输入能量中有多少转化为有用功。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -855,7 +961,7 @@
       "est_minutes": 5,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -879,7 +985,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"efficiency","stroke":3,"eff_pct":48}
+        "default_params": {
+          "mode": "efficiency",
+          "stroke": 3,
+          "eff_pct": 40,
+          "subtitle_zh": "调节效率，观察每一百焦耳输入能量中有多少转化为有用功。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -894,7 +1005,7 @@
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -918,7 +1029,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"efficiency","stroke":4,"eff_pct":51}
+        "default_params": {
+          "mode": "efficiency",
+          "stroke": 4,
+          "eff_pct": 25,
+          "subtitle_zh": "从燃料的能量出发，解释有用功以外的能量去向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -927,13 +1043,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t08",
-      "name_zh": "热机能量流向图（废气带走最多、散热、机械摩擦）与提高热机效率措施辨析",
+      "name_zh": "解读热机能量流向、比较能量损失和节能途径",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
       "difficulty_tier": 3,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -948,7 +1064,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "jp_heat_engine_eff_err",
-        "jp_engine_stroke_valves_mix"
+        "jp_engine_stroke_valves_mix",
+        "jp_mech_efficiency_err"
       ],
       "verifier_binding": {
         "plugin": "physics",
@@ -957,7 +1074,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"efficiency","stroke":1,"eff_pct":18}
+        "default_params": {
+          "mode": "efficiency",
+          "stroke": 1,
+          "eff_pct": 30,
+          "subtitle_zh": "从燃料的能量出发，解释有用功以外的能量去向。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -966,13 +1088,13 @@
       "subject_id": "j_phys",
       "unit_id": "j_phys.u09",
       "topic_id": "j_phys.u09.t08",
-      "name_zh": "跨学科实践：简易蒸汽轮机/热机模型能量转化链设计与密封减耗优化",
+      "name_zh": "从演示模型辨认蒸汽轮机的能量转化与有用输出",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 6,
       "difficulty_tier": 5,
       "is_placement_anchor": false,
-      "semester_order": 3,
+      "semester_order": 5,
       "hs_term": null,
       "global_semester_order": null,
       "course_phase": null,
@@ -995,7 +1117,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_j_thermal_engine_v1",
-        "default_params": {"mode":"efficiency","stroke":2,"eff_pct":21}
+        "default_params": {
+          "mode": "efficiency",
+          "stroke": 2,
+          "eff_pct": 35,
+          "subtitle_zh": "从燃料的能量出发，解释有用功以外的能量去向。"
+        }
       },
       "template_quality": "dedicated_verified"
     }
