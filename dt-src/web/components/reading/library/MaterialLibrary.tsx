@@ -17,7 +17,7 @@ import {
 } from "@/lib/learning-library";
 import { invalidateKnowledgeCaches } from "@/features/knowledge/api/catalog";
 import { useCreateRequest, requestedLearningCreation } from "@/components/learning/create-request";
-import { readingCollectionRoute, readingFolderRoute, readingMaterialRoute } from "@/lib/learning-routes";
+import { READING_MATERIALS, readingCollectionRoute, readingFolderRoute, readingMaterialRoute } from "@/lib/learning-routes";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 
 import dynamic from "next/dynamic";
@@ -102,11 +102,11 @@ const GRID =
   "sm:grid-cols-[32px_minmax(0,1fr)_minmax(0,200px)_96px_28px] " +
   "lg:grid-cols-[32px_minmax(0,1fr)_164px_minmax(0,220px)_96px_28px]";
 
-export type MaterialCategory = "all" | "textbook" | "video";
+export type MaterialCategory = "all" | "textbook" | "exam" | "video";
 
 export function classifyMaterialCategory(
   row: ReadingLibraryMaterial,
-): Exclude<MaterialCategory, "all"> {
+): "textbook" | "video" {
   if (
     row.render_mode === "video" ||
     row.render_mode === "audio" ||
@@ -339,8 +339,15 @@ export function MaterialLibraryPage() {
       setCollections(collectionItems);
       const params = new URLSearchParams(window.location.search);
       const requested = params.get('assign');
+      const requestedCategory = params.get('category');
       const requestedTab = params.get('tab');
-      if (requestedTab === 'textbook' || requestedTab === 'video') {
+      if (
+        requestedCategory === 'textbook' ||
+        requestedCategory === 'exam' ||
+        requestedCategory === 'video'
+      ) {
+        setCategory(requestedCategory);
+      } else if (requestedTab === 'textbook' || requestedTab === 'exam' || requestedTab === 'video') {
         setCategory(requestedTab);
       }
       if (requestedTab) {
@@ -474,17 +481,22 @@ export function MaterialLibraryPage() {
   const categoryTally = useMemo(() => {
     let textbook = 0;
     let video = 0;
+    let exam = 0;
     for (const row of materials) {
       const cat = classifyMaterialCategory(row);
       if (cat === "video") video += 1;
       else textbook += 1;
+      if (examSetMaterialIds.has(row.material_id)) exam += 1;
     }
-    return { all: materials.length, textbook, video };
-  }, [materials]);
+    return { all: materials.length, textbook, exam, video };
+  }, [materials, examSetMaterialIds]);
+
+  const examFilterActive = category === "exam" || filter === "exam_set";
 
   useEffect(() => {
-    if (filter !== "exam_set") return;
+    if (!examFilterActive) return;
     let alive = true;
+    setExamLoad("loading");
     void listExamPaperSets()
       .then((res) => {
         if (!alive) return;
@@ -503,12 +515,15 @@ export function MaterialLibraryPage() {
     return () => {
       alive = false;
     };
-  }, [filter, examAttempt]);
+  }, [examFilterActive, examAttempt]);
 
-  const waitingForExam = filter === "exam_set" && examLoad === "loading";
-  const examError = filter === "exam_set" && examLoad === "error";
+  const waitingForExam = examFilterActive && examLoad === "loading";
+  const examError = examFilterActive && examLoad === "error";
   const visibleMaterials = materials.filter(row =>
-    (category === "all" || classifyMaterialCategory(row) === category) &&
+    (category === "all" ||
+      (category === "exam"
+        ? examSetMaterialIds.has(row.material_id)
+        : classifyMaterialCategory(row) === category)) &&
     (!search || `${row.title} ${row.filename}`.toLowerCase().includes(search.toLowerCase())) &&
     (filter === "all" || (filter === "exam_set" ? examSetMaterialIds.has(row.material_id) : filter === "unassigned" ? !(row.collections ?? []).length : filter === "processing" ? ["processing", "queued"].includes(row.status) : row.status === "failed"))
   );
@@ -516,11 +531,17 @@ export function MaterialLibraryPage() {
   const categoryTabs: ReadonlyArray<{
     id: MaterialCategory;
     label: string;
-    count: number;
+    count?: number;
     icon: typeof BookOpen | null;
   }> = [
     { id: "all", label: t("All"), count: categoryTally.all, icon: null },
     { id: "textbook", label: t("materialCategory.textbook"), count: categoryTally.textbook, icon: BookOpen },
+    {
+      id: "exam",
+      label: t("examHeatmap.library.examSetFilterChip", { defaultValue: "Exam Papers" }),
+      count: examLoad === "done" ? categoryTally.exam : undefined,
+      icon: FileStack,
+    },
     { id: "video", label: t("materialCategory.video"), count: categoryTally.video, icon: PlayCircle },
   ];
 
@@ -611,7 +632,9 @@ export function MaterialLibraryPage() {
               >
                 {Icon && <Icon size={12} className={active ? "text-[var(--primary)]" : ""} aria-hidden="true" />}
                 <span>{item.label}</span>
-                <span className="tabular-nums text-xs opacity-70">{item.count}</span>
+                {typeof item.count === "number" && (
+                  <span className="tabular-nums text-xs opacity-70">{item.count}</span>
+                )}
               </button>
             );
           })}
@@ -667,6 +690,40 @@ export function MaterialLibraryPage() {
           </div>
         </details>
       </div>
+
+      {category === "exam" && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-xs">
+          <span className="text-[var(--muted-foreground)]">
+            {t("examHeatmap.library.examSetFilterChip", { defaultValue: "Exam Papers" })}
+          </span>
+          <button
+            type="button"
+            onClick={() => setExamSetsOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)]"
+          >
+            <FileStack size={12} aria-hidden="true" />
+            <span>
+              {t("examHeatmap.library.manageExamSetsBtn", { defaultValue: "Manage Exam Sets" })}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {category === "video" && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-xs">
+          <span className="text-[var(--muted-foreground)]">
+            {t("Video learning")}
+          </span>
+          <Link
+            href={scopedUrl(`${READING_MATERIALS}?view=video`)}
+            data-testid="material-open-video-hub-link"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)]"
+          >
+            <PlayCircle size={12} aria-hidden="true" />
+            <span>{t("Video learning")}</span>
+          </Link>
+        </div>
+      )}
 
       {examError && <LearningErrorState message={t("Could not load your library.")} onRetry={() => {
         setExamLoad("loading");

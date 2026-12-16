@@ -16,7 +16,7 @@ import {
   lucernAuto,
   type PrismTheme,
 } from "./code-block-themes";
-import { useAppShell } from "../../context/AppShellContext";
+import { useOptionalAppShellPrefs } from "../../context/AppShellContext";
 
 const PLAIN_LANGS = new Set(["", "text", "txt", "plain", "plaintext", "none"]);
 
@@ -43,8 +43,10 @@ export default function RichCodeBlock({
   lang: string;
   className?: string;
 }) {
-  const { codeBlockTheme, codeBlockShowLineNumbers, codeBlockWrapLongLines } =
-    useAppShell();
+  const shellPrefs = useOptionalAppShellPrefs();
+  const codeBlockTheme = shellPrefs?.codeBlockTheme ?? "lucernAuto";
+  const codeBlockShowLineNumbers = shellPrefs?.codeBlockShowLineNumbers ?? true;
+  const codeBlockWrapLongLines = shellPrefs?.codeBlockWrapLongLines ?? false;
   const { t } = useTranslation();
   const normalizedLang = (lang || "").toLowerCase();
   const syntaxLanguage = PLAIN_LANGS.has(normalizedLang) ? "text" : normalizedLang;

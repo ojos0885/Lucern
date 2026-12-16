@@ -721,7 +721,7 @@ export function AddMaterialsDialog({
 
           {videoOnly ? (
             desktopBrowserCapable ? (
-              <Link href="/learning/video-browser" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
+              <Link href="/learning/reading/materials?view=video&tab=browser" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
                 <Link2 size={16} aria-hidden="true" />{videoText("browser_title")}
               </Link>
             ) : null

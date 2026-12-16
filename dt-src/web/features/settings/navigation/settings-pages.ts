@@ -1,4 +1,4 @@
-import { Activity, Archive, BarChart3, Cloud, FlaskConical, Route, Settings2 } from 'lucide-react'
+import { Activity, Archive, BarChart3, Cloud, FlaskConical, Route, Settings2, TrendingUp } from 'lucide-react'
 import {
   SETTINGS_CATEGORIES,
   isSettingsCategoryVisible,
@@ -12,28 +12,28 @@ import type { SettingsAccess } from './settings-access'
 
 export const SETTINGS_PAGE_GROUPS: { label: Lang; keys: string[] }[] = [
   {
-    label: { en: 'Interface & Typography', zh: '界面与排版细节' },
-    keys: ['general', 'appearance', 'about'],
+    label: { en: 'General & About', zh: '常规与关于' },
+    keys: ['general', 'about'],
   },
   {
-    label: { en: 'AI Models & Media', zh: 'AI 模型与媒体扩展' },
-    keys: ['llm', 'voice', 'multimodal', 'search'],
+    label: { en: 'AI Models & Multimodal', zh: 'AI 模型与多模态' },
+    keys: ['llm', 'voice'],
   },
   {
-    label: { en: 'Knowledge & Reading', zh: '知识与阅读辅助' },
-    keys: ['knowledge', 'memory', 'starters', 'video-learning', 'attachments'],
+    label: { en: 'Learning & Workspaces', zh: '学习与工作区' },
+    keys: ['starters', 'workspace'],
   },
   {
-    label: { en: 'Network & Sync', zh: '网络与同步' },
-    keys: ['sync', 'network'],
+    label: { en: 'Network & Proxy', zh: '网络与代理' },
+    keys: ['network'],
   },
   {
-    label: { en: 'Privacy & Backup', zh: '隐私与数据' },
-    keys: ['data-migration', 'workspace', 'archive', 'learner-profile', 'guardian'],
+    label: { en: 'Privacy & Memory', zh: '隐私与记忆' },
+    keys: ['data-migration'],
   },
   {
-    label: { en: 'Labs & Diagnostics', zh: '实验功能与诊断' },
-    keys: ['labs', 'tools', 'capabilities', 'status'],
+    label: { en: 'Geek & Advanced', zh: '极客与高级选项' },
+    keys: ['knowledge', 'labs'],
   },
 ]
 
@@ -54,8 +54,16 @@ export function isWideSettingsPage(key: string): boolean {
   return WIDE_SETTINGS_PAGES.has(resolveSettingsKey(key))
 }
 
-/** Related service pages share a compact navigation row, with explicit tabs. */
-export const SETTINGS_PAGE_FAMILIES: string[][] = [['llm', 'routing', 'usage']]
+/** Related settings pages share a compact tab row under their core partition. */
+export const SETTINGS_PAGE_FAMILIES: string[][] = [
+  ['llm', 'routing', 'usage', 'search'],
+  ['starters', 'progress', 'learner-profile', 'guardian'],
+  ['workspace', 'sync'],
+  ['voice', 'multimodal'],
+  ['data-migration', 'memory', 'archive'],
+  ['about', 'status'],
+  ['labs', 'tools', 'capabilities', 'video-learning', 'attachments'],
+]
 
 export function settingsPageFamily(key: string): string[] {
   return SETTINGS_PAGE_FAMILIES.find(family => family.includes(key)) ?? [key]
@@ -127,6 +135,17 @@ const extraPages: SettingsLeaf[] = [
     tile: '',
   },
   {
+    key: 'progress',
+    label: { en: 'Learning progress', zh: '学习进度' },
+    blurb: {
+      en: 'Study hours, mastery coverage, and review history across subjects',
+      zh: '查看各学科的累计学习时长、知识点掌握度与近期复习轨迹',
+    },
+    icon: TrendingUp,
+    href: '/settings/progress',
+    tile: '',
+  },
+  {
     key: 'status',
     label: { en: 'Runtime status', zh: '运行状态' },
     blurb: {
@@ -152,14 +171,16 @@ export function visibleSettingsPages(access: SettingsAccess): SettingsLeaf[] {
 
 export function settingsPageLabel(key: string, fallback: Lang): Lang {
   if (key === 'general') return { en: 'General & Appearance', zh: '常规与外观' }
-  if (key === 'workspace') return { en: 'Workspaces', zh: '工作区' }
   if (key === 'llm') return { en: 'Models & Providers', zh: '模型与服务商' }
-  if (key === 'voice') return { en: 'Voice & Speech', zh: '语音与朗读' }
-  if (key === 'starters') return { en: 'Conversation', zh: '对话' }
-  if (key === 'knowledge') return { en: 'Knowledge & PDF Parsing', zh: '知识与 PDF 解析' }
+  if (key === 'starters') return { en: 'Learning Preferences', zh: '学习偏好' }
+  if (key === 'workspace') return { en: 'Materials & Workspaces', zh: '资料与工作区' }
+  if (key === 'network') return { en: 'Network & Proxy', zh: '网络与代理' }
+  if (key === 'voice') return { en: 'Voice & Multimodal', zh: '语音与多模态' }
+  if (key === 'data-migration') return { en: 'Privacy & Memory', zh: '隐私与记忆' }
+  if (key === 'about') return { en: 'About & Updates', zh: '关于与更新' }
+  if (key === 'knowledge') return { en: 'Document Parsing Engines', zh: '文档解析引擎' }
   if (key === 'sync') return { en: 'Multi-Device Sync', zh: '多端同步' }
-  if (key === 'data-migration') return { en: 'Privacy & Data Backup', zh: '隐私与数据备份' }
-  if (key === 'about') return { en: 'About & Health', zh: '关于与健康' }
+  if (key === 'progress') return { en: 'Learning Progress', zh: '学习进度' }
   if (key === 'labs') return { en: 'Labs & Diagnostics', zh: '实验功能与诊断' }
   return fallback
 }

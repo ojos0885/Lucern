@@ -94,7 +94,7 @@ export function ChatConversationPane({
         onMouseUp={onMouseUp}
         onKeyUp={onKeyUp}
         className={`w-full flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable_both-edges] ${hasMessages ? "pt-6" : "pt-2 pb-6"}`}
-        style={{ paddingBottom: "24px" }}
+        style={{ paddingBottom: hasMessages ? "96px" : "24px" }}
       >
         <div
           data-chat-column="true"
@@ -115,7 +115,7 @@ export function ChatConversationPane({
           <div
             ref={messagesEndRef}
             data-chat-scroll-end="true"
-            className="h-px w-full shrink-0"
+            className={hasMessages ? "h-8 w-full shrink-0" : "h-px w-full shrink-0"}
           />
         </div>
       </div>

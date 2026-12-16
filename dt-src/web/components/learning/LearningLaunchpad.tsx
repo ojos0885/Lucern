@@ -10,8 +10,8 @@ import styles from './LearningLaunchpad.module.css';
 // Additional exam modules join this list when their routes are actually available.
 const groups = [
   { title: 'Learn and organize', description: 'Study a lesson, then keep what you learned.', entries: [
-    { href: '/learning/reading?video=1', module: '/learning/reading', title: 'Video learning', detail: 'Watch a YouTube lesson, ask about its subtitles and save notes.', icon: PlayCircle },
-    { href: '/learning/outcomes', module: '/learning/outcomes', title: 'outputs.title', detail: 'Find your saved explanations, notes and review summaries.', icon: Library },
+    { href: '/learning/reading/materials?view=video&video=1', module: '/learning/reading', title: 'Video learning', detail: 'Watch a YouTube lesson, ask about its subtitles and save notes.', icon: PlayCircle },
+    { href: '/notebooks?tab=cheatsheets', module: '/learning/outcomes', title: 'outputs.title', detail: 'Find your saved explanations, notes and review summaries.', icon: Library },
   ] },
 ] as const;
 

@@ -490,16 +490,17 @@ describe("E1.5 T3 Focus Subtraction, Heatmap Discoverability & Voice Promotion",
       "/settings/general",
       "/settings/llm",
       "/settings/voice",
-      "/settings/knowledge",
-      "/settings/sync",
+      "/settings/starters",
+      "/settings/workspace",
+      "/settings/network",
       "/settings/data-migration",
       "/settings/about",
     ]);
-    expect(coreLinks[2]).toHaveTextContent("语音与朗读");
+    expect(coreLinks[2]).toHaveTextContent("语音与多模态");
 
     const searchInput = screen.getByPlaceholderText(/Search settings|搜索设置/);
     fireEvent.change(searchInput, { target: { value: "真人音色" } });
-    const voiceSearchResult = screen.getByRole("link", { name: /语音与朗读/ });
+    const voiceSearchResult = screen.getByRole("link", { name: /语音与多模态/ });
     expect(voiceSearchResult).toHaveAttribute("href", "/settings/voice");
   });
 

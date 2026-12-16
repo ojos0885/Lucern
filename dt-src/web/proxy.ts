@@ -62,11 +62,26 @@ function redirectToLogin(
   return withSecurityHeaders(response);
 }
 
-const PROXY_EXACT_REDIRECTS: Record<string, { destination: string; status: 301 | 307 }> = {
+type ProxyRedirectRule = {
+  destination: string;
+  status: 301 | 307;
+  searchParams?: Record<string, string>;
+};
+
+const PROXY_EXACT_REDIRECTS: Record<string, ProxyRedirectRule> = {
   "/": { destination: "/chat", status: 307 },
   "/space/questions": { destination: "/learning/practice", status: 307 },
+  "/space/journal": { destination: "/notebooks", status: 307, searchParams: { tab: "journal" } },
+  "/learning/outcomes": { destination: "/notebooks", status: 307, searchParams: { tab: "cheatsheets" } },
   "/practice": { destination: "/learning/practice", status: 301 },
   "/reading": { destination: "/learning/reading/materials", status: 301 },
+  "/books": { destination: "/learning/reading/materials", status: 301 },
+  "/watching": { destination: "/learning/reading/materials", status: 301, searchParams: { view: "video" } },
+  "/learning/reading": { destination: "/learning/reading/materials", status: 307, searchParams: { view: "collections" } },
+  "/learning/watching": { destination: "/learning/reading/materials", status: 307, searchParams: { view: "video" } },
+  "/learning/video-browser": { destination: "/learning/reading/materials", status: 307, searchParams: { view: "video", tab: "browser" } },
+  "/knowledge-bases": { destination: "/learning/reading/materials", status: 307, searchParams: { view: "packs" } },
+  "/courses": { destination: "/learning/mastery", status: 307, searchParams: { view: "courses" } },
   "/learning/books": { destination: "/learning/reading/materials", status: 307 },
   "/partners": { destination: "/chat", status: 307 },
   "/calendar": { destination: "/learning/practice", status: 307 },
@@ -82,7 +97,10 @@ const PROXY_EXACT_REDIRECTS: Record<string, { destination: string; status: 301 |
   "/cli-apps": { destination: "/space", status: 307 },
 };
 
-const PROXY_PREFIX_REDIRECTS: Array<{ prefix: string; destination: string; status: 301 | 307 }> = [
+const PROXY_PREFIX_REDIRECTS: Array<{ prefix: string } & ProxyRedirectRule> = [
+  { prefix: "/space/journal/", destination: "/notebooks", status: 307, searchParams: { tab: "journal" } },
+  { prefix: "/learning/outcomes/", destination: "/notebooks", status: 307, searchParams: { tab: "cheatsheets" } },
+  { prefix: "/learning/video-browser/", destination: "/learning/reading/materials", status: 307, searchParams: { view: "video", tab: "browser" } },
   { prefix: "/memory/", destination: "/memory", status: 307 },
   { prefix: "/learning/books/", destination: "/learning/reading/materials", status: 307 },
   { prefix: "/partners/", destination: "/chat", status: 307 },
@@ -101,7 +119,7 @@ const PROXY_PREFIX_REDIRECTS: Array<{ prefix: string; destination: string; statu
 
 const LEGACY_LEARNING_SURFACES = ["books", "mastery", "practice", "reading", "watching"] as const;
 
-export function resolveProxyRedirect(pathname: string): { destination: string; status: 301 | 307 } | null {
+export function resolveProxyRedirect(pathname: string): ProxyRedirectRule | null {
   const exact = PROXY_EXACT_REDIRECTS[pathname];
   if (exact) return exact;
   if (pathname === "/notebook" || pathname.startsWith("/notebook/")) {
@@ -124,7 +142,11 @@ export function resolveProxyRedirect(pathname: string): { destination: string; s
   }
   for (const rule of PROXY_PREFIX_REDIRECTS) {
     if (pathname.startsWith(rule.prefix)) {
-      return { destination: rule.destination, status: rule.status };
+      return {
+        destination: rule.destination,
+        status: rule.status,
+        ...(rule.searchParams ? { searchParams: rule.searchParams } : {}),
+      };
     }
   }
   return null;
@@ -141,6 +163,13 @@ export function proxy(req: NextRequest): NextResponse {
   if (redirectRule) {
     const dest = req.nextUrl.clone();
     dest.pathname = redirectRule.destination;
+    if (redirectRule.searchParams) {
+      for (const [paramKey, paramValue] of Object.entries(redirectRule.searchParams)) {
+        if (!dest.searchParams.has(paramKey)) {
+          dest.searchParams.set(paramKey, paramValue);
+        }
+      }
+    }
     return withSecurityHeaders(NextResponse.redirect(dest, redirectRule.status));
   }
 

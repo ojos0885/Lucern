@@ -208,7 +208,7 @@ export default function CourseDetailPage() {
     setDeleteError(null);
     try {
       await deleteCourse(course.id);
-      router.push("/courses");
+      router.push("/learning/mastery?view=courses");
     } catch (error) {
       setDeleteError(
         error instanceof Error && error.message
@@ -244,7 +244,7 @@ export default function CourseDetailPage() {
           {t("Course not found")}
         </h1>
         <Link
-          href={scopedUrl("/courses")}
+          href={scopedUrl("/learning/mastery?view=courses")}
           className="mt-3 inline-block text-sm text-[var(--primary)]"
         >
           {t("Back to Courses")}
@@ -261,7 +261,7 @@ export default function CourseDetailPage() {
     <div>
       <div className="mb-1">
         <Link
-          href={scopedUrl("/courses")}
+          href={scopedUrl("/learning/mastery?view=courses")}
           className="group inline-flex min-h-11 items-center gap-1.5 text-sm text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
         >
           <ArrowLeft

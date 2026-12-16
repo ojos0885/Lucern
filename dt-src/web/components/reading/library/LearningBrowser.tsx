@@ -630,7 +630,7 @@ export default function LearningBrowserPage({
           <div className="flex shrink-0 items-center gap-1">
             <NavigationHistoryButtons
               pathname="/learning/video-browser"
-              fallbackHref="/learning/watching"
+              fallbackHref="/learning/reading/materials?view=video"
             />
             <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-[var(--border)]" />
             {embedded && onSwitchToLibrary ? (
@@ -645,7 +645,7 @@ export default function LearningBrowserPage({
               </button>
             ) : (
               <Link
-                href="/learning/watching"
+                href="/learning/reading/materials?view=video"
                 className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold hover:bg-[var(--muted)]"
                 aria-label={text("browser_library")}
               >
@@ -1248,7 +1248,7 @@ export default function LearningBrowserPage({
                       </button>
                     ) : (
                       <Link
-                        href="/learning/watching"
+                        href="/learning/reading/materials?view=video"
                         className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
                       >
                         <ArrowLeft size={14} aria-hidden="true" />

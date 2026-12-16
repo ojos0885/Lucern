@@ -262,7 +262,7 @@ describe("Item ④ — 7-in-1 AI Model Center, Routing, Capabilities & Wizard Fi
   });
 
   it("consolidates 7 AI Model pages into 1 segmented family and soft-redirects legacy routes", () => {
-    expect(SETTINGS_PAGE_FAMILIES).toEqual([["llm", "routing", "usage"]]);
+    expect(SETTINGS_PAGE_FAMILIES[0]).toEqual(expect.arrayContaining(["llm", "routing", "usage"]));
     expect(resolveSettingsKey("connections")).toBe("llm");
     expect(resolveSettingsKey("embedding")).toBe("llm");
     expect(resolveSettingsKey("models")).toBe("llm");

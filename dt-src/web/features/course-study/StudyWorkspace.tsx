@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, BookMarked, Files, ListTree, PanelRight, RefreshCw } from "lucide-react";
+import { ArrowLeft, BookMarked, Files, ListTree, PanelRight, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { readSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
 import { recoveryPrincipal } from "@/lib/recovery-principal";
 import { rememberCourse } from "./pointer";
@@ -151,7 +151,8 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
     if(!view?.materials.length)setView(undefined);
     void refresh();
   }
-  const courseUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
+  const coursesHubUrl = scopedUrl("/learning/mastery?view=courses", workspaceId);
+  const courseSettingsUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
   function changeMode(value: Mode) {
     if (value === mode) return;
     if (dirty) return setDiscard(value);
@@ -177,7 +178,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
   return (
     <div ref={main} className="dt-study flex h-full min-h-0 flex-col" data-course-study="">
       {(!attempt || view?.strict) && <header className="flex min-h-14 flex-wrap items-center gap-x-3 border-b border-border bg-card px-3 py-1">
-        <Link prefetch={false} href={courseUrl} onClick={event => { if (dirty) { event.preventDefault(); setDiscard("course"); } }} className="study-action min-w-0 max-w-[40%]">
+        <Link prefetch={false} href={coursesHubUrl} onClick={event => { if (dirty) { event.preventDefault(); setDiscard("course"); } }} className="study-action min-w-0 max-w-[40%]">
           <ArrowLeft size={16} aria-hidden className="shrink-0" />
           <h1 className="truncate font-semibold">{view?.name ?? t("Courses")}</h1>
         </Link>
@@ -196,6 +197,20 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
             <button type="button" className="study-action" disabled={dirty} onClick={showOutline}>
               <ListTree size={16} aria-hidden />{t("study.outline")}
             </button>
+            <Link
+              prefetch={false}
+              href={courseSettingsUrl}
+              onClick={event => {
+                if (dirty) {
+                  event.preventDefault();
+                  setDiscard("course");
+                }
+              }}
+              className="study-tool"
+              aria-label={t("Course settings")}
+            >
+              <SlidersHorizontal size={16} aria-hidden />
+            </Link>
             {mode === "reading" && ready && <button type="button" className="study-tool"
               aria-label={t(marginOpen ? "study.hideMargin" : "study.showMargin")}
               aria-expanded={marginOpen} onClick={marginOpen ? closeMargin : openMargin}>
@@ -253,7 +268,7 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
             const nextTarget = discard;
             setDiscard(null);
             setDirty(false);
-            if (nextTarget === "course") router.push(courseUrl);
+            if (nextTarget === "course") router.push(coursesHubUrl);
             else if (nextTarget) setMode(nextTarget);
           }}>{t("study.action.discard")}</button>
         </>}>

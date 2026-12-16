@@ -103,7 +103,8 @@ const AtlasPackManagerDrawer = dynamic(
 );
 
 const StudyResume = dynamic(() => import("@/features/course-study/StudyResume"), { ssr: false });
-type CourseHubFilter = "all" | "active" | "standard" | "custom";
+const LazyCoursesShelf = dynamic(() => import("@/components/courses/CoursesShelf"), { ssr: false });
+type CourseHubFilter = "all" | "active" | "standard" | "custom" | "courses";
 
 function choosePrimaryAtlasTopic(a: MasteryTopic, b: MasteryTopic): MasteryTopic {
   const aProgress = (a.map?.counts?.mastered ?? 0) > 0 || a.session_count > 0 ? 1 : 0;
@@ -163,9 +164,13 @@ function MasteryPathRoute() {
   const [error, setError] = useState<string | null>(null);
 
   const requestedSubject = searchParams.get("subject");
+  const requestedView = searchParams.get("view");
   const [filter, setFilter] = useState<CourseHubFilter>(() =>
-    requestedSubject ? "standard" : "all",
+    requestedView === "courses" ? "courses" : requestedSubject ? "standard" : "all",
   );
+  useEffect(() => {
+    if (requestedView === "courses") setFilter("courses");
+  }, [requestedView]);
   const [bootstrapOpen, setBootstrapOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(requestedLearningCreation);
   const [packDrawerOpen, setPackDrawerOpen] = useState(false);
@@ -377,6 +382,10 @@ function MasteryPathRoute() {
     {
       id: "custom",
       label: t("b2b.courseHub.filterCustom", { defaultValue: "自传教材课" }),
+    },
+    {
+      id: "courses",
+      label: t("My courses"),
     },
   ];
 
@@ -698,6 +707,12 @@ function MasteryPathRoute() {
           </div>
         </div>
 
+        {filter === "courses" ? (
+          <div className="mt-6" data-testid="course-hub-study-courses">
+            <LazyCoursesShelf />
+          </div>
+        ) : (
+        <>
         {intakeCandidate && intakeKcs.length > 0 ? (
           <QuickIntakeCard
             className="mt-5"
@@ -993,6 +1008,8 @@ function MasteryPathRoute() {
             />
           </div>
         ) : null}
+        </>
+        )}
       </LearningShell>
 
       {packDrawerOpen ? (

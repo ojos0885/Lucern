@@ -1,14 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import {
-  FeaturePage,
-  PageHeader,
-  pageActionClass,
-} from "@/components/layout/FeaturePage";
+import { SettingsPageHeader } from "@/components/settings/shared";
 import {
   listLearningRecords,
   type LearningRecords,
@@ -28,7 +22,7 @@ const ACTION_LABELS: Record<string, string> = {
   quiz: "Completed quiz",
 };
 
-export default function LearningProgressPage() {
+export default function LearningProgressSettingsSection() {
   const { t } = useTranslation();
   const [records, setRecords] = useState<LearningRecords | null>(null);
   const [materialTitles, setMaterialTitles] = useState<Record<string, string>>(
@@ -37,11 +31,17 @@ export default function LearningProgressPage() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    let active = true;
     void listLearningRecords()
-      .then(setRecords)
-      .catch(() => setError(true));
+      .then((data) => {
+        if (active) setRecords(data);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
     void listReadingLibraryMaterials()
-      .then(({ materials }) =>
+      .then(({ materials }) => {
+        if (!active) return;
         setMaterialTitles(
           Object.fromEntries(
             (materials ?? []).map((material) => [
@@ -49,11 +49,14 @@ export default function LearningProgressPage() {
               material.title,
             ]),
           ),
-        ),
-      )
+        );
+      })
       .catch(() => {
         // Progress remains usable if the library catalogue is unavailable.
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const progress = records?.progress ?? [];
@@ -61,26 +64,17 @@ export default function LearningProgressPage() {
   const hasRecords = progress.length > 0 || activities.length > 0;
 
   return (
-    <FeaturePage>
-      <PageHeader
-        icon={BookOpen}
+    <div id="progress" data-testid="settings-progress-section">
+      <SettingsPageHeader
         title={t("Learning progress")}
         description={t("Review your own reading and learning activity.")}
-        action={
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/settings/general"
-              className={pageActionClass("secondary")}
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              {t("Back to settings")}
-            </Link>
-          </div>
-        }
       />
 
       {error ? (
-        <div className="rounded-2xl border border-dashed border-destructive/40 bg-[var(--card)] p-6 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-2xl border border-dashed border-destructive/40 bg-[var(--card)] p-6 text-sm text-destructive"
+        >
           {t("Unable to load learning progress")}
         </div>
       ) : records === null ? (
@@ -201,6 +195,6 @@ export default function LearningProgressPage() {
           </section>
         </div>
       )}
-    </FeaturePage>
+    </div>
   );
 }

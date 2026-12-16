@@ -16,7 +16,6 @@ import {
 } from "./shared";
 import { RESPONSE_LANGUAGE_OPTIONS, useUiSettings } from "@/features/settings/store";
 import { useSettings } from "@/features/settings/store/SettingsStore";
-import { useStudioSettingsCopy } from "@/hooks/useStudioSettingsCopy";
 import { useEffect, useRef, useState } from "react";
 import { loadDefaultTextbook, saveDefaultTextbook } from "@/lib/default-textbook";
 import { listKnowledgeBases } from "@/features/knowledge/api/catalog";
@@ -33,6 +32,11 @@ const LazyFamilyProfilesSettingsCard = dynamic(
     import("@/features/family-profiles/components/FamilyProfilesSettingsCard").then(
       (module) => module.FamilyProfilesSettingsCard,
     ),
+  { ssr: false },
+);
+
+const LazyAppearanceSettingsSection = dynamic(
+  () => import("@/features/settings/sections/AppearanceSettingsSection"),
   { ssr: false },
 );
 
@@ -199,21 +203,25 @@ export function DefaultTextbookSelect() {
 
 export default function SettingsOverview() {
   const { t } = useTranslation();
-  const studioCopy = useStudioSettingsCopy();
   const {
     language,
     responseLanguage,
-    proseFont,
     theme,
     updateTheme,
     updateLanguage,
     updateResponseLanguage,
-    updateProseFont,
   } = useUiSettings();
   const [startupView, setStartupView] = useStartupViewMode();
   const { soundEnabled, sfxVolume, setSoundEnabled, setSfxVolume } = useFeedbackPrefs();
   const { catalogEditable, catalog } = useSettings();
   const llmReady = Boolean(catalog?.services?.llm?.profiles?.length);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.hash === "#appearance") {
+      document.getElementById("appearance")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
 
   return (
     <div data-testid="settings-general-overview">
@@ -224,48 +232,26 @@ export default function SettingsOverview() {
         )}
       />
 
-      <SettingSection
-        title={t("Theme")}
-        description={t("Switch interface theme and answer typography immediately.")}
-      >
-        <SettingRow
+      <div id="appearance" data-testid="general-inline-theme-shelf">
+        <SettingSection
           title={t("Theme")}
-          description={t("System follows the device's light or dark appearance.")}
-          control={
-            <SegmentedChoice label={t("Theme")} value={theme}
-              options={themeChoices.map(option => ({ value: option.value, label: t(option.label) }))}
-              onChange={next => void updateTheme(next)} />
-          }
-        />
-        <SettingRow
-          title={studioCopy("prose_font_title")}
-          description={studioCopy("prose_font_desc")}
-          control={
-            <SegmentedChoice<"sans" | "serif"> label={studioCopy("prose_font_title")} value={proseFont}
-              options={[
-                { value: "sans", label: studioCopy("prose_font_sans") },
-                { value: "serif", label: studioCopy("prose_font_serif") },
-              ]}
-              onChange={next => void updateProseFont(next)} />
-          }
-        />
-        <div data-testid="general-inline-theme-shelf">
+          description={t("Switch interface theme and answer typography immediately.")}
+        >
           <SettingRow
-            title={t("wp08.settings.appearanceShortcutTitle")}
-            description={t("wp08.settings.appearanceShortcutDesc")}
+            title={t("Theme")}
+            description={t("System follows the device's light or dark appearance.")}
             control={
-              <Link
-                href="/settings/appearance"
-                data-liquid-control="button"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/45 px-3 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-muted"
-              >
-                <span>{t("wp08.settings.openAppearanceBtn")}</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </Link>
+              <SegmentedChoice
+                label={t("Theme")}
+                value={theme}
+                options={themeChoices.map(option => ({ value: option.value, label: t(option.label) }))}
+                onChange={next => void updateTheme(next)}
+              />
             }
           />
-        </div>
-      </SettingSection>
+        </SettingSection>
+        <LazyAppearanceSettingsSection embedded />
+      </div>
 
       <SettingSection title={t("Language")}>
         <SettingRow

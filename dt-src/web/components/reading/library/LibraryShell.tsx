@@ -3,7 +3,7 @@
 import { scopedUrl } from "@/lib/workspace-scope";
 import { LearningShell } from '@/components/learning/LearningShell'
 
-import { READING_HOME, READING_MATERIALS } from '@/lib/learning-routes'
+import { READING_MATERIALS } from '@/lib/learning-routes'
 
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
@@ -27,7 +27,7 @@ export function LibraryShell({
   scopeChip,
   children,
 }: {
-  view: 'collections' | 'materials' | 'knowledge'
+  view: 'collections' | 'materials' | 'knowledge' | 'video'
   collectionCount?: number
   materialCount?: number
   actionLabel: string
@@ -85,13 +85,10 @@ export function LibraryShell({
         </button>
       }
       tabs={
-        <nav className="flex flex-wrap gap-1 border-b border-[var(--border)]">
-          <ViewTab
-            href={scopedUrl(READING_HOME)}
-            label={t('Collections')}
-            count={collections}
-            active={view === 'collections'}
-          />
+        <nav
+          data-testid="unified-library-tabs"
+          className="flex flex-wrap gap-1 border-b border-[var(--border)]"
+        >
           <ViewTab
             href={scopedUrl(READING_MATERIALS)}
             label={t('Material library')}
@@ -99,9 +96,20 @@ export function LibraryShell({
             active={view === 'materials'}
           />
           <ViewTab
-            href={scopedUrl('/knowledge-bases')}
+            href={scopedUrl(`${READING_MATERIALS}?view=collections`)}
+            label={t('Collections')}
+            count={collections}
+            active={view === 'collections'}
+          />
+          <ViewTab
+            href={scopedUrl(`${READING_MATERIALS}?view=packs`)}
             label={t('materialsLibrary.tabs.knowledgeBases')}
             active={view === 'knowledge'}
+          />
+          <ViewTab
+            href={scopedUrl(`${READING_MATERIALS}?view=video`)}
+            label={t('Video learning')}
+            active={view === 'video'}
           />
         </nav>
       }

@@ -2876,6 +2876,11 @@ export interface components {
        * @default 0
        */
       readonly extra_new_today?: number;
+      /**
+       * Fire Saved Reviews 7D
+       * @default 0
+       */
+      readonly fire_saved_reviews_7d?: number;
       /** Mistakes */
       readonly mistakes: number;
       /**
@@ -28364,6 +28369,11 @@ export interface components {
        * @default 0
        */
       readonly extra_new_today?: number;
+      /**
+       * Fire Saved Reviews 7D
+       * @default 0
+       */
+      readonly fire_saved_reviews_7d?: number;
       /** Mistakes */
       readonly mistakes: number;
       /**

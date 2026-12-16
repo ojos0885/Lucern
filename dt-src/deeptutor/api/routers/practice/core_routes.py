@@ -225,6 +225,7 @@ async def summary(
             "vacation_note": str(target_meta.get("vacation_note") or ""),
             "vacation_suppressed_due_count": vac_suppressed_all,
             "needs_post_vacation_ramp": bool(target_meta.get("needs_post_vacation_ramp", False)),
+            "fire_saved_reviews_7d": sum(int(row.get("fire_saved_reviews_7d") or 0) for row in rows),
             "unavailable_workspaces": unavailable,
         }
 
@@ -276,6 +277,15 @@ async def summary(
     ov["vacation_note"] = str(target_meta.get("vacation_note") or "")
     ov["vacation_suppressed_due_count"] = vac_suppressed
     ov["needs_post_vacation_ramp"] = bool(target_meta.get("needs_post_vacation_ramp", False))
+    try:
+        from deeptutor.learning.pacing import _count_fire_saved_reviews_7d
+
+        ov["fire_saved_reviews_7d"] = await asyncio.to_thread(
+            _count_fire_saved_reviews_7d,
+            store.db_path,
+        )
+    except Exception:
+        ov["fire_saved_reviews_7d"] = 0
     if subject_id:
         ov["desired_retention"] = target_meta["desired_retention"]
         ov["exam_date"] = target_meta["exam_date"]

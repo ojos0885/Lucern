@@ -17,6 +17,7 @@ import {
   type SamplePackId,
 } from "@/lib/practice-export-api";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
+import { readingCollectionRoute } from "@/lib/learning-routes";
 import { EXPERIENCE_CHAPTER_CARDS } from "@/components/reading/workspace/sample-material-helpers";
 
 const FEATURED_E5P1_IDS = new Set([
@@ -82,16 +83,22 @@ export function QuickstartSamplePackCard({
     if (busyPack) return;
     setBusyPack(packId);
     try {
+      const workspace = activeWorkspaceId();
       const res = await installSamplePack(
         packId as SamplePackId,
         lang,
-        activeWorkspaceId(),
+        workspace,
       );
-      await refresh();
-      onChanged?.();
-      if (res?.read_href) {
-        router.push(scopedUrl(res.read_href));
+      let readHref = res?.read_href || "";
+      if (!readHref && res?.workspace_id && res?.material_id) {
+        const query = new URLSearchParams({ material: res.material_id, unit: "1" });
+        readHref = `${readingCollectionRoute(res.workspace_id, "")}?${query}`;
       }
+      onChanged?.();
+      if (readHref) {
+        router.push(scopedUrl(readHref, workspace));
+      }
+      void refresh();
     } catch (err) {
       notify(err instanceof Error ? err.message : String(err), { tone: "error" });
     } finally {
@@ -332,11 +339,16 @@ export function QuickstartSamplePackCard({
       </div>
 
       <div className="mt-3">
-        <SampleWalkthroughPicker language={lang} testIdPrefix="sample-pack" onOpen={(readHref) => {
-          onChanged?.();
-          void refresh();
-          router.push(scopedUrl(readHref));
-        }} />
+        <SampleWalkthroughPicker
+          language={lang}
+          testIdPrefix="sample-pack"
+          directLaunch
+          onOpen={(readHref) => {
+            onChanged?.();
+            void refresh();
+            router.push(scopedUrl(readHref));
+          }}
+        />
       </div>
 
       {featuredPacks.length > 0 && (

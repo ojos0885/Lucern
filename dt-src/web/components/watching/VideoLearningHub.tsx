@@ -478,7 +478,7 @@ export function VideoLearningHub() {
               </button>
               {desktopBrowserCapable && (
                 <Link
-                  href="/learning/video-browser"
+                  href="/learning/reading/materials?view=video&tab=browser"
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
                 >
                   <Compass size={15} aria-hidden="true" />
