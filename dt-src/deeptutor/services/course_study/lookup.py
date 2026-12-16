@@ -17,6 +17,7 @@ from .access import (
     read_unit,
     require_link,
     require_study_aids,
+    source_display_title,
 )
 from .models import (
     SaveStudyNote,
@@ -71,9 +72,23 @@ def _locate_evidence(matches: list[StudyCitation], reply: SupportedReply) -> lis
             # readable quotation. Keep the full passage available to inspect.
             raise ValueError("Fragmented passage")
         start = match.quote.find(quote)
-        if start < 0 or match.quote.find(quote, start + 1) != -1:
+        resolved_quote = quote
+        if start < 0 and re.search(r"\s", quote):
+            # Allow strictly whitespace-wrap differences from PDF line breaks while
+            # never normalizing signs, digits, punctuation, or formula delimiters,
+            # and always returning the exact verbatim slice from match.quote.
+            tokens = re.split(r"\s+", quote)
+            if len(tokens) >= 2:
+                ws_pat = r"\s+".join(re.escape(tok) for tok in tokens)
+                found = list(re.finditer(ws_pat, match.quote))
+                if len(found) == 1:
+                    start = found[0].start()
+                    resolved_quote = match.quote[found[0].start() : found[0].end()]
+        elif start >= 0 and match.quote.find(quote, start + 1) != -1:
             raise ValueError("Citation missing or ambiguous in its source")
-        row = match.model_copy(update={"quote": quote, "offset": match.offset + start})
+        if start < 0:
+            raise ValueError("Citation missing or ambiguous in its source")
+        row = match.model_copy(update={"quote": resolved_quote, "offset": match.offset + start})
         if row not in citations:
             citations.append(row)
     return citations
@@ -100,7 +115,12 @@ def _terms(question: str) -> list[str]:
 
 
 def _find(
-    store: StudyStore, settings: StudySettings, source: StudySelection, question: str
+    store: StudyStore,
+    settings: StudySettings,
+    source: StudySelection,
+    question: str,
+    *,
+    focus_hint: str = "",
 ) -> StudyCitation | None:
     manifest = check_excerpt(store, settings, source)
     link = require_link(settings, source)
@@ -122,11 +142,14 @@ def _find(
             raise StudyError("selection_not_found", 409)
     else:
         if source.locator:
+            page_terms = [*terms, *(_terms(focus_hint) if focus_hint else [])]
             offset = next(
-                (m.start() for term in terms if (m := re.search(re.escape(term), text, re.I))), 0
+                (m.start() for term in page_terms if (m := re.search(re.escape(term), text, re.I))),
+                0,
             )
         start = max(0, offset - 210)
-        passage = text[start : start + 750]
+        window = 1800 if source.locator is not None else 750
+        passage = text[start : start + window]
         quote = passage.strip()
         if not quote:
             return None
@@ -134,7 +157,7 @@ def _find(
     return StudyCitation(
         material_id=source.material_id,
         revision=source.revision,
-        title=manifest.title or manifest.filename,
+        title=source_display_title(manifest),
         role=link.role,
         locator=locator,
         quote=quote,
@@ -176,10 +199,13 @@ def _prepare(
 def _find_all(
     store: StudyStore, settings: StudySettings, request: StudyConsultation
 ) -> list[StudyCitation]:
+    focus_hint = " ".join(
+        part for part in (request.knowledge_point or "", (request.playbook_excerpt or "")[:240]) if part
+    )
     return [
         item
         for source in request.sources
-        if (item := _find(store, settings, source, request.question))
+        if (item := _find(store, settings, source, request.question, focus_hint=focus_hint))
     ]
 
 
@@ -250,14 +276,41 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
             "the explanation in English."
         )
     )
-    payload = json.dumps(
-        {
-            "question": request.question,
-            "step": request.step,
-            "passages": [{"number": i, "text": c.quote} for i, c in enumerate(result.matches, 1)],
-        },
-        ensure_ascii=False,
+    four_step_suffix = (
+        (
+            "\n风格要求（极速破题导师）：explanation 严格使用极简「核心原理 + 四个步骤」结构输出：\n"
+            "【核心原理】一句话点破底层逻辑。\n"
+            "步骤 1：...\n步骤 2：...\n步骤 3：...\n步骤 4：...\n"
+            "每步不超过两行，直接给出考场动作与关键公式。"
+            "注意：当 passages 中是真题原题题干、习题、选项或定理陈述（本身不含现成解答）时，不要因为缺少标准答案而输出 {}！"
+            "请紧扣 passages 中的原题条件与 playbook_excerpt 给出该题型的完整四步破题步骤，"
+            "并在 evidence 中从 passages 逐字复制对应的原题题干或核心定义句作为依据。仅当 passages 与问题完全无关时才输出 {}。"
+        )
+        if request.response_style == "four_step" and request.language == "zh"
+        else (
+            "\nStyle (rapid exam tutor): Format explanation strictly as concise Core Principle + 4 Steps:\n"
+            "Core Principle: one sentence.\n"
+            "Step 1: ...\nStep 2: ...\nStep 3: ...\nStep 4: ...\n"
+            "Keep each step crisp and exam-actionable. "
+            "Note: When passages contain an exam problem stem, exercise, or theorem statement without a printed solution, "
+            "do NOT output {}! Use the problem conditions in passages and playbook_excerpt to give the complete 4-step walkthrough, "
+            "and copy the verbatim problem stem or theorem sentence from passages into evidence[].quote. "
+            "Output {} only when passages are completely unrelated to the question."
+        )
+        if request.response_style == "four_step"
+        else ""
     )
+    system = system + four_step_suffix
+    payload_data: dict[str, object] = {
+        "question": request.question,
+        "step": request.step,
+        "passages": [{"number": i, "text": c.quote} for i, c in enumerate(result.matches, 1)],
+    }
+    if request.playbook_excerpt:
+        payload_data["playbook_excerpt"] = request.playbook_excerpt
+    if request.knowledge_point:
+        payload_data["knowledge_point"] = request.knowledge_point
+    payload = json.dumps(payload_data, ensure_ascii=False)
     operation = None
     try:
         with operation_usage_scope(
@@ -265,12 +318,23 @@ async def _explain(request: StudyConsultation, result: StudyLookup) -> None:
         ) as operation:
             raw = await asyncio.wait_for(
                 complete(
-                    payload, system_prompt=system, max_retries=0, max_tokens=850, temperature=0.1
+                    payload,
+                    system_prompt=system,
+                    max_retries=0,
+                    max_tokens=1100 if request.response_style == "four_step" else 850,
+                    temperature=0.1,
                 ),
                 timeout=55,
             )
         clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.I)
-        reply = SupportedReply.model_validate_json(clean, strict=True)
+        try:
+            reply = SupportedReply.model_validate_json(clean, strict=True)
+        except ValidationError:
+            # Rescue harmless unescaped LaTeX backslashes (e.g. \lambda, \frac) inside JSON strings.
+            repaired = re.sub(r'\\(?!(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))', r"\\\\", clean)
+            if repaired == clean:
+                raise
+            reply = SupportedReply.model_validate_json(repaired, strict=True)
         result.citations = _locate_evidence(result.matches, reply)
         result.explanation = reply.explanation.strip()
         result.status = "explained"

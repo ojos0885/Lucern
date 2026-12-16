@@ -86,9 +86,18 @@ def _sample_two_step_spec() -> StepScaffoldProblemSpec:
 def test_btw_router_keeps_single_route_and_validates_step_branch_fields(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # /btw stays backward-compatible; v1.2.9 adds /btw/stream for SSE fast-intuition.
+    # /btw stays backward-compatible; v1.2.9 adds /btw/stream; v1.3.0 adds /btw/drill-tree* endpoints.
     route_paths = [(r.path, sorted(r.methods or ())) for r in btw_router.routes]
-    assert route_paths == [("/btw", ["POST"]), ("/btw/stream", ["POST"])]
+    assert route_paths == [
+        ("/btw", ["POST"]),
+        ("/btw/stream", ["POST"]),
+        ("/btw/drill-tree", ["GET"]),
+        ("/btw/drill-tree/nodes", ["POST"]),
+        ("/btw/drill-tree/stream", ["POST"]),
+        ("/btw/drill-tree/nodes/{node_id}", ["DELETE"]),
+        ("/btw/drill-tree", ["DELETE"]),
+        ("/btw/drill-tree/export-markdown", ["POST"]),
+    ]
 
     # Backward-compatible request without branch fields validates cleanly
     legacy = BtwStepBranchRequest(question="什么是连续性？")

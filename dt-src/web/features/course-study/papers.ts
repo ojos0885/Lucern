@@ -7,13 +7,22 @@ export type Count = Schema['PaperCount']
 export type Part = Schema['PaperItem']
 export type Region = Schema['PaperRegion']
 export type Origin = Schema['PaperOrigin']
+export type ChapterWeight = Schema['ChapterScoreWeight']
+export type DiagnosticReport = Schema['ExamDiagnosticReport']
+export type ExamPlaybook = Schema['ExamPlaybook']
+export type PlaybookChapter = Schema['PlaybookChapter']
+export type PlaybookAnchor = Schema['PlaybookAnchor']
+export type RecognitionRule = Schema['RecognitionRule']
+export type SopTemplate = Schema['SopTemplate']
+export type RecognitionDrill = Schema['RecognitionDrillItem']
 export type PaperTarget = { id: string; item?: string; version?: number }
 
-export function listPapers(scope: Scope, signal: AbortSignal) {
+export function listPapers(scope: Scope, signal: AbortSignal, language?: 'zh' | 'en') {
   return apiRequest('get', '/api/courses/{course_id}/study/papers', {
     ...courseParams(scope),
     signal,
     cache: 'no-store',
+    ...(language ? { query: { language } } : {}),
   })
 }
 

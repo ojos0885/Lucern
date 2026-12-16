@@ -9,6 +9,7 @@ import { appRoot } from '../../scripts/lib/target.mjs';
 import { PACKAGER, stageApp } from '../../scripts/lib/stage.mjs';
 import { pruneElectronLocales } from '../../scripts/prune-runtime.mjs';
 import { generateSha256Sums, signWindowsArtifact } from '../../scripts/sign-windows.mjs';
+import { buildPlanBInstaller } from './setup-ui/build-installer.mjs';
 
 async function findMakensis() {
   const candidates = [path.join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'NSIS', 'makensis.exe'), 'makensis'];
@@ -75,30 +76,42 @@ export default async function packageWindows(target) {
     await rm(portableSentinel, { force: true });
   }
 
-  // 7-8. Build Setup.exe via makensis -> sign Setup.exe
+  // 7-8. Build Setup.exe via Plan B single-process WPF installer (default) or legacy NSIS fallback -> sign Setup.exe
   const installer = path.join(out, `${stem}-Setup.exe`);
   await rm(installer, { force: true });
-  // Compile the exact top-level payload into the installer. Never enumerate
-  // or recursively replace the user's chosen installation directory.
-  const entries = await readdir(built, { withFileTypes: true });
-  const payload = path.join(stage, 'windows-payload.nsh');
-  const actions = entries.map(entry => {
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.name) ||
-        !(entry.isFile() || (entry.isDirectory() && ['resources', 'locales'].includes(entry.name)))) {
-      throw new Error(`Unexpected installer entry: ${entry.name}`);
+  if (process.env.LUCERN_WIN_INSTALLER_ENGINE === 'nsis') {
+    // Legacy NSIS fallback: compile the exact top-level payload into the installer. Never enumerate
+    // or recursively replace the user's chosen installation directory.
+    const entries = await readdir(built, { withFileTypes: true });
+    const payload = path.join(stage, 'windows-payload.nsh');
+    const actions = entries.map(entry => {
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.name) ||
+          !(entry.isFile() || (entry.isDirectory() && ['resources', 'locales'].includes(entry.name)))) {
+        throw new Error(`Unexpected installer entry: ${entry.name}`);
+      }
+      return `  !insertmacro \${Action} "${entry.name}"`;
+    });
+    await writeFile(payload, ['!macro Payload Action', ...actions, '!macroend', ''].join('\n'));
+    try {
+      execFileSync(await findMakensis(), [
+        '/INPUTCHARSET', 'UTF8',
+        `/DPAYLOAD=${payload}`, `/DSOURCE=${built}`, `/DOUTFILE=${installer}`, `/DICON=${path.join(appRoot, 'assets/icon.ico')}`,
+        `/DVERSION=${version}`, `/DFILEVERSION=${fileVersion(version)}`,
+        path.join(target.folder, 'installer.nsi'),
+      ], { stdio: 'inherit' });
+    } finally {
+      await rm(payload, { force: true });
     }
-    return `  !insertmacro \${Action} "${entry.name}"`;
-  });
-  await writeFile(payload, ['!macro Payload Action', ...actions, '!macroend', ''].join('\n'));
-  try {
-    execFileSync(await findMakensis(), [
-      '/INPUTCHARSET', 'UTF8',
-      `/DPAYLOAD=${payload}`, `/DSOURCE=${built}`, `/DOUTFILE=${installer}`, `/DICON=${path.join(appRoot, 'assets/icon.ico')}`,
-      `/DVERSION=${version}`, `/DFILEVERSION=${fileVersion(version)}`,
-      path.join(target.folder, 'installer.nsi'),
-    ], { stdio: 'inherit' });
-  } finally {
-    await rm(payload, { force: true });
+  } else {
+    await buildPlanBInstaller({
+      sourceDir: built,
+      outFile: installer,
+      iconPath: path.join(appRoot, 'assets/icon.ico'),
+      markPath: path.join(appRoot, 'assets/mark.png'),
+      version,
+      fileVersion: fileVersion(version),
+      signUninstaller: true,
+    });
   }
   await signWindowsArtifact(installer);
 

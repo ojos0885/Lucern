@@ -15,6 +15,7 @@ import {
 } from "react";
 import {
   ArrowRight,
+  Atom,
   BookmarkPlus,
   Check,
   ChevronDown,
@@ -77,6 +78,12 @@ import {
   WhiteboardInlineQaSection,
   type InlineInterruptQaItem,
 } from "./WhiteboardInlineQaCard";
+import {
+  FormulaAnatomyHost,
+  useFormulaAnatomyOpen,
+} from "@/features/formula-anatomy/components/FormulaAnatomyHost";
+import { dispatchOpenFormulaAnatomy } from "@/features/formula-anatomy/model/events";
+import { extractPrimaryDisplayFormula } from "@/features/formula-anatomy/model/formula-detect";
 import "../whiteboard.css";
 
 function MicroCardSkeleton() {
@@ -620,6 +627,7 @@ function WhiteboardLesson({
   const [pulsedBlockId, setPulsedBlockId] = useState<string | null>(null);
   const [interruptPaused, setInterruptPaused] = useState(false);
   const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false);
+  const formulaAnatomyOpen = useFormulaAnatomyOpen();
   const [drawerPauseSignal, setDrawerPauseSignal] = useState(0);
   const [narrationResumeSignal, setNarrationResumeSignal] = useState(0);
   const [narrationPlaying, setNarrationPlaying] = useState(false);
@@ -1102,7 +1110,8 @@ function WhiteboardLesson({
         event.metaKey ||
         event.altKey ||
         event.shiftKey ||
-        tutorDrawerOpen
+        tutorDrawerOpen ||
+        formulaAnatomyOpen
       ) {
         return;
       }
@@ -1110,7 +1119,7 @@ function WhiteboardLesson({
       if (target instanceof Element) {
         if (
           target.closest(
-            'input, textarea, select, [contenteditable="true"], [contenteditable=""], iframe',
+            'input, textarea, select, [contenteditable="true"], [contenteditable=""], iframe, [aria-modal="true"], [data-dialog-layer]',
           ) ||
           (target instanceof HTMLElement && target.isContentEditable)
         ) {
@@ -1142,6 +1151,7 @@ function WhiteboardLesson({
     loading,
     totalFrames,
     tutorDrawerOpen,
+    formulaAnatomyOpen,
   ]);
 
   const handleToggleTutorDrawer = () => {
@@ -1607,15 +1617,39 @@ function WhiteboardLesson({
             ? "border-[var(--info)] bg-[var(--info-surface)]"
             : "border-[var(--border)] bg-[var(--card)]";
       const syncNode = renderSyncBoardMarkdown(block.markdown);
+      const syncFormula = syncNode ? extractPrimaryDisplayFormula(block.markdown) : null;
       return (
         <div
           key={block.id}
           id={domId}
           data-anchor-pulse={isPulsed ? "true" : undefined}
-          className={`wb-anchor-target rounded-[var(--dt-radius-xl)] border text-[14.5px] leading-[1.65] text-[var(--foreground)] ${
+          className={`wb-anchor-target group/wb-formula relative rounded-[var(--dt-radius-xl)] border text-[14.5px] leading-[1.65] text-[var(--foreground)] ${
             useCenteredVisualLayout ? "px-3.5 py-2" : "px-4 py-3"
           } ${toneClass}`}
         >
+          {syncFormula ? (
+            <button
+              type="button"
+              data-testid="wb-formula-anatomy-badge"
+              data-wb-interactive="true"
+              data-formula-tex={syncFormula}
+              aria-label={t("v130Formula.dissectFormulaAria", {
+                formula: syncFormula.slice(0, 60),
+              })}
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatchOpenFormulaAnatomy({
+                  latex: syncFormula,
+                  context: currentFrame.keypoint_zh || kpTitle || "",
+                  source: "whiteboard",
+                });
+              }}
+              className="absolute right-2 top-2 z-10 inline-flex min-h-[26px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
+            >
+              <Atom size={12} aria-hidden="true" />
+              <span>{t("v130Formula.wbDissectBadge")}</span>
+            </button>
+          ) : null}
           {syncNode ?? <Markdown content={normalizeChemProseAndMath(block.markdown)} enableMath />}
         </div>
       );
@@ -1636,21 +1670,49 @@ function WhiteboardLesson({
 
     // micro_chart routed into left column (formula_anatomy_card)
     const microBlock = block as Extract<WhiteboardBlock, { kind: "micro_chart" }>;
+    const leftFormulaLatex =
+      microBlock.normalized_spec?.kind === "formula_anatomy_card"
+        ? (microBlock.normalized_spec.hero_formula_latex || "").trim()
+        : "";
     return (
-      <ChartErrorBoundary
-        key={block.id}
-        fallbackMessage={t("whiteboard.chartRenderError", {
-          defaultValue: "Chart failed to render; board text remains intact.",
-        })}
-      >
-        {renderMicroChart(microBlock, {
-          anchorId: domId,
-          isPulsed,
-          compactFormula: true,
-          activeByrneRefs,
-          onByrneHover: setActiveByrneRefs,
-        })}
-      </ChartErrorBoundary>
+      <div key={block.id} className="group/wb-formula relative">
+        {leftFormulaLatex ? (
+          <button
+            type="button"
+            data-testid="wb-formula-anatomy-badge"
+            data-wb-interactive="true"
+            data-formula-tex={leftFormulaLatex}
+            aria-label={t("v130Formula.dissectFormulaAria", {
+              formula: leftFormulaLatex.slice(0, 60),
+            })}
+            onClick={(e) => {
+              e.stopPropagation();
+              dispatchOpenFormulaAnatomy({
+                latex: leftFormulaLatex,
+                context: currentFrame.keypoint_zh || kpTitle || "",
+                source: "whiteboard",
+              });
+            }}
+            className="absolute right-2.5 top-2.5 z-10 inline-flex min-h-[26px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
+          >
+            <Atom size={12} aria-hidden="true" />
+            <span>{t("v130Formula.wbDissectBadge")}</span>
+          </button>
+        ) : null}
+        <ChartErrorBoundary
+          fallbackMessage={t("whiteboard.chartRenderError", {
+            defaultValue: "Chart failed to render; board text remains intact.",
+          })}
+        >
+          {renderMicroChart(microBlock, {
+            anchorId: domId,
+            isPulsed,
+            compactFormula: true,
+            activeByrneRefs,
+            onByrneHover: setActiveByrneRefs,
+          })}
+        </ChartErrorBoundary>
+      </div>
     );
   });
 
@@ -1701,21 +1763,49 @@ function WhiteboardLesson({
     }
 
     const microBlock = block as Extract<WhiteboardBlock, { kind: "micro_chart" }>;
+    const rightFormulaLatex =
+      microBlock.normalized_spec?.kind === "formula_anatomy_card"
+        ? (microBlock.normalized_spec.hero_formula_latex || "").trim()
+        : "";
     return (
-      <ChartErrorBoundary
-        key={block.id}
-        fallbackMessage={t("whiteboard.chartRenderError", {
-          defaultValue: "Chart failed to render; board text remains intact.",
-        })}
-      >
-        {renderMicroChart(microBlock, {
-          anchorId: domId,
-          isPulsed,
-          onPinHighlight: () => void handlePinChartHighlight(microBlock, bIdx + 1),
-          activeByrneRefs,
-          onByrneHover: setActiveByrneRefs,
-        })}
-      </ChartErrorBoundary>
+      <div key={block.id} className="group/wb-formula relative">
+        {rightFormulaLatex ? (
+          <button
+            type="button"
+            data-testid="wb-formula-anatomy-badge"
+            data-wb-interactive="true"
+            data-formula-tex={rightFormulaLatex}
+            aria-label={t("v130Formula.dissectFormulaAria", {
+              formula: rightFormulaLatex.slice(0, 60),
+            })}
+            onClick={(e) => {
+              e.stopPropagation();
+              dispatchOpenFormulaAnatomy({
+                latex: rightFormulaLatex,
+                context: currentFrame.keypoint_zh || kpTitle || "",
+                source: "whiteboard",
+              });
+            }}
+            className="absolute right-2.5 top-2.5 z-10 inline-flex min-h-[26px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
+          >
+            <Atom size={12} aria-hidden="true" />
+            <span>{t("v130Formula.wbDissectBadge")}</span>
+          </button>
+        ) : null}
+        <ChartErrorBoundary
+          fallbackMessage={t("whiteboard.chartRenderError", {
+            defaultValue: "Chart failed to render; board text remains intact.",
+          })}
+        >
+          {renderMicroChart(microBlock, {
+            anchorId: domId,
+            isPulsed,
+            onPinHighlight: () => void handlePinChartHighlight(microBlock, bIdx + 1),
+            activeByrneRefs,
+            onByrneHover: setActiveByrneRefs,
+          })}
+        </ChartErrorBoundary>
+      </div>
     );
   });
 
@@ -2248,7 +2338,28 @@ function WhiteboardLesson({
                         })}
                       </div>
                       {lightPinnedRefData.formulaLatex ? (
-                        <div className="rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[14px] text-[var(--foreground)]">
+                        <div className="group/wb-formula relative rounded-[var(--dt-radius-md)] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[14px] text-[var(--foreground)]">
+                          <button
+                            type="button"
+                            data-testid="wb-formula-anatomy-badge"
+                            data-wb-interactive="true"
+                            data-formula-tex={lightPinnedRefData.formulaLatex}
+                            aria-label={t("v130Formula.dissectFormulaAria", {
+                              formula: lightPinnedRefData.formulaLatex.slice(0, 60),
+                            })}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              dispatchOpenFormulaAnatomy({
+                                latex: lightPinnedRefData.formulaLatex,
+                                context: currentFrame.keypoint_zh || kpTitle || "",
+                                source: "whiteboard",
+                              });
+                            }}
+                            className="absolute right-1.5 top-1.5 z-10 inline-flex min-h-[24px] items-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--card)] px-2 text-xs font-medium text-[var(--primary)] opacity-0 transition-opacity duration-short ease-standard hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] group-hover/wb-formula:opacity-100 group-focus-within/wb-formula:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] max-sm:opacity-100"
+                          >
+                            <Atom size={12} aria-hidden="true" />
+                            <span>{t("v130Formula.wbDissectBadge")}</span>
+                          </button>
                           <InlineMathText
                             text={formatLatexForInline(lightPinnedRefData.formulaLatex, true)}
                             inlineDisplayMath
@@ -2449,6 +2560,7 @@ function WhiteboardLesson({
           </aside>
         </>
       ) : null}
+      <FormulaAnatomyHost />
     </div>
   );
 }

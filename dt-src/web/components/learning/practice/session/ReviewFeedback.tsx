@@ -45,6 +45,25 @@ const LazyWebAiRelayModal = dynamic(
   { ssr: false },
 )
 
+const LazyExamVariantPreviewCard = dynamic(
+  () =>
+    import('../../ExamVariantPreviewCard').then(
+      module => module.ExamVariantPreviewCard,
+    ),
+  { ssr: false },
+)
+
+function inferExamVariantDiscipline(
+  subjectId?: string | null,
+  topic?: string | null,
+): 'math' | 'physics' | 'chemistry' | 'biology' {
+  const hay = `${subjectId ?? ''} ${topic ?? ''}`.toLowerCase()
+  if (/(phys|物理|力学|电磁|光学|电路|热力学|波)/.test(hay)) return 'physics'
+  if (/(chem|化学|反应|平衡|氧化|摩尔|有机)/.test(hay)) return 'chemistry'
+  if (/(bio|生物|基因|细胞|遗传|生态|酶)/.test(hay)) return 'biology'
+  return 'math'
+}
+
 export function ReviewFeedback({
   activeRemediation,
   answer,
@@ -444,6 +463,23 @@ export function ReviewFeedback({
           autoStart
           onVerdictChange={setTransferVerdict}
         />
+      )}
+      {/* v1.3.0: Post-pass examiner twists preview (collapsed 1-row bar by default) */}
+      {correct === true && confidence !== 'guess' && (
+        <div data-testid="review-exam-variant-preview">
+          <LazyExamVariantPreviewCard
+            topic={
+              entry.section_title?.trim() ||
+              (entry.question ? entry.question.trim().slice(0, 48) : undefined)
+            }
+            discipline={inferExamVariantDiscipline(
+              entry.subject_id,
+              entry.section_title ?? entry.question,
+            )}
+            language={language}
+            defaultExpanded={false}
+          />
+        </div>
       )}
       {/* T15 appeal: only a learner who saw the verdict can dispute it,
           and the verdict stays on screen — nothing is overwritten. */}

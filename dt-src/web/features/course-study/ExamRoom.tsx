@@ -24,9 +24,10 @@ type Props = {
   onManage: () => void
   onBusy: (value: boolean) => void
   onStart: (target: Target) => void
+  onOpenPlaybook?: () => void
 }
 
-export default function ExamRoom({ scope, view, progress, onManage, onBusy, onStart }: Props) {
+export default function ExamRoom({ scope, view, progress, onManage, onBusy, onStart, onOpenPlaybook }: Props) {
   const [part, setPart] = useState<PickOrigin>()
   const { t, i18n } = useTranslation()
   const [index, setIndex] = useState<Index>()
@@ -55,13 +56,14 @@ export default function ExamRoom({ scope, view, progress, onManage, onBusy, onSt
     }
   }, [])
 
+  const lang = i18n.language.startsWith('zh') ? 'zh' : 'en'
   const load = useCallback(
     () =>
       request('study.loadingPapers', async signal => {
-        const data = await listPapers(scope, signal)
+        const data = await listPapers(scope, signal, lang)
         return () => setIndex(data)
       }),
-    [scope, request]
+    [scope, request, lang]
   )
 
   useEffect(() => {
@@ -177,7 +179,7 @@ export default function ExamRoom({ scope, view, progress, onManage, onBusy, onSt
           {message}
         </p>
       )}
-      <PaperShelf {...{ index, onManage }} onOpen={open} onCompare={compare} onPractice={setPart}
+      <PaperShelf {...{ index, onManage, onOpenPlaybook }} onOpen={open} onCompare={compare} onPractice={setPart}
         review={<ReviewStrip {...{scope,index,progress,onStart}}/>} />
       {part && <PracticeLauncher part={part} scope={scope} progress={progress.data} onStart={onStart} onClose={() => setPart(undefined)} />}
     </>

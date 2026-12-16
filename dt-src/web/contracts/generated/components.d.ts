@@ -190,6 +190,41 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** AdjustedChapterPlan */
+    readonly AdjustedChapterPlan: {
+      /**
+       * Allocated Days
+       * @default 0
+       */
+      readonly allocated_days?: number;
+      /**
+       * Allocated Minutes
+       * @default 0
+       */
+      readonly allocated_minutes?: number;
+      /** Chapter Id */
+      readonly chapter_id: string;
+      /** Chapter Number */
+      readonly chapter_number?: number | null;
+      /** Label */
+      readonly label: string;
+      /**
+       * Mark Share
+       * @default 0
+       */
+      readonly mark_share?: number;
+      /**
+       * Status
+       * @default normal
+       * @enum {string}
+       */
+      readonly status?: "focus" | "normal" | "skipped";
+      /**
+       * Weight Multiplier
+       * @default 1
+       */
+      readonly weight_multiplier?: number;
+    };
     /**
      * AdminBatchDeleteRequest
      * @description Usernames for an admin-initiated batch deletion.
@@ -4749,6 +4784,64 @@ export interface components {
       /** Title */
       readonly title: string;
     };
+    /** ChapterScoreWeight */
+    readonly ChapterScoreWeight: {
+      /**
+       * Allocated Days
+       * @default 0
+       */
+      readonly allocated_days?: number;
+      /**
+       * Allocated Minutes
+       * @default 0
+       */
+      readonly allocated_minutes?: number;
+      /** Chapter Id */
+      readonly chapter_id: string;
+      /** Chapter Number */
+      readonly chapter_number?: number | null;
+      /** Label */
+      readonly label: string;
+      /**
+       * Mark Share
+       * @default 0
+       */
+      readonly mark_share?: number;
+      /** Mother Questions */
+      readonly mother_questions?: readonly components["schemas"]["MotherQuestionSummary"][];
+      /**
+       * Paper Occurrences
+       * @default 0
+       */
+      readonly paper_occurrences?: number;
+      /**
+       * Priority
+       * @default medium
+       * @enum {string}
+       */
+      readonly priority?: "high" | "medium" | "low";
+      /**
+       * Question Count
+       * @default 0
+       */
+      readonly question_count?: number;
+      /**
+       * Status
+       * @default normal
+       * @enum {string}
+       */
+      readonly status?: "focus" | "normal" | "skipped";
+      /**
+       * Total Marks
+       * @default 0
+       */
+      readonly total_marks?: number;
+      /**
+       * Weight Multiplier
+       * @default 1
+       */
+      readonly weight_multiplier?: number;
+    };
     /**
      * ChatAttachmentSettingsUpdate
      * @description Chat attachment policy (size caps + extraction budgets).
@@ -5925,7 +6018,11 @@ export interface components {
     };
     /** CourseProgressUpdateReceipt */
     readonly CourseProgressUpdateReceipt: {
+      readonly plan_adjustment?:
+        components["schemas"]["PlanAdjustmentState"] | null;
       readonly recall?: components["schemas"]["ReadingRecall"] | null;
+      readonly recognition?:
+        components["schemas"]["RecognitionDrillReceipt"] | null;
       /** Saved At */
       readonly saved_at: number;
       /** Version */
@@ -6117,11 +6214,20 @@ export interface components {
        */
       readonly path_schedule?: boolean;
       readonly plan: components["schemas"]["CourseReviewPlan"];
+      readonly plan_adjustment?:
+        components["schemas"]["PlanAdjustmentState"] | null;
+      /**
+       * Plan Adjustment Version
+       * @default 0
+       */
+      readonly plan_adjustment_version?: number;
       /** Read At */
       readonly read_at?: number | null;
       readonly reading?: components["schemas"]["CourseReadingPoint"] | null;
       /** Reading Version */
       readonly reading_version: number;
+      readonly recognition_stats?:
+        components["schemas"]["RecognitionStats"] | null;
       /** Server Time */
       readonly server_time: number;
       /** Tasks */
@@ -9633,6 +9739,37 @@ export interface components {
        */
       readonly path_id?: string;
     };
+    /** ExamDiagnosticReport */
+    readonly ExamDiagnosticReport: {
+      /**
+       * Adjustment Note
+       * @default
+       */
+      readonly adjustment_note?: string;
+      /** Daily Minutes */
+      readonly daily_minutes?: number | null;
+      /** Days Budget */
+      readonly days_budget?: number | null;
+      /** Priority Summary */
+      readonly priority_summary: string;
+      /**
+       * Scored Question Count
+       * @default 0
+       */
+      readonly scored_question_count?: number;
+      /** Top Focus Chapters */
+      readonly top_focus_chapters?: readonly string[];
+      /**
+       * Total Scored Marks
+       * @default 0
+       */
+      readonly total_scored_marks?: number;
+      /**
+       * Unscored Question Count
+       * @default 0
+       */
+      readonly unscored_question_count?: number;
+    };
     /** ExamEvidencePdfAnchor */
     readonly ExamEvidencePdfAnchor: {
       /**
@@ -9948,6 +10085,25 @@ export interface components {
       readonly updated_at: number;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** ExamPlaybook */
+    readonly ExamPlaybook: {
+      /**
+       * Chapter Count
+       * @default 0
+       */
+      readonly chapter_count?: number;
+      /** Chapters */
+      readonly chapters?: readonly components["schemas"]["PlaybookChapter"][];
+      /** Course Title */
+      readonly course_title: string;
+      /**
+       * Total Marks
+       * @default 0
+       */
+      readonly total_marks?: number;
+      /** Triage Deck */
+      readonly triage_deck?: readonly components["schemas"]["RecognitionDrillItem"][];
     };
     /** ExamRoiInjectRequest */
     readonly ExamRoiInjectRequest: {
@@ -11037,6 +11193,97 @@ export interface components {
       readonly title_zh: string;
       readonly top_trap?: components["schemas"]["FormulaAnatomyTopTrap"] | null;
     };
+    /**
+     * FormulaAnatomyRequest
+     * @description Request payload for `POST /api/formula-anatomy/analyze`.
+     */
+    readonly FormulaAnatomyRequest: {
+      /**
+       * Bypass Cache
+       * @default false
+       */
+      readonly bypass_cache?: boolean;
+      /**
+       * Context
+       * @default
+       */
+      readonly context?: string;
+      /** Current Page */
+      readonly current_page?: number | null;
+      /**
+       * Explicit Pure Math
+       * @default false
+       */
+      readonly explicit_pure_math?: boolean;
+      /** Latex */
+      readonly latex: string;
+      /**
+       * Locale
+       * @default zh
+       * @enum {string}
+       */
+      readonly locale?: "zh" | "en";
+      /** Material Id */
+      readonly material_id?: string | null;
+      /**
+       * Material Kind
+       * @default general
+       * @enum {string}
+       */
+      readonly material_kind?: "general" | "paper";
+      /** Workspace Id */
+      readonly workspace_id?: string | null;
+    };
+    /**
+     * FormulaAnatomyResponse
+     * @description Complete interactive Formula Anatomy Card response.
+     */
+    readonly FormulaAnatomyResponse: {
+      /**
+       * Cache Hit
+       * @default false
+       */
+      readonly cache_hit?: boolean;
+      /**
+       * Degraded Reason
+       * @default
+       */
+      readonly degraded_reason?: string;
+      /** Derivation Steps */
+      readonly derivation_steps?: readonly components["schemas"]["FormulaDerivationStep"][];
+      /** Domain Signature */
+      readonly domain_signature: string;
+      /**
+       * Latency Ms
+       * @default 0
+       */
+      readonly latency_ms?: number;
+      /**
+       * Locale
+       * @default zh
+       * @enum {string}
+       */
+      readonly locale?: "zh" | "en";
+      /** Normalized Latex */
+      readonly normalized_latex: string;
+      readonly quadrants: components["schemas"]["FormulaQuadrants"];
+      /**
+       * Source Mode
+       * @default sympy_offline
+       * @enum {string}
+       */
+      readonly source_mode?: "llm_enriched" | "sympy_offline";
+      /** Symbols */
+      readonly symbols?: readonly components["schemas"]["FormulaSymbolItem"][];
+      /**
+       * Sympy Verified
+       * @default false
+       */
+      readonly sympy_verified?: boolean;
+      /** Title */
+      readonly title: string;
+      readonly verification: components["schemas"]["FormulaSympyVerification"];
+    };
     /** FormulaAnatomySymbolItem */
     readonly FormulaAnatomySymbolItem: {
       /**
@@ -11072,6 +11319,55 @@ export interface components {
       /** Trap Zh */
       readonly trap_zh: string;
     };
+    /**
+     * FormulaCrossPageOrigin
+     * @description Quadrant 4: zero-LLM cross-page first appearance locator in a PDF/reading material.
+     */
+    readonly FormulaCrossPageOrigin: {
+      /** First Page */
+      readonly first_page: number;
+      /** Occurrences */
+      readonly occurrences?: readonly number[];
+      /** Plain Symbol */
+      readonly plain_symbol: string;
+      /**
+       * Snippet
+       * @default
+       */
+      readonly snippet?: string;
+      /**
+       * Source
+       * @default regex_scan
+       * @enum {string}
+       */
+      readonly source?: "glossary" | "regex_scan";
+      /** Symbol Latex */
+      readonly symbol_latex: string;
+    };
+    /**
+     * FormulaDerivationStep
+     * @description One step in the interactive derivation player & self-derive mask.
+     */
+    readonly FormulaDerivationStep: {
+      /** Explanation */
+      readonly explanation: string;
+      /**
+       * Hint
+       * @default
+       */
+      readonly hint?: string;
+      /**
+       * Is Key Transform
+       * @default false
+       */
+      readonly is_key_transform?: boolean;
+      /** Latex */
+      readonly latex: string;
+      /** Step Index */
+      readonly step_index: number;
+      /** Title */
+      readonly title: string;
+    };
     /** FormulaHealPageRequest */
     readonly FormulaHealPageRequest: {
       /**
@@ -11096,6 +11392,128 @@ export interface components {
        * @default zh
        */
       readonly language?: string;
+    };
+    /**
+     * FormulaQuadrantAnalogy
+     * @description Quadrant 2: either familiar-domain structural analogy (with breakdown boundary) or geometric intuition.
+     */
+    readonly FormulaQuadrantAnalogy: {
+      /**
+       * Analogy Gate Reason
+       * @default
+       */
+      readonly analogy_gate_reason?: string;
+      /**
+       * Breakdown Boundary
+       * @default
+       */
+      readonly breakdown_boundary?: string;
+      /** Content */
+      readonly content: string;
+      /**
+       * Domain Label
+       * @default
+       */
+      readonly domain_label?: string;
+      /**
+       * Mode
+       * @default geometric_intuition
+       * @enum {string}
+       */
+      readonly mode?: "analogy" | "geometric_intuition";
+    };
+    /**
+     * FormulaQuadrants
+     * @description Four-quadrant structural breakdown of the formula.
+     */
+    readonly FormulaQuadrants: {
+      readonly analogy_or_intuition: components["schemas"]["FormulaQuadrantAnalogy"];
+      /** Cross Page Origins */
+      readonly cross_page_origins?: readonly components["schemas"]["FormulaCrossPageOrigin"][];
+      /** Essence */
+      readonly essence: string;
+      /** Preconditions And Counterexample */
+      readonly preconditions_and_counterexample: string;
+    };
+    /**
+     * FormulaSpan
+     * @description Exact character span `[start, end)` inside `normalized_latex`.
+     */
+    readonly FormulaSpan: {
+      /** End */
+      readonly end: number;
+      /** Start */
+      readonly start: number;
+    };
+    /**
+     * FormulaSymbolItem
+     * @description One interactive clickable symbol/operator token inside a formula.
+     */
+    readonly FormulaSymbolItem: {
+      /** Common Misconception */
+      readonly common_misconception: string;
+      /** Dimension Or Scope */
+      readonly dimension_or_scope: string;
+      /** Display Name */
+      readonly display_name: string;
+      /** Id */
+      readonly id: string;
+      /** Intuition */
+      readonly intuition: string;
+      /** Match Spans */
+      readonly match_spans?: readonly components["schemas"]["FormulaSpan"][];
+      /**
+       * Role
+       * @default variable
+       * @enum {string}
+       */
+      readonly role?:
+        | "operator"
+        | "variable"
+        | "parameter"
+        | "constant"
+        | "function"
+        | "bound"
+        | "relation";
+      /** Token Latex */
+      readonly token_latex: string;
+    };
+    /**
+     * FormulaSympyVerification
+     * @description Summary of deterministic SymPy sandbox verification.
+     */
+    readonly FormulaSympyVerification: {
+      /** Checks */
+      readonly checks?: readonly components["schemas"]["SympyCheckDetail"][];
+      /**
+       * Elapsed Ms
+       * @default 0
+       */
+      readonly elapsed_ms?: number;
+      /** Parsed Symbols */
+      readonly parsed_symbols?: readonly string[];
+      /**
+       * Simplified Form
+       * @default
+       */
+      readonly simplified_form?: string;
+      /**
+       * Status
+       * @default unparseable
+       * @enum {string}
+       */
+      readonly status?:
+        "verified" | "partial" | "flagged" | "unparseable" | "degraded";
+      /**
+       * Summary
+       * @default
+       */
+      readonly summary?: string;
+      /**
+       * Sympy Verified
+       * @default false
+       */
+      readonly sympy_verified?: boolean;
     };
     /** FreeDailyRequestObservation */
     readonly FreeDailyRequestObservation: {
@@ -23723,6 +24141,44 @@ export interface components {
        */
       readonly total_kcs?: number;
     };
+    /** MotherQuestionSummary */
+    readonly MotherQuestionSummary: {
+      /**
+       * Frequency
+       * @default 1
+       */
+      readonly frequency?: number;
+      /** Item Id */
+      readonly item_id: string;
+      /** Marks */
+      readonly marks?: number | null;
+      /** Material Id */
+      readonly material_id: string;
+      /** Method */
+      readonly method: string;
+      /** Number */
+      readonly number: string;
+      /** Page */
+      readonly page: number;
+      /** Paper Title */
+      readonly paper_title: string;
+      /**
+       * Prompt Excerpt
+       * @default
+       */
+      readonly prompt_excerpt?: string;
+      /** Region Box */
+      readonly region_box?: readonly number[] | null;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Version
+       * @default 0
+       */
+      readonly version?: number;
+      /** Year */
+      readonly year?: number | null;
+    };
     /** MoveFilePayload */
     readonly MoveFilePayload: {
       /**
@@ -25459,14 +25915,19 @@ export interface components {
     };
     /** PaperIndex */
     readonly PaperIndex: {
+      /** Chapter Weights */
+      readonly chapter_weights?: readonly components["schemas"]["ChapterScoreWeight"][];
       /** Dated Count */
       readonly dated_count: number;
+      readonly diagnostic?:
+        components["schemas"]["ExamDiagnosticReport"] | null;
       /** Held Count */
       readonly held_count: number;
       /** Paper Count */
       readonly paper_count: number;
       /** Papers */
       readonly papers: readonly components["schemas"]["PaperCount"][];
+      readonly playbook?: components["schemas"]["ExamPlaybook"] | null;
       /** Ready Count */
       readonly ready_count: number;
       /** Unique Count */
@@ -25542,8 +26003,15 @@ export interface components {
       readonly number: string;
       /** Page */
       readonly page: number;
+      /**
+       * Prompt Excerpt
+       * @default
+       */
+      readonly prompt_excerpt?: string;
       /** Ready */
       readonly ready: boolean;
+      /** Region Box */
+      readonly region_box?: readonly number[] | null;
       /** Result Items */
       readonly result_items?: readonly string[];
       /** Revision */
@@ -26239,6 +26707,131 @@ export interface components {
       readonly tasks_per_hour_max: string;
       /** Tasks Per Hour Min */
       readonly tasks_per_hour_min: string;
+    };
+    /** PlanAdjustmentInput */
+    readonly PlanAdjustmentInput: {
+      /**
+       * Instruction
+       * @default
+       */
+      readonly instruction?: string;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Preview Only
+       * @default false
+       */
+      readonly preview_only?: boolean;
+      /**
+       * Reset
+       * @default false
+       */
+      readonly reset?: boolean;
+    };
+    /** PlanAdjustmentState */
+    readonly PlanAdjustmentState: {
+      /** Boosted Chapters */
+      readonly boosted_chapters?: readonly number[];
+      /** Boosted Keywords */
+      readonly boosted_keywords?: readonly string[];
+      /** Chapter Plan */
+      readonly chapter_plan?: readonly components["schemas"]["AdjustedChapterPlan"][];
+      /** Daily Minutes */
+      readonly daily_minutes?: number | null;
+      /** Days Limit */
+      readonly days_limit?: number | null;
+      /** Instruction */
+      readonly instruction: string;
+      /** Reordered Task Sources */
+      readonly reordered_task_sources?: readonly components["schemas"]["AttemptSource"][];
+      /** Skipped Chapters */
+      readonly skipped_chapters?: readonly number[];
+      /** Skipped Keywords */
+      readonly skipped_keywords?: readonly string[];
+      /** Summary */
+      readonly summary: string;
+      /** Updated At */
+      readonly updated_at: number;
+    };
+    /** PlaybookAnchor */
+    readonly PlaybookAnchor: {
+      /** Item Id */
+      readonly item_id: string;
+      /** Marks */
+      readonly marks?: number | null;
+      /** Material Id */
+      readonly material_id: string;
+      /** Number */
+      readonly number: string;
+      /** Page */
+      readonly page: number;
+      /** Paper Title */
+      readonly paper_title: string;
+      /**
+       * Prompt Excerpt
+       * @default
+       */
+      readonly prompt_excerpt?: string;
+      /** Region Box */
+      readonly region_box?: readonly number[] | null;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Version
+       * @default 0
+       */
+      readonly version?: number;
+      /** Year */
+      readonly year?: number | null;
+    };
+    /** PlaybookChapter */
+    readonly PlaybookChapter: {
+      /**
+       * Allocated Minutes
+       * @default 0
+       */
+      readonly allocated_minutes?: number;
+      /** Chapter Id */
+      readonly chapter_id: string;
+      /** Chapter Number */
+      readonly chapter_number?: number | null;
+      /**
+       * Mark Share
+       * @default 0
+       */
+      readonly mark_share?: number;
+      /**
+       * Priority
+       * @default medium
+       * @enum {string}
+       */
+      readonly priority?: "high" | "medium" | "low";
+      /**
+       * Question Count
+       * @default 0
+       */
+      readonly question_count?: number;
+      /** Recognition Rules */
+      readonly recognition_rules?: readonly components["schemas"]["RecognitionRule"][];
+      /** Sop Templates */
+      readonly sop_templates?: readonly components["schemas"]["SopTemplate"][];
+      /**
+       * Status
+       * @default normal
+       * @enum {string}
+       */
+      readonly status?: "focus" | "normal" | "skipped";
+      /** Title */
+      readonly title: string;
+      /**
+       * Total Marks
+       * @default 0
+       */
+      readonly total_marks?: number;
     };
     /** PocketCaptureIn */
     readonly PocketCaptureIn: {
@@ -29330,6 +29923,139 @@ export interface components {
       readonly mode: string;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** RecognitionDrillItem */
+    readonly RecognitionDrillItem: {
+      readonly anchor: components["schemas"]["PlaybookAnchor"];
+      /** Chapter Label */
+      readonly chapter_label: string;
+      /** Correct First Move */
+      readonly correct_first_move: string;
+      /** Correct Pattern */
+      readonly correct_pattern: string;
+      /** Cue Highlight */
+      readonly cue_highlight: string;
+      /** Drill Id */
+      readonly drill_id: string;
+      /** Explanation */
+      readonly explanation: string;
+      /** Marks */
+      readonly marks?: number | null;
+      /** Options */
+      readonly options: readonly components["schemas"]["RecognitionDrillOption"][];
+      /**
+       * Recommended Seconds
+       * @default 3
+       */
+      readonly recommended_seconds?: number;
+      /** Stem Preview */
+      readonly stem_preview: string;
+      /**
+       * Weight Score
+       * @default 1
+       */
+      readonly weight_score?: number;
+    };
+    /** RecognitionDrillOption */
+    readonly RecognitionDrillOption: {
+      /**
+       * Distractor Reason
+       * @default
+       */
+      readonly distractor_reason?: string;
+      /** First Move */
+      readonly first_move: string;
+      /**
+       * Is Correct
+       * @default false
+       */
+      readonly is_correct?: boolean;
+      /** Option Id */
+      readonly option_id: string;
+      /** Pattern Name */
+      readonly pattern_name: string;
+    };
+    /** RecognitionDrillReceipt */
+    readonly RecognitionDrillReceipt: {
+      /** Correct */
+      readonly correct: boolean;
+      /** Cue Highlight */
+      readonly cue_highlight: string;
+      /** Drill Id */
+      readonly drill_id: string;
+      /** Expected First Move */
+      readonly expected_first_move: string;
+      /** Expected Pattern */
+      readonly expected_pattern: string;
+      /** Feedback Reason */
+      readonly feedback_reason: string;
+      /** Ready For Practice */
+      readonly ready_for_practice: boolean;
+      /**
+       * Streak
+       * @default 0
+       */
+      readonly streak?: number;
+      /**
+       * Total Checked
+       * @default 0
+       */
+      readonly total_checked?: number;
+      /**
+       * Total Correct
+       * @default 0
+       */
+      readonly total_correct?: number;
+      /** Within Target */
+      readonly within_target: boolean;
+    };
+    /** RecognitionRule */
+    readonly RecognitionRule: {
+      /** Anchors */
+      readonly anchors?: readonly components["schemas"]["PlaybookAnchor"][];
+      /** Do Action */
+      readonly do_action: string;
+      /**
+       * Frequency
+       * @default 1
+       */
+      readonly frequency?: number;
+      /**
+       * Marks Total
+       * @default 0
+       */
+      readonly marks_total?: number;
+      /** Pattern Name */
+      readonly pattern_name: string;
+      /** Pitfall */
+      readonly pitfall: string;
+      /** Rule Id */
+      readonly rule_id: string;
+      /** See Cue */
+      readonly see_cue: string;
+    };
+    /** RecognitionStats */
+    readonly RecognitionStats: {
+      /**
+       * Fast Correct
+       * @default 0
+       */
+      readonly fast_correct?: number;
+      /**
+       * Streak
+       * @default 0
+       */
+      readonly streak?: number;
+      /**
+       * Total Checked
+       * @default 0
+       */
+      readonly total_checked?: number;
+      /**
+       * Total Correct
+       * @default 0
+       */
+      readonly total_correct?: number;
     };
     /** RecommendationResourceBudget */
     readonly RecommendationResourceBudget: {
@@ -32601,6 +33327,47 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** SopStep */
+    readonly SopStep: {
+      /** Action */
+      readonly action: string;
+      /**
+       * Checkpoint
+       * @default
+       */
+      readonly checkpoint?: string;
+      /**
+       * Formula Hint
+       * @default
+       */
+      readonly formula_hint?: string;
+      /** Step Number */
+      readonly step_number: number;
+      /** Title */
+      readonly title: string;
+    };
+    /** SopTemplate */
+    readonly SopTemplate: {
+      /** Core Principle */
+      readonly core_principle: string;
+      /** Pattern Name */
+      readonly pattern_name: string;
+      /** Steps */
+      readonly steps: readonly components["schemas"]["SopStep"][];
+      /** Template Id */
+      readonly template_id: string;
+      readonly worked_example: components["schemas"]["SopWorkedExample"];
+    };
+    /** SopWorkedExample */
+    readonly SopWorkedExample: {
+      readonly anchor: components["schemas"]["PlaybookAnchor"];
+      /** Key Takeaway */
+      readonly key_takeaway: string;
+      /** Question Stem */
+      readonly question_stem: string;
+      /** Step Walkthrough */
+      readonly step_walkthrough: readonly string[];
+    };
     /** SourceSelection */
     readonly SourceSelection: {
       /** Locator */
@@ -34246,18 +35013,24 @@ export interface components {
        * @default false
        */
       readonly explain?: boolean;
+      /** Knowledge Point */
+      readonly knowledge_point?: string | null;
       /**
        * Language
        * @default zh
        * @enum {string}
        */
       readonly language?: "zh" | "en";
+      /** Playbook Excerpt */
+      readonly playbook_excerpt?: string | null;
       /** Question */
       readonly question: string;
       /** Question Id */
       readonly question_id?: string | null;
       /** Request Id */
       readonly request_id: string;
+      /** Response Style */
+      readonly response_style?: ("default" | "four_step") | null;
       /** Sources */
       readonly sources: readonly components["schemas"]["StudySelection"][];
       /**
@@ -34941,6 +35714,27 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** SubmitRecognitionDrill */
+    readonly SubmitRecognitionDrill: {
+      /** Drill Id */
+      readonly drill_id: string;
+      /** Elapsed Ms */
+      readonly elapsed_ms: number;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Selected First Move
+       * @default
+       */
+      readonly selected_first_move?: string;
+      /** Selected Pattern */
+      readonly selected_pattern: string;
+      readonly source: components["schemas"]["AttemptSource"];
+    };
     /** SubmitStudyAttempt */
     readonly SubmitStudyAttempt: {
       /** Base Version */
@@ -35136,6 +35930,24 @@ export interface components {
       readonly stage_card?: boolean;
       /** Symbol */
       readonly symbol: string;
+    };
+    /**
+     * SympyCheckDetail
+     * @description Single deterministic SymPy check result.
+     */
+    readonly SympyCheckDetail: {
+      /** Detail */
+      readonly detail: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      readonly kind:
+        "identity" | "numerical_probe" | "dimensional" | "parse" | "simplify";
+      /** Label */
+      readonly label: string;
+      /** Passed */
+      readonly passed: boolean;
     };
     /** SyncConfigsFromMetadataResponse */
     readonly SyncConfigsFromMetadataResponse: {
@@ -37595,8 +38407,12 @@ export interface components {
       /** Base Version */
       readonly base_version: number;
       readonly budget?: components["schemas"]["CourseReviewBudget"] | null;
+      readonly plan_adjustment?:
+        components["schemas"]["PlanAdjustmentInput"] | null;
       readonly reading?: components["schemas"]["CourseReadingPoint"] | null;
       readonly recall?: components["schemas"]["SaveReadingRecall"] | null;
+      readonly recognition?:
+        components["schemas"]["SubmitRecognitionDrill"] | null;
       /** Request Id */
       readonly request_id: string;
     };
@@ -41169,6 +41985,9 @@ export type SchemaAddWorkspaceMaterialResponseWorkspace =
 export type SchemaAddWorkspaceMaterialResponseWorkspaceTabsItem =
   components["schemas"]["AddWorkspaceMaterialResponseWorkspaceTabsItem"];
 
+export type SchemaAdjustedChapterPlan =
+  components["schemas"]["AdjustedChapterPlan"];
+
 export type SchemaAdminBatchDeleteRequest =
   components["schemas"]["AdminBatchDeleteRequest"];
 
@@ -41747,6 +42566,9 @@ export type SchemaChapterCheckpointSubmitRequest =
 export type SchemaChapterGoal = components["schemas"]["ChapterGoal"];
 
 export type SchemaChapterImport = components["schemas"]["ChapterImport"];
+
+export type SchemaChapterScoreWeight =
+  components["schemas"]["ChapterScoreWeight"];
 
 export type SchemaChatAttachmentSettingsUpdate =
   components["schemas"]["ChatAttachmentSettingsUpdate"];
@@ -42500,6 +43322,9 @@ export type SchemaEvidenceSummary = components["schemas"]["EvidenceSummary"];
 export type SchemaExamCheatsheetPayload =
   components["schemas"]["ExamCheatsheetPayload"];
 
+export type SchemaExamDiagnosticReport =
+  components["schemas"]["ExamDiagnosticReport"];
+
 export type SchemaExamEvidencePdfAnchor =
   components["schemas"]["ExamEvidencePdfAnchor"];
 
@@ -42524,6 +43349,8 @@ export type SchemaExamPaperSetSummary =
 
 export type SchemaExamParseJobStatusResponse =
   components["schemas"]["ExamParseJobStatusResponse"];
+
+export type SchemaExamPlaybook = components["schemas"]["ExamPlaybook"];
 
 export type SchemaExamRoiInjectRequest =
   components["schemas"]["ExamRoiInjectRequest"];
@@ -42696,14 +43523,39 @@ export type SchemaFocusWrappedSnapshotResponse =
 export type SchemaFormulaAnatomyCardSpec =
   components["schemas"]["FormulaAnatomyCardSpec"];
 
+export type SchemaFormulaAnatomyRequest =
+  components["schemas"]["FormulaAnatomyRequest"];
+
+export type SchemaFormulaAnatomyResponse =
+  components["schemas"]["FormulaAnatomyResponse"];
+
 export type SchemaFormulaAnatomySymbolItem =
   components["schemas"]["FormulaAnatomySymbolItem"];
 
 export type SchemaFormulaAnatomyTopTrap =
   components["schemas"]["FormulaAnatomyTopTrap"];
 
+export type SchemaFormulaCrossPageOrigin =
+  components["schemas"]["FormulaCrossPageOrigin"];
+
+export type SchemaFormulaDerivationStep =
+  components["schemas"]["FormulaDerivationStep"];
+
 export type SchemaFormulaHealPageRequest =
   components["schemas"]["FormulaHealPageRequest"];
+
+export type SchemaFormulaQuadrantAnalogy =
+  components["schemas"]["FormulaQuadrantAnalogy"];
+
+export type SchemaFormulaQuadrants = components["schemas"]["FormulaQuadrants"];
+
+export type SchemaFormulaSpan = components["schemas"]["FormulaSpan"];
+
+export type SchemaFormulaSymbolItem =
+  components["schemas"]["FormulaSymbolItem"];
+
+export type SchemaFormulaSympyVerification =
+  components["schemas"]["FormulaSympyVerification"];
 
 export type SchemaFreeDailyRequestObservation =
   components["schemas"]["FreeDailyRequestObservation"];
@@ -44622,6 +45474,9 @@ export type SchemaModuleMasteryRow = components["schemas"]["ModuleMasteryRow"];
 export type SchemaModuleOverviewNode =
   components["schemas"]["ModuleOverviewNode"];
 
+export type SchemaMotherQuestionSummary =
+  components["schemas"]["MotherQuestionSummary"];
+
 export type SchemaMoveFilePayload = components["schemas"]["MoveFilePayload"];
 
 export type SchemaMoveKbFileResponse =
@@ -44899,6 +45754,16 @@ export type SchemaPersonalizedFsrsProfileResponse =
 export type SchemaPhase2LessonInfo = components["schemas"]["Phase2LessonInfo"];
 
 export type SchemaPlan = components["schemas"]["Plan"];
+
+export type SchemaPlanAdjustmentInput =
+  components["schemas"]["PlanAdjustmentInput"];
+
+export type SchemaPlanAdjustmentState =
+  components["schemas"]["PlanAdjustmentState"];
+
+export type SchemaPlaybookAnchor = components["schemas"]["PlaybookAnchor"];
+
+export type SchemaPlaybookChapter = components["schemas"]["PlaybookChapter"];
 
 export type SchemaPocketCaptureIn = components["schemas"]["PocketCaptureIn"];
 
@@ -45286,6 +46151,19 @@ export type SchemaReadInlineSourceSnippetResponse =
 
 export type SchemaReadPedagogyModeResponse =
   components["schemas"]["ReadPedagogyModeResponse"];
+
+export type SchemaRecognitionDrillItem =
+  components["schemas"]["RecognitionDrillItem"];
+
+export type SchemaRecognitionDrillOption =
+  components["schemas"]["RecognitionDrillOption"];
+
+export type SchemaRecognitionDrillReceipt =
+  components["schemas"]["RecognitionDrillReceipt"];
+
+export type SchemaRecognitionRule = components["schemas"]["RecognitionRule"];
+
+export type SchemaRecognitionStats = components["schemas"]["RecognitionStats"];
 
 export type SchemaRecommendationResourceBudget =
   components["schemas"]["RecommendationResourceBudget"];
@@ -45780,6 +46658,12 @@ export type SchemaSocraticDrillItemPublicResponse =
 export type SchemaSocraticDrillPublicViewResponse =
   components["schemas"]["SocraticDrillPublicViewResponse"];
 
+export type SchemaSopStep = components["schemas"]["SopStep"];
+
+export type SchemaSopTemplate = components["schemas"]["SopTemplate"];
+
+export type SchemaSopWorkedExample = components["schemas"]["SopWorkedExample"];
+
 export type SchemaSourceSelection = components["schemas"]["SourceSelection"];
 
 export type SchemaSourceSliceRef = components["schemas"]["SourceSliceRef"];
@@ -46025,6 +46909,9 @@ export type SchemaSubmitQuizAnswersResponseQuizSummary =
 export type SchemaSubmitQuizAnswersResponseReward =
   components["schemas"]["SubmitQuizAnswersResponseReward"];
 
+export type SchemaSubmitRecognitionDrill =
+  components["schemas"]["SubmitRecognitionDrill"];
+
 export type SchemaSubmitStudyAttempt =
   components["schemas"]["SubmitStudyAttempt"];
 
@@ -46058,6 +46945,8 @@ export type SchemaSyllabusUnitRequest =
 
 export type SchemaSymbolLookupRequest =
   components["schemas"]["SymbolLookupRequest"];
+
+export type SchemaSympyCheckDetail = components["schemas"]["SympyCheckDetail"];
 
 export type SchemaSyncConfigsFromMetadataResponse =
   components["schemas"]["SyncConfigsFromMetadataResponse"];

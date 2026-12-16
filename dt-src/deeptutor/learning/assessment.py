@@ -371,6 +371,25 @@ def _apply_linked_retention(
             item for item in progress.learning_evidence if item.knowledge_point_id == kp.id
         ]
         progress.learning_evidence.append(evidence)
+        if (
+            evidence.learner_issue_status == "grounded"
+            and evidence.learner_issue_kc
+            and evidence.result != "correct"
+            and evidence.learner_issue_kc != kp.id
+            and evidence.learner_issue_kc in progress.mastery_levels
+        ):
+            from deeptutor.learning.mastery import project_learner_mastery_from_evidence
+
+            projected = project_learner_mastery_from_evidence(progress.learning_evidence)
+            issue_row = projected.get(evidence.learner_issue_kc)
+            if issue_row and int(issue_row.get("grounded_issue_hits") or 0) > 0:
+                prev_score = float(progress.mastery_levels.get(evidence.learner_issue_kc) or 0.0)
+                if int(issue_row.get("event_count") or 0) > 0:
+                    next_score = round(min(prev_score, float(issue_row["mastery_score"])), 4)
+                else:
+                    next_score = round(max(0.0, min(1.0, prev_score * 0.75)), 4)
+                if next_score < prev_score:
+                    progress.mastery_levels[evidence.learner_issue_kc] = next_score
         if any(item.timestamp > evidence.timestamp for item in prior_evidence):
             # A saved event may be retried after a newer assessment. Rebuild
             # this objective in evidence order instead of scheduling the old

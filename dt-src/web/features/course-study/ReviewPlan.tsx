@@ -23,7 +23,7 @@ import {
   type Task,
 } from './progress'
 import StudyDialog from './StudyDialog'
-import ChapterAdjustment from './ChapterAdjustment'
+import ChapterAdjustment, { type NaturalPlanApply } from './ChapterAdjustment'
 
 type Props = {
   scope: Scope
@@ -48,6 +48,7 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const { budget, plan } = data
   const [chapterRequest, setChapterRequest] = useState('')
+  const [naturalDirective, setNaturalDirective] = useState<string>('')
   const pending = Boolean(chapterRequest.trim())
   const [minutes, setMinutes] = useState(String(budget.minutes ?? 30))
   const [date, setDate] = useState(budget.exam_on ?? '')
@@ -77,10 +78,28 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
     selectedTasks(data)
       .map(x => x.identity)
       .join('/')
-  const changed = edited || budgetChanged
+  const changed = edited || budgetChanged || Boolean(naturalDirective)
   const changeList = selection.length > 0 && (!plan.plan_id || edited || plan.needs_review)
   const canSave =
-    valid && (!selection.length ? !rows.length && budgetChanged : changeList || budgetChanged)
+    valid &&
+    (!selection.length
+      ? !rows.length && (budgetChanged || Boolean(naturalDirective))
+      : changeList || budgetChanged || Boolean(naturalDirective))
+
+  function applyNaturalDraft(patch: NaturalPlanApply) {
+    setRows(patch.ordered)
+    setChecked(patch.nextChecked)
+    setNaturalDirective(patch.instruction)
+    if (patch.dailyMinutes != null) {
+      setMinutes(String(patch.dailyMinutes))
+    }
+    if (patch.daysLimit != null) {
+      const target = new Date()
+      target.setDate(target.getDate() + patch.daysLimit)
+      const iso = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`
+      setDate(iso)
+    }
+  }
   function move(from: number, to: number) {
     if (to < 0 || to >= rows.length) return
     const next = [...rows]
@@ -91,15 +110,36 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
   function prepare(kind: Action) {
     const request_id = randomUuid()
     const key = randomUuid()
+    const nlRequestId = randomUuid()
     const base_version = plan.version ?? 0
     return async () => {
       if (kind === 'reload') return getProgress(scope)
       if (kind === 'withdraw' && plan.plan_id)
         return withdrawPlan(scope, { request_id, base_version, plan_id: plan.plan_id })
+      let nextBudgetVersion = data.budget_version
+      if (naturalDirective) {
+        const nlReceipt = await updateProgress(scope, {
+          request_id: nlRequestId,
+          base_version: data.plan_adjustment_version ?? 0,
+          plan_adjustment: {
+            instruction: naturalDirective,
+            language: i18n.language.startsWith('zh') ? 'zh' : 'en',
+          },
+        })
+        setPartial(true)
+        if (
+          nlReceipt.plan_adjustment?.days_limit != null ||
+          nlReceipt.plan_adjustment?.daily_minutes != null
+        ) {
+          // Backend plan_adjustment also persists budget; fetch fresh version before applying manual override.
+          const latest = await getProgress(scope)
+          nextBudgetVersion = latest.budget_version
+        }
+      }
       if (budgetChanged) {
         await updateProgress(scope, {
           request_id: key,
-          base_version: data.budget_version,
+          base_version: nextBudgetVersion,
           budget: { minutes: amount, exam_on: date || null },
         })
         setPartial(true)
@@ -117,7 +157,7 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
     setConfirm(undefined)
     setBusy(true)
     setError('')
-    const key = JSON.stringify([kind, minutes, date, selection.map(x => x.identity)])
+    const key = JSON.stringify([kind, minutes, date, naturalDirective, selection.map(x => x.identity)])
     if (kind === 'reload' || action.current?.key !== key)
       action.current = { key, run: prepare(kind) }
     try {
@@ -250,11 +290,13 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
           {rows.length > 0 && (
             <ChapterAdjustment
               selected={selection}
+              allRows={rows}
               origins={origins}
               files={files}
               today={proposed}
               estimateAfter={next => estimate(next, valid ? amount : 0)}
               apply={setChecked}
+              applyNatural={applyNaturalDraft}
               text={chapterRequest}
               setText={setChapterRequest}
             />

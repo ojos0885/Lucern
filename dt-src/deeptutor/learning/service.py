@@ -13,6 +13,7 @@ from deeptutor.learning.mastery import (
     _check_detour_eligibility,
     compute_mastery,
     evaluate_dual_verification,
+    project_learner_mastery_from_evidence,
 )
 from deeptutor.learning.models import (
     DeferredObjective,
@@ -826,6 +827,185 @@ class LearningService:
         progress.mastery_levels[kp_id] = level
         progress.updated_at = time.time()
 
+    @staticmethod
+    def project_evidence_mastery(
+        progress: LearningProgress,
+        *,
+        prerequisite_penalty_weight: float = 0.25,
+    ) -> dict[str, dict[str, Any]]:
+        """Project per-KC EduGraph dual-role mastery state from ``progress.learning_evidence``.
+
+        Strictly enforces the explicit abstention invariant: ``abstained`` events
+        never deduct prerequisite mastery; only ``grounded`` root-cause attribution
+        applies a bounded remediation signal to ``learner_issue_kc``.
+        """
+        return project_learner_mastery_from_evidence(
+            progress.learning_evidence,
+            prerequisite_penalty_weight=prerequisite_penalty_weight,
+        )
+
+    def build_edugraph_learner_state(
+        self,
+        progress: LearningProgress,
+        *,
+        prerequisite_penalty_weight: float = 0.25,
+    ) -> dict[str, Any]:
+        """Build a production EduGraph learner_state dict combining direct mastery
+        and grounded dual-role evidence projections (ready for ``plan_remediation_path``).
+        """
+        projected = self.project_evidence_mastery(
+            progress, prerequisite_penalty_weight=prerequisite_penalty_weight
+        )
+        mastery_by_kc: dict[str, float] = {
+            kc_id: round(max(0.0, min(1.0, float(score or 0.0))), 4)
+            for kc_id, score in progress.mastery_levels.items()
+        }
+        grounded_issue_hits: dict[str, int] = {}
+        for kc_id, row in projected.items():
+            hits = int(row.get("grounded_issue_hits") or 0)
+            proj_score = float(row.get("mastery_score") or 0.0)
+            if hits > 0:
+                grounded_issue_hits[kc_id] = hits
+                if kc_id in mastery_by_kc:
+                    # Apply bounded downward projection for grounded prerequisite gaps only
+                    # when there are recorded evidence outcomes, or damp existing mastery cleanly.
+                    if int(row.get("event_count") or 0) > 0:
+                        mastery_by_kc[kc_id] = round(min(mastery_by_kc[kc_id], proj_score), 4)
+                    else:
+                        damped = mastery_by_kc[kc_id] * ((1.0 - prerequisite_penalty_weight) ** hits)
+                        mastery_by_kc[kc_id] = round(max(0.0, min(1.0, damped)), 4)
+                else:
+                    mastery_by_kc[kc_id] = round(proj_score, 4)
+            elif kc_id not in mastery_by_kc and int(row.get("event_count") or 0) > 0:
+                mastery_by_kc[kc_id] = round(proj_score, 4)
+
+        mastered_kc_ids = sorted(kc for kc, sc in mastery_by_kc.items() if sc >= 0.80)
+        weak_kc_ids = sorted(
+            kc
+            for kc, sc in mastery_by_kc.items()
+            if sc < 0.60 or grounded_issue_hits.get(kc, 0) > 0
+        )
+        return {
+            "mastery_by_kc": mastery_by_kc,
+            "mastered_kc_ids": mastered_kc_ids,
+            "weak_kc_ids": weak_kc_ids,
+            "grounded_issue_hits": grounded_issue_hits,
+            "evidence_projection": projected,
+        }
+
+    def sync_grounded_prerequisite_projection(
+        self,
+        progress: LearningProgress,
+        evidence: LearningEvidence,
+        *,
+        prerequisite_penalty_weight: float = 0.25,
+    ) -> str | None:
+        """If *evidence* carries a grounded prerequisite root-cause on a non-correct
+        outcome, project the bounded remediation signal onto ``progress.mastery_levels``.
+
+        When ``evidence.learner_issue_status != "grounded"`` (explicit abstention),
+        strictly returns ``None`` with ZERO mutation to any prerequisite KC.
+        """
+        if (
+            evidence.learner_issue_status != "grounded"
+            or not evidence.learner_issue_kc
+            or evidence.result == "correct"
+        ):
+            return None
+        target_kc = (evidence.question_target_kc or evidence.knowledge_point_id or "").strip()
+        issue_kc = evidence.learner_issue_kc.strip()
+        if not issue_kc or issue_kc == target_kc:
+            return None
+
+        projected = self.project_evidence_mastery(
+            progress, prerequisite_penalty_weight=prerequisite_penalty_weight
+        )
+        row = projected.get(issue_kc)
+        if not row or int(row.get("grounded_issue_hits") or 0) <= 0:
+            return None
+
+        if issue_kc in progress.mastery_levels:
+            current = float(progress.mastery_levels.get(issue_kc) or 0.0)
+            if int(row.get("event_count") or 0) > 0:
+                new_level = round(min(current, float(row["mastery_score"])), 4)
+            else:
+                # Damp existing prereq mastery strictly once per grounded hit (bounded).
+                damped = current * (1.0 - max(0.0, min(1.0, prerequisite_penalty_weight)))
+                new_level = round(max(0.0, min(1.0, damped)), 4)
+            if new_level < current:
+                self.update_mastery(progress, issue_kc, new_level)
+        return issue_kc
+
+    def record_open_scene_evidence(
+        self,
+        progress: LearningProgress,
+        *,
+        question_target_kc: str,
+        result: Literal["correct", "incorrect", "partial"],
+        source: Literal["chat", "reading", "practice", "review", "course_study", "btw"] = "chat",
+        learner_issue_kc: str | None = None,
+        learner_issue_status: Literal["grounded", "abstained"] = "abstained",
+        misconception_code: str = "",
+        evidence_confidence: float | None = None,
+        question_id: str = "",
+        session_id: str = "",
+        turn_id: str = "",
+        evidence_id: str = "",
+    ) -> tuple[LearningEvidence, dict[str, dict[str, Any]]]:
+        """Record dual-role EduGraph evidence from open scenes (chat/reading/btw/practice)
+        and return ``(evidence, projected_mastery)``.
+
+        Strictly enforces explicit abstention: if ``learner_issue_status != "grounded"``
+        or ``learner_issue_kc`` is empty, ``learner_issue_kc`` is cleared to ``None``
+        and prerequisite KCs incur zero deduction.
+        """
+        target = str(question_target_kc or "").strip()
+        if not target:
+            raise ValueError("question_target_kc is required for open-scene evidence")
+
+        raw_status = str(learner_issue_status or "abstained").strip().lower()
+        clean_issue = str(learner_issue_kc or "").strip() or None
+        grounded = raw_status == "grounded" and clean_issue is not None and result != "correct"
+        ev_id = str(evidence_id or "").strip() or f"ev_open_{uuid.uuid4().hex[:12]}"
+
+        # Idempotent dedup by evidence_id
+        existing = next(
+            (item for item in progress.learning_evidence if item.evidence_id == ev_id),
+            None,
+        )
+        if existing is not None:
+            return existing, self.project_evidence_mastery(progress)
+
+        quality = {"correct": 1.0, "partial": 0.5, "incorrect": 0.0}[result]
+        evidence = LearningEvidence(
+            evidence_id=ev_id,
+            question_id=question_id,
+            knowledge_point_id=target,
+            source=source,
+            assessment_type="review" if source == "review" else "quiz",
+            result=result,
+            quality=quality,
+            session_id=session_id,
+            turn_id=turn_id,
+            question_target_kc=target,
+            learner_issue_kc=clean_issue if grounded else None,
+            learner_issue_status="grounded" if grounded else "abstained",
+            misconception_code=str(misconception_code or "").strip(),
+            evidence_confidence=evidence_confidence,
+        )
+        progress.learning_evidence.append(evidence)
+        projected = self.project_evidence_mastery(progress)
+
+        # Update target KC projected score if tracked on this path, and apply grounded prereq signal only
+        target_row = projected.get(target)
+        if target_row is not None and (
+            target in progress.mastery_levels or target in progress.knowledge_types
+        ):
+            self.update_mastery(progress, target, float(target_row["mastery_score"]))
+        self.sync_grounded_prerequisite_projection(progress, evidence)
+        progress.updated_at = time.time()
+        return evidence, projected
+
     def grade_and_record(
         self,
         progress: LearningProgress,
@@ -1054,9 +1234,40 @@ class LearningService:
                 evidence.feedback = verdict.get("feedback", "")
                 if evidence.hints_used and is_correct:
                     evidence.quality = min(evidence.quality, 0.6)
+
+            # EduGraph dual-role attribution: always record question_target_kc;
+            # ONLY attach learner_issue_kc when explicitly grounded on a non-correct outcome.
+            evidence.question_target_kc = str(
+                (verdict or {}).get("question_target_kc") or knowledge_point_id
+            ).strip()
+            ev_misc = str(
+                (verdict or {}).get("misconception_code")
+                or (visual_context or {}).get("misconception_code")
+                or ""
+            ).strip()
+            if ev_misc:
+                evidence.misconception_code = ev_misc
+            raw_issue_status = str(
+                (verdict or {}).get("learner_issue_status")
+                or (visual_context or {}).get("learner_issue_status")
+                or "abstained"
+            ).strip().lower()
+            raw_issue_kc = str(
+                (verdict or {}).get("learner_issue_kc")
+                or (visual_context or {}).get("learner_issue_kc")
+                or ""
+            ).strip() or None
+            if raw_issue_status == "grounded" and raw_issue_kc and evidence.result != "correct":
+                evidence.learner_issue_status = "grounded"
+                evidence.learner_issue_kc = raw_issue_kc
+            else:
+                evidence.learner_issue_status = "abstained"
+                evidence.learner_issue_kc = None
+
             self.update_mastery(
                 progress, knowledge_point_id, self.calculate_mastery(progress, knowledge_point_id)
             )
+            self.sync_grounded_prerequisite_projection(progress, evidence)
             from deeptutor.learning.policy import resolve_active_objective
 
             resolved_kp, _, _ = resolve_active_objective(progress, knowledge_point_id)

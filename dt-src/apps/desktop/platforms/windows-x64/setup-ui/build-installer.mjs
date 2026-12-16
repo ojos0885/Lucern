@@ -1,0 +1,306 @@
+import { createHash } from 'node:crypto';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { access, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { signWindowsArtifact } from '../../../scripts/sign-windows.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PAYLOAD_MAGIC = Buffer.from('LUCSFX01', 'ascii');
+
+/** Locate built-in .NET Framework 4.x x64 compiler (present on Windows 10/11 and windows-2025 CI runners). */
+export async function findDotNetFrameworkDir() {
+  const windir = process.env.WINDIR || process.env.SystemRoot || 'C:\\Windows';
+  const candidates = [
+    path.join(windir, 'Microsoft.NET', 'Framework64', 'v4.0.30319'),
+    path.join(windir, 'Microsoft.NET', 'Framework', 'v4.0.30319'),
+  ];
+  for (const dir of candidates) {
+    try {
+      await access(path.join(dir, 'csc.exe'));
+      await access(path.join(dir, 'WPF', 'PresentationFramework.dll'));
+      return dir;
+    } catch {
+      /* try next */
+    }
+  }
+  throw new Error('Could not locate .NET Framework 4.x csc.exe and WPF assemblies');
+}
+
+/**
+ * Compute the 8-byte-aligned end of the PE section table.
+ * Authenticode signing appends PKCS#7 certificates after the overlay without moving section offsets,
+ * so the runtime SFX reader locates the LUCSFX01 header deterministically before and after signing.
+ */
+export function computePePayloadOffset(peBuf) {
+  if (peBuf.length < 0x40 || peBuf.readUInt16LE(0) !== 0x5a4d) {
+    throw new Error('Invalid PE DOS header (missing MZ)');
+  }
+  const peOffset = peBuf.readUInt32LE(0x3c);
+  if (peOffset + 24 > peBuf.length || peBuf.readUInt32LE(peOffset) !== 0x00004550) {
+    throw new Error('Invalid PE signature');
+  }
+  const numSections = peBuf.readUInt16LE(peOffset + 6);
+  const optHeaderSize = peBuf.readUInt16LE(peOffset + 20);
+  const sectionTableOffset = peOffset + 24 + optHeaderSize;
+  let maxEnd = 0;
+  for (let i = 0; i < numSections; i++) {
+    const off = sectionTableOffset + i * 40;
+    const rawSize = peBuf.readUInt32LE(off + 16);
+    const rawPtr = peBuf.readUInt32LE(off + 20);
+    const end = rawPtr + rawSize;
+    if (end > maxEnd) maxEnd = end;
+  }
+  return (maxEnd + 7) & ~7;
+}
+
+function makeAssemblyInfo({ title, description, version, fileVersion }) {
+  const esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return [
+    'using System.Reflection;',
+    `[assembly: AssemblyTitle("${esc(title)}")]`,
+    `[assembly: AssemblyDescription("${esc(description)}")]`,
+    '[assembly: AssemblyCompany("Lucern Project")]',
+    '[assembly: AssemblyProduct("Lucern")]',
+    '[assembly: AssemblyCopyright("Copyright Lucern Project. Licensed under Apache-2.0.")]',
+    `[assembly: AssemblyVersion("${esc(fileVersion)}")]`,
+    `[assembly: AssemblyFileVersion("${esc(fileVersion)}")]`,
+    `[assembly: AssemblyInformationalVersion("${esc(version)}")]`,
+    '',
+  ].join('\r\n');
+}
+
+function compileCSharp(fxDir, args) {
+  const csc = path.join(fxDir, 'csc.exe');
+  execFileSync(csc, ['/nologo', '/codepage:65001', '/utf8output', '/optimize+', '/debug-', '/platform:x64', ...args], {
+    stdio: 'inherit',
+  });
+}
+
+function createZipPayload(fxDir, tmpDir, sourceDir, extraRootFiles, zipOutPath) {
+  // Compile a tiny native .NET 4.x ZIP packer once in tmpDir: handles 15,000+ files cleanly in seconds with UTF-8 paths.
+  const packerCs = path.join(tmpDir, 'ZipPacker.cs');
+  const packerExe = path.join(tmpDir, 'ZipPacker.exe');
+  const code = `
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+
+class ZipPacker {
+  static string LongPath(string p) {
+    if (p.Length >= 240 && !p.StartsWith(@"\\\\?\\")) return @"\\\\?\\" + p;
+    return p;
+  }
+  static void AddDir(ZipArchive zip, string rootDir, string curDir) {
+    foreach (string file in Directory.GetFiles(LongPath(curDir))) {
+      string clean = file.StartsWith(@"\\\\?\\") ? file.Substring(4) : file;
+      string rel = clean.Substring(rootDir.Length).TrimStart('\\\\', '/').Replace('\\\\', '/');
+      ZipArchiveEntry entry = zip.CreateEntry(rel, CompressionLevel.Optimal);
+      using (FileStream fs = new FileStream(LongPath(clean), FileMode.Open, FileAccess.Read, FileShare.Read))
+      using (Stream es = entry.Open()) {
+        fs.CopyTo(es, 65536);
+      }
+    }
+    foreach (string sub in Directory.GetDirectories(LongPath(curDir))) {
+      string clean = sub.StartsWith(@"\\\\?\\") ? sub.Substring(4) : sub;
+      AddDir(zip, rootDir, clean);
+    }
+  }
+  static int Main(string[] args) {
+    string srcRoot = Path.GetFullPath(args[0]).TrimEnd('\\\\');
+    string outZip = Path.GetFullPath(args[1]);
+    using (FileStream fs = new FileStream(outZip, FileMode.Create, FileAccess.Write, FileShare.None))
+    using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create, false, Encoding.UTF8)) {
+      AddDir(zip, srcRoot, srcRoot);
+      for (int i = 2; i + 1 < args.Length; i += 2) {
+        string entryName = args[i].Replace('\\\\', '/');
+        string filePath = args[i + 1];
+        ZipArchiveEntry entry = zip.CreateEntry(entryName, CompressionLevel.Optimal);
+        using (FileStream efs = new FileStream(LongPath(filePath), FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (Stream es = entry.Open()) {
+          efs.CopyTo(es, 65536);
+        }
+      }
+    }
+    return 0;
+  }
+}
+`;
+  return writeFile(packerCs, code, 'utf8').then(() => {
+    compileCSharp(fxDir, [
+      '/target:exe',
+      `/r:${path.join(fxDir, 'System.IO.Compression.dll')}`,
+      `/r:${path.join(fxDir, 'System.IO.Compression.FileSystem.dll')}`,
+      `/out:${packerExe}`,
+      packerCs,
+    ]);
+    const cliArgs = [sourceDir, zipOutPath];
+    for (const [entryName, filePath] of extraRootFiles) {
+      cliArgs.push(entryName, filePath);
+    }
+    execFileSync(packerExe, cliArgs, { stdio: 'inherit' });
+  });
+}
+
+async function computeSha256Buffer(filePath) {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(filePath)) {
+    hash.update(chunk);
+  }
+  return hash.digest();
+}
+
+async function assembleSfx(stubPath, zipPath, outFile) {
+  const stubBuf = await readFile(stubPath);
+  const payloadOffset = computePePayloadOffset(stubBuf);
+  if (stubBuf.length > payloadOffset) {
+    throw new Error(`PE stub length (${stubBuf.length}) exceeds aligned section end (${payloadOffset}); cannot place Authenticode-safe overlay.`);
+  }
+  const zipStats = await stat(zipPath);
+  const zipSha = await computeSha256Buffer(zipPath);
+
+  const padBuf = Buffer.alloc(payloadOffset - stubBuf.length, 0);
+  const header = Buffer.alloc(64, 0);
+  PAYLOAD_MAGIC.copy(header, 0);
+  header.writeBigUInt64LE(BigInt(zipStats.size), 8);
+  zipSha.copy(header, 16);
+
+  await mkdir(path.dirname(outFile), { recursive: true });
+  await new Promise((resolve, reject) => {
+    const out = createWriteStream(outFile);
+    out.on('error', reject);
+    out.on('finish', resolve);
+    out.write(stubBuf);
+    if (padBuf.length > 0) out.write(padBuf);
+    out.write(header);
+    const rs = createReadStream(zipPath);
+    rs.on('error', reject);
+    rs.pipe(out);
+  });
+}
+
+/**
+ * Build Plan B single-process WPF Windows installer (`Lucern-Windows-v<version>-Setup.exe`)
+ * with embedded real-run v1.3.0 screenshots, matching WPF Plan B uninstaller, and PE-aligned SFX overlay.
+ */
+export async function buildPlanBInstaller({
+  sourceDir,
+  outFile,
+  iconPath,
+  markPath,
+  version,
+  fileVersion,
+  signUninstaller = true,
+  keepArtifactsDir = null,
+}) {
+  const fxDir = await findDotNetFrameworkDir();
+  const wpfDir = path.join(fxDir, 'WPF');
+  const manifestPath = path.join(__dirname, 'app.manifest');
+  const assetsDir = path.join(__dirname, 'assets');
+
+  // Verify every top-level entry in sourceDir matches our strict allowlist (same invariant as NSIS payload)
+  const dirEntries = await readdir(sourceDir, { withFileTypes: true });
+  const topLevelNames = [];
+  for (const entry of dirEntries) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.name) ||
+        !(entry.isFile() || (entry.isDirectory() && ['resources', 'locales'].includes(entry.name)))) {
+      throw new Error(`Unexpected installer entry: ${entry.name}`);
+    }
+    topLevelNames.push(entry.name);
+  }
+
+  const tmpDir = keepArtifactsDir
+    ? (await mkdir(keepArtifactsDir, { recursive: true }), keepArtifactsDir)
+    : await mkdtemp(path.join(os.tmpdir(), 'lucern-planb-'));
+
+  try {
+    const wpfRefs = [
+      `/r:${path.join(wpfDir, 'PresentationFramework.dll')}`,
+      `/r:${path.join(wpfDir, 'PresentationCore.dll')}`,
+      `/r:${path.join(wpfDir, 'WindowsBase.dll')}`,
+      `/r:${path.join(fxDir, 'System.Xaml.dll')}`,
+    ];
+
+    // 1. Compile Plan B WPF Uninstaller ("Uninstall Lucern.exe")
+    const uninstAsm = path.join(tmpDir, 'UninstAssemblyInfo.cs');
+    const uninstExe = path.join(tmpDir, 'Uninstall Lucern.exe');
+    await writeFile(uninstAsm, makeAssemblyInfo({
+      title: 'Lucern Uninstaller',
+      description: `Uninstall Lucern for Windows v${version}`,
+      version,
+      fileVersion,
+    }), 'utf8');
+
+    compileCSharp(fxDir, [
+      '/target:winexe',
+      ...wpfRefs,
+      `/win32icon:${iconPath}`,
+      `/win32manifest:${manifestPath}`,
+      `/resource:${markPath},mark.png`,
+      `/out:${uninstExe}`,
+      path.join(__dirname, 'LucernUninstaller.cs'),
+      uninstAsm,
+    ]);
+
+    if (signUninstaller) {
+      await signWindowsArtifact(uninstExe);
+    }
+
+    // 2. Compile Plan B WPF Setup Stub ("LucernSetupStub.exe") with mark.png + 3 real-run carousel slides
+    const setupAsm = path.join(tmpDir, 'SetupAssemblyInfo.cs');
+    const stubExe = path.join(tmpDir, 'LucernSetupStub.exe');
+    await writeFile(setupAsm, makeAssemblyInfo({
+      title: 'Lucern Setup',
+      description: `Lucern for Windows v${version} Setup`,
+      version,
+      fileVersion,
+    }), 'utf8');
+
+    const carouselResources = ['carousel_01.jpg', 'carousel_02.jpg', 'carousel_03.jpg'].map(name => {
+      const full = path.join(assetsDir, name);
+      return `/resource:${full},${name}`;
+    });
+    for (const name of ['carousel_01.jpg', 'carousel_02.jpg', 'carousel_03.jpg']) {
+      await access(path.join(assetsDir, name));
+    }
+
+    compileCSharp(fxDir, [
+      '/target:winexe',
+      ...wpfRefs,
+      `/r:${path.join(fxDir, 'System.IO.Compression.dll')}`,
+      `/r:${path.join(fxDir, 'System.IO.Compression.FileSystem.dll')}`,
+      `/r:${path.join(fxDir, 'System.Drawing.dll')}`,
+      `/r:${path.join(fxDir, 'System.Windows.Forms.dll')}`,
+      `/win32icon:${iconPath}`,
+      `/win32manifest:${manifestPath}`,
+      `/resource:${markPath},mark.png`,
+      ...carouselResources,
+      `/out:${stubExe}`,
+      path.join(__dirname, 'LucernSetup.cs'),
+      setupAsm,
+    ]);
+
+    // 3. Emit exact top-level payload manifest JSON & pack ZIP payload directly from sourceDir + signed uninstaller
+    const payloadManifestPath = path.join(tmpDir, '.lucern-payload-manifest.json');
+    const manifestEntries = [...topLevelNames, 'Uninstall Lucern.exe', '.lucern-payload-manifest.json'];
+    await writeFile(payloadManifestPath, JSON.stringify({ version, entries: manifestEntries }, null, 2) + '\n', 'utf8');
+
+    const payloadZip = path.join(tmpDir, 'payload.zip');
+    await createZipPayload(fxDir, tmpDir, sourceDir, [
+      ['Uninstall Lucern.exe', uninstExe],
+      ['.lucern-payload-manifest.json', payloadManifestPath],
+    ], payloadZip);
+
+    // 4. Assemble single-process Authenticode-safe PE-aligned Setup.exe
+    await assembleSfx(stubExe, payloadZip, outFile);
+
+    return { outFile, uninstallerPath: uninstExe, stubPath: stubExe, entries: manifestEntries };
+  } finally {
+    if (!keepArtifactsDir) {
+      await rm(tmpDir, { recursive: true, force: true });
+    }
+  }
+}

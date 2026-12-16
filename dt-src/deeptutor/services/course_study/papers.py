@@ -3,13 +3,22 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from datetime import date
 import hashlib
 import re
 import time
 import unicodedata
 
-from .access import check_excerpt, check_source, read_unit, require_link, require_study_aids
-from .models import StudySettings, StudySource
+from .access import (
+    check_excerpt,
+    check_source,
+    read_unit,
+    require_link,
+    require_study_aids,
+    source_display_title,
+)
+from .models import StudyLanguage, StudySettings, StudySource
+from .outline import current_outline_for_playbook
 from .paper_models import (
     ConfirmPaper,
     PaperCount,
@@ -21,6 +30,9 @@ from .paper_models import (
     PreviewPaper,
 )
 from .paper_parser import segment_paper
+from .playbook import build_exam_playbook_bundle, sanitize_display_text
+from .playbook_models import PlanAdjustmentState
+from .progress_models import CourseReviewBudget
 from .store import StudyError, StudyRecords, StudyStore, check_version, digest
 
 
@@ -184,7 +196,7 @@ def _describe(store: StudyStore, settings: StudySettings, edition: PaperEdition)
     hidden = validate_references(store, settings, edition.items, False)
     return PaperView(
         **edition.model_dump(),
-        title=manifest.title or manifest.filename,
+        title=source_display_title(manifest),
         pages=manifest.unit_count,
         year=link.year,
         role=link.role,
@@ -321,6 +333,8 @@ def _count(edition: PaperEdition, row: PaperCount, pages: int) -> None:
                 issues=issues.get(item.item_id, []),
                 result_items=[edge.item_id for edge in item.dependencies if edge.use == "result"],
                 marks=item.marks if item.checked else None,
+                prompt_excerpt=sanitize_display_text(item.prompt, max_len=200),
+                region_box=list(item.regions[0].box) if item.regions else None,
             )
         )
     known = [value for value in scores if value is not None]
@@ -328,17 +342,24 @@ def _count(edition: PaperEdition, row: PaperCount, pages: int) -> None:
     row.complete_marks = bool(known) and len(known) == len(scores)
 
 
-def paper_index(store: StudyStore) -> PaperIndex:
+def paper_index(store: StudyStore, *, language: StudyLanguage = "zh") -> PaperIndex:
     with store.transaction() as records:
         require_study_aids(records)
-        return study_papers(store, records)
+        return study_papers(store, records, language=language)
 
 
-def study_papers(store: StudyStore, records: StudyRecords) -> PaperIndex:
+def study_papers(
+    store: StudyStore,
+    records: StudyRecords,
+    *,
+    language: StudyLanguage = "zh",
+    include_playbook: bool = True,
+) -> PaperIndex:
     """Reuse the exact paper and edition checks inside a progress transaction."""
     _, settings = records.settings()
     rows = []
     groups = defaultdict(list)
+    editions: dict[str, PaperEdition] = {}
     for link in settings.materials:
         if link.role not in {"paper", "assignment"}:
             continue
@@ -349,11 +370,12 @@ def study_papers(store: StudyStore, records: StudyRecords) -> PaperIndex:
         except StudyError:
             row.available = False
             continue
-        row.title = manifest.title or manifest.filename
+        row.title = source_display_title(manifest)
         edition = records.get("paper", PaperEdition, link.material_id)
         if not edition or edition.revision != link.revision:
             continue
         row.version = edition.version
+        editions[link.material_id] = edition
         _count(edition, row, manifest.unit_count)
         groups[edition.fingerprint].append(row)
     for matches in groups.values():
@@ -374,6 +396,32 @@ def study_papers(store: StudyStore, records: StudyRecords) -> PaperIndex:
     dated = [row for row in reviewed if row.year is not None]
     origins = [o for row in papers for o in row.origins]
     ready = [o for o in origins if o.ready]
+
+    chapter_weights = []
+    diagnostic = None
+    playbook = None
+    if include_playbook and editions:
+        outline = current_outline_for_playbook(store, records, settings)
+        adjustment = records.get("plan-adjustment", PlanAdjustmentState)
+        if adjustment and not adjustment.instruction:
+            adjustment = None
+        budget = records.get("budget", CourseReviewBudget)
+        days_left = (
+            (budget.exam_on - date.fromtimestamp(time.time())).days
+            if budget and budget.exam_on
+            else None
+        )
+        chapter_weights, diagnostic, playbook = build_exam_playbook_bundle(
+            course_title=store.course.name,
+            papers=rows,
+            editions=editions,
+            outline=outline,
+            adjustment=adjustment,
+            default_daily_minutes=budget.minutes if budget else None,
+            days_left=days_left,
+            language=language,
+        )
+
     return PaperIndex(
         papers=rows,
         paper_count=len(reviewed),
@@ -382,4 +430,7 @@ def study_papers(store: StudyStore, records: StudyRecords) -> PaperIndex:
         ready_count=len(ready),
         unique_count=len({o.identity for o in ready}),
         held_count=len(origins) - len(ready),
+        chapter_weights=chapter_weights,
+        diagnostic=diagnostic,
+        playbook=playbook,
     )

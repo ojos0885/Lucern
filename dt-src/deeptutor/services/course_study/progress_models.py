@@ -17,6 +17,13 @@ from .models import (
     StudyMutation,
     StudySource,
 )
+from .playbook_models import (
+    PlanAdjustmentInput,
+    PlanAdjustmentState,
+    RecognitionDrillReceipt,
+    RecognitionStats,
+    SubmitRecognitionDrill,
+)
 
 
 class CourseReadingPoint(StudySource):
@@ -50,11 +57,31 @@ class UpdateCourseProgress(StudyMutation):
     budget: CourseReviewBudget | None = None
     # Old requests must keep their original idempotency fingerprint.
     recall: SaveReadingRecall | None = Field(default=None, exclude_if=lambda v: v is None)
+    plan_adjustment: PlanAdjustmentInput | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    recognition: SubmitRecognitionDrill | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def one_change(self):
-        if sum(v is not None for v in (self.reading, self.budget, self.recall)) != 1:
-            raise ValueError("Update one reading position, time budget or note review.")
+        if (
+            sum(
+                v is not None
+                for v in (
+                    self.reading,
+                    self.budget,
+                    self.recall,
+                    self.plan_adjustment,
+                    self.recognition,
+                )
+            )
+            != 1
+        ):
+            raise ValueError(
+                "Update one reading position, time budget, note review, plan adjustment or recognition drill."
+            )
         return self
 
 
@@ -64,6 +91,12 @@ class CourseProgressUpdateReceipt(StudyModel):
     version: int
     saved_at: float
     recall: ReadingRecall | None = Field(default=None, exclude_if=lambda v: v is None)
+    plan_adjustment: PlanAdjustmentState | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    recognition: RecognitionDrillReceipt | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class ConfirmCourseReviewPlan(StudyMutation):
@@ -169,3 +202,10 @@ class CourseStudyProgress(StudyModel):
     days_left: int | None = None
     server_time: float
     path_schedule: bool = False
+    plan_adjustment: PlanAdjustmentState | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    plan_adjustment_version: int = 0
+    recognition_stats: RecognitionStats | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )

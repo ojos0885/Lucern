@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import json
+import re
 from typing import Any, Literal, get_args
 import unicodedata
 
@@ -193,6 +194,22 @@ _TURN_DELTA_EN: dict[str, str] = {
         "ADJUST: Max density — telegraphic bullets/equations only; zero analogy, zero intro, zero closing prompt."
     ),
     "overflow": "TIGHTEN: Previous block exceeded length budget; stay strictly under CAP.",
+    "fake_understanding_probe": (
+        "[DELTA: fake_understanding_probe]\n"
+        "VERIFY: Learner claimed mastery without showing reasoning; do not advance yet — "
+        "pose 1 crisp 10-second boundary counterexample or edge-case check to verify real grasp."
+    ),
+    "pending_calc_table": (
+        "[DELTA: pending_calc_table]\n"
+        "SCAFFOLD: Partial or skipped derivation detected; never silently fabricate missing steps — "
+        'present a compact Step | Status | Value table marking unsolved slots explicitly as "TBD (待计算)" '
+        "and guide only the first pending slot."
+    ),
+    "anti_sycophancy": (
+        "[DELTA: anti_sycophancy]\n"
+        'TONE: Anti-sycophancy — ban hollow flattery ("Great job!/You are so smart!"); '
+        "state factual verification directly, name at most 1 concrete valid reasoning step, and give the next diagnostic check."
+    ),
 }
 
 _TURN_DELTA_ZH: dict[str, str] = {
@@ -239,7 +256,124 @@ _TURN_DELTA_ZH: dict[str, str] = {
         "ADJUST: 极限密度：仅核心结论/关键式，零铺垫、零类比、零结尾追问。"
     ),
     "overflow": "TIGHTEN: 上轮超长，本轮严格控制在字数上限内。",
+    "fake_understanding_probe": (
+        "[DELTA: fake_understanding_probe]\n"
+        "VERIFY: 学习者仅口头说「懂了」且未展示推演，禁直接翻篇；先抛 1 句 10 秒边界反例或特例快验确认真懂。"
+    ),
+    "pending_calc_table": (
+        "[DELTA: pending_calc_table]\n"
+        "SCAFFOLD: 存在未完推导或跳步；严禁替学习者脑补未算出的中间值，先列精简「步骤｜状态｜结果（未算项显式标『待计算』）」留空表，仅聚焦首个待计算格。"
+    ),
+    "anti_sycophancy": (
+        "[DELTA: anti_sycophancy]\n"
+        "TONE: 去油腻肯定——禁用「太棒了/你真聪明/完全正确」等空洞夸奖，直接给事实性核验结论、指出走对的 1 个具体逻辑点并衔接下一步微检验。"
+    ),
 }
+
+# ---------------------------------------------------------------------------
+# v1.3.0 Turn 1–3/5 deterministic stress-resilience detectors (<1ms, zero-LLM)
+# ---------------------------------------------------------------------------
+
+_FAKE_UNDERSTANDING_CLAIM_RE = re.compile(
+    r"^(?:嗯+|哦+|噢+|好(?:的|吧|呀|啦)?|行|ok(?:ay)?|yes|yep|yeah|sure|ah+|oh+)[，,。！!.\s~～]*"
+    r"(?:我?(?:已经|彻底|大概|基本|完全)?(?:懂了|明白了|学会了|会了|理解了|看懂了|搞懂了|听懂了|知道了|没问题了?|清楚了)"
+    r"|好简单|挺简单的?|原来如此|就这(?:个|样)?呀?"
+    r"|(?:i\s+)?(?:got\s+it|get\s+it|understand(?:\s+now)?|makes?\s+sense|all\s+clear|crystal\s+clear|super\s+easy|easy\s+enough|i\s+see))"
+    r"(?:[，,。！!.\s~～]*(?:下一(?:个|题|步)|继续(?:吧|讲)?|next(?:\s+one)?|move\s+on))?[，,。！!.\s~～]*$"
+    r"|^(?:我?(?:已经|彻底|大概|基本|完全)?(?:懂了|明白了|学会了|会了|理解了|看懂了|搞懂了|听懂了|知道了|没问题了?|清楚了)"
+    r"|好简单|挺简单的?|原来如此"
+    r"|(?:i\s+)?(?:got\s+it|get\s+it|understand(?:\s+now)?|makes?\s+sense|all\s+clear|crystal\s+clear|super\s+easy|easy\s+enough))"
+    r"(?:[，,。！!.\s~～]*(?:下一(?:个|题|步)|继续(?:吧|讲)?|next(?:\s+one)?|move\s+on))?[，,。！!.\s~～]*$",
+    re.IGNORECASE,
+)
+
+_REASONING_EVIDENCE_RE = re.compile(
+    r"(?:因为|所以|由于|等价于|推出|代入|移项|求导|积分|证明|反例|=|=>|->|\bbecause\b|\btherefore\b|\bsince\b|\bsubstitut|\bderive)",
+    re.IGNORECASE,
+)
+
+_INCOMPLETE_DERIVATION_RE = re.compile(
+    r"(?:"
+    r"待计算|还没算完|没算完|没算出来|中间(?:步骤)?(?:不会|卡住|省略|跳过了?|空着)|"
+    r"后面(?:不会|没写完|怎么算|帮我补|接不下)|帮我(?:补全|接着算|把中间|填完)|"
+    r"只算到(?:这一步|这里)|卡在(?:第[一二三四五1-5]步|中间|这里)|"
+    r"(?:步骤|过程)[^。？！?\n]{0,10}(?:\.\.\.|……|\?\?\?|待定|留空)|"
+    r"\b(?:tbd|to\s+be\s+computed|skipped\s+the\s+middle|stuck\s+(?:in\s+the\s+middle|on\s+step)|"
+    r"haven'?t\s+finished\s+(?:calculating|computing|the\s+steps)|fill\s+in\s+the\s+missing\s+steps?|"
+    r"partial\s+(?:derivation|work|calculation))\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_SYCOPHANCY_RISK_RE = re.compile(
+    r"(?:"
+    r"夸夸我|我(?:是不是)?(?:好|很|超)聪明|我猜(?:是|对|得)|应该对了吧|对不对呀?|"
+    r"我这样做(?:对吗|行吗|对不对)|算得对吗|猜对了吗|是不是全对|"
+    r"\b(?:am\s+i\s+(?:right|smart|correct)|did\s+i\s+nail\s+it|i\s+guess\s+it'?s|"
+    r"praise\s+me|tell\s+me\s+i'?m\s+right|is\s+my\s+guess\s+right)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def detect_fake_understanding_signal(user_text: str) -> bool:
+    """Return True when learner claims mastery in a short turn with zero reasoning evidence."""
+    cleaned = " ".join(str(user_text or "").strip().split())
+    if not cleaned or len(cleaned) > 48:
+        return False
+    if "?" in cleaned or "？" in cleaned:
+        return False
+    if _REASONING_EVIDENCE_RE.search(cleaned):
+        return False
+    return bool(_FAKE_UNDERSTANDING_CLAIM_RE.match(cleaned))
+
+
+def detect_incomplete_derivation_signal(user_text: str) -> bool:
+    """Return True when learner submits unfinished multi-step work needing a ``待计算`` slot table."""
+    cleaned = str(user_text or "").strip()
+    if not cleaned:
+        return False
+    window = (cleaned[:600] + "\n" + cleaned[-240:]) if len(cleaned) > 840 else cleaned
+    return bool(_INCOMPLETE_DERIVATION_RE.search(window))
+
+
+def detect_sycophancy_risk_signal(user_text: str) -> bool:
+    """Return True when turn invites hollow praise or unverified validation."""
+    cleaned = str(user_text or "").strip()
+    if not cleaned:
+        return False
+    window = (cleaned[:400] + "\n" + cleaned[-200:]) if len(cleaned) > 600 else cleaned
+    return bool(_SYCOPHANCY_RISK_RE.search(window))
+
+
+def compile_stress_resilience_deltas(
+    *,
+    user_text: str,
+    effective_band: CognitiveBand | str = "undergrad_exam",
+    material_kind: Literal["general", "paper"] = "general",
+    is_page_lookup: bool = False,
+    video_study_task: Literal["", "points", "article"] = "",
+    pace_delta: int = 0,
+) -> tuple[bool, bool, bool]:
+    """Evaluate Turn 1–3/5 stress-resilience triggers:
+    ``(fake_understanding_probe, pending_calc_table, anti_sycophancy_guard)``.
+    """
+    if is_page_lookup or video_study_task in ("points", "article"):
+        return False, False, False
+
+    allow_probe = (
+        material_kind != "paper"
+        and effective_band != "research_pro"
+        and int(pace_delta) < 2
+    )
+    fake_probe = allow_probe and detect_fake_understanding_signal(user_text)
+    pending_table = material_kind != "paper" and detect_incomplete_derivation_signal(user_text)
+    anti_sycophancy = bool(
+        fake_probe
+        or pending_table
+        or detect_sycophancy_risk_signal(user_text)
+    )
+    return fake_probe, pending_table, anti_sycophancy
 
 
 class ContextOverrideSignal(BaseModel):
@@ -315,6 +449,10 @@ class InteractionPolicy(BaseModel):
     analogy_bridge_enabled: bool = False
     analogy_scaffolding_level: AnalogyScaffoldingLevel = "off"
     analogy_silence_reason: str = ""
+    # v1.3.0 Turn 1–3/5 stress-resilience flags
+    fake_understanding_probe_active: bool = False
+    pending_calc_table_active: bool = False
+    anti_sycophancy_guard_active: bool = False
 
 
 def _band_template_key(band: CognitiveBand, sub_band: CognitiveSubBand) -> str:
@@ -478,6 +616,9 @@ def compile_turn_delta(
     one_bite_overflow: bool = False,
     pedagogy_stage: str = "",
     analogy_directive: str = "",
+    fake_understanding_probe: bool = False,
+    pending_calc_table: bool = False,
+    anti_sycophancy_guard: bool = False,
 ) -> str:
     """Compile Zone C ``turn_delta`` Key-Value DSL string."""
     if pedagogy_stage == "feynman_invite":
@@ -520,6 +661,13 @@ def compile_turn_delta(
     clean_analogy = str(analogy_directive or "").strip()
     if clean_analogy and material_kind != "paper" and clamped_pace < 1:
         parts.append(clean_analogy)
+
+    if fake_understanding_probe and material_kind != "paper" and clamped_pace < 2:
+        parts.append(table["fake_understanding_probe"])
+    if pending_calc_table and material_kind != "paper":
+        parts.append(table["pending_calc_table"])
+    if anti_sycophancy_guard:
+        parts.append(table["anti_sycophancy"])
 
     return "\n".join(parts)
 
@@ -730,7 +878,18 @@ def compile_interaction_policy(
     )
     analogy_directive = build_analogy_bridge_directive(
         gate=analogy_gate,
+        user_text=ctx.user_text,
         language=language,
+    )
+    fake_probe_active, pending_table_active, anti_sycophancy_active = (
+        compile_stress_resilience_deltas(
+            user_text=ctx.user_text,
+            effective_band=effective_band,
+            material_kind=ctx.material_kind,
+            is_page_lookup=ctx.is_page_lookup,
+            video_study_task=ctx.video_study_task,
+            pace_delta=ctx.session_pace_delta,
+        )
     )
 
     _analogy_hard_silenced = bool(
@@ -842,6 +1001,9 @@ def compile_interaction_policy(
         pace_delta=ctx.session_pace_delta,
         one_bite_overflow=one_bite_overflow,
         analogy_directive=analogy_directive,
+        fake_understanding_probe=fake_probe_active,
+        pending_calc_table=pending_table_active,
+        anti_sycophancy_guard=anti_sycophancy_active,
     )
     tail_anchor_compact = (
         compile_tail_anchor_compact(
@@ -891,6 +1053,9 @@ def compile_interaction_policy(
         analogy_bridge_enabled=analogy_gate.enabled,
         analogy_scaffolding_level=analogy_gate.scaffolding_level,
         analogy_silence_reason=analogy_gate.silence_reason,
+        fake_understanding_probe_active=fake_probe_active,
+        pending_calc_table_active=pending_table_active,
+        anti_sycophancy_guard_active=anti_sycophancy_active,
     )
 
 
@@ -911,6 +1076,10 @@ __all__ = [
     "WorkspaceCognitiveOverride",
     "compile_interaction_policy",
     "compile_snapshot_base",
+    "compile_stress_resilience_deltas",
     "compile_tail_anchor_compact",
     "compile_turn_delta",
+    "detect_fake_understanding_signal",
+    "detect_incomplete_derivation_signal",
+    "detect_sycophancy_risk_signal",
 ]

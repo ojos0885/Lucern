@@ -15,6 +15,11 @@ export type Visit = Schema['CoursePracticeVisit']
 export type Source = Schema['AttemptSource']
 export type Confirm = Schema['ConfirmCourseReviewPlan']
 export type Withdraw = Schema['WithdrawCourseReviewPlan']
+export type PlanAdjustment = Schema['PlanAdjustmentState']
+export type PlanAdjustmentInput = Schema['PlanAdjustmentInput']
+export type RecognitionSubmission = Schema['SubmitRecognitionDrill']
+export type RecognitionReceipt = Schema['RecognitionDrillReceipt']
+export type RecognitionStats = Schema['RecognitionStats']
 
 export function getProgress(scope: Scope, signal?: AbortSignal, offset = 0, limit = 30) {
   return apiRequest('get', '/api/courses/{course_id}/study/progress', {

@@ -350,3 +350,28 @@
     outline-offset: 2px;
   }
 }
+
+/* Lucern v1.3.0 frameless diagram light interactions */
+.dt-svg-root[data-hide-aux="true"] [data-aux="true"] {
+  display: none;
+}
+.dt-svg-root [data-elem-id] {
+  cursor: pointer;
+  transition: opacity var(--dt-duration-micro) var(--dt-ease-standard),
+    stroke-width var(--dt-duration-micro) var(--dt-ease-standard);
+}
+.dt-svg-root [data-elem-id]:hover {
+  opacity: 0.85;
+}
+.dt-svg-root.dt-diagram-has-selection [data-elem-id] {
+  opacity: 0.36;
+}
+.dt-svg-root.dt-diagram-has-selection .dt-diagram-selected {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px var(--primary));
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-svg-root [data-elem-id] {
+    transition: none;
+  }
+}

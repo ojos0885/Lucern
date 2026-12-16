@@ -21,11 +21,34 @@ from .question_task import classify, normalized, read_task
 from .store import StudyError, StudyStore, digest
 
 _HEAD = re.compile(
-    r"^(?:(?:question|problem|exercise|q)\s*\.?\s*(\d{1,3})\b"
+    r"^(?:(?:question|problem|exercise|assignment|task|lab|q)\s*\.?\s*(\d{1,3})\b"
     r"|第\s*([一二三四五六七八九十百\d]+)\s*题"
+    r"|(?:作业|练习|习题)\s*([一二三四五六七八九十百\d]+)(?=\s|[（(：:.、]|$)"
     r"|([1-9]\d{0,2})\s*(?:[.．](?!\d)|[、)）]))",
     re.I,
 )
+_EXERCISES_BANNER_RE = re.compile(
+    r"^(?:(?:\d+(?:\.\d+)*\s+)?(?:exercises?|problems?|review\s+exercises?|homework\s+problems?)|课后习题|习题\s*\d*(?:\.\d+)*)\s*$",
+    re.I,
+)
+# Textbook decimal-numbered exercises (e.g. "✓ 2.6 Repeat..." or "2.16 Show that...")
+# and dotless numbered textbook problems (e.g. "23 Most drugs...") active only after an Exercises banner.
+_TEXTBOOK_DECIMAL_HEAD = re.compile(
+    r"^(?:[✓✔✗✘⋆*•·X]\s+)?(\d{1,2}\.\d{1,3})\s+(?=[A-Za-z\u4e00-\u9fff])"
+)
+_TEXTBOOK_DOTLESS_HEAD = re.compile(r"^([1-9]\d{0,2})\s+(?=[A-Z][a-z]{2,})")
+_MCQ_SECTION_RE = re.compile(
+    r"(?:单选|多选|选择题|multiple[- ]choice|single[- ]choice)",
+    re.I,
+)
+_MCQ_STEM_RE = re.compile(
+    r"(?:［\s*(?:单选|多选)[^］]*］|\[\s*(?:单选|多选)[^\]]*\]|\bselect\s+all\b|"
+    r"\bwhich\s+of\s+the\s+following\b|下列(?:结论|说法|选项|各项|描述)?[^\n]{0,16}(?:正确|错误|不正确|属于|不是|符合)|"
+    r"（\s*）\s*[。.]?$|\(\s*\)\s*[。.]?$)",
+    re.I,
+)
+_INLINE_MULTI_OPTION_RE = re.compile(r"^[A-H]\s*[.)）、]\s*.+\s+[B-H]\s*[.)）、]\s+")
+_UPPER_BARE_CHOICE_RE = re.compile(r"^([A-H])\s*[.)）、](?!\d)")
 # A bare repeated number is a review conflict. Only fold a matching running
 # title at a page boundary if the paper itself calls it a continuation.
 _CONTINUED = re.compile(
@@ -64,10 +87,67 @@ _SPLIT_POINTS = re.compile(
     r"[\[(（]\s*(\d{1,4})\s*(?:pts?\.?|points?|marks?|分)\s*[:：]\s*(\d{1,4}(?:\s*[,，、+]\s*\d{1,4})+)\s*[\])）]",
     re.I,
 )
+_CN_SECTION_BANNER = re.compile(
+    r"^(?:[一二三四五六七八九十]+\s*[、.．]|第\s*[一二三四五六七八九十\d]+\s*部分(?:\s|[:：—–\-（(]|$))"
+)
+_EN_SECTION_HEAD = re.compile(
+    r"^(?i:section)\s+(?P<label>[IVX]+|\d+|[A-Z])"
+    r"(?P<sep>\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$|\s+)(?P<rest>.*)$"
+)
+_EN_PART_HEAD = re.compile(
+    r"^(?i:part)\s+(?P<label>[IVX]+|\d+|[A-Z])"
+    r"(?P<sep>\s*(?:[:：—–\-]|\.(?!\d))\s*|\s*(?=\()|\s*$|\s+)(?P<rest>.*)$"
+)
+_SECTION_CATEGORY_RE = re.compile(
+    r"\b(?:multiple[- ]choice|single[- ]choice|true\s*/\s*false|true\s+or\s+false|"
+    r"fill[- ]in(?:\s+the\s+blanks?)?|short[- ]answers?|long[- ]answers?|free[- ]response|"
+    r"problem[- ]solving|calculations?|computations?|proofs?|essays?|coding|programming|"
+    r"algorithms?|case\s+stud(?:y|ies)|open[- ]ended|written|definitions?|conceptual|"
+    r"theory|applied|problems?|questions?|exercises?)\b",
+    re.I,
+)
+_TRAILING_META_PAREN_RE = re.compile(
+    r"\s*(?:\([^()]*\)|\[[^\[\]]*\])\s*$"
+)
+_SECTION_TOTAL_META_RE = re.compile(
+    r"\b(?:total|questions?|problems?|items?|parts?)\b|共\s*\d",
+    re.I,
+)
+_TITLE_CONNECTORS = frozenset(
+    {"of", "and", "or", "to", "in", "on", "for", "with", "the", "a", "an", "by", "from", "&", "-", "–", "—", "/"}
+)
+_SHORT_PROMPT_STARTERS = frozenset(
+    {
+        "use", "apply", "prove", "show", "verify", "compute", "calculate", "evaluate",
+        "find", "solve", "determine", "derive", "explain", "describe", "check", "compare",
+        "express", "sketch", "plot", "draw", "state", "let", "suppose", "assume", "given",
+        "consider", "what", "which", "why", "how", "integrate", "differentiate", "simplify",
+        "expand", "convert", "transform", "estimate", "bound", "justify", "discuss", "identify",
+    }
+)
+_SECTION_EACH_POINTS = re.compile(
+    r"(?:每(?:小)?题(?:各|均为?|为)?|each\s+(?:part|question|problem|item)(?:\s+(?:is\s+)?worth)?)\s*"
+    r"(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)"
+    r"|(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)\s*"
+    r"(?:each|(?:per\s+|/\s*)(?:小?题|part|question|problem|item))",
+    re.I,
+)
+_BRACKET_POINTS = re.compile(
+    r"[\[(（【]\s*(?:本题(?:共)?|共)?\s*(\d{1,3}(?:\.\d+)?)\s*(?:分|pts?\.?|points?|marks?)\s*[\])）】]",
+    re.I,
+)
+_EXPLICIT_CHAPTER_TAG = re.compile(
+    r"(?:第\s*[一二三四五六七八九十\d]{1,3}\s*章|chapter\s+\d{1,3})",
+    re.I,
+)
+_BEAMER_CONT_RE = re.compile(r"\s+(II|III|IV|V|VI)$")
+_BEAMER_FIRST_RE = re.compile(r"\s+(I|II|III|IV|V)$")
 _END = re.compile(
     r"^(?:mit opencourseware|terms of use|end of (?:the )?(?:exam|paper)|参考答案|答案与解析|"
+    r"(?:速查答案表|答案速查(?:表)?|参考答案速查|quick answer (?:key|table))(?:\s*$|[:：])|"
     r"评分标准|参考解答|仅供教师(?:核对|参考)|教师(?:用卷|版答案)|"
-    r"(?:answer key|solutions?|marking (?:guide|scheme)|instructor(?:'s)? (?:copy|key))(?:\s|[:：]|$))",
+    r"(?:answer key|marking (?:guide|scheme)|instructor(?:'s)? (?:copy|key))(?:\s|[:：]|$)|"
+    r"solutions?(?:\s*$|[:：]|\s+(?:to|for|manual|guide|key)\b))",
     re.I,
 )
 _FURNITURE = re.compile(r"^(?:\d{1,3}|第?\s*\d+\s*页(?:.*共.*页)?|page\s+\d+(?: of \d+)?)$", re.I)
@@ -127,6 +207,87 @@ def _pages(
             )
 
 
+def _extract_section_each_points(text: str) -> float | None:
+    norm = unicodedata.normalize("NFKC", text)
+    match = _SECTION_EACH_POINTS.search(norm)
+    if not match:
+        return None
+    raw = match.group(1) or match.group(2)
+    val = float(raw)
+    return val if 0 < val <= 1000 else None
+
+
+def _is_title_case_heading(title: str) -> bool:
+    words = [w.strip(",:;/()[]") for w in title.split() if w.strip(",:;/()[]")]
+    if not words or len(words) > 8:
+        return False
+    for idx, word in enumerate(words):
+        if idx > 0 and word.lower() in _TITLE_CONNECTORS:
+            continue
+        if not (word[0].isupper() or word[0].isdigit()):
+            return False
+    return True
+
+
+def _looks_like_heading_title(rest: str, *, allow_topic_title: bool) -> bool:
+    trimmed = rest.strip()
+    if not trimmed:
+        return allow_topic_title
+    had_paren = trimmed.startswith("(")
+    title = _TRAILING_META_PAREN_RE.sub("", trimmed).strip(" :：—–-")
+    if not title:
+        # Pure parenthetical metadata such as "(30 points total)" or "(4 questions)"
+        return allow_topic_title or bool(_SECTION_TOTAL_META_RE.search(trimmed))
+    if had_paren:
+        # Parenthetical prefix followed by more text (e.g. "(5 pts): Express H(s)..."
+        # or "(morning class) has 30 students.") is a subpart/prose, not a section heading.
+        return False
+    if title[-1] in ".?!:;" or re.search(r"[=$\\\[\]]|[A-Za-z]\([A-Za-z0-9,+\-\s]+\)", title):
+        return False
+    words = title.split()
+    if len(words) > 8:
+        return False
+    first_word = re.sub(r"[^A-Za-z]", "", words[0]).lower()
+    if first_word in _SHORT_PROMPT_STARTERS:
+        return False
+    if _SECTION_CATEGORY_RE.search(title) and _is_title_case_heading(title):
+        return True
+    return allow_topic_title and _is_title_case_heading(title)
+
+
+def _is_section_banner(text: str, *, has_open: bool) -> bool:
+    norm = unicodedata.normalize("NFKC", text).strip()
+    if _CN_SECTION_BANNER.match(norm):
+        return True
+    sec_match = _EN_SECTION_HEAD.match(norm)
+    if sec_match:
+        if _extract_section_each_points(norm) is not None:
+            return True
+        sep = sec_match.group("sep")
+        rest = sec_match.group("rest").strip()
+        if not rest:
+            return True
+        if any(ch in sep for ch in ":：—–-."):
+            return not (has_open and re.search(r"[=$\\]", rest))
+        return _looks_like_heading_title(rest, allow_topic_title=True)
+    part_match = _EN_PART_HEAD.match(norm)
+    if not part_match:
+        return False
+    if _extract_section_each_points(norm) is not None:
+        return True
+    sep = part_match.group("sep")
+    label = part_match.group("label")
+    rest = part_match.group("rest").strip()
+    if not has_open:
+        if not rest or any(ch in sep for ch in ":：—–-."):
+            return True
+        return _looks_like_heading_title(rest, allow_topic_title=True)
+    # Inside an open question, only treat `Part <ID>` as a section banner when it
+    # has section-level structure rather than a subpart prompt or single-item marks.
+    is_later_roman = bool(re.fullmatch(r"[IVX]+", label)) and label != "I"
+    return _looks_like_heading_title(rest, allow_topic_title=is_later_roman)
+
+
 @dataclass
 class _Open:
     item_id: str
@@ -134,6 +295,7 @@ class _Open:
     number: str
     rows: list[str] = field(default_factory=list)
     regions: list[PaperRegion] = field(default_factory=list)
+    section_marks: float | None = None
 
     def span(self, page: int, start: float, end: float):
         if end > start:
@@ -144,14 +306,37 @@ class _Open:
         if len(prompt) > 16_000 or len(self.regions) > 48:
             raise StudyError("paper_needs_split")
         # Never assign the heading's marks to its child parts.
-        points = next((p for line in self.rows[:2] if (p := _extract_explicit_points(line))), None)
+        points = next(
+            (
+                p
+                for line in self.rows[:2]
+                if (
+                    p := _extract_explicit_points(line)
+                    or (
+                        float(m.group(1))
+                        if (m := _BRACKET_POINTS.search(line))
+                        else None
+                    )
+                )
+            ),
+            None,
+        )
+        marks = points if points and points <= 1000 else None
+        if marks is None and self.parent_id is None and self.section_marks is not None:
+            marks = self.section_marks
+        chapter_tags = [
+            " ".join(m.group(0).split())
+            for m in _EXPLICIT_CHAPTER_TAG.finditer("\n".join(self.rows[:2]))
+        ]
+        dedup_concepts = list(dict.fromkeys(chapter_tags))[:4]
         return PaperItem(
             item_id=self.item_id,
             parent_id=self.parent_id,
             number=self.number,
             prompt=prompt,
             regions=self.regions,
-            marks=points if points and points <= 1000 else None,
+            marks=marks,
+            concepts=dedup_concepts,
             needs_figure=bool(_FIGURE.search(normalized(prompt))),
             method=classify(prompt, language),
         )
@@ -189,6 +374,13 @@ def _assign_points(items: list[PaperItem]) -> None:
         if part.parent_id:
             groups.setdefault(part.parent_id, []).append(part)
     for part in items:
+        each_val = _extract_section_each_points(part.prompt[:200])
+        if each_val is not None:
+            children = groups.get(part.item_id, [])
+            if children and all(c.marks is None for c in children):
+                if part.marks is None or abs(each_val * len(children) - part.marks) <= 1e-6:
+                    for child in children:
+                        child.marks = each_val
         printed = _SPLIT_POINTS.search(part.prompt[:180])
         if not printed:
             continue
@@ -215,6 +407,9 @@ def segment_rows(
     parent_id = None
     current: _Open | None = None
     root: _Open | None = None
+    section_each_marks: float | None = None
+    in_mcq_section = False
+    in_exercises_section = False
     recent_headers: set[str] = set()
     single = _Open("item_" + digest([fingerprint, "unlabelled"])[:24], None, "1")
     # A short worksheet or pasted question can have no printed number at all.
@@ -249,6 +444,7 @@ def segment_rows(
                 if current and current.regions:
                     output.append(current.finish(language))
                 current = root = parent_id = None
+                page_has_content = False
                 single_ok = False
                 break
             carry = _CARRY.fullmatch(text)
@@ -262,6 +458,41 @@ def segment_rows(
                         single_start = max(0.0, line.top - 0.005)
                     single.rows.append(line.text)
             header = _HEAD.match(text) if line.left < 0.4 else None
+            if not header and in_exercises_section and line.left < 0.35:
+                header = _TEXTBOOK_DECIMAL_HEAD.match(text) or (
+                    _TEXTBOOK_DOTLESS_HEAD.match(text) if line.left < 0.22 else None
+                )
+            if not header and line.left < 0.65 and _EXERCISES_BANNER_RE.match(unicodedata.normalize("NFKC", text).strip()):
+                if current:
+                    if page_has_content:
+                        current.span(page, start, max(0.0, line.top - 0.005))
+                    if current.regions:
+                        output.append(current.finish(language))
+                current = root = parent_id = None
+                page_has_content = False
+                section_each_marks = None
+                in_mcq_section = False
+                in_exercises_section = True
+                continue
+            if (
+                not header
+                and line.left < 0.65
+                and _is_section_banner(text, has_open=current is not None)
+            ):
+                if current:
+                    if page_has_content:
+                        current.span(page, start, max(0.0, line.top - 0.005))
+                    if current.regions:
+                        output.append(current.finish(language))
+                current = root = parent_id = None
+                page_has_content = False
+                section_each_marks = _extract_section_each_points(text)
+                in_mcq_section = bool(_MCQ_SECTION_RE.search(text))
+                continue
+            if current is None and not header:
+                each_val = _extract_section_each_points(text)
+                if each_val is not None:
+                    section_each_marks = each_val
             if (
                 header
                 and not page_has_content
@@ -272,14 +503,28 @@ def segment_rows(
                 and root
                 and root.rows
                 and next(value for value in header.groups() if value) == root.number
-                and (continued := _CONTINUED.search(text))
             ):
-                tail = text[header.end() : continued.start()].strip(" .：:、")
-                original = re.sub(r"^#{1,6}\s+", "", root.rows[0])
-                title = _HEAD.sub("", original).strip(" .：:、")
-                if not tail or tail.casefold() == title.casefold():
-                    continue
+                continued = _CONTINUED.search(text)
+                beamer_cont = _BEAMER_CONT_RE.search(text) if not continued else None
+                if continued:
+                    tail = text[header.end() : continued.start()].strip(" .：:、")
+                    original = re.sub(r"^#{1,6}\s+", "", root.rows[0])
+                    title = _HEAD.sub("", original).strip(" .：:、")
+                    if not tail or tail.casefold() == title.casefold():
+                        continue
+                elif beamer_cont:
+                    tail = text[header.end() : beamer_cont.start()].strip(" .：:、")
+                    original = re.sub(r"^#{1,6}\s+", "", root.rows[0])
+                    orig_title = _HEAD.sub("", original).strip(" .：:、")
+                    orig_base = _BEAMER_FIRST_RE.sub("", orig_title).strip(" .：:、")
+                    if tail and tail.casefold() == orig_base.casefold():
+                        continue
             part = _PART.match(text) if parent_id and not header and line.left < 0.4 else None
+            if part and _UPPER_BARE_CHOICE_RE.match(text):
+                root_head = "\n".join(root.rows[:4]) if root else ""
+                root_is_mcq = in_mcq_section or bool(_MCQ_STEM_RE.search(root_head))
+                if root_is_mcq or _INLINE_MULTI_OPTION_RE.match(text):
+                    part = None
             marker = header or part
             if marker:
                 if current:
@@ -289,7 +534,12 @@ def segment_rows(
                         output.append(current.finish(language))
                 number = next(value for value in marker.groups() if value)
                 item_id = "item_" + digest([fingerprint, page, len(output), number])[:24]
-                current = _Open(item_id, parent_id if part else None, number)
+                current = _Open(
+                    item_id,
+                    parent_id if part else None,
+                    number,
+                    section_marks=None if part else section_each_marks,
+                )
                 if header:
                     parent_id = item_id
                     root = current

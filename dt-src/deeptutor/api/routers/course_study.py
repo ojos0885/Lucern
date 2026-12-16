@@ -35,6 +35,7 @@ from deeptutor.services.course_study.models import (
     SaveStudyNote,
     StudyConsultation,
     StudyKey,
+    StudyLanguage,
     StudyLookup,
     StudyNote,
     StudyOutline,
@@ -148,9 +149,9 @@ def confirm_course_study_outline(course_id: str, payload: ConfirmStudyOutline):
 
 
 @router.get("/papers", response_model=PaperIndex)
-def list_study_papers(course_id: str):
+def list_study_papers(course_id: str, language: StudyLanguage = Query(default="zh")):
     with study_scope(course_id) as store:
-        return paper_index(store)
+        return paper_index(store, language=language)
 
 
 @router.post("/papers/preview", response_model=PaperView)
