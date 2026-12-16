@@ -102,6 +102,7 @@ import { AnswerSelectionFollowUpPopover } from "./AnswerSelectionFollowUpPopover
 import { CompanionFooterSlot } from "./CompanionFooterSlot";
 import { ExperienceQuickHooksCard } from "./ExperienceQuickHooksCard";
 import { FastAskThread, type FastAskUpgradeAction } from "./FastAskThread";
+import { FormulaAnatomyHost } from "@/features/formula-anatomy/components/FormulaAnatomyHost";
 import { useReadingFastAsk } from "./useReadingFastAsk";
 import {
   SAMPLE_DEMO_ASK_EVENT,
@@ -1325,6 +1326,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             containerRef={messagesContainerRef}
             onSubmitFollowUp={handleAnswerSelectionFollowUp}
           />
+          <FormulaAnatomyHost />
           </div>
 
           <div

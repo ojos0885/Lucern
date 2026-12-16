@@ -249,21 +249,22 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
 
         {/* Question header + metadata + collapse / anchor / subtree export */}
         <div data-user-message="true" className="space-y-1.5">
-          <div className="flex flex-wrap items-start justify-between gap-1.5">
-            <div className="min-w-0 flex-1 space-y-1">
-              {node.depth > 0 && (
-                <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
+              {node.depth > 0 ? (
+                <>
                   <span className="rounded-full border border-[var(--border)] bg-[var(--secondary)] px-1.5 py-0.5 text-xs font-medium text-[var(--foreground-secondary)]">
                     {t(actionKindLabelKey(node.action_kind))}
                   </span>
                   <span className="text-xs tabular-nums text-[var(--muted-foreground)]">
                     {t("v130DrillTree.depthBadge", { level: node.depth })}
                   </span>
-                </div>
+                </>
+              ) : (
+                <span className="rounded-full border border-[var(--border)] bg-[var(--secondary)] px-1.5 py-0.5 text-xs font-medium text-[var(--foreground-secondary)]">
+                  {t(actionKindLabelKey(node.action_kind))}
+                </span>
               )}
-              <p className="min-w-0 text-[13px] font-medium leading-snug text-[var(--foreground)]">
-                <InlineMathText text={node.question} />
-              </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
@@ -340,6 +341,10 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
               )}
             </div>
           </div>
+
+          <p className="min-w-0 text-[13px] font-medium leading-snug text-[var(--foreground)]">
+            <InlineMathText text={node.question} />
+          </p>
 
           {node.anchor_quote && (
             <div
