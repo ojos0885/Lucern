@@ -228,19 +228,34 @@ export function parseFormulaStepEvent(
   };
 }
 
+const LATEX_COLON_MACRO_RE =
+  /^[A-Za-z]:\\(?:mathbb|mathcal|mathbf|mathrm|mathsf|mathfrak|text|operatorname|Omega|Sigma|Gamma|Delta|Lambda|Phi|Psi|Pi|Theta|Xi|Upsilon|alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega|infty|partial|nabla|sum|int|oint|prod|frac|dfrac|tfrac|cfrac|sqrt|left|right|to|rightarrow|mapsto|in|notin|subset|subseteq|cup|cap|emptyset|varnothing|forall|exists|ell|hbar)(?![A-Za-z0-9_.\\/])/;
+
 function sanitizeNoAbsolutePaths(text: string): string {
   return String(text || "")
-    .replace(/file:\/\/[^\s"'`<>|()[\]{}，。；！？]+/gi, "[local-path]")
+    .replace(
+      /file:\/\/[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\/[^\s"'`<>|()[\]{}，。；！？]+)*(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?/gi,
+      "[local-path]",
+    )
     .replace(
       /(?<![A-Za-z0-9_])[A-Za-z]:(?:\\|\/)[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+(?:\\|\/)[^\s"'`<>|()[\]{}，。；！？]+)*(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?/g,
-      "[local-path]",
+      (match, offset: number, fullStr: string) => {
+        const tail = match.slice(3);
+        if (!tail.includes("\\") && !tail.includes("/") && !tail.includes(".")) {
+          const nextCh = fullStr[offset + match.length] ?? "";
+          if (nextCh === "{" || LATEX_COLON_MACRO_RE.test(match)) {
+            return match;
+          }
+        }
+        return "[local-path]";
+      },
     )
     .replace(
       /(?<!\\)\\\\[A-Za-z0-9._-]+\\[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\\[^\s"'`<>|()[\]{}，。；！？]+)*/g,
       "[local-path]",
     )
     .replace(
-      /(?<![A-Za-z0-9_.:/])\/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)\/[^\s"'`<>|()[\]{}，。；！？]+/g,
+      /(?<![A-Za-z0-9_.:/])\/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)\/[^\s"'`<>|()[\]{}，。；！？]+(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\/[^\s"'`<>|()[\]{}，。；！？]+)*(?: [^\s"'`<>|()[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?/g,
       "[local-path]",
     );
 }
@@ -248,7 +263,7 @@ function sanitizeNoAbsolutePaths(text: string): string {
 function latexToReadableWikilink(raw: string): string {
   let s = sanitizeNoAbsolutePaths(raw).replace(/\$/g, "");
   for (let i = 0; i < 3; i += 1) {
-    const nxt = s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "($1)÷($2)");
+    const nxt = s.replace(/\\(?:d|t|c)?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "($1)÷($2)");
     if (nxt === s) break;
     s = nxt;
   }

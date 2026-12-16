@@ -18,6 +18,7 @@ import {
   buildClientFallbackMarkdown,
   countUnclosedMathDelimiters,
   formatBreadcrumbMathPreview,
+  normalizeConceptCapsuleMath,
   resolveNodePrereqConcepts,
   sanitizeStreamingMathDisplay,
   type DrillTreeNode,
@@ -1421,5 +1422,312 @@ describe("v1.3.0 Boost #2: In-Place Drill-Down Tree & Bidirectional Export", () 
     expect(timelineParentBtn.querySelector(".mfrac")).toBeNull();
     expect(timelineParentBtn.querySelector(".katex-error")).toBeNull();
     expect(timelineParentBtn.textContent || "").not.toContain("$");
+  });
+
+  it("12. Regression: currency+math in breadcrumbs/capsules/streams, malformed braces, dcases/align*/choose/underbrace/substack, LaTeX path preservation, root-only rebind, and safe formula-step parent", async () => {
+    // 1. Breadcrumb & capsule math with mixed currency, unclosed $, malformed braces, and tall TeX constructs
+    expect(
+      formatBreadcrumbMathPreview("票价 $100 时斜率是 $\\dfrac{f(b)-f(a)}{b-a}$"),
+    ).toBe("票价 $100 时斜率是 $(f(b)-f(a))/(b-a)$");
+    expect(formatBreadcrumbMathPreview("价格从 $10 到 $20 时 $\\dfrac{1}{2}$")).toBe(
+      "价格从 $10 到 $20 时 $1/2$",
+    );
+    expect(formatBreadcrumbMathPreview("Budget ($100) with $\\frac{1}{2x}$")).toBe(
+      "Budget ($100) with $1/(2x)$",
+    );
+    expect(formatBreadcrumbMathPreview("未闭合 $\\dfrac{f(b)-f(a)}{b-a}")).toBe(
+      "未闭合 $(f(b)-f(a))/(b-a)$",
+    );
+    expect(formatBreadcrumbMathPreview("坏括号 $\\dfrac{a}{b$")).toBe("坏括号 $a/b$");
+    expect(
+      formatBreadcrumbMathPreview("分段 $\\begin{dcases} x & x>0 \\\\ -x & x\\le 0 \\end{dcases}$"),
+    ).toBe("分段 $\\{x, x>0; -x, x\\le 0\\}$");
+    expect(
+      formatBreadcrumbMathPreview("对齐 $\\begin{align*} a &= \\dfrac{1}{2} \\\\ b &= 3 \\end{align*}$"),
+    ).toBe("对齐 $a = 1/2; b = 3$");
+    expect(formatBreadcrumbMathPreview("二项 ${n \\choose k}$ 与 $\\underbrace{a+b}_{n}$")).toBe(
+      "二项 $\\mathrm{C}(n,k)$ 与 $(a+b)_{n}$",
+    );
+    expect(formatBreadcrumbMathPreview("堆叠 $\\sum_{\\substack{i=1\\\\j=2}}^n a_{ij}$")).toBe(
+      "堆叠 $\\sum_{{i=1, j=2}}^n a_{ij}$",
+    );
+    expect(normalizeConceptCapsuleMath("票价 $100 与 $x^2$")).toBe("票价 $100 与 $x^2$");
+    expect(normalizeConceptCapsuleMath("Budget ($100) and $x=1$")).toBe("Budget ($100) and $x=1$");
+
+    // 2. Streaming math guard preserves parenthesized/range/slash/plus/magnitude/spaced currency
+    for (const sample of [
+      "Budget ($100) is fixed.",
+      "门票($100)且 $x=1$",
+      "Cost is $10-$20 and $x=1$.",
+      "Subscription is $50/month for $n$ users.",
+      "Cost is $100 and $ x+1 $.",
+      "Price $50+ for $n$ items.",
+      "Revenue $50k and profit $x^2$.",
+    ]) {
+      expect(countUnclosedMathDelimiters(sample)).toBe(0);
+      const fin = sanitizeStreamingMathDisplay(sample, false).displayText;
+      expect(countUnclosedMathDelimiters(fin)).toBe(0);
+    }
+
+    // 3. Client fallback Markdown preserves LaTeX colon signatures ($f:\mathbb{R}$),
+    //    redacts spaced POSIX/file:// paths, and formats \dfrac wikilinks cleanly
+    const sigNode = makePersistedNode({
+      node_id: "r_sig",
+      parent_id: null,
+      depth: 0,
+      action_kind: "root",
+      question: "映射 $f:\\mathbb{R} \\to \\mathbb{R}$ 为什么连续？",
+      answer_markdown:
+        "算子 $T:\\mathcal{H} \\to \\mathcal{H}$ 与概率 $p:\\Omega \\to [0,1]$；" +
+        "勿泄 /Users/John Doe/My Documents/notes.md 与 file:///Users/alice/My Notes/doc.pdf。",
+      prereq_concepts: [
+        { id: "p1", label: "$\\dfrac{f(b)-f(a)}{b-a}$", question: "讲讲差商" },
+      ],
+    });
+    const fb = buildClientFallbackMarkdown({
+      nodes: [sigNode],
+      sessionId: "sess-sig",
+      workspaceId: "ws-sig",
+      language: "zh",
+    });
+    expect(fb.markdown).toContain("$f:\\mathbb{R} \\to \\mathbb{R}$");
+    expect(fb.markdown).toContain("$T:\\mathcal{H} \\to \\mathcal{H}$");
+    expect(fb.markdown).toContain("$p:\\Omega \\to [0,1]$");
+    expect(fb.markdown).not.toContain("John");
+    expect(fb.markdown).not.toContain("Documents");
+    expect(fb.markdown).not.toContain("alice");
+    expect(fb.markdown).not.toContain("Notes");
+    expect(fb.markdown).toContain("[[(f(b)-f(a))÷(b-a)]]");
+    expect(fb.markdown).not.toContain("[[dfrac");
+
+    // 4. Root-only provisional session rebind on replaceState + lucern:drill-formula-step
+    //    never attaches to an optimistic dn_tmp_ failed node + re-drilling an error node clears stale text
+    const originalUrl = window.location.pathname + window.location.search;
+    window.history.replaceState({}, "", "/learning/reading/ws-rebind?material=mat-rebind");
+    const upsertSessions: string[] = [];
+    const formulaParentIds: Array<string | null> = [];
+    let streamCount = 0;
+
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      const method = (init?.method || "GET").toUpperCase();
+      if (url.includes("/api/chat/btw/drill-tree/nodes") && method === "POST") {
+        const body = JSON.parse(String(init?.body || "{}")) as { session_id?: string; node_id?: string };
+        if (body.session_id) upsertSessions.push(body.session_id);
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              node: makePersistedNode({
+                node_id: body.node_id || "turn-root-only",
+                parent_id: null,
+                depth: 0,
+                session_id: body.session_id || "reading-drill:mat-rebind",
+              }),
+              created: false,
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      if (url.includes("/api/chat/btw/drill-tree/stream")) {
+        streamCount += 1;
+        const body = JSON.parse(String(init?.body || "{}")) as {
+          action_kind?: string;
+          parent_id?: string | null;
+        };
+        if (body.action_kind === "formula_step") {
+          formulaParentIds.push(body.parent_id ?? null);
+          return Promise.resolve(
+            makeSseResponse([
+              {
+                event: "meta",
+                data: {
+                  node_id: "dn_formula_safe",
+                  parent_id: body.parent_id,
+                  depth: 1,
+                  session_id: "sess-bound-root",
+                  workspace_id: "ws-rebind",
+                  page_number: 2,
+                  anchor_quote: "x^2",
+                  action_kind: "formula_step",
+                  question: "解释推导步骤",
+                  reused: false,
+                },
+              },
+              { event: "delta", data: { node_id: "dn_formula_safe", text: "安全挂载到已持久化节点。" } },
+              {
+                event: "done",
+                data: {
+                  node: makePersistedNode({
+                    node_id: "dn_formula_safe",
+                    parent_id: body.parent_id ?? null,
+                    depth: 1,
+                    question: "解释推导步骤",
+                    answer_markdown: "安全挂载到已持久化节点。",
+                  }),
+                  prereq_concepts: [],
+                  latency_ms: 8,
+                  ttft_ms: 4,
+                  status: "ok",
+                  source: "llm",
+                  copyable_prompt: "",
+                },
+              },
+            ]),
+          );
+        }
+        if (streamCount === 1) {
+          // Simulate offline failure creating an optimistic dn_tmp_ failed node
+          return Promise.reject(new TypeError("Failed to fetch"));
+        }
+        // Re-drilling existing persisted error node `dn_err_partial` must clear stale text cleanly
+        return Promise.resolve(
+          makeSseResponse([
+            {
+              event: "meta",
+              data: {
+                node_id: "dn_err_partial",
+                parent_id: "turn-root-only",
+                depth: 1,
+                session_id: "sess-bound-root",
+                workspace_id: "ws-rebind",
+                page_number: 2,
+                anchor_quote: "罗尔定理",
+                action_kind: "prereq",
+                question: "请讲清罗尔定理",
+                reused: true,
+              },
+            },
+            { event: "delta", data: { node_id: "dn_err_partial", text: "全新完整答案" } },
+            {
+              event: "done",
+              data: {
+                node: makePersistedNode({
+                  node_id: "dn_err_partial",
+                  parent_id: "turn-root-only",
+                  depth: 1,
+                  question: "请讲清罗尔定理",
+                  answer_markdown: "全新完整答案",
+                }),
+                prereq_concepts: [],
+                latency_ms: 8,
+                ttft_ms: 4,
+                status: "ok",
+                source: "llm",
+                copyable_prompt: "",
+              },
+            },
+          ]),
+        );
+      }
+      // Initial hydration returns empty for provisional session, then a persisted partial error node for bound session
+      if (url.includes("session_id=sess-bound-root")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              session_id: "sess-bound-root",
+              workspace_id: "ws-rebind",
+              nodes: [
+                makePersistedNode({
+                  node_id: "dn_err_partial",
+                  parent_id: "turn-root-only",
+                  depth: 1,
+                  action_kind: "prereq",
+                  anchor_quote: "罗尔定理",
+                  question: "请讲清罗尔定理",
+                  answer_markdown: "陈旧半截残留",
+                  status: "error",
+                }),
+              ],
+              roots: [],
+              total_count: 1,
+              max_depth: 1,
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            session_id: "reading-drill:mat-rebind",
+            workspace_id: "ws-rebind",
+            nodes: [],
+            roots: [],
+            total_count: 0,
+            max_depth: 0,
+          }),
+          { status: 200 },
+        ),
+      );
+    });
+
+    try {
+      const rootOnlyTurn = makeRootTurn({
+        id: "turn-root-only",
+        prereqConcepts: [
+          { id: "c1", label: "罗尔定理", question: "请讲清罗尔定理" },
+          { id: "c2", label: "导数斜率", question: "请讲清导数斜率" },
+        ],
+      });
+
+      render(
+        <FastAskThread
+          turns={[rootOnlyTurn]}
+          onAskPrereq={vi.fn()}
+          onUpgrade={vi.fn()}
+          onRate={vi.fn()}
+          onRephrase={vi.fn()}
+          onCancel={vi.fn()}
+          onClear={vi.fn()}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(upsertSessions).toContain("reading-drill:mat-rebind");
+      });
+
+      // Bind concrete session on a root-only tree (no drill children yet) -> MUST still rebind root in SQLite!
+      act(() => {
+        window.history.replaceState(
+          {},
+          "",
+          "/learning/reading/ws-rebind/sessions/sess-bound-root?material=mat-rebind",
+        );
+      });
+      await waitFor(() => {
+        expect(upsertSessions).toContain("sess-bound-root");
+      });
+
+      // Wait for hydrated persisted error node to appear, then create an optimistic dn_tmp_ error via offline click
+      await screen.findByTestId("drill-node-dn_err_partial");
+      fireEvent.click(screen.getByTestId("fast-ask-prereq-c2"));
+      await waitFor(() => {
+        expect(screen.getAllByRole("alert").length).toBeGreaterThanOrEqual(1);
+      });
+
+      // Dispatch lucern:drill-formula-step -> defaultParent MUST NOT be an optimistic `dn_tmp_` node!
+      act(() => {
+        window.dispatchEvent(
+          new CustomEvent(DRILL_FORMULA_STEP_EVENT, {
+            detail: { question: "解释推导步骤", formula: "x^2", pageNumber: 2 },
+          }),
+        );
+      });
+      await screen.findByTestId("drill-node-dn_formula_safe");
+      expect(formulaParentIds.length).toBe(1);
+      expect(formulaParentIds[0]).not.toMatch(/^dn_tmp_/);
+
+      // Re-clicking prereq c1 reuses persisted error node `dn_err_partial` and replaces stale partial text cleanly
+      fireEvent.click(screen.getByTestId("fast-ask-prereq-c1"));
+      await waitFor(() => {
+        const ans = screen.getByTestId("drill-answer-text-dn_err_partial").textContent || "";
+        expect(ans).toBe("全新完整答案");
+        expect(ans).not.toContain("陈旧半截残留");
+      });
+    } finally {
+      cleanup();
+      window.history.replaceState({}, "", originalUrl);
+    }
   });
 });

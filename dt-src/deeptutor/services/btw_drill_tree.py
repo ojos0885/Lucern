@@ -205,6 +205,52 @@ def _has_odd_backslashes_before(text: str, idx: int) -> bool:
     return (count % 2) == 1
 
 
+_CURRENCY_PROSE_WORDS = frozenset(
+    {
+        "and",
+        "or",
+        "to",
+        "for",
+        "of",
+        "in",
+        "on",
+        "at",
+        "by",
+        "from",
+        "with",
+        "per",
+        "each",
+        "is",
+        "are",
+        "was",
+        "were",
+        "the",
+        "if",
+        "when",
+        "then",
+        "while",
+        "but",
+        "as",
+        "than",
+        "over",
+        "under",
+        "between",
+        "about",
+        "around",
+        "into",
+        "out",
+        "up",
+        "down",
+        "only",
+        "just",
+        "now",
+        "today",
+        "more",
+        "less",
+    }
+)
+
+
 def _classify_currency_dollar(
     text: str,
     idx: int,
@@ -223,36 +269,70 @@ def _classify_currency_dollar(
     if re.match(r"^\s*\$", tail):
         return "no"
     # While streaming, if digits (and optional trailing digits/dots/commas/spaces, or a short unit token
-    # like ` mph`) reach end of chunk, hold back so `$0$`, `$1, 2$`, `$30 mph$` are never emitted as bare currency.
+    # like ` mph` / `k` / `/m`) reach end of chunk, hold back so `$0$`, `$1, 2$`, `$30 mph$` are never emitted as bare currency.
     if streaming and (
         not tail
         or re.fullmatch(r"[\d,.\s]+", tail)
         or re.fullmatch(r"\s+[A-Za-z]{1,6}", tail)
+        or re.fullmatch(r"[A-Za-z]{1,4}", tail)
+        or re.fullmatch(r"/[A-Za-z]{1,2}", tail)
+        or tail in ("+", "-", "/")
     ):
         return "pending"
+    # Obvious currency patterns immediately following digits:
+    # - ranges like `$10-$20` or `$10 - $20`
+    # - rates like `$50/month`, `$10/hr` (multi-letter unit not immediately closed by `$`)
+    # - plus thresholds like `$50+ for ...`, `$100+,`
+    # - magnitude/currency suffixes like `$50k `, `$10M.`, `$100USD `
+    if re.match(r"^\s*-\s*\$", tail):
+        return "yes"
+    if re.match(r"^/[A-Za-z]{2,}(?![A-Za-z]*\$)", tail):
+        return "yes"
+    if re.match(r"^[+-](?:[\s,.;:!?)\]\u4e00-\u9fff，。；：！？]|$)", tail):
+        return "yes"
+    if re.match(r"^(?:[kKmMbBtT]|[A-Za-z]{2,4})(?:[\s,.;:!?)\]\u4e00-\u9fff，。；：！？]|$)", tail):
+        return "yes"
     # Digit immediately followed by a math variable/operator (e.g. `$2x$`, `$10^2$`, `$3+1$`) is math.
-    if tail and re.match(r"^[A-Za-z\\^_{}=<>±×÷·+\-*/()\[\]]", tail):
+    # Closing `)` / `]` are deliberately excluded so parenthesized currency `($100)` / `[$50]` stays currency.
+    if tail and re.match(r"^[A-Za-z\\^_{}=<>±×÷·+\-*/(\[]", tail):
         return "no"
-    # Whitespace followed by a math operator while streaming (e.g. `$100` + ` + `) -> enter math mode.
+    # Whitespace followed by a math operator while streaming (e.g. `$100` + ` + `) -> wait unless followed by another currency `$200`.
     if streaming and tail and re.match(r"^\s+[\\^_{}=<>±×÷·+\-*/]", tail):
+        if re.match(r"^\s+[+\-*/]\s*\$", tail):
+            return "yes"
+        if re.fullmatch(r"\s+[+\-*/]\s*", tail):
+            return "pending"
         return "no"
     # If there is another closing $ on the same line:
-    # - math operators inside -> definitely math
-    # - compact ASCII/numeric span (e.g. `$30 mph$`, `$1, 2$`) whose closing $ is at a real
-    #   closing boundary (not opening another `$9.99` or `$x^2$`) -> math
+    # - math operators inside -> math (unless clearly currency arithmetic like `$100 + $200`)
+    # - compact ASCII/numeric span (e.g. `$30 mph$`, `$1, 2$`) without trailing whitespace or prose
+    #   connector words whose closing $ is at a real closing boundary -> math
     line_end = tail.find("\n")
     same_line = tail if line_end == -1 else tail[:line_end]
     next_dollar = same_line.find("$")
     if next_dollar >= 0:
         inner = m.group(1) + same_line[:next_dollar]
-        if re.search(r"[\\^_{}=<>±×÷·+\-*/]", inner):
-            return "no"
         after_close = same_line[next_dollar + 1 :]
-        if len(inner) <= 24 and re.fullmatch(r"[\dA-Za-z,.\s;:]+", inner):
-            if streaming and not after_close:
-                return "pending"
-            if not after_close or re.match(r"^[\s\u4e00-\u9fff.,;:!?，。；：！？)）\]】」》]", after_close):
-                return "no"
+        if re.search(r"[\\^_{}=<>±×÷·+\-*/]", inner):
+            # `$100 + $200` or `$10 - $20`: trailing operator before `$` followed by digits is currency.
+            if (
+                re.search(r"[+\-*/]\s*$", inner)
+                and after_close
+                and after_close[0].isdigit()
+            ):
+                return "yes"
+            return "no"
+        if (
+            len(inner) <= 24
+            and not inner[-1:].isspace()
+            and re.fullmatch(r"[\dA-Za-z,.\s;:]+", inner)
+        ):
+            words = [w.lower() for w in re.findall(r"[A-Za-z]+", inner)]
+            if not any(w in _CURRENCY_PROSE_WORDS for w in words):
+                if streaming and not after_close:
+                    return "pending"
+                if not after_close or re.match(r"^[\s\u4e00-\u9fff.,;:!?，。；：！？)）\]】」》]", after_close):
+                    return "no"
     return "yes"
 
 
@@ -1588,8 +1668,98 @@ def build_nested_tree(nodes: list[DrillTreeNode]) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 
+def _find_open_math_span_start(text: str) -> int:
+    """Return the start index of any unclosed $, $$, \\(, or \\[ span in ``text``, or -1 if balanced."""
+    open_kind: Literal["single", "double", "paren", "bracket"] | None = None
+    open_idx = -1
+    in_inline_code = False
+    fence: Literal["```", "~~~"] | None = None
+    i = 0
+    n = len(text)
+    while i < n:
+        if not in_inline_code:
+            if fence is None and (text.startswith("```", i) or text.startswith("~~~", i)):
+                fence = "```" if text.startswith("```", i) else "~~~"
+                i += 3
+                continue
+            if fence is not None and text.startswith(fence, i):
+                fence = None
+                i += 3
+                continue
+        if fence is not None:
+            i += 1
+            continue
+        if text[i] == "`":
+            in_inline_code = not in_inline_code
+            i += 1
+            continue
+        if in_inline_code:
+            if text[i] == "\n":
+                in_inline_code = False
+            i += 1
+            continue
+
+        ch = text[i]
+        if ch == "\\" and i + 1 < n and not _has_odd_backslashes_before(text, i):
+            nxt = text[i + 1]
+            if open_kind is None and nxt == "(":
+                open_kind = "paren"
+                open_idx = i
+                i += 2
+                continue
+            if open_kind == "paren" and nxt == ")":
+                open_kind = None
+                open_idx = -1
+                i += 2
+                continue
+            if open_kind is None and nxt == "[":
+                open_kind = "bracket"
+                open_idx = i
+                i += 2
+                continue
+            if open_kind == "bracket" and nxt == "]":
+                open_kind = None
+                open_idx = -1
+                i += 2
+                continue
+            i += 2
+            continue
+
+        if ch == "$" and not _has_odd_backslashes_before(text, i):
+            if open_kind is None:
+                if i + 1 < n and text[i + 1] == "$":
+                    open_kind = "double"
+                    open_idx = i
+                    i += 2
+                    continue
+                if _is_currency_dollar(text, i):
+                    i += 1
+                    continue
+                open_kind = "single"
+                open_idx = i
+                i += 1
+                continue
+            if open_kind == "double" and i + 1 < n and text[i + 1] == "$":
+                open_kind = None
+                open_idx = -1
+                i += 2
+                continue
+            if open_kind == "single":
+                open_kind = None
+                open_idx = -1
+                i += 1
+                continue
+
+        if ch == "\n" and open_kind == "single":
+            open_kind = None
+            open_idx = -1
+        i += 1
+
+    return open_idx if open_kind is not None else -1
+
+
 def _math_safe_truncate(text: str, max_chars: int) -> str:
-    """Truncate text cleanly without slicing inside a $...$ or $$...$$ math span."""
+    """Truncate text cleanly without slicing inside a $...$, $$...$$, \\(...\\), or \\[...\\] span."""
     clean = " ".join(str(text or "").split()).strip()
     if max_chars <= 0:
         return ""
@@ -1600,15 +1770,20 @@ def _math_safe_truncate(text: str, max_chars: int) -> str:
 
     limit = max_chars - 1  # reserve 1 char for ellipsis
     candidate = clean[:limit]
-    # Walk backward if we sliced inside an open math delimiter
-    if count_unclosed_math_delimiters(candidate) > 0:
-        last_dollar = candidate.rfind("$")
-        if last_dollar > 0:
-            candidate = candidate[:last_dollar].rstrip()
-        else:
-            candidate = balance_math_delimiters(candidate)
-    # Trim trailing dangling backslash
+    # Back off strictly before the opening delimiter of any unclosed math span
+    # (never bisecting `$$`, chopping a prior closed `$a=1$`, or landing on `\$`).
+    open_idx = _find_open_math_span_start(candidate)
+    if open_idx >= 0:
+        candidate = candidate[:open_idx].rstrip()
+    # Trim trailing dangling backslash(es) that could escape the ellipsis or a delimiter
     candidate = candidate.rstrip("\\").rstrip()
+    if count_unclosed_math_delimiters(candidate) > 0:
+        candidate = balance_math_delimiters(candidate)
+        if len(candidate) > limit:
+            candidate = candidate[:limit].rstrip("\\").rstrip()
+            open_idx2 = _find_open_math_span_start(candidate)
+            if open_idx2 >= 0:
+                candidate = candidate[:open_idx2].rstrip()
     if not candidate:
         return "…"
     return f"{candidate}…"
@@ -1741,17 +1916,20 @@ def assemble_ancestor_context(
 
     # Enforce strict total character cap across assembled lines while preserving advisory_note intact
     for _ in range(12):
-        if not formatted_entries:
-            break
         candidate_lines = list(lines) + formatted_entries + ([advisory_note] if advisory_note else [])
         joined = "\n".join(candidate_lines)
         if len(joined) <= budget:
             break
-        overflow = len(joined) - budget
         # Compute exact remaining room available strictly for formatted_entries (preserving header/omit/advisory)
         fixed_lines = list(lines) + ([advisory_note] if advisory_note else [])
         fixed_chars = sum(len(x) for x in fixed_lines) + max(0, len(fixed_lines) + len(formatted_entries) - 1)
+        if fixed_chars > budget and len(lines) > 1:
+            # Drop optional omit_line first so header + advisory_note stay intact under extreme tight budgets
+            lines = lines[:1]
+            continue
         entries_budget = budget - fixed_chars
+        if not formatted_entries:
+            break
         if len(formatted_entries) > 1 and entries_budget < len(formatted_entries) * 28:
             # Drop oldest middle ancestor (or root if only 2 remain and budget is extreme)
             drop_idx = 1 if len(formatted_entries) > 2 else 0
@@ -2103,7 +2281,7 @@ async def stream_drill_node(
 
     # Claim ownership of the in-flight stream for this node_id (also covers in-place retry of error nodes)
     if not created and node.status != "streaming":
-        update_drill_node(node.node_id, status="streaming", db_path=db_path)
+        update_drill_node(node.node_id, answer_markdown="", status="streaming", db_path=db_path)
 
     flight = _InFlightDrillStream()
     _INFLIGHT_DRILL_STREAMS[node.node_id] = flight
@@ -2485,7 +2663,9 @@ async def stream_drill_node(
 # ---------------------------------------------------------------------------
 
 _FILE_URI_RE = re.compile(
-    r"file://[^\s\"'`<>|()\[\]{}，。；！？]+",
+    r"file://[^\s\"'`<>|()\[\]{}，。；！？]+"
+    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+/[^\s\"'`<>|()\[\]{}，。；！？]+)*"
+    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?",
     re.IGNORECASE,
 )
 _WIN_ABS_PATH_RE = re.compile(
@@ -2498,15 +2678,36 @@ _UNC_PATH_RE = re.compile(
     r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+\\[^\s\"'`<>|()\[\]{}，。；！？]+)*)"
 )
 _POSIX_ABS_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_.:/])(/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)/[^\s\"'`<>|()\[\]{}，。；！？]+)"
+    r"(?<![A-Za-z0-9_.:/])(/(?:Users|home|var|tmp|opt|etc|private|Volumes|mnt|root|srv)/[^\s\"'`<>|()\[\]{}，。；！？]+"
+    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+/[^\s\"'`<>|()\[\]{}，。；！？]+)*"
+    r"(?: [^\s\"'`<>|()\[\]{}\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8})?)"
 )
+_LATEX_COLON_MACRO_RE = re.compile(
+    r"^[A-Za-z]:\\(?:mathbb|mathcal|mathbf|mathrm|mathsf|mathfrak|text|operatorname|"
+    r"Omega|Sigma|Gamma|Delta|Lambda|Phi|Psi|Pi|Theta|Xi|Upsilon|"
+    r"alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega|"
+    r"infty|partial|nabla|sum|int|oint|prod|frac|dfrac|tfrac|cfrac|sqrt|left|right|to|rightarrow|mapsto|"
+    r"in|notin|subset|subseteq|cup|cap|emptyset|varnothing|forall|exists|ell|hbar)(?![A-Za-z0-9_.\\/])"
+)
+
+
+def _redact_win_path_match(m: re.Match[str]) -> str:
+    token = m.group(0)
+    tail = token[3:]  # after `X:\` or `X:/`
+    # Preserve LaTeX math signatures like `$f:\mathbb{R}$`, `$T:\mathcal{H}$`, `$p:\Omega$`.
+    if "\\" not in tail and "/" not in tail and "." not in tail:
+        full_src = m.string
+        end_idx = m.end()
+        if (end_idx < len(full_src) and full_src[end_idx] == "{") or _LATEX_COLON_MACRO_RE.match(token):
+            return token
+    return "[local-path]"
 
 
 def sanitize_no_absolute_paths(text: str) -> str:
     """Strictly redact any local file://, Windows, UNC, or POSIX absolute paths from exported notes."""
     out = str(text or "")
     out = _FILE_URI_RE.sub("[local-path]", out)
-    out = _WIN_ABS_PATH_RE.sub("[local-path]", out)
+    out = _WIN_ABS_PATH_RE.sub(_redact_win_path_match, out)
     out = _UNC_PATH_RE.sub("[local-path]", out)
     out = _POSIX_ABS_PATH_RE.sub("[local-path]", out)
     return out
@@ -2521,9 +2722,9 @@ def _yaml_quote(value: str) -> str:
 def _latex_to_readable_wikilink(raw: str) -> str:
     """Convert a pure-LaTeX formula label into a clean, readable Obsidian/Logseq wikilink title."""
     s = sanitize_no_absolute_paths(str(raw or "")).replace("$", "")
-    # Unwrap \frac{num}{den} cleanly before stripping braces
+    # Unwrap \frac/\dfrac/\tfrac/\cfrac{num}{den} cleanly before stripping braces
     for _ in range(3):
-        nxt = re.sub(r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}", r"(\1)÷(\2)", s)
+        nxt = re.sub(r"\\(?:d|t|c)?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}", r"(\1)÷(\2)", s)
         if nxt == s:
             break
         s = nxt

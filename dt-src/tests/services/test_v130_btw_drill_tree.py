@@ -1113,3 +1113,151 @@ async def test_disconnect_generator_exit_math_currency_l0_guard_and_clean_bullet
     assert "xto" not in lim_wiki and "lim" in lim_wiki and "→" in lim_wiki
     frac_wiki = drill_svc._to_wikilink_title(r"$\frac{f(b)-f(a)}{b-a}$")
     assert "frac" not in frac_wiki and "÷" in frac_wiki
+
+
+@pytest.mark.asyncio
+async def test_currency_punctuation_math_safe_truncate_latex_path_redaction_and_retry_reset(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Regression: parenthesized/slash/range/magnitude/spaced currency stays intact char-by-char;
+    _math_safe_truncate never bisects $$/\\(/\\$; sanitize_no_absolute_paths preserves LaTeX
+    function signatures like $f:\\mathbb{R}$ while redacting spaced POSIX & file:// paths;
+    \\dfrac/\\tfrac convert to readable wikilinks; EN tight budget=160 preserves advisory_note;
+    and retrying a partially-failed node clears stale partial answer_markdown."""
+    db = tmp_path / "r3_hardening.sqlite3"
+
+    # 1. Currency + math edge cases (non-streaming, balanced, and 1-char streaming)
+    samples = [
+        ("Budget ($100) is fixed.", "Budget ($100) is fixed."),
+        ("门票($100)且 $x=1$", "门票($100)且 $x=1$"),
+        ("Cost is $10-$20 and $x=1$.", "Cost is $10-$20 and $x=1$."),
+        ("Subscription is $50/month for $n$ users.", "Subscription is $50/month for $n$ users."),
+        ("Cost is $100 and $ x+1 $.", "Cost is $100 and $x+1$."),
+        ("Price $50+ for $n$ items.", "Price $50+ for $n$ items."),
+        ("Revenue $50k and profit $x^2$.", "Revenue $50k and profit $x^2$."),
+        ("Budget is $100 + $200 today.", "Budget is $100 + $200 today."),
+        ("Speed $30 mph$, endpoints $1, 2$, $2x$, $1/2$, $10-2$.", "Speed $30 mph$, endpoints $1, 2$, $2x$, $1/2$, $10-2$."),
+    ]
+    for raw, expected in samples:
+        assert drill_svc.count_unclosed_math_delimiters(raw) == 0, f"Unclosed count failed: {raw!r}"
+        assert drill_svc.balance_math_delimiters(raw) == expected
+        buf = drill_svc.MathSafeStreamBuffer()
+        deltas: list[str] = []
+        for ch in raw:
+            piece = buf.feed(ch)
+            if piece:
+                assert drill_svc.count_unclosed_math_delimiters(piece) == 0, f"Bare $ leaked in {piece!r}"
+                deltas.append(piece)
+        tail = buf.flush()
+        if tail:
+            assert drill_svc.count_unclosed_math_delimiters(tail) == 0
+            deltas.append(tail)
+        assert "".join(deltas) == expected
+
+    # 2. _math_safe_truncate never bisects $$, \(, or \$
+    for raw_text, limit in (
+        ("公式 $$\\frac{a+b}{c+d}$$ 是核心", 15),
+        ("若 $a=1$ 则 \\(f(x)=x^2+1\\)", 18),
+        ("公式 $a + \\$ + b$ 结束", 14),
+        ("前缀 $$x^2 + y^2$$ 后缀", 7),
+    ):
+        truncated = drill_svc._math_safe_truncate(raw_text, limit)
+        assert len(truncated) <= limit
+        assert drill_svc.count_unclosed_math_delimiters(truncated) == 0, f"Broken truncation: {truncated!r}"
+
+    # 3. sanitize_no_absolute_paths preserves LaTeX colon signatures while redacting spaced POSIX & file://
+    latex_preserved = drill_svc.sanitize_no_absolute_paths(
+        r"映射 $f:\mathbb{R} \to \mathbb{R}$、算子 $T:\mathcal{H} \to \mathcal{H}$ 与概率 $p:\Omega \to [0,1]$"
+    )
+    assert r"$f:\mathbb{R} \to \mathbb{R}$" in latex_preserved
+    assert r"$T:\mathcal{H} \to \mathcal{H}$" in latex_preserved
+    assert r"$p:\Omega \to [0,1]$" in latex_preserved
+    assert "[local-path]" not in latex_preserved
+
+    redacted = drill_svc.sanitize_no_absolute_paths(
+        r"见 /Users/John Doe/My Documents/notes.md、file:///Users/alice/My Notes/doc.pdf 与 C:\Users\gao\secret.pdf 结束"
+    )
+    for forbidden in ("John", "Documents", "notes.md", "alice", "Notes", "doc.pdf", "secret.pdf"):
+        assert forbidden not in redacted
+    assert "结束" in redacted
+
+    # 4. \dfrac / \tfrac wikilink conversion
+    assert drill_svc._to_wikilink_title(r"$\dfrac{f(b)-f(a)}{b-a}$") == "(f(b)-f(a))÷(b-a)"
+    assert drill_svc._to_wikilink_title(r"$\tfrac{1}{2}$") == "(1)÷(2)"
+
+    # 5. English tight budget=160 preserves depth_advisory_note intact
+    e0, _ = drill_svc.create_drill_node(
+        session_id="sess-en-160",
+        question="Root " * 15,
+        answer_markdown="Ans0 " * 20,
+        action_kind="root",
+        language="en",
+        db_path=db,
+    )
+    e1, _ = drill_svc.create_drill_node(
+        session_id="sess-en-160",
+        parent_id=e0.node_id,
+        question="Mid " * 15,
+        answer_markdown="Ans1 " * 20,
+        language="en",
+        db_path=db,
+    )
+    e2, _ = drill_svc.create_drill_node(
+        session_id="sess-en-160",
+        parent_id=e1.node_id,
+        question="Leaf " * 15,
+        answer_markdown="Ans2 " * 20,
+        language="en",
+        db_path=db,
+    )
+    ctx_160 = drill_svc.assemble_ancestor_context(
+        parent_id=e2.node_id,
+        session_id="sess-en-160",
+        language="en",
+        max_total_chars=160,
+        db_path=db,
+    )
+    assert len(ctx_160.context_text) <= 160
+    assert ctx_160.depth_advisory_note in ctx_160.context_text
+
+    # 6. Retrying a partially-failed node clears stale partial answer_markdown if retry fails early
+    attempt = 0
+
+    async def flaky_stream(prompt: str, system_prompt: str = "", **kwargs: Any):
+        nonlocal attempt
+        attempt += 1
+        if attempt == 1:
+            yield "陈旧半截回答 "
+            raise RuntimeError("mid-stream boom")
+        if False:
+            yield ""
+        raise RuntimeError("immediate boom before delta")
+
+    monkeypatch.setattr(drill_svc, "stream", flaky_stream)
+    monkeypatch.setattr(btw_service, "_has_configured_llm", lambda: True)
+
+    ev1 = [
+        ev
+        async for ev in drill_svc.stream_drill_node(
+            session_id="sess-retry-clear",
+            question="测试半截失败重试",
+            db_path=db,
+        )
+    ]
+    nid = ev1[0]["data"]["node_id"]
+    first_state = drill_svc.get_drill_node(nid, db_path=db)
+    assert first_state is not None and first_state.status == "error" and "陈旧半截回答" in first_state.answer_markdown
+
+    ev2 = [
+        ev
+        async for ev in drill_svc.stream_drill_node(
+            session_id="sess-retry-clear",
+            question="测试半截失败重试",
+            db_path=db,
+        )
+    ]
+    assert ev2[0]["data"]["node_id"] == nid and ev2[0]["data"]["reused"] is True
+    second_state = drill_svc.get_drill_node(nid, db_path=db)
+    assert second_state is not None and second_state.status == "error"
+    assert second_state.answer_markdown == ""

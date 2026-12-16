@@ -239,7 +239,19 @@ export function useDrillTree(options: UseDrillTreeOptions) {
     sessionId: scope.sessionId,
     workspaceId: scope.workspaceId,
   });
+  const exportTimerRef = useRef<number | null>(null);
   const seqRef = useRef(0);
+
+  const scheduleExportStatusIdle = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (exportTimerRef.current !== null) {
+      window.clearTimeout(exportTimerRef.current);
+    }
+    exportTimerRef.current = window.setTimeout(() => {
+      exportTimerRef.current = null;
+      setExportStatus({ kind: "idle" });
+    }, 2600);
+  }, []);
 
   // Sync external AbortControllers when session switches; preserve & rebind provisional reading-drill trees
   useEffect(() => {
@@ -253,7 +265,20 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         scope.workspaceId,
       );
       if (rebinding) {
-        const anchorNode = drillNodes.find((n) => !n.node_id.startsWith("dn_tmp_"));
+        const persistedChild = drillNodes.find((n) => !n.node_id.startsWith("dn_tmp_"));
+        const completedRootTurn = !persistedChild
+          ? turns.find((t) => !t.streaming && t.status === "ok" && t.answer.trim())
+          : undefined;
+        const anchorNode =
+          persistedChild ??
+          (completedRootTurn
+            ? fastTurnToRootNode(
+                completedRootTurn,
+                scope.sessionId,
+                scope.workspaceId,
+                scope.materialId,
+              )
+            : undefined);
         if (scope.active && scope.sessionId && anchorNode) {
           void upsertDrillNode({
             sessionId: scope.sessionId,
@@ -282,13 +307,17 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         inFlightNaturalKeysRef.current.clear();
       }
     }
-  }, [drillNodes, language, scope.active, scope.materialId, scope.sessionId, scope.workspaceId]);
+  }, [drillNodes, language, scope.active, scope.materialId, scope.sessionId, scope.workspaceId, turns]);
 
   useEffect(() => {
     const controllers = abortByNodeRef.current;
     return () => {
       for (const ctrl of controllers.values()) ctrl.abort();
       controllers.clear();
+      if (exportTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(exportTimerRef.current);
+        exportTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -495,9 +524,23 @@ export function useDrillTree(options: UseDrillTreeOptions) {
       });
 
       if (typeof document !== "undefined") {
-        const el = document.querySelector<HTMLElement>(`[data-drill-card-id="${nodeId}"]`);
-        if (el && typeof el.scrollIntoView === "function") {
-          el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const escapedId =
+          typeof CSS !== "undefined" && typeof CSS.escape === "function"
+            ? CSS.escape(nodeId)
+            : nodeId.replace(/["\\]/g, "\\$&");
+        const selector = `[data-drill-card-id="${escapedId}"]`;
+        const scrollToCard = () => {
+          const el = document.querySelector<HTMLElement>(selector);
+          if (el && typeof el.scrollIntoView === "function") {
+            el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            return true;
+          }
+          return false;
+        };
+        if (!scrollToCard() && typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+          window.requestAnimationFrame(() => {
+            scrollToCard();
+          });
         }
       }
     },
@@ -729,15 +772,26 @@ export function useDrillTree(options: UseDrillTreeOptions) {
                   nextNodes = alreadyExists
                     ? prev.nodes
                         .filter((n) => n.node_id !== oldId)
-                        .map((n) =>
-                          n.node_id === serverId
+                        .map((n) => {
+                          if (n.node_id !== serverId) return n;
+                          const isCompleteReuse = Boolean(
+                            meta.reused && n.status === "ok" && n.answer_markdown.trim(),
+                          );
+                          return isCompleteReuse
                             ? {
                                 ...n,
-                                streaming: !(meta.reused && n.status === "ok" && n.answer_markdown.trim()),
+                                streaming: false,
                                 error_message: undefined,
                               }
-                            : n,
-                        )
+                            : {
+                                ...n,
+                                answer_markdown: "",
+                                status: "streaming",
+                                streaming: true,
+                                error_message: undefined,
+                                rate_limited: false,
+                              };
+                        })
                     : prev.nodes.map((n) =>
                         n.node_id === oldId
                           ? {
@@ -1062,13 +1116,13 @@ export function useDrillTree(options: UseDrillTreeOptions) {
               ? result.notebook_save?.notebook_name || result.filename
               : result.filename,
           });
-          window.setTimeout(() => setExportStatus({ kind: "idle" }), 2600);
+          scheduleExportStatusIdle();
           return result;
         }
       } catch {
         if (opts?.saveToNotebook) {
           setExportStatus({ kind: "error" });
-          window.setTimeout(() => setExportStatus({ kind: "idle" }), 2600);
+          scheduleExportStatusIdle();
           return null;
         }
       }
@@ -1084,7 +1138,7 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         triggerMarkdownDownload(fallback.filename, fallback.markdown);
       }
       setExportStatus({ kind: "exported", detail: fallback.filename });
-      window.setTimeout(() => setExportStatus({ kind: "idle" }), 2600);
+      scheduleExportStatusIdle();
       return {
         filename: fallback.filename,
         markdown: fallback.markdown,
@@ -1094,7 +1148,7 @@ export function useDrillTree(options: UseDrillTreeOptions) {
         notebook_save: null,
       } satisfies DrillExportResult;
     },
-    [language, scope.active, scope.materialId, scope.sessionId, scope.workspaceId, turns],
+    [language, scheduleExportStatusIdle, scope.active, scope.materialId, scope.sessionId, scope.workspaceId, turns],
   );
 
   // Listen to Boost #1 `lucern:drill-formula-step` custom event
@@ -1102,15 +1156,24 @@ export function useDrillTree(options: UseDrillTreeOptions) {
     if (typeof window === "undefined") return;
     const onFormulaStep = (event: Event) => {
       const detail = (event as CustomEvent<DrillFormulaStepDetail | undefined>).detail;
+      const eligibleNodes = allNodesRef.current.filter(
+        (n) =>
+          !n.node_id.startsWith("dn_tmp_") &&
+          !(n.status === "error" && !n.answer_markdown.trim()),
+      );
       const defaultParent =
-        focusedNodeId && allNodesRef.current.some((n) => n.node_id === focusedNodeId)
+        focusedNodeId && eligibleNodes.some((n) => n.node_id === focusedNodeId)
           ? focusedNodeId
-          : allNodesRef.current.length > 0
-            ? allNodesRef.current[allNodesRef.current.length - 1].node_id
+          : eligibleNodes.length > 0
+            ? eligibleNodes[eligibleNodes.length - 1].node_id
             : null;
       const parsed = parseFormulaStepEvent(detail, language, defaultParent);
       if (!parsed) return;
-      void drillFromNode(parsed);
+      const safeParentId =
+        parsed.parentId && parsed.parentId.startsWith("dn_tmp_")
+          ? defaultParent
+          : parsed.parentId;
+      void drillFromNode({ ...parsed, parentId: safeParentId });
     };
     window.addEventListener(DRILL_FORMULA_STEP_EVENT, onFormulaStep);
     return () => window.removeEventListener(DRILL_FORMULA_STEP_EVENT, onFormulaStep);

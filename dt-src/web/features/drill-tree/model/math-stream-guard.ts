@@ -9,6 +9,49 @@ function hasOddPrecedingBackslashes(text: string, idx: number): boolean {
   return count % 2 === 1;
 }
 
+const CURRENCY_PROSE_WORDS = new Set([
+  "and",
+  "or",
+  "to",
+  "for",
+  "of",
+  "in",
+  "on",
+  "at",
+  "by",
+  "from",
+  "with",
+  "per",
+  "each",
+  "is",
+  "are",
+  "was",
+  "were",
+  "the",
+  "if",
+  "when",
+  "then",
+  "while",
+  "but",
+  "as",
+  "than",
+  "over",
+  "under",
+  "between",
+  "about",
+  "around",
+  "into",
+  "out",
+  "up",
+  "down",
+  "only",
+  "just",
+  "now",
+  "today",
+  "more",
+  "less",
+]);
+
 function classifyCurrencyDollar(
   text: string,
   idx: number,
@@ -21,28 +64,59 @@ function classifyCurrencyDollar(
   const tail = after.slice(numMatch[0].length);
   // Immediately closed (or space-padded) numeric token like `$0$`, `$1$`, `$3.14$`, `$0 $` is inline math.
   if (/^\s*\$/.test(tail)) return "no";
-  // Mid-stream: hold `$0` / `$100` / `$1, 2` / `$30 mph` at chunk edge until disambiguated.
+  // Mid-stream: hold `$0` / `$100` / `$1, 2` / `$30 mph` / `$50k` / `$1/m` at chunk edge until disambiguated.
   if (
     isStreaming &&
-    (!tail || /^[\d,.\s]+$/.test(tail) || /^\s+[A-Za-z]{1,6}$/.test(tail))
+    (!tail ||
+      /^[\d,.\s]+$/.test(tail) ||
+      /^\s+[A-Za-z]{1,6}$/.test(tail) ||
+      /^[A-Za-z]{1,4}$/.test(tail) ||
+      /^\/[A-Za-z]{1,2}$/.test(tail) ||
+      tail === "+" ||
+      tail === "-" ||
+      tail === "/")
   ) {
     return "pending";
   }
+  // Obvious currency suffixes immediately after digits:
+  // - ranges `$10-$20`, `$10 - $20`
+  // - rates `$50/month`, `$10/hr`
+  // - thresholds `$50+ for ...`, `$100+,`
+  // - magnitude/currency suffixes `$50k `, `$10M.`, `$100USD `
+  if (/^\s*-\s*\$/.test(tail)) return "yes";
+  if (/^\/[A-Za-z]{2,}(?![A-Za-z]*\$)/.test(tail)) return "yes";
+  if (/^[+-](?:[\s,.;:!?)\]\u4e00-\u9fff，。；：！？]|$)/.test(tail)) return "yes";
+  if (/^(?:[kKmMbBtT]|[A-Za-z]{2,4})(?:[\s,.;:!?)\]\u4e00-\u9fff，。；：！？]|$)/.test(tail)) {
+    return "yes";
+  }
   // Digit immediately followed by variable/math operator (`$2x$`, `$10^2$`, `$3+1$`) is math.
-  if (tail && /^[A-Za-z\\^_{}=<>±×÷·+\-*/()[\]]/.test(tail)) return "no";
-  // Whitespace followed by math operator while streaming (`$100` + ` + `) is math.
-  if (isStreaming && tail && /^\s+[\\^_{}=<>±×÷·+\-*/]/.test(tail)) return "no";
+  // Closing `)` / `]` are excluded so parenthesized currency `($100)` / `[$50]` stays currency.
+  if (tail && /^[A-Za-z\\^_{}=<>±×÷·+\-*/([]/.test(tail)) return "no";
+  // Whitespace followed by math operator while streaming (`$100` + ` + `).
+  if (isStreaming && tail && /^\s+[\\^_{}=<>±×÷·+\-*/]/.test(tail)) {
+    if (/^\s+[+\-*/]\s*\$/.test(tail)) return "yes";
+    if (/^\s+[+\-*/]\s*$/.test(tail)) return "pending";
+    return "no";
+  }
   const lineEnd = tail.indexOf("\n");
   const sameLine = lineEnd === -1 ? tail : tail.slice(0, lineEnd);
   const nextDollar = sameLine.indexOf("$");
   if (nextDollar >= 0) {
     const inner = numMatch[1] + sameLine.slice(0, nextDollar);
-    if (/[\\^_{}=<>±×÷·+\-*/]/.test(inner)) return "no";
     const afterClose = sameLine.slice(nextDollar + 1);
-    if (inner.length <= 24 && /^[\dA-Za-z,.\s;:]+$/.test(inner)) {
-      if (isStreaming && !afterClose) return "pending";
-      if (!afterClose || /^[\s\u4e00-\u9fff.,;:!?，。；：！？)）\]】」》]/.test(afterClose)) {
-        return "no";
+    if (/[\\^_{}=<>±×÷·+\-*/]/.test(inner)) {
+      if (/[+\-*/]\s*$/.test(inner) && afterClose && /^\d/.test(afterClose)) {
+        return "yes";
+      }
+      return "no";
+    }
+    if (inner.length <= 24 && !/\s$/.test(inner) && /^[\dA-Za-z,.\s;:]+$/.test(inner)) {
+      const words = (inner.match(/[A-Za-z]+/g) ?? []).map((w) => w.toLowerCase());
+      if (!words.some((w) => CURRENCY_PROSE_WORDS.has(w))) {
+        if (isStreaming && !afterClose) return "pending";
+        if (!afterClose || /^[\s\u4e00-\u9fff.,;:!?，。；：！？)）\]】」》]/.test(afterClose)) {
+          return "no";
+        }
       }
     }
   }
@@ -54,8 +128,9 @@ function isCurrencyDollar(text: string, idx: number): boolean {
 }
 
 /**
- * Normalize inline math delimiters in prerequisite concept capsules so KaTeX
- * always renders symbols cleanly and raw `$f(\xi)$` / `\(f(\xi)\)` strings never leak to the UI.
+ * Normalize inline math delimiters in prerequisite concept capsules, anchor quotes,
+ * and breadcrumb previews so KaTeX renders cleanly, currency `$100` never collides with
+ * math `$...$`, and raw `$f(\xi)$` / `\(f(\xi)\)` strings never leak to the UI.
  */
 export function normalizeConceptCapsuleMath(raw: string): string {
   let text = String(raw || "").trim();
@@ -64,23 +139,78 @@ export function normalizeConceptCapsuleMath(raw: string): string {
     /`\s*(\$\$?[^`\n]+?\$\$?|\\\([^`\n]+?\\\)|\\\[[^`\n]+?\\\])\s*`/g,
     "$1",
   );
+
+  // Mask remaining inline code spans (e.g. `` `echo $HOME` ``) so shell `$` stays literal.
+  const codeSlots: string[] = [];
+  text = text.replace(/`[^`\n]+`/g, (match) => {
+    const idx = codeSlots.push(match) - 1;
+    return `\uE022NC_${idx}\uE023`;
+  });
+
   text = text.replace(/\\\(([\s\S]+?)\\\)/g, (_m, inner: string) => `$${inner.trim()}$`);
   text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_m, inner: string) => `$${inner.trim()}$`);
   text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_m, inner: string) => `$${inner.trim()}$`);
-  text = text.replace(/(?<!\\)\$\s*([^$\n]+?)\s*(?<!\\)\$/g, (_m, inner: string) => {
-    const trimmed = inner.trim();
-    return trimmed ? `$${trimmed}$` : "";
-  });
-  if (!text.includes("$") && CAPSULE_BARE_LATEX_RE.test(text)) {
-    text = text.replace(
+
+  // Currency-aware left-to-right scan: tighten genuine math spans without pairing currency `$100`
+  // or nuking valid `$...$` spans when an unrelated currency `$` appears on the same line.
+  let out = "";
+  let hasMathSpan = false;
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] !== "$" || hasOddPrecedingBackslashes(text, i)) {
+      out += text[i];
+      i += 1;
+      continue;
+    }
+    if (isCurrencyDollar(text, i)) {
+      out += "$";
+      i += 1;
+      continue;
+    }
+    const lineEnd = text.indexOf("\n", i + 1);
+    const limit = lineEnd === -1 ? text.length : lineEnd;
+    let close = -1;
+    for (let j = i + 1; j < limit; j += 1) {
+      if (text[j] === "\\" && j + 1 < limit) {
+        j += 1;
+        continue;
+      }
+      if (text[j] === "$") {
+        close = j;
+        break;
+      }
+    }
+    if (close !== -1) {
+      const inner = text.slice(i + 1, close).trim();
+      if (inner) {
+        out += `$${inner}$`;
+        hasMathSpan = true;
+      }
+      i = close + 1;
+      continue;
+    }
+    // Unclosed `$` to end of line: salvage math-like tail cleanly instead of stripping all `$`.
+    const tail = text.slice(i + 1, limit).trim();
+    if (tail && tail.length <= 160 && (CAPSULE_BARE_LATEX_RE.test(tail) || /[\\^_{}=()A-Za-z0-9]/.test(tail))) {
+      out += `$${tail}$`;
+      hasMathSpan = true;
+    } else if (tail) {
+      out += tail;
+    }
+    i = limit;
+  }
+
+  let result = out;
+  if (!hasMathSpan && CAPSULE_BARE_LATEX_RE.test(result)) {
+    result = result.replace(
       /((?:\\?[A-Za-z0-9_^{}()[\]=+\-*/.,|']+(?:\s*(?:=|≤|≥|<|>|\+|-)\s*\\?[A-Za-z0-9_^{}()[\]=+\-*/.,|']+)*)*\\[A-Za-z]+(?:\{[^}]*\})*(?:[A-Za-z0-9_^{}()[\]=+\-*/.,|']*)*)/g,
       (match) => `$${match.trim()}$`,
     );
   }
-  if ((text.match(/(?<!\\)\$/g) ?? []).length % 2 === 1) {
-    text = text.replace(/(?<!\\)\$/g, "");
-  }
-  return text;
+
+  return codeSlots.length > 0
+    ? result.replace(/\uE022NC_(\d+)\uE023/g, (_m, idx) => codeSlots[Number(idx)] ?? "")
+    : result;
 }
 
 function readTexGroup(
@@ -135,9 +265,44 @@ function isWrappedInOuterDelimiters(expr: string): boolean {
   return depth === 0;
 }
 
+const ATOMIC_DENOMINATOR_RE =
+  /^(?:\d+(?:\.\d+)?|[A-Za-z]'*(?:_(?:\{[^{}]+\}|[A-Za-z0-9])|\^(?:\{[^{}]+\}|[A-Za-z0-9]))*'*|\\[A-Za-z]+(?:_(?:\{[^{}]+\}|[A-Za-z0-9])|\^(?:\{[^{}]+\}|[A-Za-z0-9]))*|[A-Za-z]'*\([^()]+\))$/;
+
+function repairUnbalancedBraces(tex: string): string {
+  let out = "";
+  let depth = 0;
+  for (let i = 0; i < tex.length; i += 1) {
+    const ch = tex[i];
+    if (ch === "\\" && i + 1 < tex.length) {
+      out += ch + tex[i + 1];
+      i += 1;
+      continue;
+    }
+    if (ch === "{") {
+      depth += 1;
+      out += ch;
+    } else if (ch === "}") {
+      if (depth > 0) {
+        depth -= 1;
+        out += ch;
+      }
+    } else {
+      out += ch;
+    }
+  }
+  if (depth > 0) {
+    out += "}".repeat(depth);
+  }
+  return out;
+}
+
 function needsFractionParens(expr: string, position: "num" | "den"): boolean {
   const s = expr.trim();
   if (!s || isWrappedInOuterDelimiters(s)) return false;
+
+  if (position === "den" && !ATOMIC_DENOMINATOR_RE.test(s)) {
+    return true;
+  }
 
   let parenDepth = 0;
   let bracketDepth = 0;
@@ -192,10 +357,15 @@ function needsFractionParens(expr: string, position: "num" | "den"): boolean {
 function flattenTallTexForBreadcrumb(tex: string, depth = 0): string {
   if (!tex || depth > 8) return tex;
 
-  // 1. Flatten multi-row matrices/cases/aligned blocks into compact single-line notation.
-  let s = tex.replace(
-    /\\begin\s*\{((?:[pbBvV]|small)?matrix|cases|aligned|array)\}(?:\{[^}]*\})?([\s\S]*?)\\end\s*\{\1\}/g,
+  // 0. Repair any unbalanced braces first so malformed inputs like `$\dfrac{a}{b$` degrade cleanly.
+  let s = depth === 0 ? repairUnbalancedBraces(tex) : tex;
+
+  // 1. Flatten multi-row matrices/cases/dcases/rcases/align/gather/split/array blocks into compact single-line notation.
+  s = s.replace(
+    /\\begin\s*\{((?:[pbBvV]|small)?matrix|[dr]?cases|aligned(?:at)?|align\*?|gather\*?|multline\*?|split|array|eqnarray\*?)\}(?:\{[^}]*\})?([\s\S]*?)\\end\s*\{\1\}/g,
     (_m, env: string, body: string) => {
+      const isAlignEnv = /^(?:aligned|alignedat|align\*?|gather\*?|multline\*?|split|eqnarray\*?)$/.test(env);
+      const cellSep = isAlignEnv ? " " : ", ";
       const rows = body
         .split(/\\\\(?:\s*\[[^\]]*\])?/)
         .map((row) =>
@@ -203,19 +373,33 @@ function flattenTallTexForBreadcrumb(tex: string, depth = 0): string {
             .split(/(?<!\\)&/)
             .map((cell) => flattenTallTexForBreadcrumb(cell.trim(), depth + 1))
             .filter(Boolean)
-            .join(", "),
+            .join(cellSep),
         )
         .filter(Boolean);
       const joined = rows.join("; ");
       if (env === "pmatrix") return `(${joined})`;
       if (env === "vmatrix") return `|${joined}|`;
       if (env === "Vmatrix") return `\\|${joined}\\|`;
-      if (env === "cases") return `\\{${joined}\\}`;
+      if (env === "cases" || env === "dcases" || env === "rcases") return `\\{${joined}\\}`;
+      if (isAlignEnv) return joined;
       return `[${joined}]`;
     },
   );
 
-  // 2. Remove display-forcing / auto-scaling height macros that cause vertical clipping.
+  // 2. Flatten infix TeX stacking operators (`{n \choose k}`, `{a \atop b}`) before stripping display macros.
+  s = s
+    .replace(/\{([^{}]+?)\s*\\choose(?![A-Za-z])\s*([^{}]+?)\}/g, (_m, nPart: string, kPart: string) => {
+      const flatN = flattenTallTexForBreadcrumb(nPart.trim(), depth + 1);
+      const flatK = flattenTallTexForBreadcrumb(kPart.trim(), depth + 1);
+      return `\\mathrm{C}(${flatN},${flatK})`;
+    })
+    .replace(/\{([^{}]+?)\s*\\atop(?![A-Za-z])\s*([^{}]+?)\}/g, (_m, top: string, bot: string) => {
+      const flatTop = flattenTallTexForBreadcrumb(top.trim(), depth + 1);
+      const flatBot = flattenTallTexForBreadcrumb(bot.trim(), depth + 1);
+      return `(${flatTop}, ${flatBot})`;
+    });
+
+  // 3. Remove display-forcing / auto-scaling height macros that cause vertical clipping.
   // Note: TeX control words end before any non-letter (`(?![A-Za-z])`), NOT `\b`,
   // because `\limits_{x\to 0}` is immediately followed by `_` (a JS `\w` char).
   s = s
@@ -228,7 +412,8 @@ function flattenTallTexForBreadcrumb(tex: string, depth = 0): string {
     )
     .replace(/\\over(?![A-Za-z])/g, "/");
 
-  // 3. Flatten stacked fractions (\dfrac, \frac, \tfrac, \cfrac), binomials, and overset/underset.
+  // 4. Flatten stacked fractions (\dfrac, \frac, \tfrac, \cfrac), binomials, overset/underset,
+  //    \substack, and \underbrace/\overbrace.
   let out = "";
   let i = 0;
   while (i < s.length) {
@@ -271,6 +456,11 @@ function flattenTallTexForBreadcrumb(tex: string, depth = 0): string {
         i = denGroup.nextIdx;
         continue;
       }
+      if (numGroup) {
+        out += flattenTallTexForBreadcrumb(numGroup.content, depth + 1).trim();
+        i = numGroup.nextIdx;
+        continue;
+      }
     } else if (macro === "binom" || macro === "dbinom" || macro === "tbinom") {
       const nGroup = readTexGroup(s, cursor);
       const kGroup = nGroup ? readTexGroup(s, nGroup.nextIdx) : null;
@@ -290,6 +480,25 @@ function flattenTallTexForBreadcrumb(tex: string, depth = 0): string {
         const op = macro === "underset" ? "_" : "^";
         out += `{${flatBase}}${op}{${flatAnn}}`;
         i = baseGroup.nextIdx;
+        continue;
+      }
+    } else if (macro === "substack") {
+      const bodyGroup = readTexGroup(s, cursor);
+      if (bodyGroup) {
+        const parts = bodyGroup.content
+          .split(/\\\\(?:\s*\[[^\]]*\])?/)
+          .map((p) => flattenTallTexForBreadcrumb(p.trim(), depth + 1))
+          .filter(Boolean);
+        out += `{${parts.join(", ")}}`;
+        i = bodyGroup.nextIdx;
+        continue;
+      }
+    } else if (macro === "underbrace" || macro === "overbrace") {
+      const bodyGroup = readTexGroup(s, cursor);
+      if (bodyGroup) {
+        const flatBody = flattenTallTexForBreadcrumb(bodyGroup.content, depth + 1).trim();
+        out += `(${flatBody})`;
+        i = bodyGroup.nextIdx;
         continue;
       }
     }
