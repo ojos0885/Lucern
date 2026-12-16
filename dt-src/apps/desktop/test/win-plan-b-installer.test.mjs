@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { access, appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -72,7 +72,7 @@ test('Plan B Setup.exe compiles, survives Authenticode tail bytes, installs/upgr
   const prevDesktopLnk = (await pathExists(desktopLnk)) ? await readFile(desktopLnk) : null;
   const prevStartMenuLnk = (await pathExists(startMenuLnk)) ? await readFile(startMenuLnk) : null;
 
-  const workRoot = await mkdtemp(path.join(os.tmpdir(), 'Lucern 安装测试 '));
+  const workRoot = await realpath(await mkdtemp(path.join(os.tmpdir(), 'Lucern 安装测试 ')));
   const fakeBuilt = path.join(workRoot, 'built');
   const fakeLocalAppData = path.join(workRoot, 'fake_localappdata');
   const installDir = path.join(workRoot, '目标 目录 app');
