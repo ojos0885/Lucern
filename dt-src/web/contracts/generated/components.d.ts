@@ -7755,7 +7755,7 @@ export interface components {
        * @default mistakes
        * @enum {string}
        */
-      readonly group?: "mistakes" | "mastery";
+      readonly group?: "mistakes" | "mastery" | "course_study";
     };
     /** DeferResponse */
     readonly DeferResponse: {
@@ -8901,6 +8901,231 @@ export interface components {
       /** Item Id */
       readonly item_id: string;
     };
+    /** DrillNodeCreateRequest */
+    readonly DrillNodeCreateRequest: {
+      /**
+       * Action Kind
+       * @default root
+       * @enum {string}
+       */
+      readonly action_kind?:
+        | "root"
+        | "prereq"
+        | "drill"
+        | "counterexample"
+        | "plain"
+        | "formula_step"
+        | "custom";
+      /**
+       * Allow Duplicate
+       * @default false
+       */
+      readonly allow_duplicate?: boolean;
+      /**
+       * Anchor Quote
+       * @default
+       */
+      readonly anchor_quote?: string;
+      /**
+       * Answer Markdown
+       * @default
+       */
+      readonly answer_markdown?: string;
+      /** Idempotency Key */
+      readonly idempotency_key?: string | null;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Material Id
+       * @default
+       */
+      readonly material_id?: string;
+      /** Node Id */
+      readonly node_id?: string | null;
+      /** Page Number */
+      readonly page_number?: number | null;
+      /** Parent Id */
+      readonly parent_id?: string | null;
+      /** Prereq Concepts */
+      readonly prereq_concepts?: readonly components["schemas"]["DrillPrereqConceptOut"][];
+      /** Question */
+      readonly question: string;
+      /** Session Id */
+      readonly session_id: string;
+      /**
+       * Source
+       * @default synced
+       * @enum {string}
+       */
+      readonly source?: "llm" | "prebaked_offline" | "fallback" | "synced";
+      /**
+       * Status
+       * @default ok
+       * @enum {string}
+       */
+      readonly status?: "streaming" | "ok" | "no_llm_configured" | "error";
+      /**
+       * Workspace Id
+       * @default
+       */
+      readonly workspace_id?: string;
+    };
+    /** DrillNodeCreateResponse */
+    readonly DrillNodeCreateResponse: {
+      /** Created */
+      readonly created: boolean;
+      readonly node: components["schemas"]["DrillNodeOut"];
+    };
+    /** DrillNodeDeleteResponse */
+    readonly DrillNodeDeleteResponse: {
+      /**
+       * Deleted Count
+       * @default 0
+       */
+      readonly deleted_count?: number;
+      /** Node Id */
+      readonly node_id?: string | null;
+    };
+    /** DrillNodeOut */
+    readonly DrillNodeOut: {
+      /**
+       * Action Kind
+       * @default drill
+       * @enum {string}
+       */
+      readonly action_kind?:
+        | "root"
+        | "prereq"
+        | "drill"
+        | "counterexample"
+        | "plain"
+        | "formula_step"
+        | "custom";
+      /**
+       * Anchor Quote
+       * @default
+       */
+      readonly anchor_quote?: string;
+      /**
+       * Answer Markdown
+       * @default
+       */
+      readonly answer_markdown?: string;
+      /** Created At */
+      readonly created_at: string;
+      /**
+       * Depth
+       * @default 0
+       */
+      readonly depth?: number;
+      /**
+       * Material Id
+       * @default
+       */
+      readonly material_id?: string;
+      /** Node Id */
+      readonly node_id: string;
+      /** Page Number */
+      readonly page_number?: number | null;
+      /** Parent Id */
+      readonly parent_id?: string | null;
+      /** Prereq Concepts */
+      readonly prereq_concepts?: readonly components["schemas"]["DrillPrereqConceptOut"][];
+      /** Question */
+      readonly question: string;
+      /** Session Id */
+      readonly session_id: string;
+      /**
+       * Source
+       * @default llm
+       * @enum {string}
+       */
+      readonly source?: "llm" | "prebaked_offline" | "fallback" | "synced";
+      /**
+       * Status
+       * @default ok
+       * @enum {string}
+       */
+      readonly status?: "streaming" | "ok" | "no_llm_configured" | "error";
+      /** Updated At */
+      readonly updated_at: string;
+      /**
+       * Workspace Id
+       * @default
+       */
+      readonly workspace_id?: string;
+    };
+    /** DrillNodeStreamRequest */
+    readonly DrillNodeStreamRequest: {
+      /**
+       * Action Kind
+       * @default drill
+       * @enum {string}
+       */
+      readonly action_kind?:
+        | "root"
+        | "prereq"
+        | "drill"
+        | "counterexample"
+        | "plain"
+        | "formula_step"
+        | "custom";
+      /**
+       * Allow Duplicate
+       * @default false
+       */
+      readonly allow_duplicate?: boolean;
+      /**
+       * Anchor Quote
+       * @default
+       */
+      readonly anchor_quote?: string;
+      /** Context Excerpt */
+      readonly context_excerpt?: string | null;
+      /** Idempotency Key */
+      readonly idempotency_key?: string | null;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /**
+       * Material Id
+       * @default
+       */
+      readonly material_id?: string;
+      /** Page Number */
+      readonly page_number?: number | null;
+      /** Parent Id */
+      readonly parent_id?: string | null;
+      /** Question */
+      readonly question: string;
+      /** Session Id */
+      readonly session_id: string;
+      /**
+       * Workspace Id
+       * @default
+       */
+      readonly workspace_id?: string;
+    };
+    /** DrillNotebookSaveReceipt */
+    readonly DrillNotebookSaveReceipt: {
+      /** Node Count */
+      readonly node_count: number;
+      /** Notebook Id */
+      readonly notebook_id: string;
+      /** Notebook Name */
+      readonly notebook_name: string;
+      /** Record Id */
+      readonly record_id: string;
+      /** Title */
+      readonly title: string;
+    };
     /** DrillOptInMemoryEndpointResponse */
     readonly DrillOptInMemoryEndpointResponse: {
       /** Committed Count */
@@ -8928,6 +9153,85 @@ export interface components {
        * @default false
        */
       readonly practice_today_variant?: boolean;
+    };
+    /** DrillPrereqConceptOut */
+    readonly DrillPrereqConceptOut: {
+      /** Id */
+      readonly id: string;
+      /** Label */
+      readonly label: string;
+      /** Question */
+      readonly question: string;
+    };
+    /** DrillTreeExportRequest */
+    readonly DrillTreeExportRequest: {
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /** Notebook Id */
+      readonly notebook_id?: string | null;
+      /** Notebook Name */
+      readonly notebook_name?: string | null;
+      /** Root Node Id */
+      readonly root_node_id?: string | null;
+      /**
+       * Save To Notebook
+       * @default false
+       */
+      readonly save_to_notebook?: boolean;
+      /** Session Id */
+      readonly session_id: string;
+      /** Title */
+      readonly title?: string | null;
+      /**
+       * Workspace Id
+       * @default
+       */
+      readonly workspace_id?: string;
+    };
+    /** DrillTreeExportResponse */
+    readonly DrillTreeExportResponse: {
+      /** Concepts */
+      readonly concepts?: readonly string[];
+      /** Filename */
+      readonly filename: string;
+      /** Markdown */
+      readonly markdown: string;
+      /** Max Depth */
+      readonly max_depth: number;
+      /** Node Count */
+      readonly node_count: number;
+      readonly notebook_save?:
+        components["schemas"]["DrillNotebookSaveReceipt"] | null;
+    };
+    /** DrillTreeListResponse */
+    readonly DrillTreeListResponse: {
+      /**
+       * Max Depth
+       * @default 0
+       */
+      readonly max_depth?: number;
+      /** Nodes */
+      readonly nodes?: readonly components["schemas"]["DrillNodeOut"][];
+      /** Roots */
+      readonly roots?: readonly {
+        readonly [key: string]: unknown;
+      }[];
+      /** Session Id */
+      readonly session_id: string;
+      /**
+       * Total Count
+       * @default 0
+       */
+      readonly total_count?: number;
+      /**
+       * Workspace Id
+       * @default
+       */
+      readonly workspace_id?: string;
     };
     /** DuplicateCheckRequest */
     readonly DuplicateCheckRequest: {
@@ -10920,6 +11224,37 @@ export interface components {
        */
       readonly service?: "llm" | "task";
     };
+    /**
+     * FeynmanAnalogyFeedback
+     * @description Evaluation of any learner-supplied analogy plus anti-distortion caution.
+     */
+    readonly FeynmanAnalogyFeedback: {
+      /**
+       * Detected
+       * @default false
+       */
+      readonly detected?: boolean;
+      /**
+       * Distortion Warning
+       * @default
+       */
+      readonly distortion_warning?: string;
+      /**
+       * Domain Label
+       * @default
+       */
+      readonly domain_label?: string;
+      /**
+       * Is Valid
+       * @default false
+       */
+      readonly is_valid?: boolean;
+      /**
+       * Summary
+       * @default
+       */
+      readonly summary?: string;
+    };
     /** FeynmanDefuseRequest */
     readonly FeynmanDefuseRequest: {
       /**
@@ -10932,6 +11267,169 @@ export interface components {
        * @default zh
        */
       readonly language?: string;
+    };
+    /**
+     * FeynmanPromotionResult
+     * @description Strict FSRS-6 mastery promotion audit record.
+     */
+    readonly FeynmanPromotionResult: {
+      /**
+       * Eligible
+       * @default false
+       */
+      readonly eligible?: boolean;
+      /** Mastery Level */
+      readonly mastery_level?: number | null;
+      /** Next Due At */
+      readonly next_due_at?: number | null;
+      /**
+       * Promoted
+       * @default false
+       */
+      readonly promoted?: boolean;
+      /**
+       * Reason
+       * @default
+       */
+      readonly reason?: string;
+      /**
+       * Scheduler Engine
+       * @default
+       */
+      readonly scheduler_engine?: string;
+      /** Stability Days */
+      readonly stability_days?: number | null;
+      /**
+       * Target
+       * @default none
+       * @enum {string}
+       */
+      readonly target?:
+        "mastery_path" | "practice_entry" | "cognitive_kc" | "none";
+    };
+    /**
+     * FeynmanRubricRequest
+     * @description Input payload for evaluating a learner's Feynman teach-back explanation.
+     */
+    readonly FeynmanRubricRequest: {
+      /**
+       * Attempt Number
+       * @default 1
+       */
+      readonly attempt_number?: number;
+      /**
+       * Concept Summary
+       * @default
+       */
+      readonly concept_summary?: string;
+      /** Concept Title */
+      readonly concept_title: string;
+      /** Entry Id */
+      readonly entry_id?: number | null;
+      /**
+       * Entry Source
+       * @default manual
+       * @enum {string}
+       */
+      readonly entry_source?:
+        | "mastery_kc"
+        | "drill_tree"
+        | "reading_checkpoint"
+        | "mistake_review"
+        | "feynman_defuse"
+        | "manual";
+      /** Explanation */
+      readonly explanation: string;
+      /**
+       * Familiar Domain
+       * @default
+       */
+      readonly familiar_domain?: string;
+      /** Kc Id */
+      readonly kc_id?: string | null;
+      /** Key Points */
+      readonly key_points?: readonly string[];
+      /**
+       * Locale
+       * @default auto
+       * @enum {string}
+       */
+      readonly locale?: "zh" | "en" | "auto";
+      /** Material Id */
+      readonly material_id?: string | null;
+      /** Path Id */
+      readonly path_id?: string | null;
+      /**
+       * Previous Explanation
+       * @default
+       */
+      readonly previous_explanation?: string;
+      /** Previous Missing Points */
+      readonly previous_missing_points?: readonly string[];
+      /** Session Id */
+      readonly session_id?: string | null;
+      /**
+       * Source Context
+       * @default
+       */
+      readonly source_context?: string;
+      /** Workspace Id */
+      readonly workspace_id?: string | null;
+    };
+    /**
+     * FeynmanRubricResponse
+     * @description Structured 100-point Feynman rubric verdict returned by `/api/feynman/evaluate`.
+     */
+    readonly FeynmanRubricResponse: {
+      readonly analogy_feedback?: components["schemas"]["FeynmanAnalogyFeedback"];
+      /**
+       * Attempt Number
+       * @default 1
+       */
+      readonly attempt_number?: number;
+      /** Covered Points */
+      readonly covered_points?: readonly string[];
+      /**
+       * Degraded Reason
+       * @default
+       */
+      readonly degraded_reason?: string;
+      /**
+       * Followup Prompt
+       * @default
+       */
+      readonly followup_prompt?: string;
+      /**
+       * Latency Ms
+       * @default 0
+       */
+      readonly latency_ms?: number;
+      /**
+       * Locale
+       * @default zh
+       * @enum {string}
+       */
+      readonly locale?: "zh" | "en";
+      /** Missing Or Wrong Points */
+      readonly missing_or_wrong_points?: readonly string[];
+      /**
+       * Promoted
+       * @default false
+       */
+      readonly promoted?: boolean;
+      readonly promotion?: components["schemas"]["FeynmanPromotionResult"];
+      /** Score */
+      readonly score: number;
+      /**
+       * Scoring Mode
+       * @enum {string}
+       */
+      readonly scoring_mode: "llm_rubric" | "offline_heuristic";
+      /**
+       * Tier
+       * @enum {string}
+       */
+      readonly tier: "retry" | "patch" | "promoted";
     };
     /** FigureCandidateInput */
     readonly FigureCandidateInput: {
@@ -16328,6 +16826,11 @@ export interface components {
     };
     /** GetUnifiedTodayLearningQueueResponseBreakdown */
     readonly GetUnifiedTodayLearningQueueResponseBreakdown: {
+      /**
+       * Course Study
+       * @default 0
+       */
+      readonly course_study?: number;
       /** Mastery */
       readonly mastery: number;
       /** Practice */
@@ -16350,7 +16853,7 @@ export interface components {
       /** Kc Label */
       readonly kc_label: string;
       /** Kind */
-      readonly kind: "practice" | "mastery" | "sprint";
+      readonly kind: "practice" | "mastery" | "sprint" | "course_study";
       /** P Mastery */
       readonly p_mastery: number | null;
       /** Retrievability */
@@ -19391,8 +19894,18 @@ export interface components {
     };
     /** LearningProfileUpdate */
     readonly LearningProfileUpdate: {
+      /**
+       * Analogy Domain Key
+       * @default
+       */
+      readonly analogy_domain_key?: string;
       /** Analogy Feedback */
       readonly analogy_feedback?: ("helpful" | "swap" | "pure_math") | null;
+      /**
+       * Analogy Subject Id
+       * @default
+       */
+      readonly analogy_subject_id?: string;
       /**
        * Auto Adapt Mastery
        * @default true
@@ -26213,7 +26726,7 @@ export interface components {
        * @default mistakes
        * @enum {string}
        */
-      readonly group?: "mistakes" | "mastery";
+      readonly group?: "mistakes" | "mastery" | "course_study";
     };
     /** PauseResponse */
     readonly PauseResponse: {
@@ -36641,7 +37154,7 @@ export interface components {
        * Key
        * @enum {string}
        */
-      readonly key: "mistakes" | "mastery";
+      readonly key: "mistakes" | "mastery" | "course_study";
       /** Overdue */
       readonly overdue: number;
       /**
@@ -43206,11 +43719,40 @@ export type SchemaDrillAnswerEndpointResponse =
 export type SchemaDrillAnswerRequest =
   components["schemas"]["DrillAnswerRequest"];
 
+export type SchemaDrillNodeCreateRequest =
+  components["schemas"]["DrillNodeCreateRequest"];
+
+export type SchemaDrillNodeCreateResponse =
+  components["schemas"]["DrillNodeCreateResponse"];
+
+export type SchemaDrillNodeDeleteResponse =
+  components["schemas"]["DrillNodeDeleteResponse"];
+
+export type SchemaDrillNodeOut = components["schemas"]["DrillNodeOut"];
+
+export type SchemaDrillNodeStreamRequest =
+  components["schemas"]["DrillNodeStreamRequest"];
+
+export type SchemaDrillNotebookSaveReceipt =
+  components["schemas"]["DrillNotebookSaveReceipt"];
+
 export type SchemaDrillOptInMemoryEndpointResponse =
   components["schemas"]["DrillOptInMemoryEndpointResponse"];
 
 export type SchemaDrillOptInMemoryRequest =
   components["schemas"]["DrillOptInMemoryRequest"];
+
+export type SchemaDrillPrereqConceptOut =
+  components["schemas"]["DrillPrereqConceptOut"];
+
+export type SchemaDrillTreeExportRequest =
+  components["schemas"]["DrillTreeExportRequest"];
+
+export type SchemaDrillTreeExportResponse =
+  components["schemas"]["DrillTreeExportResponse"];
+
+export type SchemaDrillTreeListResponse =
+  components["schemas"]["DrillTreeListResponse"];
 
 export type SchemaDuplicateCheckRequest =
   components["schemas"]["DuplicateCheckRequest"];
@@ -43479,8 +44021,20 @@ export type SchemaFetchModelsFromProviderResponse =
 export type SchemaFetchModelsPayload =
   components["schemas"]["FetchModelsPayload"];
 
+export type SchemaFeynmanAnalogyFeedback =
+  components["schemas"]["FeynmanAnalogyFeedback"];
+
 export type SchemaFeynmanDefuseRequest =
   components["schemas"]["FeynmanDefuseRequest"];
+
+export type SchemaFeynmanPromotionResult =
+  components["schemas"]["FeynmanPromotionResult"];
+
+export type SchemaFeynmanRubricRequest =
+  components["schemas"]["FeynmanRubricRequest"];
+
+export type SchemaFeynmanRubricResponse =
+  components["schemas"]["FeynmanRubricResponse"];
 
 export type SchemaFigureCandidateInput =
   components["schemas"]["FigureCandidateInput"];

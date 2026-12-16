@@ -39,6 +39,7 @@ import {
 } from "../model/math-stream-guard";
 import { resolveNodePrereqConcepts } from "../model/prereq-extractor";
 import { countDescendants, getAncestorChain } from "../model/tree-utils";
+import { FeynmanTriggerButton } from "@/features/feynman/FeynmanTriggerButton";
 
 export type DrillUpgradeAction = "derivation" | "visual" | "quiz";
 
@@ -521,6 +522,11 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
         )}
 
         {/* v1.2.9 Root Turn On-Demand Upgrade Chips + Local-Only Self-Rating */}
+        {!isRootTurn && !node.streaming && node.status !== "error" && (
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-2">
+            <FeynmanTriggerButton testId={`drill-feynman-${node.node_id}`} compact detail={{ conceptTitle: node.question, conceptSummary: (node.answer_markdown || "").slice(0, 1200), sourceContext: node.anchor_quote || "", materialId: node.material_id || undefined, workspaceId: node.workspace_id || undefined, sessionId: node.session_id || undefined, entrySource: "drill_tree" }} />
+          </div>
+        )}
         {isRootTurn && backingTurn && !backingTurn.streaming && (
           <div className="space-y-2 border-t border-[var(--border)] pt-2">
             <div
@@ -554,6 +560,7 @@ export function DrillTreeNodeCard(props: DrillTreeNodeCardProps) {
                 <ListChecks size={12} aria-hidden="true" />
                 <span>{t("readingSpeed.fastAsk.upgradeQuiz")}</span>
               </button>
+              <FeynmanTriggerButton testId="fast-ask-upgrade-feynman" compact detail={{ conceptTitle: node.question, conceptSummary: (node.answer_markdown || "").slice(0, 1200), sourceContext: node.anchor_quote || "", materialId: node.material_id || undefined, workspaceId: node.workspace_id || undefined, sessionId: node.session_id || undefined, entrySource: "drill_tree" }} />
             </div>
 
             <div

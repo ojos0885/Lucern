@@ -7,6 +7,7 @@ import { defuseFeynmanBomb } from '@/lib/practice-api'
 import { useFeedbackPrefs, type FeynmanDefuseResult } from '@/lib/feedback-experience'
 import { playFeedbackTone } from '@/lib/feedback-sound'
 import { InlineMathText } from '@/shared/ui/InlineMathText'
+import { FeynmanTriggerButton } from '@/features/feynman/FeynmanTriggerButton'
 
 const STARTERS_ZH = ['因为前提满足……所以……', '核心边界条件在于……', '如果反向代入极值则会……']
 const STARTERS_EN = ['Because condition holds, ...', 'The boundary requires ...', 'Counterexample breaks when ...']
@@ -70,6 +71,7 @@ export function FeynmanDefuseCard({
 
   return (
     <div className="inline-block">
+      <div className="flex flex-wrap items-center gap-1.5">
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
@@ -83,6 +85,8 @@ export function FeynmanDefuseCard({
         <span>{open ? t('Close teach-back') : t('Self-explain (Feynman)')}</span>
         {isDone && <CheckCircle2 className="size-3.5 shrink-0" />}
       </button>
+      <FeynmanTriggerButton testId="feynman-defuse-rubric-btn" compact detail={{ conceptTitle: t('feynmanRubric.defaultMistakeConcept'), entryId, workspaceId, entrySource: 'feynman_defuse', onPromoted: () => { if (!rewarded) { setRewarded(true); onSolved?.({ key: `feynman:${entryId}`, bonus: 30, label: t('Explanation verified') }) } } }} />
+      </div>
 
       {open && (
         <div

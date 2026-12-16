@@ -14,6 +14,7 @@ import {
   type AssessmentModality,
 } from '@/lib/practice-source-clean'
 import { type PracticeTurnState } from './usePracticeTurn'
+import { FeynmanTriggerButton } from '@/features/feynman/FeynmanTriggerButton'
 import dynamic from 'next/dynamic'
 
 const SymPyIsomorphicVariantPanel = dynamic(
@@ -520,6 +521,7 @@ export function ReviewFeedback({
                 })}
               </span>
             </button>
+            <FeynmanTriggerButton testId="review-feynman-rubric-btn" detail={{ conceptTitle: entry.section_title?.trim() || (entry.question ? entry.question.trim().slice(0, 80) : t('feynmanRubric.defaultMistakeConcept')), conceptSummary: reference?.explanation || reference?.correct_answer || '', sourceContext: entry.question ?? '', entryId: Number.isFinite(resolvedEntryId) && resolvedEntryId > 0 ? resolvedEntryId : undefined, kcId: entry.knowledge_point_id || undefined, materialId: entry.material_id || undefined, workspaceId, entrySource: 'mistake_review' }} />
           </div>
 
           <LazyTasteFeedbackPills

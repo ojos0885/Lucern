@@ -10,9 +10,9 @@ test("study operations cannot borrow the existing budget or an unlisted method",
     import { createContractBudget } from "./scripts/contract-domains.mjs";
     const count = createContractBudget();
     const root = "/api/courses/{course_id}/study";
-    for (let i = 0; i < 671; i++) count("get", "/api/normal/" + i, i % 2 ? "browser" : "admin");
+    for (let i = 0; i < 677; i++) count("get", "/api/normal/" + i, i % 2 ? "browser" : "admin");
     count("get", root, "browser");
-    assert.throws(() => count("get", "/api/normal/671", "browser"), /limit 671/);
+    assert.throws(() => count("get", "/api/normal/677", "browser"), /limit 677/);
     assert.throws(() => count("post", root, "browser"), /Unapproved/);
     assert.throws(() => count("get", root + "/unlisted", "browser"), /Unapproved/);
     assert.throws(() => count("get", root, "internal"), /Unapproved/);

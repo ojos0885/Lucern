@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, CheckCircle2, Cpu, KeyRound, Link2, X } from "lucide-react";
+import { ArrowDown, CheckCircle2, Cpu, KeyRound, Link2, Mic, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   ObservedVisualStateChip,
@@ -66,6 +66,7 @@ export function CompanionFooterSlot({
   showSectionEndCheckpoint,
   scopePageRange,
   onStartCheckpointDrill,
+  onOpenFeynmanRubric,
   onDismissCheckpoint,
   showNoModelBanner,
   onConnectApiKey,
@@ -79,6 +80,7 @@ export function CompanionFooterSlot({
   showSectionEndCheckpoint: boolean;
   scopePageRange?: SearchScopeRange | null;
   onStartCheckpointDrill: () => void;
+  onOpenFeynmanRubric?: () => void;
   onDismissCheckpoint: () => void;
   showNoModelBanner: boolean;
   onConnectApiKey: () => void;
@@ -191,6 +193,11 @@ export function CompanionFooterSlot({
               <CheckCircle2 size={12} aria-hidden="true" />
               <span>{t("closedLoop.readingSectionEndAction")}</span>
             </button>
+            {onOpenFeynmanRubric && (
+              <button type="button" data-testid="reading-section-end-feynman-btn" onClick={onOpenFeynmanRubric} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]">
+                <Mic size={12} aria-hidden="true" /><span>{t("feynmanRubric.triggerBtn")}</span>
+              </button>
+            )}
             {cycleBadge}
             <button
               type="button"
