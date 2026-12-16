@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { BookOpen, Compass, GitBranch, Lightbulb, Scale, Sparkles } from "lucide-react";
+import { BookOpen, Compass, GitBranch, Layers, Lightbulb, Scale, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type {
   StepBranchAnchor,
@@ -13,10 +13,12 @@ import type {
   TurnPedagogyMeta,
 } from "@/contracts/generated/turn-protocol";
 import { AnalogyFeedbackStrip } from "@/features/pedagogy/components/AnalogyFeedbackStrip";
+import { splitStepwiseBlocks } from "@/features/pedagogy/model/paragraph-fold";
 import { updateAccountLearningProfile } from "@/features/pedagogy/store/cognitive-profile-store";
 import { extractInteractivePrompt } from "@/lib/chat-interactive-choices";
 import { parseTeachingMicrocards } from "@/lib/teaching-microcards";
 import Tooltip from "@/shared/ui/Tooltip";
+import { StepwiseDisclosureCard } from "./StepwiseDisclosureCard";
 import {
   TurnMicroCheckBar,
   shouldShowTurnPedagogyBar,
@@ -40,14 +42,22 @@ const StepBranchDrawer = dynamic(
 
 const STEP_BRANCH_COPY = {
   zh: {
-    groupAria: "推导步骤支线追问",
+    groupAria: "推导步骤与概念支线追问",
     triggerLabel: "按步追问",
-    triggerHint: "选定某一步或某条等式开侧边支线，不污染主对话",
+    historicalTriggerLabel: "回溯追问",
+    triggerHint: "选定某一步、公式或概念段落开侧边支线，不污染主对话",
+    stepwiseLabel: "分步展开",
+    stepwiseCloseLabel: "收起分步",
+    stepwiseHint: "本地逐级展开每一步，不消耗模型额度",
   },
   en: {
-    groupAria: "Step-level branch side question",
+    groupAria: "Step and section branch side question",
     triggerLabel: "Branch a step",
-    triggerHint: "Ask about one derivation step in a local side drawer",
+    historicalTriggerLabel: "Branch this reply",
+    triggerHint: "Ask about a step, equation, or concept section in a local side drawer",
+    stepwiseLabel: "Step-by-step",
+    stepwiseCloseLabel: "Hide steps",
+    stepwiseHint: "Reveal derivation steps progressively on device without extra API calls",
   },
 } as const;
 
@@ -57,6 +67,8 @@ const DERIVATION_DISPLAY_MATH_RE = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]/;
 const DERIVATION_INLINE_MATH_RE =
   /(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$|\\\(([\s\S]+?)\\\)/g;
 const DERIVATION_OP_RE = /(?:=|\\Rightarrow|\\implies|\\to|\\le|\\ge)/;
+const CONCEPT_HEADING_LINE_RE = /^\s*#{1,4}\s+\S/;
+const CONCEPT_BULLET_LINE_RE = /^\s*[-*•]\s+\S.{16,}/;
 
 function hasStepBranchableDerivation(text: string): boolean {
   const clean = text.trim();
@@ -75,12 +87,31 @@ function hasStepBranchableDerivation(text: string): boolean {
     }
     if (DERIVATION_OP_RE.test(inner)) return true;
   }
+  const lines = clean.split(/\r?\n/);
   let stepLines = 0;
-  for (const line of clean.split(/\r?\n/)) {
+  let headingLines = 0;
+  let bulletLines = 0;
+  for (const line of lines) {
     if (DERIVATION_STEP_LINE_RE.test(line)) {
       stepLines += 1;
       if (stepLines >= 2) return true;
     }
+    if (CONCEPT_HEADING_LINE_RE.test(line)) {
+      headingLines += 1;
+      if (headingLines >= 2) return true;
+    }
+    if (CONCEPT_BULLET_LINE_RE.test(line)) {
+      bulletLines += 1;
+      if (bulletLines >= 2) return true;
+    }
+  }
+  // Unlock long multi-paragraph conceptual answers (>= 2 substantive paragraphs, >= 200 chars).
+  if (clean.length >= 200) {
+    const paragraphs = clean
+      .split(/\r?\n\s*\r?\n+/)
+      .map((p) => p.trim())
+      .filter((p) => p.length >= 40);
+    if (paragraphs.length >= 2) return true;
   }
   return false;
 }
@@ -158,6 +189,10 @@ export function TurnPostActionBar({
 }: TurnPostActionBarProps) {
   const { t, i18n } = useTranslation();
   const [branchOpen, setBranchOpen] = useState(false);
+  const [branchInitialStepIndex, setBranchInitialStepIndex] = useState<number | null>(
+    null,
+  );
+  const [stepwiseOpen, setStepwiseOpen] = useState(false);
   const cleanAnswer = (assistantAnswer || "").trim();
   const proseAnswer = useMemo(
     () => stripMicrocardFences(cleanAnswer),
@@ -175,6 +210,15 @@ export function TurnPostActionBar({
     () => extractInteractivePrompt(proseAnswer) !== null,
     [proseAnswer],
   );
+  const branchLang: "zh" | "en" = (language || i18n.language || "zh")
+    .toLowerCase()
+    .startsWith("en")
+    ? "en"
+    : "zh";
+  const stepwise = useMemo(
+    () => splitStepwiseBlocks(proseAnswer, { language: branchLang }),
+    [proseAnswer, branchLang],
+  );
   const offerKey = `${turnId ?? ""}:${turnPedagogyMeta?.pace_delta ?? ""}:${turnPedagogyMeta?.suggested_direction ?? ""}`;
   const [prevOfferKey, setPrevOfferKey] = useState(offerKey);
   const [offerDismissed, setOfferDismissed] = useState(false);
@@ -187,6 +231,8 @@ export function TurnPostActionBar({
   if (prevBranchTurnKey !== branchTurnKey) {
     setPrevBranchTurnKey(branchTurnKey);
     setBranchOpen(false);
+    setBranchInitialStepIndex(null);
+    setStepwiseOpen(false);
   }
 
   // Yield completely when interactive cards or choice bars already own the turn's next action.
@@ -206,15 +252,10 @@ export function TurnPostActionBar({
   };
 
   const hasActionHandler = Boolean(onPedagogyAction || onSendFollowup);
-  const branchLang: "zh" | "en" = (language || i18n.language || "zh")
-    .toLowerCase()
-    .startsWith("en")
-    ? "en"
-    : "zh";
   const branchCopy = STEP_BRANCH_COPY[branchLang];
 
+  // Unlocked for both the latest turn AND historical assistant turns (derivations + long conceptual sections).
   const showStepBranchEntry =
-    isLastAssistant &&
     !compactActions &&
     !hasMasteryQuestion &&
     capability !== "mastery_path" &&
@@ -226,11 +267,18 @@ export function TurnPostActionBar({
 
   const renderStepBranchEntry = (hasSiblingBar: boolean) => {
     if (!showStepBranchEntry) return null;
+    const triggerLabel = isLastAssistant
+      ? branchCopy.triggerLabel
+      : branchCopy.historicalTriggerLabel;
+    const pillToneClass = isLastAssistant
+      ? "border-[var(--border)] bg-[var(--card)] text-[var(--foreground-secondary)]"
+      : "border-[var(--border)]/80 bg-[var(--card)]/80 text-[var(--muted-foreground)]";
     return (
       <>
         <div
           data-study-actions=""
           data-testid="step-branch-entry-bar"
+          data-historical={isLastAssistant ? undefined : "true"}
           role="group"
           aria-label={branchCopy.groupAria}
           className={
@@ -240,7 +288,7 @@ export function TurnPostActionBar({
           }
         >
           <Tooltip
-            label={branchCopy.triggerLabel}
+            label={triggerLabel}
             description={branchCopy.triggerHint}
             side="top"
           >
@@ -248,24 +296,72 @@ export function TurnPostActionBar({
               type="button"
               data-testid="step-branch-trigger"
               aria-expanded={branchOpen}
-              onClick={() => setBranchOpen(true)}
-              className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              onClick={() => {
+                setBranchInitialStepIndex(null);
+                setBranchOpen(true);
+              }}
+              className={`inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${pillToneClass}`}
             >
               <GitBranch
                 size={12.5}
                 aria-hidden="true"
                 className="shrink-0 text-[var(--primary)]"
               />
-              <span className="break-words">{branchCopy.triggerLabel}</span>
+              <span className="break-words">{triggerLabel}</span>
             </button>
           </Tooltip>
+          {stepwise.shouldDiscloseStepwise ? (
+            <Tooltip
+              label={
+                stepwiseOpen
+                  ? branchCopy.stepwiseCloseLabel
+                  : branchCopy.stepwiseLabel
+              }
+              description={branchCopy.stepwiseHint}
+              side="top"
+            >
+              <button
+                type="button"
+                data-testid="stepwise-disclosure-trigger"
+                aria-expanded={stepwiseOpen}
+                onClick={() => setStepwiseOpen((prev) => !prev)}
+                className={`inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${pillToneClass}`}
+              >
+                <Layers
+                  size={12.5}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--primary)]"
+                />
+                <span className="break-words">
+                  {stepwiseOpen
+                    ? branchCopy.stepwiseCloseLabel
+                    : branchCopy.stepwiseLabel}
+                </span>
+              </button>
+            </Tooltip>
+          ) : null}
         </div>
+        {stepwiseOpen && stepwise.shouldDiscloseStepwise ? (
+          <StepwiseDisclosureCard
+            steps={stepwise.steps}
+            language={branchLang}
+            onClose={() => setStepwiseOpen(false)}
+            onBranchStep={(stepIdx) => {
+              setBranchInitialStepIndex(stepIdx);
+              setBranchOpen(true);
+            }}
+          />
+        ) : null}
         {branchOpen ? (
           <StepBranchDrawer
             open={branchOpen}
-            onClose={() => setBranchOpen(false)}
+            onClose={() => {
+              setBranchOpen(false);
+              setBranchInitialStepIndex(null);
+            }}
             sourceText={proseAnswer}
             anchors={stepBranchAnchors}
+            initialStepIndex={branchInitialStepIndex}
             parentSessionId={sessionId}
             materialId={materialId}
             locator={locator && locator > 0 ? locator : undefined}
