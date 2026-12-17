@@ -444,17 +444,23 @@ _MAX_EXPR_EXPONENT = 16
 
 
 def _insert_implicit_multiplication(expr: str) -> str:
-    """Convert common algebraic notation like ``3x^2`` or ``2(x+1)`` into valid Python syntax."""
+    """Convert common algebraic notation like ``3x^2``, ``2(x+1)``, ``x e^x``, or ``x sin(x)`` into valid Python syntax."""
     s = expr.strip()
     s = s.replace("^", "**")
     # Protect function names before splitting implicit multiplication
     fn_alt = "|".join(sorted(_SAFE_MATH_FUNCS.keys(), key=len, reverse=True))
-    # 3x -> 3*x, 2sin(x) -> 2*sin(x), 2(x+1) -> 2*(x+1)
-    s = re.sub(r"(\d)\s*([A-Za-z(])", r"\1*\2", s)
+    # 3x -> 3*x, 2sin(x) -> 2*sin(x), 2(x+1) -> 2*(x+1), leaving scientific notation like 1e-3 intact
+    s = re.sub(r"(\d)\s*(?!(?:e|E)[+-]?\d)([A-Za-z(])", r"\1*\2", s)
     # )( -> )*(, )x -> )*x
     s = re.sub(r"\)\s*([A-Za-z0-9(])", r")*\1", s)
     # x(x+1) -> x*(x+1), but NOT sin(x) / cos(x) / sqrt(x)
     s = re.sub(rf"\b(?!{fn_alt}\b)([A-Za-z])\s*\(", r"\1*(", s)
+    # Space-separated products like `x e**x`, `x sin(x)`, `pi x`, `x ln(x)`
+    s = re.sub(
+        rf"\b(?!(?:{fn_alt})\b)([A-Za-z]|pi)\s+(?=(?:{fn_alt})\s*\(|[A-Za-z]\b|pi\b)",
+        r"\1*",
+        s,
+    )
     return s
 
 
@@ -468,8 +474,21 @@ def _compile_safe_sympy_expr(raw_expr: str, allowed_vars: set[str]) -> str | Non
     if not raw or len(raw) > 220:
         return None
     raw = raw.strip("$").strip()
-    # Convert LaTeX commands via existing pure-Python converter
-    converted = latex_to_python_expr(raw) if ("\\" in raw or "{" in raw) else _normalize_stem_text(raw)
+    if "\\" in raw or "{" in raw:
+        # Normalize Unicode operators/superscripts before LaTeX -> Python conversion
+        pre_tex = _UNICODE_SUP_RUN_RE.sub(
+            lambda m: (
+                f"^{m.group(1).translate(_UNICODE_SUP_TRANS)}"
+                if len(m.group(1)) == 1 and m.group(1).translate(_UNICODE_SUP_TRANS).isdigit()
+                else f"^({m.group(1).translate(_UNICODE_SUP_TRANS)})"
+            ),
+            raw,
+        )
+        for src, dst in (("−", "-"), ("–", "-"), ("—", "-"), ("－", "-"), ("＋", "+"), ("×", "*"), ("·", "*"), ("÷", "/"), ("π", r"\pi")):
+            pre_tex = pre_tex.replace(src, dst)
+        converted = latex_to_python_expr(pre_tex)
+    else:
+        converted = _normalize_stem_text(raw)
     py_str = _insert_implicit_multiplication(converted)
     try:
         tree = ast.parse(py_str, mode="eval")
@@ -571,10 +590,12 @@ def _extract_physics_inclined_plane_spec(text: str, subject_hint: str) -> dict[s
     if not is_incline:
         return None
 
-    # Honesty guard: reject multi-body or external-force incline problems where free-slide model is wrong
+    # Honesty guard: reject multi-body, external-force, or uphill-motion incline problems where free-downhill model is wrong
     if re.search(
         r"(?:拉力|推力|水平力|(?<!合)外力|弹簧|滑轮|轻绳|细绳|两物块|另一物块|木板|"
-        r"pulling\s+force|applied\s+force|pushing\s+force|spring|pulley|tension|rope|string|two\s+blocks)",
+        r"上滑|向上滑|向上运动|沿斜面上|初速度.{0,12}向上|"
+        r"pulling\s+force|applied\s+force|pushing\s+force|spring|pulley|tension|rope|string|two\s+blocks|"
+        r"up\s+the\s+incline|upward|slides?\s+up)",
         lower,
     ):
         return None
@@ -808,8 +829,11 @@ def _extract_physics_circuit_spec(text: str, subject_hint: str) -> dict[str, Any
                 return None
     elif has_parallel and len(resistors) >= 2:
         topology = "parallel"
-    else:
+    elif has_series or len(resistors) == 1:
         topology = "series"
+    else:
+        # Multi-resistor circuit with neither series nor parallel stated -> never fabricate topology
+        return None
 
     return {
         "kind": "physics_circuit",
@@ -878,10 +902,10 @@ def _extract_matrix_spec(text: str, subject_hint: str) -> dict[str, Any] | None:
 
 
 def _extract_calculus_integral_spec(text: str) -> dict[str, Any] | None:
-    # Definite LaTeX integral: \int_{a}^{b} expr dx or \int_a^b expr \mathrm{d}x
+    # Definite LaTeX integral: \int_{a}^{b} expr dx or \int_a^b expr \mathrm{d}x (supports 1-level nested braces like \frac{\pi}{2})
     m_def = re.search(
-        r"\\int\s*_\s*(?:\{([^{}]+)\}|([-+]?\d+(?:\.\d+)?|\\pi))\s*\^\s*(?:\{([^{}]+)\}|([-+]?\d+(?:\.\d+)?|\\pi))\s*"
-        r"(.+?)\s*(?:\\[,;!]|\s)*?(?:\\(?:mathrm|text)\{d\}|d)\s*([a-zA-Z])",
+        r"\\int\s*_\s*(?:\{((?:[^{}]|\{[^{}]*\})+)\}|([-+]?\d+(?:\.\d+)?|\\pi))\s*\^\s*(?:\{((?:[^{}]|\{[^{}]*\})+)\}|([-+]?\d+(?:\.\d+)?|\\pi))\s*"
+        r"(.+?)\s*(?:\\[,;!]|\s)*?(?:\\(?:mathrm|text)\{d\}|(?<![A-Za-z\\])d)\s*([a-zA-Z])(?![A-Za-z])",
         text,
     )
     if m_def:
@@ -907,7 +931,7 @@ def _extract_calculus_integral_spec(text: str) -> dict[str, Any] | None:
 
     # Indefinite LaTeX integral: \int expr dx
     m_indef = re.search(
-        r"\\int\s+(.+?)\s*(?:\\[,;!]|\s)*?(?:\\(?:mathrm|text)\{d\}|d)\s*([a-zA-Z])",
+        r"\\int\s+(.+?)\s*(?:\\[,;!]|\s)*?(?:\\(?:mathrm|text)\{d\}|(?<![A-Za-z\\])d)\s*([a-zA-Z])(?![A-Za-z])",
         text,
     )
     if m_indef:
@@ -934,7 +958,7 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
         m_fn = re.match(r"^(?:[fgh]\s*\(\s*([xt])\s*\)|y)\s*=\s*(.+)$", inner)
         if m_fn:
             var = m_fn.group(1) or "x"
-            rhs = m_fn.group(2).strip()
+            rhs = re.split(r"[,;，；]", m_fn.group(2), maxsplit=1)[0].strip()
             if rhs and var in rhs:
                 candidates.append((var, rhs))
 
@@ -976,9 +1000,13 @@ def _extract_calculus_extrema_spec(text: str) -> dict[str, Any] | None:
                     interval = (lo, hi)
                     break
 
-        # Detect optional evaluation point x = x0 (for tangent / value at point)
+        # Detect optional evaluation point x = x0 (supports plain and LaTeX-delimited `$x = 2$` / `$x = \frac{\pi}{3}$`)
         eval_at: str | None = None
-        m_pt = re.search(rf"(?:在|at)\s*{var}\s*=\s*([-+]?\d+(?:\.\d+)?(?:/\d+)?|\\pi|pi)", norm, re.IGNORECASE)
+        eval_pt_pat = (
+            rf"(?:在|at)\s*(?:点\s*)?(?:\$|\\\(|\\\[)?\s*{var}\s*=\s*"
+            r"([-+]?\d+(?:\.\d+)?(?:/\d+)?|\\frac\{[^{}]+\}\{[^{}]+\}|\\pi|pi)"
+        )
+        m_pt = re.search(eval_pt_pat, text, re.IGNORECASE) or re.search(eval_pt_pat, norm, re.IGNORECASE)
         if m_pt:
             eval_at = _compile_safe_sympy_expr(m_pt.group(1), set())
 
@@ -1014,7 +1042,7 @@ def _extract_algebra_equation_spec(text: str) -> dict[str, Any] | None:
             raw_eqs.append(f"{lhs} = {rhs}")
 
     # Filter & compile valid equations in 1 or 2 variables
-    compiled_eqs: list[tuple[str, str, str, set[str]]] = []
+    compiled_eqs: list[tuple[str, str, str, set[str], bool]] = []
     candidate_vars = {"x", "y", "t", "z"}
     seen_raw: set[str] = set()
     for eq in raw_eqs:
@@ -1030,25 +1058,31 @@ def _extract_algebra_equation_spec(text: str) -> dict[str, Any] | None:
         rhs_sp = _compile_safe_sympy_expr(rhs_raw, candidate_vars)
         if not lhs_sp or not rhs_sp:
             continue
-        used_vars = {
-            v
-            for v in candidate_vars
-            if re.search(rf"\b{v}\b", lhs_sp) or re.search(rf"\b{v}\b", rhs_sp)
-        }
+        lhs_vars = {v for v in candidate_vars if re.search(rf"\b{v}\b", lhs_sp)}
+        rhs_vars = {v for v in candidate_vars if re.search(rf"\b{v}\b", rhs_sp)}
+        used_vars = lhs_vars | rhs_vars
         if not used_vars:
             continue
+        is_trivial_assign = (
+            (lhs_sp in candidate_vars and not rhs_vars)
+            or (rhs_sp in candidate_vars and not lhs_vars)
+        )
         key = f"{lhs_sp}=={rhs_sp}"
         if key in seen_raw:
             continue
         seen_raw.add(key)
-        compiled_eqs.append((f"{lhs_raw} = {rhs_raw}", lhs_sp, rhs_sp, used_vars))
+        compiled_eqs.append((f"{lhs_raw} = {rhs_raw}", lhs_sp, rhs_sp, used_vars, is_trivial_assign))
 
     if not compiled_eqs:
         return None
 
-    # 2-equation system in {x, y}
+    # 2-equation system in {x, y} (require at least one non-trivial equation so "x = 2, y = 3" conceptual prompts aren't falsely verified)
     two_var_eqs = [e for e in compiled_eqs if e[3].issubset({"x", "y"})]
-    if len(two_var_eqs) >= 2 and (two_var_eqs[0][3] | two_var_eqs[1][3]) == {"x", "y"}:
+    if (
+        len(two_var_eqs) >= 2
+        and (two_var_eqs[0][3] | two_var_eqs[1][3]) == {"x", "y"}
+        and not (two_var_eqs[0][4] and two_var_eqs[1][4])
+    ):
         return {
             "kind": "algebra_system",
             "vars": ["x", "y"],
@@ -1058,9 +1092,9 @@ def _extract_algebra_equation_spec(text: str) -> dict[str, Any] | None:
             ],
         }
 
-    # Single-variable equation
-    for raw, lhs_sp, rhs_sp, used_vars in compiled_eqs:
-        if len(used_vars) == 1:
+    # Single-variable equation (reject trivial parameter assignments like "x = 3")
+    for raw, lhs_sp, rhs_sp, used_vars, is_trivial_assign in compiled_eqs:
+        if len(used_vars) == 1 and not is_trivial_assign:
             var = next(iter(used_vars))
             return {
                 "kind": "algebra_equation",
@@ -1074,15 +1108,18 @@ def _extract_algebra_equation_spec(text: str) -> dict[str, Any] | None:
 
 def _extract_chemistry_spec(text: str, subject_hint: str) -> dict[str, Any] | None:
     norm = _normalize_stem_text(text)
-    lower = norm.lower()
+    chem_norm = re.sub(r"\\(?:text|mathrm|ce)\{([^{}]+)\}", r"\1", norm)
+    chem_norm = re.sub(r"10\s*\^\s*\{([^}]+)\}", r"10^(\1)", chem_norm)
+    chem_norm = re.sub(r"H\s*\^\s*\{\s*\+\s*\}|H\s*\^\s*\+", "H+", chem_norm)
+    lower = chem_norm.lower()
     is_chem = any(kw in lower for kw in ("ph", "物质的量", "摩尔", "mol", "溶液", "浓度", "h+")) or "chem" in subject_hint.lower()
     if not is_chem:
         return None
 
-    # pH from c(H+) = a * 10^-b or 10^-b
+    # pH from c(H+) = a * 10^-b or 10^-b (supports plain and LaTeX $c(\text{H}^+) = 10^{-3}$)
     m_ph = re.search(
         r"(?:c\s*\(\s*H\s*\+\s*\)|\[H\s*\+\s*\])\s*=\s*(?:(\d+(?:\.\d+)?)\s*\*\s*)?10\s*\^\s*\(?(-?\d+(?:\.\d+)?)\)?",
-        norm,
+        chem_norm,
         re.IGNORECASE,
     )
     if m_ph:
@@ -1377,13 +1414,13 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "sols = sp.solve([e1, e2], (x, y), dict=True)",
             "sol_list = []",
             "for s in sols:",
-            "    xv = sp.simplify(s[x])",
-            "    yv = sp.simplify(s[y])",
+            "    xv = sp.simplify(s.get(x, x))",
+            "    yv = sp.simplify(s.get(y, y))",
             "    sol_list.append({",
             "        'x': str(xv), 'x_latex': sp.latex(xv),",
-            "        'x_float': round(float(sp.N(xv)), 6) if xv.is_real is True else None,",
+            "        'x_float': round(float(sp.N(xv)), 6) if (xv.is_real is True and xv.is_finite is True and not xv.free_symbols) else None,",
             "        'y': str(yv), 'y_latex': sp.latex(yv),",
-            "        'y_float': round(float(sp.N(yv)), 6) if yv.is_real is True else None,",
+            "        'y_float': round(float(sp.N(yv)), 6) if (yv.is_real is True and yv.is_finite is True and not yv.free_symbols) else None,",
             "    })",
             "out = {'domain': 'algebra', 'kind': 'system', 'solutions': sol_list}",
             f"print({_FACT_PREFIX!r} + repr(out))",
@@ -1430,6 +1467,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
 
     if kind == "physics_inclined_plane":
         m_s = repr(str(spec["mass"]))
+        mass_explicit = bool(spec.get("mass_explicit", True))
         th_s = repr(str(spec["theta_deg"]))
         g_s = repr(str(spec["g"]))
         len_s = repr(str(spec["length"])) if spec.get("length") is not None else None
@@ -1438,6 +1476,7 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
         lines = [
             "import sympy as sp",
             f"m = sp.Rational({m_s})",
+            f"mass_explicit = {mass_explicit!r}",
             f"theta_deg = sp.Rational({th_s})",
             "theta = theta_deg * sp.pi / 180",
             f"mu = sp.simplify({mu_expr})",
@@ -1447,15 +1486,29 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             "if mu_f < 0:",
             "    out = None",
             "else:",
-            "    G = sp.simplify(m * g)",
-            "    G_par = sp.simplify(G * sp.sin(theta))",
-            "    N_force = sp.simplify(G * sp.cos(theta))",
-            "    f_max = sp.simplify(mu * N_force)",
-            "    net_raw = sp.simplify(G_par - f_max)",
-            "    slides = (not uniform_sliding) and (float(sp.N(net_raw)) > 1e-9)",
-            "    F_net = net_raw if slides else sp.Integer(0)",
-            "    f_actual = f_max if slides else G_par",
-            "    acc = sp.simplify(F_net / m)",
+            "    acc_raw = sp.simplify(g * (sp.sin(theta) - mu * sp.cos(theta)))",
+            "    slides = (not uniform_sliding) and (float(sp.N(acc_raw)) > 1e-9)",
+            "    acc = acc_raw if slides else sp.Integer(0)",
+            "    if mass_explicit:",
+            "        G = sp.simplify(m * g)",
+            "        G_par = sp.simplify(G * sp.sin(theta))",
+            "        N_force = sp.simplify(G * sp.cos(theta))",
+            "        f_max = sp.simplify(mu * N_force)",
+            "        F_net = sp.simplify(G_par - f_max) if slides else sp.Integer(0)",
+            "        f_actual = f_max if slides else G_par",
+            "        gravity_out = {'exact': str(G), 'latex': sp.latex(G), 'float': round(float(sp.N(G)), 4)}",
+            "        g_par_out = {'exact': str(G_par), 'latex': sp.latex(G_par), 'float': round(float(sp.N(G_par)), 4)}",
+            "        normal_out = {'exact': str(N_force), 'latex': sp.latex(N_force), 'float': round(float(sp.N(N_force)), 4)}",
+            "        friction_out = {'exact': str(f_actual), 'latex': sp.latex(f_actual), 'float': round(float(sp.N(f_actual)), 4)}",
+            "        net_out = {'exact': str(F_net), 'latex': sp.latex(F_net), 'float': round(float(sp.N(F_net)), 4)}",
+            "        mass_out = float(sp.N(m))",
+            "    else:",
+            "        gravity_out = None",
+            "        g_par_out = None",
+            "        normal_out = None",
+            "        friction_out = None",
+            "        net_out = None",
+            "        mass_out = None",
             "    v_bottom = None",
             "    t_slide = None",
         ]
@@ -1474,17 +1527,18 @@ def _build_sympy_script(spec: dict[str, Any]) -> str:
             [
                 "    out = {",
                 "        'domain': 'physics_mechanics',",
-                "        'mass_kg': float(sp.N(m)),",
+                "        'mass_explicit': mass_explicit,",
+                "        'mass_kg': mass_out,",
                 "        'theta_deg': float(sp.N(theta_deg)),",
                 "        'mu': round(mu_f, 6),",
                 "        'mu_exact': {'exact': str(mu), 'latex': sp.latex(mu), 'float': round(mu_f, 4)},",
                 "        'uniform_sliding': uniform_sliding,",
                 "        'g': float(sp.N(g)),",
-                "        'gravity_N': {'exact': str(G), 'latex': sp.latex(G), 'float': round(float(sp.N(G)), 4)},",
-                "        'parallel_component_N': {'exact': str(G_par), 'latex': sp.latex(G_par), 'float': round(float(sp.N(G_par)), 4)},",
-                "        'normal_force_N': {'exact': str(N_force), 'latex': sp.latex(N_force), 'float': round(float(sp.N(N_force)), 4)},",
-                "        'friction_force_N': {'exact': str(f_actual), 'latex': sp.latex(f_actual), 'float': round(float(sp.N(f_actual)), 4)},",
-                "        'net_force_N': {'exact': str(F_net), 'latex': sp.latex(F_net), 'float': round(float(sp.N(F_net)), 4)},",
+                "        'gravity_N': gravity_out,",
+                "        'parallel_component_N': g_par_out,",
+                "        'normal_force_N': normal_out,",
+                "        'friction_force_N': friction_out,",
+                "        'net_force_N': net_out,",
                 "        'acceleration_m_s2': {'exact': str(acc), 'latex': sp.latex(acc), 'float': round(float(sp.N(acc)), 4)},",
                 "        'slides': slides,",
                 "        'v_bottom_m_s': v_bottom,",
@@ -1828,50 +1882,67 @@ def _summarize_verified_facts(
 
     if kind == "physics_inclined_plane":
         acc = computed["acceleration_m_s2"]
-        g_par = computed["parallel_component_N"]
-        n_f = computed["normal_force_N"]
-        f_f = computed["friction_force_N"]
+        mass_explicit = bool(computed.get("mass_explicit", True)) and computed.get("parallel_component_N") is not None
+        g_par = computed.get("parallel_component_N")
+        n_f = computed.get("normal_force_N")
+        f_f = computed.get("friction_force_N")
+        th_str = _format_number_clean(float(computed["theta_deg"]), 3)
         mu_ex = computed.get("mu_exact") or {"exact": str(computed.get("mu", 0)), "latex": str(computed.get("mu", 0)), "float": float(computed.get("mu", 0))}
         if computed.get("uniform_sliding"):
-            expressions = [
-                f"G_\\parallel = mg\\sin({int(computed['theta_deg'])}^\\circ) = {g_par['latex']}\\,\\text{{N}}",
-                f"N = mg\\cos({int(computed['theta_deg'])}^\\circ) = {n_f['latex']}\\,\\text{{N}}",
-                f"\\mu = \\tan({int(computed['theta_deg'])}^\\circ) = {mu_ex['latex']}",
-            ]
-            final_plain = f"μ = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0 m/s^2"
-            final_latex = f"\\mu = {mu_ex['latex']}"
-            if is_en:
+            if mass_explicit and g_par and n_f:
+                expressions = [
+                    f"G_\\parallel = mg\\sin({th_str}^\\circ) = {g_par['latex']}\\,\\text{{N}}",
+                    f"N = mg\\cos({th_str}^\\circ) = {n_f['latex']}\\,\\text{{N}}",
+                    f"\\mu = \\tan({th_str}^\\circ) = {mu_ex['latex']}",
+                ]
                 summary = (
                     f"SymPy verified uniform sliding on inclined plane: G_parallel = f = {g_par['exact']} N, "
-                    f"N = {n_f['exact']} N, μ = tan({int(computed['theta_deg'])}°) = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0."
+                    f"N = {n_f['exact']} N, μ = tan({th_str}°) = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0."
+                    if is_en
+                    else f"SymPy 已精确验算斜面匀速下滑：沿斜面向下分力 G∥ = 摩擦力 f = {g_par['exact']} N，"
+                    f"支持力 N = {n_f['exact']} N，动摩擦因数 μ = tan({th_str}°) = {mu_ex['exact']}（≈{_format_number_clean(mu_ex['float'], 3)}），a = 0。"
                 )
             else:
+                expressions = [f"\\mu = \\tan({th_str}^\\circ) = {mu_ex['latex']}", "a = 0\\,\\text{m/s}^2"]
                 summary = (
-                    f"SymPy 已精确验算斜面匀速下滑：沿斜面向下分力 G∥ = 摩擦力 f = {g_par['exact']} N，"
-                    f"支持力 N = {n_f['exact']} N，动摩擦因数 μ = tan({int(computed['theta_deg'])}°) = {mu_ex['exact']}（≈{_format_number_clean(mu_ex['float'], 3)}），a = 0。"
+                    f"SymPy verified uniform sliding (mass cancels out): μ = tan({th_str}°) = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0."
+                    if is_en
+                    else f"SymPy 已精确验算斜面匀速下滑（质量 m 消去）：动摩擦因数 μ = tan({th_str}°) = {mu_ex['exact']}（≈{_format_number_clean(mu_ex['float'], 3)}），a = 0。"
                 )
+            final_plain = f"μ = {mu_ex['exact']} (≈ {_format_number_clean(mu_ex['float'], 3)}), a = 0 m/s^2"
+            final_latex = f"\\mu = {mu_ex['latex']}"
             return expressions, coords, summary, final_plain, final_latex
 
-        expressions = [
-            f"G_\\parallel = mg\\sin({int(computed['theta_deg'])}^\\circ) = {g_par['latex']}\\,\\text{{N}}",
-            f"N = mg\\cos({int(computed['theta_deg'])}^\\circ) = {n_f['latex']}\\,\\text{{N}}",
-            f"f = \\mu N = {f_f['latex']}\\,\\text{{N}}",
-            f"a = \\frac{{G_\\parallel - f}}{{m}} = {acc['latex']}\\,\\text{{m/s}}^2",
-        ]
-        final_plain = f"a = {acc['exact']} m/s^2 (≈ {_format_number_clean(acc['float'], 3)} m/s^2)"
-        final_latex = f"a = {acc['latex']}\\,\\text{{m/s}}^2"
-        if is_en:
+        if mass_explicit and g_par and n_f and f_f:
+            expressions = [
+                f"G_\\parallel = mg\\sin({th_str}^\\circ) = {g_par['latex']}\\,\\text{{N}}",
+                f"N = mg\\cos({th_str}^\\circ) = {n_f['latex']}\\,\\text{{N}}",
+                f"f = \\mu N = {f_f['latex']}\\,\\text{{N}}",
+                f"a = \\frac{{G_\\parallel - f}}{{m}} = {acc['latex']}\\,\\text{{m/s}}^2",
+            ]
             summary = (
                 f"SymPy verified inclined plane: G_parallel = {g_par['exact']} N, N = {n_f['exact']} N, "
                 f"f = {f_f['exact']} N, a = {acc['exact']} m/s^2 (≈ {_format_number_clean(acc['float'], 3)} m/s^2)."
-            )
-        else:
-            summary = (
-                f"SymPy 已精确验算斜面力学：沿斜面向下分力 {g_par['exact']} N（≈{_format_number_clean(g_par['float'], 2)} N），"
+                if is_en
+                else f"SymPy 已精确验算斜面力学：沿斜面向下分力 {g_par['exact']} N（≈{_format_number_clean(g_par['float'], 2)} N），"
                 f"支持力 N = {n_f['exact']} N（≈{_format_number_clean(n_f['float'], 2)} N），"
                 f"摩擦力 f = {f_f['exact']} N（≈{_format_number_clean(f_f['float'], 2)} N），"
                 f"加速度 a = {acc['exact']} m/s²（≈{_format_number_clean(acc['float'], 3)} m/s²）。"
             )
+        else:
+            acc_formula = (
+                f"a = g\\sin({th_str}^\\circ) = {acc['latex']}\\,\\text{{m/s}}^2"
+                if float(computed.get("mu", 0)) == 0.0
+                else f"a = g(\\sin {th_str}^\\circ - \\mu\\cos {th_str}^\\circ) = {acc['latex']}\\,\\text{{m/s}}^2"
+            )
+            expressions = [acc_formula]
+            summary = (
+                f"SymPy verified inclined-plane acceleration (mass cancels out): a = {acc['exact']} m/s^2 (≈ {_format_number_clean(acc['float'], 3)} m/s^2)."
+                if is_en
+                else f"SymPy 已精确验算斜面加速度（质量 m 消去）：a = {acc['exact']} m/s²（≈{_format_number_clean(acc['float'], 3)} m/s²）。"
+            )
+        final_plain = f"a = {acc['exact']} m/s^2 (≈ {_format_number_clean(acc['float'], 3)} m/s^2)"
+        final_latex = f"a = {acc['latex']}\\,\\text{{m/s}}^2"
         return expressions, coords, summary, final_plain, final_latex
 
     if kind == "physics_circuit":
@@ -2212,11 +2283,12 @@ def _build_sympy_micro_chart(
                 normalized_spec=spec,
             )
 
-    if domain == "physics_mechanics":
+    if domain == "physics_mechanics" and cv.get("parallel_component_N") is not None and cv.get("gravity_N") is not None:
         g_par = cv["parallel_component_N"]["float"]
         n_val = cv["normal_force_N"]["float"]
         f_val = cv["friction_force_N"]["float"]
         theta = float(cv.get("theta_deg", 30.0))
+        th_str = _format_number_clean(theta, 3)
         rad = math.radians(theta)
         cx, cy = 160.0, 120.0
         scale = 64.0 / max(1.0, float(cv["gravity_N"]["float"]))
@@ -2257,7 +2329,7 @@ def _build_sympy_micro_chart(
             view_box=[320.0, 220.0],
             vectors=vectors,
             angles=[
-                VectorAngleItem(cx=cx, cy=cy, r=28.0, start_deg=0.0, end_deg=theta, label=f"θ={int(theta)}°")
+                VectorAngleItem(cx=cx, cy=cy, r=28.0, start_deg=0.0, end_deg=theta, label=f"θ={th_str}°")
             ],
         )
         return MicroChartBlock(
@@ -2367,10 +2439,15 @@ def _has_configured_llm_credentials(client: Any) -> bool:
         # Custom test doubles / injected clients without a .config object are allowed to run
         return hasattr(client, "complete_messages") or hasattr(client, "complete")
     binding = str(getattr(cfg, "binding", "") or "").strip().lower()
-    api_key = str(getattr(cfg, "api_key", "") or "").strip()
     if binding in {"ollama", "vllm", "lmstudio", "local", "llama_cpp", "local_llama"}:
         return True
-    return bool(api_key)
+    get_key = getattr(cfg, "get_api_key", None)
+    if callable(get_key):
+        return bool(str(get_key() or "").strip())
+    raw_key = getattr(cfg, "api_key", "")
+    if isinstance(raw_key, (list, tuple)):
+        return any(bool(str(k or "").strip()) for k in raw_key)
+    return bool(str(raw_key or "").strip())
 
 
 def _classify_llm_exception(exc: BaseException) -> str:
@@ -2628,7 +2705,7 @@ def _build_quick_check_from_facts(
             )
 
     if facts.sympy_verified and domain == "physics_mechanics":
-        if step_role == "inflection":
+        if step_role == "inflection" and cv.get("parallel_component_N") is not None:
             gp = cv["parallel_component_N"]
             gp_num = _format_number_clean(float(gp["float"]), 3)
             return WhiteboardQuickCheckSpec(
@@ -2960,40 +3037,79 @@ def _format_verified_derivation_markdown(
         return step_md, pitfall_md
 
     if domain == "physics_mechanics":
-        g_par = cv["parallel_component_N"]
-        n_f = cv["normal_force_N"]
-        f_f = cv["friction_force_N"]
+        mass_explicit = bool(cv.get("mass_explicit", True)) and cv.get("parallel_component_N") is not None
+        g_par = cv.get("parallel_component_N")
+        n_f = cv.get("normal_force_N")
+        f_f = cv.get("friction_force_N")
         acc = cv["acceleration_m_s2"]
-        th = int(cv["theta_deg"])
+        th = _format_number_clean(float(cv["theta_deg"]), 3)
         extra = ""
         if cv.get("v_bottom_m_s"):
             vb = cv["v_bottom_m_s"]
             ts = cv["t_slide_s"]
+            step_idx = 5 if mass_explicit else 3
             extra = (
-                f"\n5. **Kinematics along incline**: $v = {vb['latex']}\\,\\text{{m/s}}$ ($\\approx {vb['float']}$), $t = {ts['latex']}\\,\\text{{s}}$ ($\\approx {ts['float']}$)"
+                f"\n{step_idx}. **Kinematics along incline**: $v = {vb['latex']}\\,\\text{{m/s}}$ ($\\approx {vb['float']}$), $t = {ts['latex']}\\,\\text{{s}}$ ($\\approx {ts['float']}$)"
                 if is_en
-                else f"\n5. **运动学延伸**：底端速度 $v = {vb['latex']}\\,\\text{{m/s}}$（≈ {vb['float']} m/s），下滑时间 $t = {ts['latex']}\\,\\text{{s}}$（≈ {ts['float']} s）"
+                else f"\n{step_idx}. **运动学延伸**：底端速度 $v = {vb['latex']}\\,\\text{{m/s}}$（≈ {vb['float']} m/s），下滑时间 $t = {ts['latex']}\\,\\text{{s}}$（≈ {ts['float']} s）"
             )
         if cv.get("uniform_sliding") and cv.get("mu_exact"):
             mu_ex = cv["mu_exact"]
-            if is_en:
-                step_md = (
-                    f"### Force Equilibrium for Uniform Sliding\n"
-                    f"1. **Parallel component**: $G_\\parallel = mg\\sin({th}^\\circ) = {g_par['latex']}\\,\\text{{N}}$ (≈ {g_par['float']} N)\n"
-                    f"2. **Normal force**: $N = mg\\cos({th}^\\circ) = {n_f['latex']}\\,\\text{{N}}$ (≈ {n_f['float']} N)\n"
-                    f"3. **Constant velocity ($a = 0$)**: $f = \\mu N = G_\\parallel \\Rightarrow \\mu = \\tan({th}^\\circ) = {mu_ex['latex']}$ (≈ {mu_ex['float']})"
-                )
+            if mass_explicit and g_par and n_f:
+                if is_en:
+                    step_md = (
+                        f"### Force Equilibrium for Uniform Sliding\n"
+                        f"1. **Parallel component**: $G_\\parallel = mg\\sin({th}^\\circ) = {g_par['latex']}\\,\\text{{N}}$ (≈ {g_par['float']} N)\n"
+                        f"2. **Normal force**: $N = mg\\cos({th}^\\circ) = {n_f['latex']}\\,\\text{{N}}$ (≈ {n_f['float']} N)\n"
+                        f"3. **Constant velocity ($a = 0$)**: $f = \\mu N = G_\\parallel \\Rightarrow \\mu = \\tan({th}^\\circ) = {mu_ex['latex']}$ (≈ {mu_ex['float']})"
+                    )
+                else:
+                    step_md = (
+                        f"### 匀速下滑受力平衡推导\n"
+                        f"1. **沿斜面向下分力**：$G_\\parallel = mg\\sin({th}^\\circ) = {g_par['latex']}\\,\\text{{N}}$（≈ {g_par['float']} N）\n"
+                        f"2. **垂直斜面支持力**：$N = mg\\cos({th}^\\circ) = {n_f['latex']}\\,\\text{{N}}$（≈ {n_f['float']} N）\n"
+                        f"3. **匀速平衡（$a = 0$）**：$f = \\mu N = G_\\parallel \\Rightarrow \\mu = \\tan({th}^\\circ) = {mu_ex['latex']}$（≈ {mu_ex['float']}）"
+                    )
             else:
-                step_md = (
-                    f"### 匀速下滑受力平衡推导\n"
-                    f"1. **沿斜面向下分力**：$G_\\parallel = mg\\sin({th}^\\circ) = {g_par['latex']}\\,\\text{{N}}$（≈ {g_par['float']} N）\n"
-                    f"2. **垂直斜面支持力**：$N = mg\\cos({th}^\\circ) = {n_f['latex']}\\,\\text{{N}}$（≈ {n_f['float']} N）\n"
-                    f"3. **匀速平衡（$a = 0$）**：$f = \\mu N = G_\\parallel \\Rightarrow \\mu = \\tan({th}^\\circ) = {mu_ex['latex']}$（≈ {mu_ex['float']}）"
-                )
+                if is_en:
+                    step_md = (
+                        f"### Force Equilibrium for Uniform Sliding\n"
+                        f"1. **Balance along incline ($a = 0$)**: $mg\\sin({th}^\\circ) = \\mu mg\\cos({th}^\\circ)$\n"
+                        f"2. **Cancel mass $m$**: $\\mu = \\tan({th}^\\circ) = {mu_ex['latex']}$ (≈ {mu_ex['float']})"
+                    )
+                else:
+                    step_md = (
+                        f"### 匀速下滑受力平衡推导\n"
+                        f"1. **沿斜面受力平衡（$a = 0$）**：$mg\\sin({th}^\\circ) = \\mu mg\\cos({th}^\\circ)$\n"
+                        f"2. **消去质量 $m$**：$\\mu = \\tan({th}^\\circ) = {mu_ex['latex']}$（≈ {mu_ex['float']}）"
+                    )
             pitfall_md = (
                 "### Classic Physics Traps\n- Uniform velocity means zero net force ($a = 0$), so $mg\\sin\\theta = \\mu mg\\cos\\theta$ and mass $m$ cancels out."
                 if is_en
                 else "### 物理受力必查易错点\n- 匀速下滑代表合力为 0（$a = 0$），$mg\\sin\\theta = \\mu mg\\cos\\theta$，质量 $m$ 恰好消去，结果仅取决于倾角 $\\theta$。"
+            )
+            return step_md, pitfall_md
+        if not (mass_explicit and g_par and n_f and f_f):
+            if is_en:
+                step_md = (
+                    f"### Force Decomposition & Newton's 2nd Law\n"
+                    f"1. **Force balance along incline**: $ma = mg\\sin({th}^\\circ) - \\mu mg\\cos({th}^\\circ)$\n"
+                    f"2. **Cancel mass $m$**: $a = g(\\sin {th}^\\circ - \\mu\\cos {th}^\\circ) = {acc['latex']}\\,\\text{{m/s}}^2$ (≈ {acc['float']} m/s²){extra}"
+                )
+            else:
+                step_md = (
+                    f"### 正交分解与牛顿第二定律推导\n"
+                    f"1. **沿斜面列牛顿第二定律**：$ma = mg\\sin({th}^\\circ) - \\mu mg\\cos({th}^\\circ)$\n"
+                    f"2. **消去质量 $m$ 求加速度**：$$a = g(\\sin {th}^\\circ - \\mu\\cos {th}^\\circ) = {acc['latex']}\\,\\text{{m/s}}^2 \\approx {acc['float']}\\,\\text{{m/s}}^2$${extra}"
+                )
+            pitfall_md = (
+                "### Classic Physics Traps\n"
+                "- Never swap $\\sin\\theta$ and $\\cos\\theta$: as $\\theta \\to 0$, parallel force must vanish ($\\sin 0 = 0$).\n"
+                "- Free-sliding acceleration is independent of mass $m$ because $m$ cancels from every force term."
+                if is_en
+                else "### 物理受力必查易错点\n"
+                "- **极限检验正余弦**：令倾角 $\\theta \\to 0^\\circ$，下滑分力应趋近 0，因此下滑分力必含 $\\sin\\theta$、支持力必含 $\\cos\\theta$。\n"
+                "- **质量无关性**：重力与摩擦力均与质量 $m$ 成正比，方程两边消去 $m$ 后加速度仅由 $g, \\theta, \\mu$ 决定。"
             )
             return step_md, pitfall_md
         if is_en:
@@ -3771,12 +3887,25 @@ class CustomLectureCompiler:
         max_tokens = 1800 if req.data_saver_mode or req.pace_mode == "fast_45s" else 3000
 
         try:
-            if hasattr(client, "complete_messages"):
+            messages = [
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": user_prompt},
+            ]
+            from deeptutor.services.llm.client import LLMClient
+
+            cfg = getattr(client, "config", None)
+            if isinstance(client, LLMClient) and hasattr(cfg, "model_copy"):
+                # Real LLMClient.complete_messages delegates to factory.complete_with_config,
+                # which forbids reasoning_effort in kwargs; clone LLMConfig cleanly instead.
+                effective_cfg = cfg.model_copy(update={"reasoning_effort": reasoning_effort})
+                call_res = LLMClient(effective_cfg).complete_messages(
+                    messages,
+                    temperature=0.3,
+                    max_tokens=max_tokens,
+                )
+            elif hasattr(client, "complete_messages"):
                 call_res = client.complete_messages(
-                    [
-                        {"role": "system", "content": sys_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
+                    messages,
                     temperature=0.3,
                     max_tokens=max_tokens,
                     reasoning_effort=reasoning_effort,

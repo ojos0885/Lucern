@@ -929,3 +929,190 @@ async def test_adversarial_calculus_integrals_unicode_systems_and_zero_500_recov
     assert ev_names[1] == "degraded"
     assert ev_names[-1] == "done"
     assert ev_names.count("frame_ready") == 3
+
+
+@pytest.mark.asyncio
+async def test_real_llm_client_reasoning_effort_floor_and_keypool_no_typeerror(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real LLMClient MUST NOT crash factory.complete_with_config with TypeError on reasoning_effort."""
+    from deeptutor.services.llm import factory as llm_factory
+    from deeptutor.services.llm.client import LLMClient
+    from deeptutor.services.llm.config import LLMConfig
+
+    captured_configs: list[LLMConfig] = []
+    valid_json = json.dumps(
+        {
+            "title": "一元二次方程精讲",
+            "feynman_intuition": "先化标准式再因式分解求根。",
+            "frames": [
+                {
+                    "frame_index": 1,
+                    "lesson_phase": "p1_hook",
+                    "keypoint": "识别方程",
+                    "board_markdown": "原方程 $x^2 - 4 = 0$。",
+                    "spoken_narration": "先观察这是一个平方差结构。",
+                },
+                {
+                    "frame_index": 2,
+                    "lesson_phase": "p2_build",
+                    "keypoint": "因式分解",
+                    "board_markdown": "$(x - 2)(x + 2) = 0$，得 $x = -2$ 或 $x = 2$。",
+                    "spoken_narration": "分解因式即可读出两个精确根。",
+                },
+                {
+                    "frame_index": 3,
+                    "lesson_phase": "p3_l0_demo",
+                    "keypoint": "检验结论",
+                    "board_markdown": "代回检验 $x = \\pm 2$ 均成立。",
+                    "spoken_narration": "记住平方差公式的对称解。",
+                },
+            ],
+        },
+        ensure_ascii=False,
+    )
+
+    async def _fake_complete_resolved(
+        config: LLMConfig,
+        _provider_spec: Any,
+        **_kwargs: Any,
+    ) -> str:
+        captured_configs.append(config)
+        return valid_json
+
+    monkeypatch.setattr(llm_factory, "_complete_with_resolved_config", _fake_complete_resolved)
+
+    # 1) Real LLMClient configured with reasoning_effort="low" -> MUST succeed (cloud_llm_stream) with floored "medium"
+    low_cfg = LLMConfig(
+        model="gpt-4o-mini",
+        api_key="sk-test-real-client",
+        binding="openai",
+        provider_name="openai",
+        reasoning_effort="low",
+    )
+    compiler = CustomLectureCompiler(llm_client_factory=lambda: LLMClient(config=low_cfg))
+    resp = await compiler.compile(
+        CustomLectureRequest(
+            question_text="解方程 x^2 - 4 = 0",
+            pace_mode="fast_45s",
+            language="zh",
+        )
+    )
+    assert resp.source_mode == "cloud_llm_stream"
+    assert resp.custom_meta.degraded is False
+    assert resp.custom_meta.reasoning_effort_applied == "medium"
+    assert len(captured_configs) == 1
+    assert captured_configs[0].reasoning_effort == "medium"
+    # Original config MUST remain unmutated
+    assert low_cfg.reasoning_effort == "low"
+
+    # 2) Blank keypool list api_key=["", "  "] MUST fail-fast as no_llm_configured
+    empty_pool_cfg = LLMConfig(
+        model="gpt-4o-mini",
+        api_key=["", "  "],
+        binding="openai",
+        provider_name="openai",
+    )
+    empty_resp = await CustomLectureCompiler(
+        llm_client_factory=lambda: LLMClient(config=empty_pool_cfg)
+    ).compile(
+        CustomLectureRequest(
+            question_text="解方程 x^2 - 4 = 0",
+            pace_mode="fast_45s",
+            language="zh",
+        )
+    )
+    assert empty_resp.custom_meta.degraded is True
+    assert empty_resp.custom_meta.degraded_reason == "no_llm_configured"
+
+
+@pytest.mark.asyncio
+async def test_stage1_honesty_and_latex_extraction_regressions() -> None:
+    """Verify no hallucinated physics/algebra/circuit facts and full LaTeX integral/tangent/x*e^x/pH support."""
+    # 1) Massless incline: computes exact a = 5 m/s^2 WITHOUT fabricating m=1 kg Newton forces!
+    massless_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(
+            question_text="一物块沿倾角 30° 的光滑斜面自由下滑，取 g = 10 m/s^2，求加速度。",
+            subject_hint="h_phys",
+        )
+    )
+    assert massless_facts.sympy_verified is True
+    assert massless_facts.computed_values["mass_explicit"] is False
+    assert massless_facts.computed_values["parallel_component_N"] is None
+    assert massless_facts.computed_values["acceleration_m_s2"]["exact"] == "5"
+    assert "5 N" not in massless_facts.verification_summary
+    # Compile full deck to ensure massless quick-checks & charts never crash or ask for Newtons
+    massless_deck = await CustomLectureCompiler(llm_client_factory=lambda: None).compile(
+        CustomLectureRequest(
+            question_text="一物块沿倾角 30° 的光滑斜面自由下滑，取 g = 10 m/s^2，求加速度。",
+            pace_mode="socratic",
+            subject_hint="h_phys",
+        )
+    )
+    assert massless_deck.total_frames == 5
+    assert all("多少牛" not in (f.quick_check.question_zh if f.quick_check else "") for f in massless_deck.frames)
+
+    # 2) Uphill rough incline: MUST NOT stamp downhill formula as sympy_verified!
+    uphill_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(
+            question_text="质量 m = 2 kg 的物块以初速度 v0 = 10 m/s 沿倾角 30° 的粗糙斜面向上滑行，动摩擦因数 μ = 0.2，取 g = 10 m/s^2，求上滑加速度。",
+            subject_hint="h_phys",
+        )
+    )
+    assert uphill_facts.sympy_verified is False
+    assert uphill_facts.verification_mode == "conceptual"
+
+    # 3) Conceptual prompt mentioning `x = 3` MUST NOT falsely verify as algebra equation
+    concept_x_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="当 x = 3 时，为什么牛顿第一定律依然成立？")
+    )
+    assert concept_x_facts.sympy_verified is False
+    assert concept_x_facts.verification_mode == "conceptual"
+
+    # 4) 2-resistor circuit with unspecified topology MUST NOT fabricate series connection
+    ambig_circuit, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="闭合电路电动势 E = 12 V，已知 R1 = 6 Ω，R2 = 3 Ω，求流过电路的电流。")
+    )
+    assert ambig_circuit.sympy_verified is False
+    assert ambig_circuit.verification_mode == "conceptual"
+
+    # 5) Dependent linear system `x + y = 1, 2x + 2y = 2` MUST NOT crash SymPy worker with KeyError
+    dep_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text="解方程组：x + y = 1，2x + 2y = 2")
+    )
+    assert dep_facts.sympy_verified is True
+    assert dep_facts.computed_values["solutions"][0]["x"] == "1 - y"
+
+    # 6) LaTeX integrals with \cdot and nested braces \frac{\pi}{2}
+    cdot_int, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"计算定积分 $\int_{0}^{2} 3\cdot x^2\,dx$")
+    )
+    assert cdot_int.sympy_verified is True
+    assert cdot_int.computed_values["definite_value"] == "8"
+
+    frac_bound_int, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"计算定积分 $\int_{0}^{\frac{\pi}{2}} \sin(x)\,dx$")
+    )
+    assert frac_bound_int.sympy_verified is True
+    assert frac_bound_int.computed_values["definite_value"] == "1"
+
+    # 7) LaTeX-delimited tangent evaluation point `在 $x = 2$ 处` and `f(x) = x e^x`
+    tan_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"求函数 $f(x) = x^3 - 3x$ 在 $x = 2$ 处的切线斜率")
+    )
+    assert tan_facts.sympy_verified is True
+    assert tan_facts.computed_values["eval_point"]["slope"] == "9"
+
+    xex_facts, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"求函数 $f(x) = x e^x$ 的极值点")
+    )
+    assert xex_facts.sympy_verified is True
+    assert xex_facts.computed_values["critical_points"][0]["x"] == "-1"
+    assert xex_facts.computed_values["critical_points"][0]["nature"] == "local_min"
+
+    # 8) LaTeX chemistry pH: $c(\text{H}^+) = 10^{-3}\text{ mol/L}$
+    tex_ph, _ = await compute_verified_fact_sheet(
+        CustomLectureRequest(question_text=r"已知溶液中 $c(\text{H}^+) = 10^{-3}\text{ mol/L}$，求 pH。", subject_hint="h_chem")
+    )
+    assert tex_ph.sympy_verified is True
+    assert tex_ph.computed_values["pH"] == "3"

@@ -78,11 +78,12 @@ async def stream_custom_lecture_endpoint(
     """Stream `verified_facts`, `frame_ready`, optional `degraded`, and `done` SSE events."""
 
     async def event_stream() -> AsyncGenerator[str, None]:
-        gen = compiler.stream(payload)
+        gen: AsyncGenerator[dict[str, Any], None] | None = None
         emitted_facts = False
         emitted_done = False
         last_facts_payload: dict[str, Any] | None = None
         try:
+            gen = compiler.stream(payload)
             async for item in gen:
                 if await request.is_disconnected():
                     break
@@ -145,7 +146,8 @@ async def stream_custom_lecture_endpoint(
                 if not await request.is_disconnected():
                     yield _format_sse_event("done", fallback_resp.model_dump(by_alias=True))
         finally:
-            await gen.aclose()
+            if gen is not None and hasattr(gen, "aclose"):
+                await gen.aclose()
 
     return StreamingResponse(
         event_stream(),

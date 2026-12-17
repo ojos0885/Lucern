@@ -27,7 +27,6 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ensureMathDelimited } from "@/lib/latex-normalize";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import type {
   CausalDependencyTreeSpec,
@@ -195,7 +194,7 @@ const PACE_OPTIONS: readonly CustomLecturePaceMode[] = [
 ];
 
 const INLINE_BOLD_MATH_RE =
-  /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$|\*\*[^*\n]+?\*\*)/g;
+  /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$(?!\s)(?:\\.|[^$\n])+?(?<!\s)\$|\*\*(?:(?!\*\*).)+?\*\*)/g;
 
 function renderFormattedLine(line: string): ReactNode {
   const parts = line.split(INLINE_BOLD_MATH_RE);
@@ -217,6 +216,7 @@ type ParsedMdBlock =
   | { kind: "ul"; items: string[] }
   | { kind: "ol"; items: string[] }
   | { kind: "quote"; lines: string[] }
+  | { kind: "math_block"; tex: string }
   | { kind: "paragraph"; lines: string[] };
 
 function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
@@ -228,6 +228,29 @@ function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
     const trimmed = rawLines[idx].trim();
     if (!trimmed) {
       idx += 1;
+      continue;
+    }
+    // Multi-line display math fence: `$$\n...\n$$`
+    if (trimmed.startsWith("$$") && (trimmed === "$$" || !trimmed.slice(2).includes("$$"))) {
+      const firstBody = trimmed.slice(2).trim();
+      const mathLines: string[] = firstBody ? [firstBody] : [];
+      idx += 1;
+      while (idx < rawLines.length) {
+        const cur = rawLines[idx].trim();
+        const closePos = cur.indexOf("$$");
+        if (closePos >= 0) {
+          const before = cur.slice(0, closePos).trim();
+          if (before) mathLines.push(before);
+          idx += 1;
+          break;
+        }
+        mathLines.push(cur);
+        idx += 1;
+      }
+      const tex = mathLines.join("\n").trim();
+      if (tex) {
+        blocks.push({ kind: "math_block", tex });
+      }
       continue;
     }
     if (/^#{1,4}\s+/.test(trimmed)) {
@@ -267,6 +290,7 @@ function parseBoardMarkdownBlocks(markdown: string): ParsedMdBlock[] {
       const line = rawLines[idx].trim();
       if (
         !line ||
+        (line.startsWith("$$") && (line === "$$" || !line.slice(2).includes("$$"))) ||
         /^#{1,4}\s+/.test(line) ||
         /^[-*+]\s+/.test(line) ||
         /^\d+\.\s+/.test(line) ||
@@ -290,6 +314,13 @@ function BoardMarkdownView({ markdown }: { markdown: string }) {
   return (
     <div className="space-y-2 text-sm leading-6 text-[var(--foreground)]">
       {blocks.map((block, bIdx) => {
+        if (block.kind === "math_block") {
+          return (
+            <div key={bIdx} className="overflow-x-auto py-1">
+              <InlineMathText text={`$$${block.tex}$$`} />
+            </div>
+          );
+        }
         if (block.kind === "heading") {
           return (
             <h3
@@ -435,6 +466,25 @@ function renderCustomMicroChart(
   }
 }
 
+function formatVerifiedExpressionMath(raw: string): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "";
+  if (
+    trimmed.includes("$") ||
+    trimmed.includes("\\(") ||
+    trimmed.includes("\\[")
+  ) {
+    return trimmed;
+  }
+  // Standalone bare environment (`\begin{aligned}...\end{aligned}`) is promoted natively by InlineMathText.
+  if (/^\\begin\s*\{[A-Za-z*]+\}[\s\S]*\\end\s*\{[A-Za-z*]+\}$/.test(trimmed)) {
+    return trimmed;
+  }
+  // Expressions containing embedded matrix environments (`A = \left[\begin{matrix}...\end{matrix}\right]`)
+  // MUST be wrapped as one math span so `\left[` / `\right]` stay inside KaTeX.
+  return trimmed.includes("\n") ? `$$${trimmed}$$` : `$${trimmed}$`;
+}
+
 function DefaultVerificationBadge({
   verifiedFacts,
   language,
@@ -512,7 +562,7 @@ function DefaultVerificationBadge({
             <div className="space-y-1 border-t border-[var(--border)] pt-1.5">
               {verifiedFacts.expressions.map((expr, idx) => (
                 <div key={idx} className="wb-mono-num text-xs text-[var(--muted-foreground)]">
-                  <InlineMathText text={ensureMathDelimited(expr)} inlineDisplayMath />
+                  <InlineMathText text={formatVerifiedExpressionMath(expr)} inlineDisplayMath />
                 </div>
               ))}
             </div>
@@ -527,6 +577,8 @@ function normalizeQuickCheckAnswer(raw: string): string {
   let s = (raw || "")
     .trim()
     .toLowerCase()
+    .replace(/√\s*\(/g, "sqrt(")
+    .replace(/√\s*(\d+(?:\.\d+)?|[a-z])/g, "sqrt($1)")
     .replace(/，/g, ",")
     .replace(/；/g, ",")
     .replace(/＝/g, "=")
@@ -541,8 +593,9 @@ function normalizeQuickCheckAnswer(raw: string): string {
   s = s.replace(/(\d)\*([a-z(])/g, "$1$2").replace(/([a-z)])\*\(/g, "$1(");
   // Strip common LHS assignment prefixes like f'(x)=, a=, i=, r=, x=, mu=, ph=
   s = s.replace(/^(?:f'\([a-z]\)|f\([a-z]\)|y|a|i|r_?外|r_?ext|r|u|x|μ|mu|ph)=/i, "");
-  // Strip trailing physical units
-  s = s.replace(/(?:m\/s\^?2|mol\/l|mol|ohm|ω|n|a|v|w)$/i, "");
+  // Strip trailing physical units ONLY when preceded by a digit or closing paren
+  // so bare algebraic/conceptual answers like "a", "n", or "sin" are never corrupted.
+  s = s.replace(/(?<=[\d)])(?:m\/s\^?2|mol\/l|mol|ohm|ω|n|a|v|w)$/i, "");
   return s;
 }
 
@@ -784,6 +837,10 @@ export function CustomLectureHostModal({
     }
     if (nextId !== prevInitialIdRef.current) {
       prevInitialIdRef.current = nextId;
+      reqSeqRef.current += 1;
+      abortRef.current?.abort();
+      committedRef.current = initialLecture;
+      streamingFramesRef.current = [];
       streamingPaceRef.current = null;
       setCommittedLecture(initialLecture);
       setStreamingFrames([]);
@@ -1043,14 +1100,24 @@ export function CustomLectureHostModal({
   const skipNextNativeCloseRef = useRef(false);
   useEffect(() => {
     if (!open) {
-      // Cancel any in-flight compilation immediately when modal closes
+      // Cancel any in-flight compilation immediately when modal closes and reconcile status/pace
       reqSeqRef.current += 1;
       abortRef.current?.abort();
       skipNextNativeCloseRef.current = false;
+      if (committedRef.current) {
+        setStatus("ready");
+        setActivePace(committedRef.current.custom_meta.pace_mode);
+      } else {
+        streamingFramesRef.current = [];
+        streamingPaceRef.current = null;
+        setStreamingFrames([]);
+        setStatus("idle");
+      }
       return;
     }
     skipNextNativeCloseRef.current = false;
-    if (initialLecture && committedRef.current?.deck_id === initialLecture.deck_id) {
+    if (initialLecture) {
+      lastLoadedSigRef.current = requestSignature;
       return;
     }
     if (!request || !requestSignature) return;

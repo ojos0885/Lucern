@@ -137,25 +137,41 @@ export function WhiteboardPdfReferenceRail({
     return Math.max(1, Math.floor(pdfAnchor?.page_number ?? 1));
   }, [activeFrameId, activeFramePage, pdfAnchor]);
 
-  const [followFramePage, setFollowFramePage] = useState(true);
-  const [manualPage, setManualPage] = useState<number>(() => resolvedFramePage);
+  const anchorPage = Math.max(1, Math.floor(pdfAnchor?.page_number ?? 1));
+  const materialId = (pdfAnchor?.material_id || "").trim();
+  const excerptText = (pdfAnchor?.excerpt_text || "").trim();
+  const anchorIdentity = `${materialId}|${anchorPage}|${excerptText}`;
+
+  // Scope manual page & follow state to anchorIdentity so switching materials/anchors
+  // immediately resolves displayedPage on the very first render without a stale-page fetch.
+  const [navState, setNavState] = useState<{
+    anchorKey: string;
+    follow: boolean;
+    page: number;
+  }>(() => ({
+    anchorKey: anchorIdentity,
+    follow: true,
+    page: resolvedFramePage,
+  }));
   const [pageTextMap, setPageTextMap] = useState<Record<string, string>>({});
   const [loadingPage, setLoadingPage] = useState(false);
-  const [errorPage, setErrorPage] = useState<number | null>(null);
+  const [errorPageKey, setErrorPageKey] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const pageTextMapRef = useRef<Record<string, string>>({});
   const loadPageExcerptRef = useRef(loadPageExcerpt);
   loadPageExcerptRef.current = loadPageExcerpt;
 
+  const followFramePage = navState.anchorKey === anchorIdentity ? navState.follow : true;
+  const manualPage =
+    navState.anchorKey === anchorIdentity ? navState.page : resolvedFramePage;
   const displayedPage = followFramePage ? resolvedFramePage : manualPage;
-  const anchorPage = Math.max(1, Math.floor(pdfAnchor?.page_number ?? 1));
   const isOnAnchorPage = displayedPage === anchorPage;
 
-  const materialId = (pdfAnchor?.material_id || "").trim();
-  const excerptText = (pdfAnchor?.excerpt_text || "").trim();
   const pageCacheKey = materialId ? `${materialId}:${displayedPage}` : "";
   const cachedPageText = pageCacheKey ? pageTextMap[pageCacheKey] : undefined;
-  const hasLoadErrorOnCurrentPage = errorPage === displayedPage;
+  const hasLoadErrorOnCurrentPage = Boolean(
+    pageCacheKey && errorPageKey === pageCacheKey,
+  );
 
   // Reset cached excerpts if the underlying material changes
   const prevMaterialRef = useRef(materialId);
@@ -167,44 +183,30 @@ export function WhiteboardPdfReferenceRail({
       pageTextMapRef.current = {};
       setPageTextMap({});
       setLoadingPage(false);
-      setErrorPage(null);
-      setFollowFramePage(true);
-      setManualPage(resolvedFramePage);
+      setErrorPageKey(null);
     }
-  }, [materialId, resolvedFramePage]);
-
-  // Reset follow state when jumping to a different anchored excerpt/page within the same material
-  const anchorIdentity = `${materialId}|${anchorPage}|${excerptText}`;
-  const prevAnchorIdentityRef = useRef(anchorIdentity);
-  useEffect(() => {
-    if (prevAnchorIdentityRef.current !== anchorIdentity) {
-      prevAnchorIdentityRef.current = anchorIdentity;
-      setFollowFramePage(true);
-      setManualPage(resolvedFramePage);
-      setErrorPage(null);
-    }
-  }, [anchorIdentity, resolvedFramePage]);
+  }, [materialId]);
 
   // On-demand lazy page text loading only when rail is open and user views a page without excerpt
   const triggerLoadPageText = useCallback(
     async (pageNum: number) => {
       if (!materialId) return;
+      const cacheKey = `${materialId}:${pageNum}`;
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       setLoadingPage(true);
-      setErrorPage((prev) => (prev === pageNum ? null : prev));
+      setErrorPageKey((prev) => (prev === cacheKey ? null : prev));
       try {
         const loader = loadPageExcerptRef.current ?? defaultDynamicPageExcerptLoader;
         const unit = await loader(materialId, pageNum, controller.signal);
         if (controller.signal.aborted) return;
         const snippet = extractReadableSnippet(unit.text);
-        const cacheKey = `${materialId}:${pageNum}`;
         pageTextMapRef.current = { ...pageTextMapRef.current, [cacheKey]: snippet };
         setPageTextMap((prev) => ({ ...prev, [cacheKey]: snippet }));
       } catch {
         if (!controller.signal.aborted) {
-          setErrorPage(pageNum);
+          setErrorPageKey(cacheKey);
         }
       } finally {
         if (abortRef.current === controller) {
@@ -256,31 +258,28 @@ export function WhiteboardPdfReferenceRail({
 
   const handlePrevPage = () => {
     const next = Math.max(1, displayedPage - 1);
-    setFollowFramePage(false);
-    setManualPage(next);
+    setNavState({ anchorKey: anchorIdentity, follow: false, page: next });
   };
 
   const handleNextPage = () => {
     const next = displayedPage + 1;
-    setFollowFramePage(false);
-    setManualPage(next);
+    setNavState({ anchorKey: anchorIdentity, follow: false, page: next });
   };
 
   const handleToggleFollow = () => {
-    setFollowFramePage((prev) => {
-      const next = !prev;
-      if (next) {
-        setManualPage(resolvedFramePage);
-      } else {
-        setManualPage(displayedPage);
-      }
-      return next;
+    setNavState((prev) => {
+      const currentFollow = prev.anchorKey === anchorIdentity ? prev.follow : true;
+      const nextFollow = !currentFollow;
+      return {
+        anchorKey: anchorIdentity,
+        follow: nextFollow,
+        page: nextFollow ? resolvedFramePage : displayedPage,
+      };
     });
   };
 
   const handleJumpToFramePage = () => {
-    setFollowFramePage(true);
-    setManualPage(resolvedFramePage);
+    setNavState({ anchorKey: anchorIdentity, follow: true, page: resolvedFramePage });
   };
 
   const handleOpenReader = () => {

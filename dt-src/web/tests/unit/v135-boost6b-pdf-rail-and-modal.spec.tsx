@@ -14,19 +14,30 @@ import {
   type PdfAnchorSpec,
 } from "@/features/whiteboard/transport/custom-lecture-api";
 
-vi.mock("@/shared/ui/InlineMathText", () => ({
-  InlineMathText: ({ text }: { text: string }) => <span>{text}</span>,
-}));
+const inlineMathControl = vi.hoisted(() => ({ useReal: false }));
+
+vi.mock("@/shared/ui/InlineMathText", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/ui/InlineMathText")>();
+  return {
+    ...actual,
+    InlineMathText: (props: React.ComponentProps<typeof actual.InlineMathText>) =>
+      inlineMathControl.useReal
+        ? React.createElement(actual.InlineMathText, props)
+        : React.createElement("span", null, props.text),
+  };
+});
 
 beforeAll(() => {
   initI18n("zh");
 });
 
 beforeEach(() => {
+  inlineMathControl.useReal = false;
   vi.clearAllMocks();
 });
 
 afterEach(() => {
+  inlineMathControl.useReal = false;
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -1002,5 +1013,249 @@ describe("v1.3.5 Boost #6B: CustomLectureHostModal Canvas-Guard, Slots & Zero En
     await Promise.resolve();
     fireEvent(dialogEl, new Event("close"));
     expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it("renders SymPy matrix LaTeX, aligned blocks, and multi-line $$ display equations cleanly through REAL unmocked KaTeX InlineMathText", () => {
+    inlineMathControl.useReal = true;
+    const matrixLecture = makeSampleLecture({
+      frames: [
+        {
+          ...makeSampleLecture().frames[0],
+          blocks: [
+            {
+              id: "cf1_board",
+              kind: "board_markdown",
+              markdown:
+                "### 矩阵与多行公式核验\n$$\na = \\frac{G_\\parallel - f}{m}\n$$\n**关键结论 $3*x^2 = 12$**",
+              tone: "neutral",
+            },
+          ],
+        },
+      ],
+      custom_meta: {
+        ...makeSampleLecture().custom_meta,
+        verified_facts: {
+          ...makeSampleLecture().custom_meta.verified_facts,
+          solver_domain: "linear_algebra",
+          expressions: [
+            "A = \\left[\\begin{matrix}4 & 1\\\\2 & 3\\end{matrix}\\right]",
+            "\\begin{aligned}a &= 5\\\\b &= 2\\end{aligned}",
+            "$a = 5\\,\\text{m/s}^2$",
+          ],
+          verification_summary: "SymPy 已精确验算矩阵：det(A) = 10，特征值 λ = 5, λ = 2。",
+        },
+      },
+    });
+
+    render(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={matrixLecture}
+        useStreaming={false}
+        compileLectureFn={vi.fn()}
+      />,
+    );
+
+    // 1) Multi-line $$...$$ display block renders via real KaTeX with zero literal "$$" leakage
+    const board = screen.getByTestId("custom-lecture-board-cf1_board");
+    expect(board.querySelector(".katex")).not.toBeNull();
+    expect(board.querySelector(".katex-error")).toBeNull();
+    expect(board.textContent).not.toContain("$$");
+    expect(board.querySelector("strong")).not.toBeNull();
+
+    // 2) Verification badge popover renders matrix equation `A = \left[\begin{matrix}...\end{matrix}\right]`
+    //    AND `\begin{aligned}` AND already-delimited `$a = 5$` via real KaTeX with ZERO errors!
+    fireEvent.click(screen.getByTestId("custom-lecture-verification-badge"));
+    const details = screen.getByTestId("custom-lecture-verification-details");
+    const katexNodes = details.querySelectorAll(".katex");
+    expect(katexNodes.length).toBeGreaterThanOrEqual(3);
+    expect(details.querySelector(".katex-error")).toBeNull();
+    // Verify the ENTIRE matrix equation (including `A = \left[` and `\right]`) was compiled as one KaTeX node
+    const annotations = Array.from(details.querySelectorAll("annotation")).map(
+      (el) => el.textContent ?? "",
+    );
+    expect(
+      annotations.some(
+        (tex) => tex.includes("A =") && tex.includes("\\begin{matrix}"),
+      ),
+    ).toBe(true);
+    // Strip hidden MathML <annotation> copy sources and verify ZERO raw TeX leaked into visible DOM
+    const visibleClone = details.cloneNode(true) as HTMLElement;
+    visibleClone.querySelectorAll(".katex-mathml").forEach((n) => n.remove());
+    expect(visibleClone.textContent).not.toContain("\\left[");
+    expect(visibleClone.textContent).not.toContain("\\right]");
+    expect(visibleClone.textContent).not.toContain("\\begin{matrix}");
+    expect(visibleClone.textContent).not.toContain("\\begin{aligned}");
+  });
+
+  it("does not wipe preloaded initialLecture when opening from closed, restores ready state after close mid-regeneration, and handles single-letter & radical quick-check answers", async () => {
+    const lecture = makeSampleLecture({
+      frames: [
+        {
+          ...makeSampleLecture().frames[0],
+          quick_check: {
+            check_id: "qc_letter_a",
+            kc_id: "custom:free_question:1",
+            question_zh: "10 秒快检：加速度的常用物理符号是什么？",
+            expected_answer_canonical: "a",
+            accepted_variants: [],
+            praise_zh: "符号答对！",
+            gentle_nudge_zh: "再想想加速度符号。",
+            anchor_frame_id: "cf1",
+            anchor_block_id: "cf1_board",
+          },
+        },
+        {
+          ...makeSampleLecture().frames[1],
+          quick_check: {
+            check_id: "qc_radical",
+            kc_id: "custom:free_question:2",
+            question_zh: "10 秒快检：匀速下滑的动摩擦因数 μ 是多少？",
+            expected_answer_canonical: "sqrt(3)/3",
+            accepted_variants: ["sqrt(3)/3"],
+            praise_zh: "根式完全正确！",
+            gentle_nudge_zh: "提示 tan30°。",
+            anchor_frame_id: "cf2",
+            anchor_block_id: "cf2_board",
+          },
+        },
+      ],
+    });
+
+    const streamMock = vi.fn(
+      () =>
+        new Promise<CustomLectureResponse | null>(() => {
+          // Intentionally unresolved to simulate mid-regeneration modal close
+        }),
+    );
+
+    // 1) Mount closed (typical host pattern), then open with preloaded initialLecture
+    const { rerender } = render(
+      <CustomLectureHostModal
+        open={false}
+        onClose={vi.fn()}
+        request={null}
+        initialLecture={null}
+        useStreaming={true}
+        streamLectureFn={streamMock}
+      />,
+    );
+
+    rerender(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={lecture}
+        useStreaming={true}
+        streamLectureFn={streamMock}
+      />,
+    );
+
+    // Preloaded initialLecture MUST render immediately without triggering a spurious stream fetch
+    expect(streamMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("custom-lecture-canvas")).toHaveAttribute("data-frame-id", "cf1");
+
+    // 2) Single-letter answer "a" MUST NOT be stripped as unit "A" (ampere); radical "√3/3" MUST match "sqrt(3)/3"
+    const qcInput1 = screen.getByLabelText("快检答案输入");
+    fireEvent.change(qcInput1, { target: { value: "a" } });
+    fireEvent.submit(qcInput1.closest("form")!);
+    expect(screen.getByTestId("custom-lecture-quick-check")).toHaveTextContent("符号答对！");
+
+    fireEvent.click(screen.getByTestId("custom-lecture-frame-tab-2"));
+    const qcInput2 = screen.getByLabelText("快检答案输入");
+    fireEvent.change(qcInput2, { target: { value: "√3/3" } });
+    fireEvent.submit(qcInput2.closest("form")!);
+    expect(screen.getByTestId("custom-lecture-quick-check")).toHaveTextContent("根式完全正确！");
+
+    // 3) Start pace switch (regenerating), close modal before it resolves, then reopen
+    fireEvent.click(screen.getByTestId("custom-lecture-pace-socratic"));
+    await waitFor(() => {
+      expect(streamMock).toHaveBeenCalledTimes(1);
+    });
+    expect(screen.getByTestId("custom-lecture-regenerate-btn")).toBeDisabled();
+
+    rerender(
+      <CustomLectureHostModal
+        open={false}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={lecture}
+        useStreaming={true}
+        streamLectureFn={streamMock}
+      />,
+    );
+    rerender(
+      <CustomLectureHostModal
+        open={true}
+        onClose={vi.fn()}
+        request={baseRequest}
+        initialLecture={lecture}
+        useStreaming={true}
+        streamLectureFn={streamMock}
+      />,
+    );
+
+    // Must NOT be permanently wedged in regenerating / wrong pace!
+    expect(screen.getByTestId("custom-lecture-regenerate-btn")).not.toBeDisabled();
+    expect(screen.getByTestId("custom-lecture-pace-standard")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(streamMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not fire a stale-page fetch when WhiteboardPdfReferenceRail switches to a different material after manual stepping", async () => {
+    const loadPageExcerpt = vi.fn(async (_matId: string, pageNum: number) => ({
+      locator: pageNum,
+      text: `Page ${pageNum} text`,
+    }));
+
+    const anchorA = makeSamplePdfAnchor();
+    const anchorB: PdfAnchorSpec = {
+      material_id: "mat_calc_002",
+      page_number: 10,
+      excerpt_text: "微积分新教材第 10 页原书引文。",
+      quote_locator: "ch1.p10.para1",
+      title: "高等数学上册",
+      frame_page_map: { cf1: 10 },
+    };
+
+    const { rerender } = render(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={anchorA}
+        activeFrameId="cf1"
+        open={true}
+        onToggleOpen={vi.fn()}
+        language="zh"
+        loadPageExcerpt={loadPageExcerpt}
+      />,
+    );
+
+    // Manually step away on Material A: 42 -> 43
+    fireEvent.click(screen.getByTestId("wb-pdf-rail-next-page"));
+    await waitFor(() => {
+      expect(loadPageExcerpt).toHaveBeenCalledWith("mat_phys_001", 43, expect.any(AbortSignal));
+    });
+    expect(screen.getByTestId("wb-pdf-rail-page-badge")).toHaveTextContent("第 43 页");
+
+    // Switch to Material B (anchor page 10 with inline excerpt_text)
+    rerender(
+      <WhiteboardPdfReferenceRail
+        pdfAnchor={anchorB}
+        activeFrameId="cf1"
+        open={true}
+        onToggleOpen={vi.fn()}
+        language="zh"
+        loadPageExcerpt={loadPageExcerpt}
+      />,
+    );
+
+    expect(screen.getByTestId("wb-pdf-rail-page-badge")).toHaveTextContent("第 10 页");
+    // CRITICAL: Must NEVER fetch mat_calc_002 page 43!
+    expect(loadPageExcerpt).toHaveBeenCalledTimes(1);
+    expect(loadPageExcerpt).not.toHaveBeenCalledWith("mat_calc_002", 43, expect.anything());
   });
 });
